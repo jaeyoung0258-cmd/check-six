@@ -3,7 +3,7 @@
    連続出撃の画面。始まりの幕、敵の現れる知らせ、点の表示、エースの名札、強化を選ぶ札、終わりの結果
    決まりごとと数値は run.js
    ================================================================== */
-const RU = { R: null, busy: false, pick: null, wait: 0, pops: [], big: null, sense: 0, at: 0, yaw: 0, shown: 0 }, RUNLOG = { best: 0, no: 0, era: 0, kills: 0, runs: 0, aces: [] };
+const RU = { R: null, busy: false, pick: null, wait: 0, pops: [], big: null, sense: 0, at: 0, yaw: 0, shown: 0 }, RUNLOG = { best: 0, no: 0, era: 0, kills: 0, runs: 0, aces: [], rides: {}, moves: 0 };
 try { const d = JSON.parse(localStorage.getItem('dogfight-run') || '{}'); for (const k in RUNLOG) if (typeof d[k] === typeof RUNLOG[k] && Array.isArray(d[k]) === Array.isArray(RUNLOG[k])) RUNLOG[k] = d[k]; } catch {}
 /* 途中の記録。組が始まるたびに残し、落とされたら消す。画面を閉じたり読み直したりしても、その組の頭から続けられる */
 const SPOT_ = 'dogfight-run-spot', SPOT_KEYS = ['from', 'era', 'wave', 'no', 'score', 'kills', 'team', 'aces', 'cards', 'order', 'mates', 'time', 'best', 'ride', 'foe', 'foe2', 'drawn'];
@@ -110,38 +110,38 @@ const pop = ([s, v], big, wait = 0, n = 0) => { if (big) { const q = RU.pops.fil
 /* 落とした時の大きな字。叩きつけるように縮んで止まり、傾いた向きへ抜けていく。その下に、点の内訳を並べる */
 const popY = () => { const y = CY - Math.max(H < 480 ? 92 : 128, gaugeR() * (slimW() ? 1.42 : .86)); return slimW() ? Math.max(y, 104) : y; };
 function drawPops() {
-  const slim = slimW(), low = H < 480, z = slim ? H < 700 ? 74 : 86 : low ? 62 : 128; let y = popY();
+  const slim = slimW(), low = H < 480, z = slim ? 48 : low ? 42 : 72; let y = popY();
   const top = RU.pops.filter(p => p.big && p.t >= 0).pop(); for (const p of RU.pops) if (p === top) {
-    const u = p.t, out = clamp((u - POP + .2) / .2, 0, 1), k = calm.matches ? 1 : 1 + .9 * (1 - smooth(u / .11)), dx = calm.matches ? 0 : out * out * W * .75, q = big(p.s, CX + dx, y - dx * LEAN * .2, z * k, { w: (W - 34) * k, d: p.c || BLU }); if (u > .10) { const t = [p.n > 1 ? `×${p.n}` : '', p.v ? `+${p.v}` : ''].filter(Boolean).join('  '); g.globalAlpha = 1 - out; text(t, CX + dx, y + q * .5 + (slim ? 19 : 26), slim ? 30 : 42, { c: GOLD, h: .8 }); g.globalAlpha = 1; }
+    const u = p.t, out = clamp((u - POP + .2) / .2, 0, 1), k = calm.matches ? 1 : 1 + .35 * (1 - smooth(u / .11)); g.globalAlpha = 1 - out; const q = big(p.s, CX, y, z * k, { w: (W - 34) * k, d: p.c || BLU }); if (u > .10) { const t = [p.n > 1 ? `×${p.n}` : '', p.v ? `+${p.v}` : ''].filter(Boolean).join('  '); text(t, CX, y + q * .5 + (slim ? 15 : 20), slim ? 19 : 26, { c: GOLD, b: 1 }); } g.globalAlpha = 1;
   }
-  y += z * .5 + (slim ? 50 : 66); for (const p of RU.pops) if (!p.big && p.t >= 0) { const u = p.t, a = clamp(Math.min(u / .08, (p.life - u) / .4), 0, 1), dx = calm.matches ? 0 : -(1 - smooth(u / .14)) * 60; g.globalAlpha = a; text(`${p.s} +${p.v}`, CX + dx, y, slim ? 15.5 : 18, { f: KR, h: 1.05 }); g.globalAlpha = 1; y += slim ? 21 : 25; }
+  y += z * .31 + (slim ? 38 : 50); for (const p of RU.pops) if (!p.big && p.t >= 0) { const u = p.t, a = clamp(Math.min(u / .08, (p.life - u) / .4), 0, 1), dx = calm.matches ? 0 : -(1 - smooth(u / .14)) * 24; g.globalAlpha = a; text(`${p.s} +${p.v}`, CX + dx, y, slim ? 13 : 15, { f: KR }); g.globalAlpha = 1; y += slim ? 18 : 21; }
 }
 /* 左上:点、時代と組の進み、残っている機体。中央の上:エースの体力 */
 function drawRun() {
-  const w = fight, R = w.run, E = eraOf(R), slim = slimW(), low = H < 480, x = slim ? 16 : 26, past = R.era >= ERAS.length, z = slim || low ? 34 : 48, y = slim || low ? 32 : 42; big(num(RU.shown), x, y, z, { a: 'left', c: R.score > RUNLOG.best && RUNLOG.best ? GOLD : '#fff' });
-  const y2 = y + z * .5 + (slim || low ? 15 : 19), s2 = slim || low ? 21 : 26, yr = past ? '기록 도전' : String(E.year); text(yr, x + 1, y2, past ? 15 : s2, { a: 'left', f: past ? KR : NUM, h: .8 }); let px = x + g.measureText(yr).width + 14;
-  for (let i = 0; i < 4; i++) { const on = i < R.wave || i === R.wave && w.cleared, now = i === R.wave && !w.cleared, bw = i === 3 ? 20 : 13, bh = s2 * .62; board_(px - 1.5, px + bw + 1.5, y2, bh + 3, 'rgba(4,16,52,.5)'); board_(px, px + bw, y2, bh, i === 3 ? on || now ? RED : 'rgba(255,90,105,.5)' : on || now ? '#fff' : 'rgba(255,255,255,.34)'); if (now && !calm.matches) board_(px, px + bw * (.5 + .5 * Math.sin(clock * 5)), y2, bh, i === 3 ? '#fff' : GOLD); px += bw + 5; }
-  const A = w.them.filter(o => o.ace); if (A.length && !w.cleared && !(RU.big && RU.big.t > 1.2) && !RU.pops.some(p => p.big && p.t >= 0)) { const bw = slim || low ? A.length > 1 ? low ? 120 : 150 : 240 : A.length > 1 ? 200 : 340, gap = 22, n = A.length, by = slim ? 136 : 46; A.forEach((o, i) => { const bx = W / 2 + (i - (n - 1) / 2) * (bw + gap), v = o.alive ? clamp(o.hp / 100, 0, 1) : 0; big(ACE[o.ace].name, bx, by - 16, slim ? 19 : 25, { c: o.alive ? '#fff' : '#aebbe0', d: REDD }); board_(bx - bw / 2 - 2, bx + bw / 2 + 2, by + 6, 13, 'rgba(4,16,52,.7)'); if (v > 0) board_(bx - bw / 2, bx - bw / 2 + bw * v, by + 6, 9, RED); }); }
+  const w = fight, R = w.run, E = eraOf(R), slim = slimW(), low = H < 480, x = slim ? 14 : 26, past = R.era >= ERAS.length, z = slim || low ? 21 : 28, y = slim || low ? 27 : 36; text(num(RU.shown), x, y, z, { a: 'left', b: 1, c: R.score > RUNLOG.best && RUNLOG.best ? GOLD : INK });
+  const y2 = y + z * .5 + (slim || low ? 11 : 15), s2 = slim || low ? 14.5 : 18, yr = past ? '기록 도전' : String(E.year); text(yr, x, y2, past ? 13 : s2, { a: 'left', f: past ? KR : NUM }); let px = x + g.measureText(yr).width + 10;
+  for (let i = 0; i < 4; i++) { const on = i < R.wave || i === R.wave && w.cleared, now = i === R.wave && !w.cleared, bw = i === 3 ? 20 : 13, bh = 3; board_(px - 1, px + bw + 1, y2, bh + 2, DIM); board_(px, px + bw, y2, bh, i === 3 ? on || now ? RED : 'rgba(255,90,105,.5)' : on ? INK : now ? GOLD : 'rgba(242,255,244,.34)'); px += bw + 4; }
+  const A = w.them.filter(o => o.ace); if (A.length && !w.cleared && !(RU.big && RU.big.t > 1.2) && !RU.pops.some(p => p.big && p.t >= 0)) { const bw = slim || low ? A.length > 1 ? low ? 120 : 150 : 240 : A.length > 1 ? 200 : 340, gap = 22, n = A.length, by = slim ? 112 : 46; A.forEach((o, i) => { const bx = W / 2 + (i - (n - 1) / 2) * (bw + gap), v = o.alive ? clamp(o.hp / 100, 0, 1) : 0; text(ACE[o.ace].name, bx, by - 11, slim ? 13.5 : 16, { f: KR, w: 700, c: o.alive ? '#ff9aa2' : '#aebbe0' }); board_(bx - bw / 2 - 1, bx + bw / 2 + 1, by + 3, 5, DIM); if (v > 0) board_(bx - bw / 2, bx - bw / 2 + bw * v, by + 3, 3, RED); }); }
   drawPops(); if (RU.big && !RU.pops.some(p => p.big && p.t > 0)) {
-    const B = RU.big, T = B.T || (B.T = B.t), u = T - B.t, a = clamp(B.t / .3, 0, 1), q = calm.matches ? 1 : smooth(u / .16), by = bigY(), z = slim || low ? 46 : 78, dx = calm.matches ? 0 : -(1 - q) * W * .6 + (1 - a) * W * .7; big(B.a, W / 2 + dx, by, z, { c: B.c === INK || B.ace ? '#fff' : B.c, d: B.ace ? REDD : BLU, w: W - 34 });
-    if (u > .12 && B.t > .25) { let y3 = by + (slim ? 42 : low ? 40 : 66); if (B.b) y3 += lines2(B.b, W / 2, y3, slim ? 16 : low ? 15 : 19, { c: '#fff' }) || (slim ? 56 : 66); if (B.d) text(B.d, W / 2, y3 + 2, slim ? 14.5 : 17, { f: KR, c: PALE, h: .8 }); }
+    const B = RU.big, T = B.T || (B.T = B.t), u = T - B.t, a = clamp(B.t / .3, 0, 1), q = calm.matches ? 1 : smooth(u / .16), by = bigY(), z = slim || low ? 36 : 52, dx = 0; g.globalAlpha = Math.min(q, a); big(B.a, W / 2 + dx, by, z, { c: B.c === INK || B.ace ? '#fff' : B.c, d: B.ace ? REDD : BLU, w: W - 34 });
+    if (u > .12 && B.t > .25) { let y3 = by + (slim ? 31 : low ? 30 : 42); if (B.b) y3 += lines2(B.b, W / 2, y3, slim ? 15 : low ? 14.5 : 17, { c: '#fff' }) || (slim ? 52 : 60); if (B.d) text(B.d, W / 2, y3 + 2, slim ? 13.5 : 15.5, { f: KR, c: PALE }); } g.globalAlpha = 1;
   }
 }
 const bigY = () => slimW() ? clamp(thumbY() - 98, 112, 176) : H < 480 ? 92 : Math.max(H * .21, 150);
 /* 大きな見出しが出ている間、相手の札を重ねない場所 [中心x, 中心y, 半幅, 高さ] */
 const titleBox = () => { if (!fight?.run || !RU.big || RU.big.t < .25) return null; const slim = slimW(), by = bigY(); return [W / 2, by + (slim ? 24 : 30), slim ? W / 2 : 330, slim ? 116 : 150]; }, underTitle = (x, y) => { const T = titleBox(); return !!T && Math.abs(x - T[0]) < T[2] + 40 && Math.abs(y - T[1]) < T[3] / 2 + 16; };
-const runTop = () => { const w = fight; return w.them.some(o => o.ace) && !w.cleared ? slimW() ? 44 : 34 : 0; };       // エースの体力の分だけ、下の知らせを下げる
+const runTop = () => { const w = fight; return w.them.some(o => o.ace) && !w.cleared ? slimW() ? 32 : 30 : 0; };       // エースの体力の分だけ、下の知らせを下げる
 /* 出撃の見出し。隊形を見せている間だけ。年は機体の後ろの空に立っている(letters.js) */
 function openingWords(name, sub) {
-  const slim = slimW(), low = H < 480, x = slim || low ? 18 : 44, u = OPEN - view.open, a = clamp((view.open - .5) / .3, 0, 1), dx = calm.matches ? 0 : -(1 - smooth((u - .15) / .25)) * W * .7 - (1 - a) * W * .7, z = slim ? 46 : low ? 38 : 84, y = slim ? H - 246 : H - (low ? 62 : 118);
-  big(name, x + dx, y, z, { a: 'left', w: W - 2 * x }); if (sub && u > .3) { g.globalAlpha = a; plate(sub, x - 2 + dx, y + z * .5 + (slim || low ? 20 : 30), slim || low ? 15.5 : 20, { a: 'left' }); g.globalAlpha = 1; }
+  const slim = slimW(), low = H < 480, x = slim || low ? 18 : 44, u = OPEN - view.open, a = clamp((view.open - .5) / .3, 0, 1), dx = 0, z = slim ? 44 : low ? 38 : 66, y = slim ? H - 246 : H - (low ? 62 : 118);
+  g.globalAlpha = Math.min(a, smooth((u - .15) / .25)); big(name, x + dx, y, z, { a: 'left', w: W - 2 * x }); if (sub && u > .3) plate(sub, x - 2 + dx, y + z * .31 + (slim || low ? 20 : 27), slim || low ? 15 : 18, { a: 'left' }); g.globalAlpha = 1;
 }
 const runOpening = () => { const E = eraOf(fight.run); openingWords(fight.me.p.name, `${eraName(E)}, 상대는 ${rollOf(fight.them)}`); };
 
 /* ---------- 強化の札 ---------- */
 function openCards() {
   const w = fight, R = w.run, next = R.wave === 3 ? ERAS[R.era + 1] : null; RU.pick = deal(R, w.me); RU.at = clock; view.f0 = view.f; RU.yaw = Math.random() < .5 ? -1 : 1; held.clear(); release(); letGo({ pointerId: stick.id }); openMoves(false); $('pad').hidden = true; document.body.classList.add('picking');
-  $('cdList').classList.remove('ride'); $('cdHead').textContent = next ? '에이스를 떨어뜨렸습니다' : R.wave === 3 && R.era === ERAS.length - 1 ? `${ERAS[R.era].year}년까지 모두 지났습니다` : '강화 하나를 고르세요'; const hp = Math.round(w.me.hp), n = w.us.filter(o => o !== w.me && o.alive).length;
+  $('cdHead').textContent = next ? '에이스를 떨어뜨렸습니다' : R.wave === 3 && R.era === ERAS.length - 1 ? `${ERAS[R.era].year}년까지 모두 지났습니다` : '강화 하나를 고르세요'; const hp = Math.round(w.me.hp), n = w.us.filter(o => o !== w.me && o.alive).length;
   $('cdSub').textContent = `${next ? next.or.length ? `다음은 ${eraName(next)}입니다. 새로 탈 기체도 고릅니다. ` : `다음은 ${eraName(next)}, 새 기체 ${wa(AIRCRAFT[next.me].name)}입니다. ` : R.wave === 3 ? '여기부터는 기록 도전입니다. ' : ''}${next ? '강화는 그대로 이어집니다.' : `${R.wave === 2 ? '다음은 에이스전입니다. ' : ''}${R.duo ? w.me.alive ? `내구도 ${hp}%` : `다음 교전에서 ${w.net.mate.nick} 옆에 다시 뜹니다` : `내구도 ${hp}%${n ? `, 요기 ${n}대` : ''}`}`}`;
   $('cdList').innerHTML = RU.pick.map((id, i) => `<button type="button" data-id="${id}">${picture(id)}<span><b>${CARD_TEXT[id][0]}${has(R, id) ? ` <i>${has(R, id) + 1}번째</i>` : ''}</b><em>${CARD_TEXT[id][1]}</em></span><kbd>${i + 1}</kbd></button>`).join('');
   $('cdHave').innerHTML = R.order.filter(id => id !== 'fix' && id !== 'mate').map(id => `<span title="${CARD_TEXT[id][0]}">${picture(id)}</span>`).join(''); for (const b of all('#cdList button')) b.onclick = () => takeCard(b.dataset.id); $('cards').hidden = false; if (!touch) $('cdList').querySelector('button')?.focus({ preventScroll: true }); shot(900, .2, .4);
@@ -160,15 +160,15 @@ async function nextUp(R, prev, change, seat) {
   } catch (e) { console.error(e); toMenu(); say('기체를 불러오지 못했습니다', PINK, 3); curtain(false); } finally { RU.busy = false; }
   view.shake = 0; cv.focus({ preventScroll: true });
 }
-function cardKey(e) { const n = /^(Digit|Numpad)([1-3])$/.exec(e.code); if (n && RU.pick?.[n[2] - 1]) (RU.ride || takeCard)(RU.pick[n[2] - 1]); else if (e.code === 'ArrowLeft' || e.code === 'ArrowUp' || e.code === 'ArrowRight' || e.code === 'ArrowDown') { const L = [...all('#cdList button')], i = L.indexOf(document.activeElement), d = /Left|Up/.test(e.code) ? -1 : 1; L[(i + d + L.length) % L.length].focus(); } else return false; e.preventDefault(); return true; }
-/* 乗る機体を選ぶ。候補が1つなら聞かない。表紙や結果の画面から後の時代へ出る時も、ここを通る */
-const RIDE_SAY = { f5e: '작고 날랩니다', f4e: '크고 힘이 셉니다. 오래 도는 싸움은 피하세요', f16c: '셋 가운데 가장 잘 돕니다', f15k: '크지만 빠르고, 옆에 있는 적에게도 미사일을 쏩니다', fa50: '가볍고 작아 잘 맞지 않습니다', kf21: '가장 새 기체입니다' };
+function cardKey(e) { const n = /^(Digit|Numpad)([1-3])$/.exec(e.code); if (n && RU.pick?.[n[2] - 1]) (RU.ride || takeCard)(RU.pick[n[2] - 1]); else if (RU.ride && /^Arrow(Left|Right|Up|Down)$/.test(e.code)) RU.turn(/Left|Up/.test(e.code) ? -1 : 1); else if (e.code === 'ArrowLeft' || e.code === 'ArrowUp' || e.code === 'ArrowRight' || e.code === 'ArrowDown') { const L = [...all('#cdList button')], i = L.indexOf(document.activeElement), d = /Left|Up/.test(e.code) ? -1 : 1; L[(i + d + L.length) % L.length].focus(); } else return false; e.preventDefault(); return true; }
+/* 乗る機体を選ぶ。候補が1つなら聞かない。表紙や結果の画面から後の時代へ出る時も、ここを通る。相手の主力機と比べた性能を見て決める。前に選んだ機体を初めに出す */
+const RIDE_SAY = { f5e: '작고 가벼워 눈에 잘 띄지 않습니다.', f4e: '엔진 두 개로 밀어붙입니다. 돌기보다 오르내리며 싸우는 기체입니다.', f16c: '셋 가운데 가장 오래, 가장 세게 돕니다.', f15k: '빠르고 힘이 셉니다. AIM-9X는 기수 옆에 있는 적도 잡습니다.', fa50: '가볍고 작아 잘 맞지 않습니다. 기총탄은 205발뿐입니다.', kf21: '가장 새 기체입니다.' };
 function askRide(R) {
-  const E = ERAS[Math.min(R.era, ERAS.length - 1)], L = [E.me, ...E.or]; if (L.length < 2) return Promise.resolve(E.me); const at = performance.now();
-  $('cdHead').textContent = '탈 기체를 고르세요'; $('cdSub').textContent = `${eraName(E)}. 강화는 어느 기체에든 이어집니다.`; $('cdHave').innerHTML = ''; $('cdList').classList.add('ride');
-  $('cdList').innerHTML = L.map((id, i) => { const A = AIRCRAFT[id], M = LOADOUT[id]; return `<button type="button" data-id="${id}"><i style="${thumbAt(id)}"></i><span><b>${wa(A.name)}</b><em>${RIDE_SAY[id] || ''}. ${M ? `${MISSILES[M.kind].name.replace('-', '-\u2060')} ${M.n}발, ` : ''}${A.spec.무장.replace(/ 1문$/, '')} ${num(A.ammo)}발</em></span><kbd>${i + 1}</kbd></button>`; }).join('');
-  document.body.classList.add('picking', 'riding'); $('pad').hidden = true; $('cards').hidden = false; RU.at = clock; RU.yaw = RU.yaw || 1; view.f0 = view.f; RU.pick = L; if (!touch) $('cdList').querySelector('button')?.focus({ preventScroll: true });
-  return new Promise(ok => { const done = id => { if (performance.now() - at < 450) return; RU.ride = RU.pick = null; $('cards').hidden = true; document.body.classList.remove('picking', 'riding'); shot(700, .10, .5); shot(1400, .16, .4); ok(id); }; RU.ride = done; for (const b of all('#cdList button')) b.onclick = () => done(b.dataset.id); });
+  const e = Math.min(R.era, ERAS.length - 1), E = ERAS[e], L = [E.me, ...E.or]; if (L.length < 2) return Promise.resolve(E.me); const at = performance.now(); let cur = L.includes(RUNLOG.rides[e]) ? RUNLOG.rides[e] : L[0];
+  $('rdSub').textContent = `${eraName(E)}. 상대의 주력은 ${wa(AIRCRAFT[E.foe].name)}입니다.${R.order.length ? ' 강화는 어느 기체에든 이어집니다.' : ''}`; $('rdPick').innerHTML = L.map((id, i) => `<button type="button" data-id="${id}"><i style="${thumbAt(id)}"></i><b>${wa(AIRCRAFT[id].name)}</b></button>`).join('');
+  const show = id => { cur = id; for (const b of $('rdPick').children) b.setAttribute('aria-pressed', b.dataset.id === id); $('rdSay').textContent = RIDE_SAY[id] || ''; SPEC.fill($('rdSpec'), id, E.foe, true); $('rdGo').textContent = `${wa(AIRCRAFT[id].name)}로 출격`; };
+  document.body.classList.add('picking', 'riding'); $('pad').hidden = true; $('ride').hidden = false; $('ride').firstElementChild.scrollTop = 0; show(cur); RU.at = clock; RU.yaw = RU.yaw || 1; view.f0 = view.f; RU.pick = L; if (!touch) $('rdGo').focus({ preventScroll: true });
+  return new Promise(ok => { const done = id => { if (performance.now() - at < 450) return; RUNLOG.rides[e] = id; saveRun(); RU.ride = RU.pick = null; $('ride').hidden = true; document.body.classList.remove('picking', 'riding'); shot(700, .10, .5); shot(1400, .16, .4); ok(id); }; RU.ride = (id = cur) => id === cur ? done(id) : show(id); RU.turn = d => show(L[(L.indexOf(cur) + d + L.length) % L.length]); $('rdGo').onclick = () => done(cur); for (const b of $('rdPick').children) b.onclick = () => { show(b.dataset.id); shot(1500, .04, .3); }; });
 }
 /* 札を選ぶ間は、自分の機体のまわりをゆっくり回る */
 function runCam(dt) {

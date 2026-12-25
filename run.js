@@ -173,6 +173,7 @@ function deal(R, me) {
   const E = eraOf(R), nextE = R.wave === 3 ? ERAS[Math.min(R.era + 1, ERAS.length - 1)] : E, w8 = id => { const c = CARDS[id]; if (has(R, id) >= c.max || c.arms && !nextE.arms) return 0; if (id === 'fix') return me.hp > 88 || R.wave === 3 ? 0 : me.hp < 45 ? 9 : me.hp < 70 ? 3 : 1; if (id === 'mate') return R.mates > 2 || R.duo ? 0 : R.mates ? .5 : R.era || R.wave > 1 ? 2.2 : 0; return has(R, id) ? .8 : 1; }, L = Object.keys(CARDS).map(id => [id, w8(id)]), out = [];
   while (out.length < 3) { const T = L.reduce((s, q) => s + q[1], 0); if (T <= 0) break; let x = R.rnd() * T; for (const q of L) { x -= q[1]; if (x < 0) { out.push(q[0]); q[1] = 0; break; } } }
   if (R.wave < 2 && !out.some(id => CARDS[id].juke)) { const J = L.filter(q => CARDS[q[0]].juke && q[1] > 0); if (J.length) out[out.length - (out[out.length - 1] === 'fix' ? 2 : 1)] = J[Math.floor(R.rnd() * J.length)][0]; }      // 時代の最初の2組では、회피に効く札を必ず1枚は出す
+  if (!out.length) out.push('fix');           // 札が全部そろい、傷も無い時。何も出ないと先へ進めない
   return out;
 }
 /* 選んだ札を付け、次の組へ進む。時代が替われば true */

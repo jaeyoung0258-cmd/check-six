@@ -13,9 +13,10 @@ const craft = { me: null, foe: null }, seen = { me: {}, foe: {} }, cam = { pit: 
 const vis = o => seen[o.slot] || (seen[o.slot] = {}), hulk = o => craft[o.slot];
 
 /* 端末に覚えておく設定 */
-const prefs = { me: 'f5e', foe: 'mig21', skill: 'rookie', start: 'front', alt: 3000, arms: true, size: '1x1', ctl: 'auto', flip: false, loud: true, assist: true, zoom: true, hud: true, tips: true, talk: true, tune: true, unit: 'km', view: 'out', hour: 'late', gfx: 'auto', hide: false, auto: true, help: true };
+const prefs = { me: 'f5e', foe: 'mig21', skill: 'rookie', start: 'front', alt: 3000, arms: true, size: '1x1', ctl: 'auto', flip: false, loud: true, assist: true, zoom: true, hud: true, tips: true, talk: true, tune: true, unit: 'km', view: 'out', hour: 'late', gfx: 'auto', hide: false, auto: false, help: false, thr: '', aim: few ? 1 : 2, feel: 1, v: 2 };      // auto 自動で撃つ  help 相手を追う  thr 推力('' は端末に合わせる)  aim 照準の補助 0〜2  feel 指の感度 0〜2
 prefs.paint = 'stock';                        // 塗装(paint.js の LIVERY の id)
-const adopt = d => { for (const k in prefs) if (d && typeof d[k] === typeof prefs[k]) prefs[k] = d[k]; for (const k of ['me', 'foe']) if (!AIRCRAFT[prefs[k]]) prefs[k] = k === 'me' ? 'f5e' : 'mig21'; if (!HOURS[prefs.hour]) prefs.hour = 'late'; if (!SIZES[prefs.size]) prefs.size = '1x1'; if (!/^[0-3]$/.test(prefs.gfx)) prefs.gfx = 'auto'; };
+const adopt = d => { if (d && !(d.v >= 2)) { for (const k of ['auto', 'help']) delete d[k]; if (d.assist === false) d.aim = 0; }      // 2 から、自分で狙って撃つのを標準にした
+  for (const k in prefs) if (k !== 'v') if (d && typeof d[k] === typeof prefs[k]) prefs[k] = d[k]; for (const k of ['me', 'foe']) if (!AIRCRAFT[prefs[k]]) prefs[k] = k === 'me' ? 'f5e' : 'mig21'; if (!HOURS[prefs.hour]) prefs.hour = 'late'; if (!SIZES[prefs.size]) prefs.size = '1x1'; if (!/^[0-3]$/.test(prefs.gfx)) prefs.gfx = 'auto'; };
 try { adopt(JSON.parse(localStorage.getItem('dogfight-prefs') || '{}')); } catch {}
 if (!paintNo(prefs.paint)) prefs.paint = 'stock';      // 無くなった塗装
 const own_ = () => ({ ...prefs, ...(typeof OPS === 'undefined' ? null : OPS.own), ...(typeof TR !== 'undefined' && TR.foe0 ? { foe: TR.foe0 } : null) });      // 任務や訓練の間に借りている設定は保存しない
@@ -106,7 +107,7 @@ const view = { f: [0, 0, -1], u: UP, fov: 58, shake: 0, look: 0, d: 30, h: 6, po
 const V3 = new THREE.Vector3(), M4 = new THREE.Matrix4(), A3 = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 const orient = (o, x, y, z) => { M4.makeBasis(A3[0].set(...x), A3[1].set(...y), A3[2].set(...z)); o.quaternion.setFromRotationMatrix(M4); };
 function fit() {
-  W = innerWidth; H = innerHeight; $('pad').style.setProperty('--low', `${Math.round(thumbY() + 68)}px`); DPR = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); dirty = true;
+  W = innerWidth; H = innerHeight; $('pad').style.setProperty('--low', `${Math.round(thumbY() + clamp(H * .108, 50, 108) + 66)}px`); DPR = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); dirty = true;
   if (post) { const r = Math.min(devicePixelRatio || 1, 2, Math.sqrt(post.level.px / (W * H))) * scale; renderer.setPixelRatio(r); renderer.setSize(W, H, false); const c = renderer.domElement; post.size_(c.width, c.height); }
 }
 const swing = (a, b, t) => {                  // 向き a を b へ割合 t だけ回す
@@ -128,7 +129,7 @@ function zoomTo(me, foe, base) {
   return clamp(2 * Math.atan(H / 2 / (Math.max(46, want) * s.r / foe.p.b)) * 180 / PI, Math.max(cam.pit ? 38 : hit ? 17 : 23, s.off * 230), base);
 }
 /* 縦長の画面の照準の高さ。背の低い画面では、下のボタンと計器が重ならないように少し上げる。計器のすぐ下が --low */
-function thumbY() { const y = H * .40 - Math.max(0, 800 - H) * .3; return H < 700 && document.body.classList.contains('plain') ? Math.max(y, Math.min(H * .40, H - 364)) : y; }      // 連続出撃はボタンが少ないので、背の低い画面でも下げられる
+function thumbY() { return H * .40 - Math.max(0, 800 - H) * .22; }
 const OPEN = 3.2;                             // 編隊を見せる秒数
 function moveCamera(dt, snap) {
   if (ACEIN.cam(dt)) return;                  // エースの登場(entry.js)
@@ -137,7 +138,7 @@ function moveCamera(dt, snap) {
   if (KC.cam(dt, snap)) return;               // 撃墜の場面の間は killcam.js が受け持つ
   if (RUSH.cam(dt, snap)) return;             // 完璧な回避の瞬間は rush.js が前から見せる
   const { me, foe } = fight, tall = H > W, k = v => snap ? 1 : 1 - Math.exp(-dt * v), at = vis(me).pos || me.pos, to = sub(vis(foe).pos || foe.pos, at), dist = len(to), dir = mul(to, 1 / (dist || 1)), L = me.p.len;
-  CX = W / 2; CY = touch && tall ? thumbY() : H * (touch ? .46 : .48); const lost = fight.team && !fight.over && !me.alive && downT > .35, over = lost || (fight.over && overT > 1.3);
+  CX = W / 2 - (touch && !tall ? clamp((900 - W) * .25, 0, 60) : 0); CY = touch && tall ? thumbY() : H * (touch ? .46 : .48); const lost = fight.team && !fight.over && !me.alive && downT > .35, over = lost || (fight.over && overT > 1.3);
   cam.pit = prefs.view === 'pit' && me.alive && !over ? 1 : 0;
   if (cam.pit && !pitReady(hulk(me), snap || paused || fight.t < .4)) cam.pit = 0;      // 用意が出来るまでは外から見る
   if (over) {                                 // 決着後:落ちる機体のそばから見る
@@ -156,7 +157,7 @@ function moveCamera(dt, snap) {
     return aimCamera(p, F, view.u, view.fov, true);
   }
   const base = norm(add(me.f, mul(me.nose, 1.1))), off = between(base, dir), hold = prefs.ctl === 'direct' ? 1 : .30;
-  const lean = foe.alive && HANDS.on() ? HANDS.lean(base, me.cu, dir, off) * (1 - RUSH.still) : foe.alive && !cam.zoom ? Math.min(off * (tall ? .55 : .42), tall ? .62 : .46) * (1 - smooth((off - 1.6) / .6)) * (1 - RUSH.still) : 0;    // 敵が画面の外へ出かけたら、そちらへ少し振る
+  const lean = foe.alive && HANDS.on() && prefs.help ? HANDS.lean(base, me.cu, dir, off) * (1 - RUSH.still) : foe.alive && !cam.zoom ? Math.min(off * (tall ? .55 : .42), tall ? .62 : .46) * (1 - smooth((off - 1.6) / .6)) * (1 - RUSH.still) : 0;    // 敵が画面の外へ出かけたら、そちらへ少し振る
   let F = lean > .002 ? swing(base, dir, lean / off) : base; if (view.look > 0) F = swing(F, dir, smooth(view.look));
   let U1 = norm(add(mul(me.cu, 1 - hold), mul(me.u, hold))); if (len(U1) < .2) U1 = me.cu;
   const wide = wideFov(57 + clamp((me.V - 110) / 220, 0, 1) * 9 - me.brk * 3), d = 2.0 * L + 2 - clamp((me.n - 1) / 8, 0, 1) * 1.2, h = .33 * L + .8;
@@ -262,7 +263,7 @@ function start() {
   if (fight?.run) return startRun(fight.run.from);
   if (page === 'duty') return launchDuty();
   if (!world || !craft.me || !craft.foe || craft.me.id !== prefs.me || craft.foe.id !== prefs.foe) return;
-  const [us, them] = SIZES[prefs.size], w = newFight({ us, them, me: prefs.me, foe: prefs.foe, skill: prefs.skill, start: prefs.start, alt: prefs.alt, arms: prefs.arms, assist: prefs.assist, seed: (Math.random() * 1e9) | 0, at: PLACES[Math.random() * PLACES.length | 0] }); w.alt = prefs.alt; begin(w);
+  const [us, them] = SIZES[prefs.size], w = newFight({ us, them, me: prefs.me, foe: prefs.foe, skill: prefs.skill, start: prefs.start, alt: prefs.alt, arms: prefs.arms, assist: prefs.aim > 0, seed: (Math.random() * 1e9) | 0, at: PLACES[Math.random() * PLACES.length | 0] }); w.alt = prefs.alt; begin(w);
 }
 /* 雲の中で始まらないよう、最初の8秒の道が晴れている所まで、全機をまとめてずらす。守る相手や訓練のある時は、決めた場所のまま */
 function clearStart(w) {
@@ -302,7 +303,7 @@ function toMenu() { if (fight?.net) MEET.quit(); leaveRun(); leaveReview(); shri
 const PART = { engine: '엔진 손상, 추력이 떨어집니다', wingL: '왼쪽 날개 손상', wingR: '오른쪽 날개 손상', tail: '꼬리날개 손상, 기수가 둔해집니다' };
 function advance(dt) {
   if (fight.team && !fight.over) { if (!fight.me.alive && (downT += dt) > 2.8 && !fight.net) changeSeat(); newT = Math.max(0, newT - dt); }
-  HANDS.dress(); shrink(); const { me, foe, all: planes } = fight, was = fight.over, k = fight.net ? MEET.keys() : view.open > .25 && fight.rt?.hush ? { x: 0, y: 0 } : keys(), D = fight.drill; if (D) drillWait(k); const slow = faceoff(fight) && !was ? MEET.pace(dt) : RUSH.pace(dt) ?? (fight.run ? runPace(dt) : 1) * (KC.rate() ?? (D?.wait ? 0 : D?.res ? .12 : was ? (overT < 1.1 ? .35 : overT < 1.3 ? .8 : 1) : downT > 0 && downT < .8 ? .45 : newT > 0 ? .5 : $('moves').hidden ? 1 : .3)), hands = prefs.ctl === 'direct' ? 'direct' : cam.pit ? 'seat' : 'auto'; lag += dt * slow; if (fight.net) fight.net.rate = slow;
+  HANDS.dress(); GRIP.frame(dt); shrink(); const { me, foe, all: planes } = fight, was = fight.over, k = fight.net ? MEET.keys() : view.open > .25 && fight.rt?.hush ? { x: 0, y: 0 } : keys(), D = fight.drill; if (D) drillWait(k); const slow = faceoff(fight) && !was ? MEET.pace(dt) : RUSH.pace(dt) ?? (fight.run ? runPace(dt) : 1) * (KC.rate() ?? (D?.wait ? 0 : D?.res ? .12 : was ? (overT < 1.1 ? .35 : overT < 1.3 ? .8 : 1) : downT > 0 && downT < .8 ? .45 : newT > 0 ? .5 : $('moves').hidden ? 1 : .3)), hands = prefs.ctl === 'direct' ? 'direct' : cam.pit ? 'seat' : 'auto'; lag += dt * slow; if (fight.net) fight.net.rate = slow;
   let ran = 0; while (lag >= STEP) { const c = pilot(me, foe, fight.over ? { x: 0, y: 0 } : k, hands, STEP, fight); stepFight(fight, c, STEP); lag -= STEP; ran = 1; if (D && !D.res) watchDrill(fight, STEP); } if (D && drillEnd(dt)) return;
   if (!was && fight.over) { if (!fight.net) medalSolo(fight); if (!fight.team && !fight.drill && fight.over.win) pop(['격추', 0], 1); }
   if (ran) once.flare = 0; if ((down('g') || thumb.flare) && (once.wait -= dt) <= 0) askFlare();              // 押し続ければ少しずつまく

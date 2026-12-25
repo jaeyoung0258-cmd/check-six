@@ -51,11 +51,11 @@ const corners = (x, y, z, q, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.be
 function drawTeam(me, foe) {                   // 表的以外の機体。味方は青い三角と番号、相手は細い角かっこ
   const low = H - (touch ? H > W ? 230 : 40 : 60), used = [], glass = inside() && LOOK[me.type].pit.sight === 'hud'; { const p = spot(vis(foe).pos), z = clamp(wingOf(foe) * focal() / p.z * .75, 13, 130); if (p.on && foe.alive) used.push([clamp(p.x, 62, W - 62), p.y - z > 150 ? p.y - z - 28 : p.y + z + 32, 62, 46]); const T = titleBox(); if (T) used.push(T); }
   const free = (x, y, w, h) => { if (used.some(q => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < q[3] / 2 + h / 2)) return false; used.push([x, y, w, h]); return true; };      // 文字が重なる時は、近い機体の分だけ出す
-  const clear = (x, y, w) => glass || Math.abs(Math.abs(x - CX) - gaugeR() - 38) > 36 + w || y < CY - 40 || y > CY + 66;      // 速さと高さの数字の上には書かない
+  const clear = (x, y, w) => glass || Math.abs(Math.abs(x - CX) - tapeX()) > 56 + w || y < CY - tapeH() - 20 || y > CY + tapeH() + 50;      // 速さと高さの数字の上には書かない
   for (const o of nearFirst(fight.all)) {
     if (o === me || o === foe || o.ward || !o.alive) continue; const v = vis(o), p = spot(v.pos), d = len(sub(o.pos, me.pos)), sos = !o.team && (o.net ? o.huntT > 0 : o.chaser && o.chaseT > 1), c = o.team ? RED : sos ? GOLD : SKY; if (!p.on || p.x < 12 || p.x > W - 12 || p.y < 50 || p.y > low) continue;
     const size = wingOf(o) * focal() / p.z, z = clamp(size * .66, 8, 90); if (size < 7) { g.fillStyle = 'rgba(24,34,44,.75)'; g.beginPath(); g.arc(p.x, p.y, 1.7, 0, 6.3); g.fill(); }
-    if (o.team) { if (size < 70) { corners(p.x, p.y, z, z * .42, 3.6, 'rgba(4,16,52,.35)'); corners(p.x, p.y, z, z * .42, 1.5, c); } if (d < 3000 && free(p.x, p.y + z + 11, 27, 13)) text(`${o.no}  ${U.dist(d)}`, p.x, p.y + z + 11, 12, { c: '#ffc2c9', h: .5 }); continue; }
+    if (o.team) { if (size < 70) { corners(p.x, p.y, z, z * .42, 3, 'rgba(4,14,32,.32)'); corners(p.x, p.y, z, z * .42, 1.1, c); } if (d < 3000 && free(p.x, p.y + z + 11, 27, 13)) text(`${o.no}  ${U.dist(d)}`, p.x, p.y + z + 11, 12, { c: '#ffc2c9', h: .5 }); continue; }
     const y = p.y - clamp(size * .36, 8, 70) - 7, blink = sos && !calm.matches && Math.sin(clock * 11) < -.2; g.beginPath(); g.moveTo(p.x, y + 5); g.lineTo(p.x - 6.5, y - 5); g.lineTo(p.x + 6.5, y - 5); g.closePath(); g.lineWidth = 3; g.strokeStyle = 'rgba(4,16,52,.55)'; g.stroke(); if (!blink) { g.fillStyle = c; g.fill(); }
     if (d > 4500) continue; const put = (s, w, big, f) => { const q = [y - 15, p.y + clamp(size * .36, 8, 70) + 14].find(q => clear(p.x, q, w) && free(p.x, q, w, 14)); if (q) text(s, p.x, q, big, { c, f }); return q; }; if (o.net) { g.font = `700 14px ${KR}`; put(sos ? `${o.nick} 위험` : o.nick, g.measureText(o.nick).width / 2 + (sos ? 26 : 6), 14, KR); continue; } if (!sos || !put(`${o.no} 도와주세요`, 42, 13, KR)) put(o.no, 9, 14, NUM);
   }
@@ -87,18 +87,18 @@ function drawCry(me, foe) {
 /* 残っている機体を、上の時計の両側に小さな機影で並べる。狭い画面では左上に2段 */
 const PLANE = [[0, -7], [1.3, -2.5], [7, 2], [7, 3.6], [1.2, 2.2], [1, 4.8], [3, 6.4], [3, 7.4], [0, 6.6]];
 function icon(x, y, c, dead, big = 1) {
-  g.beginPath(); PLANE.forEach(([a, b], i) => i ? g.lineTo(x + a * big, y + b * big) : g.moveTo(x + a * big, y + b * big)); for (let i = PLANE.length - 2; i > 0; i--) g.lineTo(x - PLANE[i][0] * big, y + PLANE[i][1] * big); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = 'rgba(4,16,52,.6)'; g.stroke();
-  if (dead) { g.fillStyle = 'rgba(120,140,148,.55)'; g.fill(); line(x - 7, y - 6, x + 7, y + 7, 1.8, 'rgba(230,238,240,.8)'); } else { g.fillStyle = c; g.fill(); }
+  g.beginPath(); PLANE.forEach(([a, b], i) => i ? g.lineTo(x + a * big, y + b * big) : g.moveTo(x + a * big, y + b * big)); for (let i = PLANE.length - 2; i > 0; i--) g.lineTo(x - PLANE[i][0] * big, y + PLANE[i][1] * big); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 2.4; g.strokeStyle = DIM; g.stroke();
+  if (dead) { g.lineWidth = 1; g.strokeStyle = 'rgba(242,255,244,.45)'; g.stroke(); } else { g.fillStyle = c; g.fill(); }
 }
-const rosterY = () => fight.run ? slimW() || H < 480 ? 90 : 118 : slimW() ? 64 : 30;
+const rosterY = () => fight.run ? slimW() || H < 480 ? 71 : 92 : slimW() ? 52 : 30;
 function drawRoster() {
-  const w = fight, slim = W < 520; if (slim && w.drill) return; const tint = o => o === w.me ? '#fff' : o.team ? RED : o.hp < 45 ? GOLD : SKY, k = slim ? 1.05 : 1.3, gap = 19 * k, y = rosterY(); let x = (slim ? 24 : 36); for (const L of shadowOn() ? [w.us] : [w.us, w.them]) { for (const o of L) { icon(x, y, tint(o), !o.alive, k); if (o === w.foe && o.alive && L.length > 1) board_(x - 6, x + 6, y + 13 * k, 3, RED); x += gap; } x += 9; }
+  const w = fight, slim = W < 520; if (slim && w.drill) return; const tint = o => o === w.me ? '#fff' : o.team ? RED : o.hp < 45 ? GOLD : SKY, k = slim ? .82 : 1, gap = 19 * k, y = rosterY(); let x = (slim ? 21 : 34); for (const L of shadowOn() ? [w.us] : [w.us, w.them]) { for (const o of L) { icon(x, y, tint(o), !o.alive, k); if (o === w.foe && o.alive && L.length > 1) board_(x - 5, x + 5, y + 13 * k, 1.8, RED); x += gap; } x += 9; }
 }
 let feedBox = null;                             // 無線の文が出ている所。hud.js の keepOff が避ける
 function drawFeed() {
-  const slim = W < 520, x = 16, D = fight.drill; let y = D && (D.wait || !slim) ? slim ? 206 : D.wait ? 130 : 76 : slim ? fight.run ? 204 + runTop() : fight.duty ? 134 : 112 : fight.run ? fight.net ? 182 : 156 : 62; if (!touch && mates().length && prefs.hud && !D && !shadowOn()) { text(`${wing()}: ${ORDER[fight.order].name}`, x, y, 16, { a: 'left', f: KR, c: SKY }); text('Q 엄호  E 내 표적 공격  R 자유', x, y + 21, 13.5, { a: 'left', f: KR, w: 600, c: '#e8eeff' }); y += 45; }
-  feedBox = feed.length ? [0, y - 12, 0, y + 21 * feed.length - 9] : null;
-  for (const f of feed) { g.globalAlpha = clamp(f.t / .6, 0, 1); { const z = slim ? 13.5 : 15.5; g.font = `700 ${z}px ${KR}`; const w_ = g.measureText(f.s).width; feedBox[2] = Math.max(feedBox[2], x + w_ + 8); board_(x - 7, x + w_ + 8, y, z * 1.62, 'rgba(5,16,42,.50)'); if (f.c !== INK) board_(x - 7, x - 4, y, z * 1.62, f.c); } text(f.s, x, y + .5, slim ? 13.5 : 15.5, { a: 'left', f: KR, w: 700, c: f.c === '#ff8a96' ? '#ffc4ca' : f.c, h: 0 }); g.globalAlpha = 1; y += slim ? 21 : 24; }
+  const slim = W < 520, x = touch && H < 480 && mates().length ? 146 : 16, D = fight.drill; let y = D && (D.wait || !slim) ? slim ? 206 : D.wait ? 130 : 76 : slim ? fight.run ? 128 + runTop() : fight.duty ? 146 : 118 : fight.run ? fight.net ? 182 : 156 : 62; if (!touch && mates().length && prefs.hud && !D && !shadowOn()) { text(`${wing()}: ${ORDER[fight.order].name}`, x, y, 16, { a: 'left', f: KR, c: SKY }); text('Q 엄호  E 내 표적 공격  R 자유', x, y + 21, 13.5, { a: 'left', f: KR, w: 600, c: '#e8eeff' }); y += 45; }
+  feedBox = feed.length ? [x - 16, y - 12, 0, y + 21 * feed.length - 9] : null;
+  for (const f of feed) { g.globalAlpha = clamp(f.t / .6, 0, 1); { const z = slim ? 12.5 : 14.5; g.font = `600 ${z}px ${KR}`; const w_ = g.measureText(f.s).width; feedBox[2] = Math.max(feedBox[2], x + w_ + 8); board_(x - 7, x + w_ + 8, y, z * 1.62, 'rgba(6,16,34,.42)'); if (f.c !== INK) board_(x - 7, x - 5, y, z * 1.62, f.c); } text(f.s, x, y + .5, slim ? 12.5 : 14.5, { a: 'left', f: KR, w: 600, c: f.c === '#ff8a96' ? '#ffc4ca' : f.c, h: 0 }); g.globalAlpha = 1; y += slim ? 21 : 24; }
 }
 /* いちばん危ない相手。警告の文に使う */
 function worst(me) { let b = null, top = 0; for (const e of fight.them) { if (!e.alive) continue; const t = aimAt(e, me, 0); if (t.r < 1000 && t.off < .22) { const v = 1.2 - t.off - t.r / 1400; if (v > top) { top = v; b = e; } } } return b; }

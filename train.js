@@ -39,7 +39,7 @@ const WHO = {
 const RESULT = { kill: '적을 떨어뜨렸습니다', turned: '적의 뒤를 잡았습니다', free: '조준에서 벗어났습니다', chased: '아직 뒤를 잡혀 있습니다', hurt: '맞았습니다', shot: '격추됐습니다', ground: '지면에 부딪혔습니다', hit: '맞혔습니다', aimed: '조준을 잡았습니다', kept: '뒤를 지켰습니다', wide: '각도를 좁히지 못했습니다', lost: '적이 먼저 뒤를 잡았습니다', ahead: '적보다 먼저 돌아섰습니다', even: '서로 비슷하게 돌아섰습니다', fast: '싸울 속도를 되찾았습니다', sluggish: '아직 속도가 모자랍니다', mslhit: '미사일에 맞았습니다', flared: '미사일이 플레어를 쫓아갔습니다', dodged: '미사일을 피했습니다', still: '아직은 맞지 않았습니다' };
 
 /* ---------- 出入り ---------- */
-const caseOf = seed => ({ me: prefs.me, foe: prefs.foe, skill: prefs.skill, seed, at: PLACES[0], assist: prefs.assist });
+const caseOf = seed => ({ me: prefs.me, foe: prefs.foe, skill: prefs.skill, seed, at: PLACES[0], assist: prefs.aim > 0 });
 function openDrill() {                        // 訓練は同じ時代の相手と行う
   if (mode !== 'menu' || !world) return; const b = $('train'); b.disabled = true; if (prefs.foe !== RIVAL[prefs.me]) { TR.foe0 = prefs.foe; prefs.foe = RIVAL[prefs.me]; savePrefs(); showPrefs(); ready(); }
   Promise.all([board('me', prefs.me), board('foe', prefs.foe)]).then(() => { ready(); if (mode === 'menu') { TR.mine = null; if (!drillFits(DRILL[TR.id], prefs.foe)) TR.id = casesOf()[0].id; TR.fresh = true; showBoard(); showCase(TR.id); $('dzGo').focus({ preventScroll: true }); } }).catch(e => { console.error(e); ready(); });

@@ -4,8 +4,9 @@
    ================================================================== */
 const NUM = '"Six Num", "Six Text", "Roboto Condensed", "Apple SD Gothic Neo", sans-serif';           // 書体は tools/fonts.py で作る
 const KR = '"Six Text", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+const HUD = '"Six Hud", "Six Num", "Six Text", monospace';      // 計器の数字と記号。エアバスの操縦席の表示装置のために作られた B612
 const BIG = '"Six Lat", "Six Title", "Six Text", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
-const RED = '#ff3b4e', INK = '#ffffff', GOLD = '#ffc61a', GREEN = '#7dffa0';
+const RED = '#ff4a52', INK = '#f2fff4', GOLD = '#ffc83a', GREEN = '#7dffa0', DIM = 'rgba(4,14,32,.42)';
 const iasOf = (V, h) => V * Math.sqrt(density(h) / 1.225);                                   // 真対気速度 → 指示対気速度
 /* 単位。prefs.unit = 'km' | 'kt' */
 const U = {
@@ -16,22 +17,23 @@ const U = {
   dist: d => prefs.unit === 'kt' ? (d < 1852 ? `${Math.round(d * 3.28084 / 50) * 50}ft` : `${(d / 1852).toFixed(1)}nm`) : d < 1000 ? `${Math.round(d / 10) * 10}m` : `${(d / 1000).toFixed(1)}km`
 };
 
+/* 計器の字。書体を指定しなければ HUD。縁取りは、明るい雲の上でも読める分だけ薄く敷く。o.b 太字 */
 function text(s, x, y, size, o = {}) {
-  g.font = `${o.w || 700} ${size}px ${o.f || NUM}`; g.textAlign = o.a || 'center'; g.textBaseline = 'middle';
-  if (o.h !== 0) { g.lineWidth = Math.max(2.4, size * .13); g.lineJoin = 'round'; g.strokeStyle = `rgba(4,16,52,${(o.h ?? .62) * .72})`; g.strokeText(s, x, y); } g.fillStyle = o.c || INK; g.fillText(s, x, y);
+  const hud = !o.f || o.f === NUM; if (hud) size *= .8; g.font = hud ? `${o.b || size > 15 ? 700 : 400} ${size}px ${HUD}` : `${Math.min(o.w || 600, 700)} ${size}px ${o.f}`; g.textAlign = o.a || 'center'; g.textBaseline = 'middle';
+  if (o.h !== 0) { g.lineWidth = Math.max(2.4, size * .18); g.lineJoin = 'round'; g.strokeStyle = DIM; g.strokeText(s, x, y); } g.fillStyle = o.c || INK; g.fillText(s, x, y);
 }
-const LEAN = 0, BLU = '#0c2f6e', REDD = '#e4263a', SHADE = 'rgba(5,16,42,.62)';      // 板も字もまっすぐ。紺は味方、赤は敵
-/* 大きな見出し。白い字に、にじんだ影を敷く。o.c 色  o.a 揃え  o.w 収める幅  o.f 書体。使った大きさを返す */
+const HUD_ = undefined, LEAN = 0, BLU = '#0c2f6e', REDD = '#e4263a', SHADE = 'rgba(5,16,42,.62)';      // 板も字もまっすぐ。紺は味方、赤は敵
+/* 見出し。大きさは、字を太らせずに間を空けて見せる。o.c 色  o.a 揃え  o.w 収める幅  o.f 書体。使った大きさを返す。d に赤を渡した言葉は、敵の側の知らせ */
 function big(s, x, y, size, o = {}) {
-  const f = o.f || BIG, w0 = o.f ? 700 : 400; g.font = `${w0} ${size}px ${f}`; if (o.w) { const w = g.measureText(s).width; if (w > o.w) g.font = `${w0} ${size *= o.w / w}px ${f}`; } g.textAlign = o.a || 'center'; g.textBaseline = 'middle';
-  g.lineJoin = 'round'; for (const [w, a] of [[.30, .045], [.19, .06], [.09, .10]]) { g.lineWidth = Math.max(2, size * w); g.strokeStyle = `rgba(4,14,38,${a})`; g.strokeText(s, x, y); }
-  g.fillStyle = o.d === REDD && (o.c || '#fff') === '#fff' ? '#ff4458' : o.c || '#fff'; g.fillText(s, x, y); return size;      // d に赤を渡した言葉は、敵の側の知らせ
+  size *= .62; const f = o.f || (/^[\x20-\x7e]+$/.test(s) ? HUD : KR); g.font = `700 ${size}px ${f}`; if (o.w) { const w = g.measureText(s).width; if (w > o.w) g.font = `700 ${size *= o.w / w}px ${f}`; } g.textAlign = o.a || 'center'; g.textBaseline = 'middle';
+  g.lineJoin = 'round'; for (const [w, a] of [[.34, .07], [.16, .16]]) { g.lineWidth = Math.max(2.4, size * w); g.strokeStyle = `rgba(4,14,38,${a})`; g.strokeText(s, x, y); }
+  g.fillStyle = o.d === REDD && (o.c || '#fff') === '#fff' ? '#ff6a72' : (o.c || '#fff') === '#fff' ? INK : o.c; g.fillText(s, x, y); return size;
 }
 /* 斜めの板に載せた短い知らせ。o.bg 板の色  o.c 字の色  o.big 見出しの書体 */
 function board_(x0, x1, y, h, c) { const k = h / 2 * LEAN; g.fillStyle = c; g.beginPath(); g.moveTo(x0 + k, y - h / 2); g.lineTo(x1 + k, y - h / 2); g.lineTo(x1 - k, y + h / 2); g.lineTo(x0 - k, y + h / 2); g.closePath(); g.fill(); }
-function plate(s, x, y, size, o = {}) {
-  g.font = o.big ? `400 ${size}px ${BIG}` : `${o.w || 700} ${size}px ${KR}`; const w = g.measureText(s).width, pad = size * .80, h = size * 1.75, x0 = o.a === 'left' ? x + pad : o.a === 'right' ? x - w - pad : x - w / 2;
-  board_(x0 - pad, x0 + w + pad, y, h, o.bg || SHADE); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = o.c || '#fff'; g.fillText(s, x0, y + size * .05); return h;
+function plate(s, x, y, size, o = {}) {       // 短い知らせ。薄い板の左に、色の線を1本だけ立てる
+  size *= .94; g.font = `600 ${size}px ${KR}`; const w = g.measureText(s).width, pad = size * .72, h = size * 1.72, x0 = o.a === 'left' ? x + pad : o.a === 'right' ? x - w - pad : x - w / 2, solid = o.bg === GOLD || o.bg === '#fff';
+  board_(x0 - pad, x0 + w + pad, y, h, solid ? o.bg : 'rgba(6,16,34,.52)'); if (!solid) board_(x0 - pad, x0 - pad + 2.5, y, h, o.bg && o.bg !== SHADE ? '#ff4a52' : o.c && o.c !== '#fff' ? o.c : INK); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = solid ? '#0a1730' : (o.c || INK) === '#fff' ? INK : o.c || INK; g.fillText(s, x0, y + size * .05); return h;
 }
 /* 危険は赤い板、それ以外は紺の板 */
 const alarm = c => c === '#ff8a96' || c === '#ffb3bb';
@@ -46,28 +48,37 @@ const arcAt = (x, y, r, a, b, w, col) => { g.strokeStyle = col; g.lineWidth = w;
 let hitMark = 0, note = null;
 
 const gaugeR = () => clamp(Math.min(W * .235, H * .345), 88, 290);
+const tapeX = () => slimW() ? W / 2 - 44 : clamp(gaugeR() + (H < 480 ? 18 : 44), 130, 360), tapeH = () => clamp(H * .108, H < 350 ? 42 : 50, 108);      // 目盛りの線までの距離と、上下の長さ
 const keysOn = () => fight.t < 8 && !fight.run?.no && !touch && H > 420 && !(hint.id && hint.since > .2 && !fight.me.move && !fight.drill?.D?.wait), keysY = () => H - (prefs.tips || fight.drill ? 56 : 26);      // 始めの数秒だけ、キーの案内を出す
-function drawGauges(me, foe) {                // 左=速度とG、右=高度、下=残弾
+/* 縦の目盛り。値が動くと目盛りの方が流れ、いまの値は枠の中に出す(実機の前方表示装置と同じ)
+   side: -1 左 1 右  v: いまの値  k: 1px あたりの量  step: 細かい目盛り  every: 数字を添える間隔  o.band [下, 上, 色]の帯  o.lead この先5秒の変化  o.bug [値, 色]の印 */
+function tape(side, v, k, step, every, name, show, o) {
+  const x = CX + side * tapeX(), y = CY, h = tapeH(), slim = slimW(), Y = q => y - (q - v) / k, big_ = !slim && H > 560, z = big_ ? 13 : 10.5, T = [];
+  g.save(); g.beginPath(); g.rect(side < 0 ? 0 : x - 14, y - h - 1, side < 0 ? x + 14 : W - x + 14, h * 2 + 2); g.clip(); g.lineCap = 'butt';
+  for (const [a, b, c] of o.band || []) { const y0 = clamp(Y(b), y - h, y + h), y1 = clamp(Y(a), y - h, y + h); if (y1 > y0) { g.fillStyle = c; g.fillRect(x - (side < 0 ? 0 : 4), y0, 4, y1 - y0); } }
+  g.beginPath(); g.moveTo(x, y - h); g.lineTo(x, y + h); for (let q = Math.ceil((v - h * k) / step) * step; q <= v + h * k; q += step) { if (o.min !== undefined && q < o.min) continue; const m = Math.abs(q / every - Math.round(q / every)) < 1e-6, yy = Y(q); g.moveTo(x, yy); g.lineTo(x + side * (m ? 9 : 5), yy); if (m && Math.abs(yy - y) > (big_ ? 21 : 16) && Math.abs(yy - y) < h - 3) T.push([q, yy]); }
+  g.lineWidth = 3; g.strokeStyle = 'rgba(4,14,32,.28)'; g.stroke(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(242,255,244,.85)'; g.stroke();
+  for (const [q, yy] of T) text(name(q), x + side * 13, yy, z / .8, { a: side < 0 ? 'right' : 'left' });
+  if (o.bug) { const yy = clamp(Y(o.bug[0]), y - h + 5, y + h - 5); g.fillStyle = o.bug[1]; g.strokeStyle = DIM; g.lineWidth = 2; g.beginPath(); g.moveTo(x - side, yy); g.lineTo(x - side * 9, yy - 5); g.lineTo(x - side * 9, yy + 5); g.closePath(); g.stroke(); g.fill(); }
+  if (o.lead) { const yy = clamp(Y(v + o.lead), y - h + 2, y + h - 2); if (Math.abs(yy - y) > 3) { const xx = x - side * 4; line(xx, y, xx, yy, 3.6, 'rgba(4,14,32,.35)'); line(xx, y, xx, yy, 1.8, INK); line(xx - 4, yy, xx + 4, yy, 1.8, INK); } }
+  g.restore();
+  const w = side > 0 ? big_ ? 78 : 57 : big_ ? 66 : 48, b = big_ ? 14 : 11, x0 = x - side * 3, x1 = x - side * 10, x2 = x - side * (10 + w); g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y - 6); g.lineTo(x1, y - b); g.lineTo(x2, y - b); g.lineTo(x2, y + b); g.lineTo(x1, y + b); g.lineTo(x1, y + 6); g.closePath(); g.fillStyle = 'rgba(6,16,34,.52)'; g.fill(); g.lineWidth = 1.3; g.strokeStyle = o.c || INK; g.stroke();
+  text(show, side < 0 ? x1 + w - 6 : x1 - 6, y + .5, (big_ ? 20 : 15.5) / .8, { a: 'right', b: 1, h: 0, c: o.c });
+}
+function drawGauges(me, foe) {                // 左=速度、右=高度。その上下に G とマッハ、余剰推力、地面までの高さ
   if (me.flung) return;                       // 前へ飛ばされている間の速さは、本当の速さではない
-  const x = CX, y = CY, R = gaugeR(), arc = (a, b, r, w2, col) => arcAt(x, y, r, a, b, w2, col), h = me.pos[1], q = Math.sqrt(density(h) / 1.225) * 3.6;
-  const v = me.V * q, vs = me.Vs * q, top = Math.min(me.p.vne, know.me.vmax * q * 1.08), A = 2.56, B = 3.72, toV = s => lerp(A, B, clamp((s - vs * .7) / (top - vs * .7), 0, 1)), back = 'rgba(4,16,52,.42)';
-  const bare = inside(), slow = v < vs * 1.3, slim = slimW(); g.lineCap = 'butt';                         // 操縦席では本物の計器があるので、数字だけ出す
+  const h = me.pos[1], ias = Math.sqrt(density(h) / 1.225) * U.k(), v = me.V * ias, vs = me.Vs * ias, kt = prefs.unit === 'kt', slim = slimW(), big_ = !slim && H > 560, slow = me.V < me.Vs * 1.3, bare = inside(), x = tapeX(), th = tapeH(), room = h - me.ground, z = (big_ ? 14 : 11.5) / .8, gap = big_ ? 21 : 16;
+  const hi = kt ? 3.28084 : 1, xl = CX - x - (big_ ? 9 : 0), xr = CX + x + (big_ ? 9 : 0), vNow = Math.round(v), hNow = kt ? Math.round(h * hi / 10) * 10 : Math.round(h / 10) * 10;
   if (!bare) {
-  arc(A, B, R, 5, back); arc(toV(me.best.vs * q * .90), toV(me.best.vs * q * 1.10), R + 6, 3, 'rgba(255,255,255,.9)'); arc(A, toV(vs * 1.08), R, 5, RED);
-  const wd = 7 / R; arc(Math.max(A, toV(v) - wd * .5), toV(v) + wd * .5, R, 16, slow ? GOLD : '#fff'); arc(A, toV(v), R, 3, slow ? GOLD : '#fff');
-  const C = PI - A, D = PI - B, roof = Math.max(6000, (fight.alt || 3000) * 1.7), toH = m => lerp(C, D, clamp(m / roof, 0, 1));
-  arc(D, C, R, 5, back); arc(toH(Math.max(120, me.ground + 250)), C, R, 5, RED); arc(toH(h) - wd * .5, toH(h) + wd * .5, R, 16, '#fff'); arc(toH(h), C, R, 3, '#fff');
-  if (foe.alive) arc(toH(foe.pos[1]) - wd * .4, toH(foe.pos[1]) + wd * .4, R + 9, 8, RED);     // 相手の高度
-  const q1 = me.ammo / me.p.ammo; if (!touch) { arc(1.30, 1.84, R, 7, back); arc(1.84 - .54 * q1, 1.84, R, 4, q1 < .2 ? RED : '#fff'); }     // タッチでは射撃ボタンの中に出す
-  }
-  const left = me.ammo / me.p.ammo;
-  const z = Math.round(clamp(R * .19, 27, 46)), rise = me.f[1] > .07 ? ' ▲' : me.f[1] < -.07 ? ' ▼' : '', room = h - me.ground, dy = z * .70, xl = x - R - 12, xr = x + R + 13, ink = { a: 'right', h: .8 }, lnk = { a: 'left', h: .8 };
-  text(Math.round(iasOf(me.V, h) * U.k()), xl, y - 5, z, { ...ink, c: slow ? GOLD : INK }); text(U.name(), xl - 1, y + dy, 15, ink); text(me.n.toFixed(1) + 'G', xl - 3, y + dy + 21, 20, { ...ink, c: me.n > me.p.tol ? GOLD : INK });
-  if (Math.abs(me.ps) > 12) text(me.ps > 0 ? '에너지 ▲' : '에너지 ▼', xl - 6, y + dy + 42, 13, { ...ink, f: KR, c: me.ps < 0 ? '#ffb3bb' : '#b9f5c9' });
-  text(U.high(h).toLocaleString('en-US'), xr, y - 5, z, { ...lnk, c: room < 500 ? '#ff9aa5' : INK }); text(U.unitH() + rise, xr - 1, y + dy, 15, lnk); if (!slim || me.M > .7) text('M' + me.M.toFixed(2).replace('0.', '.'), xr - 3, y + dy + 21, 20, lnk);
-  if (keysOn() && !bare && y + R + 46 > keysY() - 30) return;      // 低い窓では、案内と重なる残弾の数字を後にする
-  if (!touch && bare) text(me.ammo ? `탄 ${me.ammo}` : '탄 없음', xr, y + dy + 37, 14, { a: 'left', f: KR, w: 600, c: left < .2 ? '#ff9aa5' : INK }); else if (!touch) text(me.ammo || '탄 없음', x, y + R + 19, me.ammo ? 26 : 16, { c: left < .2 ? '#ff9aa5' : INK, f: me.ammo ? NUM : KR });
-  if (!touch && me.msl) { const a = `${me.msl.K.name} ${me.msl.n || '없음'}`, b = `플레어 ${me.flares || '없음'}`, ca = me.msl.n ? INK : '#d5defa', cb = me.flares > 5 ? INK : '#ff9aa5'; if (bare) { text(a, xr, y + dy + 55, 14, { a: 'left', f: KR, w: 600, c: ca }); text(b, xr, y + dy + 73, 14, { a: 'left', f: KR, w: 600, c: cb }); } else { text(a, x - 10, y + R + 43, 15, { a: 'right', f: KR, w: 600, c: ca }); text(b, x + 10, y + R + 43, 15, { a: 'left', f: KR, w: 600, c: cb }); } }
+    const acc = me.ps / me.V - me.f[1];       // 進む向きの加速(G)
+    tape(-1, v, (kt ? 55 : 100) / (th * .52), kt ? 10 : 20, kt ? 50 : 100, q => q, vNow, { min: 0, c: slow ? GOLD : null, band: [[-999, vs * 1.08, RED], [me.best.vs * ias * .92, me.best.vs * ias * 1.08, '#6fe39a']], lead: clamp(acc * G0 * 5 * ias, -999, 999) });
+    tape(1, h * hi, (kt ? 1000 : 300) / (th * .52), kt ? 200 : 50, kt ? 1000 : 200, q => (q / 1000).toFixed(1), hNow.toLocaleString('en-US'), { c: room < 500 ? '#ff9aa5' : null, band: [[-9e4, Math.max(0, me.ground) * hi, 'rgba(255,74,82,.9)']], lead: clamp(me.f[1] * me.V * 5 * hi, -9e3, 9e3), bug: foe.alive ? [foe.pos[1] * hi, RED] : null });
+  } else { text(vNow, CX - x + 6, CY, z * 1.3, { a: 'left', b: 1, c: slow ? GOLD : INK }); text(hNow.toLocaleString('en-US'), CX + x - 6, CY, z * 1.3, { a: 'right', b: 1, c: room < 500 ? '#ff9aa5' : INK }); }
+  const top = bare ? CY - 16 : CY - th - 13, low = bare ? CY + 20 : CY + th + 15, L = { a: 'left' }, R = { a: 'right' }, xa = slim ? 12 : xl - 40, xb = slim ? W - 12 : xr + 40;
+  text(U.name().toUpperCase(), xa, top, z * .8, L); text(kt ? 'FT' : 'M', xb, top, z * .8, R);
+  text(`G ${me.n.toFixed(1)}`, xa, low, z, { ...L, b: me.n > me.p.tol, c: me.n > me.p.tol ? GOLD : INK }); text(`M ${me.M.toFixed(2).replace(/^0/, '')}`, xa, low + gap, z, L); text(`PS ${me.ps > 0 ? '+' : '−'}${Math.min(999, Math.abs(Math.round(me.ps)))}`, xa, low + gap * 2, z, { ...L, c: me.ps < -8 ? '#ffb3bb' : INK });
+  if (room < (kt ? 1219 : 1200)) text(`R ${U.high(room).toLocaleString('en-US')}`, xb, low, z, { ...R, b: room < 500, c: room < 500 ? '#ff9aa5' : INK });
+  if (GRIP.showing && !touch) text(`THR ${GRIP.word(GRIP.p)}`, xa, low + gap * 3, z, L); if (!touch) { const y = low + (room < 1200 ? gap : 0), out = me.ammo < me.p.ammo * .2; text(`GUN ${me.ammo}`, xb, y, z, { ...R, c: out ? '#ff9aa5' : INK }); if (me.msl) { text(`${me.msl.K.name} ×${me.msl.n}`, xb, y + gap, z, { ...R, c: me.msl.n ? INK : '#c9d6cc' }); text(`FLR ${me.flares}`, xb, y + gap * 2, z, { ...R, c: me.flares > 5 ? INK : '#ff9aa5' }); } }
 }
 /* 相手がこちらを狙っている方向 */
 const tight = () => inside() || H < 560;
@@ -76,65 +87,65 @@ function drawThreat(me, foe) {
   if (!fight.hot) return; const R = gaugeR(); for (const e of fight.them) {
   const th = aimAt(e, me, 0); if (!e.alive || th.r > 1600 || th.off > .42) continue;
   const s = spot(e.pos), hot = clamp(1.25 - th.r / 1600, .25, 1), wide = lerp(.10, .30, hot), a = s.on ? Math.atan2(s.y - CY, s.x - CX) : Math.atan2(-s.vy, s.vx);
-  if (!s.on || Math.hypot(s.x - CX, s.y - CY) > R * .75) { g.lineCap = 'round'; arcAt(CX, CY, Math.min(R - 15, CY - 113), a - wide, a + wide, 4 + hot * 5, `rgba(255,70,40,${.45 + hot * .55})`); g.lineCap = 'butt'; } }      // 正面に見えている時は出さない
+  if (!s.on || Math.hypot(s.x - CX, s.y - CY) > R * .75) { g.lineCap = 'round'; arcAt(CX, CY, Math.min(R - 15, CY - 113), a - wide, a + wide, 2 + hot * 2.5, `rgba(255,74,82,${.45 + hot * .55})`); g.lineCap = 'butt'; } }      // 正面に見えている時は出さない
 }
 /* 傷んだ所を上から見た形で示す */
 function drawBody(me) {
-  if (me.hp >= 99.5) return; const h = me.p.hull, k = 44 / me.p.len, x = touch ? 46 : 58, y = H - (touch ? H * .5 : 74), f = me.fit, P = (x0, z) => [x + z * k, y - x0 * k];
-  const col = v => v > .75 ? 'rgba(255,255,255,.9)' : v > .35 ? GOLD : RED, poly = (pts, c) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.strokeStyle = 'rgba(4,16,52,.6)'; g.lineWidth = 3; g.stroke(); g.fillStyle = c; g.fill(); }, [l, ls, t, ts, b] = h.wing;
+  if (me.hp >= 99.5) return; const slim = slimW(), h = me.p.hull, k = (slim ? 28 : 42) / me.p.len, x = slim ? 96 : H < 480 ? 34 : 58, y = slim ? CY + tapeH() + 27 : H < 480 ? H * .60 : H - 92, f = me.fit, P = (x0, z) => [x + z * k, y - x0 * k];
+  const col = v => v > .75 ? 'rgba(242,255,244,.80)' : v > .35 ? GOLD : RED, poly = (pts, c) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.strokeStyle = 'rgba(4,14,32,.5)'; g.lineWidth = 2.4; g.stroke(); g.fillStyle = c; g.fill(); }, [l, ls, t, ts, b] = h.wing;
   for (const s of [1, -1]) poly([P(l, 0), P(l + ls * b, s * b), P(t + ts * b, s * b), P(t, 0)], col(s > 0 ? f.wingR : f.wingL)); const [s0, s1, sb] = h.stab; poly([P(s1, 0), P(s0 + (s1 - s0) * .4, sb), P(s0, sb), P(s0, -sb), P(s0 + (s1 - s0) * .4, -sb)], col(f.tail));
   const [b0, b1, , , bz] = h.body; poly([P(b1, 0), P(b1 * .6, bz), P(b0, bz * .8), P(b0, -bz * .8), P(b1 * .6, -bz)], col(clamp(me.hp / 100, 0, 1))); const [e0, e1] = h.eng; if (f.engine < .97) poly([P(e1, bz * .7), P(e0, bz * .7), P(e0, -bz * .7), P(e1, -bz * .7)], col(f.engine));
-  text(`${Math.max(1, Math.ceil(me.hp))}%`, x, y + me.p.len * .5 * k + 15, 14, { c: me.hp < 40 ? '#ff9aa5' : INK });
+  text(`${Math.max(1, Math.ceil(me.hp))}%`, x, y + me.p.len * .5 * k + (slim ? 10 : 12), slim ? 13 : 14, { b: 1, c: me.hp < 40 ? '#ff9aa5' : INK });
 }
 
 function drawSight(me, foe) {                 // 機首の十字と照準。照準を敵機に重ねて撃つ
-  const s = aimAt(me, foe, 0), S = LOOK[me.type].pit.sight, near = foe.alive && fight.hot && s.r < 1300 && s.off < .9 && me.ammo, green = inside() && S === 'hud', ink = green ? GREEN : '#fff', shade = green ? 'rgba(0,30,12,.35)' : 'rgba(4,16,52,.45)';
+  const s = aimAt(me, foe, 0), S = LOOK[me.type].pit.sight, near = foe.alive && fight.hot && s.r < 1300 && s.off < .9 && me.ammo, green = inside() && S === 'hud', ink = green ? GREEN : INK, shade = green ? 'rgba(0,30,12,.35)' : 'rgba(4,14,32,.40)';
   const c = spot(mad(vis(me).pos, vis(me).n, near ? Math.max(300, s.r) : 1000)), q = near ? 5 : 9;
-  if (c.on) for (const [w, k] of [[4.5, shade], [2, near && !green ? 'rgba(255,255,255,.65)' : ink]]) { line(c.x - q - 5, c.y, c.x - 4, c.y, w, k); line(c.x + 4, c.y, c.x + q + 5, c.y, w, k); line(c.x, c.y + 4, c.x, c.y + q + 3, w, k); }
+  if (c.on) for (const [w, k] of [[3.2, shade], [1.3, near && !green ? 'rgba(242,255,244,.75)' : ink]]) { line(c.x - q - 5, c.y, c.x - 4, c.y, w, k); line(c.x + 4, c.y, c.x + q + 5, c.y, w, k); line(c.x, c.y + 4, c.x, c.y + q + 3, w, k); }
   if (!near) return;
   const reach = me.p.sight.v * 1.05, p = spot(add(vis(foe).pos, mul(sub(me.nose, s.a), s.r))), ok = s.err < me.p.sight.gate / s.r + .002 && s.r < reach; if (!p.on) return;
   const R = clamp(wingOf(foe) * .55 * focal() / p.z, 15, 76), old = S === 'k14' || S === 'own' || S === 'asp3' || S === 'asp', col = ok ? RED : ink;
-  if (old) for (const [w, k] of [[5, shade], [2.6, col]]) { g.fillStyle = k; for (let i = 0; i < 6; i++) { const a = i * PI / 3 + PI / 6, x = p.x + Math.cos(a) * (R + 4), y = p.y + Math.sin(a) * (R + 4); g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(-w * 1.5, 0); g.lineTo(0, -w * .8); g.lineTo(w * 1.5, 0); g.lineTo(0, w * .8); g.fill(); g.restore(); } }      // ジャイロ照準器の菱形の輪。相手の翼幅に合わせて開閉する
-  else { arcAt(p.x, p.y, R + 4, 0, 6.3, 6, shade); arcAt(p.x, p.y, R + 4, 0, 6.3, 2.4, col); }
-  const f = clamp(1 - (s.r - 150) / (reach - 150), 0, 1); if (f > 0) arcAt(p.x, p.y, R + 11, -PI / 2, -PI / 2 + f * 2 * PI, 3.5, col);    // 近いほど長くなる距離の弧
-  g.fillStyle = shade; g.beginPath(); g.arc(p.x, p.y, 4.4, 0, 6.3); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(p.x, p.y, 2.6, 0, 6.3); g.fill();
+  if (old) for (const [w, k] of [[4, shade], [2, col]]) { g.fillStyle = k; for (let i = 0; i < 6; i++) { const a = i * PI / 3 + PI / 6, x = p.x + Math.cos(a) * (R + 4), y = p.y + Math.sin(a) * (R + 4); g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(-w * 1.5, 0); g.lineTo(0, -w * .8); g.lineTo(w * 1.5, 0); g.lineTo(0, w * .8); g.fill(); g.restore(); } }      // ジャイロ照準器の菱形の輪。相手の翼幅に合わせて開閉する
+  else { arcAt(p.x, p.y, R + 4, 0, 6.3, 3.4, shade); arcAt(p.x, p.y, R + 4, 0, 6.3, 1.4, col); }
+  const f = clamp(1 - (s.r - 150) / (reach - 150), 0, 1); if (f > 0) { arcAt(p.x, p.y, R + 9, -PI / 2, -PI / 2 + f * 2 * PI, 4.4, shade); arcAt(p.x, p.y, R + 9, -PI / 2, -PI / 2 + f * 2 * PI, 2.4, col); }    // 近いほど長くなる距離の弧
+  g.fillStyle = shade; g.beginPath(); g.arc(p.x, p.y, 3.4, 0, 6.3); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(p.x, p.y, 1.8, 0, 6.3); g.fill(); if (ok) { GRIP.cueShoot(); if (calm.matches || Math.sin(clock * 34) > -.5) text('SHOOT', p.x, p.y - R - 23, slimW() ? 18 : 21, { b: 1, c: RED }); }
   if (HITFX.S.kind < 2) HITFX.mark(p.x, p.y);
 }
 
 /* 画面の外にいる機体を指す矢印の置き場所。m は左右の余白 */
 const edgeOf = (p, m, top, bottom) => { const a = Math.atan2(-p.vy, p.vx), k = Math.min((W / 2 - m) / Math.max(.001, Math.abs(Math.cos(a))), (Math.sin(a) < 0 ? CY - top : bottom - CY) / Math.max(.001, Math.abs(Math.sin(a)))); return { a, x: CX + Math.cos(a) * k, y: CY + Math.sin(a) * k }; };
 /* 端の矢印の文字が、速さ・高さの数字に重なる時は上か下へ逃がす(縦長の画面) */
-const offGauge = (x, y) => Math.abs(Math.abs(x - CX) - gaugeR() - 38) < 76 && y > CY - 62 && y < CY + 84 ? CY + (y < CY + 10 ? -72 : 96) : y;
+const offGauge = (x, y) => { const h = tapeH(); return Math.abs(Math.abs(x - CX) - tapeX()) < 92 && y > CY - h - 26 && y < CY + h + 58 ? CY + (y < CY + 10 ? -h - 34 : h + 66) : y; };
 /* 指で押すボタンの下に矢印や文字が隠れないように、重なったら一番近い空きへずらす。gauge は、速さと高さの数字も避ける */
-const PADS = ['order', 'duo', 'tip', 'swap', 'move', 'look', 'brake', 'fire', 'msl', 'flare', 'redo'], slimW = () => W < 520; let padBox = [], padAt = -9;
+const PADS = ['order', 'duo', 'tip', 'swap', 'move', 'look', 'brake', 'fire', 'msl', 'flare', 'redo', 'top'], slimW = () => W < 520; let padBox = [], padAt = -9;
 function keepOff(x, y, w, h, gauge) {
   if (!touch || $('pad').hidden) return [x, y]; if (Math.abs(clock - padAt) > .2) { padAt = clock; padBox = PADS.map(k => $(k).getBoundingClientRect()).filter(r => r.width).map(r => [r.left, r.top, r.right, r.bottom]); }
-  const R = gaugeR(), box = [...padBox, ...(fight?.me.hp < 99.5 ? [[12, H * .5 - 28, 80, H * .5 + 46]] : []), ...(slimW() && fight?.rush && !faceoff(fight) ? [[W - 74, 60, W, 134], [W - 152, 98, W - 74, 118]] : []), ...(feed.length && feedBox ? [feedBox] : [])], B = gauge && !cam.pit ? [...box, [CX - R - 78, CY - 34, CX - R + 8, CY + 60], [CX + R - 8, CY - 34, CX + R + 78, CY + 60]] : box, on = (x, y) => B.some(b => x + w > b[0] - 3 && x - w < b[2] + 3 && y + h > b[1] - 3 && y - h < b[3] + 3); if (!on(x, y)) return [x, y];
+  const R = tapeX(), th = tapeH(), box = [...padBox, ...(fight?.me.hp < 99.5 && slimW() ? [[72, CY + th + 8, 120, CY + th + 60]] : []), ...(slimW() && fight?.rush && !faceoff(fight) ? [[W - 92, 46, W, 84]] : []), ...(feed.length && feedBox ? [feedBox] : [])], B = gauge && !cam.pit ? [...box, [CX - R - 46, CY - th - 22, CX - R + 62, CY + th + 52], [CX + R - 62, CY - th - 22, CX + R + 46, CY + th + 24]] : box, on = (x, y) => B.some(b => x + w > b[0] - 3 && x - w < b[2] + 3 && y + h > b[1] - 3 && y - h < b[3] + 3); if (!on(x, y)) return [x, y];
   let best = null, top = 1e9; for (const b of B) for (const [a, c] of [[x, b[1] - h - 4], [x, b[3] + h + 4], [b[0] - w - 4, y], [b[2] + w + 4, y]]) { const d = Math.hypot(a - x, c - y); if (d < top && a > w && a < W - w && c > 76 + h && c < H - h - 6 && !on(a, c)) { top = d; best = [a, c]; } } return best || [x, y];
 }
 function drawFoeTag(me, foe) {
   if (!foe.alive) return;
   if (foe.pup && (foe.pup.k !== 'stalk' || foe.ace)) return RUSH.mark(foe);
   const p = spot(vis(foe).pos), d = len(sub(foe.pos, me.pos)), no = foe.nick ? `${foe.nick}  ` : foe.ward ? `${foe.p.name}  ` : many() ? `${foe.no}  ` : '', dh = foe.pos[1] - me.pos[1], m = 40, low = foe.V < foe.Vs * 1.5;
-  const lv = Math.abs(dh) < 75 ? '같은 고도' : `${dh > 0 ? '▲' : '▼'} ${U.alt(Math.abs(dh))}`, bottom = H - (touch ? (H > W ? 230 : 60) : 60);
+  const bottom = H - (touch ? (H > W ? 230 : 60) : 60);
   if (p.on && p.x > m && p.x < W - m && p.y > 84 && p.y < bottom) {
     if (shadowOn() && d < 340) return;
     const size = wingOf(foe) * focal() / p.z, z = clamp(size * .75, 13, 130) + 46 * smooth(markT / .35), q = Math.min(12, z * .5);
     if (size < 7) { g.fillStyle = 'rgba(24,34,44,.75)'; g.beginPath(); g.arc(p.x, p.y, 1.9, 0, 6.3); g.fill(); }             // 遠くの機影は肉眼と同じく黒い点に見える
-    if (size < 60 || (!fight.hot || many()) && !shadowOn()) for (const [w, k] of [[4.5, 'rgba(4,16,52,.4)'], [2, RED]]) { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { g.moveTo(p.x + a * z, p.y + b * (z - q)); g.lineTo(p.x + a * z, p.y + b * z); g.lineTo(p.x + a * (z - q), p.y + b * z); } g.stroke(); }
-    const up = p.y - z > 150, lx = clamp(p.x, 62, W - 62), R = gaugeR(); let t = up ? p.y - z - 38 : p.y + z + 22; if (Math.abs(lx - CX) > R - 30 && Math.abs(t - CY) < 78) t = CY - 92;       // 速度・高度の数字に重なる時は上へ逃がす
-    if (underTitle(lx, t + 8)) return;
-    text(`${no}${fight.mixed && !foe.nick && !foe.ward ? `${foe.p.name}  ` : ''}${U.dist(d)}`, lx, t, 21, { h: .8 }); text(slimW() ? lv : `${Math.round(iasOf(foe.V, foe.pos[1]) * U.k() / 10) * 10}${U.name()}  ${lv}`, lx, t + 18, 14, { f: KR, c: low ? GOLD : INK });
-    if (foe.hp < 99) { const by = up ? t - 15 : t + 30; g.fillStyle = 'rgba(4,16,52,.6)'; g.fillRect(lx - 27, by, 54, 6); g.fillStyle = RED; g.fillRect(lx - 26, by + 1, 52 * clamp(foe.hp / 100, 0, 1), 4); }
+    if (size < 60 || (!fight.hot || many()) && !shadowOn()) for (const [w, k] of [[3.4, 'rgba(4,14,32,.36)'], [1.5, RED]]) { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { g.moveTo(p.x + a * z, p.y + b * (z - q)); g.lineTo(p.x + a * z, p.y + b * z); g.lineTo(p.x + a * (z - q), p.y + b * z); } g.stroke(); }
+    const up = p.y - z > 150, slim = slimW(), lx = clamp(p.x, 58, W - 58), sz = slim ? 15 : 17, tx_ = tapeX(); let t = up ? p.y - z - (slim ? 26 : 30) : p.y + z + 16; if (Math.abs(Math.abs(lx - CX) - tx_) < 108 && Math.abs(t + 8 - CY) < tapeH() + 34) t = CY - tapeH() - (slim ? 44 : 50);       // 目盛りに重なる時は上へ逃がす
+    if (underTitle(lx, t + 8)) return; const vc = fight.hot && d < 4000 ? -dot(sub(mul(foe.f, foe.V), mul(me.f, me.V)), mul(sub(foe.pos, me.pos), 1 / (d || 1))) * U.k() : 0;      // 近づく速さ
+    text(`${no}${fight.mixed && !foe.nick && !foe.ward ? `${foe.p.name}  ` : ''}${U.dist(d)}`, lx, t, sz, { b: 1 }); text(`${Math.abs(dh) < 75 ? '±0' : `${dh > 0 ? '+' : '−'}${U.alt(Math.abs(dh))}`}${Math.abs(vc) > 15 ? `  VC ${vc > 0 ? '+' : '−'}${Math.round(Math.abs(vc) / 10) * 10}` : ''}`, lx, t + sz, sz * .82, { c: low ? GOLD : INK });
+    if (foe.hp < 99) { const by = up ? t - 13 : t + sz * 2 - 3; g.fillStyle = DIM; g.fillRect(lx - 23, by - 1, 46, 4.5); g.fillStyle = RED; g.fillRect(lx - 22, by, 44 * clamp(foe.hp / 100, 0, 1), 2.5); }
     return;
   }
   // 画面の外:端に矢印。何時方向かも出す
-  const E = edgeOf(p, slimW() ? 24 : 46, 100, bottom), a = E.a, [px, py] = keepOff(E.x, E.y, 18, 18);
+  const E = edgeOf(p, slimW() ? 24 : 46, slimW() ? 126 : 100, bottom), a = E.a, [px, py] = keepOff(E.x, E.y, 18, 18);
   const th = tight() && fight.hot ? aimAt(foe, me, 0) : null, hot = th && th.r < 1600 && th.off < .42 ? 1 + .30 * clamp(1.25 - th.r / 1600, .25, 1) : 1;
-  g.save(); g.translate(px, py); g.rotate(a); g.scale(hot, hot); g.fillStyle = RED; g.strokeStyle = hot > 1 ? '#fff' : 'rgba(4,16,52,.6)'; g.lineWidth = 4; g.beginPath(); g.moveTo(21, 0); g.lineTo(-10, -16); g.lineTo(-3, 0); g.lineTo(-10, 16); g.closePath(); g.stroke(); g.fill(); g.restore();
+  g.save(); g.translate(px, py); g.rotate(a); g.scale(hot, hot); g.lineJoin = 'miter'; for (const [w, c] of [[5, DIM], [2.4, hot > 1 ? '#fff' : RED]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-7, -13); g.lineTo(9, 0); g.lineTo(-7, 13); g.stroke(); } if (hot > 1) { g.fillStyle = RED; g.beginPath(); g.moveTo(-8, -10); g.lineTo(5, 0); g.lineTo(-8, 10); g.closePath(); g.fill(); } g.restore();
   const [tx, ty] = keepOff(clamp(px - Math.cos(a) * 62, 62, W - 62), offGauge(clamp(px - Math.cos(a) * 62, 62, W - 62), clamp(py - Math.sin(a) * 42, 100, bottom)), 52, 20, true);
   if (underTitle(tx, ty)) return;
-  text(`${no}${clockOf(me, mul(sub(foe.pos, me.pos), 1 / d))}시 ${U.dist(d)}`, tx, ty - 9, 17, { f: KR, w: 800 }); text(lv, tx, ty + 10, 14, { f: KR });
+  text(`${no}${clockOf(me, mul(sub(foe.pos, me.pos), 1 / d))}시  ${U.dist(d)}`, tx, ty - 7, slimW() ? 13 : 15, { f: KR }); text(Math.abs(dh) < 75 ? '±0' : `${dh > 0 ? '+' : '−'}${U.alt(Math.abs(dh))}`, tx, ty + 9, slimW() ? 13 : 15);
 }
 
 /* KF-16・MiG-29 の前方表示装置。緑の線で、姿勢の目盛りと進行方向も出す */
@@ -157,13 +168,13 @@ function drawHud() {
   if (ACEIN.on) return ACEIN.hud();
   if (RUSH.cut) return RUSH.hud();
   HITFX.draw();
-  const { me, foe } = fight; if (touch && me.ammo !== ammoShown) { ammoShown = me.ammo; $('left').textContent = me.ammo || '탄 없음'; }
+  const { me, foe } = fight;
   const glass = inside() && LOOK[me.type].pit.sight === 'hud';
   if (view.open > .5) { if (prefs.hud) drawTeam(me, foe); if (fight.run) runOpening(); else if (fight.duty) drawOpening(); return; }                // 隊形を見せている間は計器を出さない
   if (me.alive && !fight.over) { if (glass) drawGlass(me); if (prefs.hud && fight.team) { drawTeam(me, foe); if (fight.wards?.length) drawWards(me); if (fight.hot && tight()) drawHunters(me, foe); drawCry(me, foe); drawMate(me, foe); } if (prefs.hud && !(faceoff(fight) && fight.now < DUEL.READY)) drawFoeTag(me, foe); if (shadowOn()) drawSlot(me); else drawSight(me, foe); if (prefs.hud || glass) drawSeeker(me, foe); if (prefs.hud) { drawThreat(me, foe); if (!glass && !(shadowOn() && BESIDE.k > .5)) drawGauges(me, foe); drawBody(me); drawInbound(me); } }
   if (prefs.hud || fight.rush) RUSH.draw();
-  const D = fight.drill, left = Math.max(0, Math.ceil(D ? D.D.T - fight.now : fight.limit - fight.t)); if (fight.run) drawRun(); else if (!fight.net) text(D ? `${left}초` : `${left / 60 | 0}:${String(left % 60).padStart(2, '0')}`, slimW() ? D ? W / 2 - 26 : 16 : W / 2, 34, D ? 24 : 36, { a: slimW() && !D ? 'left' : 'center', c: left <= (D ? 3 : 15) ? GOLD : INK, f: D ? KR : NUM, h: .8 });
-  const task = fight.duty && !fight.run && !fight.over ? drawDuty() : null, top_y = (W < 520 ? 88 : 80) + (task ? 28 : 0) + (fight.run ? W < 520 ? 48 + runTop() : runTop() : 0); if (task) text(task[0], task[2], task[3] + (W < 520 ? 30 : 38), W < 520 ? 15 : 17, { f: KR, c: task[1] });
+  const D = fight.drill, left = Math.max(0, Math.ceil(D ? D.D.T - fight.now : fight.limit - fight.t)); if (fight.run) drawRun(); else if (!fight.net) text(D ? `${left}초` : `${left / 60 | 0}:${String(left % 60).padStart(2, '0')}`, slimW() ? D ? W / 2 - 26 : 14 : W / 2, slimW() ? 27 : 30, D ? 20 : slimW() ? 21 : 26, { a: slimW() && !D ? 'left' : 'center', b: 1, c: left <= (D ? 3 : 15) ? GOLD : INK, f: D ? KR : HUD_ });
+  const task = fight.duty && !fight.run && !fight.over ? drawDuty() : null, top_y = (W < 520 ? 90 : 80) + (task ? 26 : 0) + (fight.run ? W < 520 ? 8 + runTop() : runTop() : 0); if (task) text(task[0], task[2], task[3] + (W < 520 ? 30 : 38), W < 520 ? 15 : 17, { f: KR, c: task[1] });
   if (!fight.run) drawPops(); if (fight.team) { drawRoster(); drawFeed(); if (!fight.over && !me.alive) { const n = fight.us.find(o => o.alive), y = top_y; if (n) lines2(n.net ? `격추당했습니다. ${n.nick}의 화면을 봅니다` : `격추당했습니다. ${n.no}번기로 이어서 싸웁니다`, W / 2, y, W < 520 ? 16 : 19, { c: PINK }); } }
   if (fight.over || !me.alive) return;
   const bad = fight.team ? worst(me) : foe, th = bad ? aimAt(bad, me, 0) : { r: 9e9, off: 9 }, danger = fight.hot && th.r < 1000 && th.off < .22, s = aimAt(me, foe, 0), edge = me.V < me.Vs * 1.16, q = inbound(fight, me), mv = moveNow(me), arms = fight.hot ? armState(me) : null;

@@ -34,7 +34,7 @@ function briefHtml(id, b, d, L) {
   return wa(`<div class="case"><p>${b.real}</p><p class="goal"><b>임무</b> ${b.task}</p><dl>${set.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><ul>${b.extra.map(([t], i) => `<li class="${L[i + 1] ? 'ok' : ''}">${t}</li>`).join('')}</ul><p class="gap">${b.tip}</p><p class="game">${b.game} <span>참고: ${b.src}</span></p></div>`);
 }
 function launchDuty() {
-  const d = DUTIES[OPS.id]; if (!d || $('opGo').disabled && mode === 'menu') return; const w = newFight({ us: d.us, them: d.them, me: d.me, foe: d.foe, skill: d.skill, start: d.start || 'front', alt: d.alt, arms: d.arms, assist: prefs.assist, seed: (Math.random() * 1e9) | 0, at: PLACES[(d.at ?? 0) % PLACES.length], duty: d.duty }); w.alt = d.alt; w.op = OPS.id; begin(w); say(BRIEF[OPS.id].task, INK, 6);
+  const d = DUTIES[OPS.id]; if (!d || $('opGo').disabled && mode === 'menu') return; const w = newFight({ us: d.us, them: d.them, me: d.me, foe: d.foe, skill: d.skill, start: d.start || 'front', alt: d.alt, arms: d.arms, assist: prefs.aim > 0, seed: (Math.random() * 1e9) | 0, at: PLACES[(d.at ?? 0) % PLACES.length], duty: d.duty }); w.alt = d.alt; w.op = OPS.id; begin(w); say(BRIEF[OPS.id].task, INK, 6);
 }
 
 /* ---------- 大きな機体 ---------- */

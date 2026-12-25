@@ -9,12 +9,14 @@ const stick = { id: null, x0: 0, y0: 0, dx: 0, dy: 0 }, thumb = { fire: false, b
 const once = { msl: 0, flare: 0, wait: 0 };       // 押した瞬間に効く物。msl は捉える直前に押しても効くよう、少しの間覚えておく
 const askMissile = () => { once.msl = .35; }, askFlare = () => { once.flare = 1; once.wait = .45; };
 const down = k => { for (const c of held) if (KEYS[c] === k) return 1; return 0; };
+const FEEL = [[56, 1.45], [44, 1.25], [32, 1.1]];      // 指の幅 px と曲がり具合。小さく動かした時ほど細かく効く。prefs.feel 0 低い 1 普通 2 高い
 function keys() {                             // y は「機首上げ」が +
   if (KC.on && KC.K.full && !fight?.over) return { x: 0, y: 0, fire: false, brake: false, look: false, easy: false, msl: false, flare: false };      // エースを落とした場面の間は、まっすぐ飛ばせておく
   let x = down('r') - down('l'), y = down('u') - down('d'); const m = Math.hypot(stick.dx, stick.dy);
-  if (stick.id !== null && m > 6) { const k = Math.min(1, (m - 6) / 38); x = stick.dx / m * k; y = -stick.dy / m * k; }
+  if (stick.id !== null && m > 6) { const [far, bend] = FEEL[prefs.feel] || FEEL[1], k = Math.min(1, (m - 6) / far) ** bend; x = stick.dx / m * k; y = -stick.dy / m * k; }
   if ((prefs.ctl === 'direct') !== prefs.flip) y = -y;                                       // 直接操縦は操縦桿と同じで、手前に引くと機首上げ
-  return { x, y, quick: stick.id !== null ? 10 : 0, help: HANDS.help(), fire: !!down('f') || thumb.fire || HANDS.gun(), brake: !!down('b') || thumb.brake, look: !!down('v') || thumb.look, easy: !!down('e'), msl: once.msl > 0, flare: !!once.flare };
+  const T = GRIP.read();
+  return { x, y, quick: stick.id !== null ? 10 : 0, help: HANDS.help(), fire: !!down('f') || thumb.fire || HANDS.gun(), thr: T ? T.thr : undefined, brake: !!down('b') || thumb.brake || !!T?.brake, look: !!down('v') || thumb.look, easy: !!down('e'), msl: once.msl > 0, flare: !!once.flare };
 }
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; if (mode === 'review') return reviewKey(e); if (mode === 'drill') return drillKey(e); if (mode === 'demo') return demoKey(e); if (e.code === 'KeyM' && !e.repeat) return toggleSound();
@@ -35,14 +37,14 @@ const grab = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch {} e.
 pad.addEventListener('pointerdown', e => { if (stick.id !== null) return; stick.id = e.pointerId; stick.at = performance.now(); stick.far = 0; stick.x0 = e.clientX; stick.y0 = e.clientY; stick.dx = stick.dy = 0; grab(pad, e); place($('ring'), e.clientX, e.clientY); place($('knob'), e.clientX, e.clientY); });
 pad.addEventListener('pointermove', e => {
   if (e.pointerId !== stick.id) return;
-  let dx = e.clientX - stick.x0, dy = e.clientY - stick.y0; const m = Math.hypot(dx, dy), M = 50; stick.far = Math.max(stick.far, m);
+  let dx = e.clientX - stick.x0, dy = e.clientY - stick.y0; const m = Math.hypot(dx, dy), M = 6 + (FEEL[prefs.feel] || FEEL[1])[0]; stick.far = Math.max(stick.far, m);
   if (m > M) { stick.x0 += dx * (1 - M / m); stick.y0 += dy * (1 - M / m); dx *= M / m; dy *= M / m; place($('ring'), stick.x0, stick.y0); }
   stick.dx = dx; stick.dy = dy; place($('knob'), stick.x0 + dx, stick.y0 + dy);
 });
 const letGo = e => { if (e.pointerId !== stick.id) return; if (e.type === 'pointerup' && stick.far < 10 && performance.now() - stick.at < 260) HANDS.tap(e.clientX, e.clientY); stick.id = null; stick.dx = stick.dy = 0; $('ring').hidden = $('knob').hidden = true; };
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(t, letGo);
-const press = (id, on) => { if (id === 'flare' && on && !thumb.flare) askFlare(); thumb[id] = on; $(id).classList.toggle('hit', on); }, release = () => { for (const k in thumb) press(k, false); };
-for (const id of Object.keys(thumb)) { $(id).addEventListener('pointerdown', e => { grab($(id), e); press(id, true); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $(id).addEventListener(t, () => press(id, false)); }
+const press = (id, on) => { if (id === 'flare' && on && !thumb.flare) askFlare(); thumb[id] = on; $(id).classList.toggle('hit', on); }, release = () => { for (const k in thumb) press(k, false); GRIP.drop(); };
+for (const id of Object.keys(thumb)) if (id !== 'look') { $(id).addEventListener('pointerdown', e => { grab($(id), e); press(id, true); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $(id).addEventListener(t, () => press(id, false)); }
 /* 押すたびに1回だけ効くボタン */
 $('msl').addEventListener('pointerdown', e => { grab($('msl'), e); askMissile(); $('msl').classList.add('hit'); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('msl').addEventListener(t, () => $('msl').classList.remove('hit'));
 /* 機動の一覧。開いている間は時間をゆっくり進める */
@@ -57,6 +59,6 @@ $('tip').addEventListener('pointerdown', e => { e.preventDefault(); doMove($('ti
 /* 残りの数と、今撃ってよいかをボタンに出す */
 let armShown = '';
 function showArms(me) {
-  const A = me.msl, s = A ? [A.n, me.flares, A.on ? 1 + cue.ok : A.lock > 0 ? .5 : 0].join() : 'none'; if (s === armShown) return; armShown = s; $('pad').classList.toggle('bare', !A); if (!A) return;
-  $('mslN').textContent = A.n || '없음'; $('flareN').textContent = me.flares || '없음'; $('msl').className = !A.n ? 'out' : A.on ? ['lock', 'go', 'now'][cue.ok] : ''; $('flare').classList.toggle('out', !me.flares);
+  const A = me.msl, s = A ? [A.n, me.flares, A.on ? 1 + cue.ok : A.lock > 0 ? .5 : 0].join() : 'none'; if (s === armShown) return; armShown = s; if (!A) return;
+  $('mslN').textContent = A.n ? `×${A.n}` : '없음'; $('flareN').textContent = me.flares || '없음'; $('msl').className = !A.n ? 'out' : A.on ? ['lock', 'go', 'now'][cue.ok] : ''; $('flare').classList.toggle('out', !me.flares);
 }

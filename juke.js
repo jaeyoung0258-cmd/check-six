@@ -4,11 +4,13 @@
    w.rush がある時だけ働く。訓練と、前の版との照合(tools/base.js など)では付けないので、そちらの結果は1桁も変わらない
    構え   自分を撃とうとする相手は、撃つ前に少しのあいだ構える。自分を狙って撃てるのは一度に1機だけ(w.rush.atk)
    회피   ask(w) で頼む。撃たれる瞬間の .40 秒前から .25 秒後までなら完璧で、相手は勢い余って前へ飛び出す。外せば、ただの素早い横転
+   급선회 ボタンを使わなくても、撃たれる直前に急に引くか切り返せば、弾は外れる(strayed)。相手は、その前の1秒の動きが続くと見て待っているため
    반격   完璧に避けた後の4秒(w.rush.turn)。自分の弾が2倍効き、照準の補助も広い
    집중   たまったら dive(w)。自分の時計で4秒(実際には5秒)、相手と相手の弾だけが遅くなる(w.fk, o.tk は相手の時間の進みの割合。普段は 0)
    기세   続けて良い動きをするほど上がる 0〜100。D C B A S の段があり、連続出撃では点に掛かる。w.rush.keep は組をまたいで残る分
    演出役 連続出撃だけ(w.rush.dir)。8〜13秒ごとに1機を選び、画面に映らない所を通して真後ろへ送り込む
    決まり手 エースは1人に1つ、自分だけの攻め方を持つ(TRICK)。ほかの相手の攻撃と交互に使う
+   続けて見逃した数(w.rush.keep.skip)。完璧に避ければ 0 に戻る。見逃すほど次の1回が重くなる(w.rush.grow)ので、避けないままでは最初のエースを越えられない
    機体に付ける物: juke 自分の回避の途中  pup 決めた道筋を飛ばされている相手  daze 面食らっている秒数  past 撃った後に前へ抜けていく秒数  safe この時刻までは弾もミサイルも当たらない
    画面に知らせたいことは w.fx に { k: 'rush', what } として積む
    ================================================================== */
@@ -29,7 +31,20 @@ function glide(K, t) {
   return add(add(mul(p, 2 * z - 3 * y + 1), mul(m(i), z - 2 * y + x)), add(mul(q, 3 * y - 2 * z), mul(m(i + 1), z - y)));
 }
 
-const fresh = () => ({ mo: 0, rank: 0, peak: 0, top: 0, area: 0, T: 0, idle: 0, last: {}, fo: 0 });
+const fresh = () => ({ mo: 0, rank: 0, peak: 0, top: 0, area: 0, T: 0, idle: 0, last: {}, fo: 0, skip: 0 });
+/* 自分に向けた攻撃1回で受ける傷の上限 */
+const toll = w => { const X = w.rush; return ((X.firm || TOLL[X.era] * (X.toll || 1)) + (X.firm ? 16 : 9) * past(w)) * (1 + (X.grow || 0) * Math.min(4, X.keep.skip || 0)); };
+/* 避けなかった1回の傷を、決めた重さまで足す(w.rush.firm がある時、つまり触って遊ぶ時だけ)。弾の散り方しだいで痛かったり痛くなかったりすると、避ける意味が伝わらない。早すぎ・遅すぎでも押していれば半分 */
+const tried = w => w.t - (w.rush.tried ?? -9) < 1.5;
+/* この1秒で、1秒前の旋回のまま飛び続けた線から横へ何 m それたか。[この m で弾が半分外れる, 全部外れる] */
+const JINK = [15, 24];
+function strayed(me) {
+  const L = me.trace, i = Math.max(0, L.length - 121), q = L[i], T = (L.length - 1 - i) * STEP; if (!q || T < .5) return 0; const a = mul(sub(mul(q.u, q.n), mad(UP, q.f, -q.f[1])), G0), D = sub(me.pos, add(mad(q.pos, q.f, q.V * T), mul(a, T * T / 2))); return len(mad(D, q.f, -dot(D, q.f))) / (T * T);
+}
+function settle(w, A) {
+  const X = w.rush, me = w.me; if (!X.firm || !A.own || !me.alive || me.juke || w.over || w.cleared || A.jink > 1) return; const d = toll(w) * (A.soft || 1) * (tried(w) || A.jink ? .5 : 1) * .75 ** card(w, 'armor') - Math.max(0, A.hp - me.hp); if (d < 1) return; const h = me.p.hull.body, r = cross(me.nose, me.u);
+  me.hp -= d; me.hitBy = { by: A.o, how: 'gun', t: w.t }; if (me.hp <= 0) { me.hp = 0; me.why = 'blast'; } for (let i = 0; i < 3; i++) { const at = [lerp(h[0], h[1], .3 + .2 * i), h[2] + (w.rnd() - .5) * h[3], (w.rnd() - .5) * 2 * h[4]]; w.fx.push({ k: 'hit', pos: add(me.pos, add(mul(me.nose, at[0]), add(mul(me.u, at[1]), mul(r, at[2])))), on: me, by: A.o, he: 1.2, zone: 'body', at }); }
+}
 /* 戦いの始めに、画面(と tools/rush.js)が呼ぶ */
 function on(w, more) {
   const e = eraNo(w), first = w.run && !w.run.no; w.rush = { dir: !!w.run, era: e, next: w.t + (first ? 4.2 : 4.6), free: w.t + 2, wait: 0, atk: null, pass: null, turn: null, me: w.me, cool: 0, ask: 0, pop: 0, burn: 0, id: 0, eye: null, calm: false, keep: w.run ? w.run.rush || (w.run.rush = fresh()) : fresh(), fo: 0, foT: 1, fk: 1, hits: w.me.hits, hp: w.me.hp, ouch: 0, near: {}, grade: 'D', pair: null, last: 0, gl: -9, lure: 0, open: 0, stay: 0, cried: 0, n: { trick: {}, atk: 0, own: 0, great: 0, quick: 0, lost: 0, hurt: 0, hurtN: 0 }, ...more }; w.rush.keep.idle = 0; grade(w); { const L = w.them.filter(o => !o.net); if (first && L.length > 1) lurk(w, L[L.length - 1]); } return w.rush;
@@ -62,14 +77,14 @@ function press(w, dt) {
   if (A.st === 'call') { if (A.t > A.call) { A.st = 'wind'; A.t = 0; A.left = A.T; tell(w, A.kind === 'more' ? 'again' : 'wind', { o }); } return; }
   if (A.st === 'two') return salvo(w, A); if (A.st === 'turn') { if (o.pup.t >= o.pup.end) { swoop(w, A); tell(w, 'again', { o }); } return; }
   A.left -= dt; if (!A.own && w.t - A.seen > .3) return drop(w, 1);
-  if (A.st === 'wind' && A.left <= 0) { A.st = 'fire'; A.hp = o.tameHp = me.hp; if (A.soft) o.tameHp += (1 - A.soft) * TOLL[X.era] * (X.toll || 1); tell(w, 'fire', { o }); }      // soft: 続けて来る攻撃は、1回あたりの傷を軽くする
-  if (A.own) o.tame = w.t + 1.6; if (A.st === 'fire' && A.left < -(A.own ? A.burst : 1.1)) { X.was = { hp: A.hp, t: w.t + .8, own: A.own }; if (A.more > 0) { A.st = 'turn'; return; } finish(w); if (A.own && o.pup && o.pup.k === 'stalk') goBy(w, o); if (X.pair) relay(w, .10); }
+  if (A.st === 'wind' && A.left <= 0) { A.st = 'fire'; A.hp = o.tameHp = me.hp; if (A.soft) o.tameHp += (1 - A.soft) * toll(w); if (A.own && !me.juke) { const s = strayed(me); A.jink = s > JINK[1] ? 2 : s > JINK[0] ? 1 : 0; if (A.jink > 1) { X.n.slip = (X.n.slip || 0) + 1; me.safe = Math.max(me.safe || 0, w.t + A.burst + .35); } } tell(w, 'fire', { o }); }      // soft: 続けて来る攻撃は、1回あたりの傷を軽くする
+  if (A.own) o.tame = w.t + 1.6; if (A.st === 'fire' && A.left < -(A.own ? A.burst : 1.1)) { X.was = { hp: A.hp, t: w.t + .8, own: A.own }; settle(w, A); if (A.own && !me.juke && !tried(w) && !A.jink) X.keep.skip = (X.keep.skip || 0) + 1; if (A.jink > 1) tell(w, 'slip', { o }); if (A.more > 0) { A.st = 'turn'; return; } finish(w); if (A.own && o.pup && o.pup.k === 'stalk') goBy(w, o); if (X.pair) relay(w, .10); }
 }
 function finish(w) { const X = w.rush; X.atk = null; X.free = w.t + [3.6, 3.2, 2.8, 2.4, 2.1][X.era] * (X.pace || 1); X.next = Math.max(X.next, w.t + every(w)); X.wait = 0; }
 function drop(w, lost) { const X = w.rush, A = X.atk; X.atk = null; if (!A) return; if (A.o.pup) letFly(w, A.o); X.free = w.t + .9; if (lost) X.n.lost++; tell(w, 'gone', { o: A.o }); }
 /* 相手(人)が、自分に掛かった敵を撃ってくれた。攻撃は途切れ、敵はしばらくふらつく(duo.js から) */
 function foil(w, o) { const X = w.rush, A = X?.atk; if (!A || A.o !== o || A.st === 'fire' && A.left < -.35) return false; X.atk = null; if (o.pup) letFly(w, o); o.daze = Math.max(o.daze || 0, 2.4); X.free = w.t + 1.4; X.next = Math.max(X.next, w.t + every(w)); X.wait = 0; X.pair = null; return true; }
-const every = w => { const X = w.rush, L = w.them.filter(o => o.alive && !o.net), ace = L.some(o => o.ace); return Math.max(3.2, EVERY[X.era] - .5 * past(w)) * (X.pace || 1) * (.85 + .3 * w.rnd()) * (ace ? .8 : w.net ? .85 : L.length < 2 ? 1.35 : 1) * (w.me.hp < 35 ? 1.25 : 1); };
+const every = w => { const X = w.rush, L = w.them.filter(o => o.alive && !o.net), ace = L.some(o => o.ace); return Math.max(3.0, EVERY[X.era] - .6 * past(w)) * (X.pace || 1) * (.85 + .3 * w.rnd()) * (ace ? .8 : w.net ? .85 : L.length < 2 ? 1.35 : 1) * (w.me.hp < 35 ? 1.25 : 1); };
 
 /* 自分を撃とうとしている相手を、撃つ前に構えさせる(ai.js の foePilot から)。返り値が true の間だけ撃つ */
 function wind(w, o, t, s, aim, dt) {
@@ -220,12 +235,12 @@ function answer(w) {
 function tuckOf(w, k, f) { const me = w.me, u = roof(me, f), r = cross(f, u), phi = Math.atan2(dot(me.u, r), dot(me.u, u)); if (me.move) endMove(w, me, me.move.on || w.foe, 'hand'); me.hold = 0; me.stall = 0; me.save = 0; douse(w); return me.juke = { k, id: ++w.rush.id, t: 0, now: w.now, C: me.pos, f, u, r, V: me.V, V0: me.V, phi, size: clamp(me.p.len / 11, .85, 1.7) }; }
 /* ただの横転。横へずれながら1回転する */
 function quick(w, A, gun) {
-  const X = w.rush, me = w.me, tr = me.trace[Math.max(0, me.trace.length - 13)], J = tuckOf(w, 'quick', me.f), z = A ? dot(sub(A.o.pos, me.pos), J.r) : 0; X.n.quick++; J.T = .66; J.s = Math.abs(me.sx) > .25 ? Math.sign(me.sx) : Math.abs(z) > 30 ? -Math.sign(z) : w.rnd() < .5 ? -1 : 1; J.V1 = Math.max(me.V * .90, me.Vs * 1.3); J.w = tr ? mul(sub(me.f, tr.f), 1 / (12 * STEP)) : [0, 0, 0]; me.safe = w.t + J.T * .95; me.sure = 0; X.cool = 1.2; if (w.net && !w.net.duo) DUEL.shield(w, J.T * .95, 0);
+  const X = w.rush, me = w.me, tr = me.trace[Math.max(0, me.trace.length - 13)], J = tuckOf(w, 'quick', me.f), z = A ? dot(sub(A.o.pos, me.pos), J.r) : 0; X.n.quick++; J.T = .66; J.s = Math.abs(me.sx) > .25 ? Math.sign(me.sx) : Math.abs(z) > 30 ? -Math.sign(z) : w.rnd() < .5 ? -1 : 1; J.V1 = Math.max(me.V * .90, me.Vs * 1.3); J.w = tr ? mul(sub(me.f, tr.f), 1 / (12 * STEP)) : [0, 0, 0]; me.safe = w.t + J.T * .95; me.sure = 0; X.cool = 1.2; X.tried = w.t; if (w.net && !w.net.duo) DUEL.shield(w, J.T * .95, 0);
   tell(w, 'quick', { o: A?.o, late: A && A.st !== 'come' ? gun < -LATE : null });      // late: 遅すぎた true、早すぎた false、狙われていなかった null
 }
 /* 完璧な回避。gun: 撃ってきた相手、msl: 飛んできたミサイル */
 function great(w, o, m) {
-  const X = w.rush, me = w.me, S = sub((m || o).pos, me.pos), r = len(S) || 1, d = mul(S, 1 / r), head = !m && dot(d, me.f) > .45, h0 = Math.abs(me.f[1]) > .985 ? horiz(mul(me.u, -Math.sign(me.f[1]))) : horiz(me.f), sy = clamp(Math.max(me.f[1], clearAhead(me, head ? mul(h0, -1) : h0)), me.pos[1] - me.ground < 320 ? .02 : -.34, .42), f = add(mul(h0, Math.sqrt(1 - sy * sy)), [0, sy, 0]), J = tuckOf(w, 'great', f), k = m ? 1 : room(me, o), slow = X.calm ? 2.1 : 1; X.n.great++; feat(w, 'great'); me.hp = Math.min(100, me.hp + 5 * card(w, 'breath')); if (me.msl && card(w, 'spare') && me.msl.n < LOADOUT[me.type].n + 2 * card(w, 'msl') + 2) me.msl.n++; X.cool = .7 * slow; X.ask = 0;
+  const X = w.rush, me = w.me, S = sub((m || o).pos, me.pos), r = len(S) || 1, d = mul(S, 1 / r), head = !m && dot(d, me.f) > .45, h0 = Math.abs(me.f[1]) > .985 ? horiz(mul(me.u, -Math.sign(me.f[1]))) : horiz(me.f), sy = clamp(Math.max(me.f[1], clearAhead(me, head ? mul(h0, -1) : h0)), me.pos[1] - me.ground < 320 ? .02 : -.34, .42), f = add(mul(h0, Math.sqrt(1 - sy * sy)), [0, sy, 0]), J = tuckOf(w, 'great', f), k = m ? 1 : room(me, o), slow = X.calm ? 2.1 : 1; X.n.great++; X.keep.skip = 0; feat(w, 'great'); me.hp = Math.min(100, me.hp + 5 * card(w, 'breath')); if (me.msl && card(w, 'spare') && me.msl.n < LOADOUT[me.type].n + 2 * card(w, 'msl') + 2) me.msl.n++; X.cool = .7 * slow; X.ask = 0;
   J.slow = slow; J.o = o; J.m = m; J.how = m ? 'msl' : head ? 'flip' : 'over'; J.s = Math.abs(J.phi) > .30 ? -Math.sign(J.phi) : Math.abs(me.sx) > .25 ? Math.sign(me.sx) : w.rnd() < .5 ? -1 : 1; J.V1 = Math.max(me.V * (m && m.pair === 1 || w.t - X.gl < 3 ? .90 : .70), me.Vs * 1.42); X.gl = w.t; J.a = mul(d, -1); me.safe = w.t + 1.5; me.sure = 1; if (head) J.f1 = norm([-f[0], .02, -f[2]]);
   const A = X.atk, K = A && A.kind; if (m) { if (m.pair) { me.safe = w.t + .5 * slow; X.cool = .46 * slow; if (m.pair > 1) A && (A.beat = 1); } X.pop = 3; m.tgt = null; m.why = 'flare'; m.dud = 1; const c = J.a, side = mul(J.r, J.s * 5); m.pup = { t: 0, slow, id: J.id, G: { C: J.C, V: J.V, f: J.f }, K: [[0, S], [.10, add(mul(c, -Math.min(r * .4, 110)), mul(J.u, 5))], [.17, add(add(mul(c, -34), mul(J.u, 7)), side)], [PLAN.pass, add(mul(J.u, 7), side)], [PLAN.cut, add(add(mul(c, 52), mul(J.u, 8)), side)], [.7, mul(c, 520)]] }; }
   else {
@@ -265,7 +280,7 @@ function whip(w, m, dt) {
 /* ---------- 반격 ---------- */
 function endTurn(w) { const X = w.rush, T = X.turn; const got = !T.o.alive && T.o.hitBy?.by === w.me; X.turn = null; w.me.edge = 1; if (got) T.o.struck = 1; tell(w, 'end', { o: T.o, got }); }
 /* 弾の効き目の倍率(sim.js の wound から) */
-function bite(w, by, o) { const X = w.rush; return by === w.me ? (X.turn ? 2 + .6 * card(w, 'fury') : o.lull || X.fo > 0 ? 1 : X.base || 1) * (X.fo > 0 ? 1.5 : 1) : o === w.me && by.tame > w.t ? (X.toll > 1 ? .8 : .5) * clamp(1 - (by.tameHp - o.hp) / Math.min(110, TOLL[X.era] * (X.toll || 1) + 9 * past(w)), .05, 1) : 1; }      // 演出役が送り込んだ相手は、よく当たる所から撃つ。1回の攻撃で受ける傷に限りを設ける
+function bite(w, by, o) { const X = w.rush; return by === w.me ? (X.turn ? 2 + .6 * card(w, 'fury') : o.lull || X.fo > 0 ? 1 : X.base || 1) * (X.fo > 0 ? 1.5 : 1) : o === w.me && by.tame > w.t ? (X.toll > 1 ? .8 : .5) * clamp(1 - (by.tameHp - o.hp) / Math.min(110, toll(w)), .05, 1) : 1; }      // 演出役が送り込んだ相手は、よく当たる所から撃つ。1回の攻撃で受ける傷に限りを設ける
 /* ---------- 기세と집중 ---------- */
 /* 良い動きを数える。同じ動きが15秒以内に続いたら、기세は半分しか上がらない(당기는 弾の1発ずつと、点のおまけは別) */
 function feat(w, id, n = 1) {
@@ -291,5 +306,5 @@ function dive(w) { const X = w && w.rush; if (!X || X.fo > 0 || X.keep.fo < 100 
 /* 今押せば完璧になるか */
 const ripe = w => { const X = w.rush, A = X && X.atk; return !!(A && (A.st === 'wind' || A.st === 'fire') && A.left <= early(w) && A.left >= -LATE && !w.me.juke && !(X.cool > 0)); };
 
-return { foil, place, glide, feat, dive, RANK, TIMES, STEPS, ripe, early, LATE, PLAN, TURN, on, step, wind, busy, mind, move, whip, ask, bite, unseen };
+return { strayed, foil, place, glide, feat, dive, RANK, TIMES, STEPS, ripe, early, LATE, PLAN, TURN, on, step, wind, busy, mind, move, whip, ask, bite, unseen };
 })();

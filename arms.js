@@ -161,7 +161,7 @@ function showDuo() { const b = $('duo'); b.hidden = !(duo && mode === 'fight'); 
 const STUCK = { mate: '함께할 요기가 없습니다', speed: '속도가 모자랍니다', height: '높이가 모자랍니다', target: '적이 앞에 있을 때 쓰는 기동입니다', stall: '지금은 할 수 없습니다' };
 function doMove(id) {
   if (!fight || fight.over || mode !== 'fight' || !fight.me.alive || shadowOn()) return; const { me } = fight, foe = id === 'hiyo' || id === 'loyo' ? fight.foe : rival(), M = MOVE[id]; if (paused) pause(false); if (me.move && me.move.id === id) { endMove(fight, me, foe, 'hand'); return say(`${M.name} 중단`, INK, 1.2); }
-  const k = keys(), r = startMove(fight, me, foe, id, k); if (r.ok) { note = null; hint.id = ''; hint.jobs = null; shot(1500, .05, .5); if (M.pair) { Object.assign(r.m.ev, { on: fight.pair.e, mate: fight.pair.b }); duo = duoWas = ''; duoT = 1.5; showDuo(); tellFeed(`나: ${M.name}!`, INK, 2.6); voice('me', id, { pri: 2, ttl: 1.2 }); } setBand(bandHome()); return showHint(); }
+  const k = keys(), r = startMove(fight, me, foe, id, k); if (r.ok) { if (touch && RUNLOG.moves < 3) { RUNLOG.moves++; saveRun(); r.m.tell = 1; } note = null; hint.id = ''; hint.jobs = null; shot(1500, .05, .5); if (M.pair) { Object.assign(r.m.ev, { on: fight.pair.e, mate: fight.pair.b }); duo = duoWas = ''; duoT = 1.5; showDuo(); tellFeed(`나: ${M.name}!`, INK, 2.6); voice('me', id, { pri: 2, ttl: 1.2 }); } setBand(bandHome()); return showHint(); }
   say(`${M.name}: ${STUCK[r.no]}${r.no === 'speed' && r.need ? ` (${U.spd(r.need, me.pos[1])} 이상)` : r.no === 'height' ? ` (지면 위 ${U.alt(Math.ceil(r.need / 100) * 100)} 이상)` : ''}`, GOLD, 2.6);
 }
 /* 画面下の一覧。合う機動を光らせ、実行中は段階を出す */
@@ -174,4 +174,4 @@ function drawMoves(me) {
     const c = on || tip ? '#000000' : '#fff'; if (wide) { const s = `${i + 1} `, a = 14.5; g.font = `700 ${a}px ${NUM}`; const w1 = g.measureText(s).width; g.font = `600 ${a}px ${KR}`; const w2 = g.measureText(m.short).width, l = x - (w1 + w2) / 2; text(s, l, y, a, { a: 'left', c, h: 0 }); text(m.short, l + w1, y, a, { a: 'left', c, f: KR, w: 600, h: 0 }); } else text(i + 1, x, y, 14, { c, h: 0 }); });
   const tip = hint.id && hint.since > .2 ? MOVE[hint.id] : null; if (tip && !M && !fight.drill?.wait) plate(`${hint.kase ? DRILL[hint.kase].name + ': ' : ''}${two ? '' : tip.key + ' '}${tip.name}`, W / 2, y - 38, wide ? 17 : 15, { c: GOLD });
 }
-const moveNow = me => me.move?.pair ? `${MOVE[me.move.id].name}: ${stepOf(me.move.id, me.move.st, me.move.role)}` : me.move ? `${MOVE[me.move.id].name}: ${MOVE[me.move.id].steps[Math.min(me.move.st, MOVE[me.move.id].steps.length - 1)]}` : '';
+const moveNow = me => me.move?.tell && me.move.t < 2.4 ? `${MOVE[me.move.id].name}: 손을 떼고 기다리세요. 밀면 멈춥니다` : me.move?.pair ? `${MOVE[me.move.id].name}: ${stepOf(me.move.id, me.move.st, me.move.role)}` : me.move ? `${MOVE[me.move.id].name}: ${MOVE[me.move.id].steps[Math.min(me.move.st, MOVE[me.move.id].steps.length - 1)]}` : '';
