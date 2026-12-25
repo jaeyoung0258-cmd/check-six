@@ -4,6 +4,7 @@
    決まりごとは juke.js。ここは w.rush を読んで見せるだけで、押された時に JUKE.ask() を呼ぶ
    ================================================================== */
 const RUSH = (() => {
+const dive_ = w => faceoff(w) ? '급가속' : '슬로우';      // 집중(juke.js の dive)の、画面での呼び名。人どうしの戦いでは自分が速くなるので別の名にする
 const S = { cut: null, word: null, hold: null, ring: null, gone: null, still: 0, fo: 0, beat: 0, jump: null, why: null, was: '', tone: null, tell: 0, slow: 1, tune: {} };
 const P = JUKE.PLAN, THEIRS = () => RED;
 
@@ -13,7 +14,7 @@ const P = JUKE.PLAN, THEIRS = () => RED;
   b.addEventListener('pointerdown', e => { grab(b, e); b.classList.add('hit'); push(); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => b.classList.remove('hit')); }
 /* 집중。たまった分だけ、輪の上を弧が回る。満ちたら黄色く光る */
 {
-  const b = document.createElement('button'); b.id = 'focus'; b.textContent = '집중'; $('pad').insertBefore(b, $('msl')); PADS.push('focus'); b.addEventListener('pointerdown', e => { e.preventDefault(); sink(); }); }
+  const b = document.createElement('button'); b.id = 'focus'; b.textContent = '슬로우'; $('pad').insertBefore(b, $('msl')); PADS.push('focus'); b.addEventListener('pointerdown', e => { e.preventDefault(); sink(); }); }
 addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || mode !== 'fight' || paused || RU.pick || !fight?.rush) return; if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'KeyE' && !mates().length) { if (sink()) { e.preventDefault(); e.stopImmediatePropagation(); } } }, true);
 function sink() { return mode === 'fight' && !paused && !RU.pick && !(KC.on && KC.K.full) && JUKE.dive(fight); }
 /* Shift と G。input.js の G(フレア)より先に受け取る */
@@ -26,7 +27,7 @@ function button(w) {
 
 /* ---------- 始まりと終わり ---------- */
 function begin(w) {
-  document.body.classList.remove('rushcut'); S.cut = S.word = S.hold = S.ring = S.gone = null; S.was = ''; S.still = 0; S.jump = S.why = null; hush(); const ok = !w.drill && w.duty?.kind !== 'shadow'; document.body.classList.toggle('rushing', ok); if (ok) { JUKE.on(w, faceoff(w) ? { calm: !w.net.film } : { calm: calm.matches, ...HANDS.rules() }); ambush(w); }
+  document.body.classList.remove('rushcut'); S.cut = S.word = S.hold = S.ring = S.gone = null; S.was = ''; S.still = 0; S.jump = S.why = null; hush(); const ok = !w.drill && w.duty?.kind !== 'shadow'; document.body.classList.toggle('rushing', ok); $('focus').textContent = dive_(w); if (ok) { JUKE.on(w, faceoff(w) ? { calm: !w.net.film } : { calm: calm.matches, ...HANDS.rules() }); ambush(w); }
 }
 const first = () => !RUNLOG.juke, learned = () => { RUNLOG.juke = 1; saveRun(); };
 RUNLOG.juke = RUNLOG.dive = 0; try { const d = JSON.parse(localStorage.getItem('dogfight-run') || '{}'); if (d.juke) RUNLOG.juke = 1; if (d.dive) RUNLOG.dive = 1; } catch {}
@@ -45,7 +46,7 @@ function frame(dt) {
   { const A = X.atk, on = A && A.st !== 'come' || S.gone || X.turn && X.turn.left > X.turn.T - .3 ? 1 : 0; S.still += clamp(on - S.still, -dt * 1.6, dt * 3.5); }      // 狙われている間は、相手の方へ振ったり寄ったりせず、自分の機体を真ん中に置く
   S.fo = clamp(S.fo + (X.fo > 0 ? dt / .20 : -dt / .5), 0, 1); { const on = X.keep.fo >= 100 && !(X.fo > 0) && w.me.alive && !w.over && !w.cleared && !w.rt?.hush; if (on !== S.primed) { S.primed = on; document.body.classList.toggle('primed', on); } } if (X.fo > 0 && (S.beat -= dt) <= 0) { S.beat = .92; thump(); } if (S.jump && !S.jump.t && ((S.jump.w += dt) < .06 || RU.pops.some(p => p.big && p.t < POP - .3))) ; else if (S.jump) { const a = S.jump.t; S.jump.t += dt; if (a <= 0 && S.jump.t > 0) { stinger('rank', .5); try { navigator.vibrate?.(18); } catch {} } if (S.jump.t > .62) S.jump = null; } if (touch) { const k = Math.round(X.keep.fo); if (k !== S.fill) { S.fill = k; $('focus').style.setProperty('--k', k); } } if (S.why && (S.why.t += dt) > 1.1) S.why = null;
   if (S.word && (S.word.t += dt) > S.word.life) S.word = null; if (S.gone && (S.gone.t += dt) > .35) S.gone = null; const A = X.atk, live = A && (A.st === 'wind' || A.st === 'fire') && w.me.alive && !w.over;
-  if (live && !S.hold && A.st === 'wind' && A.left <= .17 && first() && !faceoff(w) && !w.me.juke && !(X.cool > 0) && !S.taught) { S.hold = { t: 0 }; S.taught = 1; }
+  if (live && !S.hold && A.st === 'wind' && A.left <= .17 && (first() && !S.taught || w.run && RUNLOG.runs < 3 && X.keep.skip >= 2 && !S.again) && !faceoff(w) && !w.me.juke && !(X.cool > 0)) { S.hold = { t: 0 }; if (S.taught || !first()) S.again = 1; S.taught = 1; }
   if (A || X.turn || S.cut || inbound(w, w.me)) { if (hint.id) setHint(''); hint.t = .4; hint.jobs = null; }      // 狙われている間と反撃の間は、機動の勧めを出さない
   sing(live && !S.hold ? 1 - clamp(A.left / A.T, 0, 1) : -1, dt); if (touch) button(w); if (S.tell > 0 && (S.tell -= dt) <= 0) S.tell = 0;
 }
@@ -70,8 +71,8 @@ function event(e) {
   if (e.what === 'slip') { word('빗나갔습니다', INK, .9, 0); shot(1200, .14, .5); return; }
   if (e.what === 'near') { S.why = { s: '간발의 차', t: 0 }; shot(1200, .10, .4); return; }
   if (e.what === 'rank') { if (e.up) S.jump = { t: 0, w: 0 }; return; }      // 大きな字が出ている間は待ち、それが抜けてから跳ねる
-  if (e.what === 'full') { shot(1900, .18, .5); shot(2500, .26, .4); return say(`집중이 찼습니다. ${touch ? '' : 'Enter를 '}누르면 ${faceoff(w) ? '내 기체가 빨라집니다' : '적이 느려집니다'}`, GOLD, RUNLOG.dive ? 1.6 : 3.4); }
-  if (e.what === 'dive') { word('집중', '#fff', .75, 1); stinger('slow', .7); S.beat = .5; bus.duck = 1; RUNLOG.dive = 1; note = null; try { navigator.vibrate?.([20, 30, 60]); } catch {} return; }
+  if (e.what === 'full') { shot(1900, .18, .5); shot(2500, .26, .4); return say(`${dive_(w)}${faceoff(w) ? '이' : '가'} 찼습니다. ${touch ? '' : 'Enter를 '}누르면 ${faceoff(w) ? '내 기체가 빨라집니다' : '적이 느려집니다'}`, GOLD, RUNLOG.dive ? 1.6 : 3.4); }
+  if (e.what === 'dive') { word(dive_(w), '#fff', .75, 1); stinger('slow', .7); S.beat = .5; bus.duck = 1; RUNLOG.dive = 1; note = null; try { navigator.vibrate?.([20, 30, 60]); } catch {} return; }
   if (e.what === 'rise') { stinger('back', .5); return; }
   if (e.what === 'end') { S.after = 0; if (e.got) word('반격 성공', GOLD, 1.1, 1); return; }
 }
@@ -132,7 +133,7 @@ function ring(w, X) {
   if (live || msl) { g.fillStyle = hot ? 'rgba(255,200,58,.20)' : 'rgba(242,255,244,.06)'; g.beginPath(); g.arc(p.x, p.y, zone, 0, 7); g.arc(p.x, p.y, r1, 7, 0, true); g.fill(); arcAt(p.x, p.y, r1, 0, 6.3, 3.2, shade); arcAt(p.x, p.y, r1, 0, 6.3, 1.3, INK); arcAt(p.x, p.y, zone, 0, 6.3, 1, 'rgba(242,255,244,.5)'); }
   const wide = hot ? 5 : 3, turn = calm.matches ? 0 : k * .9; for (const [w2, c] of [[wide + 4, shade], [wide, col]]) for (let i = 0; i < 4; i++) { const m = PI / 4 + i * PI / 2 + turn, h = .60; arcAt(p.x, p.y, r, m - h, m + h, w2, c); }
   for (let i = 0; i < 4; i++) { const m = PI / 4 + i * PI / 2 + turn, x = p.x + Math.cos(m) * (r - wide / 2), y = p.y + Math.sin(m) * (r - wide / 2); g.save(); g.translate(x, y); g.rotate(m); g.fillStyle = col; g.beginPath(); g.moveTo(1, -5); g.lineTo(-8, 0); g.lineTo(1, 5); g.closePath(); g.fill(); g.restore(); }
-  if (live && !pit) { const s = spot(vis(A.o).pos), a = s.on && s.x > 0 && s.x < W && s.y > 0 && s.y < H ? Math.atan2(s.y - p.y, s.x - p.x) : Math.atan2(-s.vy, s.vx), R = r1 + span_ + 16; g.save(); g.translate(p.x + Math.cos(a) * R, p.y + Math.sin(a) * R); g.rotate(a + PI); g.fillStyle = THEIRS(); g.strokeStyle = shade; g.lineWidth = 3; g.beginPath(); g.moveTo(13, 0); g.lineTo(-8, -12); g.lineTo(-3, 0); g.lineTo(-8, 12); g.closePath(); g.stroke(); g.fill(); g.restore(); }
+  if (live && !pit && !S.hold) { const s = spot(vis(A.o).pos), a = s.on && s.x > 0 && s.x < W && s.y > 0 && s.y < H ? Math.atan2(s.y - p.y, s.x - p.x) : Math.atan2(-s.vy, s.vx), R = r1 + span_ + 16; g.save(); g.translate(p.x + Math.cos(a) * R, p.y + Math.sin(a) * R); g.rotate(a + PI); g.fillStyle = THEIRS(); g.strokeStyle = shade; g.lineWidth = 3; g.beginPath(); g.moveTo(13, 0); g.lineTo(-8, -12); g.lineTo(-3, 0); g.lineTo(-8, 12); g.closePath(); g.stroke(); g.fill(); g.restore(); }
   g.globalAlpha = 1;
 }
 function drawWord() {
@@ -150,11 +151,11 @@ const TONE = ['#c9d6cc', '#f2fff4', '#7cc4ff', GOLD, '#ff6a4c'];
 function moodBoard(w, X) {
   if (faceoff(w)) return netMood(X); if (PIP.P.o || view.open > .5 || slimW() && w.duty && !w.run && note && w.t < 9) return; const K = X.keep, slim = slimW(), low = H < 480, r = K.rank, x1 = W - (slim ? 14 : low ? 118 : 26), y = low ? 30 : slim ? 60 : 78, bw = slim || low ? 62 : 92, lo = r ? JUKE.STEPS[r - 1] : 0, hi = r < 4 ? JUKE.STEPS[r] : 100, k = clamp((K.mo - lo) / (hi - lo), 0, 1), J = S.jump, u = J ? J.t : 9, q = calm.matches || !J || u <= 0 ? 1 : 1 + .8 * (u < .10 ? u / .10 : 1 - smooth((u - .30) / .30)), z = slim || low ? 21 : 27, full = S.primed;
   text(JUKE.RANK[r], x1, y, z * q, { a: 'right', b: 1, c: TONE[r] }); if (w.run && r && q < 1.2) text(`×${JUKE.TIMES[r]}`, x1 - z - 2, y + .5, z * .72, { a: 'right' }); const y1 = y + z * .5 + 5; board_(x1 - bw - 1, x1 + 1, y1, 4.5, DIM); if (k > .02) board_(x1 - bw * k, x1, y1, 2.5, TONE[r]);
-  if (!touch) { const y2 = y1 + 16; text('집중', x1 - bw - 8, y2, 12, { a: 'right', f: KR, c: full ? GOLD : INK }); board_(x1 - bw - 1, x1 + 1, y2, 4.5, DIM); if (K.fo > 1) board_(x1 - bw * K.fo / 100, x1, y2, 2.5, X.fo > 0 ? '#fff' : full ? GOLD : '#58c8ff'); if (full) plate('Enter 집중', x1, y2 + 22, 15, { a: 'right', c: GOLD }); }
+  if (!touch) { const y2 = y1 + 16; text('슬로우', x1 - bw - 8, y2, 12, { a: 'right', f: KR, c: full ? GOLD : INK }); board_(x1 - bw - 1, x1 + 1, y2, 4.5, DIM); if (K.fo > 1) board_(x1 - bw * K.fo / 100, x1, y2, 2.5, X.fo > 0 ? '#fff' : full ? GOLD : '#58c8ff'); if (full) plate('Enter 슬로우', x1, y2 + 22, 15, { a: 'right', c: GOLD }); }
   if (S.why) { g.globalAlpha = clamp((1.1 - S.why.t) / .3, 0, 1); text(S.why.s, x1, y1 + (touch ? 16 : 34), 12, { a: 'right', f: KR }); g.globalAlpha = 1; }
 }
 /* 人どうしの戦いでは、기세は出さず、집중のたまり具合だけを出す(触る時はボタンの中にある) */
-function netMood(X) { if (touch) return; const K = X.keep, low = H < 480, x1 = W - (low ? 178 : 26), y = low ? 30 : 92, bw = 150, full = S.primed; board_(x1 - bw - 1, x1 + 1, y, 4.5, DIM); if (K.fo > 1) board_(x1 - bw * K.fo / 100, x1, y, 2.5, X.fo > 0 ? '#fff' : full ? GOLD : '#58c8ff'); text('집중', x1 - bw - 8, y, 13, { a: 'right', f: KR, c: full ? GOLD : INK }); if (full) plate('Enter 집중', x1, y + 22, 15, { a: 'right', c: GOLD }); }
+function netMood(X) { if (touch) return; const K = X.keep, low = H < 480, x1 = W - (low ? 178 : 26), y = low ? 30 : 92, bw = 150, full = S.primed; board_(x1 - bw - 1, x1 + 1, y, 4.5, DIM); if (K.fo > 1) board_(x1 - bw * K.fo / 100, x1, y, 2.5, X.fo > 0 ? '#fff' : full ? GOLD : '#58c8ff'); text('급가속', x1 - bw - 8, y, 13, { a: 'right', f: KR, c: full ? GOLD : INK }); if (full) plate('Enter 급가속', x1, y + 22, 15, { a: 'right', c: GOLD }); }
 /* 初めて狙われた時。時間を止めて、押す物を教える */
 function teach() {
   const slim = slimW(), y = H > W ? H * .20 : H < 480 ? H * .20 : H * .24, k = smooth(S.hold.t / .2); g.fillStyle = `rgba(4,16,52,${.46 * k})`; g.fillRect(0, 0, W, H);

@@ -33,7 +33,7 @@ function glide(K, t) {
 
 const fresh = () => ({ mo: 0, rank: 0, peak: 0, top: 0, area: 0, T: 0, idle: 0, last: {}, fo: 0, skip: 0 });
 /* 自分に向けた攻撃1回で受ける傷の上限 */
-const toll = w => { const X = w.rush; return ((X.firm || TOLL[X.era] * (X.toll || 1)) + (X.firm ? 16 : 9) * past(w)) * (1 + (X.grow || 0) * Math.min(4, X.keep.skip || 0)); };
+const toll = w => { const X = w.rush; return ((X.firm || TOLL[X.era] * (X.toll || 1)) + (X.firm ? 16 : 9) * past(w)) * (w.run?.twist === 'thin' ? 1.4 : 1) * (1 + (X.grow || 0) * Math.min(4, X.keep.skip || 0)); };
 /* 避けなかった1回の傷を、決めた重さまで足す(w.rush.firm がある時、つまり触って遊ぶ時だけ)。弾の散り方しだいで痛かったり痛くなかったりすると、避ける意味が伝わらない。早すぎ・遅すぎでも押していれば半分 */
 const tried = w => w.t - (w.rush.tried ?? -9) < 1.5;
 /* この1秒で、1秒前の旋回のまま飛び続けた線から横へ何 m それたか。[この m で弾が半分外れる, 全部外れる] */
@@ -93,7 +93,7 @@ function wind(w, o, t, s, aim, dt) {
   A.seen = w.t; if (A.st === 'wind') { A.slip = s.off > .60 || s.r > 1200 ? A.slip + dt : Math.max(0, A.slip - dt); if (A.slip > .30) drop(w, 1); return false; }      // 構えている間は、少しくらいずれても狙い続ける
   return aim || A.left > -.40;
 }
-const windOf = (w, o) => Math.max(.38, WIND[w.rush.era] - .045 * past(w)) * (o.ace ? .82 : o.skill === 'vet' ? .9 : 1);
+const windOf = (w, o) => Math.max(.38, WIND[w.rush.era] - .045 * past(w)) * (w.run?.twist === 'tight' ? .8 : 1) * (o.ace ? .82 : o.skill === 'vet' ? .9 : 1);
 /* 自分が誰かに狙われている間は、ほかの相手はミサイルを撃たない */
 const busy = w => !!(w.rush.atk || w.rush.turn || w.me.juke || w.me.safe > w.t);
 

@@ -75,9 +75,9 @@ function drawGauges(me, foe) {                // 左=速度、右=高度。そ�
     tape(1, h * hi, (kt ? 1000 : 300) / (th * .52), kt ? 200 : 50, kt ? 1000 : 200, q => (q / 1000).toFixed(1), hNow.toLocaleString('en-US'), { c: room < 500 ? '#ff9aa5' : null, band: [[-9e4, Math.max(0, me.ground) * hi, 'rgba(255,74,82,.9)']], lead: clamp(me.f[1] * me.V * 5 * hi, -9e3, 9e3), bug: foe.alive ? [foe.pos[1] * hi, RED] : null });
   } else { text(vNow, CX - x + 6, CY, z * 1.3, { a: 'left', b: 1, c: slow ? GOLD : INK }); text(hNow.toLocaleString('en-US'), CX + x - 6, CY, z * 1.3, { a: 'right', b: 1, c: room < 500 ? '#ff9aa5' : INK }); }
   const top = bare ? CY - 16 : CY - th - 13, low = bare ? CY + 20 : CY + th + 15, L = { a: 'left' }, R = { a: 'right' }, xa = slim ? 12 : xl - 40, xb = slim ? W - 12 : xr + 40;
-  text(U.name().toUpperCase(), xa, top, z * .8, L); text(kt ? 'FT' : 'M', xb, top, z * .8, R);
+  text(U.name().toUpperCase(), xa, top, z * .8, L); const agl = room < (kt ? 1219 : 1200) ? `R ${U.high(room).toLocaleString('en-US')}` : '', warn = room < 500; if (slim && agl) text(agl, xb, top, z * .92, { ...R, b: warn, c: warn ? '#ff9aa5' : INK }); else text(kt ? 'FT' : 'M', xb, top, z * .8, R);
   text(`G ${me.n.toFixed(1)}`, xa, low, z, { ...L, b: me.n > me.p.tol, c: me.n > me.p.tol ? GOLD : INK }); text(`M ${me.M.toFixed(2).replace(/^0/, '')}`, xa, low + gap, z, L); text(`PS ${me.ps > 0 ? '+' : '−'}${Math.min(999, Math.abs(Math.round(me.ps)))}`, xa, low + gap * 2, z, { ...L, c: me.ps < -8 ? '#ffb3bb' : INK });
-  if (room < (kt ? 1219 : 1200)) text(`R ${U.high(room).toLocaleString('en-US')}`, xb, low, z, { ...R, b: room < 500, c: room < 500 ? '#ff9aa5' : INK });
+  if (!slim && agl) text(agl, xb, low, z, { ...R, b: warn, c: warn ? '#ff9aa5' : INK });
   if (GRIP.showing && !touch) text(`THR ${GRIP.word(GRIP.p)}`, xa, low + gap * 3, z, L); if (!touch) { const y = low + (room < 1200 ? gap : 0), out = me.ammo < me.p.ammo * .2; text(`GUN ${me.ammo}`, xb, y, z, { ...R, c: out ? '#ff9aa5' : INK }); if (me.msl) { text(`${me.msl.K.name} ×${me.msl.n}`, xb, y + gap, z, { ...R, c: me.msl.n ? INK : '#c9d6cc' }); text(`FLR ${me.flares}`, xb, y + gap * 2, z, { ...R, c: me.flares > 5 ? INK : '#ff9aa5' }); } }
 }
 /* 相手がこちらを狙っている方向 */

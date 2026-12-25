@@ -3,12 +3,12 @@
    連続出撃の画面。始まりの幕、敵の現れる知らせ、点の表示、エースの名札、強化を選ぶ札、終わりの結果
    決まりごとと数値は run.js
    ================================================================== */
-const RU = { R: null, busy: false, pick: null, wait: 0, pops: [], big: null, sense: 0, at: 0, yaw: 0, shown: 0 }, RUNLOG = { best: 0, no: 0, era: 0, kills: 0, runs: 0, aces: [], rides: {}, moves: 0 };
+const RU = { R: null, busy: false, pick: null, wait: 0, pops: [], big: null, sense: 0, at: 0, yaw: 0, shown: 0 }, RUNLOG = { best: 0, no: 0, era: 0, kills: 0, runs: 0, aces: [], rides: {}, moves: 0, learn: {} };
 try { const d = JSON.parse(localStorage.getItem('dogfight-run') || '{}'); for (const k in RUNLOG) if (typeof d[k] === typeof RUNLOG[k] && Array.isArray(d[k]) === Array.isArray(RUNLOG[k])) RUNLOG[k] = d[k]; } catch {}
 /* 途中の記録。組が始まるたびに残し、落とされたら消す。画面を閉じたり読み直したりしても、その組の頭から続けられる */
-const SPOT_ = 'dogfight-run-spot', SPOT_KEYS = ['from', 'era', 'wave', 'no', 'score', 'kills', 'team', 'aces', 'cards', 'order', 'mates', 'time', 'best', 'ride', 'foe', 'foe2', 'drawn'];
-const keepSpot = w => { if (w.run.duo || w.run.guest) return; try { const R = w.run, d = { v: 1, hp: Math.round(w.me.hp) }; for (const k of SPOT_KEYS) d[k] = R[k]; localStorage.setItem(SPOT_, JSON.stringify(d)); } catch {} }, dropSpot = () => { try { localStorage.removeItem(SPOT_); } catch {} };
-const readSpot = () => { try { const d = JSON.parse(localStorage.getItem(SPOT_) || 'null'); return d && d.v === 1 && d.no > 0 && d.wave >= 0 && d.wave < 4 && d.era >= 0 && d.cards && Array.isArray(d.order) && d.order.every(id => CARDS[id]) ? d : null; } catch { return null; } };
+const SPOT_ = { run: 'dogfight-run-spot', daily: 'dogfight-daily-spot' }, SPOT_KEYS = ['seed', 'daily', 'twist', 'great_', 'from', 'era', 'wave', 'no', 'score', 'kills', 'team', 'aces', 'cards', 'order', 'mates', 'time', 'best', 'ride', 'foe', 'foe2', 'drawn'];
+const keepSpot = w => { if (w.run.duo || w.run.guest) return; try { const R = w.run, d = { v: 1, hp: Math.round(w.me.hp) }; for (const k of SPOT_KEYS) d[k] = R[k]; localStorage.setItem(SPOT_[R.daily ? 'daily' : 'run'], JSON.stringify(d)); } catch {} }, dropSpot = (k = 'run') => { try { localStorage.removeItem(SPOT_[k]); } catch {} };
+const readSpot = (k = 'run') => { try { const d = JSON.parse(localStorage.getItem(SPOT_[k]) || 'null'); return d && d.v === 1 && (k !== 'daily' || d.daily === DAILY.today()) && d.no > 0 && d.wave >= 0 && d.wave < 4 && d.era >= 0 && d.cards && Array.isArray(d.order) && d.order.every(id => CARDS[id]) ? d : null; } catch { return null; } };
 const saveRun = () => { try { localStorage.setItem('dogfight-run', JSON.stringify(RUNLOG)); } catch {} };
 const AI_ = '#ffc61a', PALE = '#e8eeff', num = v => Math.round(v).toLocaleString('en-US'), radioVoice = (who, id) => { if (typeof voice === 'function') voice(who, id); };
 
@@ -37,8 +37,8 @@ const CARD_TEXT = {
   fury: ['되받아치기', '반격이 1.5초 길어지고 피해가 더 커집니다.', 'M13 2L5 13h6l-1 9 9-12h-6z'],
   breath: ['숨 고르기', '완벽하게 피할 때마다 내구도를 5 회복합니다.', 'M3 8h10a2.500 2.500 0 1 0-2.500-2.500M3 12h15a2.500 2.500 0 1 1-2.500 2.500M3 16h8a2 2 0 1 1-2 2'],
   spare: ['예비탄', '완벽하게 피할 때마다 미사일이 한 발 늘어납니다.', 'M4 20l9-9M13 11l4-7 3 3-7 4M4 20l1-4M4 20l4-1M17 15v6M14 18h6'],
-  flow: ['몰입', '집중이 35% 더 빨리 찹니다.', 'M12 21a9 9 0 1 1 9-9M12 17a5 5 0 1 1 5-5M12 13a1 1 0 1 1 1-1M17 12l2.500 3 2.500-3'],
-  deep: ['깊은 집중', '집중이 2.5초 더 이어집니다.', 'M12 3v11M8 10l4 4 4-4M4 16c4 5 12 5 16 0']
+  flow: ['몰입', '슬로우가 35% 더 빨리 찹니다.', 'M12 21a9 9 0 1 1 9-9M12 17a5 5 0 1 1 5-5M12 13a1 1 0 1 1 1-1M17 12l2.500 3 2.500-3'],
+  deep: ['긴 슬로우', '슬로우가 2초 더 이어집니다.', 'M12 3v11M8 10l4 4 4-4M4 16c4 5 12 5 16 0']
 };
 const picture = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CARD_TEXT[id][2]}"/></svg>`;
 /* エースの無線。[原語, 訳] の時は両方出す。honcho は、国連軍の操縦士が腕の立つミグ乗りに付けた呼び名(班長から)。ソ連の操縦士は無線でロシア語を禁じられていたが、とっさにはロシア語が出た */
@@ -65,11 +65,11 @@ async function boardEra(R) { const E = eraOf(R), foe = foeOf(R); lend({ me: E.me
 let aheadOf = 0;
 async function fetchAhead(R) { const me = ++aheadOf, E = eraOf(R), nx = ERAS[R.era + 1], L = [...(E.mix[R.wave + 1] || [E.foe]), ...(R.wave > 1 && nx ? [nx.me, ...nx.or, ...(nx.mix[0] || [nx.foe])] : [])]; for (const id of new Set(L)) { if (!kits[id]) await nap(1400); if (me !== aheadOf || !fight?.run) return; await needKit(id).then(WRECK.prep).catch(() => {}); } }
 /* era から始める。後の時代から始める時は、飛ばした分の札を2枚ずつ持って出る */
-async function startRun(era = 0, spot = null) {
-  if (RU.busy) return; RU.busy = true; if (spot) era = Math.min(spot.era, ERAS.length - 1); const R = RU.R = newRun((Math.random() * 2 ** 31) | 0, era); if (spot) { for (const k of SPOT_KEYS) if (spot[k] !== undefined) R[k] = spot[k]; if (!AIRCRAFT[R.foe]) R.foe = ''; if (!AIRCRAFT[R.foe2]) R.foe2 = ''; } else dropSpot(); RU.pick = RU.big = null; RU.pops = []; RU.shown = 0; $('cards').hidden = true;
+async function startRun(era = 0, spot = null, plan = null) {
+  if (RU.busy) return; RU.busy = true; if (spot) era = Math.min(spot.era, ERAS.length - 1); const R = RU.R = newRun(plan ? plan.seed : (Math.random() * 2 ** 31) | 0, era); if (plan) Object.assign(R, { daily: plan.d, twist: plan.twist, ride: plan.ride, mates: plan.twist === 'wing' ? 1 : 0 }); SNAP.reset(); if (spot) { for (const k of SPOT_KEYS) if (spot[k] !== undefined) R[k] = spot[k]; if (!AIRCRAFT[R.foe]) R.foe = ''; if (!AIRCRAFT[R.foe2]) R.foe2 = ''; } else dropSpot(plan ? 'daily' : 'run'); redraw(R, 4); RU.pick = RU.big = null; RU.pops = []; RU.shown = 0; $('cards').hidden = true;
   RU.shown = R.score; if (era && !spot) { const L = Object.keys(CARDS).filter(k => !['fix', 'mate'].includes(k)); for (let i = 0; i < era * 2; i++) { const id = L.splice(Math.floor(R.rnd() * L.length), 1)[0]; R.cards[id] = 1; R.order.push(id); } R.no = era * 4; }
-  if (!spot) { R.ride = await askRide(R); if (RU.R !== R) { RU.busy = false; return; } } const E = eraOf(R);
-  curtain(true, E, `${wa(AIRCRAFT[E.me].name)}로 ${wa(AIRCRAFT[foeOf(R)].name)}에 맞섭니다`); wake(); stingReady();
+  if (!spot && !plan) { R.ride = await askRide(R); if (RU.R !== R) { RU.busy = false; return; } } const E = eraOf(R);
+  curtain(true, E, plan ? `오늘의 출격, ${wa(AIRCRAFT[E.me].name)}. ${DAILY.TWISTS[plan.twist][1]}` : `${wa(AIRCRAFT[E.me].name)}로 ${wa(AIRCRAFT[foeOf(R)].name)}에 맞섭니다`); wake(); stingReady();
   try { await Promise.all([boardEra(R), nap(1100)]); if (RU.R !== R) return; begin(nextWave(R, null, PLACES[E.at])); if (spot) fight.me.hp = fight.rt.hp = clamp(spot.hp || 100, 30, 100); hail(fight); keepSpot(fight); } catch (e) { console.error(e); if (mode === 'menu') { handBack(); say('기체를 불러오지 못했습니다', PINK, 3); } } finally { RU.busy = false; setTimeout(() => curtain(false), 60); }
 }
 /* 画面と操縦はそのまま、戦いの中身だけを次の組に替える */
@@ -95,7 +95,7 @@ function runFrame(dt) {
 }
 function runEvent(e) {
   const w = fight, R = w.run;
-  if (e.what === 'score') { if (RU.big?.hush) RU.big = null; const [a, ...more] = e.L; pop(e.mine && !e.o.ward && !e.o.ace ? ['격추', a[1]] : a, e.mine ? 1 : 0, 0, e.mine ? e.link : 0); if (e.mine) e.o.ward ? award('first') : medalKill(w, e.o, e.how, e.r); more.filter(q => !/연속 격추/.test(q[0])).forEach((q, i) => pop(q, 0, .16 + .1 * (i + 1))); if (e.mine && e.link > 1) { shot(1500 + 220 * e.link, .16, .5); radioVoice('ctl', e.link > 2 ? 'kill3' : 'kill2'); } if (e.o.ace) { RU.big = { a: `${ACE[e.o.ace].name} 격추`, b: w.them.some(o => o.alive) ? '남은 적을 정리하세요' : '', t: 3, c: GOLD }; } else if (w.them.filter(o => o.alive).length === 1 && w.them.length > 2) tellFeed('관제: 한 대 남았다', PALE, 4); return; }
+  if (e.what === 'score') { if (RU.big?.hush) RU.big = null; const [a, ...more] = e.L; if (e.mine) SNAP.want(e.L.reduce((s, q) => s + q[1], 0)); pop(e.mine && !e.o.ward && !e.o.ace ? ['격추', a[1]] : a, e.mine ? 1 : 0, 0, e.mine ? e.link : 0); if (e.mine) e.o.ward ? award('first') : medalKill(w, e.o, e.how, e.r); more.filter(q => !/연속 격추/.test(q[0])).forEach((q, i) => pop(q, 0, .16 + .1 * (i + 1))); if (e.mine && e.link > 1) { shot(1500 + 220 * e.link, .16, .5); radioVoice('ctl', e.link > 2 ? 'kill3' : 'kill2'); } if (e.o.ace) { RU.big = { a: `${ACE[e.o.ace].name} 격추`, b: w.them.some(o => o.alive) ? '남은 적을 정리하세요' : '', t: 3, c: GOLD }; } else if (w.them.filter(o => o.alive).length === 1 && w.them.length > 2) tellFeed('관제: 한 대 남았다', PALE, 4); return; }
   if (e.what === 'awake') { if (RU.big?.hush) RU.big = null; if (e.n) say(e.n > 1 ? '들켰습니다. 흩어집니다' : '들켰습니다', GOLD, 2.2); return; }
   if (e.what === 'clear') setTimeout(dyeCheck, 900);      // 組が片付いた所で、新しく開いた塗装を知らせる
   if (e.what === 'saved') { shot(1700, .07, .5); return say(`${nj(e.by.nick, '이', '가')} 떼어 냈습니다`, SKY, 2); }      // 人と組んでいる時(duo.js)
@@ -148,7 +148,7 @@ function openCards() {
 }
 /* 指を離し損ねた連打で選んでしまわないよう、出てから少しの間は受け付けない */
 async function takeCard(id) {
-  if (!RU.pick || clock - RU.at < .45 || RU.busy) return; const w = fight, R = w.run, prev = w; RU.busy = true; RU.pick = null; $('cards').hidden = true; document.body.classList.remove('picking'); if (touch) $('pad').hidden = false; shot(700, .10, .5); shot(1400, .16, .4); const change = choose_(R, id, w); if (id === 'mate') { tellFeed('요기: 합류했습니다', SKY, 4); radioVoice('w2', 'join'); }
+  if (!RU.pick || clock - RU.at < .45 || RU.busy) return; const w = fight, R = w.run, prev = w; RU.busy = true; R.great_ = (R.great_ || 0) + (w.rush?.n.great || 0); RU.pick = null; $('cards').hidden = true; document.body.classList.remove('picking'); if (touch) $('pad').hidden = false; shot(700, .10, .5); shot(1400, .16, .4); const change = choose_(R, id, w); if (id === 'mate') { tellFeed('요기: 합류했습니다', SKY, 4); radioVoice('w2', 'join'); }
   if (R.duo) return MEET.picked(R, change);      // 相手も選び終えたら、いっしょに次の組へ
   return nextUp(R, prev, change);
 }
@@ -180,12 +180,12 @@ function runCam(dt) {
 /* 結果の右に、戦いぶりの等級を押す。D C B A S。等級のない戦い(訓練など)では出さない */
 function stampGrade(G) { const e = $('grade'); e.hidden = !G; e.className = ''; if (!G) return; e.textContent = G; e.setAttribute('aria-label', `등급 ${G}`); if (calm.matches) { e.className = G === 'S' ? 'top best' : G === 'A' ? 'top' : ''; return; } e.style.visibility = 'hidden'; setTimeout(() => { e.style.visibility = ''; e.className = `in${G === 'S' ? ' top best' : G === 'A' ? ' top' : ''}`; if (mode === 'end') stinger('rank', .8); }, 420); }
 function runEnd() {
-  const w = fight, R = w.run; R.time += w.t; const E = eraOf(R), was = RUNLOG.best, fresh = !R.guest && R.score > was, done = R.no - R.from * 4; mode = 'end'; document.body.classList.remove('cine', 'picking'); $('cards').hidden = true; openMoves(false); hint.id = ''; showHint(); if (!R.guest) { RUNLOG.best = Math.max(was, R.score); RUNLOG.no = Math.max(RUNLOG.no, R.no); } RUNLOG.era = Math.max(RUNLOG.era, Math.min(R.era, ERAS.length - 1)); RUNLOG.kills += R.kills; RUNLOG.runs++; for (const a of R.aces) if (!RUNLOG.aces.includes(a)) RUNLOG.aces.push(a); saveRun(); if (!R.guest) dropSpot(); coverRun();
+  const w = fight, R = w.run; R.time += w.t; R.great_ = (R.great_ || 0) + (w.rush?.n.great || 0); const E = eraOf(R), D = R.daily ? DAILY.LOG.d === R.daily ? DAILY.LOG.best : 0 : 0, was = R.daily ? D : RUNLOG.best, fresh = !R.guest && R.score > was, done = R.no - R.from * 4; mode = 'end'; document.body.classList.remove('cine', 'picking'); $('cards').hidden = true; openMoves(false); hint.id = ''; showHint(); if (R.daily) DAILY.finish(R); else if (!R.guest) { RUNLOG.best = Math.max(was, R.score); RUNLOG.no = Math.max(RUNLOG.no, R.no); } RUNLOG.era = Math.max(RUNLOG.era, Math.min(R.era, ERAS.length - 1)); RUNLOG.kills += R.kills; RUNLOG.runs++; for (const a of R.aces) if (!RUNLOG.aces.includes(a)) RUNLOG.aces.push(a); saveRun(); if (!R.guest) dropSpot(R.daily ? 'daily' : 'run'); coverRun();
   const k = w.kills.filter(k => !k.of.team).pop(), by = k?.by, who = by?.ace ? `에이스 ${ACE[by.ace].name}에게` : k?.how === 'crash' ? '적과 부딪쳐' : k?.how === 'ground' ? '땅에 부딪쳐' : by ? `${by.p.name}에` : '', m = k?.how === 'msl' ? '미사일로 ' : '';
-  stampGrade(w.rush?.grade); $('verdict').textContent = `${num(R.score)}점`; $('why').textContent = `${R.era >= ERAS.length ? `기록 도전 ${(R.era - ERAS.length) * 4 + R.wave + 1}번째` : `${E.year}년 ${['첫 번째', '두 번째', '세 번째', '에이스와의'][R.wave]}`} 교전에서 ${who ? `${who} ${m}` : ''}격추됐습니다. ${fresh ? was ? `최고 기록을 ${num(R.score - was)}점 넘었습니다.` : '첫 기록입니다.' : R.guest ? '둘이 시작한 출격이라 내 기록에는 넣지 않습니다.' : `최고 기록은 ${num(was)}점입니다.`}`.replace(/MiG-|F-|Yak-/g, '$&\u2060');
+  stampGrade(w.rush?.grade); $('verdict').textContent = `${num(R.score)}점`; $('why').textContent = `${R.era >= ERAS.length ? `기록 도전 ${(R.era - ERAS.length) * 4 + R.wave + 1}번째` : `${E.year}년 ${['첫 번째', '두 번째', '세 번째', '에이스와의'][R.wave]}`} 교전에서 ${who ? `${who} ${m}` : ''}격추됐습니다. ${R.daily ? fresh ? was ? `오늘 기록을 ${num(R.score - was)}점 넘었습니다.` : `오늘의 첫 기록입니다.${DAILY.LOG.streak > 1 ? ` ${DAILY.LOG.streak}일째 출격했습니다.` : ''}` : `오늘 최고는 ${num(was)}점입니다.` : fresh ? was ? `최고 기록을 ${num(R.score - was)}점 넘었습니다.` : '첫 기록입니다.' : R.guest ? '둘이 시작한 출격이라 내 기록에는 넣지 않습니다.' : `최고 기록은 ${num(was)}점입니다.`}`.replace(/MiG-|F-|Yak-/g, '$&\u2060');
   const row = (a, b) => `<span>${a} <b>${b}</b></span>`; $('tally').innerHTML = row('통과한 교전', `${done}번`) + row('내 격추', `${R.kills}대`) + (R.team ? row('요기 격추', `${R.team}대`) : '') + (R.best > 1 ? row('연속 격추', `${R.best}대`) : '') + (R.aces.length ? row('에이스', [...new Set(R.aces.map(a => ACE[a].pair || ACE[a].name))].join(', ')) : '') + row('시간', lasted(R.time));
   const have = {}; for (const id of R.order) if (id !== 'fix' && id !== 'mate') have[id] = (have[id] || 0) + 1; $('extras').innerHTML = Object.entries(have).map(([id, n]) => `<li class="card">${picture(id)}${CARD_TEXT[id][0]}${n > 1 ? ` ${n}장` : ''}</li>`).join(''); $('extras').hidden = !R.order.length; $('again').textContent = '다시 출격'; $('back').textContent = '표지로';
-  const from = Math.min(ERAS.length - 1, RUNLOG.era); $('next').hidden = !from; $('next').textContent = `${ERAS[from].year}년부터 출격`; $('next').onclick = () => startRun(from); $('end').classList.toggle('fresh', fresh); $('end').classList.remove('lost'); $('end').hidden = false; $('pad').hidden = $('hold').hidden = $('eye').hidden = true; drawTrack(); mixSound(); $('again').focus({ preventScroll: true }); radioVoice('ctl', fresh && was ? 'record' : 'home');
+  const from = Math.min(ERAS.length - 1, RUNLOG.era); $('next').hidden = !from || !!R.daily; $('share').hidden = false; $('next').textContent = `${ERAS[from].year}년부터 출격`; $('next').onclick = () => startRun(from); $('end').classList.toggle('fresh', fresh); $('end').classList.remove('lost'); $('end').hidden = false; $('pad').hidden = $('hold').hidden = $('eye').hidden = true; drawTrack(); mixSound(); $('again').focus({ preventScroll: true }); radioVoice('ctl', fresh && was ? 'record' : 'home');
   dyeCheck();                                 // 新しく開いた塗装
 }
 function coverRun() { const s = readSpot(); $('cvRunName').textContent = s ? '연속 출격 이어서' : '연속 출격'; $('cvAnew').hidden = !s; $('cvRunSay').textContent = s ? `${s.era >= ERAS.length ? `기록 도전 ${(s.era - ERAS.length) * 4 + s.wave + 1}번째 교전` : `${ERAS[s.era].year}년 ${s.wave === 3 ? '에이스전' : `${s.wave + 1}번째 교전`}`}부터, 지금 ${num(s.score)}점` : RUNLOG.best ? `최고 ${num(RUNLOG.best)}점, ${ERAS[RUNLOG.era].year}년까지` : `1950년부터 ${ERAS[ERAS.length - 1].year}년까지, 이길 때마다 강해지기`; }
