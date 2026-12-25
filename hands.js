@@ -9,10 +9,10 @@
    避け損ねた時の傷は、時代ごとに決まった重さ。자동 사격 を使う間は、それを重くし、狙われる間も短くする(rules)
    ================================================================== */
 const HANDS = (() => {
-const on = () => touch && !!fight?.rush, LAZY = .25, FIRM = [[13, 26, 38, 48, 58], [16, 28, 38, 46, 54]], AID = [[0, 0], [.62, .60], [1, 1]]; let was = '';      // FIRM: 時代ごとの、避け損ねた1回の傷(juke.js の settle)。[自分で撃つ時, 自動 사격 の時]。続けて見逃すほど重くなる(grow)
+const on = () => touch && !!fight?.rush, LAZY = .25, FIRM = [[13, 26, 38, 48, 58], [16, 28, 38, 46, 54]], AID = [[0, 0], [.62, .60], [1, 1]], EASE = [.6, .75, .9]; let was = '';      // FIRM: 時代ごとの、避け損ねた1回の傷(juke.js の settle)。[自分で撃つ時, 自動 사격 の時]。続けて見逃すほど重くなる(grow)。EASE: 初めての3回の出撃だけ、傷を軽くする
 let last = -9e9; addEventListener('pointerdown', () => { last = performance.now(); }, true); addEventListener('pointerup', () => { last = performance.now(); }, true);
 const busy = () => stick.id !== null || performance.now() - last < 2500 || !!fight.rush?.turn || fight.rush?.fo > 0;      // 操っているか。반격と집중の間は、もう片方の手だけでもよい
-const help = () => on() && prefs.help && !fight.over ? LAZY : 0, gun = () => on() && prefs.auto && busy() && autoGun(fight), rules = () => { const e = Math.min(4, RU.R?.era || 0); return touch && prefs.auto ? { firm: FIRM[1][e], grow: .5, pace: .75, base: .5 } : { firm: FIRM[0][e], grow: .2 }; };
+const help = () => on() && prefs.help && !fight.over ? LAZY : 0, gun = () => on() && prefs.auto && busy() && autoGun(fight), rules = () => { const e = Math.min(4, RU.R?.era || 0), k = RU.R && !RU.R.daily && !RU.R.from ? EASE[RUNLOG.runs] || 1 : 1; return touch && prefs.auto ? { firm: FIRM[1][e] * k, grow: .5, pace: .75, base: .5 } : { firm: FIRM[0][e] * k, grow: .2 }; };
 /* 毎コマ。照準の補助を自分の機体に付け、画面の並びを合わせる */
 function dress() { const me = fight.me; if (me) [me.assist, me.aid] = AID[prefs.aim] || AID[1]; if (touch === was) return; was = touch; document.body.classList.toggle('thumbs', touch); }
 /* カメラを相手の方へ何ラジアン振るか。F: 今の見る向き  dir: 相手の向き  off: その間の角 */

@@ -10,7 +10,7 @@ const err = () => { const { me, foe } = fight; return foe.alive && me.alive ? ai
 const STEP = {
   aim: { el: 'stick', max: 12, say: ['왼쪽을 밀면 그쪽으로 돕니다. 적을 조준점에 맞추세요', '방향키로 적을 조준점에 맞추세요'], ready: w => !RUNLOG.runs || !L().aim && w.rt.hush, done: () => { const s = err(); return s.r < 900 && s.err < .05; } },
   fire: { el: 'fire', max: 12, say: ['지금 사격을 누르고 계세요', '지금 Space를 누르고 계세요'], ready: w => { const s = err(); return !prefs.auto && w.me.ammo && s.r < 650 && s.err < .06; }, done: w => w.me.fired > S.fired + 12 },
-  thr: { el: 'thr', max: 9, say: ['레버를 내려 속도를 초록 띠에 맞추세요. 거기서 가장 잘 돕니다', '- 와 = 로 추력을 바꿉니다. 속도 눈금의 초록 띠에서 가장 잘 돕니다'], ready: w => w.run.wave > 0 && w.t > 3 && (GRIP.hand() || !touch) && w.me.V > w.me.best.vs * 1.10, done: () => Math.abs(GRIP.p - S.thr) > .10 || !!GRIP.S.dir },
+  thr: { el: 'thr', max: 9, say: ['레버를 내려 속도를 초록 띠에 맞추세요. 거기서 가장 잘 돕니다', '-와 =로 추력을 바꿉니다. 속도 눈금의 초록 띠에서 가장 잘 돕니다'], ready: w => w.run.wave > 0 && w.t > 3 && (GRIP.hand() || !touch) && w.me.V > w.me.best.vs * 1.10, done: () => Math.abs(GRIP.p - S.thr) > .10 || !!GRIP.S.dir },
   look: { el: 'look', max: 9, say: ['적 보기를 누르면 적이 있는 쪽을 봅니다', 'C를 누르고 있으면 적이 있는 쪽을 봅니다'], ready: w => w.run.wave > 0 && w.t > 5 && S.away > 2, done: () => view.look > .5 },
   slow: { el: 'focus', max: 12, say: ['슬로우가 찼습니다. 누르면 4초 동안 적이 느려집니다', '슬로우가 찼습니다. Enter를 누르면 4초 동안 적이 느려집니다'], ready: w => w.rush?.keep.fo >= 100 && !(w.rush.fo > 0) && !w.cleared, done: w => w.rush.fo > 0 },
   msl: { el: 'msl', max: 9, say: ['미사일이 적을 잡았습니다. 둘레가 노랗게 되면 누르세요', '미사일이 적을 잡았습니다. F로 쏘세요'], ready: w => !!(w.me.msl?.on && w.me.msl.n), done: w => fight.events.some(e => e.k === 'fox' && e.by === 'me') }

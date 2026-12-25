@@ -72,7 +72,7 @@ function event(e) {
   if (e.what === 'slip') { word('빗나갔습니다', INK, .9, 0); shot(1200, .14, .5); return; }
   if (e.what === 'near') { S.why = { s: '간발의 차', t: 0 }; shot(1200, .10, .4); return; }
   if (e.what === 'rank') { if (e.up) S.jump = { t: 0, w: 0 }; return; }      // 大きな字が出ている間は待ち、それが抜けてから跳ねる
-  if (e.what === 'full') { shot(1900, .18, .5); shot(2500, .26, .4); return say(`${dive_(w)}${faceoff(w) ? '이' : '가'} 찼습니다. ${touch ? '' : 'Enter를 '}누르면 ${faceoff(w) ? '내 기체가 빨라집니다' : '적이 느려집니다'}`, GOLD, RUNLOG.dive ? 1.6 : 3.4); }
+  if (e.what === 'full') { shot(1900, .18, .5); shot(2500, .26, .4); if (w.run && !RUNLOG.learn.slow) return; return say(`${dive_(w)}${faceoff(w) ? '이' : '가'} 찼습니다. ${touch ? '' : 'Enter를 '}누르면 ${faceoff(w) ? '내 기체가 빨라집니다' : '적이 느려집니다'}`, GOLD, RUNLOG.dive ? 1.6 : 3.4); }
   if (e.what === 'dive') { word(dive_(w), '#fff', .75, 1); stinger('slow', .7); S.beat = .5; bus.duck = 1; RUNLOG.dive = 1; note = null; try { navigator.vibrate?.([20, 30, 60]); } catch {} return; }
   if (e.what === 'rise') { stinger('back', .5); return; }
   if (e.what === 'end') { S.after = 0; if (e.got) word('반격 성공', GOLD, 1.1, 1); return; }
