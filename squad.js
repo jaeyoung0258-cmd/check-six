@@ -1,0 +1,115 @@
+'use strict';
+/* ==================================================================
+   編隊戦の画面。味方と相手の印、無線、僚機への命令、結果の数字
+   誰を狙うか・どう助けるかは team.js、振り返りは teamlog.js
+   ================================================================== */
+const SKY = '#7cc0ff', PINK = '#ffb3bb';
+let feed = [], markT = 0, cry = null;          // 無線の行、表的が替わった直後の秒数、助けを呼んだ僚機
+const tellFeed = (s, c = INK, t = 4.5) => { s = tidy(s); if (feed.length && feed[feed.length - 1].s === s) return; feed.push({ s, c, t }); if (feed.length > (H < 480 ? 3 : 5)) feed.shift(); };
+const targets = () => fight.prey?.[0] || fight.them, many = () => fight?.team && targets().length > 1, mates = () => fight?.team ? fight.us.filter(o => o !== fight.me && o.alive && !o.net) : [];      // mates: 命令できる僚機。人(o.net)は入らない
+/* 守りの機動は、表的ではなく自分を追っている相手に合わせる */
+function rival() { const { me, foe, team } = fight, c = me.chaser; return team && c && c.alive && c !== foe && me.chaseT > .3 && len(sub(c.pos, me.pos)) < 1700 ? c : foe; }
+
+/* ---------- 知らせ ---------- */
+function radio(e) {
+  voiceFor(e);
+  const w = fight, me = w.me, n = o => whoIs(w, o); if (e.k === 'mark') { markT = .35; shot(2200, .04, .3); return; }
+  if (e.k === 'down') {
+    const k = e.kill, o = k.of; if (k.me) return; const mine = k.tag === 'me' && k.how !== 'crash';
+    if (o.team) { if (mine && !w.run && !o.ward) medalKill(w, o, k.how, k.d); if (mine) { if (!w.run) pop(['격추', 0], 1, 0, w.kills.filter(k => k.of.team && k.tag === 'me' && k.how !== 'crash').length); shot(1300, .12, .7); shot(1900, .20, .6); } if (!(w.run && mine)) tellFeed(k.how === 'crash' ? `${n(o)}, 충돌로 추락` : mine ? `내가 ${n(o)} 격추` : k.by ? `${n(k.by)}가 ${n(o)} 격추` : `${n(o)} 추락`, mine ? GOLD : SKY, 6); }
+    else { tellFeed(k.how === 'crash' ? `${n(o)}, 충돌로 추락` : k.how === 'ground' ? `${n(o)} 추락` : `${n(o)} 격추당함`, PINK, 6); shot(300, .25, .8); }
+    return showOrder();
+  }
+  const o = e.who; if (e.what === 'wave') { const a = o || fight.them.find(q => q.alive), d = a && norm(sub(a.pos, me.pos)); shot(1300, .10, .5); return tellFeed(`적이 더 옵니다${d ? `, ${clockOf(me, d)}시 방향` : ''}`, PINK, 6); }
+  if (e.what === 'ward') { cry = { o, on: e.on, t: fight.now }; shot(1600, .06, .5); return tellFeed(`${o.p.name}: 공격받고 있습니다!${touch || !many() ? '' : '  T 도우러 가기'}`, GOLD, 7); }
+  const s = n(o); if (!me.alive && e.what === 'six') return; if (e.what === 'pair') { const q = sayPair(e); return q ? tellFeed(`${s}: ${q}`, SKY, 3.4) : undefined; }
+  if (e.what === 'engage') return tellFeed(mates().length > 1 ? '요기 전원 교전 시작' : `${s}: 교전 시작`, SKY, 3);
+  if (e.what === 'help') { shot(1600, .06, .5); cry = { o, t: fight.now }; return tellFeed(o.net ? `${s} 뒤에 적이 붙었습니다. 쏘면 떨어져 나갑니다` : `${s}: 뒤를 잡혔습니다!${touch || !many() ? '' : '  T 도우러 가기'}`, GOLD, o.net ? 4 : 7); }
+  if (e.what === 'safe') return tellFeed(`${s}: 벗어났습니다`, SKY, 3);
+  if (e.what === 'six') { const d = norm(sub(e.on.pos, me.pos)); shot(1600, .06, .5); return tellFeed(`${s}: ${clockOf(me, d)}시에 적! ${dot(d, cross(horiz(me.f), UP)) < 0 ? '왼쪽' : '오른쪽'}으로 꺾으세요`, PINK, 4); }
+}
+/* 命令に従う機体の呼び名。各自で戦わせている時は全員 */
+const wing = () => { const o = fight.order === 'free' ? null : guardOf(fight); return o && mates().length > 1 ? `${o.no}번기` : '요기'; };
+/* 命令と表的。キーでもボタンでも同じ所を通る */
+function orderTeam(k) {
+  if (mode !== 'fight' || !fight.team || fight.over) return; if (paused) pause(false); if (!giveOrder(fight, k)) return say('명령할 요기가 없습니다', INK, 1.6);
+  voiceOrder(k);
+  tellFeed(`나: ${ORDER[k].say}`, INK, 2.6); tellFeed(`${mates()[0].no}번기: ${ORDER[k].back}`, SKY, 3.4); shot(1800, .05, .4); showOrder();
+}
+const cycleOrder = () => { const L = Object.keys(ORDER); orderTeam(L[(L.indexOf(fight?.order) + 1) % L.length]); };
+/* 助けを呼んでいて、まだ追われている僚機 */
+const caller = () => { const o = cry && fight.now - cry.t < 8 ? cry.o : null; return o && o.alive && o !== fight.me && fight.all.includes(o) && hunterOf(o)?.alive ? o : null; }, hunterOf = o => o.ward ? cry?.on : o.net ? o.hunted : o.chaser;
+function swapFoe() {                           // 僚機が助けを呼んだ直後なら、その後ろの相手を選ぶ
+  if (mode !== 'fight' || !many() || fight.over || !fight.me.alive) return; const o = caller(), e = o && hunterOf(o); cry = null;
+  if (e && e.alive && e !== fight.foe) voice('me', 'coming', { pri: 2, ttl: 1.2 });
+  if (e && e.alive && e !== fight.foe) { setFoe(fight, e, 9); return tellFeed(`나: ${o.ward ? o.p.name : whoIs(fight, o)}, 지금 간다`, INK, 2.8); }
+  if (!nextFoe(fight)) say('남은 적이 하나뿐입니다', INK, 1.4); }
+function showOrder() { const m = mates().length > 0 && !fight.drill && !shadowOn(); $('order').hidden = !m; $('swap').hidden = !many() || targets().filter(o => o.alive).length < 2; if (m) $('order').innerHTML = `<small>${wing()}</small>${{ free: '자유', cover: '엄호', mine: '공격' }[fight.order]}`; }
+
+/* ---------- 印 ---------- */
+const corners = (x, y, z, q, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { g.moveTo(x + a * z, y + b * (z - q)); g.lineTo(x + a * z, y + b * z); g.lineTo(x + a * (z - q), y + b * z); } g.stroke(); };
+function drawTeam(me, foe) {                   // 表的以外の機体。味方は青い三角と番号、相手は細い角かっこ
+  const low = H - (touch ? H > W ? 230 : 40 : 60), used = [], glass = inside() && LOOK[me.type].pit.sight === 'hud'; { const p = spot(vis(foe).pos), z = clamp(wingOf(foe) * focal() / p.z * .75, 13, 130); if (p.on && foe.alive) used.push([clamp(p.x, 62, W - 62), p.y - z > 150 ? p.y - z - 28 : p.y + z + 32, 62, 46]); const T = titleBox(); if (T) used.push(T); }
+  const free = (x, y, w, h) => { if (used.some(q => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < q[3] / 2 + h / 2)) return false; used.push([x, y, w, h]); return true; };      // 文字が重なる時は、近い機体の分だけ出す
+  const clear = (x, y, w) => glass || Math.abs(Math.abs(x - CX) - gaugeR() - 38) > 36 + w || y < CY - 40 || y > CY + 66;      // 速さと高さの数字の上には書かない
+  for (const o of nearFirst(fight.all)) {
+    if (o === me || o === foe || o.ward || !o.alive) continue; const v = vis(o), p = spot(v.pos), d = len(sub(o.pos, me.pos)), sos = !o.team && (o.net ? o.huntT > 0 : o.chaser && o.chaseT > 1), c = o.team ? RED : sos ? GOLD : SKY; if (!p.on || p.x < 12 || p.x > W - 12 || p.y < 50 || p.y > low) continue;
+    const size = wingOf(o) * focal() / p.z, z = clamp(size * .66, 8, 90); if (size < 7) { g.fillStyle = 'rgba(24,34,44,.75)'; g.beginPath(); g.arc(p.x, p.y, 1.7, 0, 6.3); g.fill(); }
+    if (o.team) { if (size < 70) { corners(p.x, p.y, z, z * .42, 3.6, 'rgba(4,16,52,.35)'); corners(p.x, p.y, z, z * .42, 1.5, c); } if (d < 3000 && free(p.x, p.y + z + 11, 27, 13)) text(`${o.no}  ${U.dist(d)}`, p.x, p.y + z + 11, 12, { c: '#ffc2c9', h: .5 }); continue; }
+    const y = p.y - clamp(size * .36, 8, 70) - 7, blink = sos && !calm.matches && Math.sin(clock * 11) < -.2; g.beginPath(); g.moveTo(p.x, y + 5); g.lineTo(p.x - 6.5, y - 5); g.lineTo(p.x + 6.5, y - 5); g.closePath(); g.lineWidth = 3; g.strokeStyle = 'rgba(4,16,52,.55)'; g.stroke(); if (!blink) { g.fillStyle = c; g.fill(); }
+    if (d > 4500) continue; const put = (s, w, big, f) => { const q = [y - 15, p.y + clamp(size * .36, 8, 70) + 14].find(q => clear(p.x, q, w) && free(p.x, q, w, 14)); if (q) text(s, p.x, q, big, { c, f }); return q; }; if (o.net) { g.font = `700 14px ${KR}`; put(sos ? `${o.nick} 위험` : o.nick, g.measureText(o.nick).width / 2 + (sos ? 26 : 6), 14, KR); continue; } if (!sos || !put(`${o.no} 도와주세요`, 42, 13, KR)) put(o.no, 9, 14, NUM);
+  }
+}
+/* 画面の外から自分を狙っている相手(表的は drawFoeTag が別に示す) */
+function drawHunters(me, foe) {
+  for (const e of fight.them) { if (e === foe || !e.alive) continue; const t = aimAt(e, me, 0); if (t.r > 1600 || t.off > .42) continue; const p = spot(vis(e).pos); if (p.on && p.x > 40 && p.x < W - 40 && p.y > 80 && p.y < H - 40) continue;
+    const E = edgeOf(p, slimW() ? 22 : 40, 104, H - (touch && H > W ? 236 : 66)), a = E.a, [x, y] = keepOff(E.x, E.y, 14, 14);
+    g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = RED; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(14, 0); g.lineTo(-7, -11); g.lineTo(-2, 0); g.lineTo(-7, 11); g.closePath(); g.stroke(); g.fill(); g.restore(); text(e.no, x - Math.cos(a) * 21, y - Math.sin(a) * 21, 13, { c: PINK }); }
+}
+/* 画面の端に出す矢印が表的の矢印と重なる時は、横へずらす */
+function besideFoe(x, y, foe, bottom) {
+  const q = spot(vis(foe).pos), side = Math.abs(x - CX) > W / 2 - 60; if (!foe.alive || q.on && q.x > 40 && q.x < W - 40 && q.y > 84 && q.y < bottom) return [x, y]; const e = edgeOf(q, slimW() ? 24 : 46, 100, bottom), d = side ? y - e.y : x - e.x;
+  if (Math.abs(x - e.x) < 130 && Math.abs(y - e.y) < 74) side ? y = e.y + (d < 0 && e.y > 190 || e.y > bottom - 90 ? -74 : 74) : x = e.x + (d < 0 ? -130 : 130); return [x, y];
+}
+/* 編隊の機動の間と編隊の訓練では、画面の外にいる僚機の方向も出す */
+function drawMate(me, foe) {
+  const o = fight.net?.duo ? fight.net.mate : fight.pair?.b || (fight.drill?.pair ? fight.us.find(o => o !== me) : null); if (!o || !o.alive || caller() === o) return; const bottom = H - (touch && H > W ? 230 : 60), p = spot(vis(o).pos); if (p.on && p.x > 12 && p.x < W - 12 && p.y > 50 && p.y < bottom) return;
+  let { a, x, y } = edgeOf(p, slimW() ? 20 : 36, 100, bottom); [x, y] = keepOff(...besideFoe(x, y, foe, bottom), 13, 13); g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = SKY; g.strokeStyle = 'rgba(4,16,52,.6)'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(13, 0); g.lineTo(-7, -10); g.lineTo(-2, 0); g.lineTo(-7, 10); g.closePath(); g.stroke(); g.fill(); g.restore();
+  const X = clamp(x - Math.cos(a) * 50, 50, W - 50), [tx, ty] = keepOff(X, offGauge(X, clamp(y - Math.sin(a) * 32, 104, bottom)), 26, 17, true); text(o.net ? o.nick : '요기', tx, ty - 8, 14, { f: KR, c: SKY }); text(U.dist(len(sub(o.pos, me.pos))), tx, ty + 8, 13, { c: SKY });
+}
+/* 画面の外で助けを呼んでいる僚機 */
+function drawCry(me, foe) {
+  const o = caller(); $('swap').classList.toggle('call', !!o); if (!o) return; const off = q => !(q.on && q.x > 12 && q.x < W - 12 && q.y > 50 && q.y < bottom), bottom = H - (touch && H > W ? 230 : 60), p = spot(vis(o).pos); if (!off(p)) return;
+  let { a, x, y } = edgeOf(p, slimW() ? 22 : 40, 100, bottom); [x, y] = keepOff(...besideFoe(x, y, foe, bottom), 16, 16);
+  g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = GOLD; g.strokeStyle = 'rgba(4,16,52,.6)'; g.lineWidth = 4; g.beginPath(); g.moveTo(16, 0); g.lineTo(-8, -12); g.lineTo(-2, 0); g.lineTo(-8, 12); g.closePath(); g.stroke(); g.fill(); g.restore();
+  const d = sub(o.pos, me.pos), r = len(d), X = clamp(x - Math.cos(a) * 58, 58, W - 58), [tx, ty] = keepOff(X, offGauge(X, clamp(y - Math.sin(a) * 38, 100, bottom)), 42, 19, true); text(o.ward ? o.p.name : o.net ? o.nick : `${o.no}번기`, tx, ty - 9, 15, { f: KR, c: GOLD }); text(`${clockOf(me, mul(d, 1 / (r || 1)))}시 ${U.dist(r)}`, tx, ty + 9, 13, { f: KR, w: 600, c: GOLD });
+}
+/* 残っている機体を、上の時計の両側に小さな機影で並べる。狭い画面では左上に2段 */
+const PLANE = [[0, -7], [1.3, -2.5], [7, 2], [7, 3.6], [1.2, 2.2], [1, 4.8], [3, 6.4], [3, 7.4], [0, 6.6]];
+function icon(x, y, c, dead, big = 1) {
+  g.beginPath(); PLANE.forEach(([a, b], i) => i ? g.lineTo(x + a * big, y + b * big) : g.moveTo(x + a * big, y + b * big)); for (let i = PLANE.length - 2; i > 0; i--) g.lineTo(x - PLANE[i][0] * big, y + PLANE[i][1] * big); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = 'rgba(4,16,52,.6)'; g.stroke();
+  if (dead) { g.fillStyle = 'rgba(120,140,148,.55)'; g.fill(); line(x - 7, y - 6, x + 7, y + 7, 1.8, 'rgba(230,238,240,.8)'); } else { g.fillStyle = c; g.fill(); }
+}
+const rosterY = () => fight.run ? slimW() || H < 480 ? 90 : 118 : 30;
+function drawRoster() {
+  const w = fight, slim = W < 520; if (slim && w.drill) return; const tint = o => o === w.me ? '#fff' : o.team ? RED : o.hp < 45 ? GOLD : SKY, k = slim ? 1.05 : 1.3, gap = 19 * k, y = rosterY(); let x = (slim ? 24 : 36); for (const L of shadowOn() ? [w.us] : [w.us, w.them]) { for (const o of L) { icon(x, y, tint(o), !o.alive, k); if (o === w.foe && o.alive && L.length > 1) board_(x - 6, x + 6, y + 13 * k, 3, RED); x += gap; } x += 9; }
+}
+function drawFeed() {
+  const slim = W < 520, x = 16, D = fight.drill; let y = D && (D.wait || !slim) ? slim ? 206 : D.wait ? 130 : 76 : slim ? fight.run ? 204 + runTop() : fight.duty ? 134 : 112 : fight.run ? fight.net ? 182 : 156 : 62; if (!touch && mates().length && prefs.hud && !D && !shadowOn()) { text(`${wing()}: ${ORDER[fight.order].name}`, x, y, 16, { a: 'left', f: KR, c: SKY }); text('Q 엄호  E 내 표적 공격  R 자유', x, y + 21, 13.5, { a: 'left', f: KR, w: 600, c: '#e8eeff' }); y += 45; }
+  for (const f of feed) { g.globalAlpha = clamp(f.t / .6, 0, 1); { const z = slim ? 13.5 : 15.5; g.font = `700 ${z}px ${KR}`; const w_ = g.measureText(f.s).width; board_(x - 7, x + w_ + 8, y, z * 1.62, 'rgba(5,16,42,.50)'); if (f.c !== INK) board_(x - 7, x - 4, y, z * 1.62, f.c); } text(f.s, x, y + .5, slim ? 13.5 : 15.5, { a: 'left', f: KR, w: 700, c: f.c === '#ff8a96' ? '#ffc4ca' : f.c, h: 0 }); g.globalAlpha = 1; y += slim ? 21 : 24; }
+}
+/* いちばん危ない相手。警告の文に使う */
+function worst(me) { let b = null, top = 0; for (const e of fight.them) { if (!e.alive) continue; const t = aimAt(e, me, 0); if (t.r < 1000 && t.off < .22) { const v = 1.2 - t.off - t.r / 1400; if (v > top) { top = v; b = e; } } } return b; }
+
+/* ---------- 結果 ---------- */
+function teamTally(row, shots) {
+  const w = fight, K = w.kills, mine = K.filter(k => k.of.team && k.tag === 'me' && k.how !== 'crash').length, theirs = K.filter(k => k.of.team && k.tag === 'mate').length, runs = w.events.filter(e => e.k === 'gun' && e.by === 'me'), n = runs.reduce((s, e) => s + e.n, 0), h = runs.reduce((s, e) => s + e.hits, 0), left = L => `${L.filter(o => o.alive).length}/${L.length}`;
+  if (shadowOn()) return shadowTally(row);
+  return row('시간', `${w.t / 60 | 0}:${String(Math.round(w.t) % 60).padStart(2, '0')}`) + row('내 격추', `${mine}대`) + (w.us.length > 1 ? row('요기 격추', `${theirs}대`) : '') + row('남은 우리 편', left(w.us)) + row('남은 적', left(w.them)) + row('기총 명중', n ? `${h}/${n}발 (${(100 * h / n).toFixed(0)}%)` : '사격 없음') + (w.me.msl ? row('미사일', shots('me')) : '');
+}
+function teamTrack(x, w, h) {                  // 全機の飛んだ跡を上から見る
+  const F = shadowOn() ? { ...fight, all: fight.all.filter(o => !fight.them.includes(o)) } : fight, n = Math.ceil(F.over.t / TAPE), P = F.all.map(o => (F.tape[o.slot] || []).slice(0, n)), all_ = P.flat(), lo = i => all_.reduce((m, p) => Math.min(m, p[i]), 1e9), hi = i => all_.reduce((m, p) => Math.max(m, p[i]), -1e9), [x0, x1, z0, z1] = [lo(0), hi(0), lo(2), hi(2)], s = Math.min((w - 20) / Math.max(400, x1 - x0), (h - 20) / Math.max(400, z1 - z0)), X = p => w / 2 + (p[0] - (x0 + x1) / 2) * s, Z = p => h / 2 + (p[2] - (z0 + z1) / 2) * s;
+  x.lineJoin = x.lineCap = 'round'; F.all.forEach((o, i) => { const L = P[i]; if (!L.length) return; const me = F.turns.some(q => q.slot === o.slot), c = o.team ? RED : me ? '#fff' : SKY; x.strokeStyle = c; x.globalAlpha = me ? 1 : .75; x.lineWidth = me ? 1.9 : 1.2; x.beginPath(); const end = o.down ? Math.min(L.length, Math.ceil(o.down / TAPE)) : L.length; for (let j = 0; j < end; j += 4) j ? x.lineTo(X(L[j]), Z(L[j])) : x.moveTo(X(L[j]), Z(L[j])); x.stroke(); x.globalAlpha = 1; x.fillStyle = c; x.beginPath(); x.arc(X(L[0]), Z(L[0]), 2.4, 0, 7); x.fill(); if (!o.alive) { const b = L[Math.max(0, end - 1)]; x.lineWidth = 2; x.beginPath(); for (const q of [-1, 1]) { x.moveTo(X(b) - 4.5, Z(b) - 4.5 * q); x.lineTo(X(b) + 4.5, Z(b) + 4.5 * q); } x.stroke(); } });
+  const km = s * 1000; x.strokeStyle = 'rgba(201,214,248,.9)'; x.fillStyle = 'rgba(201,214,248,.9)'; x.font = `600 11px ${KR}`; x.textAlign = 'left'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(8, h - 8); x.lineTo(8 + km, h - 8); x.stroke(); x.fillText('1km', 10, h - 13);
+}
+$('order').addEventListener('pointerdown', e => { e.preventDefault(); cycleOrder(); }); $('swap').addEventListener('pointerdown', e => { e.preventDefault(); swapFoe(); });

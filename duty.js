@@ -1,0 +1,99 @@
+'use strict';
+/* ==================================================================
+   任務の画面。年の順に並べた一覧、説明、出撃、戦闘中の目標の表示、結果
+   設定は missions.js(DUTIES)、文章は briefs.js(BRIEF)、判定は team.js の w.duty
+   任務の間は機体や時刻の設定を借りて書き換え、離れる時に元へ戻す
+   ================================================================== */
+const OPS = { id: '', log: {}, own: null, want: 0 }, OPS_LIST = Object.keys(DUTIES), LENT = ['me', 'foe', 'skill', 'start', 'alt', 'arms', 'size', 'hour'], WARDS = ['ward', 'ward2', 'ward3'], heavies = {};
+try { const d = JSON.parse(localStorage.getItem('dogfight-ops') || '{}'); for (const k of OPS_LIST) if (Array.isArray(d[k])) OPS.log[k] = d[k].map(Boolean).slice(0, 3); } catch {}
+const saveOps = () => { try { localStorage.setItem('dogfight-ops', JSON.stringify(OPS.log)); } catch {} }, doneOps = () => OPS_LIST.filter(k => OPS.log[k]?.[0]).length;
+const wardName = d => d.duty.ward ? AIRCRAFT[d.duty.ward.type].name : '';
+
+/* ---------- 借りる、返す ---------- */
+function lend(d) {
+  if (!OPS.own) OPS.own = Object.fromEntries(LENT.map(k => [k, prefs[k]])); const h = prefs.hour; Object.assign(prefs, { me: d.me, foe: d.foe, skill: d.skill, start: d.start || 'front', alt: d.alt, arms: d.arms, hour: d.hour }); if (h !== prefs.hour) setHour(prefs.hour);
+}
+function handBack() { if (!OPS.own) return; const h = prefs.hour; Object.assign(prefs, OPS.own); OPS.own = null; if (h !== prefs.hour) setHour(prefs.hour); convoy([]); showPrefs(); Promise.all([board('me', prefs.me), board('foe', prefs.foe)]).then(ready).catch(e => console.error(e)); ready(); }
+
+/* ---------- 一覧 ---------- */
+function openOps() { goPage('duty'); pickDuty(OPS.id || OPS_LIST.find(k => !OPS.log[k]?.[0]) || OPS_LIST[0], true); }
+async function pickDuty(id, fresh) {
+  const d = DUTIES[id], n = ++OPS.want; OPS.id = id; lend(d); listOps(); $('opGo').disabled = true; $('opGo').textContent = '기체를 불러오는 중'; if (fresh) $('opSide').scrollTop = 0; { const li = $('opList').querySelector('.on'); if (li && !fresh) li.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); }
+  try { await Promise.all([board('me', d.me), board('foe', d.foe), ...kindsOf(d).slice(1).map(needKit), d.duty.ward?.type === 'mig19' && needKit('mig19s').then(k => { heavies.mig19 = k; })]); await new Promise(r => setTimeout(r, 20)); if (n !== OPS.want || page !== 'duty') return; fleet([d.us, d.them]); convoy(crewOf(d)); dirty = true; $('opGo').disabled = false; $('opGo').textContent = '출격'; if (!touch && !$('opSide').contains(document.activeElement)) $('opGo').focus({ preventScroll: true }); } catch (e) { console.error(e); if (n === OPS.want) $('opGo').textContent = '기체를 불러오지 못했습니다'; }
+}
+/* 相手の型と機数。隊長の型を先に */
+const kindsOf = d => [...new Set([d.foe, ...Object.values(d.duty.foes || {}).map(F => F.type).filter(Boolean)])], castText = d => kindsOf(d).map(t => `${wa(AIRCRAFT[t].name)} ${Array.from({ length: d.them }, (_, i) => d.duty.foes?.[i + 1]?.type || d.foe).filter(q => q === t).length}대`).join(', ');
+const crewOf = d => d.duty.ward ? WARDS.slice(0, d.duty.ward.n || 1).map(slot => ({ slot, type: d.duty.ward.type })) : [];
+function listOps() {
+  $('opDone').textContent = doneOps() ? `임무 ${OPS_LIST.length}개 가운데 ${doneOps()}개 성공` : '아무 임무나 먼저 해도 됩니다'; const B = BRIEF[OPS.id]; $('opDate').textContent = `${B.date}, ${B.place}`; $('opName').textContent = B.name;
+  $('opList').innerHTML = OPS_LIST.map(id => { const b = BRIEF[id], d = DUTIES[id], L = OPS.log[id] || [], on = id === OPS.id, side = (t, n) => `${wa(AIRCRAFT[t].name)} ${n}대`; return `<li${on ? ' class="on"' : ''}><button type="button" data-op="${id}" aria-expanded="${on}"><i class="${L[0] ? 'ok' : ''}">${b.date.slice(0, 4)}</i><span><b>${b.name}</b><em>${d.duty.kind === 'shadow' ? `${side(d.me, d.us)}, ${wa(wardName(d))} 식별` : `${side(d.me, d.us)} 대 ${castText(d)}`}${L[0] ? `<u>${L.slice(1).filter(Boolean).length === 2 ? '완벽한 성공' : '성공'}</u>` : ''}</em></span></button>${on ? briefHtml(id, b, d, L) : ''}</li>`; }).join('');
+  for (const b of all('#opList button[data-op]')) b.onclick = () => { if (b.dataset.op !== OPS.id) pickDuty(b.dataset.op); };
+}
+function briefHtml(id, b, d, L) {
+  const T = d.duty.T, m = T ? `${T >= 60 ? `${Math.floor(T / 60)}분` : ''}${T % 60 ? `${T >= 60 ? ' ' : ''}${T % 60}초` : ''}` : '', w = d.duty.ward, set = [['내 기체', `${wa(AIRCRAFT[d.me].name)}${d.us > 1 ? `, 요기 ${d.us - 1}대` : ''}`], ...(d.duty.kind === 'shadow' ? [] : [['적', `${castText(d)}, ${(d.duty.foes?.[1]?.skill || d.skill) === 'vet' ? '베테랑' : '신참'}`]]), ...(w ? [[d.duty.kind === 'shadow' ? '상대' : d.duty.kind === 'stop' ? '막을 기체' : '지킬 기체', `${wa(AIRCRAFT[w.type].name)} ${w.n || 1}대`]] : []), ['고도', U.alt(d.alt)], ['무장', d.duty.kind === 'shadow' ? '사용 금지' : d.arms ? '미사일과 기총' : '기총'], ['시간', ['clear', 'stop', 'shadow'].includes(d.duty.kind) ? `${m} 안에` : `${m} 동안`]];
+  return wa(`<div class="case"><p>${b.real}</p><p class="goal"><b>임무</b> ${b.task}</p><dl>${set.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><ul>${b.extra.map(([t], i) => `<li class="${L[i + 1] ? 'ok' : ''}">${t}</li>`).join('')}</ul><p class="gap">${b.tip}</p><p class="game">${b.game} <span>참고: ${b.src}</span></p></div>`);
+}
+function launchDuty() {
+  const d = DUTIES[OPS.id]; if (!d || $('opGo').disabled && mode === 'menu') return; const w = newFight({ us: d.us, them: d.them, me: d.me, foe: d.foe, skill: d.skill, start: d.start || 'front', alt: d.alt, arms: d.arms, assist: prefs.assist, seed: (Math.random() * 1e9) | 0, at: PLACES[(d.at ?? 0) % PLACES.length], duty: d.duty }); w.alt = d.alt; w.op = OPS.id; begin(w); say(BRIEF[OPS.id].task, INK, 6);
+}
+
+/* ---------- 大きな機体 ---------- */
+/* 護衛される機体や止める機体を、使う分だけ用意する */
+function convoy(L) {
+  for (const s of WARDS) { const o = L.find(o => o.slot === s), c = craft[s]; if (c && o && c.id !== o.type) scrap(s); if (o && !craft[s]) { craft[s] = build(heavies[o.type] || (heavies[o.type] = heavyKit(o.type)), o.type); seen[s] = {}; } if (craft[s]) { craft[s].root.visible = !!o; craft[s].root.scale.setScalar(1); } }
+}
+/* 一覧の左の絵。大きな機体のまわりを味方が飛び、奥から敵が来る。大きな機体がいない任務は、2機がすれ違う絵 */
+function dutyScene(dt) {
+  const d = DUTIES[OPS.id], big = craft.ward?.root.visible ? craft.ward : null; if (!craft.me || !craft.foe) return; if (!big) return menuScene(dt);
+  const r = $('opView').getBoundingClientRect(), t = calm.matches ? 2 : clock, B = AIRCRAFT[big.id], S = B.len / 30, tall = r.width < r.height * .85, foeSide = d.duty.kind === 'stop', [bx, , bz] = STAGE[prefs.hour], ha = Math.atan2(SUN.x, -SUN.z) - 2.26, hc = Math.cos(ha), hs = Math.sin(ha), R = v => [v[0] * hc - v[2] * hs, v[1], v[0] * hs + v[2] * hc];
+  const E = add([bx, clamp(d.alt * .6 + 700, 1300, 3600), bz], R([420 * Math.sin(t * .04), 0, -t * 9 % 2400])), f = norm(R([-.02, -.09, -1])), fov = wideFov(tall ? 44 : 40); CX = r.left + r.width / 2; CY = r.top + r.height * .56; view.f = f; view.u = UP; view.shake = 0; view.fov = fov; cam.pit = 0; aimCamera(E, f, UP, fov, true);
+  const slim = B.len < 20 && !foeSide, D = (slim ? 24 : B.b) * 1.02 * focal() / Math.max(200, r.width * .74) + B.len * .3,      // slim: 守る機体も戦闘機の大きさなので、並んで飛ばす
+    at = v => add(E, add(add(mul(view.r, v[0]), mul(view.up, v[1])), mul(view.fwd, -v[2])));
+  const pose = (s, p, n, roll) => { const v = seen[s], c = craft[s]; if (!c) return; setSeat(c, false); v.pos = at(p); v.n = norm(add(add(mul(view.r, n[0]), mul(view.up, n[1])), mul(view.fwd, -n[2]))); v.u = spin(flat(UP, v.n), v.n, roll); v.r = cross(v.n, v.u); c.root.visible = true; c.root.scale.setScalar(1); c.root.position.fromArray(v.pos); orient(c.root, v.n, v.u, v.r); c.surfaces(.1, .1 * Math.sin(t), 0, .05); if (c.disc) c.disc.uT.value = t * 23; };
+  const n = [-.66, -.02, .75], bob = (i, a = .5) => Math.sin(t * (.4 + i * .07) + i * 1.7) * a, W0 = slim ? [3.2, 1.6 + bob(1, .3), -D] : [B.len * .05, bob(1, .8), -D]; pose('ward', W0, n, bob(2, .02)); WARDS.slice(1).forEach((s, i) => { if (craft[s]?.root.visible) pose(s, [W0[0] + (i ? -1 : 1) * B.b * (i ? 1.0 : 1.05), W0[1] + B.len * (.22 + i * .12) + bob(i + 3, .6), W0[2] - B.b * (.95 + i * .55)], n, bob(i + 4, .02)); });
+  const near = D * (tall ? .62 : .50), px = near / focal(), my = slim ? [[-6.5, -4.6, -D * .86], n, .10 + bob(5, .03)] : foeSide ? [[r.width * .30 * px, -r.height * .20 * px, -near], [.70, .10, -.70], -.35] : [[-r.width * (tall ? .16 : .21) * px, -r.height * (tall ? .24 : .19) * px, -near], n, .10 + bob(5, .03)]; pose('me', add(my[0], [0, bob(6, .3), 0]), my[1], my[2]);
+  const crew = ['m2', 'm3', 'm4', 'foe', 'f2', 'f3', 'f4']; crew.forEach((s, i) => { const c = craft[s]; if (c && s[0] === 'f' && d.duty.kind === 'shadow') c.root.visible = false; if (!c || !c.root.visible && (s !== 'foe' || d.duty.kind === 'shadow')) return; const enemy = s[0] === 'f', k = enemy ? s === 'foe' ? 0 : +s[1] - 1 : +s[1] - 1; if (!enemy) pose(s, foeSide ? add(my[0], [18 + k * 9, -4 - k * 3, -14 * k]) : add(W0, slim ? [15 + k * 4, 5 + k, -13 - k * 4] : [[-B.b * .62, B.b * .74, -B.b * .98][k - 1], [-6, 7, 12][k - 1] + bob(i, .5), [10, -14, -46][k - 1]]), foeSide ? [.70, .10, -.70] : n, bob(i, .04)); else pose(s, add(W0, slim ? [30 + k * 16, 15 + k * 5 + bob(i, .7), -46 - k * 18] : [B.b * .55 + k * 24 + 26, B.len * .62 + k * 9 + 10 + bob(i, .7), -B.b * 1.6 - k * 26]), [-.60, -.24, .76], .5 + bob(i, .06)); });
+  world.update(camera, dt); light(seen.ward.pos); fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd; for (const s of ['ward', 'ward2', 'ward3', 'me', ...crew]) if (craft[s]?.root.visible) jets({ type: craft[s].id }, seen[s], WARDS.includes(s) ? .8 : .9); moveBits(dt, fx); fx.end();
+}
+
+/* ---------- 戦闘中 ---------- */
+const TEAL = '#7fe0c4';
+/* 目標のひと言。残り時間のすぐ下に出す */
+function drawDuty() {
+  const w = fight, D = w.duty, L = w.wards || [], up = L.filter(o => o.alive), y = W < 520 ? 52 : 30, b = BRIEF[w.op]; if (!b) return; const x = W / 2; let s = b.short, c = INK;
+  if (D.kind === 'guard') { const hp = up.length ? Math.round(up.reduce((a, o) => a + o.hp, 0) / up.length) : 0; s += L.length > 1 ? `  ${up.length}/${L.length}대` : `  ${hp}%`; c = !up.length ? RED : hp < 45 ? '#ff9aa5' : TEAL; } else if (D.kind === 'stop') { s += `  ${up.length}대 남음`; c = '#ffc2c9'; } else if (D.kind === 'shadow') { const pc = k => `${Math.round(D.seen[k] / D.need * 100)}%`; s += `  왼쪽 ${pc('L')}  오른쪽 ${pc('R')}`; c = D.away ? TEAL : INK; } else if (D.kind === 'clear') s += `  ${w.them.filter(o => o.alive).length}대 남음`;
+  return [s, c, x, y];
+}
+/* 守る機体と止める機体の印。画面の外にいる時は、守る機体の方向だけ端に出す。助けを呼んでいる間は drawCry の金色の矢印に任せる */
+function drawWards(me) {
+  const guard = fight.duty.kind === 'guard', foe = fight.foe, low = H - (touch ? H > W ? 230 : 40 : 60), F = spot(vis(foe).pos), used = F.on ? [[F.x, F.y]] : [], R = gaugeR(), free = (x, y) => { if (used.some(q => Math.abs(q[0] - x) < 96 && Math.abs(q[1] - y) < 64) || Math.abs(Math.abs(x - CX) - R) < 74 && Math.abs(y - 34 - CY) < 60) return false; used.push([x, y]); return true; };      // 相手の札と、速さ・高さの数字に重なる時は名前を出さない
+  let edge = !guard;
+  for (const o of nearFirst(fight.wards)) {
+    if (!o.alive || o === foe) continue; const v = vis(o), p = spot(v.pos), d = len(sub(o.pos, me.pos)), col = o.team ? RED : TEAL, name = o.p.name;
+    if (p.on && p.x > 14 && p.x < W - 14 && p.y > 56 && p.y < low) {
+      const z = clamp(wingOf(o) * focal() / p.z * .34, 10, 130), y = p.y - z - 9; if (o.team) { corners(p.x, p.y, z, z * .4, 4, 'rgba(4,16,52,.35)'); corners(p.x, p.y, z, z * .4, 2, col); } else { g.beginPath(); g.moveTo(p.x, y + 6); g.lineTo(p.x - 7, y - 1); g.lineTo(p.x, y - 8); g.lineTo(p.x + 7, y - 1); g.closePath(); g.lineWidth = 3; g.strokeStyle = 'rgba(4,16,52,.55)'; g.stroke(); g.fillStyle = col; g.fill(); }
+      edge = true; if (!free(p.x, p.y)) continue; text(`${name}  ${U.dist(d)}`, p.x, o.team ? p.y + z + 13 : y - 18, 13.5, { f: KR, c: o.team ? '#ffc2c9' : col }); if (o.hp < 99) { const by = o.team ? p.y + z + 24 : y - 33; g.fillStyle = 'rgba(4,16,52,.6)'; g.fillRect(p.x - 27, by, 54, 6); g.fillStyle = col; g.fillRect(p.x - 26, by + 1, 52 * clamp(o.hp / 100, 0, 1), 4); }
+    } else if (!edge && !caller()?.ward) {
+      edge = true; const e = edgeOf(p, slimW() ? 20 : 34, 112, low), [x, y] = keepOff(...besideFoe(e.x, e.y, foe, low), 13, 13); g.save(); g.translate(x, y); g.rotate(e.a); g.fillStyle = col; g.strokeStyle = 'rgba(4,16,52,.6)'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(12, 0); g.lineTo(-6, -9); g.lineTo(-6, 9); g.closePath(); g.stroke(); g.fill(); g.restore(); const X = clamp(x - Math.cos(e.a) * 50, 56, W - 56), [tx, ty] = keepOff(X, offGauge(X, clamp(y - Math.sin(e.a) * 32, 104, low)), 36, 17, true); text(name, tx, ty - 8, 14, { f: KR, c: col }); text(U.dist(d), tx, ty + 8, 13, { c: col });
+    }
+  }
+}
+/* 出撃の見出し。隊形を見せている間だけ出す */
+function drawOpening() { const b = BRIEF[fight.op]; if (b) openingWords(b.name, `${b.date}, ${b.place}`); }
+
+/* ---------- 結果 ---------- */
+const lasted = t => { t = Math.round(t); return `${t >= 60 ? `${t / 60 | 0}분` : ''}${t % 60 || !t ? `${t >= 60 ? ' ' : ''}${t % 60}초` : ''}`; };
+/* 結果の文。何が決め手だったか、誰が何機落としたか、何機失ったか。失敗した時は次の手がかりを付ける */
+function dutyWhy(w) {
+  if (w.duty.kind === 'shadow') return wa(`${shadowSum(w)[1]}${w.over.duty?.ok ? '' : ` ${BRIEF[w.op].tip}`}`);
+  const why = w.over.duty?.why, L = w.wards || [], up = L.filter(o => o.alive), n = L.length, N = L[0]?.p.name, rest = w.them.filter(o => o.alive).length, all_ = `${rollOf(w.them)}를 모두 떨어뜨`, got = w.kills.filter(k => k.of.team && k.how !== 'crash'), mine = got.filter(k => k.tag === 'me').length, mate = got.filter(k => k.tag === 'mate').length, lost = w.us.filter(o => !o.alive).length, s = [];
+  if (why === 'saved') { s.push(!rest ? `${all_}려 ${N}를 지켰습니다.` : n > 1 ? `${N} ${n}대${up.length === n ? '가 모두' : ` 가운데 ${up.length}대가`} 빠져나갔습니다.` : `${N}가 무사히 벗어났습니다.`); if (n > 1 && !rest && up.length < n) s.push(`${N}는 ${up.length}대가 남았습니다.`); if (n === 1) { const d = Math.round(100 - L[0].hp); s.push(d < 1 ? `${N}는 한 발도 맞지 않았습니다.` : `${N}의 피해는 ${d}%입니다.`); } }
+  else s.push(why === 'lost' ? n > 1 ? `${N} ${n}대가 모두 격추됐습니다.` : `${N}가 ${lasted(w.over.t)} 만에 격추됐습니다.` : why === 'held' ? `${lasted(w.over.t)} 동안 버텼습니다. ${rest ? `${rollOf(alive(w.them))}가 돌아갔습니다.` : ''}` : why === 'cleared' ? `${all_}렸습니다.` : why === 'stopped' ? `${N} ${n}대를 모두 막았습니다.` : why === 'escaped' ? `${N} ${up.length}대를 막지 못했습니다.` : why === 'time' ? `시간 안에 끝내지 못했습니다. ${rollOf(alive(w.them))}가 남았습니다.` : `우리 편이 모두 격추됐습니다.`);
+  if (mine + mate) s.push(`${[mine ? `내가 ${mine}대` : '', mate ? `요기가 ${mate}대` : ''].filter(Boolean).join(', ')}를 떨어뜨렸습니다.`); if (lost && why !== 'dead') s.push(`우리 편은 ${lost}대를 잃었습니다.`); if (!w.over.duty?.ok) s.push(BRIEF[w.op].tip); return wa(s.join(' '));
+}
+function dutyEnd() {
+  const w = fight, b = BRIEF[w.op], ok = !!w.over.duty?.ok, got = [ok, ...b.extra.map(([, f]) => ok && !!f(w))], was = OPS.log[w.op] || []; if (ok) { OPS.log[w.op] = got.map((v, i) => v || !!was[i]); saveOps(); }
+  $('replay').hidden = w.duty.kind === 'shadow'; $('verdict').textContent = ok ? got[1] && got[2] ? '완벽한 임무 성공' : '임무 성공' : '임무 실패'; $('why').textContent = dutyWhy(w); $('extras').innerHTML = b.extra.map(([t], i) => `<li class="${got[i + 1] ? 'ok' : ''}">${t}</li>`).join(''); $('extras').hidden = false; $('again').textContent = '다시 하기'; $('back').textContent = '임무 목록'; const i = OPS_LIST.indexOf(w.op), n = OPS_LIST[i + 1]; $('next').hidden = !ok || !n; $('next').onclick = () => { OPS.id = n; toMenu(); };
+}
+function plainEnd() { $('replay').hidden = false; $('extras').hidden = $('next').hidden = true; $('again').textContent = '한 판 더'; $('back').textContent = '기체 바꾸기'; }
+$('cvDuty').onclick = () => { wake(); swipe(openOps); }; $('opGo').onclick = launchDuty; $('opHome').onclick = () => swipe(() => goPage('cover'));

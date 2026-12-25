@@ -1,0 +1,59 @@
+'use strict';
+/* ==================================================================
+   機体メッシュ。<機種>.json(形)・<機種>.webp(色)・<機種>_m.webp(粗さと金属)を必要な時に読む
+   機体座標は x=前, y=上, z=右(m)。実寸のまま描く
+   ================================================================== */
+function unpack(b64, Type) { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Type(u.buffer); }
+
+/* 外板:焼き込んだ陰(R)・粗さ(G)・金属(B)と、板の継ぎ目の高さ。金属の板はわずかに波打たせ、ノズルの奥は推力に応じて赤く光らせる */
+const heatU = {};
+function skinMat(id, map, orm, h, cut = '') {
+  const m = new THREE.MeshStandardMaterial({ map, roughness: 1, metalness: 1, roughnessMap: orm, metalnessMap: orm, aoMap: orm, aoMapIntensity: 1, bumpMap: h, bumpScale: 1, side: THREE.DoubleSide }), J = LOOK[id].jets, u = heatU[id] || (heatU[id] = { uJ0: { value: new THREE.Vector4(...(J[0] || [99, 0, 0, 0])) }, uJ1: { value: new THREE.Vector4(...(J[1] || J[0] || [99, 0, 0, 0])) }, uHeat: { value: 0 } });
+  m.bumpScale = .011;
+  return airy(m, { key: cut ? 'open-' + id : 'skin', uniforms: u, head: 'varying vec3 vOp; uniform mat3 normalMatrix; uniform vec4 uJ0,uJ1; uniform float uHeat; float cans(vec4 j){ vec3 d=vOp-j.xyz; float r=length(d.yz)/max(j.w,.01); return smoothstep(1.02,.90,r)*smoothstep(-.12,.02,d.x)*exp(-max(d.x,0.)*.9)*smoothstep(2.6,1.2,d.x); }',
+    edit: s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOp=position;');
+      if (cut) { s.uniforms.uNoise = { value: world.noise }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uNoise;').replace('#include <color_fragment>', '#include <color_fragment>\n{ float nr=smoothstep(3.2,.8,length(vViewPosition)); vec4 a=texture2D(uNoise,vOp.xy*2.1+vOp.z*.7),b=texture2D(uNoise,vOp.xz*9.7+vOp.y*3.1); diffuseColor.rgb*=mix(1.,.62+.55*a.a+.28*b.a,nr); }'); }
+      s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + cut).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { vec3 q=vOp*vec3(5.3,7.9,7.1),w=sin(q.yzx+2.1*sin(q.zxy*.47))+.6*sin(q.zxy*2.3+1.7*sin(q*.9)); normal=normalize(normal+normalMatrix*w*(.0035+.0125*metalnessFactor)); }`)
+        .replace('#include <emissivemap_fragment>', `{ float h=max(cans(uJ0),cans(uJ1)); totalEmissiveRadiance+=vec3(1.,.33,.07)*h*(.02+.5*uHeat+13.*uHeat*uHeat*uHeat); }`); } });
+}
+/* 風防:正面からは透け、斜めからは空を映す */
+function glassMat(id) {
+  const gold = id.startsWith('f16c') && !id.endsWith('dial'), m = new THREE.MeshStandardMaterial({ color: gold ? 0xd9b160 : 0xa9c0c8, roughness: .035, metalness: 0, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.25 });
+  m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; const u = m.userData.clear = { value: 1 };
+  return airy(m, { key: 'glass', uniforms: { uClear: u }, head: 'uniform float uClear;', edit: s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ float c=abs(dot(normal,normalize(vViewPosition))),f=.11+.89*pow(1.-c,4.5),a=mix(.24,.86,pow(1.-c,2.2)); vec3 spec=(reflectedLight.directSpecular+reflectedLight.indirectSpecular)*(f/.04)*.72,body=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*a*.55; gl_FragColor=vec4((min(spec,vec3(60.))+body)*uClear,a*uClear); }`); } });
+}
+
+function buildKit(id, rows, map, orm, h, few) {
+  const src = rows[0], inv = 1 / src.scale, geo = {};
+  for (const n of rows.slice(1)) {
+    const p = unpack(n.p, Int16Array), P = new Float32Array(p.length), g = new THREE.BufferGeometry(); for (let i = 0; i < p.length; i++) P[i] = p[i] * inv;
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); const N = unpack(n.n, Int8Array); for (let i = 0; i < N.length; i += 3) if (!N[i] && !N[i + 1] && !N[i + 2]) N[i + 1] = 127; /* 長さ0の法線は計算できないので上向きにする */ g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(unpack(n.u, Uint16Array), 2, true));
+    g.setIndex(new THREE.BufferAttribute(unpack(n.i, n.w ? Uint32Array : Uint16Array), 1)); geo[n.node] = g;
+    if (!src.crew && n.node !== 'glass') WRECK.outward(g, n.node === 'main');
+  }
+  map.colorSpace = THREE.SRGBColorSpace; map.flipY = false; map.anisotropy = few ? 4 : 8; if (orm) { orm.colorSpace = THREE.NoColorSpace; orm.flipY = false; orm.anisotropy = 4; }
+  if (h) { h.colorSpace = THREE.NoColorSpace; h.flipY = false; h.anisotropy = 4; } const skin = skinMat(id, map, orm, h);
+  const glass = glassMat(id);
+  return { id, geo, skin, glass, pivots: src.pivots, crew: src.crew || [], byHand: !src.crew };
+}
+
+/* 1機ぶんの表示物。舵面は回転軸ごとの入れ物に入れて動かす */
+function makeAircraft(kit) {
+  const root = new THREE.Group(), parts = {}; let main = null, pane = null;
+  for (const [k, g] of Object.entries(kit.geo)) {
+    const m = new THREE.Mesh(g, k === 'glass' ? kit.glass : kit.skin); m.userData.node = k; m.castShadow = k !== 'glass'; m.receiveShadow = k !== 'glass'; if (k === 'glass') m.renderOrder = 2;
+    if (k === 'main') main = m; if (k === 'glass') pane = m; const pv = kit.pivots[k];
+    if (pv) { const h = new THREE.Group(); h.position.fromArray(pv[0]); m.position.set(-pv[0][0], -pv[0][1], -pv[0][2]); h.add(m); root.add(h); const ax = new THREE.Vector3().fromArray(pv[1]).normalize(); if (!k.startsWith('rudder') && ax.z < 0) ax.negate(); parts[k] = { h, ax, a: 0 }; }
+    else root.add(m);
+  }
+  const swing = (k, a, e) => { const p = parts[k]; if (p) { p.a += (a - p.a) * e; p.h.quaternion.setFromAxisAngle(p.ax, p.a); } };
+  return {
+    root, id: kit.id, parts, main, pane,
+    /* pull: 引き+、roll: 右+、yaw: 右+(-1..1) */
+    surfaces(pull, roll, yaw, dt) {
+      const e = 1 - Math.exp(-dt * 14); swing('stab', -pull * .16, e); swing('elev', -pull * .34, e); swing('stabL', -pull * .22 + roll * .08, e); swing('stabR', -pull * .22 - roll * .08, e);
+      swing('ailL', roll * .30, e); swing('ailR', -roll * .30, e); swing('rudder', yaw * .25 + roll * .06, e); swing('rudder2', yaw * .25 + roll * .06, e);      // 軸は右向き。+ で後縁が下がる
+    }
+  };
+}
