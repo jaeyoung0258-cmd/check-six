@@ -26,7 +26,7 @@ function tap(x, y) {
 /* 操作の設定。一時停止の画面と、自由対戦の설정の両方に並べる。[見出し, [[値, 名前]...], 触る時だけ] */
 const ROWS = {
   auto: ['사격', [[false, '직접'], [true, '자동']], 1], thr: ['추력', [['hand', '직접'], ['auto', '자동']]], ctl: ['조종', [['auto', '미는 쪽으로'], ['direct', '직접 롤']]],
-  aim: ['조준 보조', [[0, '끔'], [1, '약하게'], [2, '세게']]], help: ['적 따라가기', [[false, '끔'], [true, '켬']], 1], feel: ['손 감도', [[0, '낮게'], [1, '보통'], [2, '높게']], 1]
+  aim: ['조준 보조', [[0, '끔'], [1, '약하게'], [2, '세게']]], help: ['적 따라가기', [[false, '끔'], [true, '켬']], 1], feel: ['손 감도', [[0, '낮게'], [1, '보통'], [2, '높게']], 1], loud: ['소리', [[true, '켬'], [false, '끔']], 1]
 };
 { const box = document.createElement('div'); box.id = 'stopHands'; box.innerHTML = Object.entries(ROWS).map(([k, [name, list, t]]) => `<span id="h-${k}"${t ? ' class="t"' : ''}>${name}</span><span class="pick${t ? ' t' : ''}" role="group" aria-labelledby="h-${k}">${list.map(([v, s]) => `<button type="button" data-k="${k}" data-v="${v}">${s}</button>`).join('')}</span>`).join(''); $('stop').firstElementChild.append(box); }
 function show() { $('stopHands').classList.toggle('keys', !touch); }

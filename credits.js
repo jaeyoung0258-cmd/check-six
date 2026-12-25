@@ -7,7 +7,7 @@
 const FS_ = 'https://freesound.org/people/', IA_ = 'https://archive.org/details/', USC_ = 'USC 영화예술대학, Craig Smith', JETS_ = 'GOLD_TAPE_08_09_10_11_Aircraft-Jets';
 const LICENCE = { cc0: ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/deed.ko'], by3: ['CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/deed.ko'], rail: ['OpenRAIL-M', 'https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE'], ofl: ['OFL 1.1', 'https://openfontlicense.org'] };
 const SRCS = {
-  saira: ['Saira Condensed', 'Omnibus-Type', 'ofl', 'https://github.com/Omnibus-Type/Saira'], wanted: ['Wanted Sans', '원티드랩', 'ofl', 'https://github.com/wanteddev/wanted-sans'],
+  saira: ['Saira Condensed', 'Omnibus-Type', 'ofl', 'https://github.com/Omnibus-Type/Saira'], wanted: ['Wanted Sans', '원티드랩', 'ofl', 'https://github.com/wanteddev/wanted-sans'], b612: ['B612', 'The B612 Project Authors', 'ofl', 'https://github.com/polarsys/b612'],
   p51: ['P-51 Mustang Takeoff', 'Fight2FlyPhoto', 'by3', FS_ + 'Fight2FlyPhoto/sounds/143561/'], p51by: ['G04-21 P-51 Mustang Past Fast', USC_, 'cc0', IA_ + 'GOLD_TAPE_04_Aircraft-WWII_Fighters'],
   bf: ['Bf-109 Flyby', 'Fight2FlyPhoto', 'by3', FS_ + 'Fight2FlyPhoto/sounds/143558/'], bfrun: ['Bf-109 - Daimler-Benz Run-Up', 'Fight2FlyPhoto', 'by3', FS_ + 'Fight2FlyPhoto/sounds/142898/'],
   f86: ['G08-10 F-86 Jets Take Off', USC_, 'cc0', IA_ + JETS_], f86by: ['G09-14 F-86 Fast Fly By', USC_, 'cc0', IA_ + JETS_], b47: ['G08-30 B-47 Approach and Land', USC_, 'cc0', IA_ + JETS_],
@@ -61,7 +61,8 @@ const CREDIT = [
   ['음악', '이 게임을 위해 새로 만든 곡입니다. 실제 악기를 한 음씩 녹음한 소리로 연주했고, 전황에 따라 겹치는 층이 달라집니다.', [
     ['현악기, 금관악기, 타악기', ['vsco'], '', 2, 'm_calm, m_fight, m_danger, m_ace, m_menu, m_end, m_st']]],
   ['글꼴', '화면에 나오는 글자만 추려 담았습니다.', [
-    ['제목과 숫자', ['saira'], '제목 속 숫자와 영문은 한글 높이에 맞춰 키웠습니다.', 2, ''],
+    ['제목', ['saira'], '제목 속 숫자와 영문은 한글 높이에 맞춰 키웠습니다.', 2, ''],
+    ['계기 숫자', ['b612'], '에어버스가 조종석 화면에 쓰려고 만든 글꼴입니다.', 2, ''],
     ['한글', ['wanted'], '쓰는 글자와 굵기만 남겼습니다.', 2, '']]]
 ];
 

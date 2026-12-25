@@ -65,6 +65,7 @@ function event(e) {
   if (e.what === 'flare') return void shot(900, .28, .5);
   if (e.what === 'out') { if (me.lit_ === 0) say('불이 꺼졌습니다', '#bff5cf', 2); return; }
   if (e.what === 'great') {
+    STAT('dodge');
     S.gone = { t: 0, r: S.ring?.r || 0 }; S.hold = null; const J = me.juke; if (!calm.matches && !X.calm && J) { S.cut = { J, o: e.o, m: e.m, how: e.how, t0: J.now, T: 0, side: J.s }; post.cut(); trailT = 0; trails[me.slot] = []; document.body.classList.add('rushcut'); } word('완벽 회피', '#fff', calm.matches ? 1 : 1.15, 2); stinger('slow', .6); hush(); bus.duck = .8; whizz(e); try { navigator.vibrate?.([30, 40, 50]); } catch {}
     if (e.o) { S.after = first() ? 1 : 0; learned(); } return;
   }
@@ -149,13 +150,13 @@ function counter(T) {
 /* 기세の段と倍率。右上のボタンの下に小さく出す。段が上がった時だけ、少し大きくなって戻る。집중のたまり具合は、触る時はボタンの輪に、キーボードの時はここに出す */
 const TONE = ['#c9d6cc', '#f2fff4', '#7cc4ff', GOLD, '#ff6a4c'];
 function moodBoard(w, X) {
-  if (faceoff(w)) return netMood(X); if (PIP.P.o || view.open > .5 || slimW() && w.duty && !w.run && note && w.t < 9) return; const K = X.keep, slim = slimW(), low = H < 480, r = K.rank, x1 = W - (slim ? 14 : low ? 118 : 26), y = low ? 30 : slim ? 60 : 78, bw = slim || low ? 62 : 92, lo = r ? JUKE.STEPS[r - 1] : 0, hi = r < 4 ? JUKE.STEPS[r] : 100, k = clamp((K.mo - lo) / (hi - lo), 0, 1), J = S.jump, u = J ? J.t : 9, q = calm.matches || !J || u <= 0 ? 1 : 1 + .8 * (u < .10 ? u / .10 : 1 - smooth((u - .30) / .30)), z = slim || low ? 21 : 27, full = S.primed;
+  if (faceoff(w)) return netMood(X); if (PIP.P.o || view.open > .5 || slimW() && w.duty && !w.run && note && w.t < 9) return; const K = X.keep, slim = slimW(), low = H < 480, r = K.rank, x1 = W - SR - (slim ? 14 : low ? 118 : 26), y = low ? 30 : slim ? 60 : 78, bw = slim || low ? 62 : 92, lo = r ? JUKE.STEPS[r - 1] : 0, hi = r < 4 ? JUKE.STEPS[r] : 100, k = clamp((K.mo - lo) / (hi - lo), 0, 1), J = S.jump, u = J ? J.t : 9, q = calm.matches || !J || u <= 0 ? 1 : 1 + .8 * (u < .10 ? u / .10 : 1 - smooth((u - .30) / .30)), z = slim || low ? 21 : 27, full = S.primed;
   text(JUKE.RANK[r], x1, y, z * q, { a: 'right', b: 1, c: TONE[r] }); if (w.run && r && q < 1.2) text(`×${JUKE.TIMES[r]}`, x1 - z - 2, y + .5, z * .72, { a: 'right' }); const y1 = y + z * .5 + 5; board_(x1 - bw - 1, x1 + 1, y1, 4.5, DIM); if (k > .02) board_(x1 - bw * k, x1, y1, 2.5, TONE[r]);
   if (!touch) { const y2 = y1 + 16; text('슬로우', x1 - bw - 8, y2, 12, { a: 'right', f: KR, c: full ? GOLD : INK }); board_(x1 - bw - 1, x1 + 1, y2, 4.5, DIM); if (K.fo > 1) board_(x1 - bw * K.fo / 100, x1, y2, 2.5, X.fo > 0 ? '#fff' : full ? GOLD : '#58c8ff'); if (full) plate('Enter 슬로우', x1, y2 + 22, 15, { a: 'right', c: GOLD }); }
   if (S.why) { g.globalAlpha = clamp((1.1 - S.why.t) / .3, 0, 1); text(S.why.s, x1, y1 + (touch ? 16 : 34), 12, { a: 'right', f: KR }); g.globalAlpha = 1; }
 }
 /* 人どうしの戦いでは、기세は出さず、집중のたまり具合だけを出す(触る時はボタンの中にある) */
-function netMood(X) { if (touch) return; const K = X.keep, low = H < 480, x1 = W - (low ? 178 : 26), y = low ? 30 : 92, bw = 150, full = S.primed; board_(x1 - bw - 1, x1 + 1, y, 4.5, DIM); if (K.fo > 1) board_(x1 - bw * K.fo / 100, x1, y, 2.5, X.fo > 0 ? '#fff' : full ? GOLD : '#58c8ff'); text('급가속', x1 - bw - 8, y, 13, { a: 'right', f: KR, c: full ? GOLD : INK }); if (full) plate('Enter 급가속', x1, y + 22, 15, { a: 'right', c: GOLD }); }
+function netMood(X) { if (touch) return; const K = X.keep, low = H < 480, x1 = W - SR - (low ? 178 : 26), y = low ? 30 : 92, bw = 150, full = S.primed; board_(x1 - bw - 1, x1 + 1, y, 4.5, DIM); if (K.fo > 1) board_(x1 - bw * K.fo / 100, x1, y, 2.5, X.fo > 0 ? '#fff' : full ? GOLD : '#58c8ff'); text('급가속', x1 - bw - 8, y, 13, { a: 'right', f: KR, c: full ? GOLD : INK }); if (full) plate('Enter 급가속', x1, y + 22, 15, { a: 'right', c: GOLD }); }
 /* 初めて狙われた時。時間を止めて、押す物を教える */
 function teach() {
   const slim = slimW(), y = H > W ? H * .20 : H < 480 ? H * .20 : H * .24, k = smooth(S.hold.t / .2); g.fillStyle = `rgba(4,16,52,${.46 * k})`; g.fillRect(0, 0, W, H);

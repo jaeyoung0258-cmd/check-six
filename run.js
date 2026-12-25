@@ -51,7 +51,7 @@ function foeOf(R) { if (!R.foe || R.drawn !== R.no) { redraw(R, 1); const E = er
 function waveSpec(R) {
   const past = R.era - ERAS.length + 1, W = WAVES[Math.min(R.era, WAVES.length - 1)][R.wave], S = { ...W, in: W.in[Math.floor(R.rnd() * W.in.length)] };
   if (R.duo && !(past > 0)) { S.n = Math.min(4, S.n + 1); if (R.era) S.vet = (S.vet || 0) + 1; }      // ふたりなら1機多く来て、腕の立つ相手も1機増える
-  if (past > 0) { S.n = 4; S.vet = Math.min(4, R.wave + past); S.soft = Math.max(.9, 1.8 - .15 * past); S.own = Math.min(.7, .36 + .04 * past); S.dull = Math.min(1, .86 + .05 * past); if (S.ace) S.ace = [['tutor'], ['shade'], ['twinA', 'twinB'], ['honcho'], ['fox']][past % 5]; } if (R.twist === 'vet') S.vet = S.n; for (const q of Object.values(RAIDS)) if (R.wave === q.wave && q.eras.includes(R.era) && R.rnd() < q.odds) Object.assign(S, { raid: q, n: q.esc(R.era) + (R.duo ? 1 : 0), vet: 0, in: 'low' }); return S;
+  if (past > 0) { S.n = 4; S.vet = Math.min(4, R.wave + past); S.soft = Math.max(.9, 1.8 - .15 * past); S.own = Math.min(.7, .36 + .04 * past); S.dull = Math.min(1, .86 + .05 * past); if (S.ace) S.ace = [['tutor'], ['shade'], ['twinA', 'twinB'], ['honcho'], ['fox']][past % 5]; } for (const q of Object.values(RAIDS)) if (R.wave === q.wave && q.eras.includes(R.era) && R.rnd() < q.odds) Object.assign(S, { raid: q, n: q.esc(R.era) + (R.duo ? 1 : 0), vet: 0, in: 'low' }); if (R.twist === 'vet') S.vet = S.n; return S;
 }
 
 /* 自分の機体に札の効き目を付ける。元の機体の数値(AIRCRAFT)は書き換えない */

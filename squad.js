@@ -92,11 +92,12 @@ function icon(x, y, c, dead, big = 1) {
 }
 const rosterY = () => fight.run ? slimW() || H < 480 ? 71 : 92 : slimW() ? 52 : 30;
 function drawRoster() {
-  const w = fight, slim = W < 520; if (slim && w.drill) return; const tint = o => o === w.me ? '#fff' : o.team ? RED : o.hp < 45 ? GOLD : SKY, k = slim ? .82 : 1, gap = 19 * k, y = rosterY(); let x = (slim ? 21 : 34); for (const L of shadowOn() ? [w.us] : [w.us, w.them]) { for (const o of L) { icon(x, y, tint(o), !o.alive, k); if (o === w.foe && o.alive && L.length > 1) board_(x - 5, x + 5, y + 13 * k, 1.8, RED); x += gap; } x += 9; }
+  const w = fight, slim = W < 520; if (slim && w.drill) return; const tint = o => o === w.me ? '#fff' : o.team ? RED : o.hp < 45 ? GOLD : SKY, k = slim ? .82 : 1, gap = 19 * k, y = rosterY(); let x = SL + (slim ? 21 : 34); for (const L of shadowOn() ? [w.us] : [w.us, w.them]) { for (const o of L) { icon(x, y, tint(o), !o.alive, k); if (o === w.foe && o.alive && L.length > 1) board_(x - 5, x + 5, y + 13 * k, 1.8, RED); x += gap; } x += 9; }
 }
 let feedBox = null;                             // 無線の文が出ている所。hud.js の keepOff が避ける
 function drawFeed() {
-  const slim = W < 520, x = touch && H < 480 && mates().length ? 146 : 16, D = fight.drill; let y = D && (D.wait || !slim) ? slim ? 206 : D.wait ? 130 : 76 : slim ? fight.run ? 128 + runTop() : fight.duty ? 146 : 118 : fight.run ? fight.net ? 182 : 156 : 62; if (!touch && mates().length && prefs.hud && !D && !shadowOn()) { text(`${wing()}: ${ORDER[fight.order].name}`, x, y, 16, { a: 'left', f: KR, c: SKY }); text('Q 엄호  E 내 표적 공격  R 자유', x, y + 21, 13.5, { a: 'left', f: KR, w: 600, c: '#e8eeff' }); y += 45; }
+  const slim = W < 520, x = SL + (touch && H < 480 && mates().length ? 130 : 16), D = fight.drill; if (tiny() && !D) { feedBox = null; return; }      // 狭い画面では hud.js が知らせの行に出す
+  let y = D && (D.wait || !slim) ? slim ? 206 : D.wait ? 130 : 76 : slim ? fight.run ? 128 + runTop() : fight.duty ? 146 : 118 : fight.run ? fight.net ? 182 : 156 : 62; if (!touch && mates().length && prefs.hud && !D && !shadowOn()) { text(`${wing()}: ${ORDER[fight.order].name}`, x, y, 16, { a: 'left', f: KR, c: SKY }); text('Q 엄호  E 내 표적 공격  R 자유', x, y + 21, 13.5, { a: 'left', f: KR, w: 600, c: '#e8eeff' }); y += 45; }
   feedBox = feed.length ? [x - 16, y - 12, 0, y + 21 * feed.length - 9] : null;
   for (const f of feed) { g.globalAlpha = clamp(f.t / .6, 0, 1); { const z = slim ? 12.5 : 14.5; g.font = `600 ${z}px ${KR}`; const w_ = g.measureText(f.s).width; feedBox[2] = Math.max(feedBox[2], x + w_ + 8); board_(x - 7, x + w_ + 8, y, z * 1.62, 'rgba(6,16,34,.42)'); if (f.c !== INK) board_(x - 7, x - 5, y, z * 1.62, f.c); } text(f.s, x, y + .5, slim ? 12.5 : 14.5, { a: 'left', f: KR, w: 600, c: f.c === '#ff8a96' ? '#ffc4ca' : f.c, h: 0 }); g.globalAlpha = 1; y += slim ? 21 : 24; }
 }

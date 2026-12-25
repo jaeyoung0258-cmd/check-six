@@ -12,16 +12,16 @@ const TWISTS = { guns: ['기총만', '이 출격에는 미사일이 없습니다
 /* その日の中身。前の日と同じ時代や条件が続かないように、並べ替えた順に使う */
 function plan(d = today()) {
   const n = Math.round(Date.UTC(d / 1e4 | 0, (d / 100 | 0) % 100 - 1, d % 100) / 864e5), turn = (len, salt) => { const k = Math.floor(n / len), r = seeded(k * 7919 + salt), L = [...Array(len).keys()]; for (let i = len - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L[n % len]; };
-  const era = turn(ERAS.length, 11), E = ERAS[era], L = [E.me, ...E.or], ride = L[Math.floor(seeded(n * 31 + 5)() * L.length)], T = Object.keys(TWISTS).filter(k => TWISTS[k][2](E)), twist = T[Math.floor(seeded(n * 17 + 3)() * T.length)]; return { d, era, ride, twist, seed: n * 104729 % 2147483647 };
+  const era = turn(ERAS.length, 11), E = ERAS[era], rides = ERAS.map((E, i) => { const L = [E.me, ...E.or]; return L[Math.floor(seeded(n * 31 + i * 7 + 5)() * L.length)]; }), T = Object.keys(TWISTS).filter(k => TWISTS[k][2](E)), twist = T[Math.floor(seeded(n * 17 + 3)() * T.length)]; return { d, era, rides, ride: rides[era], twist, seed: n * 104729 % 2147483647 };
 }
 const day = d => `${(d / 100 | 0) % 100}월 ${d % 100}일`, fresh = () => LOG.d === today() ? LOG : { best: 0, no: 0, kills: 0, tries: 0 };
 /* 表紙のボタンの字 */
-function face() { const P = plan(), F = fresh(), s = $('cvDailySay'); s.textContent = F.tries ? `오늘 ${num(F.best)}점${LOG.streak > 1 ? `, ${LOG.streak}일째` : ''}` : `${wa(AIRCRAFT[P.ride].name)}, ${TWISTS[P.twist][0]}`; }
+function face() { const P = plan(), F = fresh(), s = $('cvDailySay'), on = readSpot('daily'); s.textContent = on ? `이어서, 지금 ${num(on.score)}점` : F.tries ? `오늘 ${num(F.best)}점${LOG.streak > 1 ? `, ${LOG.streak}일째` : ''}` : `${wa(AIRCRAFT[P.ride].name)}, ${TWISTS[P.twist][0]}`; }
 function start() { const P = plan(); return startRun(P.era, readSpot('daily'), P); }
 /* 落とされた時。きょうの記録を更新したら true */
 function finish(R) {
   if (R.daily !== LOG.d) { LOG.streak = LOG.last && (LOG.last === before() || LOG.last === R.daily) ? LOG.streak + 1 : 1; Object.assign(LOG, { d: R.daily, best: 0, no: 0, kills: 0, tries: 0 }); } LOG.last = R.daily; LOG.tries++; const up = R.score > LOG.best; if (up) Object.assign(LOG, { best: R.score, no: R.no - R.from * 4, kills: R.kills }); keep(); face(); return up;
 }
-$('cvDaily').onclick = () => { wake(); start(); }; face(); document.addEventListener('visibilitychange', () => { if (!document.hidden) face(); });
+$('cvDaily').onclick = () => { wake(); start(); }; document.addEventListener('visibilitychange', () => { if (!document.hidden) face(); });
 return { plan, start, finish, face, day, today, TWISTS, LOG };
-})();
+})(); DAILY.face();

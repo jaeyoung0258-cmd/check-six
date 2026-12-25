@@ -8,7 +8,7 @@
 const P2P = (() => {
 const W_ = typeof window === 'undefined' ? null : window, on = !!W_ && /^https?:$/.test(location.protocol), HEAD = 'check-six-1-', ABC = '23456789abcdefghjkmnpqrstuvwxyz', now = () => performance.now();
 const pick = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), v => ABC[v % ABC.length]).join(''), S = { on, state: '', code: on && (/^#([2-9a-hjkmnp-z]{6})$/.exec(location.hash) || [])[1] || '', invited: false, tell: null, open, enter, link: () => `${location.origin}${location.pathname}#${S.code}` }; S.invited = !!S.code;
-let lib = null; const load = () => lib || (lib = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'peerjs.min.js'; s.onload = () => W_.Peer ? ok(W_.Peer) : no(); s.onerror = () => { lib = null; no(new Error('peerjs')); }; document.head.append(s); }));
+let lib = null; const load = () => lib || (lib = new Promise((ok, no) => { const s = document.createElement('script'); s.src = at('peerjs.min.js'); s.onload = () => W_.Peer ? ok(W_.Peer) : no(); s.onerror = () => { lib = null; no(new Error('peerjs')); }; document.head.append(s); }));
 async function open() { try { await load(); return true; } catch { return false; } }
 async function enter() {
   const Peer = await load(), uid = 'p' + pick(8), OPT = { debug: 0, ...(W_.__p2p || {}) }; if (!S.code) { S.code = pick(6); history.replaceState(null, '', '#' + S.code); }

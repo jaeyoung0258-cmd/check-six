@@ -83,7 +83,7 @@ function draw() {
 }
 /* 左上の点。名前の横に、勝った判の数だけ印を付ける */
 function points(w, M, done) {
-  const N = w.net, t = N.S[N.mine].team, slim = slimW(), low = H < 480, z = slim || low ? 16 : 20, x = slim ? 16 : 26, y0 = slim || low ? 30 : 38, W_ = done || M.n !== N.M.n ? M.w : N.M.w, name = i => N.S.filter(q => q.team === i).map(q => q.name).join(', '); let y = y0;
+  const N = w.net, t = N.S[N.mine].team, slim = slimW(), low = H < 480, z = slim || low ? 16 : 20, x = SL + (slim ? 16 : 26), y0 = slim || low ? 30 : 38, W_ = done || M.n !== N.M.n ? M.w : N.M.w, name = i => N.S.filter(q => q.team === i).map(q => q.name).join(', '); let y = y0;
   for (const i of [t, 1 - t]) { const c = i === t ? '#fff' : '#ff8a96'; for (let k = 0; k < TABLE.WINS; k++) { board_(x + k * 17 - 1.5, x + k * 17 + 13.5, y, 15, 'rgba(4,16,52,.55)'); board_(x + k * 17, x + k * 17 + 12, y, 12, k < W_[i] ? i === t ? '#fff' : RED : 'rgba(255,255,255,.22)'); } text(name(i), x + TABLE.WINS * 17 + 6, y + .5, z, { a: 'left', f: KR, c, h: .8 }); y += z * 1.55; }
   const left = Math.max(0, Math.ceil(w.limit - w.t)); text(`${left / 60 | 0}:${String(left % 60).padStart(2, '0')}`, x - 1, y + z * .12, z * 1.35, { a: 'left', c: left <= 15 ? GOLD : INK, h: .8 });
 }
@@ -144,7 +144,7 @@ function cam_(dt) {
 }
 /* 左上、機影の列の下に相手の名前・体力・点。ほかは、待っている時の知らせだけ */
 function drawDuo(w) {
-  const N = w.net, m = N.mate, slim = slimW(), low = H < 480; if (mode === 'end' || RU.pick || ACEIN.on || KC.on && KC.K.full || RUSH.cut || view.open > .5) return; const x = slim ? 16 : 26, y = rosterY() + (slim ? 25 : 30), z = slim ? 13.5 : 15.5, bw = slim ? 54 : 70;
+  const N = w.net, m = N.mate, slim = slimW(), low = H < 480; if (mode === 'end' || RU.pick || ACEIN.on || KC.on && KC.K.full || RUSH.cut || view.open > .5) return; const x = SL + (slim ? 16 : 26), y = rosterY() + (slim ? 25 : 30), z = slim ? 13.5 : 15.5, bw = slim ? 54 : 70;
   if (!N.lone) { g.font = `700 ${z}px ${KR}`; const n = g.measureText(m.nick).width, bx = x + n + 9, v = m.alive ? clamp(m.hp / 100, 0, 1) : 0; text(m.nick, x, y, z, { a: 'left', f: KR, w: 700, c: m.alive ? SKY : '#aebbe0', h: .8 }); if (m.alive) { board_(bx - 1.5, bx + bw + 1.5, y, 10, 'rgba(4,16,52,.6)'); if (v > .02) board_(bx, bx + bw * v, y, 7, v < .45 ? GOLD : SKY); } text(m.alive ? num(m.tally?.[0] || 0) : '격추당함', (m.alive ? bx + bw : x + n) + 9, y, z + (m.alive ? 1.5 : 0), { a: 'left', f: m.alive ? NUM : KR, w: 700, c: m.alive ? '#fff' : PINK, h: .8 }); }
   const at = slim ? 150 : low ? 96 : 128, big_ = slim ? 15 : 18; if (w.over) return; if (S.picked?.sent && WIRE.now() - S.picked.sent > 700) lines2(`${nj(m.nick, '이', '가')} 고르는 중입니다`, W / 2, at, big_, { c: GOLD }); else if (!N.lone && S.T && !S.T.D.up()) lines2('연결이 끊겨 다시 잇는 중입니다', W / 2, at, big_, { c: GOLD }); else if (!N.lone && m.alive && N.still > 2.2) lines2(`${m.nick}의 연결을 기다리는 중입니다`, W / 2, at, big_, { c: GOLD });
 }

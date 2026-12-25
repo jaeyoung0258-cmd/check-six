@@ -49,7 +49,7 @@ function sndPull(L, first) { for (const f of L) if (SNDTAB[f] && !sndRaw[f] && !
 function sndNext() {                           // 音を切っている間は取り寄せない
   while (prefs.loud && sndBusy < 2 && sndLine.length) {
     const f = sndLine.shift(); if (sndRaw[f]) continue; sndBusy++; const R = sndRaw[f] = { n: 0, buf: null };
-    const go = () => fetch(`snd/${f}.mp3`).then(r => { if (!r.ok) throw new Error(`${f} ${r.status}`); return r.arrayBuffer(); }).then(b => { R.buf = b; if (/^(e_|g_|fx)/.test(f)) for (const k in SNDTAB[f]) sndClip(f, k); R.done?.(); }).catch(e => { if (++R.n < 3) return new Promise(ok => setTimeout(ok, 1500 * R.n)).then(go); R.lost = true; console.warn('소리 파일을 받지 못했습니다', e.message); });
+    const go = () => fetch(at(`snd/${f}.mp3`)).then(r => { if (!r.ok) throw new Error(`${f} ${r.status}`); return r.arrayBuffer(); }).then(b => { R.buf = b; if (/^(e_|g_|fx)/.test(f)) for (const k in SNDTAB[f]) sndClip(f, k); R.done?.(); }).catch(e => { if (++R.n < 3) return new Promise(ok => setTimeout(ok, 1500 * R.n)).then(go); R.lost = true; console.warn('소리 파일을 받지 못했습니다', e.message); });
     go().finally(() => { sndBusy--; sndNext(); });
   }
 }
