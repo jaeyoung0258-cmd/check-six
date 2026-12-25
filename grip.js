@@ -52,6 +52,7 @@ function frame(dt) {
   put('body', key, () => { const c = $('thr').classList; c.toggle('noab', !flame()); c.toggle('nobrk', !me.p.brake); $('gunName').textContent = gunOf(me.type); });
   put('p', Math.round(p * 200), v => $('thr').style.setProperty('--p', v / 200)); put('w', auto ? 'AUTO' : word(p), v => { $('thr').lastChild.textContent = v; $('thr').setAttribute('aria-valuetext', v); }); put('z', `${auto ? 'auto ' : ''}${zoneOf(p)}`, v => { const e = $('thr'), h = e.classList.contains('hit'); e.className = `${v}${flame() ? '' : ' noab'}${me.p.brake ? '' : ' nobrk'}${h ? ' hit' : ''}`; });
   put('n', me.ammo, v => { $('left').textContent = v || '탄 없음'; $('fire').classList.toggle('out', !v); }); ring('fire', me.ammo / me.p.ammo); put('f', me.firing ? 1 : 0, v => $('fire').classList.toggle('live', !!v)); put('s', S.shoot && S.shoot > clock - .12 ? 1 : 0, v => $('fire').classList.toggle('shoot', !!v));
+  put('move', me.alive && me.move ? me.move.id : '', v => { const b = $('move'); b.classList.toggle('run', !!v); b.innerHTML = v ? `<small>${MOVE[v].short}</small>기동` : '기동'; if (!$('moves').hidden) fillMoves(); });      // 機動の間は、ボタンが灯って名前が出る
   put('bare', A ? 0 : 1, v => $('pad').classList.toggle('bare', !!v)); if (A) { ring('msl', A.on ? 1 : A.n ? A.lock : 0); put('mk', A.K.name, v => { $('mslName').textContent = v; }); }
 }
 /* 照準が合っている間、hud.js が呼ぶ */

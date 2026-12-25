@@ -108,7 +108,7 @@ function drawSight(me, foe) {                 // 機首の十字と照準。照�
   if (old) for (const [w, k] of [[4, shade], [2, col]]) { g.fillStyle = k; for (let i = 0; i < 6; i++) { const a = i * PI / 3 + PI / 6, x = p.x + Math.cos(a) * (R + 4), y = p.y + Math.sin(a) * (R + 4); g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(-w * 1.5, 0); g.lineTo(0, -w * .8); g.lineTo(w * 1.5, 0); g.lineTo(0, w * .8); g.fill(); g.restore(); } }      // ジャイロ照準器の菱形の輪。相手の翼幅に合わせて開閉する
   else { arcAt(p.x, p.y, R + 4, 0, 6.3, 3.4, shade); arcAt(p.x, p.y, R + 4, 0, 6.3, 1.4, col); }
   const f = clamp(1 - (s.r - 150) / (reach - 150), 0, 1); if (f > 0) { arcAt(p.x, p.y, R + 9, -PI / 2, -PI / 2 + f * 2 * PI, 4.4, shade); arcAt(p.x, p.y, R + 9, -PI / 2, -PI / 2 + f * 2 * PI, 2.4, col); }    // 近いほど長くなる距離の弧
-  g.fillStyle = shade; g.beginPath(); g.arc(p.x, p.y, 3.4, 0, 6.3); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(p.x, p.y, 1.8, 0, 6.3); g.fill(); if (ok) { GRIP.cueShoot(); if (calm.matches || Math.sin(clock * 34) > -.5) text('SHOOT', p.x, p.y - R - 23, slimW() ? 18 : 21, { b: 1, c: RED }); }
+  g.fillStyle = shade; g.beginPath(); g.arc(p.x, p.y, 3.4, 0, 6.3); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(p.x, p.y, 1.8, 0, 6.3); g.fill(); if (ok) { GRIP.cueShoot(); if ((calm.matches || Math.sin(clock * 34) > -.5) && !underTitle(p.x, p.y - R - 23)) text('SHOOT', p.x, p.y - R - 23, slimW() ? 18 : 21, { b: 1, c: RED }); }
   if (HITFX.S.kind < 2) HITFX.mark(p.x, p.y);
 }
 

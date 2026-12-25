@@ -129,7 +129,7 @@ function drawRun() {
     if (u > .12 && B.t > .25) { let y3 = by + (slim ? 31 : low ? 30 : 42); if (B.b) y3 += lines2(B.b, W / 2, y3, slim ? 15 : low ? 14.5 : 17, { c: '#fff' }) || (slim ? 52 : 60); if (B.d) text(B.d, W / 2, y3 + 2, slim ? 13.5 : 15.5, { f: KR, c: PALE }); } g.globalAlpha = 1;
   }
 }
-const bigY = () => slimW() ? clamp(thumbY() - 98, 112, 176) : H < 480 ? 92 : Math.max(H * .21, 150);
+const bigY = () => slimW() ? clamp(thumbY() - 116, 104, 164) : H < 480 ? 84 : Math.max(H * .21, 150);
 /* 大きな見出しが出ている間、相手の札を重ねない場所 [中心x, 中心y, 半幅, 高さ] */
 const titleBox = () => { if (!fight?.run || !RU.big || RU.big.t < .25) return null; const slim = slimW(), by = bigY(); return [W / 2, by + (slim ? 24 : 30), slim ? W / 2 : 330, slim ? 116 : 150]; }, underTitle = (x, y) => { const T = titleBox(); return !!T && Math.abs(x - T[0]) < T[2] + 40 && Math.abs(y - T[1]) < T[3] / 2 + 16; };
 const runTop = () => { const w = fight; return w.them.some(o => o.ace) && !w.cleared ? slimW() ? 32 : 30 : 0; };       // エースの体力の分だけ、下の知らせを下げる

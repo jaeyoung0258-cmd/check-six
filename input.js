@@ -30,7 +30,7 @@ addEventListener('keyup', e => { held.delete(e.code); if (mode === 'end' && e.co
 addEventListener('blur', () => { held.clear(); if (mode === 'fight' && !fight.over) pause(true); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'fight' && !fight.over) pause(true); });
 addEventListener('contextmenu', e => { if (mode === 'fight') e.preventDefault(); });
-addEventListener('pointerdown', e => { if (e.pointerType) touch = e.pointerType === 'touch'; if (touch && mode === 'fight') $('pad').hidden = false; }, true);
+addEventListener('pointerdown', e => { if (e.pointerType) touch = e.pointerType === 'touch'; if (touch && mode === 'fight') $('pad').hidden = false; if (!$('moves').hidden && !e.target.closest?.('#moves,#move')) openMoves(false); }, true);
 
 const pad = $('stick'), place = (el, x, y) => { const r = pad.getBoundingClientRect(); el.hidden = false; el.style.left = x - r.left + 'px'; el.style.top = y - r.top + 'px'; };
 const grab = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); };
@@ -47,10 +47,10 @@ const press = (id, on) => { if (id === 'flare' && on && !thumb.flare) askFlare()
 for (const id of Object.keys(thumb)) if (id !== 'look') { $(id).addEventListener('pointerdown', e => { grab($(id), e); press(id, true); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $(id).addEventListener(t, () => press(id, false)); }
 /* 押すたびに1回だけ効くボタン */
 $('msl').addEventListener('pointerdown', e => { grab($('msl'), e); askMissile(); $('msl').classList.add('hit'); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('msl').addEventListener(t, () => $('msl').classList.remove('hit'));
-/* 機動の一覧。開いている間は時間をゆっくり進める */
+/* 機動の一覧。開いている間は時間をゆっくり進める。一覧の中は「押した瞬間」に効かせる。離した時(click)だと、一覧を開いた指がそのまま下の項目を選んでしまう。外を押せば閉じる */
 const openMoves = on => { if (on) fillMoves(); $('moves').hidden = !on; $('move').setAttribute('aria-expanded', on); };
 function fillMoves() {                         // 今の帯の機動を並べる。僚機がいれば、もう一方の帯へ替えるボタンを頭に付ける
-  const make = (html, f, cls) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; if (cls) b.className = cls; b.onclick = f; return b; }, L = bandList().map((m, i) => make(`<b>${i + 1}</b>${m.name}`, () => { openMoves(false); doMove(m.id); }));
+  const make = (html, f, cls) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; if (cls) b.className = cls; b.addEventListener('pointerdown', e => { e.preventDefault(); f(); }); b.onclick = e => { if (!e.detail) f(); }; return b; }, now = fight?.me?.move?.id, L = bandList().map((m, i) => make(`<b>${m.id === now ? '멈추기' : i + 1}</b>${m.name}`, () => { openMoves(false); doMove(m.id); }, m.id === now ? 'now' : ''));
   $('moves').replaceChildren(...(canPair() ? [make(band === 'pair' ? '혼자 하는 기동 보기' : '요기와 함께하는 편대 기동 보기', flipBand, 'flip')] : []), ...L);
 }
 fillMoves(); $('duo').addEventListener('pointerdown', e => { e.preventDefault(); if (duo) doMove(duo); });

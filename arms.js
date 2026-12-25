@@ -109,7 +109,7 @@ function drawSeeker(me, foe) {                // 탐색기의 시야. 좁은 물
   const p = spot(vis(foe).pos); if (!p.on || (!A.on && A.lock <= 0)) return; const R = clamp(wingOf(foe) * .8 * focal() / p.z, 24, 120), col = !A.on ? '#fff' : cue.ok === 2 ? RED : cue.ok ? GOLD : '#fff';
   if (!A.on) { arcAt(p.x, p.y, R, -PI / 2, -PI / 2 + 2 * PI * A.lock, 5, shade); arcAt(p.x, p.y, R, -PI / 2, -PI / 2 + 2 * PI * A.lock, 2.5, '#fff'); return; }
   const q = cue.ok === 2 && !calm.matches ? 1 + .10 * Math.sin(clock * 16) : 1; diamond(p.x, p.y, R * 1.12 * q, 5.5, shade); diamond(p.x, p.y, R * 1.12 * q, 2.8, col);
-  if (cue.ok) text(touch ? '발사!' : cue.ok === 2 ? 'F 발사!' : 'F', p.x + R * 1.12 + 12, p.y, cue.ok === 2 ? 18 : 16, { a: 'left', f: KR, c: col });
+  if (cue.ok) { const x = p.x + R * 1.12 + 12, back = slimW() && x + 42 > W - 46; text(touch ? '발사!' : cue.ok === 2 ? 'F 발사!' : 'F', back ? p.x - R * 1.12 - 12 : x, p.y, cue.ok === 2 ? 18 : 16, { a: back ? 'right' : 'left', f: KR, c: col }); }      // 高度の目盛りに掛かる時は左に出す
 }
 /* 飛んでくるミサイル。方向の三角と、見えていれば赤い丸 */
 function drawInbound(me) {
@@ -143,10 +143,10 @@ function coach(dt) {
   if (!hint.jobs) { const list = choices(fight, me, foe, k); if (!list.length) return setHint(''); hint.jobs = { list, k, base: foresee(me, foe, '') + EDGE, top: 0, best: '' }; return; }
   const J = hint.jobs, id = J.list.shift(); if (id) { const v = merit(foresee(me, foe, id) - J.base, prior(fight, me, foe, J.k, id), J.k); if (v > J.top) { J.top = v; J.best = id; } } if (!J.list.length) { hint.jobs = null; hint.t = .2; setHint(J.best, J.k); }
 }
-/* タッチの時は、番号の帯の代わりにボタンで勧める */
+/* タッチの時は、番号の帯の代わりにボタンで勧める。機動の最中は出さない。やめる時はスティックを倒すか、機動の一覧で同じ物を押す(grip.js, input.js) */
 function showHint() {
-  const b = $('tip'), me = fight?.me, on = mode === 'fight' && (prefs.tips || fight.drill) && me && !fight.over, id = on ? me.move ? me.move.id : hint.id : ''; b.hidden = !id; if (!id) return;
-  b.innerHTML = me.move ? `${MOVE[id].name} 멈추기` : `${hint.kase ? `<small>${DRILL[hint.kase].name}</small>` : ''}${MOVE[id].name}`; b.dataset.id = id; b.classList.toggle('run', !!me.move);
+  const b = $('tip'), me = fight?.me, on = mode === 'fight' && (prefs.tips || fight.drill) && me && !fight.over, id = on && !me.move ? hint.id : ''; b.hidden = !id; if (!id) return;
+  b.innerHTML = `${hint.kase ? `<small>${DRILL[hint.kase].name}</small>` : ''}${MOVE[id].name}`; b.dataset.id = id;
 }
 /* 番号の帯。ふだんは一人の機動で、編隊の訓練の間と Tab を押した後は編隊の機動になる */
 let band = 'solo', duo = '', duoT = 0, duoWas = '';
