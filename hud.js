@@ -106,10 +106,10 @@ const edgeOf = (p, m, top, bottom) => { const a = Math.atan2(-p.vy, p.vx), k = M
 /* 端の矢印の文字が、速さ・高さの数字に重なる時は上か下へ逃がす(縦長の画面) */
 const offGauge = (x, y) => Math.abs(Math.abs(x - CX) - gaugeR() - 38) < 76 && y > CY - 62 && y < CY + 84 ? CY + (y < CY + 10 ? -72 : 96) : y;
 /* 指で押すボタンの下に矢印や文字が隠れないように、重なったら一番近い空きへずらす。gauge は、速さと高さの数字も避ける */
-const PADS = ['order', 'duo', 'tip', 'swap', 'move', 'look', 'brake', 'fire', 'msl', 'flare'], slimW = () => W < 520; let padBox = [], padAt = -9;
+const PADS = ['order', 'duo', 'tip', 'swap', 'move', 'look', 'brake', 'fire', 'msl', 'flare', 'redo'], slimW = () => W < 520; let padBox = [], padAt = -9;
 function keepOff(x, y, w, h, gauge) {
   if (!touch || $('pad').hidden) return [x, y]; if (Math.abs(clock - padAt) > .2) { padAt = clock; padBox = PADS.map(k => $(k).getBoundingClientRect()).filter(r => r.width).map(r => [r.left, r.top, r.right, r.bottom]); }
-  const R = gaugeR(), box = fight?.me.hp < 99.5 ? [...padBox, [12, H * .5 - 28, 80, H * .5 + 46]] : padBox, B = gauge && !cam.pit ? [...box, [CX - R - 78, CY - 34, CX - R + 8, CY + 60], [CX + R - 8, CY - 34, CX + R + 78, CY + 60]] : box, on = (x, y) => B.some(b => x + w > b[0] - 3 && x - w < b[2] + 3 && y + h > b[1] - 3 && y - h < b[3] + 3); if (!on(x, y)) return [x, y];
+  const R = gaugeR(), box = [...padBox, ...(fight?.me.hp < 99.5 ? [[12, H * .5 - 28, 80, H * .5 + 46]] : []), ...(slimW() && fight?.rush && !faceoff(fight) ? [[W - 74, 60, W, 134], [W - 152, 98, W - 74, 118]] : []), ...(feed.length && feedBox ? [feedBox] : [])], B = gauge && !cam.pit ? [...box, [CX - R - 78, CY - 34, CX - R + 8, CY + 60], [CX + R - 8, CY - 34, CX + R + 78, CY + 60]] : box, on = (x, y) => B.some(b => x + w > b[0] - 3 && x - w < b[2] + 3 && y + h > b[1] - 3 && y - h < b[3] + 3); if (!on(x, y)) return [x, y];
   let best = null, top = 1e9; for (const b of B) for (const [a, c] of [[x, b[1] - h - 4], [x, b[3] + h + 4], [b[0] - w - 4, y], [b[2] + w + 4, y]]) { const d = Math.hypot(a - x, c - y); if (d < top && a > w && a < W - w && c > 76 + h && c < H - h - 6 && !on(a, c)) { top = d; best = [a, c]; } } return best || [x, y];
 }
 function drawFoeTag(me, foe) {
@@ -162,7 +162,7 @@ function drawHud() {
   if (view.open > .5) { if (prefs.hud) drawTeam(me, foe); if (fight.run) runOpening(); else if (fight.duty) drawOpening(); return; }                // 隊形を見せている間は計器を出さない
   if (me.alive && !fight.over) { if (glass) drawGlass(me); if (prefs.hud && fight.team) { drawTeam(me, foe); if (fight.wards?.length) drawWards(me); if (fight.hot && tight()) drawHunters(me, foe); drawCry(me, foe); drawMate(me, foe); } if (prefs.hud && !(faceoff(fight) && fight.now < DUEL.READY)) drawFoeTag(me, foe); if (shadowOn()) drawSlot(me); else drawSight(me, foe); if (prefs.hud || glass) drawSeeker(me, foe); if (prefs.hud) { drawThreat(me, foe); if (!glass && !(shadowOn() && BESIDE.k > .5)) drawGauges(me, foe); drawBody(me); drawInbound(me); } }
   if (prefs.hud || fight.rush) RUSH.draw();
-  const D = fight.drill, left = Math.max(0, Math.ceil(D ? D.D.T - fight.now : fight.limit - fight.t)); if (fight.run) drawRun(); else if (!fight.net) text(D ? `${left}초` : `${left / 60 | 0}:${String(left % 60).padStart(2, '0')}`, W / 2, 34, D ? 24 : 36, { c: left <= (D ? 3 : 15) ? GOLD : INK, f: D ? KR : NUM, h: .8 });
+  const D = fight.drill, left = Math.max(0, Math.ceil(D ? D.D.T - fight.now : fight.limit - fight.t)); if (fight.run) drawRun(); else if (!fight.net) text(D ? `${left}초` : `${left / 60 | 0}:${String(left % 60).padStart(2, '0')}`, slimW() ? D ? W / 2 - 26 : 16 : W / 2, 34, D ? 24 : 36, { a: slimW() && !D ? 'left' : 'center', c: left <= (D ? 3 : 15) ? GOLD : INK, f: D ? KR : NUM, h: .8 });
   const task = fight.duty && !fight.run && !fight.over ? drawDuty() : null, top_y = (W < 520 ? 88 : 80) + (task ? 28 : 0) + (fight.run ? W < 520 ? 48 + runTop() : runTop() : 0); if (task) text(task[0], task[2], task[3] + (W < 520 ? 30 : 38), W < 520 ? 15 : 17, { f: KR, c: task[1] });
   if (!fight.run) drawPops(); if (fight.team) { drawRoster(); drawFeed(); if (!fight.over && !me.alive) { const n = fight.us.find(o => o.alive), y = top_y; if (n) lines2(n.net ? `격추당했습니다. ${n.nick}의 화면을 봅니다` : `격추당했습니다. ${n.no}번기로 이어서 싸웁니다`, W / 2, y, W < 520 ? 16 : 19, { c: PINK }); } }
   if (fight.over || !me.alive) return;
@@ -170,7 +170,7 @@ function drawHud() {
   const m = D?.res ? drillSay() : D?.wait ? note ? [note.s, note.c] : drillSay() : me.stall ? ['실속! 속도가 붙을 때까지 기다리세요', GOLD] : me.save ? ['지면 접근, 자동으로 끌어올리는 중', GOLD] : q ? [`미사일! ${clockOf(me, q.dir)}시 방향, ${me.flares ? touch ? '플레어와 ' : 'G 플레어와 ' : ''}급선회`, '#ff8a96'] : mv ? [mv, GOLD] : note ? [note.s, note.c] : edge ? ['실속 직전, 내려가서 속도를 벌어야 합니다', GOLD] : me.strain > .55 ? ['G를 오래 견뎌 눈앞이 어두워집니다', GOLD]
     : shadowOn() ? shadowSay() : !fight.hot ? ['스쳐 지나가면 사격 개시', INK] : danger ? [`${clockOf(me, mul(th.dir, -1))}시 방향에서 조준 중, 급선회!`, '#ffb3bb'] : fight.t < 9 && s.off < .5 && s.r < 1300 ? [HANDS.on() && prefs.auto ? '조준이 맞으면 저절로 쏩니다' : '조준점을 적기에 겹치고 쏘세요', INK] : arms;
   if (m && fight.rush) RUSH.retell(m, q);
-  if (crawl > 0) text('화면이 느리면 브라우저의 하드웨어 가속을 켜 보세요', W / 2, H - (touch ? 14 : 104), 14, { f: KR, w: 600 });
+  if (crawl > 0 && !touch) text('화면이 느리면 브라우저의 하드웨어 가속을 켜 보세요', W / 2, H - 104, 14, { f: KR, w: 600 });
   if (m && m[0] && (alarm(m[1]) || !(RU.pops.some(p => p.big && p.t >= 0) || fight.run && RU.big))) lines2(m[0], W / 2, top_y, W < 520 ? 16 : 19, { c: m[1] });      // 大きな字が出ている間は、急ぎの知らせだけを出す
   if (D?.wait) drillLines();
   drawMoves(me);

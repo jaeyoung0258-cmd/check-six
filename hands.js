@@ -11,7 +11,7 @@ const HANDS = (() => {
 const on = () => touch && !!fight?.rush, LAZY = .25; let was = '';
 const help = () => on() && prefs.help && !fight.over ? LAZY : 0, gun = () => on() && prefs.auto && autoGun(fight), rules = () => touch && prefs.auto ? { toll: 2.2 - .12 * Math.min(4, RU.R?.era || 0), pace: .75, base: .6 } : null;
 /* 画面の並び。thumbs 触っている  trigger 自分で撃つ  plain 連続出撃(機動の一覧は出さない) */
-function dress() { const a = on(), k = `${a ? 1 : 0}${prefs.auto ? 1 : 0}${fight?.run ? 1 : 0}`; if (k === was) return; was = k; const C = document.body.classList; C.toggle('thumbs', a); C.toggle('trigger', a && !prefs.auto); C.toggle('plain', a && !!fight.run); }
+function dress() { const a = on(), k = `${a ? 1 : 0}${prefs.auto ? 1 : 0}${fight?.run ? 1 : 0}`; if (k === was) return; was = k; const C = document.body.classList; C.toggle('thumbs', a); C.toggle('trigger', a && !prefs.auto); C.toggle('plain', a && !!fight.run); $('pad').style.setProperty('--low', `${Math.round(thumbY() + 68)}px`); }
 /* カメラを相手の方へ何ラジアン振るか。F: 今の見る向き  dir: 相手の向き  off: その間の角 */
 function lean(F, u, dir, off) {
   if (off < .02) return 0; const r = cross(F, u), x = Math.abs(dot(dir, r)), y = Math.abs(dot(dir, u)), l = Math.hypot(x, y) || 1, f = focal(), hx = Math.atan((W / 2 - 46) / f), hy = Math.atan(Math.min(CY - 120, H * .30) / f), edge = Math.min(hx * l / Math.max(.001, x), hy * l / Math.max(.001, y), .9) * .80; return clamp(off - edge, 0, 1.05) * (1 - smooth((off - 1.75) / .7));

@@ -90,13 +90,15 @@ function icon(x, y, c, dead, big = 1) {
   g.beginPath(); PLANE.forEach(([a, b], i) => i ? g.lineTo(x + a * big, y + b * big) : g.moveTo(x + a * big, y + b * big)); for (let i = PLANE.length - 2; i > 0; i--) g.lineTo(x - PLANE[i][0] * big, y + PLANE[i][1] * big); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = 'rgba(4,16,52,.6)'; g.stroke();
   if (dead) { g.fillStyle = 'rgba(120,140,148,.55)'; g.fill(); line(x - 7, y - 6, x + 7, y + 7, 1.8, 'rgba(230,238,240,.8)'); } else { g.fillStyle = c; g.fill(); }
 }
-const rosterY = () => fight.run ? slimW() || H < 480 ? 90 : 118 : 30;
+const rosterY = () => fight.run ? slimW() || H < 480 ? 90 : 118 : slimW() ? 64 : 30;
 function drawRoster() {
   const w = fight, slim = W < 520; if (slim && w.drill) return; const tint = o => o === w.me ? '#fff' : o.team ? RED : o.hp < 45 ? GOLD : SKY, k = slim ? 1.05 : 1.3, gap = 19 * k, y = rosterY(); let x = (slim ? 24 : 36); for (const L of shadowOn() ? [w.us] : [w.us, w.them]) { for (const o of L) { icon(x, y, tint(o), !o.alive, k); if (o === w.foe && o.alive && L.length > 1) board_(x - 6, x + 6, y + 13 * k, 3, RED); x += gap; } x += 9; }
 }
+let feedBox = null;                             // 無線の文が出ている所。hud.js の keepOff が避ける
 function drawFeed() {
   const slim = W < 520, x = 16, D = fight.drill; let y = D && (D.wait || !slim) ? slim ? 206 : D.wait ? 130 : 76 : slim ? fight.run ? 204 + runTop() : fight.duty ? 134 : 112 : fight.run ? fight.net ? 182 : 156 : 62; if (!touch && mates().length && prefs.hud && !D && !shadowOn()) { text(`${wing()}: ${ORDER[fight.order].name}`, x, y, 16, { a: 'left', f: KR, c: SKY }); text('Q 엄호  E 내 표적 공격  R 자유', x, y + 21, 13.5, { a: 'left', f: KR, w: 600, c: '#e8eeff' }); y += 45; }
-  for (const f of feed) { g.globalAlpha = clamp(f.t / .6, 0, 1); { const z = slim ? 13.5 : 15.5; g.font = `700 ${z}px ${KR}`; const w_ = g.measureText(f.s).width; board_(x - 7, x + w_ + 8, y, z * 1.62, 'rgba(5,16,42,.50)'); if (f.c !== INK) board_(x - 7, x - 4, y, z * 1.62, f.c); } text(f.s, x, y + .5, slim ? 13.5 : 15.5, { a: 'left', f: KR, w: 700, c: f.c === '#ff8a96' ? '#ffc4ca' : f.c, h: 0 }); g.globalAlpha = 1; y += slim ? 21 : 24; }
+  feedBox = feed.length ? [0, y - 12, 0, y + 21 * feed.length - 9] : null;
+  for (const f of feed) { g.globalAlpha = clamp(f.t / .6, 0, 1); { const z = slim ? 13.5 : 15.5; g.font = `700 ${z}px ${KR}`; const w_ = g.measureText(f.s).width; feedBox[2] = Math.max(feedBox[2], x + w_ + 8); board_(x - 7, x + w_ + 8, y, z * 1.62, 'rgba(5,16,42,.50)'); if (f.c !== INK) board_(x - 7, x - 4, y, z * 1.62, f.c); } text(f.s, x, y + .5, slim ? 13.5 : 15.5, { a: 'left', f: KR, w: 700, c: f.c === '#ff8a96' ? '#ffc4ca' : f.c, h: 0 }); g.globalAlpha = 1; y += slim ? 21 : 24; }
 }
 /* いちばん危ない相手。警告の文に使う */
 function worst(me) { let b = null, top = 0; for (const e of fight.them) { if (!e.alive) continue; const t = aimAt(e, me, 0); if (t.r < 1000 && t.off < .22) { const v = 1.2 - t.off - t.r / 1400; if (v > top) { top = v; b = e; } } } return b; }

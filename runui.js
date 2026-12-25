@@ -108,9 +108,9 @@ const agePops = dt => { for (const p of RU.pops) p.t += dt; RU.pops = RU.pops.fi
 const POP = 1.25;                              // 大きな字を見せる秒数
 const pop = ([s, v], big, wait = 0, n = 0) => { if (big) { const q = RU.pops.filter(p => p.big).pop(); if (q) wait = Math.max(wait, .85 - q.t); } const same = !big && RU.pops.find(p => p.s === s && p.t < 1); if (same) { same.v += v; return; } if (big) setTimeout(() => { if (mode === 'fight') stinger(s === '격추' ? n > 2 ? 'kill3' : n > 1 ? 'kill2' : 'kill1' : /에이스/.test(s) ? 'kill3' : 'clear'); }, Math.max(0, wait) * 1000); RU.pops.push({ s, v, big, n, t: -wait, life: big ? POP : 2.3 }); const small = RU.pops.filter(p => !p.big); if (small.length > 5) RU.pops.splice(RU.pops.indexOf(small[0]), 1); };
 /* 落とした時の大きな字。叩きつけるように縮んで止まり、傾いた向きへ抜けていく。その下に、点の内訳を並べる */
-const popY = () => CY - Math.max(H < 480 ? 92 : 128, gaugeR() * (slimW() ? 1.42 : .86));
+const popY = () => { const y = CY - Math.max(H < 480 ? 92 : 128, gaugeR() * (slimW() ? 1.42 : .86)); return slimW() ? Math.max(y, 104) : y; };
 function drawPops() {
-  const slim = slimW(), low = H < 480, z = slim ? 86 : low ? 62 : 128; let y = popY();
+  const slim = slimW(), low = H < 480, z = slim ? H < 700 ? 74 : 86 : low ? 62 : 128; let y = popY();
   const top = RU.pops.filter(p => p.big && p.t >= 0).pop(); for (const p of RU.pops) if (p === top) {
     const u = p.t, out = clamp((u - POP + .2) / .2, 0, 1), k = calm.matches ? 1 : 1 + .9 * (1 - smooth(u / .11)), dx = calm.matches ? 0 : out * out * W * .75, q = big(p.s, CX + dx, y - dx * LEAN * .2, z * k, { w: (W - 34) * k, d: p.c || BLU }); if (u > .10) { const t = [p.n > 1 ? `×${p.n}` : '', p.v ? `+${p.v}` : ''].filter(Boolean).join('  '); g.globalAlpha = 1 - out; text(t, CX + dx, y + q * .5 + (slim ? 19 : 26), slim ? 30 : 42, { c: GOLD, h: .8 }); g.globalAlpha = 1; }
   }
@@ -127,7 +127,7 @@ function drawRun() {
     if (u > .12 && B.t > .25) { let y3 = by + (slim ? 42 : low ? 40 : 66); if (B.b) y3 += lines2(B.b, W / 2, y3, slim ? 16 : low ? 15 : 19, { c: '#fff' }) || (slim ? 56 : 66); if (B.d) text(B.d, W / 2, y3 + 2, slim ? 14.5 : 17, { f: KR, c: PALE, h: .8 }); }
   }
 }
-const bigY = () => slimW() ? 176 : H < 480 ? 92 : Math.max(H * .21, 150);
+const bigY = () => slimW() ? clamp(thumbY() - 98, 112, 176) : H < 480 ? 92 : Math.max(H * .21, 150);
 /* 大きな見出しが出ている間、相手の札を重ねない場所 [中心x, 中心y, 半幅, 高さ] */
 const titleBox = () => { if (!fight?.run || !RU.big || RU.big.t < .25) return null; const slim = slimW(), by = bigY(); return [W / 2, by + (slim ? 24 : 30), slim ? W / 2 : 330, slim ? 116 : 150]; }, underTitle = (x, y) => { const T = titleBox(); return !!T && Math.abs(x - T[0]) < T[2] + 40 && Math.abs(y - T[1]) < T[3] / 2 + 16; };
 const runTop = () => { const w = fight; return w.them.some(o => o.ace) && !w.cleared ? slimW() ? 44 : 34 : 0; };       // エースの体力の分だけ、下の知らせを下げる
@@ -167,7 +167,7 @@ function askRide(R) {
   const E = ERAS[Math.min(R.era, ERAS.length - 1)], L = [E.me, ...E.or]; if (L.length < 2) return Promise.resolve(E.me); const at = performance.now();
   $('cdHead').textContent = '탈 기체를 고르세요'; $('cdSub').textContent = `${eraName(E)}. 강화는 어느 기체에든 이어집니다.`; $('cdHave').innerHTML = ''; $('cdList').classList.add('ride');
   $('cdList').innerHTML = L.map((id, i) => { const A = AIRCRAFT[id], M = LOADOUT[id]; return `<button type="button" data-id="${id}"><i style="${thumbAt(id)}"></i><span><b>${wa(A.name)}</b><em>${RIDE_SAY[id] || ''}. ${M ? `${MISSILES[M.kind].name.replace('-', '-\u2060')} ${M.n}발, ` : ''}${A.spec.무장.replace(/ 1문$/, '')} ${num(A.ammo)}발</em></span><kbd>${i + 1}</kbd></button>`; }).join('');
-  document.body.classList.add('picking', 'riding'); $('pad').hidden = true; $('cards').hidden = false; RU.pick = L; if (!touch) $('cdList').querySelector('button')?.focus({ preventScroll: true });
+  document.body.classList.add('picking', 'riding'); $('pad').hidden = true; $('cards').hidden = false; RU.at = clock; RU.yaw = RU.yaw || 1; view.f0 = view.f; RU.pick = L; if (!touch) $('cdList').querySelector('button')?.focus({ preventScroll: true });
   return new Promise(ok => { const done = id => { if (performance.now() - at < 450) return; RU.ride = RU.pick = null; $('cards').hidden = true; document.body.classList.remove('picking', 'riding'); shot(700, .10, .5); shot(1400, .16, .4); ok(id); }; RU.ride = done; for (const b of all('#cdList button')) b.onclick = () => done(b.dataset.id); });
 }
 /* 札を選ぶ間は、自分の機体のまわりをゆっくり回る */

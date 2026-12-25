@@ -76,6 +76,7 @@ function propDisc([x, y, r, n], root) {       // 回っているプロペラ
 async function boot() {
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, alpha: false, stencil: false, depth: false, powerPreference: 'high-performance' });
   if (!renderer.capabilities.isWebGL2 || !(renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'))) throw new Error('WebGL2'); renderer.shadowMap.enabled = !few; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
+  $('gl').addEventListener('webglcontextlost', () => { if (mode === 'fight' && fight && !fight.over) pause(true); }); $('gl').addEventListener('webglcontextrestored', () => setTimeout(() => setHour(prefs.hour), 60));      // 携帯で別のアプリへ移ると、3D の描画の場が失われることがある。その間は止め、戻ったら機体に映り込む空を作り直す
   scene = new THREE.Scene(); inner = new THREE.Scene(); fxScene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(58, 1, 1.2, 130000);
   const [far, near, relief, puff, cloud, billow, boomA, boomB] = await Promise.all([texture('far.webp'), texture('near.webp', few ? 2048 : 0), texture('relief.webp'), texture('puff.webp'), texture('cloud.webp'), texture('billow.webp'), texture('boom_a.webp', few ? 1024 : 0), texture('boom_b.webp', few ? 1024 : 0), board('me', prefs.me), board('foe', prefs.foe)]);
   loading(.93); await new Promise(r => setTimeout(r, 30));
@@ -127,7 +128,7 @@ function zoomTo(me, foe, base) {
   return clamp(2 * Math.atan(H / 2 / (Math.max(46, want) * s.r / foe.p.b)) * 180 / PI, Math.max(cam.pit ? 38 : hit ? 17 : 23, s.off * 230), base);
 }
 /* 縦長の画面の照準の高さ。背の低い画面では、下のボタンと計器が重ならないように少し上げる。計器のすぐ下が --low */
-function thumbY() { return H * .40 - Math.max(0, 800 - H) * .3; }
+function thumbY() { const y = H * .40 - Math.max(0, 800 - H) * .3; return H < 700 && document.body.classList.contains('plain') ? Math.max(y, Math.min(H * .40, H - 364)) : y; }      // 連続出撃はボタンが少ないので、背の低い画面でも下げられる
 const OPEN = 3.2;                             // 編隊を見せる秒数
 function moveCamera(dt, snap) {
   if (ACEIN.cam(dt)) return;                  // エースの登場(entry.js)

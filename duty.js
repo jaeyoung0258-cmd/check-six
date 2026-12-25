@@ -60,7 +60,7 @@ function dutyScene(dt) {
 const TEAL = '#7fe0c4';
 /* 目標のひと言。残り時間のすぐ下に出す */
 function drawDuty() {
-  const w = fight, D = w.duty, L = w.wards || [], up = L.filter(o => o.alive), y = W < 520 ? 52 : 30, b = BRIEF[w.op]; if (!b) return; const x = W / 2; let s = b.short, c = INK;
+  const w = fight, D = w.duty, L = w.wards || [], up = L.filter(o => o.alive), y = W < 520 ? 59 : 30, b = BRIEF[w.op]; if (!b) return; const x = W / 2; let s = b.short, c = INK;
   if (D.kind === 'guard') { const hp = up.length ? Math.round(up.reduce((a, o) => a + o.hp, 0) / up.length) : 0; s += L.length > 1 ? `  ${up.length}/${L.length}대` : `  ${hp}%`; c = !up.length ? RED : hp < 45 ? '#ff9aa5' : TEAL; } else if (D.kind === 'stop') { s += `  ${up.length}대 남음`; c = '#ffc2c9'; } else if (D.kind === 'shadow') { const pc = k => `${Math.round(D.seen[k] / D.need * 100)}%`; s += `  왼쪽 ${pc('L')}  오른쪽 ${pc('R')}`; c = D.away ? TEAL : INK; } else if (D.kind === 'clear') s += `  ${w.them.filter(o => o.alive).length}대 남음`;
   return [s, c, x, y];
 }
