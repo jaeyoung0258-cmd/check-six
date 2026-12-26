@@ -40,7 +40,7 @@ function showPrefs() {
   const Q = [A, B].map(p => LOADOUT[p.id]), any = Q[0] || Q[1], on = any && prefs.arms;
   for (const b of all('#rules button[data-k=arms]')) { b.disabled = !any; if (!any) b.setAttribute('aria-pressed', b.dataset.v === 'false'); }
   $('armNote').textContent = !any ? '1950년대 초에는 공대공 유도 미사일이 없었습니다.' : !on || (Q[0] && Q[1]) ? '' : `${wa((Q[0] ? B : A).name)}에는 미사일도 플레어도 없습니다.`; $('armNote').hidden = !$('armNote').textContent;
-  $('duel').innerHTML = `<span class="plate">${wa(A.name)}</span><span class="sr"> 대 </span><span class="plate foe">${wa(B.name)}</span>`; $('when').textContent = `${same ? ERA[A.id] + ', ' : ''}한산도 상공. ${on ? '미사일과 기총으로' : '기총만으로'} ${prefs.size === '1x1' ? '붙는 1대1 공중전' : `싸우는 ${SIZES[prefs.size].join('대')} 편대전`}`; $('sound').setAttribute('aria-pressed', prefs.loud); $('teamKeys').hidden = noKeys || prefs.size === '1x1'; facts(A, B); for (const id of ['mine', 'theirs']) centre($(id).lastElementChild);
+  $('duel').innerHTML = `<span class="plate">${wa(A.name)}</span><span class="sr"> 대 </span><span class="plate foe">${wa(B.name)}</span>`; $('when').textContent = `${same ? ERA[A.id] + ', ' : ''}한산도 상공. ${on ? '미사일과 기총으로' : '기총만으로'} ${prefs.size === '1x1' ? '붙는 1대1 공중전' : `싸우는 ${SIZES[prefs.size].join('대')} 편대전`}`; $('sound').setAttribute('aria-pressed', prefs.loud); $('teamKeys').hidden = noKeys || prefs.size === '1x1'; facts(A, B); BOOK.show(); for (const id of ['mine', 'theirs']) centre($(id).lastElementChild);
 }
 /* 二つの機体の比べ。中身は polar.js。左の絵の幅が足りない時は、選択欄のすぐ下に置く */
 function facts(A, B) {

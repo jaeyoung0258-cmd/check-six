@@ -5,7 +5,7 @@
    snap: wreck.js の切れ目  sill, back: 撃墜の印の場所(目からの下がり、前への長さ)
    kin: 音・操縦席・訓練の表がまだ無い時に借りる、よく似た型  when: 時代の書き方  rival: 相手の初めの選択
    ================================================================== */
-const TYPES = {}, REMADE = new Set(['f16c', 'mig29', 'mig15']);      // REMADE: はじめからある型のうち、模型を後から作り直した物。模型の扱いは後から加えた型と同じ
+const TYPES = {}, REMADE = new Set(['f16c', 'mig29', 'mig15', 'f5e']);      // REMADE: はじめからある型のうち、模型を後から作り直した物。模型の扱いは後から加えた型と同じ
 function addType(id, t) {
   TYPES[id] = t; const a = AIRCRAFT[id] = t.craft; a.id = id; a.ammo = a.guns.reduce((s, g) => s + g.rounds, 0); a.v0 = ROUNDS[a.guns[0].kind].v;
 }

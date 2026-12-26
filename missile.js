@@ -19,7 +19,7 @@ const MISSILES = {
 };
 /* 機体ごとの搭載。at は弾体の中心 [x, y, |z|, 翼の下面から弾体の中心までの長さ(0 = 内側にレール, -1 = 外側にレール)]。4発積む機体は more に2組目の場所。flares は発射筒に入る数 */
 const LOADOUT = {
-  f5e: { kind: 'aim9p', n: 2, flares: 30, at: [-1.98, -.59, 4.24, 0] }, mig21: { kind: 'r60m', n: 2, flares: 40, at: [-1.62, -.50, 2.20, .42] },
+  f5e: { kind: 'aim9p', n: 2, flares: 30, at: [-1.92, -.555, 4.215, 0] }, mig21: { kind: 'r60m', n: 2, flares: 40, at: [-1.62, -.50, 2.20, .42] },
   f16c: { kind: 'aim9m', n: 2, flares: 60, at: [-1.28, .02, 4.80, 0] }, mig29: { kind: 'r73', n: 2, flares: 60, at: [-1.55, -.445, 4.52, .20] }
 };
 for (const [k, M] of Object.entries(MISSILES)) M.id = k;

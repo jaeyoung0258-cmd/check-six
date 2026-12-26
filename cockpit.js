@@ -5,7 +5,7 @@
    ================================================================== */
 const DIAL_FONT = '"Roboto Condensed", Bahnschrift, "Arial Narrow", Arial, sans-serif';
 /* 窓枠の色と、単色の部品が並ぶ段 [横, 縦]。外形モデルの内装・搭乗員・窓枠はこの色で見分ける */
-const TRIM = { p51: [.312, .782], yak9p: [.461, .967], f86: [.462, .782], f5e: [.379, .830], mig21: [.117, .957] };
+const TRIM = { p51: [.312, .782], yak9p: [.461, .967], f86: [.462, .782], mig21: [.117, .957] };
 
 function mfd(c, kind, r, s) {                 // 多機能表示器:左は相手の方位と距離、右は兵装と機体の状態
   const G = '#58f07a', k = r * .86; c.save(); c.beginPath(); c.rect(-k, -k, k * 2, k * 2); c.clip(); c.strokeStyle = c.fillStyle = G; c.lineWidth = r * .022; c.font = `600 ${r * .16}px ${DIAL_FONT}`; c.textAlign = 'left'; c.textBaseline = 'middle';
@@ -24,7 +24,7 @@ function mfd(c, kind, r, s) {                 // 多機能表示器:左は相手
 /* 操縦者・座席・計器・窓枠を取り除いた形。二人乗りでは pit.cut より後ろ(後席)を残す。窓枠は内装の方で作り直すので、外形の丸い枠は使わない */
 function hollow(kit, look) {
   const g = kit.geo.main, p = g.attributes.position.array, uv = g.attributes.uv.array, ix = g.index.array, out = [], [ex, ey] = look.eye, [fu, fv] = TRIM[kit.id] || [9, kit.crew?.[0]?.[1] ?? 9];      // 表に無い機体は、内装の色の段だけを頼りに外す
-  const flat_ = i => uv[i * 2 + 1] / 65535 > fv - .004 && (kit.id !== 'f5e' || uv[i * 2] / 65535 > .285), frame = i => Math.abs(uv[i * 2] / 65535 - fu) < .004 && Math.abs(uv[i * 2 + 1] / 65535 - fv) < .004, back = look.pit.cut ?? -1.65, near = (i, x1) => { const x = p[i * 3] - ex, y = p[i * 3 + 1] - ey; return x > back && x < x1 && y > -1.32 && Math.abs(p[i * 3 + 2]) < .66; };
+  const flat_ = i => uv[i * 2 + 1] / 65535 > fv - .004, frame = i => Math.abs(uv[i * 2] / 65535 - fu) < .004 && Math.abs(uv[i * 2 + 1] / 65535 - fv) < .004, back = look.pit.cut ?? -1.65, near = (i, x1) => { const x = p[i * 3] - ex, y = p[i * 3 + 1] - ey; return x > back && x < x1 && y > -1.32 && Math.abs(p[i * 3 + 2]) < .66; };
   for (let i = 0; i < ix.length; i += 3) { const [a, b, c] = [ix[i], ix[i + 1], ix[i + 2]]; if (flat_(a) && flat_(b) && flat_(c)) { const f = frame(a), x1 = f ? 1.9 : kit.byHand ? 1.6 : 1.09; if (near(a, x1) && near(b, x1) && near(c, x1)) continue; } out.push(a, b, c); }
   const h = new THREE.BufferGeometry(); for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.setIndex(new THREE.BufferAttribute(ix.BYTES_PER_ELEMENT > 2 ? new Uint32Array(out) : new Uint16Array(out), 1)); return h;
 }

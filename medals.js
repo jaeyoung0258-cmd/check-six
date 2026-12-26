@@ -23,6 +23,8 @@ const MEDALS = {
   save: ['요기 구출', '요기를 쫓던 적을 격추하기', 'M12 4v10M8 10l4 4 4-4M4 16c2 3 5 4 8 4s6-1 8-4'],
   pair: ['편대 호흡', '편대 기동을 하는 동안 적을 격추하기', 'M4 18C6 9 10 6 20 5M4 6c6 1 10 5 16 13'],
   prop: ['프로펠러의 반격', '프로펠러기로 제트기 격추하기', 'M12 12c-1-4-1-7 0-9 1 2 1 5 0 9zM12 12c4 1 7 3 8 5-2 0-5-2-8-5zM12 12c-3 3-6 5-8 5 1-2 4-4 8-5z'],
+  types: ['다섯 기종의 에이스', '다섯 기종으로 각각 다섯 대 격추하기', 'M12 2l1.200 4 4.300 2.200-4.300.7L12 13l-1.200-4.100-4.300-.7L10.800 6zM5 16l.6 2 2.200 1-2.200.4L5 21.500l-.6-2.100L2.200 19l2.200-1zM19 16l.6 2 2.200 1-2.200.4-.6 2.100-.6-2.100-2.200-.4 2.200-1z'],
+  fleet: ['전 기종 에이스', '모든 기종으로 각각 다섯 대 격추하기', 'M12 2l1.400 5 6.600 4v1.500L13.400 11l-.5 6 2.600 2v1.200L12 19.200l-3.500 1V19l2.600-2-.5-6L4 12.500V11l6.600-4zM3 21.500h18'],
   ops: ['임무 완수', '모든 임무에 성공하기', 'M5 4h14v16H5zM8 9l1.500 1.500L12 8M8 15l1.500 1.500L12 14M14.500 9.500H17M14.500 15.500H17'],
   fox: ['늙은 여우', '연속 출격에서 1950년 에이스 격추하기', 'M4 5l4 3h8l4-3-1 8-7 7-7-7zM9 12h.010M15 12h.010'],
   honcho: ['혼초', '연속 출격에서 1953년 에이스 격추하기', 'M12 3l2.500 5.500 6 .6-4.500 4 1.300 6L12 16l-5.300 3.100 1.300-6-4.500-4 6-.6z'],
@@ -54,7 +56,7 @@ function medalSolo(w) { if (!w.team && w.over?.win && !w.drill) { const o = w.fo
 /* ---------- 一覧 ---------- */
 const footSay = () => { const n = Object.keys(MED.got).length; $('cvMedal').textContent = `훈장 ${n}/${Object.keys(MEDALS).length}`; };
 function openMedals() {
-  const L = Object.keys(MEDALS), n = L.filter(k => MED.got[k]).length, row = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`; $('mdStat').innerHTML = row('훈장', `${n}/${L.length}`) + row('통산 격추', `${num(RUNLOG.kills)}대`) + row('연속 출격 최고', RUNLOG.best ? `${num(RUNLOG.best)}점` : '아직 없음') + row('성공한 임무', `${doneOps()}/${OPS_LIST.length}`);
-  $('mdList').innerHTML = L.map(k => `<li class="${MED.got[k] ? 'ok' : ''}">${medalArt(k)}<span><b>${MEDALS[k][0]}</b>${MEDALS[k][1]}</span></li>`).join(''); $('medals').hidden = false; $('mdBack').focus({ preventScroll: true });
+  const L = Object.keys(MEDALS), n = L.filter(k => MED.got[k]).length, row = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`; $('mdStat').innerHTML = row('훈장', `${n}/${L.length}`) + row('통산 격추', `${num(RUNLOG.kills)}대`) + row('에이스가 된 기종', `${BOOK.aces()}/${BAY.length}`) + row('연속 출격 최고', RUNLOG.best ? `${num(RUNLOG.best)}점` : '아직 없음') + row('성공한 임무', `${doneOps()}/${OPS_LIST.length}`);
+  $('mdBook').innerHTML = BOOK.list(); $('mdList').innerHTML = L.map(k => `<li class="${MED.got[k] ? 'ok' : ''}">${medalArt(k)}<span><b>${MEDALS[k][0]}</b>${MEDALS[k][1]}</span></li>`).join(''); $('medals').hidden = false; $('mdBack').focus({ preventScroll: true });
 }
 const shutMedals = () => { $('medals').hidden = true; if (!touch) $('cvMedal').focus({ preventScroll: true }); }; $('cvMedal').onclick = openMedals; $('mdBack').onclick = shutMedals; addEventListener('keydown', e => { if (e.code === 'Escape' && !$('medals').hidden) { shutMedals(); e.stopImmediatePropagation(); } }, true); footSay();
