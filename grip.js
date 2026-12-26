@@ -60,7 +60,7 @@ addEventListener('keyup', e => { if (/^Shift(Left|Right)$/.test(e.code)) return 
 
 /* ---------- 見た目 ---------- */
 /* 銃の呼び名。同じ口径でも型が違うので、機体ごとに書く */
-const GUN = { p51: 'AN/M2 ×6', yak9p: 'B-20 ×3', f86: 'AN/M3 ×6', mig15: 'NR-23 N-37', mig17: 'NR-23 N-37', mig19s: 'NR-30 ×3', f4e: 'M61A1', f5e: 'M39A2 ×2', mig21: 'GSh-23', mig23: 'GSh-23L', f16c: 'M61A1', f15k: 'M61A1', fa50: 'M197', kf21: 'M61A2', mig29: 'GSh-30-1', su25: 'GSh-30-2' };
+const GUN = { p51: 'AN/M2 ×6', yak9p: 'B-20 ×3', f86: 'AN/M3 ×6', mig15: 'NR-23 N-37', mig17: 'NR-23 N-37', mig19s: 'NR-30 ×3', f4e: 'M61A1', f5e: 'M39A2 ×2', mig21: 'GSh-23', mig23: 'GSh-23L', f16c: 'M61A1', f15k: 'M61A1', fa50: 'M197', kf21: 'M61A2', mig29: 'GSh-30-1', su25: 'GSh-30-2', il10: 'NS-23 ×2', f5a: 'M39A2 ×2', f4d: 'SUU-23/A', a37: 'GAU-2B/A', su7: 'NR-30 ×2', a5: '23-2 ×2', f35a: 'GAU-22/A' };
 const gunOf = id => GUN[id] || '';
 const put = (k, v, f) => { if (S.on[k] !== v) { S.on[k] = v; f(v); } };      // 変わった時だけ書き換える
 const ring = (id, v) => put(id + 'k', Math.round(clamp(v, 0, 1) * 50) * 2, v => $(id).style.setProperty('--k', v));

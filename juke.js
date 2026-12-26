@@ -75,7 +75,7 @@ function finish(w) { const X = w.rush; X.atk = null; X.free = w.t + [3.6, 3.2, 2
 function drop(w, lost) { const X = w.rush, A = X.atk; X.atk = null; if (!A) return; if (A.o.pup) letFly(w, A.o); X.free = w.t + .9; if (lost) X.n.lost++; tell(w, 'gone', { o: A.o }); }
 /* 相手(人)が、自分に掛かった敵を撃ってくれた。攻撃は途切れ、敵はしばらくふらつく(duo.js から) */
 function foil(w, o) { const X = w.rush, A = X?.atk; if (!A || A.o !== o || A.st === 'fire' && A.left < -.35) return false; X.atk = null; if (o.pup) letFly(w, o); o.daze = Math.max(o.daze || 0, 2.4); X.free = w.t + 1.4; X.next = Math.max(X.next, w.t + every(w)); X.pair = null; return true; }
-const every = w => { const X = w.rush, L = w.them.filter(o => o.alive && !o.net), ace = L.some(o => o.ace); return Math.max(3.0, EVERY[X.era] - .6 * past(w)) * (X.pace || 1) * (.85 + .3 * w.rnd()) * (ace ? .8 : w.net ? .85 : L.length < 2 ? 1.35 : 1) * (w.me.hp < 35 ? 1.25 : 1); };
+const every = w => { const X = w.rush, L = w.them.filter(o => o.alive && !o.net), ace = L.some(o => o.ace); return Math.max(3.0, EVERY[X.era] - .6 * past(w)) * (X.pace || 1) * (w.me.p.shy || 1) * (.85 + .3 * w.rnd()) * (ace ? .8 : w.net ? .85 : L.length < 2 ? 1.35 : 1) * (w.me.hp < 35 ? 1.25 : 1); };
 
 /* 自分を撃とうとしている相手を、撃つ前に構えさせる(ai.js の foePilot から)。返り値が true の間だけ撃つ */
 function wind(w, o, t, s, aim, dt) {
@@ -84,7 +84,7 @@ function wind(w, o, t, s, aim, dt) {
   A.seen = w.t; if (A.st === 'wind') { A.slip = s.off > .60 || s.r > 1200 ? A.slip + dt : Math.max(0, A.slip - dt); if (A.slip > .30) drop(w, 1); return false; }      // 構えている間は、少しくらいずれても狙い続ける
   return aim || A.left > -.40;
 }
-const windOf = (w, o) => Math.max(1.05, HUNT.RING[w.rush.era] * (w.rush.dir ? 1 : .62) - .045 * past(w)) * (w.run?.twist === 'tight' ? .8 : 1) * (o.ace ? .82 : o.skill === 'vet' ? .9 : 1) + .35 * card(w, 'eye');
+const windOf = (w, o) => Math.max(1.05, HUNT.RING[w.rush.era] * (w.rush.dir ? 1 : .62) - .045 * past(w)) * (w.run?.twist === 'tight' ? .8 : 1) * (o.ace ? .82 : o.skill === 'vet' ? .9 : 1) * Math.sqrt(w.me.p.shy || 1) + .35 * card(w, 'eye');
 /* 自分が誰かに狙われている間は、ほかの相手はミサイルを撃たない */
 const busy = w => !!(w.rush.atk || w.me.safe > w.t);
 

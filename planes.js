@@ -19,7 +19,7 @@ function skinMat(id, map, orm, h, cut = '') {
 }
 /* 風防:正面からは透け、斜めからは空を映す */
 function glassMat(id) {
-  const gold = id.startsWith('f16c') && !id.endsWith('dial'), m = new THREE.MeshStandardMaterial({ color: gold ? 0xd9b160 : 0xa9c0c8, roughness: .035, metalness: 0, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.25 });
+  const gold = /^(f16c|f35a)/.test(id) && !id.endsWith('dial'), m = new THREE.MeshStandardMaterial({ color: gold ? 0xd9b160 : 0xa9c0c8, roughness: .035, metalness: 0, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.25 });
   m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; const u = m.userData.clear = { value: 1 };
   return airy(m, { key: 'glass', uniforms: { uClear: u }, head: 'uniform float uClear;', edit: s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ float c=abs(dot(normal,normalize(vViewPosition))),f=.11+.89*pow(1.-c,4.5),a=mix(.24,.86,pow(1.-c,2.2)); vec3 spec=(reflectedLight.directSpecular+reflectedLight.indirectSpecular)*(f/.04)*.72,body=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*a*.55; gl_FragColor=vec4((min(spec,vec3(60.))+body)*uClear,a*uClear); }`); } });
 }

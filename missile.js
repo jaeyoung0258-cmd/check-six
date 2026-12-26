@@ -10,6 +10,7 @@
    ================================================================== */
 const MISSILES = {
   aim9p: { name: 'AIM-9P', m: 77, mp: 18.5, T: 18.7, burn: 2.2, S: .01267, CL: 10, g: 22, tvc: 0, tau: .32, nav: 3.2, jit: 3.2, fov: 2.5, cone: 5, gim: 40, slew: 16, range: 5500, front: 0, fool: .80, fuse: 9, war: 11, life: 40, lock: .55, smoke: .9, len: 3.05, dia: .127, span: .58 },
+  pl2: { name: 'PL-2', m: 75, mp: 18.5, T: 17.5, burn: 2.2, S: .01267, CL: 9, g: 13, tvc: 0, tau: .40, nav: 3.0, jit: 3.8, fov: 3.5, cone: 4, gim: 28, slew: 11, range: 4600, front: 0, fool: .88, fuse: 9, war: 11, life: 21, lock: .60, smoke: .9, len: 2.83, dia: .127, span: .53 },
   aim9m: { name: 'AIM-9M', m: 86, mp: 26.5, T: 11.8, burn: 5.2, S: .01267, CL: 13, g: 35, tvc: 0, tau: .18, nav: 3.8, jit: 1.5, fov: 3.6, cone: 28, gim: 40, slew: 23, range: 11000, front: .50, fool: .26, fuse: 9, war: 9.4, life: 60, lock: .40, smoke: .30, len: 2.87, dia: .127, span: .63 },
   r60m: { name: 'R-60M', m: 44, mp: 12, T: 9.0, burn: 3.0, S: .0113, CL: 12, g: 42, tvc: 0, tau: .22, nav: 3.6, jit: 2.2, fov: 5, cone: 8, gim: 35, slew: 27, range: 7400, front: .42, fool: .68, fuse: 5, war: 3.5, life: 24, lock: .45, smoke: .45, len: 2.13, dia: .12, span: .39 },
   r73: { name: 'R-73', m: 105, mp: 30, T: 12.8, burn: 5.6, S: .0227, CL: 12, g: 40, tvc: 14, tau: .15, nav: 4.0, jit: 1.5, fov: 3.4, cone: 45, gim: 60, slew: 40, range: 11000, front: .50, fool: .30, fuse: 5, war: 7.4, life: 26, lock: .35, smoke: .55, len: 2.93, dia: .17, span: .51 },

@@ -8,7 +8,7 @@
 const SPEC = (() => {
 const memo = {}, ALT = 3000, MINE = '#f2fff4', FOE = '#ff6a70', kt = () => prefs.unit === 'kt', sp = v => v * (kt() ? .539957 : 1), unit = () => kt() ? 'kt' : 'km/h';
 /* 1発の弾の重さ kg。1秒に撃ち出す重さを出すのに使う */
-const SHELL = { m2: .043, m3: .043, b20: .096, nr23: .197, nr30: .410, n37: .735, m39: .101, gsh23: .184, m61: .101, gsh30: .390 };
+const SHELL = { m2: .043, m3: .043, b20: .096, nr23: .197, nr30: .410, n37: .735, m39: .101, gsh23: .184, m61: .101, gsh30: .390, gau22: .184, mini: .0095 };
 function polar(id, h = ALT) {
   if (memo[id]) return memo[id]; const p = AIRCRAFT[id], a = soundV(h), rho = density(h), k = Math.sqrt(rho / 1.225) * 3.6, W = p.m * G0, L = [], sea = perfAt(p, 0, 2), top = Math.min(perfAt(p, h, 3).vmax, p.vne * 1.01 / k); let best = { w: 0 }, corner = { w: 0 };
   for (let V = 40; V <= top; V += 2.5) {

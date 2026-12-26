@@ -31,8 +31,8 @@ function margin(w) { const L = w.them.filter(o => o.alive && !o.pup); return L.l
 function scout(w, dt) {
   const X = w.rush, me = w.me; if (w.t < X.free || w.t < X.next || inbound(w, me)) return; const unit = Math.max(320, me.best.vs * me.best.vs / (2 * G0) * .7), slow = me.V < me.best.vs * .92 ? 1.4 : 1; X.risk = (X.risk || 0) + dt * clamp(1.2 - margin(w) / (unit * 1.8), .2, 1.6) * slow; if ((X.seekT = (X.seekT || 0) - dt) > 0) return; X.seekT = .25;
   // 自分の後ろに回り込めた相手がいれば、そのまま刺客になる。行き過ぎた獲物もここに入る
-  const back = w.them.find(o => able(o) && !o.lull && !(o.past > 0) && (s => s.r < 1000 * wide(me) && s.off < .7 && s.tail < .9 && s.tail >= 0 && between(me.f, s.dir) < .9)(aimAt(o, me, 0))); if (back && X.risk > 2.5) return loose(w, back, 1);
-  if (X.risk < GAP[X.era] * (X.pace || 1) * (X.lot || (X.lot = .8 + .4 * w.rnd()))) return; const L = w.them.filter(o => able(o) && !o.lull && !(o.past > 0) && (!o.ace || L_(w) < 2) && JUKE.unseen(w, o.pos)).map(o => [o, len(sub(o.pos, me.pos)) + (o === w.foe ? 2500 : 0) + (o.hp < 50 ? 900 : 0)]).filter(q => q[1] < 7000).sort((a, b) => a[1] - b[1]); if (L.length) JUKE.send(w, L[0][0], 'hunt');
+  const back = w.them.find(o => able(o) && !o.lull && !(o.past > 0) && (s => s.r < 1000 * wide(me) && s.off < .7 && s.tail < .9 && s.tail >= 0 && between(me.f, s.dir) < .9)(aimAt(o, me, 0))); if (back && X.risk > 2.5 * (me.p.shy || 1)) return loose(w, back, 1);
+  if (X.risk < GAP[X.era] * (X.pace || 1) * (me.p.shy || 1) * (X.lot || (X.lot = .8 + .4 * w.rnd()))) return; const L = w.them.filter(o => able(o) && !o.lull && !(o.past > 0) && (!o.ace || L_(w) < 2) && JUKE.unseen(w, o.pos)).map(o => [o, len(sub(o.pos, me.pos)) + (o === w.foe ? 2500 : 0) + (o.hp < 50 ? 900 : 0)]).filter(q => q[1] < 7000).sort((a, b) => a[1] - b[1]); if (L.length) JUKE.send(w, L[0][0], 'hunt');
 }
 const L_ = w => w.them.filter(o => o.alive).length;
 /* 後ろ 1km に付いた。ここからは、ふつうに飛んで追ってくる */
@@ -63,7 +63,7 @@ function leave(w, H, how) {
   const X = w.rush, o = H.o, me = w.me; X.hunter = null; if (o.net) { o.tailT_ = 0; return finish(w, o, how); } if (X.atk && X.atk.o === o) JUKE.drop(w, 1); o.past = how === 'over' ? 2.2 : 1.6; o.pastS = Math.sign(dot(sub(o.pos, me.pos), cross(horiz(me.f), UP))) || 1; finish(w, o, how);
 }
 function finish(w, o, how) {
-  const X = w.rush; X.risk = 0; o.turned = 12; X.next = Math.max(X.next, w.t + REST[X.era] * (X.pace || 1)); X.n[how] = (X.n[how] || 0) + 1; o.tame = 0; if (how !== 'done') JUKE.feat(w, how === 'over' ? 'swing' : 'shake'); if (how === 'over' && w.team) { o.wasSix = w.t; setFoe(w, o, 2.5); } tell(w, how, { o });
+  const X = w.rush; X.risk = 0; o.turned = 12; X.next = Math.max(X.next, w.t + REST[X.era] * (X.pace || 1) * (w.me.p.shy || 1)); X.n[how] = (X.n[how] || 0) + 1; o.tame = 0; if (how !== 'done') JUKE.feat(w, how === 'over' ? 'swing' : 'shake'); if (how === 'over' && w.team) { o.wasSix = w.t; setFoe(w, o, 2.5); } tell(w, how, { o });
 }
 
 /* ---------- 相手の操縦(juke.js の mind から)。null なら、いつもの頭で飛ぶ ---------- */

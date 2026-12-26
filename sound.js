@@ -12,7 +12,7 @@ const HUM = {
   jet: { tone: 0, vol: 0, hiss: .62, cut: 300, whine: 1650 }, ab: { tone: 0, vol: 0, hiss: .92, cut: 210, whine: 2300 }
 };
 /* 砲声:rps と、1発の太さ */
-const BANG = { m2: [150, .55, 80], m3: [160, .60, 110], b20: [120, .42, 60], nr23: [86, .30, 48], n37: [58, .22, 26], m39: [135, .52, 95], gsh23: [84, .30, 70], m61: [120, .60, 130], gsh30: [66, .24, 55], nr30: [70, .26, 40] };
+const BANG = { m2: [150, .55, 80], m3: [160, .60, 110], b20: [120, .42, 60], nr23: [86, .30, 48], n37: [58, .22, 26], m39: [135, .52, 95], gsh23: [84, .30, 70], m61: [120, .60, 130], gsh30: [66, .24, 55], nr30: [70, .26, 40], gau22: [104, .50, 100], mini: [190, .72, 150] };
 const gain = (v, to) => { const x = ac.createGain(); x.gain.value = v; x.connect(to); return x; };
 const filt = (t, f, q, to) => { const x = ac.createBiquadFilter(); x.type = t; x.frequency.value = f; x.Q.value = q; x.connect(to); return x; };
 const loop = (buf, to) => { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(to); s.start(); return s; };
@@ -97,12 +97,12 @@ function hear() {
 
 /* ---------- 選んだ2機に合わせる ---------- */
 /* 専用の録音を持たない型が借りるエンジン: [型, 高さ, 再燃焼だけ借りる型]。F-4 の録音は mig21、F/A-18(F404・F414)は mig29、F-15 の再燃焼は f16c のファイルにある */
-const SNDKIN = { f4e: ['mig21', 1], mig23: ['mig21', .93], mig19s: ['mig21', 1.07], su25: ['mig21', 1.03], mig17: ['mig15', .96, 'mig21'], f15k: ['f16c', .96], fa50: ['mig29', 1.03], kf21: ['mig29', .97] };
+const SNDKIN = { f4e: ['mig21', 1], mig23: ['mig21', .93], mig19s: ['mig21', 1.07], su25: ['mig21', 1.03], mig17: ['mig15', .96, 'mig21'], f15k: ['f16c', .96], fa50: ['mig29', 1.03], kf21: ['mig29', .97], f4d: ['mig21', 1], f5a: ['f5e', 1.04], a37: ['f5e', 1.0], su7: ['mig21', .91], a5: ['mig21', 1.07], il10: ['yak9p', .93], f35a: ['f16c', .90] }, GUNKIN = { gau22: 'm61_50', mini: 'm3' };      // GUNKIN: 録音の無い砲が借りる砲
 const sndKin = id => SNDTAB['e_' + id] ? [id, 1] : SNDKIN[id] || [kinOf(id), 1], sndEng = id => 'e_' + sndKin(id)[0];
 /* エンジンの輪: { lo, hi, ab } それぞれのファイル。再燃焼の無い型は ab を使わない */
 const sndLoops = id => { const [k, , burn] = sndKin(id), f = 'e_' + k, L = {}; for (const q in SNDTAB[f]) if (q !== 'pass') L[q] = f; if (burn) L.ab = 'e_' + burn; if (AIRCRAFT[id].engine !== 'ab') delete L.ab; return L; };
 /* 砲は種類で選び、同じ種類でも発射速度が違う録音(g_種類_1秒の発数)があればそちらを使う */
-const gunFile = q => { const k = 'g_' + q.kind, r = `${k}_${Math.round(q.rps * q.n)}`; return q.kind === 'b20' ? q.n > 1 ? 'g_b20b' : 'g_b20a' : SNDTAB[r] ? r : SNDTAB[k] ? k : 'g_n37'; };
+const gunFile = q => { const k = 'g_' + (GUNKIN[q.kind] || q.kind), r = `${k}_${Math.round(q.rps * q.n)}`; return q.kind === 'b20' ? q.n > 1 ? 'g_b20b' : 'g_b20a' : SNDTAB[r] ? r : SNDTAB[k] ? k : 'g_n37'; };
 const sndFiles = id => [...new Set([sndEng(id), ...Object.values(sndLoops(id)), ...AIRCRAFT[id].guns.map(gunFile)])];
 /* 1機分の音。録音が届いていなければ合成で始め、届いたら入れ替える */
 function voiceOf(id, to, guns, wide) {          // wide: 左右に少しずらした2本で鳴らす(自分の機体。広がりが出て、輪の繰り返しも目立たない)

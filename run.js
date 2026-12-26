@@ -7,11 +7,11 @@
    ================================================================== */
 /* 時代。me: 乗る機体  or: 代わりに選べる機体  foe: エースの型  mix: 1〜3組目に出る型の候補 */
 const ERAS = [
-  { me: 'p51', foe: 'yak9p', year: 1950, season: '여름', alt: 1150, hour: 'noon', arms: false, at: 3, k: .72 },
+  { me: 'p51', foe: 'yak9p', mix: [['yak9p', 'il10'], ['il10', 'yak9p'], ['yak9p']], year: 1950, season: '여름', alt: 1150, hour: 'noon', arms: false, at: 3, k: .72 },
   { me: 'f86', foe: 'mig15', year: 1953, season: '봄', alt: 1250, hour: 'late', arms: false, at: 4, k: 1.05 },
-  { me: 'f5e', or: ['f4e'], foe: 'mig21', mix: [['mig17', 'mig19s'], ['mig19s', 'mig21'], ['mig23', 'mig21']], year: 1986, season: '겨울', alt: 1150, hour: 'noon', arms: true, at: 0, k: 1.15 },
+  { me: 'f5e', or: ['f4e', 'f4d', 'f5a'], foe: 'mig21', mix: [['mig17', 'mig19s', 'su7'], ['mig19s', 'a5', 'mig21'], ['mig23', 'mig21']], year: 1986, season: '겨울', alt: 1150, hour: 'noon', arms: true, at: 0, k: 1.15 },
   { me: 'f16c', or: ['f15k', 'fa50'], foe: 'mig29', mix: [['su25', 'mig21'], ['mig23', 'mig29'], ['mig29']], year: 2015, season: '봄', alt: 1250, hour: 'dusk', arms: true, at: 5, k: 1.2 },
-  { me: 'kf21', foe: 'mig29', mix: [['mig23', 'su25'], ['mig29'], ['mig29', 'mig23']], year: 2026, season: '가을', alt: 1250, hour: 'late', arms: true, at: 6, k: 1.25 }
+  { me: 'kf21', or: ['f35a'], foe: 'mig29', mix: [['mig23', 'su25'], ['mig29'], ['mig29', 'mig23']], year: 2026, season: '가을', alt: 1250, hour: 'late', arms: true, at: 6, k: 1.25 }
 ].filter(E => AIRCRAFT[E.me]).map(E => ({ ...E, or: (E.or || []).filter(id => AIRCRAFT[id]), mix: (E.mix || []).map(L => L.filter(id => AIRCRAFT[id])).map(L => L.length ? L : [E.foe]) }));      // まだ入っていない型は飛ばす
 /* 組の中身。n 機数  vet そのうちベテランの数  soft 傷みやすさ(大きいほどもろい)  in 現れ方の候補  own 自分の傷みやすさ  dull 引けるGの割合(小さいほど楽に回り込める) */
 const WAVES = [
@@ -68,9 +68,9 @@ function shield(R, me) { return (by, msl) => (msl ? .52 * .75 ** has(R, 'armor')
 
 const KEEP = ['pos', 'f', 'u', 'cu', 'nose', 'V', 'M', 'n', 'w', 'aoa', 'Vs', 'nAv', 'nSus', 'ground', 'thr', 'brk', 'strain', 'hp', 'took', 'flares', 'kills', 'fired', 'hits', 'mist'];
 function carry(o, p) { for (const k of KEEP) if (p[k] !== undefined) o[k] = p[k]; o.fit = { ...p.fit }; if (o.msl && p.msl) o.msl.n = p.msl.n; }
-/* 型の組み合わせによる難しさの差をならす。dull は、その時代の基準の組と比べた旋回の優劣で、soft は頑丈な型ほど大きくする */
-const OWN = { f4e: .75, fa50: .78, f15k: .78 }, turnGap = (a, b, h) => bestAt(AIRCRAFT[a], h).ws / bestAt(AIRCRAFT[b], h).ws;
-function evenOut(R, S, foe) { const E = eraOf(R), B = ERAS[Math.min(R.era, ERAS.length - 1)]; if (E.me === B.me && foe === B.foe) return S; S.dull = Math.min(1, S.dull * clamp(turnGap(E.me, foe, E.alt) / turnGap(B.me, B.foe, E.alt), .78, 1)); S.soft *= clamp(.8 / AIRCRAFT[foe].hard, 1, 1.7); if (foe === 'su25' && S.n > 2 && !S.raid) S.n--; S.own *= OWN[E.me] || 1; return S; }
+/* 型の組み合わせによる難しさの差をならす。dull は、その時代の基準の組と比べた旋回の優劣で、soft は頑丈な型ほど大きくする。OWN 自分の傷みやすさ  BITE 弾の少ない型で、当てた時の効き目 */
+const OWN = { f4e: .75, f4d: .75, fa50: .78, f15k: .78, f35a: .75 }, BITE = { f35a: 1.4 }, turnGap = (a, b, h) => bestAt(AIRCRAFT[a], h).ws / bestAt(AIRCRAFT[b], h).ws;
+function evenOut(R, S, foe) { const E = eraOf(R), B = ERAS[Math.min(R.era, ERAS.length - 1)]; if (E.me === B.me && foe === B.foe) return S; S.dull = Math.min(1, S.dull * clamp(turnGap(E.me, foe, E.alt) / turnGap(B.me, B.foe, E.alt), .78, 1)); S.soft *= clamp(.8 / AIRCRAFT[foe].hard, 1, 1.7) * (BITE[E.me] || 1); if (foe === 'su25' && S.n > 2 && !S.raid) S.n--; S.own *= OWN[E.me] || 1; return S; }
 /* 次の組の試合を作る。prev があれば、今飛んでいる所へ続けて現れる */
 function nextWave(R, prev, at) {
   const E = eraOf(R), foe = foeOf(R), S0 = (redraw(R, 2), waveSpec(R)), S = evenOut(R, { ...S0 }, foe), foe2 = S.n > 2 && !S.raid && !S.ace && R.foe2, S2 = foe2 ? evenOut(R, S0, foe2) : S, us = 1 + R.mates, foes = {}; for (let i = 1; i <= S.n; i++) foes[i] = { ...(foe2 && i > S.n - (S.n >> 1) ? { type: foe2 } : null), skill: i <= (S.ace?.length || 0) || i > S.n - (S.vet || 0) ? 'vet' : 'rookie' };

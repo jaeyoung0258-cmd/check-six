@@ -2,19 +2,24 @@
 /* ==================================================================
    開始画面:機体選び、条件、設定、性能の比較表
    ================================================================== */
-/* 並べる順。小さな絵(thumbs.webp)も同じ順の 4×4 */
-const HANGAR = ['p51', 'f86', 'f4e', 'f5e', 'f16c', 'f15k', 'fa50', 'kf21', 'yak9p', 'mig15', 'mig17', 'mig19s', 'mig21', 'mig23', 'su25', 'mig29'], BAY = HANGAR.filter(id => AIRCRAFT[id]);
-const thumbAt = id => `background-position:${(HANGAR.indexOf(id) % 4) * 100 / 3}% ${(HANGAR.indexOf(id) >> 2) * 100 / 3}%`;      // 小さな絵の中の場所
+/* 並べる順。小さな絵(thumbs.webp)も同じ順の 4×6 */
+const HANGAR = ['p51', 'f86', 'f5a', 'f4d', 'a37', 'f4e', 'f5e', 'f16c', 'f15k', 'fa50', 'f35a', 'kf21', 'yak9p', 'il10', 'mig15', 'mig17', 'mig19s', 'su7', 'mig21', 'a5', 'mig23', 'su25', 'mig29'], BAY = HANGAR.filter(id => AIRCRAFT[id]);
+const thumbAt = id => `background-position:${(HANGAR.indexOf(id) % 4) * 100 / 3}% ${(HANGAR.indexOf(id) >> 2) * 100 / 5}%`;      // 小さな絵の中の場所
 const RIVAL = { p51: 'yak9p', f86: 'mig15', f5e: 'mig21', f16c: 'mig29', yak9p: 'p51', mig15: 'f86', mig21: 'f5e', mig29: 'f16c' }; fromTypes(RIVAL, t => AIRCRAFT[t.rival] ? t.rival : AIRCRAFT[t.kin].side === t.craft.side ? RIVAL[t.kin] : t.kin);
 const RULES = { size: ['규모', Object.entries(SIZES).map(([k, [a, b]]) => [k, `${a}대${b}`])], skill: ['상대 실력', [['rookie', '신참'], ['vet', '베테랑']]], start: ['시작', [['front', '정면'], ['behind', '내가 뒤에서'], ['ahead', '적이 뒤에서']]], alt: ['고도', [[600, '600m'], [1500, '1,500m'], [3000, '3,000m'], [6000, '6,000m']]], hour: ['시간', Object.entries(HOURS).map(([k, v]) => [k, v[2]])], arms: ['무장', [[true, '미사일과 기총'], [false, '기총만']]] };
 const ONOFF = [[true, '켬'], [false, '끔']], SETUP = { view: ['시점', [['out', '뒤에서'], ['pit', '조종석']]], ...Object.fromEntries(Object.entries(HANDS.ROWS).filter(([k, r]) => k !== 'loud' && (!r[2] || coarse.matches))), up: ['기수 올리기', [[true, '↑'], [false, '↓']]], zoom: ['조준 때 확대', ONOFF], hud: ['화면 계기', ONOFF], tips: ['기동 추천', ONOFF], talk: ['무전 음성', ONOFF], tune: ['음악', ONOFF], unit: ['단위', [['km', 'km/h, m'], ['kt', 'kt, ft']]], gfx: ['화질', [['auto', '자동'], ...LEVELS.map((q, i) => [String(i), q.name])]] };
 let noKeys = false;                            // キーボードのない端末
 const upKey = () => (prefs.ctl === 'direct') === prefs.flip;                                 // 上矢印で機首が上がる設定か
 
-for (const [box, side] of [['mine', 'me'], ['theirs', 'foe']]) $(box).lastElementChild.append(...BAY.map(id => {
-  const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.innerHTML = `<i style="${thumbAt(id)}"></i>${AIRCRAFT[id].name.replace('-', '&#8209;')}<small>${AIRCRAFT[id].year}</small>`;
-  b.onclick = () => choose(side, id); return b;
-}));
+/* 国ごとにまとめて並べる。自分の欄は韓国、相手の欄は北朝鮮を開いておき、もう一方は見出しだけにする。選んだ機体のいる方は、いつも開く */
+const fold = (box, g, open) => { const t = $(box).querySelector(`.grp[data-g=${g}]`); t.setAttribute('aria-expanded', open); for (const b of all(`#${box} button[data-g=${g}]:not(.grp)`)) b.hidden = !open; };
+for (const [box, side] of [['mine', 'me'], ['theirs', 'foe']]) for (const g of side === 'me' ? ['rok', 'red'] : ['red', 'rok']) {
+  const L = BAY.filter(id => AIRCRAFT[id].side === g), t = document.createElement('button'); t.type = 'button'; t.className = 'grp'; t.dataset.g = g; t.innerHTML = `${g === 'rok' ? '한국 공군' : '북한 공군'}<small>${L.length}종</small>`;
+  $(box).lastElementChild.append(t, ...L.map(id => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.id = id; b.dataset.g = g; b.innerHTML = `<i style="${thumbAt(id)}"></i>${AIRCRAFT[id].name.replace('-', '&#8209;')}<small>${AIRCRAFT[id].year}</small>`;
+    b.onclick = () => choose(side, id); return b;
+  })); fold(box, g, g === (side === 'me' ? 'rok' : 'red')); t.onclick = () => fold(box, g, t.getAttribute('aria-expanded') !== 'true');
+}
 for (const [box, set] of [['rules', RULES], ['setup', SETUP]]) $(box).innerHTML = Object.entries(set).map(([k, [name, list]]) => `<span id="l-${k}">${name}</span><span class="pick" role="group" aria-labelledby="l-${k}">${list.map(([v, t]) => `<button type="button" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</span>`).join('');
 for (const b of all('.pick button[data-k]')) b.onclick = () => { const k = b.dataset.k, v = b.dataset.v; if (k === 'loud') { if (prefs.loud !== (v === 'true')) toggleSound(); showPrefs(); } else if (k === 'up') setPref('flip', (prefs.ctl === 'direct') === (v === 'true')); else setPref(k, /^(alt|aim|feel)$/.test(k) ? +v : v === 'true' ? true : v === 'false' ? false : v); };
 
@@ -27,10 +32,10 @@ function ready() { const ok = mode !== 'load' && craft.me?.id === prefs.me && cr
 
 const ERA = { p51: '1950년', yak9p: '1950년', f86: '1953년', mig15: '1953년', f5e: '1980년대', mig21: '1980년대', f16c: '1990년대', mig29: '1990년대' };
 fromTypes(ERA, t => t.when);
-const wa = n => n.replace(/(MiG|Yak|Tu|Il|An|La|Su|KF|FA|RB|RC|AIM|[BCF])-(?=\d)/g, '$1-\u2060');
+const wa = n => n.replace(/(MiG|Yak|Tu|Il|An|La|Su|KF|FA|RB|RC|AIM|PL|[ABCF])-(?=\d)/g, '$1-\u2060');
 function showPrefs() {
   const A = AIRCRAFT[prefs.me], B = AIRCRAFT[prefs.foe], same = ERA[A.id] === ERA[B.id];
-  for (const b of all('#mine button')) b.setAttribute('aria-pressed', b.dataset.id === prefs.me); for (const b of all('#theirs button')) b.setAttribute('aria-pressed', b.dataset.id === prefs.foe);
+  for (const [box, p] of [['mine', A], ['theirs', B]]) { for (const b of all(`#${box} button[data-id]`)) b.setAttribute('aria-pressed', b.dataset.id === p.id); fold(box, p.side, true); }
   for (const b of all('.pick button[data-k]')) b.setAttribute('aria-pressed', String(b.dataset.k === 'up' ? upKey() : b.dataset.k === 'thr' ? prefs.thr || (touch ? 'hand' : 'auto') : prefs[b.dataset.k]) === b.dataset.v);
   const Q = [A, B].map(p => LOADOUT[p.id]), any = Q[0] || Q[1], on = any && prefs.arms;
   for (const b of all('#rules button[data-k=arms]')) { b.disabled = !any; if (!any) b.setAttribute('aria-pressed', b.dataset.v === 'false'); }

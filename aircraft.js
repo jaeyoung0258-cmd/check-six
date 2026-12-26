@@ -5,7 +5,7 @@
    P: プロペラ機の軸出力 [高度m, kW]  CD0/K: 抗力  wave: [立ち上がり, 山, 山の高さ]
    CL: 最大揚力係数 [マッハ, 値]  buf: 失速手前で抗力が増え始める割合と強さ
    hull: 被弾判定の外形。body [後端, 前端, 中心y, 半高, 半幅]、wing [前縁, 傾き, 後縁, 傾き, 半幅, y]
-   fuzz: 相手として飛ぶ時の判断のぶれ、green: 新米が引けるG(どちらも難しさの調整)。keen: この機体と戦う相手のぶれに掛ける(強い機体の相手を手ごわくする)
+   fuzz: 相手として飛ぶ時の判断のぶれ、green: 新米が引けるG(どちらも難しさの調整)。keen: この機体と戦う相手のぶれに掛ける(強い機体の相手を手ごわくする)  shy: 見つかりにくさ。後ろへ回り込まれるまでの間合いに掛け、狙う輪が閉じるのも遅くする
    spec: 開始画面の表に括弧で出す公表値。0 は確かな資料が見つからなかった項目
    roll: ロール率 [指示対気速度 km/h, 度/秒]  tol: 耐G服こみで長く耐えられるG
    数値は公表値と飛行試験値に合わせて調整した(perf.js で照合)
@@ -83,7 +83,8 @@ const ROUNDS = {
   m2: { v: 875, k: 4.7e-4, dmg: 2.7, sig: .0019, glow: [1, .62, .25], he: 0, every: 5, w: .10 }, m3: { v: 875, k: 4.7e-4, dmg: 2.7, sig: .0017, glow: [1, .62, .25], he: 0, every: 5, w: .10 },
   b20: { v: 800, k: 8.0e-4, dmg: 9, sig: .0016, glow: [.55, 1, .45], he: 1, every: 3, w: .13 }, nr23: { v: 680, k: 5.4e-4, dmg: 14, sig: .0020, glow: [.55, 1, .45], he: 1, every: 3, w: .15 }, nr30: { v: 780, k: 4.6e-4, dmg: 24, sig: .0027, glow: [1, .45, .25], he: 1.3, every: 3, w: .18 }, n37: { v: 690, k: 3.8e-4, dmg: 46, sig: .0018, glow: [1, .45, .25], he: 1.6, every: 1, w: .24 },
   m39: { v: 1030, k: 6.4e-4, dmg: 11, sig: .0016, glow: [1, .55, .22], he: 1, every: 5, w: .13 }, gsh23: { v: 715, k: 5.6e-4, dmg: 13, sig: .0023, glow: [1, .34, .20], he: 1, every: 4, w: .15 },
-  m61: { v: 1050, k: 4.4e-4, dmg: 9.5, sig: .0021, glow: [1, .55, .22], he: 1, every: 5, w: .13 }, gsh30: { v: 870, k: 4.2e-4, dmg: 30, sig: .0011, glow: [1, .34, .20], he: 1.4, every: 4, w: .2 }
+  m61: { v: 1050, k: 4.4e-4, dmg: 9.5, sig: .0021, glow: [1, .55, .22], he: 1, every: 5, w: .13 }, gsh30: { v: 870, k: 4.2e-4, dmg: 30, sig: .0011, glow: [1, .34, .20], he: 1.4, every: 4, w: .2 },
+  gau22: { v: 1040, k: 4.0e-4, dmg: 22, sig: .0018, glow: [1, .55, .22], he: 1.2, every: 5, w: .15 }, mini: { v: 853, k: 9.0e-4, dmg: 1.3, sig: .0030, glow: [1, .62, .25], he: 0, every: 5, w: .07 }
 };
 for (const [id, a] of Object.entries(AIRCRAFT)) { a.id = id; a.ammo = a.guns.reduce((s, g) => s + g.rounds, 0); a.v0 = ROUNDS[a.guns[0].kind].v; }
 if (typeof module !== 'undefined') module.exports = { AIRCRAFT, ROUNDS };

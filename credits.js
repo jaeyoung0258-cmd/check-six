@@ -32,27 +32,32 @@ const CREDIT = [
   ['엔진', '일정한 소리가 끊김 없이 이어지도록 회전수와 크기의 흔들림을 고르게 하고, 음색과 크기를 맞췄습니다.', [
     ['F-51D', ['p51', 'p51by'], '실제 기종인 P-51의 이륙과, 1940년대에 녹음한 P-51의 저공 통과입니다.', 1, 'e_p51'],
     ['Yak-9P', ['bf', 'bfrun'], 'Yak-9P의 VK-107 엔진 녹음을 구하지 못해, 같은 수랭식 V형 12기통인 Bf 109E의 DB 601 엔진으로 대신했습니다.', 0, 'e_yak9p'],
+    ['Il-10', ['bf', 'bfrun'], 'AM-42 엔진 녹음을 구하지 못해, 같은 수랭식 V형 12기통인 Bf 109E의 DB 601 엔진을 낮춰 대신했습니다.', 0, 'e_yak9p', 'il10'],
     ['F-86F', ['f86', 'f86by', 'b47'], '실제 F-86의 이륙과 통과입니다. 낮은 출력은 같은 J47 엔진을 쓰는 B-47입니다.', 1, 'e_f86'],
     ['MiG-15bis', ['f80', 'f80lo', 'f80by'], 'VK-1 엔진 녹음을 구하지 못해, 같은 원심식 제트 엔진(J33)을 쓰는 F-80으로 대신했습니다.', 0, 'e_mig15'],
     ['MiG-17F', ['f80', 'f80lo', 'f80by', 'f4'], 'VK-1F 엔진 녹음을 구하지 못해, 같은 원심식 제트 엔진(J33)을 쓰는 F-80으로 대신했습니다. 애프터버너는 F-4 팬텀입니다.', 0, 'e_mig15, e_mig21', 'mig17'],
     ['MiG-19S', ['f4', 'f100'], 'RD-9B 엔진 녹음을 구하지 못해, F-4 팬텀의 J79 엔진으로 대신했습니다. 스쳐 지나가는 소리는 F-100입니다.', 0, 'e_mig21', 'mig19s'],
     ['F-5E', ['tiger', 'ps3', 'ps1', 'psfast'], '실제 기종입니다. F-5E로 나는 스위스 공군 곡예비행팀의 연습 비행과 저공 통과입니다.', 1, 'e_f5e'],
+    ['F-5A, A-37B', ['tiger', 'ps3', 'ps1', 'psfast'], '같은 J85 계열 엔진을 쓰는 F-5E입니다. A-37B는 애프터버너가 없습니다.', 0, 'e_f5e', 'f5a'],
     ['MiG-21bis', ['f4', 'f100'], 'R25 엔진 녹음을 구하지 못해, 같은 시대의 애프터버너 엔진인 F-4 팬텀의 J79로 대신했습니다. 스쳐 지나가는 소리는 F-100입니다.', 0, 'e_mig21'],
-    ['F-4E', ['f4', 'f100'], '실제 F-4 팬텀의 지상 활주와 애프터버너 이륙입니다. 스쳐 지나가는 소리는 F-100입니다.', 1, 'e_mig21', 'f4e'],
+    ['F-4D, F-4E', ['f4', 'f100'], '실제 F-4 팬텀의 지상 활주와 애프터버너 이륙입니다. 스쳐 지나가는 소리는 F-100입니다.', 1, 'e_mig21', 'f4e'],
+    ['Su-7BMK, A-5', ['f4', 'f100'], 'AL-7F와 WP-6 엔진 녹음을 구하지 못해, F-4 팬텀의 J79 엔진으로 대신했습니다. 스쳐 지나가는 소리는 F-100입니다.', 0, 'e_mig21', 'su7'],
     ['MiG-23ML', ['f4', 'f100'], 'R-35 엔진 녹음을 구하지 못해, F-4 팬텀의 J79 엔진으로 대신했습니다. 스쳐 지나가는 소리는 F-100입니다.', 0, 'e_mig21', 'mig23'],
     ['Su-25K', ['f4', 'f100'], 'R-95Sh 엔진 녹음을 구하지 못해, F-4 팬텀의 J79 엔진에서 애프터버너를 켜지 않은 소리로 대신했습니다. 스쳐 지나가는 소리는 F-100입니다.', 0, 'e_mig21', 'su25'],
     ['KF-16C', ['f16', 'f16lo', 'f15'], '실제 F-16입니다. 네덜란드와 벨기에 공군기의 이륙과 시동이고, 애프터버너는 같은 F100 계열 엔진을 쓰는 F-15입니다.', 1, 'e_f16c'],
     ['MiG-29', ['f18', 'f18lo'], 'RD-33 엔진 녹음을 구하지 못해, 비슷한 크기의 쌍발기인 F/A-18로 대신했습니다.', 0, 'e_mig29'],
+    ['F-35A', ['f15', 'f16', 'f16lo'], 'F135 엔진 녹음을 구하지 못해, 같은 회사의 F100 엔진을 쓰는 F-16과 F-15로 대신했습니다.', 0, 'e_f16c', 'f35a'],
     ['F-15K', ['f15', 'f16', 'f16lo'], '애프터버너는 F-15의 실제 이륙이고 나머지는 F-16입니다. 둘 다 F-15K의 F110이 아닌 F100 계열 엔진을 씁니다.', 0, 'e_f16c', 'f15k'],
     ['FA-50', ['f18', 'f18lo'], '같은 F404 계열 엔진을 쓰는 F/A-18로 대신했습니다.', 0, 'e_mig29', 'fa50'],
     ['KF-21', ['f18', 'f18lo'], '낮은 출력은 같은 F414 계열 엔진을 쓰는 F/A-18F, 나머지는 F404 엔진을 쓰는 F/A-18로 대신했습니다.', 0, 'e_mig29', 'kf21'],
     ['C-54, B-29, Tu-2, An-2', ['p51'], 'P-51의 엔진 소리를 낮추고, 회전수가 조금씩 다른 네 벌을 겹쳐 대신했습니다.', 0, 'e_drone'], ['RB-47H', ['b47'], '실제 B-47의 착륙 소리입니다. RB-47H는 B-47을 고쳐 만든 전자정찰기입니다.', 1, 'e_f86'], ['B-52, Tu-16, RC-135S, Il-28, MiG-19', ['b47', 'f4'], 'MiG-19는 F-4 팬텀으로, 나머지는 제트 폭격기 B-47로 대신했습니다.', 0, 'e_f86, e_mig21']]],
   ['기총과 기관포', '한 발씩 잘라 실제 발사 속도와 문수에 맞춰 겹쳤고, 낮은 울림을 더했습니다.', [
     ['12.7mm M2', ['m2', 'm2one', 'm3p'], '실제 12.7mm 기관총 사격입니다.', 1, 'g_m2'], ['12.7mm M3', ['m3p', 'm2'], 'M3를 고쳐 만든 M3P와 M2의 실제 사격입니다.', 1, 'g_m3'],
-    ['20mm B-20', ['m242', 'm2'], '25mm M242 기관포와 12.7mm 기관총으로 대신했습니다.', 0, 'g_b20a, g_b20b'], ['23mm NR-23', ['m242', 'm2'], '25mm M242 기관포와 12.7mm 기관총으로 대신했습니다.', 0, 'g_nr23'], ['37mm N-37', ['at37', 'm242'], '구경이 같은 37mm 대전차포와 25mm M242 기관포로 대신했습니다.', 0, 'g_n37'],
+    ['20mm B-20', ['m242', 'm2'], '25mm M242 기관포와 12.7mm 기관총으로 대신했습니다.', 0, 'g_b20a, g_b20b'], ['23mm NR-23, NS-23', ['m242', 'm2'], '25mm M242 기관포와 12.7mm 기관총으로 대신했습니다.', 0, 'g_nr23'], ['37mm N-37', ['at37', 'm242'], '구경이 같은 37mm 대전차포와 25mm M242 기관포로 대신했습니다.', 0, 'g_n37'],
     ['20mm M39', ['m242', 'm2'], '25mm M242 기관포와 12.7mm 기관총으로 대신했습니다.', 0, 'g_m39'], ['23mm GSh-23', ['a10', 'm242', 'm2'], 'A-10의 30mm 기관포를 느리게 하고 25mm M242 기관포를 겹쳐 대신했습니다.', 0, 'g_gsh23'],
     ['20mm M61', ['ciws', 'm2'], '같은 M61을 쓰는 함정용 팰렁스의 사격을 전투기의 발사 속도에 맞춰 빠르게 했습니다.', 1, 'g_m61'], ['30mm GSh-30-1', ['m242', 'at37', 'm2'], '25mm M242 기관포와 37mm 대전차포로 대신했습니다.', 0, 'g_gsh30'],
-    ['30mm NR-30', ['m242', 'at37', 'm2'], '25mm M242 기관포와 37mm 대전차포로 대신했습니다.', 0, 'g_nr30_14, g_nr30_28'], ['30mm GSh-30-2', ['a10', 'm242', 'at37', 'm2'], 'A-10의 30mm 기관포를 느리게 하고, 25mm M242 기관포와 37mm 대전차포를 겹쳐 대신했습니다.', 0, 'g_gsh30_50'], ['20mm 3총열 기관포', ['m242', 'm2'], '25mm M242 기관포와 12.7mm 기관총으로 대신했습니다.', 0, 'g_m61_50']]],
+    ['30mm NR-30', ['m242', 'at37', 'm2'], '25mm M242 기관포와 37mm 대전차포로 대신했습니다.', 0, 'g_nr30_14, g_nr30_28'], ['30mm GSh-30-2', ['a10', 'm242', 'at37', 'm2'], 'A-10의 30mm 기관포를 느리게 하고, 25mm M242 기관포와 37mm 대전차포를 겹쳐 대신했습니다.', 0, 'g_gsh30_50'], ['20mm 3총열 기관포', ['m242', 'm2'], '25mm M242 기관포와 12.7mm 기관총으로 대신했습니다.', 0, 'g_m61_50'],
+    ['25mm GAU-22/A', ['m242', 'm2'], '구경이 같은 25mm M242 기관포와 12.7mm 기관총으로 대신했습니다.', 0, 'g_m61_50', 'gau22'], ['7.62mm 미니건', ['m3p', 'm2'], '12.7mm 기관총 M3P와 M2로 대신했습니다.', 0, 'g_m3', 'mini']]],
   ['폭발과 그 밖의 소리', '여러 녹음을 겹쳐 새로 만들었습니다.', [
     ['가까운 폭발', ['ex1', 'ex2', 'ex3', 'exbig', 'sheet', 'hall', 'bang'], '', 2, 'fx: boom1-3'], ['먼 폭발', ['exmass', 'exbig', 'exrev', 'exone'], '', 2, 'fx: far1-2'], ['추락', ['exdeb', 'ex1', 'hall'], '', 2, 'fx: crash'], ['내 기체가 맞는 소리', ['sheet', 'cab', 'bang', 'm2one'], '', 2, 'fx: hit1-4'], ['적기를 맞힌 소리', ['gallery'], '', 2, 'fx: tink1-3'], ['기체가 찢기는 소리', ['hall', 'sheet', 'cab', 'bang'], '', 2, 'fx2: rip'],
     ['미사일 발사', ['atm', 'hell'], '대전차 미사일과 헬파이어 미사일의 실제 발사입니다.', 2, 'fx2: fox'], ['플레어', ['flare', 'flare2'], '신호용 권총의 발사 소리입니다.', 2, 'fx2: flare'], ['탈출', ['seat', 'himars', 'm2one'], 'B-52의 실제 사출 좌석에 로켓 소리를 더했습니다.', 2, 'fx2: eject'], ['낙하산', ['chute', 'chute2'], '', 2, 'fx2: chute'], ['물기둥', ['splash', 'exbig'], '', 2, 'fx2: splash'], ['바람', ['fall'], '스카이다이빙으로 떨어지는 동안의 녹음입니다.', 2, 'fx: wind'], ['불타며 떨어지는 기체', ['flame', 'fire'], '', 2, 'fx2: roar'], ['급강하하는 프로펠러기', ['dive'], '', 2, 'fx2: dive']]],
@@ -67,10 +72,10 @@ const CREDIT = [
 ];
 
 /* ---------- 一覧 ---------- */
-const gunners = f => Object.values(AIRCRAFT).filter(a => !a.ward && a.guns.some(q => f.split(', ').includes(gunFile(q)))).map(a => a.name);      // その砲を積んでいる機種
+const gunners = (f, kind) => Object.values(AIRCRAFT).filter(a => !a.ward && a.guns.some(q => kind ? q.kind === kind : !GUNKIN[q.kind] && f.split(', ').includes(gunFile(q)))).map(a => a.name);      // その砲を積んでいる機種
 function openSources() {
   const link = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`, src = k => { const [t, who, lic, u] = SRCS[k], [n, l] = LICENCE[lic]; return `<li>${link(t, u)}<span>${who}, ${link(n, l)}</span></li>`; };
-  if (!$('srList').firstChild) $('srList').innerHTML = CREDIT.map(([h, how, L], i) => `<h3>${h}</h3><p>${how}</p><dl>${L.map(([name, S, note, real, f, id]) => { const by = i === 1 ? gunners(f) : null; return id && !AIRCRAFT[id] || by && !by.length ? '' : `<div><dt>${(name + (by ? ` (${by.join(', ')})` : '')).replace(/-(?=\d)/g, '-\u2060')}${real === 1 ? `<i>${i ? '실제 화기' : '실제 기종'}</i>` : real === 0 ? '<i class="sub">다른 소리로 대신함</i>' : ''}</dt><dd>${note ? `<p>${note.replace(/-(?=\d)/g, '-\u2060')}</p>` : ''}<ul>${S.map(src).join('')}</ul></dd></div>`; }).join('')}</dl>`).join('');
+  if (!$('srList').firstChild) $('srList').innerHTML = CREDIT.map(([h, how, L], i) => `<h3>${h}</h3><p>${how}</p><dl>${L.map(([name, S, note, real, f, id]) => { const by = i === 1 ? gunners(f, id) : null; return !by && id && !AIRCRAFT[id] || by && !by.length ? '' : `<div><dt>${(name + (by ? ` (${by.join(', ')})` : '')).replace(/-(?=\d)/g, '-\u2060')}${real === 1 ? `<i>${i ? '실제 화기' : '실제 기종'}</i>` : real === 0 ? '<i class="sub">다른 소리로 대신함</i>' : ''}</dt><dd>${note ? `<p>${note.replace(/-(?=\d)/g, '-\u2060')}</p>` : ''}<ul>${S.map(src).join('')}</ul></dd></div>`; }).join('')}</dl>`).join('');
   $('sources').hidden = false; $('sources').scrollTop = 0; $('srBack').focus({ preventScroll: true });
 }
 const shutSources = () => { $('sources').hidden = true; if (!touch) $('cvSound').focus({ preventScroll: true }); }; $('cvSound').onclick = openSources; $('srBack').onclick = shutSources; addEventListener('keydown', e => { if (e.code === 'Escape' && !$('sources').hidden) { shutSources(); e.stopImmediatePropagation(); } }, true);
