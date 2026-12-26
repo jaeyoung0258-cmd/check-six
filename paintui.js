@@ -56,7 +56,7 @@ function clearSpot() {
   for (let i = 0; i < 90; i++) { const p = [bx + (i % 5 - 2) * 170, 1900 + (i / 5 | 0) * 95, bz + (i % 3 - 1) * 190]; if (ring(p) < .02 && clouds.sunlit(p) > .75) return spot_ = p; } return spot_ = [bx, 4200, bz];
 }
 function scene_(dt) {
-  const c = craft.me; if (!c) return; const r = $('ptView').getBoundingClientRect(), A = AIRCRAFT[c.id], t = calm.matches ? 2 : clock, tall = r.width < r.height * 1.25, S = Math.hypot(A.len, A.b) * .74 + A.len * .06, fov = 34, F = H / 2 / Math.tan(fov * PI / 360), fit_ = Math.min(r.width * .88, (r.height - 96) * (tall ? 1.5 : 1.35)), D = S * F / fit_ + A.len * .22;
+  const c = craft.me; if (!c) return; const r = PAGE.box($('ptView')), A = AIRCRAFT[c.id], t = calm.matches ? 2 : clock, tall = r.width < r.height * 1.25, S = Math.hypot(A.len, A.b) * .74 + A.len * .06, fov = 34, F = H / 2 / Math.tan(fov * PI / 360), fit_ = Math.min(r.width * .88, (r.height - 96) * (tall ? 1.5 : 1.35)), D = S * F / fit_ + A.len * .22;
   for (const s in craft) if (s !== 'me' && craft[s]) craft[s].root.visible = false; setSeat(c, false); stores('me', prefs.arms && LOADOUT[c.id] ? LOADOUT[c.id].n : -1);
   if (!hold && !calm.matches) { turn.rest = Math.max(0, turn.rest - dt); const k = 1 - Math.exp(-dt * 1.6); turn.v += ((turn.rest ? 0 : .17) - turn.v) * k; turn.a += turn.v * dt; if (!turn.rest) turn.e += (.44 + .20 * Math.sin(t * .19) - turn.e) * k * .5; }
   const at = add(clearSpot(), [0, Math.sin(t * .5) * .25, 0]), n = norm([-.62, .03, -.78]), v = seen.me, bank = .16 * Math.sin(t * .33) + .10; v.pos = at; v.n = n; v.u = spin(flat(UP, n), n, bank); v.r = cross(v.n, v.u); c.root.visible = true; c.root.scale.setScalar(1); c.root.position.fromArray(at); orient(c.root, v.n, v.u, v.r); c.surfaces(.12, .16 * Math.cos(t * .33), 0, .1); if (c.disc) c.disc.uT.value = t * 23;
@@ -65,7 +65,7 @@ function scene_(dt) {
   if (job && (clock * 30 | 0) % 2 === 0) { const s = job.next(); if (s.done) job = null; }
 }
 /* 指やマウスで回す */
-{ const v = $('ptView'), up = e => { if (hold?.id !== e.pointerId) return; hold = null; turn.rest = 2.4; }; v.addEventListener('pointerdown', e => { if (e.target.closest('button') || hold) return; hold = { id: e.pointerId, x: e.clientX, y: e.clientY, a: turn.a, e: turn.e }; try { v.setPointerCapture(e.pointerId); } catch {} }); v.addEventListener('pointermove', e => { if (hold?.id !== e.pointerId) return; turn.a = hold.a + (e.clientX - hold.x) * .0085; turn.e = clamp(hold.e + (e.clientY - hold.y) * .0070, -1.0, 1.35); turn.v = 0; dirty = true; }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) v.addEventListener(t, up); }
+{ const v = $('ptView'), up = e => { if (hold?.id !== e.pointerId) return; hold = null; turn.rest = 2.4; }; v.addEventListener('pointerdown', e => { if (e.target.closest('button') || hold) return; hold = { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e), a: turn.a, e: turn.e }; try { v.setPointerCapture(e.pointerId); } catch {} }); v.addEventListener('pointermove', e => { if (hold?.id !== e.pointerId) return; turn.a = hold.a + (PAGE.x(e) - hold.x) * .0085; turn.e = clamp(hold.e + (PAGE.y(e) - hold.y) * .0070, -1.0, 1.35); turn.v = 0; dirty = true; }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) v.addEventListener(t, up); }
 
 /* ---------- 一覧の小さな絵。いまの型に1つずつ着せて、小さく撮る ---------- */
 const SNAP_W = 264, SNAP_H = 132; let kitS = null;

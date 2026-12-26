@@ -48,7 +48,8 @@ const arcAt = (x, y, r, a, b, w, col) => { g.strokeStyle = col; g.lineWidth = w;
 let hitMark = 0, note = null, sayBox = null;      // sayBox: 上の知らせが出ている所。相手の札が避ける
 
 const gaugeR = () => clamp(Math.min(W * .235, H * .345), 88, 290);
-const tapeX = () => slimW() ? W / 2 - 44 : clamp(gaugeR() + (H < 480 ? 18 : 44), 130, 360), tapeH = () => clamp(H * .108, H < 350 ? 42 : 50, 108);      // 目盛りの線までの距離と、上下の長さ
+const flat_ = () => touch && !slimW() && H < 480;      // 横にした電話。左右の端は親指の物なので、計器は内側に寄せる
+const tapeX = () => slimW() ? W / 2 - 44 : flat_() ? clamp(gaugeR() + 18, 108, Math.max(108, W / 2 - 165)) : clamp(gaugeR() + (H < 480 ? 18 : 44), 130, 360), tapeH = () => clamp(H * .108, H < 350 ? 42 : 50, 108);      // 目盛りの線までの距離と、上下の長さ
 const keysOn = () => fight.t < 8 && !fight.run?.no && !touch && H > 420 && !(hint.id && hint.since > .2 && !fight.me.move && !fight.drill?.D?.wait), keysY = () => H - (prefs.tips || fight.drill ? 56 : 26);      // 始めの数秒だけ、キーの案内を出す
 /* 縦の目盛り。値が動くと目盛りの方が流れ、いまの値は枠の中に出す(実機の前方表示装置と同じ)
    side: -1 左 1 右  v: いまの値  k: 1px あたりの量  step: 細かい目盛り  every: 数字を添える間隔  o.band [下, 上, 色]の帯  o.lead この先5秒の変化  o.bug [値, 色]の印 */
@@ -65,6 +66,7 @@ function tape(side, v, k, step, every, name, show, o) {
   const w = side > 0 ? big_ ? 78 : 57 : big_ ? 66 : 48, b = big_ ? 14 : 11, x0 = x - side * 3, x1 = x - side * 10, x2 = x - side * (10 + w); g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y - 6); g.lineTo(x1, y - b); g.lineTo(x2, y - b); g.lineTo(x2, y + b); g.lineTo(x1, y + b); g.lineTo(x1, y + 6); g.closePath(); g.fillStyle = 'rgba(6,16,34,.52)'; g.fill(); g.lineWidth = 1.3; g.strokeStyle = o.c || INK; g.stroke();
   text(show, side < 0 ? x1 + w - 6 : x1 - 6, y + .5, (big_ ? 20 : 15.5) / .8, { a: 'right', b: 1, h: 0, c: o.c });
 }
+const spare = d => { const v = Math.min(9990, U.high(Math.abs(d))); return `E ${!v ? '±' : d < 0 ? '−' : '+'}${v.toLocaleString('en-US')}`; };
 function drawGauges(me, foe) {                // 左=速度、右=高度。その上下に G とマッハ、余剰推力、地面までの高さ
   if (me.flung) return;                       // 前へ飛ばされている間の速さは、本当の速さではない
   const h = me.pos[1], ias = Math.sqrt(density(h) / 1.225) * U.k(), v = me.V * ias, vs = me.Vs * ias, kt = prefs.unit === 'kt', slim = slimW(), big_ = !slim && H > 560, slow = me.V < me.Vs * 1.3, bare = inside(), x = tapeX(), th = tapeH(), room = h - me.ground, z = (big_ ? 14 : 11.5) / .8, gap = big_ ? 21 : 16;
@@ -78,8 +80,8 @@ function drawGauges(me, foe) {                // 左=速度、右=高度。そ�
   const top = bare ? CY - 16 : CY - th - 13, low = bare ? CY + 20 : CY + th + 15, L = { a: 'left' }, R = { a: 'right' }, xa = slim ? 12 : xl - 40, xb = slim ? W - 12 : xr + 40;
   text(U.name().toUpperCase(), xa, top, z * .8, L); const agl = room < (kt ? 1219 : 1200) ? `R ${U.high(room).toLocaleString('en-US')}` : '', warn = room < 500; if (slim && agl) text(agl, xb, top, z * .92, { ...R, b: warn, c: warn ? '#ff9aa5' : INK }); else text(kt ? 'FT' : 'M', xb, top, z * .8, R);
   text(`G ${me.n.toFixed(1)}`, xa, low, z, { ...L, b: me.n > me.p.tol, c: me.n > me.p.tol ? GOLD : INK }); text(`M ${me.M.toFixed(2).replace(/^0/, '')}`, xa, low + gap, z, L); text(`PS ${me.ps > 0 ? '+' : '−'}${Math.min(999, Math.abs(Math.round(me.ps)))}`, xa, low + gap * 2, z, { ...L, c: me.ps < -8 ? '#ffb3bb' : INK });
-  if (!slim && agl) text(agl, xb, low, z, { ...R, b: warn, c: warn ? '#ff9aa5' : INK }); if (dE !== null && touch) text(`E ${dE < 0 ? '−' : '+'}${Math.min(9990, U.high(Math.abs(dE))).toLocaleString('en-US')}`, xa, low + gap * 3, z, { ...L, c: dE < -120 ? '#ffb3bb' : INK });
-  if (GRIP.showing && !touch) text(`THR ${GRIP.word(GRIP.p)}`, xa, low + gap * 3, z, L); if (!touch) { let y = low + (room < 1200 ? gap : 0); if (dE !== null) { text(`E ${dE < 0 ? '−' : '+'}${Math.min(9990, U.high(Math.abs(dE))).toLocaleString('en-US')}`, xb, y, z, { ...R, c: dE < -120 ? '#ffb3bb' : INK }); y += gap; } const out = me.ammo < me.p.ammo * .2; text(`GUN ${me.ammo}`, xb, y, z, { ...R, c: out ? '#ff9aa5' : INK }); if (me.msl) { text(`${me.msl.K.name} ×${me.msl.n}`, xb, y + gap, z, { ...R, c: me.msl.n ? INK : '#c9d6cc' }); text(`FLR ${me.flares}`, xb, y + gap * 2, z, { ...R, c: me.flares > 5 ? INK : '#ff9aa5' }); } }
+  if (!slim && agl) text(agl, flat_() ? xr : xb, low, z, { ...R, b: warn, c: warn ? '#ff9aa5' : INK }); if (dE !== null && touch) text(spare(dE), xa, low + gap * 3, z, { ...L, c: dE < -120 ? '#ffb3bb' : INK });
+  if (GRIP.showing && !touch) text(`THR ${GRIP.word(GRIP.p)}`, xa, low + gap * 3, z, L); if (!touch) { let y = low + (room < 1200 ? gap : 0); if (dE !== null) { text(spare(dE), xb, y, z, { ...R, c: dE < -120 ? '#ffb3bb' : INK }); y += gap; } const out = me.ammo < me.p.ammo * .2; text(`GUN ${me.ammo}`, xb, y, z, { ...R, c: out ? '#ff9aa5' : INK }); if (me.msl) { text(`${me.msl.K.name} ×${me.msl.n}`, xb, y + gap, z, { ...R, c: me.msl.n ? INK : '#c9d6cc' }); text(`FLR ${me.flares}`, xb, y + gap * 2, z, { ...R, c: me.flares > 5 ? INK : '#ff9aa5' }); } }
 }
 /* 相手がこちらを狙っている方向 */
 const tight = () => inside() || H < 560;
@@ -93,7 +95,7 @@ function drawThreat(me, foe) {
 }
 /* 傷んだ所を上から見た形で示す */
 function drawBody(me) {
-  if (me.hp >= 99.5) return; const slim = slimW(), h = me.p.hull, k = (slim ? 28 : 42) / me.p.len, x = slim ? 96 : H < 480 ? 34 : 58, y = slim ? CY + tapeH() + 27 : H < 480 ? H * .60 : H - 92, f = me.fit, P = (x0, z) => [x + z * k, y - x0 * k];
+  if (me.hp >= 99.5) return; const slim = slimW(), h = me.p.hull, k = (slim ? 28 : 42) / me.p.len, tuck = flat_() && W < 620, x = slim ? 96 : tuck ? SL + 34 : flat_() ? SL + (fight.run ? 168 : Math.max(168, 67 + fight.all.length * 19)) : H < 480 ? 34 : 58, y = slim ? CY + tapeH() + 27 : tuck ? H - 50 : flat_() ? fight.net?.duo ? 68 : 33 : H < 480 ? H * .60 : H - 92, f = me.fit, P = (x0, z) => [x + z * k, y - x0 * k];
   const col = v => v > .75 ? 'rgba(242,255,244,.80)' : v > .35 ? GOLD : RED, poly = (pts, c) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.strokeStyle = 'rgba(4,14,32,.5)'; g.lineWidth = 2.4; g.stroke(); g.fillStyle = c; g.fill(); }, [l, ls, t, ts, b] = h.wing;
   for (const s of [1, -1]) poly([P(l, 0), P(l + ls * b, s * b), P(t + ts * b, s * b), P(t, 0)], col(s > 0 ? f.wingR : f.wingL)); const [s0, s1, sb] = h.stab; poly([P(s1, 0), P(s0 + (s1 - s0) * .4, sb), P(s0, sb), P(s0, -sb), P(s0 + (s1 - s0) * .4, -sb)], col(f.tail));
   const [b0, b1, , , bz] = h.body; poly([P(b1, 0), P(b1 * .6, bz), P(b0, bz * .8), P(b0, -bz * .8), P(b1 * .6, -bz)], col(clamp(me.hp / 100, 0, 1))); const [e0, e1] = h.eng; if (f.engine < .97) poly([P(e1, bz * .7), P(e0, bz * .7), P(e0, -bz * .7), P(e1, -bz * .7)], col(f.engine));
@@ -122,7 +124,7 @@ const offGauge = (x, y) => { const h = tapeH(); return Math.abs(Math.abs(x - CX)
 const PADS = ['order', 'duo', 'tip', 'swap', 'move', 'look', 'brake', 'fire', 'msl', 'flare', 'redo', 'top'], slimW = () => W < 520, tiny = () => W < 520 || H < 480; let padBox = [], padAt = -9, tagBox = [];      // tagBox: このコマで先に置いた文字。後から置く物が避ける
 function keepOff(x, y, w, h, gauge) { const q = clearOf(x, y, w, h, gauge); if (gauge) tagBox.push([q[0] - w, q[1] - h, q[0] + w, q[1] + h]); return q; }
 function clearOf(x, y, w, h, gauge) {
-  if (!touch || $('pad').hidden) return [x, y]; if (Math.abs(clock - padAt) > .2) { padAt = clock; padBox = PADS.map(k => $(k).getBoundingClientRect()).filter(r => r.width).map(r => [r.left, r.top, r.right, r.bottom]); }
+  if (!touch || $('pad').hidden) return [x, y]; if (Math.abs(clock - padAt) > .2) { padAt = clock; padBox = PADS.map(k => PAGE.box($(k))).filter(r => r.width).map(r => [r.left, r.top, r.right, r.bottom]); }
   const R = tapeX(), th = tapeH(), box = [...padBox, ...(fight?.me.hp < 99.5 && slimW() ? [[72, CY + th + 8, 120, CY + th + 60]] : []), ...(slimW() && fight?.rush && !faceoff(fight) ? [[W - 92, 46, W, 84]] : []), ...(feed.length && feedBox ? [feedBox] : []), ...(sayBox ? [sayBox] : []), ...(RUSH.S.box ? [RUSH.S.box] : []), ...(gauge ? tagBox : [])], B = gauge && !cam.pit ? [...box, [CX - R - 46, CY - th - 22, CX - R + 62, CY + th + 74], [CX + R - 62, CY - th - 22, CX + R + 46, CY + th + 24]] : box, on = (x, y) => B.some(b => x + w > b[0] - 3 && x - w < b[2] + 3 && y + h > b[1] - 3 && y - h < b[3] + 3); if (!on(x, y)) return [x, y];
   let best = null, top = 1e9; for (const b of B) for (const [a, c] of [[x, b[1] - h - 4], [x, b[3] + h + 4], [b[0] - w - 4, y], [b[2] + w + 4, y]]) { const d = Math.hypot(a - x, c - y); if (d < top && a > w && a < W - w && c > 76 + h && c < H - h - 6 && !on(a, c)) { top = d; best = [a, c]; } } if (best) return best;
   for (const b of B) for (const q of B) for (const a of [b[0] - w - 4, b[2] + w + 4]) for (const c of [q[1] - h - 4, q[3] + h + 4]) { const d = Math.hypot(a - x, c - y); if (d < top && a > w && a < W - w && c > 76 + h && c < H - h - 6 && !on(a, c)) { top = d; best = [a, c]; } } return best || [x, y];

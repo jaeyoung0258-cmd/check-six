@@ -28,7 +28,7 @@ const read = () => !hand() || !fight || fight.over || shadowOn() ? null : { thr:
 /* ---------- 触る ---------- */
 {
   const b = document.createElement('div'); b.id = 'thr'; b.setAttribute('role', 'slider'); b.setAttribute('aria-label', '추력'); b.innerHTML = '<i></i><u class="ab">A/B</u><u class="mil">MIL</u><u class="dry">IDLE</u><u class="brk">S/B</u><b></b>'; $('pad').append(b); PADS.push('thr');
-  const set_ = e => { const r = b.getBoundingClientRect(); move(1 - (e.clientY - r.top - 15) / (r.height - 30)); };
+  const set_ = e => { const r = PAGE.box(b); move(1 - (PAGE.y(e) - r.top - 15) / (r.height - 30)); };
   b.addEventListener('pointerdown', e => { if (S.id !== null || !fight) return; grab(b, e); take(); S.id = e.pointerId; b.classList.add('hit'); set_(e); }); b.addEventListener('pointermove', e => { if (e.pointerId === S.id) set_(e); });
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, e => { if (e.pointerId === S.id) { S.id = null; b.classList.remove('hit'); } });
   const L = $('look'), off = e => { if (!S.lookAt) return; if (when(e) - S.lookAt < 260) S.latch = !S.latch; else S.latch = false; S.lookAt = 0; see(S.latch); };

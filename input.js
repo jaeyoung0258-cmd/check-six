@@ -32,16 +32,16 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && mod
 addEventListener('contextmenu', e => { if (mode === 'fight') e.preventDefault(); });
 addEventListener('pointerdown', e => { if (e.pointerType) touch = e.pointerType === 'touch'; if (touch && mode === 'fight') $('pad').hidden = false; if (!$('moves').hidden && !e.target.closest?.('#moves,#move')) openMoves(false); }, true);
 
-const pad = $('stick'), place = (el, x, y) => { const r = pad.getBoundingClientRect(); el.hidden = false; el.style.left = x - r.left + 'px'; el.style.top = y - r.top + 'px'; };
+const pad = $('stick'), place = (el, x, y) => { const r = PAGE.box(pad); el.hidden = false; el.style.left = x - r.left + 'px'; el.style.top = y - r.top + 'px'; };
 const grab = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); };
-pad.addEventListener('pointerdown', e => { if (stick.id !== null) return; stick.id = e.pointerId; stick.at = performance.now(); stick.far = 0; stick.x0 = e.clientX; stick.y0 = e.clientY; stick.dx = stick.dy = 0; grab(pad, e); place($('ring'), e.clientX, e.clientY); place($('knob'), e.clientX, e.clientY); });
+pad.addEventListener('pointerdown', e => { if (stick.id !== null) return; stick.id = e.pointerId; stick.at = performance.now(); stick.far = 0; stick.x0 = PAGE.x(e); stick.y0 = PAGE.y(e); stick.dx = stick.dy = 0; grab(pad, e); place($('ring'), PAGE.x(e), PAGE.y(e)); place($('knob'), PAGE.x(e), PAGE.y(e)); });
 pad.addEventListener('pointermove', e => {
   if (e.pointerId !== stick.id) return;
-  let dx = e.clientX - stick.x0, dy = e.clientY - stick.y0; const m = Math.hypot(dx, dy), M = 6 + (FEEL[prefs.feel] || FEEL[1])[0]; stick.far = Math.max(stick.far, m);
+  let dx = PAGE.x(e) - stick.x0, dy = PAGE.y(e) - stick.y0; const m = Math.hypot(dx, dy), M = 6 + (FEEL[prefs.feel] || FEEL[1])[0]; stick.far = Math.max(stick.far, m);
   if (m > M) { stick.x0 += dx * (1 - M / m); stick.y0 += dy * (1 - M / m); dx *= M / m; dy *= M / m; place($('ring'), stick.x0, stick.y0); }
   stick.dx = dx; stick.dy = dy; place($('knob'), stick.x0 + dx, stick.y0 + dy);
 });
-const letGo = e => { if (e.pointerId !== stick.id) return; if (e.type === 'pointerup' && stick.far < 10 && performance.now() - stick.at < 260) HANDS.tap(e.clientX, e.clientY); stick.id = null; stick.dx = stick.dy = 0; $('ring').hidden = $('knob').hidden = true; };
+const letGo = e => { if (e.pointerId !== stick.id) return; if (e.type === 'pointerup' && stick.far < 10 && performance.now() - stick.at < 260) HANDS.tap(PAGE.x(e), PAGE.y(e)); stick.id = null; stick.dx = stick.dy = 0; $('ring').hidden = $('knob').hidden = true; };
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(t, letGo);
 const press = (id, on) => { if (id === 'flare' && on && !thumb.flare) askFlare(); thumb[id] = on; $(id).classList.toggle('hit', on); }, release = () => { for (const k in thumb) press(k, false); GRIP.drop(); };
 for (const id of Object.keys(thumb)) if (id !== 'look') { $(id).addEventListener('pointerdown', e => { grab($(id), e); press(id, true); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $(id).addEventListener(t, () => press(id, false)); }
@@ -64,8 +64,8 @@ function fillMoves() {                         // 今の帯の機動を並べる
 fillMoves(); $('duo').addEventListener('pointerdown', e => { e.preventDefault(); if (duo) doMove(duo); });
 /* 軽く押せば開く。押したまま滑らせて、離した所の機動を選んでもよい */
 { let from = null, over = null; const M = $('move'), light = b => { if (b === over) return; over?.classList.remove('over'); over = b; b?.classList.add('over'); };
-  M.addEventListener('pointerdown', e => { e.preventDefault(); openMoves($('moves').hidden); from = $('moves').hidden ? null : [e.clientX, e.clientY]; });
-  M.addEventListener('pointermove', e => { if (from && (over || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 22)) light(document.elementFromPoint(e.clientX, e.clientY)?.closest?.('#moves button') || null); });
+  M.addEventListener('pointerdown', e => { e.preventDefault(); openMoves($('moves').hidden); from = $('moves').hidden ? null : [PAGE.x(e), PAGE.y(e)]; });
+  M.addEventListener('pointermove', e => { if (from && (over || Math.hypot(PAGE.x(e) - from[0], PAGE.y(e) - from[1]) > 22)) light(PAGE.at(PAGE.x(e), PAGE.y(e))?.closest?.('#moves button') || null); });
   for (const t of ['pointerup', 'pointercancel']) M.addEventListener(t, () => { const b = t === 'pointerup' ? over : null; light(null); from = null; b?.go(); }); }
 $('tip').addEventListener('pointerdown', e => { e.preventDefault(); doMove($('tip').dataset.id); });
 /* 残りの数と、今撃ってよいかをボタンに出す */

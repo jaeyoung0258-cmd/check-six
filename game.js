@@ -107,7 +107,7 @@ const view = { f: [0, 0, -1], u: UP, fov: 58, shake: 0, look: 0, d: 30, h: 6, po
 const V3 = new THREE.Vector3(), M4 = new THREE.Matrix4(), A3 = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 const orient = (o, x, y, z) => { M4.makeBasis(A3[0].set(...x), A3[1].set(...y), A3[2].set(...z)); o.quaternion.setFromRotationMatrix(M4); };
 function fit() {
-  W = innerWidth; H = innerHeight; { const s = getComputedStyle($('pad')); SL = parseFloat(s.borderLeftWidth) || 0; SR = parseFloat(s.borderRightWidth) || 0; } document.documentElement.style.setProperty('--low', `${Math.round(thumbY() + clamp(H * .108, 50, 108) + 82)}px`); DPR = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); dirty = true;
+  W = PAGE.w; H = PAGE.h; { const s = getComputedStyle($('pad')); SL = parseFloat(s.borderLeftWidth) || 0; SR = parseFloat(s.borderRightWidth) || 0; } document.documentElement.style.setProperty('--low', `${Math.round(thumbY() + clamp(H * .108, 50, 108) + 82)}px`); DPR = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); dirty = true;
   if (post) { const r = Math.min(devicePixelRatio || 1, 2, Math.sqrt(post.level.px / (W * H))) * scale; renderer.setPixelRatio(r); renderer.setSize(W, H, false); const c = renderer.domElement; post.size_(c.width, c.height); }
 }
 const swing = (a, b, t) => {                  // 向き a を b へ割合 t だけ回す
@@ -138,7 +138,7 @@ function moveCamera(dt, snap) {
   if (KC.cam(dt, snap)) return;               // 撃墜の場面の間は killcam.js が受け持つ
   if (RUSH.cam(dt, snap)) return;             // 完璧な回避の瞬間は rush.js が前から見せる
   const { me } = fight, foe = view.look > 0 && fight.rush?.hunter?.o || fight.foe, tall = H > W, k = v => snap ? 1 : 1 - Math.exp(-dt * v), at = vis(me).pos || me.pos, to = sub(vis(foe).pos || foe.pos, at), dist = len(to), dir = mul(to, 1 / (dist || 1)), L = me.p.len;
-  CX = W / 2 - (touch && !tall ? clamp((900 - W) * .25, 0, 60) : 0); CY = touch && tall ? thumbY() : H * (touch ? .46 : .48); const lost = fight.team && !fight.over && !me.alive && downT > .35, over = lost || (fight.over && overT > 1.3);
+  CX = W / 2 - (touch && !tall ? clamp((700 - W) * .1, 0, 15) : 0); CY = touch && tall ? thumbY() : H * (touch ? .46 : .48); const lost = fight.team && !fight.over && !me.alive && downT > .35, over = lost || (fight.over && overT > 1.3);
   cam.pit = prefs.view === 'pit' && me.alive && !over ? 1 : 0;
   if (cam.pit && !pitReady(hulk(me), snap || paused || fight.t < .4)) cam.pit = 0;      // 用意が出来るまでは外から見る
   if (over) {                                 // 決着後:落ちる機体のそばから見る
@@ -228,7 +228,7 @@ function drawShots() { for (const b of fight.shots) if (b.lit) { const p = mad(b
 const STAGE = { noon: [-700, 2250, 2300, 340], late: [-408, 2250, 1484, 337], dusk: [1625, 2200, 517, 312] };
 function menuScene(dt) {
   if (page === 'paint') return PAINTS.scene(dt);      // 塗装の画面(paintui.js)
-  const ops = page !== 'free', alone = page === 'meet' && (!MEET.rival() || MEET.duo), r = $(page === 'duty' ? 'opView' : ops ? 'mtView' : 'scene').getBoundingClientRect(), box = $('facts').getBoundingClientRect(), aside = !ops && $('facts').parentElement === $('scene') && box.height, ph = Math.max(150, (aside ? box.top : r.bottom) - r.top); CX = r.left + r.width / 2; CY = r.top + ph * .56;
+  const ops = page !== 'free', alone = page === 'meet' && (!MEET.rival() || MEET.duo), r = PAGE.box($(page === 'duty' ? 'opView' : ops ? 'mtView' : 'scene')), box = PAGE.box($('facts')), aside = !ops && $('facts').parentElement === $('scene') && box.height, ph = Math.max(150, (aside ? box.top : r.bottom) - r.top); CX = r.left + r.width / 2; CY = r.top + ph * .56;
   if (!craft.me || !craft.foe) return; const t = calm.matches ? 2 : clock, A = AIRCRAFT[craft.me.id], F = AIRCRAFT[craft.foe.id], s = (A.len + F.len) / 28, s_ = s, tall = r.width < ph * .85;
   const [bx, by, bz, head] = STAGE[prefs.hour], ha = (head - 354) * PI / 180, hc = Math.cos(ha), hs = Math.sin(ha), R = v => [v[0] * hc - v[2] * hs, v[1], v[0] * hs + v[2] * hc], sway = Math.sin(t * .22) * .10, B = add([bx, by, bz], R([700 * Math.sin(t * .05), 60 * Math.sin(t * .031), 0]));
   const pose = (side, pos, n, roll) => { const v = seen[side], c = craft[side]; setSeat(c, false); v.pos = pos; v.n = norm(R(n)); v.u = spin(flat(UP, v.n), v.n, roll); v.r = cross(v.n, v.u); c.root.visible = true; c.root.position.fromArray(pos); orient(c.root, v.n, v.u, v.r); c.surfaces(.2, .2 * Math.sin(t), 0, .1); if (c.disc) c.disc.uT.value = t * 23; };

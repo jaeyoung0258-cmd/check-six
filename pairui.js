@@ -30,7 +30,7 @@ function glyphPair(name, l, i) {
 }
 /* 見本の上に重ねる名札と円すい。相手が狙っている機体と、相手を狙っている機体だけに円すいを出す */
 function labelPair() {
-  const D = DM, w = fight, l = D.trace[Math.min(D.trace.length - 1, Math.round(D.T / TAPE))], u = w.drill.u, box = $('dmView').getBoundingClientRect(), fade = r => smooth((2600 * u - r) / (1100 * u)), reach = s => Math.min(planeOf(s).p.sight.v * 1.05, 900 * u), S = sides(); let lead = null;
+  const D = DM, w = fight, l = D.trace[Math.min(D.trace.length - 1, Math.round(D.T / TAPE))], u = w.drill.u, box = PAGE.box($('dmView')), fade = r => smooth((2600 * u - r) / (1100 * u)), reach = s => Math.min(planeOf(s).p.sight.v * 1.05, 900 * u), S = sides(); let lead = null;
   if (l.ok) {
     const prey = S.filter(s => s !== 'foe' && l.us[s].up).map(s => ({ s, q: l.us[s], a: fade(l.us[s].r) * smooth((1.30 - l.us[s].eo) / .7) })).sort((a, b) => b.a - a.a)[0], hunt = S.filter(s => s !== 'foe' && l.us[s].up).map(s => ({ s, q: l.us[s], a: fade(l.us[s].r) * smooth((1.15 - l.us[s].mo) / .7) * (l.us[s].mt > 1.1 ? 1 : .35) })).sort((a, b) => b.a - a.a)[0];
     if (prey) gunCone('foe', reach('foe'), '255,86,54', prey.a * (prey.q.miss < .08 && prey.q.r < reach('foe') ? .85 : .48)); if (hunt) gunCone(hunt.s, reach(hunt.s), hunt.s === 'me' ? '255,215,106' : '125,205,255', hunt.a * (hunt.q.aim < .08 && hunt.q.r < reach(hunt.s) ? .85 : .44));

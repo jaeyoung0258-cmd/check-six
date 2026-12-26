@@ -29,5 +29,7 @@ function tips() { const p = $('homeTip'); let n = 0; try { n = +localStorage.get
 const rows = () => { $('mdHome').hidden = !can(); $('mdSay').textContent = CARRY.solo ? '기록은 이 기기에 저장됩니다.' : can() ? '기록은 이 브라우저에만 저장됩니다. 홈 화면에 추가해 두면 오래 열지 않아도 남습니다.' : '기록은 이 브라우저에만 저장됩니다.'; };
 $('psShut').onclick = shut; box.onclick = e => { if (e.target === box) shut(); }; $('mdHome').onclick = $('htGo').onclick = add; $('mdMove').onclick = move; addEventListener('keydown', e => { if (e.code === 'Escape' && !box.hidden) { shut(); e.stopImmediatePropagation(); } }, true); rows(); addEventListener('beforeinstallprompt', rows);
 if (CARRY.offer) { const t = setInterval(() => { if (!document.body.classList.contains('ready') || mode !== 'menu') return; clearInterval(t); ask(CARRY.offer); }, 200); }
+/* Android では、画面の端からなぞると「戻る」になる。戦っている間は出ていかず、止めるだけにする(iPhone は、番地を足すとかえって戻る動きが付くので触らない) */
+if (window.SITE && /Android/.test(ua)) { let armed = false; addEventListener('pointerdown', () => { if (mode !== 'fight' || armed) return; try { history.pushState({ six: 1 }, ''); armed = true; } catch {} }, true); addEventListener('popstate', () => { armed = false; if (mode === 'fight' && !fight.over && !paused) pause(true); }); }
 return { add, move, tips, shut, ask, can };
 })();

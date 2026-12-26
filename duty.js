@@ -45,7 +45,7 @@ function convoy(L) {
 /* 一覧の左の絵。大きな機体のまわりを味方が飛び、奥から敵が来る。大きな機体がいない任務は、2機がすれ違う絵 */
 function dutyScene(dt) {
   const d = DUTIES[OPS.id], big = craft.ward?.root.visible ? craft.ward : null; if (!craft.me || !craft.foe) return; if (!big) return menuScene(dt);
-  const r = $('opView').getBoundingClientRect(), t = calm.matches ? 2 : clock, B = AIRCRAFT[big.id], S = B.len / 30, tall = r.width < r.height * .85, foeSide = d.duty.kind === 'stop', [bx, , bz] = STAGE[prefs.hour], ha = Math.atan2(SUN.x, -SUN.z) - 2.26, hc = Math.cos(ha), hs = Math.sin(ha), R = v => [v[0] * hc - v[2] * hs, v[1], v[0] * hs + v[2] * hc];
+  const r = PAGE.box($('opView')), t = calm.matches ? 2 : clock, B = AIRCRAFT[big.id], S = B.len / 30, tall = r.width < r.height * .85, foeSide = d.duty.kind === 'stop', [bx, , bz] = STAGE[prefs.hour], ha = Math.atan2(SUN.x, -SUN.z) - 2.26, hc = Math.cos(ha), hs = Math.sin(ha), R = v => [v[0] * hc - v[2] * hs, v[1], v[0] * hs + v[2] * hc];
   const E = add([bx, clamp(d.alt * .6 + 700, 1300, 3600), bz], R([420 * Math.sin(t * .04), 0, -t * 9 % 2400])), f = norm(R([-.02, -.09, -1])), fov = wideFov(tall ? 44 : 40); CX = r.left + r.width / 2; CY = r.top + r.height * .56; view.f = f; view.u = UP; view.shake = 0; view.fov = fov; cam.pit = 0; aimCamera(E, f, UP, fov, true);
   const slim = B.len < 20 && !foeSide, D = (slim ? 24 : B.b) * 1.02 * focal() / Math.max(200, r.width * .74) + B.len * .3,      // slim: 守る機体も戦闘機の大きさなので、並んで飛ばす
     at = v => add(E, add(add(mul(view.r, v[0]), mul(view.up, v[1])), mul(view.fwd, -v[2])));

@@ -40,7 +40,7 @@ function framePath() {
   }
 }
 function demoCamera(dt) {
-  const D = DM, v = $('dmView').getBoundingClientRect(), k0 = D.box && D.box.W === W && D.box.H === H ? 1 - Math.exp(-dt * 4) : 1, box = D.box = { W, H, left: v.left, width: v.width, top: lerp(D.box?.top ?? v.top, v.top, k0), height: lerp(D.box?.height ?? v.height, v.height, k0) }, n = D.path.length, x = clamp(D.T / TAPE, 0, n - 1.001), i = Math.floor(x), k = x - i;
+  const D = DM, v = PAGE.box($('dmView')), k0 = D.box && D.box.W === W && D.box.H === H ? 1 - Math.exp(-dt * 4) : 1, box = D.box = { W, H, left: v.left, width: v.width, top: lerp(D.box?.top ?? v.top, v.top, k0), height: lerp(D.box?.height ?? v.height, v.height, k0) }, n = D.path.length, x = clamp(D.T / TAPE, 0, n - 1.001), i = Math.floor(x), k = x - i;
   if (!D.stop) { D.sway += dt; D.near += (1 - D.near) * (1 - Math.exp(-dt * 1.1)); } CX = box.left + box.width / 2; CY = box.top + box.height / 2; cam.pit = 0; view.shake = 0;
   const fov = 40, F = H / 2 / Math.tan(fov * PI / 360), yaw = D.yaw + (calm.matches ? 0 : .16 * Math.sin(D.sway * .16)), s = Math.sin(D.pitch), q = Math.cos(D.pitch), E = [Math.sin(yaw) * q, s, Math.cos(yaw) * q], X = [Math.cos(yaw), 0, -Math.sin(yaw)], Y = [-Math.sin(yaw) * s, q, -Math.cos(yaw) * s], hw = Math.max(70, box.width / 2 - Math.min(120, box.width * .17)), hh = Math.max(50, box.height / 2 - Math.min(74, box.height * .19));
   // 全機が名札ごと収まる距離。少し先までを見て早めに引く
@@ -116,7 +116,7 @@ function aimRing(s, rgb, a, deep, box) {
   g.globalAlpha = Math.min(1, a * 1.3); text(in_ ? s !== 'foe' ? '맞힐 수 있음' : '맞을 수 있음' : `기수가 ${degOf(A.err)}도 모자람`, x, y, 14, { f: KR, c: `rgb(${rgb})` }); g.globalAlpha = 1;
 }
 function labelDemo() {
-  if (fight.team) { labelPair(); return labelBare(); } const D = DM, w = fight, G = w.drill.D.goal, l = D.trace[Math.min(D.trace.length - 1, Math.round(D.T / TAPE))], u = w.drill.u, box = $('dmView').getBoundingClientRect(), near = smooth((2600 * u - l.r) / (1100 * u)), reach = s => Math.min(w[s].p.sight.v * 1.05, 900 * u);
+  if (fight.team) { labelPair(); return labelBare(); } const D = DM, w = fight, G = w.drill.D.goal, l = D.trace[Math.min(D.trace.length - 1, Math.round(D.T / TAPE))], u = w.drill.u, box = PAGE.box($('dmView')), near = smooth((2600 * u - l.r) / (1100 * u)), reach = s => Math.min(w[s].p.sight.v * 1.05, 900 * u);
   if (l.ok && G !== 'dodge') {                // 狙っている側の円すいと、狙うべき所。両方が向き合う時は、近い方だけに数字を出す
     const f = near * smooth((1.30 - l.eo) / .7), m = near * smooth((1.15 - l.mo) / .7) * (l.mt > 1.1 ? 1 : .3), lead = m > f + .1 || (m > .1 && G !== 'escape' && G !== 'speed' && l.aim < l.miss) ? 'me' : 'foe'; gunCone('foe', reach('foe'), '255,86,54', f * (l.miss < .08 && l.r < reach('foe') ? .85 : .48)); gunCone('me', reach('me'), '255,215,106', m * (l.aim < .08 && l.r < reach('me') ? .85 : .44));
     if (lead === 'foe') aimRing('foe', '255,150,125', f, l.r < 1500 * u, box); else aimRing('me', '255,225,140', m, l.r < 1500 * u, box);
@@ -129,7 +129,7 @@ function labelDemo() {
 }
 /* 機動をしなかった時にどうなるかの、道筋の終わりの札 */
 function labelBare() {
-  const D = DM, box = $('dmView').getBoundingClientRect(), so = fight.team ? '각자 싸우면' : '그대로 돌면';
+  const D = DM, box = PAGE.box($('dmView')), so = fight.team ? '각자 싸우면' : '그대로 돌면';
   if (D.bare && D.wide > .3 && D.i <= 0) { const p = spot(D.bare.w.tape[D.bs][D.bt]), y = D.bare.res.why, hit = /^(hurt|shot|matehurt|mateshot)$/.test(y), a = smooth((D.read - 2.0) / .4); if (p.on && a > 0) { g.globalAlpha = a; if (hit) for (const [w_, c] of [[7, 'rgba(4,16,52,.6)'], [3.5, '#ff7a5c']]) { line(p.x - 9, p.y - 9, p.x + 9, p.y + 9, w_, c); line(p.x - 9, p.y + 9, p.x + 9, p.y - 9, w_, c); } text(hit ? `${so} 여기서 맞음` : so, clamp(p.x, box.left + 90, box.right - 90), p.y - 24, 15, { f: KR, c: '#bfe9f2' }); g.globalAlpha = 1; } }
 }
 

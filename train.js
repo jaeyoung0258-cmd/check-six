@@ -72,7 +72,7 @@ function bestSide(P) {
     mx /= n; my /= n; const area = Math.sqrt(Math.max(0, (xx / n - mx * mx) * (yy / n - my * my) - (xy / n - mx * my) ** 2)) * (1 - .035 * Math.abs(k)); if (area > top) { top = area; best = a; }
   } return best;
 }
-const reveal = on => { const li = $('dzList').querySelector('.on'), p = $('dzNotes'); if (TR.fresh) { p.scrollTop = 0; TR.fresh = false; return; } if (!on || !li) return; const a = li.getBoundingClientRect(), b = p.getBoundingClientRect(), foot = $('dzFoot').offsetHeight; if (a.top < b.top + 6 || a.bottom > b.bottom - foot) p.scrollBy({ top: Math.min(a.top - b.top - 8, Math.max(0, a.bottom - b.bottom + foot + 8)), behavior: calm.matches ? 'auto' : 'smooth' }); };
+const reveal = on => { const li = $('dzList').querySelector('.on'), p = $('dzNotes'); if (TR.fresh) { p.scrollTop = 0; TR.fresh = false; return; } if (!on || !li) return; const a = PAGE.box(li), b = PAGE.box(p), foot = $('dzFoot').offsetHeight; if (a.top < b.top + 6 || a.bottom > b.bottom - foot) p.scrollBy({ top: Math.min(a.top - b.top - 8, Math.max(0, a.bottom - b.bottom + foot + 8)), behavior: calm.matches ? 'auto' : 'smooth' }); };
 const stirCase = () => { TR.rest = note ? 2.6 : .8; dirty = true; };
 function drillScene(dt) {
   if (note && (note.t -= dt) < 0) note = null; const T0 = TR.T; if (TR.play) { if (TR.wait > 0) { TR.wait -= dt; if (TR.wait <= 0 && TR.T >= TR.end) { TR.T = 0; TR.wait = .9; bits = []; } } else { TR.T += dt; if (TR.T >= TR.end) { TR.T = TR.end; TR.wait = 1.8; } } } const T = TR.T, step = T > T0 ? T - T0 : 0, w = fight;
@@ -89,12 +89,12 @@ function ladder(R, T, col, gain) {
   }
 }
 function drillCamera(dt) {
-  const box = $('dzView').getBoundingClientRect(), k = 1 - Math.exp(-dt * 3.2); CX = box.left + box.width / 2; CY = box.top + box.height / 2; cam.pit = 0; view.shake = 0; TR.mid = add(mul(TR.mid, 1 - k), mul(TR.mid1, k)); TR.size += (TR.size1 - TR.size) * k; TR.side += (TR.turn - TR.side) * k;
+  const box = PAGE.box($('dzView')), k = 1 - Math.exp(-dt * 3.2); CX = box.left + box.width / 2; CY = box.top + box.height / 2; cam.pit = 0; view.shake = 0; TR.mid = add(mul(TR.mid, 1 - k), mul(TR.mid1, k)); TR.size += (TR.size1 - TR.size) * k; TR.side += (TR.turn - TR.side) * k;
   const fov = 44, F = H / 2 / Math.tan(fov * PI / 360), yaw = TR.side + TR.yaw + (calm.matches ? 0 : .10 * Math.sin(clock * .23)), c = Math.cos(TR.pitch), d = TR.size * (F / (Math.min(box.width, box.height * 1.25) * .46) + .25) * TR.zoom, p = add(TR.mid, mul([Math.sin(yaw) * c, Math.sin(TR.pitch), Math.cos(yaw) * c], d)), low = groundAt(p[0], p[2]) + 14; if (p[1] < low) p[1] = low;
   view.fov = fov; view.f = norm(sub(TR.mid, p)); view.u = UP; aimCamera(p, view.f, UP, fov, true); post.hole.set(TR.mid[0], TR.mid[1], TR.mid[2], TR.size * 1.15);
 }
 function labelCase() {
-  const w = fight, box = $('dzView').getBoundingClientRect(); labelReview(box, TR.T); const e = w.events.find(e => e.k === 'move' && e.by === 'me' && TR.T >= e.t - .05 && TR.T <= e.t1), small = box.width < 560, y = box.top + (small ? 16 : 26);
+  const w = fight, box = PAGE.box($('dzView')); labelReview(box, TR.T); const e = w.events.find(e => e.k === 'move' && e.by === 'me' && TR.T >= e.t - .05 && TR.T <= e.t1), small = box.width < 560, y = box.top + (small ? 16 : 26);
   if (note) text(note.s, CX, y, small ? 14 : 17, { f: KR, c: note.c }); else if (TR.run.blank) text('어떤 기동을 쓰겠습니까', CX, y, small ? 15 : 19, { f: KR, c: GOLD }); else if (e) text(MOVE[e.id].name, CX, y, small ? 16 : 20, { f: KR, c: GOLD }); else if (TR.T >= TR.end - .05) { const r = TR.mine?.res || TR.run.res; if (r) text(RESULT[r.why], CX, y, small ? 16 : 20, { f: KR, c: r.ok ? '#b9f5c9' : '#ffb3bb' }); }
 }
 

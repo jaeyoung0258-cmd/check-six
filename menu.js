@@ -39,7 +39,7 @@ function showPrefs() {
 }
 /* 二つの機体の比べ。中身は polar.js。左の絵の幅が足りない時は、選択欄のすぐ下に置く */
 function facts(A, B) {
-  const narrow = matchMedia('(max-width:860px) and (orientation:portrait)').matches || $('scene').clientWidth < 560 || innerHeight < 560, box = $('facts'), home = narrow ? $('brief') : $('scene'); if (box.parentElement !== home || narrow && box.nextElementSibling !== $('rules')) home.insertBefore(box, narrow ? $('rules') : null); SPEC.fill(box, A.id, B.id, !narrow);
+  const narrow = PAGE.is('(max-width:860px) and (orientation:portrait)') || $('scene').clientWidth < 560 || PAGE.h < 560, box = $('facts'), home = narrow ? $('brief') : $('scene'); if (box.parentElement !== home || narrow && box.nextElementSibling !== $('rules')) home.insertBefore(box, narrow ? $('rules') : null); SPEC.fill(box, A.id, B.id, !narrow);
 }
 /* 選んだ機体が、横に流れる列の中で見える所へ来るようにする */
 function centre(box) { const b = box.querySelector('[aria-pressed=true]'); if (b && box.scrollWidth > box.clientWidth + 4) box.scrollTo({ left: b.offsetLeft - (box.clientWidth - b.offsetWidth) / 2, behavior: 'instant' }); }
@@ -51,5 +51,5 @@ $('go').onclick = start; $('again').onclick = start; $('back').onclick = toMenu;
 const goOn = () => { pause(false); cv.focus({ preventScroll: true }); };
 $('goOn').onclick = goOn; $('stop').onclick = e => { if (e.target.id === 'stop') goOn(); }; $('leave').onclick = () => { pause(false); fight?.drill ? quitCase() : toMenu(); }; $('anew').onclick = () => { const d = fight?.drill; d ? launchCase(d.id, d.seed, d.want) : start(); };
 addEventListener('resize', () => { RV.base = null; fit(); facts(AIRCRAFT[prefs.me], AIRCRAFT[prefs.foe]); }); fit(); showPrefs();
-{ const pen = matchMedia('(any-pointer: fine)').matches; noKeys = matchMedia('(pointer: coarse)').matches && !pen; for (const p of all('#how .key, #dzKeys')) p.hidden = noKeys; showPrefs(); for (const p of all('#how .tap')) p.hidden = !(navigator.maxTouchPoints > 0) || (pen && !matchMedia('(pointer: coarse)').matches); }
+{ const pen = matchMedia('(any-pointer: fine)').matches; noKeys = matchMedia('(pointer: coarse)').matches && !pen; for (const p of all('#how .key, #how .keyed, #dzKeys')) p.hidden = noKeys; showPrefs(); for (const p of all('#how .tap')) p.hidden = !(navigator.maxTouchPoints > 0) || (pen && !matchMedia('(pointer: coarse)').matches); }
 requestAnimationFrame(tick);

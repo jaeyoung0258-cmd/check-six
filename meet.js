@@ -142,9 +142,9 @@ function cam_(dt) {
   const v = vis(m), L = m.p.len, tall = H > W, k = S.spec ? 1 - Math.exp(-dt * 5) : 1; if (!S.spec) { S.spec = 1; view.f = v.n; post.cut(); $('pad').hidden = true; } view.f = swing(view.f, v.n, k); view.u = flat(add(mul(view.u, 1 - k), mul(norm(add(mul(UP, .55), mul(v.u, .45))), k)), view.f); cam.pit = cam.zoom = 0; CX = W / 2; CY = H * (tall ? .44 : .5); view.look = view.shake = 0; view.fov = wideFov(56);
   const p = mad(mad(v.pos, view.f, -(2.3 * L + 3)), view.u, .38 * L + 1), y = groundAt(p[0], p[2]) + 3; if (p[1] < y) p[1] = y; aimCamera(p, view.f, view.u, view.fov, true); return true;
 }
-/* 左上、機影の列の下に相手の名前・体力・点。ほかは、待っている時の知らせだけ */
+/* 左上、機影の列の下に相手の名前・体力・点。横にした電話では、列の下が親指のボタンなので、点の右に並べる。ほかは、待っている時の知らせだけ */
 function drawDuo(w) {
-  const N = w.net, m = N.mate, slim = slimW(), low = H < 480; if (mode === 'end' || RU.pick || ACEIN.on || KC.on && KC.K.full || RUSH.cut || view.open > .5) return; const x = SL + (slim ? 16 : 26), y = rosterY() + (slim ? 25 : 30), z = slim ? 13.5 : 15.5, bw = slim ? 54 : 70;
+  const N = w.net, m = N.mate, slim = slimW(), low = H < 480; if (mode === 'end' || RU.pick || ACEIN.on || KC.on && KC.K.full || RUSH.cut || view.open > .5) return; const flat = flat_(), x = SL + (slim ? 16 : flat ? 152 : 26), y = flat ? 27 : rosterY() + (slim ? 25 : 30), z = slim ? 13.5 : 15.5, bw = slim ? 54 : 70;
   if (!N.lone) { g.font = `700 ${z}px ${KR}`; const n = g.measureText(m.nick).width, bx = x + n + 9, v = m.alive ? clamp(m.hp / 100, 0, 1) : 0; text(m.nick, x, y, z, { a: 'left', f: KR, w: 700, c: m.alive ? SKY : '#aebbe0', h: .8 }); if (m.alive) { board_(bx - 1.5, bx + bw + 1.5, y, 10, 'rgba(4,16,52,.6)'); if (v > .02) board_(bx, bx + bw * v, y, 7, v < .45 ? GOLD : SKY); } text(m.alive ? num(m.tally?.[0] || 0) : '격추당함', (m.alive ? bx + bw : x + n) + 9, y, z + (m.alive ? 1.5 : 0), { a: 'left', f: m.alive ? NUM : KR, w: 700, c: m.alive ? '#fff' : PINK, h: .8 }); }
   const at = slim ? 150 : low ? 96 : 128, big_ = slim ? 15 : 18; if (w.over) return; if (S.picked?.sent && WIRE.now() - S.picked.sent > 700) lines2(`${nj(m.nick, '이', '가')} 고르는 중입니다`, W / 2, at, big_, { c: GOLD }); else if (!N.lone && S.T && !S.T.D.up()) lines2('연결이 끊겨 다시 잇는 중입니다', W / 2, at, big_, { c: GOLD }); else if (!N.lone && m.alive && N.still > 2.2) lines2(`${m.nick}의 연결을 기다리는 중입니다`, W / 2, at, big_, { c: GOLD });
 }
