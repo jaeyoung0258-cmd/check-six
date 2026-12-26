@@ -63,7 +63,7 @@ function drawTeam(me, foe) {                   // 表的以外の機体。味方
 /* 画面の外から自分を狙っている相手(表的は drawFoeTag が別に示す) */
 function drawHunters(me, foe) {
   for (const e of fight.them) { if (e === foe || !e.alive) continue; const t = aimAt(e, me, 0); if (t.r > 1600 || t.off > .42) continue; const p = spot(vis(e).pos); if (p.on && p.x > 40 && p.x < W - 40 && p.y > 80 && p.y < H - 40) continue;
-    const E = edgeOf(p, slimW() ? 22 : 40, 104, H - (touch && H > W ? 236 : 66)), a = E.a, [x, y] = keepOff(E.x, E.y, 24, 17, true);
+    const E = edgeOf(p, slimW() ? 22 : 40, 104, soleY() - 6), a = E.a, [x, y] = keepOff(E.x, E.y, 24, 17, true);
     g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = RED; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(14, 0); g.lineTo(-7, -11); g.lineTo(-2, 0); g.lineTo(-7, 11); g.closePath(); g.stroke(); g.fill(); g.restore(); text(e.no, x - Math.cos(a) * 21, y - Math.sin(a) * 21, 13, { c: PINK }); }
 }
 /* 画面の端に出す矢印が表的の矢印と重なる時は、横へずらす */

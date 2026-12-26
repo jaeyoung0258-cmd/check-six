@@ -131,6 +131,8 @@ function clearOf(x, y, w, h, gauge) {
   let best = null, top = 1e9; for (const b of B) for (const [a, c] of [[x, b[1] - h - 4], [x, b[3] + h + 4], [b[0] - w - 4, y], [b[2] + w + 4, y]]) { const d = Math.hypot(a - x, c - y); if (d < top && a > w && a < W - w && c > 76 + h && c < H - h - 6 && !on(a, c)) { top = d; best = [a, c]; } } if (best) return best;
   for (const b of B) for (const q of B) for (const a of [b[0] - w - 4, b[2] + w + 4]) for (const c of [q[1] - h - 4, q[3] + h + 4]) { const d = Math.hypot(a - x, c - y); if (d < top && a > w && a < W - w && c > 76 + h && c < H - h - 6 && !on(a, c)) { top = d; best = [a, c]; } } return best || [x, y];
 }
+/* 端の矢印を置く下の限り */
+const soleY = () => flat_() && !cam.pit ? H - 28 : H - (touch && H > W ? 230 : 60);
 function drawFoeTag(me, foe) {
   if (!foe.alive) return;
   if (foe.pup && (foe.pup.k !== 'stalk' || foe.ace)) return RUSH.mark(foe);
@@ -150,12 +152,12 @@ function drawFoeTag(me, foe) {
     return;
   }
   // 画面の外:端に矢印。何時方向かも出す
-  const E = edgeOf(p, slimW() ? 24 : 46, slimW() ? 126 : 100, bottom), a = E.a, [px, py] = keepOff(E.x, E.y, 18, 18);
+  const E = edgeOf(p, slimW() ? 24 : 46, slimW() ? 126 : 100, soleY()), a = E.a, [px, py] = keepOff(E.x, E.y, 18, 18), row = soleY() > bottom && Math.sin(a) > .5;      // row: 横にした電話で真後ろの相手。自分の機体に重ならないよう、矢印は下の端に、字はその横に置く
   const th = tight() && fight.hot ? aimAt(foe, me, 0) : null, hot = th && th.r < 1600 && th.off < .42 ? 1 + .30 * clamp(1.25 - th.r / 1600, .25, 1) : 1;
   g.save(); g.translate(px, py); g.rotate(a); g.scale(hot, hot); g.lineJoin = 'miter'; for (const [w, c] of [[5, DIM], [2.4, hot > 1 ? '#fff' : RED]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-7, -13); g.lineTo(9, 0); g.lineTo(-7, 13); g.stroke(); } if (hot > 1) { g.fillStyle = RED; g.beginPath(); g.moveTo(-8, -10); g.lineTo(5, 0); g.lineTo(-8, 10); g.closePath(); g.fill(); } g.restore();
   if (fight.rush?.hunter?.o === foe) return;                 // 後ろに付いた相手の距離は、機体の下の知らせ(rush.js の tailed)が出す
-  const z = slimW() ? 13 : 15, s = `${no}${clockOf(me, mul(sub(foe.pos, me.pos), 1 / d))}시  ${U.dist(d)}`; g.font = `600 ${z}px ${KR}`; const hw = Math.max(52, g.measureText(s).width / 2 + 5), ca = Math.cos(a), sa = Math.sin(a), k = Math.min((hw + 17) / Math.max(.001, Math.abs(ca)), 37 / Math.max(.001, Math.abs(sa))), x0 = clamp(px - ca * k, hw + 10, W - hw - 10); tagBox.push([px - 15, py - 15, px + 15, py + 15]);
-  const [tx, ty] = keepOff(x0, offGauge(x0, clamp(py - sa * k, 100, bottom)), hw, 20, true);
+  const z = slimW() ? 13 : 15, s = `${no}${clockOf(me, mul(sub(foe.pos, me.pos), 1 / d))}시  ${U.dist(d)}`; g.font = `600 ${z}px ${KR}`; const hw = Math.max(52, g.measureText(s).width / 2 + 5), ca = Math.cos(a), sa = Math.sin(a), k = Math.min((hw + 17) / Math.max(.001, Math.abs(ca)), 37 / Math.max(.001, Math.abs(sa))), x0 = clamp(row ? px + (ca < 0 ? -1 : 1) * (hw + 20) : px - ca * k, hw + 10, W - hw - 10); tagBox.push([px - 15, py - 15, px + 15, py + 15]);
+  const [tx, ty] = row ? keepOff(x0, py - 1, hw, 15, true) : keepOff(x0, offGauge(x0, clamp(py - sa * k, 100, bottom)), hw, 20, true);
   if (underTitle(tx, ty)) return;
   text(s, tx, ty - 7, z, { f: KR }); text(Math.abs(dh) < 75 ? '±0' : `${dh > 0 ? '+' : '−'}${U.alt(Math.abs(dh))}`, tx, ty + 9, z);
 }
