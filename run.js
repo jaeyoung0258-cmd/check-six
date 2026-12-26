@@ -15,30 +15,30 @@ const ERAS = [
 ].filter(E => AIRCRAFT[E.me]).map(E => ({ ...E, or: (E.or || []).filter(id => AIRCRAFT[id]), mix: (E.mix || []).map(L => L.filter(id => AIRCRAFT[id])).map(L => L.length ? L : [E.foe]) }));      // まだ入っていない型は飛ばす
 /* 組の中身。n 機数  vet そのうちベテランの数  soft 傷みやすさ(大きいほどもろい)  in 現れ方の候補  own 自分の傷みやすさ  dull 引けるGの割合(小さいほど楽に回り込める) */
 const WAVES = [
-  [{ n: 2, soft: 3, in: ['low'], own: .42, dull: .55 }, { n: 2, soft: 2.8, in: ['front', 'side'], own: .40, dull: .62 }, { n: 3, soft: 2.7, in: ['high', 'behind'], own: .36, dull: .66 }, { n: 2, soft: 2.5, in: ['front'], own: .31, dull: .7, ace: ['fox'] }],
-  [{ n: 2, soft: 2.6, in: ['front', 'low'], own: .44, dull: .66 }, { n: 3, soft: 2.5, in: ['side', 'high'], own: .40, dull: .7 }, { n: 3, vet: 1, soft: 2.5, in: ['behind', 'split'], own: .40, dull: .74 }, { n: 3, soft: 2.4, in: ['high'], own: .40, dull: .74, ace: ['honcho'] }],
-  [{ n: 2, soft: 2.4, in: ['front', 'low'], own: .46, dull: .74 }, { n: 3, vet: 1, soft: 2.3, in: ['side', 'high'], own: .42, dull: .78 }, { n: 4, vet: 1, soft: 2.3, in: ['behind', 'split'], own: .38, dull: .8 }, { n: 3, soft: 2.2, in: ['split'], own: .42, dull: .8, ace: ['twinA', 'twinB'] }],
-  [{ n: 3, vet: 1, soft: 2.3, in: ['front', 'low'], own: .40, dull: .80 }, { n: 3, vet: 1, soft: 2.3, in: ['side', 'high'], own: .35, dull: .80 }, { n: 4, vet: 1, soft: 2.4, in: ['behind', 'split'], own: .31, dull: .80 }, { n: 3, vet: 1, soft: 2.1, in: ['front'], own: .35, dull: .84, ace: ['shade'] }],
-  [{ n: 3, vet: 1, soft: 2.3, in: ['front', 'low'], own: .38, dull: .82 }, { n: 4, vet: 1, soft: 2.2, in: ['side', 'high'], own: .34, dull: .84 }, { n: 4, vet: 2, soft: 2.2, in: ['behind', 'split'], own: .32, dull: .85 }, { n: 3, vet: 1, soft: 2.1, in: ['split'], own: .34, dull: .86, ace: ['tutor'] }]
+  [{ n: 2, soft: 3, in: ['low'], own: .42, dull: .55 }, { n: 2, soft: 2.8, in: ['under'], own: .40, dull: .62 }, { n: 3, soft: 2.7, in: ['high', 'side'], own: .36, dull: .66 }, { n: 2, soft: 2.5, in: ['front'], own: .31, dull: .7, ace: ['fox'] }],
+  [{ n: 2, soft: 2.6, in: ['front', 'low'], own: .44, dull: .66 }, { n: 3, soft: 2.5, in: ['side', 'high'], own: .40, dull: .7 }, { n: 3, vet: 1, soft: 2.5, in: ['under', 'split'], own: .40, dull: .74 }, { n: 3, soft: 2.4, in: ['high'], own: .40, dull: .74, ace: ['honcho'] }],
+  [{ n: 2, soft: 2.4, in: ['front', 'low'], own: .46, dull: .74 }, { n: 3, vet: 1, soft: 2.3, in: ['under', 'high'], own: .42, dull: .78 }, { n: 4, vet: 1, soft: 2.3, in: ['side', 'split'], own: .38, dull: .8 }, { n: 3, soft: 2.2, in: ['split'], own: .42, dull: .8, ace: ['twinA', 'twinB'] }],
+  [{ n: 3, vet: 1, soft: 2.3, in: ['front', 'low'], own: .40, dull: .80 }, { n: 3, vet: 1, soft: 2.3, in: ['side', 'high'], own: .35, dull: .80 }, { n: 4, vet: 1, soft: 2.4, in: ['under', 'split'], own: .31, dull: .80 }, { n: 3, vet: 1, soft: 2.1, in: ['front'], own: .35, dull: .84, ace: ['shade'] }],
+  [{ n: 3, vet: 1, soft: 2.3, in: ['front', 'low'], own: .38, dull: .82 }, { n: 4, vet: 1, soft: 2.2, in: ['under', 'high'], own: .34, dull: .84 }, { n: 4, vet: 2, soft: 2.2, in: ['side', 'split'], own: .32, dull: .85 }, { n: 3, vet: 1, soft: 2.1, in: ['split'], own: .34, dull: .86, ace: ['tutor'] }]
 ];
 /* 時々、戦闘機の組が爆撃機の編隊や、海に張り付いて忍び込む複葉機に変わる。wave 何組目  esc 護衛の数  T この秒を過ぎると、離れた相手は見失う  end 近くにいても逃げ切られる秒  hug 地面からの高さ */
 const RAIDS = {
   tu2: { type: 'tu2', n: 3, wave: 2, eras: [0, 1], odds: .45, tough: 1.15, V: [96, 112], T: 75, end: 150, esc: E => 1 + E },
-  an2: { type: 'an2', n: 3, wave: 1, eras: [1, 2, 3, 4], odds: .5, tough: .55, V: [0, 50, 52, 52, 52], T: 95, end: 120, esc: () => 1, hug: 72 },
+  an2: { type: 'an2', n: 2, wave: 1, eras: [1, 2, 3, 4], odds: .4, tough: .5, V: [0, 50, 52, 52, 52], T: 95, end: 120, esc: () => 1, hug: 72 },
   il28: { type: 'il28', n: 1, wave: 2, eras: [2, 3, 4], odds: .5, tough: 1.0, V: [0, 0, 152, 162, 170], T: 70, end: 105, esc: E => E > 2 ? 2 : 1, hug: 85, near: .58, flee: 1 }       // 低く速く逃げる
 };
 /* 現れ方。[自分の針路からの角, 距離 m, 高さの差 m, こちらを向いているか] */
-const ENTRY = { front: [.22, 3400, 80, 1], side: [1.45, 2900, 120, 1], high: [.95, 2500, 850, 1], low: [.28, 2000, -650, 0], behind: [2.75, 1800, 180, 1], split: [1.15, 2700, 200, 1] };
+const ENTRY = { front: [.22, 3400, 80, 1], side: [1.45, 2900, 120, 1], high: [.95, 2500, 850, 1], low: [.28, 2000, -650, 0], under: [.34, 2350, -820, 0], behind: [2.75, 1800, 180, 1], split: [1.15, 2700, 200, 1] };
 /* エース。tough 丈夫さ  tol 耐G  push 推力  slash 一撃離脱の間合い  msl ミサイルの数 */
 const ACES = {
-  fox: { name: '늙은 여우', tough: 2.4, tol: .7, push: 1.10 }, honcho: { name: '혼초', tough: 2.2, tol: .8, push: 1.06, slash: 1500 },
-  twinA: { name: '쌍둥이 동생', tough: 1.5, tol: .5, push: 1.05, msl: 1 }, twinB: { name: '쌍둥이 형', tough: 1.5, tol: .5, push: 1.05, msl: 1 }, shade: { name: '그림자', tough: 2.4, tol: .6, push: 1.08, msl: 3 }, tutor: { name: '교관', tough: 2.5, tol: .9, push: 1.12, msl: 3 }
+  fox: { name: '늙은 여우', tough: 6.0, tol: .7, push: 1.10 }, honcho: { name: '혼초', tough: 5.0, tol: .8, push: 1.06, slash: 1500 },
+  twinA: { name: '쌍둥이 동생', tough: 3.2, tol: .5, push: 1.05, msl: 1 }, twinB: { name: '쌍둥이 형', tough: 3.2, tol: .5, push: 1.05, msl: 1 }, shade: { name: '그림자', tough: 4.8, tol: .6, push: 1.08, msl: 3 }, tutor: { name: '교관', tough: 5.2, tol: .9, push: 1.12, msl: 3 }
 };
 /* 札。max 枚数の上限  arms ミサイルのある時代だけ */
 const CARDS = {
   fix: { max: 99 }, mate: { max: 99 }, armor: { max: 2 }, ap: { max: 2 }, rate: { max: 2 }, engine: { max: 3 }, light: { max: 2 }, suit: { max: 2 }, sight: { max: 2 },
   msl: { max: 2, arms: 1 }, flare: { max: 1, arms: 1 }, sense: { max: 1 }, rally: { max: 2 }, hawk: { max: 1 }, low: { max: 1 }, chain: { max: 1 }, head: { max: 1 }, stab: { max: 1 },
-  mirror: { max: 2, juke: 1 }, eye: { max: 2, juke: 1 }, fury: { max: 2, juke: 1 }, breath: { max: 2, juke: 1 }, spare: { max: 1, arms: 1, juke: 1 }, flow: { max: 2, juke: 1 }, deep: { max: 1, juke: 1 }      // 회피と집중に効く札(juke.js)
+  deep: { max: 2, juke: 1 }, tail: { max: 2, juke: 1 }, flow: { max: 2, juke: 1 }, fury: { max: 2, juke: 1 }, mirror: { max: 1, juke: 1 }, eye: { max: 2, juke: 1 }, breath: { max: 2 }, spare: { max: 1, arms: 1 }      // juke: 追い方と振り切り方に効く札(hunt.js)
 };
 const has = (R, id) => R.cards[id] || 0;
 const newRun = (seed, era = 0) => ({ seed, rnd: seeded(seed || 1), from: era, era, wave: 0, no: 0, score: 0, kills: 0, team: 0, aces: [], cards: {}, order: [], mates: 0, time: 0, last: -99, link: 0, best: 0, clean: 0 });
@@ -58,12 +58,12 @@ function waveSpec(R) {
 function outfit(o, R) {
   const A = AIRCRAFT[o.type], p = o.p = { ...A, best: null, guns: A.guns.map(g => ({ ...g, rps: g.rps * 1.2 ** has(R, 'rate') })) }, k = 1.12 ** has(R, 'engine');
   if (p.engine === 'prop') { p.P = A.P.map(([h, v]) => [h, v * k]); p.Tstat = A.Tstat * k; } else p.T = A.T * k;
-  p.m = A.m * .92 ** has(R, 'light'); p.tol = A.tol + .7 * has(R, 'suit'); p.nMax = A.nMax + .4 * has(R, 'suit'); if (!p.sight) p.sight = makePlane(o.type, [0, 9000, 0], [0, 0, -1], 200).p.sight;
+  p.m = A.m * .92 ** has(R, 'light'); p.K = A.K * .84 ** has(R, 'flow'); p.tol = A.tol + .7 * has(R, 'suit'); p.nMax = A.nMax + .4 * has(R, 'suit'); if (!p.sight) p.sight = makePlane(o.type, [0, 9000, 0], [0, 0, -1], 200).p.sight;
   o.guns = p.guns.map((g, i) => ({ g, ammo: o.guns[i]?.ammo ?? g.rounds, t: 0, k: 0, warm: 0 })); o.grip = 1.25 + .45 * has(R, 'sight') + Math.max(0, .36 - .12 * R.era); return o;      // 初めの時代ほど、照準の補助を広くする
 }
 /* 攻めと守りの倍率。撃った側・撃たれた側の位置で決まる札はここで見る */
 const noseTo = (a, b) => between(a.nose, norm(sub(b.pos, a.pos)));
-function sting(R, me) { const ap = 1.3 ** has(R, 'ap'); return t => ap * (t.lull ? 1.8 : 1) * (t.thick || 1) * (has(R, 'hawk') && me.pos[1] - t.pos[1] > 400 ? 1.5 : 1) * (has(R, 'head') && noseTo(t, me) < .6 ? 2 : 1) * (has(R, 'stab') && noseTo(t, me) > 2.6 ? 1.4 : 1); }
+function sting(R, me) { const ap = 1.3 ** has(R, 'ap'); return t => ap * (t.lull ? 1.8 : 1) * (t.thick || 1) * (has(R, 'deep') && me.V - t.V > 28 ? 1 + .4 * has(R, 'deep') : 1) * (has(R, 'tail') && me.tailT > 3 ? 1 + .35 * has(R, 'tail') : 1) * (has(R, 'fury') && t.turned > 0 ? 1 + .6 * has(R, 'fury') : 1) * (has(R, 'hawk') && me.pos[1] - t.pos[1] > 400 ? 1.5 : 1) * (has(R, 'head') && noseTo(t, me) < .6 ? 2 : 1) * (has(R, 'stab') && noseTo(t, me) > 2.6 ? 1.4 : 1); }
 function shield(R, me) { return (by, msl) => (msl ? .52 * .75 ** has(R, 'armor') : 1) * (has(R, 'head') && by && noseTo(me, by) < .6 ? .5 : 1); }      // ミサイル1発では落ちず、大きく傷んで残る
 
 const KEEP = ['pos', 'f', 'u', 'cu', 'nose', 'V', 'M', 'n', 'w', 'aoa', 'Vs', 'nAv', 'nSus', 'ground', 'thr', 'brk', 'strain', 'hp', 'took', 'flares', 'kills', 'fired', 'hits', 'mist'];
@@ -80,7 +80,7 @@ function nextWave(R, prev, at) {
   outfit(me, R); { let n = 0; for (const G of me.guns) { G.ammo = R.twist === 'half' ? Math.ceil(G.g.rounds / 2) : G.g.rounds; n += G.ammo; } me.ammo = n; }                         // 弾は組ごとに満たす。弾切れで逃げ回るだけの時間を作らない
   me.punch = sting(R, me); me.guard = shield(R, me); if (me.msl) { { const n = LOADOUT[E.me].n; me.msl.n = Math.min(n + 4, Math.max(prev ? me.msl.n + 1 : 0, n + 2 * has(R, 'msl'))); } me.flares = Math.max(me.flares, LOADOUT[E.me].flares + 30 * has(R, 'flare')); }
   me.hardy = 2.4; me.soft = S.own * 1.25 * (R.twist === 'thin' ? 1.4 : 1) * .75 ** has(R, 'armor'); me.assist = 1; for (const o of w.us) if (o !== me) { o.skill = 'vet'; o.soft = .8; if (o.msl) o.msl.n = Math.max(o.msl.n, 1); } w.know.me = perfAt(me.p, E.alt, 4, me.p.tol);
-  w.them.forEach((o, i) => { const a = S.ace?.[i], K = a && ACES[a], Z = o.type === foe ? S : S2; o.soft = Z.soft; o.hue = 0; if (K) { o.ace = a; o.nick = K.name; o.soft = 1 / K.tough; o.push = K.push; o.p = { ...o.p, best: null, tol: o.p.tol + K.tol, nMax: o.p.nMax + .3 }; if (K.slash) o.slash = K.slash; if (o.msl && K.msl) o.msl.n = K.msl; } else { if (o.msl) o.msl.n = 1; const vet = o.skill === 'vet', d = Z.dull; o.p = { ...o.p, best: null, green: (o.p.green || .88) * d, fuzz: (o.p.fuzz || 1) * (vet ? 2 - d : 1), tol: o.p.tol * (vet ? .5 + .5 * d : 1) }; } });
+  w.them.forEach((o, i) => { const a = S.ace?.[i], K = a && ACES[a], Z = o.type === foe ? S : S2; o.soft = Z.soft; o.hue = 0; if (K) { o.grit = .94; o.ace = a; o.nick = K.name; o.soft = 1 / K.tough; o.push = K.push; o.p = { ...o.p, best: null, tol: o.p.tol + K.tol, nMax: o.p.nMax + .3 }; if (K.slash) o.slash = K.slash; if (o.msl && K.msl) o.msl.n = K.msl; } else { if (o.msl) o.msl.n = 1; const vet = o.skill === 'vet', d = o.grit = Z.dull; o.p = { ...o.p, best: null, green: (o.p.green || .88) * d, fuzz: (o.p.fuzz || 1) * (vet ? 2 - d : 1), tol: o.p.tol * (vet ? .5 + .5 * d : 1) }; } });
   briefPilot(w); arrive(w, S, prev ? 1 : 1.45); w.hot = true; w.pass = 0; w.foe = w.wards[0] || w.them[0]; w.rt.hp = me.hp; return w;
 }
 /* 기습. 時代の最初の組は、まだこちらに気付かず、目の前をまっすぐ飛んでいる。撃たれるか、近付きすぎるか、時間が経つと気付いて散る
@@ -102,7 +102,7 @@ function rouse(w) {
 function arrive(w, S, far) {
   const me = w.me, E = eraOf(w.run), room = me.pos[1] - groundAt(me.pos[0], me.pos[2]); if (S.in === 'low' && room < 1000) S.in = 'front'; const [a0, r0, up, face] = ENTRY[S.in], f = horiz(me.f), side0 = w.rnd() < .5 ? -1 : 1, n = w.them.length;
   const place = (o, i, side) => {
-    const g = spin(f, UP, -side * a0 * (.85 + .3 * w.rnd())), r = r0 * E.k * far, P = add(me.pos, mul(g, r)), y = Math.min(10500, Math.max(P[1] + up * Math.min(1, E.k), Math.max(0, groundAt(P[0], P[2])) + 700)), lead = add(me.pos, mul(me.f, me.V * Math.min(6, r / 500))), h = face ? horiz(sub(lead, P)) : horiz(spin(f, UP, side * .35)), q = cross(h, UP), j = S.in === 'split' ? i >> 1 : i;
+    const g = spin(f, UP, -side * a0 * (.85 + .3 * w.rnd())), r = r0 * E.k * far * .74, P = add(me.pos, mul(g, r)), y = Math.min(10500, Math.max(P[1] + up * Math.min(1, E.k), Math.max(0, groundAt(P[0], P[2])) + (S.in === 'under' ? 330 : 700))), lead = add(me.pos, mul(me.f, me.V * Math.min(6, r / 500))), h = face ? horiz(sub(lead, P)) : horiz(spin(f, UP, side * .35)), q = cross(h, UP), j = S.in === 'split' ? i >> 1 : i;
     o.pos = add([P[0], y, P[2]], add(mul(q, (j % 2 ? -1 : 1) * Math.ceil(j / 2) * 130), add(mul(h, -j * 85), [0, j * 22, 0]))); o.f = o.nose = norm(add(h, [0, face ? clamp((me.pos[1] - y) / r, -.35, .35) : 0, 0])); o.u = o.cu = flat(UP, o.f); if (!face) o.V *= .82; o.trace = [];
   };
   if (S.raid?.hug) return sneak(w, S, far, side0, n);
@@ -134,7 +134,7 @@ const runFx = (w, what, more) => w.fx.push({ k: 'run', what, ...more });
 function runTick(w) {
   const R = w.run, X = w.rt, me = w.me; if (X.hush) rouse(w); X.say -= .1; X.sense -= .1; me.push = has(R, 'low') && me.alive && me.pos[1] - me.ground < 500 ? 1.22 : 1; if (me.guard === undefined) { outfit(me, R); me.punch = sting(R, me); me.guard = shield(R, me); }      // 僚機を引き継いだ時も札は効く
   if (me.chaser) X.six[me.chaser.slot] = w.t; while (X.k < w.kills.length) tally(w, w.kills[X.k++]);
-  const calm_ = R.era ? 45 : 32; if (w.t > calm_) for (const o of w.them) if (!o.ace || w.t > calm_ + 28) { o.soft *= 1.0014; o.p.green = Math.max(.40, (o.p.green || .88) * .9965); }      // 長引いた時は、少しずつ動きを鈍く、もろくして決着を付ける
+  const calm_ = R.era ? 45 : 32; if (w.t > calm_) for (const o of w.them) if (!o.ace || w.t > calm_ + 28) { o.soft *= 1.0014; o.p.green = Math.max(.40, (o.p.green || .88) * .9965); if (o.grit) o.grit = Math.max(.40, o.grit * .9965); }      // 長引いた時は、少しずつ動きを鈍く、もろくして決着を付ける
   if (has(R, 'sense') && X.sense <= 0 && me.alive && me.chaser) { const s = aimAt(me.chaser, me, 0); if (s.r < 900 && s.err < .06) { X.sense = 16; runFx(w, 'sense'); } }
   if (X.hp - me.hp > .5) { R.clean = 0; X.hurt = 1; } X.hp = me.hp; chatter(w);
   // 片づいた後は、残り火や流れ弾で落ちないようにする
@@ -157,8 +157,8 @@ function tally(w, k) {
   else if (k.how === 'msl' && r > 1800) L.push(['멀리서 미사일로', 60]); else if (k.how === 'ground') L.push(['땅으로 몰아넣기', 90]); else if (k.how === 'crash') L.push(['들이받기', 40]);
   if (o.lull) L.push(['기습', 60]); if (agl < 220 && k.how !== 'ground') L.push(['저공 격추', 70]); if (me.u[1] < -.35) L.push(['배면 사격', 50]); if (o.tgt && !o.tgt.team && o.tgt !== me && o.tgt.alive && k.chased !== undefined && X.mateHunt === o.slot) L.push(['요기 구출', 90]); if (w.t - (X.six[o.slot] ?? -99) < 10) L.push(['쫓기다 뒤집기', 80]);
   if (R.duo && w.t - (o.hisT ?? -99) < 10) L.push(['협공', 70]); R.link = now - R.last < 14 ? R.link + 1 : 1; R.last = now; R.best = Math.max(R.best, R.link); if (R.link > 1) L.push([`${R.link}연속 격추`, [0, 0, 100, 200, 350][Math.min(4, R.link)]]);
-  if (w.rush) { if (o.struck) L.push(['반격', 80]); JUKE.feat(w, 'bonus', L.length - 1); }
-  gainAll(R, L); runFx(w, 'score', { L, o, mine, link: R.link, how: k.how, r }); if (has(R, 'rally') && me.alive) me.hp = Math.min(100, me.hp + 12 * has(R, 'rally'));
+  if (w.rush) { if (k.how === 'gun' && (me.move?.id === 'boom' || w.t - (me.stoop ?? -99) < 4)) L.push(['급강하 격추', 90]); JUKE.feat(w, 'bonus', L.length - 1); } if (has(R, 'spare') && me.msl) me.msl.n = Math.min(me.msl.n + 1, LOADOUT[me.type].n + 2 * has(R, 'msl') + 4);
+  gainAll(R, L); runFx(w, 'score', { L, o, mine, link: R.link, how: k.how, r }); if (has(R, 'rally') && me.alive) me.hp = Math.min(100, me.hp + 8 * has(R, 'rally'));
   if (has(R, 'chain')) for (const e of [...w.them, ...w.wards]) if (e.alive && e !== o) { const d = len(sub(e.pos, o.pos)); if (d < 300 && e.net) DUO.blast(w, e, 60 * (1 - d / 340)); else if (d < 300) { e.hp -= 60 * (1 - d / 340); e.hitBy = { by: me, how: 'gun', t: w.t }; if (e.hp <= 0) { e.hp = 0; e.why = 'blast'; } } }
 }
 /* エースの無線。続けては話さない */
@@ -175,12 +175,12 @@ function deal(R, me) {
   redraw(R, 3);
   const E = eraOf(R), nextE = R.wave === 3 ? ERAS[Math.min(R.era + 1, ERAS.length - 1)] : E, w8 = id => { const c = CARDS[id]; if (has(R, id) >= c.max || c.arms && (!nextE.arms || R.twist === 'guns')) return 0; if (id === 'fix') return me.hp > 88 || R.wave === 3 ? 0 : me.hp < 45 ? 9 : me.hp < 70 ? 3 : 1; if (id === 'mate') return R.mates > 2 || R.duo ? 0 : R.mates ? .5 : R.era || R.wave > 1 ? 2.2 : 0; return has(R, id) ? .8 : 1; }, L = Object.keys(CARDS).map(id => [id, w8(id)]), out = [];
   while (out.length < 3) { const T = L.reduce((s, q) => s + q[1], 0); if (T <= 0) break; let x = R.rnd() * T; for (const q of L) { x -= q[1]; if (x < 0) { out.push(q[0]); q[1] = 0; break; } } }
-  if (R.wave < 2 && !out.some(id => CARDS[id].juke)) { const J = L.filter(q => CARDS[q[0]].juke && q[1] > 0); if (J.length) out[out.length - (out[out.length - 1] === 'fix' ? 2 : 1)] = J[Math.floor(R.rnd() * J.length)][0]; }      // 時代の最初の2組では、회피に効く札を必ず1枚は出す
+  if (R.wave < 2 && !out.some(id => CARDS[id].juke)) { const J = L.filter(q => CARDS[q[0]].juke && q[1] > 0); if (J.length) out[out.length - (out[out.length - 1] === 'fix' ? 2 : 1)] = J[Math.floor(R.rnd() * J.length)][0]; }      // 時代の最初の2組では、追い方に効く札を必ず1枚は出す
   if (!out.length) out.push('fix');           // 札が全部そろい、傷も無い時。何も出ないと先へ進めない
   return out;
 }
 /* 選んだ札を付け、次の組へ進む。時代が替われば true */
 function choose_(R, id, w) {
-  const me = w.me; R.time += w.t; R.order.push(id); if (id === 'fix') { me.hp = Math.min(100, me.hp + 55); for (const k in me.fit) me.fit[k] = Math.min(1, me.fit[k] + .7); } else if (id !== 'mate') R.cards[id] = has(R, id) + 1;
-  me.fire = 0; me.hp = Math.min(100, me.hp + 6); for (const k in me.fit) me.fit[k] = Math.max(.55, me.fit[k]); R.mates = R.duo ? 1 : w.us.filter(o => o !== me && o.alive).length + (id === 'mate' ? 1 : 0); R.no++; if (++R.wave < 4) return false; R.wave = 0; R.era++; if (R.era < ERAS.length) R.ride = ''; return R.era < ERAS.length;
+  const me = w.me; R.time += w.t; R.order.push(id); if (id === 'fix') { me.hp = Math.min(100, me.hp + 45); for (const k in me.fit) me.fit[k] = Math.min(1, me.fit[k] + .7); } else if (id !== 'mate') R.cards[id] = has(R, id) + 1;
+  me.fire = 0; me.hp = Math.min(100, me.hp + 4); for (const k in me.fit) me.fit[k] = Math.max(.55, me.fit[k]); R.mates = R.duo ? 1 : w.us.filter(o => o !== me && o.alive).length + (id === 'mate' ? 1 : 0); R.no++; if (++R.wave < 4) return false; R.wave = 0; R.era++; if (R.era < ERAS.length) R.ride = ''; return R.era < ERAS.length;
 }

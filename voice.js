@@ -47,7 +47,7 @@ function voiceFor(e) {
 }
 /* 連続出撃で現れた組の呼び方: 型、数、方角、上下。「미그 이십삼, 네 대, 열한 시 방향, 위쪽이다」。型の声が無ければ「적기 네 대」から */
 function waveCall(w, n, c) {
-  const how = w.spec.in, V = SNDTAB.v_ctl || {}, G = [...new Set(w.them.map(o => o.type))].map(k => ['t_' + k, 'd' + w.them.filter(o => o.type === k).length]), known = G.every(([t, d]) => V[t] && V[d]), L = known ? G.flat() : ['n' + n];      // 型が混ざる時は「미그이십일 두 대, 미그이십삼 한 대」
+  const how = w.spec.in === 'under' ? 'low' : w.spec.in, V = SNDTAB.v_ctl || {}, G = [...new Set(w.them.map(o => o.type))].map(k => ['t_' + k, 'd' + w.them.filter(o => o.type === k).length]), known = G.every(([t, d]) => V[t] && V[d]), L = known ? G.flat() : ['n' + n];      // 型が混ざる時は「미그이십일 두 대, 미그이십삼 한 대」
   if (how === 'side' || how === 'high' || how === 'low') L.push('c' + c); if (how === 'behind') L.unshift(how); else if (how !== 'side' && how !== 'split' && (G.length < 2 || how === 'front')) L.push(known && { high: 'up', low: 'under' }[how] || how); return L;      // 後ろから来た時は、先に「꺾어라」と言う
 }
 /* 命令とその返事 */

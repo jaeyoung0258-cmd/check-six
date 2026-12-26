@@ -14,7 +14,7 @@ const AI_ = '#ffc61a', PALE = '#e8eeff', num = v => Math.round(v).toLocaleString
 
 /* 札の名前、効き目、絵 */
 const CARD_TEXT = {
-  fix: ['응급 수리', '내구도를 55 회복하고 망가진 곳을 고칩니다.', 'M15 5a4.5 4.5 0 0 0-5.9 5.6L4 15.700l4.300 4.300 5.100-5.100A4.500 4.500 0 0 0 19 9l-2.700 2.700-3-.7-.7-3z'],
+  fix: ['응급 수리', '내구도를 45 회복하고 망가진 곳을 고칩니다.', 'M15 5a4.5 4.5 0 0 0-5.9 5.6L4 15.700l4.300 4.300 5.100-5.100A4.500 4.500 0 0 0 19 9l-2.700 2.700-3-.7-.7-3z'],
   mate: ['요기 합류', '베테랑 요기 한 대가 함께 싸웁니다. 내가 격추되면 그 기체로 이어서 싸웁니다.', 'M8 3v11M3 11l5-3 5 3M6 15l2-1 2 1M17 9v10M13 16l4-2.500 4 2.500M15.500 20l1.500-.8 1.500.8'],
   armor: ['방탄판', '받는 피해가 25% 줄어듭니다.', 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z'],
   ap: ['철갑소이탄', '기총 피해가 30% 늘어납니다.', 'M9 21v-9c0-4 1.500-7 3-9 1.500 2 3 5 3 9v9zM9 15h6'],
@@ -26,19 +26,20 @@ const CARD_TEXT = {
   msl: ['미사일 추가', '교전마다 미사일을 2발 더 싣습니다.', 'M20 4l-9 9M20 4l-1 5-9 9-4-4 9-9zM6 14l-3 1 3 6 1-3'],
   flare: ['플레어 추가', '플레어를 30발 더 싣습니다.', 'M12 8v8M8 12h8M5 5l2 2M19 5l-2 2M5 19l2-2M19 19l-2-2'],
   sense: ['육감', '적이 나를 정확히 겨누면 시간이 잠깐 느려집니다.', 'M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'],
-  rally: ['사기', '격추할 때마다 내구도를 12 회복합니다.', 'M12 20C6 16 4 13 4 9.500A4 4 0 0 1 12 8a4 4 0 0 1 8 1.500C20 13 18 16 12 20z'],
+  rally: ['사기', '격추할 때마다 내구도를 8 회복합니다.', 'M12 20C6 16 4 13 4 9.500A4 4 0 0 1 12 8a4 4 0 0 1 8 1.500C20 13 18 16 12 20z'],
   hawk: ['매의 눈', '적보다 400m 넘게 높으면 기총 피해가 50% 늘어납니다.', 'M12 20V9M8 12l4-4 4 4M4 6h16'],
   low: ['저공 비행', '고도 500m 아래에서 추력이 22% 늘어납니다.', 'M2 19c2.500-2 4-2 6.500 0s4 2 6.500 0 4-2 7 0M5 12l14-3-5 5z'],
   chain: ['유폭', '적이 터지면 300m 안에 있는 다른 적도 다칩니다.', 'M12 2l2 6 6-2-3 5 5 3-6 1 1 6-5-4-5 4 1-6-6-1 5-3-3-5 6 2z'],
   head: ['정면 승부', '정면에서 마주 볼 때 피해를 두 배로 주고 절반만 받습니다.', 'M2 12h7M6 9l3 3-3 3M22 12h-7M18 9l-3 3 3 3'],
   stab: ['기습', '적의 바로 뒤에서 쏘면 피해가 40% 늘어납니다.', 'M12 3v5M9 6l3-3 3 3M12 11l7 5v2l-7-2-7 2v-2zM10 21h4'],
-  mirror: ['되돌려주기', '완벽하게 피하면 나를 쏜 적의 내구도가 30 깎입니다.', 'M20 7H8.500a4.500 4.500 0 0 0 0 9H18M14 12l4 4-4 4'],
-  eye: ['넓은 눈', '완벽한 회피로 치는 시간이 0.12초 길어집니다.', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 12V3M12 12l7.800 4.500'],
-  fury: ['되받아치기', '반격이 1.5초 길어지고 피해가 더 커집니다.', 'M13 2L5 13h6l-1 9 9-12h-6z'],
-  breath: ['숨 고르기', '완벽하게 피할 때마다 내구도를 5 회복합니다.', 'M3 8h10a2.500 2.500 0 1 0-2.500-2.500M3 12h15a2.500 2.500 0 1 1-2.500 2.500M3 16h8a2 2 0 1 1-2 2'],
-  spare: ['예비탄', '완벽하게 피할 때마다 미사일이 한 발 늘어납니다.', 'M4 20l9-9M13 11l4-7 3 3-7 4M4 20l1-4M4 20l4-1M17 15v6M14 18h6'],
-  flow: ['몰입', '슬로우가 35% 더 빨리 찹니다.', 'M12 21a9 9 0 1 1 9-9M12 17a5 5 0 1 1 5-5M12 13a1 1 0 1 1 1-1M17 12l2.500 3 2.500-3'],
-  deep: ['긴 슬로우', '슬로우가 2초 더 이어집니다.', 'M12 3v11M8 10l4 4 4-4M4 16c4 5 12 5 16 0']
+  deep: ['내리꽂기', '적보다 시속 100km 넘게 빠를 때 기총 피해가 40% 늘어납니다.', 'M12 3v11M8 10l4 4 4-4M4 16c4 5 12 5 16 0'],
+  tail: ['끈질긴 추격', '한 적을 3초 넘게 뒤쫓으면 기총 피해가 35% 늘어납니다.', 'M3 17c4 0 5-3 8-3s4 2 6 0M14 8l5 3-5 3M5 8h9M8 21h8'],
+  flow: ['에너지 보존', '세게 돌아도 속도를 16% 덜 잃습니다.', 'M12 21a9 9 0 1 1 9-9M12 17a5 5 0 1 1 5-5M12 13a1 1 0 1 1 1-1M17 12l2.500 3 2.500-3'],
+  fury: ['되받아치기', '나를 쫓던 적을 12초 안에 쏘면 피해가 60% 늘어납니다.', 'M13 2L5 13h6l-1 9 9-12h-6z'],
+  mirror: ['떨쳐내기', '기동으로 뒤의 적을 떨쳐내는 시간이 절반 가까이 줄어듭니다.', 'M20 7H8.500a4.500 4.500 0 0 0 0 9H18M14 12l4 4-4 4'],
+  eye: ['뒤통수의 눈', '적이 나를 겨누는 시간이 0.35초 길어집니다.', 'M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'],
+  breath: ['숨 고르기', '총알을 빗나가게 할 때마다 내구도를 6 회복합니다.', 'M3 8h10a2.500 2.500 0 1 0-2.500-2.500M3 12h15a2.500 2.500 0 1 1-2.500 2.500M3 16h8a2 2 0 1 1-2 2'],
+  spare: ['예비탄', '적을 격추할 때마다 미사일이 한 발 늘어납니다.', 'M4 20l9-9M13 11l4-7 3 3-7 4M4 20l1-4M4 20l4-1M17 15v6M14 18h6']
 };
 const picture = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CARD_TEXT[id][2]}"/></svg>`;
 /* エースの無線。[原語, 訳] の時は両方出す。honcho は、国連軍の操縦士が腕の立つミグ乗りに付けた呼び名(班長から)。ソ連の操縦士は無線でロシア語を禁じられていたが、とっさにはロシア語が出た */
@@ -51,7 +52,7 @@ const ACE = {
   tutor: { about: '오래 쏘면 읽고 피한 뒤 되받아칩니다', trick: '길면 읽힌다.', intro: '기본부터 보자.', tail: '뒤가 비었다.', hit: '나쁘지 않군.', gothim: '오답이다.', down: '합격이다.' }
 };
 for (const k in ACE) ACE[k].name = ACES[k].name;
-const COME = { front: '정면에서 온다', side: '옆에서 온다', high: '위에서 내려온다', low: '아래쪽에 있다', behind: '바로 뒤다', split: '양쪽에서 온다' };
+const COME = { front: '정면에서 온다', side: '옆에서 온다', high: '위에서 내려온다', low: '아래쪽에 있다', under: '한참 아래에 있다', behind: '바로 뒤다', split: '양쪽에서 온다' };
 
 /* 人の名前の後ろの助詞。a は子音で終わる時 */
 const nj = (s, a, b) => s + ((s.charCodeAt(s.length - 1) - 0xac00) % 28 > 0 ? a : b);
@@ -83,7 +84,7 @@ function joinWave(w) {
 /* 敵が現れたことを知らせる */
 function hail(w) {
   const S = w.spec, me = w.me, d = norm(sub(w.them[0].pos, me.pos)), c = clockOf(me, d), n = w.them.length, A = S.ace && ACE[S.ace[0]], where = S.in === 'split' ? COME.split : S.in === 'front' ? COME.front : S.in === 'side' ? `${c}시 방향` : S.in === 'behind' ? COME.behind : `${c}시 방향, ${COME[S.in]}`;
-  RU.big = w.rt.hush ? { a: '기습', b: HANDS.on() && prefs.auto && prefs.help ? '적 쪽으로 미세요. 조준이 맞으면 저절로 쏩니다' : '아직 우리를 못 봤습니다. 먼저 쏘세요', t: 14, c: GOLD, hush: 1 } : A ? { a: A.pair || A.name, b: `${wa(w.foe.p.name)} 에이스`, d: A.about, t: 5, c: '#ff8a96', ace: 1 } : { a: wa(rollOf(w.them)), b: where, t: 2.6, c: INK }; if (S.raid) RU.big = S.raid.flee ? { a: `달아나는 ${wa(AIRCRAFT[S.raid.type].name)}`, b: '바다에 붙어 빠르게 빠져나갑니다. 놓치기 전에 잡으세요', t: 3.8, c: GOLD } : S.raid.hug ? { a: `저공 침투기 ${S.raid.n}대`, b: '바다에 붙어 날아오는 An-2입니다. 낮게 내려가서 잡으세요', t: 3.8, c: GOLD } : { a: `폭격기 ${S.raid.n}대`, b: `호위기는 ${n}대뿐입니다. 놓치기 전에 떨어뜨리세요`, t: 3.4, c: GOLD }; feed = []; shot(1300, .10, .5);
+  RU.big = w.rt.hush ? { a: '기습', b: '아직 우리를 못 봤습니다. 먼저 쏘세요', t: 14, c: GOLD, hush: 1 } : A ? { a: A.pair || A.name, b: `${wa(w.foe.p.name)} 에이스`, d: A.about, t: 5, c: '#ff8a96', ace: 1 } : { a: wa(rollOf(w.them)), b: where, t: 2.6, c: INK }; if (S.raid) RU.big = S.raid.flee ? { a: `달아나는 ${wa(AIRCRAFT[S.raid.type].name)}`, b: '바다에 붙어 빠르게 빠져나갑니다. 놓치기 전에 잡으세요', t: 3.8, c: GOLD } : S.raid.hug ? { a: `저공 침투기 ${S.raid.n}대`, b: '바다에 붙어 날아오는 An-2입니다. 낮게 내려가서 잡으세요', t: 3.8, c: GOLD } : { a: `폭격기 ${S.raid.n}대`, b: `호위기는 ${n}대뿐입니다. 놓치기 전에 떨어뜨리세요`, t: 3.4, c: GOLD }; feed = []; shot(1300, .10, .5);
   if (A && ACEIN.begin(w)) RU.big = null; else if (A) radioVoice('ctl', 'ace'); else if (S.raid) radioVoice('ctl', ['more', 'low']); else if (typeof waveCall === 'function') radioVoice('ctl', waveCall(w, n, c));
 }
 
@@ -150,7 +151,7 @@ function openCards() {
 }
 /* 指を離し損ねた連打で選んでしまわないよう、出てから少しの間は受け付けない */
 async function takeCard(id) {
-  if (!RU.pick || clock - RU.at < .45 || RU.busy) return; const w = fight, R = w.run, prev = w; RU.busy = true; R.great_ = (R.great_ || 0) + (w.rush?.n.great || 0); RU.pick = null; $('cards').hidden = true; document.body.classList.remove('picking'); if (touch) $('pad').hidden = false; shot(700, .10, .5); shot(1400, .16, .4); const change = choose_(R, id, w); if (id === 'mate') { tellFeed('요기: 합류했습니다', SKY, 4); radioVoice('w2', 'join'); }
+  if (!RU.pick || clock - RU.at < .45 || RU.busy) return; const w = fight, R = w.run, prev = w; RU.busy = true; R.great_ = (R.great_ || 0) + (w.rush?.n.slip || 0); RU.pick = null; $('cards').hidden = true; document.body.classList.remove('picking'); if (touch) $('pad').hidden = false; shot(700, .10, .5); shot(1400, .16, .4); const change = choose_(R, id, w); if (id === 'mate') { tellFeed('요기: 합류했습니다', SKY, 4); radioVoice('w2', 'join'); }
   if (R.duo) return MEET.picked(R, change);      // 相手も選び終えたら、いっしょに次の組へ
   return nextUp(R, prev, change);
 }
@@ -182,7 +183,7 @@ function runCam(dt) {
 /* 結果の右に、戦いぶりの等級を押す。D C B A S。等級のない戦い(訓練など)では出さない */
 function stampGrade(G) { const e = $('grade'); e.hidden = !G; e.className = ''; if (!G) return; e.textContent = G; e.setAttribute('aria-label', `등급 ${G}`); if (calm.matches) { e.className = G === 'S' ? 'top best' : G === 'A' ? 'top' : ''; return; } e.style.visibility = 'hidden'; setTimeout(() => { e.style.visibility = ''; e.className = `in${G === 'S' ? ' top best' : G === 'A' ? ' top' : ''}`; if (mode === 'end') stinger('rank', .8); }, 420); }
 function runEnd() {
-  const w = fight, R = w.run; R.time += w.t; R.great_ = (R.great_ || 0) + (w.rush?.n.great || 0); const E = eraOf(R), was = bestOf(R), fresh = !R.guest && R.score > was, done = R.no - R.from * 4; mode = 'end'; document.body.classList.remove('cine', 'picking'); $('cards').hidden = true; openMoves(false); hint.id = ''; showHint(); if (R.daily) DAILY.finish(R); else if (!R.guest) { RUNLOG.best = Math.max(was, R.score); RUNLOG.no = Math.max(RUNLOG.no, R.no); } if (!R.daily) RUNLOG.era = Math.max(RUNLOG.era, Math.min(R.era, ERAS.length - 1)); RUNLOG.kills += R.kills; RUNLOG.runs++; for (const a of R.aces) if (!RUNLOG.aces.includes(a)) RUNLOG.aces.push(a); saveRun(); if (!R.guest) dropSpot(R.daily ? 'daily' : 'run'); coverRun();
+  const w = fight, R = w.run; R.time += w.t; R.great_ = (R.great_ || 0) + (w.rush?.n.slip || 0); const E = eraOf(R), was = bestOf(R), fresh = !R.guest && R.score > was, done = R.no - R.from * 4; mode = 'end'; document.body.classList.remove('cine', 'picking'); $('cards').hidden = true; openMoves(false); hint.id = ''; showHint(); if (R.daily) DAILY.finish(R); else if (!R.guest) { RUNLOG.best = Math.max(was, R.score); RUNLOG.no = Math.max(RUNLOG.no, R.no); } if (!R.daily) RUNLOG.era = Math.max(RUNLOG.era, Math.min(R.era, ERAS.length - 1)); RUNLOG.kills += R.kills; RUNLOG.runs++; for (const a of R.aces) if (!RUNLOG.aces.includes(a)) RUNLOG.aces.push(a); saveRun(); if (!R.guest) dropSpot(R.daily ? 'daily' : 'run'); coverRun();
   const k = w.kills.filter(k => !k.of.team).pop(), by = k?.by, who = by?.ace ? `에이스 ${ACE[by.ace].name}에게` : k?.how === 'crash' ? '적과 부딪쳐' : k?.how === 'ground' ? '땅에 부딪쳐' : by ? `${by.p.name}에` : '', m = k?.how === 'msl' ? '미사일로 ' : '';
   stampGrade(w.rush?.grade); $('verdict').textContent = `${num(R.score)}점`; $('why').textContent = `${R.era >= ERAS.length ? `기록 도전 ${(R.era - ERAS.length) * 4 + R.wave + 1}번째` : `${E.year}년 ${['첫 번째', '두 번째', '세 번째', '에이스와의'][R.wave]}`} 교전에서 ${who ? `${who} ${m}` : ''}격추됐습니다. ${R.daily ? fresh ? was ? `오늘 기록을 ${num(R.score - was)}점 넘었습니다.` : `오늘의 첫 기록입니다.${DAILY.LOG.streak > 1 ? ` ${DAILY.LOG.streak}일째 출격했습니다.` : ''}` : `오늘 최고는 ${num(was)}점입니다.` : fresh ? was ? `최고 기록을 ${num(R.score - was)}점 넘었습니다.` : '첫 기록입니다.' : R.guest ? '둘이 시작한 출격이라 내 기록에는 넣지 않습니다.' : `최고 기록은 ${num(was)}점입니다.`}`.replace(/MiG-|F-|Yak-/g, '$&\u2060');
   const row = (a, b) => `<span>${a} <b>${b}</b></span>`; $('tally').innerHTML = row('통과한 교전', `${done}번`) + row('내 격추', `${R.kills}대`) + (R.team ? row('요기 격추', `${R.team}대`) : '') + (R.best > 1 ? row('연속 격추', `${R.best}대`) : '') + (R.aces.length ? row('에이스', [...new Set(R.aces.map(a => ACE[a].pair || ACE[a].name))].join(', ')) : '') + row('시간', lasted(R.time));

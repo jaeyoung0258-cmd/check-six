@@ -11,7 +11,7 @@ function grab() { const c = renderer.domElement, k = Math.min(1, 1080 / Math.min
 const reset = () => { S.t = -1; S.best = 0; S.pic = S.made = null; clearTimeout(S.wait); }, want = (v, wait = .32) => { if (v >= S.best) { S.v = v; S.t = clock + wait; } };
 function after() { if (mode === 'end' && fight?.run && !S.pic) { try { S.pic = grab(); } catch { S.pic = null; } S.t = -1; return; } if (S.t < 0 || clock < S.t || mode !== 'fight') return; S.t = -1; if (RUSH.cut || ACEIN.on || RU.pick) return; try { S.pic = grab(); S.best = S.v; } catch {} }
 function facts() {
-  const R = fight.run, n = R.no - R.from * 4, D = R.daily, E = ERAS[R.from], ride = D && DAILY.plan(D).ride; return { score: `${num(R.score)}점`, top: D ? `오늘의 출격, ${DAILY.day(D)}` : '연속 출격', sub: D ? `${E.year}년 ${wa(AIRCRAFT[ride].name)}, ${DAILY.TWISTS[R.twist][0]}` : R.era >= ERAS.length ? `${E.year}년부터 기록 도전까지` : R.era > R.from ? `${E.year}년부터 ${ERAS[R.era].year}년까지` : `${E.year}년`, row: [['통과한 교전', `${n}번`], ['격추', `${R.kills}대`], ['완벽 회피', `${R.great_ || 0}번`]] };
+  const R = fight.run, n = R.no - R.from * 4, D = R.daily, E = ERAS[R.from], ride = D && DAILY.plan(D).ride; return { score: `${num(R.score)}점`, top: D ? `오늘의 출격, ${DAILY.day(D)}` : '연속 출격', sub: D ? `${E.year}년 ${wa(AIRCRAFT[ride].name)}, ${DAILY.TWISTS[R.twist][0]}` : R.era >= ERAS.length ? `${E.year}년부터 기록 도전까지` : R.era > R.from ? `${E.year}년부터 ${ERAS[R.era].year}년까지` : `${E.year}년`, row: [['통과한 교전', `${n}번`], ['격추', `${R.kills}대`], ['연속 격추', `${R.best || 0}대`]] };
 }
 const words = () => { const F = facts(); return `CHECK SIX ${F.top}\n${F.sub}\n${F.score}, ${F.row.map(q => q.join(' ')).join(', ')}\n${HOME}`; };
 async function card() {

@@ -44,7 +44,7 @@ function facts(A, B) {
 /* 選んだ機体が、横に流れる列の中で見える所へ来るようにする */
 function centre(box) { const b = box.querySelector('[aria-pressed=true]'); if (b && box.scrollWidth > box.clientWidth + 4) box.scrollTo({ left: b.offsetLeft - (box.clientWidth - b.offsetWidth) / 2, behavior: 'instant' }); }
 for (const id of ['mine', 'theirs', 'mtBay']) { const d = $(id).lastElementChild; new ResizeObserver(() => centre(d)).observe(d); }
-$('pairSum').textContent = `편대 기동 ${PAIRS.length}가지`; for (const [id, L] of [['moveList', MOVES], ['pairList', PAIRS]]) $(id).innerHTML = L.map((m, i) => `<li><kbd>${i + 1}</kbd><b>${m.name}</b> ${m.use}. ${m.how}</li>`).join('');
+$('pairSum').textContent = `편대 기동 ${PAIRS.length}가지`; for (const [id, L] of [['moveList', MOVES], ['pairList', PAIRS]]) $(id).innerHTML = L.map((m, i) => `<li><kbd>${(i + 1) % 10}</kbd><b>${m.name}</b> ${m.use}. ${m.how}</li>`).join('');
 $('sound').onclick = () => { wake(); toggleSound(); if (mode === 'fight') cv.focus({ preventScroll: true }); };
 $('eye').onclick = () => { toggleView(); cv.focus({ preventScroll: true }); };
 $('go').onclick = start; $('again').onclick = start; $('back').onclick = toMenu; $('replay').onclick = openReview; $('hold').onclick = () => paused ? goOn() : pause(true);

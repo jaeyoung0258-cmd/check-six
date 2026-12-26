@@ -71,21 +71,23 @@ function drawGauges(me, foe) {                // 左=速度、右=高度。そ�
   const hi = kt ? 3.28084 : 1, xl = CX - x - (big_ ? 9 : 0), xr = CX + x + (big_ ? 9 : 0), vNow = Math.round(v), hNow = kt ? Math.round(h * hi / 10) * 10 : Math.round(h / 10) * 10;
   if (!bare) {
     const acc = me.ps / me.V - me.f[1];       // 進む向きの加速(G)
-    tape(-1, v, (kt ? 55 : 100) / (th * .52), kt ? 10 : 20, kt ? 50 : 100, q => q, vNow, { min: 0, c: slow ? GOLD : null, band: [[-999, vs * 1.08, RED], [me.best.vs * ias * .92, me.best.vs * ias * 1.08, '#6fe39a']], lead: clamp(acc * G0 * 5 * ias, -999, 999) });
+    tape(-1, v, (kt ? 55 : 100) / (th * .52), kt ? 10 : 20, kt ? 50 : 100, q => q, vNow, { min: 0, c: slow ? GOLD : null, band: [[-999, vs * 1.08, RED], [me.best.vs * ias * .92, me.best.vs * ias * 1.08, '#6fe39a']], lead: clamp(acc * G0 * 5 * ias, -999, 999), bug: foe.alive && !foe.pup ? [foe.V * ias, RED] : null });
     tape(1, h * hi, (kt ? 1000 : 300) / (th * .52), kt ? 200 : 50, kt ? 1000 : 200, q => (q / 1000).toFixed(1), hNow.toLocaleString('en-US'), { c: room < 500 ? '#ff9aa5' : null, band: [[-9e4, Math.max(0, me.ground) * hi, 'rgba(255,74,82,.9)']], lead: clamp(me.f[1] * me.V * 5 * hi, -9e3, 9e3), bug: foe.alive ? [foe.pos[1] * hi, RED] : null });
   } else { text(vNow, CX - x + 6, CY, z * 1.3, { a: 'left', b: 1, c: slow ? GOLD : INK }); text(hNow.toLocaleString('en-US'), CX + x - 6, CY, z * 1.3, { a: 'right', b: 1, c: room < 500 ? '#ff9aa5' : INK }); }
+  const dE = foe.alive && !foe.pup && fight.hot && !fight.drill && !faceoff(fight) ? HUNT.energy(me) - HUNT.energy(foe) : null;      // 相手より余っているエネルギー。速さを高さに直して足した物の差
   const top = bare ? CY - 16 : CY - th - 13, low = bare ? CY + 20 : CY + th + 15, L = { a: 'left' }, R = { a: 'right' }, xa = slim ? 12 : xl - 40, xb = slim ? W - 12 : xr + 40;
   text(U.name().toUpperCase(), xa, top, z * .8, L); const agl = room < (kt ? 1219 : 1200) ? `R ${U.high(room).toLocaleString('en-US')}` : '', warn = room < 500; if (slim && agl) text(agl, xb, top, z * .92, { ...R, b: warn, c: warn ? '#ff9aa5' : INK }); else text(kt ? 'FT' : 'M', xb, top, z * .8, R);
   text(`G ${me.n.toFixed(1)}`, xa, low, z, { ...L, b: me.n > me.p.tol, c: me.n > me.p.tol ? GOLD : INK }); text(`M ${me.M.toFixed(2).replace(/^0/, '')}`, xa, low + gap, z, L); text(`PS ${me.ps > 0 ? '+' : '−'}${Math.min(999, Math.abs(Math.round(me.ps)))}`, xa, low + gap * 2, z, { ...L, c: me.ps < -8 ? '#ffb3bb' : INK });
-  if (!slim && agl) text(agl, xb, low, z, { ...R, b: warn, c: warn ? '#ff9aa5' : INK });
-  if (GRIP.showing && !touch) text(`THR ${GRIP.word(GRIP.p)}`, xa, low + gap * 3, z, L); if (!touch) { const y = low + (room < 1200 ? gap : 0), out = me.ammo < me.p.ammo * .2; text(`GUN ${me.ammo}`, xb, y, z, { ...R, c: out ? '#ff9aa5' : INK }); if (me.msl) { text(`${me.msl.K.name} ×${me.msl.n}`, xb, y + gap, z, { ...R, c: me.msl.n ? INK : '#c9d6cc' }); text(`FLR ${me.flares}`, xb, y + gap * 2, z, { ...R, c: me.flares > 5 ? INK : '#ff9aa5' }); } }
+  if (!slim && agl) text(agl, xb, low, z, { ...R, b: warn, c: warn ? '#ff9aa5' : INK }); if (dE !== null && touch) text(`E ${dE < 0 ? '−' : '+'}${Math.min(9990, U.high(Math.abs(dE))).toLocaleString('en-US')}`, xa, low + gap * 3, z, { ...L, c: dE < -120 ? '#ffb3bb' : INK });
+  if (GRIP.showing && !touch) text(`THR ${GRIP.word(GRIP.p)}`, xa, low + gap * 3, z, L); if (!touch) { let y = low + (room < 1200 ? gap : 0); if (dE !== null) { text(`E ${dE < 0 ? '−' : '+'}${Math.min(9990, U.high(Math.abs(dE))).toLocaleString('en-US')}`, xb, y, z, { ...R, c: dE < -120 ? '#ffb3bb' : INK }); y += gap; } const out = me.ammo < me.p.ammo * .2; text(`GUN ${me.ammo}`, xb, y, z, { ...R, c: out ? '#ff9aa5' : INK }); if (me.msl) { text(`${me.msl.K.name} ×${me.msl.n}`, xb, y + gap, z, { ...R, c: me.msl.n ? INK : '#c9d6cc' }); text(`FLR ${me.flares}`, xb, y + gap * 2, z, { ...R, c: me.flares > 5 ? INK : '#ff9aa5' }); } }
 }
 /* 相手がこちらを狙っている方向 */
 const tight = () => inside() || H < 560;
 function drawThreat(me, foe) {
   if (tight()) return;                                    // 狭い時と操縦席では文字と重なるので、矢印の方を大きくして知らせる
   if (!fight.hot) return; const R = gaugeR(); for (const e of fight.them) {
-  const th = aimAt(e, me, 0); if (!e.alive || th.r > 1600 || th.off > .42) continue;
+  if (!e.alive || fight.rush?.hunter?.o === e) continue; const th = aimAt(e, me, 0); if (th.r > 1600 || th.off > .42) continue;      // 後ろに付いた相手は rush.js の tailed が示す
+
   const s = spot(e.pos), hot = clamp(1.25 - th.r / 1600, .25, 1), wide = lerp(.10, .30, hot), a = s.on ? Math.atan2(s.y - CY, s.x - CX) : Math.atan2(-s.vy, s.vx);
   if (!s.on || Math.hypot(s.x - CX, s.y - CY) > R * .75) { g.lineCap = 'round'; arcAt(CX, CY, Math.min(R - 15, CY - 113), a - wide, a + wide, 2 + hot * 2.5, `rgba(255,74,82,${.45 + hot * .55})`); g.lineCap = 'butt'; } }      // 正面に見えている時は出さない
 }
@@ -115,13 +117,13 @@ function drawSight(me, foe) {                 // 機首の十字と照準。照�
 /* 画面の外にいる機体を指す矢印の置き場所。m は左右の余白 */
 const edgeOf = (p, m, top, bottom) => { const a = Math.atan2(-p.vy, p.vx), k = Math.min((W / 2 - m) / Math.max(.001, Math.abs(Math.cos(a))), (Math.sin(a) < 0 ? CY - top : bottom - CY) / Math.max(.001, Math.abs(Math.sin(a)))); return { a, x: CX + Math.cos(a) * k, y: CY + Math.sin(a) * k }; };
 /* 端の矢印の文字が、速さ・高さの数字に重なる時は上か下へ逃がす(縦長の画面) */
-const offGauge = (x, y) => { const h = tapeH(); return Math.abs(Math.abs(x - CX) - tapeX()) < 92 && y > CY - h - 26 && y < CY + h + 58 ? CY + (y < CY + 10 ? -h - 34 : h + 66) : y; };
+const offGauge = (x, y) => { const h = tapeH(); return Math.abs(Math.abs(x - CX) - tapeX()) < 92 && y > CY - h - 26 && y < CY + h + 76 ? CY + (y < CY + 10 ? -h - 34 : h + 84) : y; };
 /* 指で押すボタンの下に矢印や文字が隠れないように、重なったら一番近い空きへずらす。gauge は、速さと高さの数字も避ける */
 const PADS = ['order', 'duo', 'tip', 'swap', 'move', 'look', 'brake', 'fire', 'msl', 'flare', 'redo', 'top'], slimW = () => W < 520, tiny = () => W < 520 || H < 480; let padBox = [], padAt = -9, tagBox = [];      // tagBox: このコマで先に置いた文字。後から置く物が避ける
 function keepOff(x, y, w, h, gauge) { const q = clearOf(x, y, w, h, gauge); if (gauge) tagBox.push([q[0] - w, q[1] - h, q[0] + w, q[1] + h]); return q; }
 function clearOf(x, y, w, h, gauge) {
   if (!touch || $('pad').hidden) return [x, y]; if (Math.abs(clock - padAt) > .2) { padAt = clock; padBox = PADS.map(k => $(k).getBoundingClientRect()).filter(r => r.width).map(r => [r.left, r.top, r.right, r.bottom]); }
-  const R = tapeX(), th = tapeH(), box = [...padBox, ...(fight?.me.hp < 99.5 && slimW() ? [[72, CY + th + 8, 120, CY + th + 60]] : []), ...(slimW() && fight?.rush && !faceoff(fight) ? [[W - 92, 46, W, 84]] : []), ...(feed.length && feedBox ? [feedBox] : []), ...(sayBox ? [sayBox] : []), ...(gauge ? tagBox : [])], B = gauge && !cam.pit ? [...box, [CX - R - 46, CY - th - 22, CX - R + 62, CY + th + 52], [CX + R - 62, CY - th - 22, CX + R + 46, CY + th + 24]] : box, on = (x, y) => B.some(b => x + w > b[0] - 3 && x - w < b[2] + 3 && y + h > b[1] - 3 && y - h < b[3] + 3); if (!on(x, y)) return [x, y];
+  const R = tapeX(), th = tapeH(), box = [...padBox, ...(fight?.me.hp < 99.5 && slimW() ? [[72, CY + th + 8, 120, CY + th + 60]] : []), ...(slimW() && fight?.rush && !faceoff(fight) ? [[W - 92, 46, W, 84]] : []), ...(feed.length && feedBox ? [feedBox] : []), ...(sayBox ? [sayBox] : []), ...(RUSH.S.box ? [RUSH.S.box] : []), ...(gauge ? tagBox : [])], B = gauge && !cam.pit ? [...box, [CX - R - 46, CY - th - 22, CX - R + 62, CY + th + 74], [CX + R - 62, CY - th - 22, CX + R + 46, CY + th + 24]] : box, on = (x, y) => B.some(b => x + w > b[0] - 3 && x - w < b[2] + 3 && y + h > b[1] - 3 && y - h < b[3] + 3); if (!on(x, y)) return [x, y];
   let best = null, top = 1e9; for (const b of B) for (const [a, c] of [[x, b[1] - h - 4], [x, b[3] + h + 4], [b[0] - w - 4, y], [b[2] + w + 4, y]]) { const d = Math.hypot(a - x, c - y); if (d < top && a > w && a < W - w && c > 76 + h && c < H - h - 6 && !on(a, c)) { top = d; best = [a, c]; } } if (best) return best;
   for (const b of B) for (const q of B) for (const a of [b[0] - w - 4, b[2] + w + 4]) for (const c of [q[1] - h - 4, q[3] + h + 4]) { const d = Math.hypot(a - x, c - y); if (d < top && a > w && a < W - w && c > 76 + h && c < H - h - 6 && !on(a, c)) { top = d; best = [a, c]; } } return best || [x, y];
 }
@@ -135,10 +137,11 @@ function drawFoeTag(me, foe) {
     const size = wingOf(foe) * focal() / p.z, z = clamp(size * .75, 13, 130) + 46 * smooth(markT / .35), q = Math.min(12, z * .5);
     if (size < 7) { g.fillStyle = 'rgba(24,34,44,.75)'; g.beginPath(); g.arc(p.x, p.y, 1.9, 0, 6.3); g.fill(); }             // 遠くの機影は肉眼と同じく黒い点に見える
     if (size < 60 || (!fight.hot || many()) && !shadowOn()) for (const [w, k] of [[3.4, 'rgba(4,14,32,.36)'], [1.5, RED]]) { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { g.moveTo(p.x + a * z, p.y + b * (z - q)); g.lineTo(p.x + a * z, p.y + b * z); g.lineTo(p.x + a * (z - q), p.y + b * z); } g.stroke(); }
-    const up = p.y - z > 150, slim = slimW(), lx = clamp(p.x, 58, W - 58), sz = slim ? 15 : 17, tx_ = tapeX(); let t = up ? p.y - z - (slim ? 26 : 30) : p.y + z + 16; if (Math.abs(Math.abs(lx - CX) - tx_) < 108 && Math.abs(t + 8 - CY) < tapeH() + 34) t = CY - tapeH() - (slim ? 44 : 50);       // 目盛りに重なる時は上へ逃がす
+    const up = p.y - z > 150, slim = slimW(), lx = clamp(p.x, 58, W - 58), sz = slim ? 15 : 17, tx_ = tapeX(); let t = up ? p.y - z - (slim ? 26 : 30) : p.y + z + 16; if (Math.abs(Math.abs(lx - CX) - tx_) < 108 && t + 8 - CY > -tapeH() - 34 && t + 8 - CY < tapeH() + (lx < CX ? 84 : 34)) t = CY - tapeH() - (slim ? 44 : 50);       // 目盛りに重なる時は上へ逃がす
     if (sayBox && lx + 46 > sayBox[0] && lx - 46 < sayBox[2] && t - 10 < sayBox[3] && t + sz * 1.9 > sayBox[1]) t = sayBox[3] + 13;
     if (underTitle(lx, t + 8)) return; const vc = fight.hot && d < 4000 ? -dot(sub(mul(foe.f, foe.V), mul(me.f, me.V)), mul(sub(foe.pos, me.pos), 1 / (d || 1))) * U.k() : 0;      // 近づく速さ
     text(`${no}${fight.mixed && !foe.nick && !foe.ward ? `${foe.p.name}  ` : ''}${U.dist(d)}`, lx, t, sz, { b: 1 }); text(`${Math.abs(dh) < 75 ? '±0' : `${dh > 0 ? '+' : '−'}${U.alt(Math.abs(dh))}`}${Math.abs(vc) > 15 ? `  VC ${vc > 0 ? '+' : '−'}${Math.round(Math.abs(vc) / 10) * 10}` : ''}`, lx, t + sz, sz * .82, { c: low ? GOLD : INK });
+    const P = RUSH.S.ploy, called = P && P.o === foe; if (called) { g.globalAlpha = clamp((1.9 - P.t) / .3, 0, 1); text(MOVE[P.id].name, lx, up ? t - (foe.hp < 99 ? 27 : 17) : t + sz * 2 + 8, sz * .95, { f: KR, w: 700, c: '#ff9aa2' }); g.globalAlpha = 1; }      // 相手がいま始めた機動
     if (foe.hp < 99) { const by = up ? t - 13 : t + sz * 2 - 3; g.fillStyle = DIM; g.fillRect(lx - 23, by - 1, 46, 4.5); g.fillStyle = RED; g.fillRect(lx - 22, by, 44 * clamp(foe.hp / 100, 0, 1), 2.5); }
     return;
   }
@@ -190,7 +193,7 @@ function drawHud() {
   if (D?.wait) drillLines();
   drawMoves(me);
   if (fight.t < 8 && !fight.run?.no && !touch && H > 420 && !(hint.id && hint.since > .2 && !me.move && !D?.wait)) {            // 始めの数秒だけ、キーの案内を出す
-    const a = prefs.ctl === 'auto' && !inside() ? '방향키 기수' : `←→ 롤   ${(prefs.ctl === 'direct') !== prefs.flip ? '↓' : '↑'} 당기기`, L = shadowOn() ? [a, '손을 떼면 옆자리를 지킵니다'] : [a, 'Space 사격', ...(fight.rush ? ['Shift 회피'] : []), ...(me.msl ? ['F 미사일', ...(fight.rush ? [] : ['G 플레어'])] : []), band === 'pair' ? `1~${PAIRS.length} 편대 기동` : '1~9 전투기동'], M = shadowOn() ? ['X 감속', `C ${foe.p.name} 보기`, 'V 시점'] : ['X 감속', 'Z 속도 지키며 선회', 'C 적 보기', ...(many() ? ['T 표적 바꾸기'] : []), 'V 시점'], y = H - (prefs.tips || D ? 56 : 26);
+    const a = prefs.ctl === 'auto' && !inside() ? '방향키 기수' : `←→ 롤   ${(prefs.ctl === 'direct') !== prefs.flip ? '↓' : '↑'} 당기기`, L = shadowOn() ? [a, '손을 떼면 옆자리를 지킵니다'] : [a, 'Space 사격', ...(faceoff(fight) ? ['Shift 회피'] : fight.drill ? [] : ['Shift 따라가기']), ...(me.msl ? ['F 미사일', ...(faceoff(fight) ? [] : ['G 플레어'])] : []), band === 'pair' ? `1~${PAIRS.length} 편대 기동` : '1~0 전투기동'], M = shadowOn() ? ['X 감속', `C ${foe.p.name} 보기`, 'V 시점'] : ['X 감속', 'Z 속도 지키며 선회', 'C 적 보기', ...(many() ? ['T 표적 바꾸기'] : []), 'V 시점'], y = H - (prefs.tips || D ? 56 : 26);
     if (W >= 1100) text([...L, ...M].join('   '), W / 2, y, 15, { f: KR, w: 600 }); else { text(L.join('   '), W / 2, y - 22, 14, { f: KR, w: 600 }); text(M.join('   '), W / 2, y, 14, { f: KR, w: 600 }); }
   }
 }
