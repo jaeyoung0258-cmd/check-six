@@ -12,7 +12,7 @@ const SHAPE = {                               // body: [前からの割合, 半�
   irist: { body: [[0, 0, 'glass'], [.014, .50, 'glass'], [.04, .76, 'nose'], [.10, 1, 'nose'], [.101, 1, 'grey'], [.34, 1, 'grey'], [.341, 1.01, 'yellow'], [.350, 1.01, 'yellow'], [.351, 1, 'grey'], [.99, 1, 'grey'], [1, .82, 'burnt']], fins: [[.30, .86, .38, .86, .42, 'grey'], [.885, .985, .925, .985, 1, 'grey']] },
   r73: { body: [[0, 0, 'glass'], [.014, .50, 'glass'], [.04, .74, 'nose'], [.13, 1, 'nose'], [.131, 1, 'skin'], [.50, 1, 'skin'], [.501, 1.01, 'dark'], [.510, 1.01, 'dark'], [.511, 1, 'skin'], [.99, 1, 'skin'], [1, .80, 'burnt']], fins: [[.06, .10, .075, .098, .55, 'dark'], [.12, .175, .150, .172, .80, 'skin'], [.215, .295, .262, .292, .75, 'skin'], [.86, .985, .915, .985, 1, 'skin']] }
 };
-const TINT = { skin: [.80, .81, .80], grey: [.55, .58, .61], nose: [.30, .32, .33], dark: [.16, .17, .18], glass: [.03, .035, .05], yellow: [.78, .58, .06], brown: [.24, .13, .06], burnt: [.07, .065, .06], rail: [.42, .45, .47] };
+const TINT = { skin: [.80, .81, .80], grey: [.55, .58, .61], nose: [.30, .32, .33], dark: [.16, .17, .18], glass: [.03, .035, .05], yellow: [.78, .58, .06], brown: [.24, .13, .06], burnt: [.07, .065, .06], rail: [.42, .45, .47], ram: [.15, .16, .175] };
 function shell() {                            // 三角形をためて1つの形にする。色は頂点に付ける
   const P = [], N = [], C = [];
   const tri = (a, b, c, col, na, nb, nc) => { const n = norm(cross(sub(b, a), sub(c, a))); P.push(...a, ...b, ...c); N.push(...(na || n), ...(nb || n), ...(nc || n)); for (let i = 0; i < 3; i++) C.push(...TINT[col]); };
@@ -42,8 +42,8 @@ function missileShape(id) {
 function hang(id, root) {                     // at の左右に1発ずつ。more に続きの場所を書けば、その分も吊る
   const L = LOADOUT[id]; if (!L) return null; const K = MISSILES[L.kind], r = K.dia / 2, g = new THREE.Group(), pair = [], both = [[], []];
   for (const [x, y, z, drop] of [L.at, ...(L.more || [])]) for (const s of [1, -1]) {
-    const q = shell(); if (drop > 0) { q.box(x - K.len * .40, x + K.len * .30, y + r + .015, y + r + .095, s * z - .045, s * z + .045, 'rail'); q.box(x - K.len * .32, x + K.len * .16, y + r + .09, y + drop, s * z - .03, s * z + .03, 'rail'); }
-    else { const w = drop < 0 ? 1 : -1, a = z + w * (r + .015), b = a + w * .10; q.box(x - K.len * .46, x + K.len * .32, y - .05, y + .05, Math.min(s * a, s * b), Math.max(s * a, s * b), 'rail'); }
+    const q = shell(); if (drop > 0) { q.box(x - K.len * .40, x + K.len * .30, y + r + .015, y + r + .095, s * z - .045, s * z + .045, L.ink || 'rail'); q.box(x - K.len * .32, x + K.len * .16, y + r + .09, y + drop, s * z - .03, s * z + .03, L.ink || 'rail'); }
+    else { const w = drop < 0 ? 1 : -1, a = z + w * (r + .015), b = a + w * .10; q.box(x - K.len * .46, x + K.len * .32, y - .05, y + .05, Math.min(s * a, s * b), Math.max(s * a, s * b), L.ink || 'rail'); }
     const rail = new THREE.Mesh(q.done(), armPaint()), m = new THREE.Mesh(missileShape(L.kind), armPaint()); m.position.set(x, y, s * z); for (const o of [rail, m]) o.castShadow = o.receiveShadow = true; g.add(rail, m); pair.push(m); both[s > 0 ? 0 : 1].push(rail, m);
   }
   root.add(g); return { g, both, show(n) { g.visible = n >= 0; pair.forEach((m, i) => { m.visible = n > pair.length - 1 - i; }); } };       // 右から先に撃つ
