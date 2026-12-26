@@ -19,7 +19,7 @@ const ZONE = ['engine', 'pilot', 'body', 'tail', 'wingL', 'wingR'], ROUND_T = 90
 const RING = 1.3, BURST = 1.1, REST = 1.6, CAP = 28, GAIN = 1.55, LOOSE = .30, SPILL = 5, FAR = 900, HOLD = 3.5, NEAR = 330, LOST = 2.2, GAP = 540;      // SPILL: 輪の外の弾で1秒に与えられる傷の上限  GAP: 後ろから始める時の間合い(m)
 const ms = v => Math.round(v * 1000), r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000, r4 = v => Math.round(v * 1e4) / 1e4, vec = (v, f) => [f(v[0]), f(v[1]), f(v[2])], num3 = a => Array.isArray(a) && a.length > 2 && isFinite(a[0] + a[1] + a[2]);
 /* 機体の差をならす、1回の射撃の重さ。同じ腕なら五分に近くなるように、ふたりの操縦をまねた試合をくり返して決めた。格闘で不利な機体ほど、当てた時は重い。頑丈さの違い(p.hard)は、ここでは数えない */
-const EVEN = { f86: .60, mig15: 1.7, mig17: .47, mig19s: .74, mig21: 1.15, f4e: 1.3, mig23: 1.5, f5e: 1.25, f16c: 1.45, mig29: 1.62, f15k: .64, fa50: .92, su25: .88, kf21: .88, f35a: .6, f4d: 1.9, su7: 1.4, f5a: .92, a5: .73, a37: .61 }, punch = o => EVEN[o.type] || 1;
+const EVEN = { f86: .60, mig15: 1.7, mig17: .47, mig19s: .74, mig21: 1.26, f4e: 1.4, mig23: 1.5, f5e: 1.25, f16c: 1.62, mig29: 1.72, f15k: .55, fa50: .92, su25: .88, kf21: .88, f35a: .56, f4d: 2.35, su7: 1.4, f5a: .92, a5: .73, a37: .61 }, punch = o => EVEN[o.type] || 1;
 const late = w => clamp((w.t - 25) / 55, 0, 1);      // 長引くほど、輪は速く閉じ、1回の傷は重くなる
 const fxr = (w, what, more) => w.fx.push({ k: 'rush', what, ...more });
 

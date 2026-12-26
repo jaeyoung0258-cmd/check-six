@@ -129,7 +129,7 @@ function open(c) {
   S.list = plan(c); S.i = 0; S.t = -1; S.T = S.list[0].T0; S.heat = S.list.length; S.q = null; S.at = performance.now(); if (!S.x) S.x = $('clipCv').getContext('2d', { alpha: false }); S.x.globalAlpha = 1; S.x.fillStyle = '#071226'; S.x.fillRect(0, 0, W0, H0); plates(); fit(); document.body.classList.add('clip'); $('end').hidden = true; $('clipRun').hidden = false; $('clipBar').style.width = '0';
 }
 /* 録り始める */
-function roll() { const st = new MediaStream([...$('clipCv').captureStream(30).getVideoTracks(), ...tune()]), rec = S.rec = new MediaRecorder(st, { mimeType: typeOf(), videoBitsPerSecond: 7e6, audioBitsPerSecond: 128e3 }); S.bits = []; rec.ondataavailable = e => { if (e.data?.size && S.rec !== null || e.data?.size && S.end === rec) S.bits.push(e.data); }; rec.onerror = e => { console.error(e.error || e); quit(); text(FAIL); }; rec.start(500); S.at = performance.now(); }
+function roll() { const st = new MediaStream([...$('clipCv').captureStream(30).getVideoTracks(), ...tune()]), rec = S.rec = new MediaRecorder(st, { mimeType: typeOf(), videoBitsPerSecond: 7e6, audioBitsPerSecond: 128e3 }); S.bits = []; rec.ondataavailable = e => { if (e.data?.size) S.bits.push(e.data); }; rec.onerror = e => { console.error(e.error || e); quit(); text(FAIL); }; rec.start(); S.at = performance.now(); }
 function leave() {
   $('clipRun').hidden = true; document.body.classList.remove('clip'); leaveReview(); S.on = false; mode = 'end'; lag = 0; RELIVE.close(); if (S.back) { const b = S.back; S.back = null; swap(b.w, b.hour); sides().forEach(seat); RELIVE.close(); }
   fit(); post.cut(); for (const s of sides()) showPlane(s, planeOf(s), 0, true); moveCamera(0, true); $('end').hidden = false; text(NAME); mixSound();

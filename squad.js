@@ -53,7 +53,7 @@ const corners = (x, y, z, q, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.be
 function drawTeam(me, foe) {                   // 表的以外の機体。味方は青い三角と番号、相手は細い角かっこ
   const low = H - (touch ? H > W ? 230 : 40 : 60), used = [], glass = inside() && LOOK[me.type].pit.sight === 'hud'; { const p = spot(vis(foe).pos), z = clamp(wingOf(foe) * focal() / p.z * .75, 13, 130); if (p.on && foe.alive) used.push([clamp(p.x, 62, W - 62), p.y - z > 150 ? p.y - z - 28 : p.y + z + 32, 62, 46]); const T = titleBox(); if (T) used.push(T); }
   const free = (x, y, w, h) => { if (used.some(q => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < q[3] / 2 + h / 2)) return false; used.push([x, y, w, h]); return true; };      // 文字が重なる時は、近い機体の分だけ出す
-  const clear = (x, y, w) => glass || Math.abs(Math.abs(x - CX) - tapeX()) > 56 + w || y < CY - tapeH() - 26 || y > CY + tapeH() + (x < CX ? 80 : 50);      // 速さと高さの数字の上には書かない
+  const clear = (x, y, w) => x - w > 4 && x + w < W - 4 && !onPad(x - w, y - 8, x + w, y + 8) && !underPop(x, y) && (glass || Math.abs(Math.abs(x - CX) - tapeX()) > 56 + w || y < CY - tapeH() - 26 || y > CY + tapeH() + (x < CX ? 80 : 50));      // 速さと高さの数字、ボタン、撃墜の字の上には書かない
   for (const o of nearFirst(fight.all)) {
     if (o === me || o === foe || o.ward || !o.alive) continue; const v = vis(o), p = spot(v.pos), d = len(sub(o.pos, me.pos)), sos = !o.team && (o.net ? o.huntT > 0 : o.chaser && o.chaseT > 1), c = o.team ? RED : sos ? GOLD : SKY; if (!p.on || p.x < 12 || p.x > W - 12 || p.y < 50 || p.y > low) continue;
     const size = wingOf(o) * focal() / p.z, z = clamp(size * .66, 8, 90); if (size < 7) { g.fillStyle = 'rgba(24,34,44,.75)'; g.beginPath(); g.arc(p.x, p.y, 1.7, 0, 6.3); g.fill(); }

@@ -123,10 +123,11 @@ const edgeOf = (p, m, top, bottom) => { const a = Math.atan2(-p.vy, p.vx), k = M
 /* 端の矢印の文字が、速さ・高さの数字に重なる時は上か下へ逃がす(縦長の画面) */
 const offGauge = (x, y) => { const h = tapeH(); return Math.abs(Math.abs(x - CX) - tapeX()) < 92 && y > CY - h - 26 && y < CY + h + 76 ? CY + (y < CY + 10 ? -h - 34 : h + 84) : y; };
 /* 指で押すボタンの下に矢印や文字が隠れないように、重なったら一番近い空きへずらす。gauge は、速さと高さの数字も避ける */
-const PADS = ['order', 'duo', 'tip', 'swap', 'move', 'look', 'brake', 'fire', 'msl', 'flare', 'redo', 'top'], slimW = () => W < 520, tiny = () => W < 520 || H < 480; let padBox = [], padAt = -9, tagBox = [];      // tagBox: このコマで先に置いた文字。後から置く物が避ける
+const PADS = ['order', 'duo', 'tip', 'swap', 'move', 'look', 'chase', 'brake', 'fire', 'msl', 'flare', 'redo', 'top'], slimW = () => W < 520, tiny = () => W < 520 || H < 480; let padBox = [], padAt = -9, tagBox = [];      // tagBox: このコマで先に置いた文字。後から置く物が避ける
+const pads_ = () => { if (!touch || $('pad').hidden) return []; if (Math.abs(clock - padAt) > .2) { padAt = clock; padBox = PADS.map(k => PAGE.box($(k))).filter(r => r.width).map(r => [r.left, r.top, r.right, r.bottom]); } return padBox; }, onPad = (x0, y0, x1, y1) => pads_().some(b => x1 > b[0] - 2 && x0 < b[2] + 2 && y1 > b[1] - 2 && y0 < b[3] + 2);
 function keepOff(x, y, w, h, gauge) { const q = clearOf(x, y, w, h, gauge); if (gauge) tagBox.push([q[0] - w, q[1] - h, q[0] + w, q[1] + h]); return q; }
 function clearOf(x, y, w, h, gauge) {
-  if (!touch || $('pad').hidden) return [x, y]; if (Math.abs(clock - padAt) > .2) { padAt = clock; padBox = PADS.map(k => PAGE.box($(k))).filter(r => r.width).map(r => [r.left, r.top, r.right, r.bottom]); }
+  if (!touch || $('pad').hidden) return [x, y]; pads_();
   const R = tapeX(), th = tapeH(), box = [...padBox, ...(fight?.me.hp < 99.5 && tiny() ? [(([x, y]) => [x - 24, y - 20, x + 24, y + 34])(hurtSpot())] : []), ...(faceoff(fight) ? [[0, 0, SL + 158, tiny() ? 92 : 112]] : slimW() && fight?.rush ? [[W - 92, 46, W, 84]] : []), ...(feed.length && feedBox ? [feedBox] : []), ...(sayBox ? [sayBox] : []), ...(RUSH.S.box ? [RUSH.S.box] : []), ...(gauge ? tagBox : [])], B = gauge && !cam.pit ? [...box, [CX - R - 46, CY - th - 22, CX - R + 62, CY + th + 74], [CX + R - 62, CY - th - 22, CX + R + 46, CY + th + 24]] : box, on = (x, y) => B.some(b => x + w > b[0] - 3 && x - w < b[2] + 3 && y + h > b[1] - 3 && y - h < b[3] + 3); if (!on(x, y)) return [x, y];
   let best = null, top = 1e9; for (const b of B) for (const [a, c] of [[x, b[1] - h - 4], [x, b[3] + h + 4], [b[0] - w - 4, y], [b[2] + w + 4, y]]) { const d = Math.hypot(a - x, c - y); if (d < top && a > w && a < W - w && c > 76 + h && c < H - h - 6 && !on(a, c)) { top = d; best = [a, c]; } } if (best) return best;
   for (const b of B) for (const q of B) for (const a of [b[0] - w - 4, b[2] + w + 4]) for (const c of [q[1] - h - 4, q[3] + h + 4]) { const d = Math.hypot(a - x, c - y); if (d < top && a > w && a < W - w && c > 76 + h && c < H - h - 6 && !on(a, c)) { top = d; best = [a, c]; } } return best || [x, y];
@@ -143,11 +144,12 @@ function drawFoeTag(me, foe) {
     const size = wingOf(foe) * focal() / p.z, z = clamp(size * .75, 13, 130) + 46 * smooth(markT / .35), q = Math.min(12, z * .5);
     if (size < 7) { g.fillStyle = 'rgba(24,34,44,.75)'; g.beginPath(); g.arc(p.x, p.y, 1.9, 0, 6.3); g.fill(); }             // 遠くの機影は肉眼と同じく黒い点に見える
     if (size < 60 || (!fight.hot || many()) && !shadowOn()) for (const [w, k] of [[3.4, 'rgba(4,14,32,.36)'], [1.5, RED]]) { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { g.moveTo(p.x + a * z, p.y + b * (z - q)); g.lineTo(p.x + a * z, p.y + b * z); g.lineTo(p.x + a * (z - q), p.y + b * z); } g.stroke(); }
-    const up = p.y - z > 150, slim = slimW(), lx = clamp(p.x, 58, W - 58), sz = slim ? 15 : 17, tx_ = tapeX(); let t = up ? p.y - z - (slim ? 26 : 30) : p.y + z + 16; if (Math.abs(Math.abs(lx - CX) - tx_) < 108 && t + 8 - CY > -tapeH() - 34 && t + 8 - CY < tapeH() + (lx < CX ? 98 : 38)) t = CY - tapeH() - (slim ? 44 : 50);       // 目盛りに重なる時は上へ逃がす
+    const up = p.y - z > 150, slim = slimW(), sz = slim ? 15 : 17, tx_ = tapeX(), line = `${no}${fight.mixed && !foe.nick && !foe.ward ? `${foe.p.name}  ` : ''}${U.dist(d)}`; g.font = `700 ${sz * .8}px ${HUD}`; const hw = Math.max(46, g.measureText(line).width / 2 + 5); let lx = clamp(p.x, hw + 12, W - hw - 12), t = up ? p.y - z - (slim ? 26 : 30) : p.y + z + 16; if (Math.abs(Math.abs(lx - CX) - tx_) < 62 + hw && t + 8 - CY > -tapeH() - 34 && t + 8 - CY < tapeH() + (lx < CX ? 98 : 38)) t = CY - tapeH() - (slim ? 44 : 50);       // 目盛りに重なる時は上へ逃がす
     const col = onSurf(foe) && GROUND.S.col; if (col && lx + 54 > col[0] && lx - 54 < col[2] && t - 10 < col[3] && t + sz * 1.9 > col[1]) t = col[1] - sz - 13;      // 着弾点の印と重なる時は、その上に置く
-    if (sayBox && lx + 46 > sayBox[0] && lx - 46 < sayBox[2] && t - 10 < sayBox[3] && t + sz * 1.9 > sayBox[1]) t = sayBox[3] + 13;
-    if (underTitle(lx, t + 8)) return; foeTagBox = [lx - 50, t - 9, lx + 50, t + sz + 9]; const vc = fight.hot && d < 4000 ? -dot(sub(mul(foe.f, foe.V), mul(me.f, me.V)), mul(sub(foe.pos, me.pos), 1 / (d || 1))) * U.k() : 0;      // 近づく速さ
-    text(`${no}${fight.mixed && !foe.nick && !foe.ward ? `${foe.p.name}  ` : ''}${U.dist(d)}`, lx, t, sz, { b: 1 }); text(`${Math.abs(dh) < 75 ? '±0' : `${dh > 0 ? '+' : '−'}${U.alt(Math.abs(dh))}`}${Math.abs(vc) > 15 ? `  VC ${vc > 0 ? '+' : '−'}${Math.round(Math.abs(vc) / 10) * 10}` : ''}`, lx, t + sz, sz * .82, { c: low ? GOLD : INK });
+    if (sayBox && lx + hw > sayBox[0] && lx - hw < sayBox[2] && t - 10 < sayBox[3] && t + sz * 1.9 > sayBox[1]) t = sayBox[3] + 13;
+    if (onPad(lx - hw, t - 9, lx + hw, t + sz + 9)) { const q = clearOf(lx, t + sz / 2, hw + 2, sz / 2 + 9); if (Math.abs(q[0] - lx) < 140 && Math.abs(q[1] - t) < 120) { lx = q[0]; t = q[1] - sz / 2; } }      // 相手がボタンの下を通る時は、札だけを脇へ寄せる
+    if (underTitle(lx, t + 8) || underPop(lx, t + 8)) return; foeTagBox = [lx - hw - 4, t - 9, lx + hw + 4, t + sz + 9]; const vc = fight.hot && d < 4000 ? -dot(sub(mul(foe.f, foe.V), mul(me.f, me.V)), mul(sub(foe.pos, me.pos), 1 / (d || 1))) * U.k() : 0;      // 近づく速さ
+    text(line, lx, t, sz, { b: 1 }); text(`${Math.abs(dh) < 75 ? '±0' : `${dh > 0 ? '+' : '−'}${U.alt(Math.abs(dh))}`}${Math.abs(vc) > 15 ? `  VC ${vc > 0 ? '+' : '−'}${Math.round(Math.abs(vc) / 10) * 10}` : ''}`, lx, t + sz, sz * .82, { c: low ? GOLD : INK });
     const P = RUSH.S.ploy, called = P && P.o === foe; if (called) { g.globalAlpha = clamp((1.9 - P.t) / .3, 0, 1); text(MOVE[P.id].name, lx, up ? t - (foe.hp < 99 ? 27 : 17) : t + sz * 2 + 8, sz * .95, { f: KR, w: 700, c: '#ff9aa2' }); g.globalAlpha = 1; }      // 相手がいま始めた機動
     if (foe.hp < 99) { const by = up ? t - 13 : t + sz * 2 - 3; g.fillStyle = DIM; g.fillRect(lx - 23, by - 1, 46, 4.5); g.fillStyle = RED; g.fillRect(lx - 22, by, 44 * clamp(foe.hp / 100, 0, 1), 2.5); }
     return;
@@ -159,7 +161,7 @@ function drawFoeTag(me, foe) {
   if (fight.rush?.hunter?.o === foe) return;                 // 後ろに付いた相手の距離は、機体の下の知らせ(rush.js の tailed)が出す
   const z = slimW() ? 13 : 15, s = `${no}${clockOf(me, mul(sub(foe.pos, me.pos), 1 / d))}시  ${U.dist(d)}`; g.font = `600 ${z}px ${KR}`; const hw = Math.max(52, g.measureText(s).width / 2 + 5), ca = Math.cos(a), sa = Math.sin(a), k = Math.min((hw + 17) / Math.max(.001, Math.abs(ca)), 37 / Math.max(.001, Math.abs(sa))), away = ca < 0 ? px - 2 * hw - 30 < 0 ? 1 : -1 : px + 2 * hw + 30 > W ? -1 : 1, x0 = clamp(row ? px + away * (hw + 20) : px - ca * k, hw + 10, W - hw - 10); tagBox.push([px - 15, py - 15, px + 15, py + 15]);
   const [tx, ty] = row ? keepOff(x0, py - 1, hw, 15, true) : keepOff(x0, offGauge(x0, clamp(py - sa * k, 100, bottom)), hw, 20, true);
-  if (underTitle(tx, ty)) return;
+  if (underTitle(tx, ty) || underPop(tx, ty)) return;
   text(s, tx, ty - 7, z, { f: KR }); text(Math.abs(dh) < 75 ? '±0' : `${dh > 0 ? '+' : '−'}${U.alt(Math.abs(dh))}`, tx, ty + 9, z);
 }
 
@@ -197,10 +199,10 @@ function drawHud() {
     : ground ? ground : shadowOn() ? shadowSay() : !fight.hot ? ['스쳐 지나가면 사격 개시', INK] : danger ? [`${clockOf(me, mul(th.dir, -1))}시 방향에서 조준 중, 급선회!`, '#ffb3bb'] : fight.t < 9 && s.off < .5 && s.r < 1300 ? [HANDS.on() && prefs.auto ? '조준이 맞으면 저절로 쏩니다' : '조준점을 적기에 겹치고 쏘세요', INK] : arms;
   if (m && fight.rush) RUSH.retell(m);
   if (crawl > 0 && !touch) text('화면이 느리면 브라우저의 하드웨어 가속을 켜 보세요', W / 2, H - 104, 14, { f: KR, w: 600 });
-  const heard = tiny() && !D && (!m || !m[0] || m[1] === INK) && feed.length ? feed[feed.length - 1] : null, out = heard ? [heard.s, heard.c] : m;      // 狭い画面では、無線も同じ1行に出す。急ぎの知らせがある間は、そちらを優先する
-  if (out && out[0] && (alarm(out[1]) || !(RU.pops.some(p => p.big && p.t >= 0) || fight.run && RU.big))) { let z = tiny() ? heard ? 14.5 : 16 : 19; g.font = `700 ${z}px ${KR}`; let w = g.measureText(out[0]).width; const two = w > W - 20 - z * 1.7, left = flat_() && W >= 620 && me.hp < 99.5 ? hurtSpot()[0] + 26 : 0, edge_ = W - (H < 380 ? 66 : 12), room = edge_ - 28 - left;      // 横向きの電話では、傷の図の右へよける。入りきらなければ字を少し小さくする
+  const heard = tiny() && !D && (!m || !m[0] || m[1] === INK) && feed.length ? feed[feed.length - 1] : null, out = heard ? [heard.s, heard.c] : m, loud_ = RU.pops.some(p => p.big && p.t >= 0) || fight.run && RU.big, sole = out && loud_ && flat_() && W >= 560 && (heard || alarm(out[1])), line_y = !sole ? top_y : heard || !fight.run || fight.them.some(o => o.ace) ? H - 20 : 36;      // 狭い画面では、無線も同じ1行に出す。急ぎの知らせがある間は、そちらを優先する。大きな字が出ている間の無線は、字幕のように下の真ん中へ移す。急ぎの知らせは、空いていれば大きな字の上へ
+  if (out && out[0] && (sole || !heard && alarm(out[1]) || !loud_)) { let z = tiny() ? heard ? 14.5 : 16 : 19; g.font = `700 ${z}px ${KR}`; let w = g.measureText(out[0]).width; const two = w > W - 20 - z * 1.7, left = !sole && flat_() && W >= 620 && me.hp < 99.5 ? hurtSpot()[0] + 26 : 0, edge_ = W - (H < 380 ? 66 : 12), room = edge_ - 28 - left;      // 横向きの電話では、傷の図の右へよける。入りきらなければ字を少し小さくする
     if (left && !two && w > room) { z *= room / w; w = room; } const half = (two ? w * .56 : w) / 2 + 14, cx = left ? Math.min(Math.max(W / 2, left + half), edge_ - half) : W / 2;
-    lines2(out[0], cx, top_y, z, { c: out[1] }); sayBox = [cx - half, top_y - z, cx + half, top_y + z * (two ? 2.8 : 1)]; } else sayBox = null;      // 大きな字が出ている間は、急ぎの知らせだけを出す
+    lines2(out[0], cx, line_y, z, { c: out[1] }); sayBox = [cx - half, line_y - z, cx + half, line_y + z * (two ? 2.8 : 1)]; } else sayBox = null;      // 大きな字が出ている間は、急ぎの知らせだけを出す
   if (D?.wait) drillLines();
   drawMoves(me);
   if (fight.t < 8 && !fight.run?.no && !touch && H > 420 && !(hint.id && hint.since > .2 && !me.move && !D?.wait)) {            // 始めの数秒だけ、キーの案内を出す

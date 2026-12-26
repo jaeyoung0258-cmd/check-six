@@ -116,7 +116,7 @@ function drawPops() {
   const top = RU.pops.filter(p => p.big && p.t >= 0).pop(); for (const p of RU.pops) if (p === top) {
     const u = p.t, out = clamp((u - POP + .2) / .2, 0, 1), k = calm.matches ? 1 : 1 + .35 * (1 - smooth(u / .11)); g.globalAlpha = 1 - out; const q = big(p.s, CX, y, z * k, { w: (W - 34) * k, d: p.c || BLU }); if (u > .10) { const t = [p.n > 1 ? `×${p.n}` : '', p.v ? `+${p.v}` : ''].filter(Boolean).join('  '); text(t, CX, y + q * .5 + (slim ? 15 : 20), slim ? 19 : 26, { c: GOLD, b: 1 }); } g.globalAlpha = 1;
   }
-  y += z * .31 + (slim ? 38 : 50); for (const p of RU.pops) if (!p.big && p.t >= 0) { const u = p.t, a = clamp(Math.min(u / .08, (p.life - u) / .4), 0, 1), dx = calm.matches ? 0 : -(1 - smooth(u / .14)) * 24; g.globalAlpha = a; text(`${p.s} +${p.v}`, CX + dx, y, slim ? 13 : 15, { f: KR }); g.globalAlpha = 1; y += slim ? 18 : 21; }
+  if (!top && H < 360 && fight.run && RU.big) return; y += z * .31 + (slim ? 38 : 50); for (const p of RU.pops) if (!p.big && p.t >= 0) { const u = p.t, a = clamp(Math.min(u / .08, (p.life - u) / .4), 0, 1), dx = calm.matches ? 0 : -(1 - smooth(u / .14)) * 24; g.globalAlpha = a; text(`${p.s} +${p.v}`, CX + dx, y, slim ? 13 : 15, { f: KR }); g.globalAlpha = 1; y += slim ? 18 : 21; }
 }
 /* 左上:点、時代と組の進み、残っている機体。中央の上:エースの体力 */
 const bestOf = R => R.daily ? DAILY.LOG.d === R.daily ? DAILY.LOG.best : 0 : RUNLOG.best;
@@ -133,6 +133,8 @@ function drawRun() {
 const bigY = () => slimW() ? clamp(thumbY() - 116, 104, 164) : H < 480 ? 84 : Math.max(H * .21, 150);
 /* 大きな見出しが出ている間、相手の札を重ねない場所 [中心x, 中心y, 半幅, 高さ] */
 const titleBox = () => { if (!fight?.run || !RU.big || RU.big.t < .25) return null; const slim = slimW(), by = bigY(); return [W / 2, by + (slim ? 24 : 30), slim ? W / 2 : 330, slim ? 116 : 150]; }, underTitle = (x, y) => { const T = titleBox(); return !!T && Math.abs(x - T[0]) < T[2] + 40 && Math.abs(y - T[1]) < T[3] / 2 + 16; };
+/* 撃墜の大きな字と点の内訳が出ている所。相手の札はそこへ重ねない */
+const underPop = (x, y) => { const b = RU.pops.some(p => p.big && p.t >= 0), n = RU.pops.filter(p => !p.big && p.t >= 0).length; if (!b && !n) return false; const y0 = popY(); return Math.abs(x - CX) < 130 && y > y0 + (b ? -50 : 28) && y < y0 + (n ? (H < 480 ? 74 : 88) + n * 21 : 76); };
 const runTop = () => { const w = fight; return w.them.some(o => o.ace) && !w.cleared ? slimW() ? 32 : 30 : 0; };       // エースの体力の分だけ、下の知らせを下げる
 /* 出撃の見出し。隊形を見せている間だけ。年は機体の後ろの空に立っている(letters.js) */
 function openingWords(name, sub) {

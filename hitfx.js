@@ -54,8 +54,10 @@ function mark(x, y) {
   for (const [w2, c] of [[w + 2.6, 'rgba(4,16,52,.55)'], [w, col]]) for (const [i, j] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) line(x + i * r0 * .72, y + j * r0 * .72, x + i * (r0 + L) * .72, y + j * (r0 + L) * .72, w2, c); if (k > 1) { const R = r0 + L + 5 + u * 16; g.globalAlpha = a * .8; arcAt(x, y, R, 0, 6.3, 2, GOLD); } g.lineCap = 'butt'; g.globalAlpha = 1;
 }
 /* 壊れた所のひと言。相手の右脇に出す */
-function words() {
-  const q = S.word; if (!q) return; const v = vis(q.of); if (!v.pos) return; const p = spot(v.pos), on = p.on && p.x > 20 && p.x < W - 20 && p.y > 90 && p.y < H - 60, z = on ? clamp(wingOf(q.of) * focal() / p.z * .62, 16, 110) : 34, s = W < 520 ? 14 : 16, x0 = (on ? p.x : CX) + z + 12, wide = s * 5.2, left = x0 + wide > W - 10, x = left ? (on ? p.x : CX) - z - 12 : x0, y = (on ? p.y : CY - 30) - 4 * (1 - smooth(q.t / .3)); g.globalAlpha = clamp(q.t / .35, 0, 1); text(q.s, x, y, s, { a: left ? 'right' : 'left', f: KR, c: q.s.includes('화재') ? '#ffb27a' : '#ff8a96', h: .7 }); g.globalAlpha = 1;
+function words() {                            // 壊れた所の名前。相手の右に置き、目盛りやボタンや撃墜の字と重なる時は、左、上、下の順にずらす。どこも空いていなければ出さない
+  const q = S.word; if (!q) return; const v = vis(q.of); if (!v.pos) return; const p = spot(v.pos), on = p.on && p.x > 20 && p.x < W - 20 && p.y > 90 && p.y < H - 60, z = on ? clamp(wingOf(q.of) * focal() / p.z * .62, 16, 110) : 34, s = W < 520 ? 14 : 16, mid = on ? p.x : CX, y0 = on ? p.y : CY - 30, R = tapeX(), th = tapeH() + 26; g.font = `700 ${s}px ${KR}`; const wide = g.measureText(q.s).width + 2;
+  const busy = (a, y) => a < 8 || a + wide > W - 8 || y < 44 || prefs.hud && !cam.pit && Math.abs(y - CY) < th && [1, -1].some(k => a < CX + k * R + 64 && a + wide > CX + k * R - 64) || underPop(a + wide / 2, y) || sayBox && a < sayBox[2] && a + wide > sayBox[0] && y + 9 > sayBox[1] && y - 9 < sayBox[3] || onPad(a, y - 9, a + wide, y + 9), at = [[mid + z + 12, y0], [mid - z - 12 - wide, y0], [mid - wide / 2, y0 - z - 20], [mid - wide / 2, y0 + z + 20], [mid + z + 12, y0 + z + 20], [mid - z - 12 - wide, y0 + z + 20]].find(([a, y]) => !busy(a, y)); if (!at) return;
+  g.globalAlpha = clamp(q.t / .35, 0, 1); text(q.s, at[0], at[1] - 4 * (1 - smooth(q.t / .3)), s, { a: 'left', f: KR, c: q.s.includes('화재') ? '#ffb27a' : '#ff8a96', h: .7 }); g.globalAlpha = 1;
 }
 /* 風防に付いた煤。端ほど濃い */
 function veil() {
