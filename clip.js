@@ -8,7 +8,7 @@
    ================================================================== */
 const CLIP = (() => {
 const W0 = 1280, H0 = 720, HOME = 'jaeyoung0258-cmd.github.io/check-six', NAME = '격추 영상', FAIL = '만들지 못했습니다';
-const S = { on: false, busy: false, best: null, cand: null, made: null, back: null, list: [], i: 0, t: 0, T: 0, all: 0, heat: 0, stop: 0, at: 0, q: null, u: 0, x: null, L: null, rec: null, bits: [], file: null, url: '', a: null, dl: null, film: 0 };
+const S = { on: false, busy: false, best: null, cand: null, made: null, back: null, list: [], i: 0, t: 0, T: 0, all: 0, heat: 0, stop: 0, at: 0, q: null, u: 0, x: null, L: null, rec: null, bits: [], file: null, url: '', a: null, dl: null, late: 0, film: 0 };
 /* 送った先でそのまま再生できるのは H.264 の mp4。無い端末だけ、ほかの形にする */
 const TYPES = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,opus', 'video/mp4', 'video/webm;codecs=h264,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
 const typeOf = () => { if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) return ''; return TYPES.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch { return false; } }) || ''; };
@@ -43,7 +43,7 @@ function plan(c) {
 }
 const lay = L => { let at = 0; for (const s of L) { s.dur = (s.T1 - s.T0) / s.rate; s.at = at; at += s.dur; } S.all = at; return L; };
 /* 落ちていく途中でもう一度爆発する機体は、それを見届けてから題字へ移る */
-function stretch(q) { const late = Math.max(0, ...(craft[q.foe].wreck?.at || []).map(a => a[0]).filter(t => t < 3.7)), C = cutOf('card'), end = S.cand.k.now + clamp(late + .95, 3.1, 4.6); q.T1 = C.T0 = end; C.T1 = end + .85; lay(S.list); }
+function stretch(q) { const late = Math.max(0, ...(craft[q.foe].wreck?.at || []).map(a => a[0]).filter(t => t < 3.7)), C = cutOf('card'), end = S.cand.k.now + clamp(late + .95, 3.1, 4.6); S.late = late; q.T1 = C.T0 = end; C.T1 = end + .85; lay(S.list); }
 /* 隔たり d にある長さ size の物が、画面の高さの frac を占める画角 */
 const lens = (d, size, frac) => clamp(2 * Math.atan(size / (2 * Math.max(5, d) * frac)) / DEG, 5, 58), above = (p, h = 5) => { const y = Math.max(0, groundAt(p[0], p[2])) + h; return p[1] < y ? [p[0], y, p[2]] : p; }, blend = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 const eye = (p, f, up, fov, shake = 0) => { CX = W / 2; CY = H / 2; view.f = f; view.u = up; view.fov = fov; view.look = 0; view.shake = shake; cam.pit = cam.zoom = 0; aimCamera(p, f, up, fov, true); };
@@ -108,13 +108,13 @@ const one = (f, n, v, rate = 1, wait = 0) => { const c = S.a && sndClip(f, n); i
 function hear_(T0, T1, q) {
   const A = S.a; if (!A) return; const k = S.cand.k, t = ac.currentTime, slow = q.kind === 'hit', tail = q.kind === 'tail', firing = T1 <= k.now + .1 && fight.tape.shots.some(s => s.by === 'me' && s.t > T1 - .09 && s.t <= T1), once_ = (n, f) => { if (!A.did[n]) { A.did[n] = 1; f(); } }, ease = (r, v, d) => r?.g.gain.setTargetAtTime(v, t, d);
   if (firing && !A.gun) { const f = gunFile(AIRCRAFT[k.by.type].guns[0]), c = sndClip(f, 'loop'); if (c) { A.gun = sndRing(c, A.top, tail ? .8 : .45, 1, 0); A.gunF = f; } } if (A.gun) A.gun.s.playbackRate.setTargetAtTime(slow ? .55 : 1, t, .03); if (!firing && A.gun) { sndStop(A.gun, .02); one(A.gunF, 'tail', tail ? .7 : .4, slow ? .6 : 1); A.gun = null; }
-  if (k.m?.track && k.m.now > T0 && k.m.now <= T1) one('fx2', 'fox', .9); if (T1 >= k.now) once_('hit', () => { one('fx', 'boom1', .95, .8); one('fx', 'far1', .75, .85, .15); if (prefs.tune) one('m_st', 'kill1', .55); }); if (slow) once_('slow', () => { ease(A.eng, .16, .1); ease(A.mus, .14, .1); if (prefs.tune) one('m_st', 'slow', .5); }); if (q.kind === 'fall') once_('told', () => { ease(A.mus, .32, .3); if (prefs.talk) one('v_ctl', 'kill', 1, 1, .45); });
+  if (k.m?.track && k.m.now > T0 && k.m.now <= T1) one('fx2', 'fox', .9); if (T1 >= k.now) once_('hit', () => { one('fx', 'boom1', .95, .8); one('fx', 'far1', .75, .85, .15); if (prefs.tune) one('m_st', 'kill1', .55); }); if (S.late && T1 >= k.now + S.late) once_('late', () => { one('fx', 'boom2', .7, .85); one('fx', 'far1', .5, .9, .12); }); if (slow) once_('slow', () => { ease(A.eng, .16, .1); ease(A.mus, .14, .1); if (prefs.tune) one('m_st', 'slow', .5); }); if (q.kind === 'fall') once_('told', () => { ease(A.mus, .32, .3); if (prefs.talk) one('v_ctl', 'kill', 1, 1, .45); });
   if (q.kind === 'card') once_('card', () => { ease(A.eng, 0, .35); ease(A.wind, 0, .35); ease(A.mus, 0, .4); if (prefs.tune) one('m_st', 'title', .5); });
 }
 function mute() { const A = S.a; if (!A) return; S.a = null; for (const s of A.live) try { s.stop(ac.currentTime + .05); } catch {} if (A.gun) sndStop(A.gun); setTimeout(() => A.lim.disconnect(), 200); if (!prefs.loud) ac.suspend?.().catch(() => {}); }
 /* 要る音を先に取り寄せる。1.8 秒待っても来なければ、来た分だけで作る */
 async function fetchSounds(k) {
-  if (!ac) return; try { if (ac.state !== 'running') await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 400))]); } catch {} const E = sndLoops(k.by.type), G = gunFile(AIRCRAFT[k.by.type].guns[0]), need = [['fx', 'boom1'], ['fx', 'far1'], ['fx', 'wind'], ['fx2', 'fox'], [E.hi, 'hi'], [E.ab, 'ab'], [G, 'loop'], [G, 'tail'], ['v_ctl', 'kill'], ...(prefs.tune ? [['m_fight', 'x'], ['m_st', 'title'], ['m_st', 'kill1'], ['m_st', 'slow']] : [])].filter(([f, n]) => f && SNDTAB[f]?.[n]), files = [...new Set(need.map(q => q[0]))], t = performance.now();
+  if (!ac) return; try { if (ac.state !== 'running') await Promise.race([ac.resume(), new Promise(r => setTimeout(r, 400))]); } catch {} const E = sndLoops(k.by.type), G = gunFile(AIRCRAFT[k.by.type].guns[0]), need = [['fx', 'boom1'], ['fx', 'boom2'], ['fx', 'far1'], ['fx', 'wind'], ['fx2', 'fox'], [E.hi, 'hi'], [E.ab, 'ab'], [G, 'loop'], [G, 'tail'], ['v_ctl', 'kill'], ...(prefs.tune ? [['m_fight', 'x'], ['m_st', 'title'], ['m_st', 'kill1'], ['m_st', 'slow']] : [])].filter(([f, n]) => f && SNDTAB[f]?.[n]), files = [...new Set(need.map(q => q[0]))], t = performance.now();
   for (;;) { const was = prefs.loud; prefs.loud = true; try { sndPull(files, true); } finally { prefs.loud = was; } for (const [f, n] of need) sndClip(f, n); if (need.every(([f, n]) => sndHas(f, n)) || performance.now() - t > 1800) return; await new Promise(r => setTimeout(r, 60)); }
 }
 
