@@ -41,7 +41,7 @@ function heat(o, from, front) {
 function seek(w, o, t, dt) {
   const A = o.msl; if (!A) return; if (A.of !== t) { if (A.of) A.lock = 0; A.of = t; } A.rest = Math.max(0, A.rest - dt); const K = A.K, P = sub(t.pos, o.pos), r = len(P), dir = mul(P, 1 / r), off = between(o.nose, dir);
   A.r = r; A.off = off; A.sig = heat(t, mul(dir, -1), K.front); A.reach = K.range * Math.sqrt(A.sig);
-  const see = t.alive && o.alive && A.n > 0 && r < A.reach && off < (A.lock >= 1 ? K.gim * .9 : K.cone) * DEG && !groundBetween(o.pos, t.pos);
+  const see = t.alive && o.alive && A.n > 0 && !(w.quiet > w.t) && r < A.reach && off < (A.lock >= 1 ? K.gim * .9 : K.cone) * DEG && !groundBetween(o.pos, t.pos);
   A.why = !t.alive || !A.n ? '' : r >= A.reach ? (K.front ? 'far' : 'aspect') : off >= K.cone * DEG ? 'off' : '';
   if (see) A.lock = Math.min(1, A.lock + dt / K.lock); else A.lock = A.lock >= 1 ? 0 : Math.max(0, A.lock - dt * 3);
   if (see) for (const f of w.flares) if (f.by === t && f.t < .9 && !(f.seen || (f.seen = {}))[o.slot]) { f.seen[o.slot] = 1; if (apart(o.pos, t.pos, f.pos) < K.fov * .6 * DEG && w.rnd() < K.fool * .5) { A.lock = 0; A.rest = Math.max(A.rest, .3); } }      // 発射前でもフレアに気を取られる
@@ -104,8 +104,8 @@ function rocketry(w, dt) {
     if (c.flare) popFlare(w, o); if (c.msl && o.msl && o.msl.on && w.hot && o.alive && !o.stall && !(o.msl.rest > 0)) fox(w, o, t);
   }
   for (let i = w.flares.length - 1; i >= 0; i--) { const f = w.flares[i], V = len(f.v); f.t += dt; f.v = add(mul(f.v, 1 - Math.min(.5, .0115 * V * dt)), [0, -G0 * dt, 0]); f.pos = mad(f.pos, f.v, dt); if (f.t > f.life || f.pos[1] < groundAt(f.pos[0], f.pos[2])) w.flares.splice(i, 1); }
-  const dt0 = dt; for (let i = w.missiles.length - 1; i >= 0; i--) {
-    const m = w.missiles[i], K = m.K, t = m.tgt, was = m.pos, dt = w.fk && m.by.team ? dt0 * w.fk : dt0; let want = null; if (m.pup && JUKE.whip(w, m, dt0)) continue;
+  for (let i = w.missiles.length - 1; i >= 0; i--) {
+    const m = w.missiles[i], K = m.K, t = m.tgt, was = m.pos; let want = null;
     if (t) {
       const isPlane = !!t.p, tv = isPlane ? mul(t.f, t.V) : t.v, P = sub(t.pos, m.pos), r = len(P), off = between(norm(m.v), mul(P, 1 / r));
       if (m.t > .35) {

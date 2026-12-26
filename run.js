@@ -63,7 +63,7 @@ function outfit(o, R) {
 }
 /* 攻めと守りの倍率。撃った側・撃たれた側の位置で決まる札はここで見る */
 const noseTo = (a, b) => between(a.nose, norm(sub(b.pos, a.pos)));
-function sting(R, me) { const ap = 1.3 ** has(R, 'ap'); return t => ap * (t.lull ? 1.8 : 1) * (t.thick || 1) * (has(R, 'deep') && me.V - t.V > 28 ? 1 + .4 * has(R, 'deep') : 1) * (has(R, 'tail') && me.tailT > 3 ? 1 + .35 * has(R, 'tail') : 1) * (has(R, 'fury') && t.turned > 0 ? 1 + .6 * has(R, 'fury') : 1) * (has(R, 'hawk') && me.pos[1] - t.pos[1] > 400 ? 1.5 : 1) * (has(R, 'head') && noseTo(t, me) < .6 ? 2 : 1) * (has(R, 'stab') && noseTo(t, me) > 2.6 ? 1.4 : 1); }
+function sting(R, me) { const ap = 1.3 ** has(R, 'ap'); return t => ap * (t.lull ? 1.8 : 1) * (has(R, 'deep') && me.V - t.V > 28 ? 1 + .4 * has(R, 'deep') : 1) * (has(R, 'tail') && me.tailT > 3 ? 1 + .35 * has(R, 'tail') : 1) * (has(R, 'fury') && t.turned > 0 ? 1 + .6 * has(R, 'fury') : 1) * (has(R, 'hawk') && me.pos[1] - t.pos[1] > 400 ? 1.5 : 1) * (has(R, 'head') && noseTo(t, me) < .6 ? 2 : 1) * (has(R, 'stab') && noseTo(t, me) > 2.6 ? 1.4 : 1); }
 function shield(R, me) { return (by, msl) => (msl ? .52 * .75 ** has(R, 'armor') : 1) * (has(R, 'head') && by && noseTo(me, by) < .6 ? .5 : 1); }      // ミサイル1発では落ちず、大きく傷んで残る
 
 const KEEP = ['pos', 'f', 'u', 'cu', 'nose', 'V', 'M', 'n', 'w', 'aoa', 'Vs', 'nAv', 'nSus', 'ground', 'thr', 'brk', 'strain', 'hp', 'took', 'flares', 'kills', 'fired', 'hits', 'mist'];
@@ -84,12 +84,11 @@ function nextWave(R, prev, at) {
   briefPilot(w); arrive(w, S, prev ? 1 : 1.45); w.hot = true; w.pass = 0; w.foe = w.wards[0] || w.them[0]; w.rt.hp = me.hp; return w;
 }
 /* 기습. 時代の最初の組は、まだこちらに気付かず、目の前をまっすぐ飛んでいる。撃たれるか、近付きすぎるか、時間が経つと気付いて散る
-   회피の仕組み(w.rush)がある時だけ。画面の側が JUKE.on の後に呼ぶ。[距離 m, 低さ m, 自分に対する速さ] */
+   w.rush がある時だけ。画面の側が JUKE.on の後に呼ぶ。[距離 m, 低さ m, 自分に対する速さ] */
 const HUSH = [[430, 9, .85], [520, 11, .85], [880, 22, .86], [1100, 26, .86], [1200, 28, .86]];
 function ambush(w) {
-  const R = w.run, X = w.rush, me = w.me; if (R && X) for (const o of w.them) o.lid = Math.min(w.alt, 1150); if (!R || !X || R.wave || w.spec.raid || w.spec.ace) return false; const L = w.them.filter(o => o !== X.fan); if (!L.length) return false;
+  const R = w.run, X = w.rush, me = w.me; if (R && X) for (const o of w.them) o.lid = Math.min(w.alt, 1150); if (!R || !X || R.wave || w.spec.raid || w.spec.ace) return false; const L = w.them.slice(); if (!L.length) return false;
   const [d, y, v] = HUSH[Math.min(R.era, HUSH.length - 1)], f = horiz(me.f), r = cross(f, UP); L.forEach((o, i) => { const k = Math.ceil(i / 2); o.pos = add(me.pos, add(mul(f, d + k * 36), add(mul(r, (i % 2 ? -1 : 1) * k * 44), [0, k * 5 - y, 0]))); o.f = o.nose = f; o.u = o.cu = UP; o.V = Math.max(me.V * v, o.Vs * 1.4); o.lull = o.V; o.trace = []; });
-  if (X.fan) { const o = X.fan; o.pos = add(me.pos, add(mul(f, -1750), add(mul(r, 640), [0, 40, 0]))); o.f = o.nose = f; o.u = o.cu = UP; o.lull = o.V = me.V; }      // 後ろに置いた1機も、それまでは離れて付いてくる
   w.foe = L[0]; w.rt.hush = { end: 13 }; X.next = 99; w.come = { ...w.come, how: 'hush' }; return true;
 }
 /* 気付いていない相手の操縦(stepFight から)。同じ速さで、わずかに揺れながらまっすぐ飛ぶ */

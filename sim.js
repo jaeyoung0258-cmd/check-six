@@ -158,11 +158,13 @@ function guide(o, t, s, c, k, ix, iy, m, dt) {
   let D = D0; const M = missOf(o, t); if (M) D = norm(add(D, mul(M, .9))); const room = o.pos[1] - o.ground, floor = clamp((t.pos[1] - t.ground) * .7, 45, 240) + Math.max(0, -o.f[1]) * o.V * (low ? 1 : 2); if (room < floor * 2) { const lo = lerp(.16, -.5, clamp((room - floor * .6) / (floor * 1.4), 0, 1)); if (D[1] < lo) D = norm([D[0], lo, D[2]]); }
   // 遅くなり過ぎたら、機首を下げて速さを取り戻しながら回る。余っていれば、上へ逃がしながら回る
   if (el > .35 || s.r > 900) { const q = o.V / o.best.vs, y = q < .95 ? -Math.min(.42, (.95 - q) * 2.2) * clamp((room - 260) / 400, 0, 1) : q > 1.12 && o.pos[1] - t.pos[1] < 200 ? Math.min(.30, (q - 1.12) * .9) : 0; if (y) D = norm([D[0], Math.min(D[1], y < 0 ? .06 : 9) + y, D[2]]); }
-  const top = idle || k.help >= 1 ? 1 + Math.max(.6, (thrifty(o) - 1) * k.help * (o.lift || 1)) : Math.max(1.6, 1 + Math.pow(m, 1.15) * (o.nAv - 1)), L = toward(o, D, top, s.r < 1500 && el < .6 ? losRate(o, t, s) : null); c.L = c.L ? add(mul(c.L, 1 - G.w), mul(L, G.w)) : L; c.still = 0; if (G.w > .5) c.top = null;
+  const top = idle || k.help >= 1 ? 1 + Math.max(.6, ((o.bold ? reach(o) : thrifty(o)) - 1) * k.help * (o.lift || 1)) : Math.max(1.6, 1 + Math.pow(m, 1.15) * (o.nAv - 1)), L = toward(o, D, top, s.r < 1500 && el < .6 ? losRate(o, t, s) : null); c.L = c.L ? add(mul(c.L, 1 - G.w), mul(L, G.w)) : L; c.still = 0; if (G.w > .5) c.top = null;
   if (k.thr !== undefined) { if (o.V < o.Vs * 1.5 && D[1] > 0 && c.L) c.L = mul(c.L, clamp(o.V / (o.Vs * 1.6), .5, 1)); }      // 推力を自分で決めている時は、口を出さない
   else if (o.V < Math.max(o.Vs * 1.5, o.best.vs * .58)) { c.thr = 1; c.brake = 0; if (D[1] > 0 && c.L) c.L = mul(c.L, clamp(o.V / (o.Vs * 1.6), .5, 1)); }      // 遅すぎる時は、追うより速さを取り戻す
   else if (s.tail > 1.8 && s.off < 1 && s.r < 950) { const dv = s.vc - clamp((s.r - 170) * .12, -8, 75); if (dv > 5) c.thr = Math.min(c.thr, clamp(.6 - dv / 26, .05, 1)); if (dv > 17) c.brake = 1; }      // 後ろに付いたら、追い越さない速さに合わせる
 }
+/* 人どうしの戦いで 따라가기 が使う G(o.bold)。いちばん良く回り続けられる速さか、いちばん急に回れる速さの、どちらか遅い方を超えていれば、余った速さを使って急に回る。速い機体ほど損をしないように */
+const reach = o => { const v = Math.min(o.best.vs, o.best.vc); return lerp(o.nSus * 1.02, o.nAv, smooth((o.V - v * .95) / (v * .22))); };
 /* 自動の引き金。撃てば当たる相手がいる間だけ引く */
 function autoGun(w) {
   const me = w.me, K = me.p.sight; if (!me.alive || !me.ammo || !w.hot || w.over || w.cleared) return false; if (w.net && !w.net.duo) return DUEL.auto(w); for (const L of [w.them, w.wards]) for (const o of L) if (o.alive && o.team) { const r = len(sub(o.pos, me.pos)); if (r > K.v * 1.0 || r > 900) continue; const s = aimAt(me, o, 0); if (s.off < .7 && s.err < (K.gate || 1.3) * 1.15 / s.r + .004) { me.trig = w.t + .16; break; } }
@@ -293,15 +295,15 @@ function wound(w, o, by, R, zone) {
 }
 const gone = o => o.hp <= 0;
 
-function moveShots(w, dt0) {
+function moveShots(w, dt) {
   for (let i = w.shots.length - 1; i >= 0; i--) {
-    const b = w.shots[i], dt = w.fk && b.by.team ? dt0 * w.fk : dt0, was = b.pos, sp = len(b.v), k = b.R.k * density(was[1]) / 1.225 * sp * dt;
+    const b = w.shots[i], was = b.pos, sp = len(b.v), k = b.R.k * density(was[1]) / 1.225 * sp * dt;
     b.v = [b.v[0] * (1 - k), b.v[1] * (1 - k) - G0 * dt, b.v[2] * (1 - k)]; b.pos = mad(was, b.v, dt); b.age += dt;
     let end = b.age > 2.6 || sp < 240;
     for (const t of w.prey[b.by.team]) {
       if (end || gone(t) || b.by.net || t.safe > w.t && (t.sure || b.id % 4)) continue; const d = sub(b.pos, t.pos), R = t.p.len;
       if (dot(d, d) < R * R + 400) {                                                                      // 相手から見た動きで判定する
-        const move = mul(t.f, t.V * (t.tk ? dt0 * t.tk : dt0)), x = t.nose, z = cross(x, t.u), y = cross(z, x), loc = q => [dot(q, x), dot(q, y), dot(q, z)], hit = strike(t.p, loc(sub(was, sub(t.pos, move))), loc(d));
+        const move = mul(t.f, t.V * (t.tk ? dt * t.tk : dt)), x = t.nose, z = cross(x, t.u), y = cross(z, x), loc = q => [dot(q, x), dot(q, y), dot(q, z)], hit = strike(t.p, loc(sub(was, sub(t.pos, move))), loc(d));
         if (hit) { const hp = t.hp; end = true; b.by.hits++; b.pos = mad(t.pos, d, 1); (t.ward ? dent : wound)(w, t, b.by, b.R, hit[1]); b.run.hits++; b.run.dmg += hp - t.hp; w.hitLog.push({ t: w.t, by: b.by.tag, zone: hit[1], who: b.by, on: t }); w.tape.bangs.push({ t: w.now, p: add(was, mul(sub(b.pos, was), hit[0])), on: t.slot, he: b.R.he }); w.fx.push({ k: 'hit', pos: add(was, mul(sub(b.pos, was), hit[0])), on: t, by: b.by, he: b.R.he, zone: hit[1], at: mad(loc(sub(was, sub(t.pos, move))), sub(loc(d), loc(sub(was, sub(t.pos, move)))), hit[0]) }); }
       }
     }
@@ -335,17 +337,17 @@ function newFight(q) {
   for (const o of w.all) arm(o, q.arms); me.assist = q.assist === false ? 0 : 1; for (const o of w.them) o.soft = q.skill === 'vet' ? 1 : 1.15; briefPilot(w); if (q.duty) fallIn(w, q); return w;
 }
 
-const paceOf = (o, dt) => o.tk ? dt * o.tk : dt;      // 집중の間、相手の時間だけを遅くする(juke.js)
+const paceOf = (o, dt) => o.tk ? dt * o.tk : dt;      // 함께 출격で、相手の端末の時計が遅れている間、その人が飛ばす敵を同じだけ遅くする(duo.js)
 const HOLD_ON = { fire: false };              // 任務で守る機体・止める機体は、戦わずに飛び続ける
 function stepFight(w, c, dt) {
   if (w.net) w.net.on.step(w, dt);                // ほかの人の機体を今の時刻へ進め、自分の輪を見る(versus.js)
   if (w.team) command_(w, dt);                  // 誰が誰を狙うか、誰が追われているか
-  if (w.rush) JUKE.step(w, dt);                 // 회피と반격(juke.js)
+  if (w.rush) JUKE.step(w, dt);                 // 追う、追われる(juke.js と hunt.js)
   const { me, foe, all } = w;
   for (const o of all) { o.trace.push({ pos: o.pos, f: o.f, u: o.u, n: o.n, nose: o.nose, V: o.V }); if (o.trace.length > 480) o.trace.splice(0, 390); }
   const idle = o => ({ L: mad(UP, o.f, -o.f[1]), fire: false, thr: .7 });
   for (const o of all) o.cmd = o.net ? DUEL.cmd(w, o) : o.ward ? HOLD_ON : o === me ? w.over && me.alive && !c.free ? idle(me) : c : !o.alive || w.over || !me.alive && !w.team ? idle(o) : o.lull ? lulled(w, o) : w.rush && JUKE.mind(w, o, paceOf(o, dt)) || (w.team ? wingPilot(o, w, paceOf(o, dt)) : foePilot(o, me, w, paceOf(o, dt)));
-  for (const o of all) { if (o.alive) o.flung ? DUEL.flung(o, w, dt) : o.net && !o.pup ? DUEL.drive(o, w, dt) : o.ward ? ferry(o, w, paceOf(o, dt)) : (o.pup || o.juke) && JUKE.move(o, w, dt) || fly(o, o.cmd, paceOf(o, dt), w.rnd); else if (!o.crashed) tumble(o, dt); }
+  for (const o of all) { if (o.alive) o.flung ? DUEL.flung(o, w, dt) : o.net && !o.pup ? DUEL.drive(o, w, dt) : o.ward ? ferry(o, w, paceOf(o, dt)) : o.pup && JUKE.move(o, w, dt) || fly(o, o.cmd, paceOf(o, dt), w.rnd); else if (!o.crashed) tumble(o, dt); }
   const gap = w.team ? gapOf(w) : len(sub(me.pos, foe.pos));
   if (!w.hot && w.duty?.kind !== 'shadow') { if (gap > w.gap + .5 || w.t > 12) { w.hot = true; w.pass = w.t; } w.gap = gap; }
   if (!w.over && (!w.net || w.net.duo)) for (const a of w.us) for (const b of w.them) if (a.alive && b.alive && !b.pup && !a.net && !b.net && len(sub(a.pos, b.pos)) < (a.p.b + b.p.b) * .30) { if (w.run && ram(w, a, b)) continue; a.hp = b.hp = 0; a.why = b.why = 'crash'; a.hitBy = { by: b, how: 'crash', t: w.t }; b.hitBy = { by: a, how: 'crash', t: w.t }; w.fx.push({ k: 'boom', pos: b.pos }); }

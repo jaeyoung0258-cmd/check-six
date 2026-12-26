@@ -36,7 +36,7 @@ const read = () => !hand() || !fight || fight.over || shadowOn() ? null : { thr:
   const C = document.createElement('button'); C.id = 'chase'; C.innerHTML = '따라가기'; $('pad').insertBefore(C, $('msl')); PADS.push('chase'); C.addEventListener('pointerdown', e => { grab(C, e); grip_(true, e); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) C.addEventListener(t, e => grip_(false, e));
 }
 /* 押した時と離した時。短く押したら、付けたまま(もう一度押すと外れる) */
-const mayChase = () => mode === 'fight' && !!fight && !fight.over && !fight.drill && !faceoff(fight) && !shadowOn();
+const mayChase = () => mode === 'fight' && !!fight && !fight.over && !fight.drill && !lost() && !shadowOn(), lost = () => fight?.net?.lost > fight.now;      // lost: 人が相手の時、振り切られてしばらく追えない
 function grip_(on, e) {
   if (on) { if (!mayChase()) return; if (!fight.foe.alive && fight.team) { fight.gone = 9; aimNext(fight); } if (!fight.foe.alive) return; S.was2 = S.chase === 2; S.at = when(e); if (!S.chase) shot(1500, .05, .35); return follow(1); } if (!S.at) return; const quick = when(e) - S.at < 280; S.at = 0; follow(quick && !S.was2 ? 2 : 0);
 }
@@ -71,7 +71,7 @@ function frame(dt) {
   put('p', Math.round(p * 200), v => $('thr').style.setProperty('--p', v / 200)); put('w', auto ? 'AUTO' : word(p), v => { $('thr').lastChild.textContent = v; $('thr').setAttribute('aria-valuetext', v); }); if ((S.heedT = (S.heedT || 0) - dt) <= 0) { S.heedT = .3; const c = heed(me, fight.foe); S.cue = c && c === S.cue0 ? c : ''; S.cue0 = c; } put('z', `${auto ? 'auto ' : ''}${S.cue ? S.cue + ' ' : ''}${zoneOf(p)}`, v => { const e = $('thr'), h = e.classList.contains('hit'); e.className = `${v}${flame() ? '' : ' noab'}${me.p.brake ? '' : ' nobrk'}${h ? ' hit' : ''}`; });
   put('n', me.ammo, v => { $('left').textContent = v || '탄 없음'; $('fire').classList.toggle('out', !v); }); ring('fire', me.ammo / me.p.ammo); put('f', me.firing ? 1 : 0, v => $('fire').classList.toggle('live', !!v)); put('s', S.shoot && S.shoot > clock - .12 ? 1 : 0, v => $('fire').classList.toggle('shoot', !!v));
   put('move', me.alive && me.move ? me.move.id : '', v => { const b = $('move'); b.classList.toggle('run', !!v); b.innerHTML = v ? `<small>${MOVE[v].short}</small>기동` : '기동'; if (!$('moves').hidden) fillMoves(); });      // 機動の間は、ボタンが灯って名前が出る
-  put('bare', A ? 0 : 1, v => $('pad').classList.toggle('bare', !!v)); if (A) { ring('msl', A.on ? 1 : A.n ? A.lock : 0); put('mk', A.K.name, v => { $('mslName').textContent = v; }); }
+  put('lost', lost() ? 1 : 0, v => $('chase').classList.toggle('out', !!v)); put('bare', A ? 0 : 1, v => $('pad').classList.toggle('bare', !!v)); if (A) { ring('msl', A.on ? 1 : A.n ? A.lock : 0); put('mk', A.K.name, v => { $('mslName').textContent = v; }); }
 }
 /* 照準が合っている間、hud.js が呼ぶ */
 const cueShoot = () => { S.shoot = clock; };

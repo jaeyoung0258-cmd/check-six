@@ -61,7 +61,7 @@ function flyMove(o, t, m, w, dt) {
     }
     case 'scissors': {
       if (!on || m.t > 16 || (s.off < .75 && m.t > 1.2) || o.V < o.Vs * 1.12) return null;
-      const now = dot(s.dir, r); if (m.s > 1 && Math.sign(now) !== m.side && Math.abs(now) > .12 || w && w.rush && w.rush.hunt && m.s > 1.75) { m.side = Math.sign(now) !== m.side && Math.abs(now) > .12 ? Math.sign(now) : -m.side; m.s = 0; m.n = (m.n || 0) + 1; if (m.n > 6) return null; }
+      const now = dot(s.dir, r); if (m.s > 1 && Math.sign(now) !== m.side && Math.abs(now) > .12 || w && w.rush && m.s > 1.75) { m.side = Math.sign(now) !== m.side && Math.abs(now) > .12 ? Math.sign(now) : -m.side; m.s = 0; m.n = (m.n || 0) + 1; if (m.n > 6) return null; }
       const keep = o.V < o.Vs * 1.42; return { L: bend(o, add(mul(r, m.side), [0, clamp(.16 - f[1] * 1.4, -.5, .5), 0]), o.nAv * .94), thr: keep ? 1 : .08, brake: keep ? 0 : 1 };
     }
     case 'spiral': {

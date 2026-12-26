@@ -21,7 +21,7 @@ function build(R, M, prev, at, who) {
   const N = w.net = { duo: true, on: DUO, pal: q.id, M, key: `${M.i}/${R.no}`, mine: who.seat, mate: m, bots: [...w.them, ...w.wards], give: {}, took: {}, out: { m: [], x: [], l: 0, lT: 0 }, sent: 0, seen: {}, gifts: [], thanks: [], heard: 0, passed: false, cry: 0, rate: 1, still: 0, apart: !met || !!prev && len(sub(m.pos, w.me.pos)) > 900 };
   puppet(m, q.id); m.nick = q.name; m.paint = q.paint; m.ref.pos = m.pos; N.bots.forEach((o, i) => { o.bot = i; o.ep = 0; const seat = o.ward ? 0 : (i + R.no + R.era) % 2; o.keeper = seat; if (seat !== who.seat) puppet(o, q.id); else o.tgt = w.me; }); if (w.foe.net) w.foe = N.bots.find(o => !o.net) || w.foe; return w;
 }
-function puppet(o, id) { o.net = id; o.ref = DUEL.snap(o); o.off = [0, 0, 0]; o.woke = !o.lull; for (const G of o.guns) G.ammo = 1e7; o.ammo = 1e7; o.pup = null; o.juke = null; o.move = null; if (o.p0) { o.p = o.p0; o.p0 = null; } }
+function puppet(o, id) { o.net = id; o.ref = DUEL.snap(o); o.off = [0, 0, 0]; o.woke = !o.lull; for (const G of o.guns) G.ammo = 1e7; o.ammo = 1e7; o.pup = null; o.move = null; if (o.p0) { o.p = o.p0; o.p0 = null; } }
 /* 置き場所を書き出す / そのとおりに置く。first: 時代の始まりで、ふたりの機体も置く */
 function layout(w, first) {
   const N = w.net, m = N.mate, me = w.me; if (N.apart && !first) { const f = horiz(me.f), r = cross(f, UP); m.pos = add(me.pos, add(mul(r, 130), add(mul(f, -50), [0, 6, 0]))); m.f = m.nose = me.f; m.u = m.cu = me.u; m.V = me.V; m.ref = DUEL.snap(m); m.off = [0, 0, 0]; }      // 離れすぎた時は、組の始まりに横へ集める
@@ -66,7 +66,7 @@ function suffer(w, i, D) {
 }
 
 /* ---------- 送る・受ける ---------- */
-const bitsOf = o => (o.firing ? 1 : 0) | (o.stall ? 2 : 0) | (o.fire ? 4 : 0) | (o.pup || o.juke ? 8 : 0) | (o.alive ? 16 : 0) | (o.lull ? 32 : 0);
+const bitsOf = o => (o.firing ? 1 : 0) | (o.stall ? 2 : 0) | (o.fire ? 4 : 0) | (o.pup ? 8 : 0) | (o.alive ? 16 : 0) | (o.lull ? 32 : 0);
 /* 敵1機分。[番号, 位置3, 向き3, 上3, 速さ, G, ロール, 推力, 印, 体力, 部位4, 時間の速さ, 持ち主の番号] */
 const botState = o => [o.bot, ...vec(o.pos, r1), ...vec(o.f, r3), ...vec(o.u, r2), r1(o.V), r1(o.n), r2(o.w), r1(o.thr), bitsOf(o), r1(Math.max(0, o.hp)), ...['engine', 'wingL', 'wingR', 'tail'].map(k => Math.round(o.fit[k] * 100)), r2(o.tk || 1), o.ep || 0];
 function botPose(q) { return q.length > 21 && q.every(isFinite) ? { pos: q.slice(1, 4), f: norm(q.slice(4, 7)), u: flat(q.slice(7, 10), norm(q.slice(4, 7))), V: clamp(q[10], 10, 900), n: clamp(q[11], -5, 12), w: clamp(q[12], -20, 20), acc: 0, aoa: .03, thr: q[13], brk: 0, bits: q[14], hp: q[15], tk: clamp(q[20], .02, 2) } : null; }

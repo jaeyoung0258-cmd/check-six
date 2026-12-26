@@ -1,6 +1,6 @@
 'use strict';
 /* ==================================================================
-   追う側が主役の決まり(연속 출격)。画面には依存しない。w.rush.hunt がある時だけ、juke.js から呼ばれる
+   追う側が主役の決まり(연속 출격)。画面には依存しない。juke.js から呼ばれる。刺客を選んで送るのは連続出撃だけ(w.rush.dir)で、人どうしの戦いでは、後ろに付いた人を同じ記録(X.hunter)に載せる(versus.js の stalked)
    獲物  自分が機首を向けている相手は、向かってこずに逃げる。2〜3秒ごとに次の手を選び、近くまで付かれると、名前のある機動で前へ押し出そうとする
    刺客  後ろを取りに来るのは、一度に1機だけ。見えない所を回って後ろ 1km に付き、そこからは自分と同じ飛行モデルで追ってくる。だから、機動と速さで本当に振り切れる
          fast 速いまま突っ込んでくる(1回撃って、前へ抜ける)  stick 速さを合わせて居座る(振り切るまで何度でも撃つ)
@@ -53,7 +53,7 @@ function watch(w, H, dt) {
 }
 /* 追われている時に選んだ機動が、その形の定石なら、粘りが早くなくなり、前へ出た相手は面食らう(moves.js の startMove から) */
 const BOOK = { fast: 'barrel', slow: 'spiral', near: 'scissors', far: 'break' };
-function answer(w, id) { const X = w.rush, H = X && X.hunter; if (!X || !X.hunt || !H || H.book || BOOK[H.shape] !== id) return; H.book = id; JUKE.feat(w, 'book'); tell(w, 'book', { id, o: H.o }); }
+function answer(w, id) { const X = w.rush, H = X && X.hunter; if (!X || !H || H.book || BOOK[H.shape] !== id) return; H.book = id; JUKE.feat(w, 'book'); tell(w, 'book', { id, o: H.o }); }
 /* 今の追われ方。fast 速さに任せて詰めてくる  slow 自分が遅い  near すぐ後ろにいる  far 離れて狙っている */
 function shapeOf(me, r, vc, was) { const k = wide(me); return vc > (was === 'fast' ? 26 : 34) * k && r > 150 ? 'fast' : me.V < me.best.vs * (was === 'slow' ? .84 : .78) ? 'slow' : r < (was === 'near' ? 440 : 385) * k ? 'near' : 'far'; }
 /* 勢い余って、脇を抜けて前へ出る */

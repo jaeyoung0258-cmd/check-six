@@ -125,8 +125,7 @@ const wideFov = v => { const a = W / H; return a > 1 ? v : clamp(2 * Math.atan(M
 /* 射程に入った相手を狙う時だけ、目を凝らすように画角を絞る(実寸の機体は 500m 先で豆粒ほどになるため)。相手が画面から外れない範囲まで */
 function zoomTo(me, foe, base) {
   const s = aimAt(me, foe, 0), on = prefs.zoom && RUSH.still < .1 && foe.alive && fight.hot && s.r < 1200 && s.off < (cam.zoom ? .32 : .22) && !keys().look && view.look < .05; cam.zoom = on ? 1 : 0; if (!on) return base;
-  const hit = fight.rush?.turn?.o === foe, want = H * (hit ? .16 : .085);      // 반격の間は、目の前の相手をぐっと大きく見せる
-  return clamp(2 * Math.atan(H / 2 / (Math.max(46, want) * s.r / foe.p.b)) * 180 / PI, Math.max(cam.pit ? 38 : hit ? 17 : 23, s.off * 230), base);
+  return clamp(2 * Math.atan(H / 2 / (Math.max(46, H * .085) * s.r / foe.p.b)) * 180 / PI, Math.max(cam.pit ? 38 : 23, s.off * 230), base);
 }
 /* 縦長の画面の照準の高さ。背の低い画面では、下のボタンと計器が重ならないように少し上げる。計器のすぐ下が --low */
 function thumbY() { return H * .40 - Math.max(0, 800 - H) * .22; }
@@ -136,7 +135,6 @@ function moveCamera(dt, snap) {
   if (fight.run && runCam(dt)) return;
   if (fight.net && MEET.cam(dt)) return;      // 落とされた後、相手を見守る
   if (KC.cam(dt, snap)) return;               // 撃墜の場面の間は killcam.js が受け持つ
-  if (RUSH.cam(dt, snap)) return;             // 完璧な回避の瞬間は rush.js が前から見せる
   const { me } = fight, foe = view.look > 0 && fight.rush?.hunter?.o || fight.foe, tall = H > W, k = v => snap ? 1 : 1 - Math.exp(-dt * v), at = vis(me).pos || me.pos, to = sub(vis(foe).pos || foe.pos, at), dist = len(to), dir = mul(to, 1 / (dist || 1)), L = me.p.len;
   CX = W / 2 - (touch && !tall ? clamp((700 - W) * .1, 0, 15) : 0); CY = touch && tall ? thumbY() : H * (touch ? .46 : .48); const lost = fight.team && !fight.over && !me.alive && downT > .35, over = lost || (fight.over && overT > 1.3);
   cam.pit = prefs.view === 'pit' && me.alive && !over ? 1 : 0;
@@ -207,7 +205,7 @@ function jets(o, v, thr, k = 1) {              // 炎は burn.js、ここでは�
 }
 const ribbon = (T, life, w0, w1, col, gain) => { let p = null; for (const q of T) { if (p) { const a = Math.min(p.a, q.a) * (1 - p.t / life) ** 1.3 * gain; if (a > .012) for (let i = 0; i < q.p.length; i++) fx.streak(p.p[i], q.p[i], w0 + p.t * w1, 2, col, a); } p = q; } };
 function wakes(dt) {                          // 翼端の筋(強く引くほど濃い)と、エンジンの煙
-  trailT -= dt; const tick_ = trailT <= 0; if (tick_) trailT = RUSH.close ? .004 : .035;      // 遠い機体の筋は粗く置く
+  trailT -= dt; const tick_ = trailT <= 0; if (tick_) trailT = .035;      // 遠い機体の筋は粗く置く
   for (const o of fight.all) {
     const side = o.slot, v = seen[side], L = LOOK[o.type], [x, y, z] = L.tip, T = trails[side] || (trails[side] = []), S = soot[side] || (soot[side] = []), far = fight.team ? len(sub(v.pos, view.pos)) : 0, lay = tick_ && (far < 900 || (o.layN = (o.layN || 0) + 1) % (far < 2200 ? 2 : 4) === 0); for (const Q of [T, S]) for (const p of Q) p.t += dt; while (T.length && T[0].t > 1.7) T.shift(); while (S.length && S[0].t > 3.4) S.shift();
     if (!o.sunk) {
@@ -222,7 +220,7 @@ function specks(v) { const me = fight.me;                          // すぐ横�
   if (calm.matches || !me.alive || cam.zoom || view.open > 0) return; const B = 95, c = view.pos, a = clamp((v - 70) / 200, .05, 1) * .10, L = .020 * v, f = me.f;
   for (const s of SPECKS) { const p = [0, 1, 2].map(i => c[i] + (((s[i] * B - c[i]) % B + B) % B) - B / 2), d = sub(p, c), z = dot(d, view.fwd); if (z < 5 || Math.hypot(...mad(d, f, -dot(d, f))) < 7) continue; fx.streak(mad(p, f, L), p, .02, 2, [1, 1, 1], a * smooth((z - 5) / 12)); }
 }
-function drawShots() { for (const b of fight.shots) if (b.lit) { const p = mad(b.pos, b.v, fight.fk && b.by.team ? lag * fight.fk : lag), far = Math.min(.016, b.age + .002); fx.streak(mad(p, b.v, -far), p, b.R.w, 0, b.R.glow, clamp(1.25 - b.age * .42, .3, 1)); } }
+function drawShots() { for (const b of fight.shots) if (b.lit) { const p = mad(b.pos, b.v, lag), far = Math.min(.016, b.age + .002); fx.streak(mad(p, b.v, -far), p, b.R.w, 0, b.R.glow, clamp(1.25 - b.age * .42, .3, 1)); } }
 
 /* 開始画面:選んだ2機が編隊からほどける場面。時刻ごとに、大きな雲へ横から日が差す場所と向きを選ぶ */
 const STAGE = { noon: [-700, 2250, 2300, 340], late: [-408, 2250, 1484, 337], dusk: [1625, 2200, 517, 312] };
@@ -247,7 +245,6 @@ function light(p) {                          // 日差し。雲の陰に入れ�
 const EXPO = { noon: 1.0, late: 1.25, dusk: 2.3 };
 function paint() {                            // 景色・雲・効果・操縦席の順に重ねる
   camera.near = 1.2; camera.far = 130000; camera.updateProjectionMatrix(); const d = fx.deep, r = post.ray; d.uDepth.value = post.targets.main.depthTexture; d.uCloud = Object.assign(d.uCloud, { value: post.cloudNow() }); d.uNF.value.set(1.2, 130000); d.uInv.value.set(1 / post.size[0], 1 / post.size[1]);
-  post.look.uFo.value.x = mode === 'fight' ? RUSH.focus : 0;      // 집중の時の色(rush.js)
   post.draw(scene, camera, fxScene, cam.pit ? inner : null, { sun: SUN, sunE: air.sunAt(view.pos[1]), exp: EXPO[prefs.hour], blur: mode === 'fight' && !paused && !calm.matches && !KC.far ? .55 : 0, wet, rays: 1, warp: burn.hot && !calm.matches ? burn.warp : null });
 }
 function veils() {                            // 強いGで端から暗く、被弾で赤く
@@ -343,7 +340,6 @@ function advance(dt) {
   KC.after(); swellAll();
   fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd; for (const o of nearFirst(planes)) if (!o.sunk) { const mine = o === me && cam.pit; if (!mine) jets(o, vis(o), o.alive ? o.thr * o.fit.engine : 0, vis(o).k || 1); smokeFrom(o, vis(o), t); const wantMist = o.alive ? clamp((o.n - 4.2) / 3.4, 0, 1) * clamp((o.V - 95) / 60, 0, 1) * clamp(1.25 - o.pos[1] / 9000, .15, 1) : 0; o.mist = (o.mist || 0) + (wantMist - (o.mist || 0)) * (1 - Math.exp(-t * 5)); if (!mine) burn.mist(o, vis(o), o.mist); }
   HITFX.trail(t);
-  RUSH.trail(t);
   wakes(t); drawShots(); drawMissiles(t); specks(me.V); moveBits(t, fx); fx.end();
 }
 /* 炎や水蒸気の描ける数には限りがあるので、近い機体から渡す */
