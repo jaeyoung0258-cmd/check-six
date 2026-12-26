@@ -74,3 +74,13 @@ function showArms(me) {
   const A = me.msl, s = A ? [A.n, me.flares, A.on ? 1 + cue.ok : A.lock > 0 ? .5 : 0].join() : 'none'; if (s === armShown) return; armShown = s; if (!A) return;
   $('mslN').textContent = A.n ? `×${A.n}` : '없음'; $('flareN').textContent = me.flares || '없음'; $('msl').className = !A.n ? 'out' : A.on ? ['lock', 'go', 'now'][cue.ok] : ''; $('flare').classList.toggle('out', !me.flares);
 }
+
+/* 画面を横に倒している間の、指での送り。ふつうはブラウザが送り、その時は pointercancel が来る。26px なぞっても一覧が動いていなければ、ここで代わりに送る。
+   送った指を離した時に、下のボタンが押されたことにならないようにする */
+{
+  let s = null; const listOf = el => { for (let p = el; p && p !== document.body; p = p.parentElement) if (p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY)) return p; return null; };
+  addEventListener('pointerdown', e => { s = null; if (!PAGE.laid || e.pointerType !== 'touch' || mode === 'fight' && !paused && !RU.pick) return; const el = listOf(e.target); if (el) s = { id: e.pointerId, el, y: PAGE.y(e), y0: PAGE.y(e), top: el.scrollTop, on: false }; }, true);
+  addEventListener('pointermove', e => { if (!s || e.pointerId !== s.id) return; const y = PAGE.y(e); if (!s.on) { if (Math.abs(y - s.y0) < 26) return; if (Math.abs(s.el.scrollTop - s.top) > 1) { s = null; return; } s.on = true; s.y = y; } s.el.scrollTop -= y - s.y; s.y = y; }, true);
+  const end = e => { if (!s || e.pointerId !== s.id) return; if (s.on && e.type === 'pointerup') { const stop = c => { c.preventDefault(); c.stopPropagation(); }; addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => removeEventListener('click', stop, true), 350); } s = null; };
+  addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true);
+}
