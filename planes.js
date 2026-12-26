@@ -24,11 +24,11 @@ function skinMat(id, map, orm, h, cut = '') {
 }
 /* 風防:正面からは透け、斜めからは空を映す */
 /* 透ける物(風防、プロペラの円盤)は、雲を重ねた後に描く(post.js)。先に描くと、後ろに雲が来た時に消えてしまう。奥行きは自分で比べる */
-const lateU = { uLateZ: { value: null }, uLateK: { value: new THREE.Vector3(1, 1, 0) } }, LATE = 'uniform highp sampler2D uLateZ; uniform vec3 uLateK; void late(){ if(uLateK.z>.5&&texture2D(uLateZ,gl_FragCoord.xy*uLateK.xy).r<gl_FragCoord.z-2e-6) discard; }';
+const lateU = { uLateZ: { value: null }, uLateK: { value: new THREE.Vector4(1, 1, 0, 1) } }, LATE = 'uniform highp sampler2D uLateZ; uniform vec4 uLateK; float late(){ if(uLateK.z<=0.) return 1.; float n=uLateK.z,f=uLateK.w,a=n*f/((f-n)*(1.-texture2D(uLateZ,gl_FragCoord.xy*uLateK.xy).r)+n),b=n*f/((f-n)*(1.-gl_FragCoord.z)+n),k=clamp((a-b)/(.012+b*.0006),0.,1.); if(k<=0.) discard; return k; }';      // uLateK: 画面の逆数, 手前と奥の限り(0 なら比べない)。胴に触れる縁は、少しずつ薄くする
 function glassMat(id) {
   const gold = /^(f16c|f35a)/.test(id) && !id.endsWith('dial'), m = new THREE.MeshStandardMaterial({ color: gold ? 0xd9b160 : 0xa9c0c8, roughness: .035, metalness: 0, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.25 });
   m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; const u = m.userData.clear = { value: 1 }; m.userData.late = true;
-  return airy(m, { key: 'glass', uniforms: { uClear: u, ...lateU }, head: 'uniform float uClear;' + LATE, edit: s => { s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n late();').replace('#include <opaque_fragment>', `{ float c=abs(dot(normal,normalize(vViewPosition))),f=.11+.89*pow(1.-c,4.5),a=mix(.24,.86,pow(1.-c,2.2)); vec3 spec=(reflectedLight.directSpecular+reflectedLight.indirectSpecular)*(f/.04)*.72,body=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*a*.55; gl_FragColor=vec4((min(spec,vec3(60.))+body)*uClear,a*uClear); }`); } });
+  return airy(m, { key: 'glass', uniforms: { uClear: u, ...lateU }, head: 'uniform float uClear;' + LATE, edit: s => { s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n float seen=late();').replace('#include <opaque_fragment>', `{ float c=abs(dot(normal,normalize(vViewPosition))),rim=uClear*seen*clamp(c/max(fwidth(c)*1.4,1e-4),0.,1.),f=.11+.89*pow(1.-c,4.5),a=mix(.24,.86,pow(1.-c,2.2)); vec3 spec=(reflectedLight.directSpecular+reflectedLight.indirectSpecular)*(f/.04)*.72,body=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*a*.55; gl_FragColor=vec4((min(spec,vec3(60.))+body)*rim,a*rim); }`); } });
 }
 
 function buildKit(id, rows, map, orm, h, few) {
