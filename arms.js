@@ -88,7 +88,7 @@ function drawMissiles(dt) {                   // 戦闘中の描画
 }
 
 /* ---------- 画面の印 ---------- */
-const WHY_MISS = { flare: '플레어를 쫓아갔습니다', gimbal: '적이 탐색기가 볼 수 있는 각도를 벗어났습니다', rate: '옆으로 지나가는 속도가 빨라 탐색기가 놓쳤습니다', cold: '적이 기수를 돌려 배기열이 가려졌습니다', ground: '지형에 가려 놓쳤습니다', slow: '추진제가 다 탄 뒤 느려져 따라가지 못했습니다', turn: '적이 급선회해 안쪽을 파고들지 못했습니다', past: '스치지 못하고 지나갔습니다' };
+const WHY_MISS = { flare: '플레어를 쫓아갔습니다', gimbal: '탐색기 각도를 벗어났습니다', rate: '너무 빠르게 가로질러 놓쳤습니다', cold: '배기열이 가려졌습니다', ground: '지형에 가려 놓쳤습니다', slow: '속도가 떨어져 따라가지 못했습니다', turn: '적의 급선회를 따라가지 못했습니다', past: '스치지 못하고 지나갔습니다' };
 let cue = { ok: 0, why: '', t: 0 };
 function aimCue(dt) {                         // 今撃てば当たるかを、毎秒5回だけ見込む
   const { me, foe } = fight, A = me.msl; cue.t -= dt; if (!A || !A.on) { cue = { ok: 0, why: '', t: 0 }; return; } if (cue.t > 0) return;
@@ -109,7 +109,11 @@ function drawSeeker(me, foe) {                // 탐색기의 시야. 좁은 물
   const p = spot(vis(foe).pos); if (!p.on || (!A.on && A.lock <= 0)) return; const R = clamp(wingOf(foe) * .8 * focal() / p.z, 24, 120), col = !A.on ? '#fff' : cue.ok === 2 ? RED : cue.ok ? GOLD : '#fff';
   if (!A.on) { arcAt(p.x, p.y, R, -PI / 2, -PI / 2 + 2 * PI * A.lock, 5, shade); arcAt(p.x, p.y, R, -PI / 2, -PI / 2 + 2 * PI * A.lock, 2.5, '#fff'); return; }
   const q = cue.ok === 2 && !calm.matches ? 1 + .10 * Math.sin(clock * 16) : 1; diamond(p.x, p.y, R * 1.12 * q, 5.5, shade); diamond(p.x, p.y, R * 1.12 * q, 2.8, col);
-  if (cue.ok) { const x = p.x + R * 1.12 + 12, back = slimW() && x + 42 > W - 46; text(touch ? '발사!' : cue.ok === 2 ? 'F 발사!' : 'F', back ? p.x - R * 1.12 - 12 : x, p.y, cue.ok === 2 ? 18 : 16, { a: back ? 'right' : 'left', f: KR, c: col }); }      // 高度の目盛りに掛かる時は左に出す
+  if (cue.ok) {                                // 右、左、下、上の順に、ほかの字に掛からない所へ出す
+    const s = touch ? '발사!' : cue.ok === 2 ? 'F 발사!' : 'F', z = cue.ok === 2 ? 18 : 16; g.font = `600 ${z}px ${KR}`; const w = g.measureText(s).width / 2 + 2, r = R * 1.12 + 12, X = tapeX(), t = tapeH(), l = CX - X, k = CX + X;
+    const B = [foeTagBox, sayBox, shootY !== null && [p.x - 34, shootY - 10, p.x + 34, shootY + 10], [k - 82, CY - 14, k + 6, CY + 14], [k - 10, CY - t - 20, k + 46, CY + t + 8], [k - 62, CY + t + 5, k + 6, CY + t + 26], [l - 6, CY - 14, l + 62, CY + 14], [l - 46, CY - t - 20, l + 10, CY + t + 8], [l + 4, CY + t + 6, l + 72, CY + t + 74], [W - 4, 0, W + 99, H]].filter(Boolean);
+    const at = [[p.x + r + w, p.y], [p.x - r - w, p.y], [p.x, p.y + r + 4], [p.x, p.y - r - 4]], q = at.find(([x, y]) => !B.some(b => x + w > b[0] && x - w < b[2] && y + 9 > b[1] && y - 9 < b[3])) || at[0]; text(s, ...q, z, { f: KR, c: col });
+  }
 }
 /* 飛んでくるミサイル。方向の三角と、見えていれば赤い丸 */
 function drawInbound(me) {
@@ -158,7 +162,7 @@ function coachPair(dt) {
   duoT -= dt; if (duoT > 0) return; duoT = .3; const id = canPair() && !fight.over && !fight.drill && !fight.me.move && !fight.pair && prefs.tips && fight.hot ? advisePair(fight) : '', now = id && id === duoWas ? id : id && duo === id ? id : ''; duoWas = id; if (now !== duo) { duo = now; showDuo(); if (duo) shot(1250, .05, .35); }
 }
 function showDuo() { const b = $('duo'); b.hidden = !(duo && mode === 'fight'); if (!b.hidden) { b.innerHTML = `<small>요기와 함께</small>${MOVE[duo].name}`; b.dataset.id = duo; } }
-const STUCK = { mate: '함께할 요기가 없습니다', speed: '속도가 모자랍니다', height: '높이가 모자랍니다', target: '적이 앞에 있을 때 쓰는 기동입니다', stall: '지금은 할 수 없습니다', power: '적보다 높지도 빠르지도 않습니다. 먼저 속도를 올리세요' };
+const STUCK = { mate: '함께할 요기가 없습니다', speed: '속도가 모자랍니다', height: '높이가 모자랍니다', target: '적이 앞에 있을 때 쓰는 기동입니다', stall: '지금은 할 수 없습니다', power: '적보다 높거나 빠를 때 쓸 수 있습니다' };
 function doMove(id) {
   if (!fight || fight.over || mode !== 'fight' || !fight.me.alive || shadowOn()) return; const { me } = fight, foe = id === 'hiyo' || id === 'loyo' || id === 'boom' ? fight.foe : fight.rush?.hunter?.o || rival(), M = MOVE[id]; if (paused) pause(false); if (me.move && me.move.id === id) { endMove(fight, me, foe, 'hand'); return say(`${M.name} 중단`, INK, 1.2); }
   const k = keys(), r = startMove(fight, me, foe, id, k); if (r.ok) { if (touch && RUNLOG.moves < 3) { RUNLOG.moves++; saveRun(); r.m.tell = 1; } note = null; hint.id = ''; hint.jobs = null; shot(1500, .05, .5); if (M.pair) { Object.assign(r.m.ev, { on: fight.pair.e, mate: fight.pair.b }); duo = duoWas = ''; duoT = 1.5; showDuo(); tellFeed(`나: ${M.name}!`, INK, 2.6); voice('me', id, { pri: 2, ttl: 1.2 }); } setBand(bandHome()); return showHint(); }
