@@ -23,7 +23,7 @@ const able = o => o.alive && !o.net && !gone(o) && !o.pup && !(o.daze > 0);
 function step(w, dt) {
   const X = w.rush, me = w.me, H = X.hunter; if (!me.alive || w.over) { X.hunter = null; return; } for (const o of w.them) if (o.turned > 0) o.turned -= dt; if (me.move && me.move.id === 'boom' && me.move.st > 0) me.stoop = w.t;
   const e = w.foe; if (e && e.alive && e.team) { const s = aimAt(me, e, 0); X.tail = s.off < .45 && s.tail > 1.8 && s.r < 900 * wide(me) ? (X.tail || 0) + dt : 0; if (X.tail > .6) JUKE.feat(w, 'tail', dt); me.tailT = X.tail; }      // 後ろに付けている間、기세が上がる
-  if (H) watch(w, H, dt); else if (X.dir && !X.atk && !w.cleared) scout(w, dt);
+  if (H) watch(w, H, dt); else if (faceoff(w)) DUEL.stalked(w, dt); else if (X.dir && !X.atk && !w.cleared) scout(w, dt);
 }
 /* 相手の平均より、どれだけエネルギーが余っているか(m) */
 function margin(w) { const L = w.them.filter(o => o.alive && !o.pup); return L.length ? energy(w.me) - L.reduce((s, o) => s + energy(o), 0) / L.length : 0; }
@@ -48,6 +48,7 @@ function watch(w, H, dt) {
   if ((H.eye = (H.eye || 0) - dt) <= 0) { H.eye = .35; H.shape = shapeOf(me, r, s.vc, H.shape); }
   if ((H.look = (H.look || 0) - dt) <= 0) { H.look = .1; const x = JUKE.sway(me); H.sway = Math.max(x, H.sway - .05); if (A) H.met = 1; if (H.met) { const v = me.move && WEAR[me.move.id] || 0; if (v || x > .75) H.did = 1; H.grip -= (Math.max(0, x - .3) * (H.book ? 2.2 : v ? .75 : 1.25) + v * (H.book ? 2 : 1) - (x > .3 || v ? 0 : .05)) * (w.run && has(w.run, 'mirror') ? .17 : .1); if (r < 440 * k && s.vc > 20) H.grip -= .0003 * Math.min(60, s.vc); } H.grip = Math.min(H.grip, H.top); }
   if (ahead > 14 && r < 700 * k) return leave(w, H, 'over'); if (H.off > .9 || r > 2400 * k) return leave(w, H, 'shaken'); if (A && A.st === 'fire' && A.left > -.5) return;      // 撃っている間は、最後まで見届ける
+  if (o.net) { if (H.grip <= 0) { X.hunter = null; finish(w, o, DUEL.shake(w, H)); } return; }      // 人が相手なら、離れ方は向こうの端末へ送って任せる(versus.js)
   if (H.grip <= 0 || H.k === 'fast' && H.shots && r < 620 * k) return r < 620 * k && (H.k === 'fast' || H.book || !(me.move && WEAR[me.move.id])) ? pass(w, H) : leave(w, H, 'shaken'); if (H.t > H.T && !A) return leave(w, H, 'done');
 }
 /* 追われている時に選んだ機動が、その形の定石なら、粘りが早くなくなり、前へ出た相手は面食らう(moves.js の startMove から) */
@@ -59,7 +60,7 @@ function shapeOf(me, r, vc, was) { const k = wide(me); return vc > (was === 'fas
 function pass(w, H) { const X = w.rush, o = H.o; if (X.atk && X.atk.o === o) JUKE.drop(w, 1); X.hunter = null; JUKE.goBy(w, o, clamp(H.r / 235, 1, 2.3)); if (H.book) o.pup.fooled = 1; finish(w, o, 'over'); }
 /* 追うのをやめた。over 前へ行き過ぎた  shaken 振り切られた  done 引き上げた */
 function leave(w, H, how) {
-  const X = w.rush, o = H.o, me = w.me; X.hunter = null; if (X.atk && X.atk.o === o) JUKE.drop(w, 1); o.past = how === 'over' ? 2.2 : 1.6; o.pastS = Math.sign(dot(sub(o.pos, me.pos), cross(horiz(me.f), UP))) || 1; finish(w, o, how);
+  const X = w.rush, o = H.o, me = w.me; X.hunter = null; if (o.net) { o.tailT_ = 0; return finish(w, o, how); } if (X.atk && X.atk.o === o) JUKE.drop(w, 1); o.past = how === 'over' ? 2.2 : 1.6; o.pastS = Math.sign(dot(sub(o.pos, me.pos), cross(horiz(me.f), UP))) || 1; finish(w, o, how);
 }
 function finish(w, o, how) {
   const X = w.rush; X.risk = 0; o.turned = 12; X.next = Math.max(X.next, w.t + REST[X.era] * (X.pace || 1)); X.n[how] = (X.n[how] || 0) + 1; o.tame = 0; if (how !== 'done') JUKE.feat(w, how === 'over' ? 'swing' : 'shake'); if (how === 'over' && w.team) { o.wasSix = w.t; setFoe(w, o, 2.5); } tell(w, how, { o });
@@ -109,5 +110,5 @@ function run(w, o, s, dt, vet) {
 }
 /* 守りの機動が、撃たれる瞬間までに効き始めているか */
 const evading = me => !!(me.move && WEAR[me.move.id] && me.move.t > .6);
-return { BOOK, step, mind, loose, answer, evading, energy, margin, wide, RING };
+return { BOOK, WEAR, step, mind, loose, answer, evading, energy, margin, wide, RING };
 })();

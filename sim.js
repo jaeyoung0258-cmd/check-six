@@ -57,7 +57,7 @@ const enlist = (o, team, no, skill) => Object.assign(o, { team, no, skill, slot:
    ------------------------------------------------------------------ */
 function fly(o, c, dt, rnd) {
   const p = o.p, h = o.pos[1], rho = density(h), W = p.m * G0, M = o.M = o.V / soundV(h), S = p.S * (.80 + .10 * (o.fit.wingL + o.fit.wingR));
-  const q = .5 * rho * o.V * o.V * S, ias = o.V * Math.sqrt(rho / 1.225) * 3.6, CLm = clMax(p, M), aero = q * CLm / W;
+  const q = .5 * rho * o.V * o.V * S, ias = o.V * Math.sqrt(rho / 1.225) * 3.6, CLm = clMax(p, M) * (o.lift || 1), aero = q * CLm / W;
   const Vs = o.Vs = Math.sqrt(2 * W / (rho * S * clMax(p, .25)));
   // 引けるG:揚力の限界、機体の強度、操縦者の耐G(長く引くと目がくらみ、耐えられるGまで落ちる)
   const body = lerp(p.nMax, Math.min(p.nMax, p.tol - .4), smooth((o.strain - .55) / .45)), nAv = o.nAv = clamp(aero, 0, body);
@@ -158,7 +158,7 @@ function guide(o, t, s, c, k, ix, iy, m, dt) {
   let D = D0; const M = missOf(o, t); if (M) D = norm(add(D, mul(M, .9))); const room = o.pos[1] - o.ground, floor = clamp((t.pos[1] - t.ground) * .7, 45, 240) + Math.max(0, -o.f[1]) * o.V * (low ? 1 : 2); if (room < floor * 2) { const lo = lerp(.16, -.5, clamp((room - floor * .6) / (floor * 1.4), 0, 1)); if (D[1] < lo) D = norm([D[0], lo, D[2]]); }
   // 遅くなり過ぎたら、機首を下げて速さを取り戻しながら回る。余っていれば、上へ逃がしながら回る
   if (el > .35 || s.r > 900) { const q = o.V / o.best.vs, y = q < .95 ? -Math.min(.42, (.95 - q) * 2.2) * clamp((room - 260) / 400, 0, 1) : q > 1.12 && o.pos[1] - t.pos[1] < 200 ? Math.min(.30, (q - 1.12) * .9) : 0; if (y) D = norm([D[0], Math.min(D[1], y < 0 ? .06 : 9) + y, D[2]]); }
-  const top = idle || k.help >= 1 ? 1 + Math.max(.6, (thrifty(o) - 1) * k.help) : Math.max(1.6, 1 + Math.pow(m, 1.15) * (o.nAv - 1)), L = toward(o, D, top, s.r < 1500 && el < .6 ? losRate(o, t, s) : null); c.L = c.L ? add(mul(c.L, 1 - G.w), mul(L, G.w)) : L; c.still = 0; if (G.w > .5) c.top = null;
+  const top = idle || k.help >= 1 ? 1 + Math.max(.6, (thrifty(o) - 1) * k.help * (o.lift || 1)) : Math.max(1.6, 1 + Math.pow(m, 1.15) * (o.nAv - 1)), L = toward(o, D, top, s.r < 1500 && el < .6 ? losRate(o, t, s) : null); c.L = c.L ? add(mul(c.L, 1 - G.w), mul(L, G.w)) : L; c.still = 0; if (G.w > .5) c.top = null;
   if (k.thr !== undefined) { if (o.V < o.Vs * 1.5 && D[1] > 0 && c.L) c.L = mul(c.L, clamp(o.V / (o.Vs * 1.6), .5, 1)); }      // 推力を自分で決めている時は、口を出さない
   else if (o.V < Math.max(o.Vs * 1.5, o.best.vs * .58)) { c.thr = 1; c.brake = 0; if (D[1] > 0 && c.L) c.L = mul(c.L, clamp(o.V / (o.Vs * 1.6), .5, 1)); }      // 遅すぎる時は、追うより速さを取り戻す
   else if (s.tail > 1.8 && s.off < 1 && s.r < 950) { const dv = s.vc - clamp((s.r - 170) * .12, -8, 75); if (dv > 5) c.thr = Math.min(c.thr, clamp(.6 - dv / 26, .05, 1)); if (dv > 17) c.brake = 1; }      // 後ろに付いたら、追い越さない速さに合わせる

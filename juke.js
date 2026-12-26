@@ -50,7 +50,7 @@ function settle(w, A) {
 }
 /* 戦いの始めに、画面(と tools/rush.js)が呼ぶ */
 function on(w, more) {
-  const e = eraNo(w), first = w.run && !w.run.no; w.rush = { dir: !!w.run, era: e, next: w.t + (first ? 4.2 : 4.6), free: w.t + 2, wait: 0, atk: null, pass: null, turn: null, me: w.me, cool: 0, ask: 0, pop: 0, burn: 0, id: 0, eye: null, calm: false, keep: w.run ? w.run.rush || (w.run.rush = fresh()) : fresh(), fo: 0, foT: 1, fk: 1, hits: w.me.hits, hp: w.me.hp, ouch: 0, near: {}, grade: 'D', pair: null, hunt: !(w.net && !w.net.duo), hunter: null, risk: 0, last: 0, gl: -9, lure: 0, open: 0, stay: 0, cried: 0, n: { trick: {}, atk: 0, own: 0, great: 0, quick: 0, lost: 0, hurt: 0, hurtN: 0 }, ...more }; w.rush.keep.idle = 0; grade(w); { const L = w.them.filter(o => !o.net); if (!w.rush.hunt && first && L.length > 1) lurk(w, L[L.length - 1]); } return w.rush;
+  const e = eraNo(w), first = w.run && !w.run.no; w.rush = { dir: !!w.run, era: e, next: w.t + (first ? 4.2 : 4.6), free: w.t + 2, wait: 0, atk: null, pass: null, turn: null, me: w.me, cool: 0, ask: 0, pop: 0, burn: 0, id: 0, eye: null, calm: false, keep: w.run ? w.run.rush || (w.run.rush = fresh()) : fresh(), fo: 0, foT: 1, fk: 1, hits: w.me.hits, hp: w.me.hp, ouch: 0, near: {}, grade: 'D', pair: null, hunt: true, hunter: null, risk: 0, last: 0, gl: -9, lure: 0, open: 0, stay: 0, cried: 0, n: { trick: {}, atk: 0, own: 0, great: 0, quick: 0, lost: 0, hurt: 0, hurtN: 0 }, ...more }; w.rush.keep.idle = 0; grade(w); { const L = w.them.filter(o => !o.net); if (!w.rush.hunt && first && L.length > 1) lurk(w, L[L.length - 1]); } return w.rush;
 }
 /* 出撃の最初の組では、1機を初めから後ろに置く。始まってすぐ、避け方を覚えられるように */
 function lurk(w, o) { const me = w.me, f = horiz(me.f), r = cross(f, UP); o.pos = add(me.pos, add(mul(f, -1250), add(mul(r, 520), [0, 60, 0]))); o.f = o.nose = norm(sub(add(me.pos, mul(f, 300)), o.pos)); o.u = o.cu = flat(UP, o.f); o.V = me.V * 1.05; o.trace = []; w.rush.fan = o; }
@@ -293,7 +293,7 @@ function mood(w, dt) {
   if (!w.cleared && !w.over) { K.T += dt; K.area += K.mo * dt; if ((K.idle += dt) > 4) K.mo = Math.max(0, K.mo - (1.6 + .7 * K.rank) * dt); K.peak = Math.max(K.peak, K.mo); }
   if (w.rt?.hush) K.idle = 0; else if (K.fo >= 100 && !X.told && !(X.fo > 0) && !w.cleared) { X.told = 1; tell(w, 'full'); }      // 기습の間は、知らせも出さず、下がりもしない
   let r = 0; while (r < 4 && K.mo >= STEPS[r]) r++; if (r < K.rank && K.mo > STEPS[K.rank - 1] - 4) r = K.rank; if (r !== K.rank) { const up = r > K.rank; K.rank = r; K.top = Math.max(K.top, r); grade(w); tell(w, 'rank', { r, up }); } if (w.run) w.run.gain = TIMES[K.rank]; if ((X.gt = (X.gt || 0) - dt) <= 0) { X.gt = .5; grade(w); }
-  if (X.fo > 0) { X.fo -= dt; K.fo = Math.max(0, 100 * X.fo / X.foT); if (X.fo <= 0 || !me.alive || w.over || w.cleared) { X.fo = 0; K.fo = 0; tell(w, 'rise'); } } X.fk += clamp((X.fo > 0 ? SLOW : 1) - X.fk, -4 * dt, 2.5 * dt); me.tight = X.fo > 0 ? 0 : 1; if (w.net && !w.net.duo) me.tk = X.fo > 0 && !w.over ? DUEL.SURGE : 0;      // 人どうしの戦いでは、相手を遅くする代わりに自分が速くなる
+  if (X.fo > 0) { X.fo -= dt; K.fo = Math.max(0, 100 * X.fo / X.foT); if (X.fo <= 0 || !me.alive || w.over || w.cleared) { X.fo = 0; K.fo = 0; tell(w, 'rise'); } } X.fk += clamp((X.fo > 0 ? SLOW : 1) - X.fk, -4 * dt, 2.5 * dt); me.tight = X.fo > 0 ? 0 : 1; 
 }
 /* 終わりの画面に出す段。続けて保てた高さと、いちばん高かった所から決める */
 function grade(w) { const X = w.rush, K = X.keep, v = (K.T > 1 ? K.area / K.T : K.mo) * .7 + K.peak * .3; let r = 0; while (r < 4 && v >= STEPS[r]) r++; X.grade = RANK[r]; }
@@ -303,5 +303,5 @@ function dive(w) { const X = w && w.rush; if (!X || X.fo > 0 || X.keep.fo < 100 
 /* 今押せば完璧になるか */
 const ripe = w => { const X = w.rush, A = X && X.atk; return !!(A && (A.st === 'wind' || A.st === 'fire') && A.left <= early(w) && A.left >= -LATE && !w.me.juke && !(X.cool > 0)); };
 
-return { strayed, sway, goBy, foil, place, glide, feat, letFly, drop, send, dive, RANK, TIMES, STEPS, ripe, early, LATE, PLAN, TURN, on, step, wind, busy, mind, move, whip, ask, bite, unseen };
+return { strayed, sway, DUCK, roof, turnTo, goBy, foil, place, glide, feat, letFly, drop, send, dive, RANK, TIMES, STEPS, ripe, early, LATE, PLAN, TURN, on, step, wind, busy, mind, move, whip, ask, bite, unseen };
 })();
