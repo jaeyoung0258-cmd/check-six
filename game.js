@@ -135,7 +135,7 @@ const chaseD = L => (H > W ? 2.0 : 1.0) * L + 2;      // 追う視点の距離
 /* 機体の重さと空気。view.kick: 後燃器を入れた直後の、置いていかれる分(0〜1) view.sway: 風で揺れる分(m) */
 function heft(me, dt, snap) {
   const ab = me.alive && me.thr > .92 && LOOK[me.type].flame ? 1 : 0, still = calm.matches; if (snap) { view.ab = ab; view.kick = view.push = 0; }
-  if (ab && !view.ab && !still) { view.push = 1; view.shake = Math.max(view.shake, .55); } view.ab = ab; view.push = Math.max(0, view.push - dt / .16); view.kick += ((view.push > 0 ? 1 : 0) - view.kick) * (1 - Math.exp(-dt * (view.push > 0 ? 9 : 1.5)));
+  if (ab && !view.ab) { if (!still) { view.push = 1; view.shake = Math.max(view.shake, .55); } snd('boom3', { v: .34, rate: .52, cut: 460 }); } view.ab = ab; view.push = Math.max(0, view.push - dt / .16); view.kick += ((view.push > 0 ? 1 : 0) - view.kick) * (1 - Math.exp(-dt * (view.push > 0 ? 9 : 1.5)));
   const t = clock, q = still ? 0 : (.35 + .65 * clamp(me.V / 300, 0, 1)) * (.045 + .05 * clamp((me.n - 2) / 5, 0, 1) + .05 * clamp((900 - me.pos[1] + (me.ground || 0)) / 900, 0, 1)); view.sway = [(Math.sin(t * 1.13) + .5 * Math.sin(t * 2.71 + 1.3)) * q, (Math.sin(t * 1.47 + 2.1) + .5 * Math.sin(t * 3.19)) * q];
 }
 function moveCamera(dt, snap) {
@@ -237,7 +237,8 @@ function specks(v) { const me = fight.me;                          // すぐ横�
   if (calm.matches || !me.alive || cam.zoom || view.open > 0) return; const B = 95, c = view.pos, a = clamp((v - 70) / 200, .05, 1) * .10, L = .020 * v, f = me.f;
   for (const s of SPECKS) { const p = [0, 1, 2].map(i => c[i] + (((s[i] * B - c[i]) % B + B) % B) - B / 2), d = sub(p, c), z = dot(d, view.fwd); if (z < 5 || Math.hypot(...mad(d, f, -dot(d, f))) < 7) continue; fx.streak(mad(p, f, L), p, .02, 2, [1, 1, 1], a * smooth((z - 5) / 12)); }
 }
-function drawShots() { for (const b of fight.shots) if (b.lit) { const p = mad(b.pos, b.v, lag), far = Math.min(.016, b.age + .002); fx.streak(mad(p, b.v, -far), p, b.R.w, 0, b.R.glow, clamp(1.25 - b.age * .42, .3, 1)); } }
+/* 曳光弾。自分の弾は、撃っている手応えが出るように太く長く光らせ、間の弾も薄く見せる */
+function drawShots() { const me = fight.me; for (const b of fight.shots) { const mine = b.by === me; if (!b.lit && !mine) continue; const p = mad(b.pos, b.v, lag), far = Math.min(mine ? .024 : .016, b.age + .002); const q = mad(p, b.v, -far), a = clamp(1.25 - b.age * .42, .3, 1), c = b.R.glow; if (mine && b.lit) { fx.streak(mad(p, b.v, -far * 1.3), p, b.R.w * 5, 0, [c[0], c[1] * .55, c[2] * .35], a * .30); fx.streak(q, p, b.R.w * 1.9, 0, [c[0], c[1] * .72, c[2] * .5], a); } else fx.streak(q, p, b.R.w * (mine ? .9 : 1), 0, c, a * (b.lit ? 1 : .34)); } }
 
 /* 開始画面:選んだ2機が編隊からほどける場面。時刻ごとに、大きな雲へ横から日が差す場所と向きを選ぶ */
 const STAGE = { noon: [-700, 2250, 2300, 340], late: [-408, 2250, 1484, 337], dusk: [1625, 2200, 517, 312] };
@@ -338,7 +339,7 @@ function advance(dt) {
     if (e.k === 'net') { MEET.event(e); continue; }
     if (e.k === 'splash') { splashAt(e.pos, groundAt(e.pos[0], e.pos[2]) < 1, e.big * 5); continue; }
     if (e.k === 'call' || e.k === 'down' || e.k === 'mark') { radio(e); continue; }
-    if (e.k === 'flash') { const v = vis(e.of), a = local(v, [e.at[0] + .25, e.at[1], e.at[2]]); bit({ p: a, v: mul(e.of.f, e.of.V), r: rand(.9, 1.5) * e.big * 2.2, grow: .3, life: .035, col: [1, .74, .38], a: .9, glow: 1 }); continue; }
+    if (e.k === 'flash') { const v = vis(e.of), a = local(v, [e.at[0] + .25, e.at[1], e.at[2]]); bit({ p: a, v: mul(e.of.f, e.of.V), r: rand(.9, 1.5) * e.big * (e.of === me ? 3.4 : 2.2), grow: .3, life: .035, col: [1, .74, .38], a: .9, glow: 1 }); if (e.of === me && !cam.pit) bit({ p: a, v: mul(e.of.f, e.of.V * .82), r: .16, grow: 1.3, life: rand(.22, .40), col: [.80, .80, .80], a: .30, drag: .6 }); continue; }
     if (e.k === 'boom') { blast(e.pos, mul(me.f, 60), 1.6); continue; }
     if (e.k === 'burst') HITFX.burst(e);
     if (e.k === 'fox' || e.k === 'flare' || e.k === 'burst') { tellArms(e); continue; }
