@@ -49,7 +49,7 @@ let hitMark = 0, note = null, sayBox = null;      // sayBox: 上の知らせが�
 
 const gaugeR = () => clamp(Math.min(W * .235, H * .345), 88, 290);
 const flat_ = () => touch && !slimW() && H < 480;      // 横にした電話。左右の端は親指の物なので、計器は内側に寄せる
-const tapeX = () => slimW() ? W / 2 - 44 : flat_() ? clamp(gaugeR() + 18, 108, Math.max(108, W / 2 - 165)) : clamp(gaugeR() + (H < 480 ? 18 : 44), 130, 360), tapeH = () => clamp(H * .108, H < 350 ? 42 : 50, 108);      // 目盛りの線までの距離と、上下の長さ
+const tapeX = () => slimW() ? W / 2 - 44 : flat_() ? clamp(gaugeR() + (H < 380 ? 4 : 18), 108, Math.max(108, W / 2 - 165)) : clamp(gaugeR() + (H < 480 ? 18 : 44), 130, 360), tapeH = () => clamp(H * .108, H < 350 ? 42 : 50, 108);      // 目盛りの線までの距離と、上下の長さ
 const keysOn = () => fight.t < 8 && !fight.run?.no && !touch && H > 420 && !(hint.id && hint.since > .2 && !fight.me.move && !fight.drill?.D?.wait), keysY = () => H - (prefs.tips || fight.drill ? 56 : 26);      // 始めの数秒だけ、キーの案内を出す
 /* 縦の目盛り。値が動くと目盛りの方が流れ、いまの値は枠の中に出す(実機の前方表示装置と同じ)
    side: -1 左 1 右  v: いまの値  k: 1px あたりの量  step: 細かい目盛り  every: 数字を添える間隔  o.band [下, 上, 色]の帯  o.lead この先5秒の変化  o.bug [値, 色]の印 */
