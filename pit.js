@@ -10,7 +10,7 @@ function pitPlan(kit, look) {
   if (PITS[kit.id]) return PITS[kit.id]; const P = look.pit || {}, kin = kinOf(kit.id), id = PITS[P.like] ? P.like : PITS[kin] ? kin : P.sight === 'hud' ? 'f16c' : AIRCRAFT[kit.id]?.engine === 'prop' ? 'p51' : 'mig15'; if (P.sill) return PITS[id];
   const src = LOOK[id].pit, K = { kit, look, P: src }; let dy = 0, dz = 0;
   const sill = src.sill.map(([x, y, z]) => { const g = kit.geo.glass && glassAt(K, x), q = g ? g.at(g.down(-9)) : null; if (q && q[2] > .05) { dy = Math.abs(q[1] - y) < .14 ? q[1] + .003 - y : 0; dz = q[2] - .006 - z; } return [x, y + dy, Math.max(.06, z + dz)]; });
-  look.pit = { ...P, ...src, sight: P.sight || src.sight, sill }; return PITS[id];
+  look.pit = { ...P, ...src, ...P.own, sight: P.sight || src.sight, sill }; return PITS[id];
 }
 function* pitBuild(kit, look) {
   const plan = pitPlan(kit, look), P = look.pit, art = pitArt(few ? 1024 : 2048, few ? 512 : 1024);
