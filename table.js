@@ -9,7 +9,7 @@
    M = { i 試合, st: load 用意中 / go 飛ぶ / over 終わり, n 何判目, r0: その判の始まり(host の時計 ms), S 顔ぶれ, w 勝ち数, L [何判目, 勝った隊(-1 引き分け), 訳], e 時代, a ミサイル, c 場所, k 始まり方, seed }
    ================================================================== */
 const TABLE = (() => {
-const V = 4, WINS = 3, SEATS = 2, known = id => typeof id === 'string' && Object.hasOwn(AIRCRAFT, id);
+const V = 5, WINS = 3, SEATS = 2, known = id => typeof id === 'string' && Object.hasOwn(AIRCRAFT, id);
 /* 時代ごとに乗れる機体 */
 const HALLS = [
   { y: 1950, L: ['p51', 'yak9p', 'il10'], alt: 1700, arms: 0 }, { y: 1953, L: ['f86', 'mig15'], alt: 2600, arms: 0 }, { y: 1986, L: ['f5e', 'mig21', 'f4e', 'mig23', 'f4d', 'su7', 'f5a', 'a5', 'mig19s', 'mig17', 'a37'], alt: 2300, arms: 1 }, { y: 2015, L: ['f16c', 'mig29', 'f15k', 'fa50', 'su25'], alt: 2500, arms: 1 }, { y: 2026, L: ['kf21', 'mig29', 'f35a', 'f15k', 'f16c'], alt: 2600, arms: 1 }

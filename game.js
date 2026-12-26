@@ -13,15 +13,15 @@ const craft = { me: null, foe: null }, seen = { me: {}, foe: {} }, cam = { pit: 
 const vis = o => seen[o.slot] || (seen[o.slot] = {}), hulk = o => craft[o.slot];
 
 /* 端末に覚えておく設定 */
-const prefs = { me: 'f5e', foe: 'mig21', skill: 'rookie', start: 'front', alt: 3000, arms: true, size: '1x1', ctl: 'auto', flip: false, loud: true, assist: true, zoom: true, hud: true, tips: true, talk: true, tune: true, unit: 'km', view: 'out', hour: 'late', gfx: 'auto', hide: false, auto: false, help: false, thr: '', aim: few ? 1 : 2, feel: 1, full: true, v: 2 };      // auto 自動で撃つ  help 相手を追う  thr 推力('' は端末に合わせる)  aim 照準の補助 0〜2  feel 指の感度 0〜2
+const prefs = { me: 'f5e', foe: 'mig21', skill: 'rookie', start: 'front', alt: 3000, arms: true, size: '1x1', ctl: 'auto', flip: false, loud: true, assist: true, zoom: true, hud: true, tips: true, talk: true, tune: true, unit: 'km', view: 'out', hour: 'late', goal: 'air', pack: 2, gfx: 'auto', hide: false, auto: false, help: false, thr: '', aim: few ? 1 : 2, feel: 1, full: true, v: 2 };      // auto 自動で撃つ  help 相手を追う  thr 推力('' は端末に合わせる)  aim 照準の補助 0〜2  feel 指の感度 0〜2
 prefs.paint = 'stock';                        // 塗装(paint.js の LIVERY の id)
 const adopt = d => { if (d && !(d.v >= 2)) { for (const k of ['auto', 'help']) delete d[k]; if (d.assist === false) d.aim = 0; }      // 2 から、自分で狙って撃つのを標準にした
-  for (const k in prefs) if (k !== 'v') if (d && typeof d[k] === typeof prefs[k]) prefs[k] = d[k]; for (const k of ['me', 'foe']) if (!AIRCRAFT[prefs[k]]) prefs[k] = k === 'me' ? 'f5e' : 'mig21'; if (!HOURS[prefs.hour]) prefs.hour = 'late'; if (!SIZES[prefs.size]) prefs.size = '1x1'; if (!/^[0-3]$/.test(prefs.gfx)) prefs.gfx = 'auto'; };
+  for (const k in prefs) if (k !== 'v') if (d && typeof d[k] === typeof prefs[k]) prefs[k] = d[k]; for (const k of ['me', 'foe']) if (!AIRCRAFT[prefs[k]]) prefs[k] = k === 'me' ? 'f5e' : 'mig21'; if (!HOURS[prefs.hour]) prefs.hour = 'late'; if (!SIZES[prefs.size]) prefs.size = '1x1'; if (prefs.goal !== 'air' && !SORTIES[prefs.goal]) prefs.goal = 'air'; prefs.pack = clamp(Math.round(prefs.pack), 1, 3); if (!/^[0-3]$/.test(prefs.gfx)) prefs.gfx = 'auto'; };
 try { adopt(JSON.parse(localStorage.getItem('dogfight-prefs') || '{}')); } catch {}
 if (!paintNo(prefs.paint)) prefs.paint = 'stock';      // 無くなった塗装
 const own_ = () => ({ ...prefs, ...(typeof PAINTS !== 'undefined' && PAINTS.night ? { hour: 'night' } : null), ...(typeof OPS === 'undefined' ? null : OPS.own), ...(typeof TR !== 'undefined' && TR.foe0 ? { foe: TR.foe0 } : null) });      // 任務や訓練の間に借りている設定は保存しない
 const savePrefs = () => { try { localStorage.setItem('dogfight-prefs', JSON.stringify(own_())); } catch {} };
-const setPref = (k, v) => { prefs[k] = v; if (k === 'ctl') prefs.flip = false; savePrefs(); showPrefs(); dirty = true; if (k === 'size' && mode === 'menu') fleet(SIZES[v]); if (post && k === 'hour') setTimeout(() => setHour(prefs.hour), 30); if (k === 'full') FULL.set(v); if (post && k === 'gfx') setGfx(); if (mode === 'drill') showCase(TR.id); };
+const setPref = (k, v) => { prefs[k] = v; if (k === 'ctl') prefs.flip = false; savePrefs(); showPrefs(); dirty = true; if (/^(size|goal|pack)$/.test(k) && mode === 'menu') fleet(crewNow()); if (post && k === 'hour') setTimeout(() => setHour(prefs.hour), 30); if (k === 'full') FULL.set(v); if (post && k === 'gfx') setGfx(); if (mode === 'drill') showCase(TR.id); };
 /* ページが新しい版に差し替わっても設定を引き継ぐ */
 
 /* ---------- 読み込み ---------- */
@@ -45,7 +45,7 @@ const kitAt = {}, kitNow = {}, needKit = id => (kitAt[id] = ++kitN, kits[id]) ||
 async function board(side, id) {              // side の機体を id に替える
   const kit = await needKit(id); if (prefs[side] !== id) return; const old = craft[side]; if (old && old.id === id) return;
   if (side === 'me' && paintNo(prefs.paint)) { await readyCoat(kit, paintNo(prefs.paint)); if (prefs[side] !== id || craft[side]?.id === id) return; }      // 塗ってから並べる
-  if (old) scrap(side); craft[side] = build(kit, id); if (mode === 'menu') fleet(SIZES[prefs.size]); if (fight === null) dirty = true; restKits();
+  if (old) scrap(side); craft[side] = build(kit, id); if (mode === 'menu') fleet(crewNow()); if (fight === null) dirty = true; restKits();
   dressAll();
 }
 /* 使っていない型の絵と形を GPU から下ろす。次に使う時は自動で送り直される。読んだ型が増えすぎたら、長く使っていない物から捨てる(また要る時は、ブラウザに残っているファイルから作り直す) */
@@ -106,9 +106,11 @@ function setGfx() {
 const view = { f: [0, 0, -1], u: UP, fov: 58, shake: 0, look: 0, d: 30, h: 6, pos: [0, 0, 0], sway: [0, 0], kick: 0, push: 0, ab: 0 };
 const V3 = new THREE.Vector3(), M4 = new THREE.Matrix4(), A3 = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 const orient = (o, x, y, z) => { M4.makeBasis(A3[0].set(...x), A3[1].set(...y), A3[2].set(...z)); o.quaternion.setFromRotationMatrix(M4); };
+const resize_ = r => { if (!post) return; renderer.setPixelRatio(Math.min(r, Math.sqrt(post.level.px / (W * H))) * scale); renderer.setSize(W, H, false); const c = renderer.domElement; post.size_(c.width, c.height); };
 function fit() {
+  if (typeof CLIP !== 'undefined' && CLIP.S.on) { W = CLIP.W; H = CLIP.H; return resize_(1); }      // 격추 영상を撮る間は、画面の形によらず 16:9 で描く(clip.js)
   W = PAGE.w; H = PAGE.h; { const s = getComputedStyle($('pad')); SL = parseFloat(s.borderLeftWidth) || 0; SR = parseFloat(s.borderRightWidth) || 0; } document.documentElement.style.setProperty('--low', `${Math.round(thumbY() + clamp(H * .108, 50, 108) + 82)}px`); DPR = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); dirty = true;
-  if (post) { const r = Math.min(devicePixelRatio || 1, 2, Math.sqrt(post.level.px / (W * H))) * scale; renderer.setPixelRatio(r); renderer.setSize(W, H, false); const c = renderer.domElement; post.size_(c.width, c.height); }
+  resize_(Math.min(devicePixelRatio || 1, 2));
 }
 const swing = (a, b, t) => {                  // 向き a を b へ割合 t だけ回す
   const ang = between(a, b); if (ang < 1e-4) return b; const k = ang > 3.05 ? cross(a, Math.abs(a[1]) < .9 ? UP : [1, 0, 0]) : cross(a, b); return norm(spin(a, norm(k), ang * t));
@@ -280,10 +282,12 @@ function veils() {                            // 強いGで端から暗く、被
 /* ---------- 進行 ---------- */
 let flash = 0, fitWas = null, downT = 0, newT = 0;                 // downT: 自分が落とされてからの秒数  newT: 乗り換えた直後の秒数
 const PLACES = [[0, 1500], [-5200, 5200], [6800, 6400], [-2600, -9000], [8600, -6200], [12400, 1800], [-6200, -10500]];      // 開戦の場所。0〜2 は海の上、3 からは陸に近く、4 と 5 は거제도の山と湾、6 は통영の北
+/* 開始画面に出す組の数 */
+const crewNow = () => prefs.goal !== 'air' && page === 'free' ? [prefs.pack, 1] : SIZES[prefs.size];
 function start() {
   if (fight?.net) return MEET.again();
   if (fight?.run) return fight.run.daily ? DAILY.start() : startRun(fight.run.from);
-  if (page === 'duty') return launchDuty();
+  if (page === 'duty') return launchDuty(); if (prefs.goal !== 'air') return launchSortie();
   if (!world || !craft.me || !craft.foe || craft.me.id !== prefs.me || craft.foe.id !== prefs.foe) return;
   const [us, them] = SIZES[prefs.size], w = newFight({ us, them, me: prefs.me, foe: prefs.foe, skill: prefs.skill, start: prefs.start, alt: prefs.alt, arms: prefs.arms, assist: prefs.aim > 0, seed: (Math.random() * 1e9) | 0, at: PLACES[Math.random() * PLACES.length | 0] }); w.alt = prefs.alt; begin(w);
 }
@@ -293,7 +297,7 @@ function clearStart(w) {
   for (const y of [0, -140, -280]) for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) S.push([i * 700, y, j * 700]); S.sort((a, b) => len(a) - len(b)); let best = S[0], top = 1e9; for (const q of S) { const c = cost(q); if (c < top) { top = c; best = q; } if (c < .05) break; } if (len(best)) for (const o of w.all) { o.pos = add(o.pos, best); o.trace = []; }
 }
 function begin(w) {                           // 用意した場面から戦闘を始める。訓練もここを通る
-  hideTitle(); post.hole.w = 0; clearStart(w); if (!w.run) SNAP.reset(); $('share').hidden = $('homeTip').hidden = true; fight = w; know = w.know; RUSH.begin(w); STAT(w.net ? 'meet' : w.run ? w.run.daily ? 'daily' : 'run' : w.op ? 'duty' : w.drill ? 'drill' : 'free');
+  hideTitle(); post.hole.w = 0; clearStart(w); CLIP.reset(); if (!w.run) SNAP.reset(); $('share').hidden = $('homeTip').hidden = true; fight = w; know = w.know; RUSH.begin(w); STAT(w.net ? 'meet' : w.run ? w.run.daily ? 'daily' : 'run' : w.op ? 'duty' : w.drill ? 'drill' : 'free');
   for (const o of w.all) o.p.sight.gate = 1.3; fleet([w.us.length, w.them.length]); for (const s of WARDS) if (craft[s]?.surf) scrap(s); convoy(w.wards || []); GROUND.begin(w); mode = 'fight'; overT = lag = flash = hitMark = downT = newT = markT = 0; RU.pops = []; note = null; feed = []; bits = []; trails = {}; soot = {}; fitWas = { ...fight.me.fit }; ammoShown = -1; armShown = ''; duo = duoWas = ''; duoT = 1; band = bandHome(); showDuo(); cue = { ok: 0, why: '', t: 0 }; hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; Object.assign(once, { msl: 0, flare: 0 }); openMoves(false); sweepBirds(); for (const o of w.all) stores(o.slot, o.msl ? o.msl.n : -1); showOrder();
   leaveReview(); shrink(); held.clear(); letGo({ pointerId: stick.id }); release(); wake(); stingReady(); tuneSound(prefs.me, prefs.foe);
   document.body.classList.remove('menu', 'cine'); $('cover').hidden = $('menu').hidden = $('ops').hidden = $('end').hidden = $('quit').hidden = $('redo').hidden = true; $('hold').hidden = $('eye').hidden = false; $('pad').hidden = !touch;
@@ -301,7 +305,7 @@ function begin(w) {                           // 用意した場面から戦闘�
 }
 function pause(on) {
   if (fight?.net && mode === 'fight') return MEET.hold(on);      // 人どうしの戦いは止まらない(meet.js)
-  paused = on; dirty = true; $('stop').hidden = !on; if (on) { HANDS.show(); held.clear(); release(); const b = fight?.op && BRIEF[fight.op]; $('stopGoal').hidden = !b; if (b) $('stopGoal').textContent = b.task; $('goOn').focus({ preventScroll: true }); } mixSound();
+  paused = on; dirty = true; $('stop').hidden = !on; if (on) { HANDS.show(); held.clear(); release(); const b = fight?.op ? BRIEF[fight.op] : fight?.sortie; $('stopGoal').hidden = !b; if (b) $('stopGoal').textContent = b.task; $('goOn').focus({ preventScroll: true }); } mixSound();
 }
 function finish() {
   if (fight.drill) return endCase();
@@ -312,7 +316,7 @@ function finish() {
   stampGrade(fight.drill || shadowOn() ? '' : fight.rush?.grade); $('verdict').textContent = head; $('why').textContent = why.replace(/MiG-|F-|Yak-/g, '$&\u2060');          // 機体名の途中で改行させない
   const row = (k, v) => `<span>${k} <b>${v}</b></span>`; $('tally').innerHTML = fight.team ? teamTally(row, shots) : row('시간', `${fight.t / 60 | 0}:${String(Math.round(fight.t) % 60).padStart(2, '0')}`) + row('명중', m.fired ? `${m.hits}/${m.fired}발 (${(100 * m.hits / m.fired).toFixed(0)}%)` : '사격 없음') + row('최대 G', Math.max(...fight.log.map(l => l.n)).toFixed(1)) + (m.msl ? row('미사일', shots('me')) : '') + (fight.foe.msl && shots('foe') !== '0발' ? row('적 미사일', shots('foe')) : '') + (m.hits ? row('맞힌 곳', list(fight.foe)) : '') + (fight.foe.hits ? row('맞은 곳', list(m)) : '');
   fight.duty ? dutyEnd() : plainEnd(); $('end').classList.toggle('lost', !fight.over.win); $('end').hidden = false; $('pad').hidden = $('hold').hidden = $('eye').hidden = true; drawTrack(); mixSound(); $($('next').hidden ? 'again' : 'next').focus({ preventScroll: true });
-  dyeCheck();                                 // 新しく開いた塗装
+  CLIP.offer(); dyeCheck();                    // 新しく開いた塗装
 }
 function drawTrack() {                        // 上から見た飛行の跡。右の細い欄は高度
   const c = $('track'), k = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight, x = c.getContext('2d'); c.width = w * k; c.height = h * k; x.scale(k, k); if (fight.team) return teamTrack(x, w, h); const L = fight.log, P = L.flatMap(l => [l.p, l.e]), lo = i => Math.min(...P.map(p => p[i])), hi = i => Math.max(...P.map(p => p[i])), [x0, x1, z0, z1, y0, y1] = [lo(0), hi(0), lo(2), hi(2), lo(1), hi(1)], mw = w - 74, s = Math.min((mw - 20) / Math.max(400, x1 - x0), (h - 20) / Math.max(400, z1 - z0));
@@ -414,6 +418,7 @@ function tick(now) {
   if (mode === 'review') { if (!RV.play && !dirty && (RV.rest -= dt) < 0) return; clock += dt; dirty = false; reviewScene(dt); paint(); drawHud(); veils(); return; }
   if (mode === 'drill') { if (!TR.play && !dirty && (TR.rest -= dt) < 0) return; clock += dt; dirty = false; drillScene(dt); paint(); drawHud(); veils(); return; }
   if (mode === 'demo') { if (DM.stop && !dirty) return; clock += dt; dirty = false; demoScene(dt); if (mode === 'demo') { paint(); drawHud(); veils(); } return; }
+  if (mode === 'clip') { clock += dt; mixSound(); CLIP.frame(); if (mode === 'clip') { paint(); CLIP.after(); } return; }
   if (paused && !dirty) return;
   if (mode === 'menu') { clock += dt; stageScene(dt); pace(dt); } else { if (!paused) { clock += dt; advance(dt); pace(dt); } else moveCamera(0); }
   showMarks();

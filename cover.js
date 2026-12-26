@@ -40,7 +40,7 @@ function goPage(p) {
   page = p; if (p !== 'duty') { GROUND.unview(); convoy([]); handBack(); } $('cover').hidden = p !== 'cover'; $('menu').hidden = p !== 'free'; $('ops').hidden = p !== 'duty'; $('meet').hidden = p !== 'meet'; document.body.classList.toggle('on-meet', p === 'meet'); document.body.classList.toggle('on-cover', p === 'cover'); document.body.classList.toggle('on-ops', p === 'duty'); dirty = true; if (mode === 'menu') { if (p !== 'duty') fleet(p === 'cover' || p === 'meet' ? [1, 1] : SIZES[prefs.size]); fit(); }
   const b = p === 'cover' ? $('cvRun') : p === 'free' ? $('go') : null; if (mode === 'menu' && b && !touch) b.focus({ preventScroll: true });
 }
-const stageScene = dt => { hideTitle(); return page === 'cover' ? coverScene(dt) : page === 'duty' ? dutyScene(dt) : menuScene(dt); };
+const stageScene = dt => { hideTitle(); return page === 'cover' ? coverScene(dt) : page === 'duty' ? dutyScene(dt) : page === 'free' && prefs.goal !== 'air' ? sortieScene(dt) : (GROUND.unview(), menuScene(dt)); };
 /* 帯が画面を覆った瞬間に中身を替える */
 let swiping = 0; function swipe(f) { if (calm.matches || document.hidden) return f(); if (swiping) return; const b = $('swipe'); swiping = 1; b.classList.remove('run'); void b.offsetWidth; b.classList.add('run'); shot(420, .16, .35, 'lowpass'); setTimeout(() => { try { f(); } finally { swiping = 0; } }, 200); }
 $('cvFree').onclick = () => { wake(); swipe(() => goPage('free')); }; $('cvTrain').onclick = () => { wake(); swipe(openDrill); }; $('home').onclick = () => swipe(() => goPage('cover'));

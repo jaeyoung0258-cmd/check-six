@@ -48,7 +48,9 @@ const ORDS = {
   s5: { name: 'S-5', word: '로켓', m: 4.6, mp: 1.0, T: 3.2, burn: .70, S: .00255, dmg: 16, R: 4.2, each: 8, gap: .04, rest: .22, sig: .0058, len: .92, dia: .057, smoke: .32 },
   s8: { name: 'S-8', word: '로켓', m: 11.3, mp: 2.6, T: 8.2, burn: .70, S: .0050, dmg: 34, R: 6.0, each: 4, gap: .06, rest: .22, sig: .0042, len: 1.57, dia: .080, smoke: .42 },
   rs132: { name: 'RS-132', word: '로켓', m: 23, mp: 3.8, T: 11, burn: .72, S: .0137, dmg: 58, R: 7.2, each: 2, gap: .10, rest: .30, sig: .0062, len: .93, dia: .132, smoke: .70 },
-  gp500: { name: '500파운드', word: '폭탄', bomb: 1, m: 227, mp: 0, T: 0, burn: .01, S: .034, dmg: 250, R: 21, each: 1, gap: .1, rest: .5, sig: .0020, len: 1.5, dia: .36, smoke: 0 }
+  gp500: { name: '500파운드', word: '폭탄', bomb: 1, m: 227, mp: 0, T: 0, burn: .01, S: .034, dmg: 250, R: 21, each: 1, gap: .1, rest: .5, sig: .0020, len: 1.5, dia: .36, smoke: 0 },
+  fab250: { name: 'FAB-250', word: '폭탄', bomb: 1, m: 250, mp: 0, T: 0, burn: .01, S: .036, dmg: 250, R: 21, each: 1, gap: .1, rest: .5, sig: .0024, len: 1.6, dia: .33, smoke: 0 },
+  fab100: { name: 'FAB-100', word: '폭탄', bomb: 1, m: 100, mp: 0, T: 0, burn: .01, S: .020, dmg: 150, R: 15, each: 1, gap: .1, rest: .5, sig: .0024, len: 1.0, dia: .27, smoke: 0 }
 };
 for (const [k, K] of Object.entries(ORDS)) Object.assign(K, { id: k, CL: 0, g: 0, tvc: 0, tau: .2 });
 /* 機体ごとに積む物 [種類, 数, 吊る所 [x, |z|]...]。pod は発射筒1つに入る数。積めない機体は、機関砲だけで攻める */
@@ -62,21 +64,21 @@ function rig(o, list) { const L = (list || RACKS[o.type] || []).map(([k, n, ...a
 /* いま使う物。橋には爆弾、ほかにはロケットを先に。残っている物から選ぶ */
 const ordOf = (o, t) => { const A = o.ord; if (!A) return null; const L = A.L.filter(q => q.n > 0), bomb = t?.type === 'span'; return L.find(q => !!q.K.bomb === bomb) || L[0] || null; };
 const ordLeft = o => o.ord ? o.ord.L.reduce((s, q) => s + q.n, 0) : 0;
-/* いま撃てばどこへ落ちるか。{ p 落ちる所, T 秒 }。毎秒30回だけ計算し直す */
-function fallOf(w, o, K) {
-  const A = o.ord; if (A.fall && A.of === K && w.now - A.at < 1 / 30) return A.fall; const m = { pos: mad(o.pos, o.u, -.8), v: mul(o.nose, o.V + (K.bomb ? 0 : 4)), t: 0, a: [0, 0, 0] }, dt = 1 / 30; let was = m.pos, hit = null;
-  if (K.bomb) m.v = mad(mul(o.f, o.V), o.u, -2); for (let i = 0; i < 420; i++) { was = m.pos; boost(m, K, null, dt); if (m.pos[1] < 900 && m.pos[1] < (was[1] > 900 ? 0 : Math.max(0, groundAt(m.pos[0], m.pos[2])))) { const a = was[1] - Math.max(0, groundAt(was[0], was[2])), b = Math.max(0, groundAt(m.pos[0], m.pos[2])) - m.pos[1], k = clamp(a / Math.max(1e-3, a + b), 0, 1); hit = { p: mad(was, sub(m.pos, was), k), T: m.t - dt * (1 - k) }; break; } }
-  A.of = K; A.at = w.now; return A.fall = hit;
+/* いま撃てばどこへ落ちるか。{ p 落ちる所, T 秒 }。毎秒30回だけ計算し直す。deck: 橋を狙う時の、当たる高さ(水面まで追うと、浅く降りた時に橋を飛び越す) */
+function fallOf(w, o, K, deck = 0) {
+  const A = o.ord, land = (x, z) => Math.max(deck, groundAt(x, z)); if (A.fall && A.of === K && A.deck === deck && w.now - A.at < 1 / 30) return A.fall; const m = { pos: mad(o.pos, o.u, -.8), v: mul(o.nose, o.V + (K.bomb ? 0 : 4)), t: 0, a: [0, 0, 0] }, dt = 1 / 30; let was = m.pos, hit = null;
+  if (K.bomb) m.v = mad(mul(o.f, o.V), o.u, -2); for (let i = 0; i < 420; i++) { was = m.pos; boost(m, K, null, dt); if (m.pos[1] < 900 && m.pos[1] < (was[1] > 900 ? 0 : land(m.pos[0], m.pos[2]))) { const a = was[1] - land(was[0], was[2]), b = land(m.pos[0], m.pos[2]) - m.pos[1], k = clamp(a / Math.max(1e-3, a + b), 0, 1); hit = { p: mad(was, sub(m.pos, was), k), T: m.t - dt * (1 - k) }; break; } }
+  A.of = K; A.at = w.now; A.deck = deck; return A.fall = hit;
 }
 /* 標的を狙う時の、機首の直し方。a 向けたい機首の向き  err いまのずれ  r 距離  K 狙っている武器(機関砲なら null)
-   fit ずれを、効く広さで割った値。1 より小さければ当たる。浅く降りるので、上下のずれは横の倍に数える */
+   fit ずれを、効く広さで割った値。1 より小さければ当たる。ロケットは浅く降りて撃つので、上下のずれを横の倍に数える。爆弾は、落ちる所から標的までの隙間で見る */
 function bearOn(w, o, t) {
-  const s = aimAt(o, t, 0), q = ordOf(o, t), low = q?.K.bomb ? 0 : 420; if (!q || s.r < low || s.off > .8) return { ...s, K: null }; const F = fallOf(w, o, q.K); if (!F) return { ...s, K: null };
-  const P = sub(mad(add(t.pos, [0, t.p.tall * .4, 0]), t.f, t.V * F.T), o.pos), r = len(P), a = norm(add(o.nose, sub(mul(P, 1 / r), norm(sub(F.p, o.pos))))), e = mul(sub(a, o.nose), r), up = dot(e, flat(UP, o.nose)), across = Math.sqrt(Math.max(0, dot(e, e) - up * up)); return { ...s, a, err: between(o.nose, a), K: q.K, F, miss: len(sub(F.p, add(P, o.pos))), fit: Math.hypot(up, across * .5) / (1 + q.K.R * (.02 + .53 * t.p.skin)) };
+  const s = aimAt(o, t, 0), q = ordOf(o, t), low = q?.K.bomb ? 0 : 420; if (!q || s.r < low || s.off > .8) return { ...s, K: null }; const F = fallOf(w, o, q.K, t.type === 'span' ? t.pos[1] + 3.6 : 0); if (!F) return { ...s, K: null };
+  const P = sub(mad(add(t.pos, [0, t.p.tall * .4, 0]), t.f, t.V * F.T), o.pos), r = len(P), a = norm(add(o.nose, sub(mul(P, 1 / r), norm(sub(F.p, o.pos))))), e = mul(sub(a, o.nose), r), up = dot(e, flat(UP, o.nose)), across = Math.sqrt(Math.max(0, dot(e, e) - up * up)); return { ...s, a, err: between(o.nose, a), K: q.K, F, miss: len(sub(F.p, add(P, o.pos))), fit: q.K.bomb ? gapTo(t, mad(F.p, t.f, -t.V * F.T)) / (q.K.R * t.p.skin * .55) : Math.hypot(up, across * .5) / (1 + q.K.R * (.02 + .53 * t.p.skin)) };
 }
-/* 撃つ、落とす。1回押すと each 発が続けて出る */
+/* 撃つ、落とす。1回押すと each 発が続けて出る。ロケットは押し続ければ次々に出るが、爆弾は押すたびに1発 */
 function loose(w, o, dt) {
-  const A = o.ord; if (!A) return; A.rest = Math.max(0, A.rest - dt); const t = markOf(w, o); if (A.q <= 0 && o.cmd.msl && A.rest <= 0 && w.hot && o.alive && !o.stall && !w.over && onSurf(t)) { const q = ordOf(o, t); if (!q) return; A.now = q; A.q = Math.min(q.n, q.K.each); A.t = 0; A.aim = t; w.events.push({ t: w.t, k: 'loose', by: o.tag, K: q.K, n: A.q }); }
+  const A = o.ord; if (!A) return; A.rest = Math.max(0, A.rest - dt); if (!o.cmd.msl) A.held = 0; const t = markOf(w, o); if (A.q <= 0 && o.cmd.msl && A.rest <= 0 && w.hot && o.alive && !o.stall && !w.over && onSurf(t)) { const q = ordOf(o, t); if (!q || q.K.bomb && A.held) return; A.held = 1; A.now = q; A.q = Math.min(q.n, q.K.each); A.t = 0; A.aim = t; w.events.push({ t: w.t, k: 'loose', by: o.tag, K: q.K, n: A.q }); }
   if (A.q <= 0) return; if (!o.alive) { A.q = 0; return; } A.t -= dt; while (A.t <= 0 && A.q > 0) {
     const q = A.now, K = q.K, side = A.side = -A.side, i = (q.all - q.n >> 1) % q.at.length, [x, z] = q.at[i] || [0, 2.5], y = o.u, r = cross(o.nose, y), e = K.sig * (o === w.me ? 1 : 3); A.q--; A.t += K.gap; q.n--; const n = K.bomb ? o.f : norm(add(o.nose, add(mul(r, gauss(w.rnd) * e), mul(y, gauss(w.rnd) * e))));
     const m = { id: ++w.serial, K, by: o, tgt: A.aim, pos: add(o.pos, add(mul(o.nose, x + (K.bomb ? 0 : 1)), add(mul(y, -.85), mul(r, z * side)))), v: K.bomb ? add(mul(o.f, o.V), add(mul(y, -2), mul(r, gauss(w.rnd) * e * o.V))) : mul(n, o.V + 4), t: 0, a: [0, 0, 0], live: true, now: w.now, track: [], best: 1e9 };
@@ -186,10 +188,12 @@ function strikeEnd(w, us, late) {
   const d = w.duty, n = struck(w); if (n >= d.need) { d.doneAt = d.doneAt ?? w.t; return w.t > d.doneAt + 1.6 ? [true, 'struck'] : [null, '']; } if (!us) return [false, 'dead']; if (d.goal !== undefined && w.wards.some(o => o.alive && o.key && o.route.road && o.route.s > d.goal)) return [false, 'passed']; if (late) return [false, d.goal !== undefined || w.wards.some(o => o.p.surf === 'sea') ? 'passed' : 'time'];
   if (w.wards.some(o => o.type === 'span') && !w.ords.length && !w.us.some(o => o.alive && ordLeft(o) > 0)) { d.spent = d.spent ?? w.t; if (w.t > d.spent + 3) return [false, 'spent']; } return [null, ''];
 }
+/* 標的のすぐ後ろに山が立っている時に、引き起こしを早める分(m) */
+function brow(o, t) { const f = horiz(o.f); let m = 0; for (const d of [120, 280, 480]) m = Math.max(m, groundAt(t.pos[0] + f[0] * d, t.pos[2] + f[2] * d) - Math.max(0, t.pos[1]) - d * .10); return Math.min(150, m * 1.5); }
 /* 僚機の攻め方。따라가기 と同じ道筋(runIn)を、自分でたどる */
 function wingStrike(w, o, t) {
   if (!o.guide) o.guide = { w: 0, lock: null, free: false, of: t }; const s = bearOn(w, o, t), q = runIn(w, o, t, s), miss = missAny(w, o), D = q.D || o.f, c = { L: miss ? toward(o, norm(add(D, mul(miss, .8))), 6) : q.L || toward(o, D, 5, losRate(o, t, s)), fire: false, thr: 1 }; if (q.aim) upright(o, c); else if (!miss) c.top = q.top; easeIn(o, c);
-  if (q.aim && !miss) { c.fine = trim(o, D, 2.4, .03); if (!s.K) { const g = aimAt(o, t, 0); c.fire = g.r < 820 && g.err < 7 / g.r && !inTheWay(w, o); } } const up = saveFrom(o, .74, -10, 1.3); if (up && !o.stall) { c.L = up; c.top = null; c.fine = null; c.fire = false; } return c;
+  if (q.aim && !miss) { c.fine = trim(o, D, 2.4, .03); if (!s.K) { const g = aimAt(o, t, 0); c.fire = g.r < 820 && g.err < 7 / g.r && !inTheWay(w, o); } } const up = saveFrom(o, .74, -10 + brow(o, t), 1.3); if (up && !o.stall) { c.L = up; c.top = null; c.fine = null; c.fire = false; } return c;
 }
 /* 照準が合えばロケットを放つ */
 function wingLoose(w, o, c) { const t = o.tgt; if (!o.ord || !onSurf(t) || (o.ordT = (o.ordT || 0) - STEP) > 0) return; o.ordT = .15; const q = ordOf(o, t); if (!q) return; const r = len(sub(t.pos, o.pos)); if (r < 380 || r > 1500) return; const s = bearOn(w, o, t); if (s.K && s.fit < 1.35) c.msl = true; }

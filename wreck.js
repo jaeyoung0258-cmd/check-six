@@ -225,7 +225,7 @@ function scarMat(kit, S) {
 let dice = Math.random, owner = null, hush = false;
 const roll = (a, b) => a + (b - a) * dice(), way = () => { const z = roll(-1, 1), a = roll(0, 6.283), r = Math.sqrt(1 - z * z); return [r * Math.cos(a), z, r * Math.sin(a)]; };
 const under = (W, f) => { dice = W.dice; owner = W.c; try { f(); } finally { dice = Math.random; owner = null; } };
-const quiet = f => { const keep = bits; hush = true; bits = []; try { f(); } finally { hush = false; bits = keep; } }, heard = () => !hush && mode !== 'review';
+const quiet = f => { const keep = bits; hush = true; bits = []; try { f(); } finally { hush = false; bits = keep; } }, heard = () => !hush && mode !== 'review' && mode !== 'clip';
 /* 遠くから見る記録では機体を大きく描く(review.js の growPlanes が c.grow 倍にする)。離れた破片・火・傘も同じ倍率にし、機体からの隔たりも、近くでは倍率どおりに広げる */
 const big = c => c?.grow > 1 ? c.grow : 1, grown = (c, p) => { const k = big(c); if (k < 1.01) return p; const d = sub(p, seen[c.slot_].pos), l = len(d), R = AIRCRAFT[c.id].len * 3; return l < .01 ? p : mad(p, d, (k - 1) * R * Math.tanh(l / R) / l); };
 

@@ -52,9 +52,10 @@ const ROWS = [
 ];
 function guns(id) { const p = AIRCRAFT[id]; return `${join(GRIP.gunOf(id))} <i>${N(p.ammo)}발</i>`; }
 function shots_(id) { const L = LOADOUT[id]; if (!L) return '없음'; const M = MISSILES[L.kind]; return `${join(M.name)} ×${L.n} <i>${M.front ? '전방위' : '뒤에서만'}</i>`; }
+const lay_ = id => (RACKS[id] || []).map(([k, n]) => `${join(ORDS[k].name)} <i>${ORDS[k].bomb ? '폭탄 ' : '로켓 '}${n}발</i>`).join('<br>') || '없음';
 function table(a, b, brief) {
   const A = polar(a), B = b ? polar(b) : null; return `<table><thead><tr><th></th><th>${wa(AIRCRAFT[a].name)}</th>${b ? `<th class="foe">${wa(AIRCRAFT[b].name)}</th>` : ''}</tr></thead><tbody>` + ROWS.filter(r => !brief || r[5]).map(([name, f, d, u, sign]) => { const p = f(A), q = B ? f(B) : p, w = !B || Math.abs(p / q - 1) < .02 ? 0 : (p > q) === (sign > 0) ? 1 : 2, un = u === null ? unit() : u; return `<tr><td>${name}${un ? `<small>${un}</small>` : ''}</td><td${w === 1 ? ' class="up"' : ''}>${N(p, d)}</td>${B ? `<td${w === 2 ? ' class="up"' : ''}>${N(q, d)}</td>` : ''}</tr>`; }).join('')
-    + `<tr class="t bk"><td>내 기록</td><td colspan="2">${BOOK.line(a)}</td></tr><tr class="t"><td>기총</td><td>${guns(a)}</td>${b ? `<td>${guns(b)}</td>` : ''}</tr>${LOADOUT[a] || b && LOADOUT[b] ? `<tr class="t"><td>미사일</td><td>${shots_(a)}</td>${b ? `<td>${shots_(b)}</td>` : ''}</tr>` : ''}</tbody></table>`;
+    + `<tr class="t bk"><td>내 기록</td><td colspan="2">${BOOK.line(a)}</td></tr><tr class="t"><td>기총</td><td>${guns(a)}</td>${b ? `<td>${guns(b)}</td>` : ''}</tr>${LOADOUT[a] || b && LOADOUT[b] ? `<tr class="t"><td>미사일</td><td>${shots_(a)}</td>${b ? `<td>${shots_(b)}</td>` : ''}</tr>` : ''}<tr class="t"><td>지상 무장</td><td>${lay_(a)}</td>${b ? `<td>${lay_(b)}</td>` : ''}</tr></tbody></table>`;
 }
 /* 線図の上を横になぞると値を読み、縦になぞると一覧を送る。画面を横に倒している間(PAGE.laid)は、縦の送りをブラウザに任せると向きを取り違えるので、ここで送る */
 /* box に、線図・ひと言・表を入れる。中身が変わった時だけ作り直す。brief: 行を減らす */

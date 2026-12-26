@@ -61,7 +61,7 @@ function dutyScene(dt) {
 const TEAL = '#7fe0c4';
 /* 目標のひと言。残り時間のすぐ下に出す */
 function drawDuty() {
-  const w = fight, D = w.duty, L = w.wards || [], up = L.filter(o => o.alive), y = W < 520 ? 59 : 30, b = BRIEF[w.op]; if (!b) return; const x = W / 2; let s = b.short, c = INK;
+  const w = fight, D = w.duty, L = w.wards || [], up = L.filter(o => o.alive), y = W < 520 ? 59 : 30, b = BRIEF[w.op] || w.sortie; if (!b) return; const x = W / 2; let s = b.short, c = INK;
   if (D.kind === 'guard') { const hp = up.length ? Math.round(up.reduce((a, o) => a + o.hp, 0) / up.length) : 0; s += L.length > 1 ? `  ${up.length}/${L.length}대` : `  ${hp}%`; c = !up.length ? RED : hp < 45 ? '#ff9aa5' : TEAL; } else if (D.kind === 'stop') { s += `  ${up.length}대 남음`; c = '#ffc2c9'; } else if (D.kind === 'shadow') { const pc = k => `${Math.round(D.seen[k] / D.need * 100)}%`; s += `  왼쪽 ${pc('L')}  오른쪽 ${pc('R')}`; c = D.away ? TEAL : INK; } else if (D.kind === 'strike') { s += `  ${Math.min(D.need, struck(w))}/${D.need}`; c = '#ffc2c9'; } else if (D.kind === 'clear') s += `  ${w.them.filter(o => o.alive).length}대 남음`;
   return [s, c, x, y];
 }
@@ -80,7 +80,7 @@ function drawWards(me) {
   }
 }
 /* 出撃の見出し。隊形を見せている間だけ出す */
-function drawOpening() { const b = BRIEF[fight.op]; if (b) openingWords(b.name, `${b.date}, ${b.place}`); }
+function drawOpening() { const b = BRIEF[fight.op], s = fight.sortie; if (b) openingWords(b.name, `${b.date}, ${b.place}`); else if (s) openingWords(`${s.name} 공격`, `${wa(AIRCRAFT[s.me].name)} ${s.us}대`); }
 
 /* ---------- 結果 ---------- */
 const lasted = t => { t = Math.round(t); return `${t >= 60 ? `${t / 60 | 0}분` : ''}${t % 60 || !t ? `${t >= 60 ? ' ' : ''}${t % 60}초` : ''}`; };
@@ -88,8 +88,8 @@ const lasted = t => { t = Math.round(t); return `${t >= 60 ? `${t / 60 | 0}분` 
 const tallyOf = L => { const M = {}; for (const o of L) M[o.p.name] = (M[o.p.name] || 0) + 1; const unit = o => o.p.surf === 'sea' ? '척' : o.type === 'span' ? '칸' : o.type === 'flak' || o.type === 'heavy' ? '문' : '대'; return Object.entries(M).map(([k, n]) => `${k} ${n}${unit(L.find(o => o.p.name === k))}`).join(', '); };
 function strikeWhy(w) {
   const d = w.duty, why = w.over.duty?.why, K = w.wards.filter(o => o.key), hit = w.wards.filter(o => !o.alive), left = K.filter(o => o.alive), sea = K.some(o => o.p.surf === 'sea'), span = K.some(o => o.type === 'span'), mine = w.kills.filter(k => k.ward && k.tag === 'me').length, lost = w.us.filter(o => !o.alive).length, s = [];
-  if (why === 'struck') s.push(span ? `철교를 ${struck(w)}칸 끊었습니다.` : `${lasted(w.t)} 만에 ${tallyOf(hit.filter(o => o.key))}${sea ? '을 가라앉혔습니다.' : '를 부쉈습니다.'}`); else s.push(why === 'dead' ? '우리 편이 모두 격추됐습니다.' : why === 'spent' ? '폭탄을 다 썼는데 철교는 그대로입니다.' : why === 'passed' ? sea ? `${tallyOf(left)}을 놓쳤습니다.` : `차량이 고개에 닿았습니다. ${tallyOf(left)}가 남았습니다.` : span ? '시간 안에 철교를 끊지 못했습니다.' : `시간이 다 됐습니다. ${tallyOf(left)}가 남았습니다.`);
-  const R = w.tape.ords.filter(m => m.by_ === 'me' || m.by === w.me), h = R.filter(m => m.dmg > 0).length; if (R.length) s.push(`${R.some(m => m.K.bomb) ? R.some(m => !m.K.bomb) ? '로켓과 폭탄' : '폭탄' : '로켓'} ${R.length}발 가운데 ${h}발이 맞았습니다.`); if (mine && w.us.length > 1) s.push(`내가 부순 것은 ${mine}개입니다.`); const other = hit.filter(o => !o.key); if (other.length) s.push(`${tallyOf(other)}도 부쉈습니다.`); if (lost && why !== 'dead') s.push(`우리 편은 ${lost}대를 잃었습니다.`); if (!w.over.duty?.ok && BRIEF[w.op]) s.push(BRIEF[w.op].tip); return s.join(' ');
+  if (why === 'struck') s.push(span ? `철교를 ${struck(w)}칸 끊었습니다.` : `${lasted(w.t)} 만에 ${tallyOf(hit.filter(o => o.key))}${sea ? '을 가라앉혔습니다.' : '를 부쉈습니다.'}`); else s.push(why === 'dead' ? '우리 편이 모두 격추됐습니다.' : why === 'spent' ? struck(w) ? `철교를 ${struck(w)}칸 끊었지만 폭탄이 떨어졌습니다.` : '폭탄을 다 썼는데 철교는 그대로입니다.' : why === 'passed' ? sea ? `${tallyOf(left)}을 놓쳤습니다.` : `차량이 ${w.op ? '고개에 닿았습니다' : '빠져나갔습니다'}. ${tallyOf(left)}가 남았습니다.` : span ? '시간 안에 철교를 끊지 못했습니다.' : `시간이 다 됐습니다. ${tallyOf(left)}가 남았습니다.`);
+  const R = w.tape.ords.filter(m => m.by_ === 'me' || m.by === w.me), h = R.filter(m => m.dmg > 0).length; if (R.length) s.push(`${R.some(m => m.K.bomb) ? R.some(m => !m.K.bomb) ? '로켓과 폭탄' : '폭탄' : '로켓'} ${R.length}발 가운데 ${h}발이 맞았습니다.`); if (mine && w.us.length > 1) s.push(`내가 부순 것은 ${mine}개입니다.`); const other = hit.filter(o => !o.key); if (other.length) s.push(`${tallyOf(other)}도 부쉈습니다.`); if (lost && why !== 'dead') s.push(`우리 편은 ${lost}대를 잃었습니다.`); { const b = BRIEF[w.op] || w.sortie; if (!w.over.duty?.ok && b) s.push(b.tip); } return s.join(' ');
 }
 /* 結果の文。何が決め手だったか、誰が何機落としたか、何機失ったか。失敗した時は次の手がかりを付ける */
 function dutyWhy(w) {
@@ -100,8 +100,9 @@ function dutyWhy(w) {
   if (mine + mate) s.push(`${[mine ? `내가 ${mine}대` : '', mate ? `요기가 ${mate}대` : ''].filter(Boolean).join(', ')}를 떨어뜨렸습니다.`); if (lost && why !== 'dead') s.push(`우리 편은 ${lost}대를 잃었습니다.`); if (!w.over.duty?.ok) s.push(BRIEF[w.op].tip); return wa(s.join(' '));
 }
 function dutyEnd() {
+  if (fight.sortie) { $('replay').hidden = true; $('verdict').textContent = fight.over.duty?.ok ? '임무 성공' : '임무 실패'; $('why').textContent = dutyWhy(fight); $('extras').hidden = $('next').hidden = true; $('again').textContent = '한 번 더'; $('back').textContent = '기체 바꾸기'; return; }      // 자유 대전의 지상 공격
   const w = fight, b = BRIEF[w.op], ok = !!w.over.duty?.ok, got = [ok, ...b.extra.map(([, f]) => ok && !!f(w))], was = OPS.log[w.op] || []; if (ok) { OPS.log[w.op] = got.map((v, i) => v || !!was[i]); saveOps(); }
-  $('replay').hidden = w.duty.kind === 'shadow'; $('verdict').textContent = ok ? got[1] && got[2] ? '완벽한 임무 성공' : '임무 성공' : '임무 실패'; $('why').textContent = dutyWhy(w); $('extras').innerHTML = b.extra.map(([t], i) => `<li class="${got[i + 1] ? 'ok' : ''}">${t}</li>`).join(''); $('extras').hidden = false; $('again').textContent = '다시 하기'; $('back').textContent = '임무 목록'; const i = OPS_LIST.indexOf(w.op), n = OPS_LIST[i + 1]; $('next').hidden = !ok || !n; $('next').onclick = () => { OPS.id = n; toMenu(); };
+  $('replay').hidden = w.duty.kind === 'shadow' || w.duty.kind === 'strike'; $('verdict').textContent = ok ? got[1] && got[2] ? '완벽한 임무 성공' : '임무 성공' : '임무 실패'; $('why').textContent = dutyWhy(w); $('extras').innerHTML = b.extra.map(([t], i) => `<li class="${got[i + 1] ? 'ok' : ''}">${t}</li>`).join(''); $('extras').hidden = false; $('again').textContent = '다시 하기'; $('back').textContent = '임무 목록'; const i = OPS_LIST.indexOf(w.op), n = OPS_LIST[i + 1]; $('next').hidden = !ok || !n; $('next').onclick = () => { OPS.id = n; toMenu(); };
 }
 function plainEnd() { $('replay').hidden = false; $('extras').hidden = $('next').hidden = true; $('again').textContent = '한 판 더'; $('back').textContent = '기체 바꾸기'; }
 $('cvDuty').onclick = () => { wake(); swipe(openOps); }; $('opGo').onclick = launchDuty; $('opHome').onclick = () => swipe(() => goPage('cover'));

@@ -76,9 +76,9 @@ async function startRun(era = 0, spot = null, plan = null) {
 /* 画面と操縦はそのまま、戦いの中身だけを次の組に替える */
 function joinWave(w) {
   STAT(`wave-${w.run.no - w.run.from * 4 + 1}`);
-  WRECK.carry(w);
+  CLIP.keep(fight); WRECK.carry(w);
   RUSH.begin(w);
-  fight = w; know = w.know; overT = hitMark = downT = newT = markT = 0; for (const o of w.all) o.p.sight.gate = 1.3; fleet([w.us.length, w.them.length]); convoy(w.wards); for (const s of ['foe', 'f2', 'f3', 'f4']) { trails[s] = []; soot[s] = []; } fitWas = { ...w.me.fit }; ammoShown = -1; armShown = ''; duo = duoWas = ''; duoT = 1; showDuo(); cue = { ok: 0, why: '', t: 0 };
+  fight = w; know = w.know; overT = hitMark = downT = newT = markT = 0; for (const o of w.all) o.p.sight.gate = 1.3; fleet([w.us.length, w.them.length]); convoy(w.wards); GROUND.begin(w); for (const s of ['foe', 'f2', 'f3', 'f4']) { trails[s] = []; soot[s] = []; } fitWas = { ...w.me.fit }; ammoShown = -1; armShown = ''; duo = duoWas = ''; duoT = 1; showDuo(); cue = { ok: 0, why: '', t: 0 };
   hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; showHint(); Object.assign(once, { msl: 0, flare: 0 }); for (const o of w.all) { stores(o.slot, o.msl ? o.msl.n : -1); showPlane(o.slot, o, 0, true); } showOrder(); tuneSound(prefs.me, prefs.foe); if (!w.net) hail(w); keepSpot(w); fetchAhead(w.run);
 }
 /* 敵が現れたことを知らせる */
@@ -189,7 +189,7 @@ function runEnd() {
   const row = (a, b) => `<span>${a} <b>${b}</b></span>`; $('tally').innerHTML = row('통과한 교전', `${done}번`) + row('내 격추', `${R.kills}대`) + (R.team ? row('요기 격추', `${R.team}대`) : '') + (R.best > 1 ? row('연속 격추', `${R.best}대`) : '') + (R.aces.length ? row('에이스', [...new Set(R.aces.map(a => ACE[a].pair || ACE[a].name))].join(', ')) : '') + row('시간', lasted(R.time));
   const have = {}; for (const id of R.order) if (id !== 'fix' && id !== 'mate') have[id] = (have[id] || 0) + 1; $('extras').innerHTML = Object.entries(have).map(([id, n]) => `<li class="card">${picture(id)}${CARD_TEXT[id][0]}${n > 1 ? ` ${n}장` : ''}</li>`).join(''); $('extras').hidden = !R.order.length; $('again').textContent = '다시 출격'; $('back').textContent = '표지로';
   const from = Math.min(ERAS.length - 1, RUNLOG.era); $('next').hidden = !from || !!R.daily; $('share').hidden = false; SNAP.ready(); KEEPER.tips(); STAT(`end-${done + 1}`); if (RUNLOG.runs > 1) STAT('again'); $('next').textContent = `${ERAS[from].year}년부터 출격`; $('next').onclick = () => startRun(from); $('end').classList.toggle('fresh', fresh); $('end').classList.remove('lost'); $('end').hidden = false; $('pad').hidden = $('hold').hidden = $('eye').hidden = true; drawTrack(); mixSound(); $('again').focus({ preventScroll: true }); radioVoice('ctl', fresh && was ? 'record' : 'home');
-  dyeCheck();                                 // 新しく開いた塗装
+  CLIP.offer(); dyeCheck();                    // 新しく開いた塗装
 }
 function coverRun() { const s = readSpot(); $('cvRunName').textContent = s ? '연속 출격 이어서' : '연속 출격'; $('cvAnew').hidden = !s; $('cvRunSay').textContent = s ? `${s.era >= ERAS.length ? `기록 도전 ${(s.era - ERAS.length) * 4 + s.wave + 1}번째 교전` : `${ERAS[s.era].year}년 ${s.wave === 3 ? '에이스전' : `${s.wave + 1}번째 교전`}`}부터, 지금 ${num(s.score)}점` : RUNLOG.best ? `최고 ${num(RUNLOG.best)}점, ${ERAS[RUNLOG.era].year}년까지` : `1950년부터 ${ERAS[ERAS.length - 1].year}년까지, 이길 때마다 강해지기`; }
 const leaveRun = () => { if (!RU.R) return; RU.R = RU.pick = RU.big = null; RU.pops = []; $('cards').hidden = true; $('end').classList.remove('fresh'); document.body.classList.remove('picking'); curtain(false); coverRun(); DAILY.face(); };

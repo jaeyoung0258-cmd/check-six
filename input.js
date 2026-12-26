@@ -19,7 +19,7 @@ function keys() {                             // y は「機首上げ」が +
   return { x, y, quick: stick.id !== null ? 10 : 0, help: HANDS.help(), fire: !!down('f') || thumb.fire || HANDS.gun(), thr: T ? T.thr : undefined, brake: !!down('b') || thumb.brake || !!T?.brake, look: !!down('v') || thumb.look, easy: !!down('e'), msl: once.msl > 0 || (thumb.msl || held.has('KeyF')) && GROUND.aiming(), flare: !!once.flare };
 }
 addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return; if (mode === 'review') return reviewKey(e); if (mode === 'drill') return drillKey(e); if (mode === 'demo') return demoKey(e); if (e.code === 'KeyM' && !e.repeat) return toggleSound();
+  if (e.ctrlKey || e.metaKey || e.altKey) return; if (mode === 'clip') { if (e.code === 'Escape') CLIP.quit(); return; } if (e.code === 'Escape' && !$('clipBox').hidden) return CLIP.shut(); if (mode === 'review') return reviewKey(e); if (mode === 'drill') return drillKey(e); if (mode === 'demo') return demoKey(e); if (e.code === 'KeyM' && !e.repeat) return toggleSound();
   if (mode === 'fight') {
     if (RU.pick && !paused && (cardKey(e) || !['KeyP', 'Escape', 'Enter', 'Space', 'Tab'].includes(e.code))) return; if (RU.pick && !paused && /Enter|Space|Tab/.test(e.code)) return;
     if (KEYS[e.code]) { if (KEYS[e.code] === 'g' && !e.repeat) askFlare(); held.add(e.code); if (touch) { touch = false; $('pad').hidden = true; } e.preventDefault(); if (paused) pause(false); }

@@ -126,7 +126,7 @@ function saveFrom(o, hard = .82, more = 0, dip = 9) {
   const f = o.f, n = Math.max(1.25, Math.min(o.nAv, o.p.tol + .6) * hard), cosg = Math.sqrt(1 - f[1] * f[1]), roll = Math.max(0, -o.u[1]) * .9 + .55;
   const need = f[1] < 0 ? o.V * o.V / (G0 * (n - cosg * .5)) * (1 - cosg) * 1.1 - f[1] * o.V * roll + 60 + more : 25 + more * .3;
   let low = o.pos[1] - o.ground < need;
-  for (const t of [1.5, 3, 5]) { const q = mad(o.pos, f, o.V * t); if (f[1] < 0 && t > dip) q[1] -= f[1] * o.V * (t - dip); if (q[1] - groundAt(q[0], q[2]) < 40) low = true; }
+  for (const t of dip < 9 ? [.4, .8, 1.5, 3, 5] : [1.5, 3, 5]) { const q = mad(o.pos, f, o.V * t); if (f[1] < 0 && t > dip) q[1] -= f[1] * o.V * (t - dip); if (q[1] - groundAt(q[0], q[2]) < (t < 1 ? 16 : 40)) low = true; }      // 低い標的を狙う時は、すぐ先の尾根も見る
   return low ? mul(flat(UP, f), Math.max(1.2, o.nAv)) : null;
 }
 
@@ -183,7 +183,7 @@ function pilot(o, t, k, mode, dt, w) {
     else { const q = flyMove(o, m.on || t, m, w, dt); if (!q) endMove(w, o, m.on || t, 'done'); else { c.L = q.L; c.top = q.top; c.thr = q.thr; c.brake = k.thr === undefined && k.brake || q.brake; o.sx = o.sy = 0; } }
   }
   if (o.move) { if (mode === 'auto') levelFrame(o, 0, dt); else o.cu = o.u; const up = o.move.id !== 'splits' && (o.move.id === 'boom' ? saveFrom(o, .74, 25, 1.4) : saveFrom(o, .88)); if (up && !o.stall) { o.save = 1; c.L = up; c.top = null; c.brake = 0; } }      // スプリットSは、始める前に高さを確かめてある
-  else if (mode !== 'auto') { c.roll = ix * .78; c.still = !k.x; c.pull = iy; o.cu = o.u; if (k.help && t.alive && !o.stall) guide(o, t, s, c, k, ix, iy, m, dt, w); const up = mode === 'seat' && (t.p.surf ? saveFrom(o, .80, -32, 1.1) : saveFrom(o, .78)); if (up && !o.stall && !(iy > .5 && o.u[1] > .35)) { o.save = 1; c.L = up; c.brake = 0; } }
+  else if (mode !== 'auto') { c.roll = ix * .78; c.still = !k.x; c.pull = iy; o.cu = o.u; if (k.help && t.alive && !o.stall) guide(o, t, s, c, k, ix, iy, m, dt, w); const up = mode === 'seat' && (t.p.surf ? saveFrom(o, .80, -32 + brow(o, t), 1.1) : saveFrom(o, .78)); if (up && !o.stall && !(iy > .5 && o.u[1] > .35)) { o.save = 1; c.L = up; c.brake = 0; } }
   else {
     levelFrame(o, iy, dt);
     const f = o.f, u = o.cu, r = cross(f, u), yp = mad(UP, f, -f[1]), top = k.easy ? Math.min(o.nAv, Math.max(1.1, o.nSus)) : o.nAv;
@@ -195,7 +195,7 @@ function pilot(o, t, k, mode, dt, w) {
       c.L = mad(yp, w, -b + Math.sqrt(Math.max(0, b * b + nT * nT - dot(yp, yp))));
     }
     if (k.help && t.alive && !o.stall) guide(o, t, s, c, k, ix, iy, m, dt, w);
-    const up = t.p.surf ? saveFrom(o, .80, -32, 1.1) : k.help ? saveFrom(o, .70, 20, 1.3) : saveFrom(o); o.save = up && !o.stall ? 1 : 0; if (o.save) { c.L = up; c.top = null; }
+    const up = t.p.surf ? saveFrom(o, .80, -32 + brow(o, t), 1.1) : k.help ? saveFrom(o, .70, 20, 1.3) : saveFrom(o); o.save = up && !o.stall ? 1 : 0; if (o.save) { c.L = up; c.top = null; }
   }
   // 照準の補助:照準がほぼ合っていれば、機体の出せるGの範囲で相手を追い続ける。実機の操縦桿のような細かい入力の代わり
   o.hold = 0;

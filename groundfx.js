@@ -6,7 +6,7 @@
 const GROUND = (() => {
 const S = { blaze: [], scene: null, racks: [], lights: [], shook: 0, pip: null, near: 0 }, hash = n => { const s = Math.sin(n * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s); };
 /* 戦いの年。書いていなければ、飛んでいる機体の新しい方 */
-const yearOf = w => w.run ? eraOf(w.run).year : w.op && BRIEF[w.op] ? parseInt(BRIEF[w.op].date) : w.drill || w.net ? 9999 : Math.max(...w.all.filter(o => o.p.year).map(o => o.p.year), 0) || 9999;
+const yearOf = w => w.run ? eraOf(w.run).year : w.sortie ? w.me.p.year : w.op && BRIEF[w.op] ? parseInt(BRIEF[w.op].date) : w.drill || w.net ? 9999 : Math.max(...w.all.filter(o => o.p.year).map(o => o.p.year), 0) || 9999;
 const on = () => !!fight?.wards?.some(onSurf), aiming = () => fight?.me.ord && onSurf(fight.foe);
 
 /* ---------- 始まりと終わり ---------- */
@@ -150,7 +150,7 @@ function preview(D, id, dt, r) {
     for (const q of d.targets) { const P = AIRCRAFT[q.type], h = (q.head || 0) * DEG, R = q.road && laneOf(q.road).at(q.s), f = R ? R.f : [Math.sin(h), 0, -Math.cos(h)], p = R ? R.p : [q.at[0], 0, q.at[1]], y = P.surf === 'sea' ? 0 : Math.max(0, groundAt(p[0], p[2])) + (q.up || 0), c = SURFKIT.craftOf(q.type), at_ = [p[0], y, p[2]], [n_, u] = P.surf === 'land' && q.type !== 'span' ? lie(at_, f, P.len * .4, P.wide * .5) : [f, UP]; c.root.position.fromArray(at_); orient(c.root, n_, u, cross(n_, u)); if (c.shade) c.shade.visible = false; V.g.add(c.root); V.L.push({ p: at_, f, P, V: q.V ?? P.V, c }); if (q.key !== 0) { V.C = add(V.C, at_); n++; } }
     V.C = mul(V.C, 1 / Math.max(1, n)); V.f = horiz(sub(V.C, [d.from.at[0], 0, d.from.at[1]])); const o = { slot: 'me', type: D.me }; rig(o, d.rack); if (o.ord) rackUp(o);
   }
-  airU.uOld.value = parseInt(BRIEF[id].date) < 1962 ? 1 : 0; const span_ = 11, T = calm.matches ? .55 : (clock % span_) / span_, L = jet ? lerp(1500, 430, T) : lerp(1050, 300, T), tall = r.width < r.height * .85, b = AIRCRAFT[D.me].b, U = UP, R0 = cross(V.f, U), aim = add(V.C, [0, 3, 0]), P = add(mad(V.C, V.f, -L), [0, Math.max(34, L * .27), 0]); { const g = Math.max(0, groundAt(P[0], P[2])) + 26; if (P[1] < g) P[1] = g; }
+  airU.uOld.value = (BRIEF[id] ? parseInt(BRIEF[id].date) : AIRCRAFT[D.me].year) < 1962 ? 1 : 0; const span_ = 11, T = calm.matches ? .55 : (clock % span_) / span_, L = jet ? lerp(1500, 430, T) : lerp(1050, 300, T), tall = r.width < r.height * .85, b = AIRCRAFT[D.me].b, U = UP, R0 = cross(V.f, U), aim = add(V.C, [0, 3, 0]), P = add(mad(V.C, V.f, -L), [0, Math.max(34, L * .27), 0]); { const g = Math.max(0, groundAt(P[0], P[2])) + 26; if (P[1] < g) P[1] = g; }
   const n = norm(sub(mad(aim, V.f, 60), P)), sway = Math.sin(clock * .5), E = add(add(mad(P, n, -(13 + b * 1.02)), mul(R0, b * (.50 + .10 * sway))), mul(U, b * .34)), look = norm(sub(mad(lerp3(P, aim, .10), U, b * (tall ? .1 : .06)), E)), fov = wideFov(tall ? 58 : 46);
   CX = r.left + r.width / 2; CY = r.top + r.height * .5; view.f = look; view.u = U; view.shake = 0; view.fov = fov; cam.pit = 0; aimCamera(E, look, U, fov, true);
   for (const s of ['foe', 'f2', 'f3', 'f4']) if (craft[s]) craft[s].root.visible = false;
