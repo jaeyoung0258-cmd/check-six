@@ -37,7 +37,7 @@ function tracers(t) {
 /* ---------- 画面の行き来 ---------- */
 function goPage(p) {
   PAINTS.page(p);                               // 塗装の画面(paintui.js)
-  page = p; if (p !== 'duty') { convoy([]); handBack(); } $('cover').hidden = p !== 'cover'; $('menu').hidden = p !== 'free'; $('ops').hidden = p !== 'duty'; $('meet').hidden = p !== 'meet'; document.body.classList.toggle('on-meet', p === 'meet'); document.body.classList.toggle('on-cover', p === 'cover'); document.body.classList.toggle('on-ops', p === 'duty'); dirty = true; if (mode === 'menu') { if (p !== 'duty') fleet(p === 'cover' || p === 'meet' ? [1, 1] : SIZES[prefs.size]); fit(); }
+  page = p; if (p !== 'duty') { GROUND.unview(); convoy([]); handBack(); } $('cover').hidden = p !== 'cover'; $('menu').hidden = p !== 'free'; $('ops').hidden = p !== 'duty'; $('meet').hidden = p !== 'meet'; document.body.classList.toggle('on-meet', p === 'meet'); document.body.classList.toggle('on-cover', p === 'cover'); document.body.classList.toggle('on-ops', p === 'duty'); dirty = true; if (mode === 'menu') { if (p !== 'duty') fleet(p === 'cover' || p === 'meet' ? [1, 1] : SIZES[prefs.size]); fit(); }
   const b = p === 'cover' ? $('cvRun') : p === 'free' ? $('go') : null; if (mode === 'menu' && b && !touch) b.focus({ preventScroll: true });
 }
 const stageScene = dt => { hideTitle(); return page === 'cover' ? coverScene(dt) : page === 'duty' ? dutyScene(dt) : menuScene(dt); };

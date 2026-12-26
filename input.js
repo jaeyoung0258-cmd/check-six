@@ -5,7 +5,7 @@
 const held = new Set(), coarse = matchMedia('(pointer: coarse)'); let touch = coarse.matches;
 const KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', Space: 'f', KeyJ: 'f', KeyX: 'b', KeyK: 'b', KeyC: 'v', KeyL: 'v', KeyZ: 'e', KeyU: 'e', KeyG: 'g', KeyO: 'g' };
 const ORDER_KEY = { KeyQ: 'cover', KeyE: 'mine', KeyR: 'free' };      // 編隊戦の時だけ
-const stick = { id: null, x0: 0, y0: 0, dx: 0, dy: 0 }, thumb = { fire: false, brake: false, look: false, flare: false };
+const stick = { id: null, x0: 0, y0: 0, dx: 0, dy: 0 }, thumb = { fire: false, brake: false, look: false, flare: false, msl: false };
 const once = { msl: 0, flare: 0, wait: 0 };       // 押した瞬間に効く物。msl は捉える直前に押しても効くよう、少しの間覚えておく
 const askMissile = () => { once.msl = .35; }, askFlare = () => { once.flare = 1; once.wait = .45; };
 const down = k => { for (const c of held) if (KEYS[c] === k) return 1; return 0; };
@@ -16,7 +16,7 @@ function keys() {                             // y は「機首上げ」が +
   if (stick.id !== null && m > 6) { const [far, bend] = FEEL[prefs.feel] || FEEL[1], k = Math.min(1, (m - 6) / far) ** bend; x = stick.dx / m * k; y = -stick.dy / m * k; }
   if ((prefs.ctl === 'direct') !== prefs.flip) y = -y;                                       // 直接操縦は操縦桿と同じで、手前に引くと機首上げ
   const T = GRIP.read();
-  return { x, y, quick: stick.id !== null ? 10 : 0, help: HANDS.help(), fire: !!down('f') || thumb.fire || HANDS.gun(), thr: T ? T.thr : undefined, brake: !!down('b') || thumb.brake || !!T?.brake, look: !!down('v') || thumb.look, easy: !!down('e'), msl: once.msl > 0, flare: !!once.flare };
+  return { x, y, quick: stick.id !== null ? 10 : 0, help: HANDS.help(), fire: !!down('f') || thumb.fire || HANDS.gun(), thr: T ? T.thr : undefined, brake: !!down('b') || thumb.brake || !!T?.brake, look: !!down('v') || thumb.look, easy: !!down('e'), msl: once.msl > 0 || (thumb.msl || held.has('KeyF')) && GROUND.aiming(), flare: !!once.flare };
 }
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; if (mode === 'review') return reviewKey(e); if (mode === 'drill') return drillKey(e); if (mode === 'demo') return demoKey(e); if (e.code === 'KeyM' && !e.repeat) return toggleSound();
@@ -46,7 +46,7 @@ for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEve
 const press = (id, on) => { if (id === 'flare' && on && !thumb.flare) askFlare(); thumb[id] = on; $(id).classList.toggle('hit', on); }, release = () => { for (const k in thumb) press(k, false); GRIP.drop(); };
 for (const id of Object.keys(thumb)) if (id !== 'look') { $(id).addEventListener('pointerdown', e => { grab($(id), e); press(id, true); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $(id).addEventListener(t, () => press(id, false)); }
 /* 押すたびに1回だけ効くボタン */
-$('msl').addEventListener('pointerdown', e => { grab($('msl'), e); askMissile(); $('msl').classList.add('hit'); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('msl').addEventListener(t, () => $('msl').classList.remove('hit'));
+$('msl').addEventListener('pointerdown', e => { grab($('msl'), e); askMissile(); thumb.msl = true; $('msl').classList.add('hit'); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('msl').addEventListener(t, () => { thumb.msl = false; $('msl').classList.remove('hit'); });
 /* 機動の一覧。開いている間は時間をゆっくり進める。一覧の中は「押した瞬間」に効かせる。離した時(click)だと、一覧を開いた指がそのまま下の項目を選んでしまう。外を押せば閉じる */
 const openMoves = on => { if (on) fillMoves(); $('moves').hidden = !on; $('move').setAttribute('aria-expanded', on); };
 /* 触る時の一覧は、役目ごとに3段に分け、いつ使う物かを添える。今の形に合う段が明るい */
@@ -71,6 +71,8 @@ $('tip').addEventListener('pointerdown', e => { e.preventDefault(); doMove($('ti
 /* 残りの数と、今撃ってよいかをボタンに出す */
 let armShown = '';
 function showArms(me) {
+  if (GROUND.aiming()) { const [, word, n, cls] = GROUND.button(me), s = `ord ${word}${n}${cls}`; if (s === armShown) return; armShown = s; $('msl').childNodes[1].nodeValue = word; $('mslN').textContent = n ? `×${n}` : '없음'; $('msl').className = cls + (thumb.msl ? ' hit' : ''); return; }
+  if (armShown.startsWith('ord')) { $('msl').childNodes[1].nodeValue = '미사일'; armShown = ''; }
   const A = me.msl, s = A ? [A.n, me.flares, A.on ? 1 + cue.ok : A.lock > 0 ? .5 : 0].join() : 'none'; if (s === armShown) return; armShown = s; if (!A) return;
   $('mslN').textContent = A.n ? `×${A.n}` : '없음'; $('flareN').textContent = me.flares || '없음'; $('msl').className = !A.n ? 'out' : A.on ? ['lock', 'go', 'now'][cue.ok] : ''; $('flare').classList.toggle('out', !me.flares);
 }

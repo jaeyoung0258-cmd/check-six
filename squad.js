@@ -16,11 +16,13 @@ function radio(e) {
   const w = fight, me = w.me, n = o => whoIs(w, o); if (e.k === 'mark') { markT = .35; shot(2200, .04, .3); return; }
   if (e.k === 'down') {
     const k = e.kill, o = k.of; if (k.me) return; const mine = k.tag === 'me' && k.how !== 'crash';
-    if (o.team) { if (mine && !w.run && !o.ward) medalKill(w, o, k.how, k.d); if (mine) { if (!w.run) pop(['격추', 0], 1, 0, w.kills.filter(k => k.of.team && k.tag === 'me' && k.how !== 'crash').length); shot(1300, .12, .7); shot(1900, .20, .6); } if (!(w.run && mine)) tellFeed(k.how === 'crash' ? `${n(o)}, 충돌로 추락` : mine ? `내가 ${n(o)} 격추` : k.by ? `${n(k.by)}가 ${n(o)} 격추` : `${n(o)} 추락`, mine ? GOLD : SKY, 6); }
+    if (o.team) { const did = onSurf(o) ? sunkWord(o) : '격추'; if (mine && !w.run && !o.ward) medalKill(w, o, k.how, k.d); if (mine) { if (!w.run) pop([did, 0], 1, 0, w.kills.filter(k => k.of.team && k.tag === 'me' && k.how !== 'crash').length); shot(1300, .12, .7); shot(1900, .20, .6); } if (!(w.run && mine)) tellFeed(k.how === 'crash' ? `${n(o)}, 충돌로 추락` : mine ? `내가 ${n(o)} ${did}` : k.by ? `${n(k.by)}가 ${n(o)} ${did}` : `${n(o)} ${onSurf(o) ? did : '추락'}`, mine ? GOLD : SKY, 6); }
     else { tellFeed(k.how === 'crash' ? `${n(o)}, 충돌로 추락` : k.how === 'ground' ? `${n(o)} 추락` : `${n(o)} 격추당함`, PINK, 6); shot(300, .25, .8); }
     return showOrder();
   }
   const o = e.who; if (e.what === 'wave') { const a = o || fight.them.find(q => q.alive), d = a && norm(sub(a.pos, me.pos)); shot(1300, .10, .5); return tellFeed(`적이 더 옵니다${d ? `, ${clockOf(me, d)}시 방향` : ''}`, PINK, 6); }
+  if (e.what === 'aa') { shot(1300, .10, .5); voiceGround('aa'); return tellFeed('대공포화! 곧게 날지 마세요', PINK, 5); }
+  if (e.what === 'lume') { voiceGround('lume'); return tellFeed('조명기: 조명탄 투하', SKY, 4); }
   if (e.what === 'ward') { cry = { o, on: e.on, t: fight.now }; shot(1600, .06, .5); return tellFeed(`${o.p.name}: 공격받고 있습니다!${touch || !many() ? '' : '  T 도우러 가기'}`, GOLD, 7); }
   const s = n(o); if (!me.alive && e.what === 'six') return; if (e.what === 'pair') { const q = sayPair(e); return q ? tellFeed(`${s}: ${q}`, SKY, 3.4) : undefined; }
   if (e.what === 'engage') return tellFeed(mates().length > 1 ? '요기 전원 교전 시작' : `${s}: 교전 시작`, SKY, 3);
@@ -92,7 +94,7 @@ function icon(x, y, c, dead, big = 1) {
 }
 const rosterY = () => fight.run ? slimW() || H < 480 ? 71 : 92 : slimW() ? 52 : 30;
 function drawRoster() {
-  const w = fight, slim = W < 520; if (slim && w.drill) return; const tint = o => o === w.me ? '#fff' : o.team ? RED : o.hp < 45 ? GOLD : SKY, k = slim ? .82 : 1, gap = 19 * k, y = rosterY(); let x = SL + (slim ? 21 : 34); for (const L of shadowOn() ? [w.us] : [w.us, w.them]) { for (const o of L) { icon(x, y, tint(o), !o.alive, k); if (o === w.foe && o.alive && L.length > 1) board_(x - 5, x + 5, y + 13 * k, 1.8, RED); x += gap; } x += 9; }
+  const w = fight, slim = W < 520; if (slim && w.drill) return; const tint = o => o === w.me ? '#fff' : o.team ? RED : o.hp < 45 ? GOLD : SKY, k = slim ? .82 : 1, gap = 19 * k, y = rosterY(); let x = SL + (slim ? 21 : 34); for (const L of shadowOn() ? [w.us] : GROUND.on() && !w.run ? [w.us, w.wards.filter(o => o.key)] : [w.us, w.them]) { for (const o of L) { onSurf(o) ? GROUND.icon(x, y, o, tint(o), k) : icon(x, y, tint(o), !o.alive, k); if (o === w.foe && o.alive && L.length > 1) board_(x - 5, x + 5, y + 13 * k, 1.8, RED); x += gap; } x += 9; }
 }
 let feedBox = null;                             // 無線の文が出ている所。hud.js の keepOff が避ける
 function drawFeed() {
@@ -108,7 +110,7 @@ function worst(me) { let b = null, top = 0; for (const e of fight.them) { if (!e
 function teamTally(row, shots) {
   const w = fight, K = w.kills, mine = K.filter(k => k.of.team && k.tag === 'me' && k.how !== 'crash').length, theirs = K.filter(k => k.of.team && k.tag === 'mate').length, runs = w.events.filter(e => e.k === 'gun' && e.by === 'me'), n = runs.reduce((s, e) => s + e.n, 0), h = runs.reduce((s, e) => s + e.hits, 0), left = L => `${L.filter(o => o.alive).length}/${L.length}`;
   if (shadowOn()) return shadowTally(row);
-  return row('시간', `${w.t / 60 | 0}:${String(Math.round(w.t) % 60).padStart(2, '0')}`) + row('내 격추', `${mine}대`) + (w.us.length > 1 ? row('요기 격추', `${theirs}대`) : '') + row('남은 우리 편', left(w.us)) + row('남은 적', left(w.them)) + row('기총 명중', n ? `${h}/${n}발 (${(100 * h / n).toFixed(0)}%)` : '사격 없음') + (w.me.msl ? row('미사일', shots('me')) : '');
+  return row('시간', `${w.t / 60 | 0}:${String(Math.round(w.t) % 60).padStart(2, '0')}`) + (w.duty?.kind === 'strike' ? row('내가 부숨', `${mine}개`) + (w.us.length > 1 ? row('요기가 부숨', `${theirs}개`) : '') + row('남은 우리 편', left(w.us)) + (w.me.ord ? (O => row('로켓과 폭탄', O.length ? `${O.filter(m => m.dmg > 0).length}/${O.length}발` : '안 씀'))(w.tape.ords.filter(m => m.by === w.me)) : '') : row('내 격추', `${mine}대`) + (w.us.length > 1 ? row('요기 격추', `${theirs}대`) : '') + row('남은 우리 편', left(w.us)) + row('남은 적', left(w.them))) + row('기총 명중', n ? `${h}/${n}발 (${(100 * h / n).toFixed(0)}%)` : '사격 없음') + (w.me.msl ? row('미사일', shots('me')) : '');
 }
 function teamTrack(x, w, h) {                  // 全機の飛んだ跡を上から見る
   const F = shadowOn() ? { ...fight, all: fight.all.filter(o => !fight.them.includes(o)) } : fight, n = Math.ceil(F.over.t / TAPE), P = F.all.map(o => (F.tape[o.slot] || []).slice(0, n)), all_ = P.flat(), lo = i => all_.reduce((m, p) => Math.min(m, p[i]), 1e9), hi = i => all_.reduce((m, p) => Math.max(m, p[i]), -1e9), [x0, x1, z0, z1] = [lo(0), hi(0), lo(2), hi(2)], s = Math.min((w - 20) / Math.max(400, x1 - x0), (h - 20) / Math.max(400, z1 - z0)), X = p => w / 2 + (p[0] - (x0 + x1) / 2) * s, Z = p => h / 2 + (p[2] - (z0 + z1) / 2) * s;

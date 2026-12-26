@@ -18,8 +18,9 @@ function skinMat(id, map, orm, h, cut = '') {
         /* 塗装は半つや。金属はそのまま。日の当たらない側も、空と海の照り返しで形が分かるようにする(見る側からの弱い光を足す) */
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nroughnessFactor=mix(.10+roughnessFactor*.58,roughnessFactor,metalnessFactor);')
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-        { float nv=saturate(dot(geometryNormal,geometryViewDir)),fr=.04+.96*pow(1.-nv,5.),gl=(1.-metalnessFactor)*.75,oc=mix(1.,ambientOcclusion,.8); vec3 E=(uSkyE*1.15+uSunE*.07)*.55;
-          reflectedLight.indirectDiffuse+=BRDF_Lambert(diffuseColor.rgb)*E*(.30+.70*nv)*oc; reflectedLight.indirectSpecular+=getIBLRadiance(geometryViewDir,geometryNormal,.24)*fr*gl*oc; }`)
+        { float nv=saturate(dot(geometryNormal,geometryViewDir)),fr=.04+.96*pow(1.-nv,5.),gl=(1.-metalnessFactor)*.75,oc=mix(1.,ambientOcclusion,.8); vec3 E=(uSkyE*1.15+uSunE*.07)*(.55+.55*uNight);
+          reflectedLight.indirectDiffuse+=BRDF_Lambert(diffuseColor.rgb)*E*(.30+.70*nv)*oc; reflectedLight.indirectSpecular+=getIBLRadiance(geometryViewDir,geometryNormal,.24)*fr*gl*oc;
+          for(int i=0;i<2;i++) if(uLamp[i].w>0.){ vec3 l=(viewMatrix*vec4(uLamp[i].xyz-vWp,0.)).xyz; float q=dot(l,l); l/=sqrt(q); float nl=saturate(dot(geometryNormal,l)),nh_=saturate(dot(geometryNormal,normalize(l+geometryViewDir))); vec3 I=uLampC[i]*nl/(q+uLamp[i].w); reflectedLight.directDiffuse+=BRDF_Lambert(diffuseColor.rgb)*I; reflectedLight.directSpecular+=I*mix(vec3(.05),diffuseColor.rgb,metalnessFactor)*pow(nh_,mix(120.,10.,roughnessFactor))*mix(6.,.5,roughnessFactor); } }`)
         .replace('#include <emissivemap_fragment>', `{ float h=max(cans(uJ0),cans(uJ1)); totalEmissiveRadiance+=vec3(1.,.33,.07)*h*(.02+.5*uHeat+13.*uHeat*uHeat*uHeat); }`); } });
 }
 /* 風防:正面からは透け、斜めからは空を映す */

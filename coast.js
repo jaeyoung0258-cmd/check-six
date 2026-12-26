@@ -97,7 +97,7 @@ function towerLines() {
   for (const [y, w] of [[28, 8.2], [34, 7.2], [40, 6.2]]) for (const s of [-1, 1]) { const e = [0, y + .6, s * w]; for (const x of [-1.3, 1.3]) { add_([x, y, s * 1.2], e, .11); add_([x * .8, y + 2.6, s * 1.1], e, .08); } add_(e, [0, y - 1.4, s * w], .10); } return L;
 }
 function makeCoast(shared, q) {
-  const group = new THREE.Group(), sets = [], own = [], light = q < 2, k_ = few ? .55 : 1;
+  const group = new THREE.Group(), lamps = [], guests = [], sets = [], own = [], light = q < 2, k_ = few ? .55 : 1;
   const base = { ...airU, uEye: shared.uEye, uShade: shared.uShade, uFine: shared.uFine, uNoise: shared.uNoise, uPx: { value: .001 }, uReach: { value: 1 } }, over = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
   /* 1種類ぶんの入れ物。max 個まで、far メートル先まで */
   const kind = (geo, max, far, mat, names, o = {}) => {
@@ -137,7 +137,7 @@ function makeCoast(shared, q) {
     for (const f of d.farm) { const v = [f[0], f[1], f[2] / 100, f[3], f[4], hash(f[0], f[1])]; v.R = Math.max(f[3], f[4]) * .6; tile('farm', v[0], v[1], v); } yield;
     for (const f of d.cage) { const v = [f[0], f[1], f[2] / 100, f[3], f[4], hash(f[0], f[1])]; v.R = f[3] * .5; tile('cage', v[0], v[1], v); } yield;
     n = 0; for (const p of d.pier) { const a = p[2] / 100, L = p[3], c = Math.cos(a), s = Math.sin(a), out = world.low.shore(p[0] + c * L / 2, p[1] + s * L / 2) < world.low.shore(p[0] - c * L / 2, p[1] - s * L / 2) ? 1 : -1, big = L > 74, v = [p[0], p[1], a, L, p[4], big, n++]; v.R = L / 2; tile('pier', p[0], p[1], v); if (big) tile('light', p[0], p[1], [p[0] + c * out * (L / 2 - 4), p[1] + s * out * (L / 2 - 4), 3.1, .62, n % 2 ? 1 : 2]); } yield;
-    for (const [x, z] of d.light) tile('light', x, z, [x, z, Math.max(0, groundAt(x, z)), .95 + .4 * hash(x, z), 0]); yield;
+    for (const [x, z] of d.light) { lamps.push([x, Math.max(0, groundAt(x, z)) + 13, z]); } for (const [x, z] of d.light) tile('light', x, z, [x, z, Math.max(0, groundAt(x, z)), .95 + .4 * hash(x, z), 0]); yield;
     if (!light) { for (const h of d.house) { const v = [h[0], h[1], h[2] / 100, h[3], h[4], hash(h[0], h[1])]; v.R = h[3] * .5; tile('house', h[0], h[1], v); } yield; }
     if (!light) for (const [k, L] of d.pylon.entries()) { const n = L.length / 2, H = [], A = []; for (let i = 0; i < n; i++) { const x = L[i * 2], z = L[i * 2 + 1], a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); H.push(Math.max(0, groundAt(x, z))); A.push(Math.atan2(L[b * 2 + 1] - L[a * 2 + 1], L[b * 2] - L[a * 2])); } for (let i = 0; i < n; i++) { const x = L[i * 2], z = L[i * 2 + 1], v = [x, z, H[i], A[i]]; tile('tower', x, z, v); if (i < n - 1) { const s = [(x + L[i * 2 + 2]) / 2, (z + L[i * 2 + 3]) / 2, x, H[i], z, L[i * 2 + 2], H[i + 1], L[i * 2 + 3]]; s.R = 200; tile('span', s[0], s[1], s); } } yield; }
     yield* solidBits(d); data = d;
@@ -205,18 +205,19 @@ function makeCoast(shared, q) {
     const t = airU.uTime.value; O.ferry.n = O.cargo.n = trail.n = 0;
     for (const [i, R] of F.entries()) for (let k = 0; k < 2; k++) { const big = i === F.length - 1, V = big ? 6.5 : 10.5, run = (t * V + (k + .37 * i) * R.len + 400 * i) % (R.len * 2), back = run > R.len, [x, z, a] = along(R, back ? R.len * 2 - run : run), h = back ? a + PI : a, S = big ? 96 : 40 + 8 * k; (big ? O.cargo : O.ferry).add([x, .1, z, h], [S, S, S, hash(i, k)], ONE); const L = big ? 420 : 330; trail.add([x - Math.cos(h) * (L / 2 - S * .42), .14, z - Math.sin(h) * (L / 2 - S * .42), h], [L, big ? 120 : 105, 1, V]); }
     near_('boat', trail.far, v => { if (v[4]) { const L = 150 + 90 * v[5]; trail.add([v[0] - Math.cos(v[2]) * (L / 2 - v[3] * .4), .14, v[1] - Math.sin(v[2]) * (L / 2 - v[3] * .4), v[2]], [L, L * .36, 1, 9]); } });
+    for (const q of guests) trail.add([q[0] - Math.cos(q[2]) * q[3] * .5, .15, q[1] - Math.sin(q[2]) * q[3] * .5, q[2]], [q[3], q[4], q[5], q[6]]);      // 標的の船の航跡(groundfx.js)。[x, z, 向き, 長さ, 幅, 濃さ, 速さ]
     O.ferry.done(); O.cargo.done(); trail.done(); pave(); if (O.car) cars(t);
   };
   const cars = t => { O.car.n = 0; const [ex, , ez] = view.pos; for (const [i, R] of roads.entries()) { const { f } = R, m = f.length >> 1, mx = f[(m >> 1) * 2], mz = f[(m >> 1) * 2 + 1]; if (Math.hypot(mx - ex, mz - ez) > O.car.far + R.len * .6) continue; const n = Math.ceil(R.len / (R.w ? 170 : 420)); for (let k = 0; k < n; k++) { const s = k % 2 ? 1 : -1, V = 13 + 7 * hash(i, k), run = ((t * V * s + (k + hash(k, i)) * R.len / n) % R.len + R.len) % R.len, [x, z, a] = along(R, run); if ((x - ex) ** 2 + (z - ez) ** 2 > O.car.far ** 2) continue; let h = groundAt(x, z); if (h < 1.2) { const b = spans.find(b => { const dx = x - b[0], dz = z - b[1], u = dx * Math.cos(b[2]) + dz * Math.sin(b[2]); return Math.abs(u) < b[3] / 2 && Math.abs(dz * Math.cos(b[2]) - dx * Math.sin(b[2])) < 40; }); if (!b) { if (h < .3) continue; } else h = b[5]((x - b[0]) * Math.cos(b[2]) + (z - b[1]) * Math.sin(b[2])); } const c = hash(k, i * 3), col = c < .4 ? [.95, .95, .95] : c < .62 ? [.10, .10, .11] : c < .8 ? [.45, .46, .48] : c < .9 ? [.10, .22, .55] : [.60, .10, .08], o = s * 1.7; O.car.add([x - Math.sin(a) * o, h + .05, z + Math.cos(a) * o, s > 0 ? a : a + PI], [1, 1 + (c > .72 ? .5 : 0), 1, 0], col); } } O.car.done(); };
   const coast = {
-    group, sets, O, sites, get ready() { return !!data; }, roads,
+    group, sets, O, sites, lamps, guests, get ready() { return !!data; }, roads,
     ask() { if (asked) return; asked = true; fetch(at('coast.json')).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => { job = unpack_(d); }).catch(e => { console.warn('coast', e); }); },
     /* 高さが低い時だけ並べ直す。1コマに1種類ずつ */
     update(dt, agl) {
       if (job) { const t0 = performance.now(); while (performance.now() - t0 < 1.6) if (job.next().done) { job = null; break; } }
       const on = data && !job; group.visible = !!on; if (!on) return; base.uPx.value = pxSize(); reach.value = .30 + .70 * smooth((1750 - agl) / 650);
-      if (agl > 1700) { if (!high) { high = true; for (const S of sets) S.m.visible = false; for (const f of fixed) if (f[3] < 4000) f[0].visible = false; } if (turn++ % 12 === 0) for (const [o, a, b, far] of fixed) if (far > 4000) o.visible = Math.hypot(a - view.pos[0], b - view.pos[2]) < far; return; }      // 高い所では、大きな橋だけ残す
-      const p = view.pos, f = view.fwd || [0, 0, -1], jump = high || Math.hypot(p[0] - eye0[0], p[2] - eye0[2]) > 260 || dot(f, dir0) < .97; high = false; if (jump) { for (const k of ORDER_) LAY[k](); eye0 = p; dir0 = f; } else { LAY[ORDER_[turn++ % ORDER_.length]](); if (turn % ORDER_.length === 0) { eye0 = p; dir0 = f; } } move();
+      if (agl > 1700) { if (!high) { high = true; for (const S of sets) S.m.visible = false; for (const f of fixed) if (f[3] < 4000) f[0].visible = false; } if (turn++ % 12 === 0) for (const [o, a, b, far] of fixed) if (far > 4000) o.visible = !airU.uOld.value && Math.hypot(a - view.pos[0], b - view.pos[2]) < far; return; }      // 高い所では、大きな橋だけ残す
+      const p = view.pos, f = view.fwd || [0, 0, -1], jump = high || Math.hypot(p[0] - eye0[0], p[2] - eye0[2]) > 260 || dot(f, dir0) < .97; high = false; if (jump) { for (const k of ORDER_) LAY[k](); eye0 = p; dir0 = f; } else { LAY[ORDER_[turn++ % ORDER_.length]](); if (turn % ORDER_.length === 0) { eye0 = p; dir0 = f; } } move(); if (airU.uOld.value) { for (const k of ['tunnel', 'tower', 'span', 'car', 'pen', 'buoy', 'hut', 'cargo']) if (O[k]) O[k].m.visible = false; rows.m.visible = false; for (const [o] of fixed) o.visible = false; }      // 1950年代には無い物
     },
     dispose() { for (const o of own) o.dispose(); group.removeFromParent(); }
   };

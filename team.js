@@ -91,7 +91,7 @@ function wingPilot(o, w, dt) {
   // 後ろの相手に気付くまでの間。新米は遅く、時々まったく気付かない
   if (c && c !== o.tgt && !(a.raid && o.chaseT < w.duty.nerve)) { if (a.six !== c) { a.six = c; a.notice = vet ? .5 + w.rnd() * .7 : w.rnd() < .3 ? 5 : 1.4 + w.rnd() * 2; } a.notice -= dt; if (a.notice <= 0) { setMark(o, c); a.pickT = 2.5 + w.rnd(); } } else if (!c) a.six = null;
   if (!o.tgt || !o.tgt.alive || a.pickT <= 0) { pick(w, o); a.pickT = .7 + w.rnd() * .6; }
-  if (!o.team) report(w, o, dt);
+  if (!o.team) report(w, o, dt); if (w.duty?.kind === 'strike' && o.tgt && onSurf(o.tgt)) return wingStrike(w, o, o.tgt);
   const near = alive(foesOf(w, o)).reduce((m, e) => Math.min(m, len(sub(e.pos, o.pos))), 1e9);
   if (lead && ((!w.hot && near > 1500) || !o.tgt)) return keep(w, o, lead, dt);
   if (!o.tgt) return { L: mad(UP, o.f, -o.f[1]), fire: false, thr: .8 };
@@ -162,7 +162,7 @@ function countUp(w) {
 /* 相手の顔ぶれ。型が混ざる時は、型ごとに数える */
 const rollOf = L => { const M = {}; for (const o of L) M[o.p.name] = (M[o.p.name] || 0) + 1; return Object.entries(M).map(([k, n]) => `${k} ${n}대`).join(', '); };
 /* 呼び名。自分は w.me なので、乗り換えた後は番号の方の機体が「나」になる */
-const whoIs = (w, o) => o.nick ? o.nick : o.ward ? o.p.name + (w.wards.length > 1 ? ` ${o.no}번기` : '') : o.team ? w.them.length > 1 ? `적 ${o.no}번기` : '적' : o === w.me ? '나' : `${o.no}번기`;
+const whoIs = (w, o) => o.nick ? o.nick : onSurf(o) ? o.p.name : o.ward ? o.p.name + (w.wards.length > 1 ? ` ${o.no}번기` : '') : o.team ? w.them.length > 1 ? `적 ${o.no}번기` : '적' : o === w.me ? '나' : `${o.no}번기`;
 /* 記録の時刻 now に自分が乗っていた機体の slot */
 const seatAt = (w, now) => { let s = 'me'; for (const q of w.turns || []) if (q.now <= now) s = q.slot; return s; };
 const seated = (w, now) => w.all.find(o => o.slot === seatAt(w, now));
@@ -188,7 +188,7 @@ function commission(w, q) {
   }
   for (const [no, F] of Object.entries(d.foes || {})) { const o = w.them[no - 1], b = horiz(o.f), s = cross(b, UP); if (!o) continue; o.pos = add(o.pos, add(mul(b, -(F.far || 0)), add(mul(s, F.right || 0), [0, F.up || 0, 0]))); if (F.V) o.V = F.V; if (F.late) o.late = true; if (F.skill) o.skill = F.skill; }
   if (d.mates) for (const o of w.us) if (o !== me) o.skill = d.mates;
-  if (d.kind === 'shadow') beginShadow(w);
+  if (d.kind === 'shadow') beginShadow(w); if (d.kind === 'strike') beginStrike(w);
   if (d.kind === 'stop') { w.hot = true; w.pass = 0; w.foe = w.wards[0]; for (const o of w.us) if (o !== me) { o.tgt = w.wards[Math.min(w.wards.length - 1, o.no - 1)]; o.ai.mode = 'dive'; o.ai.pickT = 6; } }
 }
 /* 装備と腕が決まった後の調整 */
@@ -248,7 +248,7 @@ function closeDuty(w) {
   const d = w.duty, us = alive(w.us).length, them = alive(w.them).length, W = alive(w.wards).length, late = w.t >= w.limit; let ok = null, why = '';
   if (d.kind === 'guard') { if (!W) [ok, why] = [false, 'lost']; else if (!them) [ok, why] = [true, 'saved']; else if (!us) [ok, why] = [false, 'dead']; else if (late) [ok, why] = [true, 'saved']; }
   else if (d.kind === 'stop') { if (!W) [ok, why] = [true, 'stopped']; else if (!us) [ok, why] = [false, 'dead']; else if (late) [ok, why] = [false, 'escaped']; }
-  else if (d.kind === 'shadow') [ok, why] = shadowEnd(w, W, us, late);
+  else if (d.kind === 'shadow') [ok, why] = shadowEnd(w, W, us, late); else if (d.kind === 'strike') [ok, why] = strikeEnd(w, us, late);
   else if (d.kind === 'hold') { if (!us) [ok, why] = [false, 'dead']; else if (!them) [ok, why] = [true, 'cleared']; else if (late) [ok, why] = [true, 'held']; }
   else if (!them) [ok, why] = [true, 'cleared']; else if (!us) [ok, why] = [false, 'dead']; else if (late) [ok, why] = [false, 'time'];
   if (ok === null) return; d.state = ok ? 'ok' : 'fail'; d.why = why; w.over = { win: ok, lose: !ok, both: false, t: w.t, pts: ok ? 50 : -50, duty: { ok, why } };

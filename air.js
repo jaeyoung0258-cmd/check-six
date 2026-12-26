@@ -5,8 +5,9 @@
    明るさの単位:大気の外での太陽の照度を E0 とする
    ================================================================== */
 const SUN = new THREE.Vector3(.226, .682, .695).normalize(), E0 = 10;
-const HOURS = { noon: [162, 43, '한낮'], late: [232, 21, '늦은 오후'], dusk: [256, 5.2, '해 질 녘'] };          // 太陽の方位と高度
-const aimSun = h => { const [a, e] = HOURS[h].map(v => v * Math.PI / 180); SUN.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)).normalize(); };
+const HOURS = { noon: [162, 43, '한낮'], late: [232, 21, '늦은 오후'], dusk: [256, 5.2, '해 질 녘'], night: [232, 27, '밤'] };          // 太陽の方位と高度。夜は月
+let LUNAR = [1, 1, 1]; const MOON_ = [.030, .044, .074];      // 月の光の強さと色合い(太陽を1として)
+const aimSun = h => { LUNAR = h === 'night' ? MOON_ : [1, 1, 1]; airU.uNight.value = h === 'night' ? 1 : 0; const [a, e] = HOURS[h].map(v => v * Math.PI / 180); SUN.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)).normalize(); };
 
 /* ---------- 空の表。横=太陽からの方位、縦=仰角、奥=高さ6段(前半レイリー、後半ミー) ---------- */
 const AIR = { G: 6360, T: 6460, R: [.005802, .013558, .0331], HR: 8, M: .0068, Ma: .0008, HM: 1.25, O: [.00065, .001881, .000085], g: .79 };
@@ -39,27 +40,27 @@ function makeAir() {
       for (let u = 0; u < SU; u++) {
         const az = u / (SU - 1) * Math.PI, dx = sn * Math.cos(az), dz = sn * Math.sin(az), hit = ground(r, mu), end = hit > 0 ? hit : edge(r, mu, T), N = 18, TT = [1, 1, 1], A = [0, 0, 0], B = [0, 0, 0], cs = dx * flat_ + mu * up, pr = 3 / (16 * Math.PI) * (1 + cs * cs);
         for (let i = 0; i < N; i++) { const t0 = end * (i / N) ** 2.2, t1 = end * ((i + 1) / N) ** 2.2, t = (t0 + t1) / 2, dt = t1 - t0, px = dx * t, py = r + mu * t, pz = dz * t, R1 = Math.sqrt(px * px + py * py + pz * pz), h1 = R1 - G, m1 = (px * flat_ + py * up) / R1; dens(h1); sunT(h1, m1, t3); many(h1, m1); for (let c = 0; c < 3; c++) { const e = Math.exp(-ex[c] * dt), w = (1 - e) / Math.max(1e-9, ex[c]) * TT[c]; A[c] += w * (R[c] * rr * pr * t3[c] + (R[c] * rr + M * mm) * t4[c]); B[c] += w * M * mm * t3[c]; TT[c] *= e; } }
-        const o = ((a * SV + v) * SU + u) * 4, o2 = (((a + SA) * SV + v) * SU + u) * 4; for (let c = 0; c < 3; c++) { half[o + c] = toHalf(A[c] * E0); half[o2 + c] = toHalf(B[c] * E0); } half[o + 3] = half[o2 + 3] = 15360;
-        if (mu > 0) { const g = AIR.g, ph = 3 / (8 * Math.PI) * (1 - g * g) / (2 + g * g) * (1 + cs * cs) / Math.pow(1 + g * g - 2 * g * cs, 1.5), w = mu * sn * Math.abs(k) * 2 / (SV - 1) * Math.PI / 2 * 2 * Math.PI / SU * 2; for (let c = 0; c < 3; c++) sum[a][c] += (A[c] + B[c] * ph) * E0 * w; }
+        const o = ((a * SV + v) * SU + u) * 4, o2 = (((a + SA) * SV + v) * SU + u) * 4; for (let c = 0; c < 3; c++) { half[o + c] = toHalf(A[c] * E0 * LUNAR[c]); half[o2 + c] = toHalf(B[c] * E0 * LUNAR[c]); } half[o + 3] = half[o2 + 3] = 15360;
+        if (mu > 0) { const g = AIR.g, ph = 3 / (8 * Math.PI) * (1 - g * g) / (2 + g * g) * (1 + cs * cs) / Math.pow(1 + g * g - 2 * g * cs, 1.5), w = mu * sn * Math.abs(k) * 2 / (SV - 1) * Math.PI / 2 * 2 * Math.PI / SU * 2; for (let c = 0; c < 3; c++) sum[a][c] += (A[c] + B[c] * ph) * E0 * LUNAR[c] * w; }
       } }
   }
   const t = new THREE.Data3DTexture(half, SU, SV, SA * 2); t.format = THREE.RGBAFormat; t.type = THREE.HalfFloatType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping; t.needsUpdate = true;
-  const sunAt = m => sunT(m / 1000, up, [0, 0, 0]).map(v => v * E0), skyAt = m => { const x = clamp(Math.sqrt(m / 12000) * (SA - 1), 0, SA - 1.001), i = x | 0; return sum[i].map((v, c) => lerp(v, sum[i + 1][c], x - i)); };
+  const sunAt = m => sunT(m / 1000, up, [0, 0, 0]).map((v, c) => v * E0 * LUNAR[c]), skyAt = m => { const x = clamp(Math.sqrt(m / 12000) * (SA - 1), 0, SA - 1.001), i = x | 0; return sum[i].map((v, c) => lerp(v, sum[i + 1][c], x - i)); };
   return { tex: t, sunAt, skyAt };           // 高さ m での太陽の照度と、空全体からの照度
 }
 /* どのシェーダーからも使う空と霞 */
-const airU = { uSun: { value: SUN }, uSky: { value: null }, uSunE: { value: new THREE.Vector3() }, uSkyE: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Vector3() }, uTime: { value: 0 } };
+const airU = { uSun: { value: SUN }, uSky: { value: null }, uSunE: { value: new THREE.Vector3() }, uSkyE: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Vector3() }, uTime: { value: 0 }, uNight: { value: 0 }, uOld: { value: 0 }, uLamp: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uLampC: { value: [new THREE.Vector3(), new THREE.Vector3()] } };      // uLamp: 暗い時に照らす明かり(night.js)
 const SKY_GLSL = `
 precision highp sampler3D;
-uniform sampler3D uSky; uniform vec3 uSun,uSunE,uSkyE;      // uSunE:海面での太陽の照度  uSkyE:空からの照度
+uniform sampler3D uSky; uniform vec3 uSun,uSunE,uSkyE; uniform float uNight; uniform vec4 uLamp[2]; uniform vec3 uLampC[2];      // uSunE:海面での太陽の照度  uSkyE:空からの照度
 vec4 skyParts(vec3 d,float alt,out vec3 mie){
   float el=asin(clamp(d.y,-1.,1.)),v=.5+.5*sign(el)*sqrt(abs(el)/1.570796),u=acos(clamp(dot(normalize(d.xz+vec2(1e-6)),normalize(uSun.xz)),-1.,1.))/3.141593;
   float a=clamp(sqrt(max(alt,0.)/12000.)*${SA - 1}.,0.,${SA - 1}.)+.5; vec2 q=vec2(mix(.5,${SU}.-.5,u)/${SU}.,mix(.5,${SV}.-.5,v)/${SV}.);
   mie=textureLod(uSky,vec3(q,(a+${SA}.)/${SA * 2}.),0.).rgb; return textureLod(uSky,vec3(q,a/${SA * 2}.),0.); }
 float miePhase(float c){ const float g=${AIR.g}; return .1193662*(1.-g*g)/(2.+g*g)*(1.+c*c)/pow(1.+g*g-2.*g*c,1.5); }
-vec3 skyAlt(vec3 d,float alt){ vec3 m,c=skyParts(d,alt,m).rgb; return c+m*miePhase(dot(d,uSun)); }
+vec3 skyAlt(vec3 d,float alt){ vec3 m,c=skyParts(d,alt,m).rgb; return c+m*miePhase(dot(d,uSun))*(1.-.5*uNight); }
 vec3 skyColor(vec3 d){ return skyAlt(d,cameraPosition.y); }
-vec3 hazeColor(vec3 d){ vec3 h=normalize(vec3(d.x,.004,d.z)),m,c=skyParts(h,cameraPosition.y,m).rgb; return c+m*miePhase(dot(normalize(vec3(d.x,min(d.y,.02),d.z)),uSun)); }
+vec3 hazeColor(vec3 d){ vec3 h=normalize(vec3(d.x,.004,d.z)),m,c=skyParts(h,cameraPosition.y,m).rgb; return c+m*miePhase(dot(normalize(vec3(d.x,min(d.y,.02),d.z)),uSun))*(1.-.5*uNight); }
 vec3 airLoss(vec3 a,vec3 b){                           // a から b までの空気の透過率
   float L=distance(a,b)*.001,ya=max(a.y,0.)*.001,yb=max(b.y,0.)*.001,dy=yb-ya; vec2 H=vec2(${AIR.HR}.,${AIR.HM}),m=abs(dy)<.002?exp(-ya/H):(exp(-ya/H)-exp(-yb/H))*H/dy;
   return exp(-L*(vec3(${AIR.R.join(',')})*m.x+${(AIR.M + AIR.Ma).toFixed(5)}*m.y)); }

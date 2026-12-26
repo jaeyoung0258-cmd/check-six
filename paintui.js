@@ -29,13 +29,14 @@ const DYE_ART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l
 function dyeFoot() { const n = LIVERY.filter(q => hasPaint(q.id)).length, b = $('cvPaint'); b.textContent = `도색 ${n}/${LIVERY.length}`; b.classList.toggle('new', dyesNew() > 0); $('frPaintName').textContent = LIVERY[paintNo(prefs.paint)].name; }
 
 const PAINTS = (() => {
-let from = 'cover', look = 'stock', hold = null, spot_ = null, spotFor = '', job = null, turn = { a: 2.45, e: .46, v: .17, rest: 0 }; const pics = {};
+let night = false, from = 'cover', look = 'stock', hold = null, spot_ = null, spotFor = '', job = null, turn = { a: 2.45, e: .46, v: .17, rest: 0 }; const pics = {};
 /* ---------- 開く、閉じる、選ぶ ---------- */
 function open() { from = page === 'free' ? 'free' : 'cover'; look = prefs.paint; turn = { a: 2.45, e: .46, v: .17, rest: 0 }; goPage('paint'); }
 const back = () => swipe(() => goPage(from));
 /* 画面が替わるたびに goPage から呼ばれる */
 function onPage(p) {
-  const on = p === 'paint'; $('paints').hidden = !on; if (!on) { if (job) job = null; if (look !== prefs.paint) { look = prefs.paint; dressAll(); } return; }
+  const on = p === 'paint'; if (on !== night && (night || prefs.hour === 'night')) { night = on; prefs.hour = on ? 'late' : 'night'; setHour(prefs.hour); }      // 夜の色では塗装が見分けられないので、この画面の間だけ昼にする
+  $('paints').hidden = !on; if (!on) { if (job) job = null; if (look !== prefs.paint) { look = prefs.paint; dressAll(); } return; }
   $('ptHome').textContent = from === 'free' ? '자유 대전으로' : '처음으로'; build_(); show(); job = snapAll(); if (!touch) $('ptList').querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
 }
 function pick(id) {
@@ -94,6 +95,6 @@ function* snapAll() {
   for (const n of order) { if (have[n]) continue; let done = !n; if (n) COATER.warm(kit, n).then(() => { done = true; }); while (!done) yield; if (craft.me?.kit !== kit) { job = snapAll(); return; } snap(kit, c, n); yield; yield; }
 }
 $('ptHome').onclick = back; $('cvPaint').onclick = $('frPaint').onclick = () => { wake(); swipe(open); }; addEventListener('keydown', e => { if (e.code === 'Escape' && page === 'paint' && mode === 'menu') { back(); e.stopImmediatePropagation(); } }, true);
-return { open, page: onPage, scene: scene_, pick, get look() { return look; }, get busy() { return !!job; } };
+return { open, page: onPage, scene: scene_, pick, get look() { return look; }, get night() { return night; }, get busy() { return !!job; } };
 })();
 dyeCheck(true); if (!hasPaint(prefs.paint)) prefs.paint = 'stock'; dyeFoot();

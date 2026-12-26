@@ -74,7 +74,7 @@ function makePost(renderer) {
   const oU = { ...airU, ...ray, uScene: { value: null }, uCloud: { value: null }, uRes: cU.uRes };
   const overM = mat(`precision highp float; ${SAFE_GLSL} ${RAY_GLSL} ${SKY_GLSL} uniform sampler2D uScene,uCloud; uniform vec3 uSunC; uniform vec2 uRes; varying vec2 vU;
     void main(){ vec3 c=safe(texture2D(uScene,vU).rgb); vec4 k=texture2D(uCloud,vU); vec3 rd=rayDir(vU); float z=farOf(texture2D(uDepth,vU).r,rd),d=texelFetch(uCloud,ivec2(vU*uRes),0).w;
-      if(k.z<.998){ float f=smoothstep(.62,1.12,z/d); vec3 p=uEye+rd*min(d,50000.),L=airLoss(uEye,p),col=uSunC*k.x+(uSkyE*.92+uSunE*uSun.y*vec3(.050,.066,.074))*.318*k.y; col=col*L+hazeColor(rd)*(1.-L)*(1.-k.z); c=c*mix(1.,k.z,f)+col*f; }
+      if(k.z<.998){ float f=smoothstep(.62,1.12,z/d); vec3 p=uEye+rd*min(d,50000.),L=airLoss(uEye,p),col=uSunC*k.x+(uSkyE*.92+uSunE*uSun.y*vec3(.050,.066,.074))*.318*k.y; for(int i=0;i<2;i++) if(uLamp[i].w>0.){ vec3 q=uLamp[i].xyz-p; col+=uLampC[i]*(1.-k.z)*.22/(dot(q,q)+uLamp[i].w+2500.); } col=col*L+hazeColor(rd)*(1.-L)*(1.-k.z); c=c*mix(1.,k.z,f)+col*f; }
       gl_FragColor=vec4(c,1.); }`, oU);
   /* にじみ:半分ずつ縮めて、広げながら足し戻す */
   const dU = { uT: { value: null }, uP: { value: new THREE.Vector2() }, uFirst: { value: 0 } };
@@ -97,13 +97,13 @@ function makePost(renderer) {
       float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5,w=1.; for(int i=0;i<7;i++){ vec2 u=vU+v*((float(i)+.5+n)/7.-.5); float zz=farOf(textureLod(uDepth,u,0.).r,rd),k=smoothstep(45.,130.,zz); c+=textureLod(uScene,u,0.).rgb*k; w+=k; } gl_FragColor=vec4(c/w,1.); }`, bU);
   const pitM = mat('uniform sampler2D uT; varying vec2 vU; void main(){ gl_FragColor=texture2D(uT,vU); }', { uT: { value: null } }, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
   /* 最後の1枚 */
-  const fU = { ...pitU, uScene: { value: null }, uBloom: { value: null }, uTiny: { value: null }, uRays: { value: null }, uCloud: oU.uCloud, uDepth: ray.uDepth, uS: sunU.uS, uA: { value: new THREE.Vector2(1, 1) }, uSunK: { value: new THREE.Vector4() }, uExp: { value: 1 }, uT: { value: 0 }, uWet: { value: 0 }, uFlow: { value: new THREE.Vector2(0, 1) }, uNoise: { value: null }, uLook: { value: new THREE.Vector4(1, 1, 1, 1) }, uPix: { value: new THREE.Vector2() }, uWarp: { value: null }, uWk: { value: 0 }, uRush: { value: new THREE.Vector3(.5, .5, 0) } };
+  const fU = { uNight: airU.uNight, ...pitU, uScene: { value: null }, uBloom: { value: null }, uTiny: { value: null }, uRays: { value: null }, uCloud: oU.uCloud, uDepth: ray.uDepth, uS: sunU.uS, uA: { value: new THREE.Vector2(1, 1) }, uSunK: { value: new THREE.Vector4() }, uExp: { value: 1 }, uT: { value: 0 }, uWet: { value: 0 }, uFlow: { value: new THREE.Vector2(0, 1) }, uNoise: { value: null }, uLook: { value: new THREE.Vector4(1, 1, 1, 1) }, uPix: { value: new THREE.Vector2() }, uWarp: { value: null }, uWk: { value: 0 }, uRush: { value: new THREE.Vector3(.5, .5, 0) } };
   const lastM = new THREE.ShaderMaterial({
     uniforms: fU, depthTest: false, depthWrite: false, toneMapped: false,
     vertexShader: `uniform sampler2D uTiny,uCloud,uPit; uniform float uPk; uniform highp sampler2D uDepth; uniform vec3 uS; uniform vec4 uSunK; varying vec2 vU; varying float vE,vSun;
       void main(){ vU=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); float s=0.; for(int j=0;j<4;j++) for(int i=0;i<5;i++){ vec3 c=textureLod(uTiny,vec2(.1+.2*float(i),.125+.25*float(j)),0.).rgb; s+=log(.02+dot(min(c,vec3(3.)),vec3(.25,.6,.15))); } vE=exp(s/20.);
         float o=0.; if(uS.z>0.){ for(int i=0;i<9;i++){ vec2 q=uS.xy+vec2(float(i%3)-1.,float(i/3)-1.)*.006; o+=step(.99999,textureLod(uDepth,clamp(q,.002,.998),0.).r)*textureLod(uCloud,clamp(q,.002,.998),0.).z*(uPk>.5?1.-smoothstep(.55,.98,textureLod(uPit,clamp(q,.002,.998),0.).a):1.); } vec2 m=smoothstep(vec2(-.35),vec2(.03),uS.xy)*smoothstep(vec2(1.35),vec2(.97),uS.xy); o*=m.x*m.y/9.; } vSun=o; }`,
-    fragmentShader: `precision highp float; uniform sampler2D uScene,uBloom,uRays,uNoise,uWarp; uniform float uWk; uniform vec3 uS; uniform vec2 uA,uFlow,uPix; uniform vec4 uSunK,uLook; uniform highp sampler2D uDepth; uniform sampler2D uPit; uniform float uPk,uExp,uT,uWet; uniform vec3 uRush; varying vec2 vU; varying float vE,vSun;
+    fragmentShader: `precision highp float; uniform sampler2D uScene,uBloom,uRays,uNoise,uWarp; uniform float uWk; uniform vec3 uS; uniform vec2 uA,uFlow,uPix; uniform vec4 uSunK,uLook; uniform highp sampler2D uDepth; uniform sampler2D uPit; uniform float uPk,uExp,uT,uWet,uNight; uniform vec3 uRush; varying vec2 vU; varying float vE,vSun;
       vec3 curve(vec3 x){ const float a=1.02,m=.235,l=.38,c=1.22,b=0.; const float l0=((1.-m)*l)/a,L0=m-m/a,S0=m+l0,S1=m+a*l0,C2=(a)/(1.-S1); vec3 w0=1.-smoothstep(vec3(0.),vec3(m),x),w2=step(vec3(m+l0),x),w1=1.-w0-w2; return pow(max(x,0.)/m,vec3(c))*m*w0+(m+a*(x-m))*w1+(1.-(1.-S1)*exp(-C2*(x-S0)))*w2; }
       float hash(vec2 p){ p=fract(p*vec2(443.897,441.423)); p+=dot(p,p.yx+19.19); return fract((p.x+p.y)*p.x); }
       vec3 drops(vec2 u,float k){                 // 雲を抜けた時の水滴。xy:ずれ z:光
@@ -124,7 +124,7 @@ function makePost(renderer) {
           float hr=length(q+s*.9); f+=vec3(.9,.5,.35)*uSunK.rgb*.006*exp(-pow((hr-.62)*22.,2.))+vec3(.3,.6,.9)*uSunK.rgb*.006*exp(-pow((hr-.66)*22.,2.));
           c+=f*vSun; }
         float ev=uExp*clamp(pow(.42/vE,.34),.72,uLook.w); c*=ev; vec2 v=(vU-.5)*vec2(1.,.92); c*=1.-dot(v,v)*.66;
-        c=curve(c); float g=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(g),c,uLook.x); c=mix(c*vec3(.955,1.005,1.055),c*vec3(1.035,1.,.955),smoothstep(.08,.72,g)); c=clamp(c,0.,1.);
+        c=curve(c); float g=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(g),c,uLook.x); if(uNight>.5) c=mix(c,g*vec3(.70,.92,1.30),.56*(1.-smoothstep(.10,.42,g))); c=mix(c*vec3(.955,1.005,1.055),c*vec3(1.035,1.,.955),smoothstep(.08,.72,g)); c=clamp(c,0.,1.);
         c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); c=mix(c,c*c*(3.-2.*c),.20); c+=(hash(vU*917.+fract(uT))-.5)*(.013+.0*g); gl_FragColor=vec4(c,1.); }`
   });
   const free = () => { for (const k in T) for (const t of [].concat(T[k])) t?.dispose(); T = {}; };

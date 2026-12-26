@@ -61,7 +61,7 @@ const nj = (s, a, b) => s + ((s.charCodeAt(s.length - 1) - 0xac00) % 28 > 0 ? a 
 const eraName = E => `${E.year}년 ${E.season}`;
 function curtain(on, E, sub) { const c = $('curtain'), was = c.classList.contains('on'); if (E) { $('ctWhen').innerHTML = `<b>${E.year}</b>${E.season}`; $('ctWhat').textContent = sub; } c.classList.toggle('on', on); c.classList.toggle('off', !on && was); c.setAttribute('aria-hidden', !on); }
 const nap = ms => new Promise(r => setTimeout(r, ms));
-async function boardEra(R) { const E = eraOf(R), foe = foeOf(R); lend({ me: E.me, foe, skill: 'rookie', start: 'front', alt: E.alt, arms: E.arms, hour: E.hour }); await Promise.all([board('me', E.me), board('foe', foe), R.foe2 && needKit(R.foe2)]); for (const q of Object.values(RAIDS)) if (q.eras.includes(R.era) && !heavies[q.type]) heavies[q.type] = heavyKit(q.type); }
+async function boardEra(R) { const E = eraOf(R), foe = foeOf(R); lend({ me: E.me, foe, skill: 'rookie', start: 'front', alt: E.alt, arms: E.arms, hour: hourOf(R) }); await Promise.all([board('me', E.me), board('foe', foe), R.foe2 && needKit(R.foe2)]); for (const q of Object.values(RAIDS)) if (q.eras.includes(R.era) && !heavies[q.type]) heavies[q.type] = heavyKit(q.type); }
 /* 次の組と次の時代に出る形を、間を空けて1つずつ読んでおく */
 let aheadOf = 0;
 async function fetchAhead(R) { const me = ++aheadOf, E = eraOf(R), nx = ERAS[R.era + 1], L = [...(E.mix[R.wave + 1] || [E.foe]), ...(R.wave > 1 && nx ? [nx.me, ...nx.or, ...(nx.mix[0] || [nx.foe])] : [])]; for (const id of new Set(L)) { if (!kits[id]) await nap(1400); if (me !== aheadOf || !fight?.run) return; await needKit(id).then(WRECK.prep).catch(() => {}); } }
@@ -70,7 +70,7 @@ async function startRun(era = 0, spot = null, plan = null) {
   if (RU.busy) return; RU.busy = true; if (spot) era = Math.min(spot.era, ERAS.length - 1); const R = RU.R = newRun(plan ? plan.seed : (Math.random() * 2 ** 31) | 0, era); if (plan) Object.assign(R, { daily: plan.d, twist: plan.twist, ride: plan.ride, mates: plan.twist === 'wing' ? 1 : 0 }); SNAP.reset(); if (spot) { for (const k of SPOT_KEYS) if (spot[k] !== undefined) R[k] = spot[k]; if (!AIRCRAFT[R.foe]) R.foe = ''; if (!AIRCRAFT[R.foe2]) R.foe2 = ''; } else dropSpot(plan ? 'daily' : 'run'); redraw(R, 4); RU.pick = RU.big = null; RU.pops = []; RU.shown = 0; $('cards').hidden = true;
   RU.shown = R.score; if (era && !spot) { const L = Object.keys(CARDS).filter(k => !['fix', 'mate'].includes(k)); for (let i = 0; i < era * 2; i++) { const id = L.splice(Math.floor(R.rnd() * L.length), 1)[0]; R.cards[id] = 1; R.order.push(id); } R.no = era * 4; }
   if (!spot && !plan) { R.ride = await askRide(R); if (RU.R !== R) { RU.busy = false; return; } } const E = eraOf(R);
-  curtain(true, E, plan ? `오늘의 출격, ${wa(AIRCRAFT[E.me].name)}. ${DAILY.TWISTS[plan.twist][1]}` : `${wa(AIRCRAFT[E.me].name)}로 ${wa(AIRCRAFT[foeOf(R)].name)}에 맞섭니다`); wake(); stingReady();
+  curtain(true, { ...E, season: seasonOf(R) }, plan ? `오늘의 출격, ${wa(AIRCRAFT[E.me].name)}. ${DAILY.TWISTS[plan.twist][1]}` : `${wa(AIRCRAFT[E.me].name)}로 ${wa(AIRCRAFT[foeOf(R)].name)}에 맞섭니다`); wake(); stingReady();
   try { await Promise.all([boardEra(R), nap(1100)]); if (RU.R !== R) return; begin(nextWave(R, null, PLACES[E.at])); if (spot) fight.me.hp = fight.rt.hp = clamp(spot.hp || 100, 30, 100); hail(fight); keepSpot(fight); } catch (e) { console.error(e); if (mode === 'menu') { handBack(); say('기체를 불러오지 못했습니다', PINK, 3); } } finally { RU.busy = false; setTimeout(() => curtain(false), 60); }
 }
 /* 画面と操縦はそのまま、戦いの中身だけを次の組に替える */
@@ -97,7 +97,7 @@ function runFrame(dt) {
 }
 function runEvent(e) {
   const w = fight, R = w.run;
-  if (e.what === 'score') { if (RU.big?.hush) RU.big = null; const [a, ...more] = e.L; if (e.mine) { SNAP.want(e.L.reduce((s, q) => s + q[1], 0)); STAT('kill'); } pop(e.mine && !e.o.ward && !e.o.ace ? ['격추', a[1]] : a, e.mine ? 1 : 0, 0, e.mine ? e.link : 0); if (e.mine) e.o.ward ? award('first') : medalKill(w, e.o, e.how, e.r); more.filter(q => !/연속 격추/.test(q[0])).forEach((q, i) => pop(q, 0, .16 + .1 * (i + 1))); if (e.mine && e.link > 1) { shot(1500 + 220 * e.link, .16, .5); radioVoice('ctl', e.link > 2 ? 'kill3' : 'kill2'); } if (e.o.ace) { RU.big = { a: `${ACE[e.o.ace].name} 격추`, b: w.them.some(o => o.alive) ? '남은 적을 정리하세요' : '', t: 3, c: GOLD }; } else if (w.them.filter(o => o.alive).length === 1 && w.them.length > 2) tellFeed('관제: 한 대 남았다', PALE, 4); return; }
+  if (e.what === 'score') { if (RU.big?.hush) RU.big = null; const [a, ...more] = e.L; if (e.mine) { SNAP.want(e.L.reduce((s, q) => s + q[1], 0)); STAT('kill'); } pop(e.mine && !e.o.ward && !e.o.ace ? ['격추', a[1]] : a, e.mine ? 1 : 0, 0, e.mine ? e.link : 0); if (e.mine) e.o.ward ? award('first') : medalKill(w, e.o, e.how, e.r); more.filter(q => !/연속 격추/.test(q[0])).forEach((q, i) => pop(q, 0, .16 + .1 * (i + 1))); if (e.mine && e.link > 1) { shot(1500 + 220 * e.link, .16, .5); radioVoice('ctl', e.link > 5 ? 'kill9' : 'kill' + e.link); } if (e.o.ace) { RU.big = { a: `${ACE[e.o.ace].name} 격추`, b: w.them.some(o => o.alive) ? '남은 적을 정리하세요' : '', t: 3, c: GOLD }; } else if (w.them.filter(o => o.alive).length === 1 && w.them.length > 2) tellFeed('관제: 한 대 남았다', PALE, 4); return; }
   if (e.what === 'awake') { if (RU.big?.hush) RU.big = null; if (e.n) say(e.n > 1 ? '들켰습니다. 흩어집니다' : '들켰습니다', GOLD, 2.2); return; }
   if (e.what === 'clear') setTimeout(dyeCheck, 900);      // 組が片付いた所で、新しく開いた塗装を知らせる
   if (e.what === 'saved') { shot(1700, .07, .5); return say(`${nj(e.by.nick, '이', '가')} 떼어 냈습니다`, SKY, 2); }      // 人と組んでいる時(duo.js)
@@ -139,7 +139,7 @@ function openingWords(name, sub) {
   const slim = slimW(), low = H < 480, x = SL + (slim || low ? 18 : 44), u = OPEN - view.open, a = clamp((view.open - .5) / .3, 0, 1), dx = 0, z = slim ? 44 : low ? 38 : 66, y = slim ? H - 246 : H - (low ? 62 : 118);
   g.globalAlpha = Math.min(a, smooth((u - .15) / .25)); big(name, x + dx, y, z, { a: 'left', w: W - 2 * x }); if (sub && u > .3) plate(sub, x - 2 + dx, y + z * .31 + (slim || low ? 20 : 27), slim || low ? 15 : 18, { a: 'left' }); g.globalAlpha = 1;
 }
-const runOpening = () => { const E = eraOf(fight.run); openingWords(fight.me.p.name, `${eraName(E)}, 상대는 ${rollOf(fight.them)}`); };
+const runOpening = () => { const E = eraOf(fight.run); openingWords(fight.me.p.name, `${E.year}년 ${seasonOf(fight.run)}, 상대는 ${rollOf(fight.them)}`); };
 
 /* ---------- 強化の札 ---------- */
 function openCards() {
@@ -158,8 +158,8 @@ async function takeCard(id) {
 /* 選び終えた後、次の組の世界を作って続ける。seat: 時代が替わり、機体はもう選んである */
 async function nextUp(R, prev, change, seat) {
   RU.busy = true; try {
-    if (change) { if (!seat) R.ride = R.daily ? DAILY.plan(R.daily).rides[Math.min(R.era, ERAS.length - 1)] : await askRide(R); if (fight !== prev) return; const E = eraOf(R); curtain(true, E, `${wa(AIRCRAFT[E.me].name)}로 바꿔 탑니다. 상대는 ${wa(AIRCRAFT[foeOf(R)].name)}입니다`); radioVoice('ctl', ERAS[R.era]?.or.length ? 'ride' : 'change'); await nap(420); await Promise.all([boardEra(R), nap(1300)]); if (fight !== prev) return; begin(nextWave(R, null, PLACES[E.at])); hail(fight); keepSpot(fight); setTimeout(() => curtain(false), 60); }
-    else { const f = foeOf(R); await needKit(f); if (fight !== prev) return; prefs.foe = f; await board('foe', f); joinWave(nextWave(R, prev)); if (R.wave === 0) RU.big = { a: '기록 도전', b: '이제 적이 계속 강해집니다', t: 3.4, c: GOLD }; }
+    if (change) { if (!seat) R.ride = R.daily ? DAILY.plan(R.daily).rides[Math.min(R.era, ERAS.length - 1)] : await askRide(R); if (fight !== prev) return; const E = eraOf(R); curtain(true, { ...E, season: seasonOf(R) }, `${wa(AIRCRAFT[E.me].name)}로 바꿔 탑니다. 상대는 ${wa(AIRCRAFT[foeOf(R)].name)}입니다`); radioVoice('ctl', ERAS[R.era]?.or.length ? 'ride' : 'change'); await nap(420); await Promise.all([boardEra(R), nap(1300)]); if (fight !== prev) return; begin(nextWave(R, null, PLACES[E.at])); hail(fight); keepSpot(fight); setTimeout(() => curtain(false), 60); }
+    else { const f = foeOf(R), hour = hourOf(R), turn = R.wave === 0 && hour !== prefs.hour; if (turn) { curtain(true, { ...eraOf(R), season: seasonOf(R) }, '기록 도전. 적이 계속 강해집니다'); await nap(420); } await needKit(f); if (fight !== prev) return; prefs.foe = f; await board('foe', f); if (turn) { setHour(prefs.hour = hour); setTimeout(() => curtain(false), 200); } joinWave(nextWave(R, prev)); if (R.wave === 0) RU.big = { a: '기록 도전', b: '이제 적이 계속 강해집니다', t: 3.4, c: GOLD }; }
   } catch (e) { console.error(e); toMenu(); say('기체를 불러오지 못했습니다', PINK, 3); curtain(false); } finally { RU.busy = false; }
   view.shake = 0; cv.focus({ preventScroll: true });
 }

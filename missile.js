@@ -42,8 +42,8 @@ function heat(o, from, front) {
 function seek(w, o, t, dt) {
   const A = o.msl; if (!A) return; if (A.of !== t) { if (A.of) A.lock = 0; A.of = t; } A.rest = Math.max(0, A.rest - dt); const K = A.K, P = sub(t.pos, o.pos), r = len(P), dir = mul(P, 1 / r), off = between(o.nose, dir);
   A.r = r; A.off = off; A.sig = heat(t, mul(dir, -1), K.front); A.reach = K.range * Math.sqrt(A.sig);
-  const see = t.alive && o.alive && A.n > 0 && !(w.quiet > w.t) && r < A.reach && off < (A.lock >= 1 ? K.gim * .9 : K.cone) * DEG && !groundBetween(o.pos, t.pos);
-  A.why = !t.alive || !A.n ? '' : r >= A.reach ? (K.front ? 'far' : 'aspect') : off >= K.cone * DEG ? 'off' : '';
+  const see = t.alive && !t.p.surf && o.alive && A.n > 0 && !(w.quiet > w.t) && r < A.reach && off < (A.lock >= 1 ? K.gim * .9 : K.cone) * DEG && !groundBetween(o.pos, t.pos);
+  A.why = !t.alive || !A.n || t.p.surf ? '' : r >= A.reach ? (K.front ? 'far' : 'aspect') : off >= K.cone * DEG ? 'off' : '';
   if (see) A.lock = Math.min(1, A.lock + dt / K.lock); else A.lock = A.lock >= 1 ? 0 : Math.max(0, A.lock - dt * 3);
   if (see) for (const f of w.flares) if (f.by === t && f.t < .9 && !(f.seen || (f.seen = {}))[o.slot]) { f.seen[o.slot] = 1; if (apart(o.pos, t.pos, f.pos) < K.fov * .6 * DEG && w.rnd() < K.fool * .5) { A.lock = 0; A.rest = Math.max(A.rest, .3); } }      // 発射前でもフレアに気を取られる
   A.on = A.lock >= 1;

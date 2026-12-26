@@ -38,13 +38,13 @@ function makeWorld(tex, few, clouds) {
   const uni = airU, dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.ShaderMaterial({
     uniforms: { ...airU, uNoise: { value: noise } }, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth,
     vertexShader: `varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position*100.,1.); gl_Position=p.xyww; }`,
-    fragmentShader: `varying vec3 vD; uniform sampler2D uNoise; uniform vec3 uSunC; uniform float uTime; ${SKY_GLSL}
-      void main(){ vec3 d=normalize(vD); vec3 h=hazeColor(d),c=d.y<0.?h:mix(h,skyColor(d),smoothstep(0.,.03,d.y)); float s=dot(d,uSun);
+    fragmentShader: `varying vec3 vD; uniform sampler2D uNoise; uniform vec3 uSunC; uniform float uTime; ${SKY_GLSL} ${NIGHT_SKY}
+      void main(){ vec3 d=normalize(vD); vec3 h=hazeColor(d),c=d.y<0.?h:mix(h,skyColor(d),smoothstep(0.,.03,d.y)); float s=dot(d,uSun); if(uNight>.5&&d.y>-.005) c+=stars(d);
         float up=9400.-cameraPosition.y; if(d.y>.012&&up>300.){          // 高い所の巻雲
           float R=6371000.,b=R*d.y,t=-b+sqrt(b*b+2.*R*up); vec2 p=(cameraPosition.xz+d.xz*t)+uTime*14.; vec2 q=vec2(dot(p,vec2(.86,.51)),dot(p,vec2(-.51,.86)));
           float lo=clamp(log2(t/16000.),0.,5.); vec4 a=textureLod(uNoise,q/vec2(74000.,31000.),lo); vec2 w=(a.rg-.5)*.16+(a.a-.5)*.22; float f=textureLod(uNoise,q/vec2(33000.,6100.)+w,lo).a*.62+textureLod(uNoise,q/vec2(12500.,1900.)+w*1.9,lo+.6).a*.38;
           float k=smoothstep(.50,.86,f+(a.a-.5)*.55)*smoothstep(.012,.12,d.y)*smoothstep(300.,2500.,up); vec3 L=(uSunC*(.050+.42*miePhase(s)*.35)+uSkyE*.20); c=mix(c,L*airLoss(cameraPosition,cameraPosition+d*min(t,60000.))+c*.45,k*.42); }
-        c+=uSunE*(smoothstep(.999955,.999972,s)*60.+pow(max(s,0.),9000.)*1.2)*smoothstep(-.01,.02,d.y);
+        if(uNight>.5) c=moonOn(c,d,s); else c+=uSunE*(smoothstep(.999955,.999972,s)*60.+pow(max(s,0.),9000.)*1.2)*smoothstep(-.01,.02,d.y);
         gl_FragColor=vec4(c,1.); }` })); dome.frustumCulled = false; dome.renderOrder = 10; group.add(dome);
 
   const M = few ? 64 : 96, cell0 = few ? 48 : 32, levels = 7, half = M / 2;
@@ -69,7 +69,7 @@ function makeWorld(tex, few, clouds) {
   const fs = `uniform sampler2D uRelief,uFar,uNear,uNoise,uShade; uniform float uTime; uniform vec3 uShot; varying vec3 vW,vT,vH; ${SKY_GLSL} ${LOW_HEAD}
     const float MAP=${MAP}.;
     vec2 gx,gy; float relief(vec2 q){ float h=textureGrad(uRelief,(q+MAP)/(2.*MAP),gx/(2.*MAP),gy/(2.*MAP)).r; return h>.004?${HMAX}.*pow(h,1.5):0.; }
-${LOW_LAND.head}
+${LOW_LAND.head} ${NIGHT_LAND}
     void main(){
       vec2 p=vW.xz; gx=dFdx(p); gy=dFdy(p); vec2 gh=vec2(dFdx(vW.y),dFdy(vW.y)); vec2 uv=(p+MAP)/(2.*MAP), nv=(p+${NEAR}.)/${2 * NEAR}.; vec3 V=vW-cameraPosition; float D=length(V); V/=D;
       vec2 e=abs(nv*2.-1.); float nk=1.-smoothstep(.93,.995,max(e.x,e.y));
@@ -96,7 +96,8 @@ ${LOW_LAND.head}
         if(kd>.01) nearLand(p,D,sd,n1,n2,n3,N,LOW>1?relief(p):vW.y,gh,kd,L,N2,ao,gl,road);
 #endif
         L=pow(mix(vec3(dot(L,vec3(.3,.6,.1))),L,.88),vec3(1.18))*vec3(1.06,1.,.84)*.92; float rel=clamp(max(dot(N2,uSun),0.)/max(dot(N,uShot),.16)*uShot.y/uSun.y,0.,3.2);
-        c=L*.3183*(sunH*mix(1.,rel,.92)+uSkyE*(.55+.45*N.y))*ao;
+        c=L*.3183*(sunH*mix(1.,rel,.92)+uSkyE*(.55+.45*N.y))*ao; if(uNight>.5) c+=cityLights(p,alb,D,sd,N.y);
+        for(int i=0;i<2;i++) if(uLamp[i].w>0.){ vec3 l=uLamp[i].xyz-vW; float q=dot(l,l); c+=L*.3183*uLampC[i]*max(dot(N2,l)/sqrt(q),0.)/(q+uLamp[i].w); }
 #ifdef LOW
         if(gl>.01){ vec3 R=reflect(V,vec3(0.,1.,0.)); R.y=abs(R.y)+.02; float f=.03+.97*pow(1.-max(-V.y,0.),5.); c=mix(c,c*.35+skyAlt(normalize(R),60.)*f+uSunE*shade*f*.6*pow(max(dot(normalize(R),uSun),0.),900.)*18.,gl); }
 #endif
@@ -108,7 +109,8 @@ ${LOW_LAND.head}
         vec3 N=normalize(vec3(w.x,1.,w.y)); float cv=max(dot(N,-V),.03),F=.02+.98*pow(1.-cv,5.); F=min(F,mix(.92,.46,smoothstep(600.,14000.,D)));
         vec3 R=reflect(V,N); R.y=abs(R.y)+.03+v2*1.6; R=normalize(R); vec3 body=mix(vec3(dot(alb,vec3(.2,.5,.3))),alb,.66); body=pow(body,vec3(1.20))*vec3(.24,.46,.56)*(.84+.32*n1.a)+vec3(.0008,.0050,.0095);${LOW_SEA.body}
         vec3 S=body*.3183*(sunH*1.02+uSkyE)*(1.-F)+skyAlt(R,60.)*F*mix(.74,1.,shade);
-        vec3 h=normalize(uSun-V); float ch=max(dot(N,h),.02),tn=(1.-ch*ch)/(ch*ch),Fh=.02+.98*pow(1.-max(dot(h,-V),0.),5.); S+=uSunE*shade*Fh*exp(-tn/v2)/(3.1416*v2*pow(ch,4.)*4.*max(cv,.10))*(.45+1.1*n3.a*n2.a*2.);
+        vec3 h=normalize(uSun-V); float ch=max(dot(N,h),.02),tn=(1.-ch*ch)/(ch*ch),Fh=.02+.98*pow(1.-max(dot(h,-V),0.),5.); S+=uSunE*shade*Fh*exp(-tn/v2)/(3.1416*v2*pow(ch,4.)*4.*max(cv,.10))*(.45+1.1*n3.a*n2.a*2.); if(uNight>.5) S+=boatLights(p,D,w*.8);
+        for(int i=0;i<2;i++) if(uLamp[i].w>0.){ vec3 l=uLamp[i].xyz-vW; float q=dot(l,l); l/=sqrt(q); vec3 g=normalize(l-V); float gh=max(dot(N,g),.02),gn=(1.-gh*gh)/(gh*gh); S+=uLampC[i]/(q+uLamp[i].w)*(body*.3183*l.y+(.02+.98*pow(clamp(1.-dot(g,-V),0.,1.),5.))*exp(-gn/v2)/(3.1416*v2*pow(gh,4.)*4.*max(cv,.10))); }
         float cap=smoothstep(.80,.97,n3.a*.55+n4.a*.35+n1.a*.25)*exp(-D/5200.)*.55; S=mix(S,vec3(.75)*.3183*(sunH+uSkyE),cap*.5);
         float surf=smoothstep(-20.,-3.,sd+(n3.a-.5)*24.+(n4.a-.5)*16.*k3+sin(t*.7+n2.a*14.)*5.)*(1.-land); S=mix(S,vec3(.62,.70,.70)*.3183*(sunH+uSkyE),surf*(.42+.2*n4.b)*exp(-D/6500.)
 #ifdef LOW

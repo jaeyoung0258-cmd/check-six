@@ -31,7 +31,7 @@ function whyFell(w, U, k) {
 
 /* 任務の結果。守る機体や止める機体(w.wards)は、撃墜の数に入れない */
 function explainDuty(w, U) {
-  if (w.duty.kind === 'shadow') return shadowSum(w);
+  if (w.duty.kind === 'shadow') return shadowSum(w); if (w.duty.kind === 'strike') return [w.over.duty.ok ? '임무 성공' : '임무 실패', strikeWhy(w)];
   const d = w.over.duty, W = w.wards, n = W.length, up = W.filter(o => o.alive), name = n ? W[0].p.name : '', B = w.them[0].p.name, left = w.them.filter(o => o.alive).length, got = w.kills.filter(k => k.of.team && !k.ward), lost = w.us.filter(o => !o.alive).length, mine = got.filter(k => k.tag === 'me' && k.how !== 'crash').length, end = w.kills.filter(k => k.me).pop(), T = spanOf(w.limit), eul = s => s + (/분$/.test(s) ? '을' : '를'), hurt = up.length ? Math.round(up.reduce((s, o) => s + 100 - o.hp, 0) / up.length) : 100;
   const first = {
     saved: () => n > 1 ? up.length === n ? `${name} ${n}대를 모두 지켜 냈습니다.` : `${name} ${n}대 가운데 ${up.length}대를 지켜 냈습니다.` : `${objOf(name)} 지켜 냈습니다. ${hurt ? `피해는 ${hurt}%입니다.` : '한 발도 맞지 않았습니다.'}`,

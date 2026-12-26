@@ -9,7 +9,7 @@ const THEIRS = () => RED;
 
 /* ---------- 始まりと終わり ---------- */
 function begin(w) {
-  S.word = S.hold = S.ring = S.gone = S.ploy = S.jump = S.why = null; S.still = 0; hush(); document.body.classList.toggle('lesson', !!w.drill); GRIP.drop(); if (w.drill || w.duty?.kind === 'shadow') return; JUKE.on(w, faceoff(w) ? { calm: true } : { calm: calm.matches, ...HANDS.rules() }); ambush(w);
+  S.word = S.hold = S.ring = S.gone = S.ploy = S.jump = S.why = null; S.still = 0; hush(); document.body.classList.toggle('lesson', !!w.drill); GRIP.drop(); if (w.drill || w.duty?.kind === 'shadow' || w.duty?.kind === 'strike') return; JUKE.on(w, faceoff(w) ? { calm: true } : { calm: calm.matches, ...HANDS.rules() }); ambush(w);
 }
 const first = () => !RUNLOG.learn.turn, learned = () => { RUNLOG.learn.turn = RUNLOG.juke = 1; saveRun(); };      // 決まりが変わったので、前から遊んでいる人にも1度だけ見せる
 RUNLOG.juke = 0; try { if (JSON.parse(localStorage.getItem('dogfight-run') || '{}').juke) RUNLOG.juke = 1; } catch {}
@@ -38,7 +38,7 @@ function frame(dt) {
 const TRICKS = { brake: '급제동', slash: '급강하', twin: '협공', two: '두 발', read: '간파' };
 function event(e) {
   const me = fight.me;
-  if (e.what === 'six') { word('CHECK SIX', '#fff', .95, 1, REDD); stinger('six', .55); voice('ctl', 'c6', { pri: 3, ttl: .9 }); if (TALK) { TALK.tail = (ac?.currentTime || 0) + 9; TALK.tailT = 0; } shot(420, .10, .9); shot(300, .22, .8); try { navigator.vibrate?.(30); } catch {} return; }
+  if (e.what === 'six') { word('CHECK SIX', '#fff', .95, 1, REDD); stinger('six', .55); voice('ctl', 'six', { pri: 3, ttl: .9 }); if (TALK) { TALK.tail = (ac?.currentTime || 0) + 9; TALK.tailT = 0; } shot(420, .10, .9); shot(300, .22, .8); try { navigator.vibrate?.(30); } catch {} return; }
   if (e.what === 'trick') { word(TRICKS[e.id], '#fff', .95, 1, REDD); stinger('six', .55); shot(420, .10, .9); try { navigator.vibrate?.(30); } catch {} return; }      // エースの決まり手
   if (e.what === 'again') { word('하나 더', '#fff', .6, 1, REDD); shot(420, .10, .9); try { navigator.vibrate?.(20); } catch {} return; }
   if (e.what === 'fire') { try { navigator.vibrate?.(20); } catch {} return; }

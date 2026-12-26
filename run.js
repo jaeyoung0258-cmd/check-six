@@ -11,7 +11,7 @@ const ERAS = [
   { me: 'f86', foe: 'mig15', year: 1953, season: '봄', alt: 1250, hour: 'late', arms: false, at: 4, k: 1.05 },
   { me: 'f5e', or: ['f4e', 'f4d', 'f5a'], foe: 'mig21', mix: [['mig17', 'mig19s', 'su7'], ['mig19s', 'a5', 'mig21'], ['mig23', 'mig21']], year: 1986, season: '겨울', alt: 1150, hour: 'noon', arms: true, at: 0, k: 1.15 },
   { me: 'f16c', or: ['f15k', 'fa50'], foe: 'mig29', mix: [['su25', 'mig21'], ['mig23', 'mig29'], ['mig29']], year: 2015, season: '봄', alt: 1250, hour: 'dusk', arms: true, at: 5, k: 1.2 },
-  { me: 'kf21', or: ['f35a'], foe: 'mig29', mix: [['mig23', 'su25'], ['mig29'], ['mig29', 'mig23']], year: 2026, season: '가을', alt: 1250, hour: 'late', arms: true, at: 6, k: 1.25 }
+  { me: 'kf21', or: ['f35a'], foe: 'mig29', mix: [['mig23', 'su25'], ['mig29'], ['mig29', 'mig23']], year: 2026, season: '가을', alt: 1250, hour: 'night', arms: true, at: 6, k: 1.25 }
 ].filter(E => AIRCRAFT[E.me]).map(E => ({ ...E, or: (E.or || []).filter(id => AIRCRAFT[id]), mix: (E.mix || []).map(L => L.filter(id => AIRCRAFT[id])).map(L => L.length ? L : [E.foe]) }));      // まだ入っていない型は飛ばす
 /* 組の中身。n 機数  vet そのうちベテランの数  soft 傷みやすさ(大きいほどもろい)  in 現れ方の候補  own 自分の傷みやすさ  dull 引けるGの割合(小さいほど楽に回り込める) */
 const WAVES = [
@@ -43,6 +43,8 @@ const CARDS = {
 const has = (R, id) => R.cards[id] || 0;
 const newRun = (seed, era = 0) => ({ seed, rnd: seeded(seed || 1), from: era, era, wave: 0, no: 0, score: 0, kills: 0, team: 0, aces: [], cards: {}, order: [], mates: 0, time: 0, last: -99, link: 0, best: 0, clean: 0 });
 const RIDES = {}, eraOf = R => { const i = Math.min(R.era, ERAS.length - 1), E = ERAS[i], g = R.twist === 'guns', k = i + (R.ride || '') + (g ? 'g' : ''); return E.or.includes(R.ride) || g ? RIDES[k] || (RIDES[k] = { ...E, me: E.or.includes(R.ride) ? R.ride : E.me, arms: E.arms && !g }) : E; };      // 選んだ機体に替えた時代
+/* いまの時代を飛ぶ時刻。時代ごとに決まっていて、全部を終えた後は1周ごとに替わる。오늘의 출격 の初めの時代は、日ごとに替わる */
+const LAPS = ['late', 'noon', 'dusk', 'night'], hourOf = R => { const past = R.era - ERAS.length + 1; return past > 0 ? LAPS[(past - 1) % 4] : R.daily && R.era === R.from && typeof DAILY !== 'undefined' ? DAILY.plan(R.daily).hour : eraOf(R).hour; }, seasonOf = R => eraOf(R).season + (hourOf(R) === 'night' ? ' 밤' : '');
 /* 오늘의 출격(R.daily)では、組ごとに乱数を日付から作り直す。飛び方や選んだ札が違っても、次に出る敵は同じになる */
 const redraw = (R, k) => { if (R.daily) R.rnd = seeded((R.seed ^ (R.no * 7919 + k * 104729 + 1)) | 0); };
 /* この組の相手の型。1組につき1度だけ引く。先に形を読み込めるよう、試合を作る前に呼んでよい。3機以上の組には、時々もう1つの型(foe2)が混ざる */

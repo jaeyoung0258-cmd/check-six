@@ -91,7 +91,7 @@ function bezelAt(K, u, v, s, pages, o = 0) {
 
 /* ---------- 鏡 ----------
    空と地平線、後ろにいる機体を小さく描く。n は鏡の向き、az, el は映る方向(真後ろからのずれ。右と上が+)、fw は左右に見える幅(rad)。敵が撃つと、その光も映る */
-const REAR = { noon: ['#5f93cb', '#c3d8e6', '#7fa6b6', '#357a94'], late: ['#5a83b4', '#dccaa8', '#9c9c90', '#3d6876'], dusk: ['#27304a', '#8a5638', '#4a3a3c', '#161f2e'] };
+const REAR = { noon: ['#5f93cb', '#c3d8e6', '#7fa6b6', '#357a94'], late: ['#5a83b4', '#dccaa8', '#9c9c90', '#3d6876'], dusk: ['#27304a', '#8a5638', '#4a3a3c', '#161f2e'], night: ['#0b1424', '#1a2940', '#121c2b', '#080d15'] };
 function mirrorAt(K, x, y, z, w, h, o = 0) {
   const g = Math.sign(z), yw = o.yaw ?? -g * .34, tp = o.tip ?? .12, n = norm([-Math.cos(yw) * Math.cos(tp), -Math.sin(tp), Math.sin(yw) * Math.cos(tp)]), v = norm(sub(UP, mul(n, n[1]))), u = cross(v, n), az = o.az ?? g * .16, el = o.el ?? .02, fw = o.fw || .56; const { b } = K;
   b.on([x, y, z], u, v, () => {

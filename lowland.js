@@ -36,7 +36,7 @@ const PLOT_FS = `precision highp float; varying vec2 vU; uniform float uMode; un
 /* 頂点と画素の両方で使う宣言 */
 const LOW_HEAD = `
 #ifdef LOW
-uniform sampler2D uFine,uOpen,uCast; uniform float uLow,uRim,uTown; uniform vec4 uMark[12]; uniform float uMarks; varying float vO; uniform sampler2D uRoad,uPlot,uStreet; uniform vec4 uRoadO;
+uniform sampler2D uFine,uOpen,uCast; uniform float uLow,uRim,uTown; uniform vec4 uMark[12]; uniform float uMarks; varying float vO; uniform sampler2D uRoad,uPlot,uStreet; uniform vec4 uRoadO; uniform float uOld;
 float castAt(vec3 w){                          // 機体の影。画素から太陽へ向かう線が、機体の面のどこを通るかを見る
   float s=1.; for(int i=0;i<4;i++){ if(float(i)>=uMarks) break; vec4 P=uMark[i*3],F=uMark[i*3+1],R=uMark[i*3+2]; vec3 d=P.xyz-w,c=d-uSun*dot(d,uSun); if(dot(c,c)>P.w*P.w*2.) continue;
     vec3 U=cross(R.xyz,F.xyz); float n=dot(uSun,U); n=(n<0.?-1.:1.)*max(abs(n),.16); float t=dot(d,U)/n; if(t<0.) continue; vec3 q=w+uSun*t-P.xyz; vec2 u=vec2(dot(q,F.xyz),dot(q,R.xyz))/P.w; if(max(abs(u.x),abs(u.y))>1.) continue;
@@ -100,7 +100,8 @@ void nearLand(vec2 p,float D,float sd,vec4 n1,vec4 n2,vec4 n3,vec3 N,float hy,ve
     a=mix(a,t.rgb,max(fk,ck)*.92); gl=max(gl,t.a*fk); }
 #endif
   if(uRoadO.w>0.&&D<1700.){                    // 道。uRoad は中心線からの横のずれ
-    vec2 r=(p-uRoadO.xy)/uRoadO.z; if(r.x>0.&&r.y>0.&&r.x<1.&&r.y<1.){ vec4 t=textureLod(uRoad,r,0.); if(t.g>.72){ float d=(t.r-.5)*48.,w=3.0+1.9*t.b,x=abs(d),on=smoothstep(w+fp*.6,w-fp*.6,x)*smoothstep(1700.,1300.,D)*kd*step(-3.,sd); vec3 g=vec3(.150,.153,.160)*(.92+.2*n3.b); float k=exp(-fp*1.5); g=mix(g,vec3(.86,.66,.16),smoothstep(.17+fp*.4,.09,x)*k*.9); g=mix(g,vec3(.80,.80,.78),smoothstep(.13+fp*.4,.06,abs(x-w+.45))*k*.8); float sh=smoothstep(w+1.9+fp,w,x)*(1.-on); a=mix(a,mix(vec3(.46,.43,.36),a,.35),sh*.7*kd); a=mix(a,g,on); ao=mix(ao,1.,on); tilt*=1.-max(on,sh); road=max(road,on); } } }
+    vec2 r=(p-uRoadO.xy)/uRoadO.z; if(r.x>0.&&r.y>0.&&r.x<1.&&r.y<1.){ vec4 t=textureLod(uRoad,r,0.); if(t.g>.72){ float d=(t.r-.5)*48.,w=(3.0+1.9*t.b)*(1.-.22*uOld),x=abs(d),on=smoothstep(w+fp*.6,w-fp*.6,x)*smoothstep(1700.,1300.,D)*kd*step(-3.,sd); vec3 g=vec3(.150,.153,.160)*(.92+.2*n3.b); float k=exp(-fp*1.5)*(1.-uOld); if(uOld>.5){ g=vec3(.47,.405,.30)*(.80+.40*n3.b); g*=1.-.22*smoothstep(.55+fp*.3,.15,abs(x-.95))*exp(-fp*1.2); g=mix(g,vec3(.30,.31,.16),smoothstep(.42,.10,x)*.5*exp(-fp*1.2)*step(.45,n3.a)); }      // 砂利道。わだちと、真ん中の草
+      g=mix(g,vec3(.86,.66,.16),smoothstep(.17+fp*.4,.09,x)*k*.9); g=mix(g,vec3(.80,.80,.78),smoothstep(.13+fp*.4,.06,abs(x-w+.45))*k*.8); float sh=smoothstep(w+1.9+fp,w,x)*(1.-on); a=mix(a,mix(vec3(.46,.43,.36),a,.35),sh*.7*kd); a=mix(a,g,on); ao=mix(ao,1.,on); tilt*=1.-max(on,sh); road=max(road,on); } } }
   a*=mix(1.,mix(.50,1.,smoothstep(-1.,7.,sd+(n3.a-.5)*8.)),kd*step(sd,30.)); N2=normalize(N+vec3(-tilt.x,0.,-tilt.y)); }
 #endif
 ` };

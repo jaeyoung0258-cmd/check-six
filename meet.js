@@ -109,7 +109,7 @@ const palName = () => fight?.net?.mate?.nick || '';
 /* 試合の始まり。幕を下ろして、最初の時代の形を読む */
 async function pave(M, R) {
   const q = M.S[1 - S.T.seat()], E = eraOf(R); Object.assign(S, { end: null, away: false, picked: null, spec: 0, note: '' }); Object.assign(RU, { R, pick: null, big: null, pops: [], shown: 0, busy: true, wait: 0 }); $('cards').hidden = true;
-  curtain(true, E, `${nj(q[1], '과', '와')} 함께 ${wa(AIRCRAFT[R.foe].name)}에 맞섭니다`); wake(); stingReady(); await Promise.all([boardEra(R), needKit(q[2]), nap(1300)]); await readyPaints([[q[2], q[4]]]);
+  curtain(true, { ...E, season: seasonOf(R) }, `${nj(q[1], '과', '와')} 함께 ${wa(AIRCRAFT[R.foe].name)}에 맞섭니다`); wake(); stingReady(); await Promise.all([boardEra(R), needKit(q[2]), nap(1300)]); await readyPaints([[q[2], q[4]]]);
 }
 /* 次の組の世界を舞台に出す。置き場所はこの後で決まるので、知らせは placed で出す */
 function wave(w, M, fresh) { KC.stop(); S.picked = null; S.spec = 0; RU.pick = RU.ride = null; RU.busy = false; $('cards').hidden = true; document.body.classList.remove('picking', 'riding'); if (fresh) { begin(w); $('meet').hidden = true; } else joinWave(w); if (touch) $('pad').hidden = false; }
@@ -121,7 +121,7 @@ function placed(w, fresh) {
 async function picked(R, change) {
   const T = S.T, w = fight, P = S.picked = { change, at: WIRE.now(), seat: 0, sent: 0 }, ok = () => S.picked === P && fight === w && mode === 'fight'; RU.busy = true; cv.focus({ preventScroll: true });
   try {
-    if (change) { R.ride = await askRide(R); if (!ok()) return; P.seat = 1; DUO.seedFor(R, T.M); const E = eraOf(R); curtain(true, E, `${wa(AIRCRAFT[E.me].name)}로 바꿔 탑니다. 상대는 ${wa(AIRCRAFT[R.foe].name)}입니다`); radioVoice('ctl', ERAS[R.era]?.or.length ? 'ride' : 'change'); await nap(420); await Promise.all([boardEra(R), nap(1300)]); }
+    if (change) { R.ride = await askRide(R); if (!ok()) return; P.seat = 1; DUO.seedFor(R, T.M); const E = eraOf(R); curtain(true, { ...E, season: seasonOf(R) }, `${wa(AIRCRAFT[E.me].name)}로 바꿔 탑니다. 상대는 ${wa(AIRCRAFT[R.foe].name)}입니다`); radioVoice('ctl', ERAS[R.era]?.or.length ? 'ride' : 'change'); await nap(420); await Promise.all([boardEra(R), nap(1300)]); }
     else { DUO.seedFor(R, T.M); await Promise.all([needKit(R.foe), R.foe2 && needKit(R.foe2)]); if (!ok()) return; prefs.foe = R.foe; await board('foe', R.foe); }
     if (!ok()) return; P.sent = WIRE.now(); T.turn = change; T.next(eraOf(R).me);
   } catch (e) { console.error(e); if (!ok()) return; toMenu(); say('기체를 불러오지 못했습니다', PINK, 3); curtain(false); }

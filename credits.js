@@ -5,7 +5,7 @@
    CREDIT: 見出しごとに [ゲームの中の名前, 使った原本, 説明, 実物なら 1, 書き出したファイル, 機種の id]。id があれば、その機種がある時だけ載せる。砲は積んでいる機種の名前を後ろに足す
    ================================================================== */
 const FS_ = 'https://freesound.org/people/', IA_ = 'https://archive.org/details/', USC_ = 'USC 영화예술대학, Craig Smith', JETS_ = 'GOLD_TAPE_08_09_10_11_Aircraft-Jets';
-const LICENCE = { cc0: ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/deed.ko'], by3: ['CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/deed.ko'], rail: ['OpenRAIL-M', 'https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE'], ofl: ['OFL 1.1', 'https://openfontlicense.org'] };
+const LICENCE = { cc0: ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/deed.ko'], by3: ['CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/deed.ko'], rail: ['OpenRAIL-M', 'https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE'], ofl: ['OFL 1.1', 'https://openfontlicense.org'], apache: ['Apache 2.0', 'https://www.apache.org/licenses/LICENSE-2.0'] };
 const SRCS = {
   saira: ['Saira Condensed', 'Omnibus-Type', 'ofl', 'https://github.com/Omnibus-Type/Saira'], wanted: ['Wanted Sans', '원티드랩', 'ofl', 'https://github.com/wanteddev/wanted-sans'], b612: ['B612', 'The B612 Project Authors', 'ofl', 'https://github.com/polarsys/b612'],
   p51: ['P-51 Mustang Takeoff', 'Fight2FlyPhoto', 'by3', FS_ + 'Fight2FlyPhoto/sounds/143561/'], p51by: ['G04-21 P-51 Mustang Past Fast', USC_, 'cc0', IA_ + 'GOLD_TAPE_04_Aircraft-WWII_Fighters'],
@@ -25,7 +25,7 @@ const SRCS = {
   seat: ['G11-22 B-52 Ejection Seat', USC_, 'cc0', IA_ + JETS_], himars: ['M142 HIMARS Rocket Launch 5', 'qubodup', 'cc0', FS_ + 'qubodup/sounds/854473/'], chute: ['Parachute Opening 2 Options', '2create', 'cc0', FS_ + '2create/sounds/620310/'], chute2: ['G39-19 Parachute Swish Snap', USC_, 'cc0', IA_ + 'GOLD_TAPE_39_Miscellaneous'],
   flame: ['Flame thrower', USC_, 'cc0', IA_ + 'SSE_Library_FIRE'], fire: ['Fire burning with rumble; without crackle', USC_, 'cc0', IA_ + 'SSE_Library_FIRE'], dive: ['G02-23 Prop Plane Sustained Dive', USC_, 'cc0', IA_ + 'GOLD_TAPE_01_02_Aircraft-Biplanes'],
   vsco: ['VSCO 2 Community Edition', 'Versilian Studios, Sam Gossner, Simon Dalzell', 'cc0', 'https://github.com/sgossner/VSCO-2-CE'],
-  s3: ['Supertonic 3', 'Supertone', 'rail', 'https://huggingface.co/Supertone/supertonic-3'],
+  s3: ['Supertonic 3', 'Supertone', 'rail', 'https://huggingface.co/Supertone/supertonic-3'], kok: ['Kokoro 82M', 'hexgrad', 'apache', 'https://huggingface.co/hexgrad/Kokoro-82M'],
   splash: ['Big Water Splash', 'qubodup', 'cc0', FS_ + 'qubodup/sounds/442773/'], fall: ['Solo Skydive Interior Plane and Freefall', 'DangerLaef', 'cc0', FS_ + 'DangerLaef/sounds/811077/']
 };
 const CREDIT = [
@@ -62,7 +62,7 @@ const CREDIT = [
     ['가까운 폭발', ['ex1', 'ex2', 'ex3', 'exbig', 'sheet', 'hall', 'bang'], '', 2, 'fx: boom1-3'], ['먼 폭발', ['exmass', 'exbig', 'exrev', 'exone'], '', 2, 'fx: far1-2'], ['추락', ['exdeb', 'ex1', 'hall'], '', 2, 'fx: crash'], ['내 기체가 맞는 소리', ['sheet', 'cab', 'bang', 'm2one'], '', 2, 'fx: hit1-4'], ['적기를 맞힌 소리', ['gallery'], '', 2, 'fx: tink1-3'], ['기체가 찢기는 소리', ['hall', 'sheet', 'cab', 'bang'], '', 2, 'fx2: rip'],
     ['미사일 발사', ['atm', 'hell'], '대전차 미사일과 헬파이어 미사일의 실제 발사입니다.', 2, 'fx2: fox'], ['플레어', ['flare', 'flare2'], '신호용 권총의 발사 소리입니다.', 2, 'fx2: flare'], ['탈출', ['seat', 'himars', 'm2one'], 'B-52의 실제 사출 좌석에 로켓 소리를 더했습니다.', 2, 'fx2: eject'], ['낙하산', ['chute', 'chute2'], '', 2, 'fx2: chute'], ['물기둥', ['splash', 'exbig'], '', 2, 'fx2: splash'], ['바람', ['fall'], '스카이다이빙으로 떨어지는 동안의 녹음입니다.', 2, 'fx: wind'], ['불타며 떨어지는 기체', ['flame', 'fire'], '', 2, 'fx2: roar'], ['급강하하는 프로펠러기', ['dive'], '', 2, 'fx2: dive']]],
   ['무전 음성', '사람이 녹음한 목소리가 아니라, 음성 합성 프로그램으로 만든 목소리입니다. 무전기로 듣는 것처럼 음역을 좁히고 잡음을 넣었습니다.', [
-    ['관제, 요기, 나, 적 에이스', ['s3'], '한국어와 러시아어 대사를 목소리 열두 가지로 만들었습니다.', 2, 'v_ctl, v_w2, v_w3, v_w4, v_me, v_ace']]],
+    ['관제, 요기, 나, 조종석 경고음', ['kok'], '실제 교신처럼 영어로 말합니다. 화면 자막은 한국어입니다.', 2, 'v_ctl, v_w2, v_w3, v_w4, v_me'], ['적 에이스', ['s3'], '한국어와 러시아어 대사입니다.', 2, 'v_ace']]],
   ['음악', '이 게임을 위해 새로 만든 곡입니다. 실제 악기를 한 음씩 녹음한 소리로 연주했고, 전황에 따라 겹치는 층이 달라집니다.', [
     ['현악기, 금관악기, 타악기', ['vsco'], '', 2, 'm_calm, m_fight, m_danger, m_ace, m_menu, m_end, m_st']]],
   ['글꼴', '화면에 나오는 글자만 추려 담았습니다.', [
