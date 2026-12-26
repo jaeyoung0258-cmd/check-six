@@ -15,6 +15,11 @@ function skinMat(id, map, orm, h, cut = '') {
       if (cut) { s.uniforms.uNoise = { value: world.noise }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uNoise;').replace('#include <color_fragment>', '#include <color_fragment>\n{ float nr=smoothstep(3.2,.8,length(vViewPosition)); vec4 a=texture2D(uNoise,vOp.xy*2.1+vOp.z*.7),b=texture2D(uNoise,vOp.xz*9.7+vOp.y*3.1); diffuseColor.rgb*=mix(1.,.62+.55*a.a+.28*b.a,nr); }'); }
       s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + cut).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 q=vOp*vec3(5.3,7.9,7.1),w=sin(q.yzx+2.1*sin(q.zxy*.47))+.6*sin(q.zxy*2.3+1.7*sin(q*.9)); normal=normalize(normal+normalMatrix*w*(.0035+.0125*metalnessFactor)); }`)
+        /* 塗装は半つや。金属はそのまま。日の当たらない側も、空と海の照り返しで形が分かるようにする(見る側からの弱い光を足す) */
+        .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nroughnessFactor=mix(.10+roughnessFactor*.58,roughnessFactor,metalnessFactor);')
+        .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+        { float nv=saturate(dot(geometryNormal,geometryViewDir)),fr=.04+.96*pow(1.-nv,5.),gl=(1.-metalnessFactor)*.75,oc=mix(1.,ambientOcclusion,.8); vec3 E=(uSkyE*1.15+uSunE*.07)*.55;
+          reflectedLight.indirectDiffuse+=BRDF_Lambert(diffuseColor.rgb)*E*(.30+.70*nv)*oc; reflectedLight.indirectSpecular+=getIBLRadiance(geometryViewDir,geometryNormal,.24)*fr*gl*oc; }`)
         .replace('#include <emissivemap_fragment>', `{ float h=max(cans(uJ0),cans(uJ1)); totalEmissiveRadiance+=vec3(1.,.33,.07)*h*(.02+.5*uHeat+13.*uHeat*uHeat*uHeat); }`); } });
 }
 /* 風防:正面からは透け、斜めからは空を映す */

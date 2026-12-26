@@ -5,7 +5,7 @@
    ================================================================== */
 const DIAL_FONT = '"Roboto Condensed", Bahnschrift, "Arial Narrow", Arial, sans-serif';
 /* 窓枠の色と、単色の部品が並ぶ段 [横, 縦]。外形モデルの内装・搭乗員・窓枠はこの色で見分ける */
-const TRIM = { p51: [.312, .782], yak9p: [.461, .967], f86: [.462, .782], mig15: [.268, .967], f5e: [.379, .830], mig21: [.117, .957], f16c: [.439, .967], mig29: [.439, .967] };
+const TRIM = { p51: [.312, .782], yak9p: [.461, .967], f86: [.462, .782], mig15: [.268, .967], f5e: [.379, .830], mig21: [.117, .957], mig29: [.439, .967] };
 
 function mfd(c, kind, r, s) {                 // 多機能表示器:左は相手の方位と距離、右は兵装と機体の状態
   const G = '#58f07a', k = r * .86; c.save(); c.beginPath(); c.rect(-k, -k, k * 2, k * 2); c.clip(); c.strokeStyle = c.fillStyle = G; c.lineWidth = r * .022; c.font = `600 ${r * .16}px ${DIAL_FONT}`; c.textAlign = 'left'; c.textBaseline = 'middle';

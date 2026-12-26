@@ -103,7 +103,7 @@ function setGfx() {
 }
 
 /* ---------- カメラ ---------- */
-const view = { f: [0, 0, -1], u: UP, fov: 58, shake: 0, look: 0, d: 30, h: 6, pos: [0, 0, 0], sway: [0, 0] };
+const view = { f: [0, 0, -1], u: UP, fov: 58, shake: 0, look: 0, d: 30, h: 6, pos: [0, 0, 0], sway: [0, 0], kick: 0, push: 0, ab: 0 };
 const V3 = new THREE.Vector3(), M4 = new THREE.Matrix4(), A3 = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 const orient = (o, x, y, z) => { M4.makeBasis(A3[0].set(...x), A3[1].set(...y), A3[2].set(...z)); o.quaternion.setFromRotationMatrix(M4); };
 function fit() {
@@ -125,11 +125,18 @@ const wideFov = v => { const a = W / H; return a > 1 ? v : clamp(2 * Math.atan(M
 /* 射程に入った相手を狙う時だけ、目を凝らすように画角を絞る(実寸の機体は 500m 先で豆粒ほどになるため)。相手が画面から外れない範囲まで */
 function zoomTo(me, foe, base) {
   const s = aimAt(me, foe, 0), on = prefs.zoom && RUSH.still < .1 && foe.alive && fight.hot && s.r < 1200 && s.off < (cam.zoom ? .32 : .22) && !keys().look && view.look < .05; cam.zoom = on ? 1 : 0; if (!on) return base;
-  return clamp(2 * Math.atan(H / 2 / (Math.max(46, H * .085) * s.r / foe.p.b)) * 180 / PI, Math.max(cam.pit ? 38 : 23, s.off * 230), base);
+  return clamp(2 * Math.atan(H / 2 / (Math.max(46, H * .085) * s.r / foe.p.b)) * 180 / PI, Math.max(cam.pit ? 38 : H > W ? 25 : 33, s.off * 230), base);
 }
 /* 縦長の画面の照準の高さ。背の低い画面では、下のボタンと計器が重ならないように少し上げる。計器のすぐ下が --low */
 function thumbY() { return H * .40 - Math.max(0, 800 - H) * .22; }
 const OPEN = 3.2;                             // 編隊を見せる秒数
+const chaseD = L => (H > W ? 2.0 : 1.0) * L + 2;      // 追う視点の距離
+/* 機体の重さと空気。view.kick: 後燃器を入れた直後の、置いていかれる分(0〜1) view.sway: 風で揺れる分(m) */
+function heft(me, dt, snap) {
+  const ab = me.alive && me.thr > .92 && LOOK[me.type].flame ? 1 : 0, still = calm.matches; if (snap) { view.ab = ab; view.kick = view.push = 0; }
+  if (ab && !view.ab && !still) { view.push = 1; view.shake = Math.max(view.shake, .55); } view.ab = ab; view.push = Math.max(0, view.push - dt / .16); view.kick += ((view.push > 0 ? 1 : 0) - view.kick) * (1 - Math.exp(-dt * (view.push > 0 ? 9 : 1.5)));
+  const t = clock, q = still ? 0 : (.35 + .65 * clamp(me.V / 300, 0, 1)) * (.045 + .05 * clamp((me.n - 2) / 5, 0, 1) + .05 * clamp((900 - me.pos[1] + (me.ground || 0)) / 900, 0, 1)); view.sway = [(Math.sin(t * 1.13) + .5 * Math.sin(t * 2.71 + 1.3)) * q, (Math.sin(t * 1.47 + 2.1) + .5 * Math.sin(t * 3.19)) * q];
+}
 function moveCamera(dt, snap) {
   if (ACEIN.cam(dt)) return;                  // エースの登場(entry.js)
   if (fight.run && runCam(dt)) return;
@@ -158,10 +165,13 @@ function moveCamera(dt, snap) {
   const lean = foe.alive && GRIP.following() ? HANDS.lean(base, me.cu, dir, off) * (1 - RUSH.still) : foe.alive && !cam.zoom ? Math.min(off * (tall ? .55 : .42), tall ? .62 : .46) * (1 - smooth((off - 1.6) / .6)) * (1 - RUSH.still) : 0;    // 敵が画面の外へ出かけたら、そちらへ少し振る
   let F = lean > .002 ? swing(base, dir, lean / off) : base; if (view.look > 0) F = swing(F, dir, smooth(view.look));
   let U1 = norm(add(mul(me.cu, 1 - hold), mul(me.u, hold))); if (len(U1) < .2) U1 = me.cu;
-  const wide = wideFov(57 + clamp((me.V - 110) / 220, 0, 1) * 9 - me.brk * 3), d = 2.0 * L + 2 - clamp((me.n - 1) / 8, 0, 1) * 1.2, h = .33 * L + .8;
+  /* 自機は画面の下寄りに全身が入る大きさ。画角を絞る時は、その分だけ後ろへ下がるので、自機の大きさは変わらず相手だけが大きくなる
+     重さ: 後燃器を入れた瞬間は置いていかれ、ブレーキでは詰まる。強く引くと少し高い所から背中を見る */
+  const wide = wideFov(57 + clamp((me.V - 110) / 220, 0, 1) * 9 - me.brk * 3 + view.kick * 4), g = clamp((me.n - 1) / 7, 0, 1), d = chaseD(L), h = d * (tall ? .175 : .285) * (1 + .16 * g);
   view.fov += (zoomTo(me, foe, wide) - view.fov) * k(2.6); view.f = swing(view.f, F, k(lerp(cam.zoom ? 11 : 7.5, 6, view.look))); view.u = flat(add(mul(view.u, 1 - k(6.5)), mul(U1, k(6.5))), view.f);
-  view.d += (d - view.d) * k(3); view.h += (h - view.h) * k(3);
-  let p = mad(mad(at, view.f, -view.d), view.u, view.h); const floor = groundAt(p[0], p[2]) + 3; if (p[1] < floor) p[1] = floor;
+  view.d += (d - view.d) * k(3); view.h += (h - view.h) * k(3); heft(me, dt, snap);
+  const far_ = view.d * (1 + .16 * view.kick) * Math.tan(wide * PI / 360) / Math.tan(view.fov * PI / 360), r_ = cross(view.f, view.u);
+  let p = mad(mad(mad(at, view.f, -far_), view.u, view.h + view.sway[1] * L / 15), r_, view.sway[0] * L / 15); const floor = groundAt(p[0], p[2]) + 3; if (p[1] < floor) p[1] = floor;
   if (view.open > 0) {                        // 編隊戦の始め:翼を寄せた隊形を横から見せ、間隔が開くのに合わせて自分の後ろへ回り込む
     view.open = Math.max(0, view.open - dt); const n = fight.us.length, e = smooth((1 - view.open / OPEN - .22) / .78), F0 = horiz(me.f), r = mul(cross(F0, UP), fight.net?.mine ? -1 : 1), a = 1.75, R = (n > 2 ? 52 : n > 1 ? 38 : 28) * (tall ? 1.3 : 1) * L / 14.5;
     const mid = n > 2 ? add(mul(r, 10), mul(F0, -13)) : n > 1 ? add(mul(r, -9), mul(F0, -6)) : [0, 0, 0], O = norm(add(add(mul(F0, -Math.cos(a)), mul(r, -Math.sin(a))), [0, .13, 0])), Q = sub(p, at), q = len(Q);
@@ -245,7 +255,12 @@ function light(p) {                          // 日差し。雲の陰に入れ�
 const EXPO = { noon: 1.0, late: 1.25, dusk: 2.3 };
 function paint() {                            // 景色・雲・効果・操縦席の順に重ねる
   camera.near = 1.2; camera.far = 130000; camera.updateProjectionMatrix(); const d = fx.deep, r = post.ray; d.uDepth.value = post.targets.main.depthTexture; d.uCloud = Object.assign(d.uCloud, { value: post.cloudNow() }); d.uNF.value.set(1.2, 130000); d.uInv.value.set(1 / post.size[0], 1 / post.size[1]);
-  post.draw(scene, camera, fxScene, cam.pit ? inner : null, { sun: SUN, sunE: air.sunAt(view.pos[1]), exp: EXPO[prefs.hour], blur: mode === 'fight' && !paused && !calm.matches && !KC.far ? .55 : 0, wet, rays: 1, warp: burn.hot && !calm.matches ? burn.warp : null });
+  post.draw(scene, camera, fxScene, cam.pit ? inner : null, { sun: SUN, sunE: air.sunAt(view.pos[1]), exp: EXPO[prefs.hour], blur: mode === 'fight' && !paused && !calm.matches && !KC.far ? .55 : 0, wet, rays: 1, warp: burn.hot && !calm.matches ? burn.warp : null, rush: rushNow() });
+}
+/* 景色の流れ(post.js)。[進む先の画面の位置, 強さ]。速いほど、低いほど、後燃器を入れた瞬間ほど強い */
+function rushNow() {
+  const me = fight?.me; if (mode !== 'fight' || paused || calm.matches || !me?.alive || fight.over || KC.on || view.open > 0 || view.look > .3) return null; const q = spot(mad(view.pos, me.f, 4000)); if (!q.on) return null;
+  const v = smooth((me.V - 150) / 210), low = v * (1 - smooth((me.pos[1] - Math.max(0, me.ground || 0) - 60) / 700)), z = (.030 * v + .060 * low + .045 * view.kick) * (cam.zoom ? .5 : 1); return z > .003 ? [clamp(q.x / W, -.2, 1.2), clamp(1 - q.y / H, -.2, 1.2), z] : null;
 }
 function veils() {                            // 強いGで端から暗く、被弾で赤く
   const me = fight && mode === 'fight' ? fight.me : null, dark = me && me.alive ? clamp((me.n - 5) / 4, 0, 1) * .22 + me.strain * .85 + (me.stall ? .25 : 0) : 0, fog = me ? clouds.inside(view.pos) : 0; wet = clamp(wet + (fog > .5 ? .05 : -.006), 0, 1);
@@ -272,7 +287,7 @@ function begin(w) {                           // 用意した場面から戦闘�
   for (const o of w.all) o.p.sight.gate = 1.3; fleet([w.us.length, w.them.length]); convoy(w.wards || []); mode = 'fight'; overT = lag = flash = hitMark = downT = newT = markT = 0; RU.pops = []; note = null; feed = []; bits = []; trails = {}; soot = {}; fitWas = { ...fight.me.fit }; ammoShown = -1; armShown = ''; duo = duoWas = ''; duoT = 1; band = bandHome(); showDuo(); cue = { ok: 0, why: '', t: 0 }; hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; Object.assign(once, { msl: 0, flare: 0 }); openMoves(false); sweepBirds(); for (const o of w.all) stores(o.slot, o.msl ? o.msl.n : -1); showOrder();
   leaveReview(); shrink(); held.clear(); letGo({ pointerId: stick.id }); release(); wake(); stingReady(); tuneSound(prefs.me, prefs.foe);
   document.body.classList.remove('menu', 'cine'); $('cover').hidden = $('menu').hidden = $('ops').hidden = $('end').hidden = $('quit').hidden = $('redo').hidden = true; $('hold').hidden = $('eye').hidden = false; $('pad').hidden = !touch;
-  document.body.classList.toggle('escort', shadowOn()); $('replay').hidden = false; $('look').innerHTML = `${shadowOn() ? '상대' : '적'} 보기`; BESIDE.k = 0; for (const o of w.all) showPlane(o.slot, o, 0, true); view.open = w.team && w.start === 'front' && prefs.view !== 'pit' && !calm.matches ? OPEN : 0; view.look = 0; view.d = 2 * fight.me.p.len + 2; view.h = .33 * fight.me.p.len + .8; view.shake = 0; view.fov = wideFov(60); moveCamera(0, true); world.uni.uTime.value %= 600; pause(false); cv.focus({ preventScroll: true });
+  document.body.classList.toggle('escort', shadowOn()); $('replay').hidden = false; $('look').innerHTML = `${shadowOn() ? '상대' : '적'} 보기`; BESIDE.k = 0; for (const o of w.all) showPlane(o.slot, o, 0, true); view.open = w.team && w.start === 'front' && prefs.view !== 'pit' && !calm.matches ? OPEN : 0; view.look = 0; view.d = chaseD(fight.me.p.len); view.h = view.d * .25; view.shake = 0; view.fov = wideFov(60); moveCamera(0, true); world.uni.uTime.value %= 600; pause(false); cv.focus({ preventScroll: true });
 }
 function pause(on) {
   if (fight?.net && mode === 'fight') return MEET.hold(on);      // 人どうしの戦いは止まらない(meet.js)
@@ -349,7 +364,7 @@ const loud = p => fight.team ? clamp(900 / len(sub(p, view.pos)), .06, 1) : 1;  
 function changeSeat() {
   KC.stop();
   const old = fight.me, n = takeOver(fight); if (!n) return; downT = 0; newT = .9; movePit(hulk(old), hulk(n)); setSeat(hulk(old), false); held.clear(); release(); fitWas = { ...n.fit }; ammoShown = -1; armShown = ''; hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; showHint(); note = null; Object.assign(once, { msl: 0, flare: 0 }); showOrder();
-  showPlane(n.slot, n, 0, true); view.look = 0; view.shake = 0; view.d = 2 * n.p.len + 2; view.h = .33 * n.p.len + .8; view.fov = wideFov(60); moveCamera(0, true); post.cut(); say(`${n.no}번기를 이어받았습니다`, SKY, 2.6);
+  showPlane(n.slot, n, 0, true); view.look = 0; view.shake = 0; view.d = chaseD(n.p.len); view.h = view.d * .25; view.fov = wideFov(60); moveCamera(0, true); post.cut(); say(`${n.no}번기를 이어받았습니다`, SKY, 2.6);
 }
 /* 操縦席の計器に渡す値 */
 function gauges(me, foe) {
