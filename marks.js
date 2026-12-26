@@ -3,7 +3,7 @@
    撃墜の印。操縦席の下の外板に、落とした数だけ赤い星を並べる
    置き場所は、機体の形から横向きに当てて決める。機種ごとに一度だけ計算する
    ================================================================== */
-const MARK = { r: .105, gap: .235, cols: 8, rows: 3, sill: { p51: .62, yak9p: .56, f86: .66, mig15: .60, f5e: .62, mig21: .60, f16c: .60, mig29: .62 }, back: { p51: .75, f86: .45, f5e: .9, f16c: .8 } }, markAt = {}; let markMat = null; fromTypes(MARK.sill, t => t.sill); fromTypes(MARK.back, t => t.back);
+const MARK = { r: .105, gap: .235, cols: 8, rows: 3, sill: { p51: .62, yak9p: .56, f86: .66, mig15: .59, f5e: .62, mig21: .60, f16c: .60, mig29: .62 }, back: { p51: .75, f86: .45, mig15: .45, f5e: .9, f16c: .8 } }, markAt = {}; let markMat = null; fromTypes(MARK.sill, t => t.sill); fromTypes(MARK.back, t => t.back);
 function markSpots(kit) {
   if (markAt[kit.id]) return markAt[kit.id]; const g = kit.geo.main, P = g.attributes.position.array, I = g.index.array, [ex, ey] = LOOK[kit.id].eye, x0 = ex + (MARK.back[kit.id] ?? .45), y0 = ey - (MARK.sill[kit.id] ?? .5), W_ = MARK.cols * MARK.gap, out = [];
   for (const s of [-1, 1]) {

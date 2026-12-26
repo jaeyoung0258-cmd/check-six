@@ -46,7 +46,8 @@ function makePost(renderer) {
       float far=min(farOf(z,rd),52000.),y0=YB+90.,y1=YT-60.,a=(y0-ro.y)/rd.y,b=(y1-ro.y)/rd.y; if(abs(rd.y)<1e-4){ a=ro.y<y1&&ro.y>y0?-1.:9e5; b=9e5; }
       float t=max(0.,min(a,b)),t1=min(far,max(a,b)); gl_FragColor=vec4(0.,0.,1.,6e4); if(t>=t1) return;
       float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uJit.z*5.588238,vec2(.06711056,.00583715))));
-      float mu=dot(rd,uSun),T=1.,S=0.,A=0.,dm=0.,dw=0.,ph1=hg(mu,.72)*1.0+hg(mu,-.20)*.35,ph2=hg(mu,.35)*.8+.022,first=1.; t+=j*min(60.,t*.012+10.);
+      float mu=dot(rd,uSun),T=1.,S=0.,A=0.,dm=0.,dw=0.,ph1=hg(mu,.72)*1.0+hg(mu,-.20)*.35,ph2=hg(mu,.35)*.8+.022,first=1.,lift=mix(2.1,1.,smoothstep(.34,.64,uSun.y)); t+=j*min(60.,t*.012+10.);      // lift: 日が低いと、照り返しと空の明るさが影の側へ回りこむ
+
       for(int i=0;i<${q.steps};i++){
         if(t>=t1||T<.025) break; vec3 p=ro+rd*t; p.y+=dot(p.xz-ro.xz,p.xz-ro.xz)/12742000.; float st=max(14.,t*.0115),s=shell(p);
         if(s>150.){ t+=max(s-134.,st); continue; }
@@ -57,7 +58,7 @@ function makePost(renderer) {
           float tau=-log(max(l.r,.004))/.15;
           ${q.near ? 'vec3 q=p+uSun*58.; float sl=bumpy(q,shell(q),lod+.3),rim=clamp((sl-s)/58.*.62+.42,0.,1.); tau+=(1.-rim)*3.4;' : 'tau+=.9*smoothstep(0.,-80.,s);'}
           float lit=exp(-tau)*ph1*1.55+exp(-tau*.34)*ph2*1.75+exp(-tau*.085)*.018,w=(1.-tr)*T;
-          S+=w*lit; A+=w*max(l.g*mix(.42,1.,smoothstep(1300.,2500.,p.y))*mix(1.,.50,smoothstep(12.,-60.,s)),.15); dm+=w*t; dw+=w; T*=tr; t+=st;
+          S+=w*lit; A+=w*max(l.g*mix(.42,1.,smoothstep(1300.,2500.,p.y))*mix(1.,.50,smoothstep(12.,-60.,s)),.15)*lift; dm+=w*t; dw+=w; T*=tr; t+=st;
         } else t+=max(s*.62,st*.8);
       }
       T=T<.03?0.:T; gl_FragColor=vec4(S,A,T,dw>.002?dm/dw:6e4);
@@ -124,7 +125,7 @@ function makePost(renderer) {
           c+=f*vSun; }
         float ev=uExp*clamp(pow(.42/vE,.34),.72,uLook.w); c*=ev; vec2 v=(vU-.5)*vec2(1.,.92); c*=1.-dot(v,v)*.66;
         c=curve(c); float g=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(g),c,uLook.x); c=mix(c*vec3(.955,1.005,1.055),c*vec3(1.035,1.,.955),smoothstep(.08,.72,g)); c=clamp(c,0.,1.);
-        c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); c+=(hash(vU*917.+fract(uT))-.5)*(.013+.0*g); gl_FragColor=vec4(c,1.); }`
+        c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); c=mix(c,c*c*(3.-2.*c),.20); c+=(hash(vU*917.+fract(uT))-.5)*(.013+.0*g); gl_FragColor=vec4(c,1.); }`
   });
   const free = () => { for (const k in T) for (const t of [].concat(T[k])) t?.dispose(); T = {}; };
   const build = () => {
@@ -146,15 +147,17 @@ function makePost(renderer) {
     draw(scene, camera, fxScene, inner, o) {
       frame++; ray.uIP.value.copy(camera.projectionMatrixInverse); ray.uCW.value.copy(camera.matrixWorld); ray.uEye.value.copy(camera.position); const m = camera.matrixWorld.elements; ray.uFwd.value.set(-m[8], -m[9], -m[10]).normalize(); ray.uNF.value.set(camera.near, camera.far); ray.uDepth.value = T.main.depthTexture;
       now.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); if (fresh || eye0.distanceToSquared(camera.position) > 250000) { last.copy(now); fresh = true; }
-      renderer.autoClear = true; renderer.setRenderTarget(T.main); renderer.render(scene, camera);
+      scene.traverseVisible(q => { if (q.layers.mask === 1 && q.material?.userData?.late) q.layers.set(2); }); renderer.autoClear = true; renderer.setRenderTarget(T.main); renderer.render(scene, camera);
       // 雲
       const i = frame % 16, hal = (n, b) => { let f = 1, r = 0; for (n++; n > 0; n = Math.floor(n / b)) { f /= b; r += f * (n % b); } return r; }; cU.uRes.value.set(T.cloud.width, T.cloud.height); cU.uJit.value.set(hal(i, 2) - .5, hal(i, 3) - .5, frame % 64); pass(cloudM, T.cloud);
       tU.uNew.value = T.cloud.texture; tU.uOld.value = T.hist[hist].texture; tU.uKeep.value = fresh ? 0 : 1; hist ^= 1; pass(tempM, T.hist[hist]); oU.uCloud.value = T.hist[hist].texture; oU.uScene.value = T.main.texture; pass(overM, T.b);
+      // 透ける物(風防、プロペラの円盤)。雲の後に、奥行きを自分で比べながら重ねる
+      { const auto = renderer.shadowMap.autoUpdate; lateU.uLateZ.value = T.main.depthTexture; lateU.uLateK.value.set(1 / w, 1 / h, 1); renderer.shadowMap.autoUpdate = false; camera.layers.set(2); renderer.setRenderTarget(T.b); renderer.autoClear = false; renderer.render(scene, camera); camera.layers.set(0); lateU.uLateK.value.z = 0; renderer.shadowMap.autoUpdate = auto; }
       // 効果(深度はシェーダーの中で比べる)
       renderer.setRenderTarget(T.b); renderer.autoClear = false; if (o.fx !== false) renderer.render(fxScene, camera);
       if (o.warp && Q.near) { renderer.setRenderTarget(T.warp); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(o.warp, camera); } fU.uWarp.value = T.warp.texture; fU.uWk.value = o.warp && Q.near ? 1 : 0;
       let S = T.b; if (Q.blur && o.blur > 0 && !fresh) { bU.uScene.value = S.texture; bU.uK.value = o.blur; pass(blurM, T.c); S = T.c; }
-      pitU.uPk.value = inner ? 1 : 0; if (inner) { if (!T.pit) T.pit = rt(w, h, { samples: Math.max(2, Q.msaa), depthBuffer: true }); const n = camera.near, f = camera.far; camera.near = .035; camera.far = 90; camera.updateProjectionMatrix(); renderer.setRenderTarget(T.pit); renderer.setClearColor(0, 0); renderer.autoClear = true; renderer.render(inner, camera); camera.near = n; camera.far = f; camera.updateProjectionMatrix(); pitM.uniforms.uT.value = pitU.uPit.value = T.pit.texture; pass(pitM, S); }
+      pitU.uPk.value = inner ? 1 : 0; if (inner) { if (!T.pit) T.pit = rt(w, h, { samples: Math.max(2, Q.msaa), depthBuffer: true }); const n = camera.near, f = camera.far; camera.near = .035; camera.far = 90; camera.updateProjectionMatrix(); renderer.setRenderTarget(T.pit); renderer.setClearColor(0, 0); renderer.autoClear = true; camera.layers.enable(2); renderer.render(inner, camera); camera.layers.set(0); camera.near = n; camera.far = f; camera.updateProjectionMatrix(); pitM.uniforms.uT.value = pitU.uPit.value = T.pit.texture; pass(pitM, S); }
       // にじみ
       let src = S.texture, sw = w, sh = h; T.down.forEach((t, k) => { dU.uT.value = src; dU.uP.value.set(1 / sw, 1 / sh); dU.uFirst.value = k ? 0 : 1; pass(downM, t); src = t.texture; sw = t.width; sh = t.height; });
       { const D = T.down; for (let k = D.length - 2; k >= 0; k--) { uU.uT.value = D[k + 1].texture; uU.uP.value.set(1 / D[k + 1].width, 1 / D[k + 1].height); uU.uK.value = .85; pass(upM, D[k], true); } }

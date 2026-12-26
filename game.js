@@ -69,10 +69,10 @@ function fleet(n) {
 /* 操縦席は1つだけ作り、乗り換えた機体へ移す */
 function movePit(a, b) { if (!a?.pit || !b || a === b || a.id !== b.id) return; setSeat(a, false); if (!b.pit) { Object.assign(b, { pit: a.pit, bare: a.bare, open: a.open, clear: a.clear }); b.root.add(b.pit.root); } a.pit = null; }
 function propDisc([x, y, r, n], root) {       // 回っているプロペラ
-  const u = { uT: { value: 0 }, uN: { value: n } }, m = new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.ShaderMaterial({
+  const u = { uT: { value: 0 }, uN: { value: n }, ...lateU }, m = new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 vP; void main(){ vP=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: 'uniform float uT,uN; varying vec2 vP; void main(){ float r=length(vP),a=atan(vP.y,vP.x); float b=pow(abs(cos((a-uT)*uN*.5)),5.); float k=(.07+.17*b)*smoothstep(1.,.97,r)*smoothstep(.10,.22,r)*(1.25-r*.6); vec3 c=mix(vec3(.05),vec3(.80,.62,.10),smoothstep(.93,.95,r)); gl_FragColor=vec4(c,k); }'
-  })); m.position.set(x, y, 0); m.rotation.y = Math.PI / 2; m.renderOrder = 3; m.castShadow = false; root.add(m); root.traverse(o => { if (o.isMesh && o.userData.node === 'blades') o.visible = false; }); return u;
+    fragmentShader: LATE + 'uniform float uT,uN; varying vec2 vP; void main(){ late(); float r=length(vP),a=atan(vP.y,vP.x); float b=pow(abs(cos((a-uT)*uN*.5)),5.); float k=(.07+.17*b)*smoothstep(1.,.97,r)*smoothstep(.10,.22,r)*(1.25-r*.6); vec3 c=mix(vec3(.05),vec3(.80,.62,.10),smoothstep(.93,.95,r)); gl_FragColor=vec4(c,k); }'
+  })); m.position.set(x, y, 0); m.rotation.y = Math.PI / 2; m.renderOrder = 3; m.castShadow = false; m.material.userData.late = true; root.add(m); root.traverse(o => { if (o.isMesh && o.userData.node === 'blades') o.visible = false; }); return u;
 }
 async function boot() {
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, alpha: false, stencil: false, depth: false, powerPreference: 'high-performance' });
@@ -82,7 +82,7 @@ async function boot() {
   const [far, near, relief, puff, cloud, billow, boomA, boomB] = await Promise.all([texture('far.webp'), texture('near.webp', few ? 2048 : 0), texture('relief.webp'), texture('puff.webp'), texture('cloud.webp'), texture('billow.webp'), texture('boom_a.webp', few ? 1024 : 0), texture('boom_b.webp', few ? 1024 : 0), board('me', prefs.me), board('foe', prefs.foe)]);
   loading(.93); await new Promise(r => setTimeout(r, 30));
   aimSun(prefs.hour); clouds = makeClouds({ cloud, billow }); loading(.95); await new Promise(r => setTimeout(r, 20)); tuneAir();
-  const lamp = (to, box, size, bias) => { const l = new THREE.DirectionalLight(0xffffff, 1); to.add(l, l.target); { const s = l.shadow; s.mapSize.set(size, size); Object.assign(s.camera, { left: -box, right: box, top: box, bottom: -box, near: 2, far: 80 }); s.normalBias = bias; s.bias = -.0012; } return l; };
+  const lamp = (to, box, size, bias) => { const l = new THREE.DirectionalLight(0xffffff, 1); l.layers.enable(2); to.add(l, l.target); { const s = l.shadow; s.mapSize.set(size, size); Object.assign(s.camera, { left: -box, right: box, top: box, bottom: -box, near: 2, far: 80 }); s.normalBias = bias; s.bias = -.0012; } return l; };
   sunLight = lamp(scene, 9.6, 2048, .06); sunIn = lamp(inner, 1.7, 1024, .012);
   world = makeWorld({ far, near, relief }, few, clouds); scene.add(world.group); puff.flipY = false; puff.colorSpace = THREE.NoColorSpace;
   fx = makeFx(puff, { uSun: airU.uSun }, boomA, boomB, world.noise); fxScene.add(fx.puffs, fx.streaks); burn = makeBurn(world.noise); { const a = fx.begin, b = fx.end; fx.begin = () => { a(); burn.begin(); for (const k in heatU) heatU[k].uHeat.value = 0; }; fx.end = () => { b(); burn.end(); }; } post = makePost(renderer); post.bind(clouds); setGfx(); loading(.97); await new Promise(r => setTimeout(r, 30));
@@ -130,6 +130,7 @@ function zoomTo(me, foe, base) {
 /* 縦長の画面の照準の高さ。背の低い画面では、下のボタンと計器が重ならないように少し上げる。計器のすぐ下が --low */
 function thumbY() { return H * .40 - Math.max(0, 800 - H) * .22; }
 const OPEN = 3.2;                             // 編隊を見せる秒数
+const sunSide = f => dot(cross(horiz(f), UP), [SUN.x, 0, SUN.z]) >= 0 ? 1 : -1;      // 日の当たる側。右なら 1。機体を見せる場面は、こちら側から撮る
 const chaseD = L => (H > W ? 2.0 : 1.0) * L + 2;      // 追う視点の距離
 /* 機体の重さと空気。view.kick: 後燃器を入れた直後の、置いていかれる分(0〜1) view.sway: 風で揺れる分(m) */
 function heft(me, dt, snap) {
@@ -173,8 +174,8 @@ function moveCamera(dt, snap) {
   const far_ = view.d * (1 + .16 * view.kick) * Math.tan(wide * PI / 360) / Math.tan(view.fov * PI / 360), r_ = cross(view.f, view.u);
   let p = mad(mad(mad(at, view.f, -far_), view.u, view.h + view.sway[1] * L / 15), r_, view.sway[0] * L / 15); const floor = groundAt(p[0], p[2]) + 3; if (p[1] < floor) p[1] = floor;
   if (view.open > 0) {                        // 編隊戦の始め:翼を寄せた隊形を横から見せ、間隔が開くのに合わせて自分の後ろへ回り込む
-    view.open = Math.max(0, view.open - dt); const n = fight.us.length, e = smooth((1 - view.open / OPEN - .22) / .78), F0 = horiz(me.f), r = mul(cross(F0, UP), fight.net?.mine ? -1 : 1), a = 1.75, R = (n > 2 ? 52 : n > 1 ? 38 : 28) * (tall ? 1.3 : 1) * L / 14.5;
-    const mid = n > 2 ? add(mul(r, 10), mul(F0, -13)) : n > 1 ? add(mul(r, -9), mul(F0, -6)) : [0, 0, 0], O = norm(add(add(mul(F0, -Math.cos(a)), mul(r, -Math.sin(a))), [0, .13, 0])), Q = sub(p, at), q = len(Q);
+    view.open = Math.max(0, view.open - dt); const n = fight.us.length, e = smooth((1 - view.open / OPEN - .22) / .78), F0 = horiz(me.f), r = mul(cross(F0, UP), fight.net?.mine ? -1 : 1), r1 = fight.net ? r : mul(cross(F0, UP), sunSide(F0) > 0 ? -1 : 1), a = 1.75, R = (n > 2 ? 52 : n > 1 ? 38 : 28) * (tall ? 1.3 : 1) * L / 14.5;
+    const mid = n > 2 ? add(mul(r, 10), mul(F0, -13)) : n > 1 ? add(mul(r, -9), mul(F0, -6)) : [0, 0, 0], O = norm(add(add(mul(F0, -Math.cos(a)), mul(r1, -Math.sin(a))), [0, .13, 0])), Q = sub(p, at), q = len(Q);
     p = add(add(at, mul(mid, 1 - e)), mul(swing(O, mul(Q, 1 / q), e), lerp(R, q, e))); { const y = groundAt(p[0], p[2]) + 3; if (p[1] < y) p[1] = y; }
     return aimCamera(p, swing(mul(O, -1), view.f, e), norm(add(mul(UP, 1 - e), mul(view.u, e))), lerp(wideFov(37), view.fov, e), true);
   }
@@ -212,6 +213,12 @@ function jets(o, v, thr, k = 1) {              // 炎は burn.js、ここでは�
   const L = LOOK[o.type]; if (!L.jets.length) return; const ab = L.flame && thr > .90 ? smooth((thr - .90) / .08) : 0, H = heatU[o.type]; if (H) H.uHeat.value = Math.max(H.uHeat.value, ab ? .35 + .65 * ab : thr * .16);
   for (const [x, y, z, r] of L.jets) fx.puff(mad(mad(mad(v.pos, v.n, (x + .15) * k), v.u, y * k), v.r, z * k), r * (ab ? 2.6 : 1.1) * k, 0, 0, [1, .50, .22], ab ? .20 * ab : .05 * thr, 1, 1);
   burn.jet(o.type, v, thr, k);
+}
+/* 音の壁。超えた瞬間に円すいの雲が湧き、空気がどんと鳴る。行ったり来たりしても、しばらくは起こさない */
+function barrier(o, me, dt) {
+  if (o.p.engine === 'prop' || !o.alive) return 0; const v = vis(o), M = o.M || 0; let B = v.wall; if (!B || B.o !== o) B = v.wall = { o, armed: M < .97, t: 9, cool: 0 }; B.t += dt; B.cool -= dt; if (M < .94) B.armed = true;
+  if (B.armed && M >= .995) { B.armed = false; if (B.cool <= 0 && !calm.matches) { B.cool = 12; B.t = 0; const mine = o === me, d = len(sub(v.pos, view.pos)); if (mine && !KC.on) { view.push = 1; view.shake = Math.max(view.shake, .75); snd('boom1', { v: .62, rate: .72 }); snd('boom2', { v: .42, rate: .84, wait: .10 }); if (!fight.over && !RUSH.S.word) RUSH.word('음속 돌파', '#fff', 1.2, 0); try { navigator.vibrate?.([24, 60, 40]); } catch {} } else if (d < 900) { snd('boom1', { at: v.pos, v: .8, rate: .76 }); snd('boom2', { at: v.pos, v: .5, rate: .86, wait: .10 }); } } }
+  if (B.t > 2.2) return 0; if (B.t < .40) burn.ring(mad(v.pos, v.n, -1), 4 + 70 * B.t, (1 - B.t / .40) * .8); return smooth(B.t / .12) * smooth((2.2 - B.t) / .9) * (.86 + .14 * Math.sin(B.t * 19)) * clamp(1.25 - o.pos[1] / 9000, .35, 1);
 }
 const ribbon = (T, life, w0, w1, col, gain) => { let p = null; for (const q of T) { if (p) { const a = Math.min(p.a, q.a) * (1 - p.t / life) ** 1.3 * gain; if (a > .012) for (let i = 0; i < q.p.length; i++) fx.streak(p.p[i], q.p[i], w0 + p.t * w1, 2, col, a); } p = q; } };
 function wakes(dt) {                          // 翼端の筋(強く引くほど濃い)と、エンジンの煙
@@ -353,7 +360,7 @@ function advance(dt) {
   if (mode === 'fight' && fight.over && overT > (KC.on ? 1e9 : fight.over.t >= fight.limit ? 1 : D ? 2.6 : 4.6) && (!faceoff(fight) || MEET.ready())) return finish();
   moveCamera(dt); standYear(); setSeat(hulk(me), !!cam.pit); if (cam.pit) hulk(me).pit.update(dt, gauges(me, foe), me.sx, me.sy); world.update(camera, t); light(vis(me).pos);
   KC.after(); swellAll();
-  fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd; for (const o of nearFirst(planes)) if (!o.sunk) { const mine = o === me && cam.pit; if (!mine) jets(o, vis(o), o.alive ? o.thr * o.fit.engine : 0, vis(o).k || 1); smokeFrom(o, vis(o), t); const wantMist = o.alive ? clamp((o.n - 4.2) / 3.4, 0, 1) * clamp((o.V - 95) / 60, 0, 1) * clamp(1.25 - o.pos[1] / 9000, .15, 1) : 0; o.mist = (o.mist || 0) + (wantMist - (o.mist || 0)) * (1 - Math.exp(-t * 5)); if (!mine) burn.mist(o, vis(o), o.mist); }
+  fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd; for (const o of nearFirst(planes)) if (!o.sunk) { const mine = o === me && cam.pit; if (!mine) jets(o, vis(o), o.alive ? o.thr * o.fit.engine : 0, vis(o).k || 1); smokeFrom(o, vis(o), t); const wantMist = o.alive ? clamp((o.n - 4.2) / 3.4, 0, 1) * clamp((o.V - 95) / 60, 0, 1) * clamp(1.25 - o.pos[1] / 9000, .15, 1) : 0; o.mist = (o.mist || 0) + (wantMist - (o.mist || 0)) * (1 - Math.exp(-t * 5)); const wall = barrier(o, me, t); if (!mine) { burn.mist(o, vis(o), o.mist); if (wall > .02) burn.cone(o, vis(o), wall); } }
   HITFX.trail(t);
   wakes(t); drawShots(); drawMissiles(t); specks(me.V); moveBits(t, fx); fx.end();
 }

@@ -67,7 +67,7 @@ function flyby(o, at) { if (!ac || !prefs.loud || calm.matches) return; const c 
 
 /* ---------- 画面に描く ---------- */
 const stacked = () => touch && H > W && !!fight.me.msl, midX = () => stacked() ? W * .33 : W / 2;      // 縦の画面でボタンが3段に積まれる時は、言葉をその左の空いた所に置く
-const spotY = () => H > W ? H * .628 : H < 480 ? H * .80 : H * .765;
+const spotY = () => H > W ? H * .628 : H < 480 ? H * .885 : H * .80;
 /* 初めての案内で時を止めている間は、輪と案内のほかは何も出さない */
 function hud() { teach(); ring(fight, fight.rush); }
 function draw() {
