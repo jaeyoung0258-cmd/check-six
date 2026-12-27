@@ -2,7 +2,7 @@
   L = Lab(844, 390, touch=True); L.open(); L.shot('cover')"""
 import json, os, sys, time
 from playwright.sync_api import sync_playwright
-PORT = int(os.environ.get('PORT', 8130)); URL = f'http://127.0.0.1:{PORT}/index.html'; OUT = os.environ.get('CS_OUT', '/home/claude/work/out/'); os.makedirs(OUT, exist_ok=True)
+PORT = int(os.environ.get('PORT', 8130)); URL = f'http://127.0.0.1:{PORT}/index.html' + os.environ.get('Q', ''); OUT = os.environ.get('CS_OUT', '/home/claude/work/out/'); os.makedirs(OUT, exist_ok=True)
 THREE = open(os.path.join(os.environ.get('CS_LIB', '/home/claude/type/node_modules'), 'three/build/three.min.js'), 'rb').read()
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding']
 class Lab:

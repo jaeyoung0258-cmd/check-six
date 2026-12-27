@@ -3,7 +3,7 @@
 window.WORDS = (() => {
 const pl = s => /craft$|bis$/.test(s) ? s : /(?:s|x|ch|sh)$/.test(s) ? s + 'es' : s + 's';      // 名前の複数形
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1), low = s => s.charAt(0).toLowerCase() + s.slice(1);
-const an = s => (/^(?:[aeiou](?!-)|[aefhilmnorsx][a-z]*-?\d|8)/i.test(s) && !/^(?:MiG|Su|Yak|U)/.test(s) ? 'an ' : 'a ') + s;      // 冠詞は、読んだ時の初めの音で選ぶ
+const an = s => ((/^[A-Z][a-z]/.test(s) ? /^[AEIO]/ : /^(?:[aeio](?!-)|[aefhilmnorsx][a-z]*-?\d|8)/i).test(s) ? 'an ' : 'a ') + s;      // 冠詞は、読んだ時の初めの音で選ぶ。大文字の後に小文字が続く名前は、そのまま言葉として読む
 const allOf = r => /,/.test(r) ? `all of them: ${r}` : /^1 /.test(r) ? `the ${r.slice(2)}` : `all ${r}`;      // 「4 MiG-15s」→「all 4 MiG-15s」
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 return {
@@ -2399,6 +2399,7 @@ setup_66: 'It opens full screen and your records stay, even after a long break.'
 setup_67: 'Add',
 setup_68: 'Erase records',
 setup_69: 'Scores, medals, liveries and missions are all deleted. Settings stay.',
+setup_69_p: 'Scores, medals and liveries are all deleted. Settings stay.',
 setup_70: 'Erase',
 setup_71: 'Sound and font credits',
 setup_72: 'The people who made the sounds and fonts used in the game.',
@@ -2406,6 +2407,7 @@ setup_73: 'View',
 setup_74: 'About',
 setup_75: ' In two-player games the two devices connect directly, so the other device can see your IP address.',
 setup_76: 'Version {0}. Records and settings are saved in this browser only.{1} Terrain made with Copernicus Sentinel data 2023 and Terrain Tiles elevation.',
+setup_76_p: 'Version {0}. Terrain made with Copernicus Sentinel data 2023 and Terrain Tiles elevation.',
 setup_77: 'You will see them on your next sortie',
 setup_78: 'Really Erase',
 setup_79: 'Language',

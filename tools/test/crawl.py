@@ -21,7 +21,7 @@ JS = r'''async ([kind,limit,fps,min,alien,era])=>{
    if(me_dodge()&&n_%6===0){ key('keydown','Digit'+(1+n_%9)); key('keyup','Digit'+(1+n_%9)); } if(n_%50===0){ key('keydown','KeyF'); key('keyup','KeyF'); } if(n_%170===0){ key('keydown',['KeyQ','KeyE','KeyR'][n_/170%3]); key('keyup',['KeyQ','KeyE','KeyR'][n_/170%3]); } fight.me.hp=Math.max(fight.me.hp,60); }
  if(fire)key('keyup','Space'); if(chase)key('keyup','ShiftLeft'); function me_dodge(){ return fight&&fight.them.some(o=>o.alive&&o.tug)||n_%40===0; }
  return { canvas:[...C.M.values()], dom, texts:[...C.texts], era:fight?.run?.era, no:fight?.run?.no, t:+(T-t0).toFixed(0), mode }; }'''
-L = Lab(W, H, touch, dpr=1, store=STORE, lang={'en': 'en-US', 'ko': 'ko-KR', 'ja': 'ja-JP'}[lang], url=f'http://127.0.0.1:{port}/index.html'); spy(L); L.open(); L.wait(300); L.ev(f'window.TOUCHY = {str(touch).lower()}; 0'); L.ev(SCAN); L.ev('window.DOMCHECK = min => ' + DOM.replace('(MIN)', '(min)') + '; 0')
+L = Lab(W, H, touch, dpr=1, store=STORE, lang={'en': 'en-US', 'ko': 'ko-KR', 'ja': 'ja-JP'}[lang], url=f'http://127.0.0.1:{port}/index.html' + os.environ.get('Q', '')); spy(L); L.open(); L.wait(300); L.ev(f'window.TOUCHY = {str(touch).lower()}; 0'); L.ev(SCAN); L.ev('window.DOMCHECK = min => ' + DOM.replace('(MIN)', '(min)') + '; 0')
 L.ev("window.requestAnimationFrame=()=>0; renderer.render=()=>{}; 0"); L.wait(200)
 r = L.g.evaluate(JS, [kind, LIM, 30, small, ALIEN, era]); tag = f'{lang}_{size}_{kind}{era}'; json.dump(r, open(OUT + f'crawl_{tag}.json', 'w'), ensure_ascii=False, indent=0)
 print(tag, 'era', r['era'], 'no', r['no'], 't', r['t'], r['mode'], 'texts', len(r['texts']))

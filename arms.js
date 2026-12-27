@@ -23,7 +23,7 @@ Object.assign(SHAPE, {
   fab250: { body: [[0, 0, 'grey'], [.004, .52, 'grey'], [.05, .74, 'grey'], [.07, .86, 'dark'], [.09, .84, 'grey'], [.20, 1, 'grey'], [.60, 1, 'grey'], [.78, .70, 'grey'], [.92, .40, 'grey'], [1, .30, 'grey']], fins: [[.76, .995, .84, .995, 1, 'grey']] },
   fab100: { body: [[0, 0, 'grey'], [.004, .48, 'grey'], [.05, .72, 'grey'], [.18, 1, 'grey'], [.58, 1, 'grey'], [.78, .68, 'grey'], [1, .28, 'grey']], fins: [[.74, .995, .83, .995, 1, 'grey']] }
 });
-for (const [k, w] of Object.entries({ hvar: .40, rs132: .33, ffar: .17, s5: .20, s8: .24, gp500: .50, fab250: .46, fab100: .38 })) ORDS[k].span = w;
+for (const [k, w] of Object.entries({ hvar: .40, rs132: .33, ffar: .17, s5: .20, s8: .24, gp500: .50, fab250: .46, fab100: .38 })) if (ORDS[k]) ORDS[k].span = w;
 const TINT = { skin: [.80, .81, .80], grey: [.55, .58, .61], nose: [.30, .32, .33], dark: [.16, .17, .18], glass: [.03, .035, .05], yellow: [.78, .58, .06], brown: [.24, .13, .06], burnt: [.07, .065, .06], rail: [.42, .45, .47], olive: [.13, .15, .08], ram: [.15, .16, .175] };
 function shell() {                            // 三角形をためて1つの形にする。色は頂点に付ける
   const P = [], N = [], C = [];

@@ -33,14 +33,14 @@ const LEVEL0 = prefs.gfx === 'auto' ? POWER.start($('gl')) : 2, few = phone && (
 
 /* ---------- 読み込み ---------- */
 const SIZE_KB = { 'far.webp': 419, 'near.webp': 603, 'relief.webp': 441, 'puff.webp': 42, 'cloud.webp': 120, 'billow.webp': 114, 'boom_a.webp': 251, 'boom_b.webp': 196 };
-let got = 0, whole = Object.values(SIZE_KB).reduce((a, b) => a + b) + 1250;
+let got = 0, whole = Object.values(SIZE_KB).reduce((a, b) => a + b) + (window.PACKED ? 800 : 1250);
 /* 途中で切れたら、少し待って2度まで取り直す */
 async function fetchFile(name, left = 2) {
   const was = got; try {
-    const r = await fetch(at(name)); if (!r.ok) throw new Error(`${name} ${r.status}`);
+    const r = await pull(name); if (!r.ok) throw new Error(`${name} ${r.status}`);
     const rd = r.body.getReader(), parts = [];
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length / 1024; if (mode === 'load') loading(.2 + .7 * Math.min(1, got / whole)); }
-    return new Blob(parts, { type: name.endsWith('json') ? 'application/json' : 'image/webp' });
+    return new Blob(parts, { type: name.endsWith('webp') ? 'image/webp' : '' });
   } catch (e) { if (!left) throw e; got = Math.min(got, was); await new Promise(r => setTimeout(r, (3 - left) * 900)); return fetchFile(name, left - 1); }
 }
 async function texture(name, max) {
@@ -51,7 +51,7 @@ async function texture(name, max) {
 }
 /* 機体は選ばれた時に読み、読んだ物は使い回す */
 const kits = {}; let kitN = 0;
-const kitAt = {}, kitNow = {}, needKit = id => (kitAt[id] = ++kitN, kits[id]) || (kits[id] = Promise.all([fetchFile(`planes/${id}.json`).then(b => b.text()).then(JSON.parse), texture(`planes/${id}.webp`, few ? 1024 : 0), texture(`planes/${id}_m.webp`, few ? 512 : 0), texture(`planes/${id}_h.webp`, few ? 1024 : 0)]).then(([r, m, o, h]) => (kitNow[id] = buildKit(id, r, m, o, h, few))).catch(e => { delete kits[id]; throw e; }));
+const kitAt = {}, kitNow = {}, needKit = id => (kitAt[id] = ++kitN, kits[id]) || (kits[id] = Promise.all([fetchFile(`planes/${id}.${KIT_AS}`).then(readPlane), texture(`planes/${id}.webp`, few ? 1024 : 0), texture(`planes/${id}_m.webp`, few ? 512 : 0), texture(`planes/${id}_h.webp`, few ? 1024 : 0)]).then(([r, m, o, h]) => (kitNow[id] = buildKit(id, r, m, o, h, few))).catch(e => { delete kits[id]; throw e; }));
 const wanted = {};                            // side ごとに、いちばん後で頼まれた型。読んでいる間に設定(prefs)が書き替わっても、頼んだ機体が並ぶようにする
 async function board(side, id) {              // side の機体を id に替える
   wanted[side] = id; const kit = await needKit(id); if (wanted[side] !== id) return; const old = craft[side]; if (old && old.id === id) return;
@@ -97,11 +97,12 @@ function propDisc([x, y, r, n], root) {       // 回っているプロペラ
   })); m.position.set(x, y, 0); m.rotation.y = Math.PI / 2; m.renderOrder = 3; m.castShadow = false; root.add(m); (root.userData.discs ||= []).push(m); root.traverse(o => { if (o.isMesh && o.userData.node === 'blades') o.visible = false; }); return u;
 }
 async function boot() {
+  const green = LITE && !RUNLOG.runs && !readSpot(), first = green ? [ERAS[0].me, ERAS[0].mix[0][0]] : [prefs.me, prefs.foe];      // ポータル版に初めて来た人には、表紙を出さず、そのまま最初の戦いへ入る
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, alpha: false, stencil: false, depth: false, powerPreference: 'high-performance' });
   if (!renderer.capabilities.isWebGL2 || !(renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'))) throw new Error('WebGL2'); renderer.shadowMap.enabled = !few; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
   $('gl').addEventListener('webglcontextlost', () => { if (mode === 'fight' && fight && !fight.over) pause(true); }); $('gl').addEventListener('webglcontextrestored', () => setTimeout(() => setHour(prefs.hour), 60));      // 携帯で別のアプリへ移ると、3D の描画の場が失われることがある。その間は止め、戻ったら機体に映り込む空を作り直す
   scene = new THREE.Scene(); inner = new THREE.Scene(); fxScene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(58, 1, 1.2, 130000);
-  const [far, near, relief, puff, cloud, billow, boomA, boomB] = await Promise.all([texture('far.webp'), texture('near.webp', few ? 2048 : 0), texture('relief.webp'), texture('puff.webp'), texture('cloud.webp'), texture('billow.webp'), texture('boom_a.webp', few ? 1024 : 0), texture('boom_b.webp', few ? 1024 : 0), board('me', prefs.me), board('foe', prefs.foe)]);
+  const [far, near, relief, puff, cloud, billow, boomA, boomB] = await Promise.all([texture('far.webp'), texture('near.webp', few ? 2048 : 0), texture('relief.webp'), texture('puff.webp'), texture('cloud.webp'), texture('billow.webp'), texture('boom_a.webp', few ? 1024 : 0), texture('boom_b.webp', few ? 1024 : 0), board('me', first[0]), board('foe', first[1])]);
   loading(.93); await new Promise(r => setTimeout(r, 30));
   aimSun(prefs.hour); clouds = makeClouds({ cloud, billow }); loading(.95); await new Promise(r => setTimeout(r, 20)); tuneAir();
   const lamp = (to, box, size, bias) => { const l = new THREE.DirectionalLight(0xffffff, 1); l.layers.enable(CRAFT); to.add(l, l.target); { const s = l.shadow; s.mapSize.set(size, size); Object.assign(s.camera, { left: -box, right: box, top: box, bottom: -box, near: 2, far: 80 }); s.normalBias = bias; s.bias = -.0012; } return l; };
@@ -109,7 +110,7 @@ async function boot() {
   world = makeWorld({ far, near, relief }, few, clouds); scene.add(world.group); puff.flipY = false; puff.colorSpace = THREE.NoColorSpace;
   fx = makeFx(puff, { uSun: airU.uSun }, boomA, boomB, world.noise, LEVEL0 > 0); fxScene.add(fx.puffs, fx.streaks); burn = makeBurn(world.noise); { const a = fx.begin, b = fx.end; fx.begin = () => { a(); GLIM.frame(); burn.begin(); for (const k in heatU) heatU[k].uHeat.value = 0; }; fx.end = () => { b(); burn.end(); }; } post = makePost(renderer); post.bind(clouds); setGfx(); loading(.97); await new Promise(r => setTimeout(r, 30));
   mode = 'menu'; clock = COVER_T; fleet([1, 1]); stageScene(0); post.warm(scene, fxScene, burn.warp, camera); await POWER.tryOut(); stageScene(0); paint();
-  loading(1); document.body.classList.add('ready'); ready(); STAT('ready'); PORT.loaded();
+  loading(1); if (green) startRun(); document.body.classList.add('ready'); ready(); STAT('ready'); PORT.loaded();
 }
 
 /* 時刻に合わせて空・日差し・映り込みを作り直す */
@@ -345,7 +346,7 @@ function finish() {
   if (fight.run) return runEnd();
   mode = 'end'; if (!fight.run) { const n = fight.team ? fight.kills.filter(k => k.of.team && !k.ward && k.tag === 'me' && k.how !== 'crash').length : fight.over.win ? 1 : 0; RUNLOG.kills += n; BOOK.add(fight.me.type, { k: n, n: 1 }); saveRun(); medalEnd(fight, !!fight.over.win); } document.body.classList.remove('cine'); openMoves(false); hint.id = ''; showHint(); const shots = by => { const L = fight.events.filter(e => e.k === 'fox' && e.by === by); return L.length ? $t('game_6', L.filter(e => e.m.dmg >= 3).length, L.length) : $t('game_7'); };
   const [head, why] = explain(fight, U), m = fight.me, sum = o => Object.entries(o.took).reduce((a, [k, n]) => { const z = k[0] === 'w' ? $t('game_8') : { engine: $t('game_9'), pilot: $t('game_10'), tail: $t('game_11'), body: $t('game_12') }[k]; a[z] = (a[z] || 0) + n; return a; }, {}), list = o => Object.entries(sum(o)).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ');
-  stampGrade(fight.drill || shadowOn() ? '' : fight.rush?.grade); plainCard(); $('verdict').textContent = head; $('why').textContent = why.replace(/MiG-|F-|Yak-/g, '$&\u2060');          // 機体名の途中で改行させない
+  stampGrade(fight.drill || shadowOn() ? '' : fight.rush?.grade); plainCard(); $('verdict').textContent = head; $('why').textContent = wa(why);          // 機体名の途中で改行させない
   const row = (k, v) => `<span>${k} <b>${v}</b></span>`; $('tally').innerHTML = fight.team ? teamTally(row, shots) : row($t('game_13'), `${fight.t / 60 | 0}:${String(Math.round(fight.t) % 60).padStart(2, '0')}`) + row($t('game_14'), m.fired ? $t('game_15', m.hits, m.fired, (100 * m.hits / m.fired).toFixed(0)) : $t('game_16')) + row($t('game_17'), Math.max(...fight.log.map(l => l.n)).toFixed(1)) + (m.msl ? row($t('game_18'), shots('me')) : '') + (fight.foe.msl && fight.events.some(e => e.k === 'fox' && e.by === 'foe') ? row($t('game_19'), shots('foe')) : '') + (m.hits ? row($t('game_20'), list(fight.foe)) : '') + (fight.foe.hits ? row($t('game_21'), list(m)) : '');
   fight.duty ? dutyEnd() : plainEnd(); $('end').classList.toggle('lost', !fight.over.win); $('end').hidden = false; $('pad').hidden = $('hold').hidden = $('eye').hidden = true; drawTrack(); mixSound(); $($('next').hidden ? 'again' : 'next').focus({ preventScroll: true });
   CLIP.offer(); dyeCheck();                    // 新しく開いた塗装
@@ -442,5 +443,5 @@ function beat(now) {
   if (paused && !dirty) return;
   if (mode === 'menu') { clock += dt; stageScene(dt); POWER.pace(dt); } else { if (!paused) { clock += dt; advance(dt); POWER.pace(dt); } else moveCamera(0); }
   showMarks();
-  dirty = false; mixSound(); if (craft.me && craft.foe) POWER.draw(); SNAP.after(); PIP.draw(dt); drawHud(); MEET.draw(); veils();
+  dirty = false; mixSound(); if (craft.me && craft.foe) POWER.draw(); SNAP.after(); PIP.draw(dt); drawHud(); if (!LITE) MEET.draw(); veils();
 }

@@ -63,6 +63,16 @@
 - 말을 더하려면 `lang/ko.js`를 복사해 옮기고 `index.html`의 `LANGS`에 이름을 넣은 뒤, 아래의 글꼴과 글자 도구를 돌립니다.
 - 기체, 무기, 나라의 실제 이름은 `names.js` 한 곳에만 있습니다. 포털판에서 쓰는 별칭도 거기에 있습니다.
 
+## 포털판
+
+게임 포털(포키, CrazyGames)에 내는 판입니다. 주소 끝에 `?portal`을 붙이면 같은 내용으로 열립니다.
+
+- 연속 출격과 오늘의 출격만 있습니다. 기체, 무기, 나라 이름은 별칭이고 기체의 표식도 지어낸 것입니다. 방문 측정, 바깥 링크, 공유, 전체 화면 자동 전환은 없습니다.
+- 처음 온 사람은 표지를 건너뛰고 바로 첫 싸움으로 들어갑니다.
+- 포털과 주고받는 신호는 `portal.js`에 모여 있습니다. 광고는 출격 사이에 자리만 있고 꺼져 있습니다(`ADS`).
+- `python3 tools/portal.py` 한 번이면 `dist/`에 포키용, CrazyGames용, 인터넷 없는 곳용 zip이 나옵니다. 인터넷 없는 곳용은 풀어서 `index.html`을 바로 열면 됩니다. three.js까지 묶고, 실제 이름이 남아 있는지도 확인합니다.
+- 기체의 색이나 표식을 바꿨으면 `python3 tools/plain_marks.py`로 포털판 그림(`plain/`)을 다시 만들고, `python3 tools/pics.py plain`으로 표지와 작은 그림을 다시 찍습니다.
+
 ## 고친 뒤 올릴 때
 
 1. 글을 바꿨으면 `python3 tools/words.py`로 말마다 빠진 글이 없는지 보고, `python3 tools/fonts.py <node_modules 위치>`로 글꼴을 다시 뽑습니다. 에이스 이름을 바꿨으면 `python3 tools/letters.py <node_modules 위치>`도 돌립니다(하늘에 뜨는 큰 글자).

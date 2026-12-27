@@ -4,7 +4,7 @@ src = open(__import__('os').path.join(__import__('os').path.dirname(__import__('
 lang_, size_, what = sys.argv[1], sys.argv[2], sys.argv[3].split(','); port_ = sys.argv[4] if len(sys.argv) > 4 else '8130'; small_ = sys.argv[5] if len(sys.argv) > 5 else '0'
 sys.argv = ['x', lang_, size_, 'aim', '60', '0', port_, small_]; exec(src)
 ST = dict(STORE); ST['dogfight-ops'] = {}; ST['dogfight-medals'] = {}
-L = Lab(W, H, touch, dpr=1, store=ST, lang={'en': 'en-US', 'ko': 'ko-KR', 'ja': 'ja-JP'}[lang], url=f'http://127.0.0.1:{port}/index.html'); spy(L); L.open(); L.wait(300); L.ev(SETUP); L.ev(SCAN); L.ev(f'window.TOUCHY = {str(touch).lower()}; window.DOMCHECK = min => ' + DOM.replace('(MIN)', '(min)') + '; 0')
+L = Lab(W, H, touch, dpr=1, store=ST, lang={'en': 'en-US', 'ko': 'ko-KR', 'ja': 'ja-JP'}[lang], url=f'http://127.0.0.1:{port}/index.html' + os.environ.get('Q', '')); spy(L); L.open(); L.wait(300); L.ev(SETUP); L.ev(SCAN); L.ev(f'window.TOUCHY = {str(touch).lower()}; window.DOMCHECK = min => ' + DOM.replace('(MIN)', '(min)') + '; 0')
 B = []; n = f'{lang}_{size}_'
 def see(name, js=None, ms=350, shot=True):
     if js: L.ev(js); L.wait(ms)

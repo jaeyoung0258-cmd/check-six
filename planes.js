@@ -3,7 +3,9 @@
    機体メッシュ。<機種>.json(形)・<機種>.webp(色)・<機種>_m.webp(粗さと金属)を必要な時に読む
    機体座標は x=前, y=上, z=右(m)。実寸のまま描く
    ================================================================== */
-function unpack(b64, Type) { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Type(u.buffer); }
+/* 形のファイル。ふだんは <機種>.json(数の並びは base64)。ポータルへ出す版(tools/portal.py)では、同じ中身を縮めた <機種>.bin(lite.js の readPack)で、数の並びはバイト列のまま渡される */
+const KIT_AS = window.PACKED ? 'bin' : 'json', readPlane = file => window.PACKED ? readPack(file) : file.text().then(JSON.parse);
+function unpack(b64, Type) { if (b64 instanceof ArrayBuffer) return new Type(b64); const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Type(u.buffer); }
 
 /* 外板:焼き込んだ陰(R)・粗さ(G)・金属(B)と、板の継ぎ目の高さ。金属の板はわずかに波打たせ、ノズルの奥は推力に応じて赤く光らせる */
 const heatU = {};

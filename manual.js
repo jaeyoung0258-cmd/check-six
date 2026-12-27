@@ -51,7 +51,7 @@ const HOW = () => `<h3>${$t('manual_63')}</h3><p>${$t('manual_64')} <strong>${$t
 <h3>${$t('manual_67')}</h3><p>${$t('manual_68')} <strong>${$t('manual_69')}</strong> ${$t('manual_70')}</p><p>${$t('manual_71')}</p>
 <h3>${$t('manual_72')}</h3><p>${$t('manual_73')} <strong>${$t('manual_74')}</strong>${$t('manual_75')}</p>
 <h3>${$t('manual_76')}</h3><p>${$t('manual_77')} <strong>${$t('manual_78')}</strong>${$t('manual_79')}</p>
-<h3>${$t('manual_80')}</h3><p>${$t('manual_81')} <strong>${$t('manual_82')}</strong>${$t('manual_83')} <strong>${$t('manual_84')}</strong>${$t('manual_85')} <strong>${$t('manual_86')}</strong>${$t('manual_87')}</p><p>${$t('manual_88')}</p>${mode === 'menu' ? `<button type="button" id="mnTrain" class="slab sub">${$t('manual_62')}</button>` : ''}`;
+<h3>${$t('manual_80')}</h3><p>${$t('manual_81')} <strong>${$t('manual_82')}</strong>${$t('manual_83')} <strong>${$t('manual_84')}</strong>${$t('manual_85')} <strong>${$t('manual_86')}</strong>${$t('manual_87')}</p><p>${$t('manual_88')}</p>${mode === 'menu' && !LITE ? `<button type="button" id="mnTrain" class="slab sub">${$t('manual_62')}</button>` : ''}`;
 
 /* ---------- 機動の線 ---------- */
 const PATHS = {

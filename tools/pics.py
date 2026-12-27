@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""ゲームの画面から、読み込み中の表紙(poster)と機体の小さな絵(thumbs)を撮り直す。機体や表紙の見た目を変えた時に走らせる
+
+  python3 tools/test/serve.py 8130 . &
+  python3 tools/pics.py poster          poster.webp、poster_tall.webp(公開版)
+  python3 tools/pics.py plain           plain/ の poster、poster_tall、thumbs(ポータル版。先に tools/plain_marks.py と tools/stamp.py)
+表紙は、ゲームが始まる瞬間(cover.js の COVER_T)と同じ絵。小さな絵は HANGAR(bay.js)の順に 4×6、1つ 260×116
+"""
+import base64, os, sys, cv2, numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'test')); ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PLAIN = 'plain' in sys.argv; OUT_ = ROOT + ('/plain/' if PLAIN else '/')
+from lab import Lab, URL
+Lx = lambda w, h, dpr: Lab(w, h, False, dpr=dpr, lang='en-US', url=URL.split('?')[0] + ('?portal' if PLAIN else ''), store={'dogfight-prefs': {'gfx': '3'}, 'dogfight-run': {'runs': 1}})
+def poster(w, h, dpr, name):
+    L = Lx(w, h, dpr); g = L.page(); g.emulate_media(reduced_motion='reduce'); g.goto(L.url, wait_until='domcontentloaded'); g.wait_for_function("document.body.classList.contains('ready')", timeout=180000)
+    L.ev("(() => { const s = document.createElement('style'); s.textContent = '#cover,#top,#hud,#poster,.veil{visibility:hidden!important}'; document.head.append(s); dirty = true; })()"); L.wait(3500); b = g.screenshot(type='png'); im = cv2.imdecode(np.frombuffer(b, np.uint8), 1); L.close()
+    cv2.imwrite(OUT_ + name, im, [cv2.IMWRITE_WEBP_QUALITY, 62]); print(name, im.shape, os.path.getsize(OUT_ + name) // 1024, 'KB')
+THUMB = """async id => {
+  const kit = await needKit(id), W_ = 1040, H_ = 464, rt = new THREE.WebGLRenderTarget(W_, H_, { type: THREE.HalfFloatType, samples: 4 }), out = new THREE.WebGLRenderTarget(W_, H_, { depthBuffer: false }), c = makeAircraft(kit), red = AIRCRAFT[id].side !== 'rok', sd = red ? -1 : 1;
+  const m = new THREE.ShaderMaterial({ uniforms: { uT: { value: rt.texture }, uE: { value: 1 } }, vertexShader: QUAD_VS, fragmentShader: `uniform sampler2D uT; uniform float uE; varying vec2 vU; void main(){ vec4 c=texture2D(uT,vec2(vU.x,1.-vU.y)); vec3 x=c.rgb/max(c.a,.001)*uE; x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); gl_FragColor=vec4(pow(x,vec3(1./2.2)),c.a); }`, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending }), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const box = new THREE.Scene(), q_ = new THREE.Mesh(g, m); q_.frustumCulled = false; box.add(q_);
+  c.root.traverse(o => { o.layers.set(7); if (o.userData.node === 'blades') o.visible = false; }); const eye = new THREE.PerspectiveCamera(9, W_ / H_, 1, 2000); eye.layers.set(7);
+  // 日を、見る側の肩越しに受ける向きに置く
+  const sun = norm([SUN.x, 0, SUN.z]), side = spin(sun, UP, -.55 * sd), n = mul(cross(side, UP), -sd), r = cross(n, UP), at = [0, 6000, 0], az = 74 * PI / 180, el = 10 * PI / 180, dir = add(add(mul(n, Math.cos(az) * Math.cos(el)), mul(r, sd * Math.sin(az) * Math.cos(el))), [0, Math.sin(el), 0]);
+  c.root.position.fromArray(at); orient(c.root, n, UP, r); scene.add(c.root); c.root.updateMatrixWorld(true); const X = norm(cross(mul(dir, -1), UP)), Y = norm(cross(X, mul(dir, -1))), B = [9, -9, 9, -9], bx = [dot(n, X), dot(UP, X), dot(r, X)], by = [dot(n, Y), dot(UP, Y), dot(r, Y)];
+  for (const [k, g_] of Object.entries(kit.geo)) { if (k === 'blades') continue; const P = g_.attributes.position.array; for (let i = 0; i < P.length; i += 3) { const u = P[i] * bx[0] + P[i + 1] * bx[1] + P[i + 2] * bx[2], v = P[i] * by[0] + P[i + 1] * by[1] + P[i + 2] * by[2]; B[0] = Math.min(B[0], u); B[1] = Math.max(B[1], u); B[2] = Math.min(B[2], v); B[3] = Math.max(B[3], v); } }
+  const tan = Math.tan(4.5 * PI / 180), D = Math.max((B[1] - B[0]) * H_ / W_, B[3] - B[2]) / (tan * 2) * 1.06, e = add(mad(at, dir, D), add(mul(X, (B[0] + B[1]) / 2), mul(Y, (B[2] + B[3]) / 2))); eye.position.fromArray(e); orient(eye, X, Y, dir); eye.updateMatrixWorld(true);
+  sunLight.target.position.fromArray(at); sunLight.position.set(at[0] + SUN.x * 40, at[1] + SUN.y * 40, at[2] + SUN.z * 40); sunLight.updateMatrixWorld(); sunLight.target.updateMatrixWorld(); sunLight.layers.enable(7); const auto = renderer.autoClear; renderer.autoClear = true; renderer.setClearColor(0, 0); renderer.setRenderTarget(rt); renderer.render(scene, eye); m.uniforms.uE.value = EXPO[prefs.hour] * 1.0; renderer.setRenderTarget(out); renderer.render(box, new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1));
+  const d = new Uint8Array(W_ * H_ * 4); renderer.readRenderTargetPixels(out, 0, 0, W_, H_, d); renderer.setRenderTarget(null); renderer.autoClear = auto; c.root.removeFromParent(); let s = ''; for (let i = 0; i < d.length; i += 32768) s += String.fromCharCode(...d.subarray(i, i + 32768)); return btoa(s);
+}"""
+def thumbs(name):
+    L = Lx(900, 500, 1); L.open(); L.wait(500); ids = L.ev('HANGAR'); L.ev('window.requestAnimationFrame = () => 0; 0'); T = np.zeros((116 * 6, 260 * 4, 4), np.uint8)
+    for i, id in enumerate(ids):
+        if id == 'a37': continue      # ポータル版には出てこない機体(標識の描き替えも無い)。欄は空のまま
+        a = np.frombuffer(base64.b64decode(L.g.evaluate(THUMB, id)), np.uint8).reshape(464, 1040, 4).astype(np.float32); A = a[..., 3:] / 255; p = cv2.resize(a[..., :3] * A, (260, 116), interpolation=cv2.INTER_AREA); q = cv2.resize(A, (260, 116), interpolation=cv2.INTER_AREA)[..., None]; c = np.concatenate([p / np.maximum(q, 1e-3), q * 255], 2); T[(i // 4) * 116:(i // 4 + 1) * 116, (i % 4) * 260:(i % 4 + 1) * 260] = np.clip(c[..., [2, 1, 0, 3]], 0, 255)
+    print('errors', L.errs[:3]); L.close(); cv2.imwrite(OUT_ + name, T, [cv2.IMWRITE_WEBP_QUALITY, 84]); print(name, T.shape, os.path.getsize(OUT_ + name) // 1024, 'KB')
+if 'poster' in sys.argv or PLAIN: poster(1600, 900, 1, 'poster.webp'); poster(390, 760, 2, 'poster_tall.webp')
+if PLAIN: thumbs('thumbs.webp')

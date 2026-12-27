@@ -24,6 +24,6 @@ self.addEventListener('message', e => {
   e.waitUntil((async () => {
     const c = await caches.open(BOX), now = new Set(Object.entries(d.ver).map(([f, v]) => `${HOME}${f}?v=${v}`)); for (const q of await c.keys()) if (q.url !== HOME && !now.has(q.url)) await c.delete(q);
     if (!(await c.match(HOME))) try { const r = await fetch(HOME); if (r.status === 200) await put(HOME, r); } catch {}
-    for (const u of d.all ? [...now] : d.have || []) if (now.has(u) && !(await c.match(u))) try { const r = await fetch(u); if (r.status === 200) await put(u, r); } catch {}
+    for (const u of d.all ? [...now].filter(u => !u.includes('/plain/')) : d.have || []) if (now.has(u) && !(await c.match(u))) try { const r = await fetch(u); if (r.status === 200) await put(u, r); } catch {}
   })());
 });

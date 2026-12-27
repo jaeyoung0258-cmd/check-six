@@ -24,6 +24,7 @@ function setVol(k, v) { prefs[k] = clamp(Math.round(v), 0, 10); if (k === 'vm') 
 /* 広告の間や、ポータルの側で音を消している時は、いちばん最後で消す */
 const tuneOut = () => { if (ac && bus.out) bus.out.gain.setTargetAtTime(PORT.quiet ? 0 : 1, ac.currentTime, .02); };
 function wake() {
+  if (!ac && navigator.userActivation?.hasBeenActive === false) return;      // まだ何も触っていない(表紙を飛ばして始まった時)。鳴らせないので、下の最初の操作まで待つ
   if (ac) { if (ac.state !== 'running' && !document.hidden && prefs.loud) ac.resume().catch(() => {}); return; }
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
   const sr = ac.sampleRate, noise = ac.createBuffer(1, sr * 2, sr), n = noise.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
@@ -40,6 +41,8 @@ function wake() {
   bus.warn = gain(0, bus.sfx); const wg = gain(.5, filt('lowpass', 2600, .4, bus.warn)), wo = ac.createOscillator(), wl = bus.warnL = ac.createOscillator(); wo.type = wl.type = 'square'; wo.frequency.value = 980; wl.frequency.value = 9; wl.connect(gain(.5, wg.gain)); wo.connect(wg); wo.start(); wl.start();
   bus.duck = 0; bus.due = []; bus.todo = []; bus.slow = bus.bend = 1; bus.fast = true; bus.t = ac.currentTime; bus.seen = ''; sndPull(['fx']); if (!prefs.loud) ac.suspend?.().catch(() => {});
 }
+/* 触るか鍵を押すまで、音を出せないブラウザがある。戦いの途中で鳴っていなければ、操作のたびに起こす */
+for (const t of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(t, () => { if (mode !== 'fight' || ac?.state === 'running') return; const none = !ac; wake(); if (none && ac) { stingReady(); tuneSound(prefs.me, prefs.foe); } }, { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend().catch(() => {}) : prefs.loud && ac.resume().catch(() => {}); });
 function rattle(rps, tone, dull, decay) {     // 連射音:1発ごとの破裂音を並べて回す
   const sr = ac.sampleRate, one = Math.round(sr / rps), k8 = Math.max(4, Math.round(rps / 8)), b = ac.createBuffer(1, one * k8, sr), d = b.getChannelData(0), tail = Math.round(sr * Math.min(.25, 5 / decay)); let lp = 0;
@@ -54,7 +57,7 @@ function sndPull(L, first) { for (const f of L) if (SNDTAB[f] && !sndRaw[f] && !
 function sndNext() {                           // 音を切っている間は取り寄せない
   while (prefs.loud && sndBusy < 2 && sndLine.length) {
     const f = sndLine.shift(); if (sndRaw[f]) continue; sndBusy++; const R = sndRaw[f] = { n: 0, buf: null };
-    const go = () => fetch(at(`snd/${f}.mp3`)).then(r => { if (!r.ok) throw new Error(`${f} ${r.status}`); return r.arrayBuffer(); }).then(b => { R.buf = b; if (/^(e_|g_|fx)/.test(f)) for (const k in SNDTAB[f]) sndClip(f, k); R.done?.(); }).catch(e => { if (++R.n < 3) return new Promise(ok => setTimeout(ok, 1500 * R.n)).then(go); R.lost = true; console.warn($t('sound_1'), e.message); });
+    const go = () => pull(`snd/${f}.mp3`).then(r => { if (!r.ok) throw new Error(`${f} ${r.status}`); return r.arrayBuffer(); }).then(b => { R.buf = b; if (/^(e_|g_|fx)/.test(f)) for (const k in SNDTAB[f]) sndClip(f, k); R.done?.(); }).catch(e => { if (++R.n < 3) return new Promise(ok => setTimeout(ok, 1500 * R.n)).then(go); R.lost = true; console.warn($t('sound_1'), e.message); });
     go().finally(() => { sndBusy--; sndNext(); });
   }
 }

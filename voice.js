@@ -48,7 +48,7 @@ function voiceFor(e) {
 }
 /* 連続出撃で現れた組の呼び方: 数、型、方角、上下。「Four MiG twenty-threes, eleven o'clock, high」。型の声が無ければ「Four bandits」から */
 function waveCall(w, n, c) {
-  const how = w.spec.in === 'under' ? 'low' : w.spec.in, V = SNDTAB.v_ctl || {}, G = [...new Set(w.them.map(o => o.type))].map(k => { const m = w.them.filter(o => o.type === k).length; return ['d' + m, (m > 1 ? 't_' : 's_') + k]; }), known = G.every(([d, t]) => V[t] && V[d]), L = known ? G.flat() : ['n' + n];      // 型が混ざる時は「Two MiG twenty-ones, single MiG twenty-three」
+  const how = w.spec.in === 'under' ? 'low' : w.spec.in, V = SNDTAB.v_ctl || {}, G = [...new Set(w.them.map(o => o.type))].map(k => { const m = w.them.filter(o => o.type === k).length; return ['d' + m, (m > 1 ? 't_' : 's_') + k]; }), known = !LITE && G.every(([d, t]) => V[t] && V[d]), L = known ? G.flat() : ['n' + n];      // 型が混ざる時は「Two MiG twenty-ones, single MiG twenty-three」
   if (how === 'side' || how === 'high' || how === 'low') L.push('c' + c); if (how === 'behind') L.unshift(how); else if (how !== 'side' && how !== 'split' && (G.length < 2 || how === 'front')) L.push(known && { high: 'up', low: 'under' }[how] || how); return L;      // 後ろから来た時は、先に「Break!」と言う
 }
 /* 命令とその返事 */
