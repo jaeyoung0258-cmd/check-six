@@ -37,7 +37,7 @@ const PLANE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500 13
 seats.innerHTML = `<span>${PLANE}</span><span id="mateIc">${PLANE}</span><span>${$t('name_mate')}</span>`;
 
 /* ---------- 始める ---------- */
-HOURS.sunset = [252, 1.1, '']; EXPO.sunset = 2.9;      // 日が海に触れる少し前。3권 の서해 の夕焼けと、폭격기 を撮る空
+HOURS.sunset = [252, 1.1, '']; EXPO.sunset = 2.9; HOURS.dawn = [104, 7.5, '']; EXPO.dawn = 1.9;      // 日が海に触れる少し前。3권 の서해 の夕焼けと、폭격기 を撮る空
 const LENT = ['view', 'paint', 'thr', 'hud', 'zoom', 'tips', 'auto', 'help'], own = Object.fromEntries([...LOAN.keys, ...LENT].map(k => [k, prefs[k]])); LOAN.own = own; if (prefs.num === undefined) prefs.num = false; if (prefs.seat === undefined) prefs.seat = false;      // これまでの版で選んだ機体や時刻は、書き換えずに残す
 const dress_ = (me, foe, hour) => Object.assign(prefs, { me, foe, hour, skill: 'rookie', start: 'front', alt: 1500, arms: false, size: '2x4', view: prefs.seat ? 'pit' : 'out', paint: 'stock', thr: 'auto', hud: true, zoom: true, tips: false, auto: false, help: false }); dress_('p51', 'yak9p', 'noon');
 /* 読み込みの時に用意する2機 */

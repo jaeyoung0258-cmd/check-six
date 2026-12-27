@@ -5,6 +5,7 @@
      title  自機が題の I になり、その真後ろ(6時)に덕수が付く。3秒
      one    덕수 が隣へ来て、指を1本立てる。5秒
      left   いつも덕수がいた左を見る。3秒
+     sea    그が落ちた海を、終わりまで映す。7秒
      fox    선생님の야크が、操縦席が見えるほど近くを並び、こちらを見て、撃たずに雲へ降りる。6秒
    場面の間、機体は決めた所を飛ぶ(w.play.ride の hold と by)。終われば、始まる前の速さと向きのまま操縦を返す
    場面 = { T 長さ, cam(t, dt) カメラ, step(t, dt) 毎コマ, end() 片付け }
@@ -110,12 +111,30 @@ function left(w) {
     end() { back(); view.f = me.f; view.u = UP; view.fov = wideFov(60); moveCamera(0, true); post.cut(); }
   };
 }
+/* 6장。그が落ちた海を、終わりまで映す。6〜7秒 */
+function sea(w) {
+  const me = w.me, o = w.them[0], back = hold(me), [f0] = level(me), wet = p => [0, 110, 230].every(R => Array.from({ length: R ? 8 : 1 }, (_, i) => groundAt(p[0] + Math.cos(i * PI / 4) * R, p[2] + Math.sin(i * PI / 4) * R)).every(y => y < .3));
+  /* 落ちる所。先に落としてみて、まわりが海の所を選ぶ */
+  const fall = (P, f) => { const r = cross(f, UP), q = { ...o, sunk: false, rail: { k: 'fall', t: 0 }, alive: true, hp: 60, fire: 0, smoke_: 0, trigger: false, crashed: false, fall: .3, spin: .9, w: .4, pos: [P[0], 215, P[2]], V: 96 }; q.f = q.nose = norm(add(mul(f, .85), add(mul(r, .3), [0, -.34, 0]))); q.u = q.cu = flat(norm(add(UP, mul(r, .5))), q.f); const s = { ...q }; let n = 0; for (; n < 480 && !s.crashed; n++) tumble(s, 1 / 60); return { q, f, r, at: [s.pos[0], 0, s.pos[2]], hit: n / 60 }; };
+  let L = null, spill = 0; for (let k = 0; k < 40 && !L; k++) { const f = spin(f0, UP, (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .32), q = fall(k < 32 ? add(me.pos, mul(f, 500 + 160 * (k / 8 | 0))) : [[11500, 0, -6500], [11300, 0, -5200]][k % 2], f); if (wet(q.at)) L = q; } L = L || fall([11500, 0, -6500], f0); Object.assign(o, L.q); showPlane(o.slot, o, 0, true); trails[o.slot] = []; soot[o.slot] = [];
+  const { at, hit, f, r } = L, T = Math.min(8.4, hit + 4.2), P = add(at, add(mul(r, 104), add(mul(f, -70), [0, 21, 0]))); let snap_ = 0; return {
+    T, step(t, dt) { if (o.sunk) return; spill += dt; for (; spill > .015; spill -= .015) bit({ p: add(local(vis(o), [1.2, .2, 0]), [Math.random() - .5, Math.random() - .5, Math.random() - .5]), v: mul(o.f, o.V * .12), r: .8, grow: 3.4, life: 2.4, col: [.16, .155, .15], a: .34, drag: 1.1 }); }, cam(t) { const v = o.sunk ? at : vis(o).pos || o.pos, k = soft((t - hit + .3) / 1.1), q_ = add(mul(v, 1 - k), mul(add(at, [0, 4, 0]), k)), p = add(P, add(mul(r, -t * 1.6), [0, t * .35, 0])), F = norm(sub(q_, p)); cam.pit = 0; view.look = 0; view.shake = Math.max(0, view.shake - .02); CX = W / 2; CY = H * .5; view.f = F; view.u = UP; view.fov = wideFov(46 - soft(t / T) * 6); aimCamera(p, F, UP, view.fov, true); if (!snap_ && t > hit + 2.4) { snap_ = 1; SCENE.S.snap = 1; } },
+    end() { o.sunk = true; o.alive = false; o.hp = 0; o.popped = 1; o.crashed = true; o.rail = null; back(); view.f = me.f; view.u = UP; view.fov = wideFov(60); moveCamera(0, true); post.cut(); }
+  };
+}
+/* 水柱。火は出ない */
+function column(p, f) {
+  for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = Math.random() * 3; bit({ p: [p[0] + Math.cos(a) * r, .5, p[2] + Math.sin(a) * r], v: [f[0] * 7 + Math.cos(a) * 4 * Math.random(), 13 + 24 * Math.random(), f[2] * 7 + Math.sin(a) * 4 * Math.random()], r: 1.4 + Math.random(), grow: 5 + 4 * Math.random(), life: 1.9 + 1.4 * Math.random(), col: [.74, .78, .80], a: .8, fall: 11, drag: .35 }); }
+  for (let i = 0; i < 22; i++) { const a = i / 22 * 6.28, s = 10 + 12 * Math.random(); bit({ p: [p[0], .4, p[2]], v: [Math.cos(a) * s + f[0] * 5, 5 + 8 * Math.random(), Math.sin(a) * s + f[2] * 5], r: 1.2, grow: 5, life: 1.5 + .8 * Math.random(), col: [.78, .82, .84], a: .7, fall: 13, drag: .4 }); } if (typeof snd === 'function') snd('splash', { at: p, v: 1.2 });
+}
 /* 場面の間の道筋。hold まっすぐ  beside 自機の隣に、寄って来てから付いて行く */
 const RAIL = {
+  /* 力を失って落ちていく。海に着いたら水柱を立てて沈む */
+  fall(o, w, dt, R) { if (R.done) return; tumble(o, dt); if (o.crashed) { o.crashed = false; o.sunk = true; R.done = 1; column([o.pos[0], 0, o.pos[2]], horiz(o.f)); } },
   hold(o, w, dt, R) { const k = soft(R.t / .5), f = norm(add(mul(R.from, 1 - k), mul(R.f, k))); o.pos = mad(o.pos, f, R.V * dt); o.f = o.nose = f; o.u = o.cu = flat(norm(add(mul(R.u, 1 - k), mul(UP, k * 1.02))), f); o.V = R.V; o.n = 1; o.w = 0; o.aoa = 0; o.stall = 0; o.thr = .62; },
   beside(o, w, dt, R) { const [f, r] = level(w.me), k = both(R.t / R.T), q = R.at(R.t), s = R.from, L = [0, 1, 2].map(i => lerp(s[i], q[i], k)), v = R.was ? (L[2] - R.was) / dt : 0; R.was = L[2]; R.b = (R.b || 0) + (lim(v * .035, -.75, .75) - (R.b || 0)) * Math.min(1, dt * 7); const d = norm(add(w.me.f, mul(r, lim(v / Math.max(80, w.me.V), -.3, .3) * .6))); o.pos = add(w.me.pos, add(mul(f, L[0]), add(mul(r, L[2]), [0, L[1], 0]))); o.f = o.nose = d; o.u = o.cu = flat(spin(UP, d, R.b), d); o.V = w.me.V; o.n = 1; o.w = 0; o.aoa = 0; o.stall = 0; o.thr = .66; }
 };
-const ALL = { title, one, fox, left };
+const ALL = { title, one, fox, left, sea };
 function play(id, w, done) { const c = ALL[id](w); c.id = id; c.t = 0; c.done = done; for (const h of man?.hands || []) for (const f of h.F) f.k = 0; return c; }
 return { play, hold, near, level, crew, pose, rise, both, out, lift, rail: rail_, RAIL, ALL };
 })();

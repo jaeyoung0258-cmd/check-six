@@ -26,8 +26,9 @@ const M = {
   /* 日付だけの頁 */
   4: { b: 1, date: 'pen_date4', void: 1, slips: 0 },
   5: { b: 1, date: 'pen_date5', real: 'leaf_real5', page: bridge, acts: {}, q: ['high', 'taken', 'spans', 'looks'], num: r => [[r.high, 'm'], r.holes, r.spans, r.looks], fall: r => [['pen_5_6'], [r.why === 'shot' ? r.beat === 'sea' ? 'pen_5_8' : 'pen_5_7' : r.why === 'bridge' ? 'pen_5_9' : 'pen_f7']], cold: 1 },
-  6: { b: 1, date: 'pen_date6', real: 'leaf_real6', acts: {} },
-}, ORDER = [1, 2, 3, 4, 5, 6], MADE = 5;      // MADE: ここまでの장を飛べる
+  6: { b: 1, date: 'pen_date6', real: 'leaf_real6', page: r => [['pen_6_1'], ['pen_6_2'], redone(r)].filter(Boolean), acts: {}, q: ['shots', 'hits', 'six', 'time'], num: (r, t) => [t.shots, t.hits, [t.six, 's'], [Math.round(r.time), 's']], fall: r => [['pen_6_1'], [r.why === 'hill' ? 'pen_6_4' : r.why === 'shot' ? 'pen_6_3' : r.why === 'yak' ? 'pen_f1' : 'pen_f7']] },
+  7: { b: 2, date: 'ink_date7', real: 'leaf_real7', acts: {} }
+}, ORDER = [1, 2, 3, 4, 5, 6, 7], MADE = 6;      // MADE: ここまでの장を飛べる
 const page = (no, r) => ({ L: M[no].page(r), n: [r.owe, r.owed, r.holes] });
 /* 落とされた時の頁。最後の行が、消しゴムで消す行。海の上で撃たれたら、降りる所も海 */
 const fallen = r => [...(M[r.no]?.fall?.(r) || [['pen_d1'], [r.chase || r.why === 'mate' || r.why === 'yak' || r.why === 'shot' ? 'pen_f1' : 'pen_f7']]), [{ sea: M[r.no]?.cold ? 'pen_f9' : 'pen_f2', hill: 'pen_f3', mate: 'pen_f4', yak: 'pen_f6', bridge: 'pen_f10' }[r.why] || (r.wet ? M[r.no]?.cold ? 'pen_f9' : 'pen_f2' : 'pen_f5')]];

@@ -51,8 +51,8 @@ float wxBump(vec3 p,float s,float m){ float k=mix(.42,1.,smoothstep(0.,420.,p.y-
 `;
 
 const WX = (() => {
-/* cover 雲の蓋  base top 蓋の底と上(m)  haze 全体の霞が 1/e になる距離(m)  fog 霧の中の見通し(m)  fogTop 霧の上の高さ  lumpy 霧の面のむら  rain snow 降る強さ  white 地面の雪  shower 雨の柱の数  bolt 稲妻が1分に何回  dim 日差しの残り  tone 曇り空の色合い  lift 浮かぶ雲を持ち上げる高さ  thin 浮かぶ雲を痩せさせる厚み(大きいほど数も減る)  nimb 雨雲の底と上 */
-const CLEAR = { cover: 0, base: 1000, top: 1500, haze: 0, fog: 0, fogTop: 200, lumpy: .5, rain: 0, snow: 0, white: 0, shower: 0, bolt: 0, dim: 1, lift: 0, thin: 0, nimb: [1220, 3150], tone: [1, 1, 1], wind: [5, 2] };
+/* cover 雲の蓋  base top 蓋の底と上(m)  haze 全体の霞が 1/e になる距離(m)  fog 霧の中の見通し(m)  fogTop 霧の上の高さ  lumpy 霧の面のむら  rain snow 降る強さ  white 地面の雪  shower 雨の柱の数  bolt 稲妻が1分に何回  dim 日差しの残り  tone 曇り空の色合い  mist 霧の色合い  lift 浮かぶ雲を持ち上げる高さ  thin 浮かぶ雲を痩せさせる厚み(大きいほど数も減る)  nimb 雨雲の底と上 */
+const CLEAR = { cover: 0, base: 1000, top: 1500, haze: 0, fog: 0, fogTop: 200, lumpy: .5, rain: 0, snow: 0, white: 0, shower: 0, bolt: 0, dim: 1, lift: 0, thin: 0, nimb: [1220, 3150], tone: [1, 1, 1], mist: [1, 1, 1], wind: [5, 2] };
 const PRESET = {
   clear: {},
   showers: { shower: 3, wind: [6, 2], lift: 1000, nimb: [2350, 4400] },                                     // 1장: 장마 사이 갠 하늘과 먼 소나기。戦う高さ(1200〜2200m)に雲を置かない
@@ -76,7 +76,7 @@ let lost = 0; function open_(dt, on) { const p = view.pos, k = on && Math.max(cl
 function tint(env) {
   if (!air) return; const W = S.now, E = air.sunAt(0), K = air.skyAt(0), T = air.sunAt(2600), c = W.cover, U = wxU, tot = lum(E) * SUN.y + lum(K), grey = W.tone.map(v => v * tot * lerp(.24, .125, Math.max(W.rain, W.bolt ? .8 : 0)) / PI), hz = K.map(v => v / PI);
   U.uTopE.value.fromArray(E); U.uTopSky.value.fromArray(K); U.uTopSun.value.fromArray(T); const g = lum(K) / PI, warm = E.map((v, i) => v / (lum(E) || 1));
-  const cov = grey.map((v, i) => v * lerp(1, warm[i], .10)); U.uWc.value.fromArray(cov); U.uWfc.value.fromArray([0, 1, 2].map(i => lerp((E[i] * SUN.y * .50 + K[i] * .62) / PI, cov[i] * 1.06, c))); U.uWrc.value.fromArray(hz.map((v, i) => lerp(v * .50 + g * .20 + E[i] * .006, cov[i] * .9, c)));
+  const cov = grey.map((v, i) => v * lerp(1, warm[i], .10)); U.uWc.value.fromArray(cov); U.uWfc.value.fromArray([0, 1, 2].map(i => lerp((E[i] * SUN.y * .50 + K[i] * .62) / PI, cov[i] * 1.06, c) * (W.mist?.[i] ?? 1))); U.uWrc.value.fromArray(hz.map((v, i) => lerp(v * .50 + g * .20 + E[i] * .006, cov[i] * .9, c)));
   airU.uSunE.value.fromArray(E.map(v => v * (1 - .965 * c) * W.dim)); airU.uSkyE.value.fromArray(K.map((v, i) => lerp(v, cov[i] * PI * 1.08, c))); airU.uSunC.value.fromArray(T.map(v => v * (1 - .94 * c) * W.dim)); push(); if (env && renderer) scene.environment = inner.environment = makeEnvironment(renderer);
 }
 /* いまの値をシェーダーへ */

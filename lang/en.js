@@ -3050,6 +3050,13 @@ pen_5_7: 'The guns got me.',
 pen_5_8: 'Never saw the MiG.',
 pen_5_9: 'The bridge was right there.',
 pen_f10: 'Didn\'t clear the bridge.',
-pen_5_10: 'One MiG.'
+pen_5_10: 'One MiG.',
+pen_6a: 'Broke left. He had already gone left.',
+pen_6b: 'Broke right. He went by in front.',
+pen_6c: 'Pulled up. He went by underneath.',
+pen_6_3: 'Couldn\'t shake the Yak.',
+pen_6_4: 'Followed him into the fog.',
+pen_6d: 'Did the same as before. He was already there.',
+pen_6e: 'Pushed down. He went by above.'
 };
 })();
