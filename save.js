@@ -18,5 +18,3 @@ const has_ = () => !!(read('run')?.runs || read('run')?.kills || Object.keys(rea
 S.ready = (async () => { if (!location.hash.startsWith('#save=')) return; const d = await unpack(location.hash); try { history.replaceState(null, '', location.pathname + location.search); } catch {} if (!d) return; if (!has_()) take(d); else if (!solo) S.offer = d; })().catch(() => {});      // ホーム画面から開いた時は、番地に古い記録が残っている。2度目からは見ない
 return Object.assign(S, { pack, unpack, take, sum, has: has_, solo });
 })();
-const STAT = (() => { const did = new Set(); return what => { if (!window.COUNT || did.has(what)) return; did.add(what); new Image().src = `https://${window.COUNT}.goatcounter.com/count?p=${encodeURIComponent(what)}&e=true&rnd=${Math.random().toString(36).slice(2, 8)}`; }; })();
-STAT('open');

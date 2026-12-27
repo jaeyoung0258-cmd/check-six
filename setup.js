@@ -40,7 +40,7 @@ const TABS = {
     [$t('setup_53'), $t('setup_66'), go('stKeep', $t('setup_67')), KEEPER.can()],
     [$t('setup_68'), $t('setup_69'), go('stWipe', $t('setup_70'))],
     [$t('setup_71'), $t('setup_72'), go('stSources', $t('setup_73'))],
-    [$t('setup_74'), $t('setup_76', DAY, window.SITE ? $t('setup_75') : ''), { html: () => '' }]]]
+    [$t('setup_74'), $t('setup_76', DAY, window.SITE ? $t('setup_75') : '') + (window.COUNT ? $t('setup_87') : ''), { html: () => '' }]]]
 };
 /* ---------- 値を変える ---------- */
 const read = v => v === 'true' ? true : v === 'false' ? false : v;

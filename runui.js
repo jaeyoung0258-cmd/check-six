@@ -77,7 +77,7 @@ async function startRun(era = 0, spot = null, plan = null) {
 }
 /* 画面と操縦はそのまま、戦いの中身だけを次の組に替える */
 function joinWave(w) {
-  STAT(`wave-${w.run.no - w.run.from * 4 + 1}`);
+  STAT(`wave-${w.run.no - w.run.from * 4 + 1}`); if (!w.run.wave) STAT(`era-${eraOf(w.run).year}`);
   CLIP.keep(fight); WRECK.carry(w);
   RUSH.begin(w);
   fight = w; know = w.know; overT = hitMark = downT = newT = markT = 0; for (const o of w.all) o.p.sight.gate = 1.3; fleet([w.us.length, w.them.length]); convoy(w.wards); GROUND.begin(w); for (const s of ['foe', 'f2', 'f3', 'f4']) { trails[s] = []; soot[s] = []; } fitWas = { ...w.me.fit }; ammoShown = -1; armShown = ''; duo = duoWas = ''; duoT = 1; showDuo(); cue = { ok: 0, why: '', t: 0 };
