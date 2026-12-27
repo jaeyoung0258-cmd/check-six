@@ -5,7 +5,7 @@
    戦いの間に遅れてきたら、本当に GPU が間に合っていないのかを1枚だけ測って確かめてから、景色の細かさを下げる(pace)。省電力で画面が 30Hz になっているだけの時に、絵を粗くしないため
    ================================================================== */
 const POWER = (() => {
-const KEY = 'dogfight-gpu', VER = 1, GOAL = 9.5, S = { ms: 0, quick: 0, probe: 0, laps: [], warm: 60, rest: 0, fine: 3, held: 0, key: '' };      // GOAL: 60Hz で描くのに、1枚へ掛けてよい時間(ミリ秒)
+const KEY = 'dogfight-gpu', VER = 1, GOAL = 9.5, S = { ms: 0, quick: 0, probe: 0, laps: [], warm: 60, rest: 0, fine: 3, held: 0, lean: 1, key: '' };      // GOAL: 60Hz で描くのに、1枚へ掛けてよい時間(ミリ秒)
 const now = () => performance.now(), px = new Uint8Array(4);
 const FS = '#version 300 es\nprecision highp float; precision highp sampler3D; uniform sampler3D t; out vec4 o; void main(){ vec3 p=vec3(gl_FragCoord.xy*.0131,.3); float a=0.,b=1.; for(int i=0;i<48;i++){ vec2 q=textureLod(t,p,0.).rg; a+=b*q.r*exp(-q.g*.3); b*=1.-q.r*.03; p+=vec3(.013,.021,.017)*(1.+q.g); } o=vec4(a,b,0.,1.)*.01; }';
 /* 1024x512 を8回塗る時間。電話の上の方で 6〜10、非力な端末で 30 以上、GPU の無い所では 100 を超える */
@@ -21,10 +21,10 @@ function quick(gl) {
 /* 段の見当。前に決めた物があれば、それを使う */
 function start(canvas) {
   let gl = null; try { gl = canvas.getContext('webgl2', { alpha: false, depth: false, stencil: false, antialias: false, powerPreference: 'high-performance' }); } catch {} if (!gl) return 1; let name = ''; try { const e = gl.getExtension('WEBGL_debug_renderer_info'); name = gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || ''; } catch {}
-  S.key = [VER, name, Math.min(screen.width, screen.height), Math.max(screen.width, screen.height), Math.round((window.devicePixelRatio || 1) * 100)].join('|'); let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch {} if (d && d.k === S.key && d.level >= 0 && d.level <= 3) { S.held = 1; return d.level; }
+  S.key = [VER, name, Math.min(screen.width, screen.height), Math.max(screen.width, screen.height), Math.round((window.devicePixelRatio || 1) * 100)].join('|'); let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch {} if (d && d.k === S.key && d.level >= 0 && d.level <= 3) { S.held = 1; if (d.lean >= .4 && d.lean <= 1 && !d.level) S.lean = d.lean; return d.level; }
   try { S.quick = quick(gl); } catch { S.quick = 99; } return S.quick < 8 ? 3 : S.quick < 15 ? 2 : S.quick < 36 ? 1 : 0;
 }
-const keep = () => { if (prefs.gfx === 'auto') try { localStorage.setItem(KEY, JSON.stringify({ k: S.key, level, ms: Math.round(S.ms * 10) / 10, quick: Math.round(S.quick) })); } catch {} };
+const keep = () => { if (prefs.gfx === 'auto') try { localStorage.setItem(KEY, JSON.stringify({ k: S.key, level, lean: S.lean, ms: Math.round(S.ms * 10) / 10, quick: Math.round(S.quick) })); } catch {} };
 
 /* n 枚描いて、GPU が描き終わるまで待った時の、1枚あたりの時間 */
 function cost(n = 1) { const gl = renderer.getContext(), read = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); read(); const t = now(); for (let i = 0; i < n; i++) paint(); read(); return (now() - t) / n; }
@@ -38,11 +38,11 @@ async function tryOut() {
     if (S.ms > GOAL && level > 0) { fell = true; shift(S.ms > GOAL * 2.4 && level > 1 ? -2 : -1); } else if (S.ms < GOAL * .46 && level < 3 && !fell) shift(1); else break; await air();
   } keep();
 }
-/* 段を変える */
-function shift(up) { level = clamp(level + up, 0, 3); setLevel(); }
+/* 段を変える。lean は、いちばん下の段でも間に合わない端末のための、画面と機体の点の数の割合(1〜.45)。game.js の resize_ が見る */
+function shift(up) { level = clamp(level + up, 0, 3); if (level) S.lean = 1; setLevel(); }
 /* 遅れているかを見張る */
 function pace(dt) {
-  crawl -= dt; S.rest -= dt; if (S.rest > 0 || --S.warm > 0) return; S.laps.push(dt); if (S.laps.length < 40) return; const ms = S.laps.sort((a, b) => a - b)[20] * 1000; S.laps = []; if (ms > 48) crawl = 9;               // 20fps も出ない時は案内を出す
+  crawl -= dt; S.rest -= dt; if (S.rest > 0 || (S.warm -= Math.max(1, dt * 60)) > 0) return; S.laps.push(dt); if (S.laps.length < 40 && !(S.laps.length > 9 && S.laps.reduce((a, b) => a + b) > 1.1)) return; const ms = S.laps.sort((a, b) => a - b)[S.laps.length >> 1] * 1000; S.laps = []; if (ms > 48) crawl = 9;               // 20fps も出ない時は案内を出す
   if (ms > 21 || scale < 1 && ms < 18.5) S.probe = ms; else S.rest = 2;
 }
 /* 1枚だけ測った結果で決める。ms: 画面の間隔  c: 描くのに掛かった時間 */
@@ -51,11 +51,12 @@ function judge(ms, c) {
   if (ms <= 21) { if (c * (.4 + .6 / (scale * scale)) < GOAL) { scale = 1; fit(); } S.rest = 25; return; }      // 余裕が戻った
   if (c < GOAL + 3) { if (S.fine > 2 && !S.tried) { S.tried = 1; S.fine = 2; fit(); return; } if (S.tried === 1) { S.tried = 2; S.fine = 3; fit(); } S.rest = 30; return; }      // GPU は間に合っている。文字の画面を1度だけ粗くしてみて、それでも同じなら、画面のほうが 30Hz
   if (scale > low + .01) { scale = Math.max(low, scale * clamp(Math.sqrt(GOAL / c), .7, .93)); fit(); return; }
-  if (auto && level > 0 && mode !== 'fight') { scale = 1; shift(-1); keep(); return; } S.rest = 20;      // 段は、戦いの外でだけ下げる(作り直しで止まるため)
+  const calm_ = mode !== 'fight' || !!RU.pick; if (auto && level > 0 && (calm_ || ms > 36)) { scale = 1; shift(-1); keep(); S.rest = 2; return; }      // 段は、戦いの外か札を選ぶ間に下げる(作り直しで少し止まるため)。秒に28枚も出ない時は、止まってでもすぐ下げる
+  if (auto && !level && S.lean > .46 && ms > 30) { S.lean = Math.max(.45, S.lean * .8); keep(); fit(); S.rest = 1; return; } S.rest = 20;
 }
 /* 画面を描く。必要な時は、時間を測りながら */
 function draw() { if (!S.probe) return paint(); const ms = S.probe; S.probe = 0; judge(ms, cost(1)); }
-/* 戦いが終わって戻った時、粗くしたままなら1段下げて、元の細かさに戻す */
+/* 戦いが終わって戻った時と、札を選ぶ間。粗くしたままなら1段下げて、元の細かさに戻す */
 function home() { if (prefs.gfx === 'auto' && scale < .8 && level > 0) { scale = 1; shift(-1); keep(); } }
 const again = () => { Object.assign(S, { laps: [], warm: 60, rest: 0, probe: 0, tried: 0, fine: 3 }); };
 return { S, start, tryOut, pace, draw, home, again, cost };

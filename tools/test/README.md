@@ -19,3 +19,5 @@
 - `python3 portal_run.py poki phone 20`: `tools/portal.py`로 묶은 판을 실제로 열어 오류, 바깥으로 나가는 요청, 첫 화면까지 받는 크기를 봅니다. `plain`, `crazygames`, `offline`(file://로 열고 통신은 모두 막음)도 있습니다.
 - `PEEK=1 python3 ../portal.py plain` 다음에 `python3 portal_same.py`: 묶은 판이 원래 코드와 한 프레임도 다르지 않게 움직이는지 봅니다.
 - `python3 count.py`: 방문 세기가 언제 무엇을 보내는지 봅니다. 실제로 보내지는 않습니다.
+- `python3 dare.py`: 도전 링크. 링크 읽기, 같은 날과 다른 날의 출격, 넘었을 때와 끝났을 때의 글.
+- `python3 soak.py 30 out.jsonl`: 30분 동안 자동으로 돌리며 1분마다 메모리, 형상, 그림, 화면 요소 수를 적습니다. 늘기만 하는 것이 있으면 새는 곳입니다.

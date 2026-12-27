@@ -15,7 +15,7 @@ const ERAS = [
 ].filter(E => AIRCRAFT[E.me]).map(E => ({ ...E, or: (E.or || []).filter(id => AIRCRAFT[id]), mix: (E.mix || []).map(L => L.filter(id => AIRCRAFT[id])).map(L => L.length ? L : [E.foe]) }));      // まだ入っていない型は飛ばす
 /* 組の中身。n 機数  vet そのうちベテランの数  soft 傷みやすさ(大きいほどもろい)  in 現れ方の候補  own 自分の傷みやすさ  dull 引けるGの割合(小さいほど楽に回り込める) */
 const WAVES = [
-  [{ n: 2, soft: 3, in: ['low'], own: .42, dull: .55 }, { n: 2, soft: 2.8, in: ['under'], own: .40, dull: .62 }, { n: 3, soft: 2.7, in: ['high', 'side'], own: .36, dull: .66 }, { n: 2, soft: 2.5, in: ['front'], own: .31, dull: .7, ace: ['fox'] }],
+  [{ n: 2, soft: 3, in: ['low'], own: .42, dull: .55 }, { n: 2, soft: 3, in: ['low'], own: .28, dull: .55 }, { n: 3, soft: 2.8, in: ['high', 'side'], own: .32, dull: .62 }, { n: 2, soft: 2.6, in: ['front'], own: .27, dull: .67, ace: ['fox'] }],
   [{ n: 2, soft: 2.6, in: ['front', 'low'], own: .44, dull: .66 }, { n: 3, soft: 2.5, in: ['side', 'high'], own: .40, dull: .7 }, { n: 3, vet: 1, soft: 2.5, in: ['under', 'split'], own: .40, dull: .74 }, { n: 3, soft: 2.4, in: ['high'], own: .40, dull: .74, ace: ['honcho'] }],
   [{ n: 2, soft: 2.4, in: ['front', 'low'], own: .46, dull: .74 }, { n: 3, vet: 1, soft: 2.3, in: ['under', 'high'], own: .42, dull: .78 }, { n: 4, vet: 1, soft: 2.3, in: ['side', 'split'], own: .38, dull: .8 }, { n: 3, soft: 2.2, in: ['split'], own: .42, dull: .8, ace: ['twinA', 'twinB'] }],
   [{ n: 3, vet: 1, soft: 2.3, in: ['front', 'low'], own: .40, dull: .80 }, { n: 3, vet: 1, soft: 2.3, in: ['side', 'high'], own: .35, dull: .80 }, { n: 4, vet: 1, soft: 2.4, in: ['under', 'split'], own: .31, dull: .80 }, { n: 3, vet: 1, soft: 2.1, in: ['front'], own: .35, dull: .84, ace: ['shade'] }],

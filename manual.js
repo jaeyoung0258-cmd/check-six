@@ -19,7 +19,7 @@ const PAD = () => `<ul class="keysay">${[
   item(ring('target', $t('manual_17')), $t('manual_17'), $t('manual_18')),
   item(ring('wing', $t('manual_19')), $t('manual_19'), $t('manual_20'))].join('')}</ul>`;
 const KEY = () => `<ul class="keysay">${[
-  item(K('↑ ↓ ← →'), $t('manual_1'), $t('manual_21')),
+  item(`${K('W A S D')}<br>${K('↑ ← ↓ →')}`, $t('manual_1'), $t('manual_21')),
   item(K($t('manual_22')), $t('manual_23'), $t('manual_24')),
   item(K('Space'), $t('manual_3'), $t('manual_25')),
   item(K('F'), $t('manual_5'), $t('manual_26')),
