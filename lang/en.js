@@ -2414,7 +2414,7 @@ setup_77: 'You will see them on your next sortie',
 setup_78: 'Really Erase',
 setup_79: 'Language',
 setup_80: 'The game reopens when you change it. Your records stay.',
-lang_ko: 'Korean',
+lang_ko: '한국어',
 lang_en: 'English',
 /* manual.js */
 manual_1: 'Fly',
@@ -2860,6 +2860,7 @@ cr_4: 'The score was written in code by AI (Claude) and played with real instrum
 cr_n5: 'Sound',
 cr_5: 'Engines and guns are cut from real recordings. Where none could be found, a similar engine stands in.',
 cr_n6: 'Voices',
-cr_6: 'All voices were made with Gemini 3.8 Flash TTS.'
+cr_6: 'All voices were made with Gemini 3.8 Flash TTS.',
+lang_ja: '日本語'
 };
 })();

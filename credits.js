@@ -5,7 +5,7 @@
    CREDIT: 見出しごとに [ゲームの中の名前, 使った原本, 説明, 実物なら 1, 書き出したファイル, 機種の id]。id があれば、その機種がある時だけ載せる。砲は積んでいる機種の名前を後ろに足す
    ================================================================== */
 const FS_ = 'https://freesound.org/people/', IA_ = 'https://archive.org/details/', USC_ = $t('credits_1'), JETS_ = 'GOLD_TAPE_08_09_10_11_Aircraft-Jets';
-const LICENCE = { cc0: ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/deed.ko'], by3: ['CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/deed.ko'], rail: ['OpenRAIL-M', 'https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE'], ofl: ['OFL 1.1', 'https://openfontlicense.org'], apache: ['Apache 2.0', 'https://www.apache.org/licenses/LICENSE-2.0'] };
+const LICENCE = { cc0: ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/deed.' + LANG], by3: ['CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/deed.' + LANG], rail: ['OpenRAIL-M', 'https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE'], ofl: ['OFL 1.1', 'https://openfontlicense.org'], apache: ['Apache 2.0', 'https://www.apache.org/licenses/LICENSE-2.0'] };
 const SRCS = {
   saira: ['Saira Condensed', 'Omnibus-Type', 'ofl', 'https://github.com/Omnibus-Type/Saira'], wanted: ['Wanted Sans', $t('credits_2'), 'ofl', 'https://github.com/wanteddev/wanted-sans'], b612: ['B612', 'The B612 Project Authors', 'ofl', 'https://github.com/polarsys/b612'],
   p51: ['P-51 Mustang Takeoff', 'Fight2FlyPhoto', 'by3', FS_ + 'Fight2FlyPhoto/sounds/143561/'], p51by: ['G04-21 P-51 Mustang Past Fast', USC_, 'cc0', IA_ + 'GOLD_TAPE_04_Aircraft-WWII_Fighters'],
@@ -25,6 +25,7 @@ const SRCS = {
   seat: ['G11-22 B-52 Ejection Seat', USC_, 'cc0', IA_ + JETS_], himars: ['M142 HIMARS Rocket Launch 5', 'qubodup', 'cc0', FS_ + 'qubodup/sounds/854473/'], chute: ['Parachute Opening 2 Options', '2create', 'cc0', FS_ + '2create/sounds/620310/'], chute2: ['G39-19 Parachute Swish Snap', USC_, 'cc0', IA_ + 'GOLD_TAPE_39_Miscellaneous'],
   flame: ['Flame thrower', USC_, 'cc0', IA_ + 'SSE_Library_FIRE'], fire: ['Fire burning with rumble; without crackle', USC_, 'cc0', IA_ + 'SSE_Library_FIRE'], dive: ['G02-23 Prop Plane Sustained Dive', USC_, 'cc0', IA_ + 'GOLD_TAPE_01_02_Aircraft-Biplanes'],
   dokdo: ['East Sea Dokdo', 'YoonDesign', 'ofl', 'https://fonts.google.com/specimen/East+Sea+Dokdo'], myung: ['Song Myung', 'The Song Myung Project Authors', 'ofl', 'https://fonts.google.com/specimen/Song+Myung'], gowun: ['Gowun Batang', 'The Gowun Batang Project Authors', 'ofl', 'https://github.com/yangheeryu/Gowun-Batang'],
+  klee: ['Klee One', 'The Klee Project Authors', 'ofl', 'https://github.com/fontworks-fonts/Klee'], shippori: ['Shippori Mincho', 'The Shippori Mincho Project Authors', 'ofl', 'https://github.com/fontdasu/ShipporiMincho'], zenkaku: ['Zen Kaku Gothic New', 'The Zen Project Authors', 'ofl', 'https://github.com/googlefonts/zen-kakugothic'],
   vsco: ['VSCO 2 Community Edition', 'Versilian Studios, Sam Gossner, Simon Dalzell', 'cc0', 'https://github.com/sgossner/VSCO-2-CE'],
   s3: ['Supertonic 3', 'Supertone', 'rail', 'https://huggingface.co/Supertone/supertonic-3'], kok: ['Kokoro 82M', 'hexgrad', 'apache', 'https://huggingface.co/hexgrad/Kokoro-82M'],
   splash: ['Big Water Splash', 'qubodup', 'cc0', FS_ + 'qubodup/sounds/442773/'], fall: ['Solo Skydive Interior Plane and Freefall', 'DangerLaef', 'cc0', FS_ + 'DangerLaef/sounds/811077/']
@@ -69,8 +70,8 @@ const CREDIT = [
   [$t('credits_71'), $t('credits_72'), [
     [$t('credits_73'), ['saira'], $t('credits_74'), 2, ''],
     [$t('credits_75'), ['b612'], $t('credits_76'), 2, ''],
-    [$t('credits_77'), ['wanted'], $t('credits_78'), 2, ''],
-    [$t('credits_85a'), ['dokdo'], '', 2, ''], [$t('credits_86a'), ['myung'], '', 2, ''], [$t('credits_87a'), ['gowun'], '', 2, '']]]
+    [$t('credits_77'), [LANG === 'ja' ? 'zenkaku' : 'wanted'], $t('credits_78'), 2, ''],
+    [$t('credits_85a'), [LANG === 'ja' ? 'klee' : 'dokdo'], '', 2, ''], [$t('credits_86a'), [LANG === 'ja' ? 'shippori' : 'myung'], '', 2, ''], [$t('credits_87a'), [LANG === 'ja' ? 'zenkaku' : 'gowun'], '', 2, '']]]
 ];
 
 /* ---------- 一覧 ---------- */

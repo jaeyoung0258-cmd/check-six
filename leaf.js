@@ -33,7 +33,7 @@ const CSS = `
 .fh{display:flex;justify-content:space-between;align-items:flex-end;gap:calc(var(--u)*3);border-bottom:2px solid #4b5148;padding-bottom:calc(var(--u)*1.6)}
 .fh b{display:block;font-weight:400;-webkit-text-stroke:.035em currentColor;font-size:calc(var(--u)*4.9);letter-spacing:.2em;line-height:1.25}
 .fh>div>.pen{display:block;font-size:calc(var(--u)*5.8);line-height:1.2;white-space:nowrap;min-height:1.2em}
-.tl{position:relative;display:grid;grid-template-columns:repeat(3,auto);text-align:center;flex:none;transform:rotate(-1deg);margin-bottom:calc(var(--u)*-.4)}
+.tl{position:relative;display:grid;grid-template-columns:33.5fr 36.1fr 30.4fr;text-align:center;flex:none;transform:rotate(-1deg);margin-bottom:calc(var(--u)*-.4)}
 .tl svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#3a3d44;stroke-width:1.5;opacity:.8}.tl path{vector-effect:non-scaling-stroke}
 .tl b{font-weight:400;-webkit-text-stroke:0;letter-spacing:0;font-size:max(14px,calc(var(--u)*4.7));line-height:1.2;padding:0 calc(var(--u)*2.6);white-space:nowrap}.tl span{font-size:calc(var(--u)*7.4);line-height:calc(var(--u)*7.6);height:calc(var(--u)*7.6);min-width:calc(var(--u)*13);padding:0 calc(var(--u)*1.4);white-space:nowrap}
 .pg .bd{flex:1;display:flex;gap:calc(var(--u)*6);padding-top:calc(var(--u)*3.6);min-height:0}.pg .bd>.l{width:43%;display:flex;flex-direction:column;gap:calc(var(--u)*2.6)}.pg .bd>.r{flex:1;display:flex;flex-direction:column;position:relative}
@@ -42,6 +42,7 @@ const CSS = `
 .ln{position:relative;font-size:calc(var(--u)*7.4);line-height:calc(var(--u)*9.4);min-height:calc(var(--u)*28.2);background:repeating-linear-gradient(#0000 0 calc(var(--u)*9.4 - 1px),#7f8875 calc(var(--u)*9.4 - 1px) calc(var(--u)*9.4));-webkit-mask-image:none;mask-image:none}
 .ln p{margin:0;height:calc(var(--u)*9.4);white-space:nowrap;position:relative}
 :lang(en) .ln,.ln:lang(en){font-size:calc(var(--u)*6.3)}
+:lang(ja) body{line-break:strict;overflow-wrap:anywhere;word-break:normal;word-break:auto-phrase}:lang(ja) .ln{font-size:calc(var(--u)*4.75)}:lang(ja) .dy{font-size:calc(var(--u)*5.2)}:lang(ja) #date{font-size:calc(var(--u)*8.4)}:lang(ja) .fh>div>.pen{font-size:calc(var(--u)*4.5);line-height:1.5}:lang(ja) .tl b{font-size:max(12.5px,calc(var(--u)*3.6));line-height:calc(var(--u)*5.4);padding:0 calc(var(--u)*1.7)}:lang(ja) .tl span{font-size:calc(var(--u)*6)}:lang(ja) .mg{font-size:max(13px,calc(var(--u)*3.7))}:lang(ja) #jot{font-size:calc(var(--u)*5.4);-webkit-text-stroke:.022em #fff;text-shadow:0 1px 8px #000d,0 0 3px #000b}:lang(ja) .fh b{letter-spacing:.14em}
 .dy{margin:0 0 calc(var(--u)*2);font-size:calc(var(--u)*7);line-height:1.3;min-height:1.3em}
 .mg{display:flex;flex-direction:column;gap:calc(var(--u)*1.2);margin:calc(var(--u)*2.4) 0 0 calc(var(--u)*1.5);font-size:max(15px,calc(var(--u)*4.7));line-height:1.25;color:#4a4e56;rotate:-.8deg}.mg i{display:block;height:1.05em;border-bottom:1.4px solid #2b2e3538}
 .rl{margin:auto 0 0;border-top:1px solid #4b5148;padding-top:calc(var(--u)*1.3);font-size:max(11.5px,calc(var(--u)*3.2));line-height:1.5;color:#3d423a}.rl b{font-weight:400;-webkit-text-stroke:.04em currentColor}
@@ -62,7 +63,7 @@ const CSS = `
 .cv .fm{flex:1;min-height:0;background:#dfe2d2 url(${at('paper.webp')}) center/cover;padding:calc(var(--u)*4) calc(var(--u)*6) calc(var(--u)*3);box-shadow:0 2px 7px #0006;display:flex;flex-direction:column;overflow:hidden}
 .opt_{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;margin-top:calc(var(--u)*1.4);display:grid;grid-template-columns:1fr 1fr;gap:0 calc(var(--u)*7);align-content:start}.tall .opt_{grid-template-columns:1fr}
 .opt_>div{display:flex;justify-content:space-between;align-items:center;gap:1em;border-bottom:1px solid #8a9180;min-height:max(42px,calc(var(--u)*9.6));font-size:max(13px,calc(var(--u)*3.5))}.opt_>div>span:first-child{white-space:nowrap}.opt_>div>span:last-child{display:flex;gap:.3em}
-.opt_ button{display:flex;align-items:center;gap:.42em;min-height:40px;min-width:40px;padding:0 .35em;white-space:nowrap}
+.opt_ [data-k=lang]{font-family:Form,Tongue,serif}.opt_ button{display:flex;align-items:center;gap:.42em;min-height:40px;min-width:40px;padding:0 .35em;white-space:nowrap}
 .ck{position:relative;display:block;width:1.15em;height:1.15em;border:1.3px solid #4b5148;flex:none}.ck svg{position:absolute;left:-.22em;top:-.62em;width:1.9em;height:1.9em;fill:none;stroke:#2b2e35;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40}[aria-pressed=true] .ck svg{stroke-dashoffset:0;transition:stroke-dashoffset .22s}
 .ac{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 1.6em;border-top:2px solid #4b5148;margin-top:calc(var(--u)*1.4);padding-top:calc(var(--u)*.6);font-size:max(13px,calc(var(--u)*3.1))}.ac button{min-height:44px;padding:0 .1em;white-space:nowrap}.ac .go{-webkit-text-stroke:.03em currentColor;font-size:1.18em}
 .ac button:not(.go){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.32em;text-decoration-color:#7f8875}
@@ -99,9 +100,10 @@ requestAnimationFrame(function run(now) { requestAnimationFrame(run); const dt =
 
 /* ---------- 書体 ---------- */
 let typed = null;
-const faces = L => Promise.all(L.map(async ([name, file]) => { const r = await pull(`fonts/${file}.woff2`); if (!r.ok) throw new Error(file); document.fonts.add(await new FontFace(name, await r.arrayBuffer()).load()); }));
+const faces = L => Promise.all(L.map(async ([name, file, how]) => { const r = await pull(`fonts/${file}.woff2`); if (!r.ok) throw new Error(file); document.fonts.add(await new FontFace(name, await r.arrayBuffer(), how).load()); }));
 /* 鉛筆の字がいちばん先。ほかの書体は、届いた時に替わる */
-const type = () => typed || (typed = faces([['Pencil', `hand-${LANG}`]]).catch(e => console.warn('書体', e)).then(() => { faces([['Voice', `say-${LANG}`], ['Form', `form-${LANG}`]]).then(() => faces([['Six Text', `text-${LANG}`], ['Six Hud', 'hud']])).catch(e => console.warn('書体', e)); }));
+const BODY = LANG === 'ja' ? [['Six Text', 'text-ja', { weight: '400 500' }], ['Six Text', 'textb-ja', { weight: '600 900' }]] : [['Six Text', `text-${LANG}`]], TONGUE = LANGS.filter(l => l !== LANG && l !== 'en').map(l => ['Tongue', 'tongue-' + l, { unicodeRange: l === 'ko' ? 'U+AC00-D7A3' : 'U+4E00-9FFF' }]);      // Tongue: 言語を選ぶ所の「한국어」「日本語」だけの書体
+const type = () => typed || (typed = faces([['Pencil', `hand-${LANG}`]]).catch(e => console.warn('書体', e)).then(() => { faces([['Voice', `say-${LANG}`], ['Form', `form-${LANG}`]]).then(() => faces([...BODY, ['Six Hud', 'hud'], ...TONGUE])).catch(e => console.warn('書体', e)); }));
 
 /* ---------- 音。鉛筆と消しゴムが紙をこする ---------- */
 let hiss = null;
@@ -151,7 +153,7 @@ function keepSmear(lo, was) { const c = el('canvas'), k = Math.min(1, 520 / lo.w
 
 /* ---------- 声 ---------- */
 let mute = null;
-function say(key) { const s = $t(key), p = byId('say'); if (!s) return; p.className = ''; p.textContent = LANG === 'ko' ? `“${s}”` : `“${s}”`; void p.offsetWidth; p.classList.add('on'); byId('shade').classList.add('on'); if (mute) jobs = jobs.filter(j => j !== mute); mute = later(3500, () => { byId('shade').classList.remove('on'); p.className = ''; mute = null; }, true); }
+function say(key) { const s = $t(key), p = byId('say'); if (!s) return; p.className = ''; p.textContent = LANG === 'ja' ? `「${s.replace(/。$/, '')}」` : `“${s}”`; void p.offsetWidth; p.classList.add('on'); byId('shade').classList.add('on'); if (mute) jobs = jobs.filter(j => j !== mute); mute = later(3500, () => { byId('shade').classList.remove('on'); p.className = ''; mute = null; }, true); }
 
 /* ---------- 始められない時 ---------- */
 function stuck(why, again) { byId('stuck')?.remove(); const b = el('div', '', `<p>${esc(why)}</p>`); b.id = 'stuck'; if (again) { const q = el('button', '', esc($t('html_124'))); q.onclick = () => location.reload(); b.append(q); addEventListener('online', () => location.reload()); } document.body.append(b); }
