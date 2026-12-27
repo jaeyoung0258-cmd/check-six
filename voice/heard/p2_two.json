@@ -1,0 +1,16 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "n_two_r"
+  },
+  "B": {
+   "src": "o_two_cur"
+  },
+  "C": {
+   "src": "o_two_r"
+  }
+ },
+ "said": "```json\n{\n  \"clips\": {\n    \"A\": {\n      \"human\": 10,\n      \"native\": 9,\n      \"fit\": 9,\n      \"worst\": \"Knock it off, knock it off.\",\n      \"best\": \"Missile, nine o'clock! Break left! Break left!\"\n    },\n    \"B\": {\n      \"human\": 2,\n      \"native\": 4,\n      \"fit\": 3,\n      \"worst\": \"Lead break left break left\",\n      \"best\": \"Lead break left\"\n    },\n    \"C\": {\n      \"human\": 9,\n      \"native\": 9,\n      \"fit\": 8,\n      \"worst\": \"You're clear.\",\n      \"best\": \"Missile, three o'clock! Break right! Break right!\"\n    }\n  },\n  \"rank\": [\n    \"A\",\n    \"C\",\n    \"B\"\n  ],\n  \"why\": \"A는 실제 공중전의 헐떡이는 호흡과 긴박함이 극적으로 살아있어 몰입감이 가장 뛰어납니다. C 또한 매우 또렷하고 감정이 실린 호연기이나 A에 비해서는 다소 연극적입니다. B는 대사가 중간에 끊겼고 합성음 티가 명확합니다.\"\n}\n```",
+ "why": []
+}

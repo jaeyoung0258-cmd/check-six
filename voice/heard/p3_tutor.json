@@ -1,0 +1,15 @@
+{
+ "model": "gemini-3.5-flash",
+ "clips": {
+  "A": {
+   "src": "qwen_tutor"
+  },
+  "B": {
+   "src": "n_tutor"
+  }
+ },
+ "said": "```json\n{\n  \"clips\": {\n    \"A\": {\n      \"human\": 3,\n      \"native\": 8,\n      \"fit\": 3,\n      \"worst\": \"어이쿠.\",\n      \"best\": \"시작할까요.\"\n    },\n    \"B\": {\n      \"human\": 10,\n      \"native\": 10,\n      \"fit\": 10,\n      \"worst\": \"없음\",\n      \"best\": \"네, 됐습니다. 내려가서 얘기하시죠.\"\n    }\n  },\n  \"rank\": [\n    \"B\",\n    \"A\"\n  ],\n  \"why\": \"B는 베테랑 시험 비행 조종사의 여유로운 호흡과 특유의 톤이 매우 자연스럽게 녹아있는 진짜 성우의 연기인 반면, A는 감정과 호흡이 없는 정형적인 음성 합성(TTS) 소리로 감탄사 표현과 상황 몰입감이 크게 떨어집니다.\"\n}\n```",
+ "why": [
+  "gemini-3.5-flash 503 {\"error\":{\"message\":\"gemini-3.5-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

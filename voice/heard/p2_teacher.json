@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "qwen_raw"
+  },
+  "B": {
+   "src": "n_teacher_d"
+  },
+  "C": {
+   "src": "n_teacher_b"
+  },
+  "D": {
+   "src": "n_teacher_1"
+  },
+  "E": {
+   "src": "cur_ace"
+  }
+ },
+ "said": "```json\n{\n  \"clips\": {\n    \"A\": {\n      \"human\": 3,\n      \"native\": 10,\n      \"fit\": 3,\n      \"worst\": \"너냐.\",\n      \"best\": \"앞만 보지 마라.\"\n    },\n    \"B\": {\n      \"human\": 10,\n      \"native\": 10,\n      \"fit\": 9,\n      \"worst\": \"왼쪽.\",\n      \"best\": \"당겨라. 땅이다.\"\n    },\n    \"C\": {\n      \"human\": 9,\n      \"native\": 10,\n      \"fit\": 8,\n      \"worst\": \"지금.\",\n      \"best\": \"뒤를 봐라.\"\n    },\n    \"D\": {\n      \"human\": 10,\n      \"native\": 10,\n      \"fit\": 10,\n      \"worst\": \"너냐\",\n      \"best\": \"당겨라. 땅이다.\"\n    },\n    \"E\": {\n      \"human\": 7,\n      \"native\": 10,\n      \"fit\": 7,\n      \"worst\": \"어린 녀석이 또 왔구나\",\n      \"best\": \"땅이 가깝지?\"\n    }\n  },\n  \"rank\": [\n    \"D\",\n    \"B\",\n    \"C\",\n    \"E\",\n    \"A\"\n  ],\n  \"why\": \"D와 B는 60대 무뚝뚝한 비행 교관의 연륜과 묵직한 발성이 가장 자연스럽고 무전 상황에 완벽히 부합합니다. C는 호흡이 조금 과하지만 자연스러우며, E는 무전 통신 필터 효과 때문에 기계음처럼 들리는 면이 있습니다. A는 기계적인 어조와 단조로운 억양이 뚜렷하여 배역 연기로 부적합합니다.\"\n}\n```",
+ "why": []
+}

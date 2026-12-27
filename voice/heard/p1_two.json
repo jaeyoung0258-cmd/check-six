@@ -1,0 +1,16 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "o_two_r"
+  },
+  "B": {
+   "src": "o_two_cur"
+  },
+  "C": {
+   "src": "n_two_r"
+  }
+ },
+ "said": "```json\n{\n  \"clips\": {\n    \"A\": {\n      \"human\": 4,\n      \"native\": 9,\n      \"fit\": 4,\n      \"worst\": \"Missile, nine o'clock!\",\n      \"best\": \"You're clear.\"\n    },\n    \"B\": {\n      \"human\": 3,\n      \"native\": 2,\n      \"fit\": 1,\n      \"worst\": \"Break left!\",\n      \"best\": \"Break left!\"\n    },\n    \"C\": {\n      \"human\": 10,\n      \"native\": 9,\n      \"fit\": 10,\n      \"worst\": \"You're clear.\",\n      \"best\": \"Missile, nine o'clock! Break left!\"\n    }\n  },\n  \"rank\": [\n    \"C\",\n    \"A\",\n    \"B\"\n  ],\n  \"why\": \"C는 전투 상황에 맞는 거친 호흡과 긴장감이 뛰어난 실제 사람 성우의 연기입니다. A는 발음이 또렷하나 부자연스러운 어조와 기계적인 억양이 느껴집니다. B는 대사가 일부분만 들어가고 잘려 있어 사용할 수 없는 수준입니다.\"\n}\n```",
+ "why": []
+}

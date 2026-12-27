@@ -1,0 +1,13 @@
+{
+ "model": "gemini-3.5-flash",
+ "clips": {
+  "A": {
+   "src": "n_lead_r"
+  },
+  "B": {
+   "src": "o_lead_r"
+  }
+ },
+ "said": "```json\n{\n  \"clips\": {\n    \"A\": {\n      \"human\": 9,\n      \"native\": 10,\n      \"fit\": 9,\n      \"worst\": \"Trucks on the road. Your turn.\",\n      \"best\": \"Two, I've lost you. Where are you?\"\n    },\n    \"B\": {\n      \"human\": 5,\n      \"native\": 8,\n      \"fit\": 5,\n      \"worst\": \"Going down for the trucks. You two stay high.\",\n      \"best\": \"Two, I've lost you. Where are you?\"\n    }\n  },\n  \"rank\": [\n    \"A\",\n    \"B\"\n  ],\n  \"why\": \"A는 남부/텍사스 억양의 느긋한 리듬과 자연스러운 호흡이 살아있는 성우 연기로 편대장 캐릭터에 완벽히 부합합니다. 반면 B는 끊어읽기와 운율이 단조롭고 호흡 없이 일정하게 출력되어 합성음(TTS)의 티가 납니다.\"\n}\n```",
+ "why": []
+}

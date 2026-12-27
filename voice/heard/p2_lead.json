@@ -1,0 +1,13 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "o_lead_r"
+  },
+  "B": {
+   "src": "n_lead_r"
+  }
+ },
+ "said": "```json\n{\n  \"clips\": {\n    \"A\": {\n      \"human\": 3,\n      \"native\": 9,\n      \"fit\": 4,\n      \"worst\": \"Two, I've lost you. Where are you?\",\n      \"best\": \"Trucks on the road. Your turn.\"\n    },\n    \"B\": {\n      \"human\": 9,\n      \"native\": 10,\n      \"fit\": 9,\n      \"worst\": \"Trucks on the road. Your turn.\",\n      \"best\": \"Going down for the trucks. You two stay high.\"\n    }\n  },\n  \"rank\": [\n    \"B\",\n    \"A\"\n  ],\n  \"why\": \"B는 텍사스 억양이 자연스럽게 묻어나는 실제 성우의 연기로, 느긋하면서도 실감 나는 무전 대사를 잘 표현했습니다. 반면 A는 무전 효과를 넣었음에도 억양이 지나치게 평탄하고 기계 음성(TTS) 특유의 어색한 끊어 읽기가 드러납니다.\"\n}\n```",
+ "why": []
+}

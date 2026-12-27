@@ -1,0 +1,15 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "qwen_bro"
+  },
+  "B": {
+   "src": "n_bro"
+  }
+ },
+ "said": "```json\n{\n  \"clips\": {\n    \"A\": {\n      \"human\": 4,\n      \"native\": 8,\n      \"fit\": 5,\n      \"worst\": \"형, 나 죽었어.\",\n      \"best\": \"졌다. 내려가자.\"\n    },\n    \"B\": {\n      \"human\": 10,\n      \"native\": 10,\n      \"fit\": 10,\n      \"worst\": \"졌다. 내려가자.\",\n      \"best\": \"형, 나 죽었어.\"\n    }\n  },\n  \"rank\": [\n    \"B\",\n    \"A\"\n  ],\n  \"why\": \"B는 호흡과 웃음소리, 캐릭터의 감정(장난스러움과 심드렁함)이 완벽하게 녹아든 사람 성우의 연기인 반면, A는 음성 합성 특유의 딱딱한 억양과 조절되지 않은 톤이 드러나 긴박하거나 장난스러운 상황 연기가 부자연스럽습니다.\"\n}\n```",
+ "why": [
+  "gemini-3.7-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 17h7m26s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

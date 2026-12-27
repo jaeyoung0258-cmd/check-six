@@ -1,0 +1,18 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "o_two_cur"
+  },
+  "B": {
+   "src": "n_two_r"
+  },
+  "C": {
+   "src": "o_two_r"
+  }
+ },
+ "said": "{\n  \"clips\": {\n    \"A\": {\n      \"human\": 6,\n      \"native\": 9,\n      \"fit\": 5,\n      \"worst\": \"Break left! Break left!\",\n      \"best\": \"Break left!\"\n    },\n    \"B\": {\n      \"human\": 10,\n      \"native\": 10,\n      \"fit\": 10,\n      \"worst\": \"Knock it off, knock it off.\",\n      \"best\": \"Missile, nine o'clock! Break left! Break left!\"\n    },\n    \"C\": {\n      \"human\": 10,\n      \"native\": 10,\n      \"fit\": 9,\n      \"worst\": \"Contact, nose, ten miles.\",\n      \"best\": \"Flares! Flares!\"\n    }\n  },\n  \"rank\": [\"B\", \"C\", \"A\"],\n  \"why\": \"B는 실제 조종사의 거친 호흡과 긴박한 상황이 가장 생생하게 느껴져 게임 캐릭터로서의 완성도가 압도적입니다. C는 발음이 매우 정확하고 목소리에 힘이 있어 전달력이 좋으나 다소 정제된 느낌입니다. A는 감정이 배제되어 있으며 짧은 구간 반복이 기계적인 인상을 줍니다.\"\n}",
+ "why": [
+  "gemini-3.5-flash TimeoutError"
+ ]
+}

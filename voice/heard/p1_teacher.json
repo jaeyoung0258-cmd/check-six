@@ -1,0 +1,26 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "n_teacher_d"
+  },
+  "B": {
+   "src": "n_teacher_b"
+  },
+  "C": {
+   "src": "n_teacher_1"
+  },
+  "D": {
+   "src": "cur_ace"
+  },
+  "E": {
+   "src": "qwen_raw"
+  }
+ },
+ "said": "```json\n{\n  \"clips\": {\n    \"A\": {\n      \"human\": 9,\n      \"native\": 10,\n      \"fit\": 9,\n      \"worst\": \"지금\",\n      \"best\": \"당겨라. 땅이다.\"\n    },\n    \"B\": {\n      \"human\": 10,\n      \"native\": 10,\n      \"fit\": 9,\n      \"worst\": \"너냐\",\n      \"best\": \"앞만 보지 마라.\"\n    },\n    \"C\": {\n      \"human\": 10,\n      \"native\": 10,\n      \"fit\": 10,\n      \"worst\": \"왼쪽\",\n      \"best\": \"당겨라. 땅이다.\"\n    },\n    \"D\": {\n      \"human\": 8,\n      \"native\": 10,\n      \"fit\": 6,\n      \"worst\": \"이제 이 하늘은 내 차례다.\",\n      \"best\": \"제법이다.\"\n    },\n    \"E\": {\n      \"human\": 5,\n      \"native\": 8,\n      \"fit\": 4,\n      \"worst\": \"뒤를 봐라\",\n      \"best\": \"앞만 보지 마라\"\n    }\n  },\n  \"rank\": [\n    \"C\",\n    \"B\",\n    \"A\",\n    \"D\",\n    \"E\"\n  ],\n  \"why\": \"C는 음색과 호흡, 무뚝뚝하면서도 묵직한 호통조의 연기가 예순쯤 된 무뚝뚝한 교관 배역에 가장 완벽하게 어울립니다. B와 A 역시 매우 자연스러운 사람 성우의 연기이며 교관 역할에 잘 맞아 상위권에 배치했습니다. D는 라디오 필터 효과와 함께 대본이 각색되었으나 다소 과장된 연기 톤이라 순위가 낮아졌고, E는 음성 합성 특유의 어색한 억양과 책 읽는 듯한 조가 강하며 나이대가 너무 젊게 느껴져 가장 어색합니다.\"\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

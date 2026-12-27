@@ -1,0 +1,16 @@
+{
+ "model": "gemini-3.5-flash",
+ "clips": {
+  "A": {
+   "src": "o_lead_r"
+  },
+  "B": {
+   "src": "n_lead_r"
+  }
+ },
+ "said": "```json\n{\n  \"clips\": {\n    \"A\": {\n      \"human\": 6,\n      \"native\": 8,\n      \"fit\": 6,\n      \"worst\": \"Two, I've lost you. Where are you?\",\n      \"best\": \"Trucks on the road. Your turn.\"\n    },\n    \"B\": {\n      \"human\": 9,\n      \"native\": 9,\n      \"fit\": 9,\n      \"worst\": \"Two, I've lost you. Where are you?\",\n      \"best\": \"Going down for the trucks. You two stay high.\"\n    }\n  },\n  \"rank\": [\n    \"B\",\n    \"A\"\n  ],\n  \"why\": \"B는 텍사스 출신 편대장 특유의 느긋하면서도 무게감 있는 톤과 자연스러운 무전 연기를 잘 살린 반면, A는 무전 효과에도 불구하고 기계 합성음 특유의 단조롭고 인공적인 억양이 남아있습니다.\"\n}\n```",
+ "why": [
+  "gemini-3.6-flash TimeoutError",
+  "gemini-3.5-flash 503 {\"error\":{\"message\":\"gemini-3.5-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}
