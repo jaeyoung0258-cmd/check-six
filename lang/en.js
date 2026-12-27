@@ -2861,6 +2861,8 @@ cr_n5: 'Sound',
 cr_5: 'Engines and guns are cut from real recordings. Where none could be found, a similar engine stands in.',
 cr_n6: 'Voices',
 cr_6: 'All voices were made with Gemini 3.8 Flash TTS.',
-lang_ja: '日本語'
+lang_ja: '日本語',
+pen_j15: 'Saw the shadow first.',
+pen_j16: 'He came out of the sun.'
 };
 })();

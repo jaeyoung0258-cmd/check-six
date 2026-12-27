@@ -29,7 +29,7 @@ function outline(kit) { for (const k in VIEW) if (!cast[kit.id]?.[k]) one_(kit, 
 function soon() { for (const id in kitNow) { const kit = kitNow[id]; if (kit?.geo) for (const k in VIEW) if (!cast[id]?.[k]) { one_(kit, k); return true; } } return false; }
 /* カメラから機体までの間に、どれだけ雲があるか(0〜1)。1コマごとに少しずつずらして見て、なめらかにつなぐ */
 function hidden(o, p, d) {
-  const n = 16, j = Math.random(); let s = 0; if (view.pos[1] > CV.B - 60 || p[1] > CV.B - 60) for (let i = 0; i < n; i++) { const k = (i + j) / n; if (clouds.inside([lerp(view.pos[0], p[0], k), lerp(view.pos[1], p[1], k), lerp(view.pos[2], p[2], k)]) > .3) s++; }
+  const n = 16, j = Math.random(); let s = 0; const low = CV.B + WX.S.now.lift - 60; if (view.pos[1] > low || p[1] > low) for (let i = 0; i < n; i++) { const k = (i + j) / n; if (clouds.inside([lerp(view.pos[0], p[0], k), lerp(view.pos[1], p[1], k), lerp(view.pos[2], p[2], k)]) > .3) s++; }
   const h = veil.get(o) || 0, q = h + ((1 - Math.exp(-s * d / n * .025)) - h) * .10; veil.set(o, q); return q;
 }
 /* 1機ぶん。main: 狙っている相手 */

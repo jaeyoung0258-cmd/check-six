@@ -196,7 +196,7 @@ function pilot(o, t, k, mode, dt, w) {
       c.L = mad(yp, w, -b + Math.sqrt(Math.max(0, b * b + nT * nT - dot(yp, yp))));
     }
     if (k.help && t.alive && !o.stall) guide(o, t, s, c, k, ix, iy, m, dt, w);
-    const up = t.p.surf ? saveFrom(o, .80, -32 + brow(o, t), 1.1) : k.help ? saveFrom(o, .70, 20, 1.3) : saveFrom(o); o.save = up && !o.stall ? 1 : 0; if (o.save) { c.L = up; c.top = null; }
+    const up = o.skim ? o.skim(o) : t.p.surf ? saveFrom(o, .80, -32 + brow(o, t), 1.1) : k.help ? saveFrom(o, .70, 20, 1.3) : saveFrom(o); o.save = up && !o.stall ? 1 : 0; if (o.save) { c.L = up; c.top = null; }
   }
   // 照準の補助:照準がほぼ合っていれば、機体の出せるGの範囲で相手を追い続ける。実機の操縦桿のような細かい入力の代わり
   o.hold = 0;

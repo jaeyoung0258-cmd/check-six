@@ -23,12 +23,14 @@ float farOf(float d,vec3 rd){ return d>=1.?2e5:(uNF.x*uNF.y)/((uNF.y-uNF.x)*(1.-
 `;
 const CLOUD_GLSL = `
 uniform sampler3D uVol,uLit,uDet;
-const float YB=${CV.B}.,YT=${CV.T}.,TILE=${CV.L}.;
-float shell(vec3 p){ float e=textureLod(uVol,vec3(p.x/TILE,(p.y-YB)/(YT-YB),p.z/TILE),0.).r*255.-100.; return e*(e<0.?3.2:10.); }
+const float TILE=${CV.L}.;
+#define YB (${CV.B}.+uCl.x)
+#define YT (${CV.T}.+uCl.x)
+float shell(vec3 p){ float e=textureLod(uVol,vec3(p.x/TILE,(p.y-YB)/(YT-YB),p.z/TILE),0.).r*255.-100.; return e*(e<0.?3.2:10.)+uCl.y; }
 float bumpy(vec3 p,float s,float m){                  // m: 雲の1点の幅(m)。点より細かいこぶは足さない
   vec2 a=textureLod(uDet,p/1180.,log2(max(1.,m/16.))).rg; s+=(.50-a.r)*215.+(.52-a.g)*58.;
   if(m<20.){ vec2 b=textureLod(uDet,p/287.+.31,log2(max(1.,m/4.2))).rg; b.r=1.-b.r; s+=((b.r*b.r-.32)*112.+(.52-b.g)*34.)*(1.-smoothstep(5.,20.,m)); }
-  return s+max(0.,1370.-p.y)*.55; }
+  return s+max(0.,1370.+uCl.x-p.y)*.55; }
 ${WX_CLOUD}`;
 
 function makePost(renderer) {
@@ -43,7 +45,7 @@ function makePost(renderer) {
   const cU = { ...airU, ...ray, ...vol, uRes: { value: new THREE.Vector2() }, uJit: { value: new THREE.Vector3() }, uHole: { value: new THREE.Vector4() }, uPix: { value: .0015 } };      // uHole: 訓練の図で、2機の手前と奥にかかる雲を取り除く範囲(中心と半径)
   const cloudFs = q => `precision highp float; ${RAY_GLSL} ${SKY_GLSL} ${CLOUD_GLSL}
     uniform vec2 uRes; uniform vec3 uJit; uniform vec4 uHole; uniform float uPix; varying vec2 vU;
-    float hole(vec3 p){ if(uHole.w<1.) return 1.; vec3 c=uHole.xyz-uEye; float h=max(dot(p-uEye,c)/dot(c,c),0.),R=uHole.w*max(.35,h); return smoothstep(R,R*1.5,distance(p,uEye+c*h)); }
+    float hole(vec3 p){ if(uCl.z>1.) return smoothstep(uCl.z*.50,uCl.z,distance(p,uEye)); if(uHole.w<1.) return 1.; vec3 c=uHole.xyz-uEye; float h=max(dot(p-uEye,c)/dot(c,c),0.),R=uHole.w*max(.35,h); return smoothstep(R,R*1.5,distance(p,uEye+c*h)); }
     float hg(float c,float g){ return .0795775*(1.-g*g)/pow(1.+g*g-2.*g*c,1.5); }
     void main(){
       vec2 uv=(gl_FragCoord.xy+uJit.xy)/uRes; vec3 rd=rayDir(uv),ro=uEye; vec2 e=.27/uRes;
@@ -59,12 +61,12 @@ function makePost(renderer) {
         float m=t*uPix; s=wx?wxBump(p,s,m):bumpy(p,s,m); if(m<4.8&&abs(s)<46.){ vec2 c=textureLod(uDet,p/83.+.17,log2(max(1.,m/1.3))).rg; c.r=1.-c.r; s+=((c.r*c.r-.32)*42.+(.52-c.g)*14.)*(1.-smoothstep(1.4,4.8,m)); } float soft=9.+t*.0036;
         if(s<soft){
           st=max(7.,t*.0062)*(T<.45?1.7:1.); if(first>.5){ first=0.; t-=st*.6*j; }
-          float d=smoothstep(soft,-soft,s)*mix(.55,1.,wx?1.:smoothstep(1350.,1900.,p.y))*hole(p),tr=exp(-d*.062*st); vec2 l=textureLod(uLit,vec3(p.x/TILE,(p.y-YB)/(YT-YB),p.z/TILE),0.).rg;
+          float d=smoothstep(soft,-soft,s)*mix(.55,1.,wx?1.:smoothstep(1350.,1900.,p.y-uCl.x))*hole(p),tr=exp(-d*.062*st); vec2 l=textureLod(uLit,vec3(p.x/TILE,(p.y-YB)/(YT-YB),p.z/TILE),0.).rg;
           float tau=-log(max(l.r,.004))/.15;
           ${q.near ? 'vec3 q=p+uSun*58.; float sl=bumpy(q,shell(q),m*1.23),rim=clamp((sl-s)/58.*.62+.42,0.,1.); tau+=(1.-rim)*3.4;' : 'tau+=.9*smoothstep(0.,-80.,s);'}
-          if(wx){ bool dk=uWx.x>0.&&p.y<uWx.z+500.; float hi=dk?uWx.z:uWs.z,lo=dk?uWx.y:uRh.x,h=clamp((p.y-lo)/(hi-lo),0.,1.); tau=dk?max(0.,hi+60.-p.y)/max(uSun.y,.30)*.020+(1.-smoothstep(-40.,40.,wxDeck(p+uSun*150.)))*1.2:clamp(-wxNimb(p+uSun*330.)/70.,0.,7.)+clamp(-wxNimb(p+uSun*110.)/60.,0.,3.)+(1.-h)*2.2; ${q.near ? 'vec3 q=p+uSun*58.; tau+=(1.-clamp((wxBump(q,dk?wxDeck(q):wxNimb(q),m*1.23)-s)/58.*.62+.42,0.,1.))*2.6;' : ''} l.g=dk?mix(.62*wxThin(p),1.2,h*h)/mix(.42,1.,smoothstep(1300.,2500.,p.y)):mix(.20,1.05,smoothstep(.02,.95,h)); }
+          if(wx){ bool dk=uWx.x>0.&&p.y<uWx.z+500.; float hi=dk?uWx.z:uWs.z,lo=dk?uWx.y:uRh.x,h=clamp((p.y-lo)/(hi-lo),0.,1.); tau=dk?max(0.,hi+60.-p.y)/max(uSun.y,.30)*.020+(1.-smoothstep(-40.,40.,wxDeck(p+uSun*150.)))*1.2:clamp(-wxNimb(p+uSun*330.)/70.,0.,7.)+clamp(-wxNimb(p+uSun*110.)/60.,0.,3.)+(1.-h)*2.2; ${q.near ? 'vec3 q=p+uSun*58.; tau+=(1.-clamp((wxBump(q,dk?wxDeck(q):wxNimb(q),m*1.23)-s)/58.*.62+.42,0.,1.))*2.6;' : ''} l.g=dk?mix(.62*wxThin(p),1.2,h*h)/mix(.42,1.,smoothstep(1300.,2500.,p.y-uCl.x)):mix(.20,1.05,smoothstep(.02,.95,h)); }
           float lit=exp(-tau)*ph1*1.55+exp(-tau*.34)*ph2*1.75+exp(-tau*.085)*.018,w=(1.-tr)*T;
-          S+=w*lit; A+=w*max(l.g*mix(wx&&uWx.x<=0.?1.:.42,1.,smoothstep(1300.,2500.,p.y))*mix(1.,.50,smoothstep(12.,-60.,s)),wx?.05:.20)*lift; dm+=w*t; dw+=w; T*=tr; t+=st;
+          S+=w*lit; A+=w*max(l.g*mix(wx&&uWx.x<=0.?1.:.42,1.,smoothstep(1300.,2500.,p.y-uCl.x))*mix(1.,.50,smoothstep(12.,-60.,s)),wx?.05:.20)*lift; dm+=w*t; dw+=w; T*=tr; t+=st;
         } else t+=max(s*.62,st*.8);
       }
       T=T<.03?0.:T; gl_FragColor=vec4(S,A,T,dw>.002?dm/dw:6e4);

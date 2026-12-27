@@ -91,12 +91,12 @@ const BEAT = {
   },
   /* 題。画面の側が終わりを知らせる(C.go)まで、敵は出さない */
   title(w, C) { if (!C.k) { C.k = 1; C.go = 0; C.hush = 1; tell(w, 'title'); } if (C.go) { C.hush = 0; go(w, 'melee'); } },
-  /* 残りが何度も来る。1度目は、傷付いて前を逃げる1機と、それに見とれている自分の後ろの1機。2度目は덕수と自分へ同時に。3度目は、前を逃げる1機と덕수の後ろの1機(落とすか、助けるか) */
+  /* 残りが何度も来る。1度目は、傷付いて前を逃げる1機と、それに見とれている自分の後ろの1機。2度目は덕수と自分へ同時に。3度目は上から。太陽を背にした1機の影が先に翼の上を通り、1秒ほどして撃ってくる。前へ抜けたその1機を追うか、덕수の後ろの1機を追うか */
   melee(w, C, me, m, dt) {
     if (!C.k) { C.k = 1; C.wave = 0; C.rest = 1; C.rolls = []; C.keep = null; for (const o of w.them) if (live(o)) { o.soft = 1.25; o.hp = Math.max(o.hp, 78); o.fire = 0; o.fit.engine = 1; } } run_(w, C, dt); if (C.rolls.length) { C.rest = 0; if (C.t < 44) return; for (const R of C.rolls) flee(R.o); C.rolls = []; }
     if (!C.rolls.length && (C.rest += dt) > .8) {
-      const L = idle(w); while (C.wave < 3 && L.length < 2) { const q = renew(w); if (!q) break; L.push(q); } const n = yaks(w).length; if (C.wave > 2 || C.t > 34 || !n) return go(w, 'rain'); if (L.length < Math.min(n, 2) && C.rest < 3.2) return; const t = [['limp', 'me'], ['mate', 'me'], ['limp', 'mate']][C.wave++], K = L.length > 1 ? t.slice(0, L.length) : [w.rnd() < .6 ? 'mate' : 'me']; if (!L.length) return go(w, 'rain'); 
-      K.forEach((kind, i) => C.rolls.push({ kind, o: L[i], T: kind === 'limp' ? 13 : 12, wait: kind === 'limp' ? 0 : i * 1.3, lag: 1.7 + .75 * K.slice(0, i).filter(k => k === 'mate').length })); C.rest = 0;
+      const L = idle(w); while (C.wave < 3 && L.length < 2) { const q = renew(w); if (!q) break; L.push(q); } const n = yaks(w).length; if (C.wave > 2 || C.t > 34 || !n) return go(w, 'rain'); if (L.length < Math.min(n, 2) && C.rest < 3.2) return; const t = [['limp', 'me'], ['mate', 'me'], ['top', 'mate']][C.wave++], K = L.length > 1 ? t.slice(0, L.length) : [w.rnd() < .6 ? 'mate' : 'me']; if (!L.length) return go(w, 'rain'); 
+      K.forEach((kind, i) => C.rolls.push({ kind, o: L[i], T: kind === 'limp' ? 13 : kind === 'top' ? 9 : 12, wait: kind === 'limp' ? 0 : K[0] === 'top' && i ? 3.4 : i * 1.3, lag: 1.7 + .75 * K.slice(0, i).filter(k => k === 'mate').length })); C.rest = 0;
     }
   },
   /* 덕수 が煙を引き、最後の야크は소나기へ逃げる。k: 1 選ぶ  2 追った  3 덕수 の隣にいた  4 終わり */
@@ -146,6 +146,14 @@ const ROLL = {
   limp(w, C, R, dt) {
     const me = w.me, o = R.o; if (!R.st) { R.st = 1; R.t = 0; const [f, r] = axes(me), s = C.way; if (off(o) || unseen(w, o.pos) || far(o, me) > 900) { set_(o, add(me.pos, add(mul(f, -260), add(mul(r, s * 70), [0, 60, 0]))), f, me.V + 90); o.rail = { k: 'by', t: 0, K: q => [[0, [-260, 60, 70 * q]], [1.1, [40, 34, 46 * q]], [2.2, [330, 16, 60 * q]]], side: s }; tell(w, 'bring', { o }); } o.job = 'limp'; o.hp = Math.min(o.hp, 46); o.soft = 1.7; o.fit.engine = .55; o.smoke_ = 1; w.foe = o; tell(w, 'wounded', { o }); }
     if (!live(o)) return R.end ? R.t - R.end > .6 : !(R.end = R.t); if (R.t > R.T) { flee(o); return true; } return false;
+  },
+  /* 上から。太陽を背にして横切るので、影が先に翼の上を通る。輪も声も無い。影を見て動いていれば外れる。st: 1 日の当たる所へ出るのを待つ  2 影  3 撃つ  4 前へ抜けた */
+  top(w, C, R, dt) {
+    const me = w.me, o = R.o; if (!live(o)) return !R.end ? (R.end = R.t, false) : R.t - R.end > .6;
+    if (!R.st) { R.st = 1; R.t = 0; R.s = w.rnd() < .5 ? -1 : 1; } if (R.st === 1) { if ((w.lit ? w.lit() : 1) < .55 && R.t < 4) return false; R.st = 2; R.at = R.t; const s = R.s; o.job = 'six'; o.trigger = false; o.fire = 0; set_(o, add(me.pos, mul(w.sunDir || [.3, .68, .66], 170)), me.f, me.V + 40); o.rail = { k: 'over', t: 0, T: .36, S: w.sunDir || [.3, .68, .66], side: s }; tell(w, 'bring', { o }); tell(w, 'over', { o, side: s }); }
+    const t = R.t - R.at; if (R.st === 2 && t > 1.34) { R.st = 3; R.ok = JUKE.sway(me) > .42 || !!me.move; o.trigger = true; me.safe = w.t + 1.4; me.sure = 1; w.foe = o; if (R.ok) { C.S.dodge++; tell(w, 'slip', { o, again: 1, top: 1 }); } else { R.left = R.holes = 2 + (w.rnd() * 4 | 0); R.gun = .05; } }
+    if (R.st === 3) { if (!R.ok && R.left > 0 && (R.gun -= dt) <= 0) { R.gun = .6 / R.holes; R.left--; pierce(w, o, 26 / R.holes + 2.5); if (!R.left) tell(w, 'hit', { o, n: R.holes, top: 1 }); } if (t > 2.05) { R.st = 4; o.trigger = false; o.job = 'prey'; o.soft = 1.5; } }
+    if (R.st === 4 && t > R.T) { flee(o); return true; } return false;
   },
   /* 덕수 が声で知らせ、輪が閉じる時に進路を変えていれば外れる。時は止めない。st: 1 忍び寄る  2 輪  3 撃つ  4 前へ抜けた */
   me(w, C, R, dt) {
@@ -230,6 +238,11 @@ const RAIL = {
   tail(o, w, dt, R) { const Q = tailAt(o, w, R); if (!Q) return; const [q, P] = Q; o.pos = P; o.f = q.f; o.u = o.cu = q.u; o.V = q.V; o.n = q.n; o.w = 0; o.thr = 1; const s = aimAt(o, o.on, .10); o.nose = norm(add(mul(o.f, 1.2), s.a)); o.u = flat(o.u, o.nose); },
   /* 上から降ってきて、その跡に乗る */
   dive(o, w, dt, R) { const Q = tailAt(o, w, R); if (!Q) return; const k = smooth(R.t / R.T); JUKE.place(o, add(mul(add(R.from, mul(o.on.f, o.on.V * R.t)), 1 - k), mul(Q[1], k)), dt, o.on.V + 160); o.nose = JUKE.turnTo(o.nose, aimAt(o, o.on, .1).a, 3 * dt); o.u = flat(norm(add(UP, mul(o.on.u, k))), o.nose); o.cu = o.u; o.n = 1.5; o.w = 0; o.thr = 1; if (R.t >= R.T) o.rail = { k: 'tail', t: R.t, lag: R.lag }; },
+  /* 太陽と自分の間を、右から左(side が負なら左から右)へ横切ってから、後ろの上へ回り、撃ちながら前へ抜ける */
+  over(o, w, dt, R) {
+    const me = w.me, [f, r] = axes(me), k = R.t / R.T; if (k < 1) { JUKE.place(o, add(me.pos, add(mul(R.S, 170), add(mul(f, 10 * k - 5), mul(r, (30 * k - 15) * R.side)))), dt, me.V + 120); o.nose = o.f; o.u = flat(UP, o.f); o.cu = o.u; o.w = 0; o.thr = 1; return; }
+    const a = rel(me, o); o.rail = { k: 'by', t: 0, K: s => [[0, a], [.95, [-205, 128, 34 * s]], [1.60, [-70, 46, 26 * s]], [2.10, [50, -4, 24 * s]], [2.85, [235, -26, 14 * s]]], side: R.side };
+  },
   /* 脇を抜けて前へ。K は自分から見た [前, 上, 右] の時間割 */
   by(o, w, dt, R) {
     const me = w.me, [f, r] = axes(me), K = R.L || (R.L = R.K(R.side)), end = K[K.length - 1][0], q = JUKE.glide(K, Math.min(R.t, end)); JUKE.place(o, add(me.pos, add(mul(f, q[0]), add(mul(r, q[2]), [0, q[1], 0]))), dt, me.V + 420); o.nose = JUKE.turnTo(o.nose, o.f, 6 * dt); o.u = flat(spin(JUKE.roof(o, o.nose), o.nose, -R.side * .45 * Math.sin(Math.min(1, R.t / end) * PI)), o.nose); o.cu = o.u; o.n = 1.6; o.w = 0; o.thr = 1; if (R.t >= end) { o.rail = null; o.f = norm(o.f); o.nose = o.f; o.V = Math.min(o.V, me.V + 90); o.trace = []; }

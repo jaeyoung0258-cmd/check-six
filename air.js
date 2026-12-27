@@ -49,10 +49,10 @@ function makeAir() {
   return { tex: t, sunAt, skyAt };           // 高さ m での太陽の照度と、空全体からの照度
 }
 /* どのシェーダーからも使う空と霞 */
-const airU = { uSun: { value: SUN }, uSky: { value: null }, uSunE: { value: new THREE.Vector3() }, uSkyE: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Vector3() }, uTime: { value: 0 }, uNight: { value: 0 }, uOld: { value: 0 }, uLamp: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uLampC: { value: [new THREE.Vector3(), new THREE.Vector3()] }, ...wxU };      // uLamp: 暗い時に照らす明かり(night.js)
+const airU = { uSun: { value: SUN }, uSky: { value: null }, uSunE: { value: new THREE.Vector3() }, uSkyE: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Vector3() }, uTime: { value: 0 }, uOver: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uNight: { value: 0 }, uOld: { value: 0 }, uLamp: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uLampC: { value: [new THREE.Vector3(), new THREE.Vector3()] }, ...wxU };      // uLamp: 暗い時に照らす明かり(night.js)
 const SKY_GLSL = `
 precision highp sampler3D;
-uniform sampler3D uSky; uniform vec3 uSun,uSunE,uSkyE; uniform float uNight; uniform vec4 uLamp[2]; uniform vec3 uLampC[2];      // uSunE:海面での太陽の照度  uSkyE:空からの照度
+uniform sampler3D uSky; uniform vec3 uSun,uSunE,uSkyE; uniform float uNight; uniform vec4 uLamp[2]; uniform vec3 uLampC[2]; uniform vec4 uOver[3];      // uSunE:海面での太陽の照度  uSkyE:空からの照度
 vec4 skyParts(vec3 d,float alt,out vec3 mie){
   float el=asin(clamp(d.y,-1.,1.)),v=.5+.5*sign(el)*sqrt(abs(el)/1.570796),u=acos(clamp(dot(normalize(d.xz+vec2(1e-6)),normalize(uSun.xz)),-1.,1.))/3.141593;
   float a=clamp(sqrt(max(alt,0.)/12000.)*${SA - 1}.,0.,${SA - 1}.)+.5; vec2 q=vec2(mix(.5,${SU}.-.5,u)/${SU}.,mix(.5,${SV}.-.5,v)/${SV}.);
@@ -67,6 +67,9 @@ vec3 airLoss(vec3 a,vec3 b){                           // a から b までの�
   return exp(-L*(vec3(${AIR.R.join(',')})*m.x+${(AIR.M + AIR.Ma).toFixed(5)}*m.y)); }
 /* カメラから p までの空気。T: 透ける割合  H: 足す色。天気(weather.js)もここで重なる */
 void airTo(vec3 p,out vec3 T,out vec3 H){ T=airLoss(cameraPosition,p); H=hazeColor(normalize(p-cameraPosition))*(1.-T); vec4 k=wxTo(p); T*=k.a; H=H*k.a+k.rgb; }
+/* 太陽との間を横切る機体の影。uOver: [0] 中心と、影の濃さ  [1] 機首の向きと長さ  [2] 右の翼の向きと翼の幅。形は、胴、翼、尾翼の3つの帯 */
+float overShade(vec3 p){ if(uOver[0].w<=0.) return 1.; vec3 f=uOver[1].xyz,r=uOver[2].xyz,n=cross(r,f),d=uOver[0].xyz-p; float k=dot(uSun,n); if(abs(k)<.05) return 1.; float t=dot(d,n)/k; if(t<4.) return 1.; vec3 q=p+uSun*t-uOver[0].xyz; float L=uOver[1].w*.5,B=uOver[2].w*.5,x=dot(q,f)/L,z=abs(dot(q,r)),s=.16+t*.0012;
+  float a=max(abs(x)-1.,0.)*L+max(z-L*.13*sqrt(max(0.,1.-x*x*.8)),0.),b=max(z-B,0.)+max(abs(x*L-L*.16+z*.06)-mix(L*.30,L*.13,z/B),0.),c=max(z-B*.36,0.)+max(abs(x*L+L*.84)-L*.11,0.); return 1.-uOver[0].w*smoothstep(s,0.,min(a,min(b,c))); }
 vec3 throughAir(vec3 c,vec3 p){ vec3 T,H; airTo(p,T,H); return c*T+H; }`;
 
 /* ---------- 雲の体積 ---------- */
@@ -76,8 +79,8 @@ function readVolume(im) {                     // 8×6 に並べた断面の画�
   const { X, Y, Z } = CV, c = document.createElement('canvas'); c.width = X * 8; c.height = Z * 6; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(im, 0, 0); const px = q.getImageData(0, 0, c.width, c.height).data, E = new Uint8Array(X * Y * Z);
   for (let j = 0; j < Y; j++) { const ox = (j % 8) * X, oy = (j >> 3) * Z; for (let k = 0; k < Z; k++) { let s = ((oy + k) * c.width + ox) * 4, d = (k * Y + j) * X; for (let i = 0; i < X; i++, s += 4) E[d++] = px[s]; } } return E;
 }
-function lightVolume(E) {                     // 太陽と空の光がどこまで届くか。粗い格子で上から順に積む
-  const { X, Y, V, SIG } = CV, n = X / 2, N = n * n, D = new Float32Array(N * Y), K = new Float32Array(256); for (let e = 0; e < 256; e++) K[e] = clamp(-cloudD(e) / 110 + .12, 0, 1) * SIG / 4;
+function lightVolume(E, thin = 0) {                     // 太陽と空の光がどこまで届くか。粗い格子で上から順に積む
+  const { X, Y, V, SIG } = CV, n = X / 2, N = n * n, D = new Float32Array(N * Y), K = new Float32Array(256); for (let e = 0; e < 256; e++) K[e] = clamp(-(cloudD(e) + thin) / 110 + .12, 0, 1) * SIG / 4;
   for (let j = 0; j < Y; j++) for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) { const p = (k * 2 * Y + j) * X + i * 2, q = p + Y * X; D[j * N + k * n + i] = K[E[p]] + K[E[p + 1]] + K[E[q]] + K[E[q + 1]]; }
   const at = (F, o, x, z) => { const i = Math.floor(x), k = Math.floor(z), a = x - i, b = z - k, i0 = i & (n - 1), i1 = (i + 1) & (n - 1), k0 = o + (k & (n - 1)) * n, k1 = o + ((k + 1) & (n - 1)) * n; return (F[k0 + i0] * (1 - a) + F[k0 + i1] * a) * (1 - b) + (F[k1 + i0] * (1 - a) + F[k1 + i1] * a) * b; };
   const any = Array.from({ length: Y }, (_, j) => { for (let q = j * N; q < (j + 1) * N; q++) if (D[q] > 0) return 1; return 0; });      // 雲のない段は飛ばす
@@ -91,8 +94,9 @@ function makeClouds(tex) {
   const { X, Y, Z, V, B } = CV, n = X / 2, E = readVolume(tex.cloud.image), T3 = (d, x, y, z, f) => { const t = new THREE.Data3DTexture(d, x, y, z); t.format = f; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapR = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t; };
   const vol = T3(E, X, Y, Z, THREE.RedFormat), lit = T3(new Uint8Array(n * Y * n * 2), n, Y, n, THREE.RGFormat), sh = new THREE.DataTexture(new Uint8Array(X * X), X, X, THREE.RedFormat); sh.wrapS = sh.wrapT = THREE.RepeatWrapping; sh.minFilter = sh.magFilter = THREE.LinearFilter; sh.unpackAlignment = 1;
   let det; { const c = document.createElement('canvas'); c.width = 512; c.height = 1024; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(tex.billow.image, 0, 0); const px = q.getImageData(0, 0, 512, 1024).data, d = new Uint8Array(64 ** 3 * 2); for (let c_ = 0; c_ < 2; c_++) for (let k = 0; k < 64; k++) for (let j = 0; j < 64; j++) for (let i = 0; i < 64; i++) d[((k * 64 + j) * 64 + i) * 2 + c_] = px[((c_ * 512 + (k >> 3) * 64 + j) * 512 + (k & 7) * 64 + i) * 4]; det = T3(d, 64, 64, 64, THREE.RGFormat); det.wrapT = THREE.RepeatWrapping; det.minFilter = THREE.LinearMipmapLinearFilter; det.generateMipmaps = true; }
-  const relight = () => { const r = lightVolume(E); lit.image.data = r.lit; lit.needsUpdate = true; sh.image.data = r.shade; sh.needsUpdate = true; }; relight();
-  return { vol, lit, det, shade: sh, relight,
-    inside: p => { const q = [p[0] / V - .5, (p[1] - B) / V - .5, p[2] / V - .5], b = q.map(Math.floor), f = q.map((v, i) => v - b[i]); if (b[1] < 0 || b[1] >= Y - 1) return 0; let s = 0; for (let m = 0; m < 8; m++) s += (m & 1 ? f[0] : 1 - f[0]) * (m & 2 ? f[1] : 1 - f[1]) * (m & 4 ? f[2] : 1 - f[2]) * cloudD(E[((b[2] + (m >> 2) & Z - 1) * Y + b[1] + (m >> 1 & 1)) * X + (b[0] + (m & 1) & X - 1)]); return clamp(-s / 90 + .1, 0, 1); },
-    sunlit: p => { const j = Math.floor((p[1] - B) / V); if (j >= Y) return 1; const k = Math.max(0, j), t = (B + V / 2 - p[1]) / SUN.y, x = j < 0 ? p[0] + SUN.x * t : p[0], z = j < 0 ? p[2] + SUN.z * t : p[2]; return Math.pow(Math.max(.004, lit.image.data[(((Math.floor(z / V / 2) & n - 1) * Y + k) * n + (Math.floor(x / V / 2) & n - 1)) * 2] / 255), 3.7); } };        // その場所に日が当たっているか(0..1)
+  const relight = (thin = WX.S.now.thin) => { out.thin = thin; const r = lightVolume(E, thin); lit.image.data = r.lit; lit.needsUpdate = true; sh.image.data = r.shade; sh.needsUpdate = true; };
+  const out = { vol, lit, det, shade: sh, relight, thin: 0,
+    inside: p => { const W = WX.S.now, q = [p[0] / V - .5, (p[1] - B - W.lift) / V - .5, p[2] / V - .5], b = q.map(Math.floor), f = q.map((v, i) => v - b[i]); if (b[1] < 0 || b[1] >= Y - 1) return 0; let s = 0; for (let m = 0; m < 8; m++) s += (m & 1 ? f[0] : 1 - f[0]) * (m & 2 ? f[1] : 1 - f[1]) * (m & 4 ? f[2] : 1 - f[2]) * cloudD(E[((b[2] + (m >> 2) & Z - 1) * Y + b[1] + (m >> 1 & 1)) * X + (b[0] + (m & 1) & X - 1)]); return clamp(-(s + W.thin) / 90 + .1, 0, 1); },
+    sunlit: p => { const L = WX.S.now.lift, j = Math.floor((p[1] - B - L) / V); if (j >= Y) return 1; const k = Math.max(0, j), t = (B + L + V / 2 - p[1]) / SUN.y, x = j < 0 ? p[0] + SUN.x * t : p[0], z = j < 0 ? p[2] + SUN.z * t : p[2]; return Math.pow(Math.max(.004, lit.image.data[(((Math.floor(z / V / 2) & n - 1) * Y + k) * n + (Math.floor(x / V / 2) & n - 1)) * 2] / 255), 3.7); } };        // その場所に日が当たっているか(0..1)
+  relight(0); return out;
 }

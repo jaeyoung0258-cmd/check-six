@@ -55,7 +55,7 @@ function makeWorld(tex, few, clouds) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); return g;
   };
   const full = grid(false), ringG = grid(true), rings = [];
-  const shared = { ...uni, uRelief: { value: tex.relief }, uFar: { value: tex.far }, uNear: { value: tex.near }, uNoise: { value: noise }, uShade: { value: clouds.shade }, uShot: { value: SHOT }, uEye: { value: new THREE.Vector3() } }, low = makeLow(shared, SD, N); Object.assign(shared, low.u); const wash = makeWash(low, shared); group.add(wash.mesh);
+  const shared = { ...uni, uRelief: { value: tex.relief }, uFar: { value: tex.far }, uNear: { value: tex.near }, uNoise: { value: noise }, uShade: { value: clouds.shade }, uShot: { value: SHOT }, uEye: { value: new THREE.Vector3() }, uScan: { value: null }, uScanB: { value: new THREE.Vector4(0, 0, 1, 0) }, uScanR: { value: new THREE.Vector4(0, 0, 0, 0) } }, low = makeLow(shared, SD, N); Object.assign(shared, low.u); const wash = makeWash(low, shared); group.add(wash.mesh);
   const vs = `uniform sampler2D uRelief; uniform vec3 uEye; uniform vec3 uGrid; varying vec3 vW,vT,vH; ${SKY_GLSL} ${LOW_HEAD}
     const float MAP=${MAP}.;
     void main(){ vec2 g=position.xz; float cell=uGrid.z; vec2 w=uGrid.xy+g*cell;
@@ -71,6 +71,11 @@ function makeWorld(tex, few, clouds) {
 #ifndef LOW
     uniform float uOld;
 #endif
+${TALE ? `
+    /* 레이더 が届く海は明るく、島の陰は暗く。uScan: 届くかどうかの地図  uScanB: 地図の左上 x z、一辺、濃さ  uScanR: 레이더 の場所 x z、帯の向き(rad)、帯の明るさ。帯は向きの角が減る方へ回り、通ったばかりの所がしばらく光る */
+    uniform sampler2D uScan; uniform vec4 uScanB,uScanR;
+    vec3 scanSea(vec3 S,vec2 p,vec3 E){ vec2 q=(p-uScanB.xy)/uScanB.z+(texture2D(uNoise,p/1300.).rg-.5)*.010+(texture2D(uNoise,p/310.).gb-.5)*.004; float in_=step(0.,min(min(q.x,q.y),min(1.-q.x,1.-q.y))),v=mix(1.,smoothstep(.22,.78,texture2D(uScan,q).r),in_); vec2 d=p-uScanR.xy; float r=length(d),a=mod(atan(d.x,-d.y)-uScanR.z+3.14159,6.28318)-3.14159,w=.010+70./max(r,300.),k=a>0.?exp(-a*5.)*.50+exp(-a*a/(w*w)):exp(-a*a/(w*w*.16));
+      return mix(S,S*mix(vec3(.30,.36,.46),vec3(1.16,1.18,1.14),v)+vec3(.55,1.,.82)*E*.3183*k*v*uScanR.w*smoothstep(26000.,9000.,r),uScanB.w); }` : ''}
     vec2 gx,gy; float relief(vec2 q){ float h=textureGrad(uRelief,(q+MAP)/(2.*MAP),gx/(2.*MAP),gy/(2.*MAP)).r; return h>.004?${HMAX}.*pow(h,1.5):0.; }
 ${LAND_GLSL} ${LOW_LAND.head} ${NIGHT_LAND}
     void main(){
@@ -79,7 +84,7 @@ ${LAND_GLSL} ${LOW_LAND.head} ${NIGHT_LAND}
       vec3 alb=mix(texture2D(uFar,uv).rgb,texture2D(uNear,nv).rgb,nk);
       float sd=(texture2D(uRelief,uv).g*255.-128.)*4.;
       vec4 n1=texture2D(uNoise,p/2300.), n2=texture2D(uNoise,p/610.+.37), n3=texture2D(uNoise,p/143.+.71), n4=texture2D(uNoise,vec2(p.y,-p.x)/39.+.13);
-      float shade=mix(.10,1.,texture2D(uShade,(p+uSun.xz/uSun.y*(1240.-vW.y))/${FIELD}.).r)*wxShade(vW),wet=wxWet(p);
+      float shade=mix(.10,1.,texture2D(uShade,(p+uSun.xz/uSun.y*(1240.+uCl.x-vW.y))/${FIELD}.).r)*wxShade(vW),wet=wxWet(p);
 #ifdef LOW
       if(uMarks>0.) shade*=castAt(vW);
 #endif
@@ -122,7 +127,7 @@ ${LAND_GLSL} ${LOW_LAND.head} ${NIGHT_LAND}
 #ifdef LOW
           *(1.-.88*uLow*exp(-D/3400.))
 #endif
-          );${LOW_SEA.foam}
+          );${LOW_SEA.foam}${TALE ? '\n        if(uScanB.w>0.) S=scanSea(S,p,sunH+uSkyE);' : ''}
         c=mix(S,c,land); }
       if(uFl.w>0.) c+=mix(alb,vec3(.5),.4)*uFl.w*vec3(.55,.62,.80)*.35; vec4 x=wxTo(vW); gl_FragColor=vec4((c*vT+vH)*x.a+x.rgb,1.);
     }`;

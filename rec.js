@@ -21,11 +21,14 @@ const guess = t => { const a = (t.match(/[가-힣ぁ-んァ-ヶ一-龠]/g) || []
 const can = () => typeof ac !== 'undefined' && ac && ac.state === 'running' && prefs.loud && prefs.talk;
 function load(...keys) { if (typeof ac === 'undefined' || !ac) return void (wait_ = [...new Set([...wait_, ...keys])]); for (const k of keys) for (const n of takes(FILE[k] || k)) get(n); }
 let wait_ = [];                                  // 音がまだ始まっていない(画面に触っていない)間に頼まれた分
+/* 話している間の、まわりの音 [何Hzより上を削るか, 大きさ, 替わる速さ]。先生の言葉は頭の中に聞こえるので、エンジンも砲声も風も曲も、まとめてこもらせる。「뒤를 봐라」の間はほとんど止める。無線の間は下げるだけ */
+const HOOD = { head: [560, .16, .03], still: [300, .05, .025], radio: [20000, .40, .05], '': [20000, 1, .13] }, kind = J => J.key === 'say_six' ? 'still' : J.n.startsWith('teacher') ? 'head' : 'radio';
+function hood(k) { if (typeof ac === 'undefined' || !ac || !bus.veil) return; const t = ac.currentTime, [f, g, s] = HOOD[k]; for (const [p, v] of [[bus.veil.frequency, f], [bus.hood.gain, g]]) { p.cancelScheduledValues(t); if (p === bus.veil.frequency && f < 9000) p.setValueAtTime(Math.min(p.value, 5000), t); p.setTargetAtTime(v, t, s); } }
 /* 話し終わり。cut なら、割り込まれて途中で止める */
-function end(cut) { const J = now; if (!J) return; now = null; rest = LEAF.clock + (cut ? .05 : .28); if (src) { const { s, g } = src; src = null; if (cut) { try { g.gain.setTargetAtTime(0, ac.currentTime, .015); s.stop(ac.currentTime + .08); } catch {} } } if (typeof TALK !== 'undefined') { TALK.now = null; if (ac) TALK.end = Math.min(TALK.end || 0, ac.currentTime + .1); } J.off?.(!!cut); }
+function end(cut) { const J = now; if (!J) return; now = null; hood(''); rest = LEAF.clock + (cut ? .05 : .28); if (src) { const { s, g } = src; src = null; if (cut) { try { g.gain.setTargetAtTime(0, ac.currentTime, .015); s.stop(ac.currentTime + .08); } catch {} } } if (typeof TALK !== 'undefined') { TALK.now = null; if (ac) TALK.end = Math.min(TALK.end || 0, ac.currentTime + .1); } J.off?.(!!cut); }
 function begin(J) {
   now = J; const L = takes(J.n), n = L.length > 1 ? L.filter(k => k !== last[J.n])[Math.random() * (L.length - 1) | 0] : L[0], b = n && can() && bufs[n]?.b; let T = guess($t(J.key));
-  if (b) { last[J.n] = n; const s = ac.createBufferSource(), g = gain(1.18, bus.talk); s.buffer = b; s.connect(g); s.start(); s.onended = () => g.disconnect(); src = { s, g }; T = b.duration; if (typeof TALK !== 'undefined') { TALK.now = J; TALK.end = ac.currentTime + T + .05; } } else if (n && can()) get(n);      // まだ届いていなければ、字幕だけ
+  if (b) { last[J.n] = n; const s = ac.createBufferSource(), g = gain(J.n.startsWith('teacher') ? 1.42 : 1.18, bus.talk); s.buffer = b; s.connect(g); s.start(); s.onended = () => g.disconnect(); src = { s, g }; T = b.duration; hood(kind(J)); if (typeof TALK !== 'undefined') { TALK.now = J; TALK.end = ac.currentTime + T + .05; } } else if (n && can()) get(n);      // まだ届いていなければ、字幕だけ
   J.till = LEAF.clock + T; J.on?.(T, !!b);
 }
 function run() {

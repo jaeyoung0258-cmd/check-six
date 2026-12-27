@@ -14,7 +14,7 @@ function makeWash(low, shared) {
     fragmentShader: `varying vec4 vQ; varying vec3 vW; uniform sampler2D uFine,uNoise,uShade; ${SKY_GLSL}
       void main(){ float u=vQ.x,k=vQ.z,age=vQ.w; vec2 p=vW.xz; float a=texture2D(uFine,p/19.).r,b=texture2D(uFine,p.yx/6.3).r,n=texture2D(uNoise,p/47.).a;
         float rim=exp(-pow((abs(u)-.52+.10*(n-.5))*6.5,2.)),mid=exp(-u*u*5.)*(.62+.5*n),c=k*pow(1.-age,1.35)*(rim*.92+mid*.86)*smoothstep(1.,.8,abs(u)); float f=smoothstep(1.02-c,1.34-c,a*.62+b*.38);
-        float sh=mix(.10,1.,texture2D(uShade,(p+uSun.xz/uSun.y*1240.)/${FIELD}.).r); vec3 E=.3183*(uSunE*uSun.y*sh+uSkyE); float A=f*.80; vec3 C=vec3(.80,.85,.86)*E*A; float dim=k*(1.-age)*exp(-u*u*3.)*.20*(1.-A); vec3 T,H; airTo(vW,T,H);
+        float sh=mix(.10,1.,texture2D(uShade,(p+uSun.xz/uSun.y*(1240.+uCl.x))/${FIELD}.).r); vec3 E=.3183*(uSunE*uSun.y*sh+uSkyE); float A=f*.80; vec3 C=vec3(.80,.85,.86)*E*A; float dim=k*(1.-age)*exp(-u*u*3.)*.20*(1.-A); vec3 T,H; airTo(vW,T,H);
         gl_FragColor=vec4(C*T+H*A,A+dim); }` });
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 4;
   /* 霧の帯。航跡の節をつないだ、画面の方を向く3本(左右と中央)のやわらかい帯。粒を並べるより切れ目がなく、面も少ない */
