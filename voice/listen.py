@@ -4,7 +4,7 @@ HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); import
 OUT=os.path.join(HERE,'heard'); os.makedirs(OUT,exist_ok=True); W={}
 def src(n):
     if n not in W:
-        for d in ('out','ctl'):
+        for d in ('out','ctl','clip'):
             f=os.path.join(HERE,d,n+'.flac')
             if os.path.exists(f): break
         raw=subprocess.run(['flac','-d','-s','-c',f],capture_output=True,check=True).stdout; w=wave.open(io.BytesIO(raw)); W[n]=(w.getframerate(),w.getsampwidth(),w.getnchannels(),w.readframes(w.getnframes()))
@@ -43,6 +43,6 @@ def main():
         if not first: time.sleep(8)
         first=False; I=[{'type':'text','text':q['ask']}]
         for k,c in q['clips'].items(): I+=[{'type':'text','text':f'[{k}]'},{'type':'audio','data':cut(c),'mime_type':'audio/wav'}]
-        try: m,t,why=ask([m for m in J['models'] if BUSY.get(m,0)<2],I,q.get('shape')); json.dump({'model':m,'clips':q['clips'],'said':t,'why':why},open(f,'w'),ensure_ascii=False,indent=1); print(q['name'],m,len(t),flush=True)
+        try: m,t,why=ask([m for m in q.get('models',J['models']) if BUSY.get(m,0)<2],I,q.get('shape')); json.dump({'model':m,'clips':q['clips'],'said':t,'why':why},open(f,'w'),ensure_ascii=False,indent=1); print(q['name'],m,len(t),flush=True)
         except Exception as e: print(q['name'],'ERR',str(e)[:900],flush=True); open(os.path.join(OUT,'err_'+q['name']+'.txt'),'w').write(str(e)[:3000])
 main()
