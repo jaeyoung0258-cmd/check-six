@@ -4,6 +4,10 @@
   {
    "name": "library_ko_male",
    "query": "language_code=ko-KR&gender=male&page_size=200"
+  },
+  {
+   "name": "library_us_male",
+   "query": "language_code=en-US&gender=male&page_size=400"
   }
  ],
  "voices": {
@@ -83,6 +87,321 @@
     {
      "text": "됐다.",
      "how": "quiet, letting it go"
+    }
+   ]
+  },
+  {
+   "name": "teacher_b",
+   "voice": "ko-kr-training-2",
+   "times": 3,
+   "lines": [
+    {
+     "text": "앞만 보지 마라.",
+     "how": "flat and quiet, close to the ear, a habit repeated for thirty years"
+    },
+    {
+     "text": "뒤를 봐라.",
+     "how": "same calm voice, slightly firmer, falling at the end"
+    },
+    {
+     "text": "왼쪽.",
+     "how": "a quick calm call over the radio"
+    },
+    {
+     "text": "지금.",
+     "how": "short and exact, right on the beat"
+    },
+    {
+     "text": "늦다.",
+     "how": "dry, unimpressed"
+    },
+    {
+     "text": "그렇지.",
+     "how": "low, a small nod of approval"
+    },
+    {
+     "text": "너냐.",
+     "how": "recognising someone he knows, unhurried"
+    },
+    {
+     "text": "따라오지 마라.",
+     "how": "low warning, a little tired"
+    },
+    {
+     "text": "당겨라. 땅이다.",
+     "how": "suddenly urgent, still controlled"
+    },
+    {
+     "text": "됐다.",
+     "how": "quiet, letting it go"
+    }
+   ]
+  },
+  {
+   "name": "teacher_c",
+   "voice": "ko-kr-concierge-3",
+   "times": 3,
+   "lines": [
+    {
+     "text": "앞만 보지 마라.",
+     "how": "flat and quiet, close to the ear, a habit repeated for thirty years"
+    },
+    {
+     "text": "뒤를 봐라.",
+     "how": "same calm voice, slightly firmer, falling at the end"
+    },
+    {
+     "text": "왼쪽.",
+     "how": "a quick calm call over the radio"
+    },
+    {
+     "text": "지금.",
+     "how": "short and exact, right on the beat"
+    },
+    {
+     "text": "늦다.",
+     "how": "dry, unimpressed"
+    },
+    {
+     "text": "그렇지.",
+     "how": "low, a small nod of approval"
+    },
+    {
+     "text": "너냐.",
+     "how": "recognising someone he knows, unhurried"
+    },
+    {
+     "text": "따라오지 마라.",
+     "how": "low warning, a little tired"
+    },
+    {
+     "text": "당겨라. 땅이다.",
+     "how": "suddenly urgent, still controlled"
+    },
+    {
+     "text": "됐다.",
+     "how": "quiet, letting it go"
+    }
+   ]
+  },
+  {
+   "name": "teacher_d",
+   "voice": "ko-kr-storyteller-1",
+   "times": 3,
+   "lines": [
+    {
+     "text": "앞만 보지 마라.",
+     "how": "flat and quiet, close to the ear, a habit repeated for thirty years"
+    },
+    {
+     "text": "뒤를 봐라.",
+     "how": "same calm voice, slightly firmer, falling at the end"
+    },
+    {
+     "text": "왼쪽.",
+     "how": "a quick calm call over the radio"
+    },
+    {
+     "text": "지금.",
+     "how": "short and exact, right on the beat"
+    },
+    {
+     "text": "늦다.",
+     "how": "dry, unimpressed"
+    },
+    {
+     "text": "그렇지.",
+     "how": "low, a small nod of approval"
+    },
+    {
+     "text": "너냐.",
+     "how": "recognising someone he knows, unhurried"
+    },
+    {
+     "text": "따라오지 마라.",
+     "how": "low warning, a little tired"
+    },
+    {
+     "text": "당겨라. 땅이다.",
+     "how": "suddenly urgent, still controlled"
+    },
+    {
+     "text": "됐다.",
+     "how": "quiet, letting it go"
+    }
+   ]
+  },
+  {
+   "name": "bro_a",
+   "speakers": {
+    "동생": "ko-kr-commercial-8",
+    "형": "ko-kr-assistant-10"
+   },
+   "times": 4,
+   "lines": [
+    {
+     "who": "동생",
+     "text": "형, 저기.",
+     "how": "whispering through an oxygen mask, playful"
+    },
+    {
+     "who": "형",
+     "text": "봤다.",
+     "how": "short, bored"
+    },
+    {
+     "who": "동생",
+     "text": "여기도 있는데.",
+     "how": "teasing, a small smile",
+     "end": 1
+    },
+    {
+     "who": "동생",
+     "text": "형, 나 죽었어.",
+     "how": "laughing at himself, out of breath"
+    },
+    {
+     "who": "형",
+     "text": "야, 그럼 나 혼자야?",
+     "how": "annoyed, half laughing",
+     "end": 1
+    },
+    {
+     "who": "형",
+     "text": "졌다. 내려가자.",
+     "how": "giving up with a sigh",
+     "end": 1
+    }
+   ]
+  },
+  {
+   "name": "tutor_a",
+   "voice": "ko-kr-techagent-11",
+   "times": 3,
+   "lines": [
+    {
+     "text": "시작할까요.",
+     "how": "polite and relaxed, professional"
+    },
+    {
+     "text": "길게 쏘지 마세요.",
+     "how": "calm advice during a fight, slightly strained by G"
+    },
+    {
+     "text": "뒤에 있습니다.",
+     "how": "matter-of-fact, a little amused"
+    },
+    {
+     "text": "어이쿠.",
+     "how": "surprised, under his breath"
+    },
+    {
+     "text": "네, 됐습니다. 내려가서 얘기하시죠.",
+     "how": "satisfied, easy, end of the lesson"
+    }
+   ]
+  },
+  {
+   "name": "two_a",
+   "voice": "ko-kr-csagent-11",
+   "times": 3,
+   "lines": [
+    {
+     "text": "Missile, nine o'clock!",
+     "how": "urgent radio warning, tense, not screaming"
+    },
+    {
+     "text": "Missile, three o'clock!",
+     "how": "urgent radio warning, tense, not screaming"
+    },
+    {
+     "text": "Break left! Break left!",
+     "how": "urgent, straining under G"
+    },
+    {
+     "text": "Break right! Break right!",
+     "how": "urgent, straining under G"
+    },
+    {
+     "text": "Flares! Flares!",
+     "how": "urgent, short of breath"
+    },
+    {
+     "text": "You're clear.",
+     "how": "relieved, still breathing hard"
+    },
+    {
+     "text": "He's turning back.",
+     "how": "calm, a little surprised"
+    },
+    {
+     "text": "Contact, nose, ten miles.",
+     "how": "brisk and calm"
+    },
+    {
+     "text": "Knock it off, knock it off.",
+     "how": "flat, the exercise is over"
+    },
+    {
+     "text": "Bingo fuel. Heading home.",
+     "how": "tired, routine"
+    }
+   ]
+  },
+  {
+   "name": "mix_a",
+   "speakers": {
+    "관제": "ko-kr-advisor-8",
+    "막내": "ko-kr-concierge-6"
+   },
+   "times": 3,
+   "lines": [
+    {
+     "who": "관제",
+     "text": "Scramble, scramble, scramble.",
+     "how": "fast and firm over a loudspeaker",
+     "end": 1
+    },
+    {
+     "who": "막내",
+     "text": "Splash one! Did you see that?",
+     "how": "excited, trying to stay professional",
+     "end": 1
+    },
+    {
+     "who": "관제",
+     "text": "Do not fire. I say again, do not fire.",
+     "how": "calm, slow and very clear",
+     "end": 1
+    },
+    {
+     "who": "막내",
+     "text": "Two's low on gas.",
+     "how": "a little embarrassed, quiet",
+     "end": 1
+    }
+   ]
+  },
+  {
+   "name": "lead_1",
+   "voice": "lead_1",
+   "times": 3,
+   "lines": [
+    {
+     "text": "Going down for the trucks. You two stay high.",
+     "how": "easy, unhurried"
+    },
+    {
+     "text": "Good job. Form up on me.",
+     "how": "warm, brief"
+    },
+    {
+     "text": "Trucks on the road. Your turn.",
+     "how": "casual"
+    },
+    {
+     "text": "Two, I've lost you. Where are you?",
+     "how": "worried but controlled"
     }
    ]
   }

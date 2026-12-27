@@ -42,7 +42,7 @@ def main():
         if not first: time.sleep(GAP)
         first=False; two='speakers' in j; L=[l for _ in range(j.get('times',1)) for l in j['lines']]
         if two: C=[{'type':'text','text':l['text']+(' <long pause>' if l.get('end') else ''),'annotations':[{'type':'speech_metadata','speaker':l['who'],**({'style':l['how']} if l.get('how') else {})}]} for l in L]; S={'speakers':[{'speaker':a,'voice':V.get(b,b)} for a,b in j['speakers'].items()]}
-        else: C=[{'type':'text','text':l['text']+' <long pause>','annotations':[{'type':'speech_metadata','style':l['how']}]} for l in L]; S=[{'voice':V.get(j['voice'],j['voice'])}]
+        else: C=[{'type':'text','text':('<short pause> ' if n==0 else '')+l['text']+' <long pause>','annotations':[{'type':'speech_metadata','style':l['how']}]} for n,l in enumerate(L)]; S=[{'voice':V.get(j['voice'],j['voice'])}]
         body={'model':P['model'],'input':[{'type':'user_input','content':C}],'response_format':{'type':'audio'},'generation_config':{'speech_config':S}}
         try:
             a=sound(ask('/interactions',body))
