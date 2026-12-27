@@ -38,14 +38,14 @@ function makeWorld(tex, few, clouds) {
   const uni = airU, dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.ShaderMaterial({
     uniforms: { ...airU, uNoise: { value: noise } }, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth,
     vertexShader: `varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position*100.,1.); gl_Position=p.xyww; }`,
-    fragmentShader: `varying vec3 vD; uniform sampler2D uNoise; uniform vec3 uSunC; uniform float uTime; ${SKY_GLSL} ${NIGHT_SKY}
+    fragmentShader: `varying vec3 vD; uniform sampler2D uNoise; uniform float uTime; ${SKY_GLSL} ${NIGHT_SKY}
       void main(){ vec3 d=normalize(vD); vec3 h=hazeColor(d),c=d.y<0.?h:mix(h,skyColor(d),smoothstep(0.,.03,d.y)); float s=dot(d,uSun); if(uNight>.5&&d.y>-.005) c+=stars(d);
         float up=9400.-cameraPosition.y; if(d.y>.012&&up>300.){          // 高い所の巻雲
           float R=6371000.,b=R*d.y,t=-b+sqrt(b*b+2.*R*up); vec2 p=(cameraPosition.xz+d.xz*t)+uTime*14.; vec2 q=vec2(dot(p,vec2(.86,.51)),dot(p,vec2(-.51,.86)));
           float lo=clamp(log2(t/16000.),0.,5.); vec4 a=textureLod(uNoise,q/vec2(74000.,31000.),lo); vec2 w=(a.rg-.5)*.16+(a.a-.5)*.22; float f=textureLod(uNoise,q/vec2(33000.,6100.)+w,lo).a*.62+textureLod(uNoise,q/vec2(12500.,1900.)+w*1.9,lo+.6).a*.38;
-          float k=smoothstep(.50,.86,f+(a.a-.5)*.55)*smoothstep(.012,.12,d.y)*smoothstep(300.,2500.,up); vec3 L=(uSunC*(.050+.42*miePhase(s)*.35)+uSkyE*.20); c=mix(c,L*airLoss(cameraPosition,cameraPosition+d*min(t,60000.))+c*.45,k*.42); }
-        if(uNight>.5) c=moonOn(c,d,s); else c+=uSunE*(smoothstep(.999955,.999972,s)*60.+pow(max(s,0.),9000.)*1.2)*smoothstep(-.01,.02,d.y);
-        gl_FragColor=vec4(c,1.); }` })); dome.frustumCulled = false; dome.renderOrder = 10; group.add(dome);
+          float k=smoothstep(.50,.86,f+(a.a-.5)*.55)*smoothstep(.012,.12,d.y)*smoothstep(300.,2500.,up); vec3 L=(uTopSun*(.050+.42*miePhase(s)*.35)+uTopSky*.20); c=mix(c,L*airLoss(cameraPosition,cameraPosition+d*min(t,60000.))+c*.45,k*.42); }
+        if(uNight>.5) c=moonOn(c,d,s); else c+=uTopE*(smoothstep(.999955,.999972,s)*60.+pow(max(s,0.),9000.)*1.2)*smoothstep(-.01,.02,d.y);
+        vec4 x=wxTo(cameraPosition+d*70000.); gl_FragColor=vec4(c*x.a+x.rgb,1.); }` })); dome.frustumCulled = false; dome.renderOrder = 10; group.add(dome);
 
   const M = few ? 64 : 96, cell0 = few ? 48 : 32, levels = 7, half = M / 2;
   const grid = hole => {                      // 外側ほど粗い格子の輪
@@ -68,15 +68,18 @@ function makeWorld(tex, few, clouds) {
       vec2 d=w-uEye.xz; vW=vec3(w.x,h,w.y); vec3 V=vW-cameraPosition; vT=airLoss(cameraPosition,vW); vH=hazeColor(normalize(V))*(1.-vT); gl_Position=projectionMatrix*viewMatrix*vec4(w.x,h-dot(d,d)/12742000.,w.y,1.); }`;
   const fs = `uniform sampler2D uRelief,uFar,uNear,uNoise,uShade; uniform float uTime; uniform vec3 uShot; varying vec3 vW,vT,vH; ${SKY_GLSL} ${LOW_HEAD}
     const float MAP=${MAP}.;
+#ifndef LOW
+    uniform float uOld;
+#endif
     vec2 gx,gy; float relief(vec2 q){ float h=textureGrad(uRelief,(q+MAP)/(2.*MAP),gx/(2.*MAP),gy/(2.*MAP)).r; return h>.004?${HMAX}.*pow(h,1.5):0.; }
-${LOW_LAND.head} ${NIGHT_LAND}
+${LAND_GLSL} ${LOW_LAND.head} ${NIGHT_LAND}
     void main(){
       vec2 p=vW.xz; gx=dFdx(p); gy=dFdy(p); vec2 gh=vec2(dFdx(vW.y),dFdy(vW.y)); vec2 uv=(p+MAP)/(2.*MAP), nv=(p+${NEAR}.)/${2 * NEAR}.; vec3 V=vW-cameraPosition; float D=length(V); V/=D;
       vec2 e=abs(nv*2.-1.); float nk=1.-smoothstep(.93,.995,max(e.x,e.y));
       vec3 alb=mix(texture2D(uFar,uv).rgb,texture2D(uNear,nv).rgb,nk);
       float sd=(texture2D(uRelief,uv).g*255.-128.)*4.;
       vec4 n1=texture2D(uNoise,p/2300.), n2=texture2D(uNoise,p/610.+.37), n3=texture2D(uNoise,p/143.+.71), n4=texture2D(uNoise,vec2(p.y,-p.x)/39.+.13);
-      float shade=mix(.10,1.,texture2D(uShade,(p+uSun.xz/uSun.y*(1240.-vW.y))/${FIELD}.).r);
+      float shade=mix(.10,1.,texture2D(uShade,(p+uSun.xz/uSun.y*(1240.-vW.y))/${FIELD}.).r)*wxShade(vW),wet=wxWet(p);
 #ifdef LOW
       if(uMarks>0.) shade*=castAt(vW);
 #endif
@@ -91,10 +94,12 @@ ${LOW_LAND.head} ${NIGHT_LAND}
 #endif
         float k1=exp(-D/5200.), k2=exp(-D/1700.), green=smoothstep(.0,.05,alb.g-max(alb.r,alb.b)*.98);
         vec3 L=alb*max(.22,1.+(n2.b-.42)*.62*k1*mix(.35,1.,green)+(n3.b-.42)*1.05*k2*mix(.40,1.,green)*kz+(n4.b-.42)*.95*k3*mix(.25,1.,green)*kz+(n1.a-.5)*.25+(n4.a-.5)*.5*k3*(1.-green)*kz);
+        vec3 use=landUse(L); float raw=dot(L,vec3(.3,.6,.1)); L=landTone(L,use);
         vec2 s=vec2(75.,0.); vec3 N=normalize(vec3(relief(p-s.xy)-relief(p+s.xy),150.,relief(p-s.yx)-relief(p+s.yx))),N2=N;
 #ifdef LOW
-        if(kd>.01) nearLand(p,D,sd,n1,n2,n3,N,LOW>1?relief(p):vW.y,gh,kd,L,N2,ao,gl,road);
+        if(kd>.01) nearLand(p,use,raw,D,sd,n1,n2,n3,N,LOW>1?relief(p):vW.y,gh,kd,L,N2,ao,gl,road);
 #endif
+        if(uWs.x>0.) L=mix(L,vec3(.60,.63,.68),uWs.x*smoothstep(.30,.62,n2.a*.45+n1.a*.35+n3.a*.20+.10*uWs.x+vW.y*.0006)*(1.-road*.55)*.92);
         L=pow(mix(vec3(dot(L,vec3(.3,.6,.1))),L,.88),vec3(1.18))*vec3(1.06,1.,.84)*.92; float rel=clamp(max(dot(N2,uSun),0.)/max(dot(N,uShot),.16)*uShot.y/uSun.y,0.,3.2);
         c=L*.3183*(sunH*mix(1.,rel,.92)+uSkyE*(.55+.45*N.y))*ao; if(uNight>.5) c+=cityLights(p,alb,D,sd,N.y);
         for(int i=0;i<2;i++) if(uLamp[i].w>0.){ vec3 l=uLamp[i].xyz-vW; float q=dot(l,l); c+=L*.3183*uLampC[i]*max(dot(N2,l)/sqrt(q),0.)/(q+uLamp[i].w); }
@@ -103,9 +108,10 @@ ${LOW_LAND.head} ${NIGHT_LAND}
 #endif
         }
       if(land<1.){                                       // 海:水の色 + 空の映り込み + 太陽のきらめき
+        if(uOld>.5&&sd<-30.){ vec3 m4=mix(texture2D(uFar,uv,3.).rgb,texture2D(uNear,nv,4.4).rgb,nk),m6=mix(texture2D(uFar,uv,4.8).rgb,texture2D(uNear,nv,6.3).rgb,nk); alb=min(m4,mix(m4,m6,smoothstep(-60.,-260.,sd))); }      // 衛星画像に写り込んだ養殖いかだの筋を、1950年代では均しておく
         float t=uTime; vec2 w1=textureGrad(uNoise,p/1500.+vec2(t*.0040,t*.0016),gx/1500.,gy/1500.).rg*2.-1., w2=textureGrad(uNoise,p/390.+vec2(-t*.007,t*.011),gx/390.,gy/390.).rg*2.-1., w3=textureGrad(uNoise,p/97.+vec2(t*.03,-t*.021),gx/97.,gy/97.).rg*2.-1., w4=textureGrad(uNoise,p.yx/27.+vec2(-t*.07,t*.05),gx.yx/27.,gy.yx/27.).rg*2.-1.;
         float a1=exp(-D/30000.),a2=exp(-D/8000.),a3=exp(-D/2300.),a4=exp(-D/700.); vec2 w=w1*.045*a1+w2*.060*a2+w3*.080*a3+w4*.070*a4;${LOW_SEA.wave}
-        float v2=.0030+.0035*(1.-a2)+.0055*(1.-a3)+.0050*(1.-a4)+.010*(1.-a1)+.006*n2.a*n1.a;       // 見えない細かな波の傾き
+        float v2=.0030+.0035*(1.-a2)+.0055*(1.-a3)+.0050*(1.-a4)+.010*(1.-a1)+.006*n2.a*n1.a+.022*wet;       // 見えない細かな波の傾き。雨に打たれると、ざらついて映り込みが鈍る
         vec3 N=normalize(vec3(w.x,1.,w.y)); float cv=max(dot(N,-V),.03),F=.02+.98*pow(1.-cv,5.); F=min(F,mix(.92,.46,smoothstep(600.,14000.,D)));
         vec3 R=reflect(V,N); R.y=abs(R.y)+.03+v2*1.6; R=normalize(R); vec3 body=mix(vec3(dot(alb,vec3(.2,.5,.3))),alb,.66); body=pow(body,vec3(1.20))*vec3(.24,.46,.56)*(.84+.32*n1.a)+vec3(.0008,.0050,.0095);${LOW_SEA.body}
         vec3 S=body*.3183*(sunH*1.02+uSkyE)*(1.-F)+skyAlt(R,60.)*F*mix(.74,1.,shade);
@@ -118,7 +124,7 @@ ${LOW_LAND.head} ${NIGHT_LAND}
 #endif
           );${LOW_SEA.foam}
         c=mix(S,c,land); }
-      gl_FragColor=vec4(c*vT+vH,1.);
+      if(uFl.w>0.) c+=mix(alb,vec3(.5),.4)*uFl.w*vec3(.55,.62,.80)*.35; vec4 x=wxTo(vW); gl_FragColor=vec4((c*vT+vH)*x.a+x.rgb,1.);
     }`;
   for (let l = 0; l < levels; l++) {
     const m = new THREE.ShaderMaterial({ uniforms: { ...shared, uGrid: { value: new THREE.Vector3(0, 0, cell0 * 2 ** l) } }, vertexShader: vs, fragmentShader: fs, defines: {} });
@@ -131,7 +137,7 @@ ${LOW_LAND.head} ${NIGHT_LAND}
     settle(n) { if (n) { low.bake(n); wash.ready(); } for (const o of swatch.splice(0)) o.removeFromParent(); rings.forEach((r, l) => { if (l > 1) return; r.fine?.dispose(); r.fine = null; if (n) { r.fine = r.plain.clone(); r.fine.uniforms = r.plain.uniforms; r.fine.defines = { LOW: n }; swatch.push(new THREE.Mesh(ringG, r.fine)); } r.material = r.fine || r.plain; }); town?.dispose(); town = n ? makeTown(shared, n) : null; if (town) group.add(town.group); coast?.dispose(); coast = n ? makeCoast(shared, n) : null; if (coast) { group.add(coast.group); setTimeout(() => coast?.ask(), 1500); } for (const o of swatch) { o.visible = false; group.add(o); }
       if (n && mode !== 'load' && post?.targets.main) { const t = renderer.getRenderTarget(); for (const [o, to] of [[group, post.targets.main], [fxScene, post.targets.b]]) { renderer.setRenderTarget(to); renderer.compile(o, camera, o === group ? scene : null); } renderer.setRenderTarget(t); } }, get town() { return town; }, get coast() { return coast; },
     update(cam, dt) {
-      uni.uTime.value += dt; shared.uEye.value.copy(cam.position); const agl = low.look(cam.position); for (const r of rings) if (r.fine) r.material = low.u.uLow.value > 0 ? r.fine : r.plain; if (town) { if (mode === 'menu') low.prep(); wash.update(dt); coast.update(dt, agl); } town?.update(cam.position);
+      WX.step(dt); uni.uTime.value += dt; shared.uEye.value.copy(cam.position); const agl = low.look(cam.position); for (const r of rings) if (r.fine) r.material = low.u.uLow.value > 0 ? r.fine : r.plain; if (town) { if (mode === 'menu') low.prep(); wash.update(dt); coast.update(dt, agl); } town?.update(cam.position);
       for (const r of rings) { const g = r.plain.uniforms.uGrid.value, s = g.z * 2; g.x = Math.round(cam.position.x / s) * s; g.y = Math.round(cam.position.z / s) * s; }
     }
   };
@@ -145,8 +151,8 @@ function makeEnvironment(renderer) {
     fragmentShader: `varying vec3 vD; uniform vec3 uSunC; ${SKY_GLSL}
       float h3(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); } float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); float r=0.; for(int k=0;k<8;k++){ vec3 o=vec3(k&1,(k>>1)&1,k>>2); vec3 w=mix(1.-f,f,o); r+=h3(i+o)*w.x*w.y*w.z; } return r; }
       void main(){ vec3 d=normalize(vD),c; float cl=vn(d*4.+3.)*.6+vn(d*9.)*.3+vn(d*19.)*.1; vec3 white=uSunC*.18+uSkyE*.2;
-        if(d.y>0.){ c=skyAlt(d,2500.); c=mix(c,white*(.75+.5*max(dot(d,uSun),0.)),smoothstep(.52,.66,cl)*smoothstep(.42,.06,d.y)*.9); }
-        else { vec3 g=mix(vec3(.020,.050,.062),vec3(.060,.075,.040),smoothstep(.46,.56,vn(d*5.+9.)))*.3183*(uSunE*uSun.y+uSkyE); c=mix(g,hazeColor(d),exp(d.y*7.)*.9); c=mix(c,white*.9,smoothstep(.60,.70,cl)*.8*smoothstep(0.,-.12,d.y)); vec3 r=vec3(d.x,-d.y,d.z); c+=uSunE*.10*pow(max(dot(r,uSun),0.),60.); }
+        if(d.y>0.){ c=skyAlt(d,uWx.x>.5?uWx.y*.5:2500.); c=mix(c,white*(.75+.5*max(dot(d,uSun),0.)),smoothstep(.52,.66,cl)*smoothstep(.42,.06,d.y)*.9*(1.-uWx.x)); }
+        else { vec3 g=mix(vec3(.020,.050,.062),vec3(.060,.075,.040),smoothstep(.46,.56,vn(d*5.+9.)))*.3183*(uSunE*uSun.y+uSkyE); c=mix(g,hazeColor(d),exp(d.y*7.)*.9); c=mix(c,white*.9,smoothstep(.60,.70,cl)*.8*smoothstep(0.,-.12,d.y)*(1.-uWx.x)); vec3 r=vec3(d.x,-d.y,d.z); c+=uSunE*.10*pow(max(dot(r,uSun),0.),60.); }
         gl_FragColor=vec4(min(c,vec3(12.)),1.); }`
   });
   const ball = new THREE.SphereGeometry(10, 32, 24); s.add(new THREE.Mesh(ball, m)); const g = new THREE.PMREMGenerator(renderer), t = g.fromScene(s, .008); g.dispose(); m.dispose(); ball.dispose(); envRT?.dispose(); envRT = t; return t.texture;

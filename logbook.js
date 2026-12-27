@@ -1,0 +1,110 @@
+'use strict';
+/* ==================================================================
+   비행 일지 の流れ。開くと、鉛筆で日付が書かれ、紙が空になり、そのまま飛んでいる。終わると日誌がひとりでに書かれる
+   もう一度開くと、読みかけの頁が開いている。選ぶ画面は無く、設定は表紙の内側(cover)に置く
+   LOGBOOK.open()      始め。3D を読むより先に呼ばれる(index.html)
+   LOGBOOK.calm        日付を書いて空が見えるまでは、3D の重い用意を待たせる約束(game.js の boot が待つ)
+   LOGBOOK.ready()     3D の用意ができた(boot の終わり)
+   LOGBOOK.fallen()    落とされた。最後の行を消させる     LOGBOOK.done()  1장が終わった。日誌を書く
+   覚えておく物(dogfight-log): at 開いている頁  pages[長] = { L 文の鍵と値, n [낼 술, 받을 술, 구멍], photo 写真, smear 消した跡 }  seen もう見た場面(cuts.js)と文
+   ================================================================== */
+const LOGBOOK = (() => {
+const { el, esc, later } = LEAF, KEY = 'dogfight-log', DATE = { 1: 'pen_date1', 2: 'pen_date2' }, REAL = { 1: 'leaf_real1' }, IDLE = { 1: ['pen_day1'] };      // IDLE: 出撃の無い日の行。その장と次の장の間に入る
+const S = { no: 1, state: '', ready: false, want: 0, smear: null, from: '', t: { open: performance.now(), sky: 0, live: 0 }, sure: 0 };
+let B = { v: 2, at: 1, pages: {}, seen: {} }; try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.v === 2 && d.pages && typeof d.pages === 'object') B = { ...B, ...d }; } catch {}
+const save = () => { for (const slim of [0, 1]) try { localStorage.setItem(KEY, JSON.stringify(slim ? { ...B, pages: Object.fromEntries(Object.entries(B.pages).map(([k, p]) => [k, { ...p, photo: '', smear: '' }])) } : B)); return; } catch {} };      // 置き場所が足りない時は、写真と跡を諦めて文だけ残す
+let free, sky; const calm = new Promise(r => { free = r; }), wait = ms => new Promise(r => later(ms, r, true)), q = s => LEAF.root.querySelector(s), ico = '<i class="ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500c2 1.600 3.400 3.400 4.600 5.800C12 12 16 6.400 21 3"/></svg></i>';
+
+/* ---------- 開く ---------- */
+function open() {
+  LEAF.type(); sky = el('div', '', `<img alt="" fetchpriority="high" src="${at('sky.webp')}"><i></i><i></i>`); sky.id = 'sky'; document.body.append(sky); if (B.pages[B.at]) { free(); return show(B.at); } dawn(1);
+}
+/* 日付を書き、紙を空に変える */
+async function dawn(no) {
+  S.no = no; S.state = 'dawn'; const c = el('canvas'), d = el('p', 'pen'), im = new Image(), W_ = PAGE.w, H_ = PAGE.h, k = Math.min(2, devicePixelRatio || 1); c.id = 'dawn'; d.id = 'date'; c.width = W_ * k; c.height = H_ * k; const g = c.getContext('2d'), P = el('canvas'); P.width = c.width; P.height = c.height; const p = P.getContext('2d');
+  const paper = () => { p.fillStyle = '#d3d8c4'; p.fillRect(0, 0, P.width, P.height); if (im.width) { const s = Math.max(P.width / im.width, P.height / im.height); p.drawImage(im, (P.width - im.width * s) / 2, (P.height - im.height * s) / 2, im.width * s, im.height * s); } g.drawImage(P, 0, 0); }; paper(); document.body.append(c, d); im.onload = () => { if (S.state === 'dawn') paper(); }; im.src = at('paper.webp');
+  await LEAF.type(); await new Promise(r => LEAF.write(d, $t(DATE[no]), { ms: 88, wait: 90, done: r, keep: true })); const pic = sky.firstChild; await Promise.all([Promise.race([pic.decode ? pic.decode().catch(() => {}) : null, wait(2600)]), wait(340)]);
+  S.state = 'sky'; sky.classList.add('on'); d.classList.add('sky'); later(1000, () => d.classList.add('off'), true); later(1900, () => d.remove(), true); await melt(g, P, W_, H_); c.remove(); free(); fly(no);
+}
+/* 紙が、雲の形に抜けていって空になる。紙と空の境は、しばらく白い雲に見える */
+function melt(g, P, w, h) {
+  if (LEAF.quiet.matches) { S.t.sky = performance.now(); return Promise.resolve(); }
+  const n = 176, m = Math.max(40, Math.round(n * h / w)), N = noise(n, m), M = el('canvas'), T = el('canvas'); M.width = n; M.height = m; T.width = P.width; T.height = P.height; const mg = M.getContext('2d'), t = T.getContext('2d'), D = mg.createImageData(n, m), LONG = 1.0, t0 = LEAF.clock;
+  const layer = (edge, u) => { for (let i = 0; i < N.length; i++) { const j = i * 4; D.data[j] = D.data[j + 1] = D.data[j + 2] = 255; D.data[j + 3] = 255 * LEAF.soft((N[i] + edge - u * (1 + edge)) / edge); } mg.putImageData(D, 0, 0); };
+  return new Promise(ok => { const frame = () => { const u = LEAF.lim((LEAF.clock - t0) / LONG, 0, 1), W_ = P.width, H_ = P.height; if (u > .5 && !S.t.sky) S.t.sky = performance.now(); g.globalCompositeOperation = 'copy'; layer(.42, Math.max(0, u * 1.06 - .06)); g.drawImage(M, 0, 0, W_, H_); g.globalCompositeOperation = 'source-over'; layer(.16, Math.min(1, u * 1.35)); t.globalCompositeOperation = 'copy'; t.drawImage(M, 0, 0, W_, H_); t.globalCompositeOperation = 'source-in'; t.drawImage(P, 0, 0); g.drawImage(T, 0, 0); if (u < 1) later(16, frame, true); else ok(); }; frame(); });
+}
+function noise(n, m) {
+  const O = new Float32Array(n * m); let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (const [c, a] of [[3, 1], [7, .55], [15, .3], [34, .16]]) { const w = c + 2, G = Float32Array.from({ length: w * w }, r); for (let y = 0; y < m; y++) for (let x = 0; x < n; x++) { const u = x / n * c, v = y / n * c, i = u | 0, j = v | 0, p = LEAF.soft(u - i), q_ = LEAF.soft(v - j), b = j * w + i; O[y * n + x] += a * ((G[b] * (1 - p) + G[b + 1] * p) * (1 - q_) + (G[b + w] * (1 - p) + G[b + w + 1] * p) * q_); } }
+  let lo = 9, hi = 0; for (const v of O) { lo = Math.min(lo, v); hi = Math.max(hi, v); } for (let i = 0; i < O.length; i++) O[i] = (O[i] - lo) / (hi - lo); return O;
+}
+/* その장を飛ぶ。3D がまだなら、空の絵のまま待つ */
+function fly(no) {
+  S.no = no; S.smear = null; S.want = no; S.state = 'sky'; if (!S.ready) return sky.classList.add('on'); S.want = 0; SCENE.start(no); let n = 0; const go = () => { if (++n < 4) return requestAnimationFrame(go); sky.classList.remove('on'); LEAF.away(); S.state = 'fly'; S.t.live = S.t.live || performance.now(); }; go();
+}
+function ready() { S.ready = true; if (S.want) fly(S.want); }
+
+/* ---------- 頁 ---------- */
+/* 右上の表は刷った欄ではなく、自分で鉛筆の線を引いた物。술は1되に1本、구멍は数 */
+const RULE = '<svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M2 25.500C22 23.600 48 26.600 71 24.400S92 24.800 99 25.800M33.500 3C32.400 18 34.400 37 33 58M69.600 2.400C70.800 20 68.800 40 70.200 57"/></svg>', mark_ = (v, i) => v === '' ? '' : i < 2 ? '|'.repeat(v) : String(v);
+const head = (no, n, date = $t(DATE[no])) => `<div class="fh"><div><b>${$t('leaf_log')}</b><span class="pen" id="dt">${date}</span></div><div class="tl pen">${RULE}${[1, 2, 3].map(i => `<b>${$t('pen_n' + i)}</b>`).join('')}${n.map((v, i) => `<span id="n${i}">${mark_(v, i)}</span>`).join('')}</div></div>`;
+const photo = src => `<figure class="ph">${src ? `<img src="${src}" alt="${esc($t('leaf_photo'))}">` : `<img src="${at('sky.webp')}" alt="">`}</figure>`, smear = s => s ? `<img class="sm" src="${s}" alt="" style="left:calc(var(--u)*-7);top:calc(var(--u)*-3);width:calc(100% + var(--u)*14);height:calc(100% + var(--u)*8)">` : '', tab = () => `<button class="tb" type="button" id="tb" aria-label="${esc($t('leaf_in'))}"><span>${$t('leaf_in')}</span></button>`;
+const body = (no, P, L, tools) => `<div class="bd"><div class="l">${photo(P.photo)}<p class="rl"><b>${$t('leaf_real')}</b> ${$t(REAL[no])}</p></div><div class="r"><div class="ln pen" id="ln">${smear(P.smear)}${L.map(s => `<p>${esc(s)}</p>`).join('')}</div>${tools ? margin(no) : ''}${tools ? `<div class="tool" id="tool" style="padding-right:calc(var(--u)*13)"><button type="button" id="redo_"><i class="eb"></i><span>${$t('leaf_again')}</span></button></div>` : ''}</div></div>${tools ? `<button class="nx" id="nx" type="button" aria-label="${esc($t('leaf_next'))}"></button>` : ''}`;
+/* 余白。頼まれずにした事の文。まだ見ていない物は、うすい下線だけ */
+const margin = no => { const A = DIARY.ACTS[no] || {}, had = B.seen['a' + no] || []; return `<div class="mg pen">${Object.entries(A).map(([id, k]) => had.includes(id) ? `<span data-a="${id}">${esc($t(k))}</span>` : `<i style="width:${Math.min(96, [...$t(k)].length * 3.4)}%" aria-label="${esc($t('leaf_more'))}"></i>`).join('')}</div>`; };
+/* 書き終わった頁。fresh なら、いま書かれていく */
+function show(no, fresh, how = 'sheet') {
+  const P = B.pages[no], L = P.L.map(DIARY.text); S.no = no; S.state = 'page'; LEAF[how](tab() + head(no, fresh ? ['', '', ''] : P.n) + body(no, P, fresh ? ['', '', ''] : L, true), '', !fresh && how === 'sheet'); sky?.classList.remove('on');
+  const end = () => { q('#tool').classList.add('on'); q('#nx').classList.add('on'); }; q('#tb').onclick = () => cover('page'); q('#redo_').onclick = () => redo(no); q('#nx').onclick = () => next(no);
+  if (!fresh) return later(200, end); const E = [...LEAF.root.querySelectorAll('.fl:not(.off) .ln p')], line = i => i < 3 ? LEAF.write(E[i], L[i], { ms: 66, wait: i ? 260 : 60, done: () => line(i + 1) }) : tally(0); const tally = (j, k = 1) => { if (j > 2) return note(); const v = P.n[j], one = j === 2 || !v; later(one ? 260 : 190, () => { q('#n' + j).textContent = one ? mark_(v, j) : '|'.repeat(k); if (v || one && j === 2) LEAF.scrape(.10); one || k >= v ? tally(j + 1) : tally(j, k + 1); }); }; const M = S.fresh.map(a => q(`.fl:not(.off) .mg [data-a=${a}]`)).filter(Boolean), T_ = M.map(e => e.textContent); for (const e of M) e.textContent = ''; const note = (i = 0) => i < M.length ? LEAF.write(M[i], T_[i], { ms: 50, wait: 320, done: () => note(i + 1) }) : later(500, end); later(620, () => line(0));
+}
+/* 終わった頁をまるごと消して、もう一度飛ぶ */
+function redo(no) {
+  if (S.state !== 'page') return; S.state = 'wipe'; SCENE_wake(); q('#tool').classList.remove('on'); q('#nx').classList.remove('on'); const E = [...LEAF.root.querySelectorAll('.fl:not(.off) .ln p'), ...[0, 1, 2].map(i => q('#n' + i))]; E.forEach((e, i) => later(i * 170, () => { e.style.transition = 'opacity .28s'; e.style.opacity = .06; LEAF.scrape(.2, { f: 900, v: .17, beat: 12 }); })); later(E.length * 170 + 420, () => fly(no));
+}
+const SCENE_wake = () => { if (typeof wake === 'function') wake(); };
+/* 次の頁。出撃の無い日の行が先に書かれ、次の장の日付が続く。まだ作っていない所は、日付だけの頁。확인판 では、ここから맨몸판へ行ける */
+function next(no) {
+  if (S.state !== 'page') return; S.state = 'blank'; const D = IDLE[no] || [], raw = window.TRY ? `<div class="raw"><span>${$t('leaf_raw')}</span>${RAWS.map(n => `<button type="button" data-raw="${n}">${n}</button>`).join('')}</div>` : '';
+  LEAF.turn(tab() + `<div class="bd" style="flex-direction:column;gap:0;padding-top:0">${D.map(() => '<p class="dy pen"></p>').join('')}</div>`.replace('</div>', '') + head(no, ['', '', ''], '') + `<div class="ln pen" style="flex:1;margin-top:calc(var(--u)*3)"></div><p class="rl" style="margin-top:calc(var(--u)*2)">${$t('leaf_blank')}</p>${raw}</div><div class="tool on" style="margin-top:0"><button type="button" id="prev">${$t('leaf_back')}</button></div>`);
+  q('#tb').onclick = () => cover('blank'); q('#prev').onclick = () => { S.state = 'page'; show(no, false, 'turn'); }; for (const b of LEAF.root.querySelectorAll('.fl:not(.off) [data-raw]')) b.onclick = () => rawGo(+b.dataset.raw);
+  const E = [...LEAF.root.querySelectorAll('.fl:not(.off) .dy')], day = i => i < E.length ? LEAF.write(E[i], $t(D[i]), { ms: 60, wait: 200, done: () => day(i + 1) }) : later(500, () => LEAF.write(q('.fl:not(.off) #dt'), $t(DATE[no + 1]), { ms: 80 })); later(800, () => day(0));
+}
+/* 맨몸판(raw.js)。遊びだけを試す所 */
+const RAWS = [7, 9, 10, 12, 14]; function rawGo(n) { if (!S.ready) return; SCENE_wake(); S.state = 'raw'; sky?.classList.remove('on'); LEAF.away(); SCENE.raw(n); }
+
+/* ---------- 落とされた ---------- */
+/* r: その時の様子(diary.js の fallen)。消し終わったら back() */
+function fallen(r, back) {
+  S.state = 'fallen'; const L = DIARY.fallen(r).map(DIARY.text), P = { photo: r.photo, smear: S.smear ? S.smear.toDataURL() : '' }; LEAF.sheet(head(S.no, ['', '', '']) + body(S.no, P, [L[0], '', ''], false).replace('class="ln pen" id="ln"', 'class="ln pen" id="ln" style="z-index:1"')); const [, b, c] = LEAF.root.querySelectorAll('.ln p');
+  LEAF.write(b, L[1], { ms: 40, wait: 420, done: () => LEAF.write(c, L[2], { ms: 52, wait: 160, done: () => {
+    const e = el('div', 'er'); e.setAttribute('role', 'button'); e.setAttribute('aria-label', $t('leaf_a1')); q('#ln').append(e); c.textContent = ''; S.rub = LEAF.rub(e, L[2], 2, lo => { S.rub = null; S.smear = LEAF.keepSmear(lo, S.smear); LEAF.write(c, $t('pen_f8'), { ms: 64, wait: 40, done: () => later(520, () => { S.state = 'fly'; back(); LEAF.away(); }) }); });
+  } }) });
+}
+/* ---------- 終わった ---------- */
+function done(no, rec, pic) { const k = 'a' + no, had = B.seen[k] || []; S.fresh = rec.acts.filter(a => !had.includes(a)); B.seen[k] = [...had, ...S.fresh]; B.pages[no] = { ...DIARY.page(no, rec), photo: pic || '', smear: S.smear ? S.smear.toDataURL() : '', on: new Date().toISOString().slice(0, 10) }; B.at = no; save(); show(no, true); }
+
+/* ---------- 表紙の内側。設定 ---------- */
+const ROWS = () => [
+  ['leaf_s1', 'loud', [[true, 'leaf_on'], [false, 'leaf_off']]], ['leaf_s2', 'vm', [[10, 'leaf_on'], [0, 'leaf_off']]], ['leaf_s3', 'vt', [[10, 'leaf_on'], [0, 'leaf_off']]], ['leaf_s4', 'lang', LANGS.map(l => [l, '', $t('lang_' + l)])],
+  ['leaf_s5', 'num', [[false, 'leaf_hide'], [true, 'leaf_show']]], ['leaf_s6', 'flip', [[false, 'leaf_same'], [true, 'leaf_flip']]], ['leaf_s7', 'gfx', [['auto', 'leaf_g0'], ['0', 'leaf_g1'], ['1', 'leaf_g2'], ['3', 'leaf_g3']]]
+];
+const now_ = k => k === 'lang' ? LANG : k === 'vm' || k === 'vt' ? prefs[k] > 0 ? 10 : 0 : k === 'gfx' ? prefs.gfx === '2' ? '1' : prefs.gfx : prefs[k];
+/* from: 'page' 頁から  'blank' 次の頁から  'sky' 飛んでいる途中 */
+function cover(from) {
+  if (typeof prefs === 'undefined') return; S.back = S.state; S.state = 'cover'; S.from = from; S.sure = 0; const fly_ = from === 'sky';
+  const html = `<div class="fm"><div class="fh"><div><b>${$t('leaf_in')}</b></div></div><div class="opt_">${ROWS().map(([name, k, O]) => `<div><span>${$t(name)}</span><span role="group" aria-label="${esc($t(name))}">${O.map(([v, t, s], i) => `<button type="button" data-k="${k}" data-i="${i}" aria-pressed="${now_(k) === v}">${ico}${s || $t(t)}</button>`).join('')}</span></div>`).join('')}<div><button type="button" id="cvSrc"><u>${$t('leaf_src')}</u></button></div></div><div class="ac"><button type="button" class="go" id="cvBack">${$t(fly_ ? 'leaf_fly' : 'leaf_shut')}</button>${fly_ ? `<button type="button" id="cvRedo">${$t('leaf_redo')}</button>` : ''}<button type="button" id="cvWipe">${$t('leaf_wipe')}</button></div>${window.TRY ? `<div class="raw"><span>${$t('leaf_raw')}</span>${RAWS.map(n => `<button type="button" data-raw="${n}">${n}</button>`).join('')}</div>` : ''}</div>`;
+  if (fly_) LEAF.sheet(html, 'cv', true); else LEAF.turn(html, 'cv'); const R = ROWS();
+  for (const b of LEAF.root.querySelectorAll('.cv [data-k]')) b.onclick = () => { const { k, i } = b.dataset, v = R.find(r => r[1] === k)[2][i][0]; if (now_(k) === v) return; SCENE_wake(); set_(k, v); LEAF.scrape(.14, { v: .14 }); for (const x of b.parentElement.children) x.setAttribute('aria-pressed', x === b); };
+  q('#cvBack').onclick = shut; q('#cvSrc').onclick = () => openSources(); for (const b of LEAF.root.querySelectorAll('.cv [data-raw]')) b.onclick = () => { if (fly_) SCENE.quit(); rawGo(+b.dataset.raw); }; if (fly_) q('#cvRedo').onclick = () => { SCENE.quit(); fly(S.no); };
+  q('#cvWipe').onclick = e => { if (!S.sure) { S.sure = 1; e.currentTarget.textContent = $t('leaf_sure'); return; } try { localStorage.removeItem(KEY); } catch {} location.reload(); }; q('#cvBack').focus?.({ preventScroll: true });
+}
+function set_(k, v) { if (k === 'loud') { if (prefs.loud !== v) toggleSound(); } else if (k === 'vm' || k === 'vt') setVol(k, v); else if (k === 'lang') { prefs.lang = v; savePrefs(); later(260, () => location.reload(), true); } else { prefs[k] = v; savePrefs(); if (k === 'gfx') setGfx(); } SCENE.tune?.(); }
+function shut() { if (S.state !== 'cover') return; if (S.from === 'sky') { S.state = 'fly'; LEAF.away(); return SCENE.pause(false); } S.state = 'page'; if (S.from === 'blank') { show(S.no, false, 'turn'); return; } show(S.no, false, 'turn'); }
+
+/* ---------- 鍵盤 ---------- */
+addEventListener('keydown', e => {
+  if (!LEAF.S.on || e.ctrlKey || e.metaKey || e.altKey) return; const s = S.state; if (typeof $ === 'function' && !$('sources').hidden) return;
+  if (s === 'fallen' && /^(Backspace|Delete|Space|Enter)$/.test(e.code)) { e.preventDefault(); S.rub?.auto(); } else if (s === 'cover' && e.code === 'Escape') { e.preventDefault(); shut(); } else if (s === 'page' && /^(ArrowRight|PageDown)$/.test(e.code)) next(S.no); else if (s === 'page' && e.code === 'Backspace') redo(S.no); else if (s === 'blank' && /^(ArrowLeft|PageUp|Escape)$/.test(e.code)) q('#prev')?.click();
+});
+return { S, RAWS, rawGo, back: () => { if (B.pages[B.at]) { S.no = B.at; S.state = 'page'; show(B.at); } else fly(1); }, open, calm, ready, fallen, done, cover, show, keep: save, get book() { return B; } };
+})();

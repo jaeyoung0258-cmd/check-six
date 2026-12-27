@@ -36,7 +36,7 @@ const TABS = {
     [$t('setup_54'), phone_ ? $t('setup_55') : $t('setup_56'), sw('loud')],
     [$t('setup_57'), '', lv('vm')], [$t('setup_58'), $t('setup_59'), lv('vf')], [$t('setup_60'), $t('setup_61'), lv('vt')]]],
   log: [$t('setup_62'), () => [
-    [$t('setup_63'), $t('setup_64'), go('stMove', $t('setup_65')), !LITE],
+    [$t('setup_63'), $t('setup_64'), go('stMove', $t('setup_65')), !SLIM],
     [$t('setup_53'), $t('setup_66'), go('stKeep', $t('setup_67')), KEEPER.can()],
     [$t('setup_68'), $t('setup_69'), go('stWipe', $t('setup_70'))],
     [$t('setup_71'), $t('setup_72'), go('stSources', $t('setup_73'))],

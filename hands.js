@@ -20,7 +20,7 @@ function lean(F, u, dir, off) {
 }
 /* 軽くたたいた所の近くに相手がいれば、表的にする */
 function tap(x, y) {
-  const w = fight; if (!w || w.over || !w.team) return; let best = null, top = 58; for (const L of [w.them, w.wards]) for (const o of L) { if (!o.alive || !o.team || o === w.foe) continue; const p = spot(vis(o).pos), e = p.on && p.x > 0 && p.x < W && p.y > 0 && p.y < H ? p : edgeOf(p, 30, 120, H - 120), d = Math.hypot(e.x - x, e.y - y); if (d < top) { top = d; best = o; } } if (!best) return; w.pin = 1; setFoe(w, best, 1); shot(1600, .06, .4); try { navigator.vibrate?.(12); } catch {}
+  const w = fight; if (w?.play) return SCENE.tap(x, y); if (!w || w.over || !w.team) return; let best = null, top = 58; for (const L of [w.them, w.wards]) for (const o of L) { if (!o.alive || !o.team || o === w.foe) continue; const p = spot(vis(o).pos), e = p.on && p.x > 0 && p.x < W && p.y > 0 && p.y < H ? p : edgeOf(p, 30, 120, H - 120), d = Math.hypot(e.x - x, e.y - y); if (d < top) { top = d; best = o; } } if (!best) return; w.pin = 1; setFoe(w, best, 1); shot(1600, .06, .4); try { navigator.vibrate?.(12); } catch {}
 }
 return { on, help, gun, rules, dress, lean, tap };
 })();

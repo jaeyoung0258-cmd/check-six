@@ -144,7 +144,7 @@ function camera_(dt, snap) { if (!(K.on || K.hold) || !K.S || !K.C) return false
 function after() { if ((K.on || K.hold) && K.S && K.C) return light(K.C.at()); if (K.push <= 0 || calm.matches) return; const k = smooth(K.push / .35) * smooth((.75 - K.push) / .12 + .2); camera.fov *= 1 - .09 * k; camera.updateProjectionMatrix(); }
 /* 機体が落ちた時に、壊れ方が決まった後で呼ばれる */
 function fell(o) {
-  const w = fight, me = w.me; if (w.drill || mode !== 'fight') return; const ace = w.run && o.ace, by = o.hitBy;
+  const w = fight, me = w.me; if (w.play || w.drill || mode !== 'fight') return; const ace = w.run && o.ace, by = o.hitBy;
   if (w.over && w.over.t < w.limit) { if (K.on && K.full) return; const v = w.over; if (!w.team && !v.both && o !== (v.win ? w.foe : me)) return; return open(o); }
   if (w.over) return; if (o === me) return open(o, true); if (ace && !w.them.some(q => q.alive)) return open(o, false, true);
   if (by?.by === me && !K.on && !calm.matches) { K.nudge = .45; K.push = .75; PIP.show(o); }

@@ -1,8 +1,9 @@
 'use strict';
 /* ==================================================================
-   連続出撃と오늘의 출격 だけの版(LITE、ポータル版)で、読まないファイルの代わりに置く空の返事
+   連続出撃の分のファイルだけで動かす版(SLIM。ポータル版と비행 일지)で、読まないファイルの代わりに置く空の返事
    任務、地上攻撃、ふたりの対戦、訓練、リビュー、動画、共有、ホーム画面の案内のファイルは読まない(index.html の FULL_ONLY)
-   共通のコードがそれらへ「いま要るか」と聞きに来る所にだけ、「要らない」と答える物を並べる。ここに無い名前は、LITE では通らない道の中にしか出てこない
+   共通のコードがそれらへ「いま要るか」と聞きに来る所にだけ、「要らない」と答える物を並べる。ここに無い名前は、SLIM では通らない道の中にしか出てこない
+   音と字の出どころは、ポータル版だけ thanks.js に替える
    ================================================================== */
 const NO = () => false, NOOP = () => {};
 /* 数え上げ stat.js */
@@ -36,17 +37,4 @@ function inflate(src, size) {
     for (;;) { let s = read(lit); if (s < 256) { out[o++] = s; continue; } if (s === 256) break; s -= 257; let n = LB[s] + take(LX(s)); const d = read(dist); let from = o - DB[d] - take(DX(d)); while (n--) out[o++] = out[from++]; }
   }
   return out;
-}
-/* 音と字の出どころ credits.js。元の題には実物の機体の名前が入っているので、画面には作った人と許諾だけを出す。題と頁は、まとめた物に入れる CREDITS.txt に全部ある */
-const THANKS = [
-  [$t('credits_3'), [['Fight2FlyPhoto', 'CC BY 3.0', $t('lite_1')], [$t('credits_1'), 'CC0'], ['laribum, Julien_Matthey, StoneyJ, ikbenraar, Sandermotions, qubodup, hhoffren', 'CC0']]],
-  [$t('lite_2'), [['qubodup, ajhartman42295, florianreichelt, dmitryleeo, breiti, trijohnstone, willungawillunga, kyles, 2create, DangerLaef', 'CC0'], [$t('credits_1'), 'CC0']]],
-  [$t('credits_62'), [['Kokoro 82M, hexgrad', 'Apache 2.0'], ['Supertonic 3, Supertone', 'OpenRAIL-M']], $t('credits_63')],
-  [$t('credits_68'), [['VSCO 2 Community Edition, Versilian Studios, Sam Gossner, Simon Dalzell', 'CC0']], $t('credits_69')],
-  [$t('credits_71'), [['Saira Condensed, Omnibus-Type', 'OFL 1.1'], ['Wanted Sans, ' + $t('credits_2'), 'OFL 1.1'], ['B612, The B612 Project Authors', 'OFL 1.1']]],
-  [$t('lite_3'), [['three.js authors', 'MIT']]]
-];
-function openSources() {
-  if (!$('srList').firstChild) { $('srList').innerHTML = THANKS.map(([h, L, how]) => `<h3>${h}</h3>${how ? `<p>${how}</p>` : ''}<ul class="thanks">${L.map(([who, lic, note]) => `<li>${who}<span>${lic}${note ? `. ${note}` : ''}</span></li>`).join('')}</ul>`).join('') + `<p>${$t('lite_4')}</p>`; const shut = () => { $('sources').hidden = true; if (!touch) $('stSources')?.focus({ preventScroll: true }); }; $('srBack').onclick = shut; addEventListener('keydown', e => { if (e.code === 'Escape' && !$('sources').hidden) { shut(); e.stopImmediatePropagation(); } }, true); }
-  $('sources').hidden = false; $('sources').lastElementChild.scrollTop = 0; if (!touch) $('srBack').focus({ preventScroll: true });
 }

@@ -43,7 +43,7 @@ function inside(name, src) {
 /* ---------- index.html から ---------- */
 const html = read('index.html'), scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]), one = key => { const L = scripts.filter(s => s.includes(key)); if (L.length !== 1) throw new Error(`index.html の ${key}`); return L[0]; };
 const head = one('const plainOf'), page = one('const PAGE'), fill = one('function fillWords'), start = one('const FULL_ONLY'), listOf = k => vm.runInNewContext(new RegExp(`const ${k} = (\\[[^\\]]*\\])`).exec(start)[1]);
-const FULL = new Set(listOf('FULL_ONLY')), CODE = listOf('CODE').filter(f => !FULL.has(f)); CODE.splice(CODE.indexOf('save') + 1, 0, 'lite');
+const FULL = new Set(listOf('FULL_ONLY')), CODE = listOf('CODE').filter(f => !FULL.has(f)); CODE.splice(CODE.indexOf('save') + 1, 0, 'lite', 'thanks');
 /* 始めの手順から、使い回す関数だけを抜く */
 const pick = (src, names) => parse(src).body.filter(n => n.type === 'FunctionDeclaration' ? names.includes(n.id.name) : n.type === 'VariableDeclaration' && n.declarations.some(d => names.includes(d.id.name))).map(n => src.slice(n.start, n.end)).join('\n');
 const LANGS = vm.runInNewContext(/const LANGS = (\[[^\]]*\])/.exec(head)[1]);
@@ -87,7 +87,7 @@ boot_().catch(e => { console.error(e); window.broken_(window.WORDS?.html_121 || 
 `;
 const made = await esbuild.build({
   stdin: { contents: text, resolveDir: LIB, sourcefile: 'game.js' }, bundle: true, write: false, format: 'iife', target: 'es2020', minifySyntax: true, minifyWhitespace: false, legalComments: 'none', treeShaking: true, nodePaths: [LIB],
-  alias: { three: path.join(LIB, 'three/build/three.module.js') }, define: { LITE: 'true', 'window.PORTAL': JSON.stringify(PORTAL), 'window.SITE': '0', 'window.COUNT': '""', 'window.PACKED': 'true', 'window.VER': '""', 'window.__clock': 'undefined', 'window.__wreck': 'undefined', 'window.ASK_HOME': 'null' }, logLevel: 'error'
+  alias: { three: path.join(LIB, 'three/build/three.module.js') }, define: { LITE: 'true', SLIM: 'true', TALE: 'false', 'window.PORTAL': JSON.stringify(PORTAL), 'window.SITE': '0', 'window.COUNT': '""', 'window.PACKED': 'true', 'window.VER': '""', 'window.__clock': 'undefined', 'window.__wreck': 'undefined', 'window.ASK_HOME': 'null' }, logLevel: 'error'
 });
 const small = async (code, o = {}) => { if (process.env.PEEK) return code;      // PEEK=1: 中を覗ける形でまとめる(tools/test/portal_same.py)。縮めないので、出す物には使わない
   const r = await terser.minify(code, { ecma: 2020, compress: { passes: 3, toplevel: true, pure_getters: false, ...o }, mangle: { toplevel: true }, format: { comments: false } }); return r.code; };
@@ -119,7 +119,7 @@ for (const lang of LANGS) {
   s.overwrite(obj.start, obj.end, `{\n${L.join(',\n')}\n}`); const code = coded(await small(s.toString())); put(`lang-${lang}.js`, code); sizes[lang] = [L.length, code.length];
 }
 /* ---------- 出どころ ---------- */
-/* 音の元の題には実物の機体の名前が入っている。画面の一覧(lite.js)は作った人と許諾だけにして、題と頁はこの文書に全部書く */
+/* 音の元の題には実物の機体の名前が入っている。画面の一覧(thanks.js)は作った人と許諾だけにして、題と頁はこの文書に全部書く */
 {
   const box = vm.createContext({ window: { PORTAL: '' }, LANG: 'en', document: {}, console }), run = s => vm.runInContext(s, box); run(read('names.js') + '\nthis.NAMES = NAMES;'); run(read('lang/en.js')); run(read('words.js') + '\nthis.$t = $t;');
   const src = read('credits.js'), { SRCS, CREDIT, LICENCE } = run(`(() => { ${src.slice(0, src.indexOf('/* ---------- 一覧'))}\nreturn { SRCS, CREDIT, LICENCE }; })()`), L = [], T = s => String(s || '').replace(/<[^>]*>/g, '');

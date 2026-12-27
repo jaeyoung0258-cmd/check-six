@@ -15,7 +15,9 @@ def tell(head, items):
     global bad
     if items: bad += len(items); print(f'{head}: {len(items)}'); [print('   ', i) for i in items[:40]]
 code = ''.join(open(f, encoding='utf8').read() for f in glob.glob('*.js') if not f.startswith('peerjs') and f not in ('words.js', 'names.js')) + open('index.html', encoding='utf8').read()
-used = {k for k in re.findall(r"\$t\('(\w+)'", code) if k != 'lang_'} | set(re.findall(r'data-(?:l|h|l-[\w-]+)="(\w+)"', code)); used |= {k for k in base if re.search(r'^lang_', k)}
+used = set(re.findall(r"\$t\('(\w+)'(?! \+)", code)) | set(re.findall(r'data-(?:l|h|l-[\w-]+)="(\w+)"', code)); used |= {k for k in base if re.search(r'^lang_', k)}
+used |= set(re.findall(r"'((?:pen|say|rad|leaf|name)_\w+)'", code)) | set(re.findall(r'\b((?:say|rad)_\w+): ', code))      # 비행 일지 は、鍵を表に並べて持つ
+for p in set(re.findall(r"\$t\('(\w+)' \+", code)) - {'lang_'}: used |= {k for k in base if k.startswith(p)}
 names = set(re.findall(r'(?:^|[ {,])(\w+): (?:\'|\{ ko)', open('names.js', encoding='utf8').read(), re.M))
 tell('無い鍵を呼んでいる', sorted(used - set(base))); tell('どこからも呼んでいない鍵', [k for k in base if k not in used and not k.endswith('_p')])
 holes = lambda v: set(re.findall(r'\{(\d)', v))

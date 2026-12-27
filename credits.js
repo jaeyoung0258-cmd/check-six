@@ -24,6 +24,7 @@ const SRCS = {
   atm: ['Launching Anti-Tank Missiles', 'qubodup', 'cc0', FS_ + 'qubodup/sounds/184274/'], hell: ['AGM-114 Hellfire Rocket Missile Launch', 'qubodup', 'cc0', FS_ + 'qubodup/sounds/162368/'], flare: ['Flare gun fires', USC_, 'cc0', IA_ + 'SSE_Library_GUNS'], flare2: ['flare fire real dull crack', 'kyles', 'cc0', FS_ + 'kyles/sounds/637540/'],
   seat: ['G11-22 B-52 Ejection Seat', USC_, 'cc0', IA_ + JETS_], himars: ['M142 HIMARS Rocket Launch 5', 'qubodup', 'cc0', FS_ + 'qubodup/sounds/854473/'], chute: ['Parachute Opening 2 Options', '2create', 'cc0', FS_ + '2create/sounds/620310/'], chute2: ['G39-19 Parachute Swish Snap', USC_, 'cc0', IA_ + 'GOLD_TAPE_39_Miscellaneous'],
   flame: ['Flame thrower', USC_, 'cc0', IA_ + 'SSE_Library_FIRE'], fire: ['Fire burning with rumble; without crackle', USC_, 'cc0', IA_ + 'SSE_Library_FIRE'], dive: ['G02-23 Prop Plane Sustained Dive', USC_, 'cc0', IA_ + 'GOLD_TAPE_01_02_Aircraft-Biplanes'],
+  dokdo: ['East Sea Dokdo', 'YoonDesign', 'ofl', 'https://fonts.google.com/specimen/East+Sea+Dokdo'], myung: ['Song Myung', 'The Song Myung Project Authors', 'ofl', 'https://fonts.google.com/specimen/Song+Myung'], gowun: ['Gowun Batang', 'The Gowun Batang Project Authors', 'ofl', 'https://github.com/yangheeryu/Gowun-Batang'],
   vsco: ['VSCO 2 Community Edition', 'Versilian Studios, Sam Gossner, Simon Dalzell', 'cc0', 'https://github.com/sgossner/VSCO-2-CE'],
   s3: ['Supertonic 3', 'Supertone', 'rail', 'https://huggingface.co/Supertone/supertonic-3'], kok: ['Kokoro 82M', 'hexgrad', 'apache', 'https://huggingface.co/hexgrad/Kokoro-82M'],
   splash: ['Big Water Splash', 'qubodup', 'cc0', FS_ + 'qubodup/sounds/442773/'], fall: ['Solo Skydive Interior Plane and Freefall', 'DangerLaef', 'cc0', FS_ + 'DangerLaef/sounds/811077/']
@@ -68,7 +69,8 @@ const CREDIT = [
   [$t('credits_71'), $t('credits_72'), [
     [$t('credits_73'), ['saira'], $t('credits_74'), 2, ''],
     [$t('credits_75'), ['b612'], $t('credits_76'), 2, ''],
-    [$t('credits_77'), ['wanted'], $t('credits_78'), 2, '']]]
+    [$t('credits_77'), ['wanted'], $t('credits_78'), 2, ''],
+    [$t('credits_85a'), ['dokdo'], '', 2, ''], [$t('credits_86a'), ['myung'], '', 2, ''], [$t('credits_87a'), ['gowun'], '', 2, '']]]
 ];
 
 /* ---------- 一覧 ---------- */

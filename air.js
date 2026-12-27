@@ -49,7 +49,7 @@ function makeAir() {
   return { tex: t, sunAt, skyAt };           // 高さ m での太陽の照度と、空全体からの照度
 }
 /* どのシェーダーからも使う空と霞 */
-const airU = { uSun: { value: SUN }, uSky: { value: null }, uSunE: { value: new THREE.Vector3() }, uSkyE: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Vector3() }, uTime: { value: 0 }, uNight: { value: 0 }, uOld: { value: 0 }, uLamp: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uLampC: { value: [new THREE.Vector3(), new THREE.Vector3()] } };      // uLamp: 暗い時に照らす明かり(night.js)
+const airU = { uSun: { value: SUN }, uSky: { value: null }, uSunE: { value: new THREE.Vector3() }, uSkyE: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Vector3() }, uTime: { value: 0 }, uNight: { value: 0 }, uOld: { value: 0 }, uLamp: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uLampC: { value: [new THREE.Vector3(), new THREE.Vector3()] }, ...wxU };      // uLamp: 暗い時に照らす明かり(night.js)
 const SKY_GLSL = `
 precision highp sampler3D;
 uniform sampler3D uSky; uniform vec3 uSun,uSunE,uSkyE; uniform float uNight; uniform vec4 uLamp[2]; uniform vec3 uLampC[2];      // uSunE:海面での太陽の照度  uSkyE:空からの照度
@@ -58,13 +58,16 @@ vec4 skyParts(vec3 d,float alt,out vec3 mie){
   float a=clamp(sqrt(max(alt,0.)/12000.)*${SA - 1}.,0.,${SA - 1}.)+.5; vec2 q=vec2(mix(.5,${SU}.-.5,u)/${SU}.,mix(.5,${SV}.-.5,v)/${SV}.);
   mie=textureLod(uSky,vec3(q,(a+${SA}.)/${SA * 2}.),0.).rgb; return textureLod(uSky,vec3(q,a/${SA * 2}.),0.); }
 float miePhase(float c){ const float g=${AIR.g}; return .1193662*(1.-g*g)/(2.+g*g)*(1.+c*c)/pow(1.+g*g-2.*g*c,1.5); }
-vec3 skyAlt(vec3 d,float alt){ vec3 m,c=skyParts(d,alt,m).rgb; return c+m*miePhase(dot(d,uSun))*(1.-.5*uNight); }
+${WX_GLSL}
+vec3 skyAlt(vec3 d,float alt){ vec3 m,c=skyParts(d,alt,m).rgb; c+=m*miePhase(dot(d,uSun))*(1.-.5*uNight); if(uWx.x>0.&&alt<uWx.y) c=mix(c,wxCeil(d),uWx.x); return c; }
 vec3 skyColor(vec3 d){ return skyAlt(d,cameraPosition.y); }
-vec3 hazeColor(vec3 d){ vec3 h=normalize(vec3(d.x,.004,d.z)),m,c=skyParts(h,cameraPosition.y,m).rgb; return c+m*miePhase(dot(normalize(vec3(d.x,min(d.y,.02),d.z)),uSun))*(1.-.5*uNight); }
+vec3 hazeColor(vec3 d){ vec3 h=normalize(vec3(d.x,.004,d.z)),m,c=skyParts(h,cameraPosition.y,m).rgb; c+=m*miePhase(dot(normalize(vec3(d.x,min(d.y,.02),d.z)),uSun))*(1.-.5*uNight); return uWx.w>0.?mix(c,wxCeil(h),uWx.w):c; }
 vec3 airLoss(vec3 a,vec3 b){                           // a から b までの空気の透過率
   float L=distance(a,b)*.001,ya=max(a.y,0.)*.001,yb=max(b.y,0.)*.001,dy=yb-ya; vec2 H=vec2(${AIR.HR}.,${AIR.HM}),m=abs(dy)<.002?exp(-ya/H):(exp(-ya/H)-exp(-yb/H))*H/dy;
   return exp(-L*(vec3(${AIR.R.join(',')})*m.x+${(AIR.M + AIR.Ma).toFixed(5)}*m.y)); }
-vec3 throughAir(vec3 c,vec3 p){ vec3 T=airLoss(cameraPosition,p); return c*T+hazeColor(normalize(p-cameraPosition))*(1.-T); }`;
+/* カメラから p までの空気。T: 透ける割合  H: 足す色。天気(weather.js)もここで重なる */
+void airTo(vec3 p,out vec3 T,out vec3 H){ T=airLoss(cameraPosition,p); H=hazeColor(normalize(p-cameraPosition))*(1.-T); vec4 k=wxTo(p); T*=k.a; H=H*k.a+k.rgb; }
+vec3 throughAir(vec3 c,vec3 p){ vec3 T,H; airTo(p,T,H); return c*T+H; }`;
 
 /* ---------- 雲の体積 ---------- */
 const CV = { X: 256, Y: 48, Z: 256, V: 96, B: 1000, SIG: .034 }; CV.L = CV.X * CV.V; CV.T = CV.B + CV.Y * CV.V;

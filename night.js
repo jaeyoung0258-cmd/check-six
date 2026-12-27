@@ -24,9 +24,6 @@ vec3 moonOn(vec3 c,vec3 d,float s){
 `;
 /* 町の灯と、沖の漁船の灯。画素の並びで見て丸い点になるよう、画素の座標に直して距離を測る */
 const NIGHT_LAND = `${NIGHT_HASH}
-#ifndef LOW
-${LAND_GLSL}
-#endif
 vec2 inPix(vec2 c){ float e=gx.x*gy.y-gx.y*gy.x; return vec2(c.x*gy.y-c.y*gy.x,c.y*gx.x-c.x*gx.y)/(e<0.?min(e,-1e-7):max(e,1e-7)); }
 vec4 lampAt(vec2 p,float n,float seed,float keep,float fp){
   vec2 i=floor(p/n); if(nh(i+seed)>keep) return vec4(0.); vec2 c=(i+.2+.6*vec2(nh(i+seed+3.1),nh(i+seed+7.7)))*n-p,q=inPix(c); float t=nh(i+seed+11.3),r=dot(c,c);

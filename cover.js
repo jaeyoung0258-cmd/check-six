@@ -13,10 +13,10 @@ const LANE = { x: 4000, z: -500, R: 4000, y: 5150, v: 78, a: 5.37, fov: 22 };   
 const COVER_T = 41.4;                          // 読み込み中の絵(poster)と同じ瞬間から始める
 let title = null;
 /* 題を、機体の少し下に寝かせて置く */
-function layTitle(C, k, at, m) {
+function layTitle(C, k, at, m, B) {
   if (!title) { title = { S: flatWord('S'), X: flatWord('X'), C: flatWord('CHECK') }; for (const q in title) scene.add(title[q]); } const { S, X } = title, cap = C.cap * k, g_ = C.gap * k, wide = g_ * 2 + (S.x1 - S.x0 + X.x1 - X.x0) * cap, c2 = wide / (title.C.x1 - title.C.x0), show = !document.body.classList.contains('riding');
-  const put = (o, x, y, h) => { o.visible = show; o.scale.setScalar(h * m); o.position.fromArray(at(x, y)); M4.makeBasis(new THREE.Vector3(...view.r), new THREE.Vector3(...view.up), new THREE.Vector3(...mul(view.fwd, -1))); o.quaternion.setFromRotationMatrix(M4); };
-  put(S, -g_ - S.x1 * cap, -cap / 2, cap); put(X, g_ - X.x0 * cap, -cap / 2, cap); put(title.C, -g_ - (S.x1 - S.x0) * cap - title.C.x0 * c2, cap / 2 + C.top * k, c2);
+  const r = B ? B.r : view.r, up = B ? B.up : view.up, f = B ? B.fwd : view.fwd, z = B?.slide || 0, put = (o, x, y, h) => { o.visible = show; o.scale.setScalar(h * m); o.position.fromArray(at(x, y)); M4.makeBasis(new THREE.Vector3(...r), new THREE.Vector3(...up), new THREE.Vector3(...mul(f, -1))); o.quaternion.setFromRotationMatrix(M4); };      // B: 自機に付いて行く向き。slide は、字が両脇から滑り込む分
+  put(S, -g_ - S.x1 * cap - z, -cap / 2, cap); put(X, g_ - X.x0 * cap + z, -cap / 2, cap); put(title.C, -g_ - (S.x1 - S.x0) * cap - title.C.x0 * c2, cap / 2 + C.top * k + z * .6, c2);
 }
 const hideTitle = () => { if (title && title.S.parent) for (const q in title) title[q].visible = false; };
 function coverScene(dt) {
@@ -43,4 +43,4 @@ function goPage(p) {
 const stageScene = dt => { hideTitle(); return page === 'cover' ? coverScene(dt) : page === 'duty' ? dutyScene(dt) : page === 'free' && prefs.goal !== 'air' ? FREE.scene(dt) : (GROUND.unview(), menuScene(dt)); };
 /* 暗く落ちた瞬間に中身を替え、次のコマが描けてから明ける */
 let swiping = 0; function swipe(f) { if (calm.matches || document.hidden) return f(); if (swiping) return; const b = $('swipe'), end = () => { if (!swiping) return; b.className = ''; swiping = 0; }; swiping = 1; b.className = 'in'; setTimeout(() => { try { f(); } finally { requestAnimationFrame(() => requestAnimationFrame(end)); setTimeout(end, 900); } }, 170); }
-if (!LITE) { $('cvFree').onclick = () => swipe(() => goPage('free')); $('cvTrain').onclick = () => swipe(openDrill); $('home').onclick = () => swipe(() => goPage('cover')); }
+if (!SLIM) { $('cvFree').onclick = () => swipe(() => goPage('free')); $('cvTrain').onclick = () => swipe(openDrill); $('home').onclick = () => swipe(() => goPage('cover')); }

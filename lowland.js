@@ -9,6 +9,9 @@ const LAND_GLSL = `
 vec3 landUse(vec3 a){                          // x 林  y 田畑  z 町
   float g=(a.g-max(a.r,a.b))/max(a.g,.02),w=1.-a.b/max(max(a.r,a.g),.02);
   return vec3(smoothstep(.14,.26,g)*(1.-smoothstep(.42,.56,a.g)),(1.-smoothstep(.12,.24,g))*smoothstep(.14,.24,w),(1.-smoothstep(.04,.12,g))*(1.-smoothstep(.15,.24,w))*smoothstep(.14,.28,a.g)); }
+vec3 landTone(vec3 a,vec3 use){                // 衛星画像は明るさを引き伸ばしてあり、田畑も町も実物の3倍ほど白い。林のほかを実物の反射率へ戻す
+  float l=dot(a,vec3(.3,.6,.1)),k=(1.-use.x)*smoothstep(.08,.30,l),t=smoothstep(.38,.62,use.z/max(use.y+use.z,.01))*smoothstep(.2,.5,use.y+use.z);
+  return mix(a,a*mix(vec3(.500,.560,.330),vec3(.640,.625,.580),t)/(.78+.40*l),k); }
 `;
 /* 町と田畑の区画。ゆるく曲がった格子で、地面の道筋と家の並びが同じ式を使うのでそろう */
 const LOTS_GLSL = `
@@ -29,8 +32,8 @@ const FINE_FS = `precision highp float; varying vec2 vU;
 const PLOT_FS = `precision highp float; varying vec2 vU; uniform float uMode; uniform sampler2D uNoise; ${LOTS_GLSL}
   void main(){ vec4 n=texture2D(uNoise,vU*5.),m=texture2D(uNoise,vU*2.+.3); vec3 c; float w=0.;
     if(uMode<.5){ vec2 q=vU*vec2(704.,744.); float row=floor(q.y/31.),qx=q.x+floor(lh(vec2(row,4.))*88.),col=floor(qx/88.); vec2 f=vec2(qx-col*88.,q.y-row*31.),e=min(f,vec2(88.,31.)-f),id=vec2(row,mod(col,8.)); float ed=min(e.x,e.y),v=lh(id),u=lh(id+7.7);
-      c=v<.44?vec3(.74,.67,.45)*(.80+.30*u):v<.64?mix(vec3(.30,.42,.15),vec3(.42,.50,.20),u):v<.84?mix(vec3(.38,.285,.19),vec3(.50,.40,.28),u):v<.93?vec3(.55,.56,.33):vec3(.20,.20,.155); w=step(.93,v); c*=1.+(sin(q.y*(v<.64?2.4:3.2))*.10+(n.a-.5)*.30)*(1.-w); float lev=smoothstep(1.5,.6,ed); c=mix(c,mix(vec3(.25,.27,.12),vec3(.38,.35,.22),n.a),lev*.9); w*=1.-lev; float way=mod(row,4.)<.5?smoothstep(2.6,1.6,abs(f.y-1.9)):0.; c=mix(c,vec3(.56,.54,.48),way); w*=1.-way; }
-    else { vec2 q=vU*276.,b=vec2(69.,46.),i=floor(q/b),f=q-i*b,e=min(f,b-f); float ed=min(e.x,e.y),wd=mix(2.1,3.4,step(.62,lh(e.x<e.y?vec2(mod(i.x+step(b.x*.5,f.x),4.),77.):vec2(mod(i.y+step(b.y*.5,f.y),6.),33.)))),st=smoothstep(wd+.5,wd-.4,ed); c=mix(vec3(.56,.55,.52),vec3(.44,.43,.38),n.a)*(.90+.2*m.a); c=mix(c,vec3(.40,.43,.27),smoothstep(.60,.78,m.a)*.7); c=mix(c,vec3(.205,.208,.215),st); c=mix(c,vec3(.80,.62,.18),smoothstep(.55,.15,ed)*step(3.,wd)*.55); }
+      c=v<.38?mix(vec3(.088,.185,.034),vec3(.150,.265,.050),u):v<.62?mix(vec3(.175,.280,.056),vec3(.260,.325,.082),u):v<.73?mix(vec3(.345,.310,.125),vec3(.430,.370,.170),u):v<.86?mix(vec3(.205,.135,.085),vec3(.300,.210,.135),u):v<.93?mix(vec3(.140,.215,.066),vec3(.230,.255,.105),u):vec3(.120,.140,.112); w=step(.93,v); c*=1.+(sin(q.y*(v<.64?2.4:3.2))*.10+(n.a-.5)*.30)*(1.-w); float lev=smoothstep(1.5,.6,ed); c=mix(c,mix(vec3(.175,.205,.082),vec3(.290,.265,.155),n.a),lev*.9); w*=1.-lev; float way=mod(row,4.)<.5?smoothstep(2.6,1.6,abs(f.y-1.9)):0.; c=mix(c,vec3(.36,.33,.27),way); w*=1.-way; }
+    else { vec2 q=vU*276.,b=vec2(69.,46.),i=floor(q/b),f=q-i*b,e=min(f,b-f); float ed=min(e.x,e.y),wd=mix(2.1,3.4,step(.62,lh(e.x<e.y?vec2(mod(i.x+step(b.x*.5,f.x),4.),77.):vec2(mod(i.y+step(b.y*.5,f.y),6.),33.)))),st=smoothstep(wd+.5,wd-.4,ed); c=mix(vec3(.430,.420,.395),vec3(.340,.328,.290),n.a)*(.90+.2*m.a); { vec2 lk=mod(floor(q/23.),12.),lt=abs(fract(q/23.)-.5); float lr=lh(lk+5.1),lu=lh(lk+8.7); vec3 y=lr<.34?mix(vec3(.105,.170,.046),vec3(.190,.225,.080),lu):lr<.56?mix(vec3(.215,.160,.108),vec3(.310,.250,.178),lu):lr<.70?vec3(.155,.220,.068):vec3(.375,.365,.335)*(.80+.30*lu); c=mix(c*.86,y*(.80+.45*n.a),.94); c*=1.-.30*smoothstep(.465,.49,max(lt.x,lt.y)); } c=mix(c,vec3(.158,.161,.168),st); c=mix(c,vec3(.80,.62,.18),smoothstep(.55,.15,ed)*step(3.,wd)*.55); }
     if(uMode>.5){ vec2 q=vU*276.,k=mod(floor(q/23.),12.),t=abs(fract(q/23.)-.5); float r=lh(k+3.3); w=step(lh(k+17.),.86)*smoothstep(.36,.33,max(t.x,t.y))*(.25+.75*r); }      // 町の a: 屋根(遠くだけ使う)
     gl_FragColor=vec4(sqrt(c),w); }`;
 /* 頂点と画素の両方で使う宣言 */
@@ -70,33 +73,33 @@ const LOW_SEA = {
 const LOW_LAND = {
   head: `
 #ifdef LOW
-${LAND_GLSL} ${LOTS_GLSL}
-void nearLand(vec2 p,float D,float sd,vec4 n1,vec4 n2,vec4 n3,vec3 N,float hy,vec2 gh,float kd,inout vec3 a,inout vec3 N2,inout float ao,inout float gl,inout float road){
-  vec3 use=landUse(a); float fp=max(length(gx),length(gy)),sl=length(N.xz)/max(N.y,.2),lum=dot(a,vec3(.3,.6,.1));
+${LOTS_GLSL}
+void nearLand(vec2 p,vec3 use,float lum,float D,float sd,vec4 n1,vec4 n2,vec4 n3,vec3 N,float hy,vec2 gh,float kd,inout vec3 a,inout vec3 N2,inout float ao,inout float gl,inout float road){
+  float fp=max(length(gx),length(gy)),sl=length(N.xz)/max(N.y,.2);
   float wood=use.x*kd; vec2 tilt=vec2(0.);
   if(wood>.01){                                // 立体の木が立つ所までは暗い下草、その先は樹冠
-    float far_=smoothstep(uRim*.42,uRim*.80,D); vec4 f=vec4(0.); if(far_>0.) f=textureGrad(uFine,p/109.,gx/109.,gy/109.);
+    float far_=smoothstep(uRim*.80,uRim*.97,D); vec4 f=vec4(0.); if(far_>0.) f=textureGrad(uFine,p/109.,gx/109.,gy/109.);
 #if LOW>1
     if(far_>0.){ vec2 p2=vec2(p.x*.8+p.y*.6,-p.x*.6+p.y*.8); vec4 g=textureGrad(uFine,p2/173.+.31,gx/173.,gy/173.); vec2 gt=(g.ba-.5); g.ba=vec2(gt.x*.8-gt.y*.6,gt.x*.6+gt.y*.8)+.5; f=mix(f,g,smoothstep(.40,.60,n2.a)); }
 #endif
     if(far_<1.){ vec4 u=textureGrad(uFine,p.yx/29.,gx.yx/29.,gy.yx/29.); u.ba=u.ab; f=mix(u,f,far_); }
-    float h=f.g; tilt+=(f.ba-.5)*mix(1.5,2.15,far_)*wood; ao*=mix(1.,mix(.34,1.16,smoothstep(.05,.80,h))*mix(.36,1.,far_),wood); a*=mix(vec3(1.),mix(vec3(.80,.86,.86),vec3(1.10,1.05,.94),h)*mix(vec3(.86,.90,.80),vec3(1.),far_)*mix(vec3(1.),vec3(1.22,1.0,.72),smoothstep(.60,.78,n3.a)*.8),wood); }
+    float h=f.g; tilt+=(f.ba-.5)*mix(1.5,2.15,far_)*wood; ao*=mix(1.,mix(.34,1.16,smoothstep(.05,.80,h))*mix(.36,1.,far_),wood); a*=mix(vec3(1.),mix(vec3(.80,.86,.86),vec3(1.10,1.05,.94),h)*mix(vec3(.50,.56,.40),vec3(1.),far_)*mix(vec3(1.),vec3(1.22,1.0,.72),smoothstep(.60,.78,n3.a)*.8),wood); }
 #if LOW>1
   float open_=smoothstep(.12,.50,use.y+use.z)*(1.-smoothstep(.35,.75,use.x))*kd*smoothstep(2600.,1200.,D),town_=smoothstep(.38,.62,use.z/max(use.y+use.z,.01)),fk=open_*(1.-town_)*step(8.,sd);
   if(fk>.02){                                  // 田畑。平らなら四角い田、坂なら等高線に沿った段々畑
     vec2 q=lotOf(p)*mat2(.94,-.34,.34,.94); float row=floor(q.y/31.),qx=q.x+lh(vec2(row,4.))*88.,col=floor(qx/88.); vec2 f=vec2(qx-col*88.,q.y-row*31.),e=min(f,vec2(88.,31.)-f); vec2 id=vec2(row,col); float ed=min(e.x,e.y),bank=0.;
     if(sl>.055){ float st=hy/2.4,lv=floor(st),fr=st-lv,w=2.4/max(sl,.03); float cx=dot(p,vec2(.79,.61))+lh(vec2(lv,9.))*70.,cc=floor(cx/64.); float ex=cx-cc*64.; ed=min(fr*w,min(ex,64.-ex)+.4); id=vec2(lv,cc+31.); bank=smoothstep(1.7+fp,.5,fr*w); }
-    float v=lh(id),u=lh(id+7.7); vec3 cr=v<.44?a*vec3(1.03,.97,.80)*(.80+.30*u):v<.64?mix(vec3(.30,.42,.15),vec3(.42,.50,.20),u)*(.75+.5*lum):v<.84?mix(vec3(.38,.285,.19),vec3(.50,.40,.28),u):v<.93||sl>.05?a*vec3(.92,.98,.72)*.78:vec3(.20,.20,.155);
-    float wet=(v>=.93&&sl<=.05)?1.:0.; cr*=1.+(sin(q.y*(v<.64?3.6:5.4))*.13*exp(-fp*2.6)+(n3.b-.42)*.16)*(1.-wet); float lev=smoothstep(1.0+fp*.8,.55,ed)*min(1.,1.5/(fp+.6)); cr=mix(cr,mix(vec3(.27,.29,.13),vec3(.40,.37,.24),n3.a),max(lev*.85,bank*.80)); wet*=1.-lev;
-    float way=mod(row,4.)<.5&&sl<=.055?smoothstep(2.0+fp*.6,1.5,abs(f.y-1.9))*min(1.,2.4/(fp+.6)):0.; cr=mix(cr,vec3(.56,.54,.48),way); a=mix(a,cr,fk*.92); gl=max(gl,wet*(1.-way)*fk); ao*=1.-.35*bank*fk; }
+    float v=lh(id),u=lh(id+7.7); vec3 cr=(v<.38?mix(vec3(.088,.185,.034),vec3(.150,.265,.050),u):v<.62?mix(vec3(.175,.280,.056),vec3(.260,.325,.082),u):v<.73?mix(vec3(.345,.310,.125),vec3(.430,.370,.170),u):v<.86?mix(vec3(.205,.135,.085),vec3(.300,.210,.135),u):v<.93||sl>.05?mix(vec3(.140,.215,.066),vec3(.230,.255,.105),u):vec3(.120,.140,.112))*(.72+.60*lum);
+    float wet=(v>=.93&&sl<=.05)?1.:0.; cr*=1.+(sin(q.y*(v<.64?3.6:5.4))*.13*exp(-fp*2.6)+(n3.b-.42)*.16)*(1.-wet); float lev=smoothstep(1.0+fp*.8,.55,ed)*min(1.,1.5/(fp+.6)); cr=mix(cr,mix(vec3(.175,.205,.082),vec3(.290,.265,.155),n3.a),max(lev*.85,bank*.80)); wet*=1.-lev;
+    float way=mod(row,4.)<.5&&sl<=.055?smoothstep(2.0+fp*.6,1.5,abs(f.y-1.9))*min(1.,2.4/(fp+.6)):0.; cr=mix(cr,vec3(.36,.33,.27),way); a=mix(a,cr,fk*.94); gl=max(gl,wet*(1.-way)*fk); ao*=1.-.35*bank*fk; }
   float ck=open_*town_*step(4.,sd);
   if(ck>.02){                                  // 町の地面。区画の境に路地が通る
-    vec2 q=lotOf(p),b=vec2(69.,46.),i=floor(q/b),f=q-i*b,e=min(f,b-f); float ed=min(e.x,e.y),w=mix(2.1,3.4,step(.62,lh(e.x<e.y?vec2(i.x+step(b.x*.5,f.x),77.):vec2(i.y+step(b.y*.5,f.y),33.)))),st=smoothstep(w+fp*.7,w-fp*.5,ed); vec3 g=mix(vec3(.56,.55,.52),vec3(.44,.43,.38),n3.a)*(.94+.12*n3.b)*mix(1.,lum/.62,.35); g=mix(g,a*vec3(.80,.90,.66),smoothstep(.62,.80,n2.a)*.6); g=mix(g,vec3(.205,.208,.215)*(.9+.2*n3.b),st); float ln=smoothstep(.16+fp*.5,.10,ed)*exp(-fp*1.8)*step(3.,w); g=mix(g,vec3(.80,.62,.18),ln*.8); float rf=smoothstep(uTown*.74,uTown*.95,D)*smoothstep(15.,6.,fp)*(1.-st); if(rf>.01){ vec2 k=floor(q/23.),t=abs(fract(q/23.)-.5); float r=lh(k+3.3); vec3 c=r<.22?vec3(.30,.40,.31):r<.36?vec3(.44,.29,.21):r<.48?vec3(.27,.34,.44):vec3(.47,.46,.44); g=mix(g,c*(.75+.5*lh(k+9.1)),rf*smoothstep(.36+fp*.012,.33-fp*.012,max(t.x,t.y))*step(lh(k+17.),.86)); g=mix(g,g*.62,rf*smoothstep(.02,.05,t.x-.33)*step(t.y,.40)*.7); } a=mix(a,g,ck*.90); road=max(road,st*ck); }
+    vec2 q=lotOf(p),b=vec2(69.,46.),i=floor(q/b),f=q-i*b,e=min(f,b-f); float ed=min(e.x,e.y),w=mix(2.1,3.4,step(.62,lh(e.x<e.y?vec2(i.x+step(b.x*.5,f.x),77.):vec2(i.y+step(b.y*.5,f.y),33.)))),st=smoothstep(w+fp*.7,w-fp*.5,ed); vec3 g=mix(vec3(.430,.420,.395),vec3(.340,.328,.290),n3.a)*(.94+.12*n3.b)*mix(1.,lum/.62,.35); { vec2 lk=floor(q/23.),lt=abs(fract(q/23.)-.5); float lr=lh(lk+5.1),lu=lh(lk+8.7); vec3 y=lr<.34?mix(vec3(.105,.170,.046),vec3(.190,.225,.080),lu):lr<.56?mix(vec3(.215,.160,.108),vec3(.310,.250,.178),lu):lr<.70?vec3(.155,.220,.068):vec3(.375,.365,.335)*(.80+.30*lu); g=mix(g*.86,y*(.80+.45*n3.a),smoothstep(24.,6.,fp)*.94); g*=1.-.34*smoothstep(.475-fp*.02,.49,max(lt.x,lt.y))*exp(-fp*1.1); } g=mix(g,vec3(.158,.161,.168)*(.9+.2*n3.b),st); float ln=smoothstep(.16+fp*.5,.10,ed)*exp(-fp*1.8)*step(3.,w); g=mix(g,vec3(.80,.62,.18),ln*.8); float rf=smoothstep(uTown*.74,uTown*.95,D)*smoothstep(15.,6.,fp)*(1.-st); if(rf>.01){ vec2 k=floor(q/23.),t=abs(fract(q/23.)-.5); float r=lh(k+3.3); vec3 c=r<.22?vec3(.205,.295,.215):r<.36?vec3(.360,.205,.140):r<.48?vec3(.180,.245,.345):vec3(.380,.370,.350); g=mix(g,c*(.75+.5*lh(k+9.1)),rf*smoothstep(.36+fp*.012,.33-fp*.012,max(t.x,t.y))*step(lh(k+17.),.86)); g=mix(g,g*.62,rf*smoothstep(.02,.05,t.x-.33)*step(t.y,.40)*.7); } a=mix(a,g,ck*.90); road=max(road,st*ck); }
   float rk=(smoothstep(.40,.62,sl)*(1.-use.x*.75)+smoothstep(34.,10.,sd)*smoothstep(.20,.45,sl)*.9)*kd;
   if(rk>.02){ vec4 f=textureGrad(uFine,p.yx/53.,gx.yx/53.,gy.yx/53.),g=textureGrad(uFine,p/17.,gx/17.,gy/17.); vec3 c=mix(vec3(.30,.265,.22),vec3(.50,.45,.37),f.g*.6+g.g*.4)*(.72+.45*sin(hy*1.7+n3.a*9.)*.35+.2); a=mix(a,c,min(rk,1.)*.85); tilt+=((f.ba-.5)*2.6+(g.ba-.5)*1.8)*min(rk,1.); ao*=mix(1.,.45+.75*f.g,min(rk,1.)); }
 #else
   float open_=smoothstep(.12,.50,use.y+use.z)*(1.-smoothstep(.35,.75,use.x))*kd*smoothstep(2300.,1000.,D)*step(5.,sd),fk=use.y>use.z?open_:0.,ck=open_-fk;
-  if(open_>.03){ vec2 q=lotOf(p); vec4 t; if(ck>fk){ t=textureGrad(uStreet,q/276.,gx/276.,gy/276.); t.rgb*=t.rgb*mix(1.,lum/.62,.35); float rf=smoothstep(uTown*.74,uTown*.95,D)*smoothstep(.10,.24,t.a); vec3 rc=t.a<.42?vec3(.30,.40,.31):t.a<.52?vec3(.44,.29,.21):t.a<.62?vec3(.27,.34,.44):vec3(.47,.46,.44); t.rgb=mix(t.rgb,rc,rf*.85); t.a=0.; road=max(road,smoothstep(.30,.24,t.g)); }
+  if(open_>.03){ vec2 q=lotOf(p); vec4 t; if(ck>fk){ t=textureGrad(uStreet,q/276.,gx/276.,gy/276.); t.rgb*=t.rgb*mix(1.,lum/.62,.35); float rf=smoothstep(uTown*.74,uTown*.95,D)*smoothstep(.10,.24,t.a); vec3 rc=t.a<.42?vec3(.205,.295,.215):t.a<.52?vec3(.360,.205,.140):t.a<.62?vec3(.180,.245,.345):vec3(.380,.370,.350); t.rgb=mix(t.rgb,rc,rf*.85); t.a=0.; road=max(road,smoothstep(.215,.175,t.g)*smoothstep(.125,.145,t.r)); }
     else { q=q*mat2(.94,-.34,.34,.94); vec2 dx=gx,dy=gy; if(sl>.055){ q=vec2(dot(p,vec2(.79,.61)),hy*12.9); dx=vec2(dot(gx,vec2(.79,.61)),gh.x*12.9); dy=vec2(dot(gy,vec2(.79,.61)),gh.y*12.9); } const vec2 S=vec2(704.,744.); t=textureGrad(uPlot,q/S,dx/S,dy/S); t.rgb*=t.rgb*mix(1.,lum/.66,.5); if(sl>.055) t.a=0.; }
     a=mix(a,t.rgb,max(fk,ck)*.92); gl=max(gl,t.a*fk); }
 #endif

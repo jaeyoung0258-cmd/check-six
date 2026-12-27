@@ -9,7 +9,7 @@ const THEIRS = () => RED;
 
 /* ---------- 始まりと終わり ---------- */
 function begin(w) {
-  S.word = S.hold = S.ring = S.gone = S.ploy = S.jump = S.why = null; S.still = 0; hush(); document.body.classList.toggle('lesson', !!w.drill); GRIP.drop(); if (w.drill || w.duty?.kind === 'shadow' || w.duty?.kind === 'strike') return; JUKE.on(w, faceoff(w) ? { calm: true } : { calm: calm.matches, ...HANDS.rules() }); ambush(w);
+  S.word = S.hold = S.ring = S.gone = S.ploy = S.jump = S.why = null; S.still = 0; hush(); document.body.classList.toggle('lesson', !!w.drill); GRIP.drop(); if (w.play || w.drill || w.duty?.kind === 'shadow' || w.duty?.kind === 'strike') return; JUKE.on(w, faceoff(w) ? { calm: true } : { calm: calm.matches, ...HANDS.rules() }); ambush(w);
 }
 const first = () => !RUNLOG.learn.turn, learned = () => { RUNLOG.learn.turn = RUNLOG.juke = 1; saveRun(); };      // 決まりが変わったので、前から遊んでいる人にも1度だけ見せる
 RUNLOG.juke = 0; try { if (JSON.parse(localStorage.getItem('dogfight-run') || '{}').juke) RUNLOG.juke = 1; } catch {}

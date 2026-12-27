@@ -22,5 +22,7 @@ const OK = new Set('PokiSDK window document navigator location history screen lo
 const miss = Object.entries(un).filter(([n]) => !at[n] && !OK.has(n) && !sleep?.has(n)); if (miss.length) { bad++; console.log('どこにも無い名前', miss.map(([n, s]) => `${n}: ${[...s].slice(0, 4).join(',')}`).join(' | ')); }
 console.log(`${name}: files ${files.length}  names ${Object.keys(at).length}  ${bad ? '要確認' : 'ok'}`);
 }
-check(read(CODE), '全部入り', new Set(['readPack']));      // readPack は、まとめた版(tools/portal.py)だけで呼ぶ
- check(read(['lite', ...CODE.filter(f => !FULL_ONLY.has(f))]), 'LITE', ASLEEP); process.exit(bad ? 1 : 0);
+const TALE_ONLY = listOf('TALE_ONLY');
+check(read(CODE), '全部入り', new Set(['readPack', 'LEAF', 'LOGBOOK', 'SCENE', 'CHAP', 'CUTS', 'REC', 'PAST', 'DIARY', 'RAW']));      // readPack は、まとめた版(tools/portal.py)だけで呼ぶ
+ check(read(['lite', 'thanks', ...CODE.filter(f => !FULL_ONLY.has(f))]), 'LITE', new Set([...ASLEEP, 'LEAF', 'LOGBOOK', 'SCENE']));
+ check(read(['lite', ...TALE_ONLY, ...CODE.filter(f => !FULL_ONLY.has(f) || f === 'credits')]), '비행 일지', ASLEEP); process.exit(bad ? 1 : 0);

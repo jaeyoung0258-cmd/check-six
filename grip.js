@@ -39,7 +39,7 @@ const read = () => !hand() || !fight || fight.over || shadowOn() ? null : { thr:
   const C = document.createElement('button'); C.id = 'chase'; C.innerHTML = `${pic('chase')}<span>${$t('grip_10')}</span><small></small>`; $('pad').insertBefore(C, $('msl')); PADS.push('chase'); C.addEventListener('pointerdown', e => { grab(C, e); grip_(true, e); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) C.addEventListener(t, e => grip_(false, e));
 }
 /* 押した時と離した時。短く押したら、付けたまま(もう一度押すと外れる) */
-const mayChase = () => mode === 'fight' && !!fight && !fight.over && !fight.drill && !lost() && !shadowOn(), lost = () => fight?.net?.lost > fight.now;      // lost: 人が相手の時、振り切られてしばらく追えない
+const mayChase = () => mode === 'fight' && !!fight && !fight.over && !fight.drill && !lost() && !shadowOn() && (!fight.play || SCENE.mayChase()), lost = () => fight?.net?.lost > fight.now;      // lost: 人が相手の時、振り切られてしばらく追えない
 function grip_(on, e) {
   if (on) { if (!mayChase()) { if (lost()) deny($t('grip_11')); return; } if (!fight.foe.alive && fight.team) { fight.gone = 9; aimNext(fight); } if (!fight.foe.alive) return deny($t('grip_12')); S.was2 = S.chase === 2; S.at = when(e); if (!S.chase) shot(1500, .05, .35); return follow(1); } if (!S.at) return; const quick = when(e) - S.at < 280; S.at = 0; follow(quick && !S.was2 ? 2 : 0);
 }

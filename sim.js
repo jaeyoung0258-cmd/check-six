@@ -344,17 +344,17 @@ const paceOf = (o, dt) => o.tk ? dt * o.tk : dt;      // 함께 출격で、相�
 const HOLD_ON = { fire: false };              // 任務で守る機体・止める機体は、戦わずに飛び続ける
 function stepFight(w, c, dt) {
   if (w.net) w.net.on.step(w, dt);                // ほかの人の機体を今の時刻へ進め、自分の輪を見る(versus.js)
-  if (w.team) command_(w, dt);                  // 誰が誰を狙うか、誰が追われているか
+  if (w.play) w.play.step(w, dt); else if (w.team) command_(w, dt);      // 誰が誰を狙うか、誰が追われているか。비행 일지 では、その장の筋書き(w.play。chap.js や raw.js)が決める
   if (w.rush) JUKE.step(w, dt);                 // 追う、追われる(juke.js と hunt.js)
   AMMO.step(w, dt);                             // 弾切れの後(ammo.js)
   const { me, foe, all } = w;
   for (const o of all) { o.trace.push({ pos: o.pos, f: o.f, u: o.u, n: o.n, nose: o.nose, V: o.V }); if (o.trace.length > 480) o.trace.splice(0, 390); }
   const idle = o => ({ L: mad(UP, o.f, -o.f[1]), fire: false, thr: .7 });
-  for (const o of all) o.cmd = o.net ? DUEL.cmd(w, o) : o.ward ? HOLD_ON : o === me ? w.over && me.alive && !c.free ? idle(me) : c : !o.alive || w.over || !me.alive && !w.team ? idle(o) : o.lull ? lulled(w, o) : w.rush && JUKE.mind(w, o, paceOf(o, dt)) || (w.team ? wingPilot(o, w, paceOf(o, dt)) : foePilot(o, me, w, paceOf(o, dt)));
-  for (const o of all) { if (o.alive) o.flung ? DUEL.flung(o, w, dt) : o.net && !o.pup ? DUEL.drive(o, w, dt) : o.ward ? (o.p.surf ? haul : ferry)(o, w, paceOf(o, dt)) : o.pup && JUKE.move(o, w, dt) || fly(o, o.cmd, paceOf(o, dt), w.rnd); else if (!o.crashed) tumble(o, dt); }
+  for (const o of all) o.cmd = w.play && o !== me ? w.play.mind(w, o, dt) : o.net ? DUEL.cmd(w, o) : o.ward ? HOLD_ON : o === me ? w.over && me.alive && !c.free ? idle(me) : c : !o.alive || w.over || !me.alive && !w.team ? idle(o) : o.lull ? lulled(w, o) : w.rush && JUKE.mind(w, o, paceOf(o, dt)) || (w.team ? wingPilot(o, w, paceOf(o, dt)) : foePilot(o, me, w, paceOf(o, dt)));
+  for (const o of all) { if (o.alive) o.rail ? w.play.ride(o, w, dt) : o.flung ? DUEL.flung(o, w, dt) : o.net && !o.pup ? DUEL.drive(o, w, dt) : o.ward ? (o.p.surf ? haul : ferry)(o, w, paceOf(o, dt)) : o.pup && JUKE.move(o, w, dt) || fly(o, o.cmd, paceOf(o, dt), w.rnd); else if (!o.crashed) tumble(o, dt); }
   const gap = w.team ? gapOf(w) : len(sub(me.pos, foe.pos));
   if (!w.hot && w.duty?.kind !== 'shadow') { if (gap > w.gap + .5 || w.t > 12) { w.hot = true; w.pass = w.t; } w.gap = gap; }
-  if (!w.over && (!w.net || w.net.duo)) for (const a of w.us) for (const b of w.them) if (a.alive && b.alive && !b.pup && !a.net && !b.net && len(sub(a.pos, b.pos)) < (a.p.b + b.p.b) * .30) { if (w.run && ram(w, a, b)) continue; a.hp = b.hp = 0; a.why = b.why = 'crash'; a.hitBy = { by: b, how: 'crash', t: w.t }; b.hitBy = { by: a, how: 'crash', t: w.t }; w.fx.push({ k: 'boom', pos: b.pos }); }
+  if (!w.over && !w.play && (!w.net || w.net.duo)) for (const a of w.us) for (const b of w.them) if (a.alive && b.alive && !b.pup && !a.net && !b.net && len(sub(a.pos, b.pos)) < (a.p.b + b.p.b) * .30) { if (w.run && ram(w, a, b)) continue; a.hp = b.hp = 0; a.why = b.why = 'crash'; a.hitBy = { by: b, how: 'crash', t: w.t }; b.hitBy = { by: a, how: 'crash', t: w.t }; w.fx.push({ k: 'boom', pos: b.pos }); }
   if (w.wards.length && !w.over && !w.wards[0].p.surf) bump(w);
   for (const o of all) shoot(w, o, o.cmd.fire, dt); for (const o of w.wards) if (o.aa) flak(w, o, dt); if (w.puffs.length) puffUp(w); for (const o of w.us) if (o.ord) { if (o !== me && !o.net) wingLoose(w, o, o.cmd); loose(w, o, dt); } moveShots(w, dt); rocketry(w, dt); if (w.ords.length) plunge(w, dt); record(w, dt);
   for (const o of all) if (o.fire && o.alive && !o.net) { if (o.ward) { if (!o.p.surf) smolder(w, o, dt); else if ((o.hp -= 1.1 * dt) <= 0) { o.hp = 0; o.why = 'fire'; } continue; } o.burned += dt; o.hp -= 4.2 * dt; if (o.V * 3.6 > 620 && w.rnd() < .05 * dt) o.fire = 0; if (o.hp <= 0) { o.hp = 0; o.why = o.why || 'fire'; } }
@@ -365,7 +365,7 @@ function stepFight(w, c, dt) {
     w.log.push({ t: w.t, d: s.r, off: s.off, tail: s.tail, er: s.err, vc: s.vc, fire: me.firing, mvs: me.best.vs, evs2: foe.best.vs, V: me.V, h: me.pos[1], n: me.n, st: me.stall, vs: me.Vs, eV: foe.V, eh: foe.pos[1], en: foe.n, est: foe.stall, evs: foe.Vs, who: w.team ? me.slot : '', tgt: w.team ? foe.slot : '', dg: me.chaser ? 1 : 0, p: [me.pos[0], me.pos[1], me.pos[2]], e: [foe.pos[0], foe.pos[1], foe.pos[2]] });
   }
   for (const o of all) if (gone(o)) { o.alive = false; if (o.p.surf) o.crashed = true; }
-  if (w.team) return countUp(w);
+  if (w.play) return w.play.count(w); if (w.team) return countUp(w);
   if (!me.alive || !foe.alive || w.t >= (w.net ? w.limit : LIMIT)) w.over = { win: me.alive && !foe.alive, lose: !me.alive && foe.alive, both: !me.alive && !foe.alive, t: w.t, pts: (me.hp - foe.hp) * .3 + w.edge.me - w.edge.foe };   // pts: 時間切れの判定点
 }
 
@@ -376,7 +376,7 @@ function stepFight(w, c, dt) {
 const TAPE = 1 / 20;
 const newTape = () => ({ t: 0, me: [], foe: [], shots: [], flares: [], missiles: [], ords: [], bangs: [] });
 function record(w, dt) {
-  const T = w.tape; w.now += dt; T.t -= dt; if (T.t > 0 || (w.over && w.now > w.over.t + 8)) return; T.t += TAPE;      // 決着から8秒で止める
+  const T = w.tape; w.now += dt; if (w.play) { T.shots.length = T.bangs.length = 0; return; } T.t -= dt; if (T.t > 0 || (w.over && w.now > w.over.t + 8)) return; T.t += TAPE;      // 決着から8秒で止める
   for (const o of w.all) { (T[o.slot] || (T[o.slot] = [])).push([...o.pos, ...o.nose, ...o.u, o.V, o.n, o.thr * o.fit.engine, o.hp, (o.stall ? 1 : 0) | (o.firing ? 2 : 0) | (o.fire ? 4 : 0) | (o.crashed ? 8 : 0) | (o.alive ? 16 : 0), o.w, ...o.f]); }
 }
 
