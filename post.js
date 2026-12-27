@@ -45,29 +45,29 @@ function makePost(renderer) {
   const cU = { ...airU, ...ray, ...vol, uRes: { value: new THREE.Vector2() }, uJit: { value: new THREE.Vector3() }, uHole: { value: new THREE.Vector4() }, uPix: { value: .0015 } };      // uHole: 訓練の図で、2機の手前と奥にかかる雲を取り除く範囲(中心と半径)
   const cloudFs = q => `precision highp float; ${RAY_GLSL} ${SKY_GLSL} ${CLOUD_GLSL}
     uniform vec2 uRes; uniform vec3 uJit; uniform vec4 uHole; uniform float uPix; varying vec2 vU;
-    float hole(vec3 p){ if(uCl.z>1.) return smoothstep(uCl.z*.50,uCl.z,distance(p,uEye)); if(uHole.w<1.) return 1.; vec3 c=uHole.xyz-uEye; float h=max(dot(p-uEye,c)/dot(c,c),0.),R=uHole.w*max(.35,h); return smoothstep(R,R*1.5,distance(p,uEye+c*h)); }
+    float cR=0.; float hole(vec3 p){ if(cR>1.) return smoothstep(cR*.50,cR,distance(p,uEye)); if(uHole.w<1.) return 1.; vec3 c=uHole.xyz-uEye; float h=max(dot(p-uEye,c)/dot(c,c),0.),R=uHole.w*max(.35,h); return smoothstep(R,R*1.5,distance(p,uEye+c*h)); }
     float hg(float c,float g){ return .0795775*(1.-g*g)/pow(1.+g*g-2.*g*c,1.5); }
     void main(){
-      vec2 uv=(gl_FragCoord.xy+uJit.xy)/uRes; vec3 rd=rayDir(uv),ro=uEye; vec2 e=.27/uRes;
+      vec2 uv=(gl_FragCoord.xy+uJit.xy)/uRes; vec3 rd=rayDir(uv),ro=uEye; vec2 e=.27/uRes; cR=uCl.z; if(uCl.w<1.&&uWx.x>0.) cR=max(cR,440.*smoothstep(45.,-15.,wxDeck(ro)));
       float z=max(max(texture2D(uDepth,vU+e).r,texture2D(uDepth,vU-e).r),max(texture2D(uDepth,vU+vec2(e.x,-e.y)).r,texture2D(uDepth,vU+vec2(-e.x,e.y)).r));
       float far=min(farOf(z,rd),52000.),y0=uWx.x>0.?min(YB+90.,uWx.y-260.):YB+90.,y1=YT-60.,a=(y0-ro.y)/rd.y,b=(y1-ro.y)/rd.y; if(abs(rd.y)<1e-4){ a=ro.y<y1&&ro.y>y0?-1.:9e5; b=9e5; }
-      float t=max(0.,min(a,b)),t1=min(far,max(a,b)); gl_FragColor=vec4(0.,0.,1.,6e4); if(t>=t1) return;
+      float t=max(cR*.5,min(a,b)),t1=min(far,max(a,b)); gl_FragColor=vec4(0.,0.,1.,6e4); if(t>=t1) return;
       float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uJit.z*5.588238,vec2(.06711056,.00583715))));
       float mu=dot(rd,uSun),T=1.,S=0.,A=0.,dm=0.,dw=0.,ph1=hg(mu,.72)*1.0+hg(mu,-.20)*.35,ph2=hg(mu,.35)*.8+.022,first=1.,lift=mix(2.1,1.,smoothstep(.34,.64,uSun.y)); t+=j*min(60.,t*.012+10.);      // lift: 日が低いと、照り返しと空の明るさが影の側へ回りこむ
 
       for(int i=0;i<${q.steps};i++){
         if(t>=t1||T<.025) break; vec3 p=ro+rd*t; p.y+=dot(p.xz-ro.xz,p.xz-ro.xz)/12742000.; float st=max(14.,t*.0115),s=shell(p),wd=1e4; if(uWx.x>0.) wd=wxDeck(p); if(uRh.w>0.) wd=min(wd,wxNimb(p)); bool wx=wd<s; s=min(s,wd);      // wx: 天気の雲(蓋と雨雲)
         if(s>150.){ t+=max(s-134.,st); continue; }
-        float m=t*uPix; s=wx?wxBump(p,s,m):bumpy(p,s,m); if(m<4.8&&abs(s)<46.){ vec2 c=textureLod(uDet,p/83.+.17,log2(max(1.,m/1.3))).rg; c.r=1.-c.r; s+=((c.r*c.r-.32)*42.+(.52-c.g)*14.)*(1.-smoothstep(1.4,4.8,m)); } float soft=9.+t*.0036;
+        float m=t*uPix; s=wx?wxBump(p,s,m):bumpy(p,s,m); if(m<4.8&&abs(s)<46.){ vec2 c=textureLod(uDet,p/83.+.17,log2(max(1.,m/1.3))).rg; c.r=1.-c.r; s+=((c.r*c.r-.32)*42.+(.52-c.g)*14.)*(1.-smoothstep(1.4,4.8,m)); } float soft=(9.+t*.0036)*(wx?mix(2.6,1.,uCl.w):1.);
         if(s<soft){
           st=max(7.,t*.0062)*(T<.45?1.7:1.); if(first>.5){ first=0.; t-=st*.6*j; }
           float d=smoothstep(soft,-soft,s)*mix(.55,1.,wx?1.:smoothstep(1350.,1900.,p.y-uCl.x))*hole(p),tr=exp(-d*.062*st); vec2 l=textureLod(uLit,vec3(p.x/TILE,(p.y-YB)/(YT-YB),p.z/TILE),0.).rg;
           float tau=-log(max(l.r,.004))/.15;
           ${q.near ? 'vec3 q=p+uSun*58.; float sl=bumpy(q,shell(q),m*1.23),rim=clamp((sl-s)/58.*.62+.42,0.,1.); tau+=(1.-rim)*3.4;' : 'tau+=.9*smoothstep(0.,-80.,s);'}
-          if(wx){ bool dk=uWx.x>0.&&p.y<uWx.z+500.; float hi=dk?uWx.z:uWs.z,lo=dk?uWx.y:uRh.x,h=clamp((p.y-lo)/(hi-lo),0.,1.); tau=dk?max(0.,hi+60.-p.y)/max(uSun.y,.30)*.020+(1.-smoothstep(-40.,40.,wxDeck(p+uSun*150.)))*1.2:clamp(-wxNimb(p+uSun*330.)/70.,0.,7.)+clamp(-wxNimb(p+uSun*110.)/60.,0.,3.)+(1.-h)*2.2; ${q.near ? 'vec3 q=p+uSun*58.; tau+=(1.-clamp((wxBump(q,dk?wxDeck(q):wxNimb(q),m*1.23)-s)/58.*.62+.42,0.,1.))*2.6;' : ''} l.g=dk?mix(.62*wxThin(p),1.2,h*h)/mix(.42,1.,smoothstep(1300.,2500.,p.y-uCl.x)):mix(.20,1.05,smoothstep(.02,.95,h)); }
+          if(wx){ bool dk=uWx.x>0.&&p.y<uWx.z+500.; float hi=dk?uWx.z:uWs.z,lo=dk?uWx.y:uRh.x,h=clamp((p.y-lo)/(hi-lo),0.,1.); tau=dk?max(0.,(hi-p.y)/uCl.w+60.)/max(uSun.y,.30)*.020+(1.-smoothstep(-40.,40.,wxDeck(p+uSun*150.)))*1.2:clamp(-wxNimb(p+uSun*330.)/70.,0.,7.)+clamp(-wxNimb(p+uSun*110.)/60.,0.,3.)+(1.-h)*2.2; ${q.near ? 'vec3 q=p+uSun*58.; tau+=(1.-clamp((wxBump(q,dk?wxDeck(q):wxNimb(q),m*1.23)-s)/58.*.62+.42,0.,1.))*2.6;' : ''} l.g=dk?mix(.62*wxThin(p),1.2,h*h)/mix(.42,1.,smoothstep(1300.,2500.,p.y-uCl.x)):mix(.20,1.05,smoothstep(.02,.95,h)); }
           float lit=exp(-tau)*ph1*1.55+exp(-tau*.34)*ph2*1.75+exp(-tau*.085)*.018,w=(1.-tr)*T;
           S+=w*lit; A+=w*max(l.g*mix(wx&&uWx.x<=0.?1.:.42,1.,smoothstep(1300.,2500.,p.y-uCl.x))*mix(1.,.50,smoothstep(12.,-60.,s)),wx?.05:.20)*lift; dm+=w*t; dw+=w; T*=tr; t+=st;
-        } else t+=max(s*.62,st*.8);
+        } else t+=max(s*(wx?.62/max(uCl.w,.30):.62),st*.8);
       }
       T=T<.03?0.:T; gl_FragColor=vec4(S,A,T,dw>.002?dm/dw:6e4);
     }`;

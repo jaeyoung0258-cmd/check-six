@@ -8,7 +8,7 @@
      mirror 鏡  tank 増槽を1度落とせる  wire 5秒だけ全開  light 弾が半分で、よく曲がる  red 敵が自分を先に狙う  tracer 外れても驚いて離れる  rocket 空へ2発  bread 何も起きない
    ================================================================== */
 const SLIP = (() => {
-const SET = { 2: ['tank', 'wire', 'light', 'red', 'mirror', 'bread'], 3: ['mirror', 'wire', 'light', 'rocket', 'tracer', 'tank', 'bread'], 5: ['mirror', 'wire', 'light', 'tank', 'bread'], 6: ['mirror', 'wire', 'light', 'tracer', 'rocket', 'tank', 'bread'], 7: ['mirror', 'wire', 'tank', 'bread'], 14: ['mirror', 'tank', 'bread'] };
+const SET = { 2: ['tank', 'wire', 'light', 'red', 'mirror', 'bread'], 3: ['mirror', 'wire', 'light', 'rocket', 'tracer', 'tank', 'bread'], 5: ['mirror', 'wire', 'light', 'tank', 'bread'], 6: ['mirror', 'wire', 'light', 'tracer', 'rocket', 'tank', 'bread'], 7: ['mirror', 'tank', 'bread'], 14: ['mirror', 'tank', 'bread'] };
 const html = document.documentElement, S = { on: '', left: 0, used: 0, k: 0 };
 /* 並べる順は毎日ちがうが、同じ日の頁では同じ */
 function offer(to, B) {

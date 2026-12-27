@@ -11,7 +11,7 @@
 const V4 = (...a) => ({ value: new THREE.Vector4(...a) }), C3 = () => ({ value: new THREE.Vector3() });
 /* uWx: 雲の蓋の割合、底の高さ、上の高さ、カメラが蓋の下にいる割合  uWf: 霧の濃さ(1/m)、霧の上の高さ、面のむら、雨や雪の間の全体の霞(1/m)  uWc: 曇り空の色  uWfc: 霧の色  uWrc: 雨の柱の色
    uRn: 雨の柱(x, z, 半径, 濃さ 1/m)  uRh: 柱の上の高さ、風に流れる傾き x z、柱があるか  uWs: 地面の雪、雨の強さ、雨雲の上の高さ、時刻  uFl: 稲妻の場所と明るさ  uTopE, uTopSky, uTopSun: 蓋の上の、晴れた光   uCl: 晴れた空に浮かぶ雲を持ち上げる高さ(m)、痩せさせる厚み(m)、目のまわりの雲を取り除く半径(m) */
-const wxU = { uWx: V4(0, 1000, 1500, 0), uWf: V4(0, 200, 0, 0), uWc: C3(), uWfc: C3(), uWrc: C3(), uRn: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uRh: V4(1200, 0, 0, 0), uWs: V4(0, 0, 3000, 0), uFl: V4(0, 0, 0, 0), uTopE: C3(), uTopSky: C3(), uTopSun: C3(), uCl: V4(0, 0, 0, 0) };
+const wxU = { uWx: V4(0, 1000, 1500, 0), uWf: V4(0, 200, 0, 0), uWc: C3(), uWfc: C3(), uWrc: C3(), uRn: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uRh: V4(1200, 0, 0, 0), uWs: V4(0, 0, 3000, 0), uFl: V4(0, 0, 0, 0), uTopE: C3(), uTopSky: C3(), uTopSun: C3(), uCl: V4(0, 0, 0, 1) };
 const WX_GLSL = `
 uniform vec4 uWx,uWf,uRh,uWs,uFl,uCl; uniform vec3 uWc,uWfc,uWrc,uTopE,uTopSky,uTopSun; uniform vec4 uRn[3];
 float wxH(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
@@ -34,7 +34,7 @@ vec4 wxTo(vec3 p){
   if(uWf.x>0.){ float H=uWf.y,q=abs(d.y)<1.?0.:clamp((H-a.y)/d.y,0.,1.),w=20.; vec2 o=a.xz+d.xz*q,e=uSun.xz/(length(uSun.xz)+.001)*70.; float far=length(o-a.xz),k=1.-smoothstep(9000.,30000.,far); vec2 z=vec2(uWs.w*3.,uWs.w*1.3);
     float n=wxN((o+z)/980.)*.52+wxN((o+z*1.6)/310.)*.30*k+wxN((o+z*2.)/104.)*.18*smoothstep(7000.,1500.,far),n2=wxN((o+z+e)/980.)*.52+wxN((o+z*1.6+e)/310.)*.30*k+wxN((o+z*2.+e)/104.)*.18*smoothstep(7000.,1500.,far); H+=(n-.46)*uWf.z*230.;
     float ya=(a.y-H)/w,yb=(p.y-H)/w,G=abs(yb-ya)<.02?1./(1.+exp(min(ya,40.))):1.-(wxSoft(yb)-wxSoft(ya))/(yb-ya); f=uWf.x*L*clamp(G,0.,1.);
-    float above=smoothstep(-30.,60.,a.y-H),lit=clamp(.80+(n-n2)*4.4*mix(.35,1.,k)+.34*(n-.46),.0,1.25); fc=mix(fc*(1.+.55*pow(max(dot(v,uSun),0.),5.)),mix(uSkyE*vec3(.150,.158,.166),uWfc*1.16,lit),above); }
+    float above=smoothstep(-30.,60.,a.y-H),lit=uCl.w<1.?1.:clamp(.80+(n-n2)*4.4*mix(.35,1.,k)+.34*(n-.46),.0,1.25); fc=mix(fc*(1.+.55*pow(max(dot(v,uSun),0.),5.)),mix(uSkyE*vec3(.150,.158,.166),uWfc*1.16,lit),above); }
   float s=f+r+m; if(s<.0005) return vec4(0.,0.,0.,1.); float T=exp(-s); return vec4((fc*f+uWrc*r+uWc*m)/s*(1.-T),T); }
 /* 日の当たり方。雨雲の下は暗い */
 float wxShade(vec3 w){ float k=1.; if(uRh.w>0.) for(int i=0;i<3;i++) if(uRn[i].w>0.){ vec2 c=uRn[i].xy-w.xz-uSun.xz/max(uSun.y,.2)*max(0.,uRh.x+280.-w.y); float R=uRn[i].z*1.55; k*=1.-.86*exp(-dot(c,c)/(R*R)); } return k; }
@@ -44,15 +44,15 @@ vec3 wxCeil(vec3 d){ return uWc*(mix(1.16,.86,smoothstep(0.,.8,d.y))+.40*pow(max
 /* 雲の中に足す形(post.js の雲のシェーダーの中)。どれも、面までの隔たり(中が負) */
 const WX_CLOUD = `
 vec2 wxFold(vec2 p){ return vec2(textureLod(uDet,vec3(p.x*.62,p.x*.05,p.y)/6100.+uWs.w*.00012,2.).r-.5,textureLod(uDet,vec3(p.y,p.x*.04,p.x*.72)/2300.+.43,2.).r-.5); }
-float wxDeck(vec3 p){ vec2 q=wxFold(p.xz); return max(uWx.y+q.x*360.+q.y*210.-p.y,p.y-uWx.z-q.x*640.-q.y*300.)+(1.-uWx.x)*2600.*(q.x+.32); }
+float wxDeck(vec3 p){ vec2 q=wxFold(p.xz); return max(uWx.y+(q.x*360.+q.y*210.)*uCl.w-p.y,p.y-uWx.z-(q.x*640.+q.y*300.)*uCl.w)+(1.-uWx.x)*2600.*(q.x+.32)*uCl.w; }
 float wxThin(vec3 p){ vec2 q=wxFold(p.xz); float d=textureLod(uDet,vec3(p.z,p.x*.1,p.x*.8)/760.+.17,2.).r-.5; return clamp(exp(-(q.x*2.6+q.y*3.4+d*1.5)*(1.-.45*uWs.y)),.34,2.4); }
 float wxNimb(vec3 p){ float s=1e4; for(int i=0;i<3;i++){ if(uRn[i].w<=0.) continue; vec2 c=p.xz-uRn[i].xy; float R0=uRn[i].z,h=clamp((p.y-uRh.x)/(uWs.z-uRh.x),0.,1.),a=atan(c.y,c.x),R=R0*(1.34-.34*sin(h*3.1)+.55*h*h+.17*sin(a*3.+R0)+.12*sin(a*5.-R0*1.7)+.07*sin(a*9.+R0*.7)),e=length(c); vec2 q=vec2(e-R,max(uRh.x+70.*sin(c.x/310.+R0)*sin(c.y/270.)+.16*max(0.,e-R0*.55)-p.y,p.y-uWs.z+R0*.4*sin(a*2.+R0))); s=min(s,min(max(q.x,q.y),0.)+length(max(q,0.))); } return s; }
-float wxBump(vec3 p,float s,float m){ float k=mix(.42,1.,smoothstep(0.,420.,p.y-min(uRh.w>0.?uRh.x:9e5,uWx.x>0.?uWx.y:9e5))); vec2 a=textureLod(uDet,p/1500.+.21,log2(max(1.,m/20.))).rg; s+=((.50-a.r)*330.+(.52-a.g)*90.)*k; if(m<24.){ vec2 b=textureLod(uDet,p/340.+.31,log2(max(1.,m/5.))).rg; b.r=1.-b.r; s+=((b.r*b.r-.32)*120.+(.52-b.g)*36.)*k*(1.-smoothstep(6.,24.,m)); } return s; }
+float wxBump(vec3 p,float s,float m){ float k=mix(.42,1.,smoothstep(0.,420.,p.y-min(uRh.w>0.?uRh.x:9e5,uWx.x>0.?uWx.y:9e5))); vec2 a=textureLod(uDet,p/1500.+.21,log2(max(1.,m/20.))).rg; s+=((.50-a.r)*330.+(.52-a.g)*90.)*k*uCl.w; if(m<24.){ vec2 b=textureLod(uDet,p/340.+.31,log2(max(1.,m/5.))).rg; b.r=1.-b.r; s+=((b.r*b.r-.32)*120.+(.52-b.g)*36.)*k*(1.-smoothstep(6.,24.,m))*uCl.w; } return s; }
 `;
 
 const WX = (() => {
-/* cover 雲の蓋  base top 蓋の底と上(m)  haze 全体の霞が 1/e になる距離(m)  fog 霧の中の見通し(m)  fogTop 霧の上の高さ  lumpy 霧の面のむら  rain snow 降る強さ  white 地面の雪  shower 雨の柱の数  bolt 稲妻が1分に何回  dim 日差しの残り  tone 曇り空の色合い  mist 霧の色合い  lift 浮かぶ雲を持ち上げる高さ  thin 浮かぶ雲を痩せさせる厚み(大きいほど数も減る)  nimb 雨雲の底と上 */
-const CLEAR = { cover: 0, base: 1000, top: 1500, haze: 0, fog: 0, fogTop: 200, lumpy: .5, rain: 0, snow: 0, white: 0, shower: 0, bolt: 0, dim: 1, lift: 0, thin: 0, nimb: [1220, 3150], tone: [1, 1, 1], mist: [1, 1, 1], wind: [5, 2] };
+/* cover 雲の蓋  base top 蓋の底と上(m)  haze 全体の霞が 1/e になる距離(m)  fog 霧の中の見通し(m)  fogTop 霧の上の高さ  lumpy 霧の面のむら  rain snow 降る強さ  white 地面の雪  shower 雨の柱の数  bolt 稲妻が1分に何回  dim 日差しの残り  tone 曇り空の色合い  mist 霧の色合い  lift 浮かぶ雲を持ち上げる高さ  thin 浮かぶ雲を痩せさせる厚み(大きいほど数も減る)  nimb 雨雲の底と上  low 蓋を、足もとの霧の海として敷く(空も地面も暗くしない。中へ入れば、霧の見通しになる)  fold 蓋の起伏の大きさ(1 が高い空の雲) */
+const CLEAR = { cover: 0, base: 1000, top: 1500, haze: 0, fog: 0, fogTop: 200, lumpy: .5, rain: 0, snow: 0, white: 0, shower: 0, bolt: 0, dim: 1, lift: 0, thin: 0, nimb: [1220, 3150], tone: [1, 1, 1], mist: [1, 1, 1], wind: [5, 2], low: 0, fold: 1 };
 const PRESET = {
   clear: {},
   showers: { shower: 3, wind: [6, 2], lift: 1000, nimb: [2350, 4400] },                                     // 1장: 장마 사이 갠 하늘과 먼 소나기。戦う高さ(1200〜2200m)に雲を置かない
@@ -69,32 +69,32 @@ const PRESET = {
 const S = { now: { ...CLEAR }, from: null, to: null, t: 1, T: 0, name: 'clear', k: 1 }, showers = [], NUM = ['cover', 'base', 'top', 'fog', 'fogTop', 'lumpy', 'rain', 'snow', 'white', 'bolt', 'dim'], inv = v => v > 0 ? 1 / v : 0, lum = c => c[0] * .25 + c[1] * .6 + c[2] * .15;
 function set(p, sec = 0) { const q = { ...CLEAR, ...(typeof p === 'string' ? PRESET[p] : p) }; S.name = typeof p === 'string' ? p : 'own'; if (q.shower !== showers.length) { showers.length = 0; for (let i = 0; i < q.shower; i++) showers.push({ x: 9e5, z: 9e5, R: [1150, 900, 1350][i], k: 1 }); } if (!sec) { S.from = S.to = null; S.now = q; S.t = 1; form(); tint(true); post?.cut?.(); return; } S.from = S.now; q.lift = S.now.lift; q.thin = S.now.thin; S.to = q; S.t = 0; S.T = sec; }
 /* 浮かぶ雲の高さと量。量が替わった時だけ、光の届き方を計算し直す(少し掛かる) */
-function form() { const W = S.now; wxU.uCl.value.x = W.lift; wxU.uCl.value.y = W.thin; if (clouds && clouds.thin !== W.thin) clouds.relight(W.thin); }
+function form() { const W = S.now; wxU.uCl.value.x = W.lift; wxU.uCl.value.y = W.thin; wxU.uCl.value.w = W.fold || 1; if (clouds && clouds.thin !== W.thin) clouds.relight(W.thin); }
 /* 雲の中に長くいる時は、まわりを薄くして 400m 先までは見えるようにする。日誌の長だけ(隠れるための雲がある長は除く) */
 let lost = 0; function open_(dt, on) { const p = view.pos, k = on && Math.max(clouds ? clouds.inside(p) : 0, inside(p)) > .3; lost = k ? Math.min(3, lost + dt) : Math.max(0, lost - dt * 1.5); const c = wxU.uCl.value, want = lost > 1.1 ? 460 : 0; c.z = want ? Math.min(want, Math.max(90, c.z + dt * 700)) : Math.max(0, c.z - dt * 260); if (c.z < 60 && !want) c.z = 0; }
 /* 光を決め直す。env: 機体に映る空も作り直す(重いので、天気や時刻が替わった時だけ) */
 function tint(env) {
-  if (!air) return; const W = S.now, E = air.sunAt(0), K = air.skyAt(0), T = air.sunAt(2600), c = W.cover, U = wxU, tot = lum(E) * SUN.y + lum(K), grey = W.tone.map(v => v * tot * lerp(.24, .125, Math.max(W.rain, W.bolt ? .8 : 0)) / PI), hz = K.map(v => v / PI);
+  if (!air) return; const W = S.now, E = air.sunAt(0), K = air.skyAt(0), T = air.sunAt(2600), c = W.low ? 0 : W.cover, U = wxU, tot = lum(E) * SUN.y + lum(K), grey = W.tone.map(v => v * tot * lerp(.24, .125, Math.max(W.rain, W.bolt ? .8 : 0)) / PI), hz = K.map(v => v / PI);
   U.uTopE.value.fromArray(E); U.uTopSky.value.fromArray(K); U.uTopSun.value.fromArray(T); const g = lum(K) / PI, warm = E.map((v, i) => v / (lum(E) || 1));
   const cov = grey.map((v, i) => v * lerp(1, warm[i], .10)); U.uWc.value.fromArray(cov); U.uWfc.value.fromArray([0, 1, 2].map(i => lerp((E[i] * SUN.y * .50 + K[i] * .62) / PI, cov[i] * 1.06, c) * (W.mist?.[i] ?? 1))); U.uWrc.value.fromArray(hz.map((v, i) => lerp(v * .50 + g * .20 + E[i] * .006, cov[i] * .9, c)));
   airU.uSunE.value.fromArray(E.map(v => v * (1 - .965 * c) * W.dim)); airU.uSkyE.value.fromArray(K.map((v, i) => lerp(v, cov[i] * PI * 1.08, c))); airU.uSunC.value.fromArray(T.map(v => v * (1 - .94 * c) * W.dim)); push(); if (env && renderer) scene.environment = inner.environment = makeEnvironment(renderer);
 }
 /* いまの値をシェーダーへ */
 function push() {
-  const W = S.now, U = wxU, e = view.pos, below = W.cover * (1 - smooth((e[1] - W.base + 60) / 240)); U.uWx.value.set(W.cover, W.base, W.top, below); U.uWf.value.set(inv(W.fog), W.fogTop, W.lumpy, inv(W.haze)); U.uWs.value.set(W.white, W.rain, W.nimb[1], U.uWs.value.w);
+  const W = S.now, U = wxU, e = view.pos, below = W.low ? 0 : W.cover * (1 - smooth((e[1] - W.base + 60) / 240)); U.uWx.value.set(W.cover, W.base, W.top, below); U.uWf.value.set(inv(W.fog), W.fogTop, W.lumpy, inv(W.haze)); U.uWs.value.set(W.white, W.rain, W.nimb[1], U.uWs.value.w);
   const L = showers.map(s => [Math.hypot(s.x - e[0], s.z - e[2]), s]).sort((a, b) => a[0] - b[0]); let n = 0; for (let i = 0; i < 3; i++) { const q = L[i], v = U.uRn.value[i]; if (!q || q[0] > 60000) { v.set(0, 0, 1, 0); continue; } n++; v.set(q[1].x, q[1].z, q[1].R, .00135 * q[1].k); } U.uRh.value.set(W.nimb[0], W.wind[0] / 26, W.wind[1] / 26, n ? 1 : 0);
 }
 /* その場所の雨の強さ */
 const rainAt = (p, i) => { const s = showers[i], k = (S.now.nimb[0] - p[1]) / 26, dx = s.x + S.now.wind[0] * k - p[0], dz = s.z + S.now.wind[1] * k - p[2]; return p[1] > S.now.nimb[0] + 60 ? 0 : Math.exp(-(dx * dx + dz * dz) / (s.R * s.R)) * s.k; };
 const rain = p => { let k = p[1] < S.now.base ? S.now.rain : 0; for (let i = 0; i < showers.length; i++) k = Math.max(k, rainAt(p, i)); return k; };
 /* 雨雲や雲の蓋や霧の中にいる深さ(0〜1) */
-function inside(p) { const W = S.now; let k = 0; if (W.cover > .5 && p[1] > W.base && p[1] < W.top) k = 1; for (const s of showers) { const d = Math.hypot(p[0] - s.x, p[2] - s.z); if (p[1] > W.nimb[0] && p[1] < W.nimb[1] - 150) k = Math.max(k, clamp((s.R * 1.15 - d) / 200, 0, 1)); } if (W.fog && p[1] < W.fogTop) k = Math.max(k, clamp((W.fogTop - p[1]) / 40, 0, 1)); return k; }
+function inside(p) { const W = S.now; let k = 0; if (W.cover > .5 && !W.low && p[1] > W.base && p[1] < W.top) k = 1; for (const s of showers) { const d = Math.hypot(p[0] - s.x, p[2] - s.z); if (p[1] > W.nimb[0] && p[1] < W.nimb[1] - 150) k = Math.max(k, clamp((s.R * 1.15 - d) / 200, 0, 1)); } if (W.fog && p[1] < W.fogTop) k = Math.max(k, clamp((W.fogTop - p[1]) / 40, 0, 1)); return k; }
 /* a から b が見えるか。雲、霧、雨の厚みから */
 function sight(a, b) {
-  const W = S.now, d = sub(b, a), L = len(d); let s = 0; const N = 10; for (let i = 0; i < N; i++) { const p = mad(a, d, (i + .5) / N); let k = 0; if (p[1] < W.base) k += inv(W.haze) * 1.1; if (W.fog && p[1] < W.fogTop) k += inv(W.fog); if (W.cover > .5 && p[1] > W.base && p[1] < W.top) k += .02; for (let j = 0; j < showers.length; j++) k += .00135 * rainAt(p, j) * 1.6; if (inside(p) > .5 && !(W.fog && p[1] < W.fogTop)) k += .02; k += .02 * (clouds ? clouds.inside(p) : 0); s += k * L / N; } return Math.exp(-s);
+  const W = S.now, d = sub(b, a), L = len(d); let s = 0; const N = 10; for (let i = 0; i < N; i++) { const p = mad(a, d, (i + .5) / N); let k = 0; if (p[1] < W.base) k += inv(W.haze) * 1.1; if (W.fog && p[1] < W.fogTop) k += inv(W.fog); if (W.cover > .5 && !W.low && p[1] > W.base && p[1] < W.top) k += .02; for (let j = 0; j < showers.length; j++) k += .00135 * rainAt(p, j) * 1.6; if (inside(p) > .5 && !(W.fog && p[1] < W.fogTop)) k += .02; k += .02 * (clouds ? clouds.inside(p) : 0); s += k * L / N; } return Math.exp(-s);
 }
 /* その場所に、空の晴れた光がどれだけ届くか */
-const sun = p => { const W = S.now; let k = p[1] < W.base ? 1 - .965 * W.cover : p[1] < W.top ? 1 - .9 * W.cover : 1; for (const s of showers) { const t = Math.max(0, S.now.nimb[0] + 280 - p[1]) / Math.max(SUN.y, .2), dx = s.x - p[0] - SUN.x * t, dz = s.z - p[2] - SUN.z * t; k *= 1 - .86 * Math.exp(-(dx * dx + dz * dz) / (s.R * s.R * 2.4)); } return k; };
+const sun = p => { const W = S.now; let k = W.low ? 1 - .55 * clamp((W.top - p[1]) / 90, 0, 1) : p[1] < W.base ? 1 - .965 * W.cover : p[1] < W.top ? 1 - .9 * W.cover : 1; for (const s of showers) { const t = Math.max(0, S.now.nimb[0] + 280 - p[1]) / Math.max(SUN.y, .2), dx = s.x - p[0] - SUN.x * t, dz = s.z - p[2] - SUN.z * t; k *= 1 - .86 * Math.exp(-(dx * dx + dz * dz) / (s.R * s.R * 2.4)); } return k; };
 /* 雨の柱を p の方へ寄せる。画面に映っていない時は飛ばし、映っている間は風で流れて見える速さで */
 function herd(i, p, dt) { const s = showers[i]; if (!s) return 9e9; const dx = p[0] - s.x, dz = p[2] - s.z, r = Math.hypot(dx, dz); if (r < 40) return r; const d = [s.x - view.pos[0], 0, s.z - view.pos[2]], R = len(d), out = between(view.fwd, norm(d)) > 1.15 + s.R / Math.max(R, 1) || R > 26000, v = out ? 1e9 : lerp(16, 70, clamp((R - 3000) / 9000, 0, 1)), k = Math.min(1, v * dt / r); s.x += dx * k; s.z += dz * k; return r * (1 - k); }
 

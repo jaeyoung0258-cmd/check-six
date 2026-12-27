@@ -156,7 +156,7 @@ function makeEnvironment(renderer) {
     fragmentShader: `varying vec3 vD; uniform vec3 uSunC; ${SKY_GLSL}
       float h3(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); } float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); float r=0.; for(int k=0;k<8;k++){ vec3 o=vec3(k&1,(k>>1)&1,k>>2); vec3 w=mix(1.-f,f,o); r+=h3(i+o)*w.x*w.y*w.z; } return r; }
       void main(){ vec3 d=normalize(vD),c; float cl=vn(d*4.+3.)*.6+vn(d*9.)*.3+vn(d*19.)*.1; vec3 white=uSunC*.18+uSkyE*.2;
-        if(d.y>0.){ c=skyAlt(d,uWx.x>.5?uWx.y*.5:2500.); c=mix(c,white*(.75+.5*max(dot(d,uSun),0.)),smoothstep(.52,.66,cl)*smoothstep(.42,.06,d.y)*.9*(1.-uWx.x)); }
+        if(d.y>0.){ c=skyAlt(d,uWx.x>.5&&uWx.y>0.?uWx.y*.5:2500.); c=mix(c,white*(.75+.5*max(dot(d,uSun),0.)),smoothstep(.52,.66,cl)*smoothstep(.42,.06,d.y)*.9*(1.-uWx.x)); }
         else { vec3 g=mix(vec3(.020,.050,.062),vec3(.060,.075,.040),smoothstep(.46,.56,vn(d*5.+9.)))*.3183*(uSunE*uSun.y+uSkyE); c=mix(g,hazeColor(d),exp(d.y*7.)*.9); c=mix(c,white*.9,smoothstep(.60,.70,cl)*.8*smoothstep(0.,-.12,d.y)*(1.-uWx.x)); vec3 r=vec3(d.x,-d.y,d.z); c+=uSunE*.10*pow(max(dot(r,uSun),0.),60.); }
         gl_FragColor=vec4(min(c,vec3(12.)),1.); }`
   });

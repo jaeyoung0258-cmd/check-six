@@ -34,7 +34,7 @@ const BEAT = {
     const d = far(o, me), hid = w.mist ? w.mist(o.pos) : 0; C.fog = hid > .4 ? (C.fog || 0) + dt : 0; if (C.fog > .5 || C.t > 8.5 || d > 1100 || C.t > (me.ammo > 0 ? 5.6 : 3.2) && (L_.unseen(w, o.pos) || rel(me, o)[0] < 0)) { park(o); o.trigger = false; C.fog = 0; go(w, 'gap'); }
   },
   gap(w, C, me) {
-    if (!C.k) { C.k = 1; C.wait = rnd(.6, 1.3) + (C.scared ? 2.4 : 0); C.scared = 0; } if (C.t < C.wait) return; const t = C.T - C.T0; if (t > LAST) return go(w, 'side'); const n = ++C.n, quiet = t > SILENT; C.R = quiet ? { q: rnd(.78, 1.22), v: 0 } : { ...C.plan[Math.min(n, C.plan.length) - 1], v: 1 }; if (!quiet && n > C.plan.length) C.R.q = rnd(.72, 1.3); go(w, 'six');
+    if (!C.k) { C.k = 1; C.wait = rnd(.6, 1.3) + (C.scared ? 2.4 : 0); C.scared = 0; } if (C.t < C.wait) return; const t = C.T - C.T0; if (t > LAST) return go(w, 'side'); const n = ++C.n, quiet = t > SILENT || !!C.mum; C.R = quiet ? { q: rnd(.78, 1.22), v: 0 } : { ...C.plan[Math.min(n, C.plan.length) - 1], v: 1 }; if (!quiet && n > C.plan.length) C.R.q = rnd(.72, 1.3); go(w, 'six');
   },
   six(w, C, me, o, dt) {
     const R = C.R; if (!C.k) {
@@ -67,7 +67,8 @@ const BEAT = {
 };
 /* 連射2つと、当てにくる3つ目。t0 から q ごと */
 function beatFrom(C, t0, q) { C.t0 = t0; C.q = q; C.now = t0 + 2 * q; C.shot = 0; C.turn = null; C.mid = 0; C.held = 0; }
-function good(w, C, me, o) { const two = C.R.twice && !C.R.again; C.k = 2; C.at = C.t; if (C.R.v) C.S.trust++; else C.S.alone_++; if (!two) { o.trigger = true; o.offT = .5; o.rail.free = 1; } startMove(w, me, o, 'break', { x: -1, y: 0 }); tell(w, 'good', { v: C.R.v && !two }); }
+/* 「그렇지」は、初めてうまくいった時と、声が消える前の最後にだけ言う(mum: そこから先は、もう呼ばない) */
+function good(w, C, me, o) { const two = C.R.twice && !C.R.again; C.k = 2; C.at = C.t; if (C.R.v) C.S.trust++; else C.S.alone_++; if (!two) { o.trigger = true; o.offT = .5; o.rail.free = 1; } startMove(w, me, o, 'break', { x: -1, y: 0 }); const end = C.T - C.T0 > SILENT - 11, said = C.R.v && !two && (!C.praise || end); if (said) { C.praise = 1; if (end) C.mum = 1; } tell(w, 'good', { v: C.R.v && !two, said }); }
 function hit(w, C, me, o, how) { C.k = 3; C.at = C.t; C.left = C.hurt = how === 'early' ? 2 : 3; C.gun = .06; C.miss = [0, 0]; o.trigger = true; o.offT = .6; C.S.doubt += C.R.v ? 1 : 0; tell(w, 'miss', { how, v: C.R.v }); }
 
 /* 始めの少しの間だけ、振り返って見せる。T はその長さ */
@@ -117,7 +118,7 @@ L_.add(3, {
       case 'seat': document.documentElement.classList.remove('gaze'); S.reseat(); return true;
       case 'burst': view.shake = Math.max(view.shake, .10 + .08 * e.n); S.buzz(12); return true;
       case 'left': S.help('left'); LEAF.later(1700, () => { if (S.S.aid === 'left') S.help(''); }, true); return true;
-      case 'good': S.help(''); STORE.mark(e.v ? 'trust' : 'dodge'); S.S.slow = Math.max(S.S.slow, .34); S.buzz([14, 30, 14]); if (e.v) later(620, () => S.speak('good', 1)); return true;
+      case 'good': S.help(''); STORE.mark(e.v ? 'trust' : 'dodge'); S.S.slow = Math.max(S.S.slow, .34); S.buzz([14, 30, 14]); if (e.said) later(620, () => S.speak('good', 1)); return true;
       case 'miss': S.help(''); STORE.mark(e.how); if (e.how === 'late' && e.v) later(420, () => S.speak('late', 1)); else if (e.how === 'early') jot('pen_3e', 1900); else if (e.how === 'wrong') jot('pen_3f', 1900); return true;
       case 'by': S.pass(e.o); return true; case 'snap': S.S.snap = 1; return true;
       case 'side': { const ok = () => { C.go = 1; }; if (!S.film('fox', ok)) { C.pass = 1; const o = e.o, me = w.me, [f, r] = axes(me), s = sunSide(me.f) >= 0 ? -1 : 1; set(o, add(me.pos, add(mul(f, -260), add(mul(r, 30 * s), [0, -30, 0]))), me.f, me.V + 40); o.rail = { k: 'by', t: 0, K: q => [[0, [-260, -30, 30 * q]], [1.7, [-9, -1, 15 * q]], [2.5, [1, .5, 13.4 * q]], [4.4, [2, .5, 13.4 * q]], [6.2, [50, -60, 70 * q]]], side: s }; S.fresh(o); } return true; }
@@ -142,7 +143,7 @@ L_.add(3, {
      最後は煙を引いて、まっすぐ飛ぶ
    C.beat: meet(正面からすれ違う) → six → chase → six → hill(霧の丘) → six → last → sea(落ちた海) → home    C.stage 何度目か
    ================================================================== */
-const PEAK = [9100, -7025], MORN = { fog: 360, fogTop: 170, lumpy: .60, haze: 0, lift: 900, thin: 60, mist: [1.30, 1.10, .90], wind: [3, 1] };
+const PEAK = [9100, -7025], MORN = { cover: 1, base: -70, top: 130, fold: .35, low: 1, fog: 360, fogTop: 130, lumpy: .12, haze: 0, lift: 900, thin: 60, mist: [2.0, 2.15, 2.15], wind: [3, 1] };
 const NEXT = ['chase', 'chase', 'hill', 'last'];
 const BEAT6 = {
   meet(w, C, me, o) {
@@ -186,7 +187,7 @@ function hit6(w, C, me, o, how, A) { C.k = 3; C.at = C.t; C.fail++; C.left = C.h
 
 L_.add(6, {
   me: 'p51', foe: 'yak9p', old: 1, hour: 'dawn', sky: MORN, vox: ['say_you', 'say_away', 'say_pull', 'say_done'],
-  lay: [{ at: [12600, -2900], alt: 620, head: -52, hour: 'dawn', sky: MORN }, { at: [11900, -7600], alt: 640, head: 200, hour: 'dawn', sky: { ...MORN, fogTop: 150, lumpy: .8 } }, { at: [12800, -5200], alt: 600, head: -90, hour: 'late', sky: { ...MORN, fogTop: 185, lumpy: .45 } }],
+  lay: [{ at: [12600, -2900], alt: 620, head: -52, hour: 'dawn', sky: MORN }, { at: [11900, -7600], alt: 640, head: 200, hour: 'dawn', sky: { ...MORN, top: 115, fogTop: 115 } }, { at: [12800, -5200], alt: 600, head: -90, hour: 'late', sky: { ...MORN, top: 145, fogTop: 145 } }],
   make(lay) {
     const h = lay.head * PI / 180, f = [Math.sin(h), 0, -Math.cos(h)], w = newFight({ me: 'p51', foe: 'yak9p', us: 1, them: 1, skill: 'rookie', start: 'front', alt: lay.alt, arms: false, seed: Math.random() * 1e9 | 0, at: lay.at }), me = w.me, o = w.them[0];
     L_.base(w, { way: Math.random() < .5 ? -1 : 1, n: 0, stage: 0, fail: 0, dry: 1, top: 230, floor: 330, S: { dodge: 0, time: 0, done: 0 } }); set(me, [lay.at[0], lay.alt, lay.at[1]], f, 128); me.soft = o.soft = 1; o.hardy = 5; o.tracer = 1; park(o); w.foe = o; return w;
