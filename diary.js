@@ -15,14 +15,22 @@ const DIARY = (() => {
 const debt = r => { const d = r.owe - r.owed; return d > 0 ? ['pen_d7', d] : d < 0 ? ['pen_d8', -d] : r.owe ? ['pen_d9'] : null; }, redone = r => r.erase ? ['pen_d4', r.erase] : null;
 function first(r) { const h = r.holes; return [['pen_d1'], redone(r) || (!h ? ['pen_d3'] : !r.kills ? ['pen_d6', h] : r.kills > 2 ? ['pen_d5', r.kills, h] : ['pen_d2', h]), debt(r) || ['pen_d10']]; }
 function trucks(r) { const n = r.trucks; return [['pen_2_1'], !n ? ['pen_2_4'] : r.last === 'away' ? ['pen_2_3', n] : ['pen_2_2', n], debt(r) || redone(r) || (r.rockets > 5 && n ? ['pen_2_5'] : ['pen_2_6'])]; }
+/* 落とした桁の数 */
+function bridge(r) { return [r.spans === 2 ? ['pen_5_1'] : r.spans ? ['pen_5_4', r.spans] : ['pen_5_5'], ...(r.mig ? [['pen_5_10']] : []), ['pen_5_2'], ['pen_5_3'], redone(r)].filter(Boolean); }
+/* 当たった数、弾の残り、聞かずに撃たれた穴 */
+function voice(r) { return [['pen_3_1'], ['pen_3_2'], r.hits ? ['pen_3_4', r.hits] : !r.shots ? ['pen_3_6'] : r.left > 0 ? ['pen_3_5', r.shots] : ['pen_3_3'], redone(r) || (r.doubt > 2 && r.holes ? ['pen_3_7', r.holes] : null)].filter(Boolean); }
 const M = {
   1: { b: 1, date: 'pen_date1', real: 'leaf_real1', page: first, acts: { tip: 'pen_a1', rain: 'pen_a2' }, idle: () => ['pen_day1'], q: ['shots', 'hits', 'first', 'six'], num: (r, t) => [t.shots, t.hits, [t.first, 'm'], [t.six, 's']] },
   2: { b: 1, date: 'pen_date2', real: 'leaf_real2', page: trucks, acts: { roof: 'pen_a3' }, idle: () => ['pen_day2'], q: ['trucks', 'chain', 'rockets', 'time'], num: r => [r.trucks, r.chain, r.rockets, [Math.round(r.time), 's']], fall: r => [['pen_2_1'], [r.why === 'shot' ? 'pen_2_7' : 'pen_f7']] },
-  3: { b: 1, date: 'pen_date3', real: 'leaf_real3', acts: {} }
-}, ORDER = [1, 2, 3], MADE = 2;      // MADE: ここまでの장を飛べる
+  3: { b: 1, date: 'pen_date3', real: 'leaf_real3', page: voice, acts: {}, idle: B => ['pen_day3', ...(B?.seen?.a2?.includes?.('roof') ? ['pen_day4'] : []), 'pen_day5'], q: ['trust', 'doubt', 'shots', 'held'], num: (r, t) => [r.trust, r.doubt, t.shots, [Math.round(r.held), 's']], fall: r => [['pen_3_1'], ['pen_3_7', Math.max(1, r.holes || 1)]] },
+  /* 日付だけの頁 */
+  4: { b: 1, date: 'pen_date4', void: 1, slips: 0 },
+  5: { b: 1, date: 'pen_date5', real: 'leaf_real5', page: bridge, acts: {}, q: ['high', 'taken', 'spans', 'looks'], num: r => [[r.high, 'm'], r.holes, r.spans, r.looks], fall: r => [['pen_5_6'], [r.why === 'shot' ? r.beat === 'sea' ? 'pen_5_8' : 'pen_5_7' : r.why === 'bridge' ? 'pen_5_9' : 'pen_f7']], cold: 1 },
+  6: { b: 1, date: 'pen_date6', real: 'leaf_real6', acts: {} },
+}, ORDER = [1, 2, 3, 4, 5, 6], MADE = 5;      // MADE: ここまでの장を飛べる
 const page = (no, r) => ({ L: M[no].page(r), n: [r.owe, r.owed, r.holes] });
 /* 落とされた時の頁。最後の行が、消しゴムで消す行。海の上で撃たれたら、降りる所も海 */
-const fallen = r => [...(M[r.no]?.fall?.(r) || [['pen_d1'], [r.chase || r.why === 'mate' || r.why === 'yak' || r.why === 'shot' ? 'pen_f1' : 'pen_f7']]), [{ sea: 'pen_f2', hill: 'pen_f3', mate: 'pen_f4', yak: 'pen_f6' }[r.why] || (r.wet ? 'pen_f2' : 'pen_f5')]];
+const fallen = r => [...(M[r.no]?.fall?.(r) || [['pen_d1'], [r.chase || r.why === 'mate' || r.why === 'yak' || r.why === 'shot' ? 'pen_f1' : 'pen_f7']]), [{ sea: M[r.no]?.cold ? 'pen_f9' : 'pen_f2', hill: 'pen_f3', mate: 'pen_f4', yak: 'pen_f6', bridge: 'pen_f10' }[r.why] || (r.wet ? M[r.no]?.cold ? 'pen_f9' : 'pen_f2' : 'pen_f5')]];
 /* 数の読み方 */
 const KO = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'], TEN = ['', '열', '스물', '서른'], EN = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const JA = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'], ja = n => n < 1 || n > 99 ? String(n) : (n > 19 ? JA[n / 10 | 0] : '') + (n > 9 ? '十' : '') + JA[n % 10];

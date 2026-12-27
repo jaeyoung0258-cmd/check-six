@@ -16,7 +16,7 @@ const D_ = {}, apis = {}, { set, bring, park, axes, far, steerTo, down, unseen, 
 const add_ = (no, D) => { D.no = no; D_[no] = D; }, get = no => D_[no];
 /* w.chap の初めの形。S は日誌に残す数 */
 const base = (w, more = {}) => { const { S, ...rest } = more; w.hot = true; w.limit = 9e9; w.fx.length = 0; w.chap = { no: 0, beat: '', t: 0, T: 0, k: 0, mate: null, rolls: [], lines: {}, wake: [], eye: null, steer: 0, touch: -9, ...rest, S: { owe: 0, owed: 0, kills: 0, holes: 0, dodge: 0, erase: 0, shots: 0, acts: [], ...S } }; return w; };
-function make(no, lay, n) { const D = D_[no], w = D.make(lay, n); w.chap.no = no; w.chap.n = n; w.play = api(no); w.me.job = 'me'; w.me.hardy = w.me.hardy || 2.2; return w; }
+function make(no, lay, n) { const D = D_[no], w = D.make(lay, n); w.chap.no = no; w.chap.n = n; w.play = api(no); w.me.job = 'me'; w.me.hardy = w.me.hardy || 2.2; if (D.old) for (const o of w.all) o.nolamp = 1; return w; }
 const go = (w, beat) => { const C = w.chap; C.beat = beat; C.t = 0; C.k = 0; tell(w, 'beat', { beat }); };
 const act = (w, id) => { const A = w.chap.S.acts; if (A.includes(id)) return; A.push(id); tell(w, 'act', { id }); };
 /* 落ちたわけ。海は wet、山は hill */

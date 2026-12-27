@@ -39,7 +39,11 @@ function sum(q, w) {
 /* ---------- 赤い字 ---------- */
 /* 3つまで。[秒, 席, 鍵, 値…] */
 function notes(q, book, D) {
-  if (D?.red === 0) return []; if (D?.red) return D.red(q).slice(0, 3); const L = [], me = q.P.find(p => p.slot === 'me'), n = q.ts.length, who = { 1: 'red_', 2: 'red2_', 3: 'red3_' }[book]; let run = null, best = null, shot = null, fires = []; const hits = q.ev.filter(e => e[1] === 'hit' && e[3] === 'me').map(e => e[0]);
+  if (D?.red === 0) return []; if (D?.red) return D.red(q).slice(0, 3); return common(q, book);
+}
+/* どの長にも効く見立て。後ろの敵との間合いと、撃った距離 */
+function common(q, book = 1) {
+  const L = [], me = q.P.find(p => p.slot === 'me'), n = q.ts.length, who = { 1: 'red_', 2: 'red2_', 3: 'red3_' }[book]; let run = null, best = null, shot = null, fires = []; const hits = q.ev.filter(e => e[1] === 'hit' && e[3] === 'me').map(e => e[0]);
   for (let i = 0; i < n; i++) { const a = cell(me, i), R = around(q, i), T = q.ts[i]; if (R.six && R.six[1] < 650) { if (!run) run = { t: T, m: R.six[1], at: T, w: me.D[i * W1 + 10] }; if (R.six[1] < run.m) { run.m = R.six[1]; run.at = T; } run.end = T; run.g = Math.max(run.g || 0, a.g); } else if (run) { if (run.end - run.t > 2 && (!best || run.m < best.m)) best = run; run = null; } if (a.flag & 2) { if (!shot || T - shot.end > .8) { shot = { t: T, r: R.front?.[1] || 0, end: T }; fires.push(shot); } shot.end = T; } } if (run && run.end - run.t > 2 && (!best || run.m < best.m)) best = run;
   if (best) { if ((best.g || 1) < 3.2) L.push([best.t, 'foe', who + 1]); L.push([best.at, 'mate', who + (best.m < 190 ? 3 : 4), Math.round(best.m)]); } const F = fires.filter(f => f.r > 0).map(f => ({ ...f, hit: hits.some(h => h >= f.t && h < f.end + .8) })), far_ = F.filter(f => f.r > 240).sort((a, b) => b.r - a.r)[0], close = F.filter(f => f.hit && f.r < 170).sort((a, b) => a.r - b.r)[0]; if (far_) L.push([far_.t, 'me', who + (far_.hit ? 2 : 5), Math.round(far_.r)]); if (close) L.push([close.t, 'me', who + 6, Math.round(close.r)]); if (!L.length) L.push([q.ts[n - 1] * .5, 'me', who + 7]);
   return L.sort((a, b) => a[0] - b[0]).slice(0, 3);
@@ -131,5 +135,5 @@ const seats = w => [['me', 'leaf_c1'], ...(V.q.P.some(p => p.team && !p.ward && 
 function again() { const q = V.q, S = q.snaps.filter(s => s.T <= V.T + .5), s = S[S.length - 1] || q.snaps[0]; if (!s) return; const n = find(q.ts, s.T) + 1, tape = { ...q, ts: Array.from(q.ts.slice(0, n)), P: q.P.map(p => ({ ...p, D: Array.from(p.D.slice(0, n * W1)) })), ev: q.ev.filter(e => e[0] <= s.T), snaps: q.snaps.filter(k => k.T <= s.T), rub: q.rub.slice() }; const no = V.no; shut(); LOGBOOK.resume(no, { no, n: q.n, hour: q.hour, wx: q.wx, slip: q.slip, s: s.s }, tape); }
 function shut() { V.my = (V.my || 0) + 1; if (!V.on) return; endRec(); V.on = false; V.g = null; V.box = null; document.documentElement.classList.remove('verso', 'vnote'); for (const id of ['gl', 'hud']) $(id).style.clipPath = ''; SCENE.quit(); fight = null; }
 const html = no => `<div class="rp"><div><div class="rpv"><p>${$t('leaf_wait')}</p></div><div class="rpc"></div><canvas class="rpg" aria-label="${esc($t('leaf_graph'))}"></canvas></div><div class="rpr"><div class="redp"></div><div class="rpx">${LOGBOOK.nums(no)}</div><div class="rpb"><button type="button" id="rpr">${$t('leaf_from')}</button><button type="button" id="rpp">${$t('leaf_pin')}</button><button type="button" id="rpm">${$t('leaf_video')}</button></div></div></div>`;
-return { S: V, open, shut, html, sum, notes, around, at, cell, find, seek };
+return { S: V, open, shut, html, sum, notes, common, around, at, cell, find, seek };
 })();

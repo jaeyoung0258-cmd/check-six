@@ -73,7 +73,8 @@ const CSS = `
 /* めくる */
 .fl{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.45,.05,.3,1)}.fl.off{transform:rotateY(-176deg)}.fl .pg{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 /* 声。이름표가 없고 명조체 */
-#say{position:fixed;left:calc(var(--vw)*6);right:calc(var(--vw)*6);bottom:calc(var(--vh)*13);z-index:12;margin:0;text-align:center;font:400 clamp(24px,calc(var(--u)*9),46px)/1.3 Voice,serif;color:#fff;text-shadow:0 1px 14px #000c,0 0 3px #0009;opacity:0;pointer-events:none}#say.on{animation:mem 3.7s both}
+.vd{position:relative;flex:1;font-size:calc(var(--u)*7.3)}.smg{position:absolute;left:1%;top:3%;width:72%;height:calc(var(--u)*17);background:radial-gradient(closest-side,#3c3f4526,#3c3f4510 60%,#0000);border-radius:50%;transform:rotate(-2deg);pointer-events:none}
+#say{position:fixed;left:calc(var(--vw)*6);right:calc(var(--vw)*6);bottom:calc(var(--vh)*13);z-index:12;margin:0;text-align:center;font:400 clamp(24px,calc(var(--u)*9),46px)/1.3 Voice,serif;color:#fff;text-shadow:0 1px 14px #000c,0 0 3px #0009;opacity:0;pointer-events:none}#say.on{animation:mem 3.7s both}#say.on.qk{animation:memq 1.5s both;bottom:auto;top:calc(var(--vh)*24);right:auto;left:calc(var(--vw)*15);font-size:clamp(30px,calc(var(--u)*12),60px)}@keyframes memq{0%{opacity:0;transform:scale(1.10)}9%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0}}
 @keyframes mem{0%{opacity:0;filter:blur(9px);letter-spacing:.10em}20%{opacity:1;filter:blur(0);letter-spacing:0}78%{opacity:1}100%{opacity:0;filter:blur(5px)}}
 #shade{position:fixed;inset:48% 0 0;z-index:7;pointer-events:none;background:linear-gradient(#0000,#0008);opacity:0;transition:opacity .4s}#shade.on{opacity:1}
 .say2{font:400 calc(var(--u)*8)/1.2 Voice,serif}
@@ -115,7 +116,12 @@ function scrape(dur, { f = 3400, v = .10, beat = 9 } = {}) {
 
 /* ---------- 字 ---------- */
 /* 罫線からはみ出す行は、収まるまで字を詰める(英語の長い行) */
-const snug = e => { if (!e.closest('.ln')) return; e.style.fontSize = ''; const w = e.scrollWidth, W_ = e.clientWidth; if (w > W_ + 1) e.style.fontSize = `${Math.max(74, Math.floor(W_ / w * 100))}%`; };
+/* 言葉の切れ目で2行に折る。r は1行目に入る割合 */
+const fold = (e, r) => { if (e.querySelector('br')) return; const t = e.textContent, max = Math.min(t.length - 2, Math.floor(t.length * r)); let i = 0; for (let j = 1; j <= max; j++) if (/\s/.test(t[j]) || LANG === 'ja' && /[がをはにで、]/.test(t[j]) && !/[、。]/.test(t[j + 1])) i = j; if (!i) i = max; const b = document.createElement('br'); if (e.children.length) e.insertBefore(b, e.children[i + 1]); else { e.textContent = t.slice(0, i + 1); e.append(b, t.slice(i + 1).trimStart()); } };
+/* 1行に収まるまで字を少し詰める。それでも長い行は、そのままの大きさで2行に折る */
+const snug = e => { if (!e.closest('.ln')) return; e.style.fontSize = e.style.whiteSpace = e.style.height = ''; const w = e.scrollWidth, W_ = e.clientWidth; if (w <= W_ + 1) return; const k = Math.floor(W_ / w * 100); if (k < 76) { e.style.height = 'auto'; e.style.fontSize = '90%'; fold(e, W_ / w / .9 * .97); } else e.style.fontSize = k + '%'; };
+/* 写真を縮めて、下の記録が頁からはみ出さないようにする */
+const slim = l => { const p = l?.querySelector('.ph'); if (!p) return; for (const k of [100, 90, 80, 70, 60, 50]) { p.style.width = k < 100 ? k + '%' : ''; if (l.scrollHeight <= l.clientHeight + 1) break; } };
 /* 1字ずつ書く。書き終わる(秒)を返す */
 function write(e, text, { ms = 62, wait = 60, done = null, keep = false } = {}) {
   e.classList.add('w'); e.setAttribute('aria-label', text); e.innerHTML = [...text].map(c => `<span aria-hidden="true">${esc(c)}</span>`).join(''); const L = [...e.children]; snug(e); if (quiet.matches) { for (const s of L) s.classList.add('on'); if (done) later(80, done, keep); return .1; }
@@ -154,10 +160,10 @@ function keepSmear(lo, was) { const c = el('canvas'), k = Math.min(1, 520 / lo.w
 
 /* ---------- 声 ---------- */
 let mute = null;
-function say(key) { const s = $t(key), p = byId('say'); if (!s) return; p.className = ''; p.textContent = LANG === 'ja' ? `「${s.replace(/。$/, '')}」` : `“${s}”`; void p.offsetWidth; p.classList.add('on'); byId('shade').classList.add('on'); if (mute) jobs = jobs.filter(j => j !== mute); mute = later(3500, () => { byId('shade').classList.remove('on'); p.className = ''; mute = null; }, true); }
+function say(key, quick) { const s = $t(key), p = byId('say'); if (!s) return; p.className = ''; p.textContent = LANG === 'ja' ? `「${s.replace(/。$/, '')}」` : `“${s}”`; void p.offsetWidth; p.classList.toggle('qk', !!quick); p.classList.add('on'); if (!quick) byId('shade').classList.add('on'); if (mute) jobs = jobs.filter(j => j !== mute); mute = later(quick ? 1500 : 3500, () => { byId('shade').classList.remove('on'); p.className = ''; mute = null; }, true); }
 
 /* ---------- 始められない時 ---------- */
 function stuck(why, again) { byId('stuck')?.remove(); const b = el('div', '', `<p>${esc(why)}</p>`); b.id = 'stuck'; if (again) { const q = el('button', '', esc($t('html_124'))); q.onclick = () => location.reload(); b.append(q); addEventListener('online', () => location.reload()); } document.body.append(b); }
 
-return { S, el, esc, soft, lim, quiet, root, fit, snug, later, clear, step, type, scrape, write, put, sheet, turn, away, rub, keepSmear, say, stuck, get clock() { return clock_; } };
+return { S, el, esc, soft, lim, quiet, root, fit, snug, slim, later, clear, step, type, scrape, write, put, sheet, turn, away, rub, keepSmear, say, stuck, get clock() { return clock_; } };
 })();
