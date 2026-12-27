@@ -40,6 +40,8 @@ function step(w, C, me, dt) {
   if (id === 'tracer' && me.firing) for (const o of w.them) if (o.alive && !o.sunk && far_(o, me) < 750 && between(me.nose, norm(sub(o.pos, me.pos))) < .075) { C.scare = (C.scare || 0) + dt; if (C.scare > .3) { C.scare = -2.5; C.scared = 1; if (o.ft !== undefined && !o.rail) o.ft = Math.max(o.ft, 4.3); } }
 }
 const far_ = (a, b) => len(sub(a.pos, b.pos));
+/* 積んでいる物の重さ。落とす前の油槽は 14%、撃ち切った弾は -5%。sim.js が重さに掛ける */
+function heft(w, C, me) { C.full = Math.max(C.full || 1, me.ammo || 0); const on = w.slip === 'tank' && (surf(w) ? !!me.ord?.L.some(q => q.K.id === 'tank' && q.n > 0) : !!C.gift); me.heft = (on ? 1.14 : 1) - .05 * (1 - (me.ammo || 0) / C.full); }
 
 /* ---------- 鏡 ----------
    風防の上に付けた鏡。機体だけを後ろ向きの眼で描き、空と海は地平線の傾きから塗る。だから重くない */
@@ -62,5 +64,5 @@ function draw() {
   renderer.setRenderTarget(null); renderer.autoClear = false; renderer.setViewport(r.x, H - r.y - r.h, r.w, r.h); renderer.render(box_, flat_); renderer.setViewport(0, 0, W, H); renderer.autoClear = true;
 }
 { const s = document.createElement('style'); s.textContent = '.tale.wir #pad>#wire{display:grid!important;place-items:center;--x:86;--y:196;--d:70;background:rgba(10,22,44,.26);box-shadow:inset 0 0 0 2px rgba(255,255,255,.78);border:0}.tale #wire svg{width:34px;height:34px;fill:#fff;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.tale:not(.wir) #wire{display:none!important}.tale.wir #rad{max-width:60%}'; document.head.append(s); }
-return { S, SET, offer, start, dress, keys, step, draw, get ready() { return !!quad; } };
+return { S, SET, offer, start, dress, keys, step, draw, heft, get ready() { return !!quad; } };
 })();

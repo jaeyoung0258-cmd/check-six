@@ -23,7 +23,7 @@ const act = (w, id) => { const A = w.chap.S.acts; if (A.includes(id)) return; A.
 function why(w, me) { const C = w.chap, hit = C.hit; return me.crashed && me.why !== 'crash' ? me.ground < 1 ? 'sea' : 'hill' : me.why === 'crash' ? hit || 'yak' : 'shot'; }
 function api(no) {
   if (apis[no]) return apis[no]; const D = D_[no];
-  const step = (w, dt) => { const C = w.chap, me = w.me; if (C.dead || C.over) { C.t += dt; return; } C.t += dt; C.T += dt; if (Math.hypot(me.sx, me.sy) > .3) C.steer += dt; C.S.shots = me.fired; SLIP.step(w, C, me, dt); D.step(w, C, me, dt); };
+  const step = (w, dt) => { const C = w.chap, me = w.me; if (C.dead || C.over) { C.t += dt; return; } C.t += dt; C.T += dt; if (Math.hypot(me.sx, me.sy) > .3) C.steer += dt; C.S.shots = me.fired; SLIP.step(w, C, me, dt); SLIP.heft(w, C, me); D.step(w, C, me, dt); };
   const mind = (w, o, dt) => { if (off(o)) return { L: UP, fire: false, thr: 0 }; const J = D.JOB?.[o.job] || CHAP.kit.JOB[o.job]; const c = J ? J(w, o, w.me, dt) : D.mind?.(w, o, w.me, dt); return c || { L: mad(UP, o.f, -o.f[1]), thr: .7, fire: false }; };
   const ride = (o, w, dt) => { const R = o.rail; if (R.k === 'park') return; const f = D.RAIL?.[R.k]; if (!f) return CHAP.ride(o, w, dt); R.t = (R.t || 0) + dt; f(o, w, dt, R); o.ground = groundAt(o.pos[0], o.pos[2]); o.M = o.V / soundV(o.pos[1]); };
   const count = w => { const C = w.chap, me = w.me; for (const o of w.all) if (!o.alive && !o.down) { o.down = Math.max(.01, w.t); o.rail = null; const by = o.hitBy?.by; if (o === me) { C.dead = { t: w.t, why: D.why?.(w, C) || why(w, me), wet: groundAt(me.pos[0], me.pos[2]) < 1 }; tell(w, 'dead'); continue; } if (by === me) { me.kills++; C.S.kills++; POCKET.kill(w, o); } tell(w, 'down', { o, mine: by === me }); } };

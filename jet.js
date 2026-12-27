@@ -94,7 +94,7 @@ lend(14, {
   paint(w, C) {
     const R = w.raw, me = vis(w.me); if (!R || !me.pos) return; const f = R.f, r = cross(f, UP), t = R.t; for (const [x, h, s] of TWELVE) { const P = add(add(add(me.pos, mul(f, 9200)), mul(r, x + s * t * 16)), [0, h, 0]); trail_(P, mul(r, s), 3600, 9, h < 300 ? .34 : .60, 5); if (R.st !== 'run' && R.st !== 'wait') fx.streak(P, mad(P, r, -26 * s), 5.5, 2, [.20, .22, .26], .9); }
     if (R.st !== 'run' && R.st !== 'wait') for (const o of w.us) { const v = vis(o); if (v.pos && o !== w.me) for (const z of [-1.6, 1.6]) trail_(local(v, [-9, .2, z]), v.n, 420, .8, .42, 5); }
-    const o = vis(w.foe); if (o.pos && R.st !== 'me' && R.st !== 'join') { C.cx = (C.cx || 0) - 1; if (C.cx <= 0) { C.cx = 2; for (const z of [-1.7, 1.7]) bit({ p: local(o, [-15, .1, z]), v: [0, 0, 0], r: .9, grow: 4.4, life: 1.7, col: [1, 1, 1], a: .16, glow: .85, drag: 0 }); } }
+    const o = vis(w.foe); if (o.pos && R.st !== 'me' && R.st !== 'join') { C.cx = (C.cx || 0) - 1; if (C.cx <= 0) { C.cx = 2; for (const z of [-1.7, 1.7]) bit({ p: local(o, [-15, .1, z]), v: [0, 0, 0], r: .8, grow: 3.4, life: 1.7, col: [1, 1, 1], a: .05, glow: .30, drag: 0 }); } }
   },
   undress() { document.documentElement.classList.remove('still'); },
   /* 2번기 が先に向かって行き、残りの相手は早めに切る */

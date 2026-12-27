@@ -56,7 +56,7 @@ const enlist = (o, team, no, skill) => Object.assign(o, { team, no, skill, slot:
    c.brake: 1で減速(スロットルを絞りエアブレーキを開く)。c.thr は推力 0..1
    ------------------------------------------------------------------ */
 function fly(o, c, dt, rnd) {
-  const p = o.p, h = o.pos[1], rho = density(h), W = p.m * G0, M = o.M = o.V / soundV(h), S = p.S * (.80 + .10 * (o.fit.wingL + o.fit.wingR));
+  const p = o.p, h = o.pos[1], rho = density(h), W = p.m * (o.heft || 1) * G0, M = o.M = o.V / soundV(h), S = p.S * (.80 + .10 * (o.fit.wingL + o.fit.wingR));
   const q = .5 * rho * o.V * o.V * S, ias = o.V * Math.sqrt(rho / 1.225) * 3.6, CLm = clMax(p, M) * (o.lift || 1), aero = q * CLm / W;
   const Vs = o.Vs = Math.sqrt(2 * W / (rho * S * clMax(p, .25)));
   // 引けるG:揚力の限界、機体の強度、操縦者の耐G(長く引くと目がくらみ、耐えられるGまで落ちる)
