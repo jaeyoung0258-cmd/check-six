@@ -22,7 +22,7 @@ function fly(id) {
   if (!DRILL[id]) return; const D0 = DRILL[id], P = pair(id), i = IDS.indexOf(id); S.id = id; LEAF.away(); LOGBOOK.S.state = 'fly';
   RAW.GAMES.p = {
     ...P, hour: 'noon', fire: true, brake: true, chase: true, once: 1,
-    make() { const w = stageDrill(id, { ...P, skill: 'rookie', seed: Math.random() * 1e9 | 0, at: [-2600, 3400] }); w.hot = true; w.raw = { dr: { ...w.drill, D: { ...D0, T } } }; w.drill = null; w.me.hardy = 2.2; for (const o of w.all) o.guard = 0; return w; },
+    make() { const w = stageDrill(id, { ...P, skill: 'rookie', seed: Math.random() * 1e9 | 0, at: [-2600, 3400] }); w.hot = true; w.raw = { dr: { ...w.drill, D: { ...D0, T } } }; w.drill = null; w.me.hardy = 2.2; return w; },
     step(w, R, dt) { w.drill = R.dr; watchDrill(w, dt); w.drill = null;      // w.drill が付いたままだと、classic の訓練の案内(train.js)が呼ばれる
       if (R.t > .5 && !R.told) { R.told = 1; SCENE.jot('prac_' + i); } if (R.t > 4.6 && R.told === 1) { R.told = 2; SCENE.jot(GOAL[D0.goal]); } if (R.t >= T || !w.foe.alive || !w.me.alive) { w.drill = R.dr; R.res = judgeDrill(w); w.drill = null; RAW.end(w, !!R.res.ok); } },
     mind: (w, o, dt) => foePilot(o, w.me, w, dt), busy: () => true, mood: () => 'fight',

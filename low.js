@@ -15,7 +15,7 @@ const L_ = LEAVES, { live, off, far, axes, set, once, go, tell, rel, park } = L_
 const HEAD = 105, DEG_ = PI / 180, FB = [Math.sin(HEAD * DEG_), 0, -Math.cos(HEAD * DEG_)], BR = { at: [7300, -7540], head: HEAD, n: 7, up: 8, live: [2, 3, 4] }, SPANS = [-1, 0, 1].map(i => [7300 + FB[0] * 36 * i, -7540 + FB[2] * 36 * i]);
 const GUNS = [['flak', 9180, -2950], ['zpu', 7150, -4180], ['flak', 7900, -5330], ['zpu', 7790, -5760], ['zpu', 6860, -6150], ['zpu', 7285, -6540], ['zpu', 8190, -6620], ['flak', 7040, -7400], ['flak', 7770, -7690]];
 /* 水面すれすれは安全、上の数を越えると、狙いどおりに当たる(m) */
-const low = () => L_.ease(26, 19, 14), high = () => L_.ease(66, 50, 38);
+const low = () => L_.ease(26, 21, 17), high = () => L_.ease(66, 57, 49);
 const spans = w => w.wards.filter(o => o.type === 'span'), up = w => spans(w).filter(o => o.alive), H_ = me => me.pos[1] - Math.max(0, me.ground);
 const CHILL = { cover: 1, base: 620, top: 1250, haze: 4700, snow: .8, white: .92, tone: [1, 1.01, 1.03], wind: [6, -3] };
 
@@ -52,17 +52,17 @@ L_.add(5, {
   lay: [{ at: [8060, -1500], alt: 24, head: -2, hour: 'noon', sky: CHILL }, { at: [8420, -1300], alt: 24, head: -9, hour: 'late', sky: { ...CHILL, haze: 5600, snow: .5 } }, { at: [7700, -1350], alt: 24, head: 4, hour: 'noon', sky: { ...CHILL, haze: 3900, snow: 1, base: 520 } }],
   make(lay) {
     const h = lay.head * DEG_, f = [Math.sin(h), 0, -Math.cos(h)], w = newFight({ me: 'p51', foe: 'mig15', us: 1, them: 1, skill: 'rookie', start: 'front', alt: 200, arms: false, seed: Math.random() * 1e9 | 0, at: lay.at }), me = w.me;
-    L_.base(w, { pass: 0, wait: 0, n: 0, hs: 0, ht: 0, S: { spans: 0, mig: 0, looks: 0, high: 0, taken: 0, dodge: 0 } }); set(me, [lay.at[0], lay.alt, lay.at[1]], f, 124); me.soft = L_.ease(.55, .8, 1.05); me.guard = 0; park(w.them[0]); w.them[0].hardy = 4.5; w.them[0].tracer = 1;
+    L_.base(w, { pass: 0, wait: 0, n: 0, hs: 0, ht: 0, S: { spans: 0, mig: 0, looks: 0, high: 0, taken: 0, dodge: 0 } }); set(me, [lay.at[0], lay.alt, lay.at[1]], f, 124); me.soft = L_.ease(.50, .62, .72); me.guard = 1; park(w.them[0]); w.them[0].hardy = 4.5; w.them[0].tracer = 1;
     rig(me, [['gp500', 2, [.45, 2.35]], ['hvar', 6, [.62, 3.05], [.52, 3.50], [.42, 3.95]]]); for (const p of SPANS) plant(w, { type: 'span', at: p, head: HEAD, up: 8, tough: L_.ease(.6, .8, 1.05) }); for (const [type, x, z] of GUNS) plant(w, { type, at: [x, z], head: Math.random() * 360, key: 0, V: 0, aim: 1 });
     w.prey = [[...w.them, ...w.wards], w.us]; w.foe = w.wards[1]; return w;
   },
   marks: w => up(w), pick: () => false,
   why(w, C) { return C.hit === 'bridge' ? 'bridge' : ''; },
   step(w, C, me, dt) {
-    const h = H_(me), wet = me.ground < .3, a = low(), b = high(), k = clamp((h - a) / (b - a), 0, 1), o = w.them[0]; if (o.offT > 0 && (o.offT -= dt) <= 0) o.trigger = false;
+    const h = H_(me), wet = me.ground < .3, a = low() + (C.aided ? 8 : 0), b = high() + (C.aided ? 14 : 0), k = clamp((h - a) / (b - a), 0, 1), o = w.them[0]; if (o.offT > 0 && (o.offT -= dt) <= 0) o.trigger = false;
     /* 砲の弾は、低い機体の上を越えていく。高さが上がるほど、弾が降りてくる */
-    if (C.beat === 'in') { for (const g of w.wards) if (g.aa && g.alive) for (const A of g.aa) if (A.on > 0) { const r = Math.max(200, far(g, me)); A.e0 = [A.e0[0] * .5, 0]; A.e[1] = lerp(17, 0, k) / r; } me.safe = k < 1 ? w.t + .2 : 0; me.sure = k < .12 ? 1 : 0; } else { me.safe = w.t + .4; me.sure = 1; }
-    me.fire = 0; C.hs += h * dt; C.ht += dt; C.S.high = Math.round(C.hs / Math.max(.1, C.ht)); C.S.spans = 3 - up(w).length; C.S.holes = Object.values(me.took).reduce((p, q) => p + q, 0);
+    if (C.beat === 'in') { for (const g of w.wards) if (g.aa && g.alive) for (const A of g.aa) if (A.on > 0) { const r = Math.max(200, far(g, me)); A.e0 = [A.e0[0] * .5, 0]; A.e[1] = lerp(17, 0, k) / r; } me.safe = k < L_.ease(1, .95, .85) ? w.t + .2 : 0; me.sure = k < L_.ease(.12, .16, .26) ? 1 : 0; } else { me.safe = w.t + .4; me.sure = 1; }
+    me.fire = 0; C.hs += h * dt; C.ht += dt; C.S.high = Math.round(C.hs / Math.max(.1, C.ht)); C.S.spans = 3 - up(w).length; { /* 高さが足りない間に当たった弾は、傷にはならず、穴だけが少し開く。穴は .7秒に1つまで */ const n = Object.values(me.took).reduce((p, q) => p + q, 0), d = n - (C.n0 || 0); C.n0 = n; if (d > 0 && C.beat === 'in') { if (me.safe < w.t) C.S.holes += d; else if (C.T > (C.nx || 0)) { C.S.holes++; C.nx = C.T + .7; } } }
     if (C.beat === 'in' && k > .75) { C.up_ = (C.up_ || 0) + dt; if (C.up_ > .8 && once(w, 'high')) tell(w, 'jot', { id: 'pen_5b' }); } else C.up_ = 0;
     /* 水や地面のすぐ上の、柔らかい支え。浅い角度で触れそうな時だけ、機首をわずかに起こす */
     const floor = wet ? 4.6 : 7, vy = me.f[1] * me.V, need = -(h - floor) / .62; if (h < 34 && vy < need && me.f[1] > -L_.ease(.30, .22, .13)) { const y = Math.max(me.f[1], need / me.V); me.f = norm([me.f[0], lerp(me.f[1], y, Math.min(1, dt * 14)), me.f[2]]); }

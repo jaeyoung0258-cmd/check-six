@@ -46,7 +46,7 @@ const BEAT = {
       if (R.v && !R.again && C.t > C.t0 - .66 && once(w, 'L' + C.n)) tell(w, 'say', { id: 'left' });
       if (C.shot < 2 && C.t >= C.t0 + C.shot * C.q) { C.miss = C.shot ? [5.2, 1.4] : [11, 3]; C.shot++; o.trigger = true; o.offT = .26; tell(w, 'burst', { n: C.shot }); }
       if (C.t >= C.now && once(w, 'N' + C.n + (R.again ? 'b' : ''))) { if (R.v) tell(w, 'say', { id: 'now' }); if (R.help) tell(w, 'left'); }
-      if (C.free > w.t) { C.free = 0; return good(w, C, me, o); } const A = C.turn, soon = L_.ease(.36, .25, .17), lag = L_.ease(.82, .60, .45) * (R.help || C.aided ? 1.6 : 1) * (w.slip === 'light' ? 1.3 : 1); if (A && A.t < C.now - soon) return hit(w, C, me, o, 'early'); if (A) return A.side < 0 ? good(w, C, me, o) : hit(w, C, me, o, 'wrong'); if (C.t > C.now + lag) return hit(w, C, me, o, C.held ? 'early' : 'late'); return;
+      if (C.free > w.t) { C.free = 0; return good(w, C, me, o); } const A = C.turn, soon = L_.ease(.36, .27, .21), lag = L_.ease(.82, .64, .52) * (R.help || C.aided ? 1.6 : 1) * (w.slip === 'light' ? 1.3 : 1); if (A && A.t < C.now - soon) return hit(w, C, me, o, 'early'); if (A) return A.side < 0 ? good(w, C, me, o) : hit(w, C, me, o, 'wrong'); if (C.t > C.now + lag) return hit(w, C, me, o, C.held ? 'early' : 'late'); return;
     }
     const t = C.t - C.at;
     if (C.k === 2) {
@@ -158,7 +158,7 @@ const BEAT6 = {
     if (C.look > 0 && (C.look -= dt) <= 0) tell(w, 'seat'); const t = C.t - C.at;
     if (C.k === 1) {
       if (C.shot < 2 && C.t >= C.t0 + C.shot * C.q) { C.miss = C.shot ? [5.2, 1.4] : [11, 3]; C.shot++; o.trigger = true; o.offT = .26; tell(w, 'burst', { n: C.shot }); }
-      if (C.free > w.t) { C.free = 0; return good6(w, C, me, o, { side: 1, move: 'T' }); } const A = C.turn, soon = L_.ease(.40, .28, .19), lag = L_.ease(.80, .58, .44) * (w.slip === 'light' ? 1.3 : 1); if (A && A.t < C.now - soon) return hit6(w, C, me, o, 'early'); if (A) return A.move === 'L' || A.move === C.did ? hit6(w, C, me, o, 'known', A) : good6(w, C, me, o, A); if (C.t > C.now + lag) return hit6(w, C, me, o, C.held ? 'early' : 'late'); return;
+      if (C.free > w.t) { C.free = 0; return good6(w, C, me, o, { side: 1, move: 'T' }); } const A = C.turn, soon = L_.ease(.40, .30, .22), lag = L_.ease(.80, .60, .48) * (w.slip === 'light' ? 1.3 : 1); if (A && A.t < C.now - soon) return hit6(w, C, me, o, 'early'); if (A) return A.move === 'L' || A.move === C.did ? hit6(w, C, me, o, 'known', A) : good6(w, C, me, o, A); if (C.t > C.now + lag) return hit6(w, C, me, o, C.held ? 'early' : 'late'); return;
     }
     if (C.k === 2) { if (t > .85 && once(w, 'by' + C.n)) { const s = C.side ? -C.side : 1; o.rail = { k: 'by', t: 0, K: C.did === 'L' || C.did === 'R' ? q => [[0, [-140, 14, 4 * q]], [.42, [-40, 9, 30 * q]], [.80, [40, 11, 36 * q]], [1.25, [185, 14, 22 * q]]] : q => [[0, [-140, -10, 4 * q]], [.42, [-40, -26, 12 * q]], [.80, [40, -30, 14 * q]], [1.25, [185, -20, 12 * q]]], side: s }; o.ft = 0; tell(w, 'by', { o }); } if (t > 1.45 && me.move) endMove(w, me, o, 'done'); if (t > 2.1) go(w, NEXT[C.stage]); }
     if (C.k === 3) {

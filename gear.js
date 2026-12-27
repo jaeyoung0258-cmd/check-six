@@ -49,7 +49,8 @@ function read(k) {
   if (prefs.one) single(k); return k;
 }
 /* 片手。照準が合えば、ひとりでに撃つ。ロケットと爆弾も、合った時に出る */
-function single(k) { const w = fight, me = w?.me, o = w?.foe; if (!me?.alive || !o?.alive || w.play?.off?.(o)) return; const s = aimAt(me, o, 0), r = s.r; if (SCENE.S.fire && s.err < Math.max(.012, 9 / Math.max(60, r)) && r < me.p.sight.v * .95 && !w.play.leaf?.quiet) k.fire = true; if (w.play.leaf?.rocket && me.ord && GROUND.aiming()) { const q = bearOn(w, me, o); if (q && q.K && q.fit < .55 && w.t > (S.held.auto || 0)) { S.held.auto = w.t + 1.1; askMissile(); } } }
+const HUSHED = new Set([7, 14, 17]);      // 撃たない장。ここでは、ひとりでに撃たない
+function single(k) { const w = fight, me = w?.me, o = w?.foe; if (!me?.alive || !o?.alive || w.play?.off?.(o) || HUSHED.has(w.chap?.no ?? w.raw?.no)) return; const s = aimAt(me, o, 0), r = s.r; if (SCENE.S.fire && s.err < Math.max(.012, 9 / Math.max(60, r)) && r < me.p.sight.v * .95) k.fire = true; if (w.play.leaf?.rocket && me.ord && GROUND.aiming()) { const q = bearOn(w, me, o); if (q && q.K && q.fit < .55 && w.t > (S.held.auto || 0)) { S.held.auto = w.t + 1.1; askMissile(); } } }
 
 /* ---------- 鍵の割り当て ---------- */
 function bind(a, kind) { return new Promise(r => { const end = v => { S.wait = null; if (v === null) return r(null); const box = kind === 'key' ? 'bind' : 'pad'; prefs[box] = { ...prefs[box], [a]: v }; savePrefs(); keysOf(); r(v); }; S.wait = { kind, ok: v => end(v === 'Escape' ? null : v) }; if (kind === 'pad') wakeUp(); setTimeout(() => { if (S.wait) end(null); }, 7000); }); }
