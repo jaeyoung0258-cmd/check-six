@@ -2,27 +2,33 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>
+/* ポータル版。番地の終わりに ?portal を付けると、ゲームのポータルへ出す物と同じ中身で開く(?portal=poki、?portal=crazy なら、その SDK もつなぐ)。まとめた物(tools/portal.py)では、この値が決まっている
+   LITE の時は、連続出撃と오늘의 출격 だけにして、名前は別名(names.js)、数え上げと外への道は無し */
+{ const m = /[?&]portal(?:=(\w+))?(?=[&#]|$)/.exec(location.search); window.PORTAL = m ? m[1] || 'plain' : ''; }
+const LITE = !!window.PORTAL;
+</script>
 <!-- 公開版だけ。アーティファクト版には入れない -->
 <meta name="description" content="브라우저에서 바로 하는 한반도 공중전. 혼자서도, 링크 하나로 둘이서도.">
 <meta property="og:type" content="website"><meta property="og:title" content="CHECK SIX"><meta property="og:description" content="브라우저에서 바로 하는 한반도 공중전. 혼자서도, 링크 하나로 둘이서도."><meta property="og:url" content="https://jaeyoung0258-cmd.github.io/check-six/"><meta property="og:image" content="https://jaeyoung0258-cmd.github.io/check-six/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#122647"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CHECK SIX"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="icon" href="icon/32.png" sizes="32x32" type="image/png"><link rel="icon" href="icon/192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="icon/180.png">
 <script>
-window.SITE = 1; window.COUNT = '';      // COUNT: 使われ方を数える GoatCounter の名前。空なら何も送らない
+window.SITE = LITE ? 0 : 1; window.COUNT = '';      // COUNT: 使われ方を数える GoatCounter の名前。空なら何も送らない
 window.VER = {"aero.js":"defcca6","ai.js":"4606475","air.js":"e03c827","aircraft.js":"73995fe","ammo.js":"4f134b6","analyze.js":"454ee71","arms.js":"72c5d1a","bail.js":"fc50ab2","billow.webp":"fb02c37","book.js":"ef0399c","boom_a.webp":"4355251","boom_b.webp":"f811027","briefs.js":"cd3ab2f","burn.js":"ad5c38f","clip.js":"388a5d2","cloud.webp":"2c968fd","coast.js":"d693f3e","coast.json":"b3ce8e0","cockpit.js":"ef27781","cover.js":"fba202b","credits.js":"1e57894","daily.js":"2af14f9","debrief.js":"15ddae0","demo.js":"b5e0dcc","demotab.js":"c0128fe","drill.js":"24092af","drilltab.js":"6ceec34","duo.js":"3fb2baf","duty.js":"aa930d6","entry.js":"e554d41","far.webp":"4c24334","fonts/hud.woff2":"c1bb392","fonts/hudb.woff2":"cdc5e5e","fonts/lat.woff2":"80b66ef","fonts/num.woff2":"d98757f","fonts/text-en.woff2":"dfce10e","fonts/text-ko.woff2":"143b76b","fonts/title-en.woff2":"21e5efc","fonts/title-ko.woff2":"b1d7ee9","full.js":"1070236","fx.js":"6fd2699","game.js":"63821a0","grip.js":"e6c7cff","ground.js":"9250c3e","groundfx.js":"032833c","groundkit.js":"b20117f","guide.js":"06af82a","hands.js":"ad1f496","heavy.js":"b605b79","hitfx.js":"0d0634e","home.js":"ddd046e","hud.js":"5a09f67","hunt.js":"00b23f8","input.js":"f884a25","juke.js":"278a997","killcam.js":"1799fc3","lang/en.js":"2ab6667","lang/ko.js":"7bb5f66","lesson.js":"022bcba","lesson2.js":"6a95ca2","letters.js":"124cab0","looks.js":"c5c42f3","lowland.js":"918af2d","manual.js":"e57e672","marks.js":"6545b5e","medals.js":"9589d0d","meet.js":"4fd54fb","menu.js":"b282b10","missile.js":"0821c70","missions.js":"1dc2c0f","moves.js":"235a4dc","music.js":"3166781","names.js":"cae4325","near.webp":"2b55b40","newtab.js":"dbd9b67","night.js":"77a0f19","p2p.js":"2e0bdaa","paint.js":"c91b929","paintui.js":"4fbe6d8","pairs.js":"2fbd880","pairtab.js":"e2fd813","pairui.js":"458366d","peerjs.min.js":"ff9d547","pip.js":"f6e4a06","pit.js":"ff99e18","pitdial.js":"3bdac1e","pitgear.js":"4d3dcb4","pitglass.js":"6cdc27a","pitglow.js":"c83b41d","pitkit.js":"21978ac","pitlive.js":"45d69db","pitparts.js":"7e4851e","pits.js":"03c63a3","pits2.js":"70c795f","planes.js":"17b1852","planes/a37.json":"3af5a7b","planes/a37.webp":"50cebb0","planes/a37_d.webp":"67bfe03","planes/a37_h.webp":"037c578","planes/a37_m.webp":"8363827","planes/a5.json":"1754f34","planes/a5.webp":"62c2bf1","planes/a5_d.webp":"ea5cdd9","planes/a5_h.webp":"d1b2fe6","planes/a5_m.webp":"19f775a","planes/f15k.json":"1329c90","planes/f15k.webp":"b4a3852","planes/f15k_d.webp":"00a49fc","planes/f15k_h.webp":"8c5b203","planes/f15k_m.webp":"d2ecf57","planes/f16c.json":"98abea3","planes/f16c.webp":"c0f9d05","planes/f16c_d.webp":"a662214","planes/f16c_h.webp":"e644bb5","planes/f16c_m.webp":"78b11ae","planes/f35a.json":"6fb4e0b","planes/f35a.webp":"3fe392c","planes/f35a_d.webp":"c8eacd4","planes/f35a_h.webp":"0a6ffaf","planes/f35a_m.webp":"3411a4f","planes/f4d.json":"961bbbf","planes/f4d.webp":"2e0e464","planes/f4d_d.webp":"220df30","planes/f4d_h.webp":"c267fe8","planes/f4d_m.webp":"b6202fe","planes/f4e.json":"124778c","planes/f4e.webp":"f9f98a0","planes/f4e_d.webp":"e909b86","planes/f4e_h.webp":"da093f4","planes/f4e_m.webp":"ca79f03","planes/f5a.json":"699ed32","planes/f5a.webp":"4cba4b1","planes/f5a_d.webp":"2d08038","planes/f5a_h.webp":"eec14fc","planes/f5a_m.webp":"3b03ca5","planes/f5e.json":"61e8e99","planes/f5e.webp":"811ce67","planes/f5e_d.webp":"7d87a2c","planes/f5e_h.webp":"abc7a21","planes/f5e_m.webp":"ccab681","planes/f86.json":"677d086","planes/f86.webp":"20f6db1","planes/f86_d.webp":"6f31992","planes/f86_h.webp":"862d02b","planes/f86_m.webp":"ae081fb","planes/fa50.json":"e2db724","planes/fa50.webp":"155711c","planes/fa50_d.webp":"0ae87e7","planes/fa50_h.webp":"3c96458","planes/fa50_m.webp":"5f1d8e5","planes/il10.json":"759b1dd","planes/il10.webp":"c5eacbf","planes/il10_d.webp":"1b8d5e8","planes/il10_h.webp":"f9ef09a","planes/il10_m.webp":"00fb2d0","planes/kf21.json":"4ac08b5","planes/kf21.webp":"89fe106","planes/kf21_d.webp":"1af3ecd","planes/kf21_h.webp":"49b223e","planes/kf21_m.webp":"b0858aa","planes/mig15.json":"8d07205","planes/mig15.webp":"68417a9","planes/mig15_d.webp":"046dc44","planes/mig15_h.webp":"f68d93a","planes/mig15_m.webp":"86c8995","planes/mig17.json":"b97d66a","planes/mig17.webp":"fbb7d70","planes/mig17_d.webp":"72ee168","planes/mig17_h.webp":"0bfbb5c","planes/mig17_m.webp":"cfeeadf","planes/mig19s.json":"e675429","planes/mig19s.webp":"fc7057a","planes/mig19s_d.webp":"5c4e56c","planes/mig19s_h.webp":"5b7864d","planes/mig19s_m.webp":"6104410","planes/mig21.json":"32458e0","planes/mig21.webp":"af6b9eb","planes/mig21_d.webp":"35e506f","planes/mig21_h.webp":"6c6cfae","planes/mig21_m.webp":"fb39f32","planes/mig23.json":"0a8b813","planes/mig23.webp":"35ebcfe","planes/mig23_d.webp":"83c7585","planes/mig23_h.webp":"5e932fb","planes/mig23_m.webp":"00e8fec","planes/mig29.json":"e3763ca","planes/mig29.webp":"ad01c4a","planes/mig29_d.webp":"c515860","planes/mig29_h.webp":"e63490d","planes/mig29_m.webp":"ca074fe","planes/p51.json":"73183f0","planes/p51.webp":"db0443e","planes/p51_d.webp":"79c81d6","planes/p51_h.webp":"fbfe358","planes/p51_m.webp":"8e18205","planes/su25.json":"4e59a09","planes/su25.webp":"9d65126","planes/su25_d.webp":"12a041a","planes/su25_h.webp":"9431cc5","planes/su25_m.webp":"aebfce2","planes/su7.json":"b7c3f40","planes/su7.webp":"48e0f6a","planes/su7_d.webp":"e4e9f3d","planes/su7_h.webp":"50c1a77","planes/su7_m.webp":"5b5c791","planes/yak9p.json":"9c06982","planes/yak9p.webp":"d6dc038","planes/yak9p_d.webp":"8c21d0c","planes/yak9p_h.webp":"0a65913","planes/yak9p_m.webp":"92e5411","polar.js":"c37e422","post.js":"71b07a7","poster.webp":"c550ff1","poster_tall.webp":"60905cf","power.js":"0b62988","puff.webp":"8eafa8d","relief.webp":"c81da91","relive.js":"5fa5cb4","review.js":"9aa8a44","run.js":"027ec4f","runui.js":"2187955","rush.js":"60925ee","save.js":"880ec1f","setup.js":"8612f02","shadow.js":"a9a5033","share.js":"2c55665","sim.js":"2bb8ad5","snd/e_drone.mp3":"f26119c","snd/e_f16c.mp3":"602f5dc","snd/e_f5e.mp3":"eee1bbb","snd/e_f86.mp3":"d7b515b","snd/e_mig15.mp3":"0e6d0b4","snd/e_mig21.mp3":"518e945","snd/e_mig29.mp3":"c282b1e","snd/e_p51.mp3":"76bb726","snd/e_yak9p.mp3":"ee0c7b0","snd/fx.mp3":"b8a996f","snd/fx2.mp3":"791dcef","snd/g_b20a.mp3":"bc8caea","snd/g_b20b.mp3":"87b7ba6","snd/g_gsh23.mp3":"15cd1bf","snd/g_gsh30.mp3":"c8392d5","snd/g_gsh30_50.mp3":"ada155e","snd/g_m2.mp3":"d642739","snd/g_m3.mp3":"75e9415","snd/g_m39.mp3":"c97dc9b","snd/g_m61.mp3":"4dc7076","snd/g_m61_50.mp3":"da8aacf","snd/g_n37.mp3":"0ac4b11","snd/g_nr23.mp3":"f646217","snd/g_nr30_14.mp3":"a1958b6","snd/g_nr30_28.mp3":"cd5b9d7","snd/m_ace.mp3":"16ec982","snd/m_calm.mp3":"eb4d7bc","snd/m_danger.mp3":"c1a6675","snd/m_end.mp3":"bb6765a","snd/m_fight.mp3":"09c7c1f","snd/m_menu.mp3":"a0a1984","snd/m_st.mp3":"30de102","snd/v_ace.mp3":"40dc6c8","snd/v_ctl.mp3":"5c9ef8b","snd/v_me.mp3":"8c0ec4d","snd/v_w2.mp3":"322a633","snd/v_w3.mp3":"abaea44","snd/v_w4.mp3":"0f27c29","sndtab.js":"fcb830a","sortie.js":"dd36af1","sound.js":"9e58968","squad.js":"2250452","stance.js":"90042b6","station.js":"0acf2eb","table.js":"0f54997","team.js":"4fd376c","teamlog.js":"70b0fa0","thumbs.webp":"38bf47e","town.js":"2c769db","train.js":"bbbd676","types.js":"207cd59","ui.js":"cdba837","versus.js":"fa83543","voice.js":"65bfe4b","wards.js":"682b257","wash.js":"93d61d2","wire.js":"0ebc784","words.js":"d2aaefc","world.js":"c0aa78b","wreck.js":"2d6e684"};
 /* ホーム画面への追加。iPhone は今の番地をそのまま置くので、記録を番地に載せて渡せるよう、マニフェストを読ませない(home.js) */
-if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'site.webmanifest' })); addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.ASK_HOME = e; });
+if (!LITE && !/iP(hone|ad|od)/.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'site.webmanifest' })); addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.ASK_HOME = e; });
 </script>
 <!-- 公開版だけ ここまで -->
 <title>CHECK SIX</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script>
 const at = f => window.VER?.[f] ? `${f}?v=${VER[f]}` : f;      // ファイルの中身から作った印を番地に付け、更新のたびに古い物と混ざらないようにする(tools/stamp.py)
-/* 言語。설정で選んだ物があればそれ、なければブラウザの言葉。どれでもなければ英語。文は lang/、出し方は words.js */
-const LANGS = ['ko', 'en'], LANG = (() => { let s = ''; try { s = JSON.parse(localStorage.getItem('dogfight-prefs') || '{}').lang; } catch {} if (LANGS.includes(s)) return s; const L = navigator.languages?.length ? navigator.languages : [navigator.language || '']; const n = String(L[0]).slice(0, 2).toLowerCase(); return LANGS.includes(n) ? n : 'en'; })();
-document.documentElement.lang = LANG; for (const f of ['names.js', `lang/${LANG}.js`, 'words.js']) document.write(`<script src="${at(f)}"><\/script>`);
+/* 言語。설정で選んだ物があればそれ、なければブラウザの言葉。どれでもなければ英語。文は lang/、出し方は words.js。ポータルの SDK が言語を知っている時は、文を読む前に portal.js が替える */
+const LANGS = ['ko', 'en'], langOf = l => { const n = String(l || '').slice(0, 2).toLowerCase(); return LANGS.includes(n) ? n : 'en'; };
+let LANG = (() => { let s = ''; try { s = JSON.parse(localStorage.getItem('dogfight-prefs') || '{}').lang; } catch {} return LANGS.includes(s) ? s : langOf(navigator.languages?.[0] || navigator.language); })();
 /* 書体は、画面に出る文字だけを抜き出した自前のファイル(tools/fonts.py)。届くまでは端末の書体で出す */
-window.typeReady = Promise.all([['Six Title', `title-${LANG}`, '100 900'], ['Six Lat', 'lat', '100 900'], ['Six Num', 'num', '100 900'], ['Six Text', `text-${LANG}`, '400 800'], ['Six Hud', 'hud', '400'], ['Six Hud', 'hudb', '700']].map(async ([name, file, weight]) => { const r = await fetch(at(`fonts/${file}.woff2`)); if (!r.ok) throw new Error(file); document.fonts.add(await new FontFace(name, await r.arrayBuffer(), { weight }).load()); })).catch(e => console.warn('書体', e));
+const loadType = () => { window.typeReady = Promise.all([['Six Title', `title-${LANG}`, '100 900'], ['Six Lat', 'lat', '100 900'], ['Six Num', 'num', '100 900'], ['Six Text', `text-${LANG}`, '400 800'], ['Six Hud', 'hud', '400'], ['Six Hud', 'hudb', '700']].map(async ([name, file, weight]) => { const r = await fetch(at(`fonts/${file}.woff2`)); if (!r.ok) throw new Error(file); document.fonts.add(await new FontFace(name, await r.arrayBuffer(), { weight }).load()); })).catch(e => console.warn('書体', e)); };
 </script>
 <style>
 /* ==================================================================
@@ -408,17 +414,17 @@ const PAGE = (() => {
   <div id="load" role="status"><p><span id="loadText" data-l="html_36"></span><b id="loadNum">0%</b></p><i><u id="bar"></u></i><small id="loadTip"></small></div>
   <nav id="cvNav">
     <button id="cvRun"><span id="cvRunName" data-l="html_37"></span><small id="cvRunSay"></small><i data-ic="go"></i></button>
-    <div id="cvGrid"><button id="cvDaily"><b data-l="html_38"></b><small id="cvDailySay"></small></button><button id="cvMeet"><b data-l="html_39"></b><small data-l="html_40"></small></button><button id="cvDuty"><b data-l="html_41"></b><small data-l="html_42"></small></button><button id="cvFree"><b data-l="html_43"></b><small data-l="html_44"></small></button><button id="cvTrain"><b data-l="html_45"></b><small data-l="html_46"></small></button></div>
+    <div id="cvGrid"><button id="cvDaily"><b data-l="html_38"></b><small id="cvDailySay"></small></button><button data-full id="cvMeet"><b data-l="html_39"></b><small data-l="html_40"></small></button><button data-full id="cvDuty"><b data-l="html_41"></b><small data-l="html_42"></small></button><button data-full id="cvFree"><b data-l="html_43"></b><small data-l="html_44"></small></button><button data-full id="cvTrain"><b data-l="html_45"></b><small data-l="html_46"></small></button></div>
   </nav>
   <div id="cvFoot"><button id="cvMedal"></button><button id="cvPaint" data-l="html_9"></button><button id="cvManual" data-l="html_16"></button><button id="cvAnew" hidden data-l="html_47"></button></div>
 </section>
 
-<main id="ops" class="pg" hidden>
+<main data-full id="ops" class="pg" hidden>
   <div id="opView" class="vw"><button id="opHome" class="bk"><i data-ic="back"></i><span data-l="html_41"></span></button><div id="opTag"><p id="opDate" class="plate"></p><h1 id="opName" class="plate"></h1></div></div>
   <div id="opSide" class="pn"><div class="sc"><div id="opDone"></div><ol id="opList"></ol></div><div id="opFoot" class="ft"><button id="opGo" class="slab" disabled data-l="html_48"></button></div></div>
 </main>
 
-<main id="meet" class="pg" hidden>
+<main data-full id="meet" class="pg" hidden>
   <div id="mtView" class="vw"><button id="mtHome" class="bk"><i data-ic="back"></i><span data-l="html_39"></span></button><h1 id="mtVs"></h1><div id="mtSpec"></div></div>
   <div id="mtSide" class="pn"><div class="sc">
     <div id="mtMode" class="pick" role="group" data-l-aria-label="html_6"></div>
@@ -432,7 +438,7 @@ const PAGE = (() => {
   </div>
 </main>
 
-<main id="menu" class="pg" hidden>
+<main data-full id="menu" class="pg" hidden>
   <div id="scene" class="vw"><div><button id="home" class="bk"><i data-ic="back"></i><span data-l="html_43"></span></button><div id="duel"></div></div>
     <div id="facts"></div></div>
   <div id="brief" class="pn"><div class="sc">
@@ -463,10 +469,10 @@ const PAGE = (() => {
 <section id="specs" role="dialog" aria-labelledby="spHead" hidden><div><div id="spTop"><h2 id="spHead"></h2><button id="spClose" class="x" data-l-aria-label="html_11"><i data-ic="close"></i></button></div><div id="spBody"><p id="spHint"></p><div id="spSpec"></div></div></div></section>
 <section id="ride" role="dialog" aria-labelledby="rdHead" hidden><div><h2 id="rdHead" data-l="html_72"></h2><p id="rdSub"></p><div id="rdPick" role="group" aria-labelledby="rdHead"></div><div id="rdNote"><p id="rdSay"></p><button type="button" id="rdMore" data-l="html_73"></button></div></div><div id="rdFoot"><button id="rdBack" class="slab sub" data-l="html_74"></button><button id="rdGo" class="slab"></button></div></section>
 <section id="sources" class="full" data-l-aria-label="html_12" hidden><header><button id="srBack" class="bk"><i data-ic="back"></i><span data-l="html_12"></span></button></header><div class="bd"><p id="srSay" data-l="html_75"></p><div id="srList"></div></div></section>
-<section id="medals" class="full" data-l-aria-label="html_13" hidden><header><button id="mdBack" class="bk"><i data-ic="back"></i><span data-l="html_13"></span></button></header><div class="bd"><dl id="mdStat"></dl><h3><span data-l="html_109"></span> <span id="mdCount"></span></h3><ul id="mdList"></ul><h3 data-l="html_76"></h3><ul id="mdBook"></ul><div id="mdKeep"><p id="mdSay"></p><button id="mdHome" class="slab sub" hidden data-l="html_77"></button><button id="mdMove" class="slab sub" data-l="html_78"></button></div></div></section>
+<section id="medals" class="full" data-l-aria-label="html_13" hidden><header><button id="mdBack" class="bk"><i data-ic="back"></i><span data-l="html_13"></span></button></header><div class="bd"><dl id="mdStat"></dl><h3><span data-l="html_109"></span> <span id="mdCount"></span></h3><ul id="mdList"></ul><h3 data-l="html_76"></h3><ul id="mdBook"></ul><div id="mdKeep"><p data-full id="mdSay"></p><button data-full id="mdHome" class="slab sub" hidden data-l="html_77"></button><button data-full id="mdMove" class="slab sub" data-l="html_78"></button></div></div></section>
 <section id="setting" class="full tabs" data-l-aria-label="html_14" hidden><header><button id="stBack" class="bk"><i data-ic="back"></i><span data-l="html_14"></span></button></header><nav id="stTabs" role="tablist" data-l-aria-label="html_15"></nav><div class="bd" id="stBody"></div></section>
 <section id="manual" class="full tabs" data-l-aria-label="html_16" hidden><header><button id="mnBack" class="bk"><i data-ic="back"></i><span data-l="html_16"></span></button></header><nav id="mnTabs" role="tablist" data-l-aria-label="html_17"></nav><div class="bd" id="mnBody"></div></section>
-<div id="pass" role="dialog" hidden><div><div id="psBody"></div><button id="psShut" class="slab sub" data-l="html_11"></button></div></div>
+<div data-full id="pass" role="dialog" hidden><div><div id="psBody"></div><button id="psShut" class="slab sub" data-l="html_11"></button></div></div>
 <div id="medal" role="status"></div>
 <div id="swipe" aria-hidden="true"></div>
 <div id="curtain" aria-hidden="true"><div id="ctWhen"></div><div id="ctVs"></div><div id="ctWhat"></div></div>
@@ -481,16 +487,16 @@ const PAGE = (() => {
   <div id="enSay"><div id="enTop"><h2 id="verdict"></h2><b id="grade" hidden></b></div><p id="enMark" hidden></p><p id="why"></p><div id="enRoad" hidden></div><div id="tally"></div><ul id="extras" hidden></ul></div>
   <div id="enSide">
     <canvas id="track" role="img" data-l-aria-label="html_21"></canvas>
-    <p id="homeTip" hidden><span data-l="html_82"></span><button id="htGo" data-l="html_83"></button></p>
+    <p data-full id="homeTip" hidden><span data-l="html_82"></span><button id="htGo" data-l="html_83"></button></p>
     <div id="act"><button id="next" class="slab" hidden data-l="html_84"></button><button id="again" class="slab" data-l="html_85"></button></div>
-    <div id="act2"><button id="clip" hidden><i data-ic="film"></i><span data-l="html_23"></span></button><button id="replay"><i data-ic="chart"></i><span data-l="html_24"></span></button><button id="share" hidden><i data-ic="share"></i><span data-l="html_86"></span></button><button id="back"><i data-ic="plane"></i><span data-l="html_87"></span></button></div>
+    <div id="act2"><button data-full id="clip" hidden><i data-ic="film"></i><span data-l="html_23"></span></button><button data-full id="replay"><i data-ic="chart"></i><span data-l="html_24"></span></button><button data-full id="share" hidden><i data-ic="share"></i><span data-l="html_86"></span></button><button id="back"><i data-ic="plane"></i><span data-l="html_87"></span></button></div>
   </div>
 </section>
 
-<div id="clipRun" hidden><canvas id="clipCv" width="1280" height="720" role="img" data-l-aria-label="html_22"></canvas><div><p role="status" data-l="html_88"></p><i><b id="clipBar"></b></i><button id="clipNo" class="slab sub" data-l="html_89"></button></div></div>
-<section id="clipBox" data-l-aria-label="html_23" hidden><div><video id="clipVid" playsinline loop controls></video><div id="clipAct"><button id="clipSend" class="slab" data-l="html_90"></button><button id="clipSave" class="slab sub" data-l="html_91"></button><button id="clipBack" class="slab sub" data-l="html_11"></button><p id="clipSay"></p></div></div></section>
+<div data-full id="clipRun" hidden><canvas id="clipCv" width="1280" height="720" role="img" data-l-aria-label="html_22"></canvas><div><p role="status" data-l="html_88"></p><i><b id="clipBar"></b></i><button id="clipNo" class="slab sub" data-l="html_89"></button></div></div>
+<section data-full id="clipBox" data-l-aria-label="html_23" hidden><div><video id="clipVid" playsinline loop controls></video><div id="clipAct"><button id="clipSend" class="slab" data-l="html_90"></button><button id="clipSave" class="slab sub" data-l="html_91"></button><button id="clipBack" class="slab sub" data-l="html_11"></button><p id="clipSay"></p></div></div></section>
 
-<section id="review" data-l-aria-label="html_24" hidden>
+<section data-full id="review" data-l-aria-label="html_24" hidden>
   <div id="rvTop"><button id="rvBack" class="bk"><i data-ic="back"></i><span data-l="html_24"></span></button><span class="pick" id="rvCam" role="group" data-l-aria-label="html_25"></span></div>
   <div id="rvView"></div>
   <div id="rvBar">
@@ -507,7 +513,7 @@ const PAGE = (() => {
   </div>
 </section>
 
-<section id="drill" data-l-aria-label="html_30" hidden>
+<section data-full id="drill" data-l-aria-label="html_30" hidden>
   <div id="dzTop"><button id="dzBack" class="bk"><i data-ic="back"></i><span data-l="html_30"></span></button></div>
   <div id="dzView"></div>
   <div id="dzBar"><button id="dzPlay" class="on" data-l-aria-label="html_31"><svg viewBox="0 0 24 24"><path class="a" d="M7 4v16l13-8z"/><path class="b" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><input type="range" id="dzSeek" min="0" max="12" step="0.05" value="0" data-l-aria-label="html_32"><span id="dzTime" data-l="html_95"></span><span id="dzKey"><i></i><span data-l="html_110"></span> <i class="foe"></i><span data-l="html_111"></span> <i class="best"></i><span data-l="html_101"></span><span id="dzKeyMate" hidden> <i class="mate"></i><span data-l="html_69"></span></span></span></div>
@@ -523,34 +529,42 @@ const PAGE = (() => {
   </div>
 </section>
 
-<section id="demo" data-l-aria-label="html_34" hidden>
+<section data-full id="demo" data-l-aria-label="html_34" hidden>
   <div id="dmTop"><button id="dmBack" class="bk"><i data-ic="back"></i><span data-l="html_112"></span></button><div id="dmTitle"><h2 id="dmName"></h2><p id="dmJob"></p></div><button id="dmGo" class="slab" data-l="html_107"></button></div>
   <div id="dmView"></div>
   <div id="dmCard"><div id="dmPair" hidden></div><div aria-live="polite"><h3 id="dmHead"></h3><p id="dmBody"></p></div><button id="dmNext" data-l-aria-label="html_35"><i data-ic="go"></i></button><div id="dmLine" aria-hidden="true"></div></div>
 </section>
 
 <script>
+if (LITE) for (const e of document.querySelectorAll('[data-full]')) e.remove();      // data-full: 全部入りの版だけの部分
 /* 決まった文を、選んだ言語で入れる。data-l 文、data-h 印の入った文、data-l-属性名 その属性 */
-for (const e of document.querySelectorAll('[data-l]')) e.textContent = $t(e.dataset.l); for (const e of document.querySelectorAll('[data-h]')) e.innerHTML = $t(e.dataset.h);
-for (const a of ['aria-label', 'title', 'placeholder', 'alt']) for (const e of document.querySelectorAll(`[data-l-${a}]`)) e.setAttribute(a, $t(e.getAttribute(`data-l-${a}`)));
+function fillWords() {
+  document.documentElement.lang = LANG; for (const e of document.querySelectorAll('[data-l]')) e.textContent = $t(e.dataset.l); for (const e of document.querySelectorAll('[data-h]')) e.innerHTML = $t(e.dataset.h);
+  for (const a of ['aria-label', 'title', 'placeholder', 'alt']) for (const e of document.querySelectorAll(`[data-l-${a}]`)) e.setAttribute(a, $t(e.getAttribute(`data-l-${a}`)));
+}
 </script>
 <script>
 /* 3Dライブラリ → ゲーム本体の順に読む。片方の配信元が落ちていたら、もう一方から取る */
-const CODE = ['save', 'aircraft', 'types', 'wards', 'aero', 'sim', 'ammo', 'missile', 'moves', 'ai', 'juke', 'hunt', 'team', 'station', 'ground', 'missions', 'sortie', 'run', 'versus', 'duo', 'p2p', 'wire', 'table', 'drilltab', 'drill', 'pairs', 'pairtab', 'demotab', 'newtab', 'lesson', 'lesson2', 'debrief', 'air', 'post', 'lowland', 'night', 'wash', 'town', 'coast', 'world', 'looks', 'paint', 'planes', 'heavy', 'groundkit', 'fx', 'burn', 'cockpit', 'arms', 'power', 'game', 'ui', 'pitkit', 'pitdial', 'pitparts', 'pitgear', 'pits', 'pitglow', 'pits2', 'pitglass', 'pitlive', 'pit', 'stance', 'hud', 'sndtab', 'sound', 'voice', 'music', 'input', 'full', 'squad', 'wreck', 'bail', 'killcam', 'pip', 'hitfx', 'groundfx', 'analyze', 'teamlog', 'review', 'relive', 'clip', 'train', 'demo', 'pairui', 'letters', 'cover', 'briefs', 'duty', 'shadow', 'runui', 'book', 'hands', 'rush', 'grip', 'guide', 'entry', 'marks', 'medals', 'paintui', 'credits', 'polar', 'setup', 'manual', 'menu', 'daily', 'share', 'home', 'meet'];
-for (const f of CODE) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'script', href: at(f + '.js') }));      // 1つずつ待つと、携帯の回線では往復の待ち時間だけで10秒近くかかる
+const CODE = ['save', 'aircraft', 'types', 'bay', 'wards', 'aero', 'sim', 'ammo', 'missile', 'moves', 'ai', 'juke', 'hunt', 'team', 'station', 'ground', 'missions', 'sortie', 'run', 'versus', 'duo', 'p2p', 'wire', 'table', 'drilltab', 'drill', 'pairs', 'pairtab', 'demotab', 'newtab', 'lesson', 'lesson2', 'debrief', 'air', 'post', 'lowland', 'night', 'wash', 'town', 'coast', 'world', 'looks', 'paint', 'planes', 'heavy', 'groundkit', 'fx', 'burn', 'cockpit', 'arms', 'power', 'game', 'ui', 'pitkit', 'pitdial', 'pitparts', 'pitgear', 'pits', 'pitglow', 'pits2', 'pitglass', 'pitlive', 'pit', 'stance', 'hud', 'sndtab', 'sound', 'voice', 'music', 'input', 'full', 'squad', 'wreck', 'bail', 'killcam', 'pip', 'hitfx', 'groundfx', 'analyze', 'teamlog', 'review', 'relive', 'clip', 'train', 'demo', 'pairui', 'letters', 'cover', 'briefs', 'duty', 'shadow', 'runui', 'book', 'hands', 'rush', 'grip', 'guide', 'entry', 'marks', 'medals', 'paintui', 'credits', 'polar', 'setup', 'manual', 'free', 'menu', 'daily', 'share', 'home', 'meet'];
+/* 連続出撃だけの版(LITE)で読まない物。共通のコードが聞きに来る所には、lite.js の空の返事を置く */
+const FULL_ONLY = ['missions', 'sortie', 'versus', 'duo', 'p2p', 'wire', 'table', 'demotab', 'lesson', 'lesson2', 'debrief', 'analyze', 'teamlog', 'review', 'relive', 'clip', 'train', 'demo', 'pairui', 'briefs', 'duty', 'shadow', 'station', 'groundkit', 'ground', 'groundfx', 'free', 'meet', 'home', 'share', 'full'];
+if (LITE) { for (const f of FULL_ONLY) CODE.splice(CODE.indexOf(f), 1); CODE.splice(CODE.indexOf('save') + 1, 0, 'lite'); }
+for (const f of ['portal', 'names', `lang/${LANG}`, 'words', ...CODE]) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'script', href: at(f + '.js') }));      // 1つずつ待つと、携帯の回線では往復の待ち時間だけで10秒近くかかる
 PAGE.lay();      // 本文の途中にある書式も数に入れる
 const loading = v => { document.getElementById('bar').style.width = Math.round(v * 100) + '%'; document.getElementById('loadNum').textContent = Math.round(v * 100) + '%'; };
 const broken = why => { document.getElementById('load').textContent = why; };
 /* 読み込みを待つ間に、覚えておくと得な事を1つずつ */
-{ const L = [$t('html_113'), $t('html_114'), $t('html_115'), $t('html_116'), $t('html_117'), $t('html_118'), $t('html_119')], e = document.getElementById('loadTip'); let i = Math.random() * L.length | 0; const put = () => { if (document.body.classList.contains('ready')) return clearInterval(t); e.textContent = L[i++ % L.length]; }, t = setInterval(put, 4200); put(); }
+function tellTips() { const L = [$t('html_113'), $t('html_114'), $t('html_115'), $t('html_116'), $t('html_117'), $t('html_118'), $t('html_119')], e = document.getElementById('loadTip'); let i = Math.random() * L.length | 0; const put = () => { if (document.body.classList.contains('ready')) return clearInterval(t); e.textContent = L[i++ % L.length]; }, t = setInterval(put, 4200); put(); }
 {
-  const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.body.append(s); });
+  const load = f => script(at(f + '.js')), script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(src)); }; document.body.append(s); });
   (async () => {
+    await load('portal'); await PORT.ready;      // ポータルの SDK がある時は、言語と記録の置き場所がここで決まる
+    loadType(); for (const f of ['names', `lang/${LANG}`, 'words']) await load(f); fillWords(); tellTips();
     try { await script('https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js'); } catch { await script('https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js'); }
-    loading(.2); for (const f of CODE) { await script(at(f + '.js')); if (f === 'save') await CARRY.ready; }
+    loading(.2); for (const f of CODE) { await load(f); if (f === 'save') await CARRY.ready; }
     const t = document.createElement('canvas'); if (!t.getContext('webgl2')) return broken($t('html_120'));
     await boot();
-  })().catch(e => { console.error(e); broken($t('html_121')); });
+  })().catch(e => { console.error(e); broken(typeof $t === 'function' ? $t('html_121') : 'Some game files did not load. Check your connection and reload.'); });
 }
 </script>
 </body>

@@ -9,9 +9,9 @@ const DYES = {
   six: [$t('paintui_1'), r => [r.kills, 1]],
   tiger: [$t('paintui_2'), r => [r.kills, 10]],
   mirror: [$t('paintui_3'), r => [r.aces, 1]],
-  band: [$t('paintui_4'), r => [r.ops, 2]],
+  band: [$t('paintui_4'), r => LITE ? [r.era, 1] : [r.ops, 2]],
   ice: [$t('paintui_5'), r => [r.era, 2]],
-  deep: [$t('paintui_6'), r => [r.ops, 5]],
+  deep: [$t('paintui_6'), r => LITE ? [r.era, 3] : [r.ops, 5]],
   night: [$t('paintui_7'), r => [r.medals, 12]],
   gold: [$t('paintui_8'), r => [r.aces, 6]]
 };
@@ -26,7 +26,7 @@ function dyeCheck(quiet) {
 }
 const DYE_ART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l1.600 7L21 14v2l-7.400-1.800-.6 4.300 2.500 2v1L12 20.700 8.500 21.500v-1l2.500-2-.6-4.300L3 16v-2l7.400-4.500z"/></svg>', LOCK_ART = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 11V8a4.500 4.500 0 0 1 9 0v3M5.500 11h13v9.500h-13z"/></svg>';
 /* 表紙と自由対戦の画面にある、入口の字 */
-function dyeFoot() { const n = LIVERY.filter(q => hasPaint(q.id)).length, b = $('cvPaint'); b.textContent = $t('paintui_10', n, LIVERY.length); b.classList.toggle('new', dyesNew() > 0); $('frPaintName').textContent = LIVERY[paintNo(prefs.paint)].name; }
+function dyeFoot() { const n = LIVERY.filter(q => hasPaint(q.id)).length, b = $('cvPaint'); b.textContent = $t('paintui_10', n, LIVERY.length); b.classList.toggle('new', dyesNew() > 0); if (!LITE) $('frPaintName').textContent = LIVERY[paintNo(prefs.paint)].name; }
 
 const PAINTS = (() => {
 let night = false, from = 'cover', look = 'stock', hold = null, spot_ = null, spotFor = '', job = null, turn = { a: 2.45, e: .46, v: .17, rest: 0 }; const pics = {};
@@ -94,7 +94,7 @@ function* snapAll() {
   let ok = false; stampOf(kit).then(() => { ok = true; }); while (!ok) yield; const c = makeAircraft(kit); c.root.traverse(o => { o.layers.set(7); if (o.isMesh && o.material === kit.skin) o.userData.skin_ = 1; if (o.userData.node === 'blades') o.visible = false; });
   for (const n of order) { if (have[n]) continue; let done = !n; if (n) COATER.warm(kit, n).then(() => { done = true; }); while (!done) yield; if (craft.me?.kit !== kit) { job = snapAll(); return; } snap(kit, c, n); yield; yield; }
 }
-$('ptHome').onclick = back; $('cvPaint').onclick = $('frPaint').onclick = () => { wake(); swipe(open); }; addEventListener('keydown', e => { if (e.code === 'Escape' && page === 'paint' && mode === 'menu') { back(); e.stopImmediatePropagation(); } }, true);
+$('ptHome').onclick = back; for (const id of ['cvPaint', 'frPaint']) if ($(id)) $(id).onclick = () => { wake(); swipe(open); }; addEventListener('keydown', e => { if (e.code === 'Escape' && page === 'paint' && mode === 'menu') { back(); e.stopImmediatePropagation(); } }, true);
 return { open, page: onPage, scene: scene_, pick, get look() { return look; }, get night() { return night; }, get busy() { return !!job; } };
 })();
 dyeCheck(true); if (!hasPaint(prefs.paint)) prefs.paint = 'stock'; dyeFoot();

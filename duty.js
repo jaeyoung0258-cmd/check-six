@@ -4,16 +4,10 @@
    設定は missions.js(DUTIES)、文章は briefs.js(BRIEF)、判定は team.js の w.duty
    任務の間は機体や時刻の設定を借りて書き換え、離れる時に元へ戻す
    ================================================================== */
-const OPS = { id: '', log: {}, own: null, want: 0 }, OPS_LIST = Object.keys(DUTIES), LENT = ['me', 'foe', 'skill', 'start', 'alt', 'arms', 'size', 'hour'], WARDS = ['ward', 'ward2', 'ward3', 'ward4', 'ward5', 'ward6', 'ward7', 'ward8', 'ward9', 'ward10'], heavies = {};
+const OPS = { id: '', log: {}, want: 0 }, OPS_LIST = Object.keys(DUTIES);
 try { const d = JSON.parse(localStorage.getItem('dogfight-ops') || '{}'); for (const k of OPS_LIST) if (Array.isArray(d[k])) OPS.log[k] = d[k].map(Boolean).slice(0, 3); } catch {}
 const saveOps = () => { try { localStorage.setItem('dogfight-ops', JSON.stringify(OPS.log)); } catch {} }, doneOps = () => OPS_LIST.filter(k => OPS.log[k]?.[0]).length;
 const wardName = d => d.duty.ward ? AIRCRAFT[d.duty.ward.type].name : '';
-
-/* ---------- 借りる、返す ---------- */
-function lend(d) {
-  if (!OPS.own) OPS.own = Object.fromEntries(LENT.map(k => [k, prefs[k]])); const h = prefs.hour; Object.assign(prefs, { me: d.me, foe: d.foe, skill: d.skill, start: d.start || 'front', alt: d.alt, arms: d.arms, hour: d.hour }); if (h !== prefs.hour) setHour(prefs.hour);
-}
-function handBack() { if (!OPS.own) return; const h = prefs.hour; Object.assign(prefs, OPS.own); OPS.own = null; if (h !== prefs.hour) setHour(prefs.hour); convoy([]); showPrefs(); Promise.all([board('me', prefs.me), board('foe', prefs.foe)]).then(ready).catch(e => console.error(e)); ready(); }
 
 /* ---------- 一覧 ---------- */
 function openOps() { goPage('duty'); pickDuty(OPS.id || OPS_LIST.find(k => !OPS.log[k]?.[0]) || OPS_LIST[0], true); }
@@ -38,11 +32,6 @@ function launchDuty() {
   const d = DUTIES[OPS.id]; if (!d || $('opGo').disabled && mode === 'menu') return; const w = newFight({ us: d.us, them: d.them, me: d.me, foe: d.foe, skill: d.skill, start: d.start || 'front', alt: d.alt, arms: d.arms, assist: prefs.aim > 0, seed: (Math.random() * 1e9) | 0, at: PLACES[(d.at ?? 0) % PLACES.length], duty: d.duty }); w.alt = d.alt; w.op = OPS.id; begin(w); say(BRIEF[OPS.id].task, INK, 6);
 }
 
-/* ---------- 大きな機体 ---------- */
-/* 護衛される機体や止める機体を、使う分だけ用意する */
-function convoy(L) {
-  for (const s of WARDS) { const o = L.find(o => o.slot === s), c = craft[s]; if (c && o && c.id !== o.type) scrap(s); if (o && !craft[s] && AIRCRAFT[o.type].surf) { craft[s] = SURFKIT.craftOf(o.type); scene.add(craft[s].root); seen[s] = {}; } if (o && !craft[s]) { craft[s] = build(heavies[o.type] || (heavies[o.type] = heavyKit(o.type)), o.type); seen[s] = {}; } if (craft[s]) { craft[s].root.visible = !!o; craft[s].root.scale.setScalar(1); } }
-}
 /* 一覧の左の絵。大きな機体のまわりを味方が飛び、奥から敵が来る。大きな機体がいない任務は、2機がすれ違う絵 */
 function dutyScene(dt) {
   const d = DUTIES[OPS.id], big = craft.ward?.root.visible ? craft.ward : null, r = PAGE.box($('opView')); if (!craft.me || !craft.foe) return; if (d.duty.kind === 'strike') return GROUND.preview(d, OPS.id, dt, r); GROUND.unview(); if (!big) return menuScene(dt);
@@ -58,32 +47,16 @@ function dutyScene(dt) {
 }
 
 /* ---------- 戦闘中 ---------- */
-const TEAL = '#7fe0c4';
 /* 目標のひと言。残り時間のすぐ下に出す */
 function drawDuty() {
   const w = fight, D = w.duty, L = w.wards || [], up = L.filter(o => o.alive), y = W < 520 ? 59 : 30, b = BRIEF[w.op] || w.sortie; if (!b) return; const x = W / 2; let s = b.short, c = INK;
   if (D.kind === 'guard') { const hp = up.length ? Math.round(up.reduce((a, o) => a + o.hp, 0) / up.length) : 0; s += L.length > 1 ? `  ${$t('duty_38', up.length, L.length)}` : `  ${hp}%`; c = !up.length ? RED : hp < 45 ? '#ff9aa5' : TEAL; } else if (D.kind === 'stop') { s += `  ${$t('duty_39', up.length)}`; c = '#ffc2c9'; } else if (D.kind === 'shadow') { const pc = k => `${Math.round(D.seen[k] / D.need * 100)}%`; s += `  ${$t('duty_40', pc('L'), pc('R'))}`; c = D.away ? TEAL : INK; } else if (D.kind === 'strike') { s += `  ${Math.min(D.need, struck(w))}/${D.need}`; c = '#ffc2c9'; } else if (D.kind === 'clear') s += `  ${$t('duty_39', w.them.filter(o => o.alive).length)}`;
   return [s, c, x, y];
 }
-/* 守る機体と止める機体の印。画面の外にいる時は、守る機体の方向だけ端に出す。助けを呼んでいる間は drawCry の金色の矢印に任せる */
-function drawWards(me) {
-  const guard = fight.duty.kind === 'guard', foe = fight.foe, low = H - (touch ? H > W ? 230 : 40 : 60), F = spot(vis(foe).pos), used = F.on ? [[F.x, F.y]] : [], R = gaugeR(), free = (x, y) => { if (used.some(q => Math.abs(q[0] - x) < 96 && Math.abs(q[1] - y) < 64) || Math.abs(Math.abs(x - CX) - R) < 74 && Math.abs(y - 34 - CY) < 60) return false; used.push([x, y]); return true; };      // 相手の札と、速さ・高さの数字に重なる時は名前を出さない
-  let edge = !guard;
-  for (const o of nearFirst(fight.wards)) {
-    if (!o.alive || o === foe) continue; if (o.p.surf) { const p = spot(add(o.pos, [0, o.p.tall, 0])); if (p.on && p.x > 14 && p.x < W - 14 && p.y > 56 && p.y < low) { edge = true; const z = clamp(o.p.b * .5 * focal() / p.z, 0, 40), y = p.y - 7 - z * .4; for (const [w, c] of [[3.6, DIM], [0, RED]]) { g.beginPath(); g.moveTo(p.x, y + 5); g.lineTo(p.x - 4.5, y - 2.5); g.lineTo(p.x + 4.5, y - 2.5); g.closePath(); if (w) { g.lineWidth = w; g.strokeStyle = c; g.stroke(); } else { g.globalAlpha = o.key ? 1 : .6; g.fillStyle = c; g.fill(); g.globalAlpha = 1; } } } continue; } const v = vis(o), p = spot(v.pos), d = len(sub(o.pos, me.pos)), col = o.team ? RED : TEAL, name = o.p.name;
-    if (p.on && p.x > 14 && p.x < W - 14 && p.y > 56 && p.y < low) {
-      const z = clamp(wingOf(o) * focal() / p.z * .34, 10, 130), y = p.y - z - 9; if (o.team) { corners(p.x, p.y, z, z * .4, 4, 'rgba(4,16,52,.35)'); corners(p.x, p.y, z, z * .4, 2, col); } else { g.beginPath(); g.moveTo(p.x, y + 6); g.lineTo(p.x - 7, y - 1); g.lineTo(p.x, y - 8); g.lineTo(p.x + 7, y - 1); g.closePath(); g.lineWidth = 3; g.strokeStyle = 'rgba(4,16,52,.55)'; g.stroke(); g.fillStyle = col; g.fill(); }
-      edge = true; if (!free(p.x, p.y)) continue; text(`${name}  ${U.dist(d)}`, p.x, o.team ? p.y + z + 13 : y - 18, 13.5, { f: KR, c: o.team ? '#ffc2c9' : col }); if (o.hp < 99) { const by = o.team ? p.y + z + 24 : y - 33; g.fillStyle = 'rgba(4,16,52,.6)'; g.fillRect(p.x - 27, by, 54, 6); g.fillStyle = col; g.fillRect(p.x - 26, by + 1, 52 * clamp(o.hp / 100, 0, 1), 4); }
-    } else if (!edge && !caller()?.ward) {
-      edge = true; const e = edgeOf(p, slimW() ? 20 : 34, 112, low), [x, y] = keepOff(...besideFoe(e.x, e.y, foe, low), 13, 13); g.save(); g.translate(x, y); g.rotate(e.a); g.fillStyle = col; g.strokeStyle = 'rgba(4,16,52,.6)'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(12, 0); g.lineTo(-6, -9); g.lineTo(-6, 9); g.closePath(); g.stroke(); g.fill(); g.restore(); const X = clamp(x - Math.cos(e.a) * 50, 56, W - 56), [tx, ty] = keepOff(X, offGauge(X, clamp(y - Math.sin(e.a) * 32, 104, low)), 36, 17, true); text(name, tx, ty - 8, 14, { f: KR, c: col }); text(U.dist(d), tx, ty + 8, 13, { c: col });
-    }
-  }
-}
 /* 出撃の見出し。隊形を見せている間だけ出す */
 function drawOpening() { const b = BRIEF[fight.op], s = fight.sortie; if (b) openingWords(b.name, `${b.date}, ${b.place}`); else if (s) openingWords($t('duty_41', s.name), $t('duty_4', wa(AIRCRAFT[s.me].name), s.us)); }
 
 /* ---------- 結果 ---------- */
-const lasted = t => { t = Math.round(t); return `${t >= 60 ? $t('duty_17', t / 60 | 0) : ''}${t % 60 || !t ? $t('duty_18', t >= 60 ? ' ' : '', t % 60) : ''}`; };
 /* 地上攻撃の結果。[数, 種類] を数えて言う */
 const tallyOf = L => { const M = {}; for (const o of L) M[o.p.name] = (M[o.p.name] || 0) + 1; const unit = o => o.p.surf === 'sea' ? $t('duty_13') : o.type === 'span' ? $t('duty_42') : o.type === 'flak' || o.type === 'heavy' ? $t('duty_43') : $t('duty_14'); return Object.entries(M).map(([k, n]) => $t('duty_92', k, n, unit(L.find(o => o.p.name === k)))).join(', '); };
 function strikeWhy(w) {

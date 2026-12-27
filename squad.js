@@ -118,3 +118,19 @@ function teamTrack(x, w, h) {                  // 全機の飛んだ跡を上か
   const km = s * 1000; x.strokeStyle = 'rgba(201,214,248,.9)'; x.fillStyle = 'rgba(201,214,248,.9)'; x.font = `600 11px ${KR}`; x.textAlign = 'left'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(8, h - 8); x.lineTo(8 + km, h - 8); x.stroke(); x.fillText('1km', 10, h - 13);
 }
 $('swap').addEventListener('pointerdown', e => { e.preventDefault(); swapFoe(); });
+
+const TEAL = '#7fe0c4';
+/* 守る機体と止める機体の印。画面の外にいる時は、守る機体の方向だけ端に出す。助けを呼んでいる間は drawCry の金色の矢印に任せる */
+function drawWards(me) {
+  const guard = fight.duty.kind === 'guard', foe = fight.foe, low = H - (touch ? H > W ? 230 : 40 : 60), F = spot(vis(foe).pos), used = F.on ? [[F.x, F.y]] : [], R = gaugeR(), free = (x, y) => { if (used.some(q => Math.abs(q[0] - x) < 96 && Math.abs(q[1] - y) < 64) || Math.abs(Math.abs(x - CX) - R) < 74 && Math.abs(y - 34 - CY) < 60) return false; used.push([x, y]); return true; };      // 相手の札と、速さ・高さの数字に重なる時は名前を出さない
+  let edge = !guard;
+  for (const o of nearFirst(fight.wards)) {
+    if (!o.alive || o === foe) continue; if (o.p.surf) { const p = spot(add(o.pos, [0, o.p.tall, 0])); if (p.on && p.x > 14 && p.x < W - 14 && p.y > 56 && p.y < low) { edge = true; const z = clamp(o.p.b * .5 * focal() / p.z, 0, 40), y = p.y - 7 - z * .4; for (const [w, c] of [[3.6, DIM], [0, RED]]) { g.beginPath(); g.moveTo(p.x, y + 5); g.lineTo(p.x - 4.5, y - 2.5); g.lineTo(p.x + 4.5, y - 2.5); g.closePath(); if (w) { g.lineWidth = w; g.strokeStyle = c; g.stroke(); } else { g.globalAlpha = o.key ? 1 : .6; g.fillStyle = c; g.fill(); g.globalAlpha = 1; } } } continue; } const v = vis(o), p = spot(v.pos), d = len(sub(o.pos, me.pos)), col = o.team ? RED : TEAL, name = o.p.name;
+    if (p.on && p.x > 14 && p.x < W - 14 && p.y > 56 && p.y < low) {
+      const z = clamp(wingOf(o) * focal() / p.z * .34, 10, 130), y = p.y - z - 9; if (o.team) { corners(p.x, p.y, z, z * .4, 4, 'rgba(4,16,52,.35)'); corners(p.x, p.y, z, z * .4, 2, col); } else { g.beginPath(); g.moveTo(p.x, y + 6); g.lineTo(p.x - 7, y - 1); g.lineTo(p.x, y - 8); g.lineTo(p.x + 7, y - 1); g.closePath(); g.lineWidth = 3; g.strokeStyle = 'rgba(4,16,52,.55)'; g.stroke(); g.fillStyle = col; g.fill(); }
+      edge = true; if (!free(p.x, p.y)) continue; text(`${name}  ${U.dist(d)}`, p.x, o.team ? p.y + z + 13 : y - 18, 13.5, { f: KR, c: o.team ? '#ffc2c9' : col }); if (o.hp < 99) { const by = o.team ? p.y + z + 24 : y - 33; g.fillStyle = 'rgba(4,16,52,.6)'; g.fillRect(p.x - 27, by, 54, 6); g.fillStyle = col; g.fillRect(p.x - 26, by + 1, 52 * clamp(o.hp / 100, 0, 1), 4); }
+    } else if (!edge && !caller()?.ward) {
+      edge = true; const e = edgeOf(p, slimW() ? 20 : 34, 112, low), [x, y] = keepOff(...besideFoe(e.x, e.y, foe, low), 13, 13); g.save(); g.translate(x, y); g.rotate(e.a); g.fillStyle = col; g.strokeStyle = 'rgba(4,16,52,.6)'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(12, 0); g.lineTo(-6, -9); g.lineTo(-6, 9); g.closePath(); g.stroke(); g.fill(); g.restore(); const X = clamp(x - Math.cos(e.a) * 50, 56, W - 56), [tx, ty] = keepOff(X, offGauge(X, clamp(y - Math.sin(e.a) * 32, 104, low)), 36, 17, true); text(name, tx, ty - 8, 14, { f: KR, c: col }); text(U.dist(d), tx, ty + 8, 13, { c: col });
+    }
+  }
+}

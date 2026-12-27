@@ -357,3 +357,10 @@ return id => {
   };
 };
 })();
+
+/* ---------- 並べる ---------- */
+const WARDS = ['ward', 'ward2', 'ward3', 'ward4', 'ward5', 'ward6', 'ward7', 'ward8', 'ward9', 'ward10'], heavies = {};
+/* 護衛される機体や止める機体を、使う分だけ用意する */
+function convoy(L) {
+  for (const s of WARDS) { const o = L.find(o => o.slot === s), c = craft[s]; if (c && o && c.id !== o.type) scrap(s); if (o && !craft[s] && AIRCRAFT[o.type].surf) { craft[s] = SURFKIT.craftOf(o.type); scene.add(craft[s].root); seen[s] = {}; } if (o && !craft[s]) { craft[s] = build(heavies[o.type] || (heavies[o.type] = heavyKit(o.type)), o.type); seen[s] = {}; } if (craft[s]) { craft[s].root.visible = !!o; craft[s].root.scale.setScalar(1); } }
+}

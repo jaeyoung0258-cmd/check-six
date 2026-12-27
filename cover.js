@@ -37,10 +37,10 @@ function tracers(t) {
 /* ---------- 画面の行き来 ---------- */
 function goPage(p) {
   PAINTS.page(p);                               // 塗装の画面(paintui.js)
-  page = p; if (p !== 'duty') { GROUND.unview(); convoy([]); handBack(); } $('cover').hidden = p !== 'cover'; $('menu').hidden = p !== 'free'; $('ops').hidden = p !== 'duty'; $('meet').hidden = p !== 'meet'; document.body.classList.toggle('on-meet', p === 'meet'); document.body.classList.toggle('on-cover', p === 'cover'); document.body.classList.toggle('on-ops', p === 'duty'); dirty = true; if (mode === 'menu') { if (p !== 'duty') fleet(p === 'cover' || p === 'meet' ? [1, 1] : SIZES[prefs.size]); fit(); }
+  page = p; if (p !== 'duty') { GROUND.unview(); convoy([]); handBack(); } for (const [id, q] of [['cover', 'cover'], ['menu', 'free'], ['ops', 'duty'], ['meet', 'meet']]) if ($(id)) $(id).hidden = p !== q; document.body.classList.toggle('on-meet', p === 'meet'); document.body.classList.toggle('on-cover', p === 'cover'); document.body.classList.toggle('on-ops', p === 'duty'); dirty = true; if (mode === 'menu') { if (p !== 'duty') fleet(p === 'cover' || p === 'meet' ? [1, 1] : SIZES[prefs.size]); fit(); }
   const b = p === 'cover' ? $('cvRun') : p === 'free' ? $('go') : null; if (mode === 'menu' && b && !touch) b.focus({ preventScroll: true });
 }
-const stageScene = dt => { hideTitle(); return page === 'cover' ? coverScene(dt) : page === 'duty' ? dutyScene(dt) : page === 'free' && prefs.goal !== 'air' ? sortieScene(dt) : (GROUND.unview(), menuScene(dt)); };
+const stageScene = dt => { hideTitle(); return page === 'cover' ? coverScene(dt) : page === 'duty' ? dutyScene(dt) : page === 'free' && prefs.goal !== 'air' ? FREE.scene(dt) : (GROUND.unview(), menuScene(dt)); };
 /* 暗く落ちた瞬間に中身を替え、次のコマが描けてから明ける */
 let swiping = 0; function swipe(f) { if (calm.matches || document.hidden) return f(); if (swiping) return; const b = $('swipe'), end = () => { if (!swiping) return; b.className = ''; swiping = 0; }; swiping = 1; b.className = 'in'; setTimeout(() => { try { f(); } finally { requestAnimationFrame(() => requestAnimationFrame(end)); setTimeout(end, 900); } }, 170); }
-$('cvFree').onclick = () => swipe(() => goPage('free')); $('cvTrain').onclick = () => swipe(openDrill); $('home').onclick = () => swipe(() => goPage('cover'));
+if (!LITE) { $('cvFree').onclick = () => swipe(() => goPage('free')); $('cvTrain').onclick = () => swipe(openDrill); $('home').onclick = () => swipe(() => goPage('cover')); }

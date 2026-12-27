@@ -21,13 +21,15 @@ const set = (p, v, k = .05) => { if (Math.abs((p.was ?? 1e9) - v) < Math.max(1e-
 /* 設定の 0〜10 を、耳に自然な大きさに直す */
 const volOf = k => (prefs[k] / 10) ** 1.7;
 function setVol(k, v) { prefs[k] = clamp(Math.round(v), 0, 10); if (k === 'vm') prefs.tune = prefs.vm > 0; if (k === 'vt') prefs.talk = prefs.vt > 0; savePrefs(); if (!ac || !bus.all) return; if (k === 'vf') bus.sfx.gain.setTargetAtTime(volOf('vf'), ac.currentTime, .02); if (k === 'vt') bus.talk.gain.value = prefs.loud ? .5 * volOf('vt') : 0; if (k === 'vm') tuneWatch(true); }
+/* 広告の間や、ポータルの側で音を消している時は、いちばん最後で消す */
+const tuneOut = () => { if (ac && bus.out) bus.out.gain.setTargetAtTime(PORT.quiet ? 0 : 1, ac.currentTime, .02); };
 function wake() {
   if (ac) { if (ac.state !== 'running' && !document.hidden && prefs.loud) ac.resume().catch(() => {}); return; }
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
   const sr = ac.sampleRate, noise = ac.createBuffer(1, sr * 2, sr), n = noise.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
   const pan = to => { if (!ac.createStereoPanner) return to; const x = ac.createStereoPanner(); x.connect(to); return x; };
   // 出口:圧縮 → 頭だけを丸める曲線。爆発と砲声が重なっても割れない
-  const lid = ac.createWaveShaper(), C = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = (i / 1024 - 1) * 2, a = Math.abs(x); C[i] = Math.sign(x) * (a < .6 ? a : .6 + .37 * Math.tanh((a - .6) / .37)); } lid.curve = C; lid.connect(ac.destination);      // 入力の ±1 を ±2 として読む(前段で半分にしてある)
+  const lid = ac.createWaveShaper(), C = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = (i / 1024 - 1) * 2, a = Math.abs(x); C[i] = Math.sign(x) * (a < .6 ? a : .6 + .37 * Math.tanh((a - .6) / .37)); } lid.curve = C; bus.out = gain(PORT.quiet ? 0 : 1, ac.destination); lid.connect(bus.out);      // 入力の ±1 を ±2 として読む(前段で半分にしてある)
   const lim = ac.createDynamicsCompressor(); lim.threshold.value = -15; lim.knee.value = 9; lim.ratio.value = 5; lim.attack.value = .003; lim.release.value = .16; lim.connect(gain(.38, lid)); bus.talk = gain(prefs.loud ? .5 * volOf('vt') : 0, lid);      // 無線は圧縮を通さず、砲声に押されないようにする
   bus.noise = noise;
   bus.all = gain(prefs.loud ? 1 : 0, lim); bus.sfx = gain(volOf('vf'), bus.all); bus.ui = gain(1, bus.sfx); bus.muf = filt('lowpass', 18000, .4, bus.sfx); bus.low = filt('lowshelf', 130, 1, bus.sfx); bus.gun = filt('lowpass', 18000, .4, bus.low); bus.far = filt('lowpass', 18000, .3, bus.muf); bus.side = pan(bus.far); bus.farM = filt('lowpass', 18000, .3, bus.muf); bus.own = filt('lowpass', 18000, .3, bus.muf); bus.farF = filt('lowpass', 9000, .3, bus.muf); bus.farB = filt('lowpass', 9000, .3, bus.muf); bus.sideB = pan(bus.farB); bus.sideF = pan(bus.farF); bus.sideM = pan(bus.farM); bus.fx = gain(1, bus.muf); bus.panned = pan;

@@ -11,14 +11,7 @@ const LESSON2 = {
   brack: { job: $t('lesson2_18'), any: [$t('lesson2_19')], bait: [, $t('lesson2_20')], hook: [, $t('lesson2_21')] },
   drag: { job: $t('lesson2_22'), bait: [$t('lesson2_23'), $t('lesson2_24')], hook: [$t('lesson2_25'), $t('lesson2_26')] }
 };
-/* 役によって呼び名が変わる段階 */
-const STEP2 = { split: { bait: [, $t('lesson2_27')], hook: [, $t('lesson2_28')] }, sand: { bait: [$t('lesson2_29'), $t('lesson2_30')], hook: [$t('lesson2_31'), $t('lesson2_32')] }, drag: { hook: [$t('lesson2_33'), $t('lesson2_32')] } };
-const stepOf = (id, st, role) => STEP2[id]?.[role]?.[st] || MOVE[id].steps[Math.min(st, MOVE[id].steps.length - 1)];
 const lineOf = (id, st, role) => { const T = LESSON2[id]; return T?.[role]?.[st] || T?.any?.[st] || T?.hook?.[st] || ''; };
-/* 無線。僚機が自分の分を始める時と、次の段階に移る時 */
-const PAIR_SAY = { cross: ['in', 'face'], split: ['side', { bait: 'bait', hook: 'behind' }], sand: [{ bait: 'drag', hook: 'round' }, { bait: 'hold', hook: 'enter' }], brack: ['wide', { bait: 'turned', hook: 'enter' }], drag: [{ bait: 'run', hook: 'cut' }, { bait: 'back', hook: 'enter' }] };
-const PAIR_WORD = { in: $t('lesson2_34'), face: $t('lesson2_35'), side: $t('lesson2_36'), bait: $t('lesson2_37'), behind: $t('lesson2_38'), drag: $t('lesson2_39'), round: $t('lesson2_40'), hold: $t('lesson2_41'), enter: $t('lesson2_42'), wide: $t('lesson2_43'), turned: $t('lesson2_44'), run: $t('lesson2_45'), cut: $t('lesson2_46'), back: $t('lesson2_47') };      // 鍵は声(snd/v_w*)の名前と同じ
-const pairId = e => { const L = PAIR_SAY[e.id]?.[e.st]; return typeof L === 'string' ? L : L?.[e.role] || L?.hook || ''; }, sayPair = e => PAIR_WORD[pairId(e)] || '';
 const pairOf = w => w.us.filter(o => o !== w.me)[0], callOf = (w, o) => o === w.me ? $t('lesson2_48') : $t('lesson2_49'), gaOf = (w, o) => o === w.me ? $t('lesson2_50') : $t('lesson2_51'), ulOf = (w, o) => o === w.me ? $t('lesson2_52') : $t('lesson2_53'), uiOf = (w, o) => o === w.me ? $t('lesson2_54') : $t('lesson2_55');
 
 /* 記録から、毎秒20回の位置関係を作る。us[slot] = { r, mo, eo, mt, miss, aim }。意味は traceOf と同じで、mt と eo は同じ角度(相手の真後ろにいる時に PI) */

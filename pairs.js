@@ -178,3 +178,12 @@ function advisePair(w) {
   if (s.off > 2.2 && q.off > 2.2 && s.tail < .5 && s.vc > 3 && Math.abs(o.n) < 2.5) return s.r > 2300 * u && s.r < 4800 * u ? 'cross' : s.r > 900 * u && s.r <= 2300 * u ? 'split' : '';
   return E.length === 1 && s.off < .5 && s.tail < .6 && s.r > 2000 * u && s.r < 6500 * u && s.vc > 60 ? 'brack' : '';
 }
+
+/* ---------- 言葉 ---------- */
+/* 役によって呼び名が変わる段階 */
+const STEP2 = { split: { bait: [, $t('pairs_43')], hook: [, $t('pairs_44')] }, sand: { bait: [$t('pairs_45'), $t('pairs_46')], hook: [$t('pairs_47'), $t('pairs_48')] }, drag: { hook: [$t('pairs_49'), $t('pairs_48')] } };
+const stepOf = (id, st, role) => STEP2[id]?.[role]?.[st] || MOVE[id].steps[Math.min(st, MOVE[id].steps.length - 1)];
+/* 無線。僚機が自分の分を始める時と、次の段階に移る時 */
+const PAIR_SAY = { cross: ['in', 'face'], split: ['side', { bait: 'bait', hook: 'behind' }], sand: [{ bait: 'drag', hook: 'round' }, { bait: 'hold', hook: 'enter' }], brack: ['wide', { bait: 'turned', hook: 'enter' }], drag: [{ bait: 'run', hook: 'cut' }, { bait: 'back', hook: 'enter' }] };
+const PAIR_WORD = { in: $t('pairs_50'), face: $t('pairs_51'), side: $t('pairs_52'), bait: $t('pairs_53'), behind: $t('pairs_54'), drag: $t('pairs_55'), round: $t('pairs_56'), hold: $t('pairs_57'), enter: $t('pairs_58'), wide: $t('pairs_59'), turned: $t('pairs_60'), run: $t('pairs_61'), cut: $t('pairs_62'), back: $t('pairs_63') };      // 鍵は声(snd/v_w*)の名前と同じ
+const pairId = e => { const L = PAIR_SAY[e.id]?.[e.st]; return typeof L === 'string' ? L : L?.[e.role] || L?.hook || ''; }, sayPair = e => PAIR_WORD[pairId(e)] || '';
