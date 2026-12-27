@@ -2791,7 +2791,7 @@ leaf_a4: 'Flight log',
 credits_85a: 'Pencil writing in the flight log',
 credits_86a: 'Subtitles of the voice without a name',
 credits_87a: 'Printed text in the flight log',
-leaf_more: 'A line you have not found yet',
+leaf_more: 'A line you haven\'t found yet.',
 /* 비행 일지. pen_ は手書き(East Sea Dokdo)、say_ は선생님の言葉(Song Myung)、rad_ は無線の字幕(どの言葉で開いても、話した言葉のまま)、leaf_ は帳簿に刷った字(Gowun Batang)。書体は tools/fonts.py が、この頭の字で分けて抜き出す。文は原稿(시안 data.js)のまま。足した文は日誌の外の一覧で見てもらう */
 pen_date1: 'Aug 15, 1950. Clear.',
 pen_date2: 'Aug 17, 1950. Clear, hot.',
