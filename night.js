@@ -11,10 +11,11 @@
 const NIGHT_HASH = 'float nh(vec2 p){ p=fract(p*vec2(443.897,441.423)); p+=dot(p,p.yx+19.19); return fract((p.x+p.y)*p.x); }\n';
 /* 星と天の川と月 */
 const NIGHT_SKY = `${NIGHT_HASH}
+float sh(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }      // 縦横に並んで見えない乱数
 vec3 stars(vec3 d){
   vec3 a=abs(d),o=vec3(0.); float f=max(a.x,max(a.y,a.z)); vec2 q=f==a.x?d.yz/d.x:f==a.y?d.xz/d.y+7.:d.xy/d.z+19.; float px=max(length(fwidth(q))*.60,.00035);
-  for(int l=0;l<3;l++){ float n=l==0?30.:l==1?74.:176.; vec2 p=q*n,i=floor(p),g=p-i-.5; float h=nh(i+float(l)*31.7); if(h>(l==0?.011:l==1?.010:.016)) continue; vec2 c=(vec2(nh(i+5.1),nh(i+9.7))-.5)*.7; float r=length(g-c)/n,m=nh(i+2.3);
-    vec3 t=mix(vec3(1.,.78,.58),vec3(.62,.80,1.25),nh(i+4.4)); o+=t*(l==0?1.35:l==1?.46:.17)*(.12+.88*m*m*m)*exp(-r*r/(px*px))*(.80+.20*sin(uTime*(2.+5.*m)+m*40.)); }
+  for(int l=0;l<3;l++){ float n=l==0?30.:l==1?74.:176.; vec2 p=q*n,i=floor(p),g=p-i-.5; float h=sh(i+float(l)*31.7); if(h>(l==0?.011:l==1?.010:.016)) continue; vec2 c=(vec2(sh(i+5.1),sh(i+9.7))-.5)*.86; float r=length(g-c)/n,m=sh(i+2.3);
+    vec3 t=mix(vec3(1.,.78,.58),vec3(.62,.80,1.25),sh(i+4.4)); o+=t*(l==0?1.35:l==1?.46:.17)*(.12+.88*m*m*m)*exp(-r*r/(px*px))*(.80+.20*sin(uTime*(2.+5.*m)+m*40.)); }
   vec3 n=normalize(vec3(.62,.30,-.72)),u=normalize(cross(n,vec3(0.,1.,0.))),v=cross(n,u); float w=dot(d,n),s=atan(dot(d,v),dot(d,u)); vec4 k=textureLod(uNoise,vec2(s*.62,w*1.3),1.),j=textureLod(uNoise,vec2(s*2.3,w*4.1)+.3,1.); o+=vec3(.70,.80,1.05)*.040*exp(-w*w*30.)*smoothstep(.22,.80,k.a*.62+j.a*.46);
   return o*smoothstep(-.005,.20,d.y); }
 vec3 moonOn(vec3 c,vec3 d,float s){
