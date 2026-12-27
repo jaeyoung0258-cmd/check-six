@@ -1,0 +1,90 @@
+{
+ "model": "gemini-3.8-flash-tts",
+ "library": [
+  {
+   "name": "library_ko_male",
+   "query": "language_code=ko-KR&gender=male&page_size=200"
+  }
+ ],
+ "voices": {
+  "teacher_1": {
+   "lang": "ko-KR",
+   "gender": "male",
+   "is": "A Korean man in his early sixties, a retired flight instructor. Low, dry, slightly worn voice with plain standard Seoul Korean and short sentences that fall at the end."
+  },
+  "teacher_2": {
+   "lang": "ko-KR",
+   "gender": "male",
+   "is": "A Korean man in his late fifties, a quiet countryside schoolteacher. Soft, warm low voice, a little breathy, speaks slowly as if to one person."
+  },
+  "teacher_3": {
+   "lang": "ko-KR",
+   "gender": "male",
+   "is": "A Korean man around fifty, a strict but fair flight instructor. Firm medium-low voice, clipped and exact, never raises it."
+  },
+  "tutor_1": {
+   "lang": "ko-KR",
+   "gender": "male",
+   "is": "A Korean test pilot in his mid forties. Relaxed clear medium-low voice, polite everyday Seoul Korean."
+  },
+  "two_1": {
+   "lang": "en-US",
+   "gender": "male",
+   "is": "A Korean fighter pilot around thirty speaking English with a light Korean accent. Clear medium-low voice, brisk and professional."
+  },
+  "lead_1": {
+   "lang": "en-US",
+   "gender": "male",
+   "is": "An American fighter pilot in his late thirties with a light Texas drawl. Relaxed, slightly gravelly voice."
+  }
+ },
+ "jobs": [
+  {
+   "name": "teacher_1",
+   "voice": "teacher_1",
+   "times": 2,
+   "lines": [
+    {
+     "text": "앞만 보지 마라.",
+     "how": "flat and quiet, close to the ear, a habit repeated for thirty years"
+    },
+    {
+     "text": "뒤를 봐라.",
+     "how": "same calm voice, slightly firmer, falling at the end"
+    },
+    {
+     "text": "왼쪽.",
+     "how": "a quick calm call over the radio"
+    },
+    {
+     "text": "지금.",
+     "how": "short and exact, right on the beat"
+    },
+    {
+     "text": "늦다.",
+     "how": "dry, unimpressed"
+    },
+    {
+     "text": "그렇지.",
+     "how": "low, a small nod of approval"
+    },
+    {
+     "text": "너냐.",
+     "how": "recognising someone he knows, unhurried"
+    },
+    {
+     "text": "따라오지 마라.",
+     "how": "low warning, a little tired"
+    },
+    {
+     "text": "당겨라. 땅이다.",
+     "how": "suddenly urgent, still controlled"
+    },
+    {
+     "text": "됐다.",
+     "how": "quiet, letting it go"
+    }
+   ]
+  }
+ ]
+}

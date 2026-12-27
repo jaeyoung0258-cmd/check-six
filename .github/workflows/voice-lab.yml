@@ -1,0 +1,25 @@
+# 게임 목소리를 만드는 작업. 이 가지(voice-lab)에서만 돌고, 게임이 있는 가지는 건드리지 않는다
+name: voice-lab
+on:
+  push:
+    branches: [voice-lab]
+    paths: ['voice/plan.json']
+permissions:
+  contents: write
+concurrency: voice-lab
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq flac
+      - run: python3 voice/make.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - if: always()
+        run: |
+          git config user.name voice-lab
+          git config user.email voice-lab@users.noreply.github.com
+          git add -A voice && git commit -q -m "목소리 받아 옴" || exit 0
+          git push -q
