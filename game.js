@@ -233,7 +233,7 @@ function setSeat(c, on) {                     // 操縦席の視点に入る/出
 function showPlane(side, o, dt, snap) {
   if (o.p.surf) return GROUND.show(side, o, dt, snap);
   const v = seen[side], c = craft[side], e = snap ? 1 : 1 - Math.exp(-dt * 34), wob = o.alive && !calm.matches ? (o.stall ? .05 : o.shake * .010) : 0;
-  v.n = snap ? o.nose : norm(add(mul(v.n, 1 - e), mul(o.nose, e))); v.u = flat(snap ? o.u : add(mul(v.u, 1 - e), mul(o.u, e)), v.n); if (wob) v.u = spin(v.u, v.n, Math.sin(clock * 41) * wob);
+  v.n = snap ? o.nose : norm(add(mul(v.n, 1 - e), mul(o.nose, e))); v.u = flat(snap ? o.u : add(mul(v.u, 1 - e), mul(o.u, e)), v.n); if (wob) v.u = spin(v.u, v.n, Math.sin(clock * 41) * wob); if (o.rock > 0) v.u = spin(o.u, v.n, Math.sin(o.rock * 8.4) * .62 * Math.min(1, o.rock * 1.5));      // rock: 翼を振る残り時間
   v.r = cross(v.n, v.u); v.pos = o.crashed ? o.pos : mad(o.pos, o.f, o.V * lag * (o.tk || 1));
   c.root.visible = !o.sunk; c.root.position.fromArray(v.pos); orient(c.root, v.n, v.u, v.r); if (c.disc) c.disc.uT.value = clock * 23;
   c.surfaces(clamp((o.n - 1) / (o.p.nMax - 1), -1, 1), clamp(o.w / 2.4, -1, 1), 0, dt);
@@ -409,7 +409,7 @@ function advance(dt) {
   KC.after(); swellAll();
   fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd; for (const o of nearFirst(planes)) if (!o.sunk && !o.p.surf) { const mine = o === me && cam.pit; if (!mine) jets(o, vis(o), o.alive ? o.thr * o.fit.engine : 0, vis(o).k || 1); smokeFrom(o, vis(o), t); const wantMist = o.alive ? clamp((o.n - 4.2) / 3.4, 0, 1) * clamp((o.V - 95) / 60, 0, 1) * clamp(1.25 - o.pos[1] / 9000, .15, 1) : 0; o.mist = (o.mist || 0) + (wantMist - (o.mist || 0)) * (1 - Math.exp(-t * 5)); const wall = barrier(o, me, t); if (!mine) { burn.mist(o, vis(o), o.mist); if (wall > .02) burn.cone(o, vis(o), wall); } }
   HITFX.trail(t);
-  wakes(t); drawShots(); if (GROUND.on()) GROUND.draw(t); WX.draw(); drawMissiles(t); specks(me.V); moveBits(t, fx); fx.end();
+  wakes(t); drawShots(); if (GROUND.on()) GROUND.draw(t); WX.draw(); fight?.play?.view?.paint?.(); drawMissiles(t); specks(me.V); moveBits(t, fx); fx.end();
 }
 /* 炎や水蒸気の描ける数には限りがあるので、近い機体から渡す */
 const nearFirst = L => L.length < 3 ? L : L.map(o => [len(sub(o.pos, view.pos)), o]).sort((a, b) => a[0] - b[0]).map(q => q[1]);

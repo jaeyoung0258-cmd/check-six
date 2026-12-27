@@ -17,7 +17,7 @@ let free, sky; const calm = new Promise(r => { free = r; }), wait = ms => new Pr
 
 /* ---------- 開く ---------- */
 function open() {
-  LEAF.type(); sky = el('div', '', `<img alt="" fetchpriority="high" src="${at('sky.webp')}"><i></i><i></i>`); sky.id = 'sky'; document.body.append(sky); if (B.pages[B.at]) { free(); return show(B.at); } dawn(1);
+  const raw = +new URLSearchParams(location.search).get('raw'); if (RAWS.includes(raw)) { window.TRY = 1; S.raw = raw; } LEAF.type(); sky = el('div', '', `<img alt="" fetchpriority="high" src="${at('sky.webp')}"><i></i><i></i>`); sky.id = 'sky'; document.body.append(sky); if (S.raw) { free(); sky.classList.add('on'); S.state = 'sky'; return; } if (B.pages[B.at]) { free(); return show(B.at); } dawn(1);
 }
 /* 日付を書き、紙を空に変える */
 async function dawn(no) {
@@ -41,7 +41,7 @@ function noise(n, m) {
 function fly(no) {
   S.no = no; S.smear = null; S.want = no; S.state = 'sky'; if (!S.ready) return sky.classList.add('on'); S.want = 0; SCENE.start(no); let n = 0; const go = () => { if (++n < 4) return requestAnimationFrame(go); sky.classList.remove('on'); LEAF.away(); S.state = 'fly'; S.t.live = S.t.live || performance.now(); }; go();
 }
-function ready() { S.ready = true; if (S.want) fly(S.want); }
+function ready() { S.ready = true; if (S.raw) return rawGo(S.raw); if (S.want) fly(S.want); }
 
 /* ---------- 頁 ---------- */
 /* 右上の表は刷った欄ではなく、自分で鉛筆の線を引いた物。술は1되に1本、구멍は数 */
