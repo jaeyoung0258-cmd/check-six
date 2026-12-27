@@ -111,12 +111,14 @@ function scrape(dur, { f = 3400, v = .10, beat = 9 } = {}) {
 }
 
 /* ---------- 字 ---------- */
+/* 罫線からはみ出す行は、収まるまで字を詰める(英語の長い行) */
+const snug = e => { if (!e.closest('.ln')) return; e.style.fontSize = ''; const w = e.scrollWidth, W_ = e.clientWidth; if (w > W_ + 1) e.style.fontSize = `${Math.max(74, Math.floor(W_ / w * 100))}%`; };
 /* 1字ずつ書く。書き終わる(秒)を返す */
 function write(e, text, { ms = 62, wait = 60, done = null, keep = false } = {}) {
-  e.classList.add('w'); e.setAttribute('aria-label', text); e.innerHTML = [...text].map(c => `<span aria-hidden="true">${esc(c)}</span>`).join(''); const L = [...e.children]; if (quiet.matches) { for (const s of L) s.classList.add('on'); if (done) later(80, done, keep); return .1; }
+  e.classList.add('w'); e.setAttribute('aria-label', text); e.innerHTML = [...text].map(c => `<span aria-hidden="true">${esc(c)}</span>`).join(''); const L = [...e.children]; snug(e); if (quiet.matches) { for (const s of L) s.classList.add('on'); if (done) later(80, done, keep); return .1; }
   let t = wait, mark = wait; L.forEach((s, i) => { later(t, () => s.classList.add('on'), keep); const c = text[i]; if (c === ' ' || i === L.length - 1) { const d = (t - mark) / 1000 + .05; later(mark, () => scrape(d), keep); mark = t + ms; } t += c === ' ' ? ms * .9 : c === '.' ? ms * 4 : ms * (.8 + .4 * Math.random()); }); if (done) later(t + 60, done, keep); return t / 1000;
 }
-const put = (e, text) => { e.classList.remove('w'); e.textContent = text; };
+const put = (e, text) => { e.classList.remove('w'); e.textContent = text; snug(e); };
 
 /* ---------- 紙を出す、めくる ---------- */
 function sheet(html, kind = '', quick) { clear(); S.on = true; S.kind = kind; root.classList.toggle('now', !!quick); root.innerHTML = `<div class="fl"><section class="pg ${kind}">${html}</section></div>`; void root.offsetWidth; root.classList.add('on'); return root.querySelector('.pg'); }
@@ -130,7 +132,7 @@ const spot_ = (e, box) => { const r = PAGE.box(box); return [(PAGE.x(e) - r.left
 /* box(行の親の中に置いた .er)の、row 行目に書いてある text を、こすって消させる。消えたら done(跡の絵)。戻り値の auto() は、ひとりでに消す(鍵盤と試験) */
 function rub(box, text, row, done) {
   const w = box.offsetWidth, h = box.offsetHeight, d = Math.min(2, devicePixelRatio || 1), mk = () => { const c = el('canvas'); c.width = w * d; c.height = h * d; const g = c.getContext('2d', { willReadFrequently: true }); g.scale(d, d); box.append(c); return [c, g]; }, [lo, gl] = mk(), [up, gt] = mk();
-  const st = getComputedStyle(box.parentElement), fs = parseFloat(st.fontSize), lh = parseFloat(st.lineHeight), ox = -box.offsetLeft, y = -box.offsetTop + lh * row + lh * .74, font = `${fs}px Pencil`; let ink = 0, fin = false, last = null, run = null, n = 0, heard = 0, smear = 0;
+  const st = getComputedStyle(box.parentElement), pe = box.parentElement.querySelectorAll('p')[row], fs = parseFloat(getComputedStyle(pe || box.parentElement).fontSize), lh = parseFloat(st.lineHeight), ox = -box.offsetLeft, y = -box.offsetTop + lh * row + lh * .74, font = `${fs}px Pencil`; let ink = 0, fin = false, last = null, run = null, n = 0, heard = 0, smear = 0;
   const lay = (g, a) => { g.globalAlpha = a; g.fillStyle = '#2b2e35'; g.font = font; g.fillText(text, ox, y); g.globalAlpha = 1; }; lay(gl, .13); lay(gt, .92); gt.font = font; const tw = Math.min(w - ox, gt.measureText(text).width), y0 = Math.max(0, y - fs), bh = Math.min(fs * 1.35, h - y0);
   const left = () => { const q = gt.getImageData(ox * d, y0 * d, Math.max(1, tw * d), Math.max(1, bh * d)).data; let s = 0; for (let i = 3; i < q.length; i += 28) s += q[i]; return s; }; ink = left() || 1;
   const e = el('i', 'rubber hint'), at_ = (x, yy) => { e.style.setProperty('--x', x + 'px'); e.style.setProperty('--y', yy + 'px'); }; box.append(e); at_(Math.min(w - fs, ox + tw * .94), y + fs * .35);
@@ -154,5 +156,5 @@ function say(key) { const s = $t(key), p = byId('say'); if (!s) return; p.classN
 /* ---------- 始められない時 ---------- */
 function stuck(why, again) { byId('stuck')?.remove(); const b = el('div', '', `<p>${esc(why)}</p>`); b.id = 'stuck'; if (again) { const q = el('button', '', esc($t('html_124'))); q.onclick = () => location.reload(); b.append(q); addEventListener('online', () => location.reload()); } document.body.append(b); }
 
-return { S, el, esc, soft, lim, quiet, root, fit, later, clear, step, type, scrape, write, put, sheet, turn, away, rub, keepSmear, say, stuck, get clock() { return clock_; } };
+return { S, el, esc, soft, lim, quiet, root, fit, snug, later, clear, step, type, scrape, write, put, sheet, turn, away, rub, keepSmear, say, stuck, get clock() { return clock_; } };
 })();

@@ -24,10 +24,15 @@ const bring = (w, o, [x, y, z], V, turn = 0) => { const [f, r] = axes(w.me), P =
 /* 前の方の、近い陸 */
 function coastAhead(o) { const f = horiz(o.f); for (const d of [1900, 2400, 3000, 3700, 4500]) for (const a of [-.25, .1, -.5, .4, -.8, .7]) { const P = mad(o.pos, spin(f, UP, a), d), y = groundAt(P[0], P[2]); if (y > 3 && y < 160) return [P[0], y, P[2]]; } return [o.pos[0] + f[0] * 2600, 0, o.pos[2] + f[2] * 2600]; }
 /* 役目ごとの落ちにくさ。最後の1機は、소나기 の場面までは落ちない(当たれば逃げる) */
-const tough = (w, o) => () => { const C = w.chap; return C.beat !== 'rain' && C.beat !== 'home' && !w.them.some(q => q !== o && live(q)) ? 0 : { run: .15, tail: .35, prey: .35, six: .35 }[o.job] || 1; };
+const tough = (w, o) => () => { const C = w.chap; return (C.extra || 0) > 2 && C.beat !== 'rain' && C.beat !== 'home' && !w.them.some(q => q !== o && live(q)) ? 0 : { run: .15, tail: .35, prey: .35, six: .35 }[o.job] || 1; };
 /* 舞台の外で待たせる。見えず、撃てず、動かない */
 const park = o => { o.job = 'park'; o.rail = { k: 'park' }; o.sunk = true; o.on = null; o.trigger = false; o.pos = [o.pos[0], 9000 + o.no * 200, o.pos[2]]; };
 const off = o => o.sunk || o.job === 'park', yaks = w => w.them.filter(live), idle = w => yaks(w).filter(q => (off(q) || unseen(w, q.pos)) && q !== w.chap.keep);
+/* 落とした機体の代わりに、もう1機。同じ枠を、無傷の機体に戻して使う。早く片付けても、その後が空かないように。3機まで */
+function renew(w) {
+  const C = w.chap, o = (C.extra || 0) < 3 && w.them.find(q => !q.alive && q.down && (q.sunk || w.t - q.down > 9) && unseen(w, q.pos)); if (!o) return null; C.extra = (C.extra || 0) + 1;
+  const q = makePlane(o.type, o.pos, o.f, V0), keep = { no: o.no, team: o.team, slot: o.slot, tag: o.tag, skill: o.skill, guard: o.guard, p: o.p, know: o.know, ai: { ...o.ai, mode: 'merge', t: 0 }, soft: 1.25 }; for (const k in o) delete o[k]; Object.assign(o, q, keep); park(o); tell(w, 'renew', { o }); return o;
+}
 /* 画面に映っていない所か。eye は scene.js が毎コマ入れる */
 const unseen = (w, p) => { const E = w.chap.eye, d = sub(p, E ? E.p : w.me.pos); return between(E ? E.f : w.me.nose, norm(d)) > (E ? E.a : .80) + .08; };
 /* 自分から見た位置 */
@@ -90,25 +95,25 @@ const BEAT = {
   melee(w, C, me, m, dt) {
     if (!C.k) { C.k = 1; C.wave = 0; C.rest = 1; C.rolls = []; C.keep = null; for (const o of w.them) if (live(o)) { o.soft = 1.25; o.hp = Math.max(o.hp, 78); o.fire = 0; o.fit.engine = 1; } } run_(w, C, dt); if (C.rolls.length) { C.rest = 0; if (C.t < 44) return; for (const R of C.rolls) flee(R.o); C.rolls = []; }
     if (!C.rolls.length && (C.rest += dt) > .8) {
-      const L = idle(w), n = yaks(w).length; if (C.wave > 2 || C.t > 34 || !n) return go(w, 'rain'); if (L.length < Math.min(n, 2) && C.rest < 3.2) return; const t = [['limp', 'me'], ['mate', 'me'], ['limp', 'mate']][C.wave++], K = L.length > 1 ? t.slice(0, L.length) : [w.rnd() < .6 ? 'mate' : 'me']; if (!L.length) return go(w, 'rain'); 
+      const L = idle(w); while (C.wave < 3 && L.length < 2) { const q = renew(w); if (!q) break; L.push(q); } const n = yaks(w).length; if (C.wave > 2 || C.t > 34 || !n) return go(w, 'rain'); if (L.length < Math.min(n, 2) && C.rest < 3.2) return; const t = [['limp', 'me'], ['mate', 'me'], ['limp', 'mate']][C.wave++], K = L.length > 1 ? t.slice(0, L.length) : [w.rnd() < .6 ? 'mate' : 'me']; if (!L.length) return go(w, 'rain'); 
       K.forEach((kind, i) => C.rolls.push({ kind, o: L[i], T: kind === 'limp' ? 13 : 12, wait: kind === 'limp' ? 0 : i * 1.3, lag: 1.7 + .75 * K.slice(0, i).filter(k => k === 'mate').length })); C.rest = 0;
     }
   },
   /* 덕수 が煙を引き、最後の야크は소나기へ逃げる。k: 1 選ぶ  2 追った  3 덕수 の隣にいた  4 終わり */
   rain(w, C, me, m, dt) {
-    const o = C.k === 5 ? C.keep : C.keep && live(C.keep) ? C.keep : C.keep = idle(w)[0] || yaks(w)[0]; if (!o) return go(w, 'home');
+    const o = C.k === 5 ? C.keep : C.keep && live(C.keep) ? C.keep : C.keep = idle(w)[0] || yaks(w)[0] || renew(w); if (!o) { if (C.t < 5 && (C.extra || 0) < 3) return; return go(w, 'home'); }
     if (!C.k) {
       if (C.t < .3) return; C.k = 1; C.at = C.t; const s = C.way, [f, r] = axes(me); if (off(m) || unseen(w, m.pos) || far(m, me) > 900) { set_(m, add(me.pos, add(mul(f, -200), add(mul(r, -s * 90), [0, 20, 0]))), f, me.V + 70); m.rail = { k: 'by', t: 0, K: q => [[0, [-200, 20, -90 * q]], [1.2, [20, 12, -46 * q]], [2.4, [170, 16, -90 * q]], [3.2, [250, 18, -130 * q]]], side: s }; tell(w, 'bring', { o: m }); } m.job = 'limphome'; m.smoke_ = 1; m.fit.engine = .55; m.way = -s;
       if (off(o) || unseen(w, o.pos) || far(o, me) > 900) set_(o, add(me.pos, add(mul(f, 520), add(mul(r, s * 330), [0, 60, 0]))), spin(f, UP, -s * .5), me.V * .95); o.rail = null; o.trigger = false; o.job = 'torain'; o.hp = 58; o.soft = 1.5; o.fit.engine = .7; w.foe = o; tell(w, 'bring', { o }); tell(w, 'fork', { o, m });
     }
     const t = C.t - C.at, dm = far(m, me), dO = far(o, me);
     if (C.k === 1) { const s = aimAt(me, o, 0); if (t > 3.5) { if (dm < 260 && dm < dO) { C.k = 3; C.S.rain = 'stay'; C.at2 = C.t; } else if (s.off < .5 && dO < 900 || t > 9) { C.k = dO < dm ? 2 : 3; C.S.rain = C.k === 2 ? 'chase' : 'stay'; C.at2 = C.t; } } }
-    if (C.k === 2) { const u = C.t - C.at2, q = w.rain ? w.rain(o.pos) : 0; C.lostT = q > .35 && dO > 240 ? (C.lostT || 0) + STEP : 0; if (off(o) || u > 15 || C.lostT > 1.1) { park(o); C.S.rain = 'lost'; tell(w, 'lost'); C.k = 5; C.at2 = C.t; C.amb = 0; } }
+    if (C.k === 2) { const u = C.t - C.at2, q = w.rain ? w.rain(o.pos) : 0; C.lostT = q > .35 && dO > 240 ? (C.lostT || 0) + STEP : 0; if (off(o) || u > 15 || C.lostT > .8) { park(o); C.S.rain = 'lost'; tell(w, 'lost'); C.k = 5; C.at2 = C.t; C.amb = 0; } }
     /* 見失った相手が、後ろの雨の中から出てくる。덕수 が引き返してきて落とす */
     if (C.k === 5) {
-      if (!C.amb) { if (C.t - C.at2 < 1.5) return; C.amb = 1; C.at3 = C.t; me.hp = Math.max(me.hp, 24); set_(o, add(me.pos, add(mul(me.f, -420), [0, 50, 0])), me.f, me.V); o.job = 'six'; o.soft = 1.5; o.rail = { k: 'six', t: 0, b: norm([-me.f[0], .14, -me.f[2]]), d0: 420, d1: 175, T: 1, up: .10, side: .10 }; w.foe = o; tell(w, 'bring', { o }); }
+      if (!C.amb) { if (C.t - C.at2 < .8) return; C.amb = 1; C.at3 = C.t; me.hp = Math.max(me.hp, 24); me.safe = w.t + 3.2; me.sure = 1; set_(o, add(me.pos, add(mul(me.f, -420), [0, 50, 0])), me.f, me.V); o.job = 'six'; o.soft = 1.5; o.rail = { k: 'six', t: 0, b: norm([-me.f[0], .14, -me.f[2]]), d0: 420, d1: 175, T: 1, up: .10, side: .10 }; w.foe = o; tell(w, 'bring', { o }); }
       const v = C.t - C.at3; o.trigger = live(o) && v > .5 && v < 1.6; if (v > .7 && C.amb === 1) { C.amb = 2; C.left = JUKE.sway(me) > .5 ? 1 : 2 + (w.rnd() * 3 | 0); C.gun = 0; tell(w, 'ambush', { o }); } if (C.left > 0 && (C.gun -= dt) <= 0) { C.gun = .17; C.left--; pierce(w, o, 2.5); if (!C.left) tell(w, 'hit', { o }); }
-      if (v > 1.7 && C.amb === 2) { C.amb = 3; o.rail = { k: 'by', t: 0, K: q => [[0, [-175, 18, 8 * q]], [.55, [-40, 12, 30 * q]], [.95, [40, 14, 36 * q]], [1.6, [210, 18, 24 * q]]], side: -C.way }; o.job = 'prey'; rescue(w, C, o, true); } if (v > 2.7 && C.amb === 3 && live(o)) down(w, o, m); if (v > 4.6) go(w, 'home'); return;
+      if (v > 1.7 && C.amb === 2) { C.amb = 3; o.rail = { k: 'by', t: 0, K: q => [[0, [-175, 18, 8 * q]], [.55, [-40, 12, 30 * q]], [.95, [40, 14, 36 * q]], [1.6, [210, 18, 24 * q]]], side: -C.way }; o.job = 'prey'; rescue(w, C, o, true); } if (v > 2.7 && C.amb === 3 && live(o)) down(w, o, m); if (v > 3.7) go(w, 'home'); return;
     }
     if (C.k === 3) { if (!C.back) { if (C.t - C.at2 < 1.2) return; C.back = 1; m.job = 'weave'; if (!off(o)) park(o); C.rolls = [{ kind: 'mate', o, T: 11, from: 'rain' }]; } run_(w, C, dt); if (!C.rolls.length) { C.k = 4; C.at2 = C.t; } }
     if (C.k === 4 && C.t - C.at2 > 1.2) go(w, 'home');
