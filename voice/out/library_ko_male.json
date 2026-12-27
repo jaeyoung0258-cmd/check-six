@@ -1,6 +1,54 @@
 {
  "voices": [
   {
+   "id": "voice_ft0a9u4iuiez",
+   "model": "models/gemini-3.8-flash-tts",
+   "type": "prompted",
+   "expire_time": "2027-12-27T13:53:11.141254852Z",
+   "display_name": "tutor_1",
+   "prompted": {
+    "input": "A Korean test pilot in his mid forties. Relaxed clear medium-low voice, polite everyday Seoul Korean."
+   },
+   "language_code": "ko-KR",
+   "gender": "male"
+  },
+  {
+   "id": "voice_5uus4p59oju5",
+   "model": "models/gemini-3.8-flash-tts",
+   "type": "prompted",
+   "expire_time": "2027-12-27T13:52:50.426421816Z",
+   "display_name": "teacher_3",
+   "prompted": {
+    "input": "A Korean man around fifty, a strict but fair flight instructor. Firm medium-low voice, clipped and exact, never raises it."
+   },
+   "language_code": "ko-KR",
+   "gender": "male"
+  },
+  {
+   "id": "voice_mubd75ocdu4b",
+   "model": "models/gemini-3.8-flash-tts",
+   "type": "prompted",
+   "expire_time": "2027-12-27T13:52:23.432732889Z",
+   "display_name": "teacher_2",
+   "prompted": {
+    "input": "A Korean man in his late fifties, a quiet countryside schoolteacher. Soft, warm low voice, a little breathy, speaks slowly as if to one person."
+   },
+   "language_code": "ko-KR",
+   "gender": "male"
+  },
+  {
+   "id": "voice_lwpruvgpvffd",
+   "model": "models/gemini-3.8-flash-tts",
+   "type": "prompted",
+   "expire_time": "2027-12-27T13:51:46.374069147Z",
+   "display_name": "teacher_1",
+   "prompted": {
+    "input": "A Korean man in his early sixties, a retired flight instructor. Low, dry, slightly worn voice with plain standard Seoul Korean and short sentences that fall at the end."
+   },
+   "language_code": "ko-KR",
+   "gender": "male"
+  },
+  {
    "id": "ko-kr-advisor-1",
    "type": "prebuilt",
    "display_name": "Authoritative Advisor 1",
