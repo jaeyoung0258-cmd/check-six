@@ -77,7 +77,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape' && mode !== 'fight') { if (shut()) return e.preventDefault(); const b = mode === 'menu' ? box.querySelector('.bk') : null; if (b && b.offsetWidth) { b.click(); e.preventDefault(); } return; }
   if (!/^Arrow/.test(e.code) || f?.matches?.('input:not([type=range])') || f?.type === 'range' && /Left|Right/.test(e.code)) return; e.preventDefault(); step(box, e.code);
 });
-return { tap, sure, notice, front, shut, resting };
+return { tap, sure, notice, front, shut, resting, step };
 })();
 /* つまみの、左から埋まっている所を合わせる */
 const fillOf = r => r.style.setProperty('--k', `${(r.value - r.min) / (r.max - r.min || 1) * 100}%`);

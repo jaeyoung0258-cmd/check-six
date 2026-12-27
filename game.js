@@ -4,7 +4,7 @@
    ================================================================== */
 const $ = id => document.getElementById(id), all = q => document.querySelectorAll(q);
 const cv = $('hud'), g = cv.getContext('2d');
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const calmQ = matchMedia('(prefers-reduced-motion: reduce)'), calm = { get matches() { return calmQ.matches || !!prefs.still; } };      // 端末の設定か、표지 안쪽 の「흔들림, 번쩍임 줄임」
 const phone = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700;
 let W = 0, H = 0, DPR = 1, CX = 0, CY = 0, SL = 0, SR = 0;      // SL SR: 横にした電話で、画面の切り欠きに掛かる左右の幅
 let mode = 'load', fight = null, know = null, paused = false, dirty = true, clock = 0, overT = 0, lag = 0;

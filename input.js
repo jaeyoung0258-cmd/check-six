@@ -16,14 +16,14 @@ function keys() {                             // y は「機首上げ」が +
   if (stick.id !== null && m > 6) { const [far, bend] = FEEL[prefs.feel] || FEEL[1], k = Math.min(1, (m - 6) / far) ** bend; x = stick.dx / m * k; y = -stick.dy / m * k; }
   if ((prefs.ctl === 'direct') !== prefs.flip) y = -y;                                       // 直接操縦は操縦桿と同じで、手前に引くと機首上げ
   const T = GRIP.read();
-  return { x, y, quick: stick.id !== null ? 10 : 0, help: HANDS.help(), fire: !!down('f') || thumb.fire || HANDS.gun(), thr: T ? T.thr : undefined, brake: !!down('b') || thumb.brake || !!T?.brake, look: !!down('v') || thumb.look, easy: !!down('e'), msl: once.msl > 0 || (thumb.msl || held.has('KeyF')) && GROUND.aiming(), flare: !!once.flare };
+  return { x, y, quick: stick.id !== null ? 10 : 0, help: HANDS.help(), fire: !!down('f') || thumb.fire || HANDS.gun(), thr: T ? T.thr : undefined, brake: !!down('b') || thumb.brake || !!T?.brake, look: !!down('v') || thumb.look, easy: !!down('e'), msl: once.msl > 0 || (thumb.msl || held.has('KeyF') || !!down('m')) && GROUND.aiming(), flare: !!once.flare };
 }
 addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return; if (mode === 'clip') { if (e.code === 'Escape') CLIP.quit(); return; } if (e.code === 'Escape' && !$('clipBox').hidden) return CLIP.shut(); if (mode === 'review') return reviewKey(e); if (mode === 'drill') return drillKey(e); if (mode === 'demo') return demoKey(e); if (e.code === 'KeyM' && !e.repeat) return toggleSound();
+  if (e.ctrlKey || e.metaKey || e.altKey) return; if (mode === 'clip') { if (e.code === 'Escape') CLIP.quit(); return; } if (e.code === 'Escape' && $('clipBox')?.hidden === false) return CLIP.shut(); if (mode === 'review') return reviewKey(e); if (mode === 'drill') return drillKey(e); if (mode === 'demo') return demoKey(e); if (e.code === 'KeyM' && !e.repeat) return toggleSound();
   if (mode === 'fight') {
     if (UI.resting()) { if (!e.repeat && (e.code === 'Escape' || e.code === 'KeyP')) { if (!UI.shut()) pause(false); e.preventDefault(); } return; }      // 休んでいる間、矢印は釦を選ぶのに使う(ui.js)。飛ぶ鍵では再開しない
     if (RU.pick && (cardKey(e) || !['KeyP', 'Escape'].includes(e.code))) return;
-    if (KEYS[e.code]) { if (KEYS[e.code] === 'g' && !e.repeat) askFlare(); held.add(e.code); if (touch) { touch = false; $('pad').hidden = true; } e.preventDefault(); }
+    if (KEYS[e.code]) { if (KEYS[e.code] === 'g' && !e.repeat) askFlare(); if (KEYS[e.code] === 'm' && !e.repeat) askMissile(); held.add(e.code); if (touch) { touch = false; $('pad').hidden = true; } e.preventDefault(); }
     else if (e.repeat) return; else if (e.code === 'Escape' && fight.drill) { quitCase(); e.preventDefault(); } else if (e.code === 'KeyP' || e.code === 'Escape') { pause(true); e.preventDefault(); } else if (e.code === 'KeyF' || e.code === 'KeyI') askMissile(); else if (/^(Digit|Numpad)[0-9]$/.test(e.code)) { const m = bandList()[(+e.code.slice(-1) + 9) % 10]; if (m) doMove(m.id); e.preventDefault(); } else if (e.code === 'Tab' && fight.team) { flipBand(); e.preventDefault(); } else if (e.code === 'KeyY') { if (duo) doMove(duo); } else if (e.code === 'KeyB' && fight.drill?.wait) redoDemo(); else if (e.code === 'KeyT') swapFoe(); else if (fight.team && ORDER_KEY[e.code]) orderTeam(ORDER_KEY[e.code]); else if (e.code === 'KeyV') toggleView(); else if (e.code === 'KeyH') setPref('hud', !prefs.hud);
   } else if (e.code === 'Space' && mode === 'end') e.preventDefault();                        // 撃ちっぱなしで再戦が始まるのを防ぐ
 });

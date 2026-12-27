@@ -67,7 +67,7 @@ async function open_(no, hold) {
   PAST.begin(); begin(w); airU.uOld.value = D.old ? 1 : 0; D.dress?.(w, w.chap); takeOff(w); star(w); STORE.begin(w, no, n); REC.load(...D.vox || []); GROUND.S.rk = null; if (hold) { paused = true; document.body.classList.remove('inair'); }
 }
 /* 止めておいた空を動かす */
-function go_() { paused = false; dirty = true; document.body.classList.add('inair'); mixSound(); }
+function go_() { GEAR.level(); GEAR.vols(); paused = false; dirty = true; document.body.classList.add('inair'); mixSound(); }
 /* 次の장に要る機体を、頁を読んでいる間に取り寄せておく */
 const fetch_ = no => { const D = LEAVES.get(no); if (D) for (const t of new Set([D.me, D.foe, ...D.more || []])) needKit(t); };
 /* hold: 紙の下で用意だけして、止めておく(SCENE.go で動きだす) */
@@ -118,14 +118,15 @@ function mood() {
 function help(id) {
   if (S.aid === id) return; S.aid = id; aid.className = ''; if (!id) return; const caps = (L, go) => `<div class="kc ${go ? 'go' : ''}">${L.map(([t, c]) => `<b class="${c || ''}">${t}</b>`).join('')}</div>`;
   if (touch) { if (id !== 'stick' && id !== 'dodge' && id !== 'left') return; aid.innerHTML = `<i class="th ${id === 'dodge' ? 'sw' : id === 'left' ? 'sw lf' : ''}"></i>`; aid.style.cssText = 'left:calc(34px + var(--sl));top:auto;bottom:34px;right:auto'; }
-  else { aid.innerHTML = id === 'stick' ? caps([['', 'x" style="visibility:hidden'], ['↑', 'a'], ['', 'x" style="visibility:hidden'], ['←', 'b'], ['↓', ''], ['→', 'a']], 1) : id === 'dodge' ? caps([['←', 'a'], ['', 'x" style="visibility:hidden'], ['→', 'b']], 1) : id === 'left' ? caps([['←', 'a'], ['', 'x" style="visibility:hidden'], ['→', '']], 1) : id === 'fire' ? caps([['Space', 'w a']], 1) : id === 'tap' ? caps([['Shift', 'w a']], 1) : id === 'rocket' ? caps([['F', 'w a']], 1) : id === 'eye' ? caps([['V', 'w a']], 1) : ''; aid.style.cssText = id === 'stick' ? 'left:5%;bottom:calc(var(--vh)*6.5 + var(--u)*12)' : 'left:50%;bottom:8%;translate:-50% 0'; }
+  else if (GEAR.kind === 'pad') { const B = { fire: 'fire', rocket: 'msl', eye: 'look' }[id]; if (!B && id !== 'stick' && id !== 'dodge' && id !== 'left') return; aid.innerHTML = B ? caps([[GEAR.padName(B), 'w a']], 1) : `<i class="th ${id === 'dodge' ? 'sw' : id === 'left' ? 'sw lf' : ''}"></i>`; aid.style.cssText = B ? 'left:50%;bottom:8%;translate:-50% 0' : 'left:8%;bottom:34px'; }
+  else { aid.innerHTML = id === 'stick' ? caps([['', 'x" style="visibility:hidden'], ['↑', 'a'], ['', 'x" style="visibility:hidden'], ['←', 'b'], ['↓', ''], ['→', 'a']], 1) : id === 'dodge' ? caps([['←', 'a'], ['', 'x" style="visibility:hidden'], ['→', 'b']], 1) : id === 'left' ? caps([['←', 'a'], ['', 'x" style="visibility:hidden'], ['→', '']], 1) : id === 'fire' ? caps([[GEAR.keyName('fire'), 'w a']], 1) : id === 'tap' ? caps([['Shift', 'w a']], 1) : id === 'rocket' ? caps([[GEAR.keyName('msl'), 'w a']], 1) : id === 'eye' ? caps([[GEAR.keyName('look'), 'w a']], 1) : ''; aid.style.cssText = id === 'stick' ? 'left:5%;bottom:calc(var(--vh)*6.5 + var(--u)*12)' : 'left:50%;bottom:8%;translate:-50% 0'; }
   void aid.offsetWidth; aid.className = 'on';
 }
 
 /* ---------- 操縦。案内や場面の間は、ここで差し替える ---------- */
 const STILL = () => ({ x: 0, y: 0, quick: 10, help: 0, fire: false, brake: false, look: false, easy: false, msl: false, flare: false });
 function keys_() {
-  const w = fight, P = w.play; if (P.view) return P.view.keys(keys()); const C = w.chap, k = keys(), me = w.me, D = P.leaf; k.thr = undefined; k.flare = false; if (!D?.rocket) k.msl = false; if (!S.fire) k.fire = false; if (S.film || !me.alive) return STILL();
+  const w = fight, P = w.play; if (P.view) return P.view.keys(GEAR.read(keys())); const C = w.chap, k = GEAR.read(keys()), me = w.me, D = P.leaf; k.thr = undefined; k.flare = false; if (!D?.rocket) k.msl = false; if (!S.fire) k.fire = false; if (S.film || !me.alive) return STILL();
   if (S.hold) { if (Math.abs(k.x) > .45) { const side = S.cut ? -Math.sign(k.x) : Math.sign(k.x); S.hold = null; S.ease = .9; S.quiet = 1.0; help(''); P.dodge(w, side); } return STILL(); }
   if (S.quiet > 0 || S.cut) return STILL(); const t = w.foe; if (k.help < 1) { const a = t && !P.off(t) && t.alive ? autoThr(me, t) : null; if (a) { k.thr = a.thr; k.brake = a.brake; } } else S.used = clock; if (D?.keys) D.keys(w, C, k); if (k.fire && S.aid === 'fire' && me.firing) help(''); if (S.aid === 'stick' && C.steer > .9) help('');
   return k;
@@ -165,7 +166,7 @@ function event(e) {
 function fresh(o) { showPlane(o.slot, o, 0, true); trails[o.slot] = []; soot[o.slot] = []; paths[o.slot] = []; }
 function teach(id, o) { if (id === 'fire') { S.fire = true; document.documentElement.classList.add('armed'); $('fire').classList.remove('new'); void $('fire').offsetWidth; $('fire').classList.add('new'); help('fire'); later(5200, () => { if (S.aid === 'fire') help(''); }, true); return; } if (id === 'tap') { S.chase = true; fight.chap.lines.tap = 1; S.tag = o; mark.className = 'on'; mark.innerHTML = '<i></i>' + (touch ? HANDP : ''); if (!touch) help('tap'); return; } help(id); }
 function fell(e) { if (e.mine) { S.slow = .55; buzz_(40); boom_(); const n = fight.chap.S.kills; if (S.aid === 'fire') help(''); later(700, () => { if (S.on) n > 1 ? jot('pen_j3', n) : jot('pen_j2'); }, true); stinger(n > 1 ? 'kill2' : 'kill1', .32); } else if (!e.o.team) ; else if (fight.chap.beat !== 'rain') later(700, () => { if (S.on) jot('pen_j4'); }, true); if (S.tag === e.o) { mark.className = ''; S.tag = null; } }
-const buzz_ = p => { try { navigator.vibrate?.(p); } catch {} }, sting = () => { shot(420, .10, .9); shot(300, .22, .8); buzz_(30); }, boom_ = () => { view.shake = Math.max(view.shake, .35); };
+const buzz_ = p => { try { navigator.vibrate?.(p); } catch {} GEAR.rumble(p); }, sting = () => { shot(420, .10, .9); shot(300, .22, .8); buzz_(30); }, boom_ = () => { view.shake = Math.max(view.shake, .35); };
 /* 後ろから近づいてくる音。脇を抜ける音の、寄ってくる所だけを、低くこもらせて少しずつ大きくする */
 let whine_ = null;
 function whine(o, T = 5.4) { quiet_(); if (!ac || !prefs.loud) return; const c = sndClip(sndEng(o.type), 'pass'); if (!c) return; const s = ac.createBufferSource(), v = gain(0, bus.fx), f = ac.createBiquadFilter(), t = ac.currentTime, at = c.a + Math.max(.1, c.at - 1.3); s.buffer = c.buf; s.loop = true; s.loopStart = at; s.loopEnd = at + .9; s.playbackRate.value = .74; f.type = 'lowpass'; f.frequency.setValueAtTime(260, t); f.frequency.exponentialRampToValueAtTime(2600, t + T); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(.62, t + T); s.connect(f); f.connect(v); s.start(t, at); whine_ = { s, v }; later((T + .6) * 1000, quiet_, true); }
@@ -252,7 +253,7 @@ function after(dt) {
 function overhead(dt) { const q = S.over, U = airU.uOver.value; if (!q) return; q.t += dt; if (q.t > 1.5 || !q.o.alive) { S.over = null; U[0].w = 0; return; } const v = vis(q.o), P = v.pos || q.o.pos, f = spin(horiz(q.o.f), UP, -q.side * .75), r = norm(cross(f, UP)), k = clamp(sunny, 0, 1) * .92; U[0].set(P[0], P[1], P[2], k); U[1].set(f[0], f[1], f[2], q.o.p.len); U[2].set(r[0], r[1], r[2], q.o.p.b); }
 const eyeOf = w => { const F = H / 2 / Math.tan(camera.fov * PI / 360), x = Math.max(CX, W - CX) / F, y = Math.max(CY, H - CY) / F, q = w.chap || w.raw; if (q) q.eye = { p: view.pos, f: view.fwd, a: Math.atan(Math.hypot(x, y)) }; };
 function pause_(on) {
-  if (!on) { paused = false; dirty = true; document.body.classList.toggle('inair', S.on && !S.film); mixSound(); cv.focus({ preventScroll: true }); return; } if (paused || !S.on || S.dead || S.film || LEAF.S.on || !document.body.classList.contains('ready')) return; if (fight.play.view) return RAW.stop(); paused = true; held.clear(); release(); document.body.classList.remove('inair'); LOGBOOK.cover('sky'); mixSound();
+  if (!on) { GEAR.level(); paused = false; dirty = true; document.body.classList.toggle('inair', S.on && !S.film); mixSound(); cv.focus({ preventScroll: true }); return; } if (paused || !S.on || S.dead || S.film || LEAF.S.on || !document.body.classList.contains('ready')) return; if (fight.play.view) return RAW.stop(); paused = true; held.clear(); release(); document.body.classList.remove('inair'); LOGBOOK.cover('sky'); mixSound();
 }
 return { S, start, stage, reopen, star, get lay() { return lay; }, go: go_, fetch: fetch_, follow: follow_, radioOn: radio_, film, over: over_, pencil, pass: o => { quiet_(); sfxPass(o); }, whine, place: place_, seat: mateSay, reseat, sting, stinger: (id, v) => stinger(id, v), boom: boom_, buzz: buzz_, fell, fresh, raw: no => RAW.start(no), first, keys: keys_, pace, event, cam: cam_, hud, after, tap, mayChase: mayChase_, pause: pause_, quit, speak, jot, radio: radio_, mood, help, finish: finish_, resume, clearAll, takeOff, dress: dress_, ready: ready_, sight, chevron, edge, white, ttl, tune: () => {}, tick: () => shot(1500, .03, .30) };
 })();
