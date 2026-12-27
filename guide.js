@@ -9,7 +9,8 @@ const S = { id: '', t: 0, gap: 0, thr: 0, looked: 0, away: 0, w: null }, box = d
 const err = () => { const { me, foe } = fight; return foe.alive && me.alive ? aimAt(me, foe, 0) : { err: 9, r: 9e9, off: 9 }; }, L = () => RUNLOG.learn;
 const STEP = {
   aim: { el: 'stick', max: 12, say: ['화면 왼쪽을 밀어서 적을 조준점에 맞추세요', '방향키를 누르거나 마우스로 끌어서 적을 조준점에 맞추세요'], ready: w => w.run ? !RUNLOG.runs || w.rt.hush : w.hot, done: () => { const s = err(); return s.r < 900 && s.err < .05; } },
-  fire: { el: 'fire', max: 12, say: ['지금 사격을 누르고 계세요', '지금 Space를 누르고 계세요'], ready: w => { const s = err(); return !prefs.auto && w.me.ammo && s.r < 650 && s.err < .06; }, done: w => w.me.fired > S.fired + 12 },
+  fire: { el: 'fire', max: 12, say: ['지금 사격을 누르세요. 1초씩 끊어 쏩니다', '지금 Space를 누르세요. 1초씩 끊어 쏩니다'], ready: w => { const s = err(); return !prefs.auto && w.me.ammo && s.r < 650 && s.err < .06; }, done: w => w.me.fired > S.fired + 12 },
+  burst: { el: 'fire', max: 9, say: ['계속 누르면 탄만 줄어듭니다. 떼었다 다시 누르세요', '계속 누르면 탄만 줄어듭니다. Space를 떼었다 다시 누르세요'], ready: w => !prefs.auto && w.me.tug?.n > 1 && w.me.tug.rest > 0, done: w => S.t > .3 && !w.me.tug.t && !w.me.tug.rest },
   chase: { el: 'chase', max: 14, say: ['따라가기를 짧게 누르면 기체가 적을 쫓아갑니다', 'Shift를 짧게 누르면 기체가 적을 쫓아갑니다. 추력과 사격은 직접 합니다'], ready: w => { const s = err(); return !w.rt?.hush && w.t > 2 && s.off > .25 && s.r < 2600; }, done: () => GRIP.following() },
   thr: { el: 'thr', max: 11, say: ['추력 레버로 속도를 빨간 표시에 맞추세요. 적의 속도입니다', '-와 =로 추력을 바꿉니다. 속도 눈금의 빨간 표시가 적의 속도입니다'], ready: w => { const s = err(); return (GRIP.hand() || !touch) && GRIP.following() && s.off < .6 && s.r < 700 * HUNT.wide(w.me) && s.vc > 12; }, done: () => Math.abs(GRIP.p - S.thr) > .10 || !!GRIP.S.dir },
   boom: { el: 'move', max: 14, say: ['적보다 높습니다. 기동에서 급강하 공격을 고르세요', '적보다 한참 높습니다. 0을 누르면 급강하 공격입니다'], ready: w => { const s = err(); return L().chase && w.t > 1 && !w.rt?.hush && s.r < 2400 && w.me.pos[1] - w.foe.pos[1] > boomRoom(w.me); }, done: w => w.me.move?.id === 'boom' },
@@ -24,7 +25,7 @@ function show(id) { S.id = id; S.t = 0; if (!id) { box.hidden = true; light('');
 function learnt(id) { L()[id] = 1; saveRun(); }
 /* 毎コマ(game.js の advance から) */
 function frame(dt) {
-  const w = fight, X = w.rush, quiet = w.net || w.drill || shadowOn() || onSurf(w.foe) || w.over || !w.me.alive || RU.pick || paused || RUSH.cut || KC.on || ACEIN.on || view.open > .2; if (quiet) { if (S.id) show(''); return; } if (S.w !== w) { S.w = w; S.away = 0; if (w.run && !RUNLOG.runs && w.rt.hush && !w.run.no) w.rt.hush.end = 34; }
+  const w = fight, X = w.rush, quiet = w.net || w.drill || shadowOn() || onSurf(w.foe) || w.dry || w.over || !w.me.alive || RU.pick || paused || RUSH.cut || KC.on || ACEIN.on || view.open > .2; if (quiet) { if (S.id) show(''); return; } if (S.w !== w) { S.w = w; S.away = 0; if (w.run && !RUNLOG.runs && w.rt.hush && !w.run.no) w.rt.hush.end = 34; }
   { const p = w.foe.alive ? spot(vis(w.foe).pos) : null; S.away = p && !(p.on && p.x > 0 && p.x < W && p.y > 0 && p.y < H) ? S.away + dt : 0; } S.gap = Math.max(0, S.gap - dt); const busy = X?.atk && X.atk.st !== 'come' || !!X?.hunter;
   if (S.id) { const q = STEP[S.id]; S.t += dt; if (q.done(w)) { learnt(S.id); S.gap = 1.6; shot(2100, .06, .4); return show(''); } if (S.t > q.max) { learnt(S.id); S.gap = 3; return show(''); } if (busy && !(q.chased && X.hunter && !X.atk)) { S.gap = 1; return show(''); } return; }
   if (S.gap > 0 || w.cleared) return; const chased = X?.hunter && !X.atk; if (busy && !chased) return; for (const id in STEP) if (!L()[id] && !STEP[id].chased === !chased && STEP[id].ready(w)) return show(id);

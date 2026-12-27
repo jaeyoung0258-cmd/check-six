@@ -351,6 +351,7 @@ function advance(dt) {
   for (const e of fight.fx.splice(0)) {
     if (e.k === 'run') { runEvent(e); continue; }
     if (e.k === 'rush') { RUSH.event(e); continue; }
+    if (e.k === 'ammo') { GRIP.ammo(e); continue; }
     if (e.k === 'shadow') { shadowEvent(e); continue; }
     if (e.k === 'net') { MEET.event(e); continue; }
     if (GROUND.event(e)) continue;

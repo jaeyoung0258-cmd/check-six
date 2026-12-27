@@ -71,7 +71,7 @@ fillMoves(); $('duo').addEventListener('pointerdown', e => { e.preventDefault();
 /* 요기에게 하는 명령。3つを並べ、何をするのかを添える。いまの命令に枠が付く */
 const TELL = { cover: ['엄호', '내 뒤에 붙는 적부터 쫓습니다'], mine: ['공격', '내 표적에 함께 달려듭니다'], free: ['자유', '스스로 적을 골라 싸웁니다'] };
 const openOrders = on => { if (on) fillOrders(); $('orders').hidden = !on; $('order').setAttribute('aria-expanded', on); };
-function fillOrders() { $('orders').replaceChildren(...Object.entries(TELL).map(([k, [a, b]]) => { const q = document.createElement('button'), f = () => { openOrders(false); orderTeam(k); }; q.type = 'button'; q.innerHTML = `${a}<small>${b}</small>`; q.go = f; q.setAttribute('aria-pressed', fight?.order === k); q.addEventListener('pointerdown', e => { e.preventDefault(); f(); }); q.onclick = e => { if (!e.detail) f(); }; return q; })); }
+function fillOrders() { $('orders').replaceChildren(...Object.entries(TELL).map(([k, [a, b]]) => { const q = document.createElement('button'), f = () => { openOrders(false); orderTeam(k); }; q.type = 'button'; q.innerHTML = `${a}<small>${k === 'mine' && fight?.dry ? '남은 적을 대신 마무리합니다' : b}</small>`; q.go = f; if (k === 'mine' && fight?.dry) q.classList.add('now'); q.setAttribute('aria-pressed', fight?.order === k); q.addEventListener('pointerdown', e => { e.preventDefault(); f(); }); q.onclick = e => { if (!e.detail) f(); }; return q; })); }
 /* 軽く押せば一覧が開く。押したまま滑らせて、離した所の物を選んでもよい */
 for (const [btn, box, open] of [['move', 'moves', openMoves], ['order', 'orders', openOrders]]) {
   let from = null, over = null; const M = $(btn), light = b => { if (b === over) return; over?.classList.remove('over'); over = b; b?.classList.add('over'); };

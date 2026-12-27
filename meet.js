@@ -194,5 +194,5 @@ if (P2P.on) {
   if (P2P.invited) { const t = setInterval(() => { if (!document.body.classList.contains('ready') || mode !== 'menu') return; clearInterval(t); if (page === 'cover') open_(); }, 150); }      // 링크로 온 사람은 바로 대기실로
 }
 
-return { S, frame, pace, picked, cam: cam_, wing: () => isDuo() ? rival()?.a[2] || '' : '', coat: k => k === (isDuo() ? 'm2' : 'foe') ? rival()?.a[3] || '' : undefined, get duo() { return isDuo(); }, keys: keys_, hold, ready: ready_, finish, again, quit, event, draw, rival, show, leaveAll, open: open_ };
+return { S, own, frame, pace, picked, cam: cam_, wing: () => isDuo() ? rival()?.a[2] || '' : '', coat: k => k === (isDuo() ? 'm2' : 'foe') ? rival()?.a[3] || '' : undefined, get duo() { return isDuo(); }, keys: keys_, hold, ready: ready_, finish, again, quit, event, draw, rival, show, leaveAll, open: open_ };
 })();

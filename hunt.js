@@ -69,10 +69,12 @@ function finish(w, o, how) {
 /* ---------- 相手の操縦(juke.js の mind から)。null なら、いつもの頭で飛ぶ ---------- */
 function mind(w, o, dt) {
   const X = w.rush, me = w.me; if (!X.dir || !me.alive || o.ward || o.lull) return null; const arms = {}, vet = o.skill === 'vet' || !!o.ace;
-  if (X.hunter && X.hunter.o === o) return trail(w, o, X.hunter, dt, vet, arms); const away = o.msl || w.missiles.length ? dodge(o, w, dt, vet, arms) : null, s = aimAt(me, o, 0); if (away) { o.move = null; return Object.assign(command(o, away, false, aimAt(o, me, 0), SKILL[o.skill], me), arms); }
+  if (X.hunter && X.hunter.o === o) return trail(w, o, X.hunter, dt, vet, arms); if (w.mop && w.t - w.mop.t > 1.5) return panic(w, o); const away = o.msl || w.missiles.length ? dodge(o, w, dt, vet, arms) : null, s = aimAt(me, o, 0); if (away) { o.move = null; return Object.assign(command(o, away, false, aimAt(o, me, 0), SKILL[o.skill], me), arms); }
   const k = wide(me), on = s.off < (o.leg ? 1.25 : .85) && s.r < (o.leg ? 1500 : 1050) * k, back = aimAt(o, me, 0); if (o === w.foe && on || o.leg && (o.leg.keep -= dt) > 0) return drag(w, o, s, Object.assign(run(w, o, s, dt, vet), arms), dt); o.leg = o.move = null;
   if (o.ace || o.tgt && o.tgt !== me) return null; return Object.assign(wait(w, o, back, dt), arms);
 }
+/* 僚機に任せた後(ammo.js の hand)。落ち着きをなくし、ゆるく曲がりながら逃げるだけになる */
+function panic(w, o) { const v = Math.max(o.Vs * 1.4, o.best.vs * .70), f = horiz(o.f), r = cross(f, UP), y = clamp((o.ground + 800 - o.pos[1]) / 1400, -.12, .2); return { L: saveFrom(o, .6) || toward(o, norm(add(f, add(mul(r, o.no % 2 ? .45 : -.45), [0, y, 0]))), 1.8), fire: false, thr: clamp(.5 - (o.V - v) / 24, .05, 1), brake: o.V > v + 14 ? 1 : 0 }; }
 /* 狙われていない相手。自分の前の方を、横切りながら飛んで待つ */
 function wait(w, o, s, dt) {
   const me = w.me, k = wide(me), f = horiz(me.f), r = cross(f, UP), side = o.no % 2 ? 1 : -1, way = Math.sin(w.t * .42 / k + o.no * 1.9), P = add(add(me.pos, mul(f, (820 + 130 * (o.no % 3)) * k)), add(mul(r, (side * 260 + way * 420) * k), [0, 70 * (o.no % 3) + 40 * way - 40, 0])); P[1] = clamp(P[1], o.ground + 380, (o.lid || 9e9) - 60);

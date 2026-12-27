@@ -34,7 +34,7 @@ function radio(e) {
 const wing = () => { const o = fight.order === 'free' ? null : guardOf(fight); return o && mates().length > 1 ? `${o.no}번기` : '요기'; };
 /* 命令と表的。キーでもボタンでも同じ所を通る */
 function orderTeam(k) {
-  if (mode !== 'fight' || !fight.team || fight.over) return; if (paused) pause(false); if (!giveOrder(fight, k)) return say('명령할 요기가 없습니다', INK, 1.6);
+  if (mode !== 'fight' || !fight.team || fight.over) return; if (paused) pause(false); if (k === 'mine' && fight.dry && AMMO.hand(fight)) return tellFeed('나: 탄이 없다. 마무리를 맡긴다', INK, 2.8); if (!giveOrder(fight, k)) return say('명령할 요기가 없습니다', INK, 1.6);
   voiceOrder(k);
   tellFeed(`나: ${ORDER[k].say}`, INK, 2.6); tellFeed(`${mates()[0].no}번기: ${ORDER[k].back}`, SKY, 3.4); shot(1800, .05, .4); showOrder();
 }
@@ -45,7 +45,7 @@ function swapFoe() {                           // 僚機が助けを呼んだ直
   if (e && e.alive && e !== fight.foe) voice('me', 'coming', { pri: 2, ttl: 1.2 });
   if (e && e.alive && e !== fight.foe) { setFoe(fight, e, 9); return tellFeed(`나: ${o.ward ? o.p.name : whoIs(fight, o)}, 지금 간다`, INK, 2.8); }
   if (!nextFoe(fight)) say('남은 적이 하나뿐입니다', INK, 1.4); }
-function showOrder() { const m = mates().length > 0 && !fight.drill && !shadowOn(); $('order').hidden = !m; $('swap').hidden = !many() || targets().filter(o => o.alive).length < 2; if (m) { $('orderN').textContent = TELL[fight.order][0]; $('order').setAttribute('aria-label', `요기에게 명령, 지금 ${TELL[fight.order][0]}`); } else openOrders(false); }
+function showOrder() { const m = (mates().length > 0 || AMMO.lends(fight)) && !fight.drill && !shadowOn(); $('order').hidden = !m; $('swap').hidden = !many() || targets().filter(o => o.alive).length < 2; if (m) { $('orderN').textContent = fight.dry && !fight.mop ? '마무리' : TELL[fight.order][0]; $('order').setAttribute('aria-label', `요기에게 명령, 지금 ${TELL[fight.order][0]}`); } else openOrders(false); }
 
 /* ---------- 印 ---------- */
 const corners = (x, y, z, q, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { g.moveTo(x + a * z, y + b * (z - q)); g.lineTo(x + a * z, y + b * z); g.lineTo(x + a * (z - q), y + b * z); } g.stroke(); };
