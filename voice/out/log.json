@@ -1,0 +1,255 @@
+[
+ {
+  "library": "library_ko_male",
+  "n": 57
+ },
+ {
+  "voice": "teacher_1",
+  "ok": true
+ },
+ {
+  "voice": "teacher_2",
+  "ok": true
+ },
+ {
+  "voice": "teacher_3",
+  "ok": true
+ },
+ {
+  "voice": "tutor_1",
+  "ok": true
+ },
+ {
+  "voice": "two_1",
+  "ok": true
+ },
+ {
+  "voice": "lead_1",
+  "ok": true
+ },
+ {
+  "job": "teacher_1",
+  "ok": true,
+  "lines": 20,
+  "sent": {
+   "model": "gemini-3.8-flash-tts",
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "앞만 보지 마라. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "flat and quiet, close to the ear, a habit repeated for thirty years"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "뒤를 봐라. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "same calm voice, slightly firmer, falling at the end"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "왼쪽. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "a quick calm call over the radio"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "지금. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "short and exact, right on the beat"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "늦다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "dry, unimpressed"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "그렇지. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "low, a small nod of approval"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "너냐. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "recognising someone he knows, unhurried"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "따라오지 마라. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "low warning, a little tired"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "당겨라. 땅이다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "suddenly urgent, still controlled"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "됐다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "quiet, letting it go"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "앞만 보지 마라. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "flat and quiet, close to the ear, a habit repeated for thirty years"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "뒤를 봐라. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "same calm voice, slightly firmer, falling at the end"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "왼쪽. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "a quick calm call over the radio"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "지금. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "short and exact, right on the beat"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "늦다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "dry, unimpressed"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "그렇지. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "low, a small nod of approval"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "너냐. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "recognising someone he knows, unhurried"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "따라오지 마라. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "low warning, a little tired"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "당겨라. 땅이다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "suddenly urgent, still controlled"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "됐다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "quiet, letting it go"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "response_format": {
+    "type": "audio"
+   },
+   "generation_config": {
+    "speech_config": [
+     {
+      "voice": "voice_lwpruvgpvffd"
+     }
+    ]
+   }
+  }
+ }
+]
