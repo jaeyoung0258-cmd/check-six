@@ -26,7 +26,6 @@ const TABS = {
   look: [$t('setup_36'), () => [
     [$t('setup_79'), $t('setup_80'), pick('lang', LANGS.map(l => [l, $t('lang_' + l)])), mode === 'menu'],      // 読み直すので、戦いの途中には出さない
     [$t('setup_37'), $t('setup_38'), pick('gfx', [['auto', $t('setup_5')], ...LEVELS.map((q, i) => [String(i), q.name])])],
-    [$t('gauge_9'), $t('setup_88'), sw('gauge'), !LITE], [$t('setup_89'), LITE ? '' : PERF.sum(), go('stGauge', $t('setup_90')), !LITE && PERF.has()],
     [$t('setup_39'), phone_ ? $t('setup_40') : $t('setup_41'), pick('view', [['out', $t('setup_42')], ['pit', $t('setup_43')]])],
     [$t('setup_44'), $t('setup_45'), sw('zoom')],
     [$t('setup_46'), $t('setup_48', phone_ ? '' : $t('setup_47')), sw('hud')],
@@ -47,7 +46,7 @@ const TABS = {
 const read = v => v === 'true' ? true : v === 'false' ? false : v;
 function put(k, v) {
   if (k === 'loud') { if (prefs.loud !== v) toggleSound(); return showPrefs(); } if (k === 'up') return setPref('flip', (prefs.ctl === 'direct') === v); if (k === 'lang') { if (v !== LANG) { prefs.lang = v; savePrefs(); location.reload(); } return; }
-  setPref(k, /^(alt|aim|feel|pack)$/.test(k) ? +v : v); if (k === 'gauge') { PERF.set(v); draw(); } if (k === 'buzz' && v) try { navigator.vibrate?.(24); } catch {}
+  setPref(k, /^(alt|aim|feel|pack)$/.test(k) ? +v : v); if (k === 'buzz' && v) try { navigator.vibrate?.(24); } catch {}
 }
 document.addEventListener('click', e => { const b = e.target.closest?.('.pick button[data-k],.sw[data-sw]'); if (!b || b.disabled) return; if (b.dataset.sw) put(b.dataset.sw, b.getAttribute('aria-checked') !== 'true'); else put(b.dataset.k, read(b.dataset.v)); });
 document.addEventListener('input', e => { const k = e.target.dataset?.lv; if (!k) return; setVol(k, +e.target.value); level(e.target); if (k !== 'vm') UI.tap('on'); });
@@ -64,7 +63,7 @@ const upKey = () => (prefs.ctl === 'direct') === prefs.flip;                    
 function draw() {
   $('stTabs').innerHTML = Object.entries(TABS).map(([k, [t]]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === S.tab}">${t}</button>`).join('');
   body.innerHTML = TABS[S.tab][1]().filter(r => r.length < 4 || r[3]).map(([t, s, q], i) => { const id = `st-${S.tab}${i}`, h = q.html(id); return `<div class="set_${h ? '' : ' wide'}"><div><b id="${id}">${t}</b>${s ? `<small>${s}</small>` : ''}</div>${h}</div>`; }).join(''); body.scrollTop = 0; show();
-  const on = (id, f) => { const b = $(id); if (b) b.onclick = f; }; on('stGuide', e => { GUIDE.again(); e.target.textContent = $t('setup_77'); e.target.disabled = true; }); on('stHome', KEEPER.add); on('stKeep', KEEPER.add); on('stMove', KEEPER.move); on('stSources', openSources); if (!LITE) on('stGauge', PERF.open); const w = $('stWipe'); if (w) UI.sure(w, $t('setup_78'), wipe);
+  const on = (id, f) => { const b = $(id); if (b) b.onclick = f; }; on('stGuide', e => { GUIDE.again(); e.target.textContent = $t('setup_77'); e.target.disabled = true; }); on('stHome', KEEPER.add); on('stKeep', KEEPER.add); on('stMove', KEEPER.move); on('stSources', openSources); const w = $('stWipe'); if (w) UI.sure(w, $t('setup_78'), wipe);
 }
 function wipe() { for (const k of ['run', 'run-spot', 'daily', 'daily-spot', 'medals', 'ops', 'paint', 'drill', 'tip']) try { localStorage.removeItem(`dogfight-${k}`); } catch {} location.reload(); }
 function open(tab) { S.from = document.activeElement; if (typeof tab === 'string') S.tab = tab; wake(); draw(); box.hidden = false; if (!touch) $('stBack').focus({ preventScroll: true }); }

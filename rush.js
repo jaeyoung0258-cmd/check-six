@@ -109,8 +109,8 @@ const praise = (x, y) => { g.globalAlpha = clamp((1.1 - S.why.t) / .3, 0, 1); te
 function teach() {
   const slim = slimW(), tall = H > W, low = !tall && H < 480, R = S.ring, room = R ? R.x - R.r : W * .3, side = !tall && !low && room > 400, x = side ? Math.max(room / 2, 200) : W / 2, y = tall ? Math.max(60, Math.min(H * .1, (R ? R.y - R.r : 999) - 96)) : low ? 26 : side ? H * .34 : 58, w = side ? room - 40 : W - 36, k = smooth(S.hold.t / .2); g.fillStyle = `rgba(4,16,52,${.46 * k})`; g.fillRect(0, 0, W, H);
   const why = $t('rush_19'), how = touch ? $t('rush_20') : $t('rush_21'); big($t('rush_22'), x, y, slim ? 38 : low ? 28 : side ? 44 : 40, { c: GOLD, w });
-  /* 親指を置く輪と、動かす向き。指や鍵の絵は guide.js */
-  if (touch) { const b = PAGE.box($('rest')), q = b.width ? [b.left + b.width / 2, b.top + b.height / 2] : [W * .16, H * .74], R_ = 52; g.globalAlpha = k; arcAt(q[0], q[1], R_, 0, 6.3, 1.6, GOLD); g.fillStyle = 'rgba(255,200,58,.92)'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(q[0] + s * (R_ + 22), q[1]); g.lineTo(q[0] + s * (R_ + 9), q[1] - 9); g.lineTo(q[0] + s * (R_ + 9), q[1] + 9); g.closePath(); g.fill(); } g.globalAlpha = 1; }
+  /* 左の親指の動きを、置く所に描いて見せる */
+  if (touch) { const b = PAGE.box($('rest')), q = b.width ? [b.left + b.width / 2, b.top + b.height / 2] : [W * .16, H * .74], a = calm.matches ? 1 : Math.sin(clock * 3.4), R_ = 52; g.globalAlpha = k; arcAt(q[0], q[1], R_, 0, 6.3, 1.6, GOLD); g.fillStyle = 'rgba(255,200,58,.92)'; g.beginPath(); g.arc(q[0] + a * R_ * .8, q[1], 17, 0, 7); g.fill(); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(q[0] + s * (R_ + 22), q[1]); g.lineTo(q[0] + s * (R_ + 9), q[1] - 9); g.lineTo(q[0] + s * (R_ + 9), q[1] + 9); g.closePath(); g.fill(); } g.globalAlpha = 1; }
   if (low) return plate(`${why}. ${how}`, x, y + 31, W < 720 ? 12.5 : 13.5); plate(why, x, y + (slim ? 40 : 46), slim ? 14.5 : 17); plate(how, x, y + (slim ? 71 : 82), slim ? 14 : 17, { c: GOLD });
 }
 /* 上の知らせの文。狙われている間は、輪が知らせるので消す */

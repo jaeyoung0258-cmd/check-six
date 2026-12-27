@@ -5,8 +5,6 @@
                この端末にもう記録がある時は取り込まず、CARRY.offer に置く。home.js が尋ねてから合わせる
    STAT(名前)  その場面まで来た人がいたことを1回だけ数える。window.COUNT(GoatCounter の名前)が空なら何も送らない
    ================================================================== */
-/* 公開版の番地。引っ越したら、ここと index.html の COUNT の行を替える */
-const HOME_URL = 'https://jaeyoung0258-cmd.github.io/check-six/';
 const CARRY = (() => {
 const LIST = ['run', 'medals', 'paint', 'ops', 'drill', 'meet', 'daily', 'run-spot'], at_ = n => `dogfight-${n}`, read = n => { try { return JSON.parse(localStorage.getItem(at_(n)) || 'null'); } catch { return null; } };
 const code = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), run = async (u, S) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer());

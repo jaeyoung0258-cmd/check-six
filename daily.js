@@ -17,11 +17,9 @@ function plan(d = today()) {
 const day = d => $t('daily_13', (d / 100 | 0) % 100, d % 100), fresh = () => LOG.d === today() ? LOG : { best: 0, no: 0, kills: 0, tries: 0 };
 /* 表紙のボタンの字 */
 function face() { const P = plan(), F = fresh(), s = $('cvDailySay'), on = readSpot('daily'); s.textContent = on ? $t('daily_14', num(on.score)) : F.tries ? $t('daily_16', num(F.best), LOG.streak > 1 ? $t('daily_15', LOG.streak) : '') : `${wa(AIRCRAFT[P.ride].name)}, ${TWISTS[P.twist][0]}`; }
-/* d と dare は、도전 링크(dare.js)から来た時の日付と、超えるべき点 */
-function start(d = today(), dare = 0) { const P = { ...plan(d), dare }, on = d === today() && readSpot('daily'); if (on && dare) on.dare = dare; return startRun(P.era, on || null, P); }
+function start() { const P = plan(); return startRun(P.era, readSpot('daily'), P); }
 /* 落とされた時。きょうの記録を更新したら true */
 function finish(R) {
-  if (R.daily !== today() && R.daily !== LOG.d) return R.score > (R.dare || 0);      // ほかの日の도전。記録には触らない
   if (R.daily !== LOG.d) { LOG.streak = LOG.last && (LOG.last === before() || LOG.last === R.daily) ? LOG.streak + 1 : 1; Object.assign(LOG, { d: R.daily, best: 0, no: 0, kills: 0, tries: 0 }); } LOG.last = R.daily; LOG.tries++; const up = R.score > LOG.best; if (up) Object.assign(LOG, { best: R.score, no: R.no - R.from * 4, kills: R.kills }); keep(); face(); return up;
 }
 $('cvDaily').onclick = () => { wake(); start(); }; document.addEventListener('visibilitychange', () => { if (!document.hidden) face(); });
