@@ -4,9 +4,9 @@
    スロットル: 上から A/B(再燃焼)、MIL(再燃焼なしの全開)、IDLE、いちばん下が S/B(エアブレーキ)。手を離しても、その位置に残る
      prefs.thr が 'auto' の時は機体が推力を決め、レバーはそれを写す。レバーに触れた時から手動になる
      キーボードでは = と - で動かし、Backspace で自動に戻す
-   적 보기: 押している間だけ相手を見る。短く押せば、もう一度押すまで見続ける
+   적 보기: 押している間だけ相手を見る。短く押せば、もう一度押すまで見続ける。見続けている間は、白く灯って字が그만 보기になる
    따라가기: 舵だけを機体に任せて、表的を追う(sim.js の guide)。推力、引き金、機動は自分で扱う。押している間だけ追い、短く押せば、その1機を落とすまで追い続ける
-              スティックを倒している間は、いつでも自分の操縦になる
+              スティックを倒している間は、いつでも自分の操縦になる。離せばどうなるかを、釦の下の小さな字で示す
    ================================================================== */
 const GRIP = (() => {
 const S = { p: 1, id: null, zone: '', dir: 0, show: 0, latch: false, lookAt: 0, on: {}, dressed: '', chase: 0, of: null, at: 0 };      // chase: 0 追わない 1 押している間 2 落とすまで
@@ -17,32 +17,35 @@ const toPos = (t, brk) => brk > .3 ? Z.brk * .4 : !flame() ? Z.brk + (1 - Z.brk)
 const zoneOf = p => p < Z.brk ? 'brk' : flame() && p >= Z.ab ? 'ab' : flame() && p >= Z.m0 ? 'mil' : 'dry';
 /* レバーに出す字。% は MIL を 100 とする */
 const word = p => { const z = zoneOf(p); return z === 'brk' ? fight?.me.p.brake ? 'S/B' : 'IDLE' : z === 'ab' ? 'A/B' : z === 'mil' ? 'MIL' : String(Math.round(toThr(p) / (flame() ? MIL : 1) * 100)); };
+/* 触れている間、レバーの脇に出す意味 */
+const mean = (auto, p) => { const z = zoneOf(p); return auto ? '자동' : z === 'brk' ? fight?.me.p.brake ? '에어브레이크' : '공회전' : z === 'ab' ? '애프터버너' : z === 'mil' ? '최대 추력' : `추력 ${word(p)}%`; };
 const when = e => e.timeStamp || performance.now();      // 押した時刻。コマが重い電話でも、短い押しを長い押しと取り違えないように、出来事の側の時刻を使う
 const buzz = q => { try { navigator.vibrate?.(q); } catch {} };
 function move(p) { const was = zoneOf(S.p); S.p = clamp(p, 0, 1); if (flame() && S.p > Z.m0 - .04 && S.p < Z.ab) S.p = (Z.m0 + Z.ab) / 2; const z = zoneOf(S.p); if (z !== was) { buzz(z === 'ab' ? 22 : 10); shot(z === 'ab' ? 900 : 1700, .03, .22); } S.show = 2.6; }
 /* 手動にする。今の推力の位置から始めるので、触れた瞬間に力が跳ねない */
-function take() { if (hand()) return; S.p = toPos(fight.me.thr, fight.me.brk); setPref('thr', 'hand'); }
+function take() { if (hand()) return; S.p = toPos(fight.me.thr, fight.me.brk); setPref('thr', 'hand'); say(touch ? '추력 직접. 설정에서 자동으로 바꿀 수 있습니다' : '추력 직접. Backspace를 누르면 자동', INK, 2.4); }
 /* 操縦に渡す値。自動の時は null(sim.js の holdSpeed に任せる) */
 const read = () => !hand() || !fight || fight.over || shadowOn() ? null : { thr: toThr(S.p), brake: S.p < Z.brk };
 
 /* ---------- 触る ---------- */
 {
-  const b = document.createElement('div'); b.id = 'thr'; b.setAttribute('role', 'slider'); b.setAttribute('aria-label', '추력'); b.innerHTML = '<i></i><u class="ab">A/B</u><u class="mil">MIL</u><u class="dry">IDLE</u><u class="brk">S/B</u><b></b>'; $('pad').append(b); PADS.push('thr');
+  const b = document.createElement('div'); b.id = 'thr'; b.setAttribute('role', 'slider'); b.setAttribute('aria-label', '추력'); b.innerHTML = '<i></i><u class="ab">A/B</u><u class="mil">MIL</u><u class="dry">IDLE</u><u class="brk">S/B</u><em></em><b></b>'; $('pad').append(b); PADS.push('thr');
   const set_ = e => { const r = PAGE.box(b); move(1 - (PAGE.y(e) - r.top - 15) / (r.height - 30)); };
   b.addEventListener('pointerdown', e => { if (S.id !== null || !fight) return; grab(b, e); take(); S.id = e.pointerId; b.classList.add('hit'); set_(e); }); b.addEventListener('pointermove', e => { if (e.pointerId === S.id) set_(e); });
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, e => { if (e.pointerId === S.id) { S.id = null; b.classList.remove('hit'); } });
-  const L = $('look'), off = e => { if (!S.lookAt) return; if (when(e) - S.lookAt < 260) S.latch = !S.latch; else S.latch = false; S.lookAt = 0; see(S.latch); };
-  L.addEventListener('pointerdown', e => { grab(L, e); S.lookAt = when(e); see(true); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) L.addEventListener(t, off);
-  const C = document.createElement('button'); C.id = 'chase'; C.innerHTML = '따라가기'; $('pad').insertBefore(C, $('msl')); PADS.push('chase'); C.addEventListener('pointerdown', e => { grab(C, e); grip_(true, e); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) C.addEventListener(t, e => grip_(false, e));
+  const L = $('look'), off = e => { if (!S.lookAt) return; if (when(e) - S.lookAt < 260) S.latch = !S.was; else S.latch = false; S.lookAt = 0; see(S.latch); };
+  L.addEventListener('pointerdown', e => { grab(L, e); S.was = S.latch; S.latch = false; S.lookAt = when(e); see(true); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) L.addEventListener(t, off);
+  const C = document.createElement('button'); C.id = 'chase'; C.innerHTML = `${pic('chase')}<span>따라가기</span><small></small>`; $('pad').insertBefore(C, $('msl')); PADS.push('chase'); C.addEventListener('pointerdown', e => { grab(C, e); grip_(true, e); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) C.addEventListener(t, e => grip_(false, e));
 }
 /* 押した時と離した時。短く押したら、付けたまま(もう一度押すと外れる) */
 const mayChase = () => mode === 'fight' && !!fight && !fight.over && !fight.drill && !lost() && !shadowOn(), lost = () => fight?.net?.lost > fight.now;      // lost: 人が相手の時、振り切られてしばらく追えない
 function grip_(on, e) {
-  if (on) { if (!mayChase()) return; if (!fight.foe.alive && fight.team) { fight.gone = 9; aimNext(fight); } if (!fight.foe.alive) return; S.was2 = S.chase === 2; S.at = when(e); if (!S.chase) shot(1500, .05, .35); return follow(1); } if (!S.at) return; const quick = when(e) - S.at < 280; S.at = 0; follow(quick && !S.was2 ? 2 : 0);
+  if (on) { if (!mayChase()) { if (lost()) deny('놓쳤습니다. 잠시 뒤에 다시 쫓을 수 있습니다'); return; } if (!fight.foe.alive && fight.team) { fight.gone = 9; aimNext(fight); } if (!fight.foe.alive) return deny('쫓을 적이 없습니다'); S.was2 = S.chase === 2; S.at = when(e); if (!S.chase) shot(1500, .05, .35); return follow(1); } if (!S.at) return; const quick = when(e) - S.at < 280; S.at = 0; follow(quick && !S.was2 ? 2 : 0);
 }
-function follow(v) { S.chase = v; S.of = v ? fight.foe : null; $('chase').classList.toggle('on', !!v); }
+const deny = s => { say(s, INK, 1.8); shot(420, .06, .4); };
+function follow(v) { S.chase = v; S.of = v ? fight.foe : null; $('chase').classList.toggle('on', !!v); $('chase').setAttribute('aria-pressed', !!v); }
 const following = () => !!S.chase && mayChase();
-function see(on) { thumb.look = on; $('look').classList.toggle('hit', on); }
+function see(on) { thumb.look = on; const b = $('look'); b.classList.toggle('hit', on && !S.latch); b.classList.toggle('on', on && S.latch); b.setAttribute('aria-pressed', on); label(b, on && S.latch ? '그만 보기' : shadowOn() ? '상대 보기' : '적 보기'); }
 /* 따라가기 の間の、推力の目安。このままでは行き過ぎる時 less、離されていく時 more。レバーの脇の小さな三角で知らせるだけで、動かすのは自分 */
 function heed(me, foe) {
   if (!following() || !hand() || !foe.alive || me.move || fight.rush?.hunter) return ''; const s = aimAt(me, foe, 0), k = HUNT.wide(me), q = me.V / me.best.vs; if (s.off > .9 || s.r > 750 * k || s.tail < 1.5) return q > 1.36 && S.p > .4 ? 'less' : q < .88 && S.p < .9 ? 'more' : '';
@@ -68,12 +71,14 @@ function frame(dt) {
   if (S.chase && fight) { if (!mayChase() || !fight.me.alive || S.of && !S.of.alive && S.chase === 2) follow(0); else { S.of = fight.foe; if (fight.team) fight.pin = Math.max(fight.pin || 0, .3); } }      // 追っていた1機を落としたら、そこで離す。次を追うかは、また自分で決める。追っている間は、表的が勝手に別の相手へ移らない(표적 を押すか、相手を触れば替わる)
   if (S.dir && !paused && !RU.pick) move(S.p + S.dir * dt * .75); S.show = Math.max(0, S.show - dt); if (!touch || !fight) return; const me = fight.me, A = me.msl, auto = !hand(), p = auto ? toPos(me.thr, me.brk) : S.p, key = `${me.type}${flame()}${!!me.p.brake}`;
   put('body', key, () => { const c = $('thr').classList; c.toggle('noab', !flame()); c.toggle('nobrk', !me.p.brake); $('gunName').textContent = gunOf(me.type); });
-  put('p', Math.round(p * 200), v => $('thr').style.setProperty('--p', v / 200)); put('w', auto ? 'AUTO' : word(p), v => { $('thr').lastChild.textContent = v; $('thr').setAttribute('aria-valuetext', v); }); if ((S.heedT = (S.heedT || 0) - dt) <= 0) { S.heedT = .3; const c = heed(me, fight.foe); S.cue = c && c === S.cue0 ? c : ''; S.cue0 = c; } put('z', `${auto ? 'auto ' : ''}${S.cue ? S.cue + ' ' : ''}${zoneOf(p)}`, v => { const e = $('thr'), h = e.classList.contains('hit'); e.className = `${v}${flame() ? '' : ' noab'}${me.p.brake ? '' : ' nobrk'}${h ? ' hit' : ''}`; });
+  put('p', Math.round(p * 200), v => $('thr').style.setProperty('--p', v / 200)); put('w', auto ? 'AUTO' : word(p), v => { $('thr').lastChild.textContent = v; $('thr').setAttribute('aria-valuetext', v); $('thr').lastChild.previousSibling.textContent = mean(auto, p); }); if ((S.heedT = (S.heedT || 0) - dt) <= 0) { S.heedT = .3; const c = heed(me, fight.foe); S.cue = c && c === S.cue0 ? c : ''; S.cue0 = c; } put('z', `${auto ? 'auto ' : ''}${S.cue ? S.cue + ' ' : ''}${zoneOf(p)}`, v => { const e = $('thr'), h = e.classList.contains('hit'); e.className = `${v}${flame() ? '' : ' noab'}${me.p.brake ? '' : ' nobrk'}${h ? ' hit' : ''}`; });
   put('n', me.ammo, v => { $('left').textContent = v || '탄 없음'; $('fire').classList.toggle('out', !v); }); ring('fire', me.ammo / me.p.ammo); put('f', me.firing ? 1 : 0, v => $('fire').classList.toggle('live', !!v)); put('s', S.shoot && S.shoot > clock - .12 ? 1 : 0, v => $('fire').classList.toggle('shoot', !!v));
-  put('move', me.alive && me.move ? me.move.id : '', v => { const b = $('move'); b.classList.toggle('run', !!v); b.innerHTML = v ? `<small>${MOVE[v].short}</small>기동` : '기동'; if (!$('moves').hidden) fillMoves(); });      // 機動の間は、ボタンが灯って名前が出る
+  put('move', me.alive && me.move ? me.move.id : '', v => { const b = $('move'); b.classList.toggle('run', !!v); label(b, v ? MOVE[v].short : '기동'); if (!$('moves').hidden) fillMoves(); });      // 機動の間は、ボタンが灯って名前が出る
+  put('mv', fight.rush?.hunter && !me.move && !RUSH.cut ? 1 : 0, v => $('move').classList.toggle('go', !!v));      // 後ろに付かれている間は、기동 が使い時
+  put('cs', S.chase === 2 ? 2 : S.chase === 1 && S.at && performance.now() - S.at > 280 ? 1 : 0, v => { $('chase').lastChild.textContent = ['', '떼면 멈춤', '누르면 해제'][v]; });
   put('lost', lost() ? 1 : 0, v => $('chase').classList.toggle('out', !!v)); put('bare', A || me.ord ? 0 : 1, v => $('pad').classList.toggle('bare', !!v)); put('noflr', me.ord && !me.flares ? 1 : 0, v => $('pad').classList.toggle('noflr', !!v)); if (GROUND.aiming()) { const [name, , n] = GROUND.button(me), q = ordOf(me, fight.foe); ring('msl', q ? n / q.all : 0); put('mk', name, v => { $('mslName').textContent = v; }); } else if (A) { ring('msl', A.on ? 1 : A.n ? A.lock : 0); put('mk', A.K.name, v => { $('mslName').textContent = v; }); }
 }
 /* 照準が合っている間、hud.js が呼ぶ */
-const cueShoot = () => { S.shoot = clock; };
-return { S, heed, read, frame, drop, word, hand, gunOf, cueShoot, following, get showing() { return hand() && (S.show > 0 || S.dir); }, get p() { return S.p; } };
+const cueShoot = () => { S.shoot = clock; }, nudge = d => { if (mode !== 'fight' || !fight || shadowOn()) return; take(); move(S.p + d); };      // nudge: ホイールから
+return { S, heed, read, frame, drop, word, hand, gunOf, cueShoot, nudge, following, get showing() { return hand() && (S.show > 0 || S.dir); }, get p() { return S.p; } };
 })();

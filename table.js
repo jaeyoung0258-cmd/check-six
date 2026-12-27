@@ -3,7 +3,7 @@
    맞대결の卓。集まった人、条件、準備、何判目か、勝ち数。画面には依存しない(tools/table.js で、卓を2つ並べて確かめられる)
    それぞれが自分の分を机(wire.js の desk)に載せ、全員が同じ決まりで同じ物を読む
      b 別の戦い(혼자 이어서, 연습 상대)の途中
-     a [版, 名前, 機体, 塗装, 座った順]   o [時代, ミサイル, 決めた時刻] いちばん新しい物が卓の条件   r 準備した時の o の時刻(条件が変われば取り消し)
+     a [版, 名前, 機体, 塗装, 座った順]   o [時代, ミサイル, 何度目に決めたか, 함께 출격, 링크で来た人] いちばん新しい物が卓の条件   r 準備した時の o の時刻(条件が変われば取り消し)
      l 用意の済んだ試合   f 飛んでいる姿(versus.js の pack)   M 試合の進み。いちばん先に座った人(host)の物だけを使う
    함께 출격(m: 1)も同じ卓を使う。n は通しの組の番号(run.js の R.no)、E は敵の置き場所(duo.js の layout)。強化を選び終えた人は l に「試合/組:機体」を載せ、ふたりそろえば host が次の組を作る
    M = { i 試合, st: load 用意中 / go 飛ぶ / over 終わり, n 何判目, r0: その判の始まり(host の時計 ms), S 顔ぶれ, w 勝ち数, L [何判目, 勝った隊(-1 引き分け), 訳], e 時代, a ミサイル, c 場所, k 始まり方, seed }
@@ -25,7 +25,8 @@ function sit(D, who, hooks) {
   const card = () => [V, clean(T.who.name, 10) || '무명', T.who.plane, clean(T.who.paint, 12), T.order], tell = () => put({ a: card(), o: T.opt, r: T.ready, l: T.loaded, M: T.mine, x: T.quitOf || null, b: hooks.busy?.() ? 1 : null });
   /* 座っている人。座った順 */
   function roster() { const L = [{ id: D.id, me: true, a: card(), o: T.opt, r: T.ready, l: T.loaded, x: T.quitOf || '' }]; for (const q of D.list) { const a = q.p.a; if (Array.isArray(a) && a[0] === V && a[4] > 0 && known(a[2])) L.push({ id: q.id, me: false, a: [V, clean(a[1], 10) || '무명', a[2], clean(a[3], 12), +a[4]], o: Array.isArray(q.p.o) ? q.p.o : [0, 0, -1], r: q.p.r || 0, l: q.p.l || '', x: q.p.x || '', b: q.p.b ? 1 : 0, M: q.p.M, p: q.p }); } const Q = L.filter(q => q.a[4] > 0).sort((a, b) => a.a[4] - b.a[4] || (a.id < b.id ? -1 : 1)); Q.forEach((q, i) => { if (Q.slice(0, i).some(p => p.a[1] === q.a[1])) q.a[1] = clean(q.a[1], 9) + '2'; }); return Q; }      // 同じ名前(同じ端末で2つ開いた時など)は、後の人に2を付ける
-  const options = (L = roster()) => { let b = T.opt; for (const q of L) if (q.o[2] > b[2] || q.o[2] === b[2] && q.o[2] > 0 && !q.me && L[0] === q) b = q.o; return [clamp(b[0] | 0, 0, HALLS.length - 1), b[1] ? 1 : 0, b[2], b[3] && ERAS[b[0] | 0] ? 1 : 0]; };
+  /* 卓の条件。いちばん新しく決めた物。まだ誰も決めていなければ、部屋を開いた人の物、それも並ぶ時は先に座った人の物(o の5つ目は、링크로 온 사람の印)。両方の画面で同じ答えになるように、自分の物を特別に扱わない */
+  const rank = q => q.o[2] * 2 + (q.o[4] ? 0 : 1), options = (L = roster()) => { const b = L.length ? L.reduce((a, q) => rank(q) > rank(a) ? q : a).o : T.opt; return [clamp(b[0] | 0, 0, HALLS.length - 1), b[1] ? 1 : 0, b[2], b[3] && ERAS[b[0] | 0] ? 1 : 0]; };
   const fits = () => { const o = options(), L = listOf(o); if (!L.includes(T.who.plane)) { const i = roster().findIndex(q => q.me); T.who.plane = L[o[3] ? 0 : Math.max(0, i) % 2]; T.ready = 0; } };
   /* 条件と、自分の分を変える */
   function setOpt(era, arms, duo) { const o = options(); T.opt = [era ?? o[0], (arms ?? o[1]) ? 1 : 0, Math.max(o[2], ...D.list.map(q => +q.p.o?.[2] || 0)) + 1, (duo ?? o[3]) ? 1 : 0]; T.ready = 0; fits(); tell(); hooks.change?.(); }

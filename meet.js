@@ -19,7 +19,7 @@ async function open_() {
 }
 /* 席がいっぱいなら、次の部屋へ */
 async function sitDown(k) {
-  try { const line = await WIRE.enter(k ? `duel-${k + 1}` : 'duel'); if (page !== 'meet') return line.leave(); S.net = TABLE.sit(WIRE.desk(line), who(), hooks); S.net.no = k; if (!S.bot) S.T = S.net; S.state = 'on'; S.net.opt = [own.era, own.arms, 0, own.duo]; } catch { S.state = 'off'; } show();
+  try { const line = await WIRE.enter(k ? `duel-${k + 1}` : 'duel'); if (page !== 'meet') return line.leave(); S.net = TABLE.sit(WIRE.desk(line), who(), hooks); S.net.no = k; if (!S.bot) S.T = S.net; S.state = 'on'; S.net.opt = [own.era, own.arms, 0, own.duo, P2P.on && P2P.invited ? 1 : 0]; } catch { S.state = 'off'; } show();
 }
 function leaveAll() { stopSpar(); if (S.net) { S.net.leave(); S.net = null; } S.T = null; S.state = ''; S.end = null; }
 /* 연습 상대。同じページの中に、もう1人を座らせる */
@@ -37,7 +37,7 @@ function frame() {
 
 /* ---------- 1試合 ---------- */
 async function load(M) {
-  const T = S.T, i = T.seat(), me = M.S[i], foes = M.S.filter(q => q[3] !== me[3]), E = TABLE.HALLS[M.e]; S.end = null; S.away = false; curtain(true, { year: E.y, season: '' }, `${me[1]}의 ${wide(me[2])}, ${foes.map(q => `${q[1]}의 ${wide(q[2])}`).join(', ')}`); wake(); stingReady();
+  const T = S.T, i = T.seat(), me = M.S[i], foes = M.S.filter(q => q[3] !== me[3]), E = TABLE.HALLS[M.e]; S.end = null; S.away = false; curtain(true, { year: E.y, season: '' }, `${me[1]} 대 ${foes.map(q => q[1]).join(', ')}. 세 판을 먼저 이기면 끝납니다`, [me[2], foes[0][2]]); wake(); stingReady();
   lend({ me: me[2], foe: foes[0][2], arms: !!M.a, alt: E.alt, skill: 'vet', hour: prefs.hour }); await Promise.all([board('me', me[2]), board('foe', foes[0][2]), nap(1300), ...M.S.map(q => needKit(q[2]))]); await readyPaints(M.S.filter((q, k) => k !== i).map(q => [q[2], q[4]]));
 }
 /* 海の上か山の近くの、雲に掛からない所を選ぶ。[x, z, 向き, 高さのずれ] */
@@ -53,19 +53,19 @@ function launch(w, M) {
 const pace = dt => DUEL.due(fight, S.T ? S.T.time() : 0, lag) / Math.max(1e-4, dt);
 function keys_() { const w = fight; if (w.net.duo) return S.away && w.me.alive ? DUEL.brain(w, S.auto, { wit: .4, seed: 5 }, 1 / 60) : view.open > .25 && w.rt?.hush ? { x: 0, y: 0 } : keys(); if (w.t < DUEL.READY) return { x: 0, y: 0 }; return S.away ? DUEL.brain(w, S.auto, { wit: .4, seed: 5 }, 1 / 60) : keys(); }
 /* 一時停止の代わり。相手は待ってくれないので、その間は機体に任せる */
-function openSheet(on) { const st = $('stop'); st.hidden = !on; $('anew').hidden = on; const h = st.querySelector('h2'); h.textContent = on ? '쉬는 중' : '일시정지'; $('stopGoal').hidden = !on; if (on) { $('stopGoal').textContent = `${fight?.net?.duo ? '동료는' : '상대는'} 멈추지 않습니다. 그동안 기체는 저절로 납니다.`; HANDS.show(); $('goOn').focus({ preventScroll: true }); } }
+function openSheet(on) { const st = $('stop'); st.hidden = !on; $('anew').hidden = on; const h = st.querySelector('h2'); h.textContent = on ? '쉬는 중' : '일시정지'; $('stopSay').hidden = true; $('stopGoal').hidden = !on; if (!on) { SETUP.close(); MANUAL.close(); } if (on) { $('stopGoal').textContent = `${fight?.net?.duo ? '동료는' : '상대는'} 멈추지 않습니다. 그동안 기체는 저절로 납니다.`; $('goOn').focus({ preventScroll: true }); } }
 function hold(on) { held.clear(); if (on && (document.hidden || !document.hasFocus())) return; if (on === S.away) return; S.away = on; release(); openSheet(on); }
 /* 試合の終わりの画面を出してよいか */
 const ready_ = () => !!(S.end && fight?.net && fight.net.M.i === S.end.i);
 function finish() {
   if (fight.net.duo) return finishDuo(); const w = fight, M = S.end, i = S.T.seat(), t = M.S[i][3], f = M.S.filter(q => q[3] !== t), [a, b] = [M.w[t], M.w[1 - t]], left = M.L[2] === 'left', win = left ? M.L[1] === t : a > b; mode = 'end'; document.body.classList.remove('cine'); openSheet(false); S.away = false; openMoves(false); hint.id = ''; showHint(); if (S.net === S.T && win) { RUNLOG.kills += a; BOOK.add(w.me.type, { k: a, n: 1 }); saveRun(); } else if (S.net === S.T) { BOOK.add(w.me.type, { n: 1 }); saveRun(); }
-  stampGrade(''); $('verdict').textContent = left ? win ? '상대가 나갔습니다' : '연결이 끊겼습니다' : win ? '이겼습니다' : a === b ? '비겼습니다' : '졌습니다'; { const n = f.map(q => `${q[1]}(${wide(q[2])})`).join(', '); $('why').textContent = left ? `${n}, 맞대결이 중간에 끝났습니다.` : `${n}, ${a}대 ${b}.`; } const X = w.rush?.n || {}, m = w.me, row = (k, v) => `<span>${k} <b>${v}</b></span>`;
-  $('tally').innerHTML = row('마지막 판', `${w.t / 60 | 0}:${String(Math.round(w.t) % 60).padStart(2, '0')}`) + row('피한 사격', `${X.slip || 0}/${X.atk || 0}번`) + row('명중', m.fired ? `${m.hits}/${m.fired}발` : '사격 없음'); $('extras').hidden = true; $('next').hidden = true; $('replay').hidden = true; $('again').textContent = '다시 붙기'; $('again').disabled = false; $('back').textContent = '대기실로';
+  stampGrade(''); plainCard(); $('verdict').textContent = left ? win ? '상대가 나갔습니다' : '연결이 끊겼습니다' : win ? '이겼습니다' : a === b ? '비겼습니다' : '졌습니다'; { const n = f.map(q => `${q[1]}(${wide(q[2])})`).join(', '); $('why').textContent = left ? `${n}, 맞대결이 중간에 끝났습니다.` : `${n}, ${a}대 ${b}.`; } const X = w.rush?.n || {}, m = w.me, row = (k, v) => `<span>${k} <b>${v}</b></span>`;
+  $('tally').innerHTML = row('마지막 판', `${w.t / 60 | 0}:${String(Math.round(w.t) % 60).padStart(2, '0')}`) + row('피한 사격', `${X.slip || 0}/${X.atk || 0}번`) + row('명중', m.fired ? `${m.hits}/${m.fired}발` : '사격 없음'); $('extras').hidden = true; $('next').hidden = true; $('replay').hidden = true; $('again').textContent = '다시 붙기'; $('again').disabled = false; label($('back'), '대기실로');
   $('end').classList.remove('fresh'); $('end').classList.toggle('lost', !win && a !== b); $('end').hidden = false; $('pad').hidden = $('hold').hidden = $('eye').hidden = true; drawTrack(); mixSound(); if (!touch) $('again').focus({ preventScroll: true }); if (left && M.S.length === 2) $('again').disabled = S.T.roster().length < 2; show();
 }
 /* 「다시 붙기」。相手も押せば、次の試合が始まる */
 function again() { const T = S.T; if (!T) return; const on = !T.isReady({ r: T.ready }, T.options()); T.setReady(on); }
-function quit() { const T = S.T; if (!T) return; T.giveUp(); S.end = S.picked = null; S.spec = 0; openSheet(false); S.away = false; $('again').textContent = '한 판 더'; $('again').disabled = false; $('back').textContent = '기체 바꾸기'; $('pad').hidden = true; if (S.bot) stopSpar(); staged = ''; setTimeout(show, 0); }
+function quit() { const T = S.T; if (!T) return; T.giveUp(); S.end = S.picked = null; S.spec = 0; openSheet(false); S.away = false; $('again').textContent = '한 판 더'; $('again').disabled = false; label($('back'), '기체 바꾸기'); $('pad').hidden = true; if (S.bot) stopSpar(); staged = ''; setTimeout(show, 0); }
 
 /* ---------- 出来事 ---------- */
 function event(e) {
@@ -109,7 +109,7 @@ const palName = () => fight?.net?.mate?.nick || '';
 /* 試合の始まり。幕を下ろして、最初の時代の形を読む */
 async function pave(M, R) {
   const q = M.S[1 - S.T.seat()], E = eraOf(R); Object.assign(S, { end: null, away: false, picked: null, spec: 0, note: '' }); Object.assign(RU, { R, pick: null, big: null, pops: [], shown: 0, busy: true, wait: 0 }); $('cards').hidden = true;
-  curtain(true, { ...E, season: seasonOf(R) }, `${nj(q[1], '과', '와')} 함께 ${wa(AIRCRAFT[R.foe].name)}에 맞섭니다`); wake(); stingReady(); await Promise.all([boardEra(R), needKit(q[2]), nap(1300)]); await readyPaints([[q[2], q[4]]]);
+  curtain(true, { ...E, season: seasonOf(R) }, `${nj(q[1], '과', '와')} 함께 싸웁니다`, [E.me, R.foe]); wake(); stingReady(); await Promise.all([boardEra(R), needKit(q[2]), nap(1300)]); await readyPaints([[q[2], q[4]]]);
 }
 /* 次の組の世界を舞台に出す。置き場所はこの後で決まるので、知らせは placed で出す */
 function wave(w, M, fresh) { KC.stop(); S.picked = null; S.spec = 0; RU.pick = RU.ride = null; RU.busy = false; $('cards').hidden = true; document.body.classList.remove('picking', 'riding'); if (fresh) { begin(w); $('meet').hidden = true; } else joinWave(w); if (touch) $('pad').hidden = false; }
@@ -121,7 +121,7 @@ function placed(w, fresh) {
 async function picked(R, change) {
   const T = S.T, w = fight, P = S.picked = { change, at: WIRE.now(), seat: 0, sent: 0 }, ok = () => S.picked === P && fight === w && mode === 'fight'; RU.busy = true; cv.focus({ preventScroll: true });
   try {
-    if (change) { R.ride = await askRide(R); if (!ok()) return; P.seat = 1; DUO.seedFor(R, T.M); const E = eraOf(R); curtain(true, { ...E, season: seasonOf(R) }, `${wa(AIRCRAFT[E.me].name)}로 바꿔 탑니다. 상대는 ${wa(AIRCRAFT[R.foe].name)}입니다`); radioVoice('ctl', ERAS[R.era]?.or.length ? 'ride' : 'change'); await nap(420); await Promise.all([boardEra(R), nap(1300)]); }
+    if (change) { R.ride = await askRide(R); if (!ok()) return; P.seat = 1; DUO.seedFor(R, T.M); const E = eraOf(R); curtain(true, { ...E, season: seasonOf(R) }, `${wa(AIRCRAFT[E.me].name)}로 바꿔 탑니다. 고른 강화는 그대로 이어집니다`, [E.me, R.foe]); radioVoice('ctl', ERAS[R.era]?.or.length ? 'ride' : 'change'); await nap(420); await Promise.all([boardEra(R), nap(1300)]); }
     else { DUO.seedFor(R, T.M); await Promise.all([needKit(R.foe), R.foe2 && needKit(R.foe2)]); if (!ok()) return; prefs.foe = R.foe; await board('foe', R.foe); }
     if (!ok()) return; P.sent = WIRE.now(); T.turn = change; T.next(eraOf(R).me);
   } catch (e) { console.error(e); if (!ok()) return; toMenu(); say('기체를 불러오지 못했습니다', PINK, 3); curtain(false); }
@@ -152,9 +152,9 @@ function drawDuo(w) {
 function overDuo(M) { S.end = M; if (mode === 'menu') { curtain(false); staged = ''; RU.busy = false; RU.R = null; } else if (mode === 'fight' && fight?.net?.duo && !fight.over && M.L?.[2] === 'down') fight.over = { win: false, lose: true, both: false, t: fight.t, pts: 0, left: 1 }; show(); }
 function finishDuo() {
   const w = fight, R = w.run, N = w.net, m = N.mate, his = m.tally || [0, 0], sum = Math.round(R.score + his[0]), was = own.best, fresh = sum > was, E = eraOf(R), done = R.no - R.from * 4; R.time += w.t; mode = 'end'; document.body.classList.remove('cine', 'picking'); $('cards').hidden = true; openSheet(false); S.away = false; openMoves(false); hint.id = ''; showHint(); if (fresh) { own.best = sum; keep(); } RUNLOG.kills += R.kills; BOOK.run(R); for (const a of R.aces) if (!RUNLOG.aces.includes(a)) RUNLOG.aces.push(a); saveRun();
-  stampGrade(w.rush?.grade); $('verdict').textContent = `둘이 합쳐 ${num(sum)}점`; $('why').textContent = `${R.era >= ERAS.length ? `기록 도전 ${(R.era - ERAS.length) * 4 + R.wave + 1}번째` : `${E.year}년 ${['첫 번째', '두 번째', '세 번째', '에이스와의'][R.wave]}`} 교전에서 둘 다 격추됐습니다. ${fresh ? was ? `둘이 세운 최고 기록을 ${num(sum - was)}점 넘었습니다.` : '둘이 세운 첫 기록입니다.' : `둘이 세운 최고 기록은 ${num(was)}점입니다.`}`;
+  stampGrade(w.rush?.grade); runCard(R, sum, fresh, fresh ? was ? `둘이 합친 점수. 새 기록입니다, ${num(sum - was)}점 올랐습니다` : '둘이 합친 점수. 첫 기록입니다' : `둘이 합친 점수. 최고 기록 ${num(was)}점`); $('why').textContent = `${R.era >= ERAS.length ? `기록 도전 ${(R.era - ERAS.length) * 4 + R.wave + 1}번째` : `${E.year}년 ${['첫 번째', '두 번째', '세 번째', '에이스와의'][R.wave]}`} 교전에서 둘 다 격추됐습니다.`;
   const row = (a, b) => `<span>${a} <b>${b}</b></span>`, line_ = (n, s, k) => row(n, `${num(s)}점, ${k}대 격추`); $('tally').innerHTML = row('통과한 교전', `${done}번`) + line_(N.M.S[N.mine]?.[1] || own.name, R.score, R.kills) + line_(m.nick, his[0], his[1]) + row('시간', lasted(R.time)); const have = {}; for (const id of R.order) if (id !== 'fix' && id !== 'mate') have[id] = (have[id] || 0) + 1; $('extras').innerHTML = Object.entries(have).map(([id, n]) => `<li class="card">${picture(id)}${CARD_TEXT[id][0]}${n > 1 ? ` ${n}장` : ''}</li>`).join(''); $('extras').hidden = !R.order.length;
-  $('next').hidden = $('replay').hidden = true; $('again').textContent = '다시 출격'; $('back').textContent = '대기실로'; $('end').classList.toggle('fresh', fresh); $('end').classList.remove('lost'); $('end').hidden = false; $('pad').hidden = $('hold').hidden = $('eye').hidden = true; drawTrack(); mixSound(); radioVoice('ctl', fresh && was ? 'record' : 'home'); if (!touch) $('again').focus({ preventScroll: true }); show(); if (N.lone) $('again').disabled = true;
+  $('next').hidden = $('replay').hidden = true; $('again').textContent = '다시 출격'; label($('back'), '대기실로'); $('end').classList.toggle('fresh', fresh); $('end').classList.remove('lost'); $('end').hidden = false; $('pad').hidden = $('hold').hidden = $('eye').hidden = true; drawTrack(); mixSound(); radioVoice('ctl', fresh && was ? 'record' : 'home'); if (!touch) $('again').focus({ preventScroll: true }); show(); if (N.lone) $('again').disabled = true;
 }
 
 /* ---------- 待合室 ---------- */
@@ -183,12 +183,14 @@ function show() {
   for (const b of $('mtEra').children) b.setAttribute('aria-pressed', +b.dataset.v === o[0]); for (const b of $('mtArms').children) { b.setAttribute('aria-pressed', +b.dataset.v === (E.arms ? o[1] : 0)); b.disabled = !E.arms; } const me = T ? T.who.plane : planeOf(o[0]); for (const b of $('mtBay').querySelectorAll('button')) { b.hidden = !bay.includes(b.dataset.id); b.setAttribute('aria-pressed', b.dataset.id === me); }
   { const versus = duo ? ERAS[o[0]].foe : foe ? foe.a[2] : ''; { const box = $('mtSpec'), narrow = PAGE.is('(max-width:860px) and (orientation:portrait)'); if ((box.parentElement === $('mtView')) === narrow) narrow ? $('mtBay').after(box) : $('mtView').append(box); SPEC.card(box, me, versus, { arms: duo ? ERAS[o[0]].arms : !!(E.arms && o[1]), say: versus ? undefined : '상대가 들어오면 어디서 이기고 지는지 여기에 나옵니다.' }); } if (S.seen !== me) { S.seen = me; BOOK.show(); centre($('mtBay').lastElementChild); } }
   if (on && !foe && T.odd()) $('mtSay').textContent = '상대가 다른 버전을 열었습니다. 둘 다 새로고침해 주세요.';
-  const r = on && T.isReady({ r: T.ready }, o); $('mtGo').disabled = !on || busy; $('mtGo').textContent = !on ? S.state === 'off' ? '연결 안 됨' : '연결하는 중' : r ? '준비 취소' : '준비'; $('mtGo').classList.toggle('sub', !!r); $('mtSpar').hidden = !!foe; $('mtSpar').textContent = duo ? '연습 요기와 출격' : '연습 상대와 붙기'; $('mtFoot').classList.toggle('alone', !foe); dress_(foe?.a[2]);
+  const r = on && T.isReady({ r: T.ready }, o); $('mtGo').disabled = !on || busy; $('mtGo').textContent = !on ? S.state === 'off' ? '연결 안 됨' : '연결하는 중' : r ? '준비 취소' : '준비'; $('mtGo').classList.toggle('sub', !!r); $('mtSpar').hidden = !!foe; $('mtSpar').textContent = duo ? '연습 요기와 출격' : '연습 상대와 붙기'; $('mtGo').classList.toggle('wait', !on && S.state !== 'off'); $('mtFoot').classList.toggle('alone', !foe); askFace(); dress_(foe?.a[2]);
 }
+/* 링크 보내기の釦。部屋の番号が決まるまでは、待っていることを見せる */
+function askFace() { if (!P2P.on) return; const b = $('mtAsk'), off = S.state === 'off', ok = !!P2P.code && !off; b.disabled = !ok; b.classList.toggle('wait', !ok && !off); if (!S.said) b.textContent = ok ? '링크 보내기' : off ? '연결 안 됨' : '연결하는 중'; }
 /* 링크 보내기 */
 if (P2P.on) {
-  P2P.tell = () => { if (S.state !== 'off') show(); }; $('mtAsk').textContent = '링크 보내기'; $('mtFoot').classList.add('ask'); $('mtAsk').hidden = false; let back = 0;
-  $('mtAsk').onclick = async () => { if (!P2P.code) return; const url = P2P.link(), b = $('mtAsk'), said = s => { clearTimeout(back); b.textContent = s; back = setTimeout(() => { b.textContent = '링크 보내기'; }, 2600); }; if (touch && navigator.share) { try { await navigator.share({ title: 'CHECK SIX', text: isDuo() ? '함께 출격할 사람' : '맞대결할 사람', url }); return; } catch (e) { if (e.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(url); said('복사했습니다'); } catch { prompt('이 주소를 보내세요', url); } };
+  P2P.tell = () => { if (S.state !== 'off') show(); }; $('mtFoot').classList.add('ask'); $('mtAsk').hidden = false; let back = 0;
+  $('mtAsk').onclick = async () => { if (!P2P.code) return; const url = P2P.link(), b = $('mtAsk'), said = s => { clearTimeout(back); S.said = 1; b.textContent = s; back = setTimeout(() => { S.said = 0; askFace(); }, 2600); }; if (touch && navigator.share) { try { await navigator.share({ title: 'CHECK SIX', text: isDuo() ? '함께 출격할 사람' : '맞대결할 사람', url }); return; } catch (e) { if (e.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(url); said('복사했습니다'); } catch { prompt('이 주소를 보내세요', url); } };
   if (P2P.invited) { const t = setInterval(() => { if (!document.body.classList.contains('ready') || mode !== 'menu') return; clearInterval(t); if (page === 'cover') open_(); }, 150); }      // 링크로 온 사람은 바로 대기실로
 }
 

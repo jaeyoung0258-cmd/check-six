@@ -37,7 +37,7 @@ const back = () => swipe(() => goPage(from));
 function onPage(p) {
   const on = p === 'paint'; if (on !== night && (night || prefs.hour === 'night')) { night = on; prefs.hour = on ? 'late' : 'night'; setHour(prefs.hour); }      // 夜の色では塗装が見分けられないので、この画面の間だけ昼にする
   $('paints').hidden = !on; if (!on) { if (job) job = null; if (look !== prefs.paint) { look = prefs.paint; dressAll(); } return; }
-  $('ptHome').textContent = from === 'free' ? '자유 대전으로' : '처음으로'; build_(); show(); job = snapAll(); if (!touch) $('ptList').querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
+  build_(); show(); job = snapAll(); if (!touch) $('ptList').querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
 }
 function pick(id) {
   look = id; if (hasPaint(id)) { if (prefs.paint !== id) { prefs.paint = id; savePrefs(); shot(700, .10, .5); shot(1400, .16, .4); } } else shot(300, .08, .3, 'lowpass'); if (craft.me) repaint(craft.me, paintNo(id)).then(() => { dirty = true; }); if (!DYED.seen[id] && DYED.got[id]) { DYED.seen[id] = 1; saveDyes(); } show(); dyeFoot(); dirty = true;

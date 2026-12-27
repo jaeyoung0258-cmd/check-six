@@ -17,16 +17,32 @@ const U = {
   dist: d => prefs.unit === 'kt' ? (d < 1852 ? `${Math.round(d * 3.28084 / 50) * 50}ft` : `${(d / 1852).toFixed(1)}nm`) : d < 1000 ? `${Math.round(d / 10) * 10}m` : `${(d / 1000).toFixed(1)}km`
 };
 
-/* 計器の字。書体を指定しなければ HUD。縁取りは、明るい雲の上でも読める分だけ薄く敷く。o.b 太字 */
+/* 字の下に敷く、ぼけた影。縁取りだと字が太って見えるので、外へ行くほど薄くなる影を字ごとに1度だけ描いておき、毎コマはそれを貼る
+   FALL: 字の縁からの距離(字の大きさに対する割合)と、そこでの濃さ */
+const HALO = (() => {
+  const Z = 32, P = 15, TALL = 68, S = 1024, FALL = [[.40, .02], [.34, .05], [.28, .11], [.22, .19], [.17, .28], [.12, .38], [.08, .47], [.045, .56]], M = new Map(); let c = null, x = null, px = 0, py = 0;
+  const wipe = () => { M.clear(); px = py = 0; x?.clearRect(0, 0, S, S); };
+  function cell(L, face, ch) {
+    if (!c) { c = document.createElement('canvas'); c.width = c.height = S; x = c.getContext('2d'); x.textBaseline = 'middle'; x.lineJoin = 'round'; } x.font = face; const a = x.measureText(ch).width, w = Math.ceil(a) + P * 2; if (px + w > S) { px = 0; py += TALL; } if (py + TALL > S) { wipe(); return null; }
+    let was = 0; for (const [r, t] of FALL) { x.lineWidth = r * 2 * Z; x.strokeStyle = `rgba(4,14,32,${1 - (1 - t) / (1 - was)})`; x.strokeText(ch, px + P, py + TALL / 2 + 1); was = t; } const q = { x: px, y: py, w, a }; px += w; L.set(ch, q); return q;
+  }
+  /* face: 32px の書体の指定  al: 揃え  k: 32px に対する大きさ */
+  function lay(face, s, X, Y, k, al) {
+    let L = M.get(face); if (!L) M.set(face, L = new Map()); let w = 0; const Q = []; for (const ch of s) { const q = L.get(ch) || cell(L, face, ch); if (!q) return; Q.push(q); w += q.a; } let at = al === 'left' ? X : al === 'right' ? X - w * k : X - w * k / 2;
+    for (let i = 0; i < Q.length; i++) { const q = Q[i]; if (q.a > 0 && s[i] !== ' ') g.drawImage(c, q.x, q.y, q.w, TALL, at - P * k, Y - TALL / 2 * k, q.w * k, TALL * k); at += q.a * k; }
+  }
+  document.fonts?.addEventListener?.('loadingdone', wipe); return { lay, wipe, Z };
+})();
+/* 計器の字。書体を指定しなければ HUD。o.b 太字  o.h 0 なら影を敷かない */
 function text(s, x, y, size, o = {}) {
-  const hud = !o.f || o.f === NUM; if (hud) size *= .8; g.font = hud ? `${o.b || size > 15 ? 700 : 400} ${size}px ${HUD}` : `${Math.min(o.w || 600, 700)} ${size}px ${o.f}`; g.textAlign = o.a || 'center'; g.textBaseline = 'middle';
-  if (o.h !== 0) { g.lineWidth = Math.max(2.4, size * .18); g.lineJoin = 'round'; g.strokeStyle = DIM; g.strokeText(s, x, y); } g.fillStyle = o.c || INK; g.fillText(s, x, y);
+  s = String(s); const hud = !o.f || o.f === NUM; if (hud) size *= .8; const w = hud ? o.b || size > 15 ? 700 : 400 : Math.min(o.w || 600, 700), f = hud ? HUD : o.f, a = o.a || 'center'; if (o.h !== 0) HALO.lay(`${w} 32px ${f}`, s, x, y, size / 32, a);
+  g.font = `${w} ${size}px ${f}`; g.textAlign = a; g.textBaseline = 'middle'; g.fillStyle = o.c || INK; g.fillText(s, x, y);
 }
 const HUD_ = undefined, LEAN = 0, BLU = '#0c2f6e', REDD = '#e4263a', SHADE = 'rgba(5,16,42,.62)';      // 板も字もまっすぐ。紺は味方、赤は敵
 /* 見出し。大きさは、字を太らせずに間を空けて見せる。o.c 色  o.a 揃え  o.w 収める幅  o.f 書体。使った大きさを返す。d に赤を渡した言葉は、敵の側の知らせ */
 function big(s, x, y, size, o = {}) {
   size *= .62; const f = o.f || (/^[\x20-\x7e]+$/.test(s) ? HUD : KR); g.font = `700 ${size}px ${f}`; if (o.w) { const w = g.measureText(s).width; if (w > o.w) g.font = `700 ${size *= o.w / w}px ${f}`; } g.textAlign = o.a || 'center'; g.textBaseline = 'middle';
-  g.lineJoin = 'round'; for (const [w, a] of [[.34, .07], [.16, .16]]) { g.lineWidth = Math.max(2.4, size * w); g.strokeStyle = `rgba(4,14,38,${a})`; g.strokeText(s, x, y); }
+  HALO.lay(`700 32px ${f}`, s, x, y, size / 32, o.a || 'center');
   g.fillStyle = o.d === REDD && (o.c || '#fff') === '#fff' ? '#ff6a72' : (o.c || '#fff') === '#fff' ? INK : o.c; g.fillText(s, x, y); return size;
 }
 /* 斜めの板に載せた短い知らせ。o.bg 板の色  o.c 字の色  o.big 見出しの書体 */
@@ -45,6 +61,11 @@ function lines2(s, x, y, size, o) {
 const clockOf = (me, dir) => { const f = horiz(me.f), r = cross(f, UP), h = Math.round(Math.atan2(dot(dir, r), dot(dir, f)) / (PI / 6)); return (h + 12) % 12 || 12; };
 const line = (a, b, c, d, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); };
 const arcAt = (x, y, r, a, b, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(x, y, r, a, b); g.stroke(); };
+/* キーの案内。[キー, 言葉] を、キーの形の枠と字で横に並べる。入りきらない時は2段に折る */
+function keyRow(L, y, z = 14) {
+  const cap = k => { g.font = `400 ${z * .88}px ${HUD}`; if (/[가-힣]/.test(k)) g.font = `600 ${z * .9}px ${KR}`; return Math.max(z * 1.55, g.measureText(k).width + z * .8); }, Q = L.map(([k, s]) => { const a = cap(k); g.font = `600 ${z}px ${KR}`; return [k, s, a, s ? g.measureText(s).width + 6 : 0]; }), gap = z * 1.15, wide = R => R.reduce((n, q) => n + q[2] + q[3] + (q[1] ? gap : 4), -gap), rows = wide(Q) < W - 60 ? [Q] : [Q.slice(0, Math.ceil(Q.length / 2)), Q.slice(Math.ceil(Q.length / 2))];
+  rows.forEach((R, i) => { let x = W / 2 - wide(R) / 2; const yy = y - (rows.length - 1 - i) * z * 2; for (const [k, s, a, b] of R) { g.beginPath(); g.roundRect ? g.roundRect(x, yy - z * .78, a, z * 1.56, 3) : g.rect(x, yy - z * .78, a, z * 1.56); g.fillStyle = 'rgba(6,16,34,.58)'; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(242,255,244,.55)'; g.stroke(); const kr = /[가-힣]/.test(k); text(k, x + a / 2, yy + .5, kr ? z * .9 : z * 1.1, { f: kr ? KR : undefined, h: 0 }); if (s) text(s, x + a + 6, yy, z, { a: 'left', f: KR }); x += a + b + (s ? gap : 4); } });
+}
 let hitMark = 0, note = null, sayBox = null, foeTagBox = null, shootY = null;      // sayBox: 上の知らせが出ている所。相手の札が避ける
 
 const gaugeR = () => clamp(Math.min(W * .235, H * .345), 88, 290);
@@ -92,7 +113,7 @@ function drawThreat(me, foe) {
   if (!e.alive || fight.rush?.hunter?.o === e) continue; const th = aimAt(e, me, 0); if (th.r > 1600 || th.off > .42) continue;      // 後ろに付いた相手は rush.js の tailed が示す
 
   const s = spot(e.pos), hot = clamp(1.25 - th.r / 1600, .25, 1), wide = lerp(.10, .30, hot), a = s.on ? Math.atan2(s.y - CY, s.x - CX) : Math.atan2(-s.vy, s.vx);
-  if (!s.on || Math.hypot(s.x - CX, s.y - CY) > R * .75) { g.lineCap = 'round'; arcAt(CX, CY, Math.min(R - 15, CY - 113), a - wide, a + wide, 2 + hot * 2.5, `rgba(255,74,82,${.45 + hot * .55})`); g.lineCap = 'butt'; } }      // 正面に見えている時は出さない
+  if (e !== foe && (!s.on || Math.hypot(s.x - CX, s.y - CY) > R * .75)) { g.lineCap = 'round'; arcAt(CX, CY, Math.min(R - 15, CY - 113), a - wide, a + wide, 2 + hot * 2.5, `rgba(255,74,82,${.45 + hot * .55})`); g.lineCap = 'butt'; } }      // 正面に見えている時は出さない
 }
 /* 傷んだ所を上から見た形で示す */
 const hurtSpot = () => slimW() ? [96, CY + tapeH() + 27] : flat_() ? W < 620 ? [SL + 34, H - 50] : [SL + (fight.run ? 168 : Math.max(168, 67 + fight.all.length * 19)), fight.net?.duo ? 68 : 33] : H < 480 ? [34, H * .60] : [58, H - 92];
@@ -110,11 +131,11 @@ function drawSight(me, foe) {                 // 機首の十字と照準。照�
   if (c.on) for (const [w, k] of [[3.2, shade], [1.3, near && !green ? 'rgba(242,255,244,.75)' : ink]]) { line(c.x - q - 5, c.y, c.x - 4, c.y, w, k); line(c.x + 4, c.y, c.x + q + 5, c.y, w, k); line(c.x, c.y + 4, c.x, c.y + q + 3, w, k); }
   if (!near) return;
   const reach = me.p.sight.v * 1.05, p = spot(add(vis(foe).pos, mul(sub(me.nose, s.a), s.r))), ok = s.err < me.p.sight.gate / s.r + .002 && s.r < reach; if (!p.on) return;
-  const R = clamp(wingOf(foe) * .55 * focal() / p.z, 15, 76), old = S === 'k14' || S === 'own' || S === 'asp3' || S === 'asp', col = ok ? RED : ink;
+  const R = clamp(wingOf(foe) * .55 * focal() / p.z, 15, 76), old = S === 'k14' || S === 'own' || S === 'asp3' || S === 'asp', col = ok ? GOLD : ink;
   if (old) for (const [w, k] of [[4, shade], [2, col]]) { g.fillStyle = k; for (let i = 0; i < 6; i++) { const a = i * PI / 3 + PI / 6, x = p.x + Math.cos(a) * (R + 4), y = p.y + Math.sin(a) * (R + 4); g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(-w * 1.5, 0); g.lineTo(0, -w * .8); g.lineTo(w * 1.5, 0); g.lineTo(0, w * .8); g.fill(); g.restore(); } }      // ジャイロ照準器の菱形の輪。相手の翼幅に合わせて開閉する
   else { arcAt(p.x, p.y, R + 4, 0, 6.3, 3.4, shade); arcAt(p.x, p.y, R + 4, 0, 6.3, 1.4, col); }
   const f = clamp(1 - (s.r - 150) / (reach - 150), 0, 1); if (f > 0) { arcAt(p.x, p.y, R + 9, -PI / 2, -PI / 2 + f * 2 * PI, 4.4, shade); arcAt(p.x, p.y, R + 9, -PI / 2, -PI / 2 + f * 2 * PI, 2.4, col); }    // 近いほど長くなる距離の弧
-  g.fillStyle = shade; g.beginPath(); g.arc(p.x, p.y, 3.4, 0, 6.3); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(p.x, p.y, 1.8, 0, 6.3); g.fill(); if (ok) { GRIP.cueShoot(); const y0 = p.y - R - 23, y = foeTagBox && p.x + 34 > foeTagBox[0] && p.x - 34 < foeTagBox[2] && y0 + 9 > foeTagBox[1] && y0 - 9 < foeTagBox[3] ? p.y + Math.max(R + 23, me.msl?.on ? clamp(wingOf(foe) * .8 * focal() / p.z, 24, 120) * 1.12 + 14 : 0) : y0; shootY = y; if ((calm.matches || Math.sin(clock * 34) > -.5) && !underTitle(p.x, y)) text('SHOOT', p.x, y, slimW() ? 18 : 21, { b: 1, c: RED }); }      // 札が上にある時は、輪の下に出す
+  g.fillStyle = shade; g.beginPath(); g.arc(p.x, p.y, 3.4, 0, 6.3); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(p.x, p.y, 1.8, 0, 6.3); g.fill(); if (ok) { GRIP.cueShoot(); const y0 = p.y - R - 23, y = foeTagBox && p.x + 34 > foeTagBox[0] && p.x - 34 < foeTagBox[2] && y0 + 9 > foeTagBox[1] && y0 - 9 < foeTagBox[3] ? p.y + Math.max(R + 23, me.msl?.on ? clamp(wingOf(foe) * .8 * focal() / p.z, 24, 120) * 1.12 + 14 : 0) : y0; shootY = y; if ((calm.matches || Math.sin(clock * 34) > -.5) && !underTitle(p.x, y)) text('SHOOT', p.x, y, slimW() ? 18 : 21, { b: 1, c: GOLD }); }      // 札が上にある時は、輪の下に出す
   if (HITFX.S.kind < 2) HITFX.mark(p.x, p.y);
 }
 
@@ -155,7 +176,7 @@ function drawFoeTag(me, foe) {
   }
   // 画面の外:端に矢印。何時方向かも出す
   const E = edgeOf(p, slimW() ? 24 : 46, slimW() ? 126 : 100, soleY()), a = E.a, [px, py] = keepOff(E.x, E.y, 18, 18), row = soleY() > bottom && Math.sin(a) > .5;      // row: 横にした電話で真後ろの相手。自分の機体に重ならないよう、矢印は下の端に、字はその横に置く
-  const th = tight() && fight.hot ? aimAt(foe, me, 0) : null, hot = th && th.r < 1600 && th.off < .42 ? 1 + .30 * clamp(1.25 - th.r / 1600, .25, 1) : 1;
+  const th = fight.hot ? aimAt(foe, me, 0) : null, hot = th && th.r < 1600 && th.off < .42 ? 1 + .30 * clamp(1.25 - th.r / 1600, .25, 1) : 1;
   g.save(); g.translate(px, py); g.rotate(a); g.scale(hot, hot); g.lineJoin = 'miter'; for (const [w, c] of [[5, DIM], [2.4, hot > 1 ? '#fff' : RED]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-7, -13); g.lineTo(9, 0); g.lineTo(-7, 13); g.stroke(); } if (hot > 1) { g.fillStyle = RED; g.beginPath(); g.moveTo(-8, -10); g.lineTo(5, 0); g.lineTo(-8, 10); g.closePath(); g.fill(); } g.restore();
   if (fight.rush?.hunter?.o === foe) return;                 // 後ろに付いた相手の距離は、機体の下の知らせ(rush.js の tailed)が出す
   const z = slimW() ? 13 : 15, s = `${no}${clockOf(me, mul(sub(foe.pos, me.pos), 1 / d))}시  ${U.dist(d)}`; g.font = `600 ${z}px ${KR}`; const hw = Math.max(52, g.measureText(s).width / 2 + 5), ca = Math.cos(a), sa = Math.sin(a), k = Math.min((hw + 17) / Math.max(.001, Math.abs(ca)), 37 / Math.max(.001, Math.abs(sa))), away = ca < 0 ? px - 2 * hw - 30 < 0 ? 1 : -1 : px + 2 * hw + 30 > W ? -1 : 1, x0 = clamp(row ? px + away * (hw + 20) : px - ca * k, hw + 10, W - hw - 10); tagBox.push([px - 15, py - 15, px + 15, py + 15]);
@@ -205,8 +226,6 @@ function drawHud() {
     lines2(out[0], cx, line_y, z, { c: out[1] }); sayBox = [cx - half, line_y - z, cx + half, line_y + z * (two ? 2.8 : 1)]; } else sayBox = null;      // 大きな字が出ている間は、急ぎの知らせだけを出す
   if (D?.wait) drillLines();
   drawMoves(me);
-  if (fight.t < 8 && !fight.run?.no && !touch && H > 420 && !(hint.id && hint.since > .2 && !me.move && !D?.wait)) {            // 始めの数秒だけ、キーの案内を出す
-    const a = prefs.ctl === 'auto' && !inside() ? '방향키 기수' : `←→ 롤   ${(prefs.ctl === 'direct') !== prefs.flip ? '↓' : '↑'} 당기기`, L = shadowOn() ? [a, '손을 떼면 옆자리를 지킵니다'] : [a, 'Space 사격', ...(fight.drill ? [] : ['Shift 따라가기']), ...(me.ord ? [`F ${me.ord.L[0].K.word}`] : []), ...(me.msl ? ['F 미사일', 'G 플레어'] : []), band === 'pair' ? `1~${PAIRS.length} 편대 기동` : '1~0 전투기동'], M = shadowOn() ? ['X 감속', `C ${foe.p.name} 보기`, 'V 시점'] : ['X 감속', 'Z 속도 지키며 선회', 'C 적 보기', ...(many() ? ['T 표적 바꾸기'] : []), 'V 시점'], y = H - (prefs.tips || D ? 56 : 26);
-    if (W >= 1100) text([...L, ...M].join('   '), W / 2, y, 15, { f: KR, w: 600 }); else { text(L.join('   '), W / 2, y - 22, 14, { f: KR, w: 600 }); text(M.join('   '), W / 2, y, 14, { f: KR, w: 600 }); }
-  }
+  if (keysOn()) keyRow(shadowOn() ? [['방향키', '조종'], ['X', '감속'], ['C', `${foe.p.name} 보기`], ['V', '시점']] : [...(prefs.ctl === 'auto' && !inside() ? [['방향키', '조종']] : [['←', ''], ['→', '기울이기'], [(prefs.ctl === 'direct') !== prefs.flip ? '↓' : '↑', '당기기']]), ['Space', '사격'], ...(me.ord ? [['F', me.ord.L[0].K.word]] : me.msl ? [['F', '미사일']] : []), ...(me.flares ? [['G', '플레어']] : []), ...(fight.drill ? [] : [['Shift', '따라가기']]), ['1~' + (band === 'pair' ? PAIRS.length : 0), '기동'], ['C', '적 보기'], ...(many() ? [['T', '표적 바꾸기']] : []), ['Esc', '조작법']], keysY());
+  if (stick.id === 'mouse') { arcAt(stick.x0, stick.y0, 58, 0, 6.3, 3.4, 'rgba(4,14,32,.28)'); arcAt(stick.x0, stick.y0, 58, 0, 6.3, 1.4, 'rgba(242,255,244,.55)'); g.beginPath(); g.arc(stick.x0 + stick.dx, stick.y0 + stick.dy, 15, 0, 7); g.fillStyle = 'rgba(242,255,244,.24)'; g.fill(); g.lineWidth = 1.4; g.strokeStyle = INK; g.stroke(); }
 }

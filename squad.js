@@ -38,7 +38,6 @@ function orderTeam(k) {
   voiceOrder(k);
   tellFeed(`나: ${ORDER[k].say}`, INK, 2.6); tellFeed(`${mates()[0].no}번기: ${ORDER[k].back}`, SKY, 3.4); shot(1800, .05, .4); showOrder();
 }
-const cycleOrder = () => { const L = Object.keys(ORDER); orderTeam(L[(L.indexOf(fight?.order) + 1) % L.length]); };
 /* 助けを呼んでいて、まだ追われている僚機 */
 const caller = () => { const o = cry && fight.now - cry.t < 8 ? cry.o : null; return o && o.alive && o !== fight.me && fight.all.includes(o) && hunterOf(o)?.alive ? o : null; }, hunterOf = o => o.ward ? cry?.on : o.net ? o.hunted : o.chaser;
 function swapFoe() {                           // 僚機が助けを呼んだ直後なら、その後ろの相手を選ぶ
@@ -46,7 +45,7 @@ function swapFoe() {                           // 僚機が助けを呼んだ直
   if (e && e.alive && e !== fight.foe) voice('me', 'coming', { pri: 2, ttl: 1.2 });
   if (e && e.alive && e !== fight.foe) { setFoe(fight, e, 9); return tellFeed(`나: ${o.ward ? o.p.name : whoIs(fight, o)}, 지금 간다`, INK, 2.8); }
   if (!nextFoe(fight)) say('남은 적이 하나뿐입니다', INK, 1.4); }
-function showOrder() { const m = mates().length > 0 && !fight.drill && !shadowOn(); $('order').hidden = !m; $('swap').hidden = !many() || targets().filter(o => o.alive).length < 2; if (m) $('order').innerHTML = `<small>${wing()}</small>${{ free: '자유', cover: '엄호', mine: '공격' }[fight.order]}`; }
+function showOrder() { const m = mates().length > 0 && !fight.drill && !shadowOn(); $('order').hidden = !m; $('swap').hidden = !many() || targets().filter(o => o.alive).length < 2; if (m) { $('orderN').textContent = TELL[fight.order][0]; $('order').setAttribute('aria-label', `요기에게 명령, 지금 ${TELL[fight.order][0]}`); } else openOrders(false); }
 
 /* ---------- 印 ---------- */
 const corners = (x, y, z, q, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { g.moveTo(x + a * z, y + b * (z - q)); g.lineTo(x + a * z, y + b * z); g.lineTo(x + a * (z - q), y + b * z); } g.stroke(); };
@@ -79,9 +78,10 @@ function drawMate(me, foe) {
   let { a, x, y } = edgeOf(p, slimW() ? 20 : 36, 100, bottom); [x, y] = keepOff(...besideFoe(x, y, foe, bottom), 13, 13); g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = SKY; g.strokeStyle = 'rgba(4,16,52,.6)'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(13, 0); g.lineTo(-7, -10); g.lineTo(-2, 0); g.lineTo(-7, 10); g.closePath(); g.stroke(); g.fill(); g.restore();
   const X = clamp(x - Math.cos(a) * 50, 50, W - 50), [tx, ty] = keepOff(X, offGauge(X, clamp(y - Math.sin(a) * 32, 104, bottom)), 26, 17, true); text(o.net ? o.nick : '요기', tx, ty - 8, 14, { f: KR, c: SKY }); text(U.dist(len(sub(o.pos, me.pos))), tx, ty + 8, 13, { c: SKY });
 }
-/* 画面の外で助けを呼んでいる僚機 */
+/* 画面の外で助けを呼んでいる僚機。その間は표적の釦が灯り、押すと追っている敵が表的になる */
+let crying = false;
 function drawCry(me, foe) {
-  const o = caller(); $('swap').classList.toggle('call', !!o); if (!o) return; const off = q => !(q.on && q.x > 12 && q.x < W - 12 && q.y > 50 && q.y < bottom), bottom = H - (touch && H > W ? 230 : 60), p = spot(vis(o).pos); if (!off(p)) return;
+  const o = caller(); if (crying !== !!o) { crying = !!o; $('swap').classList.toggle('now', crying); label($('swap'), crying ? '구하기' : '표적'); } if (!o) return; const off = q => !(q.on && q.x > 12 && q.x < W - 12 && q.y > 50 && q.y < bottom), bottom = H - (touch && H > W ? 230 : 60), p = spot(vis(o).pos); if (!off(p)) return;
   let { a, x, y } = edgeOf(p, slimW() ? 22 : 40, 100, bottom); [x, y] = keepOff(...besideFoe(x, y, foe, bottom), 16, 16);
   g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = GOLD; g.strokeStyle = 'rgba(4,16,52,.6)'; g.lineWidth = 4; g.beginPath(); g.moveTo(16, 0); g.lineTo(-8, -12); g.lineTo(-2, 0); g.lineTo(-8, 12); g.closePath(); g.stroke(); g.fill(); g.restore();
   const d = sub(o.pos, me.pos), r = len(d), X = clamp(x - Math.cos(a) * 58, 58, W - 58), [tx, ty] = keepOff(X, offGauge(X, clamp(y - Math.sin(a) * 38, 100, bottom)), 42, 19, true); text(o.ward ? o.p.name : o.net ? o.nick : `${o.no}번기`, tx, ty - 9, 15, { f: KR, c: GOLD }); text(`${clockOf(me, mul(d, 1 / (r || 1)))}시 ${U.dist(r)}`, tx, ty + 9, 13, { f: KR, w: 600, c: GOLD });
@@ -117,4 +117,4 @@ function teamTrack(x, w, h) {                  // 全機の飛んだ跡を上か
   x.lineJoin = x.lineCap = 'round'; F.all.forEach((o, i) => { const L = P[i]; if (!L.length) return; const me = F.turns.some(q => q.slot === o.slot), c = o.team ? RED : me ? '#fff' : SKY; x.strokeStyle = c; x.globalAlpha = me ? 1 : .75; x.lineWidth = me ? 1.9 : 1.2; x.beginPath(); const end = o.down ? Math.min(L.length, Math.ceil(o.down / TAPE)) : L.length; for (let j = 0; j < end; j += 4) j ? x.lineTo(X(L[j]), Z(L[j])) : x.moveTo(X(L[j]), Z(L[j])); x.stroke(); x.globalAlpha = 1; x.fillStyle = c; x.beginPath(); x.arc(X(L[0]), Z(L[0]), 2.4, 0, 7); x.fill(); if (!o.alive) { const b = L[Math.max(0, end - 1)]; x.lineWidth = 2; x.beginPath(); for (const q of [-1, 1]) { x.moveTo(X(b) - 4.5, Z(b) - 4.5 * q); x.lineTo(X(b) + 4.5, Z(b) + 4.5 * q); } x.stroke(); } });
   const km = s * 1000; x.strokeStyle = 'rgba(201,214,248,.9)'; x.fillStyle = 'rgba(201,214,248,.9)'; x.font = `600 11px ${KR}`; x.textAlign = 'left'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(8, h - 8); x.lineTo(8 + km, h - 8); x.stroke(); x.fillText('1km', 10, h - 13);
 }
-$('order').addEventListener('pointerdown', e => { e.preventDefault(); cycleOrder(); }); $('swap').addEventListener('pointerdown', e => { e.preventDefault(); swapFoe(); });
+$('swap').addEventListener('pointerdown', e => { e.preventDefault(); swapFoe(); });

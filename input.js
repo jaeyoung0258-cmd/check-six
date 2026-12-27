@@ -21,16 +21,17 @@ function keys() {                             // y は「機首上げ」が +
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; if (mode === 'clip') { if (e.code === 'Escape') CLIP.quit(); return; } if (e.code === 'Escape' && !$('clipBox').hidden) return CLIP.shut(); if (mode === 'review') return reviewKey(e); if (mode === 'drill') return drillKey(e); if (mode === 'demo') return demoKey(e); if (e.code === 'KeyM' && !e.repeat) return toggleSound();
   if (mode === 'fight') {
-    if (RU.pick && !paused && (cardKey(e) || !['KeyP', 'Escape', 'Enter', 'Space', 'Tab'].includes(e.code))) return; if (RU.pick && !paused && /Enter|Space|Tab/.test(e.code)) return;
-    if (KEYS[e.code]) { if (KEYS[e.code] === 'g' && !e.repeat) askFlare(); held.add(e.code); if (touch) { touch = false; $('pad').hidden = true; } e.preventDefault(); if (paused) pause(false); }
-    else if (e.repeat) return; else if (e.code === 'Escape' && fight.drill) { quitCase(); e.preventDefault(); } else if (e.code === 'KeyP' || e.code === 'Escape') { pause(fight.net ? !MEET.S.away : !paused); e.preventDefault(); } else if (e.code === 'KeyF' || e.code === 'KeyI') { if (paused) pause(false); askMissile(); } else if (/^(Digit|Numpad)[0-9]$/.test(e.code)) { const m = bandList()[(+e.code.slice(-1) + 9) % 10]; if (m) doMove(m.id); e.preventDefault(); } else if (e.code === 'Tab' && fight.team && !paused) { flipBand(); e.preventDefault(); } else if (e.code === 'KeyY') { if (duo) doMove(duo); } else if (e.code === 'KeyB' && fight.drill?.wait) redoDemo(); else if (e.code === 'KeyT') swapFoe(); else if (fight.team && ORDER_KEY[e.code]) orderTeam(ORDER_KEY[e.code]); else if (e.code === 'KeyV') toggleView(); else if (e.code === 'KeyH') setPref('hud', !prefs.hud);
+    if (UI.resting()) { if (!e.repeat && (e.code === 'Escape' || e.code === 'KeyP')) { if (!UI.shut()) pause(false); e.preventDefault(); } return; }      // 休んでいる間、矢印は釦を選ぶのに使う(ui.js)。飛ぶ鍵では再開しない
+    if (RU.pick && (cardKey(e) || !['KeyP', 'Escape'].includes(e.code))) return;
+    if (KEYS[e.code]) { if (KEYS[e.code] === 'g' && !e.repeat) askFlare(); held.add(e.code); if (touch) { touch = false; $('pad').hidden = true; } e.preventDefault(); }
+    else if (e.repeat) return; else if (e.code === 'Escape' && fight.drill) { quitCase(); e.preventDefault(); } else if (e.code === 'KeyP' || e.code === 'Escape') { pause(true); e.preventDefault(); } else if (e.code === 'KeyF' || e.code === 'KeyI') askMissile(); else if (/^(Digit|Numpad)[0-9]$/.test(e.code)) { const m = bandList()[(+e.code.slice(-1) + 9) % 10]; if (m) doMove(m.id); e.preventDefault(); } else if (e.code === 'Tab' && fight.team) { flipBand(); e.preventDefault(); } else if (e.code === 'KeyY') { if (duo) doMove(duo); } else if (e.code === 'KeyB' && fight.drill?.wait) redoDemo(); else if (e.code === 'KeyT') swapFoe(); else if (fight.team && ORDER_KEY[e.code]) orderTeam(ORDER_KEY[e.code]); else if (e.code === 'KeyV') toggleView(); else if (e.code === 'KeyH') setPref('hud', !prefs.hud);
   } else if (e.code === 'Space' && mode === 'end') e.preventDefault();                        // 撃ちっぱなしで再戦が始まるのを防ぐ
 });
 addEventListener('keyup', e => { held.delete(e.code); if (mode === 'end' && e.code === 'Space') e.preventDefault(); });
 addEventListener('blur', () => { held.clear(); if (mode === 'fight' && !fight.over) pause(true); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'fight' && !fight.over) pause(true); });
 addEventListener('contextmenu', e => { if (mode === 'fight') e.preventDefault(); });
-addEventListener('pointerdown', e => { if (e.pointerType) touch = e.pointerType === 'touch'; if (touch && mode === 'fight') $('pad').hidden = false; if (!$('moves').hidden && !e.target.closest?.('#moves,#move')) openMoves(false); }, true);
+addEventListener('pointerdown', e => { if (e.pointerType) touch = e.pointerType === 'touch'; if (touch && mode === 'fight') $('pad').hidden = false; if (!$('moves').hidden && !e.target.closest?.('#moves,#move')) openMoves(false); if (!$('orders').hidden && !e.target.closest?.('#orders,#order')) openOrders(false); }, true);
 
 const pad = $('stick'), place = (el, x, y) => { const r = PAGE.box(pad); el.hidden = false; el.style.left = x - r.left + 'px'; el.style.top = y - r.top + 'px'; };
 const grab = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); };
@@ -41,6 +42,11 @@ pad.addEventListener('pointermove', e => {
   if (m > M) { stick.x0 += dx * (1 - M / m); stick.y0 += dy * (1 - M / m); dx *= M / m; dy *= M / m; place($('ring'), stick.x0, stick.y0); }
   stick.dx = dx; stick.dy = dy; place($('knob'), stick.x0 + dx, stick.y0 + dy);
 });
+/* マウス。左の釦を押したまま引くと、触る時の操縦桿と同じに効く。右の釦で撃ち、ホイールで推力を変える。機体を軽く押せば表的になる。輪は hud.js が描く */
+cv.addEventListener('mousedown', e => { if (!flying_() || touch) return; e.preventDefault(); if (e.button === 2) { thumb.fire = true; return; } if (e.button || stick.id !== null) return; Object.assign(stick, { id: 'mouse', at: performance.now(), far: 0, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 }); });
+addEventListener('mousemove', e => { if (stick.id !== 'mouse') return; if (!(e.buttons & 1)) return letGo({ pointerId: 'mouse', type: 'pointercancel' }); let dx = e.clientX - stick.x0, dy = e.clientY - stick.y0; const m = Math.hypot(dx, dy), M = 6 + (FEEL[prefs.feel] || FEEL[1])[0]; stick.far = Math.max(stick.far, m); if (m > M) { stick.x0 += dx * (1 - M / m); stick.y0 += dy * (1 - M / m); dx *= M / m; dy *= M / m; } stick.dx = dx; stick.dy = dy; });
+addEventListener('mouseup', e => { if (e.button === 2) { if (!touch) thumb.fire = false; } else if (stick.id === 'mouse') letGo({ pointerId: 'mouse', type: 'pointerup', clientX: e.clientX, clientY: e.clientY }); });
+cv.addEventListener('wheel', e => { if (!flying_()) return; e.preventDefault(); GRIP.nudge(clamp(-e.deltaY, -120, 120) * .0009); }, { passive: false });
 const letGo = e => { if (e.pointerId !== stick.id) return; if (e.type === 'pointerup' && stick.far < 10 && performance.now() - stick.at < 260) HANDS.tap(PAGE.x(e), PAGE.y(e)); stick.id = null; stick.dx = stick.dy = 0; $('ring').hidden = $('knob').hidden = true; };
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(t, letGo);
 const press = (id, on) => { if (id === 'flare' && on && !thumb.flare) askFlare(); thumb[id] = on; $(id).classList.toggle('hit', on); }, release = () => { for (const k in thumb) press(k, false); GRIP.drop(); };
@@ -62,20 +68,35 @@ function fillMoves() {                         // 今の帯の機動を並べる
   const hot = shelfNow(); $('moves').replaceChildren(...flip, ...SHELF.map(([name, L], i) => { const d = document.createElement('div'); d.className = i === hot ? 'hot' : ''; d.innerHTML = `<i>${name}</i>`; for (const [id, when] of Object.entries(L)) d.append(make(`${MOVE[id].name.replace('디펜시브 ', '').replace(' 턴', '')}<b>${id === now ? '멈추기' : when}</b>`, go(id), id === now ? 'now' : cannot(id) ? 'dim' : '')); return d; }));
 }
 fillMoves(); $('duo').addEventListener('pointerdown', e => { e.preventDefault(); if (duo) doMove(duo); });
-/* 軽く押せば開く。押したまま滑らせて、離した所の機動を選んでもよい */
-{ let from = null, over = null; const M = $('move'), light = b => { if (b === over) return; over?.classList.remove('over'); over = b; b?.classList.add('over'); };
-  M.addEventListener('pointerdown', e => { e.preventDefault(); openMoves($('moves').hidden); from = $('moves').hidden ? null : [PAGE.x(e), PAGE.y(e)]; });
-  M.addEventListener('pointermove', e => { if (from && (over || Math.hypot(PAGE.x(e) - from[0], PAGE.y(e) - from[1]) > 22)) light(PAGE.at(PAGE.x(e), PAGE.y(e))?.closest?.('#moves button') || null); });
-  for (const t of ['pointerup', 'pointercancel']) M.addEventListener(t, () => { const b = t === 'pointerup' ? over : null; light(null); from = null; b?.go(); }); }
-$('tip').addEventListener('pointerdown', e => { e.preventDefault(); doMove($('tip').dataset.id); });
-/* 残りの数と、今撃ってよいかをボタンに出す */
-let armShown = '';
-function showArms(me) {
-  if (GROUND.aiming()) { const [, word, n, cls] = GROUND.button(me), s = `ord ${word}${n}${cls}`; if (s === armShown) return; armShown = s; $('msl').childNodes[1].nodeValue = word; $('mslN').textContent = n ? `×${n}` : '없음'; $('msl').className = cls + (thumb.msl ? ' hit' : ''); return; }
-  if (armShown.startsWith('ord')) { $('msl').childNodes[1].nodeValue = '미사일'; armShown = ''; }
-  const A = me.msl, s = A ? [A.n, me.flares, A.on ? 1 + cue.ok : A.lock > 0 ? .5 : 0].join() : 'none'; if (s === armShown) return; armShown = s; if (!A) return;
-  $('mslN').textContent = A.n ? `×${A.n}` : '없음'; $('flareN').textContent = me.flares || '없음'; $('msl').className = !A.n ? 'out' : A.on ? ['lock', 'go', 'now'][cue.ok] : ''; $('flare').classList.toggle('out', !me.flares);
+/* 요기에게 하는 명령。3つを並べ、何をするのかを添える。いまの命令に枠が付く */
+const TELL = { cover: ['엄호', '내 뒤에 붙는 적부터 쫓습니다'], mine: ['공격', '내 표적에 함께 달려듭니다'], free: ['자유', '스스로 적을 골라 싸웁니다'] };
+const openOrders = on => { if (on) fillOrders(); $('orders').hidden = !on; $('order').setAttribute('aria-expanded', on); };
+function fillOrders() { $('orders').replaceChildren(...Object.entries(TELL).map(([k, [a, b]]) => { const q = document.createElement('button'), f = () => { openOrders(false); orderTeam(k); }; q.type = 'button'; q.innerHTML = `${a}<small>${b}</small>`; q.go = f; q.setAttribute('aria-pressed', fight?.order === k); q.addEventListener('pointerdown', e => { e.preventDefault(); f(); }); q.onclick = e => { if (!e.detail) f(); }; return q; })); }
+/* 軽く押せば一覧が開く。押したまま滑らせて、離した所の物を選んでもよい */
+for (const [btn, box, open] of [['move', 'moves', openMoves], ['order', 'orders', openOrders]]) {
+  let from = null, over = null; const M = $(btn), light = b => { if (b === over) return; over?.classList.remove('over'); over = b; b?.classList.add('over'); };
+  M.addEventListener('pointerdown', e => { e.preventDefault(); open($(box).hidden); from = $(box).hidden ? null : [PAGE.x(e), PAGE.y(e)]; shot(1700, .04, .28); });
+  M.addEventListener('pointermove', e => { if (from && (over || Math.hypot(PAGE.x(e) - from[0], PAGE.y(e) - from[1]) > 22)) light(PAGE.at(PAGE.x(e), PAGE.y(e))?.closest?.(`#${box} button`) || null); });
+  for (const t of ['pointerup', 'pointercancel']) M.addEventListener(t, () => { const b = t === 'pointerup' ? over : null; light(null); from = null; b?.go(); });
 }
+$('tip').addEventListener('pointerdown', e => { e.preventDefault(); doMove($('tip').dataset.id); });
+/* 残りの数と、今押してよいかをボタンに出す。go もうすぐ、または撃てる  now いま  out 使えない。狙われている間の플레어も now にする */
+let armShown = ''; const stateOf = (b, on) => { for (const c of ['lock', 'go', 'now', 'out']) b.classList.toggle(c, c === on); };
+function showArms(me) {
+  const A = me.msl, G = GROUND.aiming() ? GROUND.button(me) : null, [word, n, on] = G ? [G[1], G[2], G[3]] : A ? ['미사일', A.n, !A.n ? 'out' : A.on ? ['lock', 'go', 'now'][cue.ok] : ''] : ['미사일', 0, 'out'], hot = me.flares > 0 && !!inbound(fight, me), s = [word, n, on, me.flares, hot].join(); if (s === armShown) return; armShown = s;
+  $('mslWord').textContent = word; $('mslN').textContent = n ? `×${n}` : '없음'; stateOf($('msl'), on); $('flareN').textContent = me.flares || '없음'; stateOf($('flare'), !me.flares ? 'out' : hot ? 'now' : ''); label($('flare'), hot ? '지금' : '플레어');
+}
+
+/* 続けて触っても、画面が拡大されないようにする。戦いの間は、触った瞬間にブラウザの仕事を止める(ポインターの知らせはその前に届いている)。
+   ほかの画面では、2本指と、釦でない所の2度押しだけを止める。書式の touch-action だけでは、iPhone が見落とすことがある */
+{
+  const stop = e => { if (e.cancelable) e.preventDefault(); }, O = { passive: false }; let last = 0;
+  document.addEventListener('touchstart', e => { if (e.touches.length > 1 || flying_() && !e.target.closest?.('#top,#quit,#redo')) stop(e); }, O);
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 || flying_()) stop(e); }, O);
+  document.addEventListener('touchend', e => { const t = performance.now(), near = t - last < 380; last = t; if (near && !e.target.closest?.('button,a,input,textarea,summary,label,video')) stop(e); }, O);
+  for (const t of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(t, stop, O);
+}
+const flying_ = () => mode === 'fight' && !UI.resting() && !RU.pick;
 
 /* 画面を横に倒している間の、指での送り。ふつうはブラウザが送り、その時は pointercancel が来る。26px なぞっても一覧が動いていなければ、ここで代わりに送る。
    送った指を離した時に、下のボタンが押されたことにならないようにする */

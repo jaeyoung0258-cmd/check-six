@@ -1,7 +1,7 @@
 'use strict';
 /* ==================================================================
    触って飛ばす時の手つき。左の親指で向きを決め、右の親指で装置(grip.js)を扱う
-   標準では、狙いも引き金も推力も自分で決める。次の手助けは、一時停止の画面か설정で足せる
+   標準では、狙いも引き金も推力も自分で決める。次の手助けは、설정(setup.js)で足せる
    자동 사격  : 撃てば当たる間だけ、ひとりでに撃つ(sim.js の autoGun)。画面から指を離して2.5秒たてば撃たない。何もしなくても勝てる遊びにしないため
    조준 보조  : 照準がほぼ合った時に、そこへ吸い付ける強さと広さ(sim.js の o.assist と o.aid)
    相手か、相手を指す矢印を軽くたたくと、表的が替わる(tap)
@@ -22,12 +22,5 @@ function lean(F, u, dir, off) {
 function tap(x, y) {
   const w = fight; if (!w || w.over || !w.team) return; let best = null, top = 58; for (const L of [w.them, w.wards]) for (const o of L) { if (!o.alive || !o.team || o === w.foe) continue; const p = spot(vis(o).pos), e = p.on && p.x > 0 && p.x < W && p.y > 0 && p.y < H ? p : edgeOf(p, 30, 120, H - 120), d = Math.hypot(e.x - x, e.y - y); if (d < top) { top = d; best = o; } } if (!best) return; w.pin = 1; setFoe(w, best, 1); shot(1600, .06, .4); try { navigator.vibrate?.(12); } catch {}
 }
-/* 操作の設定。一時停止の画面と、自由対戦の설정の両方に並べる。[見出し, [[値, 名前]...], 触る時だけ] */
-const ROWS = {
-  auto: ['사격', [[false, '직접'], [true, '자동']], 1], thr: ['추력', [['hand', '직접'], ['auto', '자동']]], ctl: ['조종', [['auto', '미는 쪽으로'], ['direct', '직접 롤']]],
-  aim: ['조준 보조', [[0, '끔'], [1, '약하게'], [2, '세게']]], feel: ['손 감도', [[0, '낮게'], [1, '보통'], [2, '높게']], 1], loud: ['소리', [[true, '켬'], [false, '끔']], 1]
-};
-{ const box = document.createElement('div'); box.id = 'stopHands'; box.innerHTML = Object.entries(ROWS).map(([k, [name, list, t]]) => `<span id="h-${k}"${t ? ' class="t"' : ''}>${name}</span><span class="pick${t ? ' t' : ''}" role="group" aria-labelledby="h-${k}">${list.map(([v, s]) => `<button type="button" data-k="${k}" data-v="${v}">${s}</button>`).join('')}</span>`).join(''); $('stop').firstElementChild.append(box); }
-function show() { $('stopHands').classList.toggle('keys', !touch); }
-return { on, help, gun, rules, dress, lean, tap, show, ROWS };
+return { on, help, gun, rules, dress, lean, tap };
 })();

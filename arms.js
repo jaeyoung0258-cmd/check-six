@@ -111,7 +111,7 @@ function aimCue(dt) {                         // 今撃てば当たるかを、�
 function armState(me) {
   const A = me.msl, mine = fight.missiles.find(m => m.by === me); if (!A) return null;
   if (mine) return [mine.tgt ? `미사일 비행 중 ${mine.t.toFixed(1)}초` : '미사일이 적을 놓쳤습니다', mine.tgt ? INK : GOLD]; if (!A.n) return ['미사일을 다 썼습니다', '#d5defa'];
-  const key = touch ? '미사일' : 'F'; if (A.on) return cue.ok === 2 ? [`${key} 발사! 피하기 어려운 거리`, '#ff6a78'] : cue.ok ? [`${key} 발사 가능`, GOLD] : [cue.why === 'near' ? '너무 가깝습니다. 기총으로' : '록온, 쏘기에는 아직 이른 위치', INK];
+  const key = touch ? '미사일' : 'F'; if (A.on) return cue.ok === 2 ? [`지금 ${key}! 피하기 어려운 거리`, GOLD] : cue.ok ? [touch ? '미사일을 쏠 수 있습니다' : 'F로 쏠 수 있습니다', GOLD] : [cue.why === 'near' ? '너무 가깝습니다. 기총으로' : '록온, 쏘기에는 아직 이른 위치', INK];
   if (A.lock > 0) return ['열을 잡는 중', INK]; return !foeNear(A) ? null : [A.why === 'aspect' ? '적의 뒤쪽에서만 열이 잡힙니다' : A.why === 'far' ? '멀거나 정면이라 열이 약합니다' : A.why === 'off' ? A.K.cone < 10 ? '적을 점선 원 안에 넣으세요' : '기수를 적 쪽으로 돌리세요' : '', '#e8eeff'];
 }
 const foeNear = A => fight.foe.alive && A.r < 6000 && A.off < 1.2;
@@ -119,11 +119,11 @@ function diamond(x, y, r, w, col) { g.strokeStyle = col; g.lineWidth = w; g.begi
 function drawSeeker(me, foe) {                // 탐색기의 시야. 좁은 물건은 점선 원, 잡으면 적기에 마름모
   const A = me.msl; if (!A || !A.n || !fight.hot || !foe.alive) return; const shade = 'rgba(4,16,52,.5)';
   if (!A.on && A.K.cone < 10 && foeNear(A) && A.off < .7) { const c = spot(mad(vis(me).pos, vis(me).n, 1000)), R = focal() * Math.tan(A.K.cone * DEG); if (c.on) { g.setLineDash([9, 9]); arcAt(c.x, c.y, R, 0, 2 * PI, 4.5, shade); arcAt(c.x, c.y, R, 0, 2 * PI, 2, '#fff'); g.setLineDash([]); } }
-  const p = spot(vis(foe).pos); if (!p.on || (!A.on && A.lock <= 0)) return; const R = clamp(wingOf(foe) * .8 * focal() / p.z, 24, 120), col = !A.on ? '#fff' : cue.ok === 2 ? RED : cue.ok ? GOLD : '#fff';
-  if (!A.on) { arcAt(p.x, p.y, R, -PI / 2, -PI / 2 + 2 * PI * A.lock, 5, shade); arcAt(p.x, p.y, R, -PI / 2, -PI / 2 + 2 * PI * A.lock, 2.5, '#fff'); return; }
-  const q = cue.ok === 2 && !calm.matches ? 1 + .10 * Math.sin(clock * 16) : 1; diamond(p.x, p.y, R * 1.12 * q, 5.5, shade); diamond(p.x, p.y, R * 1.12 * q, 2.8, col);
-  if (cue.ok) {                                // 右、左、下、上の順に、ほかの字に掛からない所へ出す
-    const s = touch ? '발사!' : cue.ok === 2 ? 'F 발사!' : 'F', z = cue.ok === 2 ? 18 : 16; g.font = `600 ${z}px ${KR}`; const w = g.measureText(s).width / 2 + 2, r = R * 1.12 + 12, X = tapeX(), t = tapeH(), l = CX - X, k = CX + X;
+  const p = spot(vis(foe).pos); if (!p.on || (!A.on && A.lock <= 0)) return; const R = clamp(wingOf(foe) * .8 * focal() / p.z, 24, 120), col = A.on && cue.ok ? GOLD : INK;
+  if (!A.on) { arcAt(p.x, p.y, R, -PI / 2, -PI / 2 + 2 * PI * A.lock, 5, shade); arcAt(p.x, p.y, R, -PI / 2, -PI / 2 + 2 * PI * A.lock, 2.2, INK); return; }
+  const q = cue.ok === 2 && !calm.matches ? 1 + .10 * Math.sin(clock * 16) : 1; diamond(p.x, p.y, R * 1.12 * q, 4.6, shade); diamond(p.x, p.y, R * 1.12 * q, cue.ok === 2 ? 3 : 2, col); if (cue.ok === 2) { g.fillStyle = 'rgba(255,200,58,.16)'; g.fill(); }
+  if (cue.ok && (!touch || cue.ok === 2)) {      // 右、左、下、上の順に、ほかの字に掛からない所へ出す
+    const s = touch ? '지금!' : cue.ok === 2 ? 'F 지금!' : 'F', z = cue.ok === 2 ? 18 : 16; g.font = `600 ${z}px ${KR}`; const w = g.measureText(s).width / 2 + 2, r = R * 1.12 + 12, X = tapeX(), t = tapeH(), l = CX - X, k = CX + X;
     const glass = inside() && LOOK[me.type].pit.sight === 'hud' && spot(mad(vis(me).pos, vis(me).n, 1000)), v = focal() * .155;      // 前方表示装置のある操縦席では、緑の数字の列を避ける
     const B = [foeTagBox, sayBox, shootY !== null && [p.x - 34, shootY - 10, p.x + 34, shootY + 10], ...pads_(), ...(glass ? [[glass.x - v * .7 - 62, glass.y - v * .66, glass.x - v * .7 + 5, glass.y + v * .78 + 28], [glass.x + v * .7 - 5, glass.y - v * .66, glass.x + v * .7 + 62, glass.y + v * .78 + 28]] : [[k - 82, CY - 14, k + 6, CY + 14], [k - 10, CY - t - 20, k + 46, CY + t + 8], [k - 62, CY + t + 5, k + 6, CY + t + 26], [l - 6, CY - 14, l + 62, CY + 14], [l - 46, CY - t - 20, l + 10, CY + t + 8], [l + 4, CY + t + 6, l + 72, CY + t + 74]]), [W - 4, 0, W + 99, H]].filter(Boolean);
     const at = [[p.x + r + w, p.y], [p.x - r - w, p.y], [p.x, p.y + r + 4], [p.x, p.y - r - 4]], q = at.find(([x, y]) => !B.some(b => x + w > b[0] && x - w < b[2] && y + 9 > b[1] && y - 9 < b[3])) || at[0]; text(s, ...q, z, { f: KR, c: col });

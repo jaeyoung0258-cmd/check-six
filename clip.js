@@ -7,12 +7,12 @@
    連続出撃では組ごとに戦いが替わるので、いちばん見せたい撃墜のあった戦いを丸ごと覚えておき(keep)、撮る間だけその組に戻す(swap)
    ================================================================== */
 const CLIP = (() => {
-const W0 = 1280, H0 = 720, HOME = 'jaeyoung0258-cmd.github.io/check-six', NAME = '격추 영상', FAIL = '만들지 못했습니다';
+const W0 = 1280, H0 = 720, HOME = 'jaeyoung0258-cmd.github.io/check-six', NAME = '격추 영상', FAIL = '만들기 실패';
 const S = { on: false, busy: false, best: null, cand: null, made: null, back: null, list: [], i: 0, t: 0, T: 0, all: 0, heat: 0, stop: 0, at: 0, q: null, u: 0, x: null, L: null, rec: null, bits: [], file: null, url: '', a: null, dl: null, late: 0, film: 0 };
 /* 送った先でそのまま再生できるのは H.264 の mp4。無い端末だけ、ほかの形にする */
 const TYPES = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,opus', 'video/mp4', 'video/webm;codecs=h264,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
 const typeOf = () => { if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) return ''; return TYPES.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch { return false; } }) || ''; };
-const text = s => { $('clip').textContent = s; };
+const text = s => label($('clip'), s);
 
 /* ---------- どの撃墜を見せるか ---------- */
 function pick(w) {

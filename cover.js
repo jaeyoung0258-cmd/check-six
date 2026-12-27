@@ -21,7 +21,7 @@ function layTitle(C, k, at, m) {
 const hideTitle = () => { if (title && title.S.parent) for (const q in title) title[q].visible = false; };
 function coverScene(dt) {
   if (!craft.me || !craft.foe) return; const t = calm.matches ? COVER_T : clock, C = W < H * .85 ? COVER.tall : COVER.wide, k = Math.min(W / C.w, H / C.h), L = LANE, a = L.a + (t - COVER_T) * L.v / L.R, n = [-Math.sin(a), 0, Math.cos(a)], tan = Math.tan(L.fov * PI / 360), P = AIRCRAFT[craft.me.id], D = H * P.len / (C.len * k * 2 * tan), px = d => 2 * d * tan / H;
-  CX = C === COVER.wide && W < 620 ? W - 144 : W * C.x; CY = C.y * k; view.f = [0, -1, 0]; view.u = n; view.shake = 0; view.fov = L.fov; cam.pit = 0; aimCamera([L.x + Math.cos(a) * L.R, L.y, L.z + Math.sin(a) * L.R], view.f, n, L.fov, true);
+  CX = C === COVER.wide && W < 620 ? W - 158 : W * C.x; CY = C.y * k; view.f = [0, -1, 0]; view.u = n; view.shake = 0; view.fov = L.fov; cam.pit = 0; aimCamera([L.x + Math.cos(a) * L.R, L.y, L.z + Math.sin(a) * L.R], view.f, n, L.fov, true);
   const at = (x, y, d) => add(view.pos, add(add(mul(view.r, x * px(d)), mul(view.up, y * px(d))), mul(view.fwd, d))), low = D + 1.7, back = D * 1.22; for (const s of ['m2', 'm3', 'm4', 'f2', 'f3', 'f4']) if (craft[s]) craft[s].root.visible = false; for (const s of ['me', 'foe']) stores(s, prefs.arms ? LOADOUT[craft[s].id]?.n : -1);
   const pose = (side, p, yaw, roll) => { const v = seen[side], c = craft[side]; setSeat(c, false); v.pos = p; v.n = norm(add(n, mul(view.r, yaw))); v.u = spin(UP, v.n, roll); v.r = cross(v.n, v.u); c.root.visible = true; c.root.scale.setScalar(1); c.root.position.fromArray(p); orient(c.root, v.n, v.u, v.r); c.surfaces(.1, roll, 0, .1); if (c.disc) c.disc.uT.value = t * 23; };
   const w = calm.matches ? 0 : 1, sway = Math.sin(t * .47) * w; pose('me', at(sway * 1.6 * k, Math.sin(t * .31) * 1.5 * k * w, D), 0, .05 + sway * .07); pose('foe', at((Math.sin(t * .39 + 1.1) * 9 * w) * k, -(C.foe + Math.sin(t * .27) * 7 * w) * k, back), Math.cos(t * .39 + 1.1) * .02 * w, -.04 + Math.sin(t * .39 + 2.4) * .16 * w);
@@ -41,6 +41,6 @@ function goPage(p) {
   const b = p === 'cover' ? $('cvRun') : p === 'free' ? $('go') : null; if (mode === 'menu' && b && !touch) b.focus({ preventScroll: true });
 }
 const stageScene = dt => { hideTitle(); return page === 'cover' ? coverScene(dt) : page === 'duty' ? dutyScene(dt) : page === 'free' && prefs.goal !== 'air' ? sortieScene(dt) : (GROUND.unview(), menuScene(dt)); };
-/* 帯が画面を覆った瞬間に中身を替える */
-let swiping = 0; function swipe(f) { if (calm.matches || document.hidden) return f(); if (swiping) return; const b = $('swipe'); swiping = 1; b.classList.remove('run'); void b.offsetWidth; b.classList.add('run'); shot(420, .16, .35, 'lowpass'); setTimeout(() => { try { f(); } finally { swiping = 0; } }, 200); }
-$('cvFree').onclick = () => { wake(); swipe(() => goPage('free')); }; $('cvTrain').onclick = () => { wake(); swipe(openDrill); }; $('home').onclick = () => swipe(() => goPage('cover'));
+/* 暗く落ちた瞬間に中身を替え、次のコマが描けてから明ける */
+let swiping = 0; function swipe(f) { if (calm.matches || document.hidden) return f(); if (swiping) return; const b = $('swipe'), end = () => { if (!swiping) return; b.className = ''; swiping = 0; }; swiping = 1; b.className = 'in'; setTimeout(() => { try { f(); } finally { requestAnimationFrame(() => requestAnimationFrame(end)); setTimeout(end, 900); } }, 170); }
+$('cvFree').onclick = () => swipe(() => goPage('free')); $('cvTrain').onclick = () => swipe(openDrill); $('home').onclick = () => swipe(() => goPage('cover'));

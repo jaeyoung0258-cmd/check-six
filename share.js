@@ -27,13 +27,13 @@ const pack = (c, type, q) => new Promise(ok => c.toBlob(ok, type, q)), make = ()
 const ready = () => { S.made = null; clearTimeout(S.wait); S.wait = setTimeout(() => { if (mode === 'end' && fight?.run) make().then(q => { S.file = q; }, () => {}); }, 1100); };
 /* 送る窓がある端末(主に携帯)では絵と字を渡す。ない所では絵と字を写し取り、それもだめなら字だけ */
 async function send() {
-  if (S.busy) return; S.busy = true; const b = $('share'), text = words(), said = s => { b.textContent = s; clearTimeout(S.back); S.back = setTimeout(() => { b.textContent = '공유'; }, 2600); };
+  if (S.busy) return; S.busy = true; const b = $('share'), text = words(), said = s => { label(b, s); clearTimeout(S.back); S.back = setTimeout(() => label(b, '공유'), 2600); };
   try {
     let q = null; try { q = await make(); } catch {} const files = q && [q.jpg];
     if (touch && navigator.share) { try { await navigator.share(files && navigator.canShare?.({ files }) ? { files, text } : { text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': q.png, 'text/plain': new Blob([text], { type: 'text/plain' }) })]); return said('그림 복사 완료'); } catch {}
-    try { await navigator.clipboard.writeText(text); return said('글 복사 완료'); } catch {}
-    const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); said(ok ? '글 복사 완료' : '보낼 수 없습니다');
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': q.png, 'text/plain': new Blob([text], { type: 'text/plain' }) })]); return said('그림 복사됨'); } catch {}
+    try { await navigator.clipboard.writeText(text); return said('글 복사됨'); } catch {}
+    const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); said(ok ? '글 복사됨' : '보내기 실패');
   } finally { S.busy = false; b.focus({ preventScroll: true }); }
 }
 $('share').onclick = send;

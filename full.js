@@ -6,7 +6,7 @@
    設定の「전체 화면」を 끔 にすると入らない。共有やリンクの窓を開く釦では入らない(1回押して使えるのはどちらか片方だけなので)
    ================================================================== */
 const FULL = (() => {
-const root = document.documentElement, ua = navigator.userAgent, ios = /iP(hone|od)/.test(ua), can = /Android/.test(ua) && matchMedia('(pointer: coarse)').matches && !!document.fullscreenEnabled && !!root.requestFullscreen && !CARRY.solo, KEEP = '#share,#pass,#htGo,#mdHome,#mdMove,#mtAsk,#clip,a[href]'; let off = false, busy = false, dead = 0;
+const root = document.documentElement, ua = navigator.userAgent, ios = /iP(hone|od)/.test(ua), can = /Android/.test(ua) && matchMedia('(pointer: coarse)').matches && !!document.fullscreenEnabled && !!root.requestFullscreen && !CARRY.solo, KEEP = '#share,#pass,#htGo,#mdHome,#mdMove,#stHome,#stKeep,#stMove,#mtAsk,#clip,a[href],[data-sw=full]'; let off = false, busy = false, dead = 0;
 const is = () => !!document.fullscreenElement;
 async function enter() {
   if (!can || busy || is() || dead > 1) return; busy = true;

@@ -47,7 +47,7 @@ function openDrill() {                        // 訓練は同じ時代の相手�
 /* 訓練のために替えた相手を、開始画面へ戻る時に元へ戻す */
 function giveBack() { const f = TR.foe0; if (!f) return; TR.foe0 = null; prefs.foe = f; savePrefs(); showPrefs(); board('foe', f).then(ready).catch(e => console.error(e)); }
 function showBoard() {
-  mode = 'drill'; TR.open = true; paused = false; fleet(TR.kind === 'pair' ? [2, 1] : [1, 1]); document.body.classList.remove('menu', 'cine'); document.body.classList.add('review'); for (const id of ['cover', 'menu', 'end', 'pad', 'hold', 'eye', 'stop', 'quit', 'redo', 'demo']) $(id).hidden = true; $('drill').hidden = false; bits = []; flash = 0; note = null; openMoves(false); hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; showHint(); sweepBirds(); sweepBirds(); mixSound();
+  mode = 'drill'; TR.open = true; paused = false; fleet(TR.kind === 'pair' ? [2, 1] : [1, 1]); document.body.classList.remove('menu', 'cine'); document.body.classList.add('review'); for (const id of ['cover', 'menu', 'end', 'pad', 'hold', 'eye', 'stop', 'quit', 'redo', 'demo']) $(id).hidden = true; $('drill').hidden = false; bits = []; flash = 0; note = null; openMoves(false); openOrders(false); hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; showHint(); sweepBirds(); sweepBirds(); mixSound();
 }
 function leaveBoard() {
   if (!TR.open) return; TR.open = false; document.body.classList.remove('review'); $('drill').hidden = $('demo').hidden = true; post.hole.w = 0; for (const s in craft) if (craft[s]) craft[s].root.scale.setScalar(1); for (const s of SIDES) if (craft[s]) craft[s].root.visible = true; bits = []; sweepBirds(); sweepBirds();
@@ -72,14 +72,14 @@ function bestSide(P) {
     mx /= n; my /= n; const area = Math.sqrt(Math.max(0, (xx / n - mx * mx) * (yy / n - my * my) - (xy / n - mx * my) ** 2)) * (1 - .035 * Math.abs(k)); if (area > top) { top = area; best = a; }
   } return best;
 }
-const reveal = on => { const li = $('dzList').querySelector('.on'), p = $('dzNotes'); if (TR.fresh) { p.scrollTop = 0; TR.fresh = false; return; } if (!on || !li) return; const a = PAGE.box(li), b = PAGE.box(p), foot = $('dzFoot').offsetHeight; if (a.top < b.top + 6 || a.bottom > b.bottom - foot) p.scrollBy({ top: Math.min(a.top - b.top - 8, Math.max(0, a.bottom - b.bottom + foot + 8)), behavior: calm.matches ? 'auto' : 'smooth' }); };
+const reveal = on => { const li = $('dzList').querySelector('.on'), p = $('dzNotes').firstElementChild; if (TR.fresh) { p.scrollTop = 0; TR.fresh = false; return; } if (!on || !li) return; const a = PAGE.box(li), b = PAGE.box(p); if (a.top < b.top + 6 || a.bottom > b.bottom) p.scrollBy({ top: Math.min(a.top - b.top - 8, Math.max(0, a.bottom - b.bottom + 8)), behavior: calm.matches ? 'auto' : 'smooth' }); };
 const stirCase = () => { TR.rest = note ? 2.6 : .8; dirty = true; };
 function drillScene(dt) {
   if (note && (note.t -= dt) < 0) note = null; const T0 = TR.T; if (TR.play) { if (TR.wait > 0) { TR.wait -= dt; if (TR.wait <= 0 && TR.T >= TR.end) { TR.T = 0; TR.wait = .9; bits = []; } } else { TR.T += dt; if (TR.T >= TR.end) { TR.T = TR.end; TR.wait = 1.8; } } } const T = TR.T, step = T > T0 ? T - T0 : 0, w = fight;
   for (const s of sides()) pose(s, T, dt); drillCamera(dt); growPlanes(few ? 42 : 58); world.update(camera, dt); light(add(seen.me.pos, [0, 9000, 0])); fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd;
   if (!TR.run.blank) { ladder(w.tape.foe, T, inkOf('foe'), 1); if (w.team) for (const o of w.us) if (o !== w.me) ladder(w.tape[o.slot], T, inkOf('mate'), .9); if (TR.ghost) ladder(TR.ghost.w.tape.me, -1, inkOf('best'), .75); ladder(w.tape.me, T, inkOf(TR.mine ? 'me' : TR.pick === bestMove(TR.id, prefs.skill) ? 'best' : 'other'), 1); }
   for (const s of sides()) { const o = RV.o[s], v = seen[s]; if (!o.sunk) { jets(o, v, o.alive ? o.thr : 0, RV.k[s]); if (step > 0) smokeFrom(o, v, step); fx.streak(v.pos, [v.pos[0], Math.max(0, groundAt(v.pos[0], v.pos[2])), v.pos[2]], len(sub(v.pos, view.pos)) * .0006, 2, toneOf(s, T), .22); } }
-  playShots(T0, T, step); fx.end(); if (document.activeElement !== $('dzSeek') || TR.play) $('dzSeek').value = T; $('dzTime').textContent = `${T.toFixed(1)}초`;
+  playShots(T0, T, step); fx.end(); if (document.activeElement !== $('dzSeek') || TR.play) { $('dzSeek').value = T; fillOf($('dzSeek')); } $('dzTime').textContent = `${T.toFixed(1)}초`;
 }
 /* 経路を、翼端を結ぶはしごで描く。横木は1秒ごとで、傾きがそのまま機体の傾き。縦の細い線は始めた高度からの差 */
 function ladder(R, T, col, gain) {
@@ -158,7 +158,7 @@ function drillLines() { const d = fight.drill, id = hint.id, best = bestMove(d.i
 function endCase() {
   const w = fight, d = w.drill, id = d.id, best = bestMove(id, w.skill), res = d.res || judgeDrill(w), used = w.events.filter(e => e.k === 'move' && e.by === 'me').map(e => e.id), s = prefs.me + '.' + id; for (const x of sides()) setSeat(craft[x], false);
   TR.id = id; TR.seen[prefs.me + w.skill + id] = 1; if (res.ok) { TR.log[w.skill][s] = Math.max(TR.log[w.skill][s] || 0, res.great ? 2 : 1); saveLog(); }
-  TR.pick = used[0] || ''; TR.mine = { w, res, used }; TR.run = { w, res, seed: d.seed }; const g = mockDrill(id, best, caseOf(d.seed), EXPERT); TR.ghost = g.no ? null : { ...g, move: best }; TR.mid = null; showBoard(); useRun(TR.run); TR.wait = .8; TR.play = true; showPlay(); listCases(); showResult(); $('dzNotes').scrollTop = 0; $('dzGo').focus({ preventScroll: true });
+  TR.pick = used[0] || ''; TR.mine = { w, res, used }; TR.run = { w, res, seed: d.seed }; const g = mockDrill(id, best, caseOf(d.seed), EXPERT); TR.ghost = g.no ? null : { ...g, move: best }; TR.mid = null; showBoard(); useRun(TR.run); TR.wait = .8; TR.play = true; showPlay(); listCases(); showResult(); $('dzNotes').firstElementChild.scrollTop = 0; $('dzGo').focus({ preventScroll: true });
 }
 function quitCase() { const id = TR.id; for (const s of sides()) setSeat(craft[s], false); TR.mid = null; showBoard(); showCase(id); }
 function nextCase(step = 1) { const L = casesOf().filter(d => drillFits(d, prefs.foe)), i = L.findIndex(d => d.id === TR.id), d = L[(i + step + L.length) % L.length]; showCase(d.id); }
@@ -171,6 +171,6 @@ function drillKey(e) {
 }
 const playCase = () => { if (!TR.play && TR.T >= TR.end) { TR.T = 0; } TR.play = !TR.play; TR.wait = 0; showPlay(); stirCase(); }, showPlay = () => { $('dzPlay').classList.toggle('on', TR.play); $('dzPlay').setAttribute('aria-label', TR.play ? '멈추기' : '재생'); };
 const seekCase = t => { TR.T = clamp(t, 0, TR.end); TR.play = false; showPlay(); bits = []; stirCase(); };
-$('dzPlay').onclick = playCase; $('dzSeek').oninput = () => seekCase(+$('dzSeek').value); $('dzGo').onclick = () => flyCase(); $('dzNext').onclick = () => nextCase(); $('dzBack').onclick = () => toMenu(); $('quit').onclick = quitCase; $('train').onclick = openDrill;
+$('dzPlay').onclick = playCase; $('dzSeek').oninput = () => { fillOf($('dzSeek')); seekCase(+$('dzSeek').value); }; $('dzGo').onclick = () => flyCase(); $('dzNext').onclick = () => nextCase(); $('dzBack').onclick = () => toMenu(); $('quit').onclick = quitCase; $('train').onclick = openDrill;
 /* 一人の訓練と編隊の訓練を切り替える */
-for (const b of all('#dzKind button')) b.onclick = () => { if (TR.kind === b.dataset.v || mode !== 'drill') return; TR.last[TR.kind] = TR.id; TR.kind = b.dataset.v; TR.mine = null; TR.mid = null; TR.was = ''; fleet(TR.kind === 'pair' ? [2, 1] : [1, 1]); const id = TR.last[TR.kind]; showCase(drillFits(DRILL[id], prefs.foe) ? id : casesOf()[0].id); $('dzNotes').scrollTop = 0; };
+for (const b of all('#dzKind button')) b.onclick = () => { if (TR.kind === b.dataset.v || mode !== 'drill') return; TR.last[TR.kind] = TR.id; TR.kind = b.dataset.v; TR.mine = null; TR.mid = null; TR.was = ''; fleet(TR.kind === 'pair' ? [2, 1] : [1, 1]); const id = TR.last[TR.kind]; showCase(drillFits(DRILL[id], prefs.foe) ? id : casesOf()[0].id); $('dzNotes').firstElementChild.scrollTop = 0; };

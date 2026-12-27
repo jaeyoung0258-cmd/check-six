@@ -5,9 +5,13 @@
   python3 tools/fonts.py path/to/node_modules      画面の文を変えた時だけ
   python3 tools/stamp.py
 """
-import glob, hashlib, os, re
+import datetime, glob, hashlib, os, re
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(SITE)
+# 설정の「정보」に出す日付(韓国の日付)。印を作る前に書き換える
+day = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime('%Y.%m.%d')
+t = open('setup.js', encoding='utf8').read(); t, n = re.subn(r"const DAY = '[\d.]+';", f"const DAY = '{day}';", t); assert n == 1
+open('setup.js', 'w', encoding='utf8').write(t)
 files = sorted(f for p in ('*.js', '*.json', 'planes/*', 'snd/*.mp3', '*.webp', 'fonts/*.woff2') for f in glob.glob(p))
 ver = {f: hashlib.sha256(open(f, 'rb').read()).hexdigest()[:7] for f in files}
 s = open('index.html', encoding='utf8').read()

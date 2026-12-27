@@ -40,15 +40,15 @@ function tuneWatch(force) {
   tuneDuck();
 }
 /* 砲声・爆発・無線の間は引っこめる。時間がゆっくりな間と、一時停止と、札を選ぶ間はこもらせる */
-function tuneDuck() { if (!bus.tune) return; const M = TUNE_MIX[TUNE.now || 'off'], F = mode === 'fight', stop = F && paused, slow = F ? bus.slow : 1; set(bus.tune.gain, M.vol * (F ? (1 - .42 * bus.duck) * (bus.firing ? .74 : 1) : 1) * (ac.currentTime < TALK.end ? .60 : 1) * (stop ? .5 : 1) * (.55 + .45 * slow), .09); set(bus.tuneF.frequency, Math.min(M.lp, stop ? 700 : 18000) * Math.max(.06, slow ** 1.4), .16); }
+function tuneDuck() { if (!bus.tune) return; const M = TUNE_MIX[TUNE.now || 'off'], F = mode === 'fight', stop = F && paused, slow = F ? bus.slow : 1; set(bus.tune.gain, volOf('vm') * M.vol * (F ? (1 - .42 * bus.duck) * (bus.firing ? .74 : 1) : 1) * (ac.currentTime < TALK.end ? .60 : 1) * (stop ? .5 : 1) * (.55 + .45 * slow), .09); set(bus.tuneF.frequency, Math.min(M.lp, stop ? 700 : 18000) * Math.max(.06, slow ** 1.4), .16); }
 /* 勝ち負けの短い結び。次の拍から */
 function tuneEnd(k) {
-  if (!ac || !prefs.tune || !prefs.loud || !bus.tune) return; TUNE.rest = ac.currentTime + (k === 'win' ? 5.2 : 6); sndPull(['m_end'], true); const go = n => { const c = sndClip('m_end', k); if (!c) return n < 25 && setTimeout(() => go(n + 1), 80); const at = tuneAt(4), s = ac.createBufferSource(), g = gain(.62, bus.all); s.buffer = c.buf; s.connect(g); s.start(at, c.a); s.onended = () => g.disconnect(); }; go(0);
+  if (!ac || !prefs.tune || !prefs.loud || !bus.tune) return; TUNE.rest = ac.currentTime + (k === 'win' ? 5.2 : 6); sndPull(['m_end'], true); const go = n => { const c = sndClip('m_end', k); if (!c) return n < 25 && setTimeout(() => go(n + 1), 80); const at = tuneAt(4), s = ac.createBufferSource(), g = gain(.62 * volOf('vm'), bus.all); s.buffer = c.buf; s.connect(g); s.start(at, c.a); s.onended = () => g.disconnect(); }; go(0);
 }
 /* 短い合図(m_st)。題字・撃墜・片づけ・段・여섯시・時間の落ちる時と戻る時。曲の拍は待たずに、その場で鳴らす */
 let stingOn = null; function stinger(k, v = .5) {
   if (!ac || !prefs.tune || !prefs.loud || !bus.all || document.hidden) return; const c = sndClip('m_st', k); if (!c) return; const t = ac.currentTime; if (stingOn && t < stingOn.t + 1.2) { stingOn.g.gain.cancelScheduledValues(t); stingOn.g.gain.setTargetAtTime(stingOn.v * .3, t, .06); }      // 続けて鳴る時は、前の余韻を引く
-  const s = ac.createBufferSource(), g = gain(v, bus.all); s.buffer = c.buf; s.connect(g); s.start(t + .005, c.a); s.onended = () => g.disconnect(); stingOn = { t, g, v };
+  v *= volOf('vm'); const s = ac.createBufferSource(), g = gain(v, bus.all); s.buffer = c.buf; s.connect(g); s.start(t + .005, c.a); s.onended = () => g.disconnect(); stingOn = { t, g, v };
 }
 /* 最初の1音から鳴るように、先に読んで展開しておく */
 function stingReady(n = 0) { if (!ac || !prefs.tune || !prefs.loud || !SNDTAB.m_st) return; sndPull(['m_st'], true); const all_ = Object.keys(SNDTAB.m_st).map(k => sndClip('m_st', k)).every(Boolean); if (!all_ && n < 60) setTimeout(() => stingReady(n + 1), 150); }

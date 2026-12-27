@@ -163,7 +163,7 @@ function listNotes() {
 function jumpTo(i) { const n = RV.A.notes[i]; if (!n) return; seek_(n.t - (n.k === 'end' ? 5 : 2)); playReview(true); }
 function followNotes() {                      // いまの場面に印を付け、見える所まで送る
   const N = RV.A.notes; let i = -1; N.forEach((n, j) => { if (n.t <= RV.T + .15) i = j; }); if (i === RV.now) return; RV.now = i;
-  all('#rvList button').forEach((b, j) => b.toggleAttribute('data-now', j === i)); const b = $('rvList').children[i], p = $('rvNotes'); if (b && RV.play && !p.matches(':hover')) { const r = PAGE.box(b), q = PAGE.box(p); if (r.top < q.top + 6 || r.bottom > q.bottom - 6) p.scrollBy({ top: r.top - q.top - q.height * .30, behavior: calm.matches ? 'auto' : 'smooth' }); }
+  all('#rvList button').forEach((b, j) => b.toggleAttribute('data-now', j === i)); const b = $('rvList').children[i], p = $('rvNotes').firstElementChild; if (b && RV.play && !p.matches(':hover')) { const r = PAGE.box(b), q = PAGE.box(p); if (r.top < q.top + 6 || r.bottom > q.bottom - 6) p.scrollBy({ top: r.top - q.top - q.height * .30, behavior: calm.matches ? 'auto' : 'smooth' }); }
 }
 
 /* ---------- 操作 ---------- */

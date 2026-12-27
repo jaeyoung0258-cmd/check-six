@@ -58,7 +58,7 @@ const word = (s, c, life, kind, d) => { S.word = { s, c, d, life, kind, t: 0 }; 
 /* ---------- 音 ---------- */
 /* 狙われている間の音。輪が閉じるほど高くなるので、耳でも間合いが分かる */
 function sing(k) {
-  if (!ac || !prefs.loud) return; if (!S.tone) { if (k < 0) return; const o = ac.createOscillator(), q = ac.createOscillator(), v = gain(0, bus.all), m = gain(.5, v); o.type = 'triangle'; q.type = 'square'; q.frequency.value = 11; q.connect(gain(.5, m.gain)); o.connect(m); o.start(); q.start(); S.tone = { o, q, v }; }
+  if (!ac || !prefs.loud) return; if (!S.tone) { if (k < 0) return; const o = ac.createOscillator(), q = ac.createOscillator(), v = gain(0, bus.sfx), m = gain(.5, v); o.type = 'triangle'; q.type = 'square'; q.frequency.value = 11; q.connect(gain(.5, m.gain)); o.connect(m); o.start(); q.start(); S.tone = { o, q, v }; }
   const T = S.tone; set(T.v.gain, k < 0 ? 0 : .10 + .12 * k, .02); if (k >= 0) { set(T.o.frequency, 260 * 3.1 ** k, .02); set(T.q.frequency, 9 + 13 * k, .03); }
 }
 const hush = () => { if (S.tone && ac) set(S.tone.v.gain, 0, .01); };
@@ -88,11 +88,11 @@ function ring(w, X) {
 const SHAPES = { fast: '빨리 덮침', slow: '내가 느림', near: '바짝 붙음', far: '멀리서 겨눔' };
 function tailed(w, T, p, r1, pit, a) {      // a: 閉じてくる輪が字に掛かる間は薄くする
   if (S.word && S.word.kind || a <= 0) return;      // 大きな字と同じ所なので、消えるまで待つ
-  g.globalAlpha = a;  const slim = slimW(), z = slim || H < 480 ? 14 : 16, x = clamp(p.x, 90, W - 90), y = Math.min(p.y + r1 + (pit ? 60 : 30), H * (H > W ? .70 : .80)), k = clamp(T.grip / T.top, 0, 1), bw = 92; g.save(); g.translate(x, y - z - 9); g.fillStyle = THEIRS(); g.strokeStyle = 'rgba(4,14,32,.5)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -7); g.lineTo(9, 5); g.lineTo(0, 1); g.lineTo(-9, 5); g.closePath(); g.stroke(); g.fill(); g.restore();
+  g.globalAlpha = a;  const slim = slimW(), z = slim || H < 480 ? 14 : 16, x = clamp(p.x, 90, W - 90), y = GUIDE.clear(x - 70, x + 70, Math.min(p.y + r1 + (pit ? 60 : 30), H * (H > W ? .70 : .80)), z * 1.4), k = clamp(T.grip / T.top, 0, 1), bw = 92; g.save(); g.translate(x, y - z - 9); g.fillStyle = THEIRS(); g.strokeStyle = 'rgba(4,14,32,.5)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -7); g.lineTo(9, 5); g.lineTo(0, 1); g.lineTo(-9, 5); g.closePath(); g.stroke(); g.fill(); g.restore();
   text(`${SHAPES[T.shape] || SHAPES.far}  ${U.dist(T.r || 0)}`, x, y, z, { f: KR, w: 700, c: '#ffd0d4' }); S.box = [x - 66, y - z - 18, x + 66, y + z * 1.2]; board_(x - bw / 2 - 1, x + bw / 2 + 1, y + z * .95, 5, DIM); board_(x - bw * k / 2, x + bw * k / 2, y + z * .95, 3, THEIRS()); g.globalAlpha = 1;
 }
 function drawWord() {
-  const q = S.word; if (!q) return; const slim = slimW(), low = H < 480, x = midX(), y = spotY(), a = clamp(Math.min(q.t / .05, (q.life - q.t) / .22), 0, 1), pop_ = calm.matches ? 1 : 1 + .28 * (1 - smooth(q.t / .12)), size = (q.kind ? slim ? 42 : low ? 38 : 60 : slim ? 15 : 18) * pop_; { const hw = q.kind ? size * q.s.length * (/[가-힣]/.test(q.s) ? .5 : .28) + 8 : size * q.s.length * .48 + 16; S.box = [x - hw, y - size * .7, x + hw, y + size * .7]; } g.globalAlpha = a; if (q.kind) big(q.s, x, y, size, { c: q.c, d: q.d, w: stacked() ? W * .60 : W - 36 }); else plate(q.s, x, y, size); g.globalAlpha = 1;
+  const q = S.word; if (!q) return; const slim = slimW(), low = H < 480, x = midX(), y = GUIDE.clear(x - 80, x + 80, spotY(), low ? 24 : 36), a = clamp(Math.min(q.t / .05, (q.life - q.t) / .22), 0, 1), pop_ = calm.matches ? 1 : 1 + .28 * (1 - smooth(q.t / .12)), size = (q.kind ? slim ? 42 : low ? 38 : 60 : slim ? 15 : 18) * pop_; { const hw = q.kind ? size * q.s.length * (/[가-힣]/.test(q.s) ? .5 : .28) + 8 : size * q.s.length * .48 + 16; S.box = [x - hw, y - size * .7, x + hw, y + size * .7]; } g.globalAlpha = a; if (q.kind) big(q.s, x, y, size, { c: q.c, d: q.d, w: stacked() ? W * .60 : W - 36 }); else plate(q.s, x, y, size); g.globalAlpha = 1;
 }
 /* 決めた道筋で脇を抜けていく相手。速さや距離の数字の代わりに、枠だけを出す */
 function mark_(o) { const v = vis(o), p = v.pos && spot(v.pos); if (!p || !p.on) return; const z = clamp(wingOf(o) * .7 * focal() / p.z, 14, 120); corners(p.x, p.y, z, z * .45, 4, 'rgba(4,14,32,.4)'); corners(p.x, p.y, z, z * .45, 2, THEIRS()); }
@@ -100,7 +100,7 @@ function mark_(o) { const v = vis(o), p = v.pos && spot(v.pos); if (!p || !p.on)
 const TONE = ['#c9d6cc', '#f2fff4', '#7cc4ff', GOLD, '#ff6a4c'];
 function moodBoard(w, X) {
   if (PIP.P.o || view.open > .5 || slimW() && w.duty && !w.run && note && w.t < 9) return; const K = X.keep, slim = slimW(), low = H < 480, r = K.rank, x1 = W - SR - (slim ? 14 : low ? 118 : 26), y = low ? 30 : slim ? 60 : 78, bw = slim || low ? 62 : 92, lo = r ? JUKE.STEPS[r - 1] : 0, hi = r < 4 ? JUKE.STEPS[r] : 100, k = clamp((K.mo - lo) / (hi - lo), 0, 1), J = S.jump, u = J ? J.t : 9, q = calm.matches || !J || u <= 0 ? 1 : 1 + .8 * (u < .10 ? u / .10 : 1 - smooth((u - .30) / .30)), z = slim || low ? 21 : 27;
-  text(JUKE.RANK[r], x1, y, z * q, { a: 'right', b: 1, c: TONE[r] }); if (w.run && r && q < 1.2) text(`×${JUKE.TIMES[r]}`, x1 - z - 2, y + .5, z * .72, { a: 'right' }); const y1 = y + z * .5 + 5; board_(x1 - bw - 1, x1 + 1, y1, 4.5, DIM); if (k > .02) board_(x1 - bw * k, x1, y1, 2.5, TONE[r]);
+  text(JUKE.RANK[r], x1, y, z * q, { a: 'right', b: 1, c: TONE[r] }); if (w.run && r && q < 1.2) text(`×${JUKE.TIMES[r]}`, x1 - z - 2, y + .5, z * .72, { a: 'right' }); const y1 = y + z * .5 + 5; board_(x1 - bw - 1, x1 + 1, y1, 4.5, DIM); if (!low || W > 620) text('기세', x1 - bw - 7, y1, slim || low ? 11 : 13, { a: 'right', f: KR }); if (k > .02) board_(x1 - bw * k, x1, y1, 2.5, TONE[r]);
   if (S.why) praise(x1, y1 + 16);
 }
 /* 何が良かったかの一言。기세の段の下に出す */
@@ -109,6 +109,8 @@ const praise = (x, y) => { g.globalAlpha = clamp((1.1 - S.why.t) / .3, 0, 1); te
 function teach() {
   const slim = slimW(), tall = H > W, low = !tall && H < 480, R = S.ring, room = R ? R.x - R.r : W * .3, side = !tall && !low && room > 400, x = side ? Math.max(room / 2, 200) : W / 2, y = tall ? Math.max(60, Math.min(H * .1, (R ? R.y - R.r : 999) - 96)) : low ? 26 : side ? H * .34 : 58, w = side ? room - 40 : W - 36, k = smooth(S.hold.t / .2); g.fillStyle = `rgba(4,16,52,${.46 * k})`; g.fillRect(0, 0, W, H);
   const why = '적이 뒤에서 겨누고 있습니다', how = touch ? '고리가 닫히기 전에 왼쪽 엄지를 옆으로 끝까지 미세요' : '고리가 닫히기 전에 방향키로 끝까지 꺾으세요'; big('옆으로 세게 꺾으세요', x, y, slim ? 38 : low ? 28 : side ? 44 : 40, { c: GOLD, w });
+  /* 左の親指の動きを、置く所に描いて見せる */
+  if (touch) { const b = PAGE.box($('rest')), q = b.width ? [b.left + b.width / 2, b.top + b.height / 2] : [W * .16, H * .74], a = calm.matches ? 1 : Math.sin(clock * 3.4), R_ = 52; g.globalAlpha = k; arcAt(q[0], q[1], R_, 0, 6.3, 1.6, GOLD); g.fillStyle = 'rgba(255,200,58,.92)'; g.beginPath(); g.arc(q[0] + a * R_ * .8, q[1], 17, 0, 7); g.fill(); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(q[0] + s * (R_ + 22), q[1]); g.lineTo(q[0] + s * (R_ + 9), q[1] - 9); g.lineTo(q[0] + s * (R_ + 9), q[1] + 9); g.closePath(); g.fill(); } g.globalAlpha = 1; }
   if (low) return plate(`${why}. ${how}`, x, y + 31, W < 720 ? 12.5 : 13.5); plate(why, x, y + (slim ? 40 : 46), slim ? 14.5 : 17); plate(how, x, y + (slim ? 71 : 82), slim ? 14 : 17, { c: GOLD });
 }
 /* 上の知らせの文。狙われている間は、輪が知らせるので消す */

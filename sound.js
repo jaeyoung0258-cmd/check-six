@@ -18,6 +18,9 @@ const filt = (t, f, q, to) => { const x = ac.createBiquadFilter(); x.type = t; x
 const loop = (buf, to) => { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(to); s.start(); return s; };
 /* 同じ値を毎フレーム予約しない */
 const set = (p, v, k = .05) => { if (Math.abs((p.was ?? 1e9) - v) < Math.max(1e-4, Math.abs(v) * .004)) return; p.was = v; p.setTargetAtTime(v, ac.currentTime, k); };
+/* 設定の 0〜10 を、耳に自然な大きさに直す */
+const volOf = k => (prefs[k] / 10) ** 1.7;
+function setVol(k, v) { prefs[k] = clamp(Math.round(v), 0, 10); if (k === 'vm') prefs.tune = prefs.vm > 0; if (k === 'vt') prefs.talk = prefs.vt > 0; savePrefs(); if (!ac || !bus.all) return; if (k === 'vf') bus.sfx.gain.setTargetAtTime(volOf('vf'), ac.currentTime, .02); if (k === 'vt') bus.talk.gain.value = prefs.loud ? .5 * volOf('vt') : 0; if (k === 'vm') tuneWatch(true); }
 function wake() {
   if (ac) { if (ac.state !== 'running' && !document.hidden && prefs.loud) ac.resume().catch(() => {}); return; }
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
@@ -25,14 +28,14 @@ function wake() {
   const pan = to => { if (!ac.createStereoPanner) return to; const x = ac.createStereoPanner(); x.connect(to); return x; };
   // 出口:圧縮 → 頭だけを丸める曲線。爆発と砲声が重なっても割れない
   const lid = ac.createWaveShaper(), C = new Float32Array(2049); for (let i = 0; i < 2049; i++) { const x = (i / 1024 - 1) * 2, a = Math.abs(x); C[i] = Math.sign(x) * (a < .6 ? a : .6 + .37 * Math.tanh((a - .6) / .37)); } lid.curve = C; lid.connect(ac.destination);      // 入力の ±1 を ±2 として読む(前段で半分にしてある)
-  const lim = ac.createDynamicsCompressor(); lim.threshold.value = -15; lim.knee.value = 9; lim.ratio.value = 5; lim.attack.value = .003; lim.release.value = .16; lim.connect(gain(.38, lid)); bus.talk = gain(prefs.loud ? .5 : 0, lid);      // 無線は圧縮を通さず、砲声に押されないようにする
+  const lim = ac.createDynamicsCompressor(); lim.threshold.value = -15; lim.knee.value = 9; lim.ratio.value = 5; lim.attack.value = .003; lim.release.value = .16; lim.connect(gain(.38, lid)); bus.talk = gain(prefs.loud ? .5 * volOf('vt') : 0, lid);      // 無線は圧縮を通さず、砲声に押されないようにする
   bus.noise = noise;
-  bus.all = gain(prefs.loud ? 1 : 0, lim); bus.muf = filt('lowpass', 18000, .4, bus.all); bus.low = filt('lowshelf', 130, 1, bus.all); bus.gun = filt('lowpass', 18000, .4, bus.low); bus.far = filt('lowpass', 18000, .3, bus.muf); bus.side = pan(bus.far); bus.farM = filt('lowpass', 18000, .3, bus.muf); bus.own = filt('lowpass', 18000, .3, bus.muf); bus.farF = filt('lowpass', 9000, .3, bus.muf); bus.farB = filt('lowpass', 9000, .3, bus.muf); bus.sideB = pan(bus.farB); bus.sideF = pan(bus.farF); bus.sideM = pan(bus.farM); bus.fx = gain(1, bus.muf); bus.panned = pan;
-  bus.air = gain(0, bus.all); bus.airN = loop(noise, filt('bandpass', 1300, .5, bus.air)); bus.buf = gain(0, bus.all); bus.bufN = loop(noise, filt('lowpass', 95, 1.2, bus.buf));
-  bus.stall = gain(0, bus.all); const beep = ac.createOscillator(); beep.type = 'square'; beep.frequency.value = 420; const gate = gain(.5, filt('lowpass', 1400, .4, bus.stall)), lfo = ac.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 7; lfo.connect(gain(.5, gate.gain)); beep.connect(gate); beep.start(); lfo.start();
+  bus.all = gain(prefs.loud ? 1 : 0, lim); bus.sfx = gain(volOf('vf'), bus.all); bus.ui = gain(1, bus.sfx); bus.muf = filt('lowpass', 18000, .4, bus.sfx); bus.low = filt('lowshelf', 130, 1, bus.sfx); bus.gun = filt('lowpass', 18000, .4, bus.low); bus.far = filt('lowpass', 18000, .3, bus.muf); bus.side = pan(bus.far); bus.farM = filt('lowpass', 18000, .3, bus.muf); bus.own = filt('lowpass', 18000, .3, bus.muf); bus.farF = filt('lowpass', 9000, .3, bus.muf); bus.farB = filt('lowpass', 9000, .3, bus.muf); bus.sideB = pan(bus.farB); bus.sideF = pan(bus.farF); bus.sideM = pan(bus.farM); bus.fx = gain(1, bus.muf); bus.panned = pan;
+  bus.air = gain(0, bus.sfx); bus.airN = loop(noise, filt('bandpass', 1300, .5, bus.air)); bus.buf = gain(0, bus.sfx); bus.bufN = loop(noise, filt('lowpass', 95, 1.2, bus.buf));
+  bus.stall = gain(0, bus.sfx); const beep = ac.createOscillator(); beep.type = 'square'; beep.frequency.value = 420; const gate = gain(.5, filt('lowpass', 1400, .4, bus.stall)), lfo = ac.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 7; lfo.connect(gain(.5, gate.gain)); beep.connect(gate); beep.start(); lfo.start();
   // 탐색기: 낮게 으르렁거리다가 잡으면 높은 소리로 바뀐다. 미사일 경보: 끊어지는 높은 소리
-  bus.seek = gain(0, bus.all); bus.seekF = filt('bandpass', 600, 1.1, bus.seek); const am = gain(.6, bus.seekF), gr = bus.seekO = ac.createOscillator(), al = bus.seekL = ac.createOscillator(); gr.type = 'sawtooth'; gr.frequency.value = 190; al.type = 'square'; al.frequency.value = 17; al.connect(gain(.4, am.gain)); gr.connect(am); gr.start(); al.start();
-  bus.warn = gain(0, bus.all); const wg = gain(.5, filt('lowpass', 2600, .4, bus.warn)), wo = ac.createOscillator(), wl = bus.warnL = ac.createOscillator(); wo.type = wl.type = 'square'; wo.frequency.value = 980; wl.frequency.value = 9; wl.connect(gain(.5, wg.gain)); wo.connect(wg); wo.start(); wl.start();
+  bus.seek = gain(0, bus.sfx); bus.seekF = filt('bandpass', 600, 1.1, bus.seek); const am = gain(.6, bus.seekF), gr = bus.seekO = ac.createOscillator(), al = bus.seekL = ac.createOscillator(); gr.type = 'sawtooth'; gr.frequency.value = 190; al.type = 'square'; al.frequency.value = 17; al.connect(gain(.4, am.gain)); gr.connect(am); gr.start(); al.start();
+  bus.warn = gain(0, bus.sfx); const wg = gain(.5, filt('lowpass', 2600, .4, bus.warn)), wo = ac.createOscillator(), wl = bus.warnL = ac.createOscillator(); wo.type = wl.type = 'square'; wo.frequency.value = 980; wl.frequency.value = 9; wl.connect(gain(.5, wg.gain)); wo.connect(wg); wo.start(); wl.start();
   bus.duck = 0; bus.due = []; bus.todo = []; bus.slow = bus.bend = 1; bus.fast = true; bus.t = ac.currentTime; bus.seen = ''; sndPull(['fx']); if (!prefs.loud) ac.suspend?.().catch(() => {});
 }
 document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend().catch(() => {}) : prefs.loud && ac.resume().catch(() => {}); });
@@ -124,7 +127,7 @@ function tuneSound(a, b) {
   if (bus.me?.id !== a) { silence(bus.me); bus.me = voiceOf(a, bus.own, bus.gun, true); silence(bus.mate); bus.mate = null; } if (bus.foe?.id !== b) { silence(bus.foe); bus.foe = voiceOf(b, bus.side, bus.side); }
   if (mate && !bus.mate) bus.mate = voiceOf(a, bus.sideM, bus.sideM); else if (!mate && bus.mate) { silence(bus.mate); bus.mate = null; }      // いちばん近い僚機の分
 }
-function shot(freq, dur, vol, type = 'bandpass', to = bus.all) {
+function shot(freq, dur, vol, type = 'bandpass', to = bus.sfx) {
   if (!ac || !prefs.loud || type === 'lowpass' && sndHas('fx', 'boom1')) return;             // 低い破裂音は、録音があれば hear() に任せる
   const s = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain(), t = ac.currentTime;
   s.buffer = bus.noise; f.type = type; f.frequency.value = freq; f.Q.value = 1.2; v.gain.setValueAtTime(vol * .5, t); v.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(f); f.connect(v); v.connect(to); s.start(t, Math.random()); s.stop(t + dur);
@@ -132,7 +135,7 @@ function shot(freq, dur, vol, type = 'bandpass', to = bus.all) {
 function whoosh(vol) {                        // ロケットの点火
   if (!ac || !prefs.loud) return; if (snd('fox', { v: .62 * vol, cut: 400 + 17600 * vol * vol })) { bus.duck = Math.max(bus.duck, .5 * vol); return; }
   const s = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain(), t = ac.currentTime; s.buffer = bus.noise; f.type = 'bandpass'; f.Q.value = .7; f.frequency.setValueAtTime(1500, t); f.frequency.exponentialRampToValueAtTime(260, t + 1.6);
-  v.gain.setValueAtTime(.001, t); v.gain.exponentialRampToValueAtTime(1.2 * vol, t + .05); v.gain.exponentialRampToValueAtTime(.001, t + 1.9); s.connect(f); f.connect(v); v.connect(bus.all); s.start(t, Math.random() * .05); s.stop(t + 1.9); shot(180, .5, 1.6 * vol, 'lowpass');
+  v.gain.setValueAtTime(.001, t); v.gain.exponentialRampToValueAtTime(1.2 * vol, t + .05); v.gain.exponentialRampToValueAtTime(.001, t + 1.9); s.connect(f); f.connect(v); v.connect(bus.sfx); s.start(t, Math.random() * .05); s.stop(t + 1.9); shot(180, .5, 1.6 * vol, 'lowpass');
 }
 
 /* ---------- 毎フレームの調整 ---------- */
@@ -159,7 +162,7 @@ function runGuns(v, o, amp, mine) {
 /* 時間がゆっくりな間(撃墜の場面、機動の一覧、札を選ぶ間)は、すべての輪の高さを下げる。落ちこむ瞬間に低いうねりを1つ */
 function slowDown(on) {
   const p = on && bus.pace > 0 ? bus.pace : 1, t = ac.currentTime; bus.slow += (p - bus.slow) * (1 - Math.exp(-bus.dt / (p < bus.slow ? .11 : .07))); bus.bend = Math.max(.52, bus.slow ** .27);
-  if (p > .75) bus.fast = true; else if (p < .5 && bus.fast) { bus.fast = false; const o = ac.createOscillator(), g = gain(0, bus.all), n = ac.createBufferSource(), h = filt('lowpass', 420, .5, g); o.frequency.setValueAtTime(82, t); o.frequency.exponentialRampToValueAtTime(34, t + .9); g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.42, t + .09); g.gain.exponentialRampToValueAtTime(.001, t + 1.3); o.connect(g); n.buffer = bus.noise; h.frequency.setValueAtTime(700, t); h.frequency.exponentialRampToValueAtTime(90, t + .8); n.connect(h); o.start(t); n.start(t, Math.random()); o.stop(t + 1.35); n.stop(t + 1.35); }
+  if (p > .75) bus.fast = true; else if (p < .5 && bus.fast) { bus.fast = false; const o = ac.createOscillator(), g = gain(0, bus.sfx), n = ac.createBufferSource(), h = filt('lowpass', 420, .5, g); o.frequency.setValueAtTime(82, t); o.frequency.exponentialRampToValueAtTime(34, t + .9); g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.42, t + .09); g.gain.exponentialRampToValueAtTime(.001, t + 1.3); o.connect(g); n.buffer = bus.noise; h.frequency.setValueAtTime(700, t); h.frequency.exponentialRampToValueAtTime(90, t + .8); n.connect(h); o.start(t); n.start(t, Math.random()); o.stop(t + 1.35); n.stop(t + 1.35); }
 }
 /* 燃えながら落ちていく機体の唸り。撃墜の場面ではその機体、ふだんはいちばん近い物 */
 function falling(on) {
@@ -209,6 +212,6 @@ function mixSound() {
   set(bus.warn.gain, q ? .075 : 0, .01); if (q) set(bus.warnL.frequency, q.eta < 2 ? 16 : 9, .05);
 }
 function toggleSound() {
-  prefs.loud = !prefs.loud; savePrefs(); $('sound').setAttribute('aria-pressed', prefs.loud); if (!ac) return; bus.all.gain.value = prefs.loud ? 1 : 0; bus.talk.gain.value = prefs.loud ? .5 : 0;
+  prefs.loud = !prefs.loud; savePrefs(); $('sound').setAttribute('aria-pressed', prefs.loud); if (!ac) return; bus.all.gain.value = prefs.loud ? 1 : 0; bus.talk.gain.value = prefs.loud ? .5 * volOf('vt') : 0;
   if (prefs.loud) { ac.resume().catch(() => {}); sndNext(); } else setTimeout(() => { if (!prefs.loud) ac.suspend().catch(() => {}); }, 250);      // 切っている間は電池を使わない
 }
