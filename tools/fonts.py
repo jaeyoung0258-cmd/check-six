@@ -28,6 +28,7 @@ def words(lang):      # その言語の文に出る、ASCII の外の字
     s = re.sub(r'/\*.*?\*/|//[^\n]*', '', s, flags=re.S); return {c for c in s if ord(c) > 0x7e and not c.isspace()}
 
 def make(font, chars, out, family, tight=0):      # tight: 字の間を詰める分(1/2048 em)
+    font.recalcTimestamp = False      # 字が同じなら、ファイルも同じになるように
     o = subset.Options(); o.drop_tables += ['STAT', 'HVAR']; o.layout_features = ['kern', 'liga'] + ([] if tight else ['tnum']); o.flavor = 'woff2'; o.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14]; o.notdef_outline = True; o.glyph_names = False; o.hinting = False
     s = subset.Subsetter(o); s.populate(unicodes=[ord(c) for c in chars]); s.subset(font)
     if tight: font['hmtx'].metrics = {g: (a - tight if a else 0, b) for g, (a, b) in font['hmtx'].metrics.items()}
