@@ -56,7 +56,7 @@ const TAG = {
       if (o.fill >= 1) { R.got++; o.job = 'home'; o.at = 0; o.rock = 1.5; tell(w, 'got', { o }); continue; }
       const d = far(o, b); o.near = clamp(1 - (d - 130) / 900, 0, 1); if (d < 135) { R.miss++; o.job = 'home'; o.at = 1.4; tell(w, 'miss', { o }); if (R.miss >= K.lose) return end(w, false); }
     }
-    const S = R.six; if (S) { S.t += dt; if (!S.done && S.t > S.T) { S.done = 1; S.ok = JUKE.sway(me) > .42 || Math.abs(me.sx) > .8; if (S.ok) tell(w, 'slip', { o: S.o }); else { R.caught++; tell(w, 'caught', { o: S.o }); } } if (S.done && S.t > S.T + (S.ok ? .1 : 1.5)) { const o = S.o; o.rail = { k: 'by', t: 0, K: s => [[0, rel(me, o)], [.6, [-30, 9, 34 * s]], [1.2, [90, 12, 42 * s]], [2.0, [230, 16, 30 * s]]], side: Math.random() < .5 ? -1 : 1 }; o.job = 'pass'; o.at = 0; R.six = null; } }
+    const S = R.six; if (S) { S.t += dt; if (!S.done && S.t > S.T) { S.done = 1; S.ok = w.chap?.free > w.t || JUKE.sway(me) > .42 || Math.abs(me.sx) > .8; if (S.ok) tell(w, 'slip', { o: S.o }); else { R.caught++; tell(w, 'caught', { o: S.o }); } } if (S.done && S.t > S.T + (S.ok ? .1 : 1.5)) { const o = S.o; o.rail = { k: 'by', t: 0, K: s => [[0, rel(me, o)], [.6, [-30, 9, 34 * s]], [1.2, [90, 12, 42 * s]], [2.0, [230, 16, 30 * s]]], side: Math.random() < .5 ? -1 : 1 }; o.job = 'pass'; o.at = 0; R.six = null; } }
     for (const o of w.them) if (o.job === 'pass' && !o.rail) { o.job = 'come'; o.cut = o.tr + rnd(.8, 1.6); }
     if (R.t > K.go && !R.queue && (w.them.every(o => o.job === 'park' || o.job === 'home') || R.t > K.go + 9)) end(w, true);
   },
@@ -334,7 +334,7 @@ function api(D, no) {
       pace(dt) { const R = fight.raw; return R.over ? R.over.win ? .7 : .35 : D.pace ? D.pace(fight, R, dt) : 1; }, event(e) { if (e.k === 'mark' || e.k === 'call' || e.k === 'down' || e.k === 'ammo') return true; if (e.k !== 'leaf') return false; D.event?.(fight, fight.raw, e); return true; },
       cam: (dt, snap) => D.cam ? D.cam(fight, fight.raw, dt, snap) : false, paint: () => D.paint?.(), tap: (x, y) => D.tap?.(fight, fight.raw, x, y), mood: () => D.mood?.(fight),
       hud() { const w = fight, R = w.raw; D.hud(w, R); if (R.over?.win) { const k = smooth(R.over.t / .3); fill_({ x: W / 2, y: H * .42 }, 30, k, 5, GOLD_); } },
-      after(dt) { const w = fight, R = w.raw; D.after?.(w, R, dt); if (!R.over) return; const O = R.over; O.t += dt; if (O.red && !O.said) { O.said = 1; red.textContent = ''; red.className = 'pen on'; LEAF.write(red, $t(O.red), { ms: 130, wait: 260, keep: true }); } if (!O.win && !O.red) SCENE.white.style.opacity = 0; if (O.t > (O.red ? 2.4 : O.win ? 2.0 : .85)) { S.tries++; if (O.win) S.wins++; start(S.no); } }
+      after(dt) { const w = fight, R = w.raw; D.after?.(w, R, dt); if (!R.over) return; const O = R.over; O.t += dt; if (O.red && !O.said) { O.said = 1; red.textContent = ''; red.className = 'pen on'; LEAF.write(red, $t(O.red), { ms: 130, wait: 260, keep: true }); } if (!O.win && !O.red) SCENE.white.style.opacity = 0; if (O.t > (O.red ? 2.4 : O.win ? 2.0 : .85)) { S.tries++; if (O.win) S.wins++; D.done ? D.done(O.win) : start(S.no); } }
     }
   };
 }
@@ -346,7 +346,7 @@ function start(no) {
     const c = document.body.classList, q = document.documentElement.classList; c.add('inair'); c.toggle('fing', touch); q.toggle('armed', !!D.fire); q.toggle('brk', !!D.brake); GRIP.drop(); paused = false; overT = 0;
   }; if (craft.me?.id === D.me && craft.foe?.id === D.foe) go(); else SCENE.ready(D.me, D.foe).then(go);
 }
-function stop() { S.run++; if (world) world.shared.uScanB.value.w = 0; red.className = 'pen'; if (boat) boat.visible = false; GLIM.sky.length = 0; SCENE.white.style.opacity = 0; document.documentElement.classList.remove('brk'); SCENE.clearAll(); mode = 'menu'; fight = null; LOGBOOK.back(); }
+function stop() { S.run++; if (world) world.shared.uScanB.value.w = 0; red.className = 'pen'; if (boat) boat.visible = false; GLIM.sky.length = 0; SCENE.white.style.opacity = 0; document.documentElement.classList.remove('brk'); if (GAMES[S.no]?.quit) return GAMES[S.no].quit(); SCENE.clearAll(); mode = 'menu'; fight = null; LOGBOOK.back(); }
 addEventListener('pointerdown', e => { const R = fight?.raw, D = R && GAMES[R.no]; if (!D?.touch || mode !== 'fight' || paused || R.over || e.target.closest?.('button')) return; e.preventDefault(); D.touch(fight, R, PAGE.x(e), PAGE.y(e)); }, true);
 return { start, stop, GAMES, S, end, heavy: heavy_, fresh: fresh_, put, tone, ring: ring_, fill: fill_, dot: dot_, bar: bar_, point: point_, closeOn, puffs: fx_puffs };
 })();

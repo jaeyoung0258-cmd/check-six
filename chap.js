@@ -64,6 +64,10 @@ const flee = o => { if (!live(o) || off(o)) return; o.job = 'run'; o.rail = null
 /* 덕수 を、遠くで追いかけている事にして舞台から下げる */
 const leaveMate = m => { m.job = 'far'; m.away = 0; m.on = null; m.trigger = false; };
 
+/* 같은 데서 세 번 지웠다。いちばん困っている相手を덕수が引き受け、後の波も1機ずつになる */
+function aid(w) {
+  const C = w.chap, m = C.mate, R = C.rolls.find(r => r.kind !== 'mate'), o = R?.o || yaks(w).find(q => !off(q) && q !== C.keep); if (R) C.rolls.splice(C.rolls.indexOf(R), 1); if (!o || !live(o) || !live(m)) return; o.rail = null; o.trigger = false; o.job = 'run'; o.away = 0; o.push = 1; if (off(m) || far(m, w.me) > 900) { bring(w, m, [-150, 34, 46 * C.way], w.me.V + 24); m.sunk = false; } m.rail = null; m.on = o; m.job = 'hunt'; m.punch = 5;
+}
 const BEAT = {
   fly(w, C, me, m) {
     const L = C.lead; if (C.t > .9 && once(w, 'lead')) tell(w, 'radio', { id: 'down' }); if (C.t > 1.4 && once(w, 'stick')) tell(w, 'teach', { id: 'stick' });
@@ -97,7 +101,7 @@ const BEAT = {
   melee(w, C, me, m, dt) {
     if (!C.k) { C.k = 1; C.wave = 0; C.rest = 1; C.rolls = []; C.keep = null; for (const o of w.them) if (live(o)) { o.soft = 1.25; o.hp = Math.max(o.hp, 78); o.fire = 0; o.fit.engine = 1; } } run_(w, C, dt); if (C.rolls.length) { C.rest = 0; if (C.t < 44) return; for (const R of C.rolls) flee(R.o); C.rolls = []; }
     if (!C.rolls.length && (C.rest += dt) > .8) {
-      const L = idle(w); while (C.wave < 3 && L.length < 2) { const q = renew(w); if (!q) break; L.push(q); } const n = yaks(w).length; if (C.wave > 2 || C.t > 34 || !n) return go(w, 'rain'); if (L.length < Math.min(n, 2) && C.rest < 3.2) return; const t = [['limp', 'me'], ['mate', 'me'], ['top', 'mate']][C.wave++], K = L.length > 1 ? t.slice(0, L.length) : [w.rnd() < .6 ? 'mate' : 'me']; if (!L.length) return go(w, 'rain'); 
+      const L = idle(w); while (C.wave < 3 && L.length < 2) { const q = renew(w); if (!q) break; L.push(q); } const n = yaks(w).length; if (C.wave > 2 || C.t > 34 || !n) return go(w, 'rain'); if (L.length < Math.min(n, 2) && C.rest < 3.2) return; const t = [['limp', 'me'], ['mate', 'me'], ['top', 'mate']][C.wave++], K = C.aided ? [t.find(k => k !== 'mate')] : L.length > 1 ? t.slice(0, L.length) : [w.rnd() < .6 ? 'mate' : 'me']; if (!L.length) return go(w, 'rain'); 
       K.forEach((kind, i) => C.rolls.push({ kind, o: L[i], T: kind === 'limp' ? 13 : kind === 'top' ? 9 : 12, wait: kind === 'limp' ? 0 : K[0] === 'top' && i ? 3.4 : i * 1.3, lag: 1.7 + .75 * K.slice(0, i).filter(k => k === 'mate').length })); C.rest = 0;
     }
   },
@@ -174,7 +178,7 @@ function rescue(w, C, o, kill) {
 /* 弾が当たったことにする。穴の数が日誌の「맞은 자리」になる */
 function pierce(w, by, d) {
   const me = w.me, z = ['wingL', 'wingR', 'tail', 'body', 'wingR', 'wingL'][w.rnd() * 6 | 0], h = me.p.hull.body, s = z === 'wingL' ? -1 : z === 'wingR' ? 1 : 0, at = [z === 'tail' ? h[0] + 1 : lerp(h[0], h[1], .35 + .3 * w.rnd()), h[2] + (w.rnd() - .3) * h[3], s ? s * (1.4 + 3.2 * w.rnd()) : (w.rnd() - .5) * h[4]], r = cross(me.nose, me.u);
-  me.hp -= d; me.took[z] = (me.took[z] || 0) + 1; w.chap.S.holes++; me.hitBy = { by, how: 'gun', t: w.t }; w.fx.push({ k: 'hit', pos: add(me.pos, add(mul(me.nose, at[0]), add(mul(me.u, at[1]), mul(r, at[2])))), on: me, by, he: .8, zone: z, at }); if (me.hp <= 0) { me.hp = 0; me.why = 'blast'; }
+  me.hp -= d; me.took[z] = (me.took[z] || 0) + 1; w.chap.S.holes++; (w.chap.S.marks ||= []).push([+(at[2] / me.p.b * 2).toFixed(2), +(at[0] / me.p.len * 2).toFixed(2)]); me.hitBy = { by, how: 'gun', t: w.t }; w.fx.push({ k: 'hit', pos: add(me.pos, add(mul(me.nose, at[0]), add(mul(me.u, at[1]), mul(r, at[2])))), on: me, by, he: .8, zone: z, at }); if (me.hp <= 0) { me.hp = 0; me.why = 'blast'; }
 }
 function pierceMate(w, by, m) { const r = cross(m.nose, m.u); for (const z of [-3.1, 1.8, 2.9]) { m.took.wingR = (m.took.wingR || 0) + 1; w.fx.push({ k: 'hit', pos: add(m.pos, mul(r, z)), on: m, by, he: .9, zone: z < 0 ? 'wingL' : 'wingR', at: [0, 0, z] }); } m.hp = Math.min(m.hp, 62); }
 /* 決めた所で落とす */
@@ -254,11 +258,11 @@ function ride(o, w, dt) { const R = o.rail; R.t = (R.t || 0) + dt; (RAIL[R.k] ||
 
 /* ---------- 数える ---------- */
 function count(w) {
-  const C = w.chap, me = w.me; for (const o of w.all) if (!o.alive && !o.down) { o.down = Math.max(.01, w.t); o.rail = null; const by = o.hitBy?.by; if (o === me) { C.dead = { t: w.t, why: me.crashed ? me.ground < 1 ? 'sea' : 'hill' : me.why === 'crash' ? C.hit || 'yak' : 'shot', wet: groundAt(me.pos[0], me.pos[2]) < 1 }; tell(w, 'dead'); continue; } if (by === me) { me.kills++; C.S.kills++; } tell(w, 'down', { o, mine: by === me }); }
+  const C = w.chap, me = w.me; for (const o of w.all) if (!o.alive && !o.down) { o.down = Math.max(.01, w.t); o.rail = null; const by = o.hitBy?.by; if (o === me) { C.dead = { t: w.t, why: me.crashed ? me.ground < 1 ? 'sea' : 'hill' : me.why === 'crash' ? C.hit || 'yak' : 'shot', wet: groundAt(me.pos[0], me.pos[2]) < 1 }; tell(w, 'dead'); continue; } if (by === me) { me.kills++; C.S.kills++; if (typeof POCKET === 'object') POCKET.kill(w, o); } tell(w, 'down', { o, mine: by === me }); }
 }
 /* 何かが起きている時か。試験(leaf.py)が、空いた時間を測るのに使う */
 const busy = w => { const C = w.chap, me = w.me; return !!(C.hush || C.over || C.rolls.length || w.them.some(o => live(o) && !off(o) && (far(o, me) < 1200 || far(o, me) < 1800 && aimAt(me, o, 0).off < .9)) || me.firing || me.hitBy && w.t - me.hitBy.t < .3); };
 /* ほかの長(tale.js から)でも使う道具 */
 const kit = { set: set_, bring, park, axes, far, at: at_, steerTo, pierce, pierceMate, down, flee, JOB, RAIL, unseen, once };
-const API = { no: 1, tell, SITE, make, revive, step, mind, ride, count, busy, dodge, miss, unseen, off, live, yaks, rel, kit }; return API;
+const API = { no: 1, tell, SITE, make, revive, step, mind, ride, count, busy, dodge, miss, unseen, off, live, yaks, rel, kit, aid }; return API;
 })();

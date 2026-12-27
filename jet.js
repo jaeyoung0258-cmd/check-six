@@ -19,8 +19,7 @@ function lend(no, D) {
     pace(w, C, dt) { return C.beat === 'in' && G.pace ? G.pace(w, w.raw, dt) : 0; }, cam(w, C, dt, snap) { return C.beat === 'in' && G.cam ? G.cam(w, w.raw, dt, snap) : false; }, hud(w, C) { if (C.beat === 'in') G.hud(w, w.raw); return true; },
     event(e, w, C) { if (e.what === 'dead' && C.dead?.why === 'fired') { const r = document.getElementById('red_'); REC.stop(); r.className = (D.b === 3 ? 'memo' : 'ink') + ' on'; LEAF.write(r, $t(D.b === 3 ? 'memo_f4' : 'ink_f4'), { ms: 130, wait: 160, keep: true }); LEAF.later(2450, () => { r.className = 'pen'; }, true); return false; } if (more?.(e, w, C)) return true; if (['cut', 'got', 'miss', 'caught', 'slip'].includes(e.what)) { G.event?.(w, w.raw, e); return true; } if (e.what === 'film') { const ok = () => { C.go = 1; }; if (!D.after_ || !SCENE.film(D.after_, ok)) ok(); return true; } if (e.what === 'act') { jot(D.acts[e.id], 500); return true; } if (e.what === 'down') return true; return false; },
     mood: (w, C) => C.beat !== 'in' ? 'calm' : G.mood(w), busy: (w, C) => C.beat !== 'in' || !!G.busy?.(w, w.raw),
-    /* 消して戻る時。3回目からは 2번기 が1機を引き受ける */
-    again(w, C) { w.raw.over = null; if (C.S.erase > 2) D.help?.(w, C); },
+    again(w) { w.raw.over = null; }, help: D.help,      // help: 같은 데서 세 번 지우면、2번기 が1機を引き受ける
     end() { SCENE.over(!!SCENE.S.pic); }
   });
 }
@@ -99,7 +98,7 @@ lend(14, {
   },
   undress() { document.documentElement.classList.remove('still'); },
   /* 2번기 が先に向かって行き、残りの相手は早めに切る */
-  help(w) { const R = w.raw; R.line = Math.max(0, R.line - .8); for (let i = R.r; i < R.N; i++) R.B[i] = Math.max(R.B[i], rnd_(.62, .9)); }
+  help(w) { const R = w.raw; R.line = Math.max(0, R.line - .8); for (let i = R.r; i < R.N; i++) R.B[i] = Math.max(R.B[i], rnd_(.62, .9)); }, tank(w) { const R = w.raw; if (R.r < R.N) R.B[R.r] = Math.max(R.B[R.r], .92); }
 });
 /* 組み直す間の見せ方。斜め後ろから、2機と向こうの飛行機雲を写す */
 function lookOn(w, R, dt) {

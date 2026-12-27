@@ -446,5 +446,5 @@ function beat(now) {
   if (paused && !dirty) return;
   if (mode === 'menu') { clock += dt; stageScene(dt); POWER.pace(dt); } else { if (!paused) { clock += dt; advance(dt); POWER.pace(dt); } else moveCamera(0); }
   showMarks();
-  dirty = false; mixSound(); if (craft.me && craft.foe) POWER.draw(); if (TALE) SCENE.after(dt); SNAP.after(); PIP.draw(dt); drawHud(); if (!SLIM) MEET.draw(); veils();
+  dirty = false; mixSound(); if (craft.me && craft.foe) POWER.draw(); if (TALE) SCENE.after(dt); SNAP.after(); PIP.draw(dt); if (TALE && typeof SLIP === 'object') SLIP.draw(); drawHud(); if (!SLIM) MEET.draw(); veils();
 }

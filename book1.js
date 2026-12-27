@@ -65,10 +65,12 @@ tail(w, C) { go(w, 'hide'); const o = C.last, R = o.route, L = laneBy(IN_), q = 
   /* 덕수。列の砲へ1度降りていく。その砲に狙われるので、先に砲を黙らせれば받을 술。自分が撃たれ続けたら、덕수が砲を撃つ(낼 술) */
   mate(w, C, me, m, row, dt) {
     const z = w.wards.find(o => o.type === 'zpu'), up = z && z.alive && !off(z), n = Object.values(me.took).reduce((a, b) => a + b, 0); C.S.holes = Math.max(C.S.holes, n); if (m.away !== undefined) m.away += dt;
-    if (C.hunt) { if (up) for (const A of z.aa) { A.tgt = m; A.look = .3; } const mine = !up && z && (z.hitBy?.by === me || z.lit); if (!up || m.away > 9.5) { C.hunt = 0; m.job = 'wing'; m.tgt = m.guide = null; m.punch = 1; if (mine) { C.S.owed++; tell(w, 'saved', { o: z, n: C.S.owed }); } else if (up) { C.S.alone = true; CHAP.kit.pierceMate(w, z, m); tell(w, 'alone', { o: z }); } } return; }
+    if (C.hunt) { if (up && w.slip !== 'red') for (const A of z.aa) { A.tgt = m; A.look = .3; } const mine = !up && z && (z.hitBy?.by === me || z.lit); if (!up || m.away > 9.5) { C.hunt = 0; m.job = 'wing'; m.tgt = m.guide = null; m.punch = 1; if (mine) { C.S.owed++; tell(w, 'saved', { o: z, n: C.S.owed }); } else if (up && w.slip === 'red') { } else if (up) { C.S.alone = true; CHAP.kit.pierceMate(w, z, m); tell(w, 'alone', { o: z }); } } return; }
     if (up && me.hp < 66 && m.job === 'wing' && once(w, 'help')) { m.job = 'hit'; m.away = 0; m.on = m.tgt = z; m.punch = 9; C.help = 1; }
     if (C.help && (!up || m.away > 14)) { C.help = 0; m.job = 'wing'; m.tgt = m.guide = null; m.punch = 1; if (!up && z.hitBy?.by === m) { C.S.owe++; tell(w, 'bymate', { o: z }); } }
   },
+  /* 같은 데서 세 번 지우면、덕수が列の砲を引き受ける */
+  help(w, C) { const z = w.wards.find(o => o.type === 'zpu'), m = C.mate; if (!z?.alive || off(z)) return; C.lines.help = 1; C.hunt = 0; m.job = 'hit'; m.away = 0; m.on = m.tgt = z; m.punch = 9; C.help = 1; },
   /* 最後の1台。村の木の下に入り、しばらくして北か南へ出る */
   hide(w, C, me, dt) {
     const o = C.last, R = o.route, lost = !o.alive || off(o); if (lost) { if (C.k < 9) { if (!C.S.last) C.S.last = C.k < 3 ? 'early' : 'got'; C.k = 9; C.at = C.t; } if (C.t - C.at > 1.5) { tell(w, 'radio', { id: 'form', wait: .05 }); go(w, 'home'); C.run.st = 'home'; C.run.t = 0; const q = w.wards.filter(o => !o.sunk && !o.gone_).sort((a, b) => far(a, me) - far(b, me))[0]; C.run.P = q ? q.pos : me.pos; { const f = horiz(me.f), m = C.mate; C.run.side = 1; m.job = 'wing'; set(m, add(me.pos, add(mul(f, -11), add(mul(cross(f, UP), -19), [0, 1.5, 0]))), me.f, me.V); tell(w, 'bring', { o: m }); } } return; }

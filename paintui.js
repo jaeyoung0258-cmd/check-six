@@ -18,7 +18,7 @@ const DYES = {
 const DYED = { got: {}, seen: {} }; try { const d = JSON.parse(localStorage.getItem('dogfight-paint') || '{}'); for (const k in DYED) if (d[k] && typeof d[k] === 'object') for (const id in DYES) if (d[k][id]) DYED[k][id] = +d[k][id] || 1; } catch {}
 const saveDyes = () => { try { localStorage.setItem('dogfight-paint', JSON.stringify(DYED)); } catch {} }, hasPaint = id => id === 'stock' || !!DYED.got[id], dyesNew = () => Object.keys(DYED.got).filter(k => !DYED.seen[k]).length;
 /* いまの記録。連続出撃の途中なら、その出撃の分も足す */
-function dyeRec() { const R = mode === 'fight' ? fight?.run : null, A = new Set([...RUNLOG.aces, ...(R?.aces || [])]); return { kills: RUNLOG.kills + (R?.kills || 0), aces: A.size, era: Math.max(RUNLOG.era, R ? Math.min(R.era, ERAS.length - 1) : 0), ops: doneOps(), medals: Object.keys(MED.got).length }; }
+function dyeRec() { const R = mode === 'fight' ? fight?.run : null, A = new Set([...RUNLOG.aces, ...(R?.aces || [])]); return { kills: RUNLOG.kills + (R?.kills || 0), aces: A.size, era: Math.max(RUNLOG.era, R ? Math.min(R.era, ERAS.length - 1) : 0), ops: doneOps(), medals: Object.keys(MED.got).length, ...(TALE ? LOGBOOK.tally() : {}) }; }
 /* 条件を満たした塗装を開く。知らせは勲章と同じ札で、勲章の後に出す。呼ぶのは戦いが一段落した時だけ */
 function dyeCheck(quiet) {
   const r = dyeRec(); let n = 0; for (const id in DYES) { if (DYED.got[id]) continue; const [a, b] = DYES[id][1](r); if (a < b) continue; DYED.got[id] = Date.now(); n++; if (quiet !== true) { medalQ.push({ html: `${DYE_ART}<span><small>${$t('paintui_9')}</small><b>${LIVERY[paintNo(id)].name}</b></span>` }); if (medalQ.length === 1 && !medalT) nextMedal(); } }

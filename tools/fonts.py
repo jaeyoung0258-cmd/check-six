@@ -54,9 +54,9 @@ COUNT = {'ko': '0123456789한두세네다섯여일곱덟아홉열스물무서른
 UNIT = {'ko': 'm초-', 'en': 'ms-', 'ja': 'm秒-'}      # 뒷면 の数に付く単位
 for lang in LANGS:
     text = re.sub(r'(?s)/\*.*?\*/', '', open(f'{SITE}/lang/{lang}.js', encoding='utf8').read()); rows = re.findall(r'(?m)^((\w+?)_\w*): (.*)$', text); of = lambda *H: {c for n, k, v in rows if k in H for c in v if not c.isspace()}
-    for (out, family, head, more), file in zip((('hand', 'Pencil', 'pen', COUNT[lang] + '|' + UNIT[lang]), ('pen', 'Pen', 'ink', COUNT[lang] + '|' + UNIT[lang]), ('crew', 'Crew', 'slip', ''), ('note', 'Note', 'red', COUNT[lang]), ('say', 'Voice', 'say', '“”「」'), ('form', 'Form', 'leaf', '0123456789한국어English'), ('mine', 'Mine', 'mine', '')), JAPAN if lang == 'ja' else HAND):
-        if out == 'hand': now = {c for n, k, v in rows if k == 'pen' and not LATER.match(n) for c in v if not c.isspace()} | set(more) | {' '}; make(TTFont(G + file + '.ttf'), sorted(now), f'hand-{lang}', family); make(TTFont(G + file + '.ttf'), sorted((of('pen') - now) | {' '}), f'hand2-{lang}', family + '2')
-        elif of(head): make(TTFont(G + file + '.ttf'), sorted(of(head) | set(more) | {' '}), f'{out}-{lang}', family)
+    for (out, family, head, more), file in zip((('hand', 'Pencil', ('pen', 'call', 'prac', 'pock'), COUNT[lang] + '|DEFK' + UNIT[lang]), ('pen', 'Pen', ('ink',), COUNT[lang] + '|' + UNIT[lang]), ('crew', 'Crew', ('slip',), ''), ('note', 'Note', ('red',), COUNT[lang]), ('say', 'Voice', ('say',), '“”「」'), ('form', 'Form', ('leaf', 'card', 'gear', 'prac', 'pock'), '0123456789한국어English'), ('mine', 'Mine', ('mine',), '')), JAPAN if lang == 'ja' else HAND):
+        if out == 'hand': now = {c for n, k, v in rows if k == 'pen' and not LATER.match(n) for c in v if not c.isspace()} | set(more) | {' '}; make(TTFont(G + file + '.ttf'), sorted(now), f'hand-{lang}', family); make(TTFont(G + file + '.ttf'), sorted((of(*head) - now) | {' '}), f'hand2-{lang}', family + '2')
+        elif of(*head): make(TTFont(G + file + '.ttf'), sorted(of(*head) | set(more) | {' '}), f'{out}-{lang}', family)
 used = ASCII + EXTRA + '、。「」（）　・〜！？' + ''.join(sorted(words('ja')))
 for w, out in (('500Medium/ZenKakuGothicNew_500Medium', 'text-ja'), ('700Bold/ZenKakuGothicNew_700Bold', 'textb-ja')): make(TTFont(G + f'zen-kaku-gothic-new/{w}.ttf'), used, out, 'Six Text')
 make(TTFont(G + HAND[5] + '.ttf'), '한국어', 'tongue-ko', 'Tongue'); make(TTFont(G + JAPAN[5] + '.ttf'), '日本語', 'tongue-ja', 'Tongue')

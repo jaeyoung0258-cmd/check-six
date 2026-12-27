@@ -34,7 +34,7 @@ const BEAT = {
     const d = far(o, me), hid = w.mist ? w.mist(o.pos) : 0; C.fog = hid > .4 ? (C.fog || 0) + dt : 0; if (C.fog > .5 || C.t > 8.5 || d > 1100 || C.t > (me.ammo > 0 ? 5.6 : 3.2) && (L_.unseen(w, o.pos) || rel(me, o)[0] < 0)) { park(o); o.trigger = false; C.fog = 0; go(w, 'gap'); }
   },
   gap(w, C, me) {
-    if (!C.k) { C.k = 1; C.wait = rnd(.6, 1.3); } if (C.t < C.wait) return; const t = C.T - C.T0; if (t > LAST) return go(w, 'side'); const n = ++C.n, quiet = t > SILENT; C.R = quiet ? { q: rnd(.78, 1.22), v: 0 } : { ...C.plan[Math.min(n, C.plan.length) - 1], v: 1 }; if (!quiet && n > C.plan.length) C.R.q = rnd(.72, 1.3); go(w, 'six');
+    if (!C.k) { C.k = 1; C.wait = rnd(.6, 1.3) + (C.scared ? 2.4 : 0); C.scared = 0; } if (C.t < C.wait) return; const t = C.T - C.T0; if (t > LAST) return go(w, 'side'); const n = ++C.n, quiet = t > SILENT; C.R = quiet ? { q: rnd(.78, 1.22), v: 0 } : { ...C.plan[Math.min(n, C.plan.length) - 1], v: 1 }; if (!quiet && n > C.plan.length) C.R.q = rnd(.72, 1.3); go(w, 'six');
   },
   six(w, C, me, o, dt) {
     const R = C.R; if (!C.k) {
@@ -46,7 +46,7 @@ const BEAT = {
       if (R.v && !R.again && C.t > C.t0 - .66 && once(w, 'L' + C.n)) tell(w, 'say', { id: 'left' });
       if (C.shot < 2 && C.t >= C.t0 + C.shot * C.q) { C.miss = C.shot ? [5.2, 1.4] : [11, 3]; C.shot++; o.trigger = true; o.offT = .26; tell(w, 'burst', { n: C.shot }); }
       if (C.t >= C.now && once(w, 'N' + C.n + (R.again ? 'b' : ''))) { if (R.v) tell(w, 'say', { id: 'now' }); if (R.help) tell(w, 'left'); }
-      const A = C.turn, soon = L_.ease(.36, .25, .17), lag = L_.ease(.82, .60, .45) * (R.help ? 1.6 : 1); if (A && A.t < C.now - soon) return hit(w, C, me, o, 'early'); if (A) return A.side < 0 ? good(w, C, me, o) : hit(w, C, me, o, 'wrong'); if (C.t > C.now + lag) return hit(w, C, me, o, C.held ? 'early' : 'late'); return;
+      if (C.free > w.t) { C.free = 0; return good(w, C, me, o); } const A = C.turn, soon = L_.ease(.36, .25, .17), lag = L_.ease(.82, .60, .45) * (R.help || C.aided ? 1.6 : 1) * (w.slip === 'light' ? 1.3 : 1); if (A && A.t < C.now - soon) return hit(w, C, me, o, 'early'); if (A) return A.side < 0 ? good(w, C, me, o) : hit(w, C, me, o, 'wrong'); if (C.t > C.now + lag) return hit(w, C, me, o, C.held ? 'early' : 'late'); return;
     }
     const t = C.t - C.at;
     if (C.k === 2) {
@@ -55,7 +55,7 @@ const BEAT = {
       if (t > 1.45 && me.move) endMove(w, me, o, 'done'); if (t > 2.1) go(w, 'chase');
     }
     if (C.k === 3) {
-      if (C.left > 0 && (C.gun -= dt) <= 0) { C.gun = .15; C.left--; CHAP.kit.pierce(w, o, L_.ease(18, 25, 33) / C.hurt); if (!C.left) tell(w, 'jot', { id: 'pen_d2', v: [C.S.holes], wait: 900 }); }
+      if (C.left > 0 && (C.gun -= dt) <= 0) { C.gun = .15; C.left--; CHAP.kit.pierce(w, o, L_.ease(18, 25, 33) * (C.aided ? .6 : 1) / C.hurt); if (!C.left) tell(w, 'jot', { id: 'pen_d2', v: [C.S.holes], wait: 900 }); }
       if (t > 1.0 && once(w, 'by' + C.n)) { const a = rel(me, o); o.trigger = false; o.rail = { k: 'by', t: 0, K: s => [[0, a], [.45, [-60, 14, 16 * s]], [.85, [30, 16, 22 * s]], [1.3, [180, 18, 14 * s]]], side: 1 }; o.ft = .3; tell(w, 'by', { o }); }
       if (t > 2.3) go(w, 'chase');
     }
@@ -149,7 +149,7 @@ const BEAT6 = {
     if (!C.k) { C.k = 1; const [f, r] = axes(me); set(o, add(me.pos, add(mul(f, 1750), add(mul(r, 60 * C.way), [0, 24, 0]))), mul(f, -1), 128); o.job = 'meet'; o.rail = null; w.foe = o; tell(w, 'bring', { o }); } if (C.t > 1.2 && once(w, 'see')) tell(w, 'jot', { id: 'pen_3b' });
     if (C.k === 1 && (rel(me, o)[0] < 70 || C.t > 11)) { C.k = 2; C.at = C.t; tell(w, 'by', { o }); tell(w, 'say', { id: 'you' }); } if (C.k === 2 && C.t - C.at > 1.5) { park(o); go(w, 'gap'); }
   },
-  gap(w, C) { if (!C.k) { C.k = 1; C.wait = rnd(.5, 1.0); } if (C.t > C.wait) { C.n++; C.fail = 0; go(w, 'six'); } },
+  gap(w, C) { if (!C.k) { C.k = 1; C.wait = rnd(.5, 1.0) + (C.scared ? 2.0 : 0); C.scared = 0; } if (C.t > C.wait) { C.n++; C.fail = 0; go(w, 'six'); } },
   six(w, C, me, o, dt) {
     if (!C.k) {
       if (C.stage === 2) { const P = [PEAK[0] + 1560, 560, PEAK[1] + 1960], f = norm([PEAK[0] - P[0], 0, PEAK[1] - P[2]]); set(me, P, spin(f, UP, -.55), 124); tell(w, 'bring', { o: me }); } else if (me.pos[1] < 430) { const P = [me.pos[0], 520, me.pos[2]]; set(me, P, horiz(me.f), 124); tell(w, 'bring', { o: me }); }
@@ -158,7 +158,7 @@ const BEAT6 = {
     if (C.look > 0 && (C.look -= dt) <= 0) tell(w, 'seat'); const t = C.t - C.at;
     if (C.k === 1) {
       if (C.shot < 2 && C.t >= C.t0 + C.shot * C.q) { C.miss = C.shot ? [5.2, 1.4] : [11, 3]; C.shot++; o.trigger = true; o.offT = .26; tell(w, 'burst', { n: C.shot }); }
-      const A = C.turn, soon = L_.ease(.40, .28, .19), lag = L_.ease(.80, .58, .44); if (A && A.t < C.now - soon) return hit6(w, C, me, o, 'early'); if (A) return A.move === 'L' || A.move === C.did ? hit6(w, C, me, o, 'known', A) : good6(w, C, me, o, A); if (C.t > C.now + lag) return hit6(w, C, me, o, C.held ? 'early' : 'late'); return;
+      if (C.free > w.t) { C.free = 0; return good6(w, C, me, o, { side: 1, move: 'T' }); } const A = C.turn, soon = L_.ease(.40, .28, .19), lag = L_.ease(.80, .58, .44) * (w.slip === 'light' ? 1.3 : 1); if (A && A.t < C.now - soon) return hit6(w, C, me, o, 'early'); if (A) return A.move === 'L' || A.move === C.did ? hit6(w, C, me, o, 'known', A) : good6(w, C, me, o, A); if (C.t > C.now + lag) return hit6(w, C, me, o, C.held ? 'early' : 'late'); return;
     }
     if (C.k === 2) { if (t > .85 && once(w, 'by' + C.n)) { const s = C.side ? -C.side : 1; o.rail = { k: 'by', t: 0, K: C.did === 'L' || C.did === 'R' ? q => [[0, [-140, 14, 4 * q]], [.42, [-40, 9, 30 * q]], [.80, [40, 11, 36 * q]], [1.25, [185, 14, 22 * q]]] : q => [[0, [-140, -10, 4 * q]], [.42, [-40, -26, 12 * q]], [.80, [40, -30, 14 * q]], [1.25, [185, -20, 12 * q]]], side: s }; o.ft = 0; tell(w, 'by', { o }); } if (t > 1.45 && me.move) endMove(w, me, o, 'done'); if (t > 2.1) go(w, NEXT[C.stage]); }
     if (C.k === 3) {
@@ -215,7 +215,7 @@ L_.add(6, {
       case 'jot': jot(e.id, e.wait || 0, ...e.v || []); return true; case 'say': S.speak(e.id, e.id !== 'done'); return true;
       case 'six': S.help(''); GRIP.drop(); S.sting(); document.documentElement.classList.add('gaze'); post.cut(); return true; case 'seat': document.documentElement.classList.remove('gaze'); S.reseat(); return true;
       case 'burst': view.shake = Math.max(view.shake, .10 + .08 * e.n); S.buzz(12); return true; case 'by': S.pass(e.o); return true;
-      case 'good': STORE.mark('dodge'); S.S.slow = Math.max(S.S.slow, .34); S.buzz([14, 30, 14]); if (once(w, 'told' + e.move)) jot({ R: 'pen_6b', U: 'pen_6c', D: 'pen_6e' }[e.move], 1700); return true;
+      case 'good': STORE.mark('dodge'); S.S.slow = Math.max(S.S.slow, .34); S.buzz([14, 30, 14]); if (e.move !== 'T' && once(w, 'told' + e.move)) jot({ R: 'pen_6b', U: 'pen_6c', D: 'pen_6e' }[e.move], 1700); return true;
       case 'miss': STORE.mark(e.how); if (e.how === 'known') jot(e.move === 'L' ? 'pen_6a' : 'pen_6d', 1300); else if (e.how === 'early') jot('pen_3e', 1300); return true;
       case 'up': S.buzz([40, 30, 80]); return true; case 'spent': return true;
       case 'sea': { S.help(''); GRIP.drop(); const ok = () => { C.go = 1; }; if (!S.film('sea', ok)) { C.short = 1; const o = e.o; o.rail = { k: 'fall', t: 0 }; o.fall = .3; o.spin = .9; } return true; }

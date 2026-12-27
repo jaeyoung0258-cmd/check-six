@@ -35,7 +35,8 @@ const MEDALS = {
 if (LITE) for (const k of ['clean', 'thrift', 'prop', 'ops']) delete MEDALS[k];      // 連続出撃では取れない物
 const MED = { got: {} }; try { const d = JSON.parse(localStorage.getItem('dogfight-medals') || '{}'); if (d.got && typeof d.got === 'object') for (const k in MEDALS) if (d.got[k]) MED.got[k] = +d.got[k] || 1; } catch {}
 const medalArt = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MEDALS[id][2]}"/></svg>`; let medalQ = [], medalT = 0;
-function award(id) { if (MED.got[id] || !MEDALS[id]) return; MED.got[id] = Date.now(); try { localStorage.setItem('dogfight-medals', JSON.stringify(MED)); } catch {} medalQ.push(id); footSay(); if (medalQ.length === 1 && !medalT) nextMedal(); }
+function award(id) { if (MED.got[id] || !MEDALS[id]) return; MED.got[id] = Date.now(); try { localStorage.setItem('dogfight-medals', JSON.stringify(MED)); } catch {} if (TALE) return; medalQ.push(id);      // 비행 일지 では知らせない。뒤표지 주머니 に増えているだけ
+  footSay(); if (medalQ.length === 1 && !medalT) nextMedal(); }
 function nextMedal() {
   const id = medalQ.shift(), b = $('medal'); if (!id) { medalT = 0; b.classList.remove('on'); return; } b.innerHTML = id.html || `${medalArt(id)}<span><small>${$t('medals_55')}</small><b>${MEDALS[id][0]}</b></span>`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); shot(1500, .14, .4); setTimeout(() => shot(2000, .22, .4), 110); medalT = setTimeout(nextMedal, 3400);
 }
@@ -44,7 +45,7 @@ function medalKill(w, o, how, d) {
   const me = w.me, P = sub(me.pos, o.pos), r = d || len(P), face = between(o.nose, norm(P)), agl = o.pos[1] - Math.max(0, groundAt(o.pos[0], o.pos[2])), gun = how === 'gun'; award('first'); if (gun && r > 500) award('far'); if (gun && r < 80) award('near'); if (gun && face < .55) award('face'); if (gun && face > 1.15 && face < 2.05 && r > 120) award('side');
   if (me.u[1] < -.35 && how !== 'ground') award('inv'); if (how === 'ground') award('dirt'); else if (agl < 100) award('low'); if (me.p.engine === 'prop' && o.p.engine !== 'prop' && !o.ward) award('prop'); if (w.pair && how !== 'ground') award('pair'); const t = o.tgt; if (t && !t.team && t !== me && t.alive && (t.chaser === o || o.wasOn === t.slot)) award('save');
   if (o.ace) { if (o.ace === 'twinA' || o.ace === 'twinB') { if (!w.them.some(e => /^twin/.test(e.ace || '') && e !== o && e.alive)) award('twins'); } else award(o.ace); }
-  const n = RUNLOG.kills + (w.run ? w.run.kills : w.team ? w.kills.filter(k => k.of.team && !k.ward && k.tag === 'me' && k.how !== 'crash').length : 1); if (n >= 5) award('ace'); if (n >= 30) award('thirty'); const L = (w.kills || []).filter(k => k.of.team && k.tag === 'me' && k.how !== 'crash').map(k => k.t); if (L.length >= 4) award('four'); if (w.run ? w.run.link >= 3 : L.some((t, i) => i > 1 && t - L[i - 2] < 28 && t - L[i - 1] < 14 && L[i - 1] - L[i - 2] < 14)) award('link');
+  const n = (TALE ? LOGBOOK.tally().kills + w.me.kills - 1 : RUNLOG.kills) + (w.run ? w.run.kills : w.team ? w.kills.filter(k => k.of.team && !k.ward && k.tag === 'me' && k.how !== 'crash').length : 1); if (n >= 5) award('ace'); if (n >= 30) award('thirty'); const L = (w.kills || []).filter(k => k.of.team && k.tag === 'me' && k.how !== 'crash').map(k => k.t); if (L.length >= 4) award('four'); if (w.run ? w.run.link >= 3 : L.some((t, i) => i > 1 && t - L[i - 2] < 28 && t - L[i - 1] < 14 && L[i - 1] - L[i - 2] < 14)) award('link');
 }
 /* 1試合(連続出撃では1組)の終わり */
 function medalEnd(w, win) {
