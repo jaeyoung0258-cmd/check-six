@@ -46,7 +46,7 @@ lend(7, {
     } void S; void C; return false;
   },
   help(w) { const R = w.raw; R.miss = Math.max(0, R.miss - 1); if (R.queue > 0) R.queue--; else { const o = w.them.find(o => o.job === 'come'); if (o) { o.job = 'home'; o.at = 0; } } },
-  dress() { airU.uTall.value = 0; TREE7.show(); document.documentElement.classList.add('brk'); }, undress() { airU.uTall.value = 1; TREE7.hide(); document.documentElement.classList.remove('brk'); }
+  dress() { airU.uTall.value = 0; if (world.coast) world.coast.part = { br: [1], boat: 1, farm: 1, port: 1, grid: 1, field: 0 }; TREE7.show(); document.documentElement.classList.add('brk'); }, undress() { airU.uTall.value = 1; if (world.coast) world.coast.part = null; TREE7.hide(); document.documentElement.classList.remove('brk'); }
 });
 
 /* ---------- 미루나무 ----------

@@ -49,7 +49,7 @@ function now() { try { const q = JSON.parse(localStorage.getItem(KEY) || 'null')
 let base = null; const mem = {};
 const db = () => base || (base = new Promise((ok, no) => { const q = indexedDB.open('check-six', 1); q.onupgradeneeded = () => q.result.createObjectStore('back'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }).catch(e => { console.warn('뒷면', e); return null; }));
 const ask = async (how, f) => { const d = await db(); if (!d) return null; return new Promise(ok => { try { const t = d.transaction('back', how), q = f(t.objectStore('back')); t.oncomplete = () => ok(q?.result ?? null); t.onerror = t.onabort = () => ok(null); } catch { ok(null); } }); };
-function done(no) { clear(); const q = R; R = null; if (!q || q.no !== no || q.ts.length < 10) return null; q.ts = Float32Array.from(q.ts); for (const p of q.P) p.D = Float32Array.from(p.D); mem[no] = q; ask('readwrite', s => s.put(q, no)); return q; }
+function done(no, as = no) { clear(); const q = R; R = null; if (!q || q.no !== no || q.ts.length < 10) return null; q.ts = Float32Array.from(q.ts); for (const p of q.P) p.D = Float32Array.from(p.D); mem[as] = q; ask('readwrite', s => s.put(q, as)); return q; }
 const get = async no => mem[no] || (mem[no] = await ask('readonly', s => s.get(no)) || undefined) || null, has = no => !!mem[no];
 /* 頁ごとの、消してもよい古い帯 */
 const drop = no => { delete mem[no]; ask('readwrite', s => s.delete(no)); };

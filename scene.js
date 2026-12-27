@@ -62,7 +62,7 @@ async function reopen(q, hold, tape) {
 }
 /* 2장から後。長の決まり(tale.js の LEAVES)が、空、機体、筋書きを持つ。始まったら解ける約束を返す */
 async function open_(no, hold) {
-  clearAll(); await LATE.need(); const D = LEAVES.get(no), B = LOGBOOK.book, T = B.turns || (B.turns = {}), n = T[no] = (T[no] || 0) + 1; lay = D.lay[(n - 1) % D.lay.length]; const h = prefs.hour, hour = lay.hour || D.hour; dress_(D.me, D.foe, hour); if (prefs.hour !== h) setHour(hour);
+  clearAll(); await LATE.need(); const D = LEAVES.get(no), B = LOGBOOK.book, T = B.turns || (B.turns = {}), td = LOGBOOK.S.today, n = td ? td.n : T[no] = (T[no] || 0) + 1; lay = D.lay[(n - 1) % D.lay.length]; const h = prefs.hour, hour = lay.hour || D.hour; dress_(D.me, D.foe, hour); if (prefs.hour !== h) setHour(hour);
   await Promise.all([ready_(D.me, D.foe, D.more || []), D.prep?.()]); const my = open_.n = (open_.n || 0) + 1; hideTitle(); mode = 'menu'; fight = null; S.no = no; S.on = true; WX.set(lay.sky || D.sky || 'clear'); const w = LEAVES.make(no, lay, n); if (my !== open_.n) return; S.pic = ''; airU.uOld.value = D.old ? 1 : 0; air_(w);
   PAST.begin(); begin(w); airU.uOld.value = D.old ? 1 : 0; D.dress?.(w, w.chap); takeOff(w); star(w); STORE.begin(w, no, n); REC.load(...D.vox || []); GROUND.S.rk = null; if (hold) { paused = true; document.body.classList.remove('inair'); }
 }
@@ -72,7 +72,7 @@ function go_() { paused = false; dirty = true; document.body.classList.add('inai
 const fetch_ = no => { const D = LEAVES.get(no); if (D) for (const t of new Set([D.me, D.foe, ...D.more || []])) needKit(t); };
 /* hold: 紙の下で用意だけして、止めておく(SCENE.go で動きだす) */
 function start(no, hold) {
-  if (no > 1) return open_(no, hold); clearAll(); const B = LOGBOOK.book, n = B.turn = (B.turn || 0) + 1; lay = LAY[(n - 1) % LAY.length]; if (prefs.me !== 'p51' || prefs.hour !== lay.hour) { const h = prefs.hour; dress_('p51', 'yak9p', lay.hour); if (h !== lay.hour) setHour(lay.hour); }
+  if (no > 1) return open_(no, hold); clearAll(); const B = LOGBOOK.book, n = LOGBOOK.S.today ? LOGBOOK.S.today.n + 1 : B.turn = (B.turn || 0) + 1; lay = LAY[(n - 1) % LAY.length]; if (prefs.me !== 'p51' || prefs.hour !== lay.hour) { const h = prefs.hour; dress_('p51', 'yak9p', lay.hour); if (h !== lay.hour) setHour(lay.hour); }
   const go = () => {
     hideTitle(); mode = 'menu'; fight = null; airU.uOld.value = 1; S.no = no; S.on = true; const w = CHAP.make({ site: lay }); if (n === 1) w.chap.way = -1; WX.set('showers'); lay.rain.forEach(([a, d], i) => { const f = spin(horiz(w.me.f), UP, -a); WX.showers[i].x = w.me.pos[0] + f[0] * d; WX.showers[i].z = w.me.pos[2] + f[2] * d; }); air_(w);
     PAST.begin(); begin(w); takeOff(w); star(w); if (typeof STORE === 'object') STORE.begin(w, no, n); REC.load(...VOX[no] || []); REC.whistle(); if (hold) { paused = true; document.body.classList.remove('inair'); }

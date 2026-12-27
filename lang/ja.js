@@ -447,6 +447,22 @@ leaf_dead4d: '1952年1月9日　元山',
 leaf_dead5: 'ほか21名',
 say_check: '後ろを見ろ。',
 pen_n1b: 'コーヒーの借り',
-pen_n2b: 'コーヒーの貸し'
+pen_n2b: 'コーヒーの貸し',
+memo_today: '{0}年{1}月{2}日',
+memo_td1: '{0}の日誌どおりに飛ぶ。',
+memo_tk1: 'ヤク{0}機。',
+memo_tk2: 'トラック{0}台。',
+memo_tk3: '{0}秒持ちこたえる。',
+memo_tk5: n => `橋げた${tsu(n)}。`,
+memo_tk6: '{0}秒かかる。',
+memo_tk7: 'ミグ{0}機を帰らせる。',
+memo_tk14: '{0}回こらえる。',
+memo_tk0: '当たらず。',
+memo_tdh: n => `穴${tsu(n)}。`,
+memo_td0: '被弾なし。',
+memo_run: '{0}日目。',
+leaf_today: '今日',
+leaf_send: '送る',
+leaf_sent: '保存しました。アドレスもコピーしました。'
 };
 })();

@@ -3110,6 +3110,22 @@ leaf_dead4d: 'January 9, 1952, Wonsan',
 leaf_dead5: 'and 21 others',
 say_check: 'Check six.',
 pen_n1b: 'Coffee I owe',
-pen_n2b: 'Coffee owed me'
+pen_n2b: 'Coffee owed me',
+memo_today: (y, m, d) => `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m - 1]} ${d}, ${y}`,
+memo_td1: 'Flew the {0} page.',
+memo_tk1: n => `${cap(n)} Yak${n === 'one' ? '' : 's'}.`,
+memo_tk2: n => `${cap(n)} truck${n === 'one' ? '' : 's'}.`,
+memo_tk3: 'Held out {0} seconds.',
+memo_tk5: n => `${cap(n)} span${n === 'one' ? '' : 's'}.`,
+memo_tk6: 'Took {0} seconds.',
+memo_tk7: n => `Turned back ${n} MiG${n === 'one' ? '' : 's'}.`,
+memo_tk14: n => `Held ${times(n)}.`,
+memo_tk0: 'Hit nothing.',
+memo_tdh: n => `${cap(n)} hole${n === 'one' ? '' : 's'}.`,
+memo_td0: 'Not hit.',
+memo_run: 'Day {0}.',
+leaf_today: 'Today',
+leaf_send: 'Send',
+leaf_sent: 'Saved. The link is copied too.'
 };
 })();

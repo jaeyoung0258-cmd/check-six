@@ -2,7 +2,7 @@
 /* ==================================================================
    日誌の文を選ぶ。画面にもゲームにも依存しない
    DIARY.M[長]          その長の決まり: b 何冊目(1 鉛筆、2 ボールペン、3 打った字)  date 日付  real 장 아래의 기록  acts 頼まれずにした事の文
-                        page(記録) 書く行  fall(記録) 落とされた時の行(無ければ、いつもの物)  idle(日誌) 次の장との間に入る、出撃の無い日の行  pre その장の前に、その本の紙で入る行
+                        page(記録) 書く行  fall(記録) 落とされた時の行(無ければ、いつもの物)  idle(日誌) 次の장との間に入る、出撃の無い日の行  pre その장の前に、その本の紙で入る行  years 前に入る年月の場面
                         q 뒷면 の数の名前4つ  num(記録, 帯の値) その値。{ v, u } の u は 's' 秒 'm' メートル
    DIARY.ORDER          めくる順。44 は다시 4장
    DIARY.page(長, 記録) → { L: [[鍵, 値…], …], n: [낼 술, 받을 술, 구멍] }
@@ -27,9 +27,9 @@ const M = {
   4: { b: 1, date: 'pen_date4', void: 1, slips: 0 },
   5: { b: 1, date: 'pen_date5', real: 'leaf_real5', page: bridge, acts: {}, q: ['high', 'taken', 'spans', 'looks'], num: r => [[r.high, 'm'], r.holes, r.spans, r.looks], fall: r => [['pen_5_6'], [r.why === 'shot' ? r.beat === 'sea' ? 'pen_5_8' : 'pen_5_7' : r.why === 'bridge' ? 'pen_5_9' : 'pen_f7']], cold: 1 },
   6: { b: 1, date: 'pen_date6', real: 'leaf_real6', page: r => [['pen_6_1'], ['pen_6_2'], redone(r)].filter(Boolean), acts: {}, q: ['shots', 'hits', 'six', 'time'], num: (r, t) => [t.shots, t.hits, [t.six, 's'], [Math.round(r.time), 's']], fall: r => [['pen_6_1'], [r.why === 'hill' ? 'pen_6_4' : r.why === 'shot' ? 'pen_6_3' : r.why === 'yak' ? 'pen_f1' : 'pen_f7']] },
-  7: { b: 2, date: 'ink_date7', real: 'leaf_real7', page: r => [['ink_7_1'], ['ink_7_2'], ['ink_7_3'], ['ink_7_4'], redone(r, 'ink_d4')].filter(Boolean), acts: { tree: 'ink_a7' }, idle: () => ['ink_day1', 'ink_day2', 'ink_day3'], q: ['turned', 'past', 'near', 'lost'], num: r => [r.turned, r.past, [r.near > 9000 ? 0 : r.near, 'm'], r.lost],
+  7: { b: 2, years: 60, date: 'ink_date7', real: 'leaf_real7', page: r => [['ink_7_1'], ['ink_7_2'], ['ink_7_3'], ['ink_7_4'], redone(r, 'ink_d4')].filter(Boolean), acts: { tree: 'ink_a7' }, idle: () => ['ink_day1', 'ink_day2', 'ink_day3'], q: ['turned', 'past', 'near', 'lost'], num: r => [r.turned, r.past, [r.near > 9000 ? 0 : r.near, 'm'], r.lost],
     fall: r => r.why === 'fired' ? [['ink_7_1'], ['ink_7g'], ['ink_f4']] : r.why === 'close' ? [['ink_7_1'], ['ink_7h'], ['ink_7f']] : [['ink_7_1'], ['ink_7i'], [r.why === 'sea' || r.wet ? 'ink_f2' : 'ink_f1']] },
-  14: { b: 3, pre: ['memo_day1'], date: 'memo_date14', real: 'leaf_real14', page: r => [['memo_14_1'], ['memo_14_2'], ['memo_14_3'], redone(r, 'memo_d4')].filter(Boolean), acts: { close: 'memo_a14' }, idle: () => ['memo_day2', 'memo_day3'], q: ['stood', 'broke', 'close', 'fuel'], num: r => [r.stood, r.broke, [r.close > 9000 ? 0 : r.close, 'm'], [r.fuel, '%']],
+  14: { b: 3, years: 61, pre: ['memo_day1'], date: 'memo_date14', real: 'leaf_real14', page: r => [['memo_14_1'], ['memo_14_2'], ['memo_14_3'], redone(r, 'memo_d4')].filter(Boolean), acts: { close: 'memo_a14' }, idle: () => ['memo_day2', 'memo_day3'], q: ['stood', 'broke', 'close', 'fuel'], num: r => [r.stood, r.broke, [r.close > 9000 ? 0 : r.close, 'm'], [r.fuel, '%']],
     fall: r => r.why === 'fired' ? [['memo_14d'], ['memo_14e'], ['memo_f4']] : r.why === 'push' ? [['memo_14d'], ['memo_14f'], ['memo_14g']] : [['memo_14d'], ['memo_14_1'], ['memo_f3']] },
   /* 孫が、空いていた頁に書き足す */
   44: { b: 1, hand: 'mine', date: 'pen_date44', real: 'leaf_real44', slips: 0, rub: ['pen_44_1', 'pen_44_2'], dead: 5, page: r => !r.blocked ? [['mine_44_5']] : r.blocked === 4 ? [['mine_44_1'], ['mine_44_2']] : [['mine_44_3', r.blocked], ['mine_44_4', r.blocked]], acts: {}, q: ['blocked', 'grand', 'shots', 'dgrand'], num: r => [r.blocked, r.grand, r.shots, [r.dgrand, 'm']] },
