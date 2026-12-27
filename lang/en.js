@@ -2753,8 +2753,8 @@ meet_120: 'Your opponent',
 meet_121: 'Copied',
 meet_122: 'Send this address',
 leaf_log: 'Flight Log',
-leaf_real: 'What really happened:',
-leaf_real1: 'From this day two Korean pilots at a time flew out of Jinhae behind an American flight leader. The aircraft took 60 hours to learn. They went with 15 to 20. Grandfather, Deoksu and this air battle are made up.',
+leaf_real: 'Record',
+leaf_real1: 'From this day, Korean pilots flew out of Jinhae two at a time behind an American flight lead. The F-51 took about 60 hours to learn. They had 15 to 20.',
 leaf_photo: 'A black and white photo of two F-51s flying side by side',
 leaf_next: 'Next page',
 leaf_again: 'Erase this page and fly it again',
@@ -2845,6 +2845,7 @@ name_mate: 'Deoksu',
 leaf_raw: 'Play tests',
 leaf_s8: 'View from',
 leaf_v0: 'Behind',
-leaf_v1: 'Cockpit'
+leaf_v1: 'Cockpit',
+leaf_fic: 'Dates and events follow the record. The characters and the air battles are fictional.'
 };
 })();

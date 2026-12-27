@@ -66,7 +66,7 @@ const BEAT = {
   fly(w, C, me, m) {
     const L = C.lead; if (C.t > .9 && once(w, 'lead')) tell(w, 'radio', { id: 'down' }); if (C.t > 1.4 && once(w, 'stick')) tell(w, 'teach', { id: 'stick' });
     if (C.t > 2.5 && once(w, 'dive')) { L.job = 'strafe'; L.away = 0; tell(w, 'strafe', { o: L }); }
-    if (C.t > 2.1 && once(w, 'come')) { const s = C.way; C.bait.forEach((o, i) => { bring(w, o, [1300 + 95 * i, -40 + 14 * i, (330 + 80 * i) * s], 104, -s * .42); o.job = 'bait'; }); w.foe = C.bait[0]; }
+    if (C.t > 2.1 && once(w, 'come')) { const s = C.way; C.bait.forEach((o, i) => { bring(w, o, [1060 + 95 * i, -36 + 14 * i, (290 + 80 * i) * s], 88, -s * .42); o.job = 'bait'; }); w.foe = C.bait[0]; }
     if (C.t > 4.4 && once(w, 'rock')) { m.rock = 2.0; tell(w, 'spot'); } if (C.t > 6.5 && C.steer > .8 || C.t > 8.5) go(w, 'guns');
   },
   guns(w, C, me, m, dt) {
