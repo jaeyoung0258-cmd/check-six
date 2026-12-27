@@ -75,6 +75,7 @@ function voiceGround(what, e) {
 }
 /* 場面の変わり目を見張る。mixSound() から毎フレーム呼ばれる */
 function talkWatch() {
+  if (TALE) return;                            // 비행 일지 では、昔の無線の声を読み込みもしない
   const w = mode === 'fight' && !paused ? fight : null; if (!w || w.drill) { if (mode === 'menu' && TALK.line.length) talkHush(); TALK.w = w && w.drill ? w : TALK.w; return talkTick(); } const me = w.me, t = ac.currentTime;
   if (TALK.w !== w) {                          // 新しい戦い
     const fresh = !w.run; TALK.w = w; Object.assign(TALK, { hurt: 0, tail: 0, tailT: 0, over: 0, msl: new Set(), dead: 0 }); const L = ['v_ctl', 'v_me']; TALK.seat = {}; w.us.forEach((o, i) => { if (i) L.push('v_' + wingVoice(o)); }); if (w.run) L.push('v_ace', 'v_w2'); sndPull(L);

@@ -90,7 +90,7 @@ function fx_puffs(o, n) { const v = vis(o); if (!v?.pos) return; for (let i = 0;
    ================================================================== */
 const HUSH = {
   me: 'mig19s', foe: 'mig19s', hour: 'noon', fire: false, chase: false,
-  K: { line: 58, chase: 245, burn: 12, gap: 1150, seen: 330, L: 9300, hits: 3, rest: [.45, .8], beat: [[.30, .30], [.38, .38], [.23, .23], [.36, .19], [.18, .36], [.27, .27]], show: 260, T: 15 },
+  K: { line: 58, chase: 245, burn: 17, gap: 1000, seen: 330, L: 9300, hits: 3, rest: [.45, .8], beat: [[.30, .30], [.38, .38], [.23, .23], [.36, .19], [.18, .36], [.27, .27]], show: 260, T: 15 },
   make() {
     const w = fightOf(this, 2, [564, 4227], 150), me = w.me, f = [Math.sin(5.526), 0, -Math.cos(5.526)]; put(me, [564, 165, 4227], f, 236); w.hot = true; w.raw = { gap: this.K.gap, dist: 0, seen: 0, hits: 0, b: null, rest: .5, n: 0, st: 'run', rolls: 0, rs: 0, flash: 0, shotT: 0, last: me.pos };
     w.them.forEach((o, i) => { put(o, add(me.pos, mul(f, -this.K.gap - 60 * i)), f, 233); o.job = 'chase'; o.rail = { k: 'chase', t: 0, i }; o.guard = () => 0; }); return w;
@@ -180,7 +180,7 @@ function sfxBy(o, k) { if (!ac || !prefs.loud) return; const c = sndClip(sndEng(
    ================================================================== */
 const PHOTO = {
   me: 'f4e', foe: 'mig21', hour: 'sunset', fire: true, chase: false,
-  K: { film: 8, T: 85, lens: 9.5, min: .78, big: 2.3, cool: .55, blur: 8.5 },
+  K: { film: 8, T: 85, lens: 9.5, min: .78, big: 2.3, cool: .55, blur: 10.5 },
   /* 폭격기 の機体座標での場所、写る大きさ(m)、そこを撮る時の自機の前後 */
   SUB: [{ p: [-15.6, 4.4, 0], r: 2.3, x: -30, ok: (x, y, z) => Math.abs(z) > 8 && Math.abs(y - 3) < Math.abs(z) * 1.1 }, { p: [-4.4, -.5, 5.75], r: 2.1, x: -16, ok: (x, y, z) => y < .5 && Math.abs(z) > 5, side: 1 }, { p: [10.6, -1.4, 0], r: 1.8, x: -1, ok: (x, y, z) => y < -6 && Math.abs(z) < -y * 1.5 }, { p: [-19.2, .5, 0], r: 1.8, x: -42, ok: (x, y, z) => x < -26 && Math.hypot(y, z) < 16 }],
   make() {

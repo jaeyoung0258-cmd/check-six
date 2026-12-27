@@ -106,5 +106,5 @@ addEventListener('keydown', e => {
   if (!LEAF.S.on || e.ctrlKey || e.metaKey || e.altKey) return; const s = S.state; if (typeof $ === 'function' && !$('sources').hidden) return;
   if (s === 'fallen' && /^(Backspace|Delete|Space|Enter)$/.test(e.code)) { e.preventDefault(); S.rub?.auto(); } else if (s === 'cover' && e.code === 'Escape') { e.preventDefault(); shut(); } else if (s === 'page' && /^(ArrowRight|PageDown)$/.test(e.code)) next(S.no); else if (s === 'page' && e.code === 'Backspace') redo(S.no); else if (s === 'blank' && /^(ArrowLeft|PageUp|Escape)$/.test(e.code)) q('#prev')?.click();
 });
-return { S, RAWS, rawGo, back: () => { if (B.pages[B.at]) { S.no = B.at; S.state = 'page'; show(B.at); } else fly(1); }, open, calm, ready, fallen, done, cover, show, keep: save, get book() { return B; } };
+return { S, RAWS, rawGo, back: () => { if (B.pages[B.at]) { S.no = B.at; S.state = 'page'; show(B.at); if (window.TRY) next(B.at); } else fly(1); }, open, calm, ready, fallen, done, cover, show, keep: save, get book() { return B; } };
 })();
