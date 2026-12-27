@@ -12,7 +12,7 @@ os.chdir(SITE)
 day = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime('%Y.%m.%d')
 t = open('setup.js', encoding='utf8').read(); t, n = re.subn(r"const DAY = '[\d.]+';", f"const DAY = '{day}';", t); assert n == 1
 open('setup.js', 'w', encoding='utf8').write(t)
-files = sorted(f for p in ('*.js', 'lang/*.js', '*.json', 'planes/*', 'plain/*', 'snd/*.mp3', '*.webp', 'fonts/*.woff2') for f in glob.glob(p))
+files = sorted(f for p in ('*.js', 'lang/*.js', '*.json', 'planes/*', 'plain/*', 'snd/*.mp3', 'rec/*', '*.webp', 'fonts/*.woff2') for f in glob.glob(p))
 ver = {f: hashlib.sha256(open(f, 'rb').read()).hexdigest()[:7] for f in files}
 s = open('index.html', encoding='utf8').read()
 s, n = re.subn(r'window\.VER = \{[^}]*\};', 'window.VER = {' + ','.join(f'"{f}":"{v}"' for f, v in ver.items()) + '};', s); assert n == 1

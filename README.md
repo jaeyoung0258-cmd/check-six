@@ -23,9 +23,9 @@
 | `past.js` | 12초 전으로 되돌리기 |
 | `weather.js` | 흐림, 비, 먼 소나기, 안개, 눈, 번개 |
 | `raw.js` | 맨몸판 다섯 |
-| `rec.js`, `rec/` | 사람이 녹음한 소리를 넣는 자리. 비어 있으면 무전 잡음과 자막으로 나옴 |
+| `rec.js`, `rec/` | 목소리. Gemini 3.8 Flash TTS로 만든 합성 음성 39개. 파일이 없는 말은 자막만 나옴 |
 
-녹음을 넣을 때는 통째로 읽은 파일 하나를 `python3 tools/rec.py 파일.m4a teacher`처럼 넣으면 말마다 잘라서 `rec/`에 넣고 이름까지 올립니다. 이름은 teacher(10), brother(6), instructor(5), leader(4), radio(14), whistle(1), 손글씨 사진은 hand입니다.
+목소리를 바꿀 때는 `rec/`에 같은 이름으로 덮어쓰고 `python3 tools/stamp.py`를 돌립니다. 이름은 원고 순서대로 teacher 10, brother 6, instructor 5, leader 4, radio 14입니다. 같은 말을 두세 벌 넣을 때는 `teacher_02_2.mp3`처럼 뒤에 번호를 붙이고 `rec.js`의 `HAVE`에 이름을 더합니다. 이어서 같은 것이 나오지 않게 골라서 틉니다.
 
 ## 할 수 있는 것
 

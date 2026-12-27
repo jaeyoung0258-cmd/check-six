@@ -1,34 +1,40 @@
 'use strict';
 /* ==================================================================
-   人が録音した物の置き場。声、口笛、手書きの写真
-     REC.play(言葉の鍵, 無線か)  その言葉を鳴らし、長さ(秒)を返す。録音が無い言葉は、字の数だけ途切れる雑音にする
-     REC.whistle()               口笛。録音が無い間は何も鳴らない
-   録音は rec/<名前>.mp3 に置き、名前を HAVE に足す(tools/rec.py が、通しの録音を切り分け、無線の音にして、両方を行う)
-   HAVE に無い名前は、ネットへ探しに行かない。録音が1つも無くても、字幕と画面だけで最後まで遊べる
+   声の置き場。先生、편대장、무전の声はどれも、Gemini 3.8 Flash TTS で作った合成音声。無線機の音まで入った完成品で、ここでは加工しない
+     REC.say(言葉の鍵, { rank, wait, ttl, on, off })   順番を待って1つずつ話す。on(秒) は話し始め(字幕を出す)、off() は話し終わり
+                                       rank 3 は話の途中でも割り込む  2 は先に話す  1 は順番。ttl 秒待っても話せなければ捨てる
+     REC.load(鍵, …)                   その長で要る分だけ、先に取り寄せる。初めの画面までの量を増やさない
+     REC.whistle()                     口笛。まだ無い間は何も鳴らない
+   音は rec/<名前>.mp3。HAVE に載せた名前だけを鳴らす。載っていない言葉は、字幕だけが出る。声が1つも無くても、最後まで遊べる
+   声を作り直した時は、同じ名前のファイルを入れ替えるだけでよい(tools/stamp.py が番地を変える)。同じ言葉の2つ目と3つ目は、名前_2、名前_3 で HAVE に足す。続けて同じ物は選ばない
+   画面の言葉を何にしても声は同じで、字幕だけが替わる
    ================================================================== */
 const REC = (() => {
-const HAVE = [/*rec*/];
-/* 言葉の鍵と、録音の名前。名前の番号は、原稿の上からの順 */
+const HAVE = [/*rec*/'brother_01', 'brother_02', 'brother_03', 'brother_04', 'brother_05', 'brother_06', 'instructor_01', 'instructor_02', 'instructor_03', 'instructor_04', 'instructor_05', 'leader_01', 'leader_02', 'leader_03', 'leader_04', 'radio_01', 'radio_02', 'radio_03', 'radio_04', 'radio_05', 'radio_06', 'radio_07', 'radio_08', 'radio_09', 'radio_10', 'radio_11', 'radio_12', 'radio_13', 'radio_14', 'teacher_01', 'teacher_02', 'teacher_03', 'teacher_04', 'teacher_05', 'teacher_06', 'teacher_07', 'teacher_08', 'teacher_09', 'teacher_10'];
+/* 言葉の鍵と、声の名前。名前の番号は、原稿の上からの順。長を作るたびに、その長の分を足す */
 const FILE = { say_ahead: 'teacher_01', say_six: 'teacher_02', rad_down: 'leader_01', rad_form: 'leader_02' };
-const bufs = {}; let hiss = null, live = [];
-const pull_ = n => bufs[n] || (bufs[n] = pull(`rec/${n}.mp3`).then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(b => (bufs[n].b = b)).catch(e => { console.warn('録音', n, e); return null; }));
-/* 息つぎで分けた、音節の数 */
-const beats = t => t.split(/[.!?,]+/).map(s => (s.match(/[가-힣]/g) || []).length || Math.round((s.toLowerCase().match(/[aeiouy]+/g) || []).length)).filter(Boolean);
-function noise() { if (hiss) return hiss; hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return hiss; }
-/* t から dur 秒の雑音。f は中心の高さ */
-function puff(to, t, dur, f, v, q = .9) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise(); s.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + Math.min(.02, dur * .3)); g.gain.setValueAtTime(v * .8, t + dur * .55); g.gain.linearRampToValueAtTime(0, t + dur); s.connect(b); b.connect(g); g.connect(to); s.start(t, Math.random() * .7); s.stop(t + dur + .02); live.push(s); s.onended = () => { g.disconnect(); live = live.filter(q_ => q_ !== s); }; }
-/* 言葉のかわりの雑音。無線なら、前後に「カチッ」と、話し終わりの「ザッ」が付く */
-function murmur(text, radio) {
-  const L = beats(text), beat = .15, T = L.reduce((a, n) => a + n * beat + .20, 0) + (radio ? .22 : 0); if (typeof ac === 'undefined' || !ac || ac.state !== 'running' || !prefs.loud || !prefs.talk) return T; let t = ac.currentTime + .03; const to = bus.talk;
-  if (radio) { puff(to, t, .035, 3000, .42, .6); t += .09; } for (const n of L) { for (let i = 0; i < n; i++) { const d = beat * (.62 + .30 * Math.random()), f = radio ? 1100 + 900 * Math.random() : 300 + 260 * Math.random(); puff(to, t, d, f, (radio ? .46 : .34) * (.55 + .45 * Math.random()), radio ? 1.1 : .8); t += beat; } t += .20; }
-  if (radio) { puff(to, t - .06, .10, 1900, .40, .5); puff(to, t + .06, .03, 2600, .42, .6); } TALK.end = Math.max(TALK.end || 0, t + .1); bus.due?.push([ac.currentTime, .4]); return T;
+const bufs = {}, last = {}; let line = [], now = null, src = null, rest = 0, tick = null;
+const takes = n => [n, n + '_2', n + '_3'].filter(k => HAVE.includes(k));
+const get = n => bufs[n] || (bufs[n] = pull(`rec/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => ac.decodeAudioData(b)).then(b => (bufs[n].b = b)).catch(e => { console.warn('声', n, e); delete bufs[n]; return null; }));
+/* 声が無い時に、字幕を出しておく長さ */
+const guess = t => { const a = (t.match(/[가-힣ぁ-んァ-ヶ一-龠]/g) || []).length, b = (t.toLowerCase().match(/[aeiouy]+/g) || []).length; return .35 + a * .17 + b * .19 + (t.match(/[.!?,。、]/g) || []).length * .14; };
+const can = () => typeof ac !== 'undefined' && ac && ac.state === 'running' && prefs.loud && prefs.talk;
+function load(...keys) { if (typeof ac === 'undefined' || !ac) return void (wait_ = [...new Set([...wait_, ...keys])]); for (const k of keys) for (const n of takes(FILE[k] || k)) get(n); }
+let wait_ = [];                                  // 音がまだ始まっていない(画面に触っていない)間に頼まれた分
+/* 話し終わり。cut なら、割り込まれて途中で止める */
+function end(cut) { const J = now; if (!J) return; now = null; rest = LEAF.clock + (cut ? .05 : .28); if (src) { const { s, g } = src; src = null; if (cut) { try { g.gain.setTargetAtTime(0, ac.currentTime, .015); s.stop(ac.currentTime + .08); } catch {} } } if (typeof TALK !== 'undefined') { TALK.now = null; if (ac) TALK.end = Math.min(TALK.end || 0, ac.currentTime + .1); } J.off?.(!!cut); }
+function begin(J) {
+  now = J; const L = takes(J.n), n = L.length > 1 ? L.filter(k => k !== last[J.n])[Math.random() * (L.length - 1) | 0] : L[0], b = n && can() && bufs[n]?.b; let T = guess($t(J.key));
+  if (b) { last[J.n] = n; const s = ac.createBufferSource(), g = gain(1.18, bus.talk); s.buffer = b; s.connect(g); s.start(); s.onended = () => g.disconnect(); src = { s, g }; T = b.duration; if (typeof TALK !== 'undefined') { TALK.now = J; TALK.end = ac.currentTime + T + .05; } } else if (n && can()) get(n);      // まだ届いていなければ、字幕だけ
+  J.till = LEAF.clock + T; J.on?.(T, !!b);
 }
-function play(key, radio) {
-  const n = FILE[key], text = $t(key); if (!HAVE.includes(n)) return murmur(text, radio); if (!ac || ac.state !== 'running' || !prefs.loud || !prefs.talk) return murmur(text, radio);
-  const go = () => { const b = bufs[n].b; if (!b) return; const s = ac.createBufferSource(), g = gain(1, bus.talk); s.buffer = b; s.connect(g); s.start(); live.push(s); s.onended = () => { g.disconnect(); live = live.filter(q => q !== s); }; TALK.end = Math.max(TALK.end || 0, ac.currentTime + b.duration + .1); bus.due?.push([ac.currentTime, .5]); };
-  if (bufs[n]?.b) go(); else pull_(n).then(go); return bufs[n]?.b?.duration || beats(text).reduce((a, c) => a + c * .17 + .2, .2);
+function run() {
+  const t = LEAF.clock; if (wait_.length && typeof ac !== 'undefined' && ac) { const L = wait_; wait_ = []; load(...L); } if (now && t >= now.till) end(); line = line.filter(j => j.dead > t); const J = line.filter(j => j.at <= t).sort((a, b) => b.rank - a.rank || a.at - b.at)[0];
+  if (J && (!now ? t >= rest || J.rank > 2 : J.rank > now.rank && J.rank > 2)) { if (now) end(true); line.splice(line.indexOf(J), 1); begin(J); } if (now || line.length || wait_.length) tick = LEAF.later(16, run, true); else tick = null;
 }
-function whistle() { if (!HAVE.includes('whistle') || !ac || !prefs.loud || !(prefs.vm > 0)) return; pull_('whistle').then(b => { if (!b) return; const s = ac.createBufferSource(), g = gain(.6 * volOf('vm'), bus.all); s.buffer = b; s.connect(g); s.start(); live.push(s); s.onended = () => g.disconnect(); }); }
-const stop = () => { for (const s of live) try { s.stop(); } catch {} live = []; };
-return { play, murmur, whistle, stop, FILE, HAVE, beats };
+/* 話した長さ(見込みの秒)を返す */
+function say(key, { rank = 1, wait = 0, ttl = rank > 2 ? 1.2 : 5, on, off } = {}) { const n = FILE[key] || '', t = LEAF.clock + wait; line.push({ key, n, rank, at: t, dead: t + ttl, on, off }); for (const k of takes(n)) if (typeof ac !== 'undefined' && ac) get(k); if (!tick) run(); return bufs[takes(n)[0]]?.b?.duration || guess($t(key)); }
+function whistle() { if (!HAVE.includes('whistle') || !can() || !(prefs.vm > 0)) return; get('whistle').then(b => { if (!b) return; const s = ac.createBufferSource(), g = gain(.6 * volOf('vm'), bus.all); s.buffer = b; s.connect(g); s.start(); s.onended = () => g.disconnect(); }); }
+const stop = () => { line = []; end(true); };
+return { say, load, whistle, stop, guess, takes, FILE, HAVE, get now() { return now; }, get line() { return line; } };
 })();

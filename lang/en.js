@@ -2847,6 +2847,19 @@ leaf_s8: 'View from',
 leaf_v0: 'Behind',
 leaf_v1: 'Cockpit',
 leaf_fic: 'Dates and events follow the record. The characters and the air battles are fictional.',
-leaf_land: 'Terrain made with Copernicus Sentinel data 2023 and Terrain Tiles elevation.'
+leaf_land: 'Terrain made with Copernicus Sentinel data 2023 and Terrain Tiles elevation.',
+cr_h: 'Credits',
+cr_n1: 'Writing',
+cr_1: 'Story and text were drafted by AI (Claude), then picked and edited by a person.',
+cr_n2: 'Code',
+cr_2: 'The game code was written by AI (Claude).',
+cr_n3: 'Art',
+cr_3: 'Aircraft, clouds and explosions are made in code. The land comes from satellite images and elevation data.',
+cr_n4: 'Music',
+cr_4: 'The score was written in code by AI (Claude) and played with real instruments sampled note by note.',
+cr_n5: 'Sound',
+cr_5: 'Engines and guns are cut from real recordings. Where none could be found, a similar engine stands in.',
+cr_n6: 'Voices',
+cr_6: 'All voices were made with Gemini 3.8 Flash TTS.'
 };
 })();

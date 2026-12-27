@@ -3,7 +3,7 @@
    비행 일지 の、空の上の見せ方。計器は出さず、照準の輪が1つと、その時に要る案内の絵だけを出す
    筋書き(w.play。chap.js)が w.fx に積んだ { k: 'leaf' } を受け取り、カメラ、字、声、音楽にする。맨몸판(raw.js)は、自分の見せ方(w.play.view)を持つ
    知らせは、左下に手書きの1行と鉛筆の音。선생님の言葉は明朝体、무전 は名札の付いたゴシック体。덕수 とは手振りだけで、声は無い
-   声は、人が録音した物(rec.js)だけ。無い間は、字の数だけ途切れる雑音と字幕にする
+   声は rec.js の物だけ。ファイルが無い言葉は、字幕だけにする
    SCENE.start(長) その長を飛ぶ      SCENE.raw(長) 맨몸판      SCENE.pause 止めて表紙の内側を開く
    場面(題、指で数える 덕수)は、押せばすぐ終わり、2度目からは出ない(LOGBOOK.book.seen)
    ================================================================== */
@@ -43,11 +43,13 @@ async function ready_(me, foe, more = []) { await Promise.all([needKit(me), need
 /* 1장の空と場所。初めて飛ぶ時はいつも同じ、もう一度飛ぶ時は、場所、時刻、雨の立つ所、敵の来る側が替わる */
 const LAY = [{ at: [-3000, 4200], alt: 1450, head: .62, hour: 'noon', rain: [[.46, 7600], [-.62, 9800], [1.5, 6200]] }, { at: [5200, 3000], alt: 1500, head: -.95, hour: 'late', rain: [[-.38, 8200], [.70, 8800], [-1.7, 6500]] }, { at: [-6200, -1500], alt: 1400, head: 1.9, hour: 'noon', rain: [[.30, 9000], [-.80, 7400], [2.2, 6000]] }];
 let lay = LAY[0];
+/* 長ごとに要る声 */
+const VOX = { 1: ['say_ahead', 'say_six', 'rad_down', 'rad_form'] };
 function start(no) {
   clearAll(); const B = LOGBOOK.book, n = B.turn = (B.turn || 0) + 1; lay = LAY[(n - 1) % LAY.length]; if (prefs.me !== 'p51' || prefs.hour !== lay.hour) { const h = prefs.hour; dress_('p51', 'yak9p', lay.hour); if (h !== lay.hour) setHour(lay.hour); }
   const go = () => {
     hideTitle(); mode = 'menu'; fight = null; airU.uOld.value = 1; S.no = no; S.on = true; const w = CHAP.make({ site: lay }); if (n === 1) w.chap.way = -1; WX.set('showers'); lay.rain.forEach(([a, d], i) => { const f = spin(horiz(w.me.f), UP, -a); WX.showers[i].x = w.me.pos[0] + f[0] * d; WX.showers[i].z = w.me.pos[2] + f[2] * d; }); w.rain = WX.rain; w.rainAt = p => { let b = null, r = 1e9; for (const q of WX.showers) { const d = Math.hypot(q.x - p[0], q.z - p[2]); if (d < r) { r = d; b = q; } } return b ? [b.x, WX.BASE, b.z] : null; };
-    PAST.begin(); begin(w); takeOff(w); star(w); REC.whistle();
+    PAST.begin(); begin(w); takeOff(w); star(w); REC.load(...VOX[no] || []); REC.whistle();
   }; if (craft.me?.id === 'p51' && craft.foe?.id === 'yak9p') go(); else ready_('p51', 'yak9p').then(go);
 }
 /* 편대장 の機体。形は同じ F-51D で、標識だけを米空軍の星に描き替える */
@@ -73,11 +75,11 @@ function quit() { clearAll(); mode = 'menu'; }
 /* ---------- 手書きの1行、声、무전 ---------- */
 let jn = 0;
 function jot(key, ...v) { const n = ++jn, t = DIARY.text([key, ...v]); S.notes.push(key); jotE.classList.remove('off'); const s = LEAF.write(jotE, t, { ms: 46, wait: 20, keep: true }); later(s * 1000 + 2500, () => { if (n === jn) jotE.classList.add('off'); }, true); }
-/* 선생님の言葉。無線ではないので、こもった雑音だけ */
-function speak(id) { LEAF.say('say_' + id); REC.play('say_' + id, false); }
+/* 선생님の言葉。무전 の途中でも割り込む */
+function speak(id) { REC.say('say_' + id, { rank: 3, on: () => { if (S.on) LEAF.say('say_' + id); } }); }
 let rn = 0;
-/* 무전。1〜3장の無線は、米軍の편대장の英語。字幕も話した言葉のまま */
-function radio_(id, wait = 0) { later(wait * 1000, () => { const n = ++rn, key = 'rad_' + id, T = REC.play(key, true); rad.innerHTML = `<small>${esc($t('rad_lead'))}</small>${esc($t(key))}`; rad.className = 'on'; later(Math.max(2600, T * 1000 + 900), () => { if (n === rn) rad.className = ''; }, true); }, true); }
+/* 무전。1〜3장の無線は、米軍の편대장の英語。字幕は、声より少し長く残す */
+function radio_(id, wait = 0, who = 'lead', rank = 1) { const key = 'rad_' + id; REC.say(key, { rank, wait, on: T => { if (!S.on) return; const n = ++rn; rad.innerHTML = `<small>${esc($t('rad_' + who))}</small>${esc($t(key))}`; rad.className = 'on'; later(Math.max(2600, T * 1000 + 900), () => { if (n === rn) rad.className = ''; }, true); }, off: cut => { if (cut) rad.className = ''; } }); }
 const mateSay = c => { $('mateIc').className = c; };
 
 /* ---------- 音楽。層の入れ替えは music.js が、ここの答えを見て行う。1권の口笛は、録音が届いてから(rec.js の whistle) ---------- */

@@ -119,7 +119,7 @@ const BEAT = {
     if (C.k === 4 && C.t - C.at2 > 1.2) go(w, 'home');
   },
   home(w, C, me, m) {
-    if (!C.k) { C.k = 1; for (const o of w.them) flee(o); m.rail = null; m.on = null; m.trigger = false; if (off(m) || unseen(w, m.pos)) bring(w, m, [-90, 10, -46], me.V + 24); m.job = 'wing'; const L = C.lead; bring(w, L, [-170, 46, -30], me.V + 46); L.job = 'lead'; if (w.them.some(live)) tell(w, 'gone'); tell(w, 'radio', { id: 'form', wait: .5 }); }
+    if (!C.k) { C.k = 1; for (const o of w.them) flee(o); m.rail = null; m.on = null; m.trigger = false; if (off(m) || unseen(w, m.pos)) bring(w, m, [-90, 10, -46], me.V + 24); m.job = 'wing'; const L = C.lead; bring(w, L, [-170, 46, -30], me.V + 46); L.job = 'lead'; if (w.them.some(live)) tell(w, 'gone'); tell(w, 'radio', { id: 'form', wait: .05 }); }
     if (C.t > 2.6) { C.over = true; C.t = 0; tell(w, 'home'); }
   }
 };
