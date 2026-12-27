@@ -116,7 +116,7 @@ ${LAND_GLSL} ${LOW_LAND.head} ${NIGHT_LAND}
         vec3 R=reflect(V,N); R.y=abs(R.y)+.03+v2*1.6; R=normalize(R); vec3 body=mix(vec3(dot(alb,vec3(.2,.5,.3))),alb,.66); body=pow(body,vec3(1.20))*vec3(.24,.46,.56)*(.84+.32*n1.a)+vec3(.0008,.0050,.0095);${LOW_SEA.body}
         vec3 S=body*.3183*(sunH*1.02+uSkyE)*(1.-F)+skyAlt(R,60.)*F*mix(.74,1.,shade);
         vec3 h=normalize(uSun-V); float ch=max(dot(N,h),.02),tn=(1.-ch*ch)/(ch*ch),Fh=.02+.98*pow(1.-max(dot(h,-V),0.),5.); S+=uSunE*shade*Fh*exp(-tn/v2)/(3.1416*v2*pow(ch,4.)*4.*max(cv,.10))*(.45+1.1*n3.a*n2.a*2.); if(uNight>.5) S+=boatLights(p,D,w*.8);
-        for(int i=0;i<2;i++) if(uLamp[i].w>0.){ vec3 l=uLamp[i].xyz-vW; float q=dot(l,l); l/=sqrt(q); vec3 g=normalize(l-V); float gh=max(dot(N,g),.02),gn=(1.-gh*gh)/(gh*gh); S+=uLampC[i]/(q+uLamp[i].w)*(body*.3183*l.y+(.02+.98*pow(clamp(1.-dot(g,-V),0.,1.),5.))*exp(-gn/v2)/(3.1416*v2*pow(gh,4.)*4.*max(cv,.10))); }
+        for(int i=0;i<2;i++) if(uLamp[i].w>0.){ vec3 l=uLamp[i].xyz-vW; float q=dot(l,l); l/=sqrt(q); vec3 g=normalize(l-V); float gh=max(dot(N,g),.02),gn=(1.-gh*gh)/(gh*gh); S+=uLampC[i]/(q+uLamp[i].w)*(${TALE ? 'mix(vec3(dot(body,vec3(.30,.45,.25))),body,.34)' : 'body'}*.3183*l.y+(.02+.98*pow(clamp(1.-dot(g,-V),0.,1.),5.))*exp(-gn/v2)/(3.1416*v2*pow(gh,4.)*4.*max(cv,.10))); }
         float cap=smoothstep(.77,.95,n3.a*.55+n4.a*.35+n1.a*.25)*smoothstep(.62,.92,n2.b)*exp(-D/5200.)*.60; S=mix(S,vec3(.75)*.3183*(sunH+uSkyE),cap*.5);
         float surf=smoothstep(-20.,-3.,sd+(n3.a-.5)*24.+(n4.a-.5)*16.*k3+sin(t*.7+n2.a*14.)*5.)*(1.-land); S=mix(S,vec3(.62,.70,.70)*.3183*(sunH+uSkyE),surf*(.42+.2*n4.b)*exp(-D/6500.)
 #ifdef LOW

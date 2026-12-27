@@ -52,7 +52,7 @@ float wxBump(vec3 p,float s,float m){ float k=mix(.42,1.,smoothstep(0.,420.,p.y-
 
 const WX = (() => {
 /* cover 雲の蓋  base top 蓋の底と上(m)  haze 全体の霞が 1/e になる距離(m)  fog 霧の中の見通し(m)  fogTop 霧の上の高さ  lumpy 霧の面のむら  rain snow 降る強さ  white 地面の雪  shower 雨の柱の数  bolt 稲妻が1分に何回  dim 日差しの残り  tone 曇り空の色合い */
-const CLEAR = { cover: 0, base: 1000, top: 1500, haze: 0, fog: 0, fogTop: 200, lumpy: .5, rain: 0, snow: 0, white: 0, shower: 0, bolt: 0, tone: [1, 1, 1], wind: [5, 2] };
+const CLEAR = { cover: 0, base: 1000, top: 1500, haze: 0, fog: 0, fogTop: 200, lumpy: .5, rain: 0, snow: 0, white: 0, shower: 0, bolt: 0, dim: 1, tone: [1, 1, 1], wind: [5, 2] };
 const PRESET = {
   clear: {},
   showers: { shower: 3, wind: [6, 2] },                                                                     // 1장: 장마 사이 갠 하늘과 먼 소나기
@@ -62,16 +62,17 @@ const PRESET = {
   fog: { fog: 330, fogTop: 210, lumpy: .55, wind: [2, 1] },
   seafog: { fog: 420, fogTop: 120, lumpy: .8, wind: [2, 1] },
   snow: { cover: 1, base: 900, top: 1500, haze: 4200, snow: 1, white: .75, tone: [1, 1.01, 1.03], wind: [8, -3] },
+  moonless: { dim: .10, wind: [9, 4] },                                                                      // 12장: 달 없는 밤
   white: { cover: 1, base: 2200, top: 2900, haze: 42000, white: 1, tone: [1.04, 1.04, 1.05] }
 };
-const S = { now: { ...CLEAR }, from: null, to: null, t: 1, T: 0, name: 'clear', k: 1 }, showers = [], NUM = ['cover', 'base', 'top', 'fog', 'fogTop', 'lumpy', 'rain', 'snow', 'white', 'bolt'], inv = v => v > 0 ? 1 / v : 0, lum = c => c[0] * .25 + c[1] * .6 + c[2] * .15;
+const S = { now: { ...CLEAR }, from: null, to: null, t: 1, T: 0, name: 'clear', k: 1 }, showers = [], NUM = ['cover', 'base', 'top', 'fog', 'fogTop', 'lumpy', 'rain', 'snow', 'white', 'bolt', 'dim'], inv = v => v > 0 ? 1 / v : 0, lum = c => c[0] * .25 + c[1] * .6 + c[2] * .15;
 function set(p, sec = 0) { const q = { ...CLEAR, ...(typeof p === 'string' ? PRESET[p] : p) }; S.name = typeof p === 'string' ? p : 'own'; if (q.shower !== showers.length) { showers.length = 0; for (let i = 0; i < q.shower; i++) showers.push({ x: 9e5, z: 9e5, R: [1150, 900, 1350][i], k: 1 }); } if (!sec) { S.from = S.to = null; S.now = q; S.t = 1; tint(true); post?.cut?.(); return; } S.from = S.now; S.to = q; S.t = 0; S.T = sec; }
 /* 光を決め直す。env: 機体に映る空も作り直す(重いので、天気や時刻が替わった時だけ) */
 function tint(env) {
   if (!air) return; const W = S.now, E = air.sunAt(0), K = air.skyAt(0), T = air.sunAt(2600), c = W.cover, U = wxU, tot = lum(E) * SUN.y + lum(K), grey = W.tone.map(v => v * tot * lerp(.24, .15, Math.max(W.rain, W.bolt ? .8 : 0)) / PI), hz = K.map(v => v / PI);
   U.uTopE.value.fromArray(E); U.uTopSky.value.fromArray(K); U.uTopSun.value.fromArray(T); const g = lum(K) / PI, warm = E.map((v, i) => v / (lum(E) || 1));
   const cov = grey.map((v, i) => v * lerp(1, warm[i], .10)); U.uWc.value.fromArray(cov); U.uWfc.value.fromArray([0, 1, 2].map(i => lerp((E[i] * SUN.y * .50 + K[i] * .62) / PI, cov[i] * 1.06, c))); U.uWrc.value.fromArray(hz.map((v, i) => lerp(v * .50 + g * .20 + E[i] * .006, cov[i] * .9, c)));
-  airU.uSunE.value.fromArray(E.map(v => v * (1 - .965 * c))); airU.uSkyE.value.fromArray(K.map((v, i) => lerp(v, cov[i] * PI * 1.08, c))); airU.uSunC.value.fromArray(T.map(v => v * (1 - .94 * c))); push(); if (env && renderer) scene.environment = inner.environment = makeEnvironment(renderer);
+  airU.uSunE.value.fromArray(E.map(v => v * (1 - .965 * c) * W.dim)); airU.uSkyE.value.fromArray(K.map((v, i) => lerp(v, cov[i] * PI * 1.08, c))); airU.uSunC.value.fromArray(T.map(v => v * (1 - .94 * c) * W.dim)); push(); if (env && renderer) scene.environment = inner.environment = makeEnvironment(renderer);
 }
 /* いまの値をシェーダーへ */
 function push() {
