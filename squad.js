@@ -41,7 +41,7 @@ function orderTeam(k) {
 /* 助けを呼んでいて、まだ追われている僚機 */
 const caller = () => { const o = cry && fight.now - cry.t < 8 ? cry.o : null; return o && o.alive && o !== fight.me && fight.all.includes(o) && hunterOf(o)?.alive ? o : null; }, hunterOf = o => o.ward ? cry?.on : o.net ? o.hunted : o.chaser;
 function swapFoe() {                           // 僚機が助けを呼んだ直後なら、その後ろの相手を選ぶ
-  if (mode !== 'fight' || !many() || fight.over || !fight.me.alive) return; const o = caller(), e = o && hunterOf(o); cry = null;
+  if (mode !== 'fight' || !many() || fight.over || fight.cleared || !fight.me.alive) return; const o = caller(), e = o && hunterOf(o); cry = null;
   if (e && e.alive && e !== fight.foe) voice('me', 'coming', { pri: 2, ttl: 1.2 });
   if (e && e.alive && e !== fight.foe) { setFoe(fight, e, 9); return tellFeed(`나: ${o.ward ? o.p.name : whoIs(fight, o)}, 지금 간다`, INK, 2.8); }
   if (!nextFoe(fight)) say('남은 적이 하나뿐입니다', INK, 1.4); }

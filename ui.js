@@ -5,7 +5,7 @@
    UI.tap(種類)    押した時の音と震え。go 進む  back 戻る  on 選ぶ、入れる  no できない
    UI.sure(釦, 言葉, 仕事)  取り返しのつかない釦。1度目は言葉を変えるだけで、3秒以内にもう1度押した時に実行する
    UI.shut()       重なっている小さな画面を1枚閉じる。閉じる物が無ければ false
-   label(釦, 字)    絵の付いた釦の、字の所だけを替える  fillOf(つまみ) 埋まっている所を合わせる
+   label(釦, 字, 絵)  絵の付いた釦の、字の所だけを替える。行き先が変わる釦は絵も  fillOf(つまみ) 埋まっている所を合わせる
    枠は、キーボードで動かしている間だけ出す(html.kb)。矢印で隣の釦へ、Esc で前の画面へ
    ================================================================== */
 const ICON = {
@@ -54,6 +54,10 @@ function sure(b, word, job) {
   b.addEventListener('click', () => { const need = typeof word === 'function' ? word() : word; if (!need || S.sure?.b === b) { off(); return job(); } if (S.sure) S.sure.off(); S.sure = { b, html: b.innerHTML, off, t: setTimeout(off, 3200) }; b.textContent = need; b.classList.add('sure'); }); b.addEventListener('blur', off);
 }
 
+/* ---------- 戦いの外の知らせ ---------- */
+/* 飛んでいる間の知らせは計器の画面に描く(hud.js の say)。表紙や結果の画面では計器を描かないので、こちらへ出す */
+let noticeT = 0; function notice(s, sec = 5) { const e = $('tell'); clearTimeout(noticeT); e.textContent = s; e.classList.add('on'); noticeT = setTimeout(() => e.classList.remove('on'), sec * 1000); }
+
 /* ---------- キーボード ---------- */
 addEventListener('keydown', e => { if (/^(Tab|Arrow|Enter|Space)/.test(e.code)) root.classList.add('kb'); }, true); addEventListener('pointerdown', () => { root.classList.remove('kb'); }, true);
 /* いま前に出ている画面。上に重なる物から順に見る */
@@ -73,8 +77,8 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape' && mode !== 'fight') { if (shut()) return e.preventDefault(); const b = mode === 'menu' ? box.querySelector('.bk') : null; if (b && b.offsetWidth) { b.click(); e.preventDefault(); } return; }
   if (!/^Arrow/.test(e.code) || f?.matches?.('input:not([type=range])') || f?.type === 'range' && /Left|Right/.test(e.code)) return; e.preventDefault(); step(box, e.code);
 });
-return { tap, sure, front, shut, resting };
+return { tap, sure, notice, front, shut, resting };
 })();
 /* つまみの、左から埋まっている所を合わせる */
 const fillOf = r => r.style.setProperty('--k', `${(r.value - r.min) / (r.max - r.min || 1) * 100}%`);
-const label = (b, s) => { (b.querySelector('span') || b).textContent = s; };
+const label = (b, s, ic) => { (b.querySelector('span') || b).textContent = s; if (ic) b.querySelector('.ic path')?.setAttribute('d', ICON[ic]); };

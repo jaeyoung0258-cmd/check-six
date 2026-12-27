@@ -70,7 +70,8 @@ function finish(w, o, how) {
 function mind(w, o, dt) {
   const X = w.rush, me = w.me; if (!X.dir || !me.alive || o.ward || o.lull) return null; const arms = {}, vet = o.skill === 'vet' || !!o.ace;
   if (X.hunter && X.hunter.o === o) return trail(w, o, X.hunter, dt, vet, arms); const away = o.msl || w.missiles.length ? dodge(o, w, dt, vet, arms) : null, s = aimAt(me, o, 0); if (away) { o.move = null; return Object.assign(command(o, away, false, aimAt(o, me, 0), SKILL[o.skill], me), arms); }
-  const k = wide(me), on = s.off < (o.leg ? 1.25 : .85) && s.r < (o.leg ? 1500 : 1050) * k, back = aimAt(o, me, 0); if (o === w.foe && on || o.leg && (o.leg.keep -= dt) > 0) return drag(w, o, s, Object.assign(run(w, o, s, dt, vet), arms), dt); o.leg = o.move = null;
+  const k = wide(me), on = s.off < (o.leg ? 1.25 : .85) && s.r < (o.leg ? 1500 : 1050) * k, back = aimAt(o, me, 0); if (o === w.foe && on) { if (o.leg) o.leg.keep = .8; } else if (o.leg && (o.leg.keep -= dt) <= 0) o.leg = o.move = null;      // 狙われている間だけ、逃げの手を持ち越す。外れたら、すぐに終えて前へ戻ってくる
+  if (o === w.foe && on || o.leg) return drag(w, o, s, Object.assign(run(w, o, s, dt, vet), arms), dt); o.move = null;
   if (o.ace || o.tgt && o.tgt !== me) return null; return Object.assign(wait(w, o, back, dt), arms);
 }
 /* 狙われていない相手。自分の前の方を、横切りながら飛んで待つ */
@@ -103,7 +104,7 @@ function pick(w, o, s, vet) {
   const [g, T, j] = HAND[id], was = o.leg && o.leg.side || 0; o.leg = { id, t: 0, T: T + j * w.rnd(), g: g * (.9 + .2 * w.rnd()), side: was && w.rnd() < .68 ? -was : w.rnd() < .5 ? -1 : 1, y: id === 'rise' ? .42 : id === 'fall' ? -.40 : (w.rnd() - .5) * .26, keep: .8 };
 }
 function run(w, o, s, dt, vet) {
-  const me = w.me; if (!o.leg || (o.leg.t += dt) > o.leg.T || o.leg.hp - o.hp > 9 && o.leg.t > .5 && !o.move || o.leg.id === 'turn' && s.tail > 2.2) pick(w, o, s, vet); const K = o.leg, dull = o.grit ?? .8; K.hp ??= o.hp; K.keep = Math.max(K.keep, .5); const up = saveFrom(o, .62), away = missOf(o, me);
+  const me = w.me; if (!o.leg || (o.leg.t += dt) > o.leg.T || o.leg.hp - o.hp > 9 && o.leg.t > .5 && !o.move || o.leg.id === 'turn' && s.tail > 2.2) pick(w, o, s, vet); const K = o.leg, dull = o.grit ?? .8; K.hp ??= o.hp; const up = saveFrom(o, .62), away = missOf(o, me);
   if (o.move) { const c = flyMove(o, me, o.move, null, dt); if (c) { if (up && o.move.id !== 'splits') { c.L = up; c.top = null; } else c.L = soften(o, c.L, Math.min(1, dull + .16)); c.fire = false; return c; } o.move = null; K.t = K.T; }
   const f = o.f, r = cross(horiz(f), UP), low = o.pos[1] - o.ground < 330, high = o.pos[1] > (o.lid || 1e9) - 60, y = low ? .30 : high ? -.32 : K.y ?? 0, n = 1 + Math.max(0, Math.min(o.nAv, o.p.tol + .2) - 1) * (K.g ?? .8) * dull, d = add(mul(r, K.side || 1), [0, clamp((y - f[1]) * 2.4, -1.1, 1.1), 0]);
   return { L: up || bend(o, away ? add(d, mul(away, 1.5)) : d, Math.max(1.25, n)), fire: false, thr: holdSpeed(o, o.V, o.n), brake: 0 };

@@ -149,6 +149,8 @@ function makeLow(shared, G, N) {                    // G 岸までの距離(0..2
     },
     /* 戦いの途中で止まらないよう、影の形と土地の色の表は、表紙や選ぶ画面のうちに1コマに1つずつ作っておく */
     prep() { if (!L.castRT || (L.wait_ = (L.wait_ || 0) + 1) < 30) return; if (!L.land) return void L.soil(0, 0); for (const k of ['me', 'foe', 'ward']) if (craft[k] && L.cell[craft[k].id] === undefined && AIRCRAFT[craft[k].id]) return void L.shape(craft[k]); },
+    /* 出撃の幕の間に、自分と相手の影の形を済ませる */
+    ready() { if (L.castRT) for (const k of ['me', 'foe']) if (craft[k] && AIRCRAFT[craft[k].id]) L.shape(craft[k]); },
     look(eye) { const a = eye.y - Math.max(0, groundAt(eye.x, eye.z)); u.uLow.value = smooth((1500 - a) / 600); return a; }
   };
   return L;

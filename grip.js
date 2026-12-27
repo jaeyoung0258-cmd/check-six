@@ -48,7 +48,10 @@ const following = () => !!S.chase && mayChase();
 function see(on) { thumb.look = on; const b = $('look'); b.classList.toggle('hit', on && !S.latch); b.classList.toggle('on', on && S.latch); b.setAttribute('aria-pressed', on); label(b, on && S.latch ? '그만 보기' : shadowOn() ? '상대 보기' : '적 보기'); }
 /* 따라가기 の間の、推力の目安。このままでは行き過ぎる時 less、離されていく時 more。レバーの脇の小さな三角で知らせるだけで、動かすのは自分 */
 function heed(me, foe) {
-  if (!following() || !hand() || !foe.alive || me.move || fight.rush?.hunter) return ''; const s = aimAt(me, foe, 0), k = HUNT.wide(me), q = me.V / me.best.vs; if (s.off > .9 || s.r > 750 * k || s.tail < 1.5) return q > 1.36 && S.p > .4 ? 'less' : q < .88 && S.p < .9 ? 'more' : '';
+  if (!following() || !hand() || !foe.alive || me.move || fight.rush?.hunter) return ''; const s = aimAt(me, foe, 0), k = HUNT.wide(me), q = me.V / me.best.vs;
+  if (foe.V < me.best.vs * .62 && s.off < 1 && s.r < 2600) { const V = Math.max(me.Vs * 1.4, foe.V * 1.15, foe.V + clamp((s.r - 350) * .055, 0, 110)); return me.V > V + 12 && S.p > .02 ? 'less' : me.V < V - 12 && S.p < .95 ? 'more' : ''; }      /* 複葉機のように遅い相手は、遠くから速さを落としておかないと、撃つ間もなく通り過ぎる */
+  if (s.r > 750 * k && s.off < .5 && s.tail > 1.5) return s.vc < clamp((s.r - 230 * k) * .11, 40, 130) - 12 && S.p < .95 ? 'more' : '';      /* 前を遠ざかる相手には、まず追い付く */
+  if (s.off > .9 || s.r > 750 * k || s.tail < 1.5) return q > 1.36 && S.p > .4 ? 'less' : q < .88 && S.p < .9 ? 'more' : '';
   const want = clamp((s.r - 230 * k) * .11, -4, 60); return s.vc > want + 15 && S.p > .15 ? 'less' : s.vc < want - 22 && S.p < .95 && s.r > 330 * k ? 'more' : '';
 }
 const drop = () => { S.at = 0; if (S.chase) follow(0); S.latch = false; S.lookAt = 0; S.id = null; S.dir = 0; see(false); };

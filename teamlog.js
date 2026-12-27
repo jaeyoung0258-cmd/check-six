@@ -88,10 +88,10 @@ function analyzeTeam(w, U) {
       const how = k.how === 'msl' && k.m ? `${U.dist(k.m.r0)} ${fromWhere(k.m.tail0)} 쏜 ${k.m.K.name}${/[25P4]$/.test(k.m.K.name) ? '가' : '이'} 명중했습니다.` : `${where(g)} 기총 ${hits.length}발을 맞혔습니다.`;
       add_(k.t, 'down', byMe ? `${name} 격추` : `${subjOf(B)} ${name} 격추`, `${how}${k.how === 'gun' && k.why === 'fire' ? ' 불이 붙어 떨어졌습니다.' : ''}${k.chased >= 4 ? ` ${Math.round(k.chased)}초 동안 뒤를 쫓은 끝이었습니다.` : ''}`, { w: byMe ? 9 : 7.5, kill: k, m: k.m }); continue;
     }
-    if (k.me) { add_(k.t, 'down', '격추당함', `${whyFell(w, U, k)}${k.chased >= 3 && k.how !== 'ground' ? ` ${chasedFor(k)}` : ''}`, { side: 'foe', w: 9, kill: k, m: k.m, fix: k.chased >= 5 && left(w.us, k.t) > 0 ? '뒤를 잡히면 Q로 엄호를 부르세요. 요기가 그 적부터 상대합니다.' : k.how === 'msl' && LOADOUT[of.type] && !coped(w, k.m).flares ? '경보가 울리면 먼저 G로 플레어를 뿌리세요.' : '' }); continue; }
+    if (k.me) { add_(k.t, 'down', '격추당함', `${whyFell(w, U, k)}${k.chased >= 3 && k.how !== 'ground' ? ` ${chasedFor(k)}` : ''}`, { side: 'foe', w: 9, kill: k, m: k.m, fix: k.chased >= 5 && left(w.us, k.t) > 0 ? '뒤를 잡히면 [Q로|요기 버튼으로] 엄호를 부르세요. 요기가 그 적부터 상대합니다.' : k.how === 'msl' && LOADOUT[of.type] && !coped(w, k.m).flares ? '경보가 울리면 먼저 [G로 |]플레어를 뿌리세요.' : '' }); continue; }
     // 僚機。助けられたかどうかも見る
     const l = at(k.t), me = slot(l.who), mine = me && flying(me, k.t - .1) ? geoAt(w, me, of, k.now) : null, near = mine && mine.r < 3000, free = near && !cut(k.t - 3, k.t).some(l => l.dg), help = k.chased >= 2.5 && k.how !== 'ground', prey = slot(l.tgt);
-    k.missed = help && free; add_(k.t, 'down', `${name} ${k.how === 'ground' ? '추락' : '격추당함'}`, `${k.how === 'ground' ? by ? `${B}에게 쫓기다 너무 낮게 내려가 부딪혔습니다.` : '너무 낮게 내려가 부딪혔습니다.' : k.how === 'msl' && k.m ? `${subjOf(B)} ${U.dist(k.m.r0)} ${fromWhere(k.m.tail0)} 쏜 ${k.m.K.name}에 맞았습니다.` : `${subjOf(B)} ${where(g)} 기총 ${hits.length}발을 맞혔습니다.`}${help ? ` ${chasedFor(k)}` : ''}${mine && help ? near && !free ? ' 나도 그때 쫓기고 있었습니다.' : prey === by ? ` 나는 ${U.dist(mine.r)} 거리에서 그 적을 노리고 있었습니다.` : prey && flying(prey, k.t) ? ` 나는 ${U.dist(mine.r)} 떨어진 곳에서 ${objOf(slotName(w, prey))} 쫓고 있었습니다.` : ` 나는 ${U.dist(mine.r)} 떨어져 있었습니다.` : ''}`, { side: 'foe', w: 7.5 + (k.missed ? .6 : 0), kill: k, fix: k.missed ? `T로 ${objOf(B)} 표적으로 잡아 쏘면 구할 수 있습니다.` : '' });
+    k.missed = help && free; add_(k.t, 'down', `${name} ${k.how === 'ground' ? '추락' : '격추당함'}`, `${k.how === 'ground' ? by ? `${B}에게 쫓기다 너무 낮게 내려가 부딪혔습니다.` : '너무 낮게 내려가 부딪혔습니다.' : k.how === 'msl' && k.m ? `${subjOf(B)} ${U.dist(k.m.r0)} ${fromWhere(k.m.tail0)} 쏜 ${k.m.K.name}에 맞았습니다.` : `${subjOf(B)} ${where(g)} 기총 ${hits.length}발을 맞혔습니다.`}${help ? ` ${chasedFor(k)}` : ''}${mine && help ? near && !free ? ' 나도 그때 쫓기고 있었습니다.' : prey === by ? ` 나는 ${U.dist(mine.r)} 거리에서 그 적을 노리고 있었습니다.` : prey && flying(prey, k.t) ? ` 나는 ${U.dist(mine.r)} 떨어진 곳에서 ${objOf(slotName(w, prey))} 쫓고 있었습니다.` : ` 나는 ${U.dist(mine.r)} 떨어져 있었습니다.` : ''}`, { side: 'foe', w: 7.5 + (k.missed ? .6 : 0), kill: k, fix: k.missed ? `[T로|표적 버튼으로] ${objOf(B)} 골라 쏘면 구할 수 있습니다.` : '' });
   }
   // 乗り換え
   for (const q of w.turns.slice(1)) { const o = slot(q.slot), l = at(q.t + .1), n = left(w.them, q.t); add_(q.t, 'swap', `${o.no}번기로 이어서 싸움`, `속도 ${U.spd(l.V, l.h)}, 고도 ${U.alt(l.h)}에서 넘겨받았습니다. 남은 기체는 우리 ${left(w.us, q.t)}대, 적 ${n}대였습니다.`, { w: 6.5 }); }
@@ -101,7 +101,7 @@ function analyzeTeam(w, U) {
     const m = e.m, k = m.K, hit = m.dmg >= 3, over = m.live && w.over, fatal = K.some(q => q.m === m && q.of === m.prey); if (fatal) continue; const pos = `${U.dist(m.r0)} ${fromWhere(m.tail0)} 쐈습니다.`;
     if (e.by === 'me') add_(m.at, 'fox', `${k.name} 발사, ${hit ? '명중' : over ? '도달 전 종료' : '빗나감'}`, `${slotName(w, m.prey)}에게 ${pos} ${hit ? `가까이서 터져 손상 ${Math.min(100, Math.round(m.dmg))}%를 줬습니다.` : over ? '닿기 전에 승부가 났습니다.' : `${WHY_LOST[m.why] || WHY_LOST.past}.`}`, { w: hit ? 7 : 6, fix: hit || over ? '' : m.tail0 > 1.5 && !k.front ? '적의 뒤쪽에서 쏘세요. 이 미사일은 배기열만 쫓습니다.' : FIX[m.why] || FIX.past, m });
     else if (m.prey.slot === seatAt(w, m.now)) { const d = coped(w, m), act = [d.g > m.prey.p.tol * .7 && '급선회했습니다', d.flares && `플레어를 ${d.flares}번 뿌렸습니다`].filter(Boolean);
-      add_(m.at, 'fox', `적 ${k.name} ${hit ? '피격' : over ? '비행 중 종료' : '회피'}`, `${subjOf(slotName(w, m.by))} ${pos} ${act.length === 2 ? `플레어를 ${d.flares}번 뿌리며 급선회했습니다. ` : act.length ? act[0] + '. ' : '피하는 동작이 없었습니다. '}${hit ? `손상 ${Math.min(100, Math.round(m.dmg))}%를 입었습니다.` : over ? '' : m.why === 'flare' ? '미사일이 플레어를 쫓아갔습니다.' : '미사일이 따라오지 못했습니다.'}`.trim(), { side: 'foe', w: hit ? 7.5 : 6, fix: !hit ? '' : !d.flares && LOADOUT[m.prey.type] ? '경보가 울리면 먼저 G로 플레어를 뿌리세요.' : d.g < m.prey.p.tol * .7 ? '1번 브레이크 턴으로 미사일 쪽으로 꺾어야 합니다.' : '', m }); }
+      add_(m.at, 'fox', `적 ${k.name} ${hit ? '피격' : over ? '비행 중 종료' : '회피'}`, `${subjOf(slotName(w, m.by))} ${pos} ${act.length === 2 ? `플레어를 ${d.flares}번 뿌리며 급선회했습니다. ` : act.length ? act[0] + '. ' : '피하는 동작이 없었습니다. '}${hit ? `손상 ${Math.min(100, Math.round(m.dmg))}%를 입었습니다.` : over ? '' : m.why === 'flare' ? '미사일이 플레어를 쫓아갔습니다.' : '미사일이 따라오지 못했습니다.'}`.trim(), { side: 'foe', w: hit ? 7.5 : 6, fix: !hit ? '' : !d.flares && LOADOUT[m.prey.type] ? '경보가 울리면 먼저 [G로 |]플레어를 뿌리세요.' : d.g < m.prey.p.tol * .7 ? '[1번 |]브레이크 턴으로 미사일 쪽으로 꺾어야 합니다.' : '', m }); }
   }
 
   // 編隊の機動。呼んだ時に誰が追われていたかと、その後の15秒ほどに起きた事を書く
@@ -118,7 +118,7 @@ function analyzeTeam(w, U) {
     const dur = r.b - r.a, me = slot(r.who); if (dur < 4 || K.some(k => k.of === me && k.t > r.a && k.t < r.b + 2)) continue;
     const rate = {}; for (let t = r.a; t <= r.b; t += .5) for (const e of w.them) if (flying(e, t)) { const g = geoAt(w, e, me, t); if (g.r < 2000 && g.off < .62 && g.tail < 1.7) rate[e.slot] = (rate[e.slot] || 0) + 1; } const id = Object.entries(rate).sort((a, b) => b[1] - a[1])[0], e = id && slot(id[0]), E = e ? slotName(w, e) : '적', shot_ = e && K.find(k => k.of === e && Math.abs(k.t - r.b) < 2), aid = e && !shot_ && w.us.find(m => m !== me && flying(m, r.b) && (g => g.r < 1300 && g.off < .6 && g.tail < 1.2)(geoAt(w, m, e, r.b))), hurt = w.hitLog.filter(h => h.on === me && h.t >= r.a && h.t <= r.b + .3).length, n = mean(cut(r.a, r.b), l => Math.abs(l.n)), some_ = Object.keys(rate).length > 1;
     const out = shot_ ? shot_.tag === 'me' ? `${objOf(E)} 직접 떨어뜨려 벗어났습니다.` : shot_.by ? `${subjOf(slotName(w, shot_.by))} ${objOf(E)} 떨어뜨려 줬습니다.` : `${subjOf(E)} 떨어져 벗어났습니다.` : aid ? `${subjOf(slotName(w, aid))} 그 적의 뒤에 붙어 떼어 냈습니다.` : n > 2.6 ? '계속 꺾어서 떨쳐 냈습니다.' : '적이 다른 쪽으로 돌아갔습니다.';
-    r.out = out; add_(r.a, 'tail', `${E}에게 뒤를 잡힘`, `${Math.round(dur)}초 동안 쫓겼습니다.${some_ && Object.values(rate).sort((a, b) => b - a)[1] > 5 ? ' 두 대가 함께 붙은 때도 있었습니다.' : ''}${hurt ? ` 그사이 ${hurt}발을 맞았습니다.` : ''} ${out}`, { side: 'foe', w: 5.5 + Math.min(2, dur / 8), fix: dur > 8 && !shot_ && !aid && left(w.us, r.a) > 1 ? 'Q로 엄호를 부르면 요기가 그 적부터 상대합니다.' : '' });
+    r.out = out; add_(r.a, 'tail', `${E}에게 뒤를 잡힘`, `${Math.round(dur)}초 동안 쫓겼습니다.${some_ && Object.values(rate).sort((a, b) => b - a)[1] > 5 ? ' 두 대가 함께 붙은 때도 있었습니다.' : ''}${hurt ? ` 그사이 ${hurt}발을 맞았습니다.` : ''} ${out}`, { side: 'foe', w: 5.5 + Math.min(2, dur / 8), fix: dur > 8 && !shot_ && !aid && left(w.us, r.a) > 1 ? '[Q로|요기 버튼으로] 엄호를 부르면 요기가 그 적부터 상대합니다.' : '' });
   }
 
   // 命令と失速
@@ -141,23 +141,23 @@ function analyzeTeam(w, U) {
 
   // 助言。はっきりした物から3つまで
   const tips = [], tip = (v, s, good) => tips.push([v, s, !!good]), H = L.filter(l => l.t >= hot0 && !dead(l)), slow = H.filter(l => l.V < l.mvs * .78).length / Math.max(1, H.length), vs = U.spd(mean(H, l => l.mvs) * .78, mean(H, l => l.h)), back = held(-1), front = held(1), stalls = notes.filter(n => n.k === 'stall').length, gun = w.events.filter(e => e.k === 'gun' && e.by === 'me'), fired = gun.reduce((s, e) => s + e.n, 0), hits = gun.reduce((s, e) => s + e.hits, 0), far = fired ? gun.reduce((s, e) => s + at((e.t + e.t1) / 2).d * e.n, 0) / fired : 0, saves = K.filter(k => k.missed).length, mineK = K.filter(k => k.of.team && !k.ward && k.tag === 'me' && k.how !== 'crash').length, matesK = K.filter(k => k.of.team && k.tag === 'mate' && k.how !== 'crash').length, foxes = w.events.filter(e => e.k === 'fox' && e.by === 'me'), bare = K.some(k => k.me && k.how === 'msl' && k.m && LOADOUT[k.of.type] && !coped(w, k.m).flares), told = new Set(w.orders.map(q => q.k)), mateT = w.us.reduce((s, o) => s + (flown.has(o.slot) ? 0 : (o.down || T1) - hot0), 0);
-  if (saves) tip(9, `쫓기던 요기 ${saves}대를 가까이에서 잃었습니다. 도와 달라는 말이 나오면 T로 요기를 쫓는 적을 고르세요. 그 적으로 조준이 바로 옮겨 갑니다.`);
-  if (bare) tip(8.6, '미사일에 맞을 때 플레어를 쓰지 않았습니다. 경보가 울리면 G와 1번을 함께 누르세요.');
+  if (saves) tip(9, `쫓기던 요기 ${saves}대를 가까이에서 잃었습니다. 도와 달라는 말이 나오면 [T로|구하기를 눌러] 요기를 쫓는 적을 고르세요. 그 적이 바로 표적이 됩니다.`);
+  if (bare) tip(8.6, '미사일에 맞을 때 플레어를 쓰지 않았습니다. 경보가 울리면 [G와 1번을 함께 누르세요|플레어를 누르고 미사일 쪽으로 세게 꺾으세요].');
   if (stalls) tip(8.4, `실속이 ${stalls}번 있었습니다. 속도 숫자가 노랗게 바뀌는 순간이 당기는 힘을 풀 때입니다.`);
-  if (back > 12 && !alone && !told.has('cover')) tip(8, `뒤를 잡힌 시간이 ${Math.round(back)}초입니다. 이때 Q로 엄호를 부르면 요기가 나를 쫓는 적부터 상대합니다.`);
-  else if (back > 15 && back > front) tip(7, `뒤를 잡힌 시간이 ${Math.round(back)}초로, 적의 뒤를 잡은 ${Math.round(front)}초보다 깁니다. 적이 ${U.dist(1000)} 안에 들어오기 전에 1번 브레이크 턴으로 꺾으세요.`);
-  if (alone && !w.duty && !w.over?.win && T1 > 20) tip(6.8, '한 대를 오래 쫓으면 다른 한 대가 뒤로 돌아옵니다. 한 번 겨눠서 못 맞히면 9번 이탈 가속으로 빠졌다가 다시 들어가세요.');
-  if (slow > .34 && !w.over?.win) tip(7.6, `전투의 ${Math.round(slow * 100)}%를 ${vs}보다 느리게 보냈습니다. Z로 속도를 지키며 돌고, 느려지면 9번으로 되찾으세요.`);
-  if (!alone && !matesK && mateT > 60 && !told.has('mine') && !w.over?.win) tip(6.5, '요기가 한 대도 떨어뜨리지 못했습니다. E로 내 표적을 함께 치게 하면 한 대씩 확실히 줄일 수 있습니다.');
+  if (back > 12 && !alone && !told.has('cover')) tip(8, `뒤를 잡힌 시간이 ${Math.round(back)}초입니다. 이때 [Q로|요기 버튼으로] 엄호를 부르면 요기가 나를 쫓는 적부터 상대합니다.`);
+  else if (back > 15 && back > front) tip(7, `뒤를 잡힌 시간이 ${Math.round(back)}초로, 적의 뒤를 잡은 ${Math.round(front)}초보다 깁니다. 적이 ${U.dist(1000)} 안에 들어오기 전에 [1번 |]브레이크 턴으로 꺾으세요.`);
+  if (alone && !w.duty && !w.over?.win && T1 > 20) tip(6.8, '한 대를 오래 쫓으면 다른 한 대가 뒤로 돌아옵니다. 한 번 겨눠서 못 맞히면 [9번 |]이탈 가속으로 빠졌다가 다시 들어가세요.');
+  if (slow > .34 && !w.over?.win) tip(7.6, `전투의 ${Math.round(slow * 100)}%를 ${vs}보다 느리게 보냈습니다. [Z로|덜 밀어서] 속도를 지키며 돌고, 느려지면 [9번으로|이탈 가속으로] 되찾으세요.`);
+  if (!alone && !matesK && mateT > 60 && !told.has('mine') && !w.over?.win) tip(6.5, '요기가 한 대도 떨어뜨리지 못했습니다. [E로|요기 버튼의 공격으로] 내 표적을 함께 치게 하면 한 대씩 확실히 줄일 수 있습니다.');
   if (fired > 60 && far > 620 && hits / fired < .06) tip(6.2, `기총을 평균 ${U.dist(far)}에서 쐈습니다. ${U.dist(400)} 안쪽에서 짧게 끊어 쏘면 명중률이 크게 오릅니다.`);
-  if (foxes.length > 1 && !foxes.some(e => e.m.dmg >= 3) && !foxes.some(e => e.m.live)) tip(6, '미사일이 모두 빗나갔습니다. 마름모가 붉게 깜박일 때까지 기다렸다가 쏘세요.');
+  if (foxes.length > 1 && !foxes.some(e => e.m.dmg >= 3) && !foxes.some(e => e.m.live)) tip(6, '미사일이 모두 빗나갔습니다. [마름모가 노랗게 깜박일|미사일 버튼이 다 노래질] 때까지 기다렸다가 쏘세요.');
   if (w.over?.win && key && key.of.team && !key.ward) { const n = [left(w.us, key.t), left(w.them, key.t)]; if (n[1]) tip(4, `${mmss(key.t)}에 ${n[0]}대 ${n[1]}${n[1] === 3 ? '으로' : '로'} 앞선 뒤 수의 우위를 지켰습니다.`, 1); }
   if (mineK > 1) tip(3.6, `혼자서 ${mineK}대를 떨어뜨렸습니다.`, 1); if (w.over?.win && !alone && !K.some(k => !k.of.team && !k.ward)) tip(3.4, '요기를 한 대도 잃지 않았습니다.', 1);
   // 任務の助言。守る機体を撃った相手を、その時に自分が狙っていたかを見る
   if (w.duty) {
     const d = w.duty, shot_ = w.hitLog.filter(h => h.on.ward && !h.on.team && h.who), off = shot_.filter(h => at(h.t).tgt !== h.who.slot).length, name = w.wards[0]?.p.name, mineHit = w.hitLog.filter(h => !h.on.ward && !h.on.team && h.on.slot === at(h.t).who), flat_ = mineHit.filter(h => mean(cut(h.t - .8, h.t), l => Math.abs(l.n)) < 2).length, chase = H.length ? H.filter(l => { const o = slot(l.tgt); return o && !o.ward; }).length / H.length : 0;
-    if (d.kind === 'guard' && shot_.length > 9 && off / shot_.length > .5) tip(w.over?.win ? 5 : 8.8, `${name}가 맞은 ${shot_.length}발${off === shot_.length ? '은 모두' : ` 가운데 ${off}발은`} 내가 다른 적을 볼 때 나왔습니다. 공격받고 있다는 말이 나오면 T로 그 적부터 잡으세요.`);
-    if (d.kind === 'hold' && !w.over?.win && mineHit.length > 3 && flat_ / mineHit.length > .5) tip(8.8, `내가 맞은 ${mineHit.length}발 가운데 ${flat_}발은 곧게 날 때 나왔습니다. 적이 ${U.dist(1000)} 안으로 들어오면 1번으로 꺾으세요.`);
+    if (d.kind === 'guard' && shot_.length > 9 && off / shot_.length > .5) tip(w.over?.win ? 5 : 8.8, `${name}가 맞은 ${shot_.length}발${off === shot_.length ? '은 모두' : ` 가운데 ${off}발은`} 내가 다른 적을 볼 때 나왔습니다. 공격받고 있다는 말이 나오면 [T로|표적 버튼으로] 그 적부터 잡으세요.`);
+    if (d.kind === 'hold' && !w.over?.win && mineHit.length > 3 && flat_ / mineHit.length > .5) tip(8.8, `내가 맞은 ${mineHit.length}발 가운데 ${flat_}발은 곧게 날 때 나왔습니다. 적이 ${U.dist(1000)} 안으로 들어오면 [1번|브레이크 턴]으로 꺾으세요.`);
     if (d.kind === 'stop' && !w.over?.win && chase > .3) tip(8.8, `전투의 ${Math.round(chase * 100)}%를 전투기를 쫓는 데 썼습니다. ${name}부터 떨어뜨려야 임무가 끝납니다.`);
     if (!tips.length) tip(1, w.over?.win ? '리뷰에서 위험했던 장면을 골라 보고, 그때 누가 누구를 쫓고 있었는지 살펴보세요.' : '승부처 장면을 느리게 돌려 보고, 그 2초 전에 누가 누구를 쫓고 있었는지 살펴보세요.');
   }

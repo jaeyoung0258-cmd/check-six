@@ -5,7 +5,7 @@
    ================================================================== */
 const NOTES = {
   solo: '같은 자세에서 기동마다 80번씩 모의비행해 정한 추천입니다. 목표 달성은 정한 시간 안에 목표를 이룬 비율, 승률은 그 뒤 끝까지 싸워 이긴 비율이고, 둘의 평균이 높은 기동을 추천합니다. 차이가 거의 없으면 교본에 나오는 기동을 앞세웁니다. 이때 기동이 끝난 뒤의 조종은 중급자 정도로 흉내 냈습니다. 시범은 기동의 효과가 잘 드러나는 장면을 골라, 실수 없는 조종으로 난 것입니다.',
-  pair: '같은 자세에서 기동마다 24번씩 모의비행해 정한 추천입니다. 목표 달성은 우리 편이 크게 다치지 않고 정한 시간 안에 목표를 이룬 비율이고, 격추는 이어서 25초를 더 싸워 둘 다 살아남고 적을 떨어뜨린 비율입니다. 추천은 목표 달성을 먼저 봅니다. 무장은 기총뿐입니다. 번호를 누르면 내 기체와 요기가 함께 기동합니다. 방향키를 누르면 나는 바로 조종을 돌려받고, 요기는 자기 몫을 끝까지 합니다. 훈련의 요기는 늘 베테랑입니다.'
+  pair: '같은 자세에서 기동마다 24번씩 모의비행해 정한 추천입니다. 목표 달성은 우리 편이 크게 다치지 않고 정한 시간 안에 목표를 이룬 비율이고, 격추는 이어서 25초를 더 싸워 둘 다 살아남고 적을 떨어뜨린 비율입니다. 추천은 목표 달성을 먼저 봅니다. 무장은 기총뿐입니다. [번호를 누르면|기동을 고르면] 내 기체와 요기가 함께 기동합니다. [방향키를 누르면|왼쪽을 밀면] 나는 바로 조종을 돌려받고, 요기는 자기 몫을 끝까지 합니다. 훈련의 요기는 늘 베테랑입니다.'
 };
 /* なぜその機動か */
 Object.assign(WHY_MOVE, {
@@ -52,7 +52,7 @@ function figPair() {
 function showPairResult() {
   const M = TR.mine, r = M.res, w = M.w, d = w.drill.D, best = bestMove(d.id, w.skill), L = rankCase(d.id, w.skill), g = TR.ghost, end = q => { const n = Math.min(...['me', 'foe', pairOf(q).slot].map(s => q.tape[s].length)) - 1; return s => q.tape[s][n]; }, start = s => w.tape[s][0], rate = m => { const q = L.find(x => x.m === m); return q && !q.no ? pct(q.ok) : null; }, used = M.used.find(m => MOVE[m].pair) || M.used[0], row = (k, x, y, z) => `<tr><td>${k}</td><td>${x}</td><td>${y}</td>${g ? `<td>${z}</td>` : ''}</tr>`;
   $('dzHead').textContent = r.ok ? r.great ? '아주 잘했습니다' : '성공' : '실패'; $('dzHead').className = r.ok ? 'ok' : 'no';
-  const how = best ? `추천은 ${keyOf(best) ? `${keyOf(best)}번 ` : ''}${nameOf(best)}${rate(best) ? `(모의비행 목표 달성 ${rate(best)})` : ''}입니다.` : `추천은 각자 싸우는 것입니다${rate('') ? `(모의비행 목표 달성 ${rate('')})` : ''}.`;
+  const how = best ? `추천은 ${keyOf(best) ? `[${keyOf(best)}번 |]` : ''}${nameOf(best)}${rate(best) ? `(모의비행 목표 달성 ${rate(best)})` : ''}입니다.` : `추천은 각자 싸우는 것입니다${rate('') ? `(모의비행 목표 달성 ${rate('')})` : ''}.`;
   const cmp = !used ? best ? ` 편대 기동을 쓰지 않았습니다. ${how}` : '' : used === best ? ` 추천대로 ${nameOf(best)}${josa(nameOf(best))} 썼습니다.${rate(best) ? ` 모의비행에서는 ${rate(best)}가 목표를 이뤘습니다.` : ''}` : ` ${nameOf(used)}의 모의비행 목표 달성은 ${rate(used) || '재지 않았습니다'}${rate(used) ? '입니다' : ''}. ${how}`;
   $('dzSay').textContent = `${RESULT[r.why] || ''}.${cmp}${!r.ok && used && (w.drill.hands || 0) < .8 ? ` 기동이 끝난 뒤에는 그대로 날았습니다. 이어서 ${touch ? '왼쪽을 밀어' : '방향키로'} 적 쪽으로 계속 도세요.` : ''}`;
   const Z = (q, at) => { const e = at('foe'), a = at('me'), m = at(pairOf(q).slot), D_ = (x, y) => U.dist(len(sub(x, y))), gone = !(e[13] & 16); return { me: gone ? '격추' : D_(a, e), mate: gone ? '격추' : D_(m, e), gap: D_(a, m), V: U.spd(a[9], a[1]) }; }, a = Z(w, start), b = Z(w, end(w)), c = g ? Z(g.w, end(g.w)) : null, hurt = q => q ? pct(Math.min(100, q)) : '없음';

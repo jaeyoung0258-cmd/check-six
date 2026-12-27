@@ -124,5 +124,5 @@ function reset() { while (men.length) drop(men[0]); }
 /* 使う前の用意。呼ぶたびに形を1つだけ作り、GPU へ送る物の一覧に入れて返す。全部できていれば空 */
 function stock() { for (const s in craft) { const p = craft[s] && AIRCRAFT[craft[s].id]; if (p) for (const n of NEED) if (!KIT[kindOf(p)]?.[n]) return [[shapeOf(kindOf(p), n), n === 'cloth' ? stuff() : armPaint()]]; } return []; }
 
-return { men, may, seated, plan, of, waiting, seatAt, go, crew, step, stepOne, leap, forget, place, rush, reset, stock };
+return { stuff, men, may, seated, plan, of, waiting, seatAt, go, crew, step, stepOne, leap, forget, place, rush, reset, stock };
 })();

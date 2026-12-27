@@ -127,7 +127,7 @@ function report(w, o, dt) {
 
 /* ---------- 自分の表的・命令・乗り換え ---------- */
 const viewOf = (w, e) => { const P = sub(e.pos, w.me.pos), r = len(P) || 1; return { r, off: between(w.me.nose, mul(P, 1 / r)) }; };
-function setFoe(w, e, pin = 0) { if (e === w.foe) return; w.foe = e; w.pin = pin; w.want = 0; if (w.mixed) w.know.foe = e.know || w.mixed; w.fx.push({ k: 'mark', on: e }); }
+function setFoe(w, e, pin = 0) { if (!e || e === w.foe) return; w.foe = e; w.pin = pin; w.want = 0; if (w.mixed) w.know.foe = e.know || w.mixed; w.fx.push({ k: 'mark', on: e }); }
 /* 表的は、機首の近くにいる相手へ自動で移る。T で選んだ直後は動かさない */
 function aimNext(w) {
   const A = alive(w.prey[0]), me = w.me; if (!A.length || !me.alive) return; w.pin = Math.max(0, w.pin - .1);
@@ -138,7 +138,7 @@ function aimNext(w) {
 }
 /* 次の表的。機首に近い順に、まだ見ていない相手へ回す */
 function nextFoe(w) {
-  const A = alive(w.prey[0]).sort((a, b) => viewOf(w, a).off - viewOf(w, b).off); if (A.length < 2) return A[0] === w.foe ? false : (setFoe(w, A[0], 6), true);
+  const A = alive(w.prey[0]).sort((a, b) => viewOf(w, a).off - viewOf(w, b).off); if (A.length < 2) return !A.length || A[0] === w.foe ? false : (setFoe(w, A[0], 6), true);
   if (!w.been || w.now - w.beenT > 3) w.been = []; w.beenT = w.now; w.been.push(w.foe); let e = A.find(x => !w.been.includes(x)); if (!e) { w.been = [w.foe]; e = A.find(x => x !== w.foe); } setFoe(w, e, 7); return true;
 }
 function giveOrder(w, k) { if (!w.team || !w.us.some(o => o !== w.me && o.alive)) return false; w.order = k; w.mark = w.foe; w.orders.push({ t: w.t, k }); for (const o of w.us) if (o !== w.me) o.ai.pickT = 0; return true; }
@@ -196,7 +196,7 @@ function fallIn(w) { const d = w.duty, [a, b] = d.soft || [1, 1]; for (const o o
 
 /* 針路をゆるく蛇行しながら飛ぶ。傷つくほど遅くなり、山が近ければ上へ避ける */
 function ferry(o, w, dt) {
-  const R = o.route, wv = R.wv || .105, amp = R.amp || .13, t = w.now + R.ph, h = R.head + amp * (Math.sin(t * wv) - Math.sin(R.ph * wv)), hd = amp * wv * Math.cos(t * wv) + (R.turn || 0), V = R.V * (.80 + .20 * o.fit.engine) * (.9 + .1 * o.hp / 100);
+  const R = o.route, wv = R.wv || .105, amp = R.amp || .13, t = w.now + R.ph, h = R.head + amp * (Math.sin(t * wv) - Math.sin(R.ph * wv)), hd = amp * wv * Math.cos(t * wv) + (R.turn || 0), V = R.V * (.80 + .20 * o.fit.engine) * (.9 + .1 * o.hp / 100) * (w.run && o.ward && w.me.alive ? 1 - .34 * smooth((len(sub(o.pos, w.me.pos)) - 900) / 1400) : 1);      /* 連続出撃では、遠く離されている間だけ少し緩めて、追い付くだけの時間を短くする */
   if (R.turn) R.head += R.turn * dt;
   o.V += clamp(V - o.V, -3, 3) * dt; let top = R.h; for (const s of R.hug ? [2, 5, 9, 14] : [3, 8]) { const q = mad(o.pos, o.f, o.V * s); top = Math.max(top, groundAt(q[0], q[2]) + (R.hug || 260)); } const want = clamp((top - o.pos[1]) / (o.V * 5), -.10, R.climb || .16), g = clamp(want, o.f[1] - .05 * dt * 2, o.f[1] + .05 * dt * 2), c = Math.sqrt(1 - g * g);
   const f = o.f = [Math.sin(h) * c, g, -Math.cos(h) * c], bank = Math.atan2(o.V * hd, G0); o.u = spin(flat(UP, f), f, bank); o.cu = flat(UP, f); o.n = 1 / Math.cos(bank); o.w = 0; o.aoa = .035; o.nose = norm(mad(f, o.u, .035)); o.thr = .8; o.M = o.V / soundV(o.pos[1]); o.Vs = o.V * .55; o.age++;

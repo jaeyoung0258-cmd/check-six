@@ -14,7 +14,7 @@ const DRILLS = [
   { id: 'pass', name: '스쳐 지났고 속도가 남을 때', goal: 'lead', T: 24, alt: 1000, book: 'immel', try: ['immel', 'break', 'spiral', 'extend'], geo: { k: 1.35, up: 0 }, see: '정면으로 스쳐 지난 직후입니다. 나는 빠르고, 적은 돌아서기 시작합니다.' },
   { id: 'high', name: '스쳐 지났고 높이가 남을 때', goal: 'lead', T: 18, alt: 5500, book: 'splits', try: ['splits', 'spiral', 'break', 'immel', 'extend'], geo: { k: .8, up: -500 }, see: '적의 위로 스쳐 지났습니다. 나는 느리지만 아래로 높이가 넉넉합니다.' },
   { id: 'tired', name: '속도를 다 썼을 때', goal: 'speed', T: 14, alt: 3000, book: 'extend', try: ['extend', 'splits', 'spiral', 'break'], geo: { six: 1, r: 1700, a: 60, aim: 110, v: .1, min: 1.22, dv: 60, n: 1, fn: -2, up: 100 }, see: '실속 직전까지 느려졌습니다. 적은 옆에 있고, 아직 나를 겨누지 못합니다.' },
-  { id: 'msl', name: '미사일이 날아올 때', goal: 'dodge', T: 10, alt: 3000, book: 'break', arms: true, try: ['break', 'barrel', 'spiral', 'splits', 'extend'], geo: { six: 1, r: 2000, a: 30, aim: 0, v: 1, dv: 0, n: 1.5, fn: 1, up: 0 }, see: '적이 뒤쪽에서 미사일을 쐈습니다. 플레어는 G로 뿌립니다.' }
+  { id: 'msl', name: '미사일이 날아올 때', goal: 'dodge', T: 10, alt: 3000, book: 'break', arms: true, try: ['break', 'barrel', 'spiral', 'splits', 'extend'], geo: { six: 1, r: 2000, a: 30, aim: 0, v: 1, dv: 0, n: 1.5, fn: 1, up: 0 }, see: '적이 뒤쪽에서 미사일을 쐈습니다. 플레어는 [G로|플레어 버튼으로] 뿌립니다.' }
 ];
 const DRILL = Object.fromEntries(DRILLS.map((d, i) => [d.id, Object.assign(d, { no: i + 1 })]));
 const DRILL_GOAL = { escape: '맞지 않고 적의 조준에서 벗어나기', shoot: '적 뒤에서 조준을 맞추거나 뒤를 지키기', lead: '적보다 먼저 뒤쪽으로 돌아서기', speed: '맞지 않고 싸울 속도를 되찾기', dodge: '미사일에 맞지 않기' };

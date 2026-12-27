@@ -15,7 +15,7 @@ const FIX = {                                  // 外れた理由ごとの、次
 const TURN = n => n.k === 'won' ? n.head.replace('되찾음', '되찾은').replace('잡음', '잡은') : n.k === 'lost' ? n.head.replace('내줌', '내준').replace('잡힘', '잡힌') : n.k === 'fox' ? n.side === 'foe' ? `${n.head.replace(/^적 | 피격$/g, '')}에 맞은` : `${n.head.replace(/ 발사.*/, '')}을 맞힌` : n.side === 'foe' ? '기총에 맞은' : '기총을 맞힌';      // 転機の一文
 function analyze(w, U) {
   if (w.team) return analyzeTeam(w, U);
-  const L = w.log, { me, foe } = w, B = foe.p.name, notes = [], last = L.length - 1, T1 = w.over ? w.over.t : w.t; if (last < 5) return { sum: '', notes: [], tips: [], rows: [], adv: [], T1 };
+  const L = w.log, { me, foe } = w, B = foe.p.name, notes = [], last = L.length - 1, T1 = w.over ? w.over.t : w.t; if (last < 5) return { sum: '', notes: [], tips: [], rows: [], adv: [], state: [], T1 };
   const at = t => L[Math.max(0, Math.min(last, Math.round(t * 10)))], cut = (a, b) => { const q = L.filter(l => l.t >= a && l.t <= b); return q.length ? q : [at(a)]; };
   const mean = (a, f) => a.reduce((x, l) => x + f(l), 0) / a.length, top = (a, f) => a.reduce((x, l) => Math.max(x, f(l)), -1e9), low = (a, f) => a.reduce((x, l) => Math.min(x, f(l)), 1e9);
   const E = (h, V) => h + V * V / (2 * G0), Em = l => E(l.h, l.V), Ee = l => E(l.eh, l.eV), rate = (n, V) => deg(G0 * Math.sqrt(Math.max(0, n * n - 1)) / Math.max(60, V)), add_ = (t, k, head, body, o = {}) => notes.push({ t, k, head, body, side: 'me', w: 5, ...o });
@@ -36,10 +36,10 @@ function analyze(w, U) {
     const prev = seg[i - 1], t = L[s.a].t, t0 = Math.max(hot0, prev ? Math.max(L[prev.b].t - 2, t - 7) : t - 6), q = cut(t0, t), a = q[0], b = q[q.length - 1], near = low(q, l => l.d), chaser = q.filter(l => l.off < .9 && l.tail > 1.3 && l.d < 750), fast = chaser.length ? top(chaser, l => l.vc) : 0, passed = top(q, l => l.vc), n = mean(q, l => Math.abs(l.n)), en = mean(q, l => Math.abs(l.en)), wm = Math.round(mean(q, l => rate(l.n, l.V))), we = Math.round(mean(q, l => rate(l.en, l.eV)));
     const mv = moves.filter(e => e.t < t && e.t1 > t0 - 1 && e.t1 - e.t > 1).pop(), rates = wm && we ? ` 선회율은 나 ${wm}°/초, 적 ${we}°/초였습니다.` : '';
     if (s.k < 0) {
-      const [why, fix] = prev && prev.k > 0 && near < 520 && fast > 35 ? [`${U.num(fast)}${U.name()} 빠르게 다가가다 적을 앞질렀습니다.`, '가까워지기 전에 X로 줄이거나 2번 하이 요요로 넘기면 뒤에 남을 수 있었습니다.']
-        : b.V < b.mvs * .80 && a.V - b.V > 12 ? [`급하게 당기느라 ${drop(a, b)}까지 느려져 선회가 둔해졌습니다.`, 'Z로 속도를 지키며 돌면 이 구간을 버틸 수 있었습니다.']
+      const [why, fix] = prev && prev.k > 0 && near < 520 && fast > 35 ? [`${U.num(fast)}${U.name()} 빠르게 다가가다 적을 앞질렀습니다.`, '가까워지기 전에 [X로 줄이거나 2번 하이 요요로|추력 레버를 내리거나 하이 요요로] 넘기면 뒤에 남을 수 있었습니다.']
+        : b.V < b.mvs * .80 && a.V - b.V > 12 ? [`급하게 당기느라 ${drop(a, b)}까지 느려져 선회가 둔해졌습니다.`, '[Z로 속도를 지키며 돌면|덜 밀어서 속도를 지키며 돌면] 이 구간을 버틸 수 있었습니다.']
         : b.eh - b.h > 260 && b.eh - b.h > a.eh - a.h + 120 ? [`적이 ${U.alt(b.eh - b.h)} 위로 올라간 뒤 내려오며 뒤를 잡았습니다.`, '따라 올라가지 말고 속도를 모으며 적 아래로 파고드세요.']
-        : n < 1.9 ? ['거의 곧게 나는 동안 적이 돌아 들어왔습니다.', 'C로 적을 보면서 계속 적 쪽으로 꺾으세요.'] : [`적이 더 빨리 돌아 안쪽으로 들어왔습니다.${rates}`, wm < we ? '선회로 맞서기보다 9번 이탈 가속이나 상승으로 거리를 벌리는 편이 나았습니다.' : ''];
+        : n < 1.9 ? ['거의 곧게 나는 동안 적이 돌아 들어왔습니다.', '[C로|적 보기로] 적을 보면서 계속 적 쪽으로 꺾으세요.'] : [`적이 더 빨리 돌아 안쪽으로 들어왔습니다.${rates}`, wm < we ? '선회로 맞서기보다 [9번 |]이탈 가속이나 상승으로 거리를 벌리는 편이 나았습니다.' : ''];
       add_(t, 'lost', prev ? '주도권을 내줌' : '먼저 뒤를 잡힘', why, { fix, w: 7, side: 'foe', seg: s });
     } else {
       const why = mv ? `${ro(MOVE[mv.id].name)} 적의 뒤쪽으로 돌아갔습니다. 적과의 각도가 ${deg(mv.a.off)}°에서 ${deg(mv.b.off)}°로 줄었습니다.`
@@ -54,7 +54,7 @@ function analyze(w, U) {
     const m = e.m, hit = m.dmg >= 3, k = m.K, pos = `${U.dist(m.r0)}, ${e.by === 'me' ? '적' : '내'} ${m.tail0 < .7 ? '바로 뒤' : m.tail0 < 1.3 ? '뒤쪽 비스듬한 곳' : m.tail0 < 2.2 ? '옆' : '정면'}`, d = dodged(w, m), over = m.live && w.over;
     if (e.by === 'me') add_(m.at, 'fox', `${k.name} 발사, ${hit ? '명중' : over ? '도달 전 종료' : '빗나감'}`, `${pos}에서 쐈습니다. ${hit ? m.dmg >= 60 ? '한 발로 크게 부쉈습니다.' : `${d.flares ? '플레어를 이겨 내고 ' : ''}가까이서 터져 손상 ${Math.round(m.dmg)}%를 줬습니다.` : over ? '닿기 전에 승부가 났습니다.' : `${WHY_LOST[m.why] || WHY_LOST.past}.`}`, { w: 8, fix: hit || over ? '' : m.tail0 > 1.5 && !k.front ? '적의 뒤쪽에서 쏘세요. 이 미사일은 배기열만 쫓습니다.' : FIX[m.why] || FIX.past, m });
     else { const q = cut(m.at, m.end ?? T1), g = q.find(l => l.n > me.p.tol * .7), f = w.events.find(x => x.k === 'flare' && x.by === 'me' && x.t >= m.at - .3 && x.t <= (m.end ?? T1)), act = [g && `${Math.max(.1, g.t - m.at).toFixed(1)}초 뒤 급선회`, f && `${Math.max(.1, f.t - m.at).toFixed(1)}초 뒤 플레어`].filter(Boolean).join(', ');
-      add_(m.at, 'fox', `적 ${k.name} ${hit ? '피격' : over ? '비행 중 종료' : '회피'}`, `${pos}에서 날아왔습니다. ${act ? act + '. ' : '피하는 동작이 없었습니다. '}${hit ? `손상 ${Math.min(100, Math.round(m.dmg))}%를 입었습니다.` : over ? '' : m.why === 'flare' ? '플레어를 쫓아갔습니다.' : '따라오지 못했습니다.'}`.trim(), { side: 'foe', w: 8, fix: !hit ? '' : !f && me.p && LOADOUT[me.type] ? '경보가 울리면 먼저 G로 플레어를 뿌리세요.' : !g ? '1번 브레이크 턴으로 미사일 쪽으로 꺾어야 합니다.' : m.r0 < 900 ? '이 거리에서는 피하기 어렵습니다. 뒤를 잡히기 전에 막아야 합니다.' : '', m }); }
+      add_(m.at, 'fox', `적 ${k.name} ${hit ? '피격' : over ? '비행 중 종료' : '회피'}`, `${pos}에서 날아왔습니다. ${act ? act + '. ' : '피하는 동작이 없었습니다. '}${hit ? `손상 ${Math.min(100, Math.round(m.dmg))}%를 입었습니다.` : over ? '' : m.why === 'flare' ? '플레어를 쫓아갔습니다.' : '따라오지 못했습니다.'}`.trim(), { side: 'foe', w: 8, fix: !hit ? '' : !f && me.p && LOADOUT[me.type] ? '경보가 울리면 먼저 [G로 |]플레어를 뿌리세요.' : !g ? '[1번 |]브레이크 턴으로 미사일 쪽으로 꺾어야 합니다.' : m.r0 < 900 ? '이 거리에서는 피하기 어렵습니다. 뒤를 잡히기 전에 막아야 합니다.' : '', m }); }
   }
 
   // 機関砲。4秒以内に続けて撃った分は1つにまとめる
@@ -94,13 +94,13 @@ function analyze(w, U) {
   const tips = [], slow = H.filter(l => l.V < l.mvs * .78).length / Math.max(1, H.length), dE = avg(l => Em(l) - Ee(l)), shots = w.events.filter(e => e.k === 'gun' && e.by === 'me'), far = shots.length ? shots.reduce((s, e) => s + at((e.t + e.t1) / 2).d * e.n, 0) / Math.max(1, shots.reduce((s, e) => s + e.n, 0)) : 0, back = held(-1), stalls = notes.filter(n => n.k === 'stall').length, rush = notes.filter(n => n.k === 'lost' && /앞질/.test(n.body)).length, badFox = fox('me').filter(e => !(e.m.dmg >= 3) && !e.m.live), bare = fox('foe').filter(e => e.m.dmg >= 3 && !dodged(w, e.m).flares).length, vs = U.spd(mean(H.length ? H : L, l => l.mvs) * .78, avg(l => l.h));
   const tip = (v, s, good) => tips.push([v, s, !!good]);
   if (stalls) tip(9, `실속이 ${stalls}번 있었습니다. 속도 숫자가 노랗게 바뀌는 순간이 당기는 힘을 풀 때입니다.`);
-  if (bare && LOADOUT[me.type]) tip(8.5, `미사일에 맞을 때 플레어를 쓰지 않았습니다. 경보가 울리면 G와 1번을 함께 누르세요.`);
-  if (slow > .34 && !w.over?.win) tip(8, `전투의 ${Math.round(slow * 100)}%를 ${vs}보다 느리게 보냈습니다. Z로 속도를 지키며 돌고, 느려지면 9번으로 되찾으세요.`);
-  if (rush) tip(7.5, `빠르게 다가가다 앞지른 장면이 ${rush}번입니다. 적이 크게 보이기 전에 X로 줄이거나 2번을 쓰세요.`);
-  if (miss.length > 1) tip(7, `조준이 맞았는데 쏘지 않은 순간이 ${miss.length}번입니다. 조준점이 붉어지면 바로 쏘세요.`);
+  if (bare && LOADOUT[me.type]) tip(8.5, `미사일에 맞을 때 플레어를 쓰지 않았습니다. 경보가 울리면 [G와 1번을 함께 누르세요|플레어를 누르고 미사일 쪽으로 세게 꺾으세요].`);
+  if (slow > .34 && !w.over?.win) tip(8, `전투의 ${Math.round(slow * 100)}%를 ${vs}보다 느리게 보냈습니다. [Z로|덜 밀어서] 속도를 지키며 돌고, 느려지면 [9번으로|이탈 가속으로] 되찾으세요.`);
+  if (rush) tip(7.5, `빠르게 다가가다 앞지른 장면이 ${rush}번입니다. 적이 크게 보이기 전에 [X로 줄이거나 2번을|추력 레버를 내리거나 하이 요요를] 쓰세요.`);
+  if (miss.length > 1) tip(7, `조준이 맞았는데 쏘지 않은 순간이 ${miss.length}번입니다. 조준점이 노래지면 바로 쏘세요.`);
   if (shots.length && me.fired > 60 && far > 620 && me.hits / me.fired < .06) tip(6.5, `기총을 평균 ${U.dist(far)}에서 쐈습니다. ${U.dist(400)} 안쪽에서 짧게 끊어 쏘면 명중률이 크게 오릅니다.`);
-  if (badFox.length && !hits('me')) tip(6, `미사일이 모두 빗나갔습니다. 마름모가 붉게 깜박일 때까지 기다렸다가 쏘세요.`);
-  if (back > 15 && back > held(1)) tip(5.5, `뒤를 잡힌 시간이 ${Math.round(back)}초로 깁니다. 적이 ${U.dist(1000)} 안에 들어오기 전에 1번 브레이크 턴을 쓰세요.`);
+  if (badFox.length && !hits('me')) tip(6, `미사일이 모두 빗나갔습니다. [마름모가 노랗게 깜박일|미사일 버튼이 다 노래질] 때까지 기다렸다가 쏘세요.`);
+  if (back > 15 && back > held(1)) tip(5.5, `뒤를 잡힌 시간이 ${Math.round(back)}초로 깁니다. 적이 ${U.dist(1000)} 안에 들어오기 전에 [1번 |]브레이크 턴을 쓰세요.`);
   if (w.over?.win && held(1) > held(-1) + 5) tip(3, `적의 뒤를 ${Math.round(held(1))}초 지킨 것이 승리로 이어졌습니다.`, 1); if (w.over?.win && dE > 200) tip(2.5, `에너지를 평균 ${U.alt(dE)} 앞선 채 싸웠습니다. 이 여유가 있으면 언제든 덤비거나 빠질 수 있습니다.`, 1);
   if (!tips.length && dE < -250) tip(2, `에너지가 평균 ${U.alt(-dE)} 뒤졌습니다. 교차한 뒤 바로 당기지 말고 속도부터 확보하세요.`); if (!tips.length) tip(1, w.over?.win ? '같은 조건에서 베테랑이나 불리한 시작으로 바꿔 보세요.' : '승부처 장면을 느리게 돌려 보고, 그 2초 전에 다른 기동을 골라 보세요.');
   tips.sort((a, b) => b[0] - a[0]);

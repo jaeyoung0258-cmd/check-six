@@ -43,11 +43,11 @@ function* pitBuild(kit, look) {
 const PV = new THREE.Vector3();
 /* 日差しの入る口: [高さ, 左右の幅の半分, 後ろ端, 前端] */
 function sunHole(K) { const S = K.P.sill, a = sillOf(K, .1); return [a[0], a[1], S[0][0], S[S.length - 1][0]]; }
-/* 操縦席を用意する。1フレームに数ミリ秒ずつ進め、描画手順の準備も裏で済ませてから true を返す。now なら待たずに作り切る */
+/* 操縦席を用意する。1フレームに数ミリ秒ずつ進め、描画手順の準備も裏で済ませてから true を返す。now なら待たずに作り切る。作れなかった機体は、外からの視点のまま飛ぶ */
 let pitJob = null;
 function pitReady(c, now) {
-  if (!c) return false; if (c.pit) return !c.pit.wait || (now && !(c.pit.wait = 0));
-  if (!pitJob || pitJob.c !== c) pitJob = { c, g: pitBuild(c.kit, c.look) }; const t0 = performance.now(); let r; do { r = pitJob.g.next(); if (!r.done && !now && performance.now() - t0 > (few ? 7 : 4)) return false; } while (!r.done);
+  if (!c || c.nopit) return false; if (c.pit) return !c.pit.wait || (now && !(c.pit.wait = 0));
+  if (!pitJob || pitJob.c !== c) pitJob = { c, g: pitBuild(c.kit, c.look) }; const t0 = performance.now(); let r; try { do { r = pitJob.g.next(); if (!r.done && !now && performance.now() - t0 > (few ? 7 : 4)) return false; } while (!r.done); } catch (e) { console.error(e); pitJob = null; c.nopit = true; return false; }
   pitJob = null; c.pit = r.value; c.pit.root.visible = false; c.root.add(c.pit.root); c.bare = hollow(c.kit, c.look); c.open = openSkin(c.kit, c.look); c.clear = c.glass && canopyGlass(c.kit, c.look); if (now) return true;
   const q = c.pit, T = new THREE.Group(); q.wait = 1; T.add(new THREE.Mesh(c.bare, c.open)); if (c.pane) T.add(new THREE.Mesh(c.pane.geometry, c.clear)); const was = renderer.getRenderTarget(); renderer.setRenderTarget(post.targets.b); renderer.initTexture(q.map); const on = () => { q.wait = 0; }; setTimeout(on, 1500); Promise.all([renderer.compileAsync(q.root, camera, inner), renderer.compileAsync(T, camera, inner)]).then(on, on); renderer.setRenderTarget(was); return false;
 }

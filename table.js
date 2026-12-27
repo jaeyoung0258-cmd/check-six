@@ -19,6 +19,7 @@ const rides = e => ERAS[e] ? [ERAS[e].me, ...ERAS[e].or] : [], listOf = o => o[3
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff<>&]/g, '').trim().slice(0, n);
 
 /* 1人分。hooks: load(M) 形を読む(約束を返す)  begin(w, M) 1判の始まり  over(M) 試合の終わり  change() 何かが変わった  place(M) 場所を選ぶ
+   lost(M, 訳) 形を読めなかった
    함께 출격: pave(M, R) 最初の形を読む  spot(R) 始める場所  wave(w, M, fresh) 次の組の世界を舞台に出す  placed(w, fresh) 置き場所が決まった  extra(w) 一緒に送る物  alone(M) 相手が抜けた */
 function sit(D, who, hooks) {
   const T = { D, who, opt: [who.era ?? 2, 1, 0, who.duo ? 1 : 0], ready: 0, R: null, turn: false, goneAt: 0, M: null, w: null, start: 0, launched: '', loaded: '', joined: 0, born: WIRE.now(), since: 0, sent: 0, order: 0, overAt: 0, said: '', mine: null, held: null, closed: false }, put = p => D.put(p);
@@ -75,7 +76,7 @@ function sit(D, who, hooks) {
   function followDuo(M, t) {
     if (T.loading !== M.i && M.st !== 'over') {
       T.loading = M.i; T.ready = 0; T.doneFor = ''; T.w = null; T.turn = true; T.goneAt = 0; const i = seat(M), R = T.R = newRun(((M.seed | 0) * 31 + i * 977 + 7) | 0, M.e); R.duo = true; R.mates = 1; R.no = M.e * 4; R.ride = M.S[i][2]; if (M.e) { const L = Object.keys(CARDS).filter(k => !['fix', 'mate'].includes(k)); for (let j = 0; j < M.e * 2; j++) { const id = L.splice(Math.floor(R.rnd() * L.length), 1)[0]; R.cards[id] = 1; R.order.push(id); } }
-      DUO.seedFor(R, M); Promise.resolve(hooks.pave?.(M, R)).catch(() => {}).then(() => { if (T.M?.i === M.i && T.R === R) next(eraOf(R).me); }); return;
+      DUO.seedFor(R, M); Promise.resolve(hooks.pave?.(M, R)).then(() => { if (T.M?.i === M.i && T.R === R) next(eraOf(R).me); }, e => { if (T.M?.i === M.i && T.R === R) hooks.lost?.(M, e); }); return;
     }
     if (M.st === 'go' && M.hb !== D.id && M.E && T.launched !== `${M.i}/${M.n}` && readyFor(T.loaded, M, M.n)) launchDuo(M, M.E);
     const gone = () => { T.quitOf = M.i; T.w = null; T.R = null; hooks.alone?.(M); tell(); }; if (M.st === 'over') { if (M.L?.[2] === 'left' && T.doneFor !== M.i) return gone(); if (T.doneFor !== M.i) { T.doneFor = M.i; hooks.over?.(M); } return; }
@@ -92,8 +93,8 @@ function sit(D, who, hooks) {
   }
   const seat = M => M && T.quitOf !== M.i ? M.S.findIndex(q => q[0] === D.id) : -1;
   function follow(t) {
-    const M = T.M; if (!M || seat(M) < 0) return; if (M.m) return followDuo(M, t); if (T.loading !== M.i && M.st !== 'over') { T.loading = M.i; T.ready = 0; T.doneFor = ''; Promise.resolve(hooks.load?.(M)).catch(() => {}).then(() => { T.loaded = M.i; tell(); }); }
-    if (M.st === 'go' && T.launched !== `${M.i}/${M.n}` && T.loaded === M.i) { const at = M.hb === D.id ? M.r0 : M.r0 - D.off(M.hb); if (t < at - 60) return; T.launched = `${M.i}/${M.n}`; T.start = at; T.overAt = 0; const w = T.w = DUEL.make(M, D.id); hooks.begin(w, M); }
+    const M = T.M; if (!M || seat(M) < 0) return; if (M.m) return followDuo(M, t); if (T.loading !== M.i && M.st !== 'over') { T.loading = M.i; T.ready = 0; T.doneFor = ''; Promise.resolve(hooks.load?.(M)).then(() => { T.loaded = M.i; tell(); }, e => { if (T.M?.i === M.i) hooks.lost?.(M, e); }); }
+    if (M.st === 'go' && T.launched !== `${M.i}/${M.n}` && T.loaded === M.i) { const at = M.hb === D.id ? M.r0 : M.r0 - D.off(M.hb); if (t < at - 60) return; T.launched = `${M.i}/${M.n}`; T.start = at; T.overAt = 0; const w = T.w = DUEL.make(M, D.id); hooks.begin?.(w, M); }
     if (M.st === 'over' && T.doneFor !== M.i) { T.doneFor = M.i; hooks.over?.(M); }
   }
   const valid = M => (!M.m || !!ERAS[+M.e]) && Array.isArray(M.S) && M.S.length > 1 && M.S.length <= SEATS && M.S.every(q => Array.isArray(q) && known(q[2])) && [M.n, M.r0, M.seed].every(isFinite) && HALLS[+M.e] && M.S.some(q => q[3] === 0) && M.S.some(q => q[3] === 1) && Array.isArray(M.w) && M.w.length === 2 && Array.isArray(M.c) && M.c.every(isFinite);
@@ -119,7 +120,7 @@ function spar(D, who, q) {
 }
 /* 함께 출격の相手役。敵を半分預かって飛び、札も自分で選ぶ */
 function pal(D, who, q) {
-  let last = 0, lag = 0, m = {}, wait = 0; const rnd = seeded(q.seed || 3), T = sit(D, who, { spot: q.spot, wave(w) { JUKE.on(w, { toll: 1.8, pace: .75, base: .6 }); ambush(w); lag = 0; m = {}; wait = 0; }, extra: w => ({ v: [Math.round(w.run.score), w.run.kills] }) }); return { T, frame() {
+  let last = 0, lag = 0, m = {}, wait = 0; const rnd = seeded(q.seed || 3), T = sit(D, who, { spot: q.spot, wave(w) { JUKE.on(w, { toll: 1.8, pace: .75, base: .6 }); ambush(w); lag = 0; m = {}; wait = 0; }, extra: w => w.run ? { v: [Math.round(w.run.score), w.run.kills] } : null }); return { T, frame() {
     T.frame(); const t = WIRE.now(), dt = Math.min(.1, (t - (last || t)) / 1000), w = T.w; last = t; if (T.order && !T.ready && (!T.M || T.M.st === 'over') && T.roster().some(p => !p.me && T.isReady(p, T.options()))) T.setReady(true); if (!w || !T.R) return;
     if (w.cleared && !w.over && T.R.no === T.M.n && (wait += dt) > 3.2) { const L = deal(T.R, w.me); T.turn = choose_(T.R, L[Math.floor(rnd() * L.length)], w); DUO.seedFor(T.R, T.M); T.next(eraOf(T.R).me); }
     lag += dt; let n = 0; while (lag >= STEP && n++ < 40) { stepFight(w, pilot(w.me, w.foe, w.over ? { x: 0, y: 0 } : DUEL.brain(w, m, q, STEP), 'auto', STEP, w), STEP); lag -= STEP; } w.fx.length = 0;
