@@ -404,6 +404,53 @@
      "how": "worried but controlled"
     }
    ]
+  },
+  {
+   "name": "two_b",
+   "voice": "two_1",
+   "times": 3,
+   "lines": [
+    {
+     "text": "Missile, nine o'clock!",
+     "how": "urgent radio warning, tense, not screaming"
+    },
+    {
+     "text": "Missile, three o'clock!",
+     "how": "urgent radio warning, tense, not screaming"
+    },
+    {
+     "text": "Break left! Break left!",
+     "how": "urgent, straining under G"
+    },
+    {
+     "text": "Break right! Break right!",
+     "how": "urgent, straining under G"
+    },
+    {
+     "text": "Flares! Flares!",
+     "how": "urgent, short of breath"
+    },
+    {
+     "text": "You're clear.",
+     "how": "relieved, still breathing hard"
+    },
+    {
+     "text": "He's turning back.",
+     "how": "calm, a little surprised"
+    },
+    {
+     "text": "Contact, nose, ten miles.",
+     "how": "brisk and calm"
+    },
+    {
+     "text": "Knock it off, knock it off.",
+     "how": "flat, the exercise is over"
+    },
+    {
+     "text": "Bingo fuel. Heading home.",
+     "how": "tired, routine"
+    }
+   ]
   }
  ]
 }

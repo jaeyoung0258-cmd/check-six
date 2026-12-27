@@ -14,15 +14,35 @@ def cut(c):
 def text(d):
     if d.get('output_text'): return d['output_text']
     return ''.join(c.get('text','') for s in d.get('steps',[]) if s.get('type')=='model_output' for c in s.get('content',[]) or [] if c.get('type')=='text')
+def ask(models,I,shape):
+    """붐비거나 하루치를 다 쓴 모델은 건너뛰고 다음 모델에게 묻는다"""
+    why=[]
+    for m in models:
+        for i in range(2):
+            r=urllib.request.Request(make.BASE+'/interactions',data=json.dumps({'model':m,'input':I,**({'response_format':shape} if shape else {})}).encode(),headers={'x-goog-api-key':make.KEY,'Content-Type':'application/json'},method='POST')
+            try:
+                with urllib.request.urlopen(r,timeout=110) as f: t=text(json.load(f))
+                if t: return m,t,why
+                why.append(m+' 빈 답')
+            except urllib.error.HTTPError as e:
+                w=e.read().decode('utf8','replace')[:260]; why.append(f'{m} {e.code} {w}')
+                if e.code in (500,502,503) and i==0: time.sleep(9); continue
+            except Exception as e: why.append(f'{m} {type(e).__name__}')
+            break
+        BUSY[m]=BUSY.get(m,0)+1
+    raise RuntimeError(' | '.join(why))
+BUSY={}
 def main():
     if not make.KEY: sys.exit('열쇠가 없다')
     J=json.load(open(os.path.join(HERE,'listen.json'),encoding='utf8')); first=True
+    try: L=make.call('/models?pageSize=200'); json.dump([[m['name'].split('/')[-1],m.get('supportedGenerationMethods')] for m in L.get('models',[])],open(os.path.join(OUT,'models.json'),'w'),indent=0)
+    except Exception as e: print('models',str(e)[:200],flush=True)
     for q in J['asks']:
         f=os.path.join(OUT,q['name']+'.json')
         if os.path.exists(f): continue
-        if not first: time.sleep(13)
+        if not first: time.sleep(8)
         first=False; I=[{'type':'text','text':q['ask']}]
         for k,c in q['clips'].items(): I+=[{'type':'text','text':f'[{k}]'},{'type':'audio','data':cut(c),'mime_type':'audio/wav'}]
-        try: d=make.ask('/interactions',{'model':J['model'],'input':I,**({'response_format':q['shape']} if q.get('shape') else {})}); t=text(d); json.dump({'clips':q['clips'],'said':t},open(f,'w'),ensure_ascii=False,indent=1); print(q['name'],'ok',len(t),flush=True)
-        except Exception as e: print(q['name'],'ERR',str(e)[:500],flush=True); open(os.path.join(OUT,'err_'+q['name']+'.txt'),'w').write(str(e)[:1500])
+        try: m,t,why=ask([m for m in J['models'] if BUSY.get(m,0)<2],I,q.get('shape')); json.dump({'model':m,'clips':q['clips'],'said':t,'why':why},open(f,'w'),ensure_ascii=False,indent=1); print(q['name'],m,len(t),flush=True)
+        except Exception as e: print(q['name'],'ERR',str(e)[:900],flush=True); open(os.path.join(OUT,'err_'+q['name']+'.txt'),'w').write(str(e)[:3000])
 main()
