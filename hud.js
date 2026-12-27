@@ -35,13 +35,13 @@ const HALO = (() => {
 })();
 /* 計器の字。書体を指定しなければ HUD。o.b 太字  o.h 0 なら影を敷かない */
 function text(s, x, y, size, o = {}) {
-  s = String(s); const hud = !o.f || o.f === NUM; if (hud) size *= .8; const w = hud ? o.b || size > 15 ? 700 : 400 : Math.min(o.w || 600, 700), f = hud ? HUD : o.f, a = o.a || 'center'; if (o.h !== 0) HALO.lay(`${w} 32px ${f}`, s, x, y, size / 32, a);
+  s = String(s); const hud = !o.f || o.f === NUM; if (hud) size *= .8; size = Math.max(11, size); const w = hud ? o.b || size > 15 ? 700 : 400 : Math.min(o.w || 600, 700), f = hud ? HUD : o.f, a = o.a || 'center'; if (o.h !== 0) HALO.lay(`${w} 32px ${f}`, s, x, y, size / 32, a);
   g.font = `${w} ${size}px ${f}`; g.textAlign = a; g.textBaseline = 'middle'; g.fillStyle = o.c || INK; g.fillText(s, x, y);
 }
 const HUD_ = undefined, LEAN = 0, BLU = '#0c2f6e', REDD = '#e4263a', SHADE = 'rgba(5,16,42,.62)';      // 板も字もまっすぐ。紺は味方、赤は敵
 /* 見出し。大きさは、字を太らせずに間を空けて見せる。o.c 色  o.a 揃え  o.w 収める幅  o.f 書体。使った大きさを返す。d に赤を渡した言葉は、敵の側の知らせ */
 function big(s, x, y, size, o = {}) {
-  size *= .62; const f = o.f || (/^[\x20-\x7e]+$/.test(s) ? HUD : KR); g.font = `700 ${size}px ${f}`; if (o.w) { const w = g.measureText(s).width; if (w > o.w) g.font = `700 ${size *= o.w / w}px ${f}`; } g.textAlign = o.a || 'center'; g.textBaseline = 'middle';
+  size *= .62; const f = o.f || (/^[\x20-\x60\x7b-\x7e]+$/.test(s) ? HUD : KR); g.font = `700 ${size}px ${f}`; if (o.w) { const w = g.measureText(s).width; if (w > o.w) g.font = `700 ${size *= o.w / w}px ${f}`; } g.textAlign = o.a || 'center'; g.textBaseline = 'middle';
   HALO.lay(`700 32px ${f}`, s, x, y, size / 32, o.a || 'center');
   g.fillStyle = o.d === REDD && (o.c || '#fff') === '#fff' ? '#ff6a72' : (o.c || '#fff') === '#fff' ? INK : o.c; g.fillText(s, x, y); return size;
 }
@@ -199,7 +199,7 @@ function drawGlass(me) {
 
 let ammoShown = -1;
 const inside = () => cam.pit > .5;
-const say = (s, c, t = 2.2) => { note = { s: tidy(s), c, t }; };
+const say = (s, c, t = 2.2) => { note = { s, c, t }; };
 function drawHud() {
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); tagBox = []; foeTagBox = shootY = null; if (mode === 'review') return labelReview(); if (mode === 'drill') return labelCase(); if (mode === 'demo') return labelDemo(); if (mode !== 'fight' || paused || RU.pick) return;
   if (KC.on && KC.K.full) return KC.hud();

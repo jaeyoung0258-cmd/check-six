@@ -85,7 +85,7 @@ function joinWave(w) {
 /* 敵が現れたことを知らせる */
 function hail(w) {
   const S = w.spec, me = w.me, d = norm(sub(w.them[0].pos, me.pos)), c = clockOf(me, d), n = w.them.length, A = S.ace && ACE[S.ace[0]], where = S.in === 'split' ? COME.split : S.in === 'front' ? COME.front : S.in === 'side' ? $t('runui_107', c) : S.in === 'behind' ? COME.behind : $t('runui_108', c, COME[S.in]);
-  RU.big = w.rt.hush ? { a: $t('runui_35'), b: $t('runui_109'), t: 14, c: GOLD, hush: 1 } : A ? { a: A.pair || A.name, b: $t('runui_110', wa(w.foe.p.name)), d: A.about, t: 5, c: '#ff8a96', ace: 1 } : { a: wa(rollOf(w.them)), b: where, t: 2.6, c: INK }; if (S.raid) RU.big = S.raid.flee ? { a: $t('runui_111', wa(AIRCRAFT[S.raid.type].name)), b: $t('runui_112'), t: 3.8, c: GOLD } : S.raid.hug ? { a: $t('runui_113', S.raid.n), b: $t('runui_114'), t: 3.8, c: GOLD } : { a: $t('runui_115', S.raid.n), b: $t('runui_116', n), t: 3.4, c: GOLD }; feed = []; shot(1300, .10, .5);
+  RU.big = w.rt.hush ? { a: $t('run_30'), b: $t('runui_109'), t: 14, c: GOLD, hush: 1 } : A ? { a: A.pair || A.name, b: $t('runui_110', wa(w.foe.p.name)), d: A.about, t: 5, c: '#ff8a96', ace: 1 } : { a: wa(rollOf(w.them)), b: where, t: 2.6, c: INK }; if (S.raid) RU.big = S.raid.flee ? { a: $t('runui_111', wa(AIRCRAFT[S.raid.type].name)), b: $t('runui_112'), t: 3.8, c: GOLD } : S.raid.hug ? { a: $t('runui_113', S.raid.n), b: $t('runui_114'), t: 3.8, c: GOLD } : { a: $t('runui_115', S.raid.n), b: $t('runui_116', n), t: 3.4, c: GOLD }; feed = []; shot(1300, .10, .5);
   if (A && ACEIN.begin(w)) RU.big = null; else if (A) radioVoice('ctl', 'ace'); else if (S.raid) radioVoice('ctl', ['more', 'low']); else if (typeof waveCall === 'function') radioVoice('ctl', waveCall(w, n, c));
 }
 

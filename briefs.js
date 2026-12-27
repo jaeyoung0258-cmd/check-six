@@ -127,3 +127,4 @@ const BRIEF = {
     extra: [[$t('briefs_10'), noneLost], [$t('briefs_144'), w => w.wards.every(o => !o.alive)]]
   }
 };
+const dutyYear = id => +/\d{4}/.exec(BRIEF[id].date)[0];      // 日付の書き方は言語で変わるので、年だけを取り出す

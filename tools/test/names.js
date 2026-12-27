@@ -1,10 +1,10 @@
 // 全部のスクリプトは1つの場所(グローバル)を分け合うので、一番外の名前がぶつかっていないか、どこにも無い名前を使っていないかを調べる
 //   node names.js <サイトの場所>
-const M = '/home/claude/type/node_modules/', acorn = require(M + 'acorn'), scope = require(M + 'eslint-scope'), fs = require('fs'), path = require('path');
-const dir = process.argv[2] || '/home/claude/check-six', html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+const M = (process.env.CS_LIB || '/home/claude/type/node_modules') + '/', acorn = require(M + 'acorn'), scope = require(M + 'eslint-scope'), fs = require('fs'), path = require('path');
+const dir = process.argv[2] || require('path').join(__dirname, '../..'), html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
 const code = /const CODE = \[([^\]]*)\]/.exec(html)[1].match(/'([\w-]+)'/g).map(s => s.slice(1, -1));
 const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m, i) => [`index#${i}`, m[1]]);
-const files = [...inline, ...code.map(f => [f + '.js', fs.readFileSync(path.join(dir, f + '.js'), 'utf8')])];
+const files = [...inline, ...['names', 'lang/ko', 'words', ...code].map(f => [f + '.js', fs.readFileSync(path.join(dir, f + '.js'), 'utf8')])];
 const at = {}, un = {}; let bad = 0;
 const PIT = new Set(['cockpit.js', 'pits.js', 'pits2.js', 'pitglow.js', 'game.js']);
 for (const [f, src] of files) {

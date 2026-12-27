@@ -5,7 +5,7 @@
    ================================================================== */
 const SKY = '#7cc0ff', PINK = '#ffb3bb';
 let feed = [], markT = 0, cry = null;          // 無線の行、表的が替わった直後の秒数、助けを呼んだ僚機
-const tellFeed = (s, c = INK, t = 4.5) => { s = tidy(s); if (feed.length && feed[feed.length - 1].s === s) return; feed.push({ s, c, t }); if (feed.length > (H < 480 ? 3 : 5)) feed.shift(); };
+const tellFeed = (s, c = INK, t = 4.5) => { if (feed.length && feed[feed.length - 1].s === s) return; feed.push({ s, c, t }); if (feed.length > (H < 480 ? 3 : 5)) feed.shift(); };
 const targets = () => fight.prey?.[0] || fight.them, many = () => fight?.team && targets().length > 1, mates = () => fight?.team ? fight.us.filter(o => o !== fight.me && o.alive && !o.net) : [];      // mates: 命令できる僚機。人(o.net)は入らない
 /* 守りの機動は、表的ではなく自分を追っている相手に合わせる */
 function rival() { const { me, foe, team } = fight, c = me.chaser; return team && c && c.alive && c !== foe && me.chaseT > .3 && len(sub(c.pos, me.pos)) < 1700 ? c : foe; }

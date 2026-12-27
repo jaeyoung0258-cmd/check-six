@@ -7,7 +7,7 @@ const ACEIN = (() => {
 let C = null; const LONG = 2.4, words = {};
 /* 組の始めに runui.js の hail から。場面に入るなら true */
 function begin(w) {
-  end(true); const L = w.them.filter(o => o.ace && o.alive); if (!L.length || calm.matches) return false; const A = ACE[L[0].ace], name = A.pair || A.name, key = name; if ([...name.replace(' ', '')].some(c => !LETTER[c])) return false;
+  end(true); const L = w.them.filter(o => o.ace && o.alive); if (!L.length || calm.matches) return false; const A = ACE[L[0].ace], name = (A.pair || A.name).toUpperCase(), key = name; if ([...name.replaceAll(' ', '')].some(c => !LETTER[c])) return false;
   const word = words[key] || (words[key] = skyWord(name.split(' '), 1, 1.02, .08, .75, true)); if (!word.parent) { word.traverse(o => { o.frustumCulled = false; }); scene.add(word); } word.visible = false;
   C = { w, L, A, name, word, t: 0, i: -1 }; w.rt.hello = 1; document.body.classList.add('rushcut'); stinger('title', .55); post.cut(); return true;
 }
