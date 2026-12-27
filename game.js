@@ -5,7 +5,7 @@
 const $ = id => document.getElementById(id), all = q => document.querySelectorAll(q);
 const cv = $('hud'), g = cv.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const few = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700;      // スマホ向けに描く量を減らす
+const phone = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700;
 let W = 0, H = 0, DPR = 1, CX = 0, CY = 0, SL = 0, SR = 0;      // SL SR: 横にした電話で、画面の切り欠きに掛かる左右の幅
 let mode = 'load', fight = null, know = null, paused = false, dirty = true, clock = 0, overT = 0, lag = 0;
 let burn = null, renderer, scene, inner, fxScene, camera, sunLight, sunIn, world, fx, clouds, air, post, scale = 1, wet = 0, sunny = 1;
@@ -13,7 +13,7 @@ const craft = { me: null, foe: null }, seen = { me: {}, foe: {} }, cam = { pit: 
 const vis = o => seen[o.slot] || (seen[o.slot] = {}), hulk = o => craft[o.slot];
 
 /* 端末に覚えておく設定 */
-const prefs = { me: 'f5e', foe: 'mig21', skill: 'rookie', start: 'front', alt: 3000, arms: true, size: '1x1', ctl: 'auto', flip: false, loud: true, assist: true, zoom: true, hud: true, tips: true, talk: true, tune: true, unit: 'km', view: 'out', hour: 'late', goal: 'air', pack: 2, gfx: 'auto', hide: false, auto: false, help: false, thr: '', aim: few ? 1 : 2, feel: 1, full: true, v: 2 };      // auto 自動で撃つ  help 相手を追う  thr 推力('' は端末に合わせる)  aim 照準の補助 0〜2  feel 指の感度 0〜2
+const prefs = { me: 'f5e', foe: 'mig21', skill: 'rookie', start: 'front', alt: 3000, arms: true, size: '1x1', ctl: 'auto', flip: false, loud: true, assist: true, zoom: true, hud: true, tips: true, talk: true, tune: true, unit: 'km', view: 'out', hour: 'late', goal: 'air', pack: 2, gfx: 'auto', hide: false, auto: false, help: false, thr: '', aim: phone ? 1 : 2, feel: 1, full: true, v: 2 };      // auto 自動で撃つ  help 相手を追う  thr 推力('' は端末に合わせる)  aim 照準の補助 0〜2  feel 指の感度 0〜2
 prefs.paint = 'stock';                        // 塗装(paint.js の LIVERY の id)
 const adopt = d => { if (d && !(d.v >= 2)) { for (const k of ['auto', 'help']) delete d[k]; if (d.assist === false) d.aim = 0; }      // 2 から、自分で狙って撃つのを標準にした
   for (const k in prefs) if (k !== 'v') if (d && typeof d[k] === typeof prefs[k]) prefs[k] = d[k]; for (const k of ['me', 'foe']) if (!AIRCRAFT[prefs[k]]) prefs[k] = k === 'me' ? 'f5e' : 'mig21'; if (!HOURS[prefs.hour]) prefs.hour = 'late'; if (!SIZES[prefs.size]) prefs.size = '1x1'; if (prefs.goal !== 'air' && !SORTIES[prefs.goal]) prefs.goal = 'air'; prefs.pack = clamp(Math.round(prefs.pack), 1, 3); if (!/^[0-3]$/.test(prefs.gfx)) prefs.gfx = 'auto'; };
@@ -22,10 +22,11 @@ if (!paintNo(prefs.paint)) prefs.paint = 'stock';      // 無くなった塗装
 const own_ = () => ({ ...prefs, ...(typeof PAINTS !== 'undefined' && PAINTS.night ? { hour: 'night' } : null), ...(typeof OPS === 'undefined' ? null : OPS.own), ...(typeof TR !== 'undefined' && TR.foe0 ? { foe: TR.foe0 } : null) });      // 任務や訓練の間に借りている設定は保存しない
 const savePrefs = () => { try { localStorage.setItem('dogfight-prefs', JSON.stringify(own_())); } catch {} };
 const setPref = (k, v) => { prefs[k] = v; if (k === 'ctl') prefs.flip = false; savePrefs(); showPrefs(); dirty = true; if (/^(size|goal|pack)$/.test(k) && mode === 'menu') fleet(crewNow()); if (post && k === 'hour') setTimeout(() => setHour(prefs.hour), 30); if (k === 'full') FULL.set(v); if (post && k === 'gfx') setGfx(); if (mode === 'drill') showCase(TR.id); };
-/* ページが新しい版に差し替わっても設定を引き継ぐ */
+/* 画質の始めの段と、非力な電話のために絵を小さくし、粒を減らすかどうか */
+const LEVEL0 = prefs.gfx === 'auto' ? POWER.start($('gl')) : 2, few = phone && (prefs.gfx === 'auto' ? LEVEL0 : +prefs.gfx) < 2;
 
 /* ---------- 読み込み ---------- */
-const SIZE_KB = { 'far.webp': 419, 'near.webp': 603, 'relief.webp': 441, 'puff.webp': 42, 'cloud.webp': 120, 'billow.webp': 114, 'boom_a.webp': 166, 'boom_b.webp': 125 };
+const SIZE_KB = { 'far.webp': 419, 'near.webp': 603, 'relief.webp': 441, 'puff.webp': 42, 'cloud.webp': 120, 'billow.webp': 114, 'boom_a.webp': 251, 'boom_b.webp': 196 };
 let got = 0, whole = Object.values(SIZE_KB).reduce((a, b) => a + b) + 1250;
 async function fetchFile(name) {
   const r = await fetch(at(name)); if (!r.ok) throw new Error(`${name} ${r.status}`);
@@ -69,10 +70,10 @@ function fleet(n) {
 /* 操縦席は1つだけ作り、乗り換えた機体へ移す */
 function movePit(a, b) { if (!a?.pit || !b || a === b || a.id !== b.id) return; setSeat(a, false); if (!b.pit) { Object.assign(b, { pit: a.pit, bare: a.bare, open: a.open, clear: a.clear }); b.root.add(b.pit.root); } a.pit = null; }
 function propDisc([x, y, r, n], root) {       // 回っているプロペラ
-  const u = { uT: { value: 0 }, uN: { value: n }, ...lateU }, m = new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.ShaderMaterial({
+  const u = { uT: { value: 0 }, uN: { value: n } }, m = new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 vP; void main(){ vP=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: LATE + 'uniform float uT,uN; varying vec2 vP; void main(){ float seen=late(),r=length(vP),a=atan(vP.y,vP.x); float b=pow(abs(cos((a-uT)*uN*.5)),5.); float k=(.07+.17*b)*smoothstep(1.,.97,r)*smoothstep(.10,.22,r)*(1.25-r*.6); vec3 c=mix(vec3(.05),vec3(.80,.62,.10),smoothstep(.93,.95,r)); gl_FragColor=vec4(c,k*seen); }'
-  })); m.position.set(x, y, 0); m.rotation.y = Math.PI / 2; m.renderOrder = 3; m.castShadow = false; m.material.userData.late = true; root.add(m); root.traverse(o => { if (o.isMesh && o.userData.node === 'blades') o.visible = false; }); return u;
+    fragmentShader: 'uniform float uT,uN; varying vec2 vP; void main(){ float r=length(vP),a=atan(vP.y,vP.x); float b=pow(abs(cos((a-uT)*uN*.5)),5.); float k=(.07+.17*b)*smoothstep(1.,.97,r)*smoothstep(.10,.22,r)*(1.25-r*.6); vec3 c=mix(vec3(.05),vec3(.80,.62,.10),smoothstep(.93,.95,r)); gl_FragColor=vec4(c,k); }'
+  })); m.position.set(x, y, 0); m.rotation.y = Math.PI / 2; m.renderOrder = 3; m.castShadow = false; root.add(m); root.traverse(o => { if (o.isMesh && o.userData.node === 'blades') o.visible = false; }); return u;
 }
 async function boot() {
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, alpha: false, stencil: false, depth: false, powerPreference: 'high-performance' });
@@ -82,11 +83,11 @@ async function boot() {
   const [far, near, relief, puff, cloud, billow, boomA, boomB] = await Promise.all([texture('far.webp'), texture('near.webp', few ? 2048 : 0), texture('relief.webp'), texture('puff.webp'), texture('cloud.webp'), texture('billow.webp'), texture('boom_a.webp', few ? 1024 : 0), texture('boom_b.webp', few ? 1024 : 0), board('me', prefs.me), board('foe', prefs.foe)]);
   loading(.93); await new Promise(r => setTimeout(r, 30));
   aimSun(prefs.hour); clouds = makeClouds({ cloud, billow }); loading(.95); await new Promise(r => setTimeout(r, 20)); tuneAir();
-  const lamp = (to, box, size, bias) => { const l = new THREE.DirectionalLight(0xffffff, 1); l.layers.enable(2); to.add(l, l.target); { const s = l.shadow; s.mapSize.set(size, size); Object.assign(s.camera, { left: -box, right: box, top: box, bottom: -box, near: 2, far: 80 }); s.normalBias = bias; s.bias = -.0012; } return l; };
+  const lamp = (to, box, size, bias) => { const l = new THREE.DirectionalLight(0xffffff, 1); l.layers.enable(CRAFT); to.add(l, l.target); { const s = l.shadow; s.mapSize.set(size, size); Object.assign(s.camera, { left: -box, right: box, top: box, bottom: -box, near: 2, far: 80 }); s.normalBias = bias; s.bias = -.0012; } return l; };
   sunLight = lamp(scene, 9.6, 2048, .06); sunIn = lamp(inner, 1.7, 1024, .012);
   world = makeWorld({ far, near, relief }, few, clouds); scene.add(world.group); puff.flipY = false; puff.colorSpace = THREE.NoColorSpace;
-  fx = makeFx(puff, { uSun: airU.uSun }, boomA, boomB, world.noise); fxScene.add(fx.puffs, fx.streaks); burn = makeBurn(world.noise); { const a = fx.begin, b = fx.end; fx.begin = () => { a(); GLIM.frame(); burn.begin(); for (const k in heatU) heatU[k].uHeat.value = 0; }; fx.end = () => { b(); burn.end(); }; } post = makePost(renderer); post.bind(clouds); setGfx(); loading(.97); await new Promise(r => setTimeout(r, 30));
-  mode = 'menu'; clock = COVER_T; fleet([1, 1]); stageScene(0); post.warm(scene, fxScene, burn.warp, camera); paint();
+  fx = makeFx(puff, { uSun: airU.uSun }, boomA, boomB, world.noise, LEVEL0 > 0); fxScene.add(fx.puffs, fx.streaks); burn = makeBurn(world.noise); { const a = fx.begin, b = fx.end; fx.begin = () => { a(); GLIM.frame(); burn.begin(); for (const k in heatU) heatU[k].uHeat.value = 0; }; fx.end = () => { b(); burn.end(); }; } post = makePost(renderer); post.bind(clouds); setGfx(); loading(.97); await new Promise(r => setTimeout(r, 30));
+  mode = 'menu'; clock = COVER_T; fleet([1, 1]); stageScene(0); post.warm(scene, fxScene, burn.warp, camera); await POWER.tryOut(); stageScene(0); paint();
   loading(1); document.body.classList.add('ready'); ready(); STAT('ready');
 }
 
@@ -95,22 +96,23 @@ function tuneAir() {
   air?.tex.dispose(); air = makeAir(); airU.uSky.value = air.tex; airU.uSunE.value.fromArray(air.sunAt(0)); airU.uSkyE.value.fromArray(air.skyAt(0)); airU.uSunC.value.fromArray(air.sunAt(2600)); scene.environment = inner.environment = makeEnvironment(renderer);
 }
 function setHour(h) { aimSun(h); clouds.relight(); tuneAir(); post.cut(); dirty = true; }
-/* 画質。auto は端末に合わせて選び、重ければ下げる */
+/* 画質。auto は端末の速さを測って決める(power.js) */
 let level = 2;
-function setGfx() {
-  if (prefs.gfx !== 'auto') level = +prefs.gfx; else { let n = ''; try { const e = renderer.getContext().getExtension('WEBGL_debug_renderer_info'); n = e ? renderer.getContext().getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; } catch {} level = few ? 1 : /RTX|Radeon RX|Apple M\d|GTX 1[06]/i.test(n) ? 3 : /Intel|Mali|Adreno/i.test(n) && !/Arc|Iris/i.test(n) ? 1 : 2; }
-  const q = LEVELS[level]; post.set(q); world.settle(q.town); renderer.shadowMap.enabled = !!q.shadow; for (const l of [sunLight, sunIn]) { l.castShadow = !!q.shadow; l.shadow.normalBias = l === sunIn ? .012 : q.shadow > 1024 ? .06 : .12; if (q.shadow && l.shadow.mapSize.x !== (l === sunIn ? 1024 : q.shadow)) { l.shadow.mapSize.setScalar(l === sunIn ? 1024 : q.shadow); l.shadow.map?.dispose(); l.shadow.map = null; } } scale = 1; settled = false; before = 0; laps = []; warm = 45; meter = null; fit();
+function setLevel() {                         // 段 level に合わせて、景色・影・絵の大きさを作り直す
+  const q = LEVELS[level]; post.set(q); world.settle(q.town); renderer.shadowMap.enabled = !!q.shadow; for (const l of [sunLight, sunIn]) { l.castShadow = !!q.shadow; l.shadow.normalBias = l === sunIn ? .012 : q.shadow > 1024 ? .06 : .12; if (q.shadow && l.shadow.mapSize.x !== (l === sunIn ? 1024 : q.shadow)) { l.shadow.mapSize.setScalar(l === sunIn ? 1024 : q.shadow); l.shadow.map?.dispose(); l.shadow.map = null; } } fit();
 }
+function setGfx() { level = prefs.gfx === 'auto' ? LEVEL0 : +prefs.gfx; scale = 1; POWER.again(); setLevel(); }
 
 /* ---------- カメラ ---------- */
 const view = { f: [0, 0, -1], u: UP, fov: 58, shake: 0, look: 0, d: 30, h: 6, pos: [0, 0, 0], sway: [0, 0], kick: 0, push: 0, ab: 0 };
 const V3 = new THREE.Vector3(), M4 = new THREE.Matrix4(), A3 = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 const orient = (o, x, y, z) => { M4.makeBasis(A3[0].set(...x), A3[1].set(...y), A3[2].set(...z)); o.quaternion.setFromRotationMatrix(M4); };
-const resize_ = r => { if (!post) return; renderer.setPixelRatio(Math.min(r, Math.sqrt(post.level.px / (W * H))) * scale); renderer.setSize(W, H, false); const c = renderer.domElement; post.size_(c.width, c.height); };
+/* 画面の点の数は品質の段で決め、遅い時は景色だけを粗くする(scale)。機体と文字は画面の細かさのまま */
+const resize_ = r => { if (!post) return; const k = Math.min(r, Math.sqrt(post.level.px / (W * H))), c = renderer.domElement; if (renderer.getPixelRatio() !== k || c.width !== Math.floor(W * k) || c.height !== Math.floor(H * k)) { renderer.setPixelRatio(k); renderer.setSize(W, H, false); } post.size_(c.width, c.height, scale); };
 function fit() {
   if (typeof CLIP !== 'undefined' && CLIP.S.on) { W = CLIP.W; H = CLIP.H; return resize_(1); }      // 격추 영상を撮る間は、画面の形によらず 16:9 で描く(clip.js)
-  W = PAGE.w; H = PAGE.h; { const s = getComputedStyle($('pad')); SL = parseFloat(s.borderLeftWidth) || 0; SR = parseFloat(s.borderRightWidth) || 0; } document.documentElement.style.setProperty('--low', `${Math.round(thumbY() + clamp(H * .108, 50, 108) + 82)}px`); DPR = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); dirty = true;
-  resize_(Math.min(devicePixelRatio || 1, 2));
+  W = PAGE.w; H = PAGE.h; { const s = getComputedStyle($('pad')); SL = parseFloat(s.borderLeftWidth) || 0; SR = parseFloat(s.borderRightWidth) || 0; } document.documentElement.style.setProperty('--low', `${Math.round(thumbY() + clamp(H * .108, 50, 108) + 82)}px`); DPR = Math.min(level > 1 ? POWER.S.fine : 2, devicePixelRatio || 1); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); dirty = true;
+  resize_(Math.min(devicePixelRatio || 1, 3));
 }
 const swing = (a, b, t) => {                  // 向き a を b へ割合 t だけ回す
   const ang = between(a, b); if (ang < 1e-4) return b; const k = ang > 3.05 ? cross(a, Math.abs(a[1]) < .9 ? UP : [1, 0, 0]) : cross(a, b); return norm(spin(a, norm(k), ang * t));
@@ -189,15 +191,16 @@ function toggleView() { setPref('view', prefs.view === 'pit' ? 'out' : 'pit'); v
 
 /* ---------- 機体の表示 ---------- */
 const local = (v, q) => { const k = v.k || 1; return mad(mad(mad(v.pos, v.n, q[0] * k), v.u, q[1] * k), v.r, q[2] * k); };
-/* 遠い機体は、形が分かるように大きめに描く。画面での翼幅が目安より小さい時だけ、足りない分の平方根で大きくする。判定も軌道も実寸のままで、描く時だけの話
+/* 遠い機体は、形と向きが分かるように大きめに描く。実寸では 600m 先で6点、3km 先では1点ほどしかない。画面での大きさが目安より小さい時は足りない分の平方根で、さらに遠くではもっとゆるやかに縮める(1.5km で 25点、3km で 21点、5km で 18点ほど)。判定も軌道も実寸のままで、描く時だけの話
    戦いの計算と壊れ方の計算は実寸で行うので、コマの始めに shrink で戻し、カメラを決めた後に swellAll で掛ける */
-const swollen = (o, p) => { const v = vis(o), k = v.k || 1; return k > 1.01 ? mad(v.pos, sub(p, v.pos), k) : p; }, wingOf = o => o.p.b * (vis(o)?.k || 1);
+const swollen = (o, p) => { const v = vis(o), k = v.k || 1; return k > 1.01 ? mad(v.pos, sub(p, v.pos), k) : p; }, wingOf = o => o.p.b * (vis(o)?.k || 1), extentOf = o => Math.max(o.p.b, o.p.surf ? 0 : o.p.len * .82) * (vis(o)?.k || 1);
 function shrink() { for (const s in craft) { const c = craft[s]; if (c && c.k_ > 1) { c.k_ = 1; c.grow = 0; c.root.scale.setScalar(1); } } for (const s in seen) if (seen[s]) seen[s].k = 1; }
+const wideAt = n => { const w = H > W ? 116 : 108, m = w * .13; return n >= w ? n : n >= m ? Math.sqrt(w * n) : Math.sqrt(w * m) * (n / m) ** .25; }, meanOf = o => (o.p.b + o.p.len) / 2;      // n: 実寸の時の、画面での大きさ(翼幅と全長の平均)
 function swellAll() {
-  const want = H > W ? 86 : 74, f = focal(); for (const o of fight.all) { const c = craft[o.slot], v = seen[o.slot]; if (!c || !v || o === fight.me || o.type === 'span') continue; const px = o.p.b * f / Math.max(12, len(sub(v.pos, view.pos))), k = px >= want ? 1 : Math.min(2.6, Math.sqrt(want / px)); if (k < 1.02) continue; v.k = c.k_ = c.grow = k; c.slot_ = o.slot; c.root.scale.setScalar(k); if (c.wreck || o.wreck) WRECK.swell(c); }
+  const f = focal(); for (const o of fight.all) { const c = craft[o.slot], v = seen[o.slot]; if (!c || !v || o === fight.me || o.type === 'span') continue; const px = (o.p.surf ? o.p.b : meanOf(o)) * f / Math.max(12, len(sub(v.pos, view.pos))), k = Math.min(o.p.surf ? 2.6 : 40, wideAt(px) / px); if (k < 1.02) continue; v.k = c.k_ = c.grow = k; c.slot_ = o.slot; c.root.scale.setScalar(k); if (c.wreck || o.wreck) WRECK.swell(c); }
   for (const m of BAIL.men) BAIL.place(m);
 }
-let trails = {}, soot = {}, trailT = 0;
+let trails = {}, soot = {}, paths = {}, trailT = 0;
 function setSeat(c, on) {                     // 操縦席の視点に入る/出る
   if (!!c.seated === on) return; c.seated = on; const main = c.main;
   if (on) pitReady(c, true);
@@ -224,11 +227,18 @@ function barrier(o, me, dt) {
   if (B.t > 2.2) return 0; if (B.t < .40) burn.ring(mad(v.pos, v.n, -1), 4 + 70 * B.t, (1 - B.t / .40) * .8); return smooth(B.t / .12) * smooth((2.2 - B.t) / .9) * (.86 + .14 * Math.sin(B.t * 19)) * clamp(1.25 - o.pos[1] / 9000, .35, 1);
 }
 const ribbon = (T, life, w0, w1, col, gain) => { let p = null; for (const q of T) { if (p) { const a = Math.min(p.a, q.a) * (1 - p.t / life) ** 1.3 * gain; if (a > .012) for (let i = 0; i < q.p.length; i++) fx.streak(p.p[i], q.p[i], w0 + p.t * w1, 2, col, a); } p = q; } };
+/* 遠い機体の航跡。どちらから来て、どちらへ行くのかが、形より先に目に入る。明るい雲の前でも暗い海の上でも見えるように、薄い影の上に明るい芯を重ねる */
+function pathOf(o, v, dt) {
+  const L = paths[o.slot] || (paths[o.slot] = []), life = 3.2; let last = L[L.length - 1]; if (L.o !== o || last && len(sub(last.p, v.pos)) > 60 + o.V * .5) { L.length = 0; L.o = o; last = null; } for (const q of L) q.t += dt; while (L.length && L[0].t > life) L.shift(); if (!last || last.t > .09) L.push({ p: v.pos, t: 0 });
+  const d = len(sub(v.pos, view.pos)), show = smooth((d - 380) / 420) * (o.alive ? 1 : .4); if (show < .02 || L.length < 3) return; const from = o.p.len * (v.k || 1) * .42, px = pxSize() * d; let b = null;
+  for (let i = L.length - 1; i >= 0; i--) { const q = L[i], r = len(sub(q.p, v.pos)); if (r < from) continue; if (!b) { b = { p: mad(v.pos, norm(sub(q.p, v.pos)), from), t: q.t }; } const a = (1 - (q.t + b.t) / 2 / life) ** 1.4 * show; if (a > .02) { fx.streak(q.p, b.p, px * 1.5, 2, [.16, .17, .20], a * .42); fx.streak(q.p, b.p, px * .62, 2, [1, 1, 1], a * .85); } b = q; }
+}
 function wakes(dt) {                          // 翼端の筋(強く引くほど濃い)と、エンジンの煙
   const low = prefs.hour === 'dusk' || prefs.hour === 'night';      // 日の低い時は、薄い筋まで光って見えるので抑える
   trailT -= dt; const tick_ = trailT <= 0; if (tick_) trailT = .035;      // 遠い機体の筋は粗く置く
   for (const o of fight.all) {
     if (o.p.surf) continue; const side = o.slot, v = seen[side], L = LOOK[o.type], [x, y, z] = L.tip, T = trails[side] || (trails[side] = []), S = soot[side] || (soot[side] = []), far = fight.team ? len(sub(v.pos, view.pos)) : 0, lay = tick_ && (far < 900 || (o.layN = (o.layN || 0) + 1) % (far < 2200 ? 2 : 4) === 0); for (const Q of [T, S]) for (const p of Q) p.t += dt; while (T.length && T[0].t > 1.7) T.shift(); while (S.length && S[0].t > 3.4) S.shift();
+    if (o !== fight.me && !o.sunk) pathOf(o, v, dt);
     if (!o.sunk) {
       const g1 = o.alive ? clamp((o.n - 3.2) / 3.2, 0, 1) * clamp((o.V - 80) / 70, .2, 1) : 0, now = { p: [local(v, [x, y, -z]), local(v, [x, y, z])], t: 0, a: (o.ace ? .5 : low ? .010 : .03) + g1 * (low ? .42 : .60) }; if (lay) T.push(now); ribbon(lay ? T : [...T, now], 1.7, o.ace ? .20 : .045, o.ace ? .42 : .16, o.ace ? [1, .16, .08] : [1, 1, 1], 1);
       if (L.smoke > .1 && o.alive) { const k = L.smoke * smooth((o.thr - .2) / .4) * (L.flame ? 1 - .85 * smooth((o.thr - .88) / .08) : 1), s = { p: L.jets.map(j => local(v, j)), t: 0, a: k * .42 }; if (lay) S.push(s); ribbon(lay ? S : [...S, s], 3.4, .22, .55, [.20, .19, .18], 1); }
@@ -248,7 +258,7 @@ function drawShots() { const me = fight.me; for (const b of fight.shots) { const
 const STAGE = { noon: [-700, 2250, 2300, 340], late: [-408, 2250, 1484, 337], dusk: [1625, 2200, 517, 312], night: [-408, 2250, 1484, 337] };
 function menuScene(dt) {
   if (page === 'paint') return PAINTS.scene(dt);      // 塗装の画面(paintui.js)
-  const ops = page !== 'free', alone = page === 'meet' && (!MEET.rival() || MEET.duo), r = PAGE.box($(page === 'duty' ? 'opView' : ops ? 'mtView' : 'scene')), box = PAGE.box($('facts')), aside = !ops && $('facts').parentElement === $('scene') && box.height, ph = Math.max(150, (aside ? box.top : r.bottom) - r.top); CX = r.left + r.width / 2; CY = r.top + ph * .56;
+  const ops = page !== 'free', alone = page === 'meet' && (!MEET.rival() || MEET.duo), r = PAGE.box($(page === 'duty' ? 'opView' : ops ? 'mtView' : 'scene')), slip = $(page === 'meet' ? 'mtSpec' : 'facts'), box = PAGE.box(slip), aside = page !== 'duty' && slip.parentElement === $(ops ? 'mtView' : 'scene') && box.height, ph = Math.max(150, (aside ? box.top : r.bottom) - r.top); CX = r.left + r.width / 2; CY = r.top + ph * .56;
   if (!craft.me || !craft.foe) return; const t = calm.matches ? 2 : clock, A = AIRCRAFT[craft.me.id], F = AIRCRAFT[craft.foe.id], s = (A.len + F.len) / 28, s_ = s, tall = r.width < ph * .85;
   const [bx, by, bz, head] = STAGE[prefs.hour], ha = (head - 354) * PI / 180, hc = Math.cos(ha), hs = Math.sin(ha), R = v => [v[0] * hc - v[2] * hs, v[1], v[0] * hs + v[2] * hc], sway = Math.sin(t * .22) * .10, B = add([bx, by, bz], R([700 * Math.sin(t * .05), 60 * Math.sin(t * .031), 0]));
   const pose = (side, pos, n, roll) => { const v = seen[side], c = craft[side]; setSeat(c, false); v.pos = pos; v.n = norm(R(n)); v.u = spin(flat(UP, v.n), v.n, roll); v.r = cross(v.n, v.u); c.root.visible = true; c.root.position.fromArray(pos); orient(c.root, v.n, v.u, v.r); c.surfaces(.2, .2 * Math.sin(t), 0, .1); if (c.disc) c.disc.uT.value = t * 23; };
@@ -266,13 +276,13 @@ function light(p) {                          // 日差し。雲の陰に入れ�
   sunny += (clouds.sunlit(p) - sunny) * (mode === 'fight' ? .10 : 1); const E = air.sunAt(p[1]), k = .06 + .94 * sunny; for (const l of [sunLight, sunIn]) { l.color.setRGB(E[0] * k, E[1] * k, E[2] * k); const d = l === sunIn ? 8 : 40, c = l === sunIn && fight ? local(vis(fight.me), [...LOOK[fight.me.type].eye, 0]) : p; l.target.position.fromArray(c); l.position.set(c[0] + SUN.x * d, c[1] + SUN.y * d, c[2] + SUN.z * d); } }
 const EXPO = { noon: 1.0, late: 1.25, dusk: 2.3, night: 2.2 };
 function paint() {                            // 景色・雲・効果・操縦席の順に重ねる
-  camera.near = 1.2; camera.far = 130000; camera.updateProjectionMatrix(); const d = fx.deep, r = post.ray; d.uDepth.value = post.targets.main.depthTexture; d.uCloud = Object.assign(d.uCloud, { value: post.cloudNow() }); d.uNF.value.set(1.2, 130000); d.uInv.value.set(1 / post.size[0], 1 / post.size[1]);
-  post.draw(scene, camera, fxScene, cam.pit ? inner : null, { sun: SUN, sunE: mul(air.sunAt(view.pos[1]), prefs.hour === 'night' ? .34 : 1), exp: EXPO[prefs.hour], blur: mode === 'fight' && !paused && !calm.matches && !KC.far ? .55 : 0, wet, rays: 1, warp: burn.hot && !calm.matches ? burn.warp : null, rush: rushNow() });
+  camera.near = 1.2; camera.far = 130000; camera.updateProjectionMatrix();
+  post.draw(scene, camera, fxScene, cam.pit ? inner : null, { sun: SUN, sunE: mul(air.sunAt(view.pos[1]), prefs.hour === 'night' ? .34 : 1), exp: EXPO[prefs.hour], blur: mode === 'fight' && !few && !paused && !calm.matches && !KC.far ? .40 : 0, wet, rays: 1, warp: burn.hot && !calm.matches ? burn.warp : null, rush: rushNow(), deep: fx.deep });
 }
 /* 景色の流れ(post.js)。[進む先の画面の位置, 強さ]。速いほど、低いほど、後燃器を入れた瞬間ほど強い */
 function rushNow() {
   const me = fight?.me; if (mode !== 'fight' || paused || calm.matches || !me?.alive || fight.over || KC.on || view.open > 0 || view.look > .3) return null; const q = spot(mad(view.pos, me.f, 4000)); if (!q.on) return null;
-  const v = smooth((me.V - 150) / 210), low = v * (1 - smooth((me.pos[1] - Math.max(0, me.ground || 0) - 60) / 700)), z = (.030 * v + .060 * low + .045 * view.kick) * (cam.zoom ? .5 : 1); return z > .003 ? [clamp(q.x / W, -.2, 1.2), clamp(1 - q.y / H, -.2, 1.2), z] : null;
+  const v = smooth((me.V - 150) / 210), low = v * (1 - smooth((me.pos[1] - Math.max(0, me.ground || 0) - 60) / 700)), z = (.020 * v + .032 * low + .032 * view.kick) * (cam.zoom ? .4 : 1); return z > .003 ? [clamp(q.x / W, -.2, 1.2), clamp(1 - q.y / H, -.2, 1.2), z] : null;
 }
 function veils() {                            // 強いGで端から暗く、被弾で赤く
   const me = fight && mode === 'fight' ? fight.me : null, dark = me && me.alive ? clamp((me.n - 5) / 4, 0, 1) * .22 + me.strain * .85 + (me.stall ? .25 : 0) : 0, fog = me ? clouds.inside(view.pos) : 0; wet = clamp(wet + (fog > .5 ? .05 : -.006), 0, 1);
@@ -298,7 +308,7 @@ function clearStart(w) {
 }
 function begin(w) {                           // 用意した場面から戦闘を始める。訓練もここを通る
   hideTitle(); post.hole.w = 0; clearStart(w); CLIP.reset(); if (!w.run) SNAP.reset(); $('share').hidden = $('homeTip').hidden = true; fight = w; know = w.know; RUSH.begin(w); STAT(w.net ? 'meet' : w.run ? w.run.daily ? 'daily' : 'run' : w.op ? 'duty' : w.drill ? 'drill' : 'free');
-  for (const o of w.all) o.p.sight.gate = 1.3; fleet([w.us.length, w.them.length]); for (const s of WARDS) if (craft[s]?.surf) scrap(s); convoy(w.wards || []); GROUND.begin(w); mode = 'fight'; overT = lag = flash = hitMark = downT = newT = markT = 0; RU.pops = []; note = null; feed = []; bits = []; trails = {}; soot = {}; fitWas = { ...fight.me.fit }; ammoShown = -1; armShown = ''; duo = duoWas = ''; duoT = 1; band = bandHome(); showDuo(); cue = { ok: 0, why: '', t: 0 }; hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; Object.assign(once, { msl: 0, flare: 0 }); openMoves(false); sweepBirds(); for (const o of w.all) stores(o.slot, o.msl ? o.msl.n : -1); showOrder();
+  for (const o of w.all) o.p.sight.gate = 1.3; fleet([w.us.length, w.them.length]); for (const s of WARDS) if (craft[s]?.surf) scrap(s); convoy(w.wards || []); STANCE.ready(); GROUND.begin(w); mode = 'fight'; overT = lag = flash = hitMark = downT = newT = markT = 0; RU.pops = []; note = null; feed = []; bits = []; trails = {}; soot = {}; paths = {}; fitWas = { ...fight.me.fit }; ammoShown = -1; armShown = ''; duo = duoWas = ''; duoT = 1; band = bandHome(); showDuo(); cue = { ok: 0, why: '', t: 0 }; hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; Object.assign(once, { msl: 0, flare: 0 }); openMoves(false); sweepBirds(); for (const o of w.all) stores(o.slot, o.msl ? o.msl.n : -1); showOrder();
   leaveReview(); shrink(); held.clear(); letGo({ pointerId: stick.id }); release(); wake(); stingReady(); tuneSound(prefs.me, prefs.foe);
   document.body.classList.remove('menu', 'cine'); $('cover').hidden = $('menu').hidden = $('ops').hidden = $('end').hidden = $('quit').hidden = $('redo').hidden = true; $('hold').hidden = $('eye').hidden = false; $('pad').hidden = !touch;
   document.body.classList.toggle('escort', shadowOn()); $('replay').hidden = false; $('look').innerHTML = `${shadowOn() ? '상대' : '적'} 보기`; BESIDE.k = 0; for (const o of w.all) showPlane(o.slot, o, 0, true); view.open = w.team && w.start === 'front' && prefs.view !== 'pit' && !calm.matches ? OPEN : 0; view.look = 0; view.d = chaseD(fight.me.p.len); view.h = view.d * .25; view.shake = 0; view.fov = wideFov(60); moveCamera(0, true); world.uni.uTime.value %= 600; pause(false); cv.focus({ preventScroll: true });
@@ -324,7 +334,7 @@ function drawTrack() {                        // 上から見た飛行の跡。�
   for (const [key, col] of [['e', RED], ['p', '#fff']]) { x.strokeStyle = col; x.lineWidth = 1.8; x.beginPath(); L.forEach((l, i) => i ? x.lineTo(X(l[key]), Z(l[key])) : x.moveTo(X(l[key]), Z(l[key]))); x.stroke(); x.lineWidth = 1.3; x.beginPath(); L.forEach((l, i) => i ? x.lineTo(...Y(l[key], i)) : x.moveTo(...Y(l[key], i))); x.stroke(); const a = L[0][key], b = L[L.length - 1][key]; x.fillStyle = col; x.beginPath(); x.arc(X(a), Z(a), 3, 0, 7); x.fill(); if (key === 'e' ? !fight.foe.alive : !fight.me.alive) { x.lineWidth = 2.4; x.beginPath(); for (const q of [-1, 1]) { x.moveTo(X(b) - 6, Z(b) - 6 * q); x.lineTo(X(b) + 6, Z(b) + 6 * q); } x.stroke(); } }
   x.fillStyle = 'rgba(201,214,248,.9)'; x.font = `600 11px ${KR}`; x.textAlign = 'right'; x.fillText('고도', w - 6, 12); const km = s * 1000; x.textAlign = 'left'; x.strokeStyle = 'rgba(201,214,248,.9)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(8, h - 8); x.lineTo(8 + km, h - 8); x.stroke(); x.fillText('1km', 10, h - 13);
 }
-function toMenu() { GROUND.clear(); for (const s of WARDS) if (craft[s]?.surf) scrap(s); if (fight?.net) MEET.quit(); leaveRun(); leaveReview(); shrink(); leaveBoard(); sweepBirds(); sweepBirds(); mode = 'menu'; document.body.classList.remove('cine'); document.body.classList.add('menu'); fight = null; feed = []; bits = []; $('end').hidden = $('pad').hidden = true; $('hold').hidden = $('eye').hidden = $('quit').hidden = true; mixSound(); giveBack(); ready(); page === 'duty' ? openOps() : goPage(page); }
+function toMenu() { POWER.home(); GROUND.clear(); for (const s of WARDS) if (craft[s]?.surf) scrap(s); if (fight?.net) MEET.quit(); leaveRun(); leaveReview(); shrink(); leaveBoard(); sweepBirds(); sweepBirds(); mode = 'menu'; document.body.classList.remove('cine'); document.body.classList.add('menu'); fight = null; feed = []; bits = []; $('end').hidden = $('pad').hidden = true; $('hold').hidden = $('eye').hidden = $('quit').hidden = true; mixSound(); giveBack(); ready(); page === 'duty' ? openOps() : goPage(page); }
 
 const PART = { engine: '엔진 손상, 추력이 떨어집니다', wingL: '왼쪽 날개 손상', wingR: '오른쪽 날개 손상', tail: '꼬리날개 손상, 기수가 둔해집니다' };
 function advance(dt) {
@@ -388,28 +398,7 @@ function gauges(me, foe) {
   return { ias: iasOf(me.V, me.pos[1]) * 3.6, alt: me.pos[1], vy: me.f[1] * me.V, g: me.n, mach: me.M, aoa: me.aoa / DEG, rpm: (me.p.engine === 'prop' ? 62 + 34 * me.thr : 60 + 40 * me.thr) * (.3 + .7 * me.fit.engine), power: me.thr, engine: me.fit.engine, fuel: .52 - fight.t / 9000, hour: now.getHours() + now.getMinutes() / 60, min: now.getMinutes(), turn: clamp((me.n * dot(me.u, v.r) + me.n * Math.sin(Math.atan2(-v.r[1], v.u[1]))) * G0 / me.V, -.35, .35), slip: clamp(me.w * .08, -1, 1), roll: Math.atan2(-v.r[1], v.u[1]), pitch: Math.asin(clamp(v.n[1], -1, 1)), head: Math.atan2(v.n[0], -v.n[2]), ammo: me.ammo, msl: me.msl ? `${me.msl.K.name} ${me.msl.n}` : '', flares: me.flares, fit: me.fit, foe: foe.alive ? { az: Math.atan2(x[1], x[0]), r } : null, foes: fight.team ? fight.them.filter(e => e.alive && e !== foe).map(e => { const q = sub(e.pos, me.pos); return { az: Math.atan2(dot(q, v.r), dot(q, v.n)), r: len(q) }; }) : [] };
 }
 
-/* 重い端末では解像度を下げて動きを保つ。下げても速くならない時は(省電力で30Hzなど)元に戻して固定する */
-let before = 0, settled = false, crawl = 0, laps = [], warm = 45, top_ = -1;
-function shift(up) {                          // 段を変える
-  level += up; const q = LEVELS[level]; post.set(q); world.settle(q.town); renderer.shadowMap.enabled = !!q.shadow; scale = 1; before = 0; warm = 45; fit();
-}
-function pace(dt) {
-  crawl -= dt; if (settled || (warm -= 1) > 0) return; laps.push(dt); if (laps.length < 48) return;
-  const ms = laps.sort((a, b) => a - b)[24] * 1000, auto = prefs.gfx === 'auto'; laps = []; if (ms > 48) crawl = 9;               // 20fpsも出ない時は案内を出す
-  if (before && ms > before * .92 && !auto) { scale = Math.min(1, scale / .82); settled = true; fit(); }
-  else if (ms > 22 && scale > .72) { before = ms; scale *= .82; warm = 12; if (top_ < 0) top_ = level; fit(); }
-  else if (ms > 22 && auto && level < top_ && Math.abs(ms - 33.3) < 1.5) { level = top_; shift(0); settled = true; }      // 1段下げても30Hzのまま:画面のほうが30Hz。元の画質に戻す
-  else if (ms > 22 && auto && level > 0) shift(-1);
-  else before = 0;
-}
-/* GPU の仕事時間。余裕があれば1段上げ、足りなければすぐ下げる(対応するブラウザだけ) */
-let meter = null, load_ = [];
-function gauge(work) {
-  const gl = renderer.getContext(); if (prefs.gfx !== 'auto' || mode !== 'menu' || calm.matches || (meter && meter.done)) return work();
-  if (!meter) { const e = gl.getExtension('EXT_disjoint_timer_query_webgl2'); meter = { e, done: !e, n: 0 }; if (!e) return work(); }
-  if (meter.q) { if (gl.getQueryParameter(meter.q, gl.QUERY_RESULT_AVAILABLE)) { const bad = gl.getParameter(meter.e.GPU_DISJOINT_EXT), ns = gl.getQueryParameter(meter.q, gl.QUERY_RESULT); gl.deleteQuery(meter.q); meter.q = null; if (!bad && ++meter.n > 24) load_.push(ns / 1e6); if (load_.length >= 20) { const ms = load_.sort((a, b) => a - b)[10]; load_ = []; meter.n = 0; if (ms < 5.5 && level < 3 && !meter.fell) shift(1); else if (ms > 13 && level > 0) { meter.fell = 1; shift(-1); } else meter.done = true; } } return work(); }
-  const q = gl.createQuery(); gl.beginQuery(meter.e.TIME_ELAPSED_EXT, q); work(); gl.endQuery(meter.e.TIME_ELAPSED_EXT); meter.q = q;
-}
+let crawl = 0;                                // 20fps も出ない時の案内を出しておく秒数
 let lastT = 0;
 function tick(now) {
   requestAnimationFrame(tick); const dt = Math.min(.1, (now - lastT) / 1000 || 0); lastT = now; if (mode === 'load') return;
@@ -420,7 +409,7 @@ function tick(now) {
   if (mode === 'demo') { if (DM.stop && !dirty) return; clock += dt; dirty = false; demoScene(dt); if (mode === 'demo') { paint(); drawHud(); veils(); } return; }
   if (mode === 'clip') { clock += dt; mixSound(); CLIP.frame(); if (mode === 'clip') { paint(); CLIP.after(); } return; }
   if (paused && !dirty) return;
-  if (mode === 'menu') { clock += dt; stageScene(dt); pace(dt); } else { if (!paused) { clock += dt; advance(dt); pace(dt); } else moveCamera(0); }
+  if (mode === 'menu') { clock += dt; stageScene(dt); POWER.pace(dt); } else { if (!paused) { clock += dt; advance(dt); POWER.pace(dt); } else moveCamera(0); }
   showMarks();
-  dirty = false; mixSound(); if (craft.me && craft.foe) gauge(paint); SNAP.after(); PIP.draw(dt); drawHud(); MEET.draw(); veils();
+  dirty = false; mixSound(); if (craft.me && craft.foe) POWER.draw(); SNAP.after(); PIP.draw(dt); drawHud(); MEET.draw(); veils();
 }

@@ -29,7 +29,7 @@ function makeBurn(noise) {
   };
   /* 炎。明るい雲の前でも色が残るように、後ろの景色を少し隠しながら光る。くびれるたびに明るい節(ショックダイヤ)ができる */
   const flameFs = `uniform vec4 uF;                       // 長さ, 半径, 強さ, 種
-    void main(){ vec3 ro,rd; float t0,t1; if(!span(ro,rd,t0,t1)) discard; const int N=20; float dt=(t1-t0)/float(N),t=t0+dt*ign(),T=0.; vec3 s=vec3(0.); float L=uF.x,R=uF.y;
+    void main(){ vec3 ro,rd; float t0,t1; if(!span(ro,rd,t0,t1)) discard; const int N=${few ? 18 : 28}; float dt=(t1-t0)/float(N),t=t0+dt*(.5+(ign()-.5)*.45),T=0.; vec3 s=vec3(0.); float L=uF.x,R=uF.y;
       for(int i=0;i<N;i++){ vec3 p=ro+rd*t; t+=dt; float u=max(p.x,0.)/L,r=length(p.yz)/R; if(r>1.75||u>1.) continue; float a=atan(p.y,p.z),n=textureLod(uNoise,vec2(p.x*.11-uTime*4.3+uF.w,a*.15915*2.+uF.w*.37),0.).a,n2=textureLod(uNoise,vec2(p.x*.34-uTime*9.,a*.15915*3.+.4),0.).b;
         float w=mix(.97,.44,smoothstep(0.,.9,u))*(1.+(n-.5)*.7*u),k=p.x/(R*2.35),ph=fract(k)-.5,fade=smoothstep(-.02,.03,u)*smoothstep(1.,.5,u);
         float dia=exp(-ph*ph*20.-pow(r*(2.1+ph*ph*15.),2.))*exp(-u*2.0),body=exp(-pow(r/(w*.80),4.))*exp(-u*2.1),rim=exp(-pow((r-w*.95)*5.,2.))*exp(-u*1.7)*(.4+1.2*n),lace=exp(-pow((r-w*(.30+1.15*abs(ph)))*7.,2.))*exp(-u*2.4);
@@ -42,14 +42,14 @@ function makeBurn(noise) {
         if(x>0.&&x<2.5){ float h=(.09+.30*smoothstep(0.,1.3,x))*min(c*.45,1.),y=(p.y-y0-h*.6)/h,e=smoothstep(.02,.30,x)*smoothstep(2.4,.9,x)*exp(-y*y*1.7)*smoothstep(1.,.88,s)*smoothstep(.03,.36,s); d=e*smoothstep(.46-.10*uW.x,.74,flow(p)+.10*e); } }
       if(uL.w>0.){ float t=(uL.x-p.x)/5.4; if(t>0.&&t<1.4){ vec2 q=vec2(z,p.y)-vec2(uL.y+t*.75,uL.z+.10+t*.46); float R=mix(.06,.50,sqrt(t)),r=length(q)/R; if(r<2.2){ float n=textureLod(uNoise,vec2(p.x*.10+uTime*2.4,atan(q.y,q.x)*.15915*2.+p.x*.22),0.).a; d+=uL.w*exp(-r*r*1.5)*(.25+1.5*smoothstep(.36,.66,n))*smoothstep(0.,.10,t)*smoothstep(1.35,.55,t); } } }
       return d; }
-    void main(){ vec3 ro,rd; float t0,t1; if(!span(ro,rd,t0,t1)) discard; const int N=NSTEP; float dt=(t1-t0)/float(N),t=t0+dt*ign(),A=0.; vec3 C=vec3(0.),sunv=mix(uSunC,vec3(dot(uSunC,vec3(.2126,.7152,.0722))),.62);      // 夕日で炎の色に見えないように、色を薄める
+    void main(){ vec3 ro,rd; float t0,t1; if(!span(ro,rd,t0,t1)) discard; const int N=NSTEP; float dt=(t1-t0)/float(N),t=t0+dt*(.5+(ign()-.5)*.6),A=0.; vec3 C=vec3(0.),sunv=mix(uSunC,vec3(dot(uSunC,vec3(.2126,.7152,.0722))),.62);      // 夕日で炎の色に見えないように、色を薄める
       for(int i=0;i<N;i++){ vec3 p=ro+rd*t; t+=dt; float d=wet(p); if(d<.004) continue; float a=(1.-A)*(1.-exp(-d*uW.x*2.7*dt)),l=exp(-(wet(p+uSunL*.12)+wet(p+uSunL*.34))*1.1); C+=a*(sunv*(.022+.20*l)+uSkyE*(.17+.10*l)); A+=a; if(A>.97) break; }
       if(A<.003) discard; float c=cover(); gl_FragColor=vec4(C*c,A*c); }`;
   /* 音の壁を越える時の、円すいの雲。前は薄く、後ろの端で急に切れる */
   const coneFs = `uniform vec3 uSunC,uSkyE,uSunL; uniform vec4 uC,uW;      // uC: 前の端x, 長さ, 後ろの半径, 濃さ  uW: 0, 0, 0, 種
     float veil(vec3 p){ float t=(uC.x-p.x)/uC.y; if(t<0.||t>1.) return 0.; float r=length(p.yz*vec2(1.10,1.)),R=mix(.45,uC.z,pow(t,.66)); if(r>R+1.) return 0.; float a=atan(p.y,p.z)*.15915,n=textureLod(uNoise,vec2(p.x*.07+uTime*1.7+uW.w,a*2.),0.).a*.6+textureLod(uNoise,vec2(p.x*.19+uTime*4.1,a*5.+r*.12),0.).a*.4,q=(r-R)/(.10+.26*t);
       return (exp(-q*q)*1.25+smoothstep(R,R*.70,r)*smoothstep(.45,.98,t)*.30)*smoothstep(0.,.42,t)*smoothstep(1.,.93,t)*(.10+1.45*smoothstep(.36,.72,n)); }
-    void main(){ vec3 ro,rd; float t0,t1; if(!span(ro,rd,t0,t1)) discard; const int N=NSTEP; float dt=(t1-t0)/float(N),t=t0+dt*ign(),A=0.; vec3 C=vec3(0.),sunv=mix(uSunC,vec3(dot(uSunC,vec3(.2126,.7152,.0722))),.62);      // 夕日で炎の色に見えないように、色を薄める
+    void main(){ vec3 ro,rd; float t0,t1; if(!span(ro,rd,t0,t1)) discard; const int N=NSTEP; float dt=(t1-t0)/float(N),t=t0+dt*(.5+(ign()-.5)*.6),A=0.; vec3 C=vec3(0.),sunv=mix(uSunC,vec3(dot(uSunC,vec3(.2126,.7152,.0722))),.62);      // 夕日で炎の色に見えないように、色を薄める
       for(int i=0;i<N;i++){ vec3 p=ro+rd*t; t+=dt; float d=veil(p); if(d<.004) continue; float a=(1.-A)*(1.-exp(-d*uC.w*.85*dt)),l=exp(-(veil(p+uSunL*.5)+veil(p+uSunL*1.5))*1.0); C+=a*(uSunC*(.025+.19*l)+uSkyE*(.17+.10*l)); A+=a; if(A>.95) break; }
       if(A<.003) discard; float c=cover(); gl_FragColor=vec4(C*c,A*c); }`;
   const steps = n => fs => fs.replace('NSTEP', n), v4 = () => ({ value: new THREE.Vector4() }), OVER = THREE.OneMinusSrcAlphaFactor, sunL = () => ({ value: new THREE.Vector3() });

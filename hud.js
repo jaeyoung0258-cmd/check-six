@@ -141,13 +141,12 @@ function drawFoeTag(me, foe) {
   const bottom = H - (touch ? (H > W ? 230 : 60) : 60);
   if (p.on && p.x > m && p.x < W - m && p.y > 84 && p.y < bottom) {
     if (shadowOn() && d < 340) return;
-    const size = wingOf(foe) * focal() / p.z, z = clamp(size * .75, 13, 130) + 46 * smooth(markT / .35), q = Math.min(12, z * .5);
-    if (size < 7) { g.fillStyle = 'rgba(24,34,44,.75)'; g.beginPath(); g.arc(p.x, p.y, 1.9, 0, 6.3); g.fill(); }             // 遠くの機影は肉眼と同じく黒い点に見える
+    const size = extentOf(foe) * focal() / p.z, z = clamp(size * .72, 13, 130) + 46 * smooth(markT / .35), q = Math.min(12, z * .5);
     if (size < 60 || (!fight.hot || many()) && !shadowOn()) for (const [w, k] of [[3.4, 'rgba(4,14,32,.36)'], [1.5, RED]]) { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { g.moveTo(p.x + a * z, p.y + b * (z - q)); g.lineTo(p.x + a * z, p.y + b * z); g.lineTo(p.x + a * (z - q), p.y + b * z); } g.stroke(); }
-    const up = p.y - z > 150, slim = slimW(), sz = slim ? 15 : 17, tx_ = tapeX(), line = `${no}${fight.mixed && !foe.nick && !foe.ward ? `${foe.p.name}  ` : ''}${U.dist(d)}`; g.font = `700 ${sz * .8}px ${HUD}`; const hw = Math.max(46, g.measureText(line).width / 2 + 5); let lx = clamp(p.x, hw + 12, W - hw - 12), t = up ? p.y - z - (slim ? 26 : 30) : p.y + z + 16; if (Math.abs(Math.abs(lx - CX) - tx_) < 62 + hw && t + 8 - CY > -tapeH() - 34 && t + 8 - CY < tapeH() + (lx < CX ? 98 : 38)) t = CY - tapeH() - (slim ? 44 : 50);       // 目盛りに重なる時は上へ逃がす
+    const up = p.y - z > 150, slim = slimW(), sz = slim ? 15 : 17, tx_ = tapeX(), line = `${no}${fight.mixed && !foe.nick && !foe.ward ? `${foe.p.name}  ` : ''}${U.dist(d)}${d > 700 && fight.hot && !onSurf(foe) && STANCE.facing(me, foe, d) ? `  ${STANCE.facing(me, foe, d)}` : ''}`; g.font = `700 ${sz * .8}px ${HUD}`; const hw = Math.max(46, g.measureText(line).width / 2 + 5); let lx = clamp(p.x, hw + 12, W - hw - 12), t = up ? p.y - z - (slim ? 26 : 30) : p.y + z + 16; if (Math.abs(Math.abs(lx - CX) - tx_) < 62 + hw && t + 8 - CY > -tapeH() - 34 && t + 8 - CY < tapeH() + (lx < CX ? 98 : 38)) t = CY - tapeH() - (slim ? 44 : 50);       // 目盛りに重なる時は上へ逃がす
     const col = onSurf(foe) && GROUND.S.col; if (col && lx + 54 > col[0] && lx - 54 < col[2] && t - 10 < col[3] && t + sz * 1.9 > col[1]) t = col[1] - sz - 13;      // 着弾点の印と重なる時は、その上に置く
     if (sayBox && lx + hw > sayBox[0] && lx - hw < sayBox[2] && t - 10 < sayBox[3] && t + sz * 1.9 > sayBox[1]) t = sayBox[3] + 13;
-    if (onPad(lx - hw, t - 9, lx + hw, t + sz + 9)) { const q = clearOf(lx, t + sz / 2, hw + 2, sz / 2 + 9); if (Math.abs(q[0] - lx) < 140 && Math.abs(q[1] - t) < 120) { lx = q[0]; t = q[1] - sz / 2; } }      // 相手がボタンの下を通る時は、札だけを脇へ寄せる
+    if (onPad(lx - hw, t - 9, lx + hw, t + sz + 9)) { const q = clearOf(lx, t + sz / 2, hw + 2, sz / 2 + 9); if (Math.abs(q[0] - lx) < 140 && Math.abs(q[1] - t) < 120) { lx = q[0]; t = q[1] - sz / 2; } else return; }      // 相手がボタンの下を通る時は、札だけを脇へ寄せる。寄せる所がなければ、その間は出さない
     if (underTitle(lx, t + 8) || underPop(lx, t + 8)) return; foeTagBox = [lx - hw - 4, t - 9, lx + hw + 4, t + sz + 9]; const vc = fight.hot && d < 4000 ? -dot(sub(mul(foe.f, foe.V), mul(me.f, me.V)), mul(sub(foe.pos, me.pos), 1 / (d || 1))) * U.k() : 0;      // 近づく速さ
     text(line, lx, t, sz, { b: 1 }); text(`${Math.abs(dh) < 75 ? '±0' : `${dh > 0 ? '+' : '−'}${U.alt(Math.abs(dh))}`}${Math.abs(vc) > 15 ? `  VC ${vc > 0 ? '+' : '−'}${Math.round(Math.abs(vc) / 10) * 10}` : ''}`, lx, t + sz, sz * .82, { c: low ? GOLD : INK });
     const P = RUSH.S.ploy, called = P && P.o === foe; if (called) { g.globalAlpha = clamp((1.9 - P.t) / .3, 0, 1); text(MOVE[P.id].name, lx, up ? t - (foe.hp < 99 ? 27 : 17) : t + sz * 2 + 8, sz * .95, { f: KR, w: 700, c: '#ff9aa2' }); g.globalAlpha = 1; }      // 相手がいま始めた機動
@@ -184,6 +183,7 @@ function drawHud() {
   if (KC.on && KC.K.full) return KC.hud();
   if (ACEIN.on) return ACEIN.hud();
   if (RUSH.cut) return RUSH.hud();
+  if (prefs.hud && fight.me.alive && !fight.over && !(faceoff(fight) && fight.now < DUEL.READY)) STANCE.frame(fight.me, fight.foe);      // 遠い相手の輪郭と進む向き(stance.js)
   HITFX.draw();
   const { me, foe } = fight;
   const glass = inside() && LOOK[me.type].pit.sight === 'hud';

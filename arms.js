@@ -124,7 +124,8 @@ function drawSeeker(me, foe) {                // 탐색기의 시야. 좁은 물
   const q = cue.ok === 2 && !calm.matches ? 1 + .10 * Math.sin(clock * 16) : 1; diamond(p.x, p.y, R * 1.12 * q, 5.5, shade); diamond(p.x, p.y, R * 1.12 * q, 2.8, col);
   if (cue.ok) {                                // 右、左、下、上の順に、ほかの字に掛からない所へ出す
     const s = touch ? '발사!' : cue.ok === 2 ? 'F 발사!' : 'F', z = cue.ok === 2 ? 18 : 16; g.font = `600 ${z}px ${KR}`; const w = g.measureText(s).width / 2 + 2, r = R * 1.12 + 12, X = tapeX(), t = tapeH(), l = CX - X, k = CX + X;
-    const B = [foeTagBox, sayBox, shootY !== null && [p.x - 34, shootY - 10, p.x + 34, shootY + 10], [k - 82, CY - 14, k + 6, CY + 14], [k - 10, CY - t - 20, k + 46, CY + t + 8], [k - 62, CY + t + 5, k + 6, CY + t + 26], [l - 6, CY - 14, l + 62, CY + 14], [l - 46, CY - t - 20, l + 10, CY + t + 8], [l + 4, CY + t + 6, l + 72, CY + t + 74], [W - 4, 0, W + 99, H]].filter(Boolean);
+    const glass = inside() && LOOK[me.type].pit.sight === 'hud' && spot(mad(vis(me).pos, vis(me).n, 1000)), v = focal() * .155;      // 前方表示装置のある操縦席では、緑の数字の列を避ける
+    const B = [foeTagBox, sayBox, shootY !== null && [p.x - 34, shootY - 10, p.x + 34, shootY + 10], ...pads_(), ...(glass ? [[glass.x - v * .7 - 62, glass.y - v * .66, glass.x - v * .7 + 5, glass.y + v * .78 + 28], [glass.x + v * .7 - 5, glass.y - v * .66, glass.x + v * .7 + 62, glass.y + v * .78 + 28]] : [[k - 82, CY - 14, k + 6, CY + 14], [k - 10, CY - t - 20, k + 46, CY + t + 8], [k - 62, CY + t + 5, k + 6, CY + t + 26], [l - 6, CY - 14, l + 62, CY + 14], [l - 46, CY - t - 20, l + 10, CY + t + 8], [l + 4, CY + t + 6, l + 72, CY + t + 74]]), [W - 4, 0, W + 99, H]].filter(Boolean);
     const at = [[p.x + r + w, p.y], [p.x - r - w, p.y], [p.x, p.y + r + 4], [p.x, p.y - r - 4]], q = at.find(([x, y]) => !B.some(b => x + w > b[0] && x - w < b[2] && y + 9 > b[1] && y - 9 < b[3])) || at[0]; text(s, ...q, z, { f: KR, c: col });
   }
 }

@@ -1,6 +1,6 @@
 'use strict';
 /* ==================================================================
-   機体の性能。旋回率の曲線(EM 線図)と、数字の表と、戦い方のひと言。数値はすべてゲームの飛行モデル(aero.js)で計算した値
+   機体の性能。初めに見せる札(card)と、その先の旋回率の曲線(EM 線図)・数字の表(fill)。数値はすべてゲームの飛行モデル(aero.js)で計算した値
    線図 横は指示対気速度で、戦闘中の速度の目盛りと同じ。縦は1秒に回れる角度
      太い線 速度を保ったまま回れる限り(余剰推力 0)   細い線 一瞬だけ回れる限り(揚力か機体の強度で決まる)   丸 コーナー速度
      自分の太い線が相手より上にある速度では緑に、下では赤に、間を薄く塗る。指でなぞれば、その速度での値が出る
@@ -64,5 +64,29 @@ function fill(box, a, b, brief) {
   if (box.key !== key) { box.key = key; box.A = polar(a); box.B = b ? polar(b) : null; box.cur = null; const s = b ? advice(box.A, box.B) : ''; box.children[1].textContent = s; box.children[1].hidden = !s; box.lastElementChild.innerHTML = table(a, b, brief); }
   chart(box.canvas, box.A, box.B, box.cur);
 }
-return { fill, polar, advice, chart };
+/* ---------- 一目で分かる札 ----------
+   機体を選ぶ画面で初めに見せるのは、こちら。何で戦う機体かのひと言と、5本の棒と、いまの相手への勝ち筋だけ。数字と線図は、札を押した先(open)に置く
+   棒の長さは、全部の型を並べた中での位置。上の白が自分、下の赤が相手 */
+const ROLE = {
+  p51: '탄이 넉넉한 프롭기', yak9p: '가볍게 치솟는 프롭기', il10: '느리지만 끈질긴 공격기', f86: '재빨리 구르는 초기 제트기', mig15: '잘 돌고 한 방이 센 제트기', mig17: '선회로 승부하는 제트기', mig19s: '기관포가 무서운 초음속기', f5a: '가장 가벼운 제트기', f5e: '작고 날랜 제공호', f4d: '탄이 가장 많은 팬텀', f4e: '힘으로 밀어붙이는 팬텀',
+  a37: '느려도 끝없이 도는 공격기', mig21: '빠르게 치솟는 요격기', su7: '빠르지만 둔한 공격기', a5: '모난 데 없는 공격기', mig23: '속도로 싸우는 가변익기', su25: '화력에 몰아준 공격기', f16c: '고르게 강한 만능기', f15k: '무장을 가득 실은 대형기', fa50: '가볍고 날랜 국산 전투기', kf21: '빠르게 오래 도는 국산 전투기', f35a: '잘 잡히지 않는 스텔스기', mig29: '돌기도 오르기도 최고인 강적'
+};
+const HEAT = { pl2: .35, aim9p: .5, r60m: .62, aim9m: .8, r73: .92, aim9x: 1, irist: 1 }, fire = (q, arms) => { const L = arms && LOADOUT[q.p.id], g_ = Math.sqrt(q.kg / 19.5); return arms ? .5 * g_ + (L ? .5 * (HEAT[L.kind] || .5) * Math.min(1, .7 + .075 * L.n) : 0) : g_; };
+const BARS = [['선회력', q => (q.best.w - 8) / 9.6], ['순간 선회', q => (q.corner.w - 11) / 15], ['속도', q => q.top / 1540], ['상승력', q => Math.sqrt(q.roc / 345)], ['화력', fire]];
+function bars(a, b, arms) {
+  const A = polar(a), B = b ? polar(b) : null; return BARS.map(([name, f]) => { const p = clamp(f(A, arms), .04, 1), q = B ? clamp(f(B, arms), .04, 1) : 0, d = B ? p - q : 0, w = !B ? '' : d > .035 ? 'up' : d < -.035 ? 'down' : 'even'; return `<span class="${w}"><b>${name}</b><u style="--a:${p.toFixed(3)};--b:${q.toFixed(3)}"></u>${B ? `<em>${{ up: '우세', down: '열세', even: '비슷' }[w]}</em>` : ''}</span>`; }).join('');
+}
+const kitOf_ = (id, arms) => [join(GRIP.gunOf(id)), arms && LOADOUT[id] ? `${join(MISSILES[LOADOUT[id].kind].name)} ×${LOADOUT[id].n}` : ''].filter(Boolean).join(', ');
+/* box に札を入れる。中身が変わった時だけ書き直し、棒は前の長さから伸び縮みさせる */
+function card(box, a, b, o = {}) {
+  const arms = o.arms !== false, key = [a, b, arms, prefs.unit, o.say].join(); if (box.key === key) return; const fresh = !box.key; box.key = key; box.classList.add('sum'); if (fresh) { box.innerHTML = '<button type="button"><span class="tx"><b></b><span></span><small></small><i>상세 비교</i></span><span class="lg"></span><span class="bars"></span></button>'; box.firstElementChild.onclick = () => { shot(1500, .04, .3); open(box.ids[0], box.ids[1]); }; } box.ids = [a, b];
+  const [tx, lg, br] = box.firstElementChild.children, was = [...br.querySelectorAll('u')].map(u => u.getAttribute('style')); tx.children[0].textContent = ROLE[a] || ''; tx.children[1].textContent = o.say ?? (b ? advice(polar(a), polar(b)) : ''); tx.children[1].hidden = !tx.children[1].textContent; tx.children[2].textContent = kitOf_(a, arms); tx.children[3].textContent = b ? '상세 비교' : '상세 성능';
+  lg.innerHTML = `<span><i></i>${wa(AIRCRAFT[a].name)}</span>${b ? `<span class="foe"><i></i>${wa(AIRCRAFT[b].name)}</span>` : ''}`; br.innerHTML = bars(a, b, arms); if (was.length && !calm.matches) { const U = [...br.querySelectorAll('u')], to = U.map(u => u.getAttribute('style')); U.forEach((u, i) => u.setAttribute('style', was[i])); void br.offsetWidth; requestAnimationFrame(() => U.forEach((u, i) => u.setAttribute('style', to[i]))); }
+}
+/* ---------- くわしい比べ ---------- */
+let back_ = null;
+function open(a, b) { back_ = document.activeElement; $('spHead').innerHTML = `${wa(AIRCRAFT[a].name)}${b ? ` <span>대</span> <em>${wa(AIRCRAFT[b].name)}</em>` : ''}`; $('spHint').textContent = b ? '굵은 선이 위에 있는 쪽이 그 속도에서 더 잘 돕니다. 초록은 내가, 빨강은 적이 앞서는 속도입니다.' : '굵은 선은 속도를 지키며 돌 수 있는 만큼, 가는 선은 잠깐 세게 꺾을 수 있는 만큼입니다.'; $('specs').hidden = false; $('spBody').scrollTop = 0; fill($('spSpec'), a, b, false); if (!touch) $('spClose').focus({ preventScroll: true }); }
+function close() { if ($('specs').hidden) return; $('specs').hidden = true; if (!touch) back_?.focus?.({ preventScroll: true }); back_ = null; }
+$('spClose').onclick = close; $('specs').onclick = e => { if (e.target.id === 'specs') close(); }; addEventListener('keydown', e => { if (!$('specs').hidden) { if (e.code === 'Escape') close(); if (e.code !== 'Tab' && e.code !== 'Enter' && e.code !== 'Space') { e.preventDefault(); e.stopImmediatePropagation(); } } }, true); addEventListener('resize', () => { if (!$('specs').hidden) { const B = $('spSpec'); chart(B.canvas, B.A, B.B, B.cur); } });
+return { fill, polar, advice, chart, card, bars, open, close, ROLE };
 })();

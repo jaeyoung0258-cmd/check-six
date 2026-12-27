@@ -5,7 +5,7 @@
    ================================================================== */
 const PIP = (() => {
 const LIFE = 2.3, P = { o: null, t: 0, k: 0 }; let A = null, B = null, cam2 = null, quad = null, copyM, lastM, clear_, was = '';
-const able = () => level >= 2 && !few && !touch && W > H * 1.2 && W >= 900 && !calm.matches && prefs.hud;
+const able = () => level >= 2 && !phone && !touch && W > H * 1.2 && W >= 900 && !calm.matches && prefs.hud;
 const rect = () => { const w = Math.round(clamp(W * .20, 230, 360)); return { w, h: Math.round(w * .58), x: W - w - 14, y: 64 }; };
 /* 使う前に用意しておく。初めての時に止まらないように、1度だけ空で描く */
 function ready() {
@@ -15,7 +15,7 @@ function ready() {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const m = fs => new THREE.ShaderMaterial({ vertexShader: QUAD_VS, fragmentShader: fs, uniforms: { uT: { value: null }, uExp: { value: 1 } }, depthTest: false, depthWrite: false, toneMapped: false }); copyM = m('uniform sampler2D uT; varying vec2 vU; void main(){ gl_FragColor=vec4(min(max(texture2D(uT,vU).rgb,0.),vec3(400.)),1.); }');
     lastM = m(`uniform sampler2D uT; uniform float uExp; varying vec2 vU; vec3 curve(vec3 x){ const float a=1.02,m=.235,l=.38,c=1.22; const float l0=((1.-m)*l)/a,S0=m+l0,S1=m+a*l0,C2=a/(1.-S1); vec3 w0=1.-smoothstep(vec3(0.),vec3(m),x),w2=step(vec3(m+l0),x),w1=1.-w0-w2; return pow(max(x,0.)/m,vec3(c))*m*w0+(m+a*(x-m))*w1+(1.-(1.-S1)*exp(-C2*(x-S0)))*w2; }
       void main(){ vec3 c=curve(texture2D(uT,vU).rgb*uExp); vec2 v=(vU-.5)*2.; c*=1.-dot(v,v)*.10; c=clamp(c,0.,1.); c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); gl_FragColor=vec4(c,1.); }`);
-    quad = new THREE.Mesh(g, copyM); quad.frustumCulled = false; const s = new THREE.Scene(); s.add(quad); s.matrixWorldAutoUpdate = false; quad.box = s; cam2 = new THREE.PerspectiveCamera(40, 1, 1.2, 130000); cam2.layers.enable(2); clear_ = new THREE.DataTexture(new Float32Array([0, 0, 1, 6e4]), 1, 1, THREE.RGBAFormat, THREE.FloatType); clear_.needsUpdate = true;
+    quad = new THREE.Mesh(g, copyM); quad.frustumCulled = false; const s = new THREE.Scene(); s.add(quad); s.matrixWorldAutoUpdate = false; quad.box = s; cam2 = new THREE.PerspectiveCamera(40, 1, 1.2, 130000); cam2.layers.enable(CRAFT); clear_ = new THREE.DataTexture(new Float32Array([0, 0, 1, 6e4]), 1, 1, THREE.RGBAFormat, THREE.FloatType); clear_.needsUpdate = true;
   } return true;
 }
 const flat2 = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), pass = (m, to) => { quad.material = m; renderer.setRenderTarget(to); renderer.render(quad.box, flat2); };

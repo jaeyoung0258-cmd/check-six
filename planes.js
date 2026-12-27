@@ -19,17 +19,15 @@ function skinMat(id, map, orm, h, cut = '') {
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nroughnessFactor=mix(.10+roughnessFactor*.58,roughnessFactor,metalnessFactor);')
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
         { float nv=saturate(dot(geometryNormal,geometryViewDir)),fr=.04+.96*pow(1.-nv,5.),gl=(1.-metalnessFactor)*.75,oc=mix(1.,ambientOcclusion,.8); vec3 E=(uSkyE*1.15+uSunE*.07)*(.55+.55*uNight);
-          reflectedLight.indirectDiffuse+=BRDF_Lambert(diffuseColor.rgb)*E*(.30+.70*nv)*oc; reflectedLight.indirectSpecular+=getIBLRadiance(geometryViewDir,geometryNormal,.24)*fr*gl*oc;
+          reflectedLight.indirectDiffuse+=BRDF_Lambert(diffuseColor.rgb)*E*(.30+.70*nv)*oc; reflectedLight.indirectSpecular+=min(getIBLRadiance(geometryViewDir,geometryNormal,.24),vec3(4.))*fr*gl*oc;
           for(int i=0;i<2;i++) if(uLamp[i].w>0.){ vec3 l=(viewMatrix*vec4(uLamp[i].xyz-vWp,0.)).xyz; float q=dot(l,l); l/=sqrt(q); float nl=saturate(dot(geometryNormal,l)),nh_=saturate(dot(geometryNormal,normalize(l+geometryViewDir))); vec3 I=uLampC[i]*nl/(q+uLamp[i].w); reflectedLight.directDiffuse+=BRDF_Lambert(diffuseColor.rgb)*I; reflectedLight.directSpecular+=I*mix(vec3(.05),diffuseColor.rgb,metalnessFactor)*pow(nh_,mix(120.,10.,roughnessFactor))*mix(6.,.5,roughnessFactor); } }`)
         .replace('#include <emissivemap_fragment>', `{ float h=max(cans(uJ0),cans(uJ1)); totalEmissiveRadiance+=vec3(1.,.33,.07)*h*(.02+.5*uHeat+13.*uHeat*uHeat*uHeat); }`); } });
 }
 /* 風防:正面からは透け、斜めからは空を映す */
-/* 透ける物(風防、プロペラの円盤)は、雲を重ねた後に描く(post.js)。先に描くと、後ろに雲が来た時に消えてしまう。奥行きは自分で比べる */
-const lateU = { uLateZ: { value: null }, uLateK: { value: new THREE.Vector4(1, 1, 0, 1) } }, LATE = 'uniform highp sampler2D uLateZ; uniform vec4 uLateK; float late(){ if(uLateK.z<=0.) return 1.; float n=uLateK.z,f=uLateK.w,a=n*f/((f-n)*(1.-texture2D(uLateZ,gl_FragCoord.xy*uLateK.xy).r)+n),b=n*f/((f-n)*(1.-gl_FragCoord.z)+n),k=clamp((a-b)/(.012+b*.0006),0.,1.); if(k<=0.) discard; return k; }';      // uLateK: 画面の逆数, 手前と奥の限り(0 なら比べない)。胴に触れる縁は、少しずつ薄くする
 function glassMat(id) {
   const gold = /^(f16c|f35a)/.test(id) && !id.endsWith('dial'), m = new THREE.MeshStandardMaterial({ color: gold ? 0xd9b160 : 0xa9c0c8, roughness: .035, metalness: 0, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.25 });
-  m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; const u = m.userData.clear = { value: 1 }; m.userData.late = true;
-  return airy(m, { key: 'glass', uniforms: { uClear: u, ...lateU }, head: 'uniform float uClear;' + LATE, edit: s => { s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n float seen=late();').replace('#include <opaque_fragment>', `{ float c=abs(dot(normal,normalize(vViewPosition))),rim=uClear*seen*clamp(c/max(fwidth(c)*1.4,1e-4),0.,1.),f=.11+.89*pow(1.-c,4.5),a=mix(.24,.86,pow(1.-c,2.2)); vec3 spec=(reflectedLight.directSpecular+reflectedLight.indirectSpecular)*(f/.04)*.72,body=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*a*.55; gl_FragColor=vec4((min(spec,vec3(60.))+body)*rim,a*rim); }`); } });
+  m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; const u = m.userData.clear = { value: 1 }; 
+  return airy(m, { key: 'glass', uniforms: { uClear: u }, head: 'uniform float uClear;', edit: s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ float c=abs(dot(normal,normalize(vViewPosition))),rim=uClear*clamp(c/max(fwidth(c)*1.4,1e-4),0.,1.),f=.11+.89*pow(1.-c,4.5),a=mix(.24,.86,pow(1.-c,2.2)); vec3 spec=(reflectedLight.directSpecular+reflectedLight.indirectSpecular)*(f/.04)*.72,body=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*a*.55; gl_FragColor=vec4((min(spec,vec3(60.))+body)*rim,a*rim); }`); } });
 }
 
 function buildKit(id, rows, map, orm, h, few) {

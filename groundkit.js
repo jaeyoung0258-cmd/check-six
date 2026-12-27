@@ -105,7 +105,7 @@ function blot() { if (!blotM) { const c = document.createElement('canvas'); c.wi
 /* 標的1つ分の表示物。makeAircraft が返す物と同じ顔ぶれにそろえる */
 function craftOf(type) {
   const root = new THREE.Group(), body = new THREE.Group(), main = new THREE.Mesh(geoOf(type), paints()[0]), guns = []; body.add(main); root.add(body); for (const [f, at] of TURRET[type] || []) { const k = f.key || (f.key = 't' + Math.random()), g = stock[k] || (stock[k] = f()), yaw = new THREE.Group(), tip = new THREE.Group(), m = new THREE.Mesh(g, paints()[0]); yaw.position.fromArray(at); tip.add(m); yaw.add(tip); body.add(yaw); guns.push({ yaw, tip, m }); }
-  const S = AIRCRAFT[type], shade = S.surf === 'land' && type !== 'span' ? blot() : null; if (shade) root.add(shade); return { root, body, main, guns, shade, surf: 1, id: type, parts: {}, pane: null, kit: { geo: {}, surf: 1 }, look: LOOK[type], surfaces() {} };
+  const S = AIRCRAFT[type], shade = S.surf === 'land' && type !== 'span' ? blot() : null; if (shade) root.add(shade); root.userData.land = 1; return { root, body, main, guns, shade, surf: 1, id: type, parts: {}, pane: null, kit: { geo: {}, surf: 1 }, look: LOOK[type], surfaces() {} };
 }
 for (const id of Object.keys(SURF_TYPES)) LOOK[id] = { tip: [0, 0, 0], jets: [], smoke: 0, hum: 'merlin', eye: null };
 return { craftOf, geoOf, paints, SHAPES, carve, C, blot };

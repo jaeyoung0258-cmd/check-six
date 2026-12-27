@@ -56,10 +56,11 @@ const LOW_SEA = {
   foam: `
 #ifdef LOW
         if(uLow>0.&&D<2950.){ float kf=uLow*exp(-D/2100.)*smoothstep(2950.,2200.,D),s=-sd-(n3.a-.5)*16.-(n4.a-.5)*7.,go=mix(.42,1.,vO),fo=0.; vec2 wd=vec2(.86,.51),wq=vec2(dot(p,wd),dot(p,vec2(-wd.y,wd.x)));
-          float la=textureGrad(uFine,p/23.+w3*.03+vec2(t*.010,-t*.006),gx/23.,gy/23.).r, lb=textureGrad(uFine,p.yx/61.+w2*.02,gx.yx/61.,gy.yx/61.).r;
+          vec2 bend=(n1.rg-.5)*7.+(n2.rg-.5)*3.;      // 同じ模様が等間隔に並んで見えないように、大きなうねりで位置をずらす
+          float la=textureGrad(uFine,p/23.+bend+w3*.03+vec2(t*.010,-t*.006),gx/23.,gy/23.).r, lb=textureGrad(uFine,p.yx/61.+bend.yx*.6+w2*.02,gx.yx/61.,gy.yx/61.).r;
           if(s<75.){                             // 岸に寄せる波。沖から17mおきに来て、崩れた後に泡を引く
             float q=fract(s/17.+t*.21+n2.a*3.4+n1.a*6.),env=smoothstep(66.,16.,s)*smoothstep(-6.,2.,s),c=go*env*(exp(-q*4.2)*1.02+.16)+smoothstep(15.,0.,s)*(.52+.26*sin(t*.9+n2.a*23.))*go; fo=smoothstep(1.02-c,1.22-c,la*.62+lb*.38); }
-          float gust=textureGrad(uNoise,wq/vec2(640.,310.)+vec2(-t*.008,0.),vec2(gx.x,gy.x)/500.,vec2(gx.y,gy.y)/500.).a, cap=textureGrad(uNoise,wq/vec2(37.,61.)+vec2(-t*.075,0.),gx/48.,gy/48.).a, row=textureGrad(uNoise,wq/vec2(980.,74.)+vec2(-t*.003,.37),gx/160.,gy/160.).a;
+          float gust=textureGrad(uNoise,wq/vec2(640.,310.)+vec2(-t*.008,0.),vec2(gx.x,gy.x)/500.,vec2(gx.y,gy.y)/500.).a, cap=textureGrad(uNoise,wq/vec2(37.,61.)+bend*.8+vec2(-t*.075,0.),gx/48.,gy/48.).a, row=textureGrad(uNoise,wq/vec2(980.,74.)+vec2(bend.y*.10-t*.003,.37+bend.x*.9),gx/160.,gy/160.).a+(gust-.5)*.55;
           float c2=smoothstep(.62,.84,cap+(gust-.5)*.60)*.80*vO+smoothstep(.55,.74,row)*(.24+.22*vO); fo=max(fo,smoothstep(1.-c2,1.26-c2,la*.7+lb*.3)*(.40+.45*vO));
           S=mix(S,vec3(.80,.84,.84)*.3183*(sunH+uSkyE),clamp(fo*kf*.86,0.,.92)); }
 #endif`

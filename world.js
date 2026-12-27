@@ -20,14 +20,14 @@ function makeNoise() {
     const q = y * N + x, cx = Math.floor(x / cell), cy = Math.floor(y / cell); let m = 9;
     for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const p = P[((cy + j + G) % G) * G + (cx + i + G) % G], ax = (cx + i + p[0]) * cell - x, ay = (cy + j + p[1]) * cell - y; m = Math.min(m, Math.hypot(ax, ay) / cell / p[2]); }
     let f = 0; F.forEach((g, i) => { f += g(x / N, y / N) * Math.pow(.55, i); });
-    d[q * 4] = 127.5 + hx[q] / mx * 127; d[q * 4 + 1] = 127.5 + hy[q] / mx * 127; d[q * 4 + 2] = clamp(1.05 - m * .95, 0, 1) * 255; d[q * 4 + 3] = clamp(f / 2.1, 0, 1) * 255;
+    d[q * 4] = clamp(127.5 + hx[q] / mx * 127, 0, 255); d[q * 4 + 1] = clamp(127.5 + hy[q] / mx * 127, 0, 255); d[q * 4 + 2] = clamp(1.05 - m * .95, 0, 1) * 255; d[q * 4 + 3] = clamp(f / 2.1, 0, 1) * 255;
   }
   const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
 
 /* ---------- 地面と海 ---------- */
 function makeWorld(tex, few, clouds) {
-  const group = new THREE.Group(), noise = makeNoise();
+  const group = new THREE.Group(), noise = makeNoise(); group.userData.land = 1;      // 景色の側に描く(post.js)
   for (const k of ['far', 'near', 'relief']) { const t = tex[k]; t.flipY = false; t.wrapS = t.wrapT = k === 'near' ? THREE.ClampToEdgeWrapping : THREE.MirroredRepeatWrapping; t.colorSpace = k === 'relief' ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.anisotropy = k === 'relief' ? 1 : few ? 4 : 8; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; }
 
   // 標高を JS 側でも読めるようにする
@@ -111,7 +111,7 @@ ${LOW_LAND.head} ${NIGHT_LAND}
         vec3 S=body*.3183*(sunH*1.02+uSkyE)*(1.-F)+skyAlt(R,60.)*F*mix(.74,1.,shade);
         vec3 h=normalize(uSun-V); float ch=max(dot(N,h),.02),tn=(1.-ch*ch)/(ch*ch),Fh=.02+.98*pow(1.-max(dot(h,-V),0.),5.); S+=uSunE*shade*Fh*exp(-tn/v2)/(3.1416*v2*pow(ch,4.)*4.*max(cv,.10))*(.45+1.1*n3.a*n2.a*2.); if(uNight>.5) S+=boatLights(p,D,w*.8);
         for(int i=0;i<2;i++) if(uLamp[i].w>0.){ vec3 l=uLamp[i].xyz-vW; float q=dot(l,l); l/=sqrt(q); vec3 g=normalize(l-V); float gh=max(dot(N,g),.02),gn=(1.-gh*gh)/(gh*gh); S+=uLampC[i]/(q+uLamp[i].w)*(body*.3183*l.y+(.02+.98*pow(clamp(1.-dot(g,-V),0.,1.),5.))*exp(-gn/v2)/(3.1416*v2*pow(gh,4.)*4.*max(cv,.10))); }
-        float cap=smoothstep(.80,.97,n3.a*.55+n4.a*.35+n1.a*.25)*exp(-D/5200.)*.55; S=mix(S,vec3(.75)*.3183*(sunH+uSkyE),cap*.5);
+        float cap=smoothstep(.77,.95,n3.a*.55+n4.a*.35+n1.a*.25)*smoothstep(.62,.92,n2.b)*exp(-D/5200.)*.60; S=mix(S,vec3(.75)*.3183*(sunH+uSkyE),cap*.5);
         float surf=smoothstep(-20.,-3.,sd+(n3.a-.5)*24.+(n4.a-.5)*16.*k3+sin(t*.7+n2.a*14.)*5.)*(1.-land); S=mix(S,vec3(.62,.70,.70)*.3183*(sunH+uSkyE),surf*(.42+.2*n4.b)*exp(-D/6500.)
 #ifdef LOW
           *(1.-.88*uLow*exp(-D/3400.))
@@ -151,9 +151,11 @@ function makeEnvironment(renderer) {
   });
   s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 24), m)); const g = new THREE.PMREMGenerator(renderer), t = g.fromScene(s, .008); g.dispose(); m.dispose(); envRT?.dispose(); envRT = t; return t.texture;
 }
+/* 縁を何点かで平均する時、面に掛かっていない画素の中心で値を引き延ばすと、法線が裏返って輪郭に白い粒が並ぶ。面の中の点で計算させる */
+const CENTROID = [['vertexShader', '#undef varying\n#define varying centroid out\n'], ['fragmentShader', '#undef varying\n#define varying centroid in\n']];
 /* 景色の中に置く材質に、空気の霞をかける */
 function airy(m, more) {
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, airU, more?.uniforms); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <project_vertex>', '#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, airU, more?.uniforms); for (const [k, q] of CENTROID) s[k] = q + s[k]; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <project_vertex>', '#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWp;\n${SKY_GLSL}\n${more?.head || ''}`).replace('#include <fog_fragment>', 'gl_FragColor.rgb=throughAir(gl_FragColor.rgb,vWp);'); more?.edit?.(s); };
   m.customProgramCacheKey = () => 'airy' + (more?.key || ''); return m;
 }
