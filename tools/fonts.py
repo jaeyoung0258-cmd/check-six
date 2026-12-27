@@ -51,9 +51,10 @@ JAPAN = ('klee-one/600SemiBold/KleeOne_600SemiBold', 'zen-kurenaido/400Regular/Z
 LATER = re.compile(r'pen_(\d+_|\d+[a-z]|date([3-9]|44)|day[2-9]|a[3-9]|f9)')
 # 数の読み(diary.js の read)はコードで組み立てるので、その字も足す
 COUNT = {'ko': '0123456789한두세네다섯여일곱덟아홉열스물무서른', 'en': '0123456789abcdefghijklmnopqrstuvwxyz', 'ja': '0123456789一二三四五六七八九十つ'}
+UNIT = {'ko': 'm초-', 'en': 'ms-', 'ja': 'm秒-'}      # 뒷면 の数に付く単位
 for lang in LANGS:
     text = re.sub(r'(?s)/\*.*?\*/', '', open(f'{SITE}/lang/{lang}.js', encoding='utf8').read()); rows = re.findall(r'(?m)^((\w+?)_\w*): (.*)$', text); of = lambda *H: {c for n, k, v in rows if k in H for c in v if not c.isspace()}
-    for (out, family, head, more), file in zip((('hand', 'Pencil', 'pen', COUNT[lang] + '|'), ('pen', 'Pen', 'ink', COUNT[lang] + '|'), ('crew', 'Crew', 'slip', ''), ('note', 'Note', 'red', COUNT[lang]), ('say', 'Voice', 'say', '“”「」'), ('form', 'Form', 'leaf', '0123456789한국어English'), ('mine', 'Mine', 'mine', '')), JAPAN if lang == 'ja' else HAND):
+    for (out, family, head, more), file in zip((('hand', 'Pencil', 'pen', COUNT[lang] + '|' + UNIT[lang]), ('pen', 'Pen', 'ink', COUNT[lang] + '|' + UNIT[lang]), ('crew', 'Crew', 'slip', ''), ('note', 'Note', 'red', COUNT[lang]), ('say', 'Voice', 'say', '“”「」'), ('form', 'Form', 'leaf', '0123456789한국어English'), ('mine', 'Mine', 'mine', '')), JAPAN if lang == 'ja' else HAND):
         if out == 'hand': now = {c for n, k, v in rows if k == 'pen' and not LATER.match(n) for c in v if not c.isspace()} | set(more) | {' '}; make(TTFont(G + file + '.ttf'), sorted(now), f'hand-{lang}', family); make(TTFont(G + file + '.ttf'), sorted((of('pen') - now) | {' '}), f'hand2-{lang}', family + '2')
         elif of(head): make(TTFont(G + file + '.ttf'), sorted(of(head) | set(more) | {' '}), f'{out}-{lang}', family)
 used = ASCII + EXTRA + '、。「」（）　・〜！？' + ''.join(sorted(words('ja')))

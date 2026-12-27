@@ -38,12 +38,14 @@ const unseen = (w, p) => { const E = w.chap.eye, d = sub(p, E ? E.p : w.me.pos);
 /* 自分から見た位置 */
 const rel = (me, o) => { const [f, r] = axes(me), P = sub(o.pos, me.pos); return [dot(P, f), P[1], dot(P, r)]; };
 
+/* 写しに残らない関数を付け直す。始める時と、保存した戦いを開く時(store.js) */
+function revive(w) { const m = w.chap.mate; m.guard = () => m.hp > 45 ? .5 : 0; for (const o of w.them) o.guard = tough(w, o); }
 function make({ seed, site = SITE } = {}) {
   const w = newFight({ me: 'p51', foe: 'yak9p', us: 3, them: 4, skill: 'rookie', start: 'front', alt: site.alt, arms: false, seed: seed || (Math.random() * 1e9) | 0, at: site.at }), me = w.me, m = w.us[1], L = w.us[2], [A, B, C, D] = w.them, f = [Math.sin(site.head), 0, -Math.cos(site.head)];
   Object.assign(w, { hot: true, limit: 9e9, play: API, chap: { no: 1, beat: 'fly', t: 0, T: 0, k: 0, mate: m, lead: L, bait: [A, B], keep: B, wake: [], eye: null, steer: 0, touch: -9, tip: 0, wet: 0, lines: {}, rolls: [], way: w.rnd() < .5 ? -1 : 1, S: { owe: 0, owed: 0, kills: 0, holes: 0, dodge: 0, erase: 0, shots: 0, alone: false, rain: '', acts: [] } } });
   set_(me, [site.at[0], site.alt, site.at[1]], f, V0); me.hardy = 2.4; me.job = 'me'; for (const o of w.us) { o.p = { ...o.p }; o.soft = 1; }
-  bring(w, m, [22, 2.5, 25], V0); m.job = 'wing'; bring(w, L, [46, 5, -21], V0); L.job = 'lead'; L.guard = () => 0; L.paint = 'stock'; L.skill = 'vet'; m.guard = () => m.hp > 45 ? .5 : 0; m.skill = 'vet';
-  for (const o of w.them) { o.p = { ...o.p, best: null }; o.soft = 1.25; o.guard = tough(w, o); } A.soft = B.soft = 2.4; for (const o of w.them) park(o); w.foe = A; w.fx.length = 0; return w;
+  bring(w, m, [22, 2.5, 25], V0); m.job = 'wing'; bring(w, L, [46, 5, -21], V0); L.job = 'lead'; L.guard = 0; L.paint = 'stock'; L.skill = 'vet'; m.skill = 'vet';
+  for (const o of w.them) { o.p = { ...o.p, best: null }; o.soft = 1.25; } revive(w); A.soft = B.soft = 2.4; for (const o of w.them) park(o); w.foe = A; w.fx.length = 0; return w;
 }
 const go = (w, beat) => { const C = w.chap; C.beat = beat; C.t = 0; C.k = 0; tell(w, 'beat', { beat }); };
 const once = (w, id) => w.chap.lines[id] ? false : (w.chap.lines[id] = 1);
@@ -74,7 +76,7 @@ const BEAT = {
     if (hit && !C.woke) { C.woke = C.t; for (const o of L) if (o !== hit) { flee(o); C.keep = o; } if (live(hit)) hit.job = 'limp'; }
     if (hit && !live(hit)) { if (!C.fell) { C.fell = C.t; leaveMate(m); for (const o of L) if (o !== hit) flee(o); } if (C.t - C.fell > 2.3) go(w, 'six'); return; }
     /* 長く掛かった時は、덕수 が片付ける */
-    if (C.t > (C.woke ? C.woke + 6 : 15) && !m.on) { m.on = hit || near; if (m.on) { m.job = 'hunt'; m.punch = () => 5; if (unseen(w, m.pos) || far(m, m.on) > 700) { const o = m.on, [f] = axes(o); set_(m, add(o.pos, add(mul(f, -430), [0, 60, 0])), f, o.V + 30); tell(w, 'bring', { o: m }); } } }
+    if (C.t > (C.woke ? C.woke + 6 : 15) && !m.on) { m.on = hit || near; if (m.on) { m.job = 'hunt'; m.punch = 5; if (unseen(w, m.pos) || far(m, m.on) > 700) { const o = m.on, [f] = axes(o); set_(m, add(o.pos, add(mul(f, -430), [0, 60, 0])), f, o.V + 30); tell(w, 'bring', { o: m }); } } }
     if (C.t > 23 && m.on && live(m.on)) down(w, m.on, m);
   },
   /* k: 0 忍び寄る  1 輪が閉じるのを待つ(時はほとんど止まっている)  2 振り切った  3 撃たれている  4 덕수 が撃つ */
@@ -258,5 +260,5 @@ function count(w) {
 const busy = w => { const C = w.chap, me = w.me; return !!(C.hush || C.over || C.rolls.length || w.them.some(o => live(o) && !off(o) && (far(o, me) < 1200 || far(o, me) < 1800 && aimAt(me, o, 0).off < .9)) || me.firing || me.hitBy && w.t - me.hitBy.t < .3); };
 /* ほかの長(tale.js から)でも使う道具 */
 const kit = { set: set_, bring, park, axes, far, at: at_, steerTo, pierce, pierceMate, down, flee, JOB, RAIL, unseen, once };
-const API = { no: 1, tell, SITE, make, step, mind, ride, count, busy, dodge, miss, unseen, off, live, yaks, rel, kit }; return API;
+const API = { no: 1, tell, SITE, make, revive, step, mind, ride, count, busy, dodge, miss, unseen, off, live, yaks, rel, kit }; return API;
 })();

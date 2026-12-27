@@ -77,6 +77,8 @@ function fell(o) {
   // 弾薬と燃料がしばらくはじける
   if (o.type === 'span') return; S.blaze.push({ o, t: 0, k: { truck: .75, tanker: 1.5, zpu: .8, t34: .9, flak: .6, heavy: .75, semi: .7 }[o.type] || 1.35, life: sea ? 24 : 1e9, next: rand(.5, 1.2), n: sea ? 3 : 2, seed: rand(0, 99) });
 }
+/* 壊れた物を元に戻す。見直し(verso.js)で、前の時刻へ戻った時 */
+function mend(o) { const c = craft[o.slot], a = SURFKIT.paints()[0]; o.pop = null; o.fallT = 0; S.blaze = S.blaze.filter(q => q.o !== o); if (c) c.root.traverse(m => { if (m.isMesh && m !== c.shade) m.material = a; }); }
 /* 燃えている所。炎は根元の数個、煙は風下へ流れながら広がる。粒は生まれた時刻で決まるので、いつ見ても続いている */
 const WIND = [3.6, 0, 1.5];
 function burnAt_(q, dt, few_) {
@@ -166,5 +168,5 @@ function preview(D, id, dt, r) {
 const lerp3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 /* 上の左の列に出す小さな形 */
 function icon(x, y, o, c, k) { const L = o.p.surf === 'sea' ? [[-8, -1], [8, -3], [5, 3], [-6, 3]] : o.type === 'span' ? [[-8, 2], [-5, -4], [5, -4], [8, 2]] : [[-7, 3], [-7, -2], [1, -2], [3, -5], [6, -2], [7, 3]]; g.beginPath(); L.forEach(([a, b], i) => i ? g.lineTo(x + a * k, y + b * k) : g.moveTo(x + a * k, y + b * k)); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 2.4; g.strokeStyle = DIM; g.stroke(); if (o.alive) { g.fillStyle = c; g.fill(); } else { g.lineWidth = 1; g.strokeStyle = 'rgba(242,255,244,.45)'; g.stroke(); } }
-return { S, on, aiming, advise, preview, unview, icon, begin, clear, show, fell, step, draw, event, hud, button, bridge, surge, dirt };
+return { S, mend, on, aiming, advise, preview, unview, icon, begin, clear, show, fell, step, draw, event, hud, button, bridge, surge, dirt };
 })();

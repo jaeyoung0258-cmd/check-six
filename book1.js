@@ -25,7 +25,7 @@ L_.add(2, {
   make(lay) {
     const h = lay.head * PI / 180, f = [Math.sin(h), 0, -Math.cos(h)], w = newFight({ me: 'p51', foe: 'yak9p', us: 3, them: 1, skill: 'rookie', start: 'front', alt: lay.alt, arms: false, seed: Math.random() * 1e9 | 0, at: lay.at }), [me, m, L] = w.us, A = me;
     const w_ = L_.base(w, { mate: m, lead: L, passed: 0, chain: 0, best: 0, jam: 0, last: null, exit: '', S: { trucks: 0, chain: 0, rockets: 6, time: 0, last: '' } }), C = w.chap; w.them[0].alive = false; Object.assign(w.them[0], { sunk: true, popped: 1, crashed: true, down: .01, hp: 0, pos: [0, -9000, 0], job: 'park' });
-    set(me, [lay.at[0], lay.alt, lay.at[1]], f, 118); const r = cross(f, UP); set(m, add(me.pos, add(mul(f, -26), mul(r, 34))), f, 118); m.job = 'wing'; m.skill = 'vet'; m.guard = null; set(L, add(me.pos, add(mul(f, 120), add(mul(r, -46), [0, 26, 0]))), f, 126); L.job = 'peel'; L.paint = 'stock'; for (const o of w.us) { o.soft = 1; if (o !== me) o.guard = () => 0; }
+    set(me, [lay.at[0], lay.alt, lay.at[1]], f, 118); const r = cross(f, UP); set(m, add(me.pos, add(mul(f, -26), mul(r, 34))), f, 118); m.job = 'wing'; m.skill = 'vet'; m.guard = null; set(L, add(me.pos, add(mul(f, 120), add(mul(r, -46), [0, 26, 0]))), f, 126); L.job = 'peel'; L.paint = 'stock'; for (const o of w.us) { o.soft = 1; if (o !== me) o.guard = 0; }
     rig(me); let s = 660; ROW.forEach(([type, gap], i) => { s -= gap; const o = plant(w, { type, road: 'gate', s, V: 7.5, aim: L_.ease(2.1, 1.35, .85), tough: type === 'tanker' ? 1 : L_.ease(1.35, 1.7, 2.1) }); o.row = i; o.room = 14.5 + 8 * Math.random(); }); { const o = plant(w, { type: 'truck', road: 'gate', s: 40, V: 0 }); o.row = 9; C.last = o; o.sunk = true; o.pos = [o.pos[0], -500, o.pos[2]]; }
     w.prey = [w.wards, w.us]; w.foe = w.wards[1]; for (const o of w.wards) o.job = 'road'; void A; return w_;
   },
@@ -53,10 +53,10 @@ L_.add(2, {
   /* 入り口。道に沿った向きを、代わる代わる。山に触れずに降りられる向きだけを使う */
   gate(w, C, me, o, n) {
     const f0 = o.route.road.at(o.route.s).f, r = C.beat === 'hide' ? 880 : 1250, H = C.beat === 'hide' ? 250 : 300, ok = f => { for (let k = 0; k < 12; k++) { const p = mad(o.pos, f, -r * (1 - k / 12)); if (groundAt(p[0], p[2]) + 55 > o.pos[1] + lerp(H, 40, k / 12)) return false; } return true; }; let f = null; for (const a of (n % 2 ? [.14, -.2, .5, -.6, 1, -1.1, 1.6] : [PI - .16, PI + .22, PI - .6, PI + .7, 2.1, -2.1, 1.4])) { const g = spin(horiz(f0), UP, a + rnd(-.06, .06)); if (ok(g)) { f = g; break; } } f = f || horiz(f0);
-    const P = add(mad(o.pos, f, -r), [0, H, 0]), g = norm(add(f, [0, -(H - 60) / r * .62, 0])), s = cross(f, UP), m = C.mate; P[1] = Math.max(P[1], groundAt(P[0], P[2]) + 120); set(me, P, g, 122); me.pos = P; w.foe = o; tell(w, 'bring', { o: me }); const z = w.wards.find(o => o.type === 'zpu'), dive = C.beat === 'road' && n === 2 && z?.alive && !off(z); if (dive) { const q = add(P, add(mul(f, 340), add(mul(s, 60), [0, -30, 0]))); set(m, q, norm(sub(z.pos, q)), 128); m.job = 'hit'; m.away = 0; m.on = m.tgt = w.foe = z; m.punch = () => 0; C.hunt = 1; for (const A of z.aa) { A.tgt = m; A.wait = .2; } tell(w, 'danger', { o: z }); } else if (m.job !== 'hit') { m.job = 'wing'; set(m, add(P, add(mul(f, -34), mul(s, 42))), g, 122); } tell(w, 'bring', { o: m }); tell(w, 'seat');
+    const P = add(mad(o.pos, f, -r), [0, H, 0]), g = norm(add(f, [0, -(H - 60) / r * .62, 0])), s = cross(f, UP), m = C.mate; P[1] = Math.max(P[1], groundAt(P[0], P[2]) + 120); set(me, P, g, 122); me.pos = P; w.foe = o; tell(w, 'bring', { o: me }); const z = w.wards.find(o => o.type === 'zpu'), dive = C.beat === 'road' && n === 2 && z?.alive && !off(z); if (dive) { const q = add(P, add(mul(f, 340), add(mul(s, 60), [0, -30, 0]))); set(m, q, norm(sub(z.pos, q)), 128); m.job = 'hit'; m.away = 0; m.on = m.tgt = w.foe = z; m.punch = 0; C.hunt = 1; for (const A of z.aa) { A.tgt = m; A.wait = .2; } tell(w, 'danger', { o: z }); } else if (m.job !== 'hit') { m.job = 'wing'; set(m, add(P, add(mul(f, -34), mul(s, 42))), g, 122); } tell(w, 'bring', { o: m }); tell(w, 'seat');
   },
   /* 列の最後。遅れて来た1台が、ふるさとの村へ曲がっていく */
-tail(w, C) { go(w, 'hide'); const o = C.last, R = o.route, L = laneBy(IN_), q = L.at(106); o.sunk = false; R.road = L; R.s = 106; R.V = 13; o.V = 13; o.pos = [q.p[0], groundAt(q.p[0], q.p[2]), q.p[2]]; o.f = o.nose = q.f; C.k = 1; w.foe = o; tell(w, 'bring', { o }); tell(w, 'turnoff'); },
+tail(w, C) { go(w, 'hide'); const o = C.last, R = o.route, L = laneBy(IN_), q = L.at(106); o.sunk = false; R.road = L; R.lane = 'in'; R.s = 106; R.V = 13; o.V = 13; o.pos = [q.p[0], groundAt(q.p[0], q.p[2]), q.p[2]]; o.f = o.nose = q.f; C.k = 1; w.foe = o; tell(w, 'bring', { o }); tell(w, 'turnoff'); },
   /* 燃え移り。油槽車が燃えたら 27m、ふつうの車なら 18.5m までの車へ、少しずつ遅れて移る。詰まった列なら、端まで続くことがある */
   fire(w, C, dt) {
     for (const o of w.wards) if (!o.alive && !o.gone_ && !o.spread) { o.spread = 1; const by = o.lit || o; by.count = (by.count || 0) + 1; C.S.trucks++; C.best = Math.max(C.best, by.count); C.S.chain = C.best; if (o.hitBy?.by === w.me || o.lit) tell(w, 'burned', { o, n: by.count, tank: o.type === 'tanker' }); const R = o.type === 'tanker' ? 27 : 18.5; for (const q of trucks(w)) if (q !== o && len(sub(q.pos, o.pos)) < R) { q.catch = .35 + .03 * len(sub(q.pos, o.pos)); q.lit = by; } }
@@ -65,15 +65,15 @@ tail(w, C) { go(w, 'hide'); const o = C.last, R = o.route, L = laneBy(IN_), q = 
   /* 덕수。列の砲へ1度降りていく。その砲に狙われるので、先に砲を黙らせれば받을 술。自分が撃たれ続けたら、덕수が砲を撃つ(낼 술) */
   mate(w, C, me, m, row, dt) {
     const z = w.wards.find(o => o.type === 'zpu'), up = z && z.alive && !off(z), n = Object.values(me.took).reduce((a, b) => a + b, 0); C.S.holes = Math.max(C.S.holes, n); if (m.away !== undefined) m.away += dt;
-    if (C.hunt) { if (up) for (const A of z.aa) { A.tgt = m; A.look = .3; } const mine = !up && z && (z.hitBy?.by === me || z.lit); if (!up || m.away > 9.5) { C.hunt = 0; m.job = 'wing'; m.tgt = m.guide = null; m.punch = null; if (mine) { C.S.owed++; tell(w, 'saved', { o: z, n: C.S.owed }); } else if (up) { C.S.alone = true; CHAP.kit.pierceMate(w, z, m); tell(w, 'alone', { o: z }); } } return; }
-    if (up && me.hp < 66 && m.job === 'wing' && once(w, 'help')) { m.job = 'hit'; m.away = 0; m.on = m.tgt = z; m.punch = () => 9; C.help = 1; }
-    if (C.help && (!up || m.away > 14)) { C.help = 0; m.job = 'wing'; m.tgt = m.guide = null; m.punch = null; if (!up && z.hitBy?.by === m) { C.S.owe++; tell(w, 'bymate', { o: z }); } }
+    if (C.hunt) { if (up) for (const A of z.aa) { A.tgt = m; A.look = .3; } const mine = !up && z && (z.hitBy?.by === me || z.lit); if (!up || m.away > 9.5) { C.hunt = 0; m.job = 'wing'; m.tgt = m.guide = null; m.punch = 1; if (mine) { C.S.owed++; tell(w, 'saved', { o: z, n: C.S.owed }); } else if (up) { C.S.alone = true; CHAP.kit.pierceMate(w, z, m); tell(w, 'alone', { o: z }); } } return; }
+    if (up && me.hp < 66 && m.job === 'wing' && once(w, 'help')) { m.job = 'hit'; m.away = 0; m.on = m.tgt = z; m.punch = 9; C.help = 1; }
+    if (C.help && (!up || m.away > 14)) { C.help = 0; m.job = 'wing'; m.tgt = m.guide = null; m.punch = 1; if (!up && z.hitBy?.by === m) { C.S.owe++; tell(w, 'bymate', { o: z }); } }
   },
   /* 最後の1台。村の木の下に入り、しばらくして北か南へ出る */
   hide(w, C, me, dt) {
     const o = C.last, R = o.route, lost = !o.alive || off(o); if (lost) { if (C.k < 9) { if (!C.S.last) C.S.last = C.k < 3 ? 'early' : 'got'; C.k = 9; C.at = C.t; } if (C.t - C.at > 1.5) { tell(w, 'radio', { id: 'form', wait: .05 }); go(w, 'home'); C.run.st = 'home'; C.run.t = 0; const q = w.wards.filter(o => !o.sunk && !o.gone_).sort((a, b) => far(a, me) - far(b, me))[0]; C.run.P = q ? q.pos : me.pos; { const f = horiz(me.f), m = C.mate; C.run.side = 1; m.job = 'wing'; set(m, add(me.pos, add(mul(f, -11), add(mul(cross(f, UP), -19), [0, 1.5, 0]))), me.f, me.V); tell(w, 'bring', { o: m }); } } return; }
     if (C.k === 1) { R.V = 12; if (R.s > R.road.all - 8) { C.k = 2; C.at = C.t; C.stay = rnd(6.5, 9.5); R.V = 0; o.V = 0; tell(w, 'hidden'); } }
-    if (C.k === 2 && C.t - C.at > C.stay) { C.k = 3; C.at = C.t; const a = horiz(sub(me.pos, o.pos)), n = a[2] < 0; C.exit = Math.random() < .72 ? n ? 's' : 'n' : n ? 'n' : 's'; R.road = laneBy(OUT[C.exit]); R.s = 0; R.V = 14; tell(w, 'comes', { exit: C.exit }); C.run.st = 'in'; C.run.t = 0; C.run.lost = -.6; }      // たいてい、自分のいない側から出る
+    if (C.k === 2 && C.t - C.at > C.stay) { C.k = 3; C.at = C.t; const a = horiz(sub(me.pos, o.pos)), n = a[2] < 0; C.exit = Math.random() < .72 ? n ? 's' : 'n' : n ? 'n' : 's'; R.lane = C.exit; R.road = laneBy(OUT[C.exit]); R.s = 0; R.V = 14; tell(w, 'comes', { exit: C.exit }); C.run.st = 'in'; C.run.t = 0; C.run.lost = -.6; }      // たいてい、自分のいない側から出る
     if (C.k === 3) { R.V = R.s < 60 ? 9 : 13; if (R.s > R.road.all - 30 || C.t - C.at > 50 || C.run.n > 11) { o.sunk = true; C.S.last = 'away'; tell(w, 'jot', { id: 'pen_2g' }); C.k = 9; C.at = C.t; } }
   },
   JOB: {
@@ -87,17 +87,21 @@ tail(w, C) { go(w, 'hide'); const o = C.last, R = o.route, L = laneBy(IN_), q = 
     const S = SCENE; switch (e.what) {
       case 'jot': jot(e.id, 0, ...e.v || []); return true;
       case 'rocket': document.documentElement.classList.add('rkt', 'rnew'); if (!touch) S.help('rocket'); LEAF.later(7000, () => { document.documentElement.classList.remove('rnew'); if (S.S.aid === 'rocket') S.help(''); }, true); return true;
-      case 'burned': S.boom(); S.buzz([20, 30, 40]); S.S.slow = Math.max(S.S.slow, e.n > 2 ? .6 : .28); if (e.n > 1) { clearTimeout(this.ct); this.ct = 0; C.tell_ = e.n; if (!C.wait_) { C.wait_ = 1; LEAF.later(1500, () => { C.wait_ = 0; if (S.S.on) S.jot('pen_2b', C.tell_); }, true); } } else if (once(w, 'first')) jot('pen_2h', 900); return true;
+      case 'burned': STORE.mark('burn', e.n); S.boom(); S.buzz([20, 30, 40]); S.S.slow = Math.max(S.S.slow, e.n > 2 ? .6 : .28); if (e.n > 1) { clearTimeout(this.ct); this.ct = 0; C.tell_ = e.n; if (!C.wait_) { C.wait_ = 1; LEAF.later(1500, () => { C.wait_ = 0; if (S.S.on) S.jot('pen_2b', C.tell_); }, true); } } else if (once(w, 'first')) jot('pen_2h', 900); return true;
       case 'turnoff': jot('pen_2i', 200); jot('pen_2d', 2600); return true; case 'hidden': return true; case 'comes': jot(e.exit === 'n' ? 'pen_2f' : 'pen_2j', 500); return true;
-      case 'seat': document.documentElement.classList.toggle('brk', C.beat === 'home'); S.reseat(); return true; case 'look': document.documentElement.classList.add('brk'); S.S.quiet = 0; S.help(''); GRIP.drop(); post.cut(); return true;
+      case 'seat': document.documentElement.classList.toggle('gaze', C.beat === 'home'); S.reseat(); return true; case 'look': document.documentElement.classList.add('gaze'); S.S.quiet = 0; S.help(''); GRIP.drop(); post.cut(); return true;
       case 'roof': HOME.blow(w.me); return true; case 'act': jot('pen_a3', 700); return true;
-      case 'danger': S.seat('bad'); S.S.tag = e.o; return true; case 'alone': S.seat('hurt'); S.S.tag = null; jot('pen_2k', 800); return true;
+      case 'danger': S.seat('bad'); S.S.tag = e.o; return true; case 'alone': STORE.mark('alone'); S.seat('hurt'); S.S.tag = null; jot('pen_2k', 800); return true;
       case 'down': if (e.o.p.surf) return true; return false;
-    } return false;
+    } if (e.k === 'loose' && e.of === w.me) STORE.mark('rocket', Math.round(far(w.foe, w.me))); return false;
   },
+  /* 뒷면 の図と、덕수 の赤い字 */
+  graph(q) { const n = q.ts.length, a = new Float32Array(n), b = new Float32Array(n), me = q.P.find(p => p.slot === 'me'); for (let i = 0; i < n; i++) { const m = VERSO.cell(me, i); let r = 1e9; for (const p of q.P) if (p.ward) { const c = VERSO.cell(p, i); if ((c.flag & 9) === 9) { const d = sub(c.pos, m.pos), k = len(d); if (between(m.n, mul(d, 1 / k)) < 1.3) r = Math.min(r, k); } } a[i] = r < 1e8 ? r : NaN; b[i] = m.pos[1] - Math.max(0, groundAt(m.pos[0], m.pos[2])); } return { top: 1200, unit: 'm', L: [{ v: b, k: 'leaf_alt', c: '#6d7360', w: 1.5 }, { v: a, k: 'leaf_truck', c: '#2b2e35', w: 2.1 }] }; },
+  red(q) { const L = [], ev = k => q.ev.filter(e => e[1] === k), al = ev('alone')[0], B = ev('burn').sort((a, b) => b[2] - a[2])[0], K = ev('rocket').filter(e => e[2] > 900)[0], me = q.P.find(p => p.slot === 'me'); let low = 1e9, at = 0; for (let i = 0; i < q.ts.length; i++) { const m = VERSO.cell(me, i), y = m.pos[1] - Math.max(0, groundAt(m.pos[0], m.pos[2])); if (y < low) { low = y; at = q.ts[i]; } } if (al) L.push([al[0], 'mate', 'red_11']); if (B && B[2] > 2) L.push([B[0], 'me', 'red_12', B[2]]); if (K) L.push([K[0], 'me', 'red_13', K[2]]); if (low < 32) L.push([at, 'gnd', 'red_14', Math.round(low)]); if (!L.length) L.push([q.ts[q.ts.length - 1] * .4, 'me', 'red_7']); return L.sort((a, b) => a[0] - b[0]); },
   mood: (w, C) => C.beat === 'home' || C.T < 6 ? 'calm' : C.hunt || C.k === 3 ? 'danger' : 'fight',
   busy: (w, C) => trucks(w).some(o => far(o, w.me) < 1800) || C.beat === 'home',
   undress() { HOME.hide(); },
+  revive(w) { for (const o of w.wards) o.route.road = o.route.lane ? laneBy(o.route.lane === 'in' ? IN_ : OUT[o.route.lane]) : laneOf('gate'); },
   /* 고개 の向こうの戦いの、遠い黒い煙 */
   dress(w, C) { HOME.show(); for (const [x, z, k] of [[-2700, -10900, 2.6], [1150, -9800, 3.4], [-6900, -12100, 3.0]]) GROUND.S.blaze.push({ at: [x, Math.max(0, groundAt(x, z)) + 2, z], t: 160 + Math.abs(x) % 60, k, n: 0, next: 9, life: 1e9, seed: Math.abs(z) }); }, after(w, C, dt) { HOME.step(dt); },
   /* 振り返る。自機の前から、燃えている列の方を見る */

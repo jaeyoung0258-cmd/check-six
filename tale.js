@@ -34,5 +34,5 @@ function api(no) {
 const strip = () => { for (const k in D_) D_[k].undress?.(); };
 /* 비행 경력(처음 0、조금 1、많이 2)で替わる数。難しさはこれだけで決まり、いつでも替えられる */
 const ease = (a, b, c) => [a, b, c][prefs.exp || 0];
-return { add: add_, get, strip, ease, make, base, go, act, tell, once, live, off, rel, far, axes, set, bring, park, steerTo, down, unseen, has: no => !!D_[no] };
+return { add: add_, get, api, strip, ease, make, base, go, act, tell, once, live, off, rel, far, axes, set, bring, park, steerTo, down, unseen, has: no => !!D_[no] };
 })();

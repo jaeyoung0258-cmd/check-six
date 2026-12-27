@@ -284,9 +284,11 @@ function strike(p, a, b) {
 }
 
 /* 被弾。部位ごとに壊れ方が違う。hp は機体全体の残り */
+/* punch(撃つ力)と guard(受ける傷)は、数でも、相手を見て答える関数でもよい。비행 일지 では、保存できる数を使う */
+const scale_ = (v, x) => typeof v === 'function' ? v(x) : v ?? 1;
 function wound(w, o, by, R, zone) {
   if (w.net && R.raw === undefined && w.net.on.hit(w, o, by, R, zone)) return;      // 人どうしの戦いでは、撃った側が数えて送る(versus.js)
-  const d = R.raw ?? R.dmg * o.p.hard * o.soft * (.65 + .7 * w.rnd()) * (by.punch ? by.punch(o) : 1) * (o.guard ? o.guard(by) : 1) * (w.rush ? JUKE.bite(w, by, o) : 1), F = o.fit, he = R.he, part = (k, room) => { F[k] = Math.max(0, F[k] - d / (room * (o.hardy || 1))); return F[k] <= 0; };
+  const d = R.raw ?? R.dmg * o.p.hard * o.soft * (.65 + .7 * w.rnd()) * scale_(by.punch, o) * scale_(o.guard, by) * (w.rush ? JUKE.bite(w, by, o) : 1), F = o.fit, he = R.he, part = (k, room) => { F[k] = Math.max(0, F[k] - d / (room * (o.hardy || 1))); return F[k] <= 0; };
   o.hp -= d * (zone === 'tail' || zone[0] === 'w' ? .8 : 1); o.took[zone] = (o.took[zone] || 0) + 1; let out = '';
   if (zone === 'engine') { part('engine', 62); if (w.rnd() < (he ? .10 * he : .022)) o.fire = Math.max(o.fire, 1); }
   else if (zone === 'pilot') { if (w.rnd() < (he ? .55 : .30) && part('pilot', 15)) out = 'pilot'; }

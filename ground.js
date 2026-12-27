@@ -111,7 +111,7 @@ function go(w, m, on) {
 function gapTo(t, P) { const d = sub(P, t.pos), x = t.nose, z = cross(x, t.u), y = cross(z, x), q = [dot(d, x), dot(d, y), dot(d, z)]; let m = 1e9; for (const [, x0, x1, y0, y1, z0, z1] of t.p.boxes) m = Math.min(m, Math.hypot(Math.max(x0 - q[0], 0, q[0] - x1), Math.max(y0 - q[1], 0, q[1] - y1), Math.max(z0 - q[2], 0, q[2] - z1))); return m; }
 /* 標的の傷。弾なら R と部位、ロケットなら D。僚機の当てた分は軽くして、手柄は自分の物にする */
 function scathe(w, t, by, R, zone, D, m) {
-  const mate = !by.team && by !== w.me && !w.net, d = (D ?? R.dmg * t.p.hard * (R.he && t.p.hard < .2 ? 2 : 1) * (.7 + .6 * w.rnd()) * (by.punch ? by.punch(t) : 1)) * (t.soft || 1) * (mate ? .45 : 1); if (!t.alive || gone(t)) return;
+  const mate = !by.team && by !== w.me && !w.net, d = (D ?? R.dmg * t.p.hard * (R.he && t.p.hard < .2 ? 2 : 1) * (.7 + .6 * w.rnd()) * scale_(by.punch, t)) * (t.soft || 1) * (mate ? .45 : 1); if (!t.alive || gone(t)) return;
   if (!onSurf(t)) { t.hp -= d; t.hitBy = { by, how: 'gun', t: w.t }; if (t.hp <= 0) { t.hp = 0; t.why = 'blast'; } return; }
   t.hp -= d; t.took[zone || 'body'] = (t.took[zone || 'body'] || 0) + 1; t.fit.engine = Math.max(.25, t.hp / 100); t.stir = w.t; if (t.hp < 45 && w.rnd() < d / 60) t.fire = 1; t.hitBy = { by, how: D ? 'ord' : 'gun', t: w.t, m }; if (t.hp <= 0) { t.hp = 0; t.why = D ? 'blast' : 'fire'; }
 }
