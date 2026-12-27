@@ -256,5 +256,7 @@ function count(w) {
 }
 /* 何かが起きている時か。試験(leaf.py)が、空いた時間を測るのに使う */
 const busy = w => { const C = w.chap, me = w.me; return !!(C.hush || C.over || C.rolls.length || w.them.some(o => live(o) && !off(o) && (far(o, me) < 1200 || far(o, me) < 1800 && aimAt(me, o, 0).off < .9)) || me.firing || me.hitBy && w.t - me.hitBy.t < .3); };
-const API = { no: 1, tell, SITE, make, step, mind, ride, count, busy, dodge, miss, unseen, off, live, yaks, rel }; return API;
+/* ほかの長(tale.js から)でも使う道具 */
+const kit = { set: set_, bring, park, axes, far, at: at_, steerTo, pierce, pierceMate, down, flee, JOB, RAIL, unseen, once };
+const API = { no: 1, tell, SITE, make, step, mind, ride, count, busy, dodge, miss, unseen, off, live, yaks, rel, kit }; return API;
 })();

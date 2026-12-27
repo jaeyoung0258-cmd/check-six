@@ -7,14 +7,14 @@
 function makeTown(shared, q) {
   const group = new THREE.Group(), set = [], hi = q > 1;
   const HEAD = `${SKY_GLSL}
-    uniform sampler2D uRelief,uNear,uFar,uShade,uRoad; uniform vec4 uRoadO; uniform vec2 uBase; uniform vec3 uEye; uniform float uR,uIn,uOld; uniform vec4 uGust[2]; uniform vec2 uGustK; uniform float uTime;
+    uniform sampler2D uRelief,uNear,uFar,uShade,uRoad; uniform vec4 uRoadO; uniform vec2 uBase; uniform vec3 uEye; uniform float uR,uIn,uOld; uniform vec3 uClear; uniform vec4 uGust[2]; uniform vec2 uGustK; uniform float uTime;
     const float MAP=${MAP}.,NEAR=${NEAR}.;
     float h1(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.31); } ${LAND_GLSL} ${LOTS_GLSL}`;
   const place = `
     float hAt(vec2 p){ float r=textureLod(uRelief,(p+MAP)/(2.*MAP),0.).r; return r>.004?${HMAX}.*pow(r,1.5):0.; }
     vec3 tint(vec2 p,float lod){ vec2 e=abs(p)/NEAR; return max(e.x,e.y)<.985?textureLod(uNear,(p+NEAR)/(2.*NEAR),lod).rgb:textureLod(uFar,(p+MAP)/(2.*MAP),max(0.,lod-1.6)).rgb; }
     vec3 look(vec2 p,out float h,out float sd){ vec3 r=textureLod(uRelief,(p+MAP)/(2.*MAP),0.).rgb; h=r.r>.004?${HMAX}.*pow(r.r,1.5):0.; sd=(r.g*255.-128.)*4.; return tint(p,1.); }
-    float onRoad(vec2 p,float gap){ if(uRoadO.w<.5) return 0.; vec2 r=(p-uRoadO.xy)/uRoadO.z; if(r.x<=0.||r.y<=0.||r.x>=1.||r.y>=1.) return 0.; vec4 t=textureLod(uRoad,r,0.); return t.g>.6&&abs(t.r-.5)*48.<3.+1.9*t.b+gap?1.:0.; }
+    float onRoad(vec2 p,float gap){ if(length(p-uClear.xy)<uClear.z) return 1.; if(uRoadO.w<.5) return 0.; vec2 r=(p-uRoadO.xy)/uRoadO.z; if(r.x<=0.||r.y<=0.||r.x>=1.||r.y>=1.) return 0.; vec4 t=textureLod(uRoad,r,0.); return t.g>.6&&abs(t.r-.5)*48.<3.+1.9*t.b+gap?1.:0.; }
     float shadeAt(vec3 w){ return mix(.10,1.,textureLod(uShade,(w.xz+uSun.xz/uSun.y*(1240.+uCl.x-w.y))/${FIELD}.,0.).r)*wxShade(w); }`;
   /* geo を N×N のマスに並べる。o.inner より近いマスは、細かい形の組が受け持つ */
   const build = (geo, N, cell, vs, fs, o = {}) => {

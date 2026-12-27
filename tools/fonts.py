@@ -8,8 +8,9 @@
 text-言語   本文(Wanted Sans 可変 400-800)   title-言語  見出し(Wanted Sans Bold)
             言語ごとに分けてあり、読むのは選ばれた言語の物だけ。英語版は英数字だけなので小さい
 hud, hudb   計器の数字(B612。エアバスの操縦席の表示装置のために作られた書体)
-hand, pen, crew, note, say, form-言語   비행 일지 の書体。鉛筆(1권)、ボールペン(2권)、整備の쪽지、赤い字、이름표 없는 목소리、帳簿に刷った字
-            lang/ の鍵の頭が pen_、ink_、slip_、red_、say_、leaf_ の文に出る字だけ。開いてすぐ要るので、なるべく小さくする。その頭の鍵がまだ無い書体は作らない
+hand, pen, mine, crew, note, say, form-言語   비행 일지 の書体。鉛筆(1권)、ボールペン(2권)、빈 장 に書き足した字、整備の쪽지、赤い字、이름표 없는 목소리、帳簿に刷った字
+            lang/ の鍵の頭が pen_、ink_、mine_、slip_、red_、say_、leaf_ の文に出る字だけ。その頭の鍵がまだ無い書体は作らない
+            鉛筆だけは2つに分ける。hand は、開いて4秒で空を見せるまでと 1장に要る字。hand2 は、2장から後にだけ出る字で、裏で読む
 text-ja, textb-ja   日本語の本文(Zen Kaku Gothic New の中と太)   tongue-ko, tongue-ja   言語を選ぶ所の「한국어」「日本語」だけ
 lat, num    Saira Condensed。中身は変わらないのでここでは作らない
 """
@@ -45,14 +46,16 @@ for lang in ('ko', 'en'):
 for w, out in ((400, 'hud'), (700, 'hudb')): make(TTFont(f'{NM}/@fontsource/b612/files/b612-latin-{w}-normal.woff2'), ASCII + '°±·×−–', out, 'Six Hud')
 # 비행 일지 の書体: 名前の頭 = (元のファイル, 書体の名前, 使う鍵の頭)
 G = NM + '/@expo-google-fonts/'
-HAND = ('east-sea-dokdo/400Regular/EastSeaDokdo_400Regular', 'gaegu/400Regular/Gaegu_400Regular', 'nanum-pen-script/400Regular/NanumPenScript_400Regular', 'nanum-brush-script/400Regular/NanumBrushScript_400Regular', 'song-myung/400Regular/SongMyung_400Regular', 'gowun-batang/400Regular/GowunBatang_400Regular')
-JAPAN = ('klee-one/600SemiBold/KleeOne_600SemiBold', 'zen-kurenaido/400Regular/ZenKurenaido_400Regular', 'yomogi/400Regular/Yomogi_400Regular', 'yomogi/400Regular/Yomogi_400Regular', 'shippori-mincho/600SemiBold/ShipporiMincho_600SemiBold', 'zen-kaku-gothic-new/400Regular/ZenKakuGothicNew_400Regular')
+HAND = ('east-sea-dokdo/400Regular/EastSeaDokdo_400Regular', 'gaegu/400Regular/Gaegu_400Regular', 'nanum-pen-script/400Regular/NanumPenScript_400Regular', 'nanum-brush-script/400Regular/NanumBrushScript_400Regular', 'song-myung/400Regular/SongMyung_400Regular', 'gowun-batang/400Regular/GowunBatang_400Regular', 'gamja-flower/400Regular/GamjaFlower_400Regular')
+JAPAN = ('klee-one/600SemiBold/KleeOne_600SemiBold', 'zen-kurenaido/400Regular/ZenKurenaido_400Regular', 'yomogi/400Regular/Yomogi_400Regular', 'yomogi/400Regular/Yomogi_400Regular', 'shippori-mincho/600SemiBold/ShipporiMincho_600SemiBold', 'zen-kaku-gothic-new/400Regular/ZenKakuGothicNew_400Regular', 'zen-kurenaido/400Regular/ZenKurenaido_400Regular')
+LATER = re.compile(r'pen_(\d+_|\d+[a-z]|date([3-9]|44)|day[2-9]|a[3-9]|f9)')
 # 数の読み(diary.js の read)はコードで組み立てるので、その字も足す
 COUNT = {'ko': '0123456789한두세네다섯여일곱덟아홉열스물무서른', 'en': '0123456789abcdefghijklmnopqrstuvwxyz', 'ja': '0123456789一二三四五六七八九十つ'}
 for lang in LANGS:
-    text = re.sub(r'(?s)/\*.*?\*/', '', open(f'{SITE}/lang/{lang}.js', encoding='utf8').read()); rows = re.findall(r'(?m)^(\w+?)_\w*: (.*)$', text); of = lambda *H: {c for k, v in rows if k in H for c in v if not c.isspace()}
-    for (out, family, head, more), file in zip((('hand', 'Pencil', 'pen', COUNT[lang] + '|'), ('pen', 'Pen', 'ink', COUNT[lang] + '|'), ('crew', 'Crew', 'slip', ''), ('note', 'Note', 'red', COUNT[lang]), ('say', 'Voice', 'say', '“”「」'), ('form', 'Form', 'leaf', '0123456789한국어English')), JAPAN if lang == 'ja' else HAND):
-        if of(head): make(TTFont(G + file + '.ttf'), sorted(of(head) | set(more) | {' '}), f'{out}-{lang}', family)
+    text = re.sub(r'(?s)/\*.*?\*/', '', open(f'{SITE}/lang/{lang}.js', encoding='utf8').read()); rows = re.findall(r'(?m)^((\w+?)_\w*): (.*)$', text); of = lambda *H: {c for n, k, v in rows if k in H for c in v if not c.isspace()}
+    for (out, family, head, more), file in zip((('hand', 'Pencil', 'pen', COUNT[lang] + '|'), ('pen', 'Pen', 'ink', COUNT[lang] + '|'), ('crew', 'Crew', 'slip', ''), ('note', 'Note', 'red', COUNT[lang]), ('say', 'Voice', 'say', '“”「」'), ('form', 'Form', 'leaf', '0123456789한국어English'), ('mine', 'Mine', 'mine', '')), JAPAN if lang == 'ja' else HAND):
+        if out == 'hand': now = {c for n, k, v in rows if k == 'pen' and not LATER.match(n) for c in v if not c.isspace()} | set(more) | {' '}; make(TTFont(G + file + '.ttf'), sorted(now), f'hand-{lang}', family); make(TTFont(G + file + '.ttf'), sorted((of('pen') - now) | {' '}), f'hand2-{lang}', family + '2')
+        elif of(head): make(TTFont(G + file + '.ttf'), sorted(of(head) | set(more) | {' '}), f'{out}-{lang}', family)
 used = ASCII + EXTRA + '、。「」（）　・〜！？' + ''.join(sorted(words('ja')))
 for w, out in (('500Medium/ZenKakuGothicNew_500Medium', 'text-ja'), ('700Bold/ZenKakuGothicNew_700Bold', 'textb-ja')): make(TTFont(G + f'zen-kaku-gothic-new/{w}.ttf'), used, out, 'Six Text')
 make(TTFont(G + HAND[5] + '.ttf'), '한국어', 'tongue-ko', 'Tongue'); make(TTFont(G + JAPAN[5] + '.ttf'), '日本語', 'tongue-ja', 'Tongue')

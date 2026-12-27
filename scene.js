@@ -15,6 +15,7 @@ const { el, esc, later } = LEAF, S = { on: false, cut: null, hold: null, ring: n
 .tale #fire{--x:78;--y:84;--d:96;background:rgba(10,22,44,.26);box-shadow:inset 0 0 0 2px rgba(255,255,255,.78)}.tale #fire::after{content:none}.tale #fire>*{display:none}.tale #fire::before{content:"";width:38px;height:38px;background:#fff;-webkit-mask:var(--shot) center/contain no-repeat;mask:var(--shot) center/contain no-repeat;opacity:.95}
 .tale #fire{--shot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 21v-9c0-4 .8-7 1.500-9 .7 2 1.500 5 1.500 9v9zM14 21v-9c0-4 .8-7 1.500-9 .7 2 1.500 5 1.500 9v9z'/%3E%3C/svg%3E")}
 .tale #fire.hit,.tale #fire.live{background:rgba(255,150,80,.42)}.tale #pad>#fire.shoot{box-shadow:inset 0 0 0 3px #ffc61a,0 0 18px #ffc61a88}.tale:not(.armed) #fire{display:none!important}.tale #fire.new{animation:arm .5s both cubic-bezier(.2,1.6,.4,1),beat 1.1s .5s 5}@keyframes arm{0%{transform:scale(.2);opacity:0}}@keyframes beat{50%{box-shadow:inset 0 0 0 2px #fff,0 0 0 10px #ffffff2e}}
+.tale.rkt #pad #msl{display:grid!important;place-items:center;--x:176;--y:62;--d:76;background:rgba(10,22,44,.26);box-shadow:inset 0 0 0 2px rgba(255,255,255,.78);border:0}.tale #msl #mslName,.tale #msl #mslWord{display:none}.tale #msl::after{content:none}.tale #msl::before{content:"";position:absolute;left:50%;top:44%;width:36px;height:36px;margin:-18px 0 0 -18px;background:#fff;-webkit-mask:var(--rkt) center/contain no-repeat;mask:var(--rkt) center/contain no-repeat;opacity:.95;--rkt:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.800 4.200c-3.700.1-6.300 1.300-8.300 3.300l-6 6 5 5 6-6c2-2 3.200-4.600 3.300-8.300zM4.700 14.900l-2 .9 1.900 1.900zM9.100 19.300l-.9 2-1.900-1.900zM4 18.600l1.400 1.400L2.200 21.800z'/%3E%3C/svg%3E")}.tale #msl #mslN{position:absolute;left:0;right:0;bottom:9px;text-align:center;font:700 13px/1 "Six Hud",sans-serif!important;opacity:.95}.tale #msl.out{opacity:.35}.tale #msl.hit{background:rgba(255,150,80,.42)}.tale #msl.good{box-shadow:inset 0 0 0 3px #ffc61a,0 0 18px #ffc61a88}.tale.rnew #msl{animation:arm .5s both cubic-bezier(.2,1.6,.4,1),beat 1.1s .5s 5}
 .tale #rest{left:calc(86px + var(--sl));top:calc(100% - 86px);width:104px;height:104px;border-color:rgba(255,255,255,.34)}
 #jot{position:fixed;left:calc(var(--vw)*5 + var(--sl));bottom:calc(var(--vh)*6.5);z-index:7;margin:0;font-size:calc(var(--u)*7.4);line-height:1.2;color:#fff;text-shadow:0 1px 8px #000b,0 0 2px #0008;pointer-events:none;-webkit-mask-image:none;mask-image:none;transition:opacity .5s;white-space:nowrap}#jot.off{opacity:0}.fing #jot{left:calc(168px + var(--sl));bottom:18px}.fing #rad{bottom:12px}#rad.on~#jot,body:has(#rad.on) #jot{margin-bottom:calc(var(--u)*6.500)}#jot{transition:opacity .5s,margin .2s}
 #rad{position:fixed;left:0;right:0;bottom:calc(var(--vh)*4.500);z-index:7;margin:0;text-align:center;font:600 clamp(14px,calc(var(--u)*3.9),22px)/1.45 "Six Text","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#fff;text-shadow:0 1px 6px #000c,0 0 2px #000a;opacity:0;pointer-events:none;transition:opacity .16s}#rad.on{opacity:1}#rad small{display:inline-block;margin-right:.7em;font-weight:800;opacity:.82}
@@ -27,7 +28,7 @@ const { el, esc, later } = LEAF, S = { on: false, cut: null, hold: null, ring: n
 #mark{position:fixed;left:0;top:0;z-index:7;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;display:none;touch-action:none}#mark.on{display:block}#mark i{position:absolute;inset:0;border-radius:50%;border:2.600px solid #ffc61a;box-shadow:0 0 16px #ffc61aaa;animation:beat2 1.1s infinite}@keyframes beat2{50%{box-shadow:0 0 0 8px #ffc61a33,0 0 20px #ffc61a}}#mark.got i{animation:none;opacity:.5}#mark svg{position:absolute;left:56%;top:58%;width:46px;height:46px;fill:#fff;filter:drop-shadow(0 2px 4px #0009);animation:poke 1.1s infinite}#mark.got svg{display:none}@keyframes poke{0%,100%{transform:translate(10px,12px)}45%,60%{transform:none}}
 #white{position:fixed;inset:0;z-index:7;background:#fff;opacity:0;pointer-events:none}
 #ttl{position:fixed;left:9%;top:50%;translate:0 -50%;z-index:7;margin:0;font:400 calc(var(--u)*12)/1.2 Voice,serif;color:#fff;text-shadow:0 1px 18px #06224f99;opacity:0;transition:opacity .7s;pointer-events:none}#ttl.on{opacity:1}
-.film #pad,.film #hud,.film #jot,.film #rad,.film #seats{opacity:0!important}.tale body:not(.inair) #pad{opacity:0!important;pointer-events:none;transition:none}.tale .veil#dark,.tale .veil#hurt{z-index:1}.tale #sources{z-index:12;background:#dfe2d2;color:#2c3029;--ink:#2c3029;--soft:#5a6055;--sheet:#dfe2d2;--foot:#dfe2d2;--line:#0002;--edge:#0004;--hud:#2c3029;font-family:"Six Text","Apple SD Gothic Neo","Noto Sans KR",sans-serif}.tale #srList a,.tale #srList dt i{color:#2c3029}.tale #srList dt .sub{color:#5a6055}.tale #srList dl>div{grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:4px 22px}.tale #sources header .bk,.tale #sources header .bk *{text-shadow:none;filter:none}.tale #srList .fic{margin:34px 0 8px;padding-top:14px;border-top:1px solid #0004}
+.tale.brk #pad,.tale.brk #seats{opacity:0!important;transition:none}.film #pad,.film #hud,.film #jot,.film #rad,.film #seats{opacity:0!important}.tale body:not(.inair) #pad{opacity:0!important;pointer-events:none;transition:none}.tale .veil#dark,.tale .veil#hurt{z-index:1}.tale #sources{z-index:12;background:#dfe2d2;color:#2c3029;--ink:#2c3029;--soft:#5a6055;--sheet:#dfe2d2;--foot:#dfe2d2;--line:#0002;--edge:#0004;--hud:#2c3029;font-family:"Six Text","Apple SD Gothic Neo","Noto Sans KR",sans-serif}.tale #srList a,.tale #srList dt i{color:#2c3029}.tale #srList dt .sub{color:#5a6055}.tale #srList dl>div{grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:4px 22px}.tale #sources header .bk,.tale #sources header .bk *{text-shadow:none;filter:none}.tale #srList .fic{margin:34px 0 8px;padding-top:14px;border-top:1px solid #0004}
 `; document.head.append(s); }
 const jotE = el('p', 'pen off'), rad = el('p'), seats = el('div'), stop = el('button'), aid = el('div'), mark = el('button', '', '<i></i>'), white = el('div'), ttl = el('p'); jotE.id = 'jot'; rad.id = 'rad'; seats.id = 'seats'; stop.id = 'hush_'; aid.id = 'aid'; mark.id = 'mark'; white.id = 'white'; ttl.id = 'ttl'; mark.type = stop.type = 'button'; stop.setAttribute('aria-label', $t('leaf_a3')); mark.setAttribute('aria-label', $t('leaf_a2')); jotE.setAttribute('role', 'status'); ttl.textContent = $t('say_title'); document.body.append(jotE, rad, seats, stop, aid, mark, white, ttl); stop.onclick = () => { if (mode === 'fight') pause_(true); };
 const PLANE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500 13.300 7 22.600 11.200V13.400L13.500 12.700 13 18.200 16 20.400V21.800L12 20.900 8 21.800V20.400L11 18.200 10.500 12.700 1.400 13.400V11.200L10.700 7Z"/></svg>', HANDP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.200a1.600 1.600 0 0 1 3.200 0V10l.5-.9a1.500 1.500 0 0 1 2.900.5l.5-.5a1.500 1.500 0 0 1 2.600.9l.3-.2a1.500 1.500 0 0 1 2.400 1.200V16c0 3.600-2.400 6-6 6h-1.900c-2 0-3.300-.8-4.400-2.300L5 14.300a1.600 1.600 0 0 1 2.400-2L9 13.700z"/></svg>';
@@ -45,12 +46,23 @@ const LAY = [{ at: [-3000, 4200], alt: 1450, head: .62, hour: 'noon', rain: [[.4
 let lay = LAY[0];
 /* 長ごとに要る声 */
 const VOX = { 1: ['say_ahead', 'say_six', 'rad_down', 'rad_form'] };
-function start(no) {
-  clearAll(); const B = LOGBOOK.book, n = B.turn = (B.turn || 0) + 1; lay = LAY[(n - 1) % LAY.length]; if (prefs.me !== 'p51' || prefs.hour !== lay.hour) { const h = prefs.hour; dress_('p51', 'yak9p', lay.hour); if (h !== lay.hour) setHour(lay.hour); }
+/* 2장から後。長の決まり(tale.js の LEAVES)が、空、機体、筋書きを持つ。始まったら解ける約束を返す */
+async function open_(no, back, hold) {
+  clearAll(); await LATE.need(); const D = LEAVES.get(no), B = LOGBOOK.book, T = B.turns || (B.turns = {}), n = back ? T[no] || 1 : T[no] = (T[no] || 0) + 1; lay = D.lay[(n - 1) % D.lay.length]; const h = prefs.hour, hour = lay.hour || D.hour; dress_(D.me, D.foe, hour); if (prefs.hour !== h) setHour(hour);
+  await ready_(D.me, D.foe, D.more || []); const my = open_.n = (open_.n || 0) + 1; hideTitle(); mode = 'menu'; fight = null; S.no = no; S.on = true; WX.set(lay.sky || D.sky || 'clear'); const w = back || LEAVES.make(no, lay, n); if (my !== open_.n) return; airU.uOld.value = D.old ? 1 : 0; w.rain = WX.rain; w.sunDir = [SUN.x, SUN.y, SUN.z]; w.lit = () => sunny;
+  PAST.begin(); begin(w); airU.uOld.value = D.old ? 1 : 0; D.dress?.(w, w.chap); takeOff(w); star(w); REC.load(...D.vox || []); GROUND.S.rk = null; if (hold) { paused = true; document.body.classList.remove('inair'); }
+}
+/* 止めておいた空を動かす */
+function go_() { paused = false; dirty = true; document.body.classList.add('inair'); mixSound(); }
+/* 次の장に要る機体を、頁を読んでいる間に取り寄せておく */
+const fetch_ = no => { const D = LEAVES.get(no); if (D) for (const t of new Set([D.me, D.foe, ...D.more || []])) needKit(t); };
+/* hold: 紙の下で用意だけして、止めておく(SCENE.go で動きだす) */
+function start(no, hold) {
+  if (no > 1) return open_(no, null, hold); clearAll(); const B = LOGBOOK.book, n = B.turn = (B.turn || 0) + 1; lay = LAY[(n - 1) % LAY.length]; if (prefs.me !== 'p51' || prefs.hour !== lay.hour) { const h = prefs.hour; dress_('p51', 'yak9p', lay.hour); if (h !== lay.hour) setHour(lay.hour); }
   const go = () => {
     hideTitle(); mode = 'menu'; fight = null; airU.uOld.value = 1; S.no = no; S.on = true; const w = CHAP.make({ site: lay }); if (n === 1) w.chap.way = -1; WX.set('showers'); lay.rain.forEach(([a, d], i) => { const f = spin(horiz(w.me.f), UP, -a); WX.showers[i].x = w.me.pos[0] + f[0] * d; WX.showers[i].z = w.me.pos[2] + f[2] * d; }); w.rain = WX.rain; w.sunDir = [SUN.x, SUN.y, SUN.z]; w.lit = () => sunny; w.rainAt = p => { let b = null, r = 1e9; for (const q of WX.showers) { const d = Math.hypot(q.x - p[0], q.z - p[2]); if (d < r) { r = d; b = q; } } return b ? [b.x, WX.BASE, b.z] : null; };
-    PAST.begin(); begin(w); takeOff(w); star(w); REC.load(...VOX[no] || []); REC.whistle();
-  }; if (craft.me?.id === 'p51' && craft.foe?.id === 'yak9p') go(); else ready_('p51', 'yak9p').then(go);
+    PAST.begin(); begin(w); takeOff(w); star(w); REC.load(...VOX[no] || []); REC.whistle(); if (hold) { paused = true; document.body.classList.remove('inair'); }
+  }; if (craft.me?.id === 'p51' && craft.foe?.id === 'yak9p') go(); else return ready_('p51', 'yak9p').then(go);
 }
 /* 편대장 の機体。形は同じ F-51D で、標識だけを米空軍の星に描き替える */
 let us = null;
@@ -64,12 +76,12 @@ function star(w) {
   const was = c.coat ? c.coat.mat : c.kit.skin; if (was === us.mat) return; c.coat = us; c.root.traverse(o => { if (o.isMesh && o.material === was) o.material = us.mat; });
 }
 /* 소나기 を、見えていない間に近くへ寄せておく。最後の야크が逃げ込む所 */
-function drift(w, dt) { const C = w.chap; if (!C || C.beat === 'fly' || C.beat === 'guns' || C.beat === 'home' || !WX.showers.length) return; const q = w.rainAt(w.me.pos), d = q ? Math.hypot(q[0] - w.me.pos[0], q[2] - w.me.pos[2]) : 0; if (d > 3400) WX.herd(0, add(w.me.pos, mul(spin(horiz(view.fwd), UP, C.way * 1.95), 2500)), dt); }
+function drift(w, dt) { const C = w.chap; if (!C || C.no !== 1 || C.beat === 'fly' || C.beat === 'guns' || C.beat === 'home' || !WX.showers.length) return; const q = w.rainAt(w.me.pos), d = q ? Math.hypot(q[0] - w.me.pos[0], q[2] - w.me.pos[2]) : 0; if (d > 3400) WX.herd(0, add(w.me.pos, mul(spin(horiz(view.fwd), UP, C.way * 1.95), 2500)), dt); }
 /* 始まりと、12초 전으로 戻った時の、画面の側の用意 */
 function takeOff(w) {
-  document.body.classList.add('inair'); document.body.classList.toggle('fing', touch); S.cut = S.hold = S.ring = S.tag = S.film = S.over = null; airU.uOver.value[0].w = 0; S.dead = S.slow = S.ease = 0; S.fire = !!w.chap?.lines.fire; S.chase = !!w.chap?.lines.tap; document.documentElement.classList.toggle('armed', S.fire); $('fire').classList.remove('new'); help(''); mark.className = ''; seats.classList.add('on'); mateSay(''); GRIP.drop(); paused = false; overT = 0;
+  document.body.classList.add('inair'); document.body.classList.toggle('fing', touch); S.cut = S.hold = S.ring = S.tag = S.film = S.over = null; airU.uOver.value[0].w = 0; S.dead = S.slow = S.ease = 0; const D = w.play.leaf; S.fire = D ? D.gun !== false : !!w.chap?.lines.fire; S.chase = D ? D.chase !== false : !!w.chap?.lines.tap; document.documentElement.classList.toggle('rkt', !!D?.rocket && !!w.chap.lines.rocket); document.documentElement.classList.remove('brk'); document.documentElement.classList.toggle('armed', S.fire); $('fire').classList.remove('new'); help(''); mark.className = ''; seats.classList.toggle('on', !D || !!w.chap.mate); if (D) seats.lastElementChild.textContent = $t(D.mateName || 'name_mate'); mateSay(''); GRIP.drop(); paused = false; overT = 0;
 }
-function clearAll() { S.on = false; S.film = null; S.wave = 0; CUTS.rise(); hideTitle(); document.body.classList.remove('film'); S.cut = null; S.hold = null; help(''); mark.className = ''; seats.classList.remove('on'); rad.className = ''; ttl.className = ''; jotE.classList.add('off'); document.body.classList.remove('inair'); document.documentElement.classList.remove('armed'); LEAF.clear(); paused = false; REC.stop(); }
+function clearAll() { if (typeof LEAVES !== 'undefined') LEAVES.strip(); S.on = false; S.film = null; S.wave = 0; CUTS.rise(); hideTitle(); document.body.classList.remove('film'); S.cut = null; S.hold = null; help(''); mark.className = ''; seats.classList.remove('on'); rad.className = ''; ttl.className = ''; jotE.classList.add('off'); document.body.classList.remove('inair'); document.documentElement.classList.remove('armed', 'rkt', 'rnew', 'brk'); LEAF.clear(); paused = false; REC.stop(); }
 function quit() { clearAll(); mode = 'menu'; }
 
 /* ---------- 手書きの1行、声、무전 ---------- */
@@ -84,7 +96,7 @@ const mateSay = c => { $('mateIc').className = c; };
 
 /* ---------- 音楽。層の入れ替えは music.js が、ここの答えを見て行う。1권の口笛は、録音が届いてから(rec.js の whistle) ---------- */
 function mood() {
-  if (!S.on) return LOGBOOK.S.state === 'page' || LOGBOOK.S.state === 'blank' ? 'after' : 'off'; const w = fight; if (!w?.play) return 'off'; if (w.play.view) return w.play.view.mood?.() || 'fight'; if (S.film) return 'calm'; if (S.dead) return 'hush'; const C = w.chap;
+  if (!S.on) return LOGBOOK.S.state === 'page' || LOGBOOK.S.state === 'blank' ? 'after' : 'off'; const w = fight; if (!w?.play) return 'off'; if (w.play.view) return w.play.view.mood?.() || 'fight'; if (S.film) return 'calm'; if (S.dead) return 'hush'; const C = w.chap, D = w.play.leaf; if (D) return D.mood?.(w, C) || (S.ring ? 'danger' : 'fight');
   return C.beat === 'fly' || C.beat === 'home' || C.beat === 'guns' && !C.fell ? 'calm' : S.cut || S.ring || C.beat === 'rain' && C.amb > 1 && C.amb < 3 ? 'danger' : 'fight';
 }
 
@@ -92,16 +104,16 @@ function mood() {
 function help(id) {
   if (S.aid === id) return; S.aid = id; aid.className = ''; if (!id) return; const caps = (L, go) => `<div class="kc ${go ? 'go' : ''}">${L.map(([t, c]) => `<b class="${c || ''}">${t}</b>`).join('')}</div>`;
   if (touch) { if (id !== 'stick' && id !== 'dodge') return; aid.innerHTML = `<i class="th ${id === 'dodge' ? 'sw' : ''}"></i>`; aid.style.cssText = 'left:calc(34px + var(--sl));top:auto;bottom:34px;right:auto'; }
-  else { aid.innerHTML = id === 'stick' ? caps([['', 'x" style="visibility:hidden'], ['↑', 'a'], ['', 'x" style="visibility:hidden'], ['←', 'b'], ['↓', ''], ['→', 'a']], 1) : id === 'dodge' ? caps([['←', 'a'], ['', 'x" style="visibility:hidden'], ['→', 'b']], 1) : id === 'fire' ? caps([['Space', 'w a']], 1) : id === 'tap' ? caps([['Shift', 'w a']], 1) : ''; aid.style.cssText = id === 'stick' ? 'left:5%;bottom:calc(var(--vh)*6.5 + var(--u)*12)' : 'left:50%;bottom:8%;translate:-50% 0'; }
+  else { aid.innerHTML = id === 'stick' ? caps([['', 'x" style="visibility:hidden'], ['↑', 'a'], ['', 'x" style="visibility:hidden'], ['←', 'b'], ['↓', ''], ['→', 'a']], 1) : id === 'dodge' ? caps([['←', 'a'], ['', 'x" style="visibility:hidden'], ['→', 'b']], 1) : id === 'fire' ? caps([['Space', 'w a']], 1) : id === 'tap' ? caps([['Shift', 'w a']], 1) : id === 'rocket' ? caps([['F', 'w a']], 1) : ''; aid.style.cssText = id === 'stick' ? 'left:5%;bottom:calc(var(--vh)*6.5 + var(--u)*12)' : 'left:50%;bottom:8%;translate:-50% 0'; }
   void aid.offsetWidth; aid.className = 'on';
 }
 
 /* ---------- 操縦。案内や場面の間は、ここで差し替える ---------- */
 const STILL = () => ({ x: 0, y: 0, quick: 10, help: 0, fire: false, brake: false, look: false, easy: false, msl: false, flare: false });
 function keys_() {
-  const w = fight, P = w.play; if (P.view) return P.view.keys(keys()); const C = w.chap, k = keys(), me = w.me; k.thr = undefined; k.msl = k.flare = false; if (!S.fire) k.fire = false; if (S.film || !me.alive) return STILL();
+  const w = fight, P = w.play; if (P.view) return P.view.keys(keys()); const C = w.chap, k = keys(), me = w.me, D = P.leaf; k.thr = undefined; k.flare = false; if (!D?.rocket) k.msl = false; if (!S.fire) k.fire = false; if (S.film || !me.alive) return STILL();
   if (S.hold) { if (Math.abs(k.x) > .45) { const side = S.cut ? -Math.sign(k.x) : Math.sign(k.x); S.hold = null; S.ease = .9; S.quiet = 1.0; help(''); P.dodge(w, side); } return STILL(); }
-  if (S.quiet > 0 || S.cut) return STILL(); const t = w.foe; if (k.help < 1) { const a = t && !P.off(t) && t.alive ? autoThr(me, t) : null; if (a) { k.thr = a.thr; k.brake = a.brake; } } else S.used = clock; if (k.fire && S.aid === 'fire' && me.firing) help(''); if (S.aid === 'stick' && C.steer > .9) help('');
+  if (S.quiet > 0 || S.cut) return STILL(); const t = w.foe; if (k.help < 1) { const a = t && !P.off(t) && t.alive ? autoThr(me, t) : null; if (a) { k.thr = a.thr; k.brake = a.brake; } } else S.used = clock; if (D?.keys) D.keys(w, C, k); if (k.fire && S.aid === 'fire' && me.firing) help(''); if (S.aid === 'stick' && C.steer > .9) help('');
   return k;
 }
 /* 前の相手に、行き過ぎない速さで付いていく。推力は、この長ではまだ自分で動かさない */
@@ -109,13 +121,13 @@ function autoThr(me, t) { const s = aimAt(me, t, 0); if (s.off > .8 || s.r > 130
 
 /* ---------- 時の進み ---------- */
 function pace(dt) {
-  const w = fight, P = w.play; if (P.view) return S.rate = P.view.pace ? P.view.pace(dt) : 1; S.quiet = Math.max(0, S.quiet - dt); let k = 1; if (S.hold) { S.hold.t += dt; k = .05; if (S.hold.t > S.hold.T) { S.hold = null; help(''); P.miss(w); k = .6; } } else if (S.ease > 0) { S.ease -= dt; k = lerp(1, .32, smooth(S.ease / .9)); } else if (S.slow > 0) { S.slow -= dt; k = .42; }
+  const w = fight, P = w.play; if (P.view) return S.rate = P.view.pace ? P.view.pace(dt) : 1; { const q = P.leaf?.pace?.(w, w.chap, dt); if (q) return S.rate = q; } S.quiet = Math.max(0, S.quiet - dt); let k = 1; if (S.hold) { S.hold.t += dt; k = .05; if (S.hold.t > S.hold.T) { S.hold = null; help(''); P.miss(w); k = .6; } } else if (S.ease > 0) { S.ease -= dt; k = lerp(1, .32, smooth(S.ease / .9)); } else if (S.slow > 0) { S.slow -= dt; k = .42; }
   if (S.dead) k = S.dead < .7 ? .45 : .9; if (S.film) k = 1; return S.rate = k;
 }
 
 /* ---------- 出来事 ---------- */
 function event(e) {
-  const w = fight, P = w.play; if (P.view?.event?.(e)) return true; if (e.k === 'mark' || e.k === 'call' || e.k === 'down' || e.k === 'ammo') return true; if (e.k !== 'leaf') { if (e.k === 'hit' && e.on === w.me) S.shook = 1; return false; } const C = w.chap, o = e.o;
+  const w = fight, P = w.play; if (P.view?.event?.(e)) return true; if (e.k === 'mark' || e.k === 'call' || e.k === 'down' || e.k === 'ammo') return true; if (e.k !== 'leaf') { if (e.k === 'hit' && e.on === w.me) S.shook = 1; return false; } const C = w.chap, o = e.o, D = P.leaf; if (D?.event?.(e, w, C)) return true;
   switch (e.what) {
     case 'bring': fresh(o); break; case 'renew': { const c = craft[o.slot]; if (c) { WRECK.mend(c); WRECK.hurt.delete(c); c.grow = 0; c.root.scale.setScalar(1); } fresh(o); break; } case 'beat': break; case 'teach': teach(e.id, o); break;
     case 'spot': later(300, () => { if (S.on) jot('pen_j1'); }, true); break; case 'ahead': speak('ahead'); break;
@@ -131,7 +143,7 @@ function event(e) {
     case 'hunted': mateSay('bad'); if (e.from === 'rain') later(300, () => { if (S.on) jot('pen_j14'); }, true); break;
     case 'saved': mateSay(''); mark.className = ''; S.tag = null; if (S.aid === 'tap') help(''); GRIP.drop(); later(600, () => { if (S.on) jot('pen_j8'); }, true); C.mate.rock = 1.6; S.slow = Math.max(S.slow, .35); buzz_([14, 30, 14]); break;
     case 'alone': mateSay('hurt'); mark.className = ''; S.tag = null; if (S.aid === 'tap') help(''); GRIP.drop(); later(900, () => { if (S.on) jot('pen_j9'); }, true); break;
-    case 'down': fell(e); break; case 'dead': die(); break; case 'gone': jot('pen_j10'); break; case 'wounded': later(1300, () => { if (S.on) jot('pen_j11'); }, true); break; case 'home': homeCam(); break; case 'title': { const C_ = C, ok = () => { C_.go = 1; }; if (!film('title', ok)) ok(); else stinger('title', .5); break; }
+    case 'down': fell(e); break; case 'dead': die(); break; case 'gone': jot('pen_j10'); break; case 'wounded': later(1300, () => { if (S.on) jot('pen_j11'); }, true); break; case 'home': D ? D.end ? D.end(w, C) : over_() : homeCam(); break; case 'title': { const C_ = C, ok = () => { C_.go = 1; }; if (!film('title', ok)) ok(); else stinger('title', .5); break; }
     case 'fork': mateSay('hurt'); later(700, () => { if (S.on) jot('pen_j12'); }, true); break; case 'lost': later(200, () => { if (S.on) jot('pen_j13'); }, true); break;
     case 'act': later(200, () => { if (S.on) jot(e.id === 'tip' ? 'pen_a1' : 'pen_a2'); }, true); if (e.id === 'tip') S.wave = 2.4; break;
   } return true;
@@ -146,14 +158,16 @@ function sfxPass(o) { if (!ac || !prefs.loud) return; const c = sndClip(sndEng(o
 /* ---------- 相手を触る ---------- */
 function follow_(o) { const w = fight; if (!o || !o.alive || w.play.off?.(o)) return; w.foe = o; w.pin = 1; GRIP.S.chase = 2; GRIP.S.of = o; w.chap.touch = w.t; shot(1600, .06, .4); buzz_(12); if (o === S.tag) mark.classList.add('got'); help(''); }
 mark.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (S.tag) follow_(S.tag); });
-function tap(x, y) { const w = fight; if (w.play.view) return w.play.view.tap?.(x, y); if (!S.chase || S.film) return; let b = null, top = 74; for (const o of w.them) { if (!o.alive || w.play.off(o)) continue; const p = spot(vis(o).pos); if (!p.on) continue; const d = Math.hypot(p.x - x, p.y - y); if (d < top) { top = d; b = o; } } if (b) follow_(b); }
+function tap(x, y) { const w = fight; if (w.play.view) return w.play.view.tap?.(x, y); if (!S.chase || S.film) return; if (w.play.leaf?.tap?.(w, w.chap, x, y)) return; let b = null, top = 74; for (const o of w.play.leaf?.marks?.(w) || w.them) { if (!o.alive || w.play.off(o)) continue; const p = spot(vis(o).pos); if (!p.on) continue; const d = Math.hypot(p.x - x, p.y - y); if (d < top) { top = d; b = o; } } if (b && w.play.leaf?.pick?.(w, b) !== false) follow_(b); }
 const mayChase_ = () => fight.play.view ? !!fight.play.view.chase : S.chase && !S.film && !S.cut;
 
 /* ---------- カメラ ---------- */
 function cutIn(o) { const me = fight.me; S.cut = { o, t: 0, run: 0, p: me.pos, f: horiz(me.f), V: me.V, side: Math.random() < .5 ? -1 : 1 }; post.cut(); GRIP.drop(); mark.className = ''; }
+/* 自機を置き直した後、カメラも後ろへ付け直す */
+function reseat() { const w = fight; trails = {}; paths = {}; view.f = w.me.f; view.u = UP; view.look = 0; view.d = chaseD(w.me.p.len); view.h = view.d * .25; view.fov = wideFov(60); GRIP.drop(); moveCamera(0, true); post.cut(); }
 function cutOut() { const me = fight.me; S.cut = null; view.f = me.f; view.u = UP; view.look = 0; view.d = chaseD(me.p.len); view.h = view.d * .25; view.fov = wideFov(60); moveCamera(0, true); post.cut(); }
 function cam_(dt, snap) {
-  const w = fight, me = w.me; if (w.play.view) return w.play.view.cam ? w.play.view.cam(dt, snap) : false; if (S.film) { cam.pit = 0; S.film.step?.(S.film.t, dt); S.film.cam(S.film.t, dt); return true; } if (!S.cut || !me.alive) return false;
+  const w = fight, me = w.me; if (w.play.view) return w.play.view.cam ? w.play.view.cam(dt, snap) : false; if (S.film) { cam.pit = 0; S.film.step?.(S.film.t, dt); S.film.cam(S.film.t, dt); return true; } { const D = w.play.leaf; if (D?.cam && me.alive && !S.cut && D.cam(w, w.chap, dt, snap)) return true; } if (!S.cut || !me.alive) return false;
   /* 正面から。切り替えた時の速さのまま進む点に付いていくので、振り切った機体は画面の外へ抜けていく */
   const C = S.cut, v = vis(me), q = vis(C.o).pos || C.o.pos; C.t += dt; C.run += dt * S.rate; const r = cross(C.f, UP), base = add(C.p, mul(C.f, C.V * C.run)), pos = add(base, add(mul(C.f, 19.5 - .35 * C.t), add(mul(r, 5.6 * C.side), [0, 2.0, 0]))), a = norm(sub(add(v.pos, [0, 1.6, 0]), pos)), b = norm(sub(q, pos)), F = norm(add(mul(a, .74), mul(b, .26))); C.F = C.F ? swing(C.F, F, 1 - Math.exp(-dt * 5)) : F; const fov = wideFov(46); CX = W / 2; CY = H * .5; cam.pit = 0; view.f = C.F; view.u = UP; view.fov = fov; view.shake = Math.max(0, view.shake - dt * 2.2); aimCamera(pos, C.F, UP, fov, true); return true;
 }
@@ -161,7 +175,7 @@ function cam_(dt, snap) {
 /* ---------- 毎コマ(空を描く前) ---------- */
 function hud() {
   const w = fight, me = w.me; if (w.play.view) return w.play.view.hud(g); if (S.film) return; const C = w.chap, foe = w.foe;
-  if (S.cut) { ringOn(S.cut.o); return; } if (S.dead || !me.alive) return; if (S.fire) sight(me, foe); if (S.ring) closing(me); const m = C.mate; if (!w.play.off(m) && m.alive) { const p = spot(vis(m).pos), d = len(sub(m.pos, me.pos)); if (p.on && d > 60 && p.x > 0 && p.x < W && p.y > 0 && p.y < H) text($t('name_mate'), p.x, p.y - clamp(wingOf(m) * .45 * focal() / p.z, 12, 80) - 12, 13, { f: '"Six Text",sans-serif', w: 700 }); }
+  const D = w.play.leaf; if (S.cut) { ringOn(S.cut.o); return; } if (S.dead || !me.alive) return; if (D?.hud?.(w, C) === true) { if (S.ring) closing(me); if (prefs.num) numbers(me); return; } if (S.fire && !(onSurf(foe) && D?.rocket)) sight(me, foe); if (S.ring) closing(me); const m = C.mate; if (m && !w.play.off(m) && m.alive) { const p = spot(vis(m).pos), d = len(sub(m.pos, me.pos)); if (p.on && d > 60 && p.x > 0 && p.x < W && p.y > 0 && p.y < H) text($t(D?.mateName || 'name_mate'), p.x, p.y - clamp(wingOf(m) * .45 * focal() / p.z, 12, 80) - 12, 13, { f: '"Six Text",sans-serif', w: 700 }); }
   if (S.wave > 0) { S.wave -= 1 / 60; if (S.wave > 0) CUTS.pose(m, CHAP.rel(m, me)[2] > 0 ? 1 : -1, { t: w.t, wave: 1, fingers: [1, 1, 1, 1, 1] }); else CUTS.rise(); }
   if (S.tag) place_(S.tag); else for (const o of C.rolls) if (o.st === 2 && o.kind === 'mate' && S.chase) { S.tag = o.o; mark.className = 'on'; } if (!S.tag && foe?.alive && !w.play.off(foe)) edge(foe, 'rgba(255,255,255,.75)'); if (prefs.num) numbers(me);
 }
@@ -186,14 +200,17 @@ function numbers(me) {
 /* ---------- 落ちた、終わった ---------- */
 function die() { S.dead = .001; GRIP.drop(); S.ring = S.hold = null; S.cut = null; help(''); mark.className = ''; S.tag = null; buzz_([60, 40, 120]); later(2500, fallen, true); }
 function fallen() {
-  if (!S.on) return; const w = fight, C = w.chap; paused = true; document.body.classList.remove('inair'); LOGBOOK.fallen({ why: C.dead.why, chase: C.touch > w.t - 8, wet: C.dead.wet, photo: S.pic }, () => { const q = PAST.back(C.T, 12), n = C.S.erase + 1; if (!q) return start(S.no); q.chap.S.erase = n; q.me.hp = Math.max(q.me.hp, 60); resume(q); });
+  if (!S.on) return; const w = fight, C = w.chap; paused = true; document.body.classList.remove('inair'); LOGBOOK.fallen({ no: S.no, why: C.dead.why, chase: C.touch > w.t - 8, wet: C.dead.wet, photo: S.pic, S: C.S }, () => { const q = PAST.back(C.T, 12), n = C.S.erase + 1; if (!q) return start(S.no); q.chap.S.erase = n; q.me.hp = Math.max(q.me.hp, 60); w.play.leaf?.again?.(q, q.chap); resume(q); });
 }
+const C1 = q => q.chap.no === 1;
 /* 前の試合へ戻す */
 function resume(q) {
-  fight = q; know = q.know; downT = newT = overT = lag = flash = hitMark = 0; bits = []; trails = {}; soot = {}; paths = {}; feed = []; note = null; WRECK.reset(); fleet([q.us.length, q.them.length]); for (const o of q.all) { if (!o.alive) { o.sunk = true; o.popped = 1; } if (craft[o.slot]) craft[o.slot].root.scale.setScalar(1); showPlane(o.slot, o, 0, true); stores(o.slot, -1); } star(q); fitWas = { ...q.me.fit }; held.clear(); release(); takeOff(q); view.f = q.me.f; view.u = UP; view.shake = 0; view.d = chaseD(q.me.p.len); view.h = view.d * .25; view.fov = wideFov(60); moveCamera(0, true); post.cut(); S.ease = .9; for (const R of q.chap.rolls) if (R.kind === 'mate' && R.st === 2) { S.tag = R.o; mark.className = 'on'; mateSay('bad'); } mixSound();
+  fight = q; know = q.know; downT = newT = overT = lag = flash = hitMark = 0; bits = []; trails = {}; soot = {}; paths = {}; feed = []; note = null; WRECK.reset(); fleet([q.us.length, q.them.length]); for (const o of q.all) { if (!o.alive) { o.sunk = true; o.popped = 1; } if (craft[o.slot]) craft[o.slot].root.scale.setScalar(1); showPlane(o.slot, o, 0, true); stores(o.slot, -1); } star(q); if (q.wards.length) { convoy(q.wards); GROUND.begin(q); airU.uOld.value = q.play.leaf?.old || C1(q) ? 1 : 0; q.play.leaf?.dress?.(q, q.chap); } fitWas = { ...q.me.fit }; held.clear(); release(); takeOff(q); view.f = q.me.f; view.u = UP; view.shake = 0; view.d = chaseD(q.me.p.len); view.h = view.d * .25; view.fov = wideFov(60); moveCamera(0, true); post.cut(); S.ease = .9; for (const R of q.chap.rolls) if (R.kind === 'mate' && R.st === 2) { S.tag = R.o; mark.className = 'on'; mateSay('bad'); } mixSound();
 }
 /* 終わり。自機が題の I になり、덕수 が隣で穴を数え、日誌へ */
 function homeCam() { GRIP.drop(); help(''); mark.className = ''; S.tag = null; S.ring = null; seats.classList.remove('on'); rad.className = ''; const rec = { ...fight.chap.S }; if (!film('one', () => finish_(rec))) { S.snap = 1; later(160, () => finish_(rec), true); } }
+/* 場面の無い終わり。1枚写して、日誌へ */
+function over_() { GRIP.drop(); help(''); mark.className = ''; S.tag = null; S.ring = null; seats.classList.remove('on'); rad.className = ''; const rec = { ...fight.chap.S }; S.snap = 1; later(160, () => finish_(rec), true); }
 /* 短い場面(cuts.js)。もう見た物なら始めずに false を返す。押せば終わる */
 function film(id, done) {
   const seen = LOGBOOK.book.seen; if (seen[id]) return false; S.ring = S.hold = null; GRIP.drop(); help(''); mark.className = ''; document.body.classList.add('film'); document.body.classList.remove('inair'); S.film = CUTS.play(id, fight, () => { seen[id] = 1; LOGBOOK.keep(); done(); }); return true;
@@ -206,7 +223,7 @@ function finish_(rec) { S.on = false; S.film = null; document.body.classList.rem
 /* 描いた直後。写真を撮る */
 function after(dt) {
   if (mode !== 'fight' || !fight?.play) return; const w = fight; WX.open(paused ? 0 : dt, !w.play.view && !w.chap?.hide); if (S.snap) { S.snap = 0; const c = document.createElement('canvas'), a = renderer.domElement, k = Math.max(640 / a.width, 360 / a.height); c.width = 640; c.height = 360; const x = c.getContext('2d'); x.drawImage(a, (640 - a.width * k) / 2, (360 - a.height * k) / 2, a.width * k, a.height * k); try { S.pic = c.toDataURL('image/jpeg', .74); } catch {} }
-  if (paused) return; if (S.film) { S.film.t += dt; if (S.film.t >= S.film.T) cutFilm(); eyeOf(w); return; } if (w.play.view) { w.play.view.after?.(dt); eyeOf(w); return; } if (S.dead) S.dead += dt; overhead(dt * S.rate); if (S.ring && (S.ring.t += dt * S.rate) > S.ring.T + .3) S.ring = null; eyeOf(w); drift(w, dt); w.chap.sun = sunSide(w.me.f); if (S.tag && (!S.tag.alive || w.play.off(S.tag))) { S.tag = null; mark.className = ''; } PAST.keep(w, dt * S.rate);
+  if (paused) return; if (S.film) { S.film.t += dt; if (S.film.t >= S.film.T) cutFilm(); eyeOf(w); return; } if (w.play.view) { w.play.view.after?.(dt); eyeOf(w); return; } if (S.dead) S.dead += dt; overhead(dt * S.rate); if (S.ring && (S.ring.t += dt * S.rate) > S.ring.T + .3) S.ring = null; eyeOf(w); drift(w, dt); w.play.leaf?.after?.(w, w.chap, dt * S.rate); w.chap.sun = sunSide(w.me.f); if (S.tag && (!S.tag.alive || w.play.off(S.tag))) { S.tag = null; mark.className = ''; } PAST.keep(w, dt * S.rate);
 }
 /* 太陽との間を横切る機体。その位置をシェーダーへ渡すと、自分の翼の上を影が通る(planes.js) */
 function overhead(dt) { const q = S.over, U = airU.uOver.value; if (!q) return; q.t += dt; if (q.t > 1.5 || !q.o.alive) { S.over = null; U[0].w = 0; return; } const v = vis(q.o), P = v.pos || q.o.pos, f = spin(horiz(q.o.f), UP, -q.side * .75), r = norm(cross(f, UP)), k = clamp(sunny, 0, 1) * .92; U[0].set(P[0], P[1], P[2], k); U[1].set(f[0], f[1], f[2], q.o.p.len); U[2].set(r[0], r[1], r[2], q.o.p.b); }
@@ -214,5 +231,5 @@ const eyeOf = w => { const F = H / 2 / Math.tan(camera.fov * PI / 360), x = Math
 function pause_(on) {
   if (!on) { paused = false; dirty = true; document.body.classList.toggle('inair', S.on && !S.film); mixSound(); cv.focus({ preventScroll: true }); return; } if (paused || !S.on || S.dead || S.film || LEAF.S.on || !document.body.classList.contains('ready')) return; if (fight.play.view) return RAW.stop(); paused = true; held.clear(); release(); document.body.classList.remove('inair'); LOGBOOK.cover('sky'); mixSound();
 }
-return { S, start, raw: no => RAW.start(no), first, keys: keys_, pace, event, cam: cam_, hud, after, tap, mayChase: mayChase_, pause: pause_, quit, speak, jot, radio: radio_, mood, help, finish: finish_, resume, clearAll, takeOff, dress: dress_, ready: ready_, sight, chevron, edge, white, ttl, tune: () => {}, tick: () => shot(1500, .03, .30) };
+return { S, start, go: go_, fetch: fetch_, follow: follow_, radioOn: radio_, film, over: over_, place: place_, seat: mateSay, reseat, sting, stinger: (id, v) => stinger(id, v), boom: boom_, buzz: buzz_, fell, fresh, raw: no => RAW.start(no), first, keys: keys_, pace, event, cam: cam_, hud, after, tap, mayChase: mayChase_, pause: pause_, quit, speak, jot, radio: radio_, mood, help, finish: finish_, resume, clearAll, takeOff, dress: dress_, ready: ready_, sight, chevron, edge, white, ttl, tune: () => {}, tick: () => shot(1500, .03, .30) };
 })();

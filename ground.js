@@ -20,12 +20,15 @@ const SURF_TYPES = {
   lcac: { name: $t('ground_7'), full: $t('ground_8'), surf: 'sea', len: 21.0, b: 15, wide: 9.0, tall: 5.0, V: 23, hard: .85, blow: 1.35, skin: 1,
     boxes: [['body', -10.2, 10.2, .1, 2.5, -4.4, 4.4], ['pilot', 2.6, 6.6, 2.5, 4.4, -1.6, 1.6], ['engine', -9.4, -5.4, 2.5, 5.4, -3.2, 3.2]], aa: [{ kind: 'kpv', n: 2, rps: 4, at: [.4, 4.0, 0], R: 1300, sig: .017 }] },
   truck: { name: $t('ground_9'), full: $t('ground_10'), surf: 'land', len: 5.7, b: 7, wide: 2.2, tall: 2.3, V: 8, hard: 1.7, blow: 2.4, skin: 1, boxes: [['body', -2.8, 2.8, .3, 2.3, -1.15, 1.15]] },
+  tanker: { name: $t('ground_9'), full: $t('ground_10'), surf: 'land', len: 6.0, b: 7, wide: 2.2, tall: 2.4, V: 8, hard: 2.6, blow: 3.2, skin: 1, boxes: [['body', -3.0, 2.8, .3, 2.4, -1.15, 1.15]] },
   zpu: { name: $t('ground_11'), full: $t('ground_12'), surf: 'land', len: 6.4, b: 7.5, wide: 2.2, tall: 2.4, V: 8, hard: 1.5, blow: 2.2, skin: 1, boxes: [['body', -3.2, 2.9, .3, 2.3, -1.15, 1.15]], aa: [{ kind: 'kpv', n: 4, rps: 4, at: [-1.9, 2.7, 0], R: 1400, sig: .014 }] },
   t34: { name: NAMES.t34, full: $t('ground_13'), surf: 'land', len: 6.6, b: 8.5, wide: 3.0, tall: 2.7, V: 7, hard: .085, blow: .92, skin: .45, boxes: [['body', -3.1, 3.1, .3, 1.7, -1.5, 1.5], ['pilot', -1.1, 1.5, 1.7, 2.7, -1.1, 1.1]] },
   flak: { name: $t('ground_14'), full: $t('ground_15'), surf: 'land', len: 7.5, b: 9, wide: 5.6, tall: 2.2, V: 0, hard: .95, blow: 1.5, skin: 1.1, boxes: [['body', -2.4, 2.4, 0, 1.9, -1.6, 1.6]], aa: [{ kind: 'k61', n: 1, rps: 2.4, at: [.6, 1.9, 0], R: 2000, sig: .010 }] },
   heavy: { name: $t('ground_16'), full: $t('ground_17'), surf: 'land', len: 8.0, b: 9.5, wide: 5.6, tall: 2.6, V: 0, hard: .95, blow: 1.5, skin: 1.1, boxes: [['body', -2.6, 2.6, 0, 2.2, -1.7, 1.7]], aa: [{ kind: 'k52', n: 1, rps: .30, at: [.6, 2.2, 0], R: 5200, sig: .022 }] },
   span: { name: $t('ground_18'), full: $t('ground_19'), surf: 'land', len: 36, b: 26, wide: 5.4, tall: 9, V: 0, hard: .003, blow: .46, skin: .42, boxes: [['body', -18, 18, -1.6, 7.4, -2.6, 2.6]] }
 };
+/* 비행 일지 では、車を1.5倍に描く。電話の小さな画面でも、離れた所から形が見えるように。当たる広さも同じだけ広げる */
+const STOUT = typeof TALE !== 'undefined' && TALE ? 1.5 : 1; if (STOUT > 1) for (const id of ['truck', 'tanker', 'zpu']) { const a = SURF_TYPES[id]; for (const k of ['len', 'b', 'wide', 'tall']) a[k] *= STOUT; a.big = STOUT; a.boxes = a.boxes.map(([z, ...v]) => [z, ...v.map(x => x * STOUT)]); if (a.aa) a.aa = a.aa.map(q => ({ ...q, at: q.at.map(x => x * STOUT) })); }
 /* 飛行の計算には使わないが、機体の値を読む所(照準・表示・記録)が困らないように埋めておく */
 for (const [id, a] of Object.entries(SURF_TYPES)) {
   Object.assign(a, { id, ward: 1, side: 'red', year: 0, era: -1, engine: 'prop', m: 9000, S: 20, cruise: a.V * 3.6, ammo: 0, v0: 850, nMax: 2, nMin: -1, tol: 2, gOn: 1, roll: [[0, 1]], rollT: 1, brake: 0, vne: 900, snap: 0, style: '', alt: 0, spec: {}, guns: [{ kind: 'm2', n: 1, rps: 1, rounds: 0, at: [0, 0, 0] }] });
@@ -131,9 +134,10 @@ const ROADS = {
 };
 /* 折れ線の道。s m 進んだ所の位置と向き */
 const lanes = {};
-function laneOf(id) {
-  if (lanes[id]) return lanes[id]; const L = ROADS[id], P = [], S = [0]; for (let i = 0; i < L.length; i += 2) P.push([L[i], 0, L[i + 1]]); for (let i = 1; i < P.length; i++) S.push(S[i - 1] + len(sub(P[i], P[i - 1]))); const all = S[S.length - 1];
-  const pt = s => { s = clamp(s, 0, all); let i = 0; while (i < P.length - 2 && s > S[i + 1]) i++; return mad(P[i], sub(P[i + 1], P[i]), (s - S[i]) / Math.max(1e-3, S[i + 1] - S[i])); }; return lanes[id] = { all, at: s => { const a = pt(s - 7), b = pt(s + 7); return { p: pt(s), f: horiz(sub(b, a)) }; } };
+function laneOf(id) { return lanes[id] || (lanes[id] = laneBy(ROADS[id])); }
+function laneBy(L) {
+  const P = [], S = [0]; for (let i = 0; i < L.length; i += 2) P.push([L[i], 0, L[i + 1]]); for (let i = 1; i < P.length; i++) S.push(S[i - 1] + len(sub(P[i], P[i - 1]))); const all = S[S.length - 1];
+  const pt = s => { s = clamp(s, 0, all); let i = 0; while (i < P.length - 2 && s > S[i + 1]) i++; return mad(P[i], sub(P[i + 1], P[i]), (s - S[i]) / Math.max(1e-3, S[i + 1] - S[i])); }; return { all, at: s => { const a = pt(s - 7), b = pt(s + 7); return { p: pt(s), f: horiz(sub(b, a)) }; } };
 }
 /* 毎ステップの動き。壊れた物はその場に残る */
 function haul(o, w, dt) {

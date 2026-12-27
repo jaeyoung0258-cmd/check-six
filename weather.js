@@ -56,6 +56,7 @@ const CLEAR = { cover: 0, base: 1000, top: 1500, haze: 0, fog: 0, fogTop: 200, l
 const PRESET = {
   clear: {},
   showers: { shower: 3, wind: [6, 2], lift: 1000, nimb: [2350, 4400] },                                     // 1장: 장마 사이 갠 하늘과 먼 소나기。戦う高さ(1200〜2200m)に雲を置かない
+  heat: { haze: 30000, lift: 520, thin: 40, wind: [3.6, 1.5] },                                                // 2장: 한여름 정오。遠くが白くかすむ
   overcast: { cover: 1, base: 1500, top: 2200, haze: 30000, tone: [.97, 1, 1.04], wind: [7, 2] },
   rain: { cover: 1, base: 1050, top: 1900, haze: 3300, rain: 1, tone: [.90, .98, 1.06], wind: [10, 4] },
   storm: { cover: 1, base: 1150, top: 2400, haze: 5200, rain: .8, bolt: 9, tone: [.80, .92, 1.08], wind: [13, 6] },

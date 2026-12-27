@@ -68,7 +68,7 @@ const CREDIT = [
   [$t('credits_68'), $t('credits_69'), [
     [$t('credits_70'), ['vsco'], '', 2, 'm_calm, m_fight, m_danger, m_ace, m_menu, m_end, m_st']]],
   [$t('credits_71'), $t('credits_72'), [
-    [$t('credits_73'), ['saira'], $t('credits_74'), 2, ''],
+    ...(TALE ? [] : [[$t('credits_73'), ['saira'], $t('credits_74'), 2, '']]),
     [$t('credits_75'), ['b612'], $t('credits_76'), 2, ''],
     [$t('credits_77'), [LANG === 'ja' ? 'zenkaku' : 'wanted'], $t('credits_78'), 2, ''],
     [$t('credits_85a'), [LANG === 'ja' ? 'klee' : 'dokdo'], '', 2, ''], [$t('credits_86a'), [LANG === 'ja' ? 'shippori' : 'myung'], '', 2, ''], [$t('credits_87a'), [LANG === 'ja' ? 'zenkaku' : 'gowun'], '', 2, '']]]
@@ -80,6 +80,7 @@ function openSources() {
   const link = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`, src = k => { const [t, who, lic, u] = SRCS[k], [n, l] = LICENCE[lic]; return `<li>${link(t, u)}<span>${who}, ${link(n, l)}</span></li>`; };
   /* 비행 일지 では、頭に、文、コード、絵、曲、音、声をどう作ったかを書く。昔の無線の声(credits_62)は使っていないので載せない。終わりに、地形の資料と、作り話だという一行を置く */
   const made = TALE ? `<h3>${$t('cr_h')}</h3><dl class="mk">${[1, 2, 3, 4, 5, 6].map(i => `<div><dt>${$t('cr_n' + i)}</dt><dd><p>${$t('cr_' + i)}</p></dd></div>`).join('')}</dl>` : '';
+  if (TALE) { $('srBack').querySelector('span').textContent = $t('leaf_src'); $('sources').setAttribute('aria-label', $t('leaf_src')); }
   if (!$('srList').firstChild) $('srList').innerHTML = made + CREDIT.filter(q => !TALE || q[0] !== $t('credits_62')).map(([h, how, L], i) => `<h3>${h}</h3><p>${how}</p><dl>${L.map(([name, S, note, real, f, id]) => { const by = i === 1 ? gunners(f, id) : null; return !by && id && !AIRCRAFT[id] || by && !by.length ? '' : `<div><dt>${(name + (by ? ` (${by.join(', ')})` : '')).replace(/-(?=\d)/g, '-\u2060')}${real === 1 ? `<i>${i ? $t('credits_79') : $t('credits_80')}</i>` : real === 0 ? `<i class="sub">${$t('credits_81')}</i>` : ''}</dt><dd>${note ? `<p>${note.replace(/-(?=\d)/g, '-\u2060')}</p>` : ''}<ul>${S.map(src).join('')}</ul></dd></div>`; }).join('')}</dl>`).join('') + (TALE ? `<p class="fic">${$t('leaf_land')}</p><p>${$t('leaf_fic')}</p>` : '');
   $('sources').hidden = false; $('sources').lastElementChild.scrollTop = 0; if (!touch) $('srBack').focus({ preventScroll: true });
 }

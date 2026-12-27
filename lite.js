@@ -8,8 +8,8 @@
 const NO = () => false, NOOP = () => {};
 /* 数え上げ stat.js */
 const STAT = NOOP;
-/* 地上と海の標的 ground.js, groundfx.js, station.js, shadow.js */
-const onSurf = NO, ORDS = {}, RACKS = {}, GROUND = { S: {}, on: NO, aiming: NO, event: NO, hud: NO, advise: () => null, begin: NOOP, clear: NOOP, unview: NOOP, fell: NOOP }, shadowOn = NO, glanceSide = NO, BESIDE = { k: 0 };
+/* 尾行と隊列 station.js, shadow.js。地上の標的の分は flat.js */
+const shadowOn = NO, glanceSide = NO, BESIDE = { k: 0 };
 /* 任務 missions.js, sortie.js, briefs.js, duty.js */
 const SORTIES = {}, BRIEF = {}, OPS = { id: '', log: {} }, OPS_LIST = [], doneOps = () => 0;
 /* ふたり versus.js, duo.js, meet.js。w.net は無いので、DUEL と DUO は呼ばれない */

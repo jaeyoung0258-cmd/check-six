@@ -66,6 +66,13 @@ const SHAPES = {
     if (!o.open) { const n = 6, p = (x, i) => { const a = i / n * PI; return [x, 1.50 + Math.sin(a) ** .7 * .92, -Math.cos(a) * 1.03]; }; for (let i = 0; i < n; i++) { for (let j = 0; j < 4; j++) K.quad(p(-2.82 + j * .665, i), p(-2.82 + j * .665, i + 1), p(-2.82 + (j + 1) * .665, i + 1), p(-2.82 + (j + 1) * .665, i), jit(C.canvas, j % 2 ? 1 : .9)); K.tri([-2.82, 1.5, 0], p(-2.82, i + 1), p(-2.82, i), C.dark); K.tri([-.16, 1.5, 0], p(-.16, i), p(-.16, i + 1), jit(C.canvas, .8)); } } else { for (const [x, z] of [[-2.4, .7], [-2.4, -.7], [-.5, .75]]) K.block(x - .25, x + .25, 1.08, 1.4, z - .2, z + .2, C.olive2); K.man(-.55, 1.08, -.55); }
     for (const s of [-1, 1]) { K.wheel(1.85, s * .82, .43, .24); K.wheel(-1.65, s * .86, .43, .42); } return K.geo();
   },
+  /* 油槽車。荷台の代わりに、寝かせた円い槽 */
+  tanker() {
+    const K = carve(), g = C.olive, t = jit(C.olive2, 1.05); K.block(-2.95, 2.65, .62, .80, -.42, .42, C.dark); K.block(1.05, 2.55, .82, 1.55, -.46, .46, g, jit(g, 1.15), .05, .18, .06); K.block(2.55, 2.66, .85, 1.42, -.40, .40, C.dark); for (const s of [-1, 1]) { K.block(1.15, 2.55, .82, 1.08, s * .74 - .28, s * .74 + .28, jit(g, .85), g, .3, .3); K.rod([2.42, 1.22, s * .72], [2.56, 1.22, s * .72], .11, .11, 7, C.white); }
+    K.block(.0, 1.12, .82, 1.62, -.95, .95, g, g); K.block(.05, 1.02, 1.62, 2.18, -.88, .88, g, jit(g, 1.2), .05, .16, .05); K.block(.90, 1.06, 1.66, 2.06, -.76, .76, C.glass); for (const s of [-1, 1]) K.block(.2, .78, 1.66, 2.05, s * .87 - .03, s * .87 + .03, C.glass);
+    K.rod([-3.0, 1.62, 0], [-.12, 1.62, 0], .82, .82, 14, t, jit(t, .8)); for (const x of [-2.9, -1.95, -1.0, -.22]) K.rod([x, 1.62, 0], [x + .07, 1.62, 0], .86, .86, 14, jit(t, .7)); K.rod([-1.55, 2.38, 0], [-1.55, 2.58, 0], .30, .28, 9, jit(t, .85)); K.block(-3.02, -.12, .80, 1.0, -.62, .62, C.dark); K.block(-2.9, -2.5, .80, 1.10, .9, 1.02, C.steel);
+    for (const s of [-1, 1]) { K.wheel(1.85, s * .82, .43, .24); K.wheel(-1.65, s * .86, .43, .42); } return K.geo();
+  },
   zpu() { return SHAPES.truck({ open: 1 }); },
   /* T-34-85 */
   t34() {
@@ -105,7 +112,7 @@ function blot() { if (!blotM) { const c = document.createElement('canvas'); c.wi
 /* 標的1つ分の表示物。makeAircraft が返す物と同じ顔ぶれにそろえる */
 function craftOf(type) {
   const root = new THREE.Group(), body = new THREE.Group(), main = new THREE.Mesh(geoOf(type), paints()[0]), guns = []; body.add(main); root.add(body); for (const [f, at] of TURRET[type] || []) { const k = f.key || (f.key = 't' + Math.random()), g = stock[k] || (stock[k] = f()), yaw = new THREE.Group(), tip = new THREE.Group(), m = new THREE.Mesh(g, paints()[0]); yaw.position.fromArray(at); tip.add(m); yaw.add(tip); body.add(yaw); guns.push({ yaw, tip, m }); }
-  const S = AIRCRAFT[type], shade = S.surf === 'land' && type !== 'span' ? blot() : null; if (shade) root.add(shade); root.userData.land = 1; return { root, body, main, guns, shade, surf: 1, id: type, parts: {}, pane: null, kit: { geo: {}, surf: 1 }, look: LOOK[type], surfaces() {} };
+  const S = AIRCRAFT[type], shade = S.surf === 'land' && type !== 'span' ? blot() : null; if (shade) root.add(shade); if (S.big) body.scale.setScalar(S.big); root.userData.land = 1; return { root, body, main, guns, shade, surf: 1, id: type, parts: {}, pane: null, kit: { geo: {}, surf: 1 }, look: LOOK[type], surfaces() {} };
 }
 for (const id of Object.keys(SURF_TYPES)) LOOK[id] = { tip: [0, 0, 0], jets: [], smoke: 0, hum: 'merlin', eye: null };
 return { craftOf, geoOf, paints, SHAPES, carve, C, blot };
