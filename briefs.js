@@ -7,123 +7,123 @@
 const noneLost = w => w.us.every(o => o.alive), wardHurt = w => w.wards.reduce((m, o) => Math.max(m, o.alive ? 100 - o.hp : 100), 0), mineDown = w => w.kills.filter(k => k.of.team && k.tag === 'me' && k.how !== 'crash').length;
 const BRIEF = {
   suwon: {
-    date: '1950년 6월 29일', place: '수원', name: '수원의 수송기', short: '수송기 지키기',
-    real: '전쟁이 난 지 나흘 뒤, 극동군 사령관이 C-54 수송기를 타고 전선을 보러 수원에 왔습니다. 그가 비행장에 있는 동안 야크기 4대가 공격해 왔고, 호위하던 F-51 편대는 3대를 떨어뜨렸다고 보고했습니다.',
-    task: '수원을 떠나는 C-54가 벗어날 때까지 지키세요.',
-    game: '그때 C-54는 땅에 있었고, 무스탕 조종사는 미군이었습니다. 한국 공군은 사흘 뒤인 7월 2일에 F-51 10대를 몰고 대구로 들어왔습니다.',
-    tip: '야크기는 무스탕보다 조금 더 작게 돕니다. 오래 따라 돌지 말고, 수송기에 달려드는 적부터 떼어 내세요.', src: '미 공군 한국전쟁 연대기, 미 제7공군',
-    extra: [['요기를 잃지 않기', noneLost], ['C-54 피해 40% 이하', w => wardHurt(w) <= 40]]
+    date: $t('briefs_1'), place: $t('briefs_2'), name: $t('briefs_3'), short: $t('briefs_4'),
+    real: $t('briefs_5'),
+    task: $t('briefs_6'),
+    game: $t('briefs_7'),
+    tip: $t('briefs_8'), src: $t('briefs_9'),
+    extra: [[$t('briefs_10'), noneLost], [$t('briefs_11'), w => wardHurt(w) <= 40]]
   },
   tongyeong: {
-    date: '1950년 8월 17일', place: '통영', name: '원문고개', short: '차량 막기',
-    real: '진해로 가는 길목인 통영을 북한군이 차지하자, 해병대 김성은 부대가 배를 타고 장평리로 올라가 도시로 들어가는 원문고개를 끊었습니다. 국군이 혼자 해낸 첫 상륙작전이었고, 귀신 잡는 해병이라는 말도 이때 나왔습니다.',
-    task: '고성에서 내려오는 차량 여섯 대가 원문고개에 닿기 전에 다섯 대 이상 부수세요.',
-    game: '한국 공군은 그해 7월 3일부터 F-51로 지상군을 공격했지만, 이 고개에서 직접 도왔다는 기록은 찾지 못했습니다. 차량 대열은 게임에서 만든 것이고, 길은 통영의 실제 길입니다.',
-    tip: '로켓은 두 발씩 나갑니다. 전차에는 로켓, 트럭에는 기총이 맞습니다. 길을 따라 들어가면 한 번에 여러 대를 쏠 수 있습니다.', src: '뉴데일리(통영상륙작전 61주년), 부산일보 1950년 11월 기사',
-    extra: [['요기를 잃지 않기', noneLost], ['T-34까지 여섯 대 모두 부수기', w => w.wards.every(o => !o.alive)]]
+    date: $t('briefs_12'), place: $t('briefs_13'), name: $t('briefs_14'), short: $t('briefs_15'),
+    real: $t('briefs_16'),
+    task: $t('briefs_17'),
+    game: $t('briefs_18'),
+    tip: $t('briefs_19'), src: $t('briefs_20'),
+    extra: [[$t('briefs_10'), noneLost], [$t('briefs_21'), w => w.wards.every(o => !o.alive)]]
   },
   yalu: {
-    date: '1950년 11월 1일', place: '압록강', name: '처음 보는 제트기', short: '구원이 올 때까지 버티기',
-    real: 'MiG-15가 이 전쟁에 처음 나타난 날입니다. 압록강 근처를 날던 F-51 편대를 제트기 여러 대가 덮쳤고, 무스탕은 급하게 꺾어 피한 뒤 나무 높이로 빠져나왔습니다. 미군은 잃은 기체가 없다고, 소련은 한 대를 떨어뜨렸다고 적었습니다.',
-    task: '구원이 올 때까지 버티세요. 떨어뜨리지 못해도 됩니다.',
-    game: '실제로는 하루 동안 여러 번 부딪쳤습니다. 게임에서는 2대2로 줄였습니다.',
-    tip: 'MiG은 400km/h 넘게 더 빠르지만 크게 돕니다. 쏘러 들어오는 순간 1번으로 꺾으면 지나쳐 갑니다.', src: '미 공군 역사지원실, Air & Space Forces Magazine',
-    extra: [['요기를 잃지 않기', noneLost], ['MiG-15를 한 대라도 떨어뜨리기', w => w.kills.some(k => k.of.team && k.how !== 'crash')]]
+    date: $t('briefs_22'), place: $t('briefs_23'), name: $t('briefs_24'), short: $t('briefs_25'),
+    real: $t('briefs_26'),
+    task: $t('briefs_27'),
+    game: $t('briefs_28'),
+    tip: $t('briefs_29'), src: $t('briefs_30'),
+    extra: [[$t('briefs_10'), noneLost], [$t('briefs_31'), w => w.kills.some(k => k.of.team && k.how !== 'crash')]]
   },
   namsi: {
-    date: '1951년 10월 23일', place: '남시 비행장', name: '남시의 폭격기', short: '폭격기 지키기',
-    real: 'B-29 9대가 오키나와를 떠나 북한의 남시 비행장을 치러 갔다가 MiG-15의 큰 무리를 만났습니다. 15분이 못 되는 사이에 3대가 떨어지고 3대가 크게 부서졌습니다. 이날 뒤로 B-29의 낮 폭격은 사실상 끝났습니다.',
-    task: 'B-29 세 대가 빠져나갈 때까지 MiG을 막으세요. 한 대라도 남으면 성공입니다.',
-    game: '그날 호위기는 F-86 초기형과 F-84였습니다. F-86F는 아직 한국에 없었습니다.',
-    tip: '높은 곳에서는 MiG이 더 잘 돌고 더 잘 올라갑니다. 폭격기를 쏘려고 곧게 나는 순간을 노리세요.', src: 'HistoryNet, The Korean War Educator',
-    extra: [['요기를 잃지 않기', noneLost], ['B-29를 두 대 이상 지키기', w => w.wards.filter(o => o.alive).length >= 2]]
+    date: $t('briefs_32'), place: $t('briefs_33'), name: $t('briefs_34'), short: $t('briefs_35'),
+    real: $t('briefs_36'),
+    task: $t('briefs_37'),
+    game: $t('briefs_38'),
+    tip: $t('briefs_39'), src: 'HistoryNet, The Korean War Educator',
+    extra: [[$t('briefs_10'), noneLost], [$t('briefs_40'), w => w.wards.filter(o => o.alive).length >= 2]]
   },
   taehwa: {
-    date: '1951년 11월 30일', place: '대화도', name: '대화도로 가는 폭격기', short: '폭격기 막기',
-    real: '중국군 Tu-2 폭격기 편대가 유엔군이 지키던 서해의 대화도를 치러 왔습니다. 미리 알아챈 F-86 31대가 길목에서 기다렸습니다. 떨어진 Tu-2는 미군 기록으로 8대, 중국 기록으로 4대입니다.',
-    task: 'Tu-2 세 대가 섬에 닿기 전에 모두 떨어뜨리세요. MiG-15가 뒤늦게 따라옵니다.',
-    game: '실제 호위기는 대부분 프로펠러기 La-11이었고, MiG-15는 늦게 도착해 네 대만 싸웠습니다. 게임에는 La-11이 없어 MiG-15만 나옵니다.',
-    tip: '폭격기는 느립니다. 너무 빨리 다가가면 앞질러 버리니, X로 속도를 줄이며 뒤에 붙으세요.', src: '미 공군 역사지원실, Aviation Safety Network',
-    extra: [['요기를 잃지 않기', noneLost], ['MiG-15도 한 대 떨어뜨리기', w => w.kills.some(k => k.of.team && !k.of.ward && k.how !== 'crash')]]
+    date: $t('briefs_41'), place: $t('briefs_42'), name: $t('briefs_43'), short: $t('briefs_44'),
+    real: $t('briefs_45'),
+    task: $t('briefs_46'),
+    game: $t('briefs_47'),
+    tip: $t('briefs_48'), src: $t('briefs_49'),
+    extra: [[$t('briefs_10'), noneLost], [$t('briefs_50'), w => w.kills.some(k => k.of.team && !k.of.ward && k.how !== 'crash')]]
   },
   sungho: {
-    date: '1952년 1월 15일', place: '평양 동쪽 승호리', name: '승호리 철교', short: '철교 끊기',
-    real: '대동강 지류에 놓인 이 철교는 북한군 보급의 길목이라 대공포가 겹겹이 지켰고, 미 공군이 500번 가까이 나가고도 끊지 못했습니다. 한국 공군도 사흘 전 첫 공격에 실패한 뒤, 8,000피트가 아니라 4,000피트에서 들어가 1,500피트에서 폭탄을 놓기로 했습니다. 이날 아침 F-51 6대가 철교 두 곳을 끊었습니다.',
-    task: '철교 가운데의 세 칸 가운데 두 칸을 끊으세요. 폭탄은 한 대에 두 발입니다.',
-    game: '여섯 대를 세 대로 줄였고, 철교는 통영 앞바다의 좁은 물목에 옮겨 놓았습니다.',
-    tip: '철교를 표적으로 잡으면 폭탄이, 대공포를 잡으면 로켓이 나갑니다. 철교와 나란히 들어가야 맞히기 쉽습니다.', src: '국방일보(정책브리핑 2010년 6월 23일)',
-    extra: [['요기를 잃지 않기', noneLost], ['세 칸 모두 끊기', w => struck(w) >= 3]]
+    date: $t('briefs_51'), place: $t('briefs_52'), name: $t('briefs_53'), short: $t('briefs_54'),
+    real: $t('briefs_55'),
+    task: $t('briefs_56'),
+    game: $t('briefs_57'),
+    tip: $t('briefs_58'), src: $t('briefs_59'),
+    extra: [[$t('briefs_10'), noneLost], [$t('briefs_60'), w => struck(w) >= 3]]
   },
   alley: {
-    date: '1953년 6월 30일', place: '미그 회랑', name: '미그 회랑', short: '모두 떨어뜨리기',
-    real: '압록강 남쪽 하늘은 F-86과 MiG-15가 날마다 부딪쳐 미그 회랑이라고 불렸습니다. 휴전을 한 달 앞둔 이날, 세이버 조종사들은 하루에 16대를 떨어뜨렸다고 보고했습니다. 이 전쟁에서 하루 최다이고, 미군 쪽 보고를 센 숫자입니다.',
-    task: '요기 한 대와 함께 MiG-15 4대를 모두 떨어뜨리세요.',
-    game: '어느 한 교전을 그대로 옮긴 것은 아닙니다. 한국 공군은 휴전 뒤인 1955년 6월에 F-86F를 처음 받았습니다.',
-    tip: '9,000m에서는 조금만 당겨도 속도가 사라집니다. 짧게 쏘고, 내려가며 속도를 되찾으세요.', src: '미 공군 자료, Aviation Safety Network, 국가기록원',
-    extra: [['요기를 잃지 않기', noneLost], ['내가 두 대 이상 떨어뜨리기', w => mineDown(w) >= 2]]
+    date: $t('briefs_61'), place: $t('briefs_62'), name: $t('briefs_62'), short: $t('briefs_63'),
+    real: $t('briefs_64'),
+    task: $t('briefs_65'),
+    game: $t('briefs_66'),
+    tip: $t('briefs_67'), src: $t('briefs_68'),
+    extra: [[$t('briefs_10'), noneLost], [$t('briefs_69'), w => mineDown(w) >= 2]]
   },
   rb47: {
-    date: '1965년 4월 28일', place: '동해 공해', name: '구멍 난 정찰기', short: '정찰기 지키기',
-    real: '북한 해안을 따라 동해 공해를 날던 미 공군 정찰기 RB-47H에 북한 MiG-17 2대가 기관포를 쏘며 달려들었습니다. 정찰기는 꼬리의 기관포로 맞섰고, 크게 부서진 채 여섯 명을 모두 태우고 기지로 돌아왔습니다. 기체는 고치지 못해 버려졌습니다.',
-    task: 'RB-47H가 벗어날 때까지 MiG-17을 막으세요.',
-    game: '실제로는 호위기가 없었습니다. 그 무렵 한국 공군의 주력기였던 F-86F가 곁에 있었다면 어땠을지를 가정한 임무입니다.',
-    tip: 'MiG-17은 세이버보다 작게 돕니다. 따라 돌지 말고, 정찰기를 쏘려고 곧게 나는 순간을 노리세요.', src: '미 해군 역사유산사령부, CIA 정보연구센터, Aviation Safety Network',
-    extra: [['요기를 잃지 않기', noneLost], ['RB-47H 피해 50% 이하', w => wardHurt(w) <= 50]]
+    date: $t('briefs_70'), place: $t('briefs_71'), name: $t('briefs_72'), short: $t('briefs_73'),
+    real: $t('briefs_74'),
+    task: $t('briefs_75'),
+    game: $t('briefs_76'),
+    tip: $t('briefs_77'), src: $t('briefs_78'),
+    extra: [[$t('briefs_10'), noneLost], [$t('briefs_79'), w => wardHurt(w) <= 50]]
   },
   panmunjom: {
-    date: '1976년 8월 21일', place: '판문점 상공', name: '나무 한 그루', short: '폭격기 지키기',
-    real: '사흘 전 판문점에서 미루나무 가지를 치던 미군 장교 2명이 북한군에게 살해됐습니다. 이날 한미 양군은 그 나무를 베면서 B-52와 F-4, 한국 공군의 F-5와 F-86까지 하늘에 띄웠습니다. 나무는 42분 만에 베어졌고, 양쪽 모두 쏘지 않았습니다.',
-    task: 'B-52가 되돌아 나갈 때까지 MiG-21을 막으세요.',
-    game: '실제로는 공중전이 없었습니다. 북한 전투기가 올라왔다면 어땠을지를 가정한 임무입니다. B-52 바로 곁을 지킨 것은 미군 F-4였습니다.',
-    tip: 'F-5E가 조금 더 잘 돌고, MiG-21이 더 빠르고 잘 올라갑니다. 뒤로 도망치는 MiG은 미사일로 잡으세요.', src: '포드 대통령 도서관, 미 국가안보문서보관소',
-    extra: [['요기를 잃지 않기', noneLost], ['B-52 피해 60% 이하', w => wardHurt(w) <= 60]]
+    date: $t('briefs_80'), place: $t('briefs_81'), name: $t('briefs_82'), short: $t('briefs_35'),
+    real: $t('briefs_83'),
+    task: $t('briefs_84'),
+    game: $t('briefs_85'),
+    tip: $t('briefs_86'), src: $t('briefs_87'),
+    extra: [[$t('briefs_10'), noneLost], [$t('briefs_88'), w => wardHurt(w) <= 60]]
   },
   westsea: {
-    date: '1983년 2월 25일', place: '서해', name: '실제 상황', short: '귀순기 지키기',
-    real: '오전 10시 35분, 북한 개천비행장을 뜬 MiG-19 한 대가 편대를 벗어나 해주와 서해를 지나 남쪽으로 날아왔습니다. 수도권에는 공습경보가 울렸습니다. MiG-19는 비상 출격한 F-4E 팬텀을 비롯한 한국 공군기의 유도를 받아 11시 4분 수원기지에 내렸습니다.',
-    task: '귀순하는 MiG-19를 뒤쫓는 적에게서 지켜, 남쪽으로 데려오세요.',
-    game: '실제로는 총격이 없었습니다. 뒤쫓는 MiG-21은 게임에서 더한 것입니다.',
-    tip: '바다 가까이 낮게 납니다. 6번이나 8번처럼 내려가는 기동은 높이가 모자랍니다.', src: '한국민족문화대백과, 아시아경제, 머니투데이(2024년 팬텀 퇴역식)',
-    extra: [['요기를 잃지 않기', noneLost], ['MiG-19 피해 40% 이하', w => wardHurt(w) <= 40]]
+    date: $t('briefs_89'), place: $t('briefs_90'), name: $t('briefs_91'), short: $t('briefs_92'),
+    real: $t('briefs_93'),
+    task: $t('briefs_94'),
+    game: $t('briefs_95'),
+    tip: $t('briefs_96'), src: $t('briefs_97'),
+    extra: [[$t('briefs_10'), noneLost], [$t('briefs_98'), w => wardHurt(w) <= 40]]
   },
   tu16: {
-    date: '1983년', place: '동해', name: '불청객', short: '옆에 붙어 식별하기',
-    real: '냉전 때 소련 폭격기와 정찰기는 동해를 자주 오르내렸습니다. 한국 공군 팬텀은 1983년에 Tu-16 폭격기를, 이듬해에는 Tu-95 폭격기와 핵추진 잠수함을, 1998년에는 러시아 Il-20 정찰기를 따라붙어 감시했습니다. 가까이 가서 기종과 번호를 확인하고, 영공으로 들어오지 못하게 하는 일입니다.',
-    task: 'Tu-16의 왼쪽과 오른쪽 옆에 나란히 붙어 12초씩 확인하세요. 쏘면 안 됩니다.',
-    game: '이날의 자세한 경과는 알려지지 않아, 상황은 게임에서 지어냈습니다.',
-    tip: '방향만 잡으면 속도는 저절로 맞춰지고, 옆에 붙은 뒤 손을 떼면 그 자리를 지킵니다. 반대쪽으로 넘어갈 때는 폭격기 아래로 지나가세요.', src: 'Aviation News Journal(2024년), 머니투데이(2024년)',
-    extra: [['1분 30초 안에 끝내기', w => w.t <= 90], ['날개 끝에서 15m 안까지 붙기', w => w.duty.near <= 15]]
+    date: $t('briefs_99'), place: $t('briefs_100'), name: $t('briefs_101'), short: $t('briefs_102'),
+    real: $t('briefs_103'),
+    task: $t('briefs_104'),
+    game: $t('briefs_105'),
+    tip: $t('briefs_106'), src: $t('briefs_107'),
+    extra: [[$t('briefs_108'), w => w.t <= 90], [$t('briefs_109'), w => w.duty.near <= 15]]
   },
   banjam: {
-    date: '1998년 12월 18일', place: '거제도 남쪽 바다', name: '조명탄 아래', short: '반잠수정 막기',
-    real: '전날 밤 여수 앞바다에서 해안 초병이 북한 반잠수정을 찾아냈습니다. 새벽에 CN-235 세 대가 조명탄 175발을 떨어뜨리는 동안 F-5 전투기가 상공을 돌았고, 반잠수정은 기관총을 쏘며 남쪽으로 달아났습니다. 아침 6시 50분, 거제도 남쪽 100km에서 해군 남원함의 포를 맞고 가라앉았습니다.',
-    task: '조명탄이 비추는 동안, 달아나는 반잠수정과 공작선을 모두 가라앉히세요.',
-    game: '실제로 F-5는 쏘지 않았습니다. 사격 명령이 내려졌다면 어땠을지를 가정했고, 공작선은 게임에서 더한 것입니다.',
-    tip: '반잠수정은 아주 낮아서 스치듯 들어가면 맞지 않습니다. 조금 높은 데서 내려다보고 쏘세요.', src: '서울신문(1998년 12월 19일)',
-    extra: [['요기를 잃지 않기', noneLost], ['1분 40초 안에 끝내기', w => w.t <= 100]]
+    date: $t('briefs_110'), place: $t('briefs_111'), name: $t('briefs_112'), short: $t('briefs_113'),
+    real: $t('briefs_114'),
+    task: $t('briefs_115'),
+    game: $t('briefs_116'),
+    tip: $t('briefs_117'), src: $t('briefs_118'),
+    extra: [[$t('briefs_10'), noneLost], [$t('briefs_119'), w => w.t <= 100]]
   },
   eastsea: {
-    date: '2003년 3월 2일', place: '동해 공해', name: '동해의 정찰기', short: '정찰기 지키기',
-    real: '동해 공해를 날던 미 공군 RC-135S 정찰기에 북한 전투기 4대가 따라붙었습니다. MiG-29 2대와 MiG-23으로 보이는 2대가 22분 동안 뒤따르며 15m까지 다가왔습니다. 정찰기는 무사히 오키나와로 돌아갔습니다.',
-    task: 'RC-135S가 벗어날 때까지 MiG-29와 MiG-23을 막으세요.',
-    game: '실제로는 호위기가 없었고, 어느 쪽도 쏘지 않았습니다.',
-    tip: '높은 곳에서는 MiG-29가 조금 더 잘 돕니다. MiG-23은 빠르지만 크게 돕니다. 정찰기에 붙은 적부터 미사일로 떼어 내고, 요기를 엄호로 불러 두세요.', src: '미 국방부 발표(2003년 3월 3일)',
-    extra: [['요기를 잃지 않기', noneLost], ['RC-135S 피해 60% 이하', w => wardHurt(w) <= 60]]
+    date: $t('briefs_120'), place: $t('briefs_71'), name: $t('briefs_121'), short: $t('briefs_73'),
+    real: $t('briefs_122'),
+    task: $t('briefs_123'),
+    game: $t('briefs_124'),
+    tip: $t('briefs_125'), src: $t('briefs_126'),
+    extra: [[$t('briefs_10'), noneLost], [$t('briefs_127'), w => wardHurt(w) <= 60]]
   },
   goksan: {
-    date: '2022년 10월 6일', place: '황해도 상공', name: '군용기 열두 대', short: '폭격기 막기',
-    real: '오후 2시쯤 북한 전투기 8대와 폭격기 4대가 황해북도 곡산에서 황주 쪽으로 편대비행하며, 우리 군이 정해 둔 특별감시선을 넘었습니다. 공군은 F-15K를 비롯한 전투기 30여 대를 띄웠고, 양쪽의 대치는 한 시간 넘게 이어졌습니다.',
-    task: 'Il-28 세 대가 내려오기 전에 모두 떨어뜨리세요. 호위기가 뒤늦게 따라옵니다.',
-    game: '실제로는 어느 쪽도 쏘지 않았고 북한기는 되돌아갔습니다. 그대로 내려왔다면 어땠을지를 가정한 임무이고, 기종은 게임에서 정했습니다.',
-    tip: '미사일을 폭격기에 한 발씩 나눠 쏘고, 남은 것은 기총으로 끝내세요. 호위기가 붙으면 하나씩 떼어 낸 뒤 다시 쫓으면 됩니다.', src: '합동참모본부 발표(2022년 10월 6일), 세계일보, 뉴시스',
-    extra: [['요기를 잃지 않기', noneLost], ['1분 30초 안에 끝내기', w => w.t <= 90]]
+    date: $t('briefs_128'), place: $t('briefs_129'), name: $t('briefs_130'), short: $t('briefs_44'),
+    real: $t('briefs_131'),
+    task: $t('briefs_132'),
+    game: $t('briefs_133'),
+    tip: $t('briefs_134'), src: $t('briefs_135'),
+    extra: [[$t('briefs_10'), noneLost], [$t('briefs_108'), w => w.t <= 90]]
   },
   kongbang: {
-    date: '2022년 10월 24일', place: '서해', name: '물 위로 오는 특수부대', short: '공기부양정 막기',
-    real: '북한은 특수부대를 태우고 서해 섬으로 달려올 수 있는 공기부양정을 200척 넘게 갖고 있습니다. 공방급은 50노트로 달리며 35명에서 55명을 싣습니다. 이날부터 나흘 동안 해군 함정 20여 척과 아파치 헬기, 공군의 F-15K와 KF-16, 미군 A-10이 서해에서 이들을 막는 훈련을 했습니다.',
-    task: '섬으로 달려오는 공기부양정 다섯 척을 상륙하기 전에 모두 가라앉히세요.',
-    game: '실제로 넘어온 적은 없습니다. 훈련의 상황이 진짜라면 어땠을지를 가정한 임무입니다.',
-    tip: '빠르지만 방향을 천천히 바꿉니다. 가는 쪽 조금 앞에 원을 놓으세요. 함께 오는 고속정의 기관총이 가장 위험합니다.', src: '더팩트(2022년 10월)',
-    extra: [['요기를 잃지 않기', noneLost], ['고속정까지 모두 가라앉히기', w => w.wards.every(o => !o.alive)]]
+    date: $t('briefs_136'), place: $t('briefs_90'), name: $t('briefs_137'), short: $t('briefs_138'),
+    real: $t('briefs_139'),
+    task: $t('briefs_140'),
+    game: $t('briefs_141'),
+    tip: $t('briefs_142'), src: $t('briefs_143'),
+    extra: [[$t('briefs_10'), noneLost], [$t('briefs_144'), w => w.wards.every(o => !o.alive)]]
   }
 };

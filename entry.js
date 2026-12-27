@@ -26,7 +26,7 @@ function cam_(p, f, u, fov) { const y = groundAt(p[0], p[2]) + 3; if (p[1] < y) 
 /* 名前のほかに、機体の名と最初のひと言だけを出す */
 function hud() {
   const i = Math.max(0, C.i), o = C.L[i], L = ACE[o.ace].intro, s = Array.isArray(L) ? L[1] : L, slim = slimW(), low = H < 480, u = C.t - i * LONG / C.L.length, x = slim ? 18 : 48, y = slim ? H * .80 : H - (low ? 70 : 118), dx = -(1 - smooth((u - .12) / .16)) * W * .8; if (u < .12) return;
-  plate(`${o.p.name} 에이스`, x + dx, y, slim ? 16 : low ? 16 : 22, { a: 'left', bg: REDD }); plate(s, x - 4 + dx * 1.4, y + (slim || low ? 36 : 50), slim ? 20 : low ? 19 : 28, { a: 'left' });
+  plate($t('entry_1', o.p.name), x + dx, y, slim ? 16 : low ? 16 : 22, { a: 'left', bg: REDD }); plate(s, x - 4 + dx * 1.4, y + (slim || low ? 36 : 50), slim ? 20 : low ? 19 : 28, { a: 'left' });
 }
 addEventListener('pointerdown', e => { if (C && C.t > .5 && !e.target.closest?.('#top')) { end(); e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 addEventListener('keydown', e => { if (C && C.t > .5 && KEYS[e.code] && !e.repeat) end(); }, true);

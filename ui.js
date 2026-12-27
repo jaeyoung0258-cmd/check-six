@@ -77,4 +77,6 @@ return { tap, sure, front, shut, resting };
 })();
 /* つまみの、左から埋まっている所を合わせる */
 const fillOf = r => r.style.setProperty('--k', `${(r.value - r.min) / (r.max - r.min || 1) * 100}%`);
-const label = (b, s) => { (b.querySelector('span') || b).textContent = s; };
+/* 釦の字を替える。戦闘中の丸い釦では、長い言葉も輪に収まるように、字を 11px まで小さくする */
+const label = (b, s) => { const e = b.querySelector('span') || b; e.textContent = s; if (b.parentElement?.id === 'pad') fitRound(b, e); };
+const fitRound = (b, e) => { e.style.fontSize = ''; const w = e.offsetWidth, room = b.offsetWidth * .88; if (w > room && room > 0) e.style.fontSize = Math.max(11, parseFloat(getComputedStyle(e).fontSize) * room / w).toFixed(2) + 'px'; };

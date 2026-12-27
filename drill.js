@@ -5,19 +5,19 @@
    勧める機動は言葉で決めず、9つの機動と「機動なし」をここの模擬飛行で飛ばし比べた成功率(drill.json)で決める
    ================================================================== */
 const DRILLS = [
-  { id: 'guns', name: '적이 뒤에서 쫓아올 때', goal: 'escape', T: 12, alt: 3000, book: 'break', try: ['break', 'barrel', 'scissors', 'spiral', 'splits', 'extend'], geo: { six: 1, r: 1200, a: 38, aim: 4, v: 1, dv: 18, n: 2, fn: 2.2, up: 0 }, see: '비슷한 속도의 적이 뒤에서 기수를 맞추며 들어옵니다. 곧 쏠 거리입니다.' },
-  { id: 'rush', name: '적이 빠르게 덮쳐 올 때', goal: 'escape', T: 12, alt: 3000, book: 'barrel', try: ['barrel', 'break', 'scissors', 'spiral', 'splits'], geo: { six: 1, r: 650, a: 12, aim: 3, v: .92, dv: 130, n: 1.6, fn: 1.2, up: 0 }, see: '뒤의 적이 나보다 훨씬 빨라 거리가 금방 줄어듭니다.' },
-  { id: 'over', name: '적이 앞지르기 직전일 때', goal: 'escape', T: 14, alt: 3000, book: 'scissors', try: ['scissors', 'barrel', 'break', 'spiral', 'extend'], geo: { six: 1, r: 320, a: 35, aim: -9, v: .8, min: 1.7, dv: 35, n: 3.2, fn: 1.5, up: 0 }, see: '바짝 붙은 적이 비스듬히 지나치려 합니다. 속도는 적이 조금 빠릅니다.' },
-  { id: 'slow', name: '느려진 채 뒤를 잡혔을 때', goal: 'escape', T: 14, alt: 4500, book: 'spiral', try: ['spiral', 'splits', 'break', 'scissors', 'extend'], geo: { six: 1, r: 1000, a: 25, aim: 3, v: .5, min: 1.5, dv: 20, n: 1.25, fn: 1.5, up: 0 }, see: '속도를 많이 써서 세게 꺾을 수 없는데, 적이 뒤에서 들어옵니다.' },
-  { id: 'hot', name: '너무 빨리 따라붙을 때', goal: 'shoot', T: 15, alt: 3000, book: 'hiyo', try: ['hiyo', 'loyo', 'break', 'barrel'], geo: { r: 900, a: 45, aim: -12, dv: 80, n: 1.6 }, see: '도는 적의 안쪽으로 너무 빨리 다가가고 있습니다. 이대로면 앞지릅니다.' },
-  { id: 'lag', name: '뒤에서 도는데 각도가 안 줄 때', goal: 'shoot', T: 15, alt: 3000, book: 'loyo', try: ['loyo', 'hiyo', 'break', 'extend'], geo: { a: 68 }, see: '같은 원을 같은 속도로 돌고 있어 조준점이 적에게 닿지 않습니다.' },
-  { id: 'pass', name: '스쳐 지났고 속도가 남을 때', goal: 'lead', T: 24, alt: 1000, book: 'immel', try: ['immel', 'break', 'spiral', 'extend'], geo: { k: 1.35, up: 0 }, see: '정면으로 스쳐 지난 직후입니다. 나는 빠르고, 적은 돌아서기 시작합니다.' },
-  { id: 'high', name: '스쳐 지났고 높이가 남을 때', goal: 'lead', T: 18, alt: 5500, book: 'splits', try: ['splits', 'spiral', 'break', 'immel', 'extend'], geo: { k: .8, up: -500 }, see: '적의 위로 스쳐 지났습니다. 나는 느리지만 아래로 높이가 넉넉합니다.' },
-  { id: 'tired', name: '속도를 다 썼을 때', goal: 'speed', T: 14, alt: 3000, book: 'extend', try: ['extend', 'splits', 'spiral', 'break'], geo: { six: 1, r: 1700, a: 60, aim: 110, v: .1, min: 1.22, dv: 60, n: 1, fn: -2, up: 100 }, see: '실속 직전까지 느려졌습니다. 적은 옆에 있고, 아직 나를 겨누지 못합니다.' },
-  { id: 'msl', name: '미사일이 날아올 때', goal: 'dodge', T: 10, alt: 3000, book: 'break', arms: true, try: ['break', 'barrel', 'spiral', 'splits', 'extend'], geo: { six: 1, r: 2000, a: 30, aim: 0, v: 1, dv: 0, n: 1.5, fn: 1, up: 0 }, see: '적이 뒤쪽에서 미사일을 쐈습니다. 플레어는 G로 뿌립니다.' }
+  { id: 'guns', name: $t('drill_1'), goal: 'escape', T: 12, alt: 3000, book: 'break', try: ['break', 'barrel', 'scissors', 'spiral', 'splits', 'extend'], geo: { six: 1, r: 1200, a: 38, aim: 4, v: 1, dv: 18, n: 2, fn: 2.2, up: 0 }, see: $t('drill_2') },
+  { id: 'rush', name: $t('drill_3'), goal: 'escape', T: 12, alt: 3000, book: 'barrel', try: ['barrel', 'break', 'scissors', 'spiral', 'splits'], geo: { six: 1, r: 650, a: 12, aim: 3, v: .92, dv: 130, n: 1.6, fn: 1.2, up: 0 }, see: $t('drill_4') },
+  { id: 'over', name: $t('drill_5'), goal: 'escape', T: 14, alt: 3000, book: 'scissors', try: ['scissors', 'barrel', 'break', 'spiral', 'extend'], geo: { six: 1, r: 320, a: 35, aim: -9, v: .8, min: 1.7, dv: 35, n: 3.2, fn: 1.5, up: 0 }, see: $t('drill_6') },
+  { id: 'slow', name: $t('drill_7'), goal: 'escape', T: 14, alt: 4500, book: 'spiral', try: ['spiral', 'splits', 'break', 'scissors', 'extend'], geo: { six: 1, r: 1000, a: 25, aim: 3, v: .5, min: 1.5, dv: 20, n: 1.25, fn: 1.5, up: 0 }, see: $t('drill_8') },
+  { id: 'hot', name: $t('drill_9'), goal: 'shoot', T: 15, alt: 3000, book: 'hiyo', try: ['hiyo', 'loyo', 'break', 'barrel'], geo: { r: 900, a: 45, aim: -12, dv: 80, n: 1.6 }, see: $t('drill_10') },
+  { id: 'lag', name: $t('drill_11'), goal: 'shoot', T: 15, alt: 3000, book: 'loyo', try: ['loyo', 'hiyo', 'break', 'extend'], geo: { a: 68 }, see: $t('drill_12') },
+  { id: 'pass', name: $t('drill_13'), goal: 'lead', T: 24, alt: 1000, book: 'immel', try: ['immel', 'break', 'spiral', 'extend'], geo: { k: 1.35, up: 0 }, see: $t('drill_14') },
+  { id: 'high', name: $t('drill_15'), goal: 'lead', T: 18, alt: 5500, book: 'splits', try: ['splits', 'spiral', 'break', 'immel', 'extend'], geo: { k: .8, up: -500 }, see: $t('drill_16') },
+  { id: 'tired', name: $t('drill_17'), goal: 'speed', T: 14, alt: 3000, book: 'extend', try: ['extend', 'splits', 'spiral', 'break'], geo: { six: 1, r: 1700, a: 60, aim: 110, v: .1, min: 1.22, dv: 60, n: 1, fn: -2, up: 100 }, see: $t('drill_18') },
+  { id: 'msl', name: $t('drill_19'), goal: 'dodge', T: 10, alt: 3000, book: 'break', arms: true, try: ['break', 'barrel', 'spiral', 'splits', 'extend'], geo: { six: 1, r: 2000, a: 30, aim: 0, v: 1, dv: 0, n: 1.5, fn: 1, up: 0 }, see: $t('drill_20') }
 ];
 const DRILL = Object.fromEntries(DRILLS.map((d, i) => [d.id, Object.assign(d, { no: i + 1 })]));
-const DRILL_GOAL = { escape: '맞지 않고 적의 조준에서 벗어나기', shoot: '적 뒤에서 조준을 맞추거나 뒤를 지키기', lead: '적보다 먼저 뒤쪽으로 돌아서기', speed: '맞지 않고 싸울 속도를 되찾기', dodge: '미사일에 맞지 않기' };
+const DRILL_GOAL = { escape: $t('drill_21'), shoot: $t('drill_22'), lead: $t('drill_23'), speed: $t('drill_24'), dodge: $t('drill_25') };
 /* その機体の組み合わせで成り立つ状況か。ミサイルの状況は、相手がミサイルを積む機体の時だけ */
 const drillFits = (d, foe) => !d.arms || armed(foe);
 

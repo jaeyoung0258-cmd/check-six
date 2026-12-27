@@ -6,7 +6,7 @@
    遠くから見る時は、機体とミサイルを見分けられる大きさまで拡大して描く
    ================================================================== */
 const RV = { T: 0, end: 0, play: false, back: false, rate: 1, cam: 'all', yaw: 0, pitch: .5, zoom: 1, d: 0, at: null, look: 0, what: 'E', rest: 0, A: null, of: null, o: {}, down: {}, k: { me: 1, foe: 1 }, lines: [], base: null, now: -1, open: false };
-const RV_CAM = [['all', '전체'], ['me', '내 기체'], ['foe', '적 기체'], ['top', '위에서']], RV_WHAT = [['E', '에너지'], ['V', '속도'], ['h', '고도'], ['n', 'G']], RV_RATE = [1, 2, 4, .25, .5];
+const RV_CAM = [['all', $t('review_1')], ['me', $t('review_2')], ['foe', $t('review_3')], ['top', $t('review_4')]], RV_WHAT = [['E', $t('review_5')], ['V', $t('review_6')], ['h', $t('review_7')], ['n', 'G']], RV_RATE = [1, 2, 4, .25, .5];
 const SIDES = ['me', 'foe'], TONE = { me: [1, 1, 1], foe: [1, .34, .20] };
 const stir = () => { RV.rest = .8; dirty = true; };
 const sides = () => fight?.team ? fight.all.map(o => o.slot) : SIDES, planeOf = s => fight.team ? fight.all.find(o => o.slot === s) : fight[s];
@@ -21,7 +21,7 @@ function openReview() {
   mode = 'review'; RV.open = true; document.body.classList.add('review'); $('end').hidden = true; $('review').hidden = false; bits = []; flash = 0; sweepBirds(); sweepBirds(); $('rvRate').textContent = '1×';
   RV.end = Math.min((w.tape.me.length - 2) * TAPE, w.over.t + RELIVE.tail(w)); RV.T = Math.max(0, (w.pass || 0) - 2.5); RV.rate = 1; RV.base = null; RV.now = -1; RV.at = null;
   RV.who = ''; RV.slip = [0, 0, 0]; RV.w = {}; for (const s of sides()) { const o = planeOf(s); setSeat(craft[s], false); RV.o[s] = { type: o.type, p: o.p, fit: { engine: 1 }, side: s, slot: s, ward: o.ward }; }
-  { const a = rowAt('me', RV.T).pos, b = rowAt('foe', RV.T).pos, d = sub(b, a); RV.yaw0 = Math.atan2(d[0], d[2]) + PI / 2; } setCam('all'); drawPaths(); listNotes(); if (w.run) $('rvHead').textContent = '마지막 교전'; playReview(true); mixSound(); $('rvPlay').focus({ preventScroll: true });
+  { const a = rowAt('me', RV.T).pos, b = rowAt('foe', RV.T).pos, d = sub(b, a); RV.yaw0 = Math.atan2(d[0], d[2]) + PI / 2; } setCam('all'); drawPaths(); listNotes(); if (w.run) $('rvHead').textContent = $t('review_8'); playReview(true); mixSound(); $('rvPlay').focus({ preventScroll: true });
 }
 function leaveReview() {                      // 画面の物を片づける。どこから抜ける時も通る
   if (!RV.open) return; RV.open = RV.play = false; document.body.classList.remove('review'); $('review').hidden = true; for (const l of RV.lines) { l.removeFromParent(); l.geometry.dispose(); l.material.dispose(); } RV.lines = [];
@@ -34,7 +34,7 @@ function drawPaths() {                        // 飛んだ跡の全体を細い�
     const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: fight.team || s === 'me' ? 0xffffff : 0xff6a48, vertexColors: !!fight.team, transparent: true, opacity: fight.team ? .30 : .42, fog: false, toneMapped: false, depthWrite: false })); l.frustumCulled = false; l.renderOrder = 4; scene.add(l); RV.lines.push(l); }
 }
 function setCam(c) { RV.cam = c; RV.zoom = 1; RV.d = 0; RV.at = null; RV.who = ''; [RV.yaw, RV.pitch] = c === 'all' ? [RV.yaw0, .46] : c === 'top' ? [0, 1.55] : [0, .24]; for (const b of all('#rvCam button')) b.setAttribute('aria-pressed', b.dataset.v === c); stir(); }
-function playReview(on) { if (on && RV.T >= RV.end - .05) RV.T = 0; RV.play = on; $('rvPlay').setAttribute('aria-label', on ? '멈추기' : '재생'); $('rvPlay').classList.toggle('on', on); stir(); }
+function playReview(on) { if (on && RV.T >= RV.end - .05) RV.T = 0; RV.play = on; $('rvPlay').setAttribute('aria-label', on ? $t('review_9') : $t('review_10')); $('rvPlay').classList.toggle('on', on); stir(); }
 function seek_(t) { RV.T = clamp(t, 0, RV.end); bits = []; stir(); }
 
 /* ---------- 記録を読む ---------- */
@@ -110,9 +110,9 @@ function labelReview(box = PAGE.box($('rvView')), T = RV.T) {
   const near2 = (() => { const a = spot(seen.me.pos), b = spot(seen.foe.pos); return a.on && b.on && Math.hypot(a.x - b.x, a.y - b.y) < 90; })(); let taken = null;
   for (const s of SIDES) { const o = RV.o[s], p = spot(seen[s].pos); if (!p.on || p.x < box.left + 8 || p.x > box.right - 8 || p.y < box.top - 6 || p.y > box.bottom + 6) continue; const r = Math.max(18, RV.k[s] * o.p.len * .5 * focal() / p.z), up = near2 ? s === 'me' ? p.y < spot(seen.foe.pos).y : spot(seen.me.pos).y >= p.y : p.y - r - 44 > box.top - 30, y0 = up ? p.y - r - 26 : p.y + r + 14, y = taken && Math.abs(taken.y - y0) < 38 && Math.abs(taken.x - p.x) < 150 ? taken.y + (y0 >= taken.y ? 40 : -40) : y0, x = clamp(p.x, box.left + 74, box.right - 74), col = s === 'me' ? INK : '#ff8a96';
     taken = { x: p.x, y };
-    text(`${s === 'me' ? '나' : '적'} ${o.p.name}`, x, y, small ? 13 : 15, { f: KR, c: col }); if (o.alive) text(`${U.spd(o.V, o.pos[1])}  ${U.alt(o.pos[1])}  ${o.n.toFixed(1)}G`, x, y + 17, small ? 12 : 13, { w: 600, f: KR }); }
+    text(`${s === 'me' ? $t('review_11') : $t('review_12')} ${o.p.name}`, x, y, small ? 13 : 15, { f: KR, c: col }); if (o.alive) text(`${U.spd(o.V, o.pos[1])}  ${U.alt(o.pos[1])}  ${o.n.toFixed(1)}G`, x, y + 17, small ? 12 : 13, { w: 600, f: KR }); }
   for (const m of fight.tape.missiles) { const age = T - m.now; if (age < .2 || !m.shown || age > m.track[m.track.length - 1]?.[3]) continue; const p = spot(m.shown); if (p.on && p.x > box.left && p.x < box.right && p.y > box.top && p.y < box.bottom) text(m.K.name, p.x, p.y - 18, 13, { c: m.by_ === 'me' ? GOLD : '#ff8a96' }); }
-  text(`거리 ${U.dist(len(sub(seen.me.pos, seen.foe.pos)))}`, CX, box.bottom - 14, 14, { f: KR, w: 600 });
+  text($t('review_13', U.dist(len(sub(seen.me.pos, seen.foe.pos)))), CX, box.bottom - 14, 14, { f: KR, w: 600 });
 }
 
 /* 編隊戦の名札。自分と狙っている相手は2行、ほかは呼び名だけ。空いた所を上・下・右・左の順に探し、なければ出さない */
@@ -120,13 +120,13 @@ function labelTeam(box, T, small) {
   const me = meAt(T), prey = preyAt(T), S = sides().filter(s => RV.o[s].pos && !RV.o[s].sunk).sort((a, b) => (b === me) * 2 + (b === prey) - (a === me) * 2 - (a === prey)), used = [], free = r => !used.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
   const P = S.map(s => [s, spot(seen[s].pos)]).filter(([, p]) => p.on && p.x > box.left + 4 && p.x < box.right - 4 && p.y > box.top - 4 && p.y < box.bottom + 4); for (const [s, p] of P) { const r = 7; used.push([p.x - r, p.y - r, p.x + r, p.y + r]); }
   for (const [s, p] of P) {
-    const o = RV.o[s], pl = planeOf(s), main = s === me || s === prey, size = main ? small ? 13 : 15 : small ? 12 : 13, name = s === me ? `나 ${o.p.name}` : s === prey && !pl.ward ? `${slotName(fight, pl)} ${o.p.name}` : slotName(fight, pl), info = `${U.spd(o.V, o.pos[1])}  ${U.alt(o.pos[1])}  ${o.n.toFixed(1)}G`, two = main && o.alive, col = pl.team ? '#ff8a96' : s === me ? INK : '#7cc0ff';
+    const o = RV.o[s], pl = planeOf(s), main = s === me || s === prey, size = main ? small ? 13 : 15 : small ? 12 : 13, name = s === me ? $t('review_14', o.p.name) : s === prey && !pl.ward ? `${slotName(fight, pl)} ${o.p.name}` : slotName(fight, pl), info = `${U.spd(o.V, o.pos[1])}  ${U.alt(o.pos[1])}  ${o.n.toFixed(1)}G`, two = main && o.alive, col = pl.team ? '#ff8a96' : s === me ? INK : '#7cc0ff';
     g.font = `700 ${size}px ${KR}`; let w2 = g.measureText(name).width / 2; if (two) { g.font = `600 ${small ? 12 : 13}px ${KR}`; w2 = Math.max(w2, g.measureText(info).width / 2); } w2 += 4; const h = two ? 36 : 18, r = Math.max(10, RV.k[s] * o.p.len * .5 * focal() / p.z) + 5, spots = [[0, -r - h / 2], [0, r + h / 2], [r + w2, 0], [-r - w2, 0], ...(main ? [[0, -r - h * 1.5], [0, r + h * 1.5]] : [])]; let at = null;
     for (const [dx, dy] of spots) { const x = clamp(p.x + dx, box.left + w2 + 4, box.right - w2 - 4), y = clamp(p.y + dy, box.top + h / 2, box.bottom - h / 2 - 28), q = [x - w2, y - h / 2, x + w2, y + h / 2]; if (free(q)) { at = [x, y, q]; break; } } if (!at) { if (!main) continue; const x = clamp(p.x, box.left + w2, box.right - w2), y = p.y - r - h / 2; at = [x, y, [x - w2, y - h / 2, x + w2, y + h / 2]]; }
     used.push(at[2]); text(name, at[0], at[1] - (two ? 9 : 0), size, { f: KR, c: col }); if (two) text(info, at[0], at[1] + 9, small ? 12 : 13, { w: 600, f: KR });
   }
   for (const m of fight.tape.missiles) { const age = T - m.now; if (age < .2 || !m.shown || age > m.track[m.track.length - 1]?.[3]) continue; const p = spot(m.shown); if (p.on && p.x > box.left && p.x < box.right && p.y > box.top && p.y < box.bottom) text(m.K.name, p.x, p.y - 16, 12, { c: m.by_ === 'foe' ? '#ff8a96' : m.by_ === 'me' ? GOLD : '#7cc0ff' }); }
-  text(`${slotName(fight, planeOf(prey))}까지 ${U.dist(len(sub(seen[me].pos, seen[prey].pos)))}`, CX, box.bottom - 14, 14, { f: KR, w: 600 });
+  text($t('review_15', slotName(fight, planeOf(prey)), U.dist(len(sub(seen[me].pos, seen[prey].pos)))), CX, box.bottom - 14, 14, { f: KR, w: 600 });
 }
 
 /* ---------- 時間の図 ---------- */
@@ -149,16 +149,16 @@ function drawGraph() {
   const c = $('rvGraph'), k = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (!w || !h) return; if (c.width !== Math.round(w * k) || c.height !== Math.round(h * k)) { c.width = Math.round(w * k); c.height = Math.round(h * k); RV.base = null; } if (!RV.base) baseGraph(c, w, h, k);
   const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.drawImage(RV.base, 0, 0); x.setTransform(k, 0, 0, k, 0, 0); const X = gx(RV.T), i = clamp(Math.round(RV.T * 10), 0, RV.series.length - 1), s = RV.series[i], fmt = METRIC[RV.what][2];
   x.strokeStyle = '#ffc61a'; x.lineWidth = 2; x.beginPath(); x.moveTo(X, 0); x.lineTo(X, h - GP.bot + 3); x.stroke(); for (const [j, col] of [[1, RED], [0, '#fff']]) { if (s[j] === null) continue; x.fillStyle = col; x.strokeStyle = '#000000'; x.lineWidth = 2; x.beginPath(); x.arc(X, RV.gy(s[j]), 4.5, 0, 7); x.fill(); x.stroke(); }
-  $('rvMe').textContent = '나 ' + (s[0] === null ? '격추됨' : fmt(s[0])); $('rvFoe').textContent = (fight.team ? slotName(fight, planeOf(preyAt(RV.T))) : '적') + ' ' + (s[1] === null ? '격추' : fmt(s[1]));
+  $('rvMe').textContent = $t('review_16') + (s[0] === null ? $t('review_17') : fmt(s[0])); $('rvFoe').textContent = (fight.team ? slotName(fight, planeOf(preyAt(RV.T))) : $t('review_12')) + ' ' + (s[1] === null ? $t('review_18') : fmt(s[1]));
 }
 
 /* ---------- 場面の一覧 ---------- */
 const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]).replace(/(MiG|F|Yak|AIM|R)-(?=\d)/g, '$1-\u2060');
 function listNotes() {
   const A = RV.A, bad = A.tips.filter(t => !t.good), good = A.tips.filter(t => t.good), box = (h, L) => L.length ? `<h3>${h}</h3><ul>${L.map(t => `<li>${esc(t.s)}</li>`).join('')}</ul>` : '';
-  $('rvHead').textContent = A.head; $('rvSum').innerHTML = esc(A.sum); $('rvTips').innerHTML = box('잘한 점', good) + box('다음 판에는', bad);
-  $('rvList').innerHTML = A.notes.map((n, i) => `<li><button type="button" data-i="${i}" class="${n.side}${n.big ? ' big' : ''}"><i>${i + 1}</i><span><b>${esc(n.head)}</b><time>${mmss(n.t)}${n.big ? ' 승부처' : ''}</time><em>${esc(n.body)}</em>${n.fix ? `<em class="fix">${esc(n.fix)}</em>` : ''}</span></button></li>`).join('');
-  $('rvRows').innerHTML = `<tr>${(A.cols || ['', '나', '적']).map(h => `<th>${h}</th>`).join('')}</tr>` + A.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join(''); for (const b of all('#rvList button')) b.onclick = () => jumpTo(+b.dataset.i);
+  $('rvHead').textContent = A.head; $('rvSum').innerHTML = esc(A.sum); $('rvTips').innerHTML = box($t('review_19'), good) + box($t('review_20'), bad);
+  $('rvList').innerHTML = A.notes.map((n, i) => `<li><button type="button" data-i="${i}" class="${n.side}${n.big ? ' big' : ''}"><i>${i + 1}</i><span><b>${esc(n.head)}</b><time>${mmss(n.t)}${n.big ? $t('review_21') : ''}</time><em>${esc(n.body)}</em>${n.fix ? `<em class="fix">${esc(n.fix)}</em>` : ''}</span></button></li>`).join('');
+  $('rvRows').innerHTML = `<tr>${(A.cols || ['', $t('review_11'), $t('review_12')]).map(h => `<th>${h}</th>`).join('')}</tr>` + A.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join(''); for (const b of all('#rvList button')) b.onclick = () => jumpTo(+b.dataset.i);
 }
 function jumpTo(i) { const n = RV.A.notes[i]; if (!n) return; seek_(n.t - (n.k === 'end' ? 5 : 2)); playReview(true); }
 function followNotes() {                      // いまの場面に印を付け、見える所まで送る

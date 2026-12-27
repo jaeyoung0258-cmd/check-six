@@ -137,7 +137,7 @@ function hud(me, foe) {
 function button(me) { const q = ordOf(me, fight.foe), A = q || me.ord.L[0], s = q && bearOn(fight, me, fight.foe), good = s?.K && s.fit < 1 && s.r < 1500; return [A.K.name, A.K.word, q ? q.n : 0, !q ? 'out' : good ? 'now' : s?.K && s.r < 1500 ? 'go' : '']; }
 /* 上の行に出す助言。引き起こしの時だけは急ぎの色 */
 function advise(me, foe) {
-  if (me.save) return ['당기세요!', GOLD]; if (note || !onSurf(foe) || !foe.alive) return null; const s = aimAt(me, foe, 0), q = ordOf(me, foe), jet = me.p.engine !== 'prop', h = me.pos[1] - foe.pos[1]; if (fight.t < 7) return null; if (s.off > 1.2 && s.r < 1500) return ['벗어났다가 다시 돌아 들어가세요', INK]; if (s.off < .5 && s.r < (jet ? 2600 : 1900) && s.r > 700 && h < 90) return ['조금 올라가야 내려다보고 쏠 수 있습니다', INK]; if (s.off < .35 && s.r < 1500 && q) return [q.K.bomb ? '떨어질 자리를 겹치고 폭탄 투하' : touch ? '원을 겹치고 로켓. 누르고 있으면 이어서 나갑니다' : '원을 겹치고 F. 누르고 있으면 이어서 나갑니다', INK]; return null;
+  if (me.save) return [$t('groundfx_1'), GOLD]; if (note || !onSurf(foe) || !foe.alive) return null; const s = aimAt(me, foe, 0), q = ordOf(me, foe), jet = me.p.engine !== 'prop', h = me.pos[1] - foe.pos[1]; if (fight.t < 7) return null; if (s.off > 1.2 && s.r < 1500) return [$t('groundfx_2'), INK]; if (s.off < .5 && s.r < (jet ? 2600 : 1900) && s.r > 700 && h < 90) return [$t('groundfx_3'), INK]; if (s.off < .35 && s.r < 1500 && q) return [q.K.bomb ? $t('groundfx_4') : touch ? $t('groundfx_5') : $t('groundfx_6'), INK]; return null;
 }
 /* ---------- 任務の一覧に出す絵 ----------
    本物の場所で、標的へ浅く降りていく自分の組を後ろから見る。近づき切ったら頭から繰り返す */

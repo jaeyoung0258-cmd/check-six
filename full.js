@@ -18,6 +18,6 @@ if (can) {
   document.addEventListener('fullscreenchange', () => { if (is()) return; if (mode === 'fight' && fight && !fight.over && !fight.net && !paused) pause(true); else if (mode !== 'fight') off = true; });
 }
 /* 設定の行。iPhone では、ホーム画面への追加を開く釦になる */
-const row = can ? ['전체 화면', [[true, '켬'], [false, '끔']]] : ios && !CARRY.solo && window.SITE ? ['전체 화면', [['home', '홈 화면에 추가해서 열기']]] : null;
+const row = can ? [$t('full_1'), [[true, $t('full_2')], [false, $t('full_3')]]] : ios && !CARRY.solo && window.SITE ? [$t('full_1'), [['home', $t('full_4')]]] : null;
 return { can, ios, is, enter, set, row };
 })();

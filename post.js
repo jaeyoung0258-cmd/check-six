@@ -7,10 +7,10 @@
    px: 画面と機体の点の数の上限  wpx: 景色の点の数の上限  msaa, edge: 景色と機体の縁の点の数  cloud: 景色に対する雲の細かさ
    ================================================================== */
 const LEVELS = [
-  { name: '가벼움', px: 1.2e6, wpx: .72e6, msaa: 0, edge: 2, cloud: .30, steps: 26, near: 0, rays: 0, bloom: 4, shadow: 0, town: 0 },
-  { name: '보통', px: 2.2e6, wpx: 1.35e6, msaa: 2, edge: 4, cloud: .3334, steps: 36, near: 1, rays: 1, bloom: 5, shadow: 1024, town: 1 },
-  { name: '높음', px: 3.4e6, wpx: 2.2e6, msaa: 4, edge: 4, cloud: .40, steps: 48, near: 1, rays: 1, bloom: 6, shadow: 2048, town: 2 },
-  { name: '최고', px: 5.4e6, wpx: 3.6e6, msaa: 4, edge: 4, cloud: .50, steps: 72, near: 1, rays: 1, bloom: 6, shadow: 2048, town: 2 }
+  { name: $t('post_1'), px: 1.2e6, wpx: .72e6, msaa: 0, edge: 2, cloud: .30, steps: 26, near: 0, rays: 0, bloom: 4, shadow: 0, town: 0 },
+  { name: $t('post_2'), px: 2.2e6, wpx: 1.35e6, msaa: 2, edge: 4, cloud: .3334, steps: 36, near: 1, rays: 1, bloom: 5, shadow: 1024, town: 1 },
+  { name: $t('post_3'), px: 3.4e6, wpx: 2.2e6, msaa: 4, edge: 4, cloud: .40, steps: 48, near: 1, rays: 1, bloom: 6, shadow: 2048, town: 2 },
+  { name: $t('post_4'), px: 5.4e6, wpx: 3.6e6, msaa: 4, edge: 4, cloud: .50, steps: 72, near: 1, rays: 1, bloom: 6, shadow: 2048, town: 2 }
 ];
 const CRAFT = 3;                               // 機体・ミサイル・破片・題の字を描く層。0 は景色と、地面や海にある物
 const SAFE_GLSL = 'vec3 safe(vec3 c){ return c.r>=0.&&c.g>=0.&&c.b>=0.&&c.r<9e4&&c.g<9e4&&c.b<9e4?min(c,vec3(400.)):vec3(0.); }\n';

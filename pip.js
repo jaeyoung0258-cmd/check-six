@@ -31,6 +31,6 @@ function draw(dt) {
   for (const q of group) q.visible = true; [D.uDepth.value, D.uCloud.value, D.uInv.value.x, D.uInv.value.y, fx.px.value] = keep; renderer.shadowMap.autoUpdate = sh; const e = P.k = smooth(P.t / .18) * smooth((LIFE - P.t) / .22), h = Math.max(1, r.h * e); lastM.uniforms.uT.value = B.texture; lastM.uniforms.uExp.value = EXPO[prefs.hour]; renderer.setRenderTarget(null); renderer.setViewport(r.x, H - r.y - r.h / 2 - h / 2, r.w, h); pass(lastM, null); renderer.setViewport(0, 0, W, H); renderer.autoClear = true;
 }
 /* 窓の枠と名前。計器の画面に描く */
-function frame() { const o = P.o; if (!o || P.k <= .02) return; const r = rect(), h = r.h * P.k, y = r.y + r.h / 2 - h / 2; g.globalAlpha = P.k; g.strokeStyle = 'rgba(4,16,52,.75)'; g.lineWidth = 4; g.strokeRect(r.x, y, r.w, h); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.4; g.strokeRect(r.x, y, r.w, h); text(`${whoIs(fight, o)} 격추`, r.x + 10, y + h - 15, 14, { a: 'left', f: KR, h: .7 }); g.globalAlpha = 1; }
+function frame() { const o = P.o; if (!o || P.k <= .02) return; const r = rect(), h = r.h * P.k, y = r.y + r.h / 2 - h / 2; g.globalAlpha = P.k; g.strokeStyle = 'rgba(4,16,52,.75)'; g.lineWidth = 4; g.strokeRect(r.x, y, r.w, h); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.4; g.strokeRect(r.x, y, r.w, h); text($t('pip_1', whoIs(fight, o)), r.x + 10, y + h - 15, 14, { a: 'left', f: KR, h: .7 }); g.globalAlpha = 1; }
 return { P, able, ready, show, hide, draw, frame };
 })();

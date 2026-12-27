@@ -41,7 +41,7 @@ function one(o, main) {
 /* 計器の画面の一番下に描く(中を透かすために、先に描いた物も消えてしまうので) */
 function frame(me, foe) { if (view.open > .5) return; for (const o of fight.all) if (o.team !== me.team && o !== foe && o.alive && !o.sunk && !o.p.surf && !o.pup) one(o, false); if (foe.alive && !foe.sunk && !foe.p.surf && !foe.pup && !(typeof shadowOn === 'function' && shadowOn())) one(foe, true); }
 /* 相手がこちらへ来るのか、遠ざかるのか。横を向いている時は矢印で分かるので、何も言わない */
-const facing = (me, foe, d) => { const c = dot(foe.f, mul(sub(foe.pos, me.pos), 1 / (d || 1))); return c < -.86 ? '정면' : c > .86 ? '꼬리' : ''; };
+const facing = (me, foe, d) => { const c = dot(foe.f, mul(sub(foe.pos, me.pos), 1 / (d || 1))); return c < -.86 ? $t('stance_1') : c > .86 ? $t('stance_2') : ''; };
 /* 戦いを始める前に、出てくる型の輪郭を用意しておく */
 const ready = () => { for (const s in craft) if (craft[s]?.kit?.geo && !craft[s].surf) outline(craft[s].kit); };
 return { outline, frame, facing, ready };

@@ -19,12 +19,12 @@ function burst(e) { const o = e.on, c = craft[o.slot]; if (!c || o.sunk || !e.d 
 /* 部位の傷みが深くなったら、動翼がもげ、照準の近くにひと言出す */
 function parts(o, c, e, V) {
   const F = o.fit, was = o.fitSeen || { wingL: 1, wingR: 1, tail: 1 }, mineHit = (e.by || e.m?.by) === fight.me && o.team !== fight.me.team; let word = '';
-  for (const k of ['wingL', 'wingR', 'tail']) if (F[k] < .42 && was[k] >= .42) { word = k === 'tail' ? '꼬리 파손' : '날개 파손'; if (!o.ward) WRECK.lose(o, k === 'tail' ? 'rudder' : k === 'wingL' ? 'ailL' : 'ailR', V); }
-  if (o.fire && !o.fireSeen) { o.fireSeen = 1; word = '엔진 화재'; } if (!word && e.zone === 'pilot' && !(o.pitT > fight.now)) { word = '조종석 명중'; o.pitT = fight.now + 1.5; } o.fitSeen = { wingL: F.wingL, wingR: F.wingR, tail: F.tail };
-  if (!mineHit) return; if (word) S.word = { s: word, t: 1.1, of: o }; const hard = word || e.he > 1.2; if (S.kind < 2 || S.mark <= 0) { S.kind = hard ? 1 : Math.max(S.mark > 0 ? S.kind : 0, 0); S.mark = S.span = hard ? .42 : S.kind ? .34 : .24; }
+  for (const k of ['wingL', 'wingR', 'tail']) if (F[k] < .42 && was[k] >= .42) { word = k === 'tail' ? $t('hitfx_1') : $t('hitfx_2'); if (!o.ward) WRECK.lose(o, k === 'tail' ? 'rudder' : k === 'wingL' ? 'ailL' : 'ailR', V); }
+  if (o.fire && !o.fireSeen) { o.fireSeen = 1; word = $t('hitfx_3'); } if (!word && e.zone === 'pilot' && !(o.pitT > fight.now)) { word = $t('hitfx_4'); o.pitT = fight.now + 1.5; } o.fitSeen = { wingL: F.wingL, wingR: F.wingR, tail: F.tail };
+  if (!mineHit) return; if (word) S.word = { s: word, t: 1.1, of: o, hot: word === $t('hitfx_3') }; const hard = word || e.he > 1.2; if (S.kind < 2 || S.mark <= 0) { S.kind = hard ? 1 : Math.max(S.mark > 0 ? S.kind : 0, 0); S.mark = S.span = hard ? .42 : S.kind ? .34 : .24; }
 }
 /* 落とした時の印とひと言 */
-function kill(o) { if (o.hitBy?.by !== fight.me || o.team === fight.me.team) return; S.kind = 2; S.mark = S.span = .75; S.of = o; const w = { wing: '날개 파손', tail: '꼬리 파손', pilot: '조종석 명중', engine: '엔진 정지', fire: '화재', crash: '충돌' }[o.why]; if (w) S.word = { s: w, t: 1.3, of: o }; }
+function kill(o) { if (o.hitBy?.by !== fight.me || o.team === fight.me.team) return; S.kind = 2; S.mark = S.span = .75; S.of = o; const w = { wing: $t('hitfx_2'), tail: $t('hitfx_1'), pilot: $t('hitfx_4'), engine: $t('hitfx_5'), fire: $t('hitfx_6'), crash: $t('hitfx_7') }[o.why]; if (w) S.word = { s: w, t: 1.3, of: o, hot: o.why === 'fire' }; }
 
 function step(dt, real) {
   S.mark = Math.max(0, S.mark - real); S.soot = Math.max(0, S.soot - real * .75); if (S.word && (S.word.t -= real) <= 0) S.word = null; const w = fight, me = w.me, n = w.all.length > 4 ? 2 : 1;
@@ -57,7 +57,7 @@ function mark(x, y) {
 function words() {                            // 壊れた所の名前。相手の右に置き、目盛りやボタンや撃墜の字と重なる時は、左、上、下の順にずらす。どこも空いていなければ出さない
   const q = S.word; if (!q) return; const v = vis(q.of); if (!v.pos) return; const p = spot(v.pos), on = p.on && p.x > 20 && p.x < W - 20 && p.y > 90 && p.y < H - 60, z = on ? clamp(wingOf(q.of) * focal() / p.z * .62, 16, 110) : 34, s = W < 520 ? 14 : 16, mid = on ? p.x : CX, y0 = on ? p.y : CY - 30, R = tapeX(), th = tapeH() + 26; g.font = `700 ${s}px ${KR}`; const wide = g.measureText(q.s).width + 2;
   const busy = (a, y) => a < 8 || a + wide > W - 8 || y < 44 || prefs.hud && !cam.pit && Math.abs(y - CY) < th && [1, -1].some(k => a < CX + k * R + 64 && a + wide > CX + k * R - 64) || underPop(a + wide / 2, y) || sayBox && a < sayBox[2] && a + wide > sayBox[0] && y + 9 > sayBox[1] && y - 9 < sayBox[3] || onPad(a, y - 9, a + wide, y + 9), at = [[mid + z + 12, y0], [mid - z - 12 - wide, y0], [mid - wide / 2, y0 - z - 20], [mid - wide / 2, y0 + z + 20], [mid + z + 12, y0 + z + 20], [mid - z - 12 - wide, y0 + z + 20]].find(([a, y]) => !busy(a, y)); if (!at) return;
-  g.globalAlpha = clamp(q.t / .35, 0, 1); text(q.s, at[0], at[1] - 4 * (1 - smooth(q.t / .3)), s, { a: 'left', f: KR, c: q.s.includes('화재') ? '#ffb27a' : '#ff8a96', h: .7 }); g.globalAlpha = 1;
+  g.globalAlpha = clamp(q.t / .35, 0, 1); text(q.s, at[0], at[1] - 4 * (1 - smooth(q.t / .3)), s, { a: 'left', f: KR, c: q.hot ? '#ffb27a' : '#ff8a96', h: .7 }); g.globalAlpha = 1;
 }
 /* 風防に付いた煤。端ほど濃い */
 function veil() {

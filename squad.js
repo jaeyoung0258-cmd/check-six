@@ -16,36 +16,36 @@ function radio(e) {
   const w = fight, me = w.me, n = o => whoIs(w, o); if (e.k === 'mark') { markT = .35; shot(2200, .04, .3); return; }
   if (e.k === 'down') {
     const k = e.kill, o = k.of; if (k.me) return; const mine = k.tag === 'me' && k.how !== 'crash';
-    if (o.team) { const did = onSurf(o) ? sunkWord(o) : '격추'; if (mine && !w.run && !o.ward) medalKill(w, o, k.how, k.d); if (mine) { if (!w.run) pop([did, 0], 1, 0, w.kills.filter(k => k.of.team && k.tag === 'me' && k.how !== 'crash').length); shot(1300, .12, .7); shot(1900, .20, .6); } if (!(w.run && mine)) tellFeed(k.how === 'crash' ? `${n(o)}, 충돌로 추락` : mine ? `내가 ${n(o)} ${did}` : k.by ? `${n(k.by)}가 ${n(o)} ${did}` : `${n(o)} ${onSurf(o) ? did : '추락'}`, mine ? GOLD : SKY, 6); }
-    else { tellFeed(k.how === 'crash' ? `${n(o)}, 충돌로 추락` : k.how === 'ground' ? `${n(o)} 추락` : `${n(o)} 격추당함`, PINK, 6); shot(300, .25, .8); }
+    if (o.team) { const did = onSurf(o) ? sunkWord(o) : $t('squad_1'); if (mine && !w.run && !o.ward) medalKill(w, o, k.how, k.d); if (mine) { if (!w.run) pop([did, 0, 'kill'], 1, 0, w.kills.filter(k => k.of.team && k.tag === 'me' && k.how !== 'crash').length); shot(1300, .12, .7); shot(1900, .20, .6); } if (!(w.run && mine)) tellFeed(k.how === 'crash' ? $t('squad_2', n(o)) : mine ? $t('squad_3', n(o), did) : k.by ? $t('squad_4', n(k.by), n(o), did) : `${n(o)} ${onSurf(o) ? did : $t('squad_5')}`, mine ? GOLD : SKY, 6); }
+    else { tellFeed(k.how === 'crash' ? $t('squad_2', n(o)) : k.how === 'ground' ? $t('squad_6', n(o)) : $t('squad_7', n(o)), PINK, 6); shot(300, .25, .8); }
     return showOrder();
   }
-  const o = e.who; if (e.what === 'wave') { const a = o || fight.them.find(q => q.alive), d = a && norm(sub(a.pos, me.pos)); shot(1300, .10, .5); return tellFeed(`적이 더 옵니다${d ? `, ${clockOf(me, d)}시 방향` : ''}`, PINK, 6); }
-  if (e.what === 'aa') { shot(1300, .10, .5); voiceGround('aa'); return tellFeed('대공포화! 곧게 날지 마세요', PINK, 5); }
-  if (e.what === 'lume') { voiceGround('lume'); return tellFeed('조명기: 조명탄 투하', SKY, 4); }
-  if (e.what === 'ward') { cry = { o, on: e.on, t: fight.now }; shot(1600, .06, .5); return tellFeed(`${o.p.name}: 공격받고 있습니다!${touch || !many() ? '' : '  T 도우러 가기'}`, GOLD, 7); }
+  const o = e.who; if (e.what === 'wave') { const a = o || fight.them.find(q => q.alive), d = a && norm(sub(a.pos, me.pos)); shot(1300, .10, .5); return tellFeed($t('squad_9', d ? $t('squad_8', clockOf(me, d)) : ''), PINK, 6); }
+  if (e.what === 'aa') { shot(1300, .10, .5); voiceGround('aa'); return tellFeed($t('squad_10'), PINK, 5); }
+  if (e.what === 'lume') { voiceGround('lume'); return tellFeed($t('squad_11'), SKY, 4); }
+  if (e.what === 'ward') { cry = { o, on: e.on, t: fight.now }; shot(1600, .06, .5); return tellFeed($t('squad_13', o.p.name, touch || !many() ? '' : $t('squad_12')), GOLD, 7); }
   const s = n(o); if (!me.alive && e.what === 'six') return; if (e.what === 'pair') { const q = sayPair(e); return q ? tellFeed(`${s}: ${q}`, SKY, 3.4) : undefined; }
-  if (e.what === 'engage') return tellFeed(mates().length > 1 ? '요기 전원 교전 시작' : `${s}: 교전 시작`, SKY, 3);
-  if (e.what === 'help') { shot(1600, .06, .5); cry = { o, t: fight.now }; return tellFeed(o.net ? `${s} 뒤에 적이 붙었습니다. 쏘면 떨어져 나갑니다` : `${s}: 뒤를 잡혔습니다!${touch || !many() ? '' : '  T 도우러 가기'}`, GOLD, o.net ? 4 : 7); }
-  if (e.what === 'safe') return tellFeed(`${s}: 벗어났습니다`, SKY, 3);
-  if (e.what === 'six') { const d = norm(sub(e.on.pos, me.pos)); shot(1600, .06, .5); return tellFeed(`${s}: ${clockOf(me, d)}시에 적! ${dot(d, cross(horiz(me.f), UP)) < 0 ? '왼쪽' : '오른쪽'}으로 꺾으세요`, PINK, 4); }
+  if (e.what === 'engage') return tellFeed(mates().length > 1 ? $t('squad_14') : $t('squad_15', s), SKY, 3);
+  if (e.what === 'help') { shot(1600, .06, .5); cry = { o, t: fight.now }; return tellFeed(o.net ? $t('squad_16', s) : $t('squad_17', s, touch || !many() ? '' : $t('squad_12')), GOLD, o.net ? 4 : 7); }
+  if (e.what === 'safe') return tellFeed($t('squad_18', s), SKY, 3);
+  if (e.what === 'six') { const d = norm(sub(e.on.pos, me.pos)); shot(1600, .06, .5); return tellFeed($t('squad_21', s, clockOf(me, d), dot(d, cross(horiz(me.f), UP)) < 0 ? $t('squad_19') : $t('squad_20')), PINK, 4); }
 }
 /* 命令に従う機体の呼び名。各自で戦わせている時は全員 */
-const wing = () => { const o = fight.order === 'free' ? null : guardOf(fight); return o && mates().length > 1 ? `${o.no}번기` : '요기'; };
+const wing = () => { const o = fight.order === 'free' ? null : guardOf(fight); return o && mates().length > 1 ? $t('squad_22', o.no) : $t('squad_23'); };
 /* 命令と表的。キーでもボタンでも同じ所を通る */
 function orderTeam(k) {
-  if (mode !== 'fight' || !fight.team || fight.over) return; if (paused) pause(false); if (k === 'mine' && fight.dry && AMMO.hand(fight)) return tellFeed('나: 탄이 없다. 마무리를 맡긴다', INK, 2.8); if (!giveOrder(fight, k)) return say('명령할 요기가 없습니다', INK, 1.6);
+  if (mode !== 'fight' || !fight.team || fight.over) return; if (paused) pause(false); if (k === 'mine' && fight.dry && AMMO.hand(fight)) return tellFeed($t('squad_24'), INK, 2.8); if (!giveOrder(fight, k)) return say($t('squad_25'), INK, 1.6);
   voiceOrder(k);
-  tellFeed(`나: ${ORDER[k].say}`, INK, 2.6); tellFeed(`${mates()[0].no}번기: ${ORDER[k].back}`, SKY, 3.4); shot(1800, .05, .4); showOrder();
+  tellFeed($t('squad_26', ORDER[k].say), INK, 2.6); tellFeed($t('squad_27', mates()[0].no, ORDER[k].back), SKY, 3.4); shot(1800, .05, .4); showOrder();
 }
 /* 助けを呼んでいて、まだ追われている僚機 */
 const caller = () => { const o = cry && fight.now - cry.t < 8 ? cry.o : null; return o && o.alive && o !== fight.me && fight.all.includes(o) && hunterOf(o)?.alive ? o : null; }, hunterOf = o => o.ward ? cry?.on : o.net ? o.hunted : o.chaser;
 function swapFoe() {                           // 僚機が助けを呼んだ直後なら、その後ろの相手を選ぶ
   if (mode !== 'fight' || !many() || fight.over || !fight.me.alive) return; const o = caller(), e = o && hunterOf(o); cry = null;
   if (e && e.alive && e !== fight.foe) voice('me', 'coming', { pri: 2, ttl: 1.2 });
-  if (e && e.alive && e !== fight.foe) { setFoe(fight, e, 9); return tellFeed(`나: ${o.ward ? o.p.name : whoIs(fight, o)}, 지금 간다`, INK, 2.8); }
-  if (!nextFoe(fight)) say('남은 적이 하나뿐입니다', INK, 1.4); }
-function showOrder() { const m = (mates().length > 0 || AMMO.lends(fight)) && !fight.drill && !shadowOn(); $('order').hidden = !m; $('swap').hidden = !many() || targets().filter(o => o.alive).length < 2; if (m) { $('orderN').textContent = fight.dry && !fight.mop ? '마무리' : TELL[fight.order][0]; $('order').setAttribute('aria-label', `요기에게 명령, 지금 ${TELL[fight.order][0]}`); } else openOrders(false); }
+  if (e && e.alive && e !== fight.foe) { setFoe(fight, e, 9); return tellFeed($t('squad_28', o.ward ? o.p.name : whoIs(fight, o)), INK, 2.8); }
+  if (!nextFoe(fight)) say($t('squad_29'), INK, 1.4); }
+function showOrder() { const m = (mates().length > 0 || AMMO.lends(fight)) && !fight.drill && !shadowOn(); $('order').hidden = !m; $('swap').hidden = !many() || targets().filter(o => o.alive).length < 2; if (m) { $('orderN').textContent = fight.dry && !fight.mop ? $t('squad_30') : TELL[fight.order][0]; $('order').setAttribute('aria-label', $t('squad_31', TELL[fight.order][0])); } else openOrders(false); }
 
 /* ---------- 印 ---------- */
 const corners = (x, y, z, q, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { g.moveTo(x + a * z, y + b * (z - q)); g.lineTo(x + a * z, y + b * z); g.lineTo(x + a * (z - q), y + b * z); } g.stroke(); };
@@ -58,7 +58,7 @@ function drawTeam(me, foe) {                   // 表的以外の機体。味方
     const size = extentOf(o) * focal() / p.z, z = clamp(size * .66, 8, 90);
     if (o.team) { if (size < 70) { corners(p.x, p.y, z, z * .42, 3, 'rgba(4,14,32,.32)'); corners(p.x, p.y, z, z * .42, 1.1, c); } if (d < 3000 && clear(p.x, p.y + z + 11, 27) && free(p.x, p.y + z + 11, 27, 13)) text(`${o.no}  ${U.dist(d)}`, p.x, p.y + z + 11, 12, { c: '#ffc2c9', h: .5 }); continue; }
     const y = p.y - clamp(size * .36, 8, 70) - 7, blink = sos && !calm.matches && Math.sin(clock * 11) < -.2; g.beginPath(); g.moveTo(p.x, y + 5); g.lineTo(p.x - 6.5, y - 5); g.lineTo(p.x + 6.5, y - 5); g.closePath(); g.lineWidth = 3; g.strokeStyle = 'rgba(4,16,52,.55)'; g.stroke(); if (!blink) { g.fillStyle = c; g.fill(); }
-    if (d > 4500) continue; const put = (s, w, big, f) => { const q = [y - 15, p.y + clamp(size * .36, 8, 70) + 14].find(q => clear(p.x, q, w) && free(p.x, q, w, 14)); if (q) text(s, p.x, q, big, { c, f }); return q; }; if (o.net) { g.font = `700 14px ${KR}`; put(sos ? `${o.nick} 위험` : o.nick, g.measureText(o.nick).width / 2 + (sos ? 26 : 6), 14, KR); continue; } if (!sos || !put(`${o.no} 도와주세요`, 42, 13, KR)) put(o.no, 9, 14, NUM);
+    if (d > 4500) continue; const put = (s, w, big, f) => { const q = [y - 15, p.y + clamp(size * .36, 8, 70) + 14].find(q => clear(p.x, q, w) && free(p.x, q, w, 14)); if (q) text(s, p.x, q, big, { c, f }); return q; }; if (o.net) { g.font = `700 14px ${KR}`; put(sos ? $t('squad_32', o.nick) : o.nick, g.measureText(o.nick).width / 2 + (sos ? 26 : 6), 14, KR); continue; } if (!sos || !put($t('squad_33', o.no), 42, 13, KR)) put(o.no, 9, 14, NUM);
   }
 }
 /* 画面の外から自分を狙っている相手(表的は drawFoeTag が別に示す) */
@@ -76,15 +76,15 @@ function besideFoe(x, y, foe, bottom) {
 function drawMate(me, foe) {
   const o = fight.net?.duo ? fight.net.mate : fight.pair?.b || (fight.drill?.pair ? fight.us.find(o => o !== me) : null); if (!o || !o.alive || caller() === o) return; const bottom = H - (touch && H > W ? 230 : 60), p = spot(vis(o).pos); if (p.on && p.x > 12 && p.x < W - 12 && p.y > 50 && p.y < bottom) return;
   let { a, x, y } = edgeOf(p, slimW() ? 20 : 36, 100, bottom); [x, y] = keepOff(...besideFoe(x, y, foe, bottom), 13, 13); g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = SKY; g.strokeStyle = 'rgba(4,16,52,.6)'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(13, 0); g.lineTo(-7, -10); g.lineTo(-2, 0); g.lineTo(-7, 10); g.closePath(); g.stroke(); g.fill(); g.restore();
-  const X = clamp(x - Math.cos(a) * 50, 50, W - 50), [tx, ty] = keepOff(X, offGauge(X, clamp(y - Math.sin(a) * 32, 104, bottom)), 26, 17, true); text(o.net ? o.nick : '요기', tx, ty - 8, 14, { f: KR, c: SKY }); text(U.dist(len(sub(o.pos, me.pos))), tx, ty + 8, 13, { c: SKY });
+  const X = clamp(x - Math.cos(a) * 50, 50, W - 50), [tx, ty] = keepOff(X, offGauge(X, clamp(y - Math.sin(a) * 32, 104, bottom)), 26, 17, true); text(o.net ? o.nick : $t('squad_23'), tx, ty - 8, 14, { f: KR, c: SKY }); text(U.dist(len(sub(o.pos, me.pos))), tx, ty + 8, 13, { c: SKY });
 }
 /* 画面の外で助けを呼んでいる僚機。その間は표적の釦が灯り、押すと追っている敵が表的になる */
 let crying = false;
 function drawCry(me, foe) {
-  const o = caller(); if (crying !== !!o) { crying = !!o; $('swap').classList.toggle('now', crying); label($('swap'), crying ? '구하기' : '표적'); } if (!o) return; const off = q => !(q.on && q.x > 12 && q.x < W - 12 && q.y > 50 && q.y < bottom), bottom = H - (touch && H > W ? 230 : 60), p = spot(vis(o).pos); if (!off(p)) return;
+  const o = caller(); if (crying !== !!o) { crying = !!o; $('swap').classList.toggle('now', crying); label($('swap'), crying ? $t('squad_34') : $t('squad_35')); } if (!o) return; const off = q => !(q.on && q.x > 12 && q.x < W - 12 && q.y > 50 && q.y < bottom), bottom = H - (touch && H > W ? 230 : 60), p = spot(vis(o).pos); if (!off(p)) return;
   let { a, x, y } = edgeOf(p, slimW() ? 22 : 40, 100, bottom); [x, y] = keepOff(...besideFoe(x, y, foe, bottom), 16, 16);
   g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = GOLD; g.strokeStyle = 'rgba(4,16,52,.6)'; g.lineWidth = 4; g.beginPath(); g.moveTo(16, 0); g.lineTo(-8, -12); g.lineTo(-2, 0); g.lineTo(-8, 12); g.closePath(); g.stroke(); g.fill(); g.restore();
-  const d = sub(o.pos, me.pos), r = len(d), X = clamp(x - Math.cos(a) * 58, 58, W - 58), [tx, ty] = keepOff(X, offGauge(X, clamp(y - Math.sin(a) * 38, 100, bottom)), 42, 19, true); text(o.ward ? o.p.name : o.net ? o.nick : `${o.no}번기`, tx, ty - 9, 15, { f: KR, c: GOLD }); text(`${clockOf(me, mul(d, 1 / (r || 1)))}시 ${U.dist(r)}`, tx, ty + 9, 13, { f: KR, w: 600, c: GOLD });
+  const d = sub(o.pos, me.pos), r = len(d), X = clamp(x - Math.cos(a) * 58, 58, W - 58), [tx, ty] = keepOff(X, offGauge(X, clamp(y - Math.sin(a) * 38, 100, bottom)), 42, 19, true); text(o.ward ? o.p.name : o.net ? o.nick : $t('squad_22', o.no), tx, ty - 9, 15, { f: KR, c: GOLD }); text($t('squad_36', clockOf(me, mul(d, 1 / (r || 1))), U.dist(r)), tx, ty + 9, 13, { f: KR, w: 600, c: GOLD });
 }
 /* 残っている機体を、上の時計の両側に小さな機影で並べる。狭い画面では左上に2段 */
 const PLANE = [[0, -7], [1.3, -2.5], [7, 2], [7, 3.6], [1.2, 2.2], [1, 4.8], [3, 6.4], [3, 7.4], [0, 6.6]];
@@ -99,7 +99,7 @@ function drawRoster() {
 let feedBox = null;                             // 無線の文が出ている所。hud.js の keepOff が避ける
 function drawFeed() {
   const slim = W < 520, x = SL + (touch && H < 480 && mates().length ? 130 : 16), D = fight.drill; if (tiny() && !D) { feedBox = null; return; }      // 狭い画面では hud.js が知らせの行に出す
-  let y = D && (D.wait || !slim) ? slim ? 206 : D.wait ? 130 : 76 : slim ? fight.run ? 128 + runTop() : fight.duty ? 146 : 118 : fight.run ? fight.net ? 182 : 156 : 62; if (!touch && mates().length && prefs.hud && !D && !shadowOn()) { text(`${wing()}: ${ORDER[fight.order].name}`, x, y, 16, { a: 'left', f: KR, c: SKY }); text('Q 엄호  E 내 표적 공격  R 자유', x, y + 21, 13.5, { a: 'left', f: KR, w: 600, c: '#e8eeff' }); y += 45; }
+  let y = D && (D.wait || !slim) ? slim ? 206 : D.wait ? 130 : 76 : slim ? fight.run ? 128 + runTop() : fight.duty ? 146 : 118 : fight.run ? fight.net ? 182 : 156 : 62; if (!touch && mates().length && prefs.hud && !D && !shadowOn()) { text(`${wing()}: ${ORDER[fight.order].name}`, x, y, 16, { a: 'left', f: KR, c: SKY }); text($t('squad_37'), x, y + 21, 13.5, { a: 'left', f: KR, w: 600, c: '#e8eeff' }); y += 45; }
   feedBox = feed.length ? [x - 16, y - 12, 0, y + 21 * feed.length - 9] : null;
   for (const f of feed) { g.globalAlpha = clamp(f.t / .6, 0, 1); { const z = slim ? 12.5 : 14.5; g.font = `600 ${z}px ${KR}`; const w_ = g.measureText(f.s).width; feedBox[2] = Math.max(feedBox[2], x + w_ + 8); board_(x - 7, x + w_ + 8, y, z * 1.62, 'rgba(6,16,34,.42)'); if (f.c !== INK) board_(x - 7, x - 5, y, z * 1.62, f.c); } text(f.s, x, y + .5, slim ? 12.5 : 14.5, { a: 'left', f: KR, w: 600, c: f.c === '#ff8a96' ? '#ffc4ca' : f.c, h: 0 }); g.globalAlpha = 1; y += slim ? 21 : 24; }
 }
@@ -110,7 +110,7 @@ function worst(me) { let b = null, top = 0; for (const e of fight.them) { if (!e
 function teamTally(row, shots) {
   const w = fight, K = w.kills, mine = K.filter(k => k.of.team && k.tag === 'me' && k.how !== 'crash').length, theirs = K.filter(k => k.of.team && k.tag === 'mate').length, runs = w.events.filter(e => e.k === 'gun' && e.by === 'me'), n = runs.reduce((s, e) => s + e.n, 0), h = runs.reduce((s, e) => s + e.hits, 0), left = L => `${L.filter(o => o.alive).length}/${L.length}`;
   if (shadowOn()) return shadowTally(row);
-  return row('시간', `${w.t / 60 | 0}:${String(Math.round(w.t) % 60).padStart(2, '0')}`) + (w.duty?.kind === 'strike' ? row('내가 부숨', `${mine}개`) + (w.us.length > 1 ? row('요기가 부숨', `${theirs}개`) : '') + row('남은 우리 편', left(w.us)) + (w.me.ord ? (O => row('로켓과 폭탄', O.length ? `${O.filter(m => m.dmg > 0).length}/${O.length}발` : '안 씀'))(w.tape.ords.filter(m => m.by === w.me)) : '') : row('내 격추', `${mine}대`) + (w.us.length > 1 ? row('요기 격추', `${theirs}대`) : '') + row('남은 우리 편', left(w.us)) + row('남은 적', left(w.them))) + row('기총 명중', n ? `${h}/${n}발 (${(100 * h / n).toFixed(0)}%)` : '사격 없음') + (w.me.msl ? row('미사일', shots('me')) : '');
+  return row($t('squad_38'), `${w.t / 60 | 0}:${String(Math.round(w.t) % 60).padStart(2, '0')}`) + (w.duty?.kind === 'strike' ? row($t('squad_39'), $t('squad_40', mine)) + (w.us.length > 1 ? row($t('squad_41'), $t('squad_40', theirs)) : '') + row($t('squad_42'), left(w.us)) + (w.me.ord ? (O => row($t('squad_43'), O.length ? $t('squad_44', O.filter(m => m.dmg > 0).length, O.length) : $t('squad_45')))(w.tape.ords.filter(m => m.by === w.me)) : '') : row($t('squad_46'), $t('squad_47', mine)) + (w.us.length > 1 ? row($t('squad_48'), $t('squad_47', theirs)) : '') + row($t('squad_42'), left(w.us)) + row($t('squad_49'), left(w.them))) + row($t('squad_50'), n ? $t('squad_51', h, n, (100 * h / n).toFixed(0)) : $t('squad_52')) + (w.me.msl ? row($t('squad_53'), shots('me')) : '');
 }
 function teamTrack(x, w, h) {                  // 全機の飛んだ跡を上から見る
   const F = shadowOn() ? { ...fight, all: fight.all.filter(o => !fight.them.includes(o)) } : fight, n = Math.ceil(F.over.t / TAPE), P = F.all.map(o => (F.tape[o.slot] || []).slice(0, n)), all_ = P.flat(), lo = i => all_.reduce((m, p) => Math.min(m, p[i]), 1e9), hi = i => all_.reduce((m, p) => Math.max(m, p[i]), -1e9), [x0, x1, z0, z1] = [lo(0), hi(0), lo(2), hi(2)], s = Math.min((w - 20) / Math.max(400, x1 - x0), (h - 20) / Math.max(400, z1 - z0)), X = p => w / 2 + (p[0] - (x0 + x1) / 2) * s, Z = p => h / 2 + (p[2] - (z0 + z1) / 2) * s;

@@ -7,7 +7,7 @@
    連続出撃では組ごとに戦いが替わるので、いちばん見せたい撃墜のあった戦いを丸ごと覚えておき(keep)、撮る間だけその組に戻す(swap)
    ================================================================== */
 const CLIP = (() => {
-const W0 = 1280, H0 = 720, HOME = 'jaeyoung0258-cmd.github.io/check-six', NAME = '격추 영상', FAIL = '만들기 실패';
+const W0 = 1280, H0 = 720, HOME = 'jaeyoung0258-cmd.github.io/check-six', NAME = $t('clip_1'), FAIL = $t('clip_2');
 const S = { on: false, busy: false, best: null, cand: null, made: null, back: null, list: [], i: 0, t: 0, T: 0, all: 0, heat: 0, stop: 0, at: 0, q: null, u: 0, x: null, L: null, rec: null, bits: [], file: null, url: '', a: null, dl: null, late: 0, film: 0 };
 /* 送った先でそのまま再生できるのは H.264 の mp4。無い端末だけ、ほかの形にする */
 const TYPES = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,opus', 'video/mp4', 'video/webm;codecs=h264,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
@@ -83,13 +83,13 @@ function after() { if (!S.on || S.heat || S.t < 0) return; const c = renderer.do
 /* ---------- 字 ----------
    影の付いた字は重いので、始める前に1枚ずつ作っておき、濃さだけを変えて重ねる */
 function plates() {
-  const k = S.cand.k, w = S.cand.w, A = wa(AIRCRAFT[k.by.type].name), B = wa(AIRCRAFT[k.of.type].name), D = w.op && BRIEF[w.op], ace = k.of.ace && ACE[k.of.ace], LAT = '"Six Lat","Six Title"', PL = '#dfe8f2', when = D ? `${D.date}, ${D.place}` : w.run ? `${eraOf(w.run).year}년, 통영 상공` : '통영 상공', how = `${ace ? `에이스 ${ace.name}, ` : ''}${k.how === 'msl' && k.m?.K ? wa(k.m.K.name) : '기총'} ${U.dist(k.d || 0)}`;
+  const k = S.cand.k, w = S.cand.w, A = wa(AIRCRAFT[k.by.type].name), B = wa(AIRCRAFT[k.of.type].name), D = w.op && BRIEF[w.op], ace = k.of.ace && ACE[k.of.ace], LAT = '"Six Lat","Six Title"', PL = '#dfe8f2', when = D ? `${D.date}, ${D.place}` : w.run ? $t('clip_3', eraOf(w.run).year) : $t('clip_4'), how = `${ace ? `${$t('clip_5', ace.name)} ` : ''}${k.how === 'msl' && k.m?.K ? wa(k.m.K.name) : $t('clip_6')} ${U.dist(k.d || 0)}`;
   const plate = (w, h, dim, f) => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = h; if (dim) { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(5,14,32,0)'); g.addColorStop(1, `rgba(5,14,32,${dim})`); x.fillStyle = g; x.fillRect(0, 0, w, h); } x.shadowColor = 'rgba(4,12,30,.8)'; x.shadowBlur = 14; f((s, a, y, z, face, col = '#fff', wt = 700, al = 'left') => { x.font = `${wt} ${z}px ${face}`; x.textAlign = al; x.fillStyle = col; x.fillText(s, a, y); return x.measureText(s).width; }, x); return c; };
   S.L = {
     mark: plate(340, 100, 0, T => T('CHECK SIX', 44, 68, 36, LAT, '#fff', 400)),
     who: plate(W0, 250, .62, (T, x) => { const l = T(A, 44, 174, 50, KR); x.fillStyle = '#ff4a52'; x.fillRect(44 + l + 20, 136, 4, 44); T(B, 44 + l + 44, 174, 50, KR, PL, 500); T(when, 46, 213, 25, KR, PL, 500); }),
-    kill: plate(W0, 250, .62, T => { T('격추', 42, 166, 84, KR); T(how, 46, 212, 27, KR, PL, 600); }),
-    card: plate(W0, H0, 0, T => { T('CHECK SIX', W0 / 2, H0 / 2 + 14, 118, LAT, '#fff', 400, 'center'); T('브라우저에서 바로 하는 공중전', W0 / 2, H0 / 2 + 72, 30, KR, PL, 500, 'center'); T(HOME, W0 / 2, H0 / 2 + 124, 25, HUD, '#a7b5c6', 400, 'center'); })
+    kill: plate(W0, 250, .62, T => { T($t('clip_7'), 42, 166, 84, KR); T(how, 46, 212, 27, KR, PL, 600); }),
+    card: plate(W0, H0, 0, T => { T('CHECK SIX', W0 / 2, H0 / 2 + 14, 118, LAT, '#fff', 400, 'center'); T($t('clip_8'), W0 / 2, H0 / 2 + 72, 30, KR, PL, 500, 'center'); T(HOME, W0 / 2, H0 / 2 + 124, 25, HUD, '#a7b5c6', 400, 'center'); })
   };
 }
 function words() {
@@ -120,7 +120,7 @@ async function fetchSounds(k) {
 
 /* ---------- 始める、終える ---------- */
 async function start() {
-  const c = S.cand; if (!c || S.busy || mode !== 'end') return; if (S.made === c && S.file) return show(); S.busy = true; wake(); text('준비 중');
+  const c = S.cand; if (!c || S.busy || mode !== 'end') return; if (S.made === c && S.file) return show(); S.busy = true; wake(); text($t('clip_9'));
   try { await Promise.all([fetchSounds(c.k), ...(c.w === fight ? [] : types(c.w).map(needKit))]); if (mode !== 'end' || S.cand !== c) return; if (c.w !== fight) { const b = { w: fight, hour: prefs.hour }; swap(c.w, c.hour); S.back = b; } open(c); } catch (e) { console.error(e); if (mode === 'clip') quit(); text(FAIL); } finally { S.busy = false; }
 }
 function open(c) {
@@ -147,13 +147,13 @@ const inside_ = !!self.claude?.use; if (inside_) self.claude.use('downloads').th
 const note_ = s => { $('clipSay').textContent = s; }, apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1;
 function show() {
   const v = $('clipVid'), can = !inside_ && !!(navigator.share && navigator.canShare?.({ files: [S.file] })), keep_ = !inside_ || !!S.dl; $('clipBox').hidden = false; document.body.classList.add('clipped'); v.src = S.url; v.muted = !prefs.loud; v.play().catch(() => {}); $('clipSend').hidden = !can; $('clipSave').hidden = !keep_; $('clipSave').classList.toggle('sub', can);
-  note_(!can && !keep_ ? '이 앱에서는 저장할 수 없습니다. 브라우저에서 열면 저장할 수 있습니다' : can && apple ? '보내기에서 비디오 저장을 고르면 사진 앱에 들어갑니다' : `${(S.file.size / 1048576).toFixed(1)}MB, ${Math.round(S.all)}초`); $(can ? 'clipSend' : keep_ ? 'clipSave' : 'clipBack').focus({ preventScroll: true });
+  note_(!can && !keep_ ? $t('clip_10') : can && apple ? $t('clip_11') : $t('clip_12', (S.file.size / 1048576).toFixed(1), Math.round(S.all))); $(can ? 'clipSend' : keep_ ? 'clipSave' : 'clipBack').focus({ preventScroll: true });
 }
 function shut() { const v = $('clipVid'); v.pause(); v.removeAttribute('src'); v.load?.(); $('clipBox').hidden = true; document.body.classList.remove('clipped'); $('clip').focus({ preventScroll: true }); }
 async function send() { try { await navigator.share({ files: [S.file] }); } catch (e) { if (e.name !== 'AbortError') save(); } }
 function save() {
-  if (S.dl) return S.dl.save({ filename: S.file.name, data: S.file }).then(() => note_('저장했습니다'), e => note_(e.code === 'declined' ? '저장하지 않았습니다' : /host_unavailable|unavailable|not_granted/.test(e.code) ? '이 앱에서는 저장할 수 없습니다. 브라우저에서 열면 저장할 수 있습니다' : '저장하지 못했습니다. 잠시 뒤에 다시 눌러 주세요'));
-  const a = document.createElement('a'); a.href = S.url; a.download = S.file.name; document.body.append(a); a.click(); a.remove(); note_('저장했습니다. 내려받은 파일에 있습니다');
+  if (S.dl) return S.dl.save({ filename: S.file.name, data: S.file }).then(() => note_($t('clip_13')), e => note_(e.code === 'declined' ? $t('clip_14') : /host_unavailable|unavailable|not_granted/.test(e.code) ? $t('clip_10') : $t('clip_15')));
+  const a = document.createElement('a'); a.href = S.url; a.download = S.file.name; document.body.append(a); a.click(); a.remove(); note_($t('clip_16'));
 }
 $('clip').onclick = start; $('clipNo').onclick = quit; $('clipBack').onclick = shut; $('clipSend').onclick = send; $('clipSave').onclick = save;
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'clip') quit(); });

@@ -11,7 +11,7 @@ function grab() { const c = renderer.domElement, k = Math.min(1, 1080 / Math.min
 const reset = () => { S.t = -1; S.best = 0; S.pic = S.made = null; clearTimeout(S.wait); }, want = (v, wait = .32) => { if (v >= S.best) { S.v = v; S.t = clock + wait; } };
 function after() { if (mode === 'end' && fight?.run && !S.pic) { try { S.pic = grab(); } catch { S.pic = null; } S.t = -1; return; } if (S.t < 0 || clock < S.t || mode !== 'fight') return; S.t = -1; if (RUSH.cut || ACEIN.on || RU.pick) return; try { S.pic = grab(); S.best = S.v; } catch {} }
 function facts() {
-  const R = fight.run, n = R.no - R.from * 4, D = R.daily, E = ERAS[R.from], ride = D && DAILY.plan(D).ride; return { score: `${num(R.score)}점`, top: D ? `오늘의 출격, ${DAILY.day(D)}` : '연속 출격', sub: D ? `${E.year}년 ${wa(AIRCRAFT[ride].name)}, ${DAILY.TWISTS[R.twist][0]}` : R.era >= ERAS.length ? `${E.year}년부터 기록 도전까지` : R.era > R.from ? `${E.year}년부터 ${ERAS[R.era].year}년까지` : `${E.year}년`, row: [['통과한 교전', `${n}번`], ['격추', `${R.kills}대`], ['연속 격추', `${R.best || 0}대`]] };
+  const R = fight.run, n = R.no - R.from * 4, D = R.daily, E = ERAS[R.from], ride = D && DAILY.plan(D).ride; return { score: $t('share_1', num(R.score)), top: D ? $t('share_2', DAILY.day(D)) : $t('share_3'), sub: D ? $t('share_4', E.year, wa(AIRCRAFT[ride].name), DAILY.TWISTS[R.twist][0]) : R.era >= ERAS.length ? $t('share_5', E.year) : R.era > R.from ? $t('share_6', E.year, ERAS[R.era].year) : $t('share_7', E.year), row: [[$t('share_8'), $t('share_9', n)], [$t('share_10'), $t('share_11', R.kills)], [$t('share_12'), $t('share_11', R.best || 0)]] };
 }
 const words = () => { const F = facts(); return `CHECK SIX ${F.top}\n${F.sub}\n${F.score}, ${F.row.map(q => q.join(' ')).join(', ')}\n${HOME}`; };
 async function card() {
@@ -27,13 +27,13 @@ const pack = (c, type, q) => new Promise(ok => c.toBlob(ok, type, q)), make = ()
 const ready = () => { S.made = null; clearTimeout(S.wait); S.wait = setTimeout(() => { if (mode === 'end' && fight?.run) make().then(q => { S.file = q; }, () => {}); }, 1100); };
 /* 送る窓がある端末(主に携帯)では絵と字を渡す。ない所では絵と字を写し取り、それもだめなら字だけ */
 async function send() {
-  if (S.busy) return; S.busy = true; const b = $('share'), text = words(), said = s => { label(b, s); clearTimeout(S.back); S.back = setTimeout(() => label(b, '공유'), 2600); };
+  if (S.busy) return; S.busy = true; const b = $('share'), text = words(), said = s => { label(b, s); clearTimeout(S.back); S.back = setTimeout(() => label(b, $t('share_13')), 2600); };
   try {
     let q = null; try { q = await make(); } catch {} const files = q && [q.jpg];
     if (touch && navigator.share) { try { await navigator.share(files && navigator.canShare?.({ files }) ? { files, text } : { text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': q.png, 'text/plain': new Blob([text], { type: 'text/plain' }) })]); return said('그림 복사됨'); } catch {}
-    try { await navigator.clipboard.writeText(text); return said('글 복사됨'); } catch {}
-    const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); said(ok ? '글 복사됨' : '보내기 실패');
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': q.png, 'text/plain': new Blob([text], { type: 'text/plain' }) })]); return said($t('share_14')); } catch {}
+    try { await navigator.clipboard.writeText(text); return said($t('share_15')); } catch {}
+    const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); said(ok ? $t('share_15') : $t('share_16'));
   } finally { S.busy = false; b.focus({ preventScroll: true }); }
 }
 $('share').onclick = send;

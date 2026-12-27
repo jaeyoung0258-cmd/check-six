@@ -7,11 +7,11 @@
    ================================================================== */
 /* 時代。me: 乗る機体  or: 代わりに選べる機体  foe: エースの型  mix: 1〜3組目に出る型の候補 */
 const ERAS = [
-  { me: 'p51', foe: 'yak9p', mix: [['yak9p', 'il10'], ['il10', 'yak9p'], ['yak9p']], year: 1950, season: '여름', alt: 1150, hour: 'noon', arms: false, at: 3, k: .72 },
-  { me: 'f86', foe: 'mig15', year: 1953, season: '봄', alt: 1250, hour: 'late', arms: false, at: 4, k: 1.05 },
-  { me: 'f5e', or: ['f4e', 'f4d', 'f5a'], foe: 'mig21', mix: [['mig17', 'mig19s', 'su7'], ['mig19s', 'a5', 'mig21'], ['mig23', 'mig21']], year: 1986, season: '겨울', alt: 1150, hour: 'noon', arms: true, at: 0, k: 1.15 },
-  { me: 'f16c', or: ['f15k', 'fa50'], foe: 'mig29', mix: [['su25', 'mig21'], ['mig23', 'mig29'], ['mig29']], year: 2015, season: '봄', alt: 1250, hour: 'dusk', arms: true, at: 5, k: 1.2 },
-  { me: 'kf21', or: ['f35a'], foe: 'mig29', mix: [['mig23', 'su25'], ['mig29'], ['mig29', 'mig23']], year: 2026, season: '가을', alt: 1250, hour: 'night', arms: true, at: 6, k: 1.25 }
+  { me: 'p51', foe: 'yak9p', mix: [['yak9p', 'il10'], ['il10', 'yak9p'], ['yak9p']], year: 1950, season: $t('run_1'), alt: 1150, hour: 'noon', arms: false, at: 3, k: .72 },
+  { me: 'f86', foe: 'mig15', year: 1953, season: $t('run_2'), alt: 1250, hour: 'late', arms: false, at: 4, k: 1.05 },
+  { me: 'f5e', or: ['f4e', 'f4d', 'f5a'], foe: 'mig21', mix: [['mig17', 'mig19s', 'su7'], ['mig19s', 'a5', 'mig21'], ['mig23', 'mig21']], year: 1986, season: $t('run_3'), alt: 1150, hour: 'noon', arms: true, at: 0, k: 1.15 },
+  { me: 'f16c', or: ['f15k', 'fa50'], foe: 'mig29', mix: [['su25', 'mig21'], ['mig23', 'mig29'], ['mig29']], year: 2015, season: $t('run_2'), alt: 1250, hour: 'dusk', arms: true, at: 5, k: 1.2 },
+  { me: 'kf21', or: ['f35a'], foe: 'mig29', mix: [['mig23', 'su25'], ['mig29'], ['mig29', 'mig23']], year: 2026, season: $t('run_4'), alt: 1250, hour: 'night', arms: true, at: 6, k: 1.25 }
 ].filter(E => AIRCRAFT[E.me]).map(E => ({ ...E, or: (E.or || []).filter(id => AIRCRAFT[id]), mix: (E.mix || []).map(L => L.filter(id => AIRCRAFT[id])).map(L => L.length ? L : [E.foe]) }));      // まだ入っていない型は飛ばす
 /* 組の中身。n 機数  vet そのうちベテランの数  soft 傷みやすさ(大きいほどもろい)  in 現れ方の候補  own 自分の傷みやすさ  dull 引けるGの割合(小さいほど楽に回り込める) */
 const WAVES = [
@@ -31,8 +31,8 @@ const RAIDS = {
 const ENTRY = { front: [.22, 3400, 80, 1], side: [1.45, 2900, 120, 1], high: [.95, 2500, 850, 1], low: [.28, 2000, -650, 0], under: [.34, 2350, -820, 0], behind: [2.75, 1800, 180, 1], split: [1.15, 2700, 200, 1] };
 /* エース。tough 丈夫さ  tol 耐G  push 推力  slash 一撃離脱の間合い  msl ミサイルの数 */
 const ACES = {
-  fox: { name: '늙은 여우', tough: 6.0, tol: .7, push: 1.10 }, honcho: { name: '혼초', tough: 5.0, tol: .8, push: 1.06, slash: 1500 },
-  twinA: { name: '쌍둥이 동생', tough: 3.2, tol: .5, push: 1.05, msl: 1 }, twinB: { name: '쌍둥이 형', tough: 3.2, tol: .5, push: 1.05, msl: 1 }, shade: { name: '그림자', tough: 4.8, tol: .6, push: 1.08, msl: 3 }, tutor: { name: '교관', tough: 5.2, tol: .9, push: 1.12, msl: 3 }
+  fox: { name: $t('run_5'), tough: 6.0, tol: .7, push: 1.10 }, honcho: { name: $t('run_6'), tough: 5.0, tol: .8, push: 1.06, slash: 1500 },
+  twinA: { name: $t('run_7'), tough: 3.2, tol: .5, push: 1.05, msl: 1 }, twinB: { name: $t('run_8'), tough: 3.2, tol: .5, push: 1.05, msl: 1 }, shade: { name: $t('run_9'), tough: 4.8, tol: .6, push: 1.08, msl: 3 }, tutor: { name: $t('run_10'), tough: 5.2, tol: .9, push: 1.12, msl: 3 }
 };
 /* 札。max 枚数の上限  arms ミサイルのある時代だけ */
 const CARDS = {
@@ -44,7 +44,7 @@ const has = (R, id) => R.cards[id] || 0;
 const newRun = (seed, era = 0) => ({ seed, rnd: seeded(seed || 1), from: era, era, wave: 0, no: 0, score: 0, kills: 0, team: 0, aces: [], cards: {}, order: [], mates: 0, time: 0, last: -99, link: 0, best: 0, clean: 0 });
 const RIDES = {}, eraOf = R => { const i = Math.min(R.era, ERAS.length - 1), E = ERAS[i], g = R.twist === 'guns', k = i + (R.ride || '') + (g ? 'g' : ''); return E.or.includes(R.ride) || g ? RIDES[k] || (RIDES[k] = { ...E, me: E.or.includes(R.ride) ? R.ride : E.me, arms: E.arms && !g }) : E; };      // 選んだ機体に替えた時代
 /* いまの時代を飛ぶ時刻。時代ごとに決まっていて、全部を終えた後は1周ごとに替わる。오늘의 출격 の初めの時代は、日ごとに替わる */
-const LAPS = ['late', 'noon', 'dusk', 'night'], hourOf = R => { const past = R.era - ERAS.length + 1; return past > 0 ? LAPS[(past - 1) % 4] : R.daily && R.era === R.from && typeof DAILY !== 'undefined' ? DAILY.plan(R.daily).hour : eraOf(R).hour; }, seasonOf = R => eraOf(R).season + (hourOf(R) === 'night' ? ' 밤' : '');
+const LAPS = ['late', 'noon', 'dusk', 'night'], hourOf = R => { const past = R.era - ERAS.length + 1; return past > 0 ? LAPS[(past - 1) % 4] : R.daily && R.era === R.from && typeof DAILY !== 'undefined' ? DAILY.plan(R.daily).hour : eraOf(R).hour; }, seasonOf = R => eraOf(R).season + (hourOf(R) === 'night' ? $t('run_11') : '');
 /* 오늘의 출격(R.daily)では、組ごとに乱数を日付から作り直す。飛び方や選んだ札が違っても、次に出る敵は同じになる */
 const redraw = (R, k) => { if (R.daily) R.rnd = seeded((R.seed ^ (R.no * 7919 + k * 104729 + 1)) | 0); };
 /* この組の相手の型。1組につき1度だけ引く。先に形を読み込めるよう、試合を作る前に呼んでよい。3機以上の組には、時々もう1つの型(foe2)が混ざる */
@@ -140,7 +140,7 @@ function runTick(w) {
   if (X.hp - me.hp > .5) { R.clean = 0; X.hurt = 1; } X.hp = me.hp; chatter(w);
   // 片づいた後は、残り火や流れ弾で落ちないようにする
   const left = w.wards.filter(o => o.alive).length, gone_ = left && w.t > (w.spec.raid?.T || 75) && !w.them.some(o => o.alive) && (w.t > (w.spec.raid?.end || 150) || w.wards.every(o => !o.alive || len(sub(o.pos, me.pos)) > 4200));
-  if (!w.cleared && !w.them.some(o => o.alive) && (!left || gone_ || w.net?.passed)) { w.cleared = w.t; for (const o of w.us) { o.fire = 0; o.guard = () => 0; } const L = gone_ ? [['호위기 정리', 40 + 10 * R.no]] : [['전멸', 60 + 20 * R.no]]; if (!X.hurt) L.push(['한 발도 안 맞음', 120]); if (w.t < 28 + 8 * (w.them.length + w.wards.length)) L.push(['빠른 정리', 80]); gainAll(R, L); runFx(w, 'clear', { L }); }
+  if (!w.cleared && !w.them.some(o => o.alive) && (!left || gone_ || w.net?.passed)) { w.cleared = w.t; for (const o of w.us) { o.fire = 0; o.guard = () => 0; } const L = gone_ ? [[$t('run_12'), 40 + 10 * R.no]] : [[$t('run_13'), 60 + 20 * R.no]]; if (!X.hurt) L.push([$t('run_14'), 120]); if (w.t < 28 + 8 * (w.them.length + w.wards.length)) L.push([$t('run_15'), 80]); gainAll(R, L); runFx(w, 'clear', { L }); }
 }
 /* 連続出撃では、体力が残っていれば、ぶつかっても自分は落ちずに大きく傷む。相手の戦闘機は落ちる */
 function ram(w, a, b) {
@@ -151,14 +151,14 @@ const gainAll = (R, L) => { const k = R.gain || 1; for (const q of L) R.score +=
 function tally(w, k) {
   const R = w.run, X = w.rt, o = k.of, me = w.me, now = R.time + k.t; if (!o.team) return runFx(w, 'lost', { o, last: !w.us.some(q => q.alive) }); const mine = k.tag === 'me', base = Math.round((o.ward ? 220 : o.ace ? 500 : o.skill === 'vet' ? 160 : 100) * (1 + .25 * Math.min(R.era, 4))), L = [];
   if (o.ace) { if (!R.aces.includes(o.ace)) R.aces.push(o.ace); talk(w, o.ace, 'down', 9); const b = w.them.find(q => q.ace && q !== o && q.alive); if (b) { X.lone = w.t + 2.4; b.push = 1.2; } }
-  if (!mine && R.duo) { const t = Math.max(o.mineT ?? -99, w.hitLog.reduce((s, h) => h.on === o && h.by === 'me' ? h.t : s, -99)); if (k.tag === 'mate') R.team++; if (w.t - t > 12) return; L.push(['함께 격추', Math.round(base * .5)]); gainAll(R, L); return runFx(w, 'score', { L, o, mine }); }      // 人と組んでいる時は、削った分だけ自分の点になる
-  if (!mine) { R.team++; L.push(['요기가 격추', Math.round(base * .4)]); gainAll(R, L); return runFx(w, 'score', { L, o, mine }); }
-  R.kills++; (R.by = R.by || {})[me.type] = (R.by[me.type] || 0) + 1; me.score_ = 1; const H = w.hitLog.filter(h => h.on === o && h.by === 'me'), P = sub(me.pos, o.pos), r = len(P), face = between(o.nose, mul(P, 1 / (r || 1))), agl = o.pos[1] - Math.max(0, groundAt(o.pos[0], o.pos[2])); L.push([o.ward ? (o.type === 'an2' ? '침투기 격추' : '폭격기 격추') : o.ace ? '에이스 격추' : '격추', base]);
-  if (k.how === 'gun') { const t0 = H.length ? H.find(h => k.t - h.t < 6)?.t ?? k.t : k.t; if (r < 150) L.push(['코앞에서', 60]); else if (r > 520) L.push(['장거리 명중', 70]); if (face < .55) L.push(['정면 승부', 80]); else if (face > 1.15 && face < 2.05 && r > 170) L.push(['편차 사격', 70]); if (k.t - t0 < .8 && H.length > 2) L.push(['단번에', 60]); }
-  else if (k.how === 'msl' && r > 1800) L.push(['멀리서 미사일로', 60]); else if (k.how === 'ground') L.push(['땅으로 몰아넣기', 90]); else if (k.how === 'crash') L.push(['들이받기', 40]);
-  if (o.lull) L.push(['기습', 60]); if (agl < 220 && k.how !== 'ground') L.push(['저공 격추', 70]); if (me.u[1] < -.35) L.push(['배면 사격', 50]); if (o.tgt && !o.tgt.team && o.tgt !== me && o.tgt.alive && k.chased !== undefined && X.mateHunt === o.slot) L.push(['요기 구출', 90]); if (w.t - (X.six[o.slot] ?? -99) < 10) L.push(['쫓기다 뒤집기', 80]);
-  if (R.duo && w.t - (o.hisT ?? -99) < 10) L.push(['협공', 70]); R.link = now - R.last < 14 ? R.link + 1 : 1; R.last = now; R.best = Math.max(R.best, R.link); if (R.link > 1) L.push([`${R.link}연속 격추`, [0, 0, 100, 200, 350][Math.min(4, R.link)]]);
-  if (w.rush) { if (k.how === 'gun' && (me.move?.id === 'boom' || w.t - (me.stoop ?? -99) < 4)) L.push(['급강하 격추', 90]); JUKE.feat(w, 'bonus', L.length - 1); } if (has(R, 'spare') && me.msl) me.msl.n = Math.min(me.msl.n + 1, LOADOUT[me.type].n + 2 * has(R, 'msl') + 4);
+  if (!mine && R.duo) { const t = Math.max(o.mineT ?? -99, w.hitLog.reduce((s, h) => h.on === o && h.by === 'me' ? h.t : s, -99)); if (k.tag === 'mate') R.team++; if (w.t - t > 12) return; L.push([$t('run_16'), Math.round(base * .5)]); gainAll(R, L); return runFx(w, 'score', { L, o, mine }); }      // 人と組んでいる時は、削った分だけ自分の点になる
+  if (!mine) { R.team++; L.push([$t('run_17'), Math.round(base * .4)]); gainAll(R, L); return runFx(w, 'score', { L, o, mine }); }
+  R.kills++; (R.by = R.by || {})[me.type] = (R.by[me.type] || 0) + 1; me.score_ = 1; const H = w.hitLog.filter(h => h.on === o && h.by === 'me'), P = sub(me.pos, o.pos), r = len(P), face = between(o.nose, mul(P, 1 / (r || 1))), agl = o.pos[1] - Math.max(0, groundAt(o.pos[0], o.pos[2])); L.push([o.ward ? (o.type === 'an2' ? $t('run_18') : $t('run_19')) : o.ace ? $t('run_20') : $t('run_21'), base]);
+  if (k.how === 'gun') { const t0 = H.length ? H.find(h => k.t - h.t < 6)?.t ?? k.t : k.t; if (r < 150) L.push([$t('run_22'), 60]); else if (r > 520) L.push([$t('run_23'), 70]); if (face < .55) L.push([$t('run_24'), 80]); else if (face > 1.15 && face < 2.05 && r > 170) L.push([$t('run_25'), 70]); if (k.t - t0 < .8 && H.length > 2) L.push([$t('run_26'), 60]); }
+  else if (k.how === 'msl' && r > 1800) L.push([$t('run_27'), 60]); else if (k.how === 'ground') L.push([$t('run_28'), 90]); else if (k.how === 'crash') L.push([$t('run_29'), 40]);
+  if (o.lull) L.push([$t('run_30'), 60]); if (agl < 220 && k.how !== 'ground') L.push([$t('run_31'), 70]); if (me.u[1] < -.35) L.push([$t('run_32'), 50]); if (o.tgt && !o.tgt.team && o.tgt !== me && o.tgt.alive && k.chased !== undefined && X.mateHunt === o.slot) L.push([$t('run_33'), 90]); if (w.t - (X.six[o.slot] ?? -99) < 10) L.push([$t('run_34'), 80]);
+  if (R.duo && w.t - (o.hisT ?? -99) < 10) L.push([$t('run_35'), 70]); R.link = now - R.last < 14 ? R.link + 1 : 1; R.last = now; R.best = Math.max(R.best, R.link); if (R.link > 1) L.push([$t('run_36', R.link), [0, 0, 100, 200, 350][Math.min(4, R.link)], 'link']);
+  if (w.rush) { if (k.how === 'gun' && (me.move?.id === 'boom' || w.t - (me.stoop ?? -99) < 4)) L.push([$t('run_37'), 90]); JUKE.feat(w, 'bonus', L.length - 1); } if (has(R, 'spare') && me.msl) me.msl.n = Math.min(me.msl.n + 1, LOADOUT[me.type].n + 2 * has(R, 'msl') + 4);
   gainAll(R, L); runFx(w, 'score', { L, o, mine, link: R.link, how: k.how, r }); if (has(R, 'rally') && me.alive) me.hp = Math.min(100, me.hp + 8 * has(R, 'rally'));
   if (has(R, 'chain')) for (const e of [...w.them, ...w.wards]) if (e.alive && e !== o) { const d = len(sub(e.pos, o.pos)); if (d < 300 && e.net) DUO.blast(w, e, 60 * (1 - d / 340)); else if (d < 300) { e.hp -= 60 * (1 - d / 340); e.hitBy = { by: me, how: 'gun', t: w.t }; if (e.hp <= 0) { e.hp = 0; e.why = 'blast'; } } }
 }

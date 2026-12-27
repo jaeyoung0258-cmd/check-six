@@ -5,16 +5,16 @@
    name/short: 名前, steps: 段階の名前, use: いつ使うか, how: 何をするか
    ================================================================== */
 const MOVES = [
-  { id: 'break', name: '브레이크 턴', short: '브레이크', steps: ['최대 G로 꺾기'], use: '뒤에서 쏘려 하거나 미사일이 올 때', how: '적 쪽으로 가장 세게 꺾어 조준을 빗나가게 합니다. 속도를 많이 잃습니다.' },
-  { id: 'hiyo', name: '하이 요요', short: '하이요요', steps: ['위로 빼기', '적 뒤로 넘기기', '내려오며 겨누기'], use: '너무 빨리 다가가 앞지르게 될 때', how: '속도를 높이로 바꿔 접근을 늦추고, 위에서 적의 뒤로 내려갑니다.' },
-  { id: 'loyo', name: '로우 요요', short: '로우요요', steps: ['안쪽으로 내려가기', '당겨 올려 겨누기'], use: '뒤에서 도는데 각도가 안 줄 때', how: '선회 안쪽 아래로 내려가 속도를 얻고, 밑에서 당겨 올려 거리를 좁힙니다.' },
-  { id: 'barrel', name: '배럴 롤', short: '배럴롤', steps: ['기수 들기', '크게 구르기', '수평 잡기'], use: '빠르게 따라붙는 적을 앞으로 보낼 때', how: '나선을 그려 앞으로 가는 거리를 줄입니다. 진행 방향은 그대로입니다.' },
-  { id: 'immel', name: '임멜만 턴', short: '임멜만', steps: ['당겨 올리기', '반 바퀴 굴러 수평'], use: '속도가 남을 때 높이를 벌며 되돌아설 때', how: '반 바퀴 루프로 올라가 방향을 뒤집습니다. 속도가 높이로 바뀝니다.' },
-  { id: 'splits', name: '스플릿 S', short: '스플릿S', steps: ['뒤집기', '당겨 내려가기'], use: '높이가 남을 때 속도를 벌며 되돌아설 때', how: '뒤집은 뒤 아래로 반 바퀴 돌아 방향을 뒤집습니다. 높이가 속도로 바뀝니다.' },
-  { id: 'scissors', name: '시저스', short: '시저스', steps: ['적 쪽으로 번갈아 꺾기'], use: '적이 바로 뒤에서 옆으로 지나칠 때', how: '속도를 줄이며 좌우로 번갈아 꺾어, 적을 앞으로 밀어냅니다.' },
-  { id: 'spiral', name: '디펜시브 스파이럴', short: '스파이럴', steps: ['내리꽂으며 돌기', '끌어올리기'], use: '느려진 채 바로 뒤를 잡혔을 때', how: '기수를 깊이 내리고 최대로 돌아 사격 각도를 주지 않습니다. 높이를 씁니다.' },
-  { id: 'extend', name: '이탈 가속', short: '이탈', steps: ['G 풀고 가속'], use: '느려졌거나 싸움을 끊고 싶을 때', how: '적 반대쪽으로 기수를 살짝 내리고 G를 풀어 속도를 되찾습니다.' },
-  { id: 'boom', name: '급강하 공격', short: '급강하', steps: ['솟구쳐 높이 벌기', '내리꽂으며 겨누기', '빠져나가며 솟구치기'], use: '적보다 높거나 속도가 남을 때', how: '위에서 내리꽂아 쏘고, 붙은 속도로 다시 높이 솟구칩니다. 돌면서 힘을 빼지 않으니 되풀이할 수 있습니다. 쏘는 건 직접 합니다.' }
+  { id: 'break', name: $t('moves_1'), short: $t('moves_2'), steps: [$t('moves_3')], use: $t('moves_4'), how: $t('moves_5') },
+  { id: 'hiyo', name: $t('moves_6'), short: $t('moves_7'), steps: [$t('moves_8'), $t('moves_9'), $t('moves_10')], use: $t('moves_11'), how: $t('moves_12') },
+  { id: 'loyo', name: $t('moves_13'), short: $t('moves_14'), steps: [$t('moves_15'), $t('moves_16')], use: $t('moves_17'), how: $t('moves_18') },
+  { id: 'barrel', name: $t('moves_19'), short: $t('moves_20'), steps: [$t('moves_21'), $t('moves_22'), $t('moves_23')], use: $t('moves_24'), how: $t('moves_25') },
+  { id: 'immel', name: $t('moves_26'), short: $t('moves_27'), steps: [$t('moves_28'), $t('moves_29')], use: $t('moves_30'), how: $t('moves_31') },
+  { id: 'splits', name: $t('moves_32'), short: $t('moves_33'), steps: [$t('moves_34'), $t('moves_35')], use: $t('moves_36'), how: $t('moves_37') },
+  { id: 'scissors', name: $t('moves_38'), short: $t('moves_38'), steps: [$t('moves_39')], use: $t('moves_40'), how: $t('moves_41') },
+  { id: 'spiral', name: $t('moves_42'), short: $t('moves_43'), steps: [$t('moves_44'), $t('moves_45')], use: $t('moves_46'), how: $t('moves_47') },
+  { id: 'extend', name: $t('moves_48'), short: $t('moves_49'), steps: [$t('moves_50')], use: $t('moves_51'), how: $t('moves_52') },
+  { id: 'boom', name: $t('moves_53'), short: $t('moves_54'), steps: [$t('moves_55'), $t('moves_56'), $t('moves_57')], use: $t('moves_58'), how: $t('moves_59') }
 ];
 const MOVE = Object.fromEntries(MOVES.map((m, i) => [m.id, Object.assign(m, { key: i + 1 })]));
 

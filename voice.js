@@ -31,7 +31,7 @@ function talkTick() {
 const talkHush = () => { TALK.line.length = 0; };
 
 /* ---------- 戦いの出来事から ---------- */
-const wingVoice = o => 'w' + clamp(o?.no || 2, 2, 4), PAIR_ID = { '안쪽으로 꺾는다': 'in', '적을 정면에 뒀다': 'face', '옆으로 빠진다': 'side', '적은 내 쪽이다. 끌고 간다': 'bait', '적은 그쪽이다. 뒤로 들어간다': 'behind', '바깥으로 끌고 돈다': 'drag', '적 뒤로 돈다': 'round', '계속 끌고 있다': 'hold', '뒤로 들어간다': 'enter', '옆으로 벌린다': 'wide', '적이 내 쪽으로 돈다': 'turned', '달고 달아난다': 'run', '옆에서 질러간다': 'cut', '돌아선다': 'back' };
+const wingVoice = o => 'w' + clamp(o?.no || 2, 2, 4);
 const oneOf = (...L) => L[Math.random() * L.length | 0];
 /* squad.js の radio(e) から、同じ出来事をそのまま受け取る */
 function voiceFor(e) {
@@ -42,7 +42,7 @@ function voiceFor(e) {
     if (o.ward) return void voice('ward', 'down', { pri: 2 }); if (k.why !== 'pilot' && k.how !== 'crash') voice(wingVoice(o), k.why === 'fire' || k.why === 'engine' ? 'fire' : 'hit', { ttl: 1.5 }); const m = mates_.find(q => q !== o); if (m) voice(wingVoice(m), 'lost', { wait: 2.2, ttl: 4 }); return;
   }
   const o = e.who; if (e.what === 'wave') { const a = o || w.them.find(q => q.alive); return void voice('ctl', a ? ['more', `c${clockOf(me, norm(sub(a.pos, me.pos)))}`] : 'more', { wait: .2 }); }
-  if (e.what === 'ward') return void voice('ward', 'help', { pri: 2 }); const who = wingVoice(o); if (e.what === 'pair') { const id = PAIR_ID[sayPair(e)]; return void (id && voice(who, id, { pri: 2, ttl: 1.6 })); }
+  if (e.what === 'ward') return void voice('ward', 'help', { pri: 2 }); const who = wingVoice(o); if (e.what === 'pair') { const id = pairId(e); return void (id && voice(who, id, { pri: 2, ttl: 1.6 })); }
   if (e.what === 'six') { if (me.alive) { const d = norm(sub(e.on.pos, me.pos)); voice(who, dot(d, cross(horiz(me.f), UP)) < 0 ? 'sixL' : 'sixR'); } return; }
   if (e.what === 'help') voice(who, oneOf('help', 'help2')); else if (e.what === 'safe') voice(who, 'safe'); else if (e.what === 'engage' && TALK.met !== w) { TALK.met = w; voice(who, 'engage'); }
 }

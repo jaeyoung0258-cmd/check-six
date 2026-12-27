@@ -5,11 +5,11 @@
    訓練の場面と成否の判定も、ここにまとめる。1機だけの訓練(drill.js)は、pair の付いた状況の時だけこちらを呼ぶ
    ================================================================== */
 const PAIRS = [
-  { id: 'cross', name: '크로스 턴', short: '크로스', steps: ['서로 마주 꺾기', '적을 정면에 두기'], use: '뒤 멀리서 적이 따라올 때', how: '둘이 서로 쪽으로 꺾어 엇갈리며 돌아섭니다. 간격을 지킨 채 둘 다 적을 정면으로 봅니다.' },
-  { id: 'split', name: '디펜시브 스플릿', short: '스플릿', steps: ['반대쪽으로 갈라지기', '적이 고른 쪽을 보고 역할 나누기'], use: '적이 뒤에서 둘을 덮칠 때', how: '한 대는 위로, 한 대는 옆으로 갈라져 적이 하나만 고르게 만듭니다. 쫓기는 쪽은 계속 끌고, 남은 쪽이 적의 뒤로 갑니다.' },
-  { id: 'sand', name: '샌드위치', short: '샌드위치', steps: ['적이 지나갈 자리 만들기', '적의 뒤로 들어가기'], use: '둘 가운데 하나가 뒤를 잡혔을 때', how: '쫓기는 쪽이 적을 바깥으로 끌고 돌면, 남은 쪽이 그 뒤로 들어가 적을 둘 사이에 끼웁니다.' },
-  { id: 'brack', name: '브래킷', short: '브래킷', steps: ['옆으로 벌리기', '양쪽에서 조여 들어가기'], use: '정면에서 적 하나를 만났을 때', how: '양옆으로 벌려 들어갑니다. 적이 한쪽으로 돌면 다른 쪽이 그 뒤를 잡습니다.' },
-  { id: 'drag', name: '드래그 앤 백', short: '드래그', steps: ['적을 달고 달아나기', '돌아서서 함께 치기'], use: '쫓기는데 요기가 멀리 떨어져 있을 때', how: '한쪽이 적을 달고 곧게 달아나는 동안, 멀리 있던 다른 쪽이 옆에서 적의 뒤로 돌아 들어갑니다.' }
+  { id: 'cross', name: $t('pairs_1'), short: $t('pairs_2'), steps: [$t('pairs_3'), $t('pairs_4')], use: $t('pairs_5'), how: $t('pairs_6') },
+  { id: 'split', name: $t('pairs_7'), short: $t('pairs_8'), steps: [$t('pairs_9'), $t('pairs_10')], use: $t('pairs_11'), how: $t('pairs_12') },
+  { id: 'sand', name: $t('pairs_13'), short: $t('pairs_13'), steps: [$t('pairs_14'), $t('pairs_15')], use: $t('pairs_16'), how: $t('pairs_17') },
+  { id: 'brack', name: $t('pairs_18'), short: $t('pairs_18'), steps: [$t('pairs_19'), $t('pairs_20')], use: $t('pairs_21'), how: $t('pairs_22') },
+  { id: 'drag', name: $t('pairs_23'), short: $t('pairs_24'), steps: [$t('pairs_25'), $t('pairs_26')], use: $t('pairs_27'), how: $t('pairs_28') }
 ];
 PAIRS.forEach((p, i) => { p.pair = true; p.key = i + 1; MOVE[p.id] = p; });
 /* 飛び方の数値。tools/pairs_test.js で確かめて決めた
@@ -122,16 +122,16 @@ function startPair(w, o, t, id, held) {
    編隊の訓練の場面。すべて自分と僚機の2機に相手1機。僚機はいつもベテランで、腕を選べるのは相手だけ
    ================================================================== */
 const PAIR_DRILLS = [
-  { id: 'tfar', name: '뒤 멀리서 적이 따라올 때', goal: 'face', T: 16, alt: 3000, book: 'cross', try: ['cross', 'split', 'break'], see: '요기와 나란히 나는데, 뒤 멀리서 적이 빠르게 따라옵니다. 아직 총이 닿지 않는 거리입니다.' },
-  { id: 'tboth', name: '적이 뒤에서 둘을 덮칠 때', goal: 'free2', T: 20, alt: 3000, book: 'split', try: ['split', 'sand', 'break'], see: '적이 뒤에서 둘 사이로 빠르게 들어옵니다. 누구를 노리는지는 아직 모릅니다.' },
-  { id: 'twing', name: '요기가 뒤를 잡혔을 때', goal: 'save', T: 18, alt: 3000, book: 'sand', try: ['sand', 'split', 'drag'], see: '적이 요기와 나 사이로 들어와 요기의 뒤에 붙었습니다. 적은 아직 나를 보지 않습니다.' },
-  { id: 'tme', name: '내가 뒤를 잡혔을 때', goal: 'lure', T: 18, alt: 3000, book: 'sand', try: ['sand', 'drag', 'break'], see: '적이 요기와 나 사이로 들어와 내 뒤에 붙었습니다. 요기는 가까이에서 나란히 날고 있습니다.' },
-  { id: 'tlong', name: '요기와 떨어져 있는데 쫓길 때', goal: 'lure', T: 24, alt: 3000, book: 'drag', try: ['drag', 'sand', 'break'], see: '적이 내 뒤에 붙었는데 요기는 옆으로 멀리 떨어져 있습니다. 제자리에서 돌면 요기가 제때 오지 못합니다.' },
-  { id: 'tnose', name: '정면에서 적 하나를 만났을 때', goal: 'six', T: 14, alt: 3000, book: 'brack', try: ['brack', 'split', 'drag'], see: '적 하나가 정면에서 다가옵니다. 나와 요기는 나란히 날고 있습니다.' }
+  { id: 'tfar', name: $t('pairs_5'), goal: 'face', T: 16, alt: 3000, book: 'cross', try: ['cross', 'split', 'break'], see: $t('pairs_29') },
+  { id: 'tboth', name: $t('pairs_11'), goal: 'free2', T: 20, alt: 3000, book: 'split', try: ['split', 'sand', 'break'], see: $t('pairs_30') },
+  { id: 'twing', name: $t('pairs_31'), goal: 'save', T: 18, alt: 3000, book: 'sand', try: ['sand', 'split', 'drag'], see: $t('pairs_32') },
+  { id: 'tme', name: $t('pairs_33'), goal: 'lure', T: 18, alt: 3000, book: 'sand', try: ['sand', 'drag', 'break'], see: $t('pairs_34') },
+  { id: 'tlong', name: $t('pairs_35'), goal: 'lure', T: 24, alt: 3000, book: 'drag', try: ['drag', 'sand', 'break'], see: $t('pairs_36') },
+  { id: 'tnose', name: $t('pairs_21'), goal: 'six', T: 14, alt: 3000, book: 'brack', try: ['brack', 'split', 'drag'], see: $t('pairs_37') }
 ];
 for (const d of PAIR_DRILLS) { DRILLS.push(Object.assign(d, { pair: true, us: 2, them: 1 })); DRILL[d.id] = d; }
 PAIR_DRILLS.forEach((d, i) => { d.no = i + 1; });
-Object.assign(DRILL_GOAL, { face: '나란히 돌아서서 둘 다 적을 정면에 두기', free2: '둘 다 맞지 않고 한 대가 적의 뒤로 가기', save: '요기를 살리고 적의 뒤를 잡기', lure: '맞지 않고 요기가 적의 뒤를 잡게 하기', six: '둘 가운데 하나가 적의 뒤를 잡기' });
+Object.assign(DRILL_GOAL, { face: $t('pairs_38'), free2: $t('pairs_39'), save: $t('pairs_40'), lure: $t('pairs_41'), six: $t('pairs_42') });
 
 /* 始まりを作る。[右, 上, 後ろ] m。s は僚機のいる側、R は自分の旋回半径 */
 function stagePair(id, q) {

@@ -152,7 +152,7 @@ function fell(o) {
 function hud() {
   if (!fight.run) { const x = CX, y = CY; CY = H * (tall() ? .40 : .46) + Math.max(128, gaugeR() * .86); CX = W / 2; if (K.i > 0) drawPops(); CX = x; CY = y; }
   if (fight.run && !fight.over) { const x = CX, y = CY; CY = H * (tall() ? .70 : .52) + Math.max(112, gaugeR() * .72); CX = tall() ? W / 2 : Math.max(130, W * .13); drawRun(); CX = x; CY = y; }      // 点の札は、相手に重ならない所へ
-  if (K.full && K.age > .9 && K.i > 0) { const a = clamp((K.age - .9) / .4, 0, 1) * .8; g.globalAlpha = a; text(touch ? '누르면 건너뜁니다' : '아무 키나 누르면 건너뜁니다', W - 18, H - H * .095 / 2, W < 520 ? 14 : 15, { a: 'right', f: KR, w: 700, c: '#fff', h: .4 }); g.globalAlpha = 1; } }
+  if (K.full && K.age > .9 && K.i > 0) { const a = clamp((K.age - .9) / .4, 0, 1) * .8; g.globalAlpha = a; text(touch ? $t('killcam_1') : $t('killcam_2'), W - 18, H - H * .095 / 2, W < 520 ? 14 : 15, { a: 'right', f: KR, w: 700, c: '#fff', h: .4 }); g.globalAlpha = 1; } }
 addEventListener('keydown', e => { if (K.on && K.full && e.code !== 'KeyM' && !e.ctrlKey && !e.metaKey && !e.altKey && skip(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 addEventListener('pointerdown', e => { if (K.on && K.full && !e.target.closest?.('#top') && skip(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 

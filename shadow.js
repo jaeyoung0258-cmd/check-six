@@ -14,12 +14,12 @@ const W_ = () => W;                           // 幅。相手の機体も W と�
 /* 操縦席では、並んでいる間だけ顔を相手へ向ける */
 const glanceSide = () => shadowOn() && cam.pit && !!fight.duty.at?.on;
 function shadowSay() {
-  const w = fight, d = w.duty, o = w.me, S = stationOf(w), other = d.seen.L >= d.need || d.seen.R >= d.need, side = S.want === 'L' ? '왼쪽' : '오른쪽', N = w.wards[0].p.name; if (!w.wards[0].alive) return null;
-  if (d.away) return [`${N}이 기수를 돌려 돌아갑니다`, TEAL]; if (S.on) return [S.gap < 11 ? '아주 가깝습니다. 부딪히지 않게 조심하세요' : `좋습니다. 이대로 나란히 나세요`, S.gap < 11 ? GOLD : TEAL];
-  if (S.far < 260 && Math.abs(S.y) < 14 && S.gap < 4 && Math.abs(S.x) < 45) return ['부딪힙니다! 아래로 내려가세요', '#ff6a78'];
-  if (S.far > 900) return [`${N} 뒤쪽으로 다가가세요. 속도는 저절로 맞춰집니다`, INK]; if (S.here !== S.want) return [`아래로 지나 ${side}으로 넘어가세요`, GOLD];
-  if (S.x < STAND.back - STAND.x) return ['조금 더 앞으로 나갑니다. 방향만 지키세요', INK]; if (S.x > STAND.back + STAND.x) return ['앞질렀습니다. 속도를 줄이는 중입니다', INK]; if (S.y > STAND.y) return ['조금 낮추세요', GOLD]; if (S.y < -STAND.y) return ['조금 높이세요', GOLD]; if (S.gap >= STAND.max) return [`${side} 옆으로 더 붙으세요`, GOLD]; if (S.gap <= STAND.min) return ['너무 가깝습니다. 옆으로 벌리세요', '#ff6a78'];
-  return [`${side} 옆에 나란히 붙으세요`, other ? GOLD : INK];
+  const w = fight, d = w.duty, o = w.me, S = stationOf(w), other = d.seen.L >= d.need || d.seen.R >= d.need, side = S.want === 'L' ? $t('shadow_1') : $t('shadow_2'), N = w.wards[0].p.name; if (!w.wards[0].alive) return null;
+  if (d.away) return [$t('shadow_3', N), TEAL]; if (S.on) return [S.gap < 11 ? $t('shadow_4') : $t('shadow_5'), S.gap < 11 ? GOLD : TEAL];
+  if (S.far < 260 && Math.abs(S.y) < 14 && S.gap < 4 && Math.abs(S.x) < 45) return [$t('shadow_6'), '#ff6a78'];
+  if (S.far > 900) return [$t('shadow_7', N), INK]; if (S.here !== S.want) return [$t('shadow_8', side), GOLD];
+  if (S.x < STAND.back - STAND.x) return [$t('shadow_9'), INK]; if (S.x > STAND.back + STAND.x) return [$t('shadow_10'), INK]; if (S.y > STAND.y) return [$t('shadow_11'), GOLD]; if (S.y < -STAND.y) return [$t('shadow_12'), GOLD]; if (S.gap >= STAND.max) return [$t('shadow_13', side), GOLD]; if (S.gap <= STAND.min) return [$t('shadow_14'), '#ff6a78'];
+  return [$t('shadow_15', side), other ? GOLD : INK];
 }
 /* 並ぶ場所の印。入っている間は輪が満ちていく */
 function drawSlot(me) {
@@ -28,8 +28,8 @@ function drawSlot(me) {
   corners(p.x, p.y, R, R * .38, 5, shade); corners(p.x, p.y, R, R * .38, 2.6, GOLD); const r = len(sub(S.slot, me.pos)); if (r > 90) text(U.dist(r), p.x, p.y + R + 14, 14, { c: GOLD });
 }
 function shadowEvent(e) {
-  const N = fight.wards[0].p.name; if (e.what === 'side') { say(`${e.side === 'L' ? '왼쪽' : '오른쪽'} 확인 완료. 반대쪽으로 넘어가세요`, TEAL, 3); shot(1500, .08, .5); tellFeed(`나: ${N}, ${e.side === 'L' ? '왼쪽' : '오른쪽'} 확인`, SKY, 6); }
-  else { say('양쪽 확인 완료', TEAL, 2.5); shot(1700, .12, .6); tellFeed(`관제: 확인했다. ${N}이 돌아가는지 지켜봐라`, PALE, 7); }
+  const N = fight.wards[0].p.name; if (e.what === 'side') { say($t('shadow_16', e.side === 'L' ? $t('shadow_1') : $t('shadow_2')), TEAL, 3); shot(1500, .08, .5); tellFeed($t('shadow_17', N, e.side === 'L' ? $t('shadow_1') : $t('shadow_2')), SKY, 6); }
+  else { say($t('shadow_18'), TEAL, 2.5); shot(1700, .12, .6); tellFeed($t('shadow_19', N), PALE, 7); }
 }
 /* 結果の数字 */
-function shadowTally(row) { const w = fight, d = w.duty, pc = k => `${Math.round(d.seen[k] / d.need * 100)}%`; return row('시간', `${w.t / 60 | 0}:${String(Math.round(w.t) % 60).padStart(2, '0')}`) + row('왼쪽', pc('L')) + row('오른쪽', pc('R')) + (d.near < 500 ? row('가장 가까이', `${Math.max(1, Math.round(d.near))}m`) : ''); }
+function shadowTally(row) { const w = fight, d = w.duty, pc = k => `${Math.round(d.seen[k] / d.need * 100)}%`; return row($t('shadow_20'), `${w.t / 60 | 0}:${String(Math.round(w.t) % 60).padStart(2, '0')}`) + row($t('shadow_1'), pc('L')) + row($t('shadow_2'), pc('R')) + (d.near < 500 ? row($t('shadow_21'), `${Math.max(1, Math.round(d.near))}m`) : ''); }

@@ -5,11 +5,11 @@
    勧める順番は drilltab.js の数字で決まる。相手の腕ごとの、目標を果たした割合と最後まで戦った時の勝率
    ================================================================== */
 const TR = { open: false, kind: 'solo', last: { solo: 'guns', pair: 'twing' }, id: 'guns', pick: '', run: null, ghost: null, mine: null, seen: {}, T: 0, end: 12, play: true, rest: 0, wait: 1, yaw: 0, side: 0, turn: 0, was: '', pitch: .62, zoom: 1, mid: null, size: 900, mid1: [0, 0, 0], size1: 900, base: 3000, log: { rookie: {}, vet: {} } };
-const INKS = { me: [1.5, 1.5, 1.5], foe: [2.1, .30, .12], best: [2.0, 1.12, .10], other: [.62, 1.45, 1.75], mate: [.20, .95, 2.05] }, inkOf = k => mul(INKS[k], 1 / EXPO[prefs.hour]), RANK = { rookie: '신참', vet: '베테랑' };
+const INKS = { me: [1.5, 1.5, 1.5], foe: [2.1, .30, .12], best: [2.0, 1.12, .10], other: [.62, 1.45, 1.75], mate: [.20, .95, 2.05] }, inkOf = k => mul(INKS[k], 1 / EXPO[prefs.hour]), RANK = { rookie: $t('train_1'), vet: $t('train_2') };
 try { const d = JSON.parse(localStorage.getItem('dogfight-drill') || '{}'); for (const k of ['rookie', 'vet']) if (d[k]) Object.assign(TR.log[k], d[k]); } catch {}
 const saveLog = () => { try { localStorage.setItem('dogfight-drill', JSON.stringify(TR.log)); } catch {} };
 const mark = (id, skill) => TR.log[skill][prefs.me + '.' + id] || 0;                          // 0 = まだ, 1 = 果たした, 2 = 上出来
-const nameOf = m => m ? MOVE[m].name : TR.kind === 'pair' ? '각자 싸우기' : '기동 없이', shortOf = m => m ? MOVE[m].short : TR.kind === 'pair' ? '각자 싸우기' : '기동 없이', keyOf = m => !m ? 0 : TR.kind === 'pair' && !MOVE[m].pair ? '' : MOVE[m].key;
+const nameOf = m => m ? MOVE[m].name : TR.kind === 'pair' ? $t('train_3') : $t('train_4'), shortOf = m => m ? MOVE[m].short : TR.kind === 'pair' ? $t('train_3') : $t('train_4'), keyOf = m => !m ? 0 : TR.kind === 'pair' && !MOVE[m].pair ? '' : MOVE[m].key;
 /* 一人の訓練と編隊の訓練。一覧も番号も別にする */
 const inKind = d => !!d.pair === (TR.kind === 'pair'), casesOf = () => DRILLS.filter(inKind), setOf = () => TR.kind === 'pair' ? PAIRS : MOVES;
 
@@ -23,20 +23,20 @@ const shown = id => !prefs.hide || TR.seen[prefs.me + prefs.skill + id];        
 
 /* なぜその機動か。状況の目標ごと */
 const WHY_MOVE = {
-  escape: { '': '방향키로 적 쪽으로 돌며 버팁니다.', break: '가장 세게 꺾어, 적의 기수가 따라올 수 없는 각도를 만듭니다. 조준이 벗어나면 바로 풀어 속도를 되찾으세요.', barrel: '나선을 그리면 앞으로 가는 거리가 줄어, 빠른 적이 나를 지나쳐 앞으로 나갑니다.', scissors: '속도를 줄이며 번갈아 꺾으면, 더 빠른 적은 뒤에 머물지 못하고 앞으로 나갑니다.', spiral: '깊이 내려가며 돌면 속도가 지켜지고, 적은 쏠 각도를 잡기 어렵습니다.', splits: '뒤집어 아래로 빠지면 조준에서 한 번에 벗어나고, 높이가 속도로 바뀝니다.', extend: '힘을 풀고 내려가며 가속해 거리를 벌립니다. 이미 기총 거리 안이면 표적이 될 뿐입니다.' },
-  shoot: { '': '감속하며 적의 앞을 겨누고 계속 따라 돕니다.', hiyo: '남는 속도를 높이로 바꿔 앞지르지 않고, 위에서 적의 뒤로 내려옵니다.', loyo: '원 안쪽 아래로 질러가 속도를 얻고, 밑에서 당겨 올려 각도를 줄입니다.', break: '낼 수 있는 최대 G로 계속 돌아 각도를 줄입니다. 속도를 많이 잃습니다.', barrel: '크게 구르며 거리를 줄이는 방법인데, 도는 적을 놓치기 쉽습니다.', extend: '가속하며 멀어집니다. 뒤를 잡고 있던 이점을 버리게 됩니다.', scissors: '' },
-  lead: { '': '방향키로 적 쪽으로 돌아섭니다.', immel: '남는 속도를 높이로 바꾸며 되돌아섭니다. 위에서 적을 내려다보게 됩니다.', splits: '아래로 반 바퀴 돌아 방향을 뒤집습니다. 느려도 당길 속도가 생깁니다.', break: '수평으로 가장 세게 돕니다. 빨리 돌아서지만 속도를 많이 잃습니다.', spiral: '내려가며 돌아 선회 속도를 지킵니다.', extend: '그대로 가속해 멀어집니다. 다음 만남까지 시간을 법니다.' },
-  speed: { '': '완만하게 돌며 속도가 붙기를 기다립니다.', extend: 'G를 풀고 살짝 내려가면 항력이 줄어 가장 빨리 가속합니다.', splits: '뒤집어 내려가며 높이를 속도로 바꿉니다. 방향도 뒤집힙니다.', spiral: '내려가며 돌지만, 도는 동안에는 속도가 잘 붙지 않습니다.', break: '없는 속도를 더 잃습니다.' },
-  dodge: { '': '경고를 보고 나서 손으로 피합니다.', break: '미사일 쪽으로 꺾으면 미사일이 따라 돌아야 할 각도가 가장 커집니다. 플레어를 함께 뿌리세요.', barrel: '방향이 계속 바뀌어 미사일의 유도가 늦어집니다. 플레어를 함께 뿌리세요.', spiral: '추력을 줄이고 내려가며 돌아 배기열을 감춥니다. 플레어를 함께 뿌리세요.', splits: '아래로 빠르게 꺾여 내려갑니다. 플레어를 함께 뿌리세요.', extend: '곧게 달아나면 미사일이 가장 맞히기 쉽습니다.' }
+  escape: { '': $t('train_5'), break: $t('train_6'), barrel: $t('train_7'), scissors: $t('train_8'), spiral: $t('train_9'), splits: $t('train_10'), extend: $t('train_11') },
+  shoot: { '': $t('train_12'), hiyo: $t('train_13'), loyo: $t('train_14'), break: $t('train_15'), barrel: $t('train_16'), extend: $t('train_17'), scissors: '' },
+  lead: { '': $t('train_18'), immel: $t('train_19'), splits: $t('train_20'), break: $t('train_21'), spiral: $t('train_22'), extend: $t('train_23') },
+  speed: { '': $t('train_24'), extend: $t('train_25'), splits: $t('train_26'), spiral: $t('train_27'), break: $t('train_28') },
+  dodge: { '': $t('train_29'), break: $t('train_30'), barrel: $t('train_31'), spiral: $t('train_32'), splits: $t('train_33'), extend: $t('train_34') }
 };
 const WHO = {
-  escape: { rookie: '신참은 속도를 살피지 않고 달려들어 잘 지나치고, 옆과 뒤로 빠진 적을 자주 놓칩니다.', vet: '베테랑은 멀리서도 맞히고 빠져나갈 쪽을 미리 읽습니다. 더 일찍 시작해야 합니다.' },
-  shoot: { rookie: '신참은 쫓기면 한쪽으로 계속 돌기만 합니다.', vet: '베테랑은 도중에 선회를 풀거나 방향을 바꿉니다. 속도와 높이를 남겨 두세요.' },
-  lead: { rookie: '신참은 지나치자마자 곧바로 나를 향해 돕니다.', vet: '베테랑은 자기 기체에 유리한 쪽을 골라, 돌아서거나 멀어졌다가 다시 옵니다.' },
-  speed: { rookie: '신참은 바로 나를 향해 돌아옵니다.', vet: '베테랑은 내가 느린 것을 노려 바로 들어옵니다.' },
-  dodge: { rookie: '신참은 미사일을 쏜 뒤에도 곧장 따라옵니다.', vet: '베테랑은 미사일을 피하느라 느려진 나를 기총으로 노립니다.' }
+  escape: { rookie: $t('train_35'), vet: $t('train_36') },
+  shoot: { rookie: $t('train_37'), vet: $t('train_38') },
+  lead: { rookie: $t('train_39'), vet: $t('train_40') },
+  speed: { rookie: $t('train_41'), vet: $t('train_42') },
+  dodge: { rookie: $t('train_43'), vet: $t('train_44') }
 };
-const RESULT = { kill: '적을 떨어뜨렸습니다', turned: '적의 뒤를 잡았습니다', free: '조준에서 벗어났습니다', chased: '아직 뒤를 잡혀 있습니다', hurt: '맞았습니다', shot: '격추됐습니다', ground: '지면에 부딪혔습니다', hit: '맞혔습니다', aimed: '조준을 잡았습니다', kept: '뒤를 지켰습니다', wide: '각도를 좁히지 못했습니다', lost: '적이 먼저 뒤를 잡았습니다', ahead: '적보다 먼저 돌아섰습니다', even: '서로 비슷하게 돌아섰습니다', fast: '싸울 속도를 되찾았습니다', sluggish: '아직 속도가 모자랍니다', mslhit: '미사일에 맞았습니다', flared: '미사일이 플레어를 쫓아갔습니다', dodged: '미사일을 피했습니다', still: '아직은 맞지 않았습니다' };
+const RESULT = { kill: $t('train_45'), turned: $t('train_46'), free: $t('train_47'), chased: $t('train_48'), hurt: $t('train_49'), shot: $t('train_50'), ground: $t('train_51'), hit: $t('train_52'), aimed: $t('train_53'), kept: $t('train_54'), wide: $t('train_55'), lost: $t('train_56'), ahead: $t('train_57'), even: $t('train_58'), fast: $t('train_59'), sluggish: $t('train_60'), mslhit: $t('train_61'), flared: $t('train_62'), dodged: $t('train_63'), still: $t('train_64') };
 
 /* ---------- 出入り ---------- */
 const caseOf = seed => ({ me: prefs.me, foe: prefs.foe, skill: prefs.skill, seed, at: PLACES[0], assist: prefs.aim > 0 });
@@ -79,7 +79,7 @@ function drillScene(dt) {
   for (const s of sides()) pose(s, T, dt); drillCamera(dt); growPlanes(few ? 42 : 58); world.update(camera, dt); light(add(seen.me.pos, [0, 9000, 0])); fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd;
   if (!TR.run.blank) { ladder(w.tape.foe, T, inkOf('foe'), 1); if (w.team) for (const o of w.us) if (o !== w.me) ladder(w.tape[o.slot], T, inkOf('mate'), .9); if (TR.ghost) ladder(TR.ghost.w.tape.me, -1, inkOf('best'), .75); ladder(w.tape.me, T, inkOf(TR.mine ? 'me' : TR.pick === bestMove(TR.id, prefs.skill) ? 'best' : 'other'), 1); }
   for (const s of sides()) { const o = RV.o[s], v = seen[s]; if (!o.sunk) { jets(o, v, o.alive ? o.thr : 0, RV.k[s]); if (step > 0) smokeFrom(o, v, step); fx.streak(v.pos, [v.pos[0], Math.max(0, groundAt(v.pos[0], v.pos[2])), v.pos[2]], len(sub(v.pos, view.pos)) * .0006, 2, toneOf(s, T), .22); } }
-  playShots(T0, T, step); fx.end(); if (document.activeElement !== $('dzSeek') || TR.play) { $('dzSeek').value = T; fillOf($('dzSeek')); } $('dzTime').textContent = `${T.toFixed(1)}초`;
+  playShots(T0, T, step); fx.end(); if (document.activeElement !== $('dzSeek') || TR.play) { $('dzSeek').value = T; fillOf($('dzSeek')); } $('dzTime').textContent = $t('train_65', T.toFixed(1));
 }
 /* 経路を、翼端を結ぶはしごで描く。横木は1秒ごとで、傾きがそのまま機体の傾き。縦の細い線は始めた高度からの差 */
 function ladder(R, T, col, gain) {
@@ -95,47 +95,47 @@ function drillCamera(dt) {
 }
 function labelCase() {
   const w = fight, box = PAGE.box($('dzView')); labelReview(box, TR.T); const e = w.events.find(e => e.k === 'move' && e.by === 'me' && TR.T >= e.t - .05 && TR.T <= e.t1), small = box.width < 560, y = box.top + (small ? 16 : 26);
-  if (note) text(note.s, CX, y, small ? 14 : 17, { f: KR, c: note.c }); else if (TR.run.blank) text('어떤 기동을 쓰겠습니까', CX, y, small ? 15 : 19, { f: KR, c: GOLD }); else if (e) text(MOVE[e.id].name, CX, y, small ? 16 : 20, { f: KR, c: GOLD }); else if (TR.T >= TR.end - .05) { const r = TR.mine?.res || TR.run.res; if (r) text(RESULT[r.why], CX, y, small ? 16 : 20, { f: KR, c: r.ok ? '#b9f5c9' : '#ffb3bb' }); }
+  if (note) text(note.s, CX, y, small ? 14 : 17, { f: KR, c: note.c }); else if (TR.run.blank) text($t('train_66'), CX, y, small ? 15 : 19, { f: KR, c: GOLD }); else if (e) text(MOVE[e.id].name, CX, y, small ? 16 : 20, { f: KR, c: GOLD }); else if (TR.T >= TR.end - .05) { const r = TR.mine?.res || TR.run.res; if (r) text(RESULT[r.why], CX, y, small ? 16 : 20, { f: KR, c: r.ok ? '#b9f5c9' : '#ffb3bb' }); }
 }
 
 /* ---------- 一覧と説明 ---------- */
-const pct = v => `${Math.round(v)}%`, fig = id => { const d = fight.drill.from, foe = fight.tape.foe[0], me = fight.tape.me[0]; return `적은 ${U.dist(d.r)} ${d.off > 1.9 ? '뒤' : d.off > 1.1 ? '옆' : '앞'}, 속도 ${U.spd(foe[9], foe[1])}. 나는 ${U.spd(me[9], me[1])}, 고도 ${U.alt(me[1])}.`; };
+const pct = v => `${Math.round(v)}%`, fig = id => { const d = fight.drill.from, foe = fight.tape.foe[0], me = fight.tape.me[0]; return $t('train_70', U.dist(d.r), d.off > 1.9 ? $t('train_67') : d.off > 1.1 ? $t('train_68') : $t('train_69'), U.spd(foe[9], foe[1]), U.spd(me[9], me[1]), U.alt(me[1])); };
 function listCases() {
   const skill = prefs.skill, other = skill === 'vet' ? 'rookie' : 'vet', chip = (id, k) => { const m = bestMove(id, k), r = rankCase(id, k).find(r => r.m === m); return `<span${k === skill ? ' class="on"' : ''}>${RANK[k]} <b>${m ? `${keyOf(m)} ` : ''}${shortOf(m)}</b>${r ? ` ${pct(r.ok)}` : ''}</span>`; }, done = casesOf().filter(d => mark(d.id, skill)).length, able = casesOf().filter(d => drillFits(d, prefs.foe));
-  $('dzWho').textContent = `${wa(AIRCRAFT[prefs.me].name)} 대 ${wa(AIRCRAFT[prefs.foe].name)}${done ? `. ${RANK[skill]} 상대로 ${able.length}개 가운데 ${done}개 성공` : ''}${TR.foe0 ? '. 훈련은 같은 시대의 상대와 합니다' : ''}`;
-  $('dzKeyMate').hidden = TR.kind !== 'pair'; for (const b of all('#dzKind button')) b.setAttribute('aria-pressed', b.dataset.v === TR.kind); $('dzNote').textContent = NOTES[TR.kind]; $('dzList').innerHTML = casesOf().map(d => { const no = !drillFits(d, prefs.foe), on = d.id === TR.id, s = mark(d.id, skill); return `<li${on ? ' class="on"' : ''}><button type="button" data-id="${d.id}" ${no ? 'disabled' : ''} aria-expanded="${on}"><i class="${s ? 'ok' : ''}">${s ? '✓' : d.no}</i><span><b>${d.name}</b>${no ? '<em>이 시대 기체에는 미사일이 없습니다</em>' : `<em>${shown(d.id) ? chip(d.id, 'rookie') + chip(d.id, 'vet') : '추천은 해 본 뒤에 나옵니다'}</em>`}</span></button>${on ? detail(d) : ''}</li>`; }).join('');
+  $('dzWho').textContent = $t('train_73', wa(AIRCRAFT[prefs.me].name), wa(AIRCRAFT[prefs.foe].name), done ? $t('train_71', RANK[skill], able.length, done) : '', TR.foe0 ? $t('train_72') : '');
+  $('dzKeyMate').hidden = TR.kind !== 'pair'; for (const b of all('#dzKind button')) b.setAttribute('aria-pressed', b.dataset.v === TR.kind); $('dzNote').textContent = NOTES[TR.kind]; $('dzList').innerHTML = casesOf().map(d => { const no = !drillFits(d, prefs.foe), on = d.id === TR.id, s = mark(d.id, skill); return `<li${on ? ' class="on"' : ''}><button type="button" data-id="${d.id}" ${no ? 'disabled' : ''} aria-expanded="${on}"><i class="${s ? 'ok' : ''}">${s ? '✓' : d.no}</i><span><b>${d.name}</b>${no ? `<em>${$t('train_74')}</em>` : `<em>${shown(d.id) ? chip(d.id, 'rookie') + chip(d.id, 'vet') : $t('train_75')}</em>`}</span></button>${on ? detail(d) : ''}</li>`; }).join('');
   for (const b of all('#dzList button[data-id]')) b.onclick = () => showCase(b.dataset.id); for (const b of all('#dzList button[data-m]')) b.onclick = () => showCase(TR.id, b.dataset.m);
-  const R = !!TR.mine; $('dzCard').hidden = !R; const had = !!DM.seen[demoKeyOf(TR.id, R ? TR.want ?? bestMove(TR.id, skill) : TR.pick)], open = shown(TR.id) && !TR.run.blank; $('dzGo').textContent = R ? '다시 해 보기' : !open || had ? '이 상황에서 해 보기' : '시범 보고 해 보기'; $('dzNext').hidden = !R; $('dzDemo').hidden = !open || !(R || had);
+  const R = !!TR.mine; $('dzCard').hidden = !R; const had = !!DM.seen[demoKeyOf(TR.id, R ? TR.want ?? bestMove(TR.id, skill) : TR.pick)], open = shown(TR.id) && !TR.run.blank; $('dzGo').textContent = R ? $t('train_76') : !open || had ? $t('train_77') : $t('train_78'); $('dzNext').hidden = !R; $('dzDemo').hidden = !open || !(R || had);
 }
 function detail(d) {
   const L = rankCase(d.id, prefs.skill), best = bestMove(d.id, prefs.skill), open = shown(d.id), W1 = WHY_MOVE[d.goal], top = L.find(r => r.m === best), bare = L.find(r => !r.m), cur = TR.mine ? null : TR.pick, r = cur !== null && cur !== best ? L.find(r => r.m === cur) : null;
-  let s = `<div class="case"><p>${d.see} ${d.pair ? figPair() : fig(d.id)}</p><p class="goal">${d.T}초 안에 ${DRILL_GOAL[d.goal]}</p>`; if (!open) return s + '</div>';
+  let s = `<div class="case"><p>${d.see} ${d.pair ? figPair() : fig(d.id)}</p><p class="goal">${$t('train_79', d.T, DRILL_GOAL[d.goal])}</p>`; if (!open) return s + '</div>';
   const rival = top && [...L].filter(r => !r.no && r.m !== best && r.win >= top.win + 12).sort((a, b) => b.win - a.win)[0];
-  const near = L.filter(r => r.m && r.m !== best && !r.no && top && r.v > top.v - 6).map(r => r.m), say = r ? `<b>${nameOf(cur)}</b> ${W1[cur] || ''}` : `<b>${best || d.pair ? `추천: ${nameOf(best)}` : '추천: 기동을 부르지 않고 직접 조종'}</b> ${W1[best] || ''} ${WHO[d.goal][prefs.skill]}${near.length ? ` ${near.map(nameOf).join(', ')}도 비슷하게 통합니다.` : best && bare && bare.v > top.v - 6 ? d.pair ? ' 각자 싸워도 결과는 비슷합니다.' : ' 직접 돌아도 결과는 비슷합니다.' : ''}${rival ? ` 다만 ${d.pair ? '격추까지 이어진 비율은' : '끝까지 싸운 승률은'} ${nameOf(rival.m)}(${pct(rival.win)}) 쪽이 더 높습니다.` : ''}${top && Math.max(top.v, bare?.v || 0) < 25 ? ' 다만 이 자세에서는 무엇을 해도 어렵습니다. 여기까지 몰리지 않는 것이 먼저입니다.' : ''}`;
-  s += `<p>${say}</p><p class="gap">${skillGap(d.id)}</p><div class="cols"><span>기동</span><span>목표 달성</span><span>${d.pair ? '격추' : '승률'}</span></div>`;
-  s += L.map(r => `<button type="button" data-m="${r.m}" class="mv${r.m === best ? ' best' : ''}" ${r.no ? 'disabled' : ''} aria-pressed="${r.m === cur}"><kbd>${keyOf(r.m)}</kbd><b>${nameOf(r.m)}</b>${r.no ? '<em>높이나 속도가 모자라 할 수 없음</em>' : `<i><u style="width:${r.ok}%"></u></i><span>${pct(r.ok)}</span><span>${pct(r.win)}</span>`}</button>`).join('');
+  const near = L.filter(r => r.m && r.m !== best && !r.no && top && r.v > top.v - 6).map(r => r.m), say = r ? `<b>${nameOf(cur)}</b> ${W1[cur] || ''}` : `<b>${best || d.pair ? $t('train_80', nameOf(best)) : $t('train_81')}</b> ${W1[best] || ''} ${WHO[d.goal][prefs.skill]}${near.length ? ` ${$t('train_82', near.map(nameOf).join(', '))}` : best && bare && bare.v > top.v - 6 ? d.pair ? $t('train_83') : $t('train_84') : ''}${rival ? ` ${$t('train_87', d.pair ? $t('train_85') : $t('train_86'), nameOf(rival.m), pct(rival.win))}` : ''}${top && Math.max(top.v, bare?.v || 0) < 25 ? $t('train_88') : ''}`;
+  s += `<p>${say}</p><p class="gap">${skillGap(d.id)}</p><div class="cols"><span>${$t('train_91')}</span><span>${$t('train_92')}</span><span>${d.pair ? $t('train_89') : $t('train_90')}</span></div>`;
+  s += L.map(r => `<button type="button" data-m="${r.m}" class="mv${r.m === best ? ' best' : ''}" ${r.no ? 'disabled' : ''} aria-pressed="${r.m === cur}"><kbd>${keyOf(r.m)}</kbd><b>${nameOf(r.m)}</b>${r.no ? `<em>${$t('train_93')}</em>` : `<i><u style="width:${r.ok}%"></u></i><span>${pct(r.ok)}</span><span>${pct(r.win)}</span>`}</button>`).join('');
   return s + '</div>';
 }
 /* 相手の腕で何が変わるか。表の数字だけから言う */
 function skillGap(id) {
-  const [a, b] = ['rookie', 'vet'].map(k => { const m = bestMove(id, k), r = rankCase(id, k).find(r => r.m === m); return r && !r.no ? { m, ok: Math.round(r.ok), n: m || DRILL[id].pair ? nameOf(m) : '직접 조종' } : null; }); if (!a || !b) return '';
-  if (a.m !== b.m) return `신참에게는 ${a.n}(${a.ok}%)${iga(a.n)}, 베테랑에게는 ${b.n}(${b.ok}%)${iga(b.n)} 더 잘 통합니다.`;
-  return Math.abs(a.ok - b.ok) >= 12 ? `추천은 같지만 목표 달성은 신참에게 ${a.ok}%, 베테랑에게 ${b.ok}%입니다.` : '신참과 베테랑 모두에게 같은 기동이 통합니다.';
+  const [a, b] = ['rookie', 'vet'].map(k => { const m = bestMove(id, k), r = rankCase(id, k).find(r => r.m === m); return r && !r.no ? { m, ok: Math.round(r.ok), n: m || DRILL[id].pair ? nameOf(m) : $t('train_94') } : null; }); if (!a || !b) return '';
+  if (a.m !== b.m) return $t('train_95', a.n, a.ok, b.n, b.ok);
+  return Math.abs(a.ok - b.ok) >= 12 ? $t('train_96', a.ok, b.ok) : $t('train_97');
 }
 /* 飛んだ結果。始めと終わり、勧める機動で飛んだ時の値を並べる */
 function showResult() {
   if (fight.team) return showPairResult();
   const M = TR.mine, r = M.res, w = M.w, d = w.drill.D, best = bestMove(d.id, w.skill), L = rankCase(d.id, w.skill), g = TR.ghost, a = w.tape.me[0], b = w.tape.me[Math.min(w.tape.me.length - 1, Math.round(TR.end / TAPE))], gap = (q, i) => len(sub(q.tape.me[i], q.tape.foe[i]));
   const i1 = Math.min(w.tape.me.length, w.tape.foe.length) - 1, g1 = g ? Math.min(g.w.tape.me.length, g.w.tape.foe.length) - 1 : 0, gb = g?.w.tape.me[g1], rate = m => { const q = L.find(x => x.m === m); return q && !q.no ? pct(q.ok) : null; }, used = M.used[0], row = (k, x, y, z) => `<tr><td>${k}</td><td>${x}</td><td>${y}</td>${g ? `<td>${z}</td>` : ''}</tr>`;
-  $('dzHead').textContent = r.ok ? r.great ? '아주 잘했습니다' : '성공' : '실패'; $('dzHead').className = r.ok ? 'ok' : 'no';
-  const said = `${RESULT[r.why]}${r.why === 'hurt' ? `(${pct(r.hurt)})` : ''}.`, how = best ? `추천은 ${keyOf(best)}번 ${nameOf(best)}${rate(best) ? `(모의비행 목표 달성 ${rate(best)})` : ''}입니다.` : `추천은 기동을 부르지 않고 직접 조종하는 것입니다${rate('') ? `(모의비행 목표 달성 ${rate('')})` : ''}.`;
-  const cmp = !used ? best ? ` 기동을 쓰지 않았습니다. ${how}` : ' 추천대로 직접 조종했습니다.' : used === best ? ` 추천대로 ${nameOf(best)}${josa(nameOf(best))} 썼습니다.${rate(best) ? ` 모의비행에서는 ${rate(best)}가 목표를 이뤘습니다.` : ''}` : ` ${nameOf(used)}의 모의비행 목표 달성은 ${rate(used) || '재지 않았습니다'}${rate(used) ? '입니다' : ''}. ${how}`;
+  $('dzHead').textContent = r.ok ? r.great ? $t('train_98') : $t('train_99') : $t('train_100'); $('dzHead').className = r.ok ? 'ok' : 'no';
+  const said = `${RESULT[r.why]}${r.why === 'hurt' ? `(${pct(r.hurt)})` : ''}.`, how = best ? $t('train_102', keyOf(best), nameOf(best), rate(best) ? $t('train_101', rate(best)) : '') : $t('train_103', rate('') ? $t('train_101', rate('')) : '');
+  const cmp = !used ? best ? ` ${$t('train_104', how)}` : $t('train_105') : used === best ? ` ${$t('train_109', nameOf(best), rate(best) ? ` ${$t('train_108', rate(best))}` : '')}` : ` ${$t('train_112', nameOf(used), rate(used) || $t('train_110'), rate(used) ? $t('train_111') : '', how)}`;
   // 失敗の理由が操縦の抜けにある時は、それも伝える
-  const flares = w.events.some(e => e.k === 'flare' && e.by === 'me'), tip = r.ok ? '' : d.arms && !flares ? ` 플레어를 쓰지 않았습니다. ${touch ? '플레어 버튼을' : 'G를'} 함께 누르세요.` : used && (w.drill.hands || 0) < .8 ? ` 기동이 끝난 뒤에는 그대로 날았습니다. 이어서 ${touch ? '왼쪽을 밀어' : '방향키로'} 적 쪽으로 계속 도세요.` : '';
+  const flares = w.events.some(e => e.k === 'flare' && e.by === 'me'), tip = r.ok ? '' : d.arms && !flares ? ` ${$t('train_115', touch ? $t('train_113') : $t('train_114'))}` : used && (w.drill.hands || 0) < .8 ? ` ${$t('train_118', touch ? $t('train_116') : $t('train_117'))}` : '';
   $('dzSay').textContent = said + cmp + tip;
-  $('dzRows').innerHTML = `<tr><th></th><th>시작</th><th>끝</th>${g ? `<th>${shortOf(g.move)} 시범</th>` : ''}</tr>` + row('거리', U.dist(gap(w, 0)), w.foe.alive ? U.dist(gap(w, i1)) : '격추', g ? U.dist(gap(g.w, g1)) : '') + row('속도', U.spd(a[9], a[1]), U.spd(b[9], b[1]), g ? U.spd(gb[9], gb[1]) : '') + row('고도', U.alt(a[1]), U.alt(b[1]), g ? U.alt(gb[1]) : '') + row('받은 피해', '', pct(Math.min(100, r.hurt)), g ? pct(Math.min(100, g.res.hurt)) : '');
+  $('dzRows').innerHTML = `<tr><th></th><th>${$t('train_120')}</th><th>${$t('train_121')}</th>${g ? `<th>${$t('train_119', shortOf(g.move))}</th>` : ''}</tr>` + row($t('train_122'), U.dist(gap(w, 0)), w.foe.alive ? U.dist(gap(w, i1)) : $t('train_89'), g ? U.dist(gap(g.w, g1)) : '') + row($t('train_123'), U.spd(a[9], a[1]), U.spd(b[9], b[1]), g ? U.spd(gb[9], gb[1]) : '') + row($t('train_124'), U.alt(a[1]), U.alt(b[1]), g ? U.alt(gb[1]) : '') + row($t('train_125'), '', pct(Math.min(100, r.hurt)), g ? pct(Math.min(100, g.res.hurt)) : '');
 }
-const closed = s => { const c = s.charCodeAt(s.length - 1); return c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 > 0 : false; }, josa = s => closed(s) ? '을' : '를', iga = s => closed(s) ? '이' : '가';
+
 
 /* ---------- 自分で飛ぶ ---------- */
 /* この機動の見本をまだ見ていなければ先に見せ、同じ場面から始める */
@@ -148,13 +148,13 @@ function launchCase(id, seed, want) {           // want: 光らせておく機�
 /* 時間が止まっている間:勧める番号を光らせておく */
 function lead() { const d = fight.drill, id = d.want ?? (shown(d.id) ? bestMove(d.id, fight.skill) : ''); hint.id = id; hint.kase = ''; hint.since = 1; showHint(); }
 /* 毎フレーム。止まっている間に何か入力されたら時間を動かす */
-function drillWait(k) { const d = fight.drill; if (!d?.wait) return; if (k.x || k.y || k.fire || k.brake || k.msl || k.flare || fight.me.move) { d.wait = false; $('redo').hidden = true; if (!fight.me.move) { hint.id = ''; showHint(); } d.led = !!fight.me.move; say(`목표: ${DRILL_GOAL[d.D.goal]}`, INK, 3); } }
+function drillWait(k) { const d = fight.drill; if (!d?.wait) return; if (k.x || k.y || k.fire || k.brake || k.msl || k.flare || fight.me.move) { d.wait = false; $('redo').hidden = true; if (!fight.me.move) { hint.id = ''; showHint(); } d.led = !!fight.me.move; say($t('train_126', DRILL_GOAL[d.D.goal]), INK, 3); } }
 function drillSay() {                         // 止まっている間の案内
   if (fight.drill.res) { const r = fight.drill.res; return [RESULT[r.why], r.ok ? '#b9f5c9' : '#ffb3bb']; } return fight.drill.wait ? [fight.drill.D.name, GOLD] : null;
 }
 /* 決めた秒数が過ぎたら、少しの間ゆっくり流して結果を出してから、図に戻る */
-function drillEnd(dt) { const d = fight.drill; if (!d || d.wait) return false; { const k = keys(); if (!fight.me.move && !d.res && (k.x || k.y)) d.hands = (d.hands || 0) + dt; } if (d.led && !fight.me.move && !d.res && !fight.over) { d.led = false; say('기동이 끝났습니다. 이어서 직접 조종하세요', INK, 2.6); } if (!d.res && !fight.over && fight.now >= d.D.T) { d.res = judgeDrill(fight); d.stop = 1.1; shot(d.res.ok ? 1500 : 420, .22, .9); } if (d.res && (d.stop -= dt) <= 0) { endCase(); return true; } return false; }
-function drillLines() { const d = fight.drill, id = hint.id, best = bestMove(d.id, fight.skill), n = W < 520, y = n ? 122 : H < 480 ? 90 : 116; sayBox = [W / 2 - 170, n ? 74 : H < 480 ? 44 : 62, W / 2 + 170, y + 34]; text(id ? touch ? `노란 버튼(${nameOf(id)})을 누르면 시작합니다` : `${keyOf(id)}번 ${nameOf(id)}${josa(nameOf(id))} 누르면 시작합니다` : shown(d.id) && !best ? '방향키로 직접 조종하면 시작합니다'.replace('방향키로', touch ? '왼쪽을 밀어' : '방향키로') : touch ? '기동을 고르거나 왼쪽을 밀면 시작합니다' : '1~9번 기동이나 방향키로 시작합니다', W / 2, y, n ? 14 : 16, { f: KR, w: 600, h: .7 }); text(`목표: ${d.D.T}초 안에 ${DRILL_GOAL[d.D.goal]}`, W / 2, y + 23, n ? 14 : 16, { f: KR, w: 600, h: .7 }); }
+function drillEnd(dt) { const d = fight.drill; if (!d || d.wait) return false; { const k = keys(); if (!fight.me.move && !d.res && (k.x || k.y)) d.hands = (d.hands || 0) + dt; } if (d.led && !fight.me.move && !d.res && !fight.over) { d.led = false; say($t('train_127'), INK, 2.6); } if (!d.res && !fight.over && fight.now >= d.D.T) { d.res = judgeDrill(fight); d.stop = 1.1; shot(d.res.ok ? 1500 : 420, .22, .9); } if (d.res && (d.stop -= dt) <= 0) { endCase(); return true; } return false; }
+function drillLines() { const d = fight.drill, id = hint.id, best = bestMove(d.id, fight.skill), n = W < 520, y = n ? 122 : H < 480 ? 90 : 116; sayBox = [W / 2 - 170, n ? 74 : H < 480 ? 44 : 62, W / 2 + 170, y + 34]; text(id ? touch ? $t('train_128', nameOf(id)) : $t('train_129', keyOf(id), nameOf(id)) : shown(d.id) && !best ? touch ? $t('train_130') : $t('train_131') : touch ? $t('train_132') : $t('train_133'), W / 2, y, n ? 14 : 16, { f: KR, w: 600, h: .7 }); text($t('train_134', d.D.T, DRILL_GOAL[d.D.goal]), W / 2, y + 23, n ? 14 : 16, { f: KR, w: 600, h: .7 }); }
 function endCase() {
   const w = fight, d = w.drill, id = d.id, best = bestMove(id, w.skill), res = d.res || judgeDrill(w), used = w.events.filter(e => e.k === 'move' && e.by === 'me').map(e => e.id), s = prefs.me + '.' + id; for (const x of sides()) setSeat(craft[x], false);
   TR.id = id; TR.seen[prefs.me + w.skill + id] = 1; if (res.ok) { TR.log[w.skill][s] = Math.max(TR.log[w.skill][s] || 0, res.great ? 2 : 1); saveLog(); }
@@ -166,10 +166,10 @@ function nextCase(step = 1) { const L = casesOf().filter(d => drillFits(d, prefs
 /* ---------- 操作 ---------- */
 function drillKey(e) {
   const c = e.code, do_ = f => { if (!e.repeat || c.startsWith('Arrow')) f(); e.preventDefault(); }, on = document.activeElement?.tagName === 'BUTTON' && document.activeElement.closest('#drill');
-  if (c === 'Escape') do_(toMenu); else if (c === 'ArrowUp' || c === 'ArrowDown') do_(() => nextCase(c === 'ArrowDown' ? 1 : -1)); else if (/^(Digit|Numpad)\d$/.test(c) && shown(TR.id)) do_(() => { const n = +c.slice(-1), m = n ? setOf()[n - 1]?.id : ''; if (m === undefined) return; if (['', ...DRILL[TR.id].try].includes(m)) showCase(TR.id, m); else { note = { s: `${nameOf(m)}: 이 상황에 쓰는 기동이 아닙니다`, c: GOLD, t: 2.2 }; stirCase(); } });
+  if (c === 'Escape') do_(toMenu); else if (c === 'ArrowUp' || c === 'ArrowDown') do_(() => nextCase(c === 'ArrowDown' ? 1 : -1)); else if (/^(Digit|Numpad)\d$/.test(c) && shown(TR.id)) do_(() => { const n = +c.slice(-1), m = n ? setOf()[n - 1]?.id : ''; if (m === undefined) return; if (['', ...DRILL[TR.id].try].includes(m)) showCase(TR.id, m); else { note = { s: $t('train_135', nameOf(m)), c: GOLD, t: 2.2 }; stirCase(); } });
   else if (c === 'Enter' && !on) do_(flyCase); else if (c === 'KeyP' || (c === 'Space' && !on)) do_(playCase); else if ((c === 'ArrowLeft' || c === 'ArrowRight') && document.activeElement !== $('dzSeek')) do_(() => seekCase(TR.T + (c === 'ArrowLeft' ? -.5 : .5))); else if (c === 'KeyM' && !e.repeat) toggleSound();
 }
-const playCase = () => { if (!TR.play && TR.T >= TR.end) { TR.T = 0; } TR.play = !TR.play; TR.wait = 0; showPlay(); stirCase(); }, showPlay = () => { $('dzPlay').classList.toggle('on', TR.play); $('dzPlay').setAttribute('aria-label', TR.play ? '멈추기' : '재생'); };
+const playCase = () => { if (!TR.play && TR.T >= TR.end) { TR.T = 0; } TR.play = !TR.play; TR.wait = 0; showPlay(); stirCase(); }, showPlay = () => { $('dzPlay').classList.toggle('on', TR.play); $('dzPlay').setAttribute('aria-label', TR.play ? $t('train_136') : $t('train_137')); };
 const seekCase = t => { TR.T = clamp(t, 0, TR.end); TR.play = false; showPlay(); bits = []; stirCase(); };
 $('dzPlay').onclick = playCase; $('dzSeek').oninput = () => { fillOf($('dzSeek')); seekCase(+$('dzSeek').value); }; $('dzGo').onclick = () => flyCase(); $('dzNext').onclick = () => nextCase(); $('dzBack').onclick = () => toMenu(); $('quit').onclick = quitCase; $('train').onclick = openDrill;
 /* 一人の訓練と編隊の訓練を切り替える */

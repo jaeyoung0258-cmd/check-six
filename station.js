@@ -36,6 +36,6 @@ function stay(w, o, c, k) {
 }
 /* 結果の文 [見出し, 中身] */
 function shadowSum(w) {
-  const d = w.duty, N = w.wards[0].p.name, pc = k => `${Math.round(d.seen[k] / d.need * 100)}%`, near = d.near < 500 ? ` 가장 가까이 붙었을 때 날개 끝 사이는 ${Math.max(1, Math.round(d.near))}m였습니다.` : '';
-  return w.over.duty.why === 'seen' ? ['임무 성공', `${N} 양쪽을 확인하고 돌려보냈습니다.${near}`] : ['임무 실패', w.over.duty.why === 'slipped' ? `시간 안에 다 확인하지 못했습니다. 왼쪽 ${pc('L')}, 오른쪽 ${pc('R')}까지 봤습니다.` : w.over.duty.why === 'lost' ? `${N}과 부딪혀 떨어뜨렸습니다.` : `${N}과 부딪혀 추락했습니다.`];
+  const d = w.duty, N = w.wards[0].p.name, pc = k => `${Math.round(d.seen[k] / d.need * 100)}%`, near = d.near < 500 ? ` ${$t('station_1', Math.max(1, Math.round(d.near)))}` : '';
+  return w.over.duty.why === 'seen' ? [$t('station_2'), $t('station_3', N, near)] : [$t('station_4'), w.over.duty.why === 'slipped' ? $t('station_5', pc('L'), pc('R')) : w.over.duty.why === 'lost' ? $t('station_6', N) : $t('station_7', N)];
 }

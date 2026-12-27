@@ -11,20 +11,20 @@ Object.assign(ROUNDS, {
   k61: { v: 880, k: 3.4e-4, dmg: 30, sig: .0034, glow: [1, .45, .25], he: 1.6, every: 1, w: .24, puff: 1 }
 });
 const SURF_TYPES = {
-  spy: { name: '공작선', full: '북한 공작선', surf: 'sea', len: 29.7, b: 17, wide: 4.7, tall: 5.0, V: 15, hard: .50, blow: .95, skin: 1,
+  spy: { name: $t('ground_1'), full: $t('ground_2'), surf: 'sea', len: 29.7, b: 17, wide: 4.7, tall: 5.0, V: 15, hard: .50, blow: .95, skin: 1,
     boxes: [['body', -14.6, 13.6, -.6, 2.4, -2.3, 2.3], ['pilot', -3.4, 3.2, 2.4, 5.2, -1.5, 1.5]], aa: [{ kind: 'kpv', n: 2, rps: 5, at: [-6.6, 3.5, 0], R: 1450, sig: .013 }] },
-  semi: { name: '반잠수정', full: '북한 반잠수정', surf: 'sea', len: 12.8, b: 11, wide: 2.9, tall: 1.2, V: 19, hard: 1.0, blow: 1.9, skin: 1,
+  semi: { name: $t('ground_3'), full: $t('ground_4'), surf: 'sea', len: 12.8, b: 11, wide: 2.9, tall: 1.2, V: 19, hard: 1.0, blow: 1.9, skin: 1,
     boxes: [['body', -6.3, 6.2, -.8, .65, -1.45, 1.45], ['pilot', -1.8, .9, .65, 1.35, -.7, .7]], aa: [{ kind: 'pk', n: 1, rps: 8, at: [-2.2, 1.5, 0], R: 800, sig: .020 }] },
-  chaho: { name: '고속정', full: '차호급 화력지원정', surf: 'sea', len: 27.7, b: 17, wide: 6.1, tall: 6.4, V: 17, hard: .46, blow: .85, skin: 1,
+  chaho: { name: $t('ground_5'), full: $t('ground_6'), surf: 'sea', len: 27.7, b: 17, wide: 6.1, tall: 6.4, V: 17, hard: .46, blow: .85, skin: 1,
     boxes: [['body', -13.6, 13.0, -.7, 2.6, -3.0, 3.0], ['pilot', 1.0, 6.2, 2.6, 5.4, -1.7, 1.7], ['engine', -6.0, -1.6, 2.6, 5.0, -1.7, 1.7]], aa: [{ kind: 'kpv', n: 2, rps: 5, at: [9.4, 3.8, 0], R: 1500, sig: .012 }, { kind: 'kpv', n: 2, rps: 5, at: [-9.8, 3.8, 0], R: 1500, sig: .012 }] },
-  lcac: { name: '공기부양정', full: '공방급 공기부양정', surf: 'sea', len: 21.0, b: 15, wide: 9.0, tall: 5.0, V: 23, hard: .85, blow: 1.35, skin: 1,
+  lcac: { name: $t('ground_7'), full: $t('ground_8'), surf: 'sea', len: 21.0, b: 15, wide: 9.0, tall: 5.0, V: 23, hard: .85, blow: 1.35, skin: 1,
     boxes: [['body', -10.2, 10.2, .1, 2.5, -4.4, 4.4], ['pilot', 2.6, 6.6, 2.5, 4.4, -1.6, 1.6], ['engine', -9.4, -5.4, 2.5, 5.4, -3.2, 3.2]], aa: [{ kind: 'kpv', n: 2, rps: 4, at: [.4, 4.0, 0], R: 1300, sig: .017 }] },
-  truck: { name: '트럭', full: 'GAZ-51 트럭', surf: 'land', len: 5.7, b: 7, wide: 2.2, tall: 2.3, V: 8, hard: 1.7, blow: 2.4, skin: 1, boxes: [['body', -2.8, 2.8, .3, 2.3, -1.15, 1.15]] },
-  zpu: { name: '대공 기관총차', full: 'ZPU-4를 끄는 트럭', surf: 'land', len: 6.4, b: 7.5, wide: 2.2, tall: 2.4, V: 8, hard: 1.5, blow: 2.2, skin: 1, boxes: [['body', -3.2, 2.9, .3, 2.3, -1.15, 1.15]], aa: [{ kind: 'kpv', n: 4, rps: 4, at: [-1.9, 2.7, 0], R: 1400, sig: .014 }] },
-  t34: { name: 'T-34', full: 'T-34-85 전차', surf: 'land', len: 6.6, b: 8.5, wide: 3.0, tall: 2.7, V: 7, hard: .085, blow: .92, skin: .45, boxes: [['body', -3.1, 3.1, .3, 1.7, -1.5, 1.5], ['pilot', -1.1, 1.5, 1.7, 2.7, -1.1, 1.1]] },
-  flak: { name: '대공포', full: '37mm 대공포', surf: 'land', len: 7.5, b: 9, wide: 5.6, tall: 2.2, V: 0, hard: .95, blow: 1.5, skin: 1.1, boxes: [['body', -2.4, 2.4, 0, 1.9, -1.6, 1.6]], aa: [{ kind: 'k61', n: 1, rps: 2.4, at: [.6, 1.9, 0], R: 2000, sig: .010 }] },
-  heavy: { name: '고사포', full: '85mm 고사포', surf: 'land', len: 8.0, b: 9.5, wide: 5.6, tall: 2.6, V: 0, hard: .95, blow: 1.5, skin: 1.1, boxes: [['body', -2.6, 2.6, 0, 2.2, -1.7, 1.7]], aa: [{ kind: 'k52', n: 1, rps: .30, at: [.6, 2.2, 0], R: 5200, sig: .022 }] },
-  span: { name: '철교', full: '승호리 철교', surf: 'land', len: 36, b: 26, wide: 5.4, tall: 9, V: 0, hard: .003, blow: .46, skin: .42, boxes: [['body', -18, 18, -1.6, 7.4, -2.6, 2.6]] }
+  truck: { name: $t('ground_9'), full: $t('ground_10'), surf: 'land', len: 5.7, b: 7, wide: 2.2, tall: 2.3, V: 8, hard: 1.7, blow: 2.4, skin: 1, boxes: [['body', -2.8, 2.8, .3, 2.3, -1.15, 1.15]] },
+  zpu: { name: $t('ground_11'), full: $t('ground_12'), surf: 'land', len: 6.4, b: 7.5, wide: 2.2, tall: 2.4, V: 8, hard: 1.5, blow: 2.2, skin: 1, boxes: [['body', -3.2, 2.9, .3, 2.3, -1.15, 1.15]], aa: [{ kind: 'kpv', n: 4, rps: 4, at: [-1.9, 2.7, 0], R: 1400, sig: .014 }] },
+  t34: { name: NAMES.t34, full: $t('ground_13'), surf: 'land', len: 6.6, b: 8.5, wide: 3.0, tall: 2.7, V: 7, hard: .085, blow: .92, skin: .45, boxes: [['body', -3.1, 3.1, .3, 1.7, -1.5, 1.5], ['pilot', -1.1, 1.5, 1.7, 2.7, -1.1, 1.1]] },
+  flak: { name: $t('ground_14'), full: $t('ground_15'), surf: 'land', len: 7.5, b: 9, wide: 5.6, tall: 2.2, V: 0, hard: .95, blow: 1.5, skin: 1.1, boxes: [['body', -2.4, 2.4, 0, 1.9, -1.6, 1.6]], aa: [{ kind: 'k61', n: 1, rps: 2.4, at: [.6, 1.9, 0], R: 2000, sig: .010 }] },
+  heavy: { name: $t('ground_16'), full: $t('ground_17'), surf: 'land', len: 8.0, b: 9.5, wide: 5.6, tall: 2.6, V: 0, hard: .95, blow: 1.5, skin: 1.1, boxes: [['body', -2.6, 2.6, 0, 2.2, -1.7, 1.7]], aa: [{ kind: 'k52', n: 1, rps: .30, at: [.6, 2.2, 0], R: 5200, sig: .022 }] },
+  span: { name: $t('ground_18'), full: $t('ground_19'), surf: 'land', len: 36, b: 26, wide: 5.4, tall: 9, V: 0, hard: .003, blow: .46, skin: .42, boxes: [['body', -18, 18, -1.6, 7.4, -2.6, 2.6]] }
 };
 /* 飛行の計算には使わないが、機体の値を読む所(照準・表示・記録)が困らないように埋めておく */
 for (const [id, a] of Object.entries(SURF_TYPES)) {
@@ -35,7 +35,7 @@ for (const [id, a] of Object.entries(SURF_TYPES)) {
   a.cut = a.boxes.map(([zone, x0, x1, y0, y1, z0, z1]) => [zone, [[1, 0, 0, x1 + FAT], [-1, 0, 0, -x0 + FAT], [0, 1, 0, y1 + FAT], [0, -1, 0, -y0 + FAT], [0, 0, 1, z1 + FAT], [0, 0, -1, -z0 + FAT]]]);
 }
 Object.assign(AIRCRAFT, SURF_TYPES);
-const onSurf = o => !!o?.p?.surf, sunkWord = o => o.p.surf === 'sea' ? '격침' : '파괴';
+const onSurf = o => !!o?.p?.surf, sunkWord = o => o.p.surf === 'sea' ? $t('ground_20') : $t('ground_21');
 /* 弾の線分がどの箱に当たったか。strike(sim.js)と同じ形で返す */
 function strikeBox(p, a, b) { let best = null; for (const [zone, P] of p.cut) { const t = clip(a, b, P); if (t < 2 && (!best || t < best[0])) best = [t, zone]; } return best; }
 
@@ -43,14 +43,14 @@ function strikeBox(p, a, b) { let best = null; for (const [zone, P] of p.cut) { 
    m 発射重量 kg  mp 推進薬 kg  T 推力 kN  burn 燃焼秒  S 断面積 m2  dmg 直撃の傷(%)  R 至近弾が効く広さ m  each 1回に撃つ数  gap その間隔(秒)  rest 次に撃てるまで  sig 散らばり(rad)
    公表値: 重量、直径、長さ、最高速度(推進薬と推力はそこから逆算)。推定値: 効き目と散らばり */
 const ORDS = {
-  hvar: { name: 'HVAR', word: '로켓', m: 63.5, mp: 10.9, T: 24, burn: .92, S: .0127, dmg: 74, R: 8.5, each: 2, gap: .10, rest: .30, sig: .0036, len: 1.83, dia: .127, smoke: .75 },
-  ffar: { name: '2.75인치', word: '로켓', m: 9.3, mp: 2.7, T: 3.2, burn: 1.7, S: .0038, dmg: 25, R: 5.2, each: 4, gap: .055, rest: .22, sig: .0052, len: 1.4, dia: .070, smoke: .40 },
-  s5: { name: 'S-5', word: '로켓', m: 4.6, mp: 1.0, T: 3.2, burn: .70, S: .00255, dmg: 16, R: 4.2, each: 8, gap: .04, rest: .22, sig: .0058, len: .92, dia: .057, smoke: .32 },
-  s8: { name: 'S-8', word: '로켓', m: 11.3, mp: 2.6, T: 8.2, burn: .70, S: .0050, dmg: 34, R: 6.0, each: 4, gap: .06, rest: .22, sig: .0042, len: 1.57, dia: .080, smoke: .42 },
-  rs132: { name: 'RS-132', word: '로켓', m: 23, mp: 3.8, T: 11, burn: .72, S: .0137, dmg: 58, R: 7.2, each: 2, gap: .10, rest: .30, sig: .0062, len: .93, dia: .132, smoke: .70 },
-  gp500: { name: '500파운드', word: '폭탄', bomb: 1, m: 227, mp: 0, T: 0, burn: .01, S: .034, dmg: 250, R: 21, each: 1, gap: .1, rest: .5, sig: .0020, len: 1.5, dia: .36, smoke: 0 },
-  fab250: { name: 'FAB-250', word: '폭탄', bomb: 1, m: 250, mp: 0, T: 0, burn: .01, S: .036, dmg: 250, R: 21, each: 1, gap: .1, rest: .5, sig: .0024, len: 1.6, dia: .33, smoke: 0 },
-  fab100: { name: 'FAB-100', word: '폭탄', bomb: 1, m: 100, mp: 0, T: 0, burn: .01, S: .020, dmg: 150, R: 15, each: 1, gap: .1, rest: .5, sig: .0024, len: 1.0, dia: .27, smoke: 0 }
+  hvar: { name: NAMES.hvar, word: $t('ground_22'), m: 63.5, mp: 10.9, T: 24, burn: .92, S: .0127, dmg: 74, R: 8.5, each: 2, gap: .10, rest: .30, sig: .0036, len: 1.83, dia: .127, smoke: .75 },
+  ffar: { name: $t('ground_23'), word: $t('ground_22'), m: 9.3, mp: 2.7, T: 3.2, burn: 1.7, S: .0038, dmg: 25, R: 5.2, each: 4, gap: .055, rest: .22, sig: .0052, len: 1.4, dia: .070, smoke: .40 },
+  s5: { name: NAMES.s5, word: $t('ground_22'), m: 4.6, mp: 1.0, T: 3.2, burn: .70, S: .00255, dmg: 16, R: 4.2, each: 8, gap: .04, rest: .22, sig: .0058, len: .92, dia: .057, smoke: .32 },
+  s8: { name: NAMES.s8, word: $t('ground_22'), m: 11.3, mp: 2.6, T: 8.2, burn: .70, S: .0050, dmg: 34, R: 6.0, each: 4, gap: .06, rest: .22, sig: .0042, len: 1.57, dia: .080, smoke: .42 },
+  rs132: { name: NAMES.rs132, word: $t('ground_22'), m: 23, mp: 3.8, T: 11, burn: .72, S: .0137, dmg: 58, R: 7.2, each: 2, gap: .10, rest: .30, sig: .0062, len: .93, dia: .132, smoke: .70 },
+  gp500: { name: $t('ground_24'), word: $t('ground_25'), bomb: 1, m: 227, mp: 0, T: 0, burn: .01, S: .034, dmg: 250, R: 21, each: 1, gap: .1, rest: .5, sig: .0020, len: 1.5, dia: .36, smoke: 0 },
+  fab250: { name: NAMES.fab250, word: $t('ground_25'), bomb: 1, m: 250, mp: 0, T: 0, burn: .01, S: .036, dmg: 250, R: 21, each: 1, gap: .1, rest: .5, sig: .0024, len: 1.6, dia: .33, smoke: 0 },
+  fab100: { name: NAMES.fab100, word: $t('ground_25'), bomb: 1, m: 100, mp: 0, T: 0, burn: .01, S: .020, dmg: 150, R: 15, each: 1, gap: .1, rest: .5, sig: .0024, len: 1.0, dia: .27, smoke: 0 }
 };
 for (const [k, K] of Object.entries(ORDS)) Object.assign(K, { id: k, CL: 0, g: 0, tvc: 0, tau: .2 });
 /* 機体ごとに積む物 [種類, 数, 吊る所 [x, |z|]...]。pod は発射筒1つに入る数。積めない機体は、機関砲だけで攻める */

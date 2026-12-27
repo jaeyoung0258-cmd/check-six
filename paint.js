@@ -41,30 +41,30 @@ const FORM = {
    E 前縁・後縁・端・付け根からの距離(m)  U 弦の割合と付け根からの割合  T 背中の真ん中から外板に沿った距離(右が+)  Z 同じだが、胴の上半分は真上から見たまま  near 標識の近くで 1  plain あちこちに散った単色の部品で 1  chip 単色の部品なら、まとまった物でも 1
    出す物  K 色 R 粗さ M 金属 */
 const LIVERY = [
-  { id: 'stock', name: '원래 도색', say: '그 시절 그대로' },
-  { id: 'six', name: 'CHECK SIX', say: '흰 바탕, 뒤쪽 절반은 빨강',
+  { id: 'stock', name: $t('paint_1'), say: $t('paint_2') },
+  { id: 'six', name: 'CHECK SIX', say: $t('paint_3'),
     coat: `float k=clamp(-uW.y,.60,1.5),q=part==2?P.x-uF.y*(P.y-uY.x):P.x+k*A,q1=uW.x,q2=uW.z+uW.w*uB.z+k*uB.z,d=max(q1-q2,1.5),c=d*.105,a=q1-d*.30,b=a-c*3.; float t=part==2?P.y:abs(T);
       vec3 W=vec3(.80,.81,.82),B=vec3(.006,.030,.150),D=vec3(.72,.016,.040),Y=vec3(.95,.56,.045); K=W; R=.26;
       K=mix(K,D,on(b-q)); float e=on(a-q)*on(q-b); K=mix(K,mix(B,W,max(on(chk((a-q)/c,t/c)*c),near)),e); K=mix(K,Y,on(q-a)*on(a+c*.34-q)); K=mix(K,W,on(b-q)*on(q-b+c*.34));
       if(part>0){ float w=part==2?uY.y-uY.x:part==1?uS.x:uS.z,g=E.z-w*(part==1?.13:.20); K=mix(K,W,on(-g+w*.022)); K=mix(K,B,on(-g)); } else K=mix(K,B,on(P.x-uB.y+uB.w*.085)); K=mix(K,B,plain);` },
-  { id: 'tiger', name: '호랑이', say: '주황 바탕에 검은 줄무늬',
+  { id: 'tiger', name: $t('paint_4'), say: $t('paint_5'),
     coat: `vec3 O=vec3(.84,.235,.012),C=vec3(.80,.66,.44),B=vec3(.012,.010,.010); float v=clamp((bodyTop(P.x)-P.y)/max(bodyTop(P.x)-bodyLow(P.x),.4),0.,3.),s;
       float dn=part==0?smoothstep(.62,.86,v+.05*sin(P.x*2.3)):part==2?0.:smoothstep(.1,-.1,N.y); K=mix(O,C,dn); K=mix(K,vec3(.92,.38,.03),(1.-dn)*smoothstep(.0,.6,v)*.55); R=.34;
       if(part==0){ float u=P.x+.55*v; s=max(claw(u,v,.62,.30,.80,1.),claw(u+.31,abs(1.-v),.62,.20,.36,7.)); }
       else if(part==2) s=max(claw(P.y+.25*E.x,U.x,.40,.31,.62,3.),claw(P.y+.2,1.-U.x,.40,.27,.46,9.));
       else s=max(claw(A+.22*E.x,U.x,.56,.30,.66,part==1?5.:15.),claw(A+.28,1.-U.x,.56,.27,.48,part==1?11.:21.));
       K=mix(K,B,on(s-near*.4)*(1.-chip));` },
-  { id: 'mirror', name: '거울', say: '하늘이 비치는 은빛', coat: `K=vec3(.93,.935,.94); M=.80; R=.09;` },
-  { id: 'band', name: '노란 띠', say: '1953년에 우리 편을 알아보던 표시',
+  { id: 'mirror', name: $t('paint_6'), say: $t('paint_7'), coat: `K=vec3(.93,.935,.94); M=.80; R=.09;` },
+  { id: 'band', name: $t('paint_8'), say: $t('paint_9'),
     coat: `K=vec3(.80,.805,.81); M=.60; R=.27; vec3 Y=vec3(.93,.52,.012),B=vec3(.012); float g=part==1?abs(U.y-.70)*uS.x-uS.x*.075:part==2?abs(U.y-.62)*(uY.y-uY.x)-(uY.y-uY.x)*.13:part==0&&A<uB.z*1.15+.2?abs(P.x-uV.y)-uB.w*.030:1.; g+=plain*9.; float e=uB.w*.0075,f=on(e-g); K=mix(K,B,f); K=mix(K,Y,on(-g)); M*=1.-f; R=mix(R,.32,f);` },
-  { id: 'ice', name: '살얼음', say: '흰색과 회청색 조각무늬', 
+  { id: 'ice', name: $t('paint_10'), say: $t('paint_11'), 
     lib: `float hh(vec2 p){ return h3(vec3(p,.37)); } vec2 knot(vec2 i){ return i+.5+(vec2(hh(i),hh(i+37.))-.5)*.90; } float side(vec2 p,vec2 a,vec2 b){ return (b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x); } bool in3(vec2 p,vec2 a,vec2 b,vec2 c){ float u=side(p,a,b),v=side(p,b,c),w=side(p,c,a); return u>=0.&&v>=0.&&w>=0.||u<=0.&&v<=0.&&w<=0.; }
       float split(vec2 p){ vec2 c=floor(p); for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ vec2 i=c+vec2(x,y),a=knot(i),b=knot(i+vec2(1,0)),d=knot(i+vec2(0,1)),e=knot(i+1.); if(hh(i+9.)>.5){ if(in3(p,a,b,e)) return hh(i+.21); if(in3(p,a,e,d)) return hh(i+.63); } else { if(in3(p,a,b,d)) return hh(i+.21); if(in3(p,b,e,d)) return hh(i+.63); } } return .1; }`,
     coat: `R=.42; vec2 q=vec2(P.x,part==2?sign(P.z)*(P.y+3.):Z)/(uB.w*.112); q=mat2(.82,.57,-.57,.82)*q*vec2(1.,.70)+vec2(5.5,52.1); float h=split(q); K=h<.40?vec3(.74,.785,.82):h<.66?vec3(.34,.455,.56):h<.86?vec3(.105,.180,.265):vec3(.018,.030,.050);` },
-  { id: 'deep', name: '난바다', say: '짙은 바다색 점무늬', coat: `R=.50; float c=uB.w/58.; vec3 g=floor(P/c)+.5,h=floor(P/(c*2.))+.5; float n=fb(h*c*2.*vec3(.34,.5,.42)+3.1)*.72+fb(g*c*vec3(.95,1.2,1.1)+17.)*.28; K=n<.44?vec3(.006,.022,.070):n<.505?vec3(.012,.075,.170):n<.565?vec3(.070,.190,.270):vec3(.290,.440,.500);` },
-  { id: 'night', name: '검정 금테', say: '반짝이는 검정에 가는 금빛 선',
+  { id: 'deep', name: $t('paint_12'), say: $t('paint_13'), coat: `R=.50; float c=uB.w/58.; vec3 g=floor(P/c)+.5,h=floor(P/(c*2.))+.5; float n=fb(h*c*2.*vec3(.34,.5,.42)+3.1)*.72+fb(g*c*vec3(.95,1.2,1.1)+17.)*.28; K=n<.44?vec3(.006,.022,.070):n<.505?vec3(.012,.075,.170):n<.565?vec3(.070,.190,.270):vec3(.290,.440,.500);` },
+  { id: 'night', name: $t('paint_14'), say: $t('paint_15'),
     coat: `K=vec3(.0062,.0066,.0075); R=.13; vec3 G=vec3(1.,.62,.20); float w=.028+uB.w*.0006,o=.11,s=-1.; if(part>0) s=w*.5-abs(min(min(E.x-o,E.y-o*1.3),E.z-o))-step(part==2?abs(N.z):abs(N.y),.80); else s=max(w*.5,min(px*1.5,.036))-abs(P.y-uM.x*P.x-uM.y)/max(sqrt(1.-N.y*N.y),.02)-step(.88,abs(N.y)); float h=(1.-plain)*(1.-near),f=on(s)*h; K=mix(K,G,f); M=on(s+px*1.5)*h; R=mix(R,.26,M); M*=.45;` },
-  { id: 'gold', name: '황금', say: '온몸이 금빛', coat: `K=vec3(1.,.60,.150); M=.70; R=.17;` }
+  { id: 'gold', name: $t('paint_16'), say: $t('paint_17'), coat: `K=vec3(1.,.60,.150); M=.70; R=.17;` }
 ];
 const paintNo = id => Math.max(0, LIVERY.findIndex(q => q.id === id));
 

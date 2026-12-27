@@ -10,9 +10,9 @@ const SIZES = { '1x1': [1, 1], '2x2': [2, 2], '4x4': [4, 4], '1x2': [1, 2], '2x4
 const SPOT = { 2: [-70, 5, 50], 3: [115, 16, 75], 4: [185, 22, 125] };
 const CLOSE = { 2: [-19, 1.5, 13], 3: [21, 2.5, 15], 4: [41, 5, 29] }, FAN = 1.0;      // 始めは翼を寄せて並び、FAN 秒たつと上の間隔へ開く
 const ORDER = {
-  free: { name: '자유 교전', say: '각자 교전', back: '교전합니다' },
-  cover: { name: '나를 엄호', say: '나를 엄호해', back: '엄호합니다' },
-  mine: { name: '내 표적 공격', say: '내 표적을 공격해', back: '같은 표적을 공격합니다' }
+  free: { name: $t('team_1'), say: $t('team_2'), back: $t('team_3') },
+  cover: { name: $t('team_4'), say: $t('team_5'), back: $t('team_6') },
+  mine: { name: $t('team_7'), say: $t('team_8'), back: $t('team_9') }
 };
 const alive = L => L.filter(o => o.alive), matesOf = (w, o) => o.team ? w.them : w.us, foesOf = (w, o) => o.team ? w.us : w.them;
 const call = (w, k, who, more) => w.fx.push({ k: 'call', what: k, who, t: w.t, ...more });
@@ -160,9 +160,9 @@ function countUp(w) {
   w.over = { win: !!a.length && !b.length, lose: !a.length && !!b.length, both: !a.length && !b.length, t: w.t, pts: (a.length / w.us.length - b.length / w.them.length) * 40 + (hp(w.us) - hp(w.them)) * .15 };
 }
 /* 相手の顔ぶれ。型が混ざる時は、型ごとに数える */
-const rollOf = L => { const M = {}; for (const o of L) M[o.p.name] = (M[o.p.name] || 0) + 1; return Object.entries(M).map(([k, n]) => `${k} ${n}대`).join(', '); };
+const rollOf = L => { const M = {}; for (const o of L) M[o.p.name] = (M[o.p.name] || 0) + 1; return Object.entries(M).map(([k, n]) => $t('team_10', k, n)).join(', '); };
 /* 呼び名。自分は w.me なので、乗り換えた後は番号の方の機体が「나」になる */
-const whoIs = (w, o) => o.nick ? o.nick : onSurf(o) ? o.p.name : o.ward ? o.p.name + (w.wards.length > 1 ? ` ${o.no}번기` : '') : o.team ? w.them.length > 1 ? `적 ${o.no}번기` : '적' : o === w.me ? '나' : `${o.no}번기`;
+const whoIs = (w, o) => o.nick ? o.nick : onSurf(o) ? o.p.name : o.ward ? o.p.name + (w.wards.length > 1 ? ` ${$t('team_11', o.no)}` : '') : o.team ? w.them.length > 1 ? $t('team_12', o.no) : $t('team_13') : o === w.me ? $t('team_14') : $t('team_11', o.no);
 /* 記録の時刻 now に自分が乗っていた機体の slot */
 const seatAt = (w, now) => { let s = 'me'; for (const q of w.turns || []) if (q.now <= now) s = q.slot; return s; };
 const seated = (w, now) => w.all.find(o => o.slot === seatAt(w, now));

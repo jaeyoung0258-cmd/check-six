@@ -15,7 +15,7 @@ function openDemo(id = TR.id, move = TR.pick) {
   const seed = demoSeed(id, move), q = caseOf(seed), run = { ...mockDrill(id, move, q, EXPERT), move }; if (run.no) return false; const two = !!DRILL[id].pair, bare = move ? mockDrill(id, '', q) : null, said = (two ? bareSays2 : bareSays)(bare), L = (two ? beatsPair : beatsOf)(run, said, SAY);
   Object.assign(DM, { id, move, seed, run, bare: said ? bare : null, bs: two && bare ? bare.w.hitLog.find(h => h.on !== bare.w.foe)?.on.slot || 'me' : 'me', duel: null, beats: L.beats, trace: L.trace, end: L.end, T: 0, i: -1, read: 0, need: 0, rate: 0, stop: false, near: 1.22, sway: 0, bt: 0 }); DM.seen[demoKeyOf(id, move)] = 1;
   const w = fight = run.w; know = w.know; for (const s of sides()) { const o = planeOf(s); setSeat(craft[s], false); RV.o[s] = { type: o.type, p: o.p, fit: { engine: 1 }, side: s }; }
-  framePath(); DM.wide = DM.W ? 1 : 0; mode = 'demo'; bits = []; note = null; sweepBirds(); $('drill').hidden = true; $('demo').hidden = false; $('dmName').textContent = move || two ? nameOf(move) : '직접 조종'; $('dmJob').textContent = L.job; $('dmLine').innerHTML = DM.beats.map(() => '<i></i>').join(''); cueDemo(0); $('dmGo').focus({ preventScroll: true }); dirty = true; return true;
+  framePath(); DM.wide = DM.W ? 1 : 0; mode = 'demo'; bits = []; note = null; sweepBirds(); $('drill').hidden = true; $('demo').hidden = false; $('dmName').textContent = move || two ? nameOf(move) : $t('demo_1'); $('dmJob').textContent = L.job; $('dmLine').innerHTML = DM.beats.map(() => '<i></i>').join(''); cueDemo(0); $('dmGo').focus({ preventScroll: true }); dirty = true; return true;
 }
 function closeDemo() { $('demo').hidden = true; bits = []; sweepBirds(); }
 /* 一覧へ戻る */
@@ -56,16 +56,16 @@ const readTime = b => b.k === 'end' ? 4.0 : clamp(.9 + .050 * (b.head + b.body).
 function cueDemo(i) {
   const D = DM, b = D.beats[i]; D.i = i; D.read = 0; D.need = readTime(b); [...$('dmLine').children].forEach((e, j) => e.className = j < i ? 'was' : j === i ? 'on' : ''); const end = b.k === 'end', H_ = $('dmHead');
   H_.className = b.k === 'gain' ? 'ok' : end && !b.ok ? 'no' : ''; H_.innerHTML = b.k === 'step' && MOVE[D.move].steps.length > 1 ? `<i>${b.n}</i>${b.head}` : b.head; $('dmBody').textContent = end ? closing(b.ok) : b.body;
-  $('dmPair').hidden = !end; if (end) $('dmPair').innerHTML = glyph('시작', b.from, 0) + '<b></b>' + glyph(`${Math.round(DM.end)}초 뒤`, b.to, Math.round(DM.end / TAPE)); if (i) shot(b.k === 'gain' ? 1500 : 900, .10, .35);
+  $('dmPair').hidden = !end; if (end) $('dmPair').innerHTML = glyph($t('demo_2'), b.from, 0) + '<b></b>' + glyph($t('demo_3', Math.round(DM.end)), b.to, Math.round(DM.end / TAPE)); if (i) shot(b.k === 'gain' ? 1500 : 900, .10, .35);
 }
 /* 結びのひと言。うまくいきにくい機動の見本では、うまくいった例だと断る */
-function closing(ok) { const r = rankCase(DM.id, prefs.skill).find(r => r.m === DM.move), p = r && !r.no ? Math.round(r.ok) : null; return !ok ? `이 상황에는 잘 맞지 않는 기동입니다.${p === null ? '' : ` 모의비행에서 목표를 이룬 비율은 ${p}%입니다.`}` : p !== null && p < 45 ? `잘 풀린 경우입니다. 모의비행에서 목표를 이룬 비율은 ${p}%입니다.` : '이제 같은 상황에서 직접 해 보세요.'; }
+function closing(ok) { const r = rankCase(DM.id, prefs.skill).find(r => r.m === DM.move), p = r && !r.no ? Math.round(r.ok) : null; return !ok ? $t('demo_5', p === null ? '' : ` ${$t('demo_4', p)}`) : p !== null && p < 45 ? $t('demo_6', p) : $t('demo_7'); }
 /* 自分から見た相手の位置と向きを、上から見た小さな図にする */
 function glyph(name, l, i) {
   if (fight.team) return glyphPair(name, l, i); const p = fight.tape.me[Math.min(i, fight.tape.me.length - 1)], q = fight.tape.foe[Math.min(i, fight.tape.foe.length - 1)], f = horiz([p[15], p[16], p[17]]), r = cross(f, UP), d = sub(q, p), x = dot(d, r), y = dot(d, f), m = Math.hypot(x, y) || 1, R = 33, X = 50 + x / m * R, Y = 50 - y / m * R, g_ = horiz([q[15], q[16], q[17]]), a = Math.atan2(dot(g_, r), dot(g_, f)) * 180 / PI;
   const plane = c => `<path d="M0-10 2-3 10 3v2.5L2 3.2 1.6 7.5 4.5 10v1.5L0 10.2l-4.5 1.3V10l2.9-2.5L-2 3.2l-8 2.3V3L-2-3Z" fill="${c}"/>`, gone = !(q[13] & 16);
-  const G = fight.drill.D.goal, more = gone ? '' : G === 'dodge' ? i ? DM.run.res.ok ? '미사일이 빗나감' : '미사일에 맞음' : '미사일이 쫓아옴' : G === 'escape' ? `적 기수가 ${degOf(l.miss)}도 모자람` : G === 'speed' ? `내 속도 ${U.spd(l.V, l.h)}` : `내 기수가 ${degOf(l.aim)}도 모자람`;
-  return `<figure><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50 41 4a47 47 0 0 1 18 0Z" fill="rgba(255,215,106,.22)"/><g transform="translate(50 50)">${plane('#fff')}</g><g transform="translate(${X.toFixed(1)} ${Y.toFixed(1)}) rotate(${a.toFixed(0)})" opacity="${gone ? .45 : 1}"><path d="M0-8-6-40a40 40 0 0 1 12 0Z" fill="rgba(255,86,54,${gone ? 0 : .26})"/>${plane('#ff3b4e')}</g></svg><figcaption>${name}<strong>${gone ? '적 격추' : `적이 ${U.dist(l.r)} ${whereIs(l)}`}</strong>${more ? `<small>${more}</small>` : ''}</figcaption></figure>`;
+  const G = fight.drill.D.goal, more = gone ? '' : G === 'dodge' ? i ? DM.run.res.ok ? $t('demo_8') : $t('demo_9') : $t('demo_10') : G === 'escape' ? $t('demo_11', degOf(l.miss)) : G === 'speed' ? $t('demo_12', U.spd(l.V, l.h)) : $t('demo_13', degOf(l.aim));
+  return `<figure><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50 41 4a47 47 0 0 1 18 0Z" fill="rgba(255,215,106,.22)"/><g transform="translate(50 50)">${plane('#fff')}</g><g transform="translate(${X.toFixed(1)} ${Y.toFixed(1)}) rotate(${a.toFixed(0)})" opacity="${gone ? .45 : 1}"><path d="M0-8-6-40a40 40 0 0 1 12 0Z" fill="rgba(255,86,54,${gone ? 0 : .26})"/>${plane('#ff3b4e')}</g></svg><figcaption>${name}<strong>${gone ? $t('demo_14') : $t('demo_15', U.dist(l.r), whereIs(l))}</strong>${more ? `<small>${more}</small>` : ''}</figcaption></figure>`;
 }
 const nextBeat = () => { const D = DM; if (D.i >= D.beats.length - 1) return demoDone(); D.T = Math.max(D.T, D.beats[D.i + 1].t); bits = []; cueDemo(D.i + 1); dirty = true; }, prevBeat = () => { const D = DM, i = Math.max(0, D.i - (D.read > 1.2 ? 0 : 1)); D.T = D.beats[i].t; bits = []; cueDemo(i); dirty = true; };
 function demoScene(dt) {
@@ -104,8 +104,8 @@ function tagAt(s, box) {
   return { o, p, r, up, x: clamp(p.x, box.left + 70, box.right - 70), y: up ? p.y - r - 24 : p.y + r + 14 };
 }
 function tagPlane(s, box) {
-  const t = tagAt(s, box); if (!t) return; const { o, x, y } = t, small = box.width < 560, h0 = fight.tape[s][0][1], dh = o.pos[1] - h0; text(s === 'me' ? '나' : '적', x, y, small ? 15 : 17, { f: KR, c: s === 'me' ? INK : '#ff8a96' });
-  text(o.alive ? `${U.spd(o.V, o.pos[1])}${s === 'me' && o.n > 2.5 ? `  ${o.n.toFixed(0)}G` : ''}` : '격추', x, y + 17, small ? 12.5 : 14, { w: 600, f: KR }); if (s === 'me' && o.alive && Math.abs(dh) > 90) text(`${dh > 0 ? '▲' : '▼'} ${U.alt(Math.abs(dh))}`, x, y + (t.up ? -19 : 34), small ? 12.5 : 14, { w: 600, f: KR, c: dh > 0 ? '#bfe9f2' : '#ffe1a0' });
+  const t = tagAt(s, box); if (!t) return; const { o, x, y } = t, small = box.width < 560, h0 = fight.tape[s][0][1], dh = o.pos[1] - h0; text(s === 'me' ? $t('demo_16') : $t('demo_17'), x, y, small ? 15 : 17, { f: KR, c: s === 'me' ? INK : '#ff8a96' });
+  text(o.alive ? `${U.spd(o.V, o.pos[1])}${s === 'me' && o.n > 2.5 ? `  ${o.n.toFixed(0)}G` : ''}` : $t('demo_18'), x, y + 17, small ? 12.5 : 14, { w: 600, f: KR }); if (s === 'me' && o.alive && Math.abs(dh) > 90) text(`${dh > 0 ? '▲' : '▼'} ${U.alt(Math.abs(dh))}`, x, y + (t.up ? -19 : 34), small ? 12.5 : 14, { w: 600, f: KR, c: dh > 0 ? '#bfe9f2' : '#ffe1a0' });
 }
 /* 当てるために機首を向けるべき所。弾が届くまでに相手が動くので、相手より前にある。機首がそこから何度足りないかを数字で出す */
 function aimRing(s, rgb, a, deep, box) {
@@ -113,7 +113,7 @@ function aimRing(s, rgb, a, deep, box) {
   g.setLineDash([5, 6]); line(tip.x, tip.y, p.x, p.y, 1.4, `rgba(${rgb},${(a * .6).toFixed(2)})`); g.setLineDash([]); arcAt(p.x, p.y, 11, 0, 6.3, 5, `rgba(4,16,52,${(a * .45).toFixed(2)})`); arcAt(p.x, p.y, 11, 0, 6.3, 2.4, c); g.fillStyle = c; g.beginPath(); g.arc(p.x, p.y, 2.6, 0, 6.3); g.fill();
   const v = tagAt(t, box); if (!deep || !v) return; const in_ = A.err < .075, w_ = 104, hits = (x, y) => Math.abs(x - v.x) < w_ / 2 + 54 && y > v.y - 28 && y < v.y + 42 || Math.hypot(Math.max(0, Math.abs(x - v.p.x) - w_ / 2), y - v.p.y) < v.r * .8;      // 名札と機体に重ならない所を順に探す
   const [x, y] = [[p.x + 20 + w_ / 2, p.y], [p.x - 20 - w_ / 2, p.y], [p.x, p.y + 27], [p.x, p.y - 27], [v.p.x, v.p.y + v.r + (v.up ? 22 : 62)]].find(([x, y]) => x > box.left + w_ / 2 && x < box.right - w_ / 2 && y > box.top && !hits(x, y)) || [p.x, p.y + 27];
-  g.globalAlpha = Math.min(1, a * 1.3); text(in_ ? s !== 'foe' ? '맞힐 수 있음' : '맞을 수 있음' : `기수가 ${degOf(A.err)}도 모자람`, x, y, 14, { f: KR, c: `rgb(${rgb})` }); g.globalAlpha = 1;
+  g.globalAlpha = Math.min(1, a * 1.3); text(in_ ? s !== 'foe' ? $t('demo_19') : $t('demo_20') : $t('demo_21', degOf(A.err)), x, y, 14, { f: KR, c: `rgb(${rgb})` }); g.globalAlpha = 1;
 }
 function labelDemo() {
   if (fight.team) { labelPair(); return labelBare(); } const D = DM, w = fight, G = w.drill.D.goal, l = D.trace[Math.min(D.trace.length - 1, Math.round(D.T / TAPE))], u = w.drill.u, box = PAGE.box($('dmView')), near = smooth((2600 * u - l.r) / (1100 * u)), reach = s => Math.min(w[s].p.sight.v * 1.05, 900 * u);
@@ -122,15 +122,15 @@ function labelDemo() {
     if (lead === 'foe') aimRing('foe', '255,150,125', f, l.r < 1500 * u, box); else aimRing('me', '255,225,140', m, l.r < 1500 * u, box);
   }
   for (const s of SIDES) tagPlane(s, box);
-  for (const m of w.tape.missiles) { const age = D.T - m.now; if (age < .2 || !m.shown || age > (m.track[m.track.length - 1]?.[3] ?? 0)) continue; const p = spot(m.shown); if (p.on && p.y > box.top && p.y < box.bottom) text('미사일', p.x, p.y - 20, 14, { f: KR, c: m.by_ === 'me' ? GOLD : '#ff8a96' }); }
+  for (const m of w.tape.missiles) { const age = D.T - m.now; if (age < .2 || !m.shown || age > (m.track[m.track.length - 1]?.[3] ?? 0)) continue; const p = spot(m.shown); if (p.on && p.y > box.top && p.y < box.bottom) text($t('demo_22'), p.x, p.y - 20, 14, { f: KR, c: m.by_ === 'me' ? GOLD : '#ff8a96' }); }
   const A = spot(seen.me.pos), B = spot(seen.foe.pos), gap = Math.hypot(A.x - B.x, A.y - B.y); if (l.ok && A.on && B.on && gap > 190) { const x = (A.x + B.x) / 2, y = (A.y + B.y) / 2 + 20; if (y > box.top + 10 && y < box.bottom) text(U.dist(l.r), x, y, 15, { f: NUM, c: '#dfeaec' }); }
   labelBare();
-  if (D.rate > 1.4 && !D.stop) text('빠르게 재생', CX, box.top + 14, 13, { f: KR, w: 600, c: '#e8eeff' }); else if (D.stop) text('멈춤', CX, box.top + 14, 15, { f: KR, c: GOLD });
+  if (D.rate > 1.4 && !D.stop) text($t('demo_23'), CX, box.top + 14, 13, { f: KR, w: 600, c: '#e8eeff' }); else if (D.stop) text($t('demo_24'), CX, box.top + 14, 15, { f: KR, c: GOLD });
 }
 /* 機動をしなかった時にどうなるかの、道筋の終わりの札 */
 function labelBare() {
-  const D = DM, box = PAGE.box($('dmView')), so = fight.team ? '각자 싸우면' : '그대로 돌면';
-  if (D.bare && D.wide > .3 && D.i <= 0) { const p = spot(D.bare.w.tape[D.bs][D.bt]), y = D.bare.res.why, hit = /^(hurt|shot|matehurt|mateshot)$/.test(y), a = smooth((D.read - 2.0) / .4); if (p.on && a > 0) { g.globalAlpha = a; if (hit) for (const [w_, c] of [[7, 'rgba(4,16,52,.6)'], [3.5, '#ff7a5c']]) { line(p.x - 9, p.y - 9, p.x + 9, p.y + 9, w_, c); line(p.x - 9, p.y + 9, p.x + 9, p.y - 9, w_, c); } text(hit ? `${so} 여기서 맞음` : so, clamp(p.x, box.left + 90, box.right - 90), p.y - 24, 15, { f: KR, c: '#bfe9f2' }); g.globalAlpha = 1; } }
+  const D = DM, box = PAGE.box($('dmView')), so = fight.team ? $t('demo_25') : $t('demo_26');
+  if (D.bare && D.wide > .3 && D.i <= 0) { const p = spot(D.bare.w.tape[D.bs][D.bt]), y = D.bare.res.why, hit = /^(hurt|shot|matehurt|mateshot)$/.test(y), a = smooth((D.read - 2.0) / .4); if (p.on && a > 0) { g.globalAlpha = a; if (hit) for (const [w_, c] of [[7, 'rgba(4,16,52,.6)'], [3.5, '#ff7a5c']]) { line(p.x - 9, p.y - 9, p.x + 9, p.y + 9, w_, c); line(p.x - 9, p.y + 9, p.x + 9, p.y - 9, w_, c); } text(hit ? $t('demo_27', so) : so, clamp(p.x, box.left + 90, box.right - 90), p.y - 24, 15, { f: KR, c: '#bfe9f2' }); g.globalAlpha = 1; } }
 }
 
 /* ---------- 操作 ---------- */

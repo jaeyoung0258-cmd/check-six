@@ -3,7 +3,7 @@
    자유 대전의 지상 공격。どの機体でも選べて、標的の並びと場所が毎回変わる。場所は本物の地形から探す。画面には依存しない
    makeSortie(kind, me, { skill, us, seed }) → { kind, me, us, alt, duty, name, short, task, tip }。duty は missions.js の 'strike' と同じ形
    ================================================================== */
-const SORTIES = { column: '차량 행렬', boats: '고속정', guns: '대공포 진지', bridge: '철교' };
+const SORTIES = { column: $t('sortie_1'), boats: $t('sortie_2'), guns: $t('sortie_3'), bridge: $t('sortie_4') };
 /* ロケットを持たない機体は爆弾で攻める。吊る所は、翼の平面形から割り出す */
 function bombsFor(type) {
   const p = AIRCRAFT[type], W = p.hull.wing, n = { p51: 2, yak9p: 2, mig15: 2, f86: 2, mig17: 2, mig19s: 2, f5a: 2, f5e: 2, mig21: 2, f15k: 6 }[type] || 4, K = p.side === 'red' ? p.year < 1956 ? 'fab100' : 'fab250' : 'gp500';
@@ -28,19 +28,19 @@ function makeSortie(kind, me, o = {}) {
   if (kind === 'column') {
     const road = any(A.year < 1962 ? ['gate', 'vale', 'cape'] : ['vale', 'cape']), R = laneOf(road), V = 7, T = 230, run = V * T * .97, s0 = 420 + rnd() * Math.max(0, R.all - run - 520), L = [red ? 'truck' : 't34', 'truck', 'truck', 'zpu', 'truck', 'truck'];
     duty.targets = L.map((type, i) => ({ type, road, s: s0 - i * 38 + (i ? rnd() * 6 : 0), V, tough: type === 't34' ? .95 : tough, aim })); duty.T = T; duty.goal = Math.min(R.all - 30, s0 + run); duty.need = L.length - 1; const q = R.at(s0 - L.length * 19 + V * 22); duty.from = runLine(q.p, D, jet, q.f, rnd, o.sun);
-    Object.assign(S, { short: '차량 막기', task: `길을 따라 달아나는 차량 ${L.length}대 가운데 ${duty.need}대를 부수세요.`, tip: '길과 나란히 들어가면 한 번에 여러 대를 쏠 수 있습니다.' });
+    Object.assign(S, { short: $t('sortie_5'), task: $t('sortie_6', L.length, duty.need), tip: $t('sortie_7') });
   } else if (kind === 'boats') {
     const [x, z] = any([[0, 1500], [-5200, 5200], [6800, 6400], [-1300, 14500], [-11800, 5200]]), [cx, cz, head] = seaLane(x, z, 2600, 3300, rnd), a = head * DEG, f = [Math.sin(a), 0, -Math.cos(a)], r = [Math.cos(a), 0, Math.sin(a)], L = red ? ['chaho', 'chaho', 'chaho', 'chaho'] : any([['chaho', 'chaho', 'spy', 'lcac'], ['chaho', 'chaho', 'lcac', 'lcac'], ['chaho', 'spy', 'spy', 'chaho']]);
     duty.targets = L.map((type, i) => { const u = [0, -120, -230, -340][i], v = [0, 110, -90, 60][i]; return { type, at: [cx + f[0] * u + r[0] * v, cz + f[2] * u + r[2] * v], head: head + (rnd() - .5) * 8, amp: .16 + .14 * rnd(), tough: tough * 1.25, aim }; }); duty.T = 220; duty.from = runLine([cx + f[0] * 300, 0, cz + f[2] * 300], D, jet, f, rnd, o.sun);
-    Object.assign(S, { short: '함정 격침', task: `달아나는 배 ${L.length}척을 모두 가라앉히세요.`, tip: '대공포가 양쪽에 있는 고속정은 빠르게 비스듬히 스쳐야 덜 맞습니다.' });
+    Object.assign(S, { short: $t('sortie_8'), task: $t('sortie_9', L.length), tip: $t('sortie_10') });
   } else if (kind === 'guns') {
     const G = any(GUNPITS), P = Array.from({ length: 5 }, (_, i) => [G[i * 2], G[i * 2 + 1]]), c = P[0];
     duty.targets = P.map(([x, z], i) => ({ type: i ? 'flak' : 'heavy', at: [x, z], head: rnd() * 360, tough, aim: aim * (i ? 1 : 1.2) })); duty.T = 260; duty.from = runLine([c[0], 0, c[1]], D, jet, null, rnd, o.sun); duty.soft[0] *= .62;
-    Object.assign(S, { short: '진지 부수기', task: `대공포 ${P.length}문을 모두 부수세요.`, tip: '포구를 마주 보고 오래 날지 마세요. 쏘고 바로 옆으로 빠졌다가 다른 쪽에서 들어가세요.' });
+    Object.assign(S, { short: $t('sortie_11'), task: $t('sortie_12', P.length), tip: $t('sortie_13') });
   } else {
     const B = { at: [7300, -7540], head: 105, n: 7, up: 8, live: [2, 3, 4] }, a = 105 * DEG, [K, m] = bombsFor(me)[0], n = m * us; duty.bridge = B; duty.rack = me === 'p51' ? [['gp500', 2, [.45, 2.35]], ['hvar', 4, [.55, 3.30], [.45, 3.80]]] : bombsFor(me); duty.need = n > 7 ? 2 : 1; duty.T = 220; duty.from = { at: [10600, -4900], head: 308.7 };
     duty.targets = [...[-1, 0, 1].map(i => ({ type: 'span', at: [7300 + Math.sin(a) * 36 * i, -7540 - Math.cos(a) * 36 * i], head: 105, up: 8, tough: K === 'fab100' ? .62 : n > 9 ? 1.25 : 1.05 })), ...[['flak', 7040, -7400], ['flak', 7200, -7960], ['flak', 6920, -7560], ['heavy', 7280, -8120]].slice(0, vet ? 4 : 3).map(([type, x, z]) => ({ type, at: [x, z], head: 120, aim, key: 0 }))];
-    Object.assign(S, { short: '철교 끊기', task: `철교 가운데의 세 칸 가운데 ${duty.need === 2 ? '두 칸을' : '한 칸을'} 폭탄으로 끊으세요.`, tip: '철교와 나란히 들어가야 맞히기 쉽습니다.' });
+    Object.assign(S, { short: $t('sortie_14'), task: $t('sortie_17', duty.need === 2 ? $t('sortie_15') : $t('sortie_16')), tip: $t('sortie_18') });
   }
   return { ...S, duty };
 }

@@ -56,22 +56,22 @@ $('msl').addEventListener('pointerdown', e => { grab($('msl'), e); askMissile();
 /* 機動の一覧。開いている間は時間をゆっくり進める。一覧の中は「押した瞬間」に効かせる。離した時(click)だと、一覧を開いた指がそのまま下の項目を選んでしまう。外を押せば閉じる */
 const openMoves = on => { if (on) fillMoves(); $('moves').hidden = !on; $('move').setAttribute('aria-expanded', on); };
 /* 触る時の一覧は、役目ごとに3段に分け、いつ使う物かを添える。今の形に合う段が明るい */
-const SHELF = [['공격', { boom: '내가 높을 때', hiyo: '너무 빠를 때', loyo: '각도가 안 줄 때' }], ['방어', { break: '멀리서 겨눌 때', barrel: '빨리 덮칠 때', scissors: '바짝 붙었을 때', spiral: '내가 느릴 때' }], ['전환', { immel: '속도가 남을 때', splits: '높이가 남을 때', extend: '느려졌을 때' }]];
+const SHELF = [[$t('input_1'), { boom: $t('input_2'), hiyo: $t('input_3'), loyo: $t('input_4') }], [$t('input_5'), { break: $t('input_6'), barrel: $t('input_7'), scissors: $t('input_8'), spiral: $t('input_9') }], [$t('input_10'), { immel: $t('input_11'), splits: $t('input_12'), extend: $t('input_13') }]];
 function shelfNow() {                         // 0 攻め 1 守り 2 切り替え
   const w = fight, me = w?.me; if (!me || !me.alive) return -1; const X = w.rush; if (X && (X.hunter || X.atk) || inbound(w, me)) return 1; const e = w.foe; if (!e?.alive) return -1; const s = aimAt(me, e, 0); return s.off < 1.2 && s.r < 1900 * HUNT.wide(me) || s.r < 2600 * HUNT.wide(me) && me.pos[1] - e.pos[1] > boomRoom(me) ? 0 : 2;
 }
 /* おおまかな見込み。だめなら薄く出す(押せば、足りない物を知らせる) */
 function cannot(id) { const w = fight, me = w?.me; if (!me?.alive) return false; const room = me.pos[1] - me.ground, e = w.foe, s = e?.alive ? aimAt(me, e, 0) : null; return id === 'immel' ? me.V < me.best.vs * 1.18 : id === 'splits' ? room < me.V * me.V / (G0 * Math.max(2, me.p.tol - 1)) * 2 + 280 : id === 'spiral' ? room < 650 : id === 'boom' ? !s || me.pos[1] - e.pos[1] < boomRoom(me) * .8 && me.V < me.best.vs * 1.08 : id === 'hiyo' || id === 'loyo' ? !s || s.off > 1.75 : false; }
 function fillMoves() {                         // 今の帯の機動を並べる。僚機がいれば、もう一方の帯へ替えるボタンを頭に付ける
-  const make = (html, f, cls) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; if (cls) b.className = cls; b.go = f; b.addEventListener('pointerdown', e => { e.preventDefault(); f(); }); b.onclick = e => { if (!e.detail) f(); }; return b; }, now = fight?.me?.move?.id, go = id => () => { openMoves(false); doMove(id); }, flip = canPair() ? [make(band === 'pair' ? '혼자 하는 기동 보기' : '요기와 함께하는 편대 기동 보기', flipBand, 'flip')] : []; $('moves').classList.toggle('shelf', band !== 'pair');
-  if (band === 'pair') return $('moves').replaceChildren(...flip, ...bandList().map((m, i) => make(`<b>${m.id === now ? '멈추기' : i + 1}</b>${m.name}`, go(m.id), m.id === now ? 'now' : '')));
-  const hot = shelfNow(); $('moves').replaceChildren(...flip, ...SHELF.map(([name, L], i) => { const d = document.createElement('div'); d.className = i === hot ? 'hot' : ''; d.innerHTML = `<i>${name}</i>`; for (const [id, when] of Object.entries(L)) d.append(make(`${MOVE[id].name.replace('디펜시브 ', '').replace(' 턴', '')}<b>${id === now ? '멈추기' : when}</b>`, go(id), id === now ? 'now' : cannot(id) ? 'dim' : '')); return d; }));
+  const make = (html, f, cls) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; if (cls) b.className = cls; b.go = f; b.addEventListener('pointerdown', e => { e.preventDefault(); f(); }); b.onclick = e => { if (!e.detail) f(); }; return b; }, now = fight?.me?.move?.id, go = id => () => { openMoves(false); doMove(id); }, flip = canPair() ? [make(band === 'pair' ? $t('input_14') : $t('input_15'), flipBand, 'flip')] : []; $('moves').classList.toggle('shelf', band !== 'pair');
+  if (band === 'pair') return $('moves').replaceChildren(...flip, ...bandList().map((m, i) => make(`<b>${m.id === now ? $t('input_16') : i + 1}</b>${m.name}`, go(m.id), m.id === now ? 'now' : '')));
+  const hot = shelfNow(); $('moves').replaceChildren(...flip, ...SHELF.map(([name, L], i) => { const d = document.createElement('div'); d.className = i === hot ? 'hot' : ''; d.innerHTML = `<i>${name}</i>`; for (const [id, when] of Object.entries(L)) d.append(make(`${MOVE[id].short}<b>${id === now ? $t('input_16') : when}</b>`, go(id), id === now ? 'now' : cannot(id) ? 'dim' : '')); return d; }));
 }
 fillMoves(); $('duo').addEventListener('pointerdown', e => { e.preventDefault(); if (duo) doMove(duo); });
 /* 요기에게 하는 명령。3つを並べ、何をするのかを添える。いまの命令に枠が付く */
-const TELL = { cover: ['엄호', '내 뒤에 붙는 적부터 쫓습니다'], mine: ['공격', '내 표적에 함께 달려듭니다'], free: ['자유', '스스로 적을 골라 싸웁니다'] };
+const TELL = { cover: [$t('input_17'), $t('input_18')], mine: [$t('input_1'), $t('input_19')], free: [$t('input_20'), $t('input_21')] };
 const openOrders = on => { if (on) fillOrders(); $('orders').hidden = !on; $('order').setAttribute('aria-expanded', on); };
-function fillOrders() { $('orders').replaceChildren(...Object.entries(TELL).map(([k, [a, b]]) => { const q = document.createElement('button'), f = () => { openOrders(false); orderTeam(k); }; q.type = 'button'; q.innerHTML = `${a}<small>${k === 'mine' && fight?.dry ? '남은 적을 대신 마무리합니다' : b}</small>`; q.go = f; if (k === 'mine' && fight?.dry) q.classList.add('now'); q.setAttribute('aria-pressed', fight?.order === k); q.addEventListener('pointerdown', e => { e.preventDefault(); f(); }); q.onclick = e => { if (!e.detail) f(); }; return q; })); }
+function fillOrders() { $('orders').replaceChildren(...Object.entries(TELL).map(([k, [a, b]]) => { const q = document.createElement('button'), f = () => { openOrders(false); orderTeam(k); }; q.type = 'button'; q.innerHTML = `${a}<small>${k === 'mine' && fight?.dry ? $t('input_22') : b}</small>`; q.go = f; if (k === 'mine' && fight?.dry) q.classList.add('now'); q.setAttribute('aria-pressed', fight?.order === k); q.addEventListener('pointerdown', e => { e.preventDefault(); f(); }); q.onclick = e => { if (!e.detail) f(); }; return q; })); }
 /* 軽く押せば一覧が開く。押したまま滑らせて、離した所の物を選んでもよい */
 for (const [btn, box, open] of [['move', 'moves', openMoves], ['order', 'orders', openOrders]]) {
   let from = null, over = null; const M = $(btn), light = b => { if (b === over) return; over?.classList.remove('over'); over = b; b?.classList.add('over'); };
@@ -83,8 +83,8 @@ $('tip').addEventListener('pointerdown', e => { e.preventDefault(); doMove($('ti
 /* 残りの数と、今押してよいかをボタンに出す。go もうすぐ、または撃てる  now いま  out 使えない。狙われている間の플레어も now にする */
 let armShown = ''; const stateOf = (b, on) => { for (const c of ['lock', 'go', 'now', 'out']) b.classList.toggle(c, c === on); };
 function showArms(me) {
-  const A = me.msl, G = GROUND.aiming() ? GROUND.button(me) : null, [word, n, on] = G ? [G[1], G[2], G[3]] : A ? ['미사일', A.n, !A.n ? 'out' : A.on ? ['lock', 'go', 'now'][cue.ok] : ''] : ['미사일', 0, 'out'], hot = me.flares > 0 && !!inbound(fight, me), s = [word, n, on, me.flares, hot].join(); if (s === armShown) return; armShown = s;
-  $('mslWord').textContent = word; $('mslN').textContent = n ? `×${n}` : '없음'; stateOf($('msl'), on); $('flareN').textContent = me.flares || '없음'; stateOf($('flare'), !me.flares ? 'out' : hot ? 'now' : ''); label($('flare'), hot ? '지금' : '플레어');
+  const A = me.msl, G = GROUND.aiming() ? GROUND.button(me) : null, [word, n, on] = G ? [G[1], G[2], G[3]] : A ? [$t('input_23'), A.n, !A.n ? 'out' : A.on ? ['lock', 'go', 'now'][cue.ok] : ''] : [$t('input_23'), 0, 'out'], hot = me.flares > 0 && !!inbound(fight, me), s = [word, n, on, me.flares, hot].join(); if (s === armShown) return; armShown = s;
+  $('mslWord').textContent = word; $('mslN').textContent = n ? `×${n}` : $t('input_24'); stateOf($('msl'), on); $('flareN').textContent = me.flares || $t('input_24'); stateOf($('flare'), !me.flares ? 'out' : hot ? 'now' : ''); label($('flare'), hot ? $t('input_25') : $t('input_26'));
 }
 
 /* 続けて触っても、画面が拡大されないようにする。戦いの間は、触った瞬間にブラウザの仕事を止める(ポインターの知らせはその前に届いている)。
