@@ -46,7 +46,7 @@ const KO = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여�
 const JA = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'], ja = n => n < 1 || n > 99 ? String(n) : (n > 19 ? JA[n / 10 | 0] : '') + (n > 9 ? '十' : '') + JA[n % 10];
 const read = n => { const l = typeof LANG === 'string' ? LANG : 'ko'; return typeof n !== 'number' ? n : l === 'ja' ? ja(n) : l !== 'ko' ? EN[n] || String(n) : n === 20 ? '스무' : n > 0 && n < 40 ? TEN[n / 10 | 0] + KO[n % 10] : String(n); };
 /* 単位がすぐ後ろに付く数は、読まずに数字のまま書く(33%、31m、12초) */
-const UNIT = '(?=[\\s\\u00a0\\u2060]?(?:%|％|퍼센트|m(?![a-z])|미터|meters?|초|sec|秒|メートル))';
+const UNIT = '(?=[\\s\\u00a0\\u2060]?(?:%|％|퍼센트|m(?![a-z])|미터|meters?|초|일째|sec|秒|メートル))';
 const text = ([k, ...v]) => { let s = $t(k, ...v.map(read)); for (const n of v.filter(n => typeof n === 'number' && read(n) !== String(n)).sort((a, b) => b - a)) s = s.replace(new RegExp(read(n) + UNIT, 'gi'), n); return s; };
 return { M, ORDER, MADE, page, fallen, read, text };
 })();
