@@ -23,7 +23,7 @@ function open() {
 async function dawn(no) {
   S.no = no; S.state = 'dawn'; const c = el('canvas'), d = el('p', 'pen'), im = new Image(), W_ = PAGE.w, H_ = PAGE.h, k = Math.min(2, devicePixelRatio || 1); c.id = 'dawn'; d.id = 'date'; c.width = W_ * k; c.height = H_ * k; const g = c.getContext('2d'), P = el('canvas'); P.width = c.width; P.height = c.height; const p = P.getContext('2d');
   const paper = () => { p.fillStyle = '#d3d8c4'; p.fillRect(0, 0, P.width, P.height); if (im.width) { const s = Math.max(P.width / im.width, P.height / im.height); p.drawImage(im, (P.width - im.width * s) / 2, (P.height - im.height * s) / 2, im.width * s, im.height * s); } g.drawImage(P, 0, 0); }; paper(); document.body.append(c, d); im.onload = () => { if (S.state === 'dawn') paper(); }; im.src = at('paper.webp');
-  await LEAF.type(); await new Promise(r => LEAF.write(d, $t(DATE[no]), { ms: 88, wait: 90, done: r, keep: true })); const pic = sky.firstChild; await Promise.all([Promise.race([pic.decode ? pic.decode().catch(() => {}) : null, wait(2600)]), wait(340)]);
+  await LEAF.type(); await new Promise(r => LEAF.write(d, $t(DATE[no]), { ms: 78, wait: 70, done: r, keep: true })); const pic = sky.firstChild; await Promise.all([Promise.race([pic.decode ? pic.decode().catch(() => {}) : null, wait(2600)]), wait(240)]);
   S.state = 'sky'; sky.classList.add('on'); d.classList.add('sky'); later(1000, () => d.classList.add('off'), true); later(1900, () => d.remove(), true); await melt(g, P, W_, H_); c.remove(); free(); fly(no);
 }
 /* 紙が、雲の形に抜けていって空になる。紙と空の境は、しばらく白い雲に見える */

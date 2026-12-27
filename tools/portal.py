@@ -48,7 +48,7 @@ def names_left(out):
     W = r"\b(?:F-?51|P-?51|F-?86|K?F-?5[ABE]?|F-?4[DE]|A-?37B?|K?F-?16|F-?15K?|FA-?50|F-?35|KF-?21|Yak(?:-?9P?)?|Il-?(?:10|28)|MiG(?:-?\d+)?|Su-?(?:7|25)|A-5|Q-5|B-?(?:29|47|52)|RB-?47|C-?54|Tu-?(?:2|16)|An-?2|RC-?135|USAF|ROKAF|KPAF|DPRK|U\.S\. AIR|AIR FORCE|Korea|Seoul|Mustang|Sabre|Phantom|Falcon|Boramae|Dragonfly|Superfortress|Stratofortress|Fagot|Fresco|Farmer|Fishbed|Flogger|Fulcrum|Fitter|Frogfoot|Fantan|Sidewinder|AIM-?\d+\w*|IRIS-T|R-?60M|R-?73|PL-?2|M61(?:A\d)?(?![\w.]| ?\d)|M39(?:A\d)?(?![\w.]| ?\d)|GSh-?\d*|NR-?(?:23|30)|N-?37|NS-?23|GAU|Vulcan|Lockheed|Boeing|Northrop|McDonnell|Mikoyan|Sukhoi|Ilyushin|Yakovlev|Tupolev|Antonov|Soviet|Russia|mig\d\d\w*|yak9p?|f86|p51|f5e|f16c|kf21|f15k|f35a|fa50|su25)\b|제공|한국|북한|공군|미그|세이버|머스탱|팬텀|보라매|대한민국|소련"
     L = []
     for f in sorted(glob.glob(out + '/*.html') + glob.glob(out + '/*.js') + glob.glob(out + '/*.json')):
-        s = open(f, encoding='utf8').read(); L += [f'{os.path.basename(f)}: {s[max(0, m.start() - 40):m.end() + 30]!r}' for m in re.finditer(W, s)]
+        s = open(f, encoding='utf8').read(); L += [f'{os.path.basename(f)}: {s[max(0, m.start() - 40):m.end() + 30]!r}' for m in re.finditer(W, s) if not (re.match(r'[A-Z][a-z]-\d+$', m[0]) and s[max(0, m.start() - 1)] in '?:(,=&|+*/' and s[m.end():m.end() + 1] in ':),;&|?*/+-')]      # 縮めた変数の名前が、たまたま機体の名前と同じ形になった所(Il-28)は除く
     return L
 
 def bundle(out, name):
