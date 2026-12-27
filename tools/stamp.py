@@ -17,4 +17,5 @@ ver = {f: hashlib.sha256(open(f, 'rb').read()).hexdigest()[:7] for f in files}
 s = open('index.html', encoding='utf8').read()
 s, n = re.subn(r'window\.VER = \{[^}]*\};', 'window.VER = {' + ','.join(f'"{f}":"{v}"' for f, v in ver.items()) + '};', s); assert n == 1
 s = re.sub(r'url\(([\w./-]+\.webp)(?:\?v=\w+)?\)', lambda m: f'url({m[1]}?v={ver[m[1]]})' if m[1] in ver else m[0], s)
+s = re.sub(r'\b(src|srcset)="([\w./-]+\.webp)(?:\?v=\w+)?"', lambda m: f'{m[1]}="{m[2]}?v={ver[m[2]]}"' if m[2] in ver else m[0], s)
 open('index.html', 'w', encoding='utf8').write(s); print(len(ver), 'files stamped')

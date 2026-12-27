@@ -14,7 +14,7 @@ const FIX = {                                  // 外れた理由ごとの、次
 const TURN = n => n.k === 'won' ? n.back ? $t('analyze_8') : $t('analyze_9') : n.k === 'lost' ? n.back ? $t('analyze_10') : $t('analyze_11') : n.k === 'fox' ? n.side === 'foe' ? $t('analyze_12', n.m.K.name) : $t('analyze_13', n.m.K.name) : n.side === 'foe' ? $t('analyze_14') : $t('analyze_15');      // 転機の一文
 function analyze(w, U) {
   if (w.team) return analyzeTeam(w, U);
-  const L = w.log, { me, foe } = w, B = foe.p.name, notes = [], last = L.length - 1, T1 = w.over ? w.over.t : w.t; if (last < 5) return { sum: '', notes: [], tips: [], rows: [], adv: [], T1 };
+  const L = w.log, { me, foe } = w, B = foe.p.name, notes = [], last = L.length - 1, T1 = w.over ? w.over.t : w.t; if (last < 5) return { sum: '', notes: [], tips: [], rows: [], adv: [], state: [], T1 };
   const at = t => L[Math.max(0, Math.min(last, Math.round(t * 10)))], cut = (a, b) => { const q = L.filter(l => l.t >= a && l.t <= b); return q.length ? q : [at(a)]; };
   const mean = (a, f) => a.reduce((x, l) => x + f(l), 0) / a.length, top = (a, f) => a.reduce((x, l) => Math.max(x, f(l)), -1e9), low = (a, f) => a.reduce((x, l) => Math.min(x, f(l)), 1e9);
   const E = (h, V) => h + V * V / (2 * G0), Em = l => E(l.h, l.V), Ee = l => E(l.eh, l.eV), rate = (n, V) => deg(G0 * Math.sqrt(Math.max(0, n * n - 1)) / Math.max(60, V)), add_ = (t, k, head, body, o = {}) => notes.push({ t, k, head, body, side: 'me', w: 5, ...o });

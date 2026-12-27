@@ -20,18 +20,23 @@ const U = {
 /* 字の下に敷く、ぼけた影。縁取りだと字が太って見えるので、外へ行くほど薄くなる影を字ごとに1度だけ描いておき、毎コマはそれを貼る
    FALL: 字の縁からの距離(字の大きさに対する割合)と、そこでの濃さ */
 const HALO = (() => {
-  const Z = 32, P = 15, TALL = 68, S = 1024, FALL = [[.40, .02], [.34, .05], [.28, .11], [.22, .19], [.17, .28], [.12, .38], [.08, .47], [.045, .56]], M = new Map(); let c = null, x = null, px = 0, py = 0;
-  const wipe = () => { M.clear(); px = py = 0; x?.clearRect(0, 0, S, S); };
+  const Z = 32, P = 15, TALL = 68, S = 1024, MOST = 4, FALL = [[.40, .02], [.34, .05], [.28, .11], [.22, .19], [.17, .28], [.12, .38], [.08, .47], [.045, .56]], M = new Map(), sheets = []; let x = null, px = 0, py = 0, left = null;
+  /* 紙は足りなくなったら足す。4枚を使い切った時と、書体が届いた時は、初めから作り直す */
+  const sheet = () => { const c = document.createElement('canvas'); c.width = c.height = S; x = c.getContext('2d'); x.textBaseline = 'middle'; x.lineJoin = 'round'; px = py = 0; sheets.push(c); };
+  const wipe = () => { M.clear(); left = null; sheets.length = x = 0; };
   function cell(L, face, ch) {
-    if (!c) { c = document.createElement('canvas'); c.width = c.height = S; x = c.getContext('2d'); x.textBaseline = 'middle'; x.lineJoin = 'round'; } x.font = face; const a = x.measureText(ch).width, w = Math.ceil(a) + P * 2; if (px + w > S) { px = 0; py += TALL; } if (py + TALL > S) { wipe(); return null; }
-    let was = 0; for (const [r, t] of FALL) { x.lineWidth = r * 2 * Z; x.strokeStyle = `rgba(4,14,32,${1 - (1 - t) / (1 - was)})`; x.strokeText(ch, px + P, py + TALL / 2 + 1); was = t; } const q = { x: px, y: py, w, a }; px += w; L.set(ch, q); return q;
+    if (!x) sheet(); x.font = face; const a = x.measureText(ch).width, w = Math.ceil(a) + P * 2; if (px + w > S) { px = 0; py += TALL; } if (py + TALL > S) { if (sheets.length >= MOST) { wipe(); return null; } sheet(); x.font = face; }
+    let was = 0; for (const [r, t] of FALL) { x.lineWidth = r * 2 * Z; x.strokeStyle = `rgba(4,14,32,${1 - (1 - t) / (1 - was)})`; x.strokeText(ch, px + P, py + TALL / 2 + 1); was = t; } const q = { c: sheets[sheets.length - 1], x: px, y: py, w, a }; px += w; L.set(ch, q); return q;
   }
   /* face: 32px の書体の指定  al: 揃え  k: 32px に対する大きさ */
   function lay(face, s, X, Y, k, al) {
     let L = M.get(face); if (!L) M.set(face, L = new Map()); let w = 0; const Q = []; for (const ch of s) { const q = L.get(ch) || cell(L, face, ch); if (!q) return; Q.push(q); w += q.a; } let at = al === 'left' ? X : al === 'right' ? X - w * k : X - w * k / 2;
-    for (let i = 0; i < Q.length; i++) { const q = Q[i]; if (q.a > 0 && s[i] !== ' ') g.drawImage(c, q.x, q.y, q.w, TALL, at - P * k, Y - TALL / 2 * k, q.w * k, TALL * k); at += q.a * k; }
+    for (let i = 0; i < Q.length; i++) { const q = Q[i]; if (q.a > 0 && s[i] !== ' ') g.drawImage(q.c, q.x, q.y, q.w, TALL, at - P * k, Y - TALL / 2 * k, q.w * k, TALL * k); at += q.a * k; }
   }
-  document.fonts?.addEventListener?.('loadingdone', wipe); return { lay, wipe, Z };
+  /* 戦いでよく出る字。表紙や幕の間に作っておく。撃墜の瞬間にまとめて作ると、そこで画面が引っ掛かる。n 字まで作り、まだあれば true */
+  const OFTEN = [[`700 32px ${HUD}`, $t('hud_often_1')], [`400 32px ${HUD}`, $t('hud_often_2')], [`600 32px ${KR}`, $t('hud_often_3')], [`700 32px ${KR}`, $t('hud_often_4')]];
+  function warm(n) { left ||= OFTEN.flatMap(([f, s]) => [...s].map(ch => [f, ch])); if (!left.length) return false; while (n > 0 && left?.length) { const [f, ch] = left.shift(); let L = M.get(f); if (!L) M.set(f, L = new Map()); if (!L.has(ch)) { cell(L, f, ch); n--; } } return true; }
+  document.fonts?.addEventListener?.('loadingdone', wipe); return { lay, wipe, warm, Z };
 })();
 /* 計器の字。書体を指定しなければ HUD。o.b 太字  o.h 0 なら影を敷かない */
 function text(s, x, y, size, o = {}) {
@@ -199,7 +204,7 @@ function drawGlass(me) {
 
 let ammoShown = -1;
 const inside = () => cam.pit > .5;
-const say = (s, c, t = 2.2) => { note = { s, c, t }; };
+const say = (s, c, t = 2.2) => { note = { s: wayOf(s), c, t }; };
 function drawHud() {
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); tagBox = []; foeTagBox = shootY = null; if (mode === 'review') return labelReview(); if (mode === 'drill') return labelCase(); if (mode === 'demo') return labelDemo(); if (mode !== 'fight' || paused || RU.pick) return;
   if (KC.on && KC.K.full) return KC.hud();

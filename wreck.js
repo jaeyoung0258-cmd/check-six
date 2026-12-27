@@ -110,8 +110,8 @@ function outward(g, main) {
   for (let i = 0; i < I.length; i += 3) { const a = top(I[i]); up[top(I[i + 1])] = a; up[top(I[i + 2])] = a; }
   const wide = new Float32Array(n), T = I.length / 3, key = new Int32Array(T), Q = new Float32Array(T * 6), sum = new Float64Array(n * 8), vol = new Float64Array(n * 2);
   for (let t = 0; t < T; t++) {
-    const [a, b, c] = [I[t * 3] * 3, I[t * 3 + 1] * 3, I[t * 3 + 2] * 3], e = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], f = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]], m = cross(e, f), r = top(I[t * 3]), z = (P[a + 2] + P[b + 2] + P[c + 2]) / 3, k = key[t] = r * 2 + (z > 0 ? 1 : 0), w = len(m); wide[r] = Math.max(wide[r], Math.abs(z));
-    Q.set([(P[a] + P[b] + P[c]) / 3, (P[a + 1] + P[b + 1] + P[c + 1]) / 3, z, ...m], t * 6); for (let j = 0; j < 3; j++) sum[k * 4 + j] += Q[t * 6 + j] * w; sum[k * 4 + 3] += w;
+    const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3, ex = P[b] - P[a], ey = P[b + 1] - P[a + 1], ez = P[b + 2] - P[a + 2], fx = P[c] - P[a], fy = P[c + 1] - P[a + 1], fz = P[c + 2] - P[a + 2], mx = ey * fz - ez * fy, my = ez * fx - ex * fz, mz = ex * fy - ey * fx, r = top(I[t * 3]), x = (P[a] + P[b] + P[c]) / 3, y = (P[a + 1] + P[b + 1] + P[c + 1]) / 3, z = (P[a + 2] + P[b + 2] + P[c + 2]) / 3, k = key[t] = r * 2 + (z > 0 ? 1 : 0), w = Math.sqrt(mx * mx + my * my + mz * mz), q = t * 6, s = k * 4; if (Math.abs(z) > wide[r]) wide[r] = Math.abs(z);      // 数万回まわるので、配列を作らずに計算する
+    Q[q] = x; Q[q + 1] = y; Q[q + 2] = z; Q[q + 3] = mx; Q[q + 4] = my; Q[q + 5] = mz; sum[s] += x * w; sum[s + 1] += y * w; sum[s + 2] += z * w; sum[s + 3] += w;
   }
   for (let t = 0; t < T; t++) { const k = key[t], w = sum[k * 4 + 3] || 1; for (let j = 0; j < 3; j++) vol[k] += (Q[t * 6 + j] - sum[k * 4 + j] / w) * Q[t * 6 + 3 + j]; }
   const done = new Uint8Array(n); for (let t = 0; t < T; t++) { const k = key[t]; if (vol[k] >= 0 || (main && wide[k >> 1] < 1.2)) continue; const b = I[t * 3 + 1]; I[t * 3 + 1] = I[t * 3 + 2]; I[t * 3 + 2] = b; for (let j = 0; j < 3; j++) { const v = I[t * 3 + j]; if (!done[v]) { done[v] = 1; for (let q = 0; q < 3; q++) N[v * 3 + q] *= -1; } } }
@@ -269,14 +269,24 @@ function rest(kit) { const K = plans.get(kit); if (K?.sent) { K.sent = 0; for (c
 /* 傷の材質の見本。自分の機体が替わったら、貼り絵だけを差し替える */
 const model = k => { if (!keeper) keeper = scarMat(k, SNAP[k.id]); else if (keeper.map !== k.skin.map) for (const n of ['map', 'roughnessMap', 'metalnessMap', 'aoMap', 'bumpMap']) keeper[n] = k.skin[n]; return keeper; };
 function work(j, ms) { const t = performance.now(); due = t + ms; do { const r = j.run.next(); if (r.done) { plans.set(j.kit, r.value); jobs.splice(jobs.indexOf(j), 1); break; } } while (performance.now() - t < ms); }
+/* 出撃の最中に初めて要る材質(年の字、撃墜の星、落下傘、傷、破片)。表紙のうちに、見えない大きさの三角で1度描いてシェーダーを作っておく。1回に1つ */
+let early = null;
+function first() {
+  if (!early) early = [() => wordMat(.95)[0], starSkin, BAIL.stuff, () => SNAP[craft.me.kit.id] && model(craft.me.kit), seeShards]; if (!early.length || !craft.me) return false; const m = early.shift()(); if (!m) return true; const g = new THREE.BufferGeometry(); for (const [n, k, L] of [['position', 3, [0, 0, 0, 1, 0, 0, 0, 1, 0]], ['normal', 3, [0, 0, 1, 0, 0, 1, 0, 0, 1]], ['uv', 2, [0, 0, 1, 0, 0, 1]], ['color', 3, [1, 1, 1, 1, 1, 1, 1, 1, 1]]]) g.setAttribute(n, new THREE.Float32BufferAttribute(L, k)); show(g, m); return true;
+}
+/* 次に出そうな型の絵。強化の札を選んでいて時間がほとんど止まっている間に、1回に1枚ずつ GPU へ送る。現れた瞬間にまとめて送ると、そこで画面が引っ掛かる */
+const sendQ = [], send = k => { for (const t of [k.skin.map, k.skin.roughnessMap, k.skin.bumpMap]) if (t) sendQ.push(t); };
+function seeShards() { if (warmed) return; warmed = true; shardMesh(); shards.count = 1; shards.visible = true; shards.setMatrixAt(0, new THREE.Matrix4().makeScale(0, 0, 0)); }
+function show(g, m) { warmer?.removeFromParent(); warmer = new THREE.Mesh(g, m); warmer.frustumCulled = false; warmer.scale.setScalar(1e-5); warmer.position.fromArray(view.pos); scene.add(warmer); }
 /* 1フレームに ms ミリ秒まで進める */
 function idle(ms = 1.5) {
+  if (first() || STANCE.soon() || HALO.warm(6)) return; if (RU.pick && sendQ.length) return void renderer.initTexture(sendQ.shift()); if (mode === 'menu') sendQ.length = 0;
   for (const s in craft) if (craft[s] && !plans.has(craft[s].kit)) prep(craft[s].kit); const j = jobs.find(j => here(j.kit)); if (j) return work(j, ms);
   for (const s in craft) { const K = craft[s] && plans.get(craft[s].kit); if (K && !K.sent) { K.sent = 1; warmQ.push(...meshesOf(K)); } }
   // 壊れた姿の部品も、隠したまま先に並べておく。撃墜の瞬間は表に出すだけ
   if ((mode === 'fight' || mode === 'review') && !warmQ.length && fight) for (const o of fight.all) { const c = craft[o.slot]; if (c && (mode === 'review' ? o.fate : o.alive) && !c.hulk && plans.get(c.kit)) { bodyOf(c); return; } }
   // できた形を1つずつ、見えない大きさで1度描いて GPU へ送っておく
-  if (warmer) { warmer.removeFromParent(); warmer = null; } if (!warmQ.length && craft.me && craft.foe) warmQ.push(...BAIL.stock()); const q = warmQ.shift(); if (!q) { if (jobs.length) work(jobs[0], ms); return; } if (craft.me) { warmer = new THREE.Mesh(q[0], q[1]?.isMaterial ? q[1] : q[1] ? armPaint() : model(craft.me.kit)); warmer.frustumCulled = false; warmer.scale.setScalar(1e-5); warmer.position.fromArray(view.pos); scene.add(warmer); if (!warmed) { warmed = true; shardMesh(); shards.count = 1; shards.visible = true; shards.setMatrixAt(0, new THREE.Matrix4().makeScale(0, 0, 0)); } }
+  if (warmer) { warmer.removeFromParent(); warmer = null; } if (!warmQ.length && craft.me && craft.foe) warmQ.push(...BAIL.stock()); const q = warmQ.shift(); if (!q) { if (jobs.length) work(jobs[0], ms); return; } if (craft.me) { show(q[0], q[1]?.isMaterial ? q[1] : q[1] ? armPaint() : model(craft.me.kit)); seeShards(); }
 }
 let warmer = null;
 /* 今すぐ要る時は残りを一気に済ませる */
@@ -478,5 +488,5 @@ window.__wreck = (slot = 'foe', why = 'wing', part) => {
   o.hp = 0; o.why = why; o.hitBy = { by: o.team ? w.me : w.foe, how: why === 'msl' ? 'msl' : why === 'crash' ? 'crash' : 'gun', t: w.t }; return true;
 };
 
-return { outward, carve, panels, prep, forget, rest, idle, rush, plan, kill, step, stepOne, swell, leap, drawChips, quiet, heard, big, grown, reset, mend, unbreak, sever, shed, spots, scar, lose, burnAt, toss, lidOff, vacate, impact, trailOf, carry, shard, skinAt, bodyOf, pieces, chips, hurt, SNAP, flameAt, sootAt, mistAt, burstAt, busy: () => jobs.length + warmQ.length, PART: { CORE, NOSE, TAIL, WL, WR, CREW, BACK, LID } };
+return { outward, carve, panels, prep, send, forget, rest, idle, rush, plan, kill, step, stepOne, swell, leap, drawChips, quiet, heard, big, grown, reset, mend, unbreak, sever, shed, spots, scar, lose, burnAt, toss, lidOff, vacate, impact, trailOf, carry, shard, skinAt, bodyOf, pieces, chips, hurt, SNAP, flameAt, sootAt, mistAt, burstAt, busy: () => jobs.length + warmQ.length, PART: { CORE, NOSE, TAIL, WL, WR, CREW, BACK, LID } };
 })();

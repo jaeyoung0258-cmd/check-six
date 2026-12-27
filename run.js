@@ -23,8 +23,8 @@ const WAVES = [
 ];
 /* 時々、戦闘機の組が爆撃機の編隊や、海に張り付いて忍び込む複葉機に変わる。wave 何組目  esc 護衛の数  T この秒を過ぎると、離れた相手は見失う  end 近くにいても逃げ切られる秒  hug 地面からの高さ */
 const RAIDS = {
-  tu2: { type: 'tu2', n: 3, wave: 2, eras: [0, 1], odds: .45, tough: 1.15, V: [96, 112], T: 75, end: 150, esc: E => 1 + E },
-  an2: { type: 'an2', n: 2, wave: 1, eras: [1, 2, 3, 4], odds: .4, tough: .5, V: [0, 50, 52, 52, 52], T: 95, end: 120, esc: () => 1, hug: 72 },
+  tu2: { type: 'tu2', n: 3, wave: 2, eras: [0, 1], odds: .45, tough: .9, V: [92, 108], T: 75, end: 120, esc: E => 1 + E },
+  an2: { type: 'an2', n: 2, wave: 1, eras: [1, 2, 3, 4], odds: .35, tough: .4, V: [0, 70, 70, 70, 70], T: 80, end: 110, esc: () => 1, hug: 260 },
   il28: { type: 'il28', n: 1, wave: 2, eras: [2, 3, 4], odds: .5, tough: 1.0, V: [0, 0, 152, 162, 170], T: 70, end: 105, esc: E => E > 2 ? 2 : 1, hug: 85, near: .58, flee: 1 }       // 低く速く逃げる
 };
 /* 現れ方。[自分の針路からの角, 距離 m, 高さの差 m, こちらを向いているか] */

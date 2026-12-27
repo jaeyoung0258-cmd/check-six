@@ -149,7 +149,7 @@ function makeEnvironment(renderer) {
         else { vec3 g=mix(vec3(.020,.050,.062),vec3(.060,.075,.040),smoothstep(.46,.56,vn(d*5.+9.)))*.3183*(uSunE*uSun.y+uSkyE); c=mix(g,hazeColor(d),exp(d.y*7.)*.9); c=mix(c,white*.9,smoothstep(.60,.70,cl)*.8*smoothstep(0.,-.12,d.y)); vec3 r=vec3(d.x,-d.y,d.z); c+=uSunE*.10*pow(max(dot(r,uSun),0.),60.); }
         gl_FragColor=vec4(min(c,vec3(12.)),1.); }`
   });
-  s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 24), m)); const g = new THREE.PMREMGenerator(renderer), t = g.fromScene(s, .008); g.dispose(); m.dispose(); envRT?.dispose(); envRT = t; return t.texture;
+  const ball = new THREE.SphereGeometry(10, 32, 24); s.add(new THREE.Mesh(ball, m)); const g = new THREE.PMREMGenerator(renderer), t = g.fromScene(s, .008); g.dispose(); m.dispose(); ball.dispose(); envRT?.dispose(); envRT = t; return t.texture;
 }
 /* 縁を何点かで平均する時、面に掛かっていない画素の中心で値を引き延ばすと、法線が裏返って輪郭に白い粒が並ぶ。面の中の点で計算させる */
 const CENTROID = [['vertexShader', '#undef varying\n#define varying centroid out\n'], ['fragmentShader', '#undef varying\n#define varying centroid in\n']];

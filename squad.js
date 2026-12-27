@@ -5,7 +5,7 @@
    ================================================================== */
 const SKY = '#7cc0ff', PINK = '#ffb3bb';
 let feed = [], markT = 0, cry = null;          // 無線の行、表的が替わった直後の秒数、助けを呼んだ僚機
-const tellFeed = (s, c = INK, t = 4.5) => { if (feed.length && feed[feed.length - 1].s === s) return; feed.push({ s, c, t }); if (feed.length > (H < 480 ? 3 : 5)) feed.shift(); };
+const tellFeed = (s, c = INK, t = 4.5) => { s = wayOf(s); if (feed.length && feed[feed.length - 1].s === s) return; feed.push({ s, c, t }); if (feed.length > (H < 480 ? 3 : 5)) feed.shift(); };
 const targets = () => fight.prey?.[0] || fight.them, many = () => fight?.team && targets().length > 1, mates = () => fight?.team ? fight.us.filter(o => o !== fight.me && o.alive && !o.net) : [];      // mates: 命令できる僚機。人(o.net)は入らない
 /* 守りの機動は、表的ではなく自分を追っている相手に合わせる */
 function rival() { const { me, foe, team } = fight, c = me.chaser; return team && c && c.alive && c !== foe && me.chaseT > .3 && len(sub(c.pos, me.pos)) < 1700 ? c : foe; }
@@ -41,7 +41,7 @@ function orderTeam(k) {
 /* 助けを呼んでいて、まだ追われている僚機 */
 const caller = () => { const o = cry && fight.now - cry.t < 8 ? cry.o : null; return o && o.alive && o !== fight.me && fight.all.includes(o) && hunterOf(o)?.alive ? o : null; }, hunterOf = o => o.ward ? cry?.on : o.net ? o.hunted : o.chaser;
 function swapFoe() {                           // 僚機が助けを呼んだ直後なら、その後ろの相手を選ぶ
-  if (mode !== 'fight' || !many() || fight.over || !fight.me.alive) return; const o = caller(), e = o && hunterOf(o); cry = null;
+  if (mode !== 'fight' || !many() || fight.over || fight.cleared || !fight.me.alive) return; const o = caller(), e = o && hunterOf(o); cry = null;
   if (e && e.alive && e !== fight.foe) voice('me', 'coming', { pri: 2, ttl: 1.2 });
   if (e && e.alive && e !== fight.foe) { setFoe(fight, e, 9); return tellFeed($t('squad_28', o.ward ? o.p.name : whoIs(fight, o)), INK, 2.8); }
   if (!nextFoe(fight)) say($t('squad_29'), INK, 1.4); }

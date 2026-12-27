@@ -5,6 +5,7 @@
                      韓国語の助詞は {0:이/가}、{@p51:이/가}(終わりの音で選ぶ。{0?이/가} なら助詞だけ)
                      数で形が変わる言葉は、文の代わりに関数を置く
    鍵 + _p           ポータル版(window.PORTAL)だけで使う文。同じ鍵の文と入れ替わる
+   [鍵盤|触る]       操作の呼び方。[X로|추력 레버를 내려] のように書いておくと、出す時に、いまの操作に合う方だけが残る。講評や任務の助言は、どちらで遊ぶ人にも同じ文を使うため
    言語を足す時      lang/ko.js を写して中身を訳し、index.html の LANGS に加える。書体は tools/fonts.py が文から抜き出す
    文を足す時        すべての言語に同じ鍵で足す。漏れと余りは tools/words.py が見つける
    ================================================================== */
@@ -19,3 +20,9 @@ if (window.PORTAL) for (const k in W) if (k.endsWith('_p')) W[k.slice(0, -2)] = 
 for (const k in W) if (typeof W[k] === 'string') W[k] = named(W[k]);
 return (k, ...a) => { const w = W[k]; return w === undefined ? k : typeof w === 'function' ? named(w(...a)) : a.length ? fill(w, a) : w; };
 })();
+/* 操作の呼び方を選ぶ。画面に入った字は、入るたびにここを通る。計器の字(hud.js の say、squad.js の tellFeed)は自分で通す */
+const wayOf = s => typeof s === 'string' && s.includes('|') && typeof touch === 'boolean' ? s.replace(/\[([^[\]|]*)\|([^[\]|]*)\]/g, (m, key, hand) => touch ? hand : key) : s;
+if (typeof MutationObserver !== 'undefined') {
+  const fix = n => { if (n.nodeType === 3) { const t = wayOf(n.data); if (t !== n.data) n.data = t; } else if (n.nodeType === 1) { const w = document.createTreeWalker(n, 4); while (w.nextNode()) fix(w.currentNode); } };
+  new MutationObserver(L => { for (const q of L) q.type === 'characterData' ? fix(q.target) : q.addedNodes.forEach(fix); }).observe(document.body, { childList: true, characterData: true, subtree: true });
+}
