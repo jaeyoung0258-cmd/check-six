@@ -8,13 +8,14 @@ const HUD = '"Six Hud", "Six Num", "Six Text", monospace';      // 計器の数�
 const BIG = '"Six Lat", "Six Title", "Six Text", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 const RED = '#ff4a52', INK = '#f2fff4', GOLD = '#ffc83a', GREEN = '#7dffa0', DIM = 'rgba(4,14,32,.42)';
 const iasOf = (V, h) => V * Math.sqrt(density(h) / 1.225);                                   // 真対気速度 → 指示対気速度
-/* 単位。prefs.unit = 'km' | 'kt' */
+/* 単位。prefs.unit = 'km' | 'kt'。操縦席にいる間は、その機体の計器と同じ単位にそろえる。前方の表示と、相手の札や字とで単位が食い違わないように */
+const seatU = () => typeof cam !== 'undefined' && cam.pit > .5 && fight?.me ? LOOK[fight.me.type]?.pit?.unit : null, inFt = () => { const u = seatU(); return u ? u.a > 1 : prefs.unit === 'kt'; };
 const U = {
-  k: () => prefs.unit === 'kt' ? 1.94384 : 3.6, name: () => prefs.unit === 'kt' ? 'kt' : 'km/h',
+  k: () => { const u = seatU(); return u ? 3.6 * u.k : prefs.unit === 'kt' ? 1.94384 : 3.6; }, name: () => { const u = seatU(); return u ? u === MPH ? 'mph' : u === KT ? 'kt' : 'km/h' : prefs.unit === 'kt' ? 'kt' : 'km/h'; },
   num: (V, h = 0) => Math.round(iasOf(V, h) * U.k() / 10) * 10, spd: (V, h = 0) => U.num(V, h) + U.name(),
-  alt: m => prefs.unit === 'kt' ? (Math.round(m * 3.28084 / 100) * 100).toLocaleString('en-US') + 'ft' : (Math.round(m / 50) * 50).toLocaleString('en-US') + 'm',
-  high: m => prefs.unit === 'kt' ? Math.round(m * 3.28084 / 10) * 10 : Math.round(m / 10) * 10, unitH: () => prefs.unit === 'kt' ? 'ft' : 'm',
-  dist: d => prefs.unit === 'kt' ? (d < 1852 ? `${Math.round(d * 3.28084 / 50) * 50}ft` : `${(d / 1852).toFixed(1)}nm`) : d < 1000 ? `${Math.round(d / 10) * 10}m` : `${(d / 1000).toFixed(1)}km`
+  alt: m => inFt() ? (Math.round(m * 3.28084 / 100) * 100).toLocaleString('en-US') + 'ft' : (Math.round(m / 50) * 50).toLocaleString('en-US') + 'm',
+  high: m => inFt() ? Math.round(m * 3.28084 / 10) * 10 : Math.round(m / 10) * 10, unitH: () => inFt() ? 'ft' : 'm',
+  dist: d => inFt() ? (d < 1852 ? `${Math.round(d * 3.28084 / 50) * 50}ft` : `${(d / 1852).toFixed(1)}nm`) : d < 1000 ? `${Math.round(d / 10) * 10}m` : `${(d / 1000).toFixed(1)}km`
 };
 
 /* 字の下に敷く、ぼけた影。縁取りだと字が太って見えるので、外へ行くほど薄くなる影を字ごとに1度だけ描いておき、毎コマはそれを貼る
@@ -94,17 +95,21 @@ function tape(side, v, k, step, every, name, show, o) {
   text(show, side < 0 ? x1 + w - 6 : x1 - 6, y + .5, (big_ ? 20 : 15.5) / .8, { a: 'right', b: 1, h: 0, c: o.c });
 }
 const spare = d => { const v = Math.min(9990, U.high(Math.abs(d))); return `E ${!v ? '±' : d < 0 ? '−' : '+'}${v.toLocaleString('en-US')}`; };
+/* 操縦席で、前方表示装置の無い機体の数字。照準器の両わき、風防の内側に1組だけ置く。左が速さ、右が高さ。ほかの数字は計器板の針で見る */
+function pitSet(me) {
+  const F = focal(), c = spot(mad(vis(me).pos, vis(me).n, 1000)); if (!c.on) return; const w = Math.max(F * .155, 84), h = me.pos[1], room = h - me.ground, slow = me.V < me.Vs * 1.3, low = room < 500, col = 'rgba(255,214,150,.95)', L = { a: 'right', h: .35 }, R = { a: 'left', h: .35 }, xl = c.x - w * .92, xr = c.x + w * .92, z = H < 480 ? 17 : 19;
+  text(Math.round(iasOf(me.V, h) * U.k()), xl, c.y, z, { ...L, c: slow ? '#ff9a7a' : col }); text(U.name(), xl, c.y + z * .92, 11, { ...L, c: col }); text(U.high(h).toLocaleString('en-US'), xr, c.y, z, { ...R, c: low ? '#ff9a7a' : col }); text(U.unitH(), xr, c.y + z * .92, 11, { ...R, c: col });
+  if (me.n > 3 || me.n > me.p.tol * .8) text(`${me.n.toFixed(1)}G`, xl, c.y - w * .55, z * .84, { ...L, c: me.n > me.p.tol ? '#ff9a7a' : col }); if (!touch) { text(`GUN ${me.ammo}`, xr, c.y + w * .55, z * .74, { ...R, c: me.ammo < me.p.ammo * .2 ? '#ff9a7a' : col }); if (me.msl) text(`${me.msl.K.name} ${me.msl.n}`, xr, c.y + w * .55 + z, z * .74, { ...R, c: col }); }
+}
 function drawGauges(me, foe) {                // 左=速度、右=高度。その上下に G とマッハ、余剰推力、地面までの高さ
-  if (me.flung) return;                       // 行き過ぎて前へ抜ける間の速さは、本当の速さではない(versus.js)
-  const h = me.pos[1], ias = Math.sqrt(density(h) / 1.225) * U.k(), v = me.V * ias, vs = me.Vs * ias, kt = prefs.unit === 'kt', slim = slimW(), big_ = !slim && H > 560, slow = me.V < me.Vs * 1.3, bare = inside(), x = tapeX(), th = tapeH(), room = h - me.ground, z = (big_ ? 14 : 11.5) / .8, gap = big_ ? 21 : 16;
+  if (inside()) return pitSet(me); if (me.flung) return;                       // 行き過ぎて前へ抜ける間の速さは、本当の速さではない(versus.js)
+  const h = me.pos[1], ias = Math.sqrt(density(h) / 1.225) * U.k(), v = me.V * ias, vs = me.Vs * ias, kt = prefs.unit === 'kt', slim = slimW(), big_ = !slim && H > 560, slow = me.V < me.Vs * 1.3, x = tapeX(), th = tapeH(), room = h - me.ground, z = (big_ ? 14 : 11.5) / .8, gap = big_ ? 21 : 16;
   const hi = kt ? 3.28084 : 1, xl = CX - x - (big_ ? 9 : 0), xr = CX + x + (big_ ? 9 : 0), vNow = Math.round(v), hNow = kt ? Math.round(h * hi / 10) * 10 : Math.round(h / 10) * 10;
-  if (!bare) {
-    const acc = me.ps / me.V - me.f[1];       // 進む向きの加速(G)
-    tape(-1, v, (kt ? 55 : 100) / (th * .52), kt ? 10 : 20, kt ? 50 : 100, q => q, vNow, { min: 0, c: slow ? GOLD : null, band: [[-999, vs * 1.08, RED], [me.best.vs * ias * .92, me.best.vs * ias * 1.08, '#6fe39a']], lead: clamp(acc * G0 * 5 * ias, -999, 999), bug: foe.alive && !foe.pup && !(foe.bits_ & 8) ? [foe.V * ias, RED] : null });
-    tape(1, h * hi, (kt ? 1000 : 300) / (th * .52), kt ? 200 : 50, kt ? 1000 : 200, q => (q / 1000).toFixed(1), hNow.toLocaleString('en-US'), { c: room < 500 ? '#ff9aa5' : null, band: [[-9e4, Math.max(0, me.ground) * hi, 'rgba(255,74,82,.9)']], lead: clamp(me.f[1] * me.V * 5 * hi, -9e3, 9e3), bug: foe.alive ? [foe.pos[1] * hi, RED] : null });
-  } else { text(vNow, CX - x + 6, CY, z * 1.3, { a: 'left', b: 1, c: slow ? GOLD : INK }); text(hNow.toLocaleString('en-US'), CX + x - 6, CY, z * 1.3, { a: 'right', b: 1, c: room < 500 ? '#ff9aa5' : INK }); }
+  const acc = me.ps / me.V - me.f[1];       // 進む向きの加速(G)
+  tape(-1, v, (kt ? 55 : 100) / (th * .52), kt ? 10 : 20, kt ? 50 : 100, q => q, vNow, { min: 0, c: slow ? GOLD : null, band: [[-999, vs * 1.08, RED], [me.best.vs * ias * .92, me.best.vs * ias * 1.08, '#6fe39a']], lead: clamp(acc * G0 * 5 * ias, -999, 999), bug: foe.alive && !foe.pup && !(foe.bits_ & 8) ? [foe.V * ias, RED] : null });
+  tape(1, h * hi, (kt ? 1000 : 300) / (th * .52), kt ? 200 : 50, kt ? 1000 : 200, q => (q / 1000).toFixed(1), hNow.toLocaleString('en-US'), { c: room < 500 ? '#ff9aa5' : null, band: [[-9e4, Math.max(0, me.ground) * hi, 'rgba(255,74,82,.9)']], lead: clamp(me.f[1] * me.V * 5 * hi, -9e3, 9e3), bug: foe.alive ? [foe.pos[1] * hi, RED] : null });
   const dE = foe.alive && !foe.pup && !(foe.bits_ & 8) && fight.hot && !fight.drill ? HUNT.energy(me) - HUNT.energy(foe) : null;      // 相手より余っているエネルギー。速さを高さに直して足した物の差
-  const top = bare ? CY - 16 : CY - th - 13, low = bare ? CY + 20 : CY + th + 15, L = { a: 'left' }, R = { a: 'right' }, xa = slim ? 12 : xl - 40, xb = slim ? W - 12 : xr + 40;
+  const top = CY - th - 13, low = CY + th + 15, L = { a: 'left' }, R = { a: 'right' }, xa = slim ? 12 : xl - 40, xb = slim ? W - 12 : xr + 40;
   text(U.name().toUpperCase(), xa, top, z * .8, L); const agl = room < (kt ? 1219 : 1200) ? `R ${U.high(room).toLocaleString('en-US')}` : '', warn = room < 500; if (slim && agl) text(agl, xb, top, z * .92, { ...R, b: warn, c: warn ? '#ff9aa5' : INK }); else text(kt ? 'FT' : 'M', xb, top, z * .8, R);
   const few = flat_() && W < 620, xg = few ? xl + 9 : flat_() ? xl - 3 : xa; if (flat_() && !few) L.a = 'right';           // 横にした電話では、自機の左の翼にも左の親指にも掛からないように、目盛りの線の外側へそろえる。小さい電話では、親指の上に収まる G と E だけにする
   text(`G ${me.n.toFixed(1)}`, xg, low, z, { ...L, b: me.n > me.p.tol, c: me.n > me.p.tol ? GOLD : INK }); if (!few) { text(`M ${me.M.toFixed(2).replace(/^0/, '')}`, xg, low + gap, z, L); text(`PS ${me.ps > 0 ? '+' : '−'}${Math.min(999, Math.abs(Math.round(me.ps)))}`, xg, low + gap * 2, z, { ...L, c: me.ps < -8 ? '#ffb3bb' : INK }); }
@@ -191,15 +196,26 @@ function drawFoeTag(me, foe) {
   text(s, tx, ty - 7, z, { f: KR }); text(Math.abs(dh) < 75 ? '±0' : `${dh > 0 ? '+' : '−'}${U.alt(Math.abs(dh))}`, tx, ty + 9, z);
 }
 
-/* KF-16・MiG-29 の前方表示装置。緑の線で、姿勢の目盛りと進行方向も出す */
+/* KF-16・MiG-29 の前方表示装置。緑の線で、方位、速さ、高さ、姿勢の目盛り、進行方向を出す。操縦席で見える数字は、この中の1組だけ
+   並べる幅は、内装(pits.js の hudAt)に置いたガラスの大きさから決め、ガラスの外へは描かない */
 function drawGlass(me) {
-  const kt = LOOK[me.type].pit.unit === KT, k = kt ? 1.94384 : 3.6, F = focal(), c = spot(mad(vis(me).pos, vis(me).n, 1000)), v = spot(mad(vis(me).pos, me.f, 1000)); if (!c.on) return;
-  const w = F * .155, tilt = Math.atan2(dot(view.r, UP), dot(view.up, UP)), px = F, pitch = Math.asin(clamp(me.nose[1], -1, 1)); g.save(); g.beginPath(); g.rect(c.x - w * 1.25, c.y - w * 1.05, w * 2.5, w * 2.3); g.clip(); g.strokeStyle = g.fillStyle = GREEN; g.lineWidth = 1.7; 
-  g.save(); g.translate(c.x, c.y); g.rotate(-tilt); g.font = `600 13px ${NUM}`; g.textBaseline = 'middle'; for (let a = -90; a <= 90; a += 5) { const y = (pitch - a * DEG) * px; if (Math.abs(y) > w * 1.5) continue; const L = a ? w * .34 : w * .9, G = w * .20; g.setLineDash(a < 0 ? [6, 5] : []); g.beginPath(); g.moveTo(-L - G, y + (a ? Math.sign(a) * 6 : 0)); g.lineTo(-L - G, y); g.lineTo(-G, y); g.moveTo(G, y); g.lineTo(L + G, y); g.lineTo(L + G, y + (a ? Math.sign(a) * 6 : 0)); g.stroke(); if (a) { g.textAlign = 'right'; g.fillText(Math.abs(a), -L - G - 5, y); } } g.setLineDash([]); g.restore();
-  if (v.on) { g.beginPath(); g.arc(v.x, v.y, 6, 0, 6.3); g.moveTo(v.x - 15, v.y); g.lineTo(v.x - 6, v.y); g.moveTo(v.x + 6, v.y); g.lineTo(v.x + 15, v.y); g.moveTo(v.x, v.y - 6); g.lineTo(v.x, v.y - 12); g.stroke(); }      // 実際に進んでいる向き
-  g.restore(); const s = { c: GREEN, h: .35 }, h = me.pos[1], L = { ...s, a: 'right' }, Rt = { ...s, a: 'left' }, xl = c.x - w * .70, xr = c.x + w * .70;
-  text(Math.round(iasOf(me.V, h) * k), xl, c.y, 19, L); text(kt ? 'kt' : 'km/h', xl, c.y + 17, 11, L); text((kt ? Math.round(h * 3.28084 / 10) * 10 : Math.round(h / 10) * 10).toLocaleString('en-US'), xr, c.y, 19, Rt); text(kt ? 'ft' : 'm', xr, c.y + 17, 11, Rt);
-  text(me.n.toFixed(1) + 'G', xl, c.y - w * .55, 16, L); text(me.M.toFixed(2), xl, c.y + w * .55, 15, L); text(`GUN ${me.ammo}`, xl, c.y + w * .78, 14, L); if (me.msl) { text(`${me.msl.K === MISSILES.aim9m ? 'SRM' : me.msl.K.name} ${me.msl.n}`, xl, c.y + w * .78 + 18, 14, L); text(`FLR ${me.flares}`, xr, c.y + w * .78 + 18, 14, Rt); }
+  const D = vis(me), kt = LOOK[me.type].pit.unit === KT, k = kt ? 1.94384 : 3.6, F = focal(), c = spot(mad(D.pos, D.n, 1000)), v = spot(mad(D.pos, me.f, 1000)); if (!c.on) return;
+  const pane = hulk(me)?.pit?.K.pane[0], E = LOOK[me.type].eye, S = pane ? pane.w / 2 / pane.x * F : F * .17, q = clamp(S / 118, .72, 1.5), sq = Math.sqrt(q), tilt = Math.atan2(dot(view.r, UP), dot(view.up, UP)), pitch = Math.asin(clamp(me.nose[1], -1, 1)), h = me.pos[1], fnt = n => `600 ${Math.max(11, n * q)}px ${HUD}`;
+  const draw = f => { for (const [col, lw] of [['rgba(0,34,14,.34)', 3.4], [GREEN, 1.5]]) { g.strokeStyle = g.fillStyle = col; g.lineWidth = lw * sq; g.beginPath(); f(); g.stroke(); } };      // 明るい雲の上でも読めるように、まず薄い影、次に緑
+  g.save(); if (pane) { g.beginPath(); for (const [u, w] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) { const p = spot(local(D, [E[0] + pane.x + Math.sin(pane.t) * w * pane.h * .485, E[1] + pane.y + Math.cos(pane.t) * w * pane.h * .485, u * pane.w * .485])); g.lineTo(p.x, p.y); } g.closePath(); g.clip(); } g.textBaseline = 'middle';
+  /* 姿勢の目盛り */
+  g.save(); g.translate(c.x, c.y); g.rotate(-tilt); g.beginPath(); g.rect(-S * .47, -F * .085, S * .94, F * .190); g.clip();
+  for (let a = -90; a <= 90; a += 5) { const y = (pitch - a * DEG) * F; if (y < -F * .10 || y > F * .12) continue; const L = S * (a ? .15 : .28), G = S * .12, e = a ? Math.sign(a) * S * .035 : 0; g.setLineDash(a < 0 ? [S * .045, S * .03] : []); draw(() => { g.moveTo(-L - G, y + e); g.lineTo(-L - G, y); g.lineTo(-G, y); g.moveTo(G, y); g.lineTo(L + G, y); g.lineTo(L + G, y + e); }); if (a) { g.setLineDash([]); g.font = fnt(9.5); g.fillStyle = GREEN; g.textAlign = 'left'; g.fillText(Math.abs(a), L + G + 3 * q, y); } } g.setLineDash([]); g.restore();
+  if (v.on) { const r = 4.6 * q; draw(() => { g.moveTo(v.x + r, v.y); g.arc(v.x, v.y, r, 0, 6.3); g.moveTo(v.x - r * 2.6, v.y); g.lineTo(v.x - r, v.y); g.moveTo(v.x + r, v.y); g.lineTo(v.x + r * 2.6, v.y); g.moveTo(v.x, v.y - r); g.lineTo(v.x, v.y - r * 2); }); }      // 実際に進んでいる向き
+  draw(() => { const r = 5.5 * q; g.moveTo(c.x - r, c.y); g.lineTo(c.x + r, c.y); g.moveTo(c.x, c.y - r); g.lineTo(c.x, c.y + r); });
+  /* 方位。5度ごとの目盛りが流れ、真ん中の印の上が機首の向き */
+  { const y = c.y + F * .122, H0 = (Math.atan2(me.f[0], -me.f[2]) / DEG + 360) % 360, px = S * .034; draw(() => { for (let a = Math.ceil((H0 - 14) / 5) * 5; a <= H0 + 14; a += 5) { const x = c.x + (a - H0) * px; g.moveTo(x, y); g.lineTo(x, y - (a % 10 ? 3 : 5.5) * q); } g.moveTo(c.x - 3.5 * q, y - 14 * q); g.lineTo(c.x, y - 8 * q); g.lineTo(c.x + 3.5 * q, y - 14 * q); }); g.font = fnt(10); g.textAlign = 'center'; g.fillStyle = GREEN; for (let a = Math.ceil((H0 - 14) / 10) * 10; a <= H0 + 14; a += 10) g.fillText(String(((a + 360) % 360) / 10).padStart(2, '0'), c.x + (a - H0) * px, y + 8 * q); }
+  /* 左が速さ、右が高さ */
+  const z = 14.5 * q / .8, z2 = 11.5 * q / .8, bh = 9.5 * sq, y0 = c.y + F * .018, xl = c.x - S * .47, xr = c.x + S * .47, a0 = Math.max(S * .37, 26), a1 = Math.max(S * .44, 38), row = F * .024, s = { c: GREEN, h: .35, a: 'right' }, lf = { ...s, a: 'left' }, x0 = xl - a0 + 2, x1 = xr + a1 - 3 * q;
+  draw(() => { for (const [x, d, w] of [[xl, 1, a0], [xr, -1, a1]]) { g.moveTo(x + d * 6 * q, y0); g.lineTo(x, y0 - 4 * q); g.lineTo(x, y0 - bh); g.lineTo(x - d * w, y0 - bh); g.lineTo(x - d * w, y0 + bh); g.lineTo(x, y0 + bh); g.lineTo(x, y0 + 4 * q); g.closePath(); } });
+  const high = m => (kt ? Math.round(m * 3.28084 / 10) * 10 : Math.round(m / 10) * 10).toLocaleString('en-US'), room = h - me.ground; text(Math.round(iasOf(me.V, h) * k), xl - 4 * q, y0 + .5, z, s); text(high(h), x1, y0 + .5, z, s); text(kt ? 'KT' : 'KM/H', x0, y0 - bh - 7 * sq, 11, lf); text(kt ? 'FT' : 'M', x1, y0 - bh - 7 * sq, 11, s);
+  text(me.n.toFixed(1) + 'G', x0, c.y - F * .058, z2, lf); text('M ' + me.M.toFixed(2).replace(/^0/, ''), x0, y0 + bh + row * .72, z2, lf); text(`GUN ${me.ammo}`, x0, y0 + bh + row * 1.62, z2, lf); if (me.msl) { text(`${me.msl.K === MISSILES.aim9m ? 'SRM' : me.msl.K.name} ${me.msl.n}`, x0, y0 + bh + row * 2.52, z2, lf); text(`FLR ${me.flares}`, x1, y0 + bh + row * 2.52, z2, s); } if (room < 460) text(`R ${high(room)}`, x1, y0 + bh + row * .72, z2, s);
+  g.restore();
 }
 
 let ammoShown = -1;

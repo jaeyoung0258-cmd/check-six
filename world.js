@@ -99,8 +99,8 @@ ${LAND_GLSL} ${LOW_LAND.head} ${NIGHT_LAND}
 #ifdef LOW
         if(kd>.01) nearLand(p,use,raw,D,sd,n1,n2,n3,N,LOW>1?relief(p):vW.y,gh,kd,L,N2,ao,gl,road);
 #endif
-        if(uWs.x>0.) L=mix(L,vec3(.60,.63,.68),uWs.x*smoothstep(.30,.62,n2.a*.45+n1.a*.35+n3.a*.20+.10*uWs.x+vW.y*.0006)*(1.-road*.55)*.92);
-        L=pow(mix(vec3(dot(L,vec3(.3,.6,.1))),L,.88),vec3(1.18))*vec3(1.06,1.,.84)*.92; float rel=clamp(max(dot(N2,uSun),0.)/max(dot(N,uShot),.16)*uShot.y/uSun.y,0.,3.2);
+        L=pow(mix(vec3(dot(L,vec3(.3,.6,.1))),L,.88),vec3(1.18))*vec3(1.06,1.,.84)*.92;
+        if(uWs.x>0.){ float l0=dot(L,vec3(.3,.6,.1)); L=mix(L,vec3(.70,.73,.78)*(.82+1.1*min(l0,.20)),min(1.,uWs.x*1.12)*smoothstep(.26,.56,n2.a*.45+n1.a*.35+n3.a*.20+.12*uWs.x+vW.y*.0006)*(1.-road*.45)*(1.-.40*use.x)*.96); L=mix(L,vec3(dot(L,vec3(.3,.6,.1)))*vec3(.96,1.,1.05),uWs.x*.55); } float rel=clamp(max(dot(N2,uSun),0.)/max(dot(N,uShot),.16)*uShot.y/uSun.y,0.,3.2);
         c=L*.3183*(sunH*mix(1.,rel,.92)+uSkyE*(.55+.45*N.y))*ao; if(uNight>.5) c+=cityLights(p,alb,D,sd,N.y);
         for(int i=0;i<2;i++) if(uLamp[i].w>0.){ vec3 l=uLamp[i].xyz-vW; float q=dot(l,l); c+=L*.3183*uLampC[i]*max(dot(N2,l)/sqrt(q),0.)/(q+uLamp[i].w); }
 #ifdef LOW

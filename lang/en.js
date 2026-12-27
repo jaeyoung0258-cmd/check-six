@@ -2842,6 +2842,9 @@ rad_lead: 'Lead',
 rad_down: 'Going down for the trucks. You two stay high.',
 rad_form: 'Good job. Form up on me.',
 name_mate: 'Deoksu',
-leaf_raw: 'Play tests'
+leaf_raw: 'Play tests',
+leaf_s8: 'View from',
+leaf_v0: 'Behind',
+leaf_v1: 'Cockpit'
 };
 })();

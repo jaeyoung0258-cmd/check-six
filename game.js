@@ -257,7 +257,7 @@ function pathOf(o, v, dt) {
   for (let i = L.length - 1; i >= 0; i--) { const q = L[i], r = len(sub(q.p, v.pos)); if (r < from) continue; if (!b) { b = { p: mad(v.pos, norm(sub(q.p, v.pos)), from), t: q.t }; } const a = (1 - (q.t + b.t) / 2 / life) ** 1.4 * show; if (a > .02) { fx.streak(q.p, b.p, px * 1.5, 2, [.16, .17, .20], a * .42); fx.streak(q.p, b.p, px * .62, 2, [1, 1, 1], a * .85); } b = q; }
 }
 function wakes(dt) {                          // 翼端の筋(強く引くほど濃い)と、エンジンの煙
-  const low = prefs.hour === 'dusk' || prefs.hour === 'night';      // 日の低い時は、薄い筋まで光って見えるので抑える
+  const low = GLIM.on();      // 日の低い時は、薄い筋まで光って見えるので抑える
   trailT -= dt; const tick_ = trailT <= 0; if (tick_) trailT = .035;      // 遠い機体の筋は粗く置く
   for (const o of fight.all) {
     if (o.p.surf) continue; const side = o.slot, v = seen[side], L = LOOK[o.type], [x, y, z] = L.tip, T = trails[side] || (trails[side] = []), S = soot[side] || (soot[side] = []), far = fight.team ? len(sub(v.pos, view.pos)) : 0, lay = tick_ && (far < 900 || (o.layN = (o.layN || 0) + 1) % (far < 2200 ? 2 : 4) === 0); for (const Q of [T, S]) for (const p of Q) p.t += dt; while (T.length && T[0].t > 1.7) T.shift(); while (S.length && S[0].t > 3.4) S.shift();

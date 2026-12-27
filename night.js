@@ -39,7 +39,7 @@ vec3 boatLights(vec2 p,float D,vec2 wv){        // 沖の漁船。強い白い�
 `;
 const GLIM = (() => {
 const L = airU.uLamp.value, C = airU.uLampC.value, hot = [], sky = []; let wink = 0, was = 0;      // sky: 照明弾(groundfx.js)
-const on = () => prefs.hour === 'night' || prefs.hour === 'dusk';
+const on = () => prefs.hour === 'night' || prefs.hour === 'dusk' || prefs.hour === 'sunset';
 const flash = (p, v, big) => { if (!on()) return; hot.push({ p, v: v || [0, 0, 0], t: 0, k: big }); if (hot.length > 12) hot.shift(); };
 /* 明るさ C は、距離 d(m)で C/(d²+w) */
 function frame() {

@@ -2837,5 +2837,8 @@ rad_lead: '편대장',
 rad_down: 'Going down for the trucks. You two stay high.',
 rad_form: 'Good job. Form up on me.',
 name_mate: '덕수',
-leaf_raw: '맨몸판'
+leaf_raw: '맨몸판',
+leaf_s8: '보는 자리',
+leaf_v0: '기체 뒤',
+leaf_v1: '조종석'
 };

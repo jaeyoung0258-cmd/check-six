@@ -61,7 +61,7 @@ const PRESET = {
   storm: { cover: 1, base: 1150, top: 2400, haze: 5200, rain: .8, bolt: 9, tone: [.80, .92, 1.08], wind: [13, 6] },
   fog: { fog: 330, fogTop: 210, lumpy: .55, wind: [2, 1] },
   seafog: { fog: 420, fogTop: 120, lumpy: .8, wind: [2, 1] },
-  snow: { cover: 1, base: 900, top: 1500, haze: 4200, snow: 1, white: .75, tone: [1, 1.01, 1.03], wind: [8, -3] },
+  snow: { cover: 1, base: 900, top: 1500, haze: 4200, snow: 1, white: .92, tone: [1, 1.01, 1.03], wind: [8, -3] },
   moonless: { dim: .10, wind: [9, 4] },                                                                      // 12장: 달 없는 밤
   white: { cover: 1, base: 2200, top: 2900, haze: 42000, white: 1, tone: [1.04, 1.04, 1.05] }
 };
@@ -69,7 +69,7 @@ const S = { now: { ...CLEAR }, from: null, to: null, t: 1, T: 0, name: 'clear', 
 function set(p, sec = 0) { const q = { ...CLEAR, ...(typeof p === 'string' ? PRESET[p] : p) }; S.name = typeof p === 'string' ? p : 'own'; if (q.shower !== showers.length) { showers.length = 0; for (let i = 0; i < q.shower; i++) showers.push({ x: 9e5, z: 9e5, R: [1150, 900, 1350][i], k: 1 }); } if (!sec) { S.from = S.to = null; S.now = q; S.t = 1; tint(true); post?.cut?.(); return; } S.from = S.now; S.to = q; S.t = 0; S.T = sec; }
 /* 光を決め直す。env: 機体に映る空も作り直す(重いので、天気や時刻が替わった時だけ) */
 function tint(env) {
-  if (!air) return; const W = S.now, E = air.sunAt(0), K = air.skyAt(0), T = air.sunAt(2600), c = W.cover, U = wxU, tot = lum(E) * SUN.y + lum(K), grey = W.tone.map(v => v * tot * lerp(.24, .15, Math.max(W.rain, W.bolt ? .8 : 0)) / PI), hz = K.map(v => v / PI);
+  if (!air) return; const W = S.now, E = air.sunAt(0), K = air.skyAt(0), T = air.sunAt(2600), c = W.cover, U = wxU, tot = lum(E) * SUN.y + lum(K), grey = W.tone.map(v => v * tot * lerp(.24, .125, Math.max(W.rain, W.bolt ? .8 : 0)) / PI), hz = K.map(v => v / PI);
   U.uTopE.value.fromArray(E); U.uTopSky.value.fromArray(K); U.uTopSun.value.fromArray(T); const g = lum(K) / PI, warm = E.map((v, i) => v / (lum(E) || 1));
   const cov = grey.map((v, i) => v * lerp(1, warm[i], .10)); U.uWc.value.fromArray(cov); U.uWfc.value.fromArray([0, 1, 2].map(i => lerp((E[i] * SUN.y * .50 + K[i] * .62) / PI, cov[i] * 1.06, c))); U.uWrc.value.fromArray(hz.map((v, i) => lerp(v * .50 + g * .20 + E[i] * .006, cov[i] * .9, c)));
   airU.uSunE.value.fromArray(E.map(v => v * (1 - .965 * c) * W.dim)); airU.uSkyE.value.fromArray(K.map((v, i) => lerp(v, cov[i] * PI * 1.08, c))); airU.uSunC.value.fromArray(T.map(v => v * (1 - .94 * c) * W.dim)); push(); if (env && renderer) scene.environment = inner.environment = makeEnvironment(renderer);
@@ -97,7 +97,7 @@ function herd(i, p, dt) { const s = showers[i]; if (!s) return 9e9; const dx = p
 /* ---------- 降ってくる物。カメラのまわりの箱の中を、落ちながら流れる。自分が速いので、行く先から放射状に飛んでくる ---------- */
 let drops = null; const BOX = 46;
 function makeDrops() {
-  const N = few ? 1500 : 2600, g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const a = new Float32Array(N * 4); for (let i = 0; i < a.length; i++) a[i] = Math.random(); g.setAttribute('aS', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = 0;
+  const N = few ? 1700 : 3400, g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const a = new Float32Array(N * 4); for (let i = 0; i < a.length; i++) a[i] = Math.random(); g.setAttribute('aS', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = 0;
   const u = { uEye0: { value: new THREE.Vector3() }, uOff: { value: new THREE.Vector3() }, uRun: { value: new THREE.Vector3() }, uK: { value: 1 }, uSnow: { value: 0 }, uPx: fx.px, uCol: { value: new THREE.Vector3() }, uSp: { value: new THREE.Vector2(1, 1) }, ...fx.deep };
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: u,
     vertexShader: `attribute vec4 aS; uniform vec3 uEye0,uOff,uRun; uniform float uPx,uSnow,uK; varying vec2 vP; varying float vZ,vA; void main(){ const float B=${BOX}.; vec3 c=(fract(aS.xyz+uOff)-.5)*B,p=uEye0+c; float s=mix(1.,.55+.9*aS.w,uSnow); vec3 e=uRun*mix(1.,.45,uSnow); if(uSnow>.5) p+=vec3(sin(aS.w*40.+uOff.y*30.),0.,cos(aS.w*31.+uOff.y*27.))*.35;
@@ -109,7 +109,7 @@ function makeDrops() {
 function fall(dt) {
   const W = S.now, e = view.pos, k = Math.max(rain(e), W.snow * (e[1] < W.base + 100 ? 1 : 0)), snow = W.snow > .3; S.wet = snow ? 0 : k; if (k < .03 || !fxScene || !fx) { if (drops) drops.g.instanceCount = 0; return; } const D = drops || makeDrops(), v = snow ? [W.wind[0], -2.2, W.wind[1]] : [W.wind[0], -9.5, W.wind[1]];
   const p = D.last || e, mv = sub(e, p), jump = len(mv) > 60, V = dt > 1e-4 && !jump ? mul(mv, 1 / dt) : D.V || [0, 0, 0]; D.V = V; D.last = e; for (let i = 0; i < 3; i++) { D.off[i] = (D.off[i] + (v[i] * dt - (jump ? 0 : mv[i])) / BOX) % 1; } D.u.uOff.value.set(...D.off.map(q => q + 2)); D.u.uEye0.value.fromArray(e);
-  const run = sub(v, V), L = len(run), ex = calm.matches ? .004 : snow ? .011 : .016, m = Math.min(1, (snow ? 1.4 : 3.4) / Math.max(.01, L * ex)); D.u.uRun.value.fromArray(mul(run, ex * m)); D.u.uSnow.value = snow ? 1 : 0; D.u.uK.value = (snow ? .92 : .30) * Math.min(1, k * 1.3); const c = [airU.uSkyE.value.x, airU.uSkyE.value.y, airU.uSkyE.value.z].map(q => q * (snow ? .42 : .50) + lum(airU.uSunE.value.toArray()) * .05); D.u.uCol.value.fromArray(c); D.g.instanceCount = Math.round(D.N * Math.min(1, .25 + k)); D.m.visible = true;
+  const run = sub(v, V), L = len(run), ex = calm.matches ? .004 : snow ? .011 : .016, m = Math.min(1, (snow ? 1.4 : 3.4) / Math.max(.01, L * ex)); D.u.uRun.value.fromArray(mul(run, ex * m)); D.u.uSnow.value = snow ? 1 : 0; D.u.uK.value = (snow ? .92 : .46) * Math.min(1, k * 1.3); const c = [airU.uSkyE.value.x, airU.uSkyE.value.y, airU.uSkyE.value.z].map(q => q * (snow ? .42 : .50) + lum(airU.uSunE.value.toArray()) * .05); D.u.uCol.value.fromArray(c); D.g.instanceCount = Math.round(D.N * Math.min(1, .25 + k)); D.m.visible = true;
 }
 
 /* ---------- 稲妻 ---------- */
@@ -120,7 +120,7 @@ function flash(dt) {
   const W = S.now, B = bolt; B.t += dt; if (W.bolt > 0 && (B.wait -= dt) <= 0) { B.wait = 60 / W.bolt * rand(.5, 1.5); strike(); } const k = B.t < .06 ? 1 : B.t < B.gap ? .22 : B.t < B.gap + .05 ? .8 : Math.exp(-(B.t - (B.gap < 1 ? B.gap : .06)) * 7); B.k = B.t < 1.2 && !calm.matches ? k : 0; if (B.P) wxU.uFl.value.set(B.P[0], B.P[1] + 200, B.P[2], B.k); else wxU.uFl.value.w = 0;
 }
 /* 稲妻の線。効果と一緒に描く(game.js の fx.begin と fx.end の間) */
-function draw() { const B = bolt; if (!B.L || B.k < .03) return; for (const [a, b, w] of B.L) { const d = len(sub(a, view.pos)); fx.streak(a, b, Math.max(5 * w, d * .0011 * w), 0, [.72, .80, 1], Math.min(1, B.k * 1.4) * Math.min(1, w + .3)); } }
+function draw() { const B = bolt; if (!B.L || B.k < .03) return; for (const [a, b, w] of B.L) { const d = len(sub(a, view.pos)); const e = mul(sub(b, a), .30), k_ = Math.min(1, B.k * 1.5) * Math.min(1, w + .3); fx.streak(sub(a, e), add(b, e), Math.max(3.4 * w, d * .0012 * w), 0, [.90, .94, 1], k_); fx.streak(sub(a, e), add(b, e), Math.max(16 * w, d * .0060 * w), 0, [.40, .52, 1], k_ * .26); } }
 
 /* ---------- 音。降る音。無線と発動機は、その分だけ聞こえにくくなる ---------- */
 let hush = null;

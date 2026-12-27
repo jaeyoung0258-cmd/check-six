@@ -179,7 +179,7 @@ function sfxBy(o, k) { if (!ac || !prefs.loud) return; const c = sndClip(sndEng(
    自機は폭격기 と同じ速さで飛び、操縦桿は、폭격기 から見た上下左右のずれを動かす
    ================================================================== */
 const PHOTO = {
-  me: 'f4e', foe: 'mig21', hour: 'dusk', fire: true, chase: false,
+  me: 'f4e', foe: 'mig21', hour: 'sunset', fire: true, chase: false,
   K: { film: 8, T: 85, lens: 9.5, min: .78, big: 2.3, cool: .55, blur: 8.5 },
   /* 폭격기 の機体座標での場所、写る大きさ(m)、そこを撮る時の自機の前後 */
   SUB: [{ p: [-15.6, 4.4, 0], r: 2.3, x: -30, ok: (x, y, z) => Math.abs(z) > 8 && Math.abs(y - 3) < Math.abs(z) * 1.1 }, { p: [1.4, -1.7, 9.2], r: 2.0, x: -16, ok: (x, y, z) => y < .5 && Math.abs(z) > 5, side: 1 }, { p: [4.6, -2.3, 0], r: 1.7, x: -12, ok: (x, y, z) => y < -6 && Math.abs(z) < -y * 1.5 }, { p: [-19.2, .5, 0], r: 1.8, x: -42, ok: (x, y, z) => x < -26 && Math.hypot(y, z) < 16 }],
@@ -296,9 +296,9 @@ function api(D, no) {
     }
   };
 }
-const red = LEAF.el('p', 'pen'); red.id = 'red_'; document.body.append(red); { const s = LEAF.el('style'); s.textContent = '#red_{position:fixed;left:0;right:0;top:38%;z-index:8;margin:0;text-align:center;font-size:calc(var(--u)*17);line-height:1.2;color:#d8202c;text-shadow:0 1px 14px #0006;-webkit-mask-image:none;mask-image:none;display:none;pointer-events:none}#red_.on{display:block}.tale:not(.brk) #brake{display:none!important}.tale.brk #brake{display:grid!important;--x:60;--y:84;--d:78}'; document.head.append(s); }
+const red = LEAF.el('p', 'pen'); red.id = 'red_'; document.body.append(red); { const s = LEAF.el('style'); s.textContent = '#red_{position:fixed;left:0;right:0;top:38%;z-index:8;margin:0;text-align:center;font-size:calc(var(--u)*17);line-height:1.2;color:#d8202c;text-shadow:0 1px 14px #0006;-webkit-mask-image:none;mask-image:none;display:none;pointer-events:none}#red_.on{display:block}.tale.brk #pad>#brake:not(#stick){display:grid!important;--x:180;--y:60;--d:74;background:rgba(10,22,44,.26);box-shadow:inset 0 0 0 2px rgba(255,255,255,.78);color:transparent;font-size:0}.tale.brk #pad>#brake.hit{background:rgba(255,255,255,.34)}.tale.brk #pad>#brake::before{content:"";width:30px;height:24px;background:linear-gradient(#fff,#fff) 50% 0/100% 4px,linear-gradient(#fff,#fff) 50% 50%/66% 4px,linear-gradient(#fff,#fff) 50% 100%/32% 4px;background-repeat:no-repeat;opacity:.95}.tale.brk #pad>#brake::after{content:none}'; document.head.append(s); }
 function start(no) {
-  const D = GAMES[no]; if (!D) return; const my = ++S.run; S.no = no; red.className = 'pen'; if (boat) boat.visible = false; GLIM.sky.length = 0; SCENE.clearAll(); SCENE.white.style.opacity = 0; const h = prefs.hour; SCENE.dress(D.me, D.foe, D.hour); if (h !== D.hour) setHour(D.hour);
+  const D = GAMES[no]; if (!D) return; const my = ++S.run; S.no = no; red.className = 'pen'; if (boat) boat.visible = false; GLIM.sky.length = 0; SCENE.clearAll(); SCENE.white.style.opacity = 0; const h = prefs.hour; SCENE.dress(D.me, D.foe, D.hour); prefs.view = 'out'; if (h !== D.hour) setHour(D.hour);
   const go = () => {
     if (my !== S.run) return; hideTitle(); mode = 'menu'; fight = null; if (WX.S.name !== (D.sky || 'clear')) WX.set(D.sky || 'clear'); const w = D.make(); D.no = no; w.play = api(D, no); w.limit = 9e9; Object.assign(w.raw, { no, t: 0, over: null }); begin(w); airU.uOld.value = 0; const E = SCENE.S; E.on = true; E.no = no; E.film = E.cut = E.hold = E.ring = E.tag = null; E.dead = E.slow = E.ease = E.quiet = 0; E.fire = !!D.fire;
     const c = document.body.classList, q = document.documentElement.classList; c.add('inair'); c.toggle('fing', touch); q.toggle('armed', !!D.fire); q.toggle('brk', !!D.brake); GRIP.drop(); paused = false; overT = 0;

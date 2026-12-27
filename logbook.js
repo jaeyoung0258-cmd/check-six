@@ -86,7 +86,7 @@ function done(no, rec, pic) { const k = 'a' + no, had = B.seen[k] || []; S.fresh
 /* ---------- 表紙の内側。設定 ---------- */
 const ROWS = () => [
   ['leaf_s1', 'loud', [[true, 'leaf_on'], [false, 'leaf_off']]], ['leaf_s2', 'vm', [[10, 'leaf_on'], [0, 'leaf_off']]], ['leaf_s3', 'vt', [[10, 'leaf_on'], [0, 'leaf_off']]], ['leaf_s4', 'lang', LANGS.map(l => [l, '', $t('lang_' + l)])],
-  ['leaf_s5', 'num', [[false, 'leaf_hide'], [true, 'leaf_show']]], ['leaf_s6', 'flip', [[false, 'leaf_same'], [true, 'leaf_flip']]], ['leaf_s7', 'gfx', [['auto', 'leaf_g0'], ['0', 'leaf_g1'], ['1', 'leaf_g2'], ['3', 'leaf_g3']]]
+  ['leaf_s8', 'seat', [[false, 'leaf_v0'], [true, 'leaf_v1']]], ['leaf_s5', 'num', [[false, 'leaf_hide'], [true, 'leaf_show']]], ['leaf_s6', 'flip', [[false, 'leaf_same'], [true, 'leaf_flip']]], ['leaf_s7', 'gfx', [['auto', 'leaf_g0'], ['0', 'leaf_g1'], ['1', 'leaf_g2'], ['3', 'leaf_g3']]]
 ];
 const now_ = k => k === 'lang' ? LANG : k === 'vm' || k === 'vt' ? prefs[k] > 0 ? 10 : 0 : k === 'gfx' ? prefs.gfx === '2' ? '1' : prefs.gfx : prefs[k];
 /* from: 'page' 頁から  'blank' 次の頁から  'sky' 飛んでいる途中 */
@@ -98,7 +98,7 @@ function cover(from) {
   q('#cvBack').onclick = shut; q('#cvSrc').onclick = () => openSources(); for (const b of LEAF.root.querySelectorAll('.cv [data-raw]')) b.onclick = () => { if (fly_) SCENE.quit(); rawGo(+b.dataset.raw); }; if (fly_) q('#cvRedo').onclick = () => { SCENE.quit(); fly(S.no); };
   q('#cvWipe').onclick = e => { if (!S.sure) { S.sure = 1; e.currentTarget.textContent = $t('leaf_sure'); return; } try { localStorage.removeItem(KEY); } catch {} location.reload(); }; q('#cvBack').focus?.({ preventScroll: true });
 }
-function set_(k, v) { if (k === 'loud') { if (prefs.loud !== v) toggleSound(); } else if (k === 'vm' || k === 'vt') setVol(k, v); else if (k === 'lang') { prefs.lang = v; savePrefs(); later(260, () => location.reload(), true); } else { prefs[k] = v; savePrefs(); if (k === 'gfx') setGfx(); } SCENE.tune?.(); }
+function set_(k, v) { if (k === 'loud') { if (prefs.loud !== v) toggleSound(); } else if (k === 'vm' || k === 'vt') setVol(k, v); else if (k === 'lang') { prefs.lang = v; savePrefs(); later(260, () => location.reload(), true); } else { prefs[k] = v; if (k === 'seat' && S.state !== 'raw') prefs.view = v ? 'pit' : 'out'; savePrefs(); if (k === 'gfx') setGfx(); } SCENE.tune?.(); }
 function shut() { if (S.state !== 'cover') return; if (S.from === 'sky') { S.state = 'fly'; LEAF.away(); return SCENE.pause(false); } S.state = 'page'; if (S.from === 'blank') { show(S.no, false, 'turn'); return; } show(S.no, false, 'turn'); }
 
 /* ---------- 鍵盤 ---------- */

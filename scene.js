@@ -34,8 +34,9 @@ const PLANE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500 13
 seats.innerHTML = `<span>${PLANE}</span><span id="mateIc">${PLANE}</span><span>${$t('name_mate')}</span>`;
 
 /* ---------- 始める ---------- */
-const LENT = ['view', 'paint', 'thr', 'hud', 'zoom', 'tips', 'auto', 'help'], own = Object.fromEntries([...LOAN.keys, ...LENT].map(k => [k, prefs[k]])); LOAN.own = own; if (prefs.num === undefined) prefs.num = false;      // これまでの版で選んだ機体や時刻は、書き換えずに残す
-const dress_ = (me, foe, hour) => Object.assign(prefs, { me, foe, hour, skill: 'rookie', start: 'front', alt: 1500, arms: false, size: '2x4', view: 'out', paint: 'stock', thr: 'auto', hud: true, zoom: true, tips: false, auto: false, help: false }); dress_('p51', 'yak9p', 'noon');
+HOURS.sunset = [252, 1.1, '']; EXPO.sunset = 2.9;      // 日が海に触れる少し前。3권 の서해 の夕焼けと、폭격기 を撮る空
+const LENT = ['view', 'paint', 'thr', 'hud', 'zoom', 'tips', 'auto', 'help'], own = Object.fromEntries([...LOAN.keys, ...LENT].map(k => [k, prefs[k]])); LOAN.own = own; if (prefs.num === undefined) prefs.num = false; if (prefs.seat === undefined) prefs.seat = false;      // これまでの版で選んだ機体や時刻は、書き換えずに残す
+const dress_ = (me, foe, hour) => Object.assign(prefs, { me, foe, hour, skill: 'rookie', start: 'front', alt: 1500, arms: false, size: '2x4', view: prefs.seat ? 'pit' : 'out', paint: 'stock', thr: 'auto', hud: true, zoom: true, tips: false, auto: false, help: false }); dress_('p51', 'yak9p', 'noon');
 /* 読み込みの時に用意する2機 */
 const first = () => ['p51', 'yak9p'];
 async function ready_(me, foe, more = []) { await Promise.all([needKit(me), needKit(foe), ...more.map(needKit)]); await board('me', me); await board('foe', foe); }
@@ -148,7 +149,7 @@ const mayChase_ = () => fight.play.view ? !!fight.play.view.chase : S.chase && !
 function cutIn(o) { const me = fight.me; S.cut = { o, t: 0, run: 0, p: me.pos, f: horiz(me.f), V: me.V, side: Math.random() < .5 ? -1 : 1 }; post.cut(); GRIP.drop(); mark.className = ''; }
 function cutOut() { const me = fight.me; S.cut = null; view.f = me.f; view.u = UP; view.look = 0; view.d = chaseD(me.p.len); view.h = view.d * .25; view.fov = wideFov(60); moveCamera(0, true); post.cut(); }
 function cam_(dt, snap) {
-  const w = fight, me = w.me; if (w.play.view) return w.play.view.cam ? w.play.view.cam(dt, snap) : false; if (S.film) { S.film.step?.(S.film.t, dt); S.film.cam(S.film.t, dt); return true; } if (!S.cut || !me.alive) return false;
+  const w = fight, me = w.me; if (w.play.view) return w.play.view.cam ? w.play.view.cam(dt, snap) : false; if (S.film) { cam.pit = 0; S.film.step?.(S.film.t, dt); S.film.cam(S.film.t, dt); return true; } if (!S.cut || !me.alive) return false;
   /* 正面から。切り替えた時の速さのまま進む点に付いていくので、振り切った機体は画面の外へ抜けていく */
   const C = S.cut, v = vis(me), q = vis(C.o).pos || C.o.pos; C.t += dt; C.run += dt * S.rate; const r = cross(C.f, UP), base = add(C.p, mul(C.f, C.V * C.run)), pos = add(base, add(mul(C.f, 19.5 - .35 * C.t), add(mul(r, 5.6 * C.side), [0, 2.0, 0]))), a = norm(sub(add(v.pos, [0, 1.6, 0]), pos)), b = norm(sub(q, pos)), F = norm(add(mul(a, .74), mul(b, .26))); C.F = C.F ? swing(C.F, F, 1 - Math.exp(-dt * 5)) : F; const fov = wideFov(46); CX = W / 2; CY = H * .5; cam.pit = 0; view.f = C.F; view.u = UP; view.fov = fov; view.shake = Math.max(0, view.shake - dt * 2.2); aimCamera(pos, C.F, UP, fov, true); return true;
 }
@@ -168,11 +169,15 @@ function sight(me, foe) {
 /* 正面から見ている間、後ろの敵に閉じていく輪 */
 function ringOn(o) { const p = spot(vis(o).pos); if (!p.on || !S.hold && fight.chap.k !== 1) return; const R = clamp(wingOf(o) * .8 * focal() / p.z, 26, 90), k = S.hold ? 1 - S.hold.t / S.hold.T : 0, r = R * (1 + 2.1 * k); arcAt(p.x, p.y, R, 0, 6.3, 4, 'rgba(4,14,32,.4)'); arcAt(p.x, p.y, R, 0, 6.3, 2, '#ff5a62'); g.globalAlpha = .9; arcAt(p.x, p.y, r, 0, 6.3, 2.4, '#ff5a62'); g.globalAlpha = 1; }
 /* 飛びながら狙われている時。自分の機体へ閉じてくる輪 */
-function closing(me) { const q = S.ring, p = spot(vis(me).pos); if (!p.on) return; const k = clamp(1 - q.t / q.T, 0, 1), R = clamp(me.p.b * .5 * focal() / p.z, 40, 90), r = R + clamp(H * .34, 90, 190) * k, ok = JUKE.sway(me) > .42 || me.move, c = ok ? '#fff' : '#ff5a62'; arcAt(p.x, p.y, R, 0, 6.3, 3.4, 'rgba(4,14,32,.35)'); arcAt(p.x, p.y, R, 0, 6.3, 1.4, c); arcAt(p.x, p.y, r, 0, 6.3, 5.4, 'rgba(4,14,32,.35)'); arcAt(p.x, p.y, r, 0, 6.3, k < .4 ? 4 : 2.8, c); }
+function closing(me) { const q = S.ring, pit = cam.pit > .5, p = pit ? { x: W / 2, y: H * .5, z: 14, on: true } : spot(vis(me).pos); if (!p.on) return; const k = clamp(1 - q.t / q.T, 0, 1), R = pit ? H * .20 : clamp(me.p.b * .5 * focal() / p.z, 40, 90), r = R + clamp(H * .34, 90, 190) * k, ok = JUKE.sway(me) > .42 || me.move, c = ok ? '#fff' : '#ff5a62'; arcAt(p.x, p.y, R, 0, 6.3, 3.4, 'rgba(4,14,32,.35)'); arcAt(p.x, p.y, R, 0, 6.3, 1.4, c); arcAt(p.x, p.y, r, 0, 6.3, 5.4, 'rgba(4,14,32,.35)'); arcAt(p.x, p.y, r, 0, 6.3, k < .4 ? 4 : 2.8, c); }
 function place_(o) { const p = spot(vis(o).pos), on = p.on && p.x > 20 && p.x < W - 20 && p.y > 20 && p.y < H - 20, e = on ? p : edgeOf(p, 74, 70, H - 84), r = on ? clamp(wingOf(o) * 1.5 * focal() / p.z, 72, 150) : 78; mark.style.width = mark.style.height = r + 'px'; mark.style.margin = `${-r / 2}px 0 0 ${-r / 2}px`; mark.style.transform = `translate(${e.x}px,${e.y}px)`; if (!on) chevron(e, r / 2 + 14, '#ffc61a'); }
 function edge(o, c) { const p = spot(vis(o).pos); if (p.on && p.x > 0 && p.x < W && p.y > 0 && p.y < H || len(sub(o.pos, fight.me.pos)) > 1800) return; chevron(edgeOf(p, 34, 40, H - 34), 0, c); }
 function chevron(e, d, c) { g.save(); g.translate(e.x + Math.cos(e.a) * d, e.y + Math.sin(e.a) * d); g.rotate(e.a); g.strokeStyle = 'rgba(4,14,32,.45)'; g.fillStyle = c; g.lineWidth = 3; g.beginPath(); g.moveTo(11, 0); g.lineTo(-6, -10); g.lineTo(-2, 0); g.lineTo(-6, 10); g.closePath(); g.stroke(); g.fill(); g.restore(); }
-function numbers(me) { const L = [[U.spd(me.V), U.spdU], [Math.round(me.pos[1]).toLocaleString('en-US'), 'm'], [me.n.toFixed(1), 'G']]; L.forEach(([v, u], i) => { const x = W / 2 + (i - 1) * 112; text(String(v), x, H - 22, 19, { f: HUD_, b: 1 }); text(u, x + 8 + g.measureText(String(v)).width / 2 + 12, H - 20, 11, { f: HUD_ }); }); }
+/* 速さ、高さ、G。操縦席にいる時は、風防の内側に1組だけ(hud.js) */
+function numbers(me) {
+  if (cam.pit > .5) return LOOK[me.type].pit.sight === 'hud' ? drawGlass(me) : pitSet(me); const L = [[U.num(me.V, me.pos[1]), U.name()], [U.high(me.pos[1]).toLocaleString('en-US'), U.unitH()], [me.n.toFixed(1), 'G']];
+  L.forEach(([v, u], i) => { const x = W / 2 + (i - 1) * 112; text(String(v), x, H - 22, 19, { f: HUD_, b: 1 }); text(u, x + 8 + g.measureText(String(v)).width / 2 + 12, H - 20, 11, { f: HUD_ }); });
+}
 
 /* ---------- 落ちた、終わった ---------- */
 function die() { S.dead = .001; GRIP.drop(); S.ring = S.hold = null; S.cut = null; help(''); mark.className = ''; S.tag = null; buzz_([60, 40, 120]); later(2500, fallen, true); }
