@@ -14,7 +14,8 @@ SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); NM = sys.arg
 want = set('0123456789')
 for f in glob.glob(SITE + '/lang/*.js'):
     s = open(f, encoding='utf8').read()
-    for k in ['run_5', 'run_6', 'run_9', 'run_10', 'runui_69']: want |= set(re.search(rf"^{k}: '([^']*)'", s, re.M)[1].upper().replace(' ', ''))
+    for k in ['run_5', 'run_6', 'run_9', 'run_10', 'runui_69']: m = re.search(rf"^{k}: '([^']*)'", s, re.M); want |= set(m[1].upper().replace(' ', '')) if m else set()
+want |= set(''.join(re.findall(r"'([^']+)'", re.search(r"^const NAMES = \[(.*?)\];", open(SITE + '/last.js', encoding='utf8').read(), re.M)[1])).replace(' ', ''))      # 17장 の空に立てる名前
 p = SITE + '/letters.js'; s = open(p, encoding='utf8').read(); i = s.index('const LETTER = {\n') + len('const LETTER = {\n'); j = s.index('\n};', i)
 have = dict(re.findall(r"^  '(.)': (\[.*?\]),?$", s[i:j], re.M))
 def draw(font, c, scale, track, dy=0):
