@@ -1,0 +1,57 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "teacher_d",
+   "a": 0,
+   "b": 18.181333333333335
+  },
+  "B": {
+   "src": "qwen_raw"
+  },
+  "C": {
+   "src": "cur_ace"
+  },
+  "D": {
+   "src": "teacher_d",
+   "a": 18.91975,
+   "b": 35.922625
+  },
+  "E": {
+   "src": "teacher_c",
+   "a": 15.060416666666667,
+   "b": 28.926625
+  },
+  "F": {
+   "src": "teacher_b",
+   "a": 16.336624999999998,
+   "b": 30.897666666666666
+  },
+  "G": {
+   "src": "teacher_1",
+   "a": 0,
+   "b": 14.267375
+  },
+  "H": {
+   "src": "teacher_c",
+   "a": 0,
+   "b": 14.637583333333334
+  },
+  "I": {
+   "src": "teacher_1",
+   "a": 14.855041666666667,
+   "b": 30.092833333333335
+  },
+  "J": {
+   "src": "teacher_b",
+   "a": 0,
+   "b": 15.919416666666667
+  }
+ },
+ "said": "{\"clips\":{\"A\":{\"native\":5,\"human\":2,\"acting\":3,\"age\":45,\"whisper\":false,\"bad\":\"전체적으로 톤이 낮고 동굴 울림이 심해 녹음 환경이 좋지 않음.\"},\n\"B\":{\"native\":9,\"human\":4,\"acting\":6,\"age\":50,\"whisper\":false,\"bad\":\"기계적인 억양과 끊어 읽는 느낌이 너무 강함.\"},\n\"C\":{\"native\":3,\"human\":1,\"acting\":2,\"age\":30,\"whisper\":false,\"bad\":\"성우 연기가 아니라 나레이션 같고 목소리가 지나치게 젊음.\"},\n\"D\":{\"native\":10,\"human\":8,\"acting\":9,\"age\":60,\"whisper\":false,\"bad\":\"'너냐'에서 감정 전달이 약간 부자연스러움.\"},\n\"E\":{\"native\":10,\"human\":9,\"acting\":9,\"age\":60,\"whisper\":true,\"bad\":\"'땅이다' 부분의 발음이 아주 미세하게 뭉개짐.\"},\n\"F\":{\"native\":10,\"human\":8,\"acting\":8,\"age\":55,\"whisper\":false,\"bad\":\"'땅이다'에서 다소 기계적인 억양\"},\n\"G\":{\"native\":10,\"human\":9,\"acting\":9,\"age\":60,\"whisper\":false,\"bad\":\"특별히 모난 곳 없음\"},\n\"H\":{\"native\":10,\"human\":9,\"acting\":9,\"age\":60,\"whisper\":true,\"bad\":\"속삭임의 질감이 아주 조금 더 자연스러웠으면 완벽함.\"},\n\"I\":{\"native\":10,\"human\":9,\"acting\":9,\"age\":60,\"whisper\":false,\"bad\":\"'땅이다'에서 약간 힘이 빠짐.\"},\n\"J\":{\"native\":10,\"human\":9,\"acting\":9,\"age\":60,\"whisper\":true,\"bad\":\"전체적인 문장의 리듬감이 조금 더 거칠었으면 함.\"}},\n\"rank\":[\"G\",\"H\",\"D\",\"J\",\"I\",\"E\",\"F\",\"B\",\"A\",\"C\"],\"why\":\"G는 실제 노련한 교관이 긴박한 상황에서 내뱉는 무뚝뚝한 호흡과 억양이 가장 자연스러워 1등으로 선정했습니다.\"}",
+ "why": [
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.8-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 17h16m39s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.8-flash-lite 404 {\"error\":{\"message\":\"Model 'gemini-3.8-flash-lite' not found. Did you mean 'gemini-3.1-flash-lite'? Please verify the model name against the supported list: https://ai.google.dev/gemini-api/docs/models\",\"code\":\"not_found\"}}"
+ ]
+}

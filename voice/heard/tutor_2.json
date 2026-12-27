@@ -1,0 +1,25 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "tutor_a",
+   "a": 15.206125,
+   "b": 26.330958333333335
+  },
+  "B": {
+   "src": "tutor_a",
+   "a": 27.514125,
+   "b": 37.87533333333333
+  },
+  "C": {
+   "src": "qwen_tutor"
+  },
+  "D": {
+   "src": "tutor_a",
+   "a": 0,
+   "b": 13.795416666666666
+  }
+ },
+ "said": "{\"clips\":{\"A\":{\"native\":10,\"human\":7,\"acting\":9,\"age\":45,\"whisper\":false,\"bad\":\"호흡이 다소 과하게 느껴짐\"},\"B\":{\"native\":10,\"human\":9,\"acting\":8,\"age\":45,\"whisper\":false,\"bad\":\"전반적인 톤이 다소 평이함\"},\"C\":{\"native\":10,\"human\":6,\"acting\":7,\"age\":40,\"whisper\":false,\"bad\":\"음성 합성이 도드라짐\"},\"D\":{\"native\":10,\"human\":8,\"acting\":8,\"age\":45,\"whisper\":false,\"bad\":\"호흡의 간격이 인위적임\"}},\"rank\":[\"B\",\"D\",\"A\",\"C\"],\"why\":\"B는 자연스러운 어조와 안정적인 호흡으로 숙련된 조종사의 느낌을 가장 잘 표현했습니다.\"}",
+ "why": []
+}

@@ -6,5 +6,330 @@
  {
   "library": "library_us_male",
   "n": 111
+ },
+ {
+  "job": "two_b",
+  "ok": true,
+  "lines": 30,
+  "sent": {
+   "model": "gemini-3.8-flash-tts",
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "<short pause> Missile, nine o'clock! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "urgent radio warning, tense, not screaming"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Missile, three o'clock! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "urgent radio warning, tense, not screaming"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Break left! Break left! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "urgent, straining under G"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Break right! Break right! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "urgent, straining under G"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Flares! Flares! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "urgent, short of breath"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "You're clear. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "relieved, still breathing hard"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "He's turning back. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "calm, a little surprised"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Contact, nose, ten miles. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "brisk and calm"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Knock it off, knock it off. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "flat, the exercise is over"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Bingo fuel. Heading home. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "tired, routine"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Missile, nine o'clock! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "urgent radio warning, tense, not screaming"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Missile, three o'clock! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "urgent radio warning, tense, not screaming"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Break left! Break left! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "urgent, straining under G"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Break right! Break right! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "urgent, straining under G"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Flares! Flares! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "urgent, short of breath"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "You're clear. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "relieved, still breathing hard"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "He's turning back. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "calm, a little surprised"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Contact, nose, ten miles. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "brisk and calm"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Knock it off, knock it off. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "flat, the exercise is over"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Bingo fuel. Heading home. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "tired, routine"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Missile, nine o'clock! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "urgent radio warning, tense, not screaming"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Missile, three o'clock! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "urgent radio warning, tense, not screaming"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Break left! Break left! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "urgent, straining under G"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Break right! Break right! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "urgent, straining under G"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Flares! Flares! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "urgent, short of breath"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "You're clear. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "relieved, still breathing hard"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "He's turning back. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "calm, a little surprised"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Contact, nose, ten miles. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "brisk and calm"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Knock it off, knock it off. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "flat, the exercise is over"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Bingo fuel. Heading home. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "tired, routine"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "response_format": {
+    "type": "audio"
+   },
+   "generation_config": {
+    "speech_config": [
+     {
+      "voice": "voice_guzetdo3i0xb"
+     }
+    ]
+   }
+  }
  }
 ]

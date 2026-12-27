@@ -1,0 +1,29 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "qwen_tutor"
+  },
+  "B": {
+   "src": "tutor_a",
+   "a": 0,
+   "b": 13.795416666666666
+  },
+  "C": {
+   "src": "tutor_a",
+   "a": 27.514125,
+   "b": 37.87533333333333
+  },
+  "D": {
+   "src": "tutor_a",
+   "a": 15.206125,
+   "b": 26.330958333333335
+  }
+ },
+ "said": "{\"clips\":{\"A\":{\"native\":10,\"human\":6,\"acting\":7,\"age\":35,\"whisper\":false,\"bad\":\"전반적인 톤이 너무 딱딱하고 감정이 느껴지지 않음\"},\"B\":{\"native\":10,\"human\":9,\"acting\":9,\"age\":45,\"whisper\":false,\"bad\":\"음질이 다소 뭉개짐\"},\"C\":{\"native\":10,\"human\":8,\"acting\":8,\"age\":45,\"whisper\":false,\"bad\":\"말 끝의 처리가 살짝 부자연스러움\"},\"D\":{\"native\":10,\"human\":9,\"acting\":8,\"age\":45,\"whisper\":false,\"bad\":\"호흡이 너무 짧아 대사 사이의 연결감이 부족함\"}},\"rank\":[\"B\",\"D\",\"C\",\"A\"],\"why\":\"B는 베테랑 교관의 여유와 신뢰감이 잘 묻어나고 상황극에 가장 몰입도가 높습니다.\"}",
+ "why": [
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.8-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 17h15m33s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.8-flash-lite 404 {\"error\":{\"message\":\"Model 'gemini-3.8-flash-lite' not found. Did you mean 'gemini-3.5-flash-lite'? Please verify the model name against the supported list: https://ai.google.dev/gemini-api/docs/models\",\"code\":\"not_found\"}}"
+ ]
+}
