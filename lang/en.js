@@ -2846,6 +2846,7 @@ leaf_raw: 'Play tests',
 leaf_s8: 'View from',
 leaf_v0: 'Behind',
 leaf_v1: 'Cockpit',
-leaf_fic: 'Dates and events follow the record. The characters and the air battles are fictional.'
+leaf_fic: 'Dates and events follow the record. The characters and the air battles are fictional.',
+leaf_land: 'Terrain made with Copernicus Sentinel data 2023 and Terrain Tiles elevation.'
 };
 })();

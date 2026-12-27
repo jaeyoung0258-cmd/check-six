@@ -2841,5 +2841,6 @@ leaf_raw: '맨몸판',
 leaf_s8: '보는 자리',
 leaf_v0: '기체 뒤',
 leaf_v1: '조종석',
-leaf_fic: '날짜와 사건은 기록을 따랐습니다. 등장인물과 공중전은 허구입니다.'
+leaf_fic: '날짜와 사건은 기록을 따랐습니다. 등장인물과 공중전은 허구입니다.',
+leaf_land: '지형은 Copernicus Sentinel 2023 자료와 Terrain Tiles 표고로 만들었습니다.'
 };
