@@ -409,7 +409,7 @@ function advance(dt) {
   KC.after(); swellAll();
   fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd; for (const o of nearFirst(planes)) if (!o.sunk && !o.p.surf) { const mine = o === me && cam.pit; if (!mine) jets(o, vis(o), o.alive ? o.thr * o.fit.engine : 0, vis(o).k || 1); smokeFrom(o, vis(o), t); const wantMist = o.alive ? clamp((o.n - 4.2) / 3.4, 0, 1) * clamp((o.V - 95) / 60, 0, 1) * clamp(1.25 - o.pos[1] / 9000, .15, 1) : 0; o.mist = (o.mist || 0) + (wantMist - (o.mist || 0)) * (1 - Math.exp(-t * 5)); const wall = barrier(o, me, t); if (!mine) { burn.mist(o, vis(o), o.mist); if (wall > .02) burn.cone(o, vis(o), wall); } }
   HITFX.trail(t);
-  wakes(t); drawShots(); if (GROUND.on()) GROUND.draw(t); WX.draw(); fight?.play?.view?.paint?.(); drawMissiles(t); specks(me.V); moveBits(t, fx); fx.end();
+  wakes(t); drawShots(); if (GROUND.on()) GROUND.draw(t); WX.draw(); (fight?.play?.view || fight?.play?.leaf)?.paint?.(fight, fight.chap); drawMissiles(t); specks(me.V); moveBits(t, fx); fx.end();
 }
 /* 炎や水蒸気の描ける数には限りがあるので、近い機体から渡す */
 const nearFirst = L => L.length < 3 ? L : L.map(o => [len(sub(o.pos, view.pos)), o]).sort((a, b) => a[0] - b[0]).map(q => q[1]);

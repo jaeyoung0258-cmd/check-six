@@ -12,7 +12,7 @@
    ================================================================== */
 const DIARY = (() => {
 /* 술の貸し借り。差し引きした数で書く(表には両方の線が残る) */
-const debt = r => { const d = r.owe - r.owed; return d > 0 ? ['pen_d7', d] : d < 0 ? ['pen_d8', -d] : r.owe ? ['pen_d9'] : null; }, redone = r => r.erase ? ['pen_d4', r.erase] : null;
+const debt = r => { const d = r.owe - r.owed; return d > 0 ? ['pen_d7', d] : d < 0 ? ['pen_d8', -d] : r.owe ? ['pen_d9'] : null; }, redone = (r, k = 'pen_d4') => r.erase ? [k, r.erase] : null;
 function first(r) { const h = r.holes; return [['pen_d1'], redone(r) || (!h ? ['pen_d3'] : !r.kills ? ['pen_d6', h] : r.kills > 2 ? ['pen_d5', r.kills, h] : ['pen_d2', h]), debt(r) || ['pen_d10']]; }
 function trucks(r) { const n = r.trucks; return [['pen_2_1'], !n ? ['pen_2_4'] : r.last === 'away' ? ['pen_2_3', n] : ['pen_2_2', n], debt(r) || redone(r) || (r.rockets > 5 && n ? ['pen_2_5'] : ['pen_2_6'])]; }
 /* 落とした桁の数 */
@@ -27,11 +27,18 @@ const M = {
   4: { b: 1, date: 'pen_date4', void: 1, slips: 0 },
   5: { b: 1, date: 'pen_date5', real: 'leaf_real5', page: bridge, acts: {}, q: ['high', 'taken', 'spans', 'looks'], num: r => [[r.high, 'm'], r.holes, r.spans, r.looks], fall: r => [['pen_5_6'], [r.why === 'shot' ? r.beat === 'sea' ? 'pen_5_8' : 'pen_5_7' : r.why === 'bridge' ? 'pen_5_9' : 'pen_f7']], cold: 1 },
   6: { b: 1, date: 'pen_date6', real: 'leaf_real6', page: r => [['pen_6_1'], ['pen_6_2'], redone(r)].filter(Boolean), acts: {}, q: ['shots', 'hits', 'six', 'time'], num: (r, t) => [t.shots, t.hits, [t.six, 's'], [Math.round(r.time), 's']], fall: r => [['pen_6_1'], [r.why === 'hill' ? 'pen_6_4' : r.why === 'shot' ? 'pen_6_3' : r.why === 'yak' ? 'pen_f1' : 'pen_f7']] },
-  7: { b: 2, date: 'ink_date7', real: 'leaf_real7', acts: {} }
-}, ORDER = [1, 2, 3, 4, 5, 6, 7], MADE = 6;      // MADE: ここまでの장を飛べる
+  7: { b: 2, date: 'ink_date7', real: 'leaf_real7', page: r => [['ink_7_1'], ['ink_7_2'], ['ink_7_3'], ['ink_7_4'], redone(r, 'ink_d4')].filter(Boolean), acts: { tree: 'ink_a7' }, idle: () => ['ink_day1', 'ink_day2', 'ink_day3', 'memo_day1'], q: ['turned', 'past', 'near', 'lost'], num: r => [r.turned, r.past, [r.near > 9000 ? 0 : r.near, 'm'], r.lost],
+    fall: r => r.why === 'fired' ? [['ink_7_1'], ['ink_7g'], ['ink_f4']] : r.why === 'close' ? [['ink_7_1'], ['ink_7h'], ['ink_7f']] : [['ink_7_1'], ['ink_7i'], [r.why === 'sea' || r.wet ? 'ink_f2' : 'ink_f1']] },
+  14: { b: 3, date: 'memo_date14', real: 'leaf_real14', page: r => [['memo_14_1'], ['memo_14_2'], ['memo_14_3'], redone(r, 'memo_d4')].filter(Boolean), acts: { close: 'memo_a14' }, idle: () => ['memo_day2', 'memo_day3'], q: ['stood', 'broke', 'close', 'fuel'], num: r => [r.stood, r.broke, [r.close > 9000 ? 0 : r.close, 'm'], [r.fuel, '%']],
+    fall: r => r.why === 'fired' ? [['memo_14d'], ['memo_14e'], ['memo_f4']] : r.why === 'push' ? [['memo_14d'], ['memo_14f'], ['memo_14g']] : [['memo_14d'], ['memo_14_1'], ['memo_f3']] },
+  /* 孫が、空いていた頁に書き足す */
+  44: { b: 1, hand: 'mine', date: 'pen_date44', real: 'leaf_real44', slips: 0, rub: ['pen_44_1', 'pen_44_2'], dead: 5, page: r => !r.blocked ? [['mine_44_5']] : r.blocked === 4 ? [['mine_44_1'], ['mine_44_2']] : [['mine_44_3', r.blocked], ['mine_44_4', r.blocked]], acts: {}, q: ['blocked', 'grand', 'shots', 'dgrand'], num: r => [r.blocked, r.grand, r.shots, [r.dgrand, 'm']] },
+  17: { b: 3, date: 'memo_date17', real: 'leaf_real17', slips: 0, acts: {} }
+}, ORDER = [1, 2, 3, 4, 5, 6, 7, 14, 44, 17], MADE = 9;      // MADE: ここまでの장を飛べる
 const page = (no, r) => ({ L: M[no].page(r), n: [r.owe, r.owed, r.holes] });
 /* 落とされた時の頁。最後の行が、消しゴムで消す行。海の上で撃たれたら、降りる所も海 */
-const fallen = r => [...(M[r.no]?.fall?.(r) || [['pen_d1'], [r.chase || r.why === 'mate' || r.why === 'yak' || r.why === 'shot' ? 'pen_f1' : 'pen_f7']]), [{ sea: M[r.no]?.cold ? 'pen_f9' : 'pen_f2', hill: 'pen_f3', mate: 'pen_f4', yak: 'pen_f6', bridge: 'pen_f10' }[r.why] || (r.wet ? M[r.no]?.cold ? 'pen_f9' : 'pen_f2' : 'pen_f5')]];
+const fallen = r => { const F = M[r.no]?.fall?.(r); return F?.length > 2 ? F : fallen_(r); };
+const fallen_ = r => [...(M[r.no]?.fall?.(r) || [['pen_d1'], [r.chase || r.why === 'mate' || r.why === 'yak' || r.why === 'shot' ? 'pen_f1' : 'pen_f7']]), [{ sea: M[r.no]?.cold ? 'pen_f9' : 'pen_f2', hill: 'pen_f3', mate: 'pen_f4', yak: 'pen_f6', bridge: 'pen_f10' }[r.why] || (r.wet ? M[r.no]?.cold ? 'pen_f9' : 'pen_f2' : 'pen_f5')]];
 /* 数の読み方 */
 const KO = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'], TEN = ['', '열', '스물', '서른'], EN = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 const JA = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'], ja = n => n < 1 || n > 99 ? String(n) : (n > 19 ? JA[n / 10 | 0] : '') + (n > 9 ? '十' : '') + JA[n % 10];

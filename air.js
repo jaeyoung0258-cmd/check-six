@@ -49,7 +49,7 @@ function makeAir() {
   return { tex: t, sunAt, skyAt };           // 高さ m での太陽の照度と、空全体からの照度
 }
 /* どのシェーダーからも使う空と霞 */
-const airU = { uClear: { value: new THREE.Vector3(0, 0, 0) }, uSun: { value: SUN }, uSky: { value: null }, uSunE: { value: new THREE.Vector3() }, uSkyE: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Vector3() }, uTime: { value: 0 }, uOver: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uNight: { value: 0 }, uOld: { value: 0 }, uLamp: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uLampC: { value: [new THREE.Vector3(), new THREE.Vector3()] }, ...wxU };      // uLamp: 暗い時に照らす明かり(night.js)
+const airU = { uTall: { value: 1 }, uClear: { value: new THREE.Vector3(0, 0, 0) }, uSun: { value: SUN }, uSky: { value: null }, uSunE: { value: new THREE.Vector3() }, uSkyE: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Vector3() }, uTime: { value: 0 }, uOver: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uNight: { value: 0 }, uOld: { value: 0 }, uLamp: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uLampC: { value: [new THREE.Vector3(), new THREE.Vector3()] }, ...wxU };      // uLamp: 暗い時に照らす明かり(night.js)
 const SKY_GLSL = `
 precision highp sampler3D;
 uniform sampler3D uSky; uniform vec3 uSun,uSunE,uSkyE; uniform float uNight; uniform vec4 uLamp[2]; uniform vec3 uLampC[2]; uniform vec4 uOver[3];      // uSunE:海面での太陽の照度  uSkyE:空からの照度

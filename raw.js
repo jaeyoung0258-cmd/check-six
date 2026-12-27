@@ -34,8 +34,8 @@ const point_ = (P, c, pad = 0) => { const e = edgeOf(spot(P), 34 + pad, 44, H - 
 const TAG = {
   me: 'f5e', foe: 'mig21', hour: 'late', fire: true, brake: true, chase: true,
   K: { near: 30, far: 430, cone: .36, fill: 2.7, go: 64, lose: 3, six: 1.7, gap: 125, waves: [[.2, 1], [9, 2], [23, 3], [40, 3]] },
-  make() {
-    const w = fightOf(this, 3, [-2500, 5200], 3400), me = w.me, f = [Math.sin(.7), 0, -Math.cos(.7)], r = cross(f, UP); put(me, [-2500, 3400, 5200], f, 205); const b = heavy_(w, 'b52', add(me.pos, add(mul(f, 330), add(mul(r, 70), [0, 26, 0]))), f, 190, 0); w.hot = true; w.foe = w.them[0];
+  make({ at = [-2500, 5200], alt = 3400, a = .7 } = {}) {
+    const w = fightOf(this, 3, at, alt), me = w.me, f = [Math.sin(a), 0, -Math.cos(a)], r = cross(f, UP); put(me, [at[0], alt, at[1]], f, 205); const b = heavy_(w, 'b52', add(me.pos, add(mul(f, 330), add(mul(r, 70), [0, 26, 0]))), f, 190, 0); w.hot = true; w.foe = w.them[0];
     w.raw = { b, wave: 0, queue: 0, gap: 0, got: 0, miss: 0, side: rnd(0, 1) < .5 ? -1 : 1, six: null, caught: 0, n: 0 }; me.guard = () => 0; for (const o of w.them) { o.guard = () => 0; park(o); } return w;
   },
   enter(w, R, o) {
@@ -147,40 +147,46 @@ const HUSH = {
    ================================================================== */
 const CHICK = {
   me: 'f15k', foe: 'mig29', hour: 'late', fire: true, chase: false,
-  K: { from: 3.9, v: [.80, .86, .92, .96, 1.0], crash: .12, tell: [.66, .54, .43, .34, .27], rest: 1.25, lose: 2, full: 1.6, hard: .90, hold: .16, push: 1.75 },
-  make() {
-    const a = HOURS.late[0] * PI / 180, w = fightOf(this, 1, [6800, -2600], 6600), me = w.me, f = norm([Math.sin(a), .022, -Math.cos(a)]); put(me, [6800, 6600, -2600], f, 290); me.guard = () => 0; me.rail = { k: 'duel', t: 0 }; const o = w.foe; put(o, mad(me.pos, f, 3900), mul(f, -1), 400); o.guard = () => 0; o.rail = { k: 'duel', t: 0 }; o.job = 'duel'; w.hot = true;
-    w.raw = { r: 0, line: 0, won: 0, gave: 0, st: 'wait', wait: .45, d: 3.9, f, wob: 0, B: this.plan(), best: 9, rec: [], slow: 0, y: 0, z: 0, off: [0, 0], hardT: 0 }; this.lean(w.raw); return w;
+  K: { from: 3.9, v: [.80, .86, .92, .96, 1.0], crash: .07, tell: [.66, .54, .43, .34, .27], rest: 1.25, lose: 2, full: 1.6, hard: .90, hold: .16, push: 1.75 },
+  /* n: 回の数。5でない時(長の14)は、5回分の表を引き伸ばして使う。mate: 2번기 も一緒に飛ぶ */
+  pick(A, R) { const t = R.r / (R.N - 1) * (A.length - 1), i = Math.min(A.length - 2, t | 0); return lerp(A[i], A[i + 1], t - i); },
+  make({ at = [6800, -2600], alt = 6600, a = HOURS.late[0] * PI / 180, n = 5, mate = false } = {}) {
+    const w = fightOf(this, 1, at, alt, mate ? { us: 2 } : {}), me = w.me, f = norm([Math.sin(a), .022, -Math.cos(a)]); put(me, [at[0], alt, at[1]], f, 290); me.guard = () => 0; me.rail = { k: 'duel', t: 0 }; const o = w.foe; put(o, mad(me.pos, f, 3900), mul(f, -1), 400); o.guard = () => 0; o.rail = { k: 'duel', t: 0 }; o.job = 'duel'; w.hot = true;
+    w.raw = { r: 0, line: 0, won: 0, gave: 0, st: 'wait', wait: .45, d: 3.9, f, wob: 0, N: n, lose: n > 5 ? 3 : this.K.lose, lies: n > 5 ? [3, 5, 7] : [3], B: this.plan(n), best: 9, rec: [], slow: 0, y: 0, z: 0, off: [0, 0], hardT: 0 }; this.lean(w.raw); return w;
   },
   /* 5人の曲がる距離(km)。-1 は最後まで曲がらない。震えるふりは4人目、いちばん遅いのは5人目 */
-  plan: () => [rnd(1.15, 1.45), rnd(.70, 1.0), Math.random() < .7 ? -1 : rnd(.55, .8), rnd(.34, .50), Math.random() < .6 ? rnd(.25, .32) : -1],
+  plan: n => n > 5 ? [rnd(1.15, 1.45), rnd(.80, 1.1), Math.random() < .5 ? -1 : rnd(.60, .9), rnd(.50, .7), rnd(.75, 1.1), rnd(.36, .50), Math.random() < .6 ? -1 : rnd(.50, .7), rnd(.32, .46), Math.random() < .6 ? rnd(.25, .32) : -1] : [rnd(1.15, 1.45), rnd(.70, 1.0), Math.random() < .7 ? -1 : rnd(.55, .8), rnd(.34, .50), Math.random() < .6 ? rnd(.25, .32) : -1],
   /* 始まりから少しずれている。放っておけば、ずれは広がっていく */
   lean(R) { const a = rnd(0, TAU); R.off = [Math.cos(a) * .20, Math.sin(a) * .14]; R.ph = rnd(0, 9); R.hardT = 0; },
   /* 相手を輪の中に置いておく。k は近さ(0〜1)。近いほど、ずれが速く広がり、揺さぶりも強い */
   sway(w, R, dt) { const k = clamp(1 - R.d / 2.6, 0, 1), g_ = lerp(.45, 1.75, k), a = lerp(.12, .62, k), t = w.t + R.ph, q = R.stick || { x: 0, y: 0 }, m = Math.min(1, Math.hypot(q.x, q.y)), n = [Math.sin(t * 1.9) * .6 + Math.sin(t * 4.3 + 1) * .4, Math.sin(t * 2.3 + 2) * .6 + Math.sin(t * 3.7) * .4], s = this.K.push * (m > .05 ? m ** .8 / m : 0); R.off = [R.off[0] + (R.off[0] * g_ + n[0] * a - q.x * s) * dt, R.off[1] + (R.off[1] * g_ + n[1] * a * .7 - q.y * s) * dt]; return Math.hypot(...R.off); },
   step(w, R, dt) {
-    const K = this.K, me = w.me; if (me.fired) return end(w, false, 'pen_shot3'); const v = K.v[R.r], b = R.B[R.r], T = K.tell[R.r];
-    if (R.st === 'wait') { if ((R.wait -= dt) <= 0) { R.st = 'run'; R.lie = R.r === 3 ? rnd(1.5, 1.9) : -1; R.tick = 0; } return; }
+    const K = this.K, me = w.me; if (me.fired) return end(w, false, 'pen_shot3'); const v = this.pick(K.v, R), b = R.B[R.r], T = this.pick(K.tell, R);
+    if (R.st === 'join') { if ((R.wait -= dt) <= 0) this.set_(w, R); return; }
+    if (R.st === 'wait') { if ((R.wait -= dt) <= 0) { R.st = 'run'; R.lie = R.lies.includes(R.r) ? rnd(1.5, 1.9) : -1; R.tick = 0; } return; }
     if (R.st === 'run') {
       R.d -= v * dt; const soon = b > 0 && R.d < b + v * T, sham = R.lie > 0 && R.d < R.lie && R.d > R.lie - v * T; R.wob += ((soon || sham ? 1 : 0) - R.wob) * Math.min(1, dt * 24); if ((R.tick -= dt) <= 0) { R.tick = clamp(R.d * .16, .07, .5); tone(260 + 340 * (1 - R.d / 3.9), .035, .30); }
       const e = this.sway(w, R, dt), q = R.stick || { x: 0, y: 0 }; R.hardT = Math.hypot(q.x, q.y) > K.hard ? R.hardT + dt : 0; if (!R.turn && (R.hardT > K.hold || e > 1)) R.turn = e > 1 ? R.off[0] > 0 ? -1 : 1 : q.x < 0 ? -1 : 1;
-      if (R.turn) { const c = clamp(R.d / K.full, .30, 1); R.st = 'me'; R.gave++; R.line += c; R.side = R.turn; R.wait = K.rest; this.note(R, R.d, 0); tone(210, .3, .8); if (R.line >= K.lose) R.lost = 1; return; }
+      if (R.turn) { const c = clamp(R.d / K.full, .30, 1); R.st = 'me'; R.gave++; R.line += c; R.side = R.turn; R.wait = K.rest; this.note(R, R.d, 0); tone(210, .3, .8); if (R.line >= R.lose) R.lost = 1; return; }
       if (b > 0 && R.d <= b) { R.st = 'he'; R.won++; R.side = Math.random() < .5 ? -1 : 1; R.wait = K.rest + (b < .5 ? .5 : 0); this.note(R, b, 1); if (b < .6) { R.slow = .55; view.shake = 1; } else view.shake = .5; sfxBy(w.foe, b < .6 ? 1 : .5); buzz(b < .5 ? [30, 30, 60] : 20); return; }
       if (R.d <= K.crash) { w.fx.push({ k: 'boom', pos: w.foe.pos }); R.boom = 1; return end(w, false); }
-    } else { R.d = R.d - v * dt * (R.st === 'he' ? 1 : .9); if ((R.wait -= dt) <= 0) { if (R.lost) return end(w, false); if (++R.r >= 5) return end(w, true); R.st = 'wait'; R.wait = .4; R.d = K.from; R.wob = 0; R.turn = 0; this.lean(R); const o = w.foe; put(o, mad(me.pos, R.f, 3900), mul(R.f, -1), 400); o.rail = { k: 'duel', t: 0 }; put(me, me.pos, R.f, 290); me.rail = { k: 'duel', t: 0 }; R.y = R.z = 0; fresh_(o); } }
+    } else { R.d = R.d - v * dt * (R.st === 'he' ? 1 : .9); if ((R.wait -= dt) <= 0) { if (R.lost) return end(w, false); if (++R.r >= R.N) return end(w, true); if (R.pause?.(R, w)) return; this.set_(w, R); } }
   },
+  /* 次の1機を向かい側に置く */
+  set_(w, R) { const me = w.me, o = w.foe; R.st = 'wait'; R.wait = .4; R.d = this.K.from; R.wob = 0; R.turn = 0; this.lean(R); put(o, mad(me.pos, R.f, 3900), mul(R.f, -1), 400); o.rail = { k: 'duel', t: 0 }; put(me, me.pos, R.f, 290); me.rail = { k: 'duel', t: 0 }; R.y = R.z = 0; fresh_(o); },
   /* その回の記録(m)。he: 相手が先に曲がった */
   note(R, d, he) { const m = Math.round(d * 100) * 10; R.rec[R.r] = { m, he }; R.pass = m; R.shown = 0; if (m < R.best * 1000) { R.best = m / 1000; R.new_ = R.r > 0; } else R.new_ = false; },
   mind: (w, o) => ({ L: UP, thr: .9, fire: false }),
   ride(o, w, dt) {
-    const R = w.raw, me = w.me, f = R.f, r = cross(f, UP), mine = o === me, G = mine ? R.st === 'me' : R.st === 'he'; o.rail.g = G ? (o.rail.g || 0) + dt : 0; const t = o.rail.g, s = R.side || 1; o.thr = .95; o.n = G ? 6 : 1; o.w = 0; o.aoa = 0; o.stall = 0;
+    const R = w.raw, me = w.me, f = R.f, r = cross(f, UP); if (o !== me && o !== w.foe) { const P = add(me.pos, add(add(mul(r, 25), mul(f, 8)), mul(UP, -1.5 + .8 * Math.sin(w.t * .9)))), k = R.st === 'me' ? 0 : R.st === 'join' ? 1 : Math.min(1, dt * 3), go = mad(o.pos, f, 290 * dt); o.pos = add(go, mul(sub(P, go), k)); o.f = o.nose = f; o.u = o.cu = flat(spin(UP, f, .05 * Math.sin(w.t * 1.1)), f); o.V = 290; o.thr = .8; o.n = 1; return; }
+    const mine = o === me, G = mine ? R.st === 'me' : R.st === 'he'; o.rail.g = G ? (o.rail.g || 0) + dt : 0; const t = o.rail.g, s = R.side || 1; o.thr = R.st === 'join' ? .72 : .95; o.n = G ? 6 : 1; o.w = 0; o.aoa = 0; o.stall = 0;
     if (mine) { const q = smooth(t / .3) * 1.35 * s, F = norm(add(f, add(mul(r, s * Math.min(1.1, t * t * .55 + t * .12)), [0, Math.min(.35, t * .22), 0]))); o.pos = mad(o.pos, G ? F : f, 290 * dt); o.f = o.nose = G ? F : f; o.u = o.cu = flat(spin(UP, o.f, q), o.f); o.V = 290; }
-    else { const v = this.K.v[Math.min(4, R.r)] * 1000 - 290, F = norm(add(mul(f, -1), add(mul(r, s * Math.min(1.2, t * .75)), [0, Math.min(.5, t * .30), 0]))); if (!G && R.st !== 'me') { o.pos = add(mad(me.pos, f, R.d * 1000), mul(o.u, 1.2)); o.f = o.nose = mul(f, -1); } else { o.pos = mad(o.pos, F, v * dt); o.f = o.nose = F; } const w_ = R.wob * Math.sin(w.t * 50) * .20; o.u = o.cu = flat(spin(spin(UP, o.f, w_), o.f, G ? smooth(t / .22) * 1.5 * s : 0), o.f); o.V = v; }
+    else { const v = (R.r < R.N ? this.pick(this.K.v, R) : 1) * 1000 - 290, F = norm(add(mul(f, -1), add(mul(r, s * Math.min(1.2, t * .75)), [0, Math.min(.5, t * .30), 0]))); if (R.st === 'join') { o.pos = add(mad(me.pos, f, 7400), mul(UP, 260)); o.f = o.nose = mul(f, -1); } else if (!G && R.st !== 'me') { o.pos = add(mad(me.pos, f, R.d * 1000), mul(o.u, 1.2)); o.f = o.nose = mul(f, -1); } else { o.pos = mad(o.pos, F, v * dt); o.f = o.nose = F; } const w_ = R.wob * Math.sin(w.t * 50) * .20; o.u = o.cu = flat(spin(spin(UP, o.f, w_), o.f, G ? smooth(t / .22) * 1.5 * s : 0), o.f); o.V = v; }
   },
   keys(w, R, k) { R.stick = { x: k.x, y: k.y }; return { ...k, x: 0, y: 0 }; },
   /* 相手がいつも見える大きさになるよう、遠い間は望遠にする。自機は写さない。照準の輪は画面の真ん中に置き、ずれの分だけ相手の方が動く */
   cam(w, R, dt) {
-    const me = w.me, v = vis(me), o = vis(w.foe).pos; if (!v.pos || !o) return false; const p = add(v.pos, add(mul(v.n, 9), mul(v.u, 1.2))), d = sub(o, p), L = len(d), dir = mul(d, 1 / Math.max(1, L)), tele = k => clamp(2 * Math.atan(k / Math.max(40, L)) * 180 / PI, .55, 62), run = R.st === 'run' || R.st === 'wait', he = R.st === 'he' && between(dir, v.n) < .9, want = run ? tele(17) : he ? tele(62) : 62;
+    if (R.st === 'join') { if (craft.me) craft.me.root.visible = true; return R.look ? R.look(w, R, dt) : false; } const me = w.me, v = vis(me), o = vis(w.foe).pos; if (!v.pos || !o) return false; const p = add(v.pos, add(mul(v.n, 9), mul(v.u, 1.2))), d = sub(o, p), L = len(d), dir = mul(d, 1 / Math.max(1, L)), tele = k => clamp(2 * Math.atan(k / Math.max(40, L)) * 180 / PI, .55, 62), run = R.st === 'run' || R.st === 'wait', he = R.st === 'he' && between(dir, v.n) < .9, want = run ? tele(17) : he ? tele(62) : 62;
     R.fov = run ? want : (R.fov || 62) + (want - (R.fov || 62)) * Math.min(1, dt * (he ? 9 : 14)); const f = he ? norm(add(mul(v.n, .30), mul(dir, .70))) : v.n, wob = clamp(1.4 - R.d, 0, 1) * .006 * R.fov / 62; cam.pit = 0; CX = W / 2; CY = H * .5; view.look = 0; view.f = f; view.u = v.u; view.fov = wideFov(R.fov); view.shake = R.fov > 30 ? Math.max(0, view.shake - dt * 1.6) : 0;
     const t = Math.tan(view.fov * PI / 360) * this.R0 * 2, r = norm(cross(f, v.u)), F = run ? norm(add(dir, add(mul(r, -R.off[0] * t), mul(v.u, -R.off[1] * t)))) : f; aimCamera(p, norm(add(F, [Math.sin(w.t * 31) * wob, Math.sin(w.t * 27) * wob, 0])), flat(v.u, F), view.fov, true); if (craft.me) craft.me.root.visible = false; return true;
   },
@@ -188,12 +194,12 @@ const CHICK = {
   pace(w, R, dt) { if (R.slow > 0) { R.slow -= dt; return .30; } return 1; },
   mood: () => 'danger', busy: () => true,
   hud(w, R) {
-    const o = w.foe, v = vis(o), p = spot(v.pos), x = W / 2, R0 = H * this.R0; if (R.st === 'run') { const e = Math.hypot(...R.off), c = e > .72 ? RED_ : R.d < 1 ? '#fff' : 'rgba(255,255,255,.82)'; ring_({ x, y: H * .5 }, R0, 0, TAU, e > .72 ? 3.4 : 1.8, c); if (e > .45) { const a = Math.atan2(-R.off[1], R.off[0]); ring_({ x, y: H * .5 }, R0, a - .35, a + .35, 5, RED_); } }
+    if (R.st === 'join') return; const o = w.foe, v = vis(o), p = spot(v.pos), x = W / 2, R0 = H * this.R0; R.veil?.(R); if (R.st === 'run') { const e = Math.hypot(...R.off), c = e > .72 ? RED_ : R.d < 1 ? '#fff' : 'rgba(255,255,255,.82)'; ring_({ x, y: H * .5 }, R0, 0, TAU, e > .72 ? 3.4 : 1.8, c); if (e > .45) { const a = Math.atan2(-R.off[1], R.off[0]); ring_({ x, y: H * .5 }, R0, a - .35, a + .35, 5, RED_); } }
     /* 翼の端の灯。震えている間は、灯が弧を引く。止まった絵でも、震えているかどうかが分かる */
     if (p.on && v.pos && R.st !== 'me') { const b = o.p.b * .5, L = [1, -1].map(s => spot(local(v, [-1.2, .1, b * s]))), k = R.st === 'run' ? R.wob : 0; L.forEach((q, i) => { if (!q.on) return; const dx = q.x - p.x, dy = q.y - p.y, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx); if (k > .15 && r > 6) for (const [m, A, l] of [[1.02, .30, 3], [1.16, .24, 2.4], [1.30, .17, 1.8]]) { g.globalAlpha = k; g.lineCap = 'round'; arcAt(p.x, p.y, r * m, a - A, a + A, l + 2.4, 'rgba(4,14,32,.55)'); arcAt(p.x, p.y, r * m, a - A, a + A, l, '#fff'); g.lineCap = 'butt'; g.globalAlpha = 1; } dot_(q.x, q.y, clamp(r * .035, 1.6, 4), i ? '#ff6a5e' : '#7dffb0'); }); }
     /* 5回の記録。線は、自分が下がった分だけ動く */
-    for (let i = 0; i < 5; i++) { const q = R.rec[i]; dot_(x + (i - 2) * 22, 26, 5, q ? q.he ? GOLD_ : RED_ : i === R.r ? '#fff' : 'rgba(255,255,255,.3)'); } if (R.st !== 'run' && R.st !== 'wait' && R.rec[R.r]) { const a = Math.min(1, (R.shown = (R.shown || 0) + 1 / 60) * 5); g.globalAlpha = a; text(R.rec[R.r].m + ' m', x, H * .5 + (R.st === 'he' ? H * .24 : 0), R.new_ ? 34 : 28, { f: '"Six Text",sans-serif', w: 800, c: R.rec[R.r].he ? GOLD_ : '#fff' }); g.globalAlpha = 1; }
-    bar_(x - 80, H - 24, 160, 3, 'rgba(255,255,255,.4)'); for (let i = 0; i <= this.K.lose; i++) bar_(x - 80 + 160 * i / this.K.lose - 1, H - 28, 2, 11, '#fff'); R.lx = (R.lx || 0) + (Math.min(this.K.lose, R.line) - (R.lx || 0)) * .12; dot_(x + 80 - 160 * R.lx / this.K.lose, H - 22.5, 6, R.line >= this.K.lose - 1 ? RED_ : GOLD_);
+    for (let i = 0; i < R.N; i++) { const q = R.rec[i]; dot_(x + (i - (R.N - 1) / 2) * 22, 26, 5, q ? q.he ? GOLD_ : RED_ : i === R.r ? '#fff' : 'rgba(255,255,255,.3)'); } if (R.st !== 'run' && R.st !== 'wait' && R.rec[R.r]) { const a = Math.min(1, (R.shown = (R.shown || 0) + 1 / 60) * 5); g.globalAlpha = a; text(R.rec[R.r].m + ' m', x, H * .5 + (R.st === 'he' ? H * .24 : 0), R.new_ ? 34 : 28, { f: '"Six Text",sans-serif', w: 800, c: R.rec[R.r].he ? GOLD_ : '#fff' }); g.globalAlpha = 1; }
+const by = 47; bar_(x - 80, by, 160, 3, 'rgba(255,255,255,.4)'); for (let i = 0; i <= R.lose; i++) bar_(x - 80 + 160 * i / R.lose - 1, by - 4, 2, 11, '#fff'); R.lx = (R.lx || 0) + (Math.min(R.lose, R.line) - (R.lx || 0)) * .12; dot_(x + 80 - 160 * R.lx / R.lose, by + 1.5, 6, R.line >= R.lose - 1 ? RED_ : GOLD_);
   }
 };
 /* すれ違う音 */
@@ -342,5 +348,5 @@ function start(no) {
 }
 function stop() { S.run++; if (world) world.shared.uScanB.value.w = 0; red.className = 'pen'; if (boat) boat.visible = false; GLIM.sky.length = 0; SCENE.white.style.opacity = 0; document.documentElement.classList.remove('brk'); SCENE.clearAll(); mode = 'menu'; fight = null; LOGBOOK.back(); }
 addEventListener('pointerdown', e => { const R = fight?.raw, D = R && GAMES[R.no]; if (!D?.touch || mode !== 'fight' || paused || R.over || e.target.closest?.('button')) return; e.preventDefault(); D.touch(fight, R, PAGE.x(e), PAGE.y(e)); }, true);
-return { start, stop, GAMES, S, end };
+return { start, stop, GAMES, S, end, heavy: heavy_, fresh: fresh_, put, tone, ring: ring_, fill: fill_, dot: dot_, bar: bar_, point: point_, closeOn, puffs: fx_puffs };
 })();

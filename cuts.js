@@ -127,14 +127,36 @@ function column(p, f) {
   for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = Math.random() * 3; bit({ p: [p[0] + Math.cos(a) * r, .5, p[2] + Math.sin(a) * r], v: [f[0] * 7 + Math.cos(a) * 4 * Math.random(), 13 + 24 * Math.random(), f[2] * 7 + Math.sin(a) * 4 * Math.random()], r: 1.4 + Math.random(), grow: 5 + 4 * Math.random(), life: 1.9 + 1.4 * Math.random(), col: [.74, .78, .80], a: .8, fall: 11, drag: .35 }); }
   for (let i = 0; i < 22; i++) { const a = i / 22 * 6.28, s = 10 + 12 * Math.random(); bit({ p: [p[0], .4, p[2]], v: [Math.cos(a) * s + f[0] * 5, 5 + 8 * Math.random(), Math.sin(a) * s + f[2] * 5], r: 1.2, grow: 5, life: 1.5 + .8 * Math.random(), col: [.78, .82, .84], a: .7, fall: 13, drag: .4 }); } if (typeof snd === 'function') snd('splash', { at: p, v: 1.2 });
 }
+/* 7장。雲を抜けて降り、미루나무 が1本倒れるのを見る。6秒 */
+function tree(w) {
+  const me = w.me, back = hold(me), T7 = LEAVES.TREE7, [x, z] = T7.at, y = Math.max(0, groundAt(x, z)), A = 2.0, T = 6.6, B = 3.0; let snap_ = 0, dusty = 0; return {
+    T, step(t, dt) { const k = lim((t - B) / 1.75, 0, 1); T7.lean(k ** 2.6); if (k >= 1 && !dusty) { dusty = 1; view.shake = .35; if (typeof sndBoom === 'function') sndBoom([x, y, z], .28); for (let i = 0; i < 26; i++) bit({ p: [x - Math.cos(.5) * (2 + i * .55), y + .3, z + Math.sin(.5) * (2 + i * .55)], v: [(Math.random() - .5) * 5, 1 + 2.6 * Math.random(), (Math.random() - .5) * 5], r: .8, grow: 3.4, life: 1.4 + Math.random(), col: [.44, .37, .27], a: .5, drag: 1.4 }); } },
+    cam(t) {
+      cam.pit = 0; view.look = 0; CX = W / 2; CY = H * .5; let p, q, fov;
+      if (t < A) { const e = soft(t / A) ** 1.4; p = [x + lerp(900, 90, e), y + lerp(3300, 175, e), z + lerp(1250, 118, e)]; q = [x, y + 4, z]; fov = lerp(62, 40, e); } else { const e = soft((t - A) / (T - A)); p = [x + 27 - e * 2.5, y + 5.2 + e * .8, z + 33 - e * 3]; p[1] = Math.max(p[1], groundAt(p[0], p[2]) + 3); const k = lim((t - B) / 1.75, 0, 1) ** 2.6; q = [x - k * 3, y + lerp(8.2, 3.4, k), z]; fov = 42; }
+      const F = norm(sub(q, p)); view.f = F; view.u = UP; view.fov = wideFov(fov); view.shake = Math.max(0, view.shake - .012); aimCamera(p, F, UP, view.fov, true); if (t >= A && t - .05 < A) post.cut(); if (!snap_ && t > 5.4) { snap_ = 1; SCENE.S.snap = 1; }
+    },
+    end() { T7.lean(1); back(); view.f = me.f; view.u = UP; view.fov = wideFov(60); moveCamera(0, true); post.cut(); }
+  };
+}
+/* 다시 4장。最後の1機が、自分の後ろに付く。だれも知らせない。鉛筆の線が、途中で止まる。5秒 */
+function quiet(w) {
+  const me = w.me, o = w.them[2], back = hold(me); Object.assign(o, { sunk: false, alive: true, job: 'stalk', trigger: false, hp: 100, V: me.V + 40 }); o.rail = { k: 'stalk', t: 0 }; RAIL.stalk(o, w, .001, o.rail); showPlane(o.slot, o, 0, true); trails[o.slot] = []; let line = 0, snap_ = 0; return {
+    T: 5.7, step(t) { if (t > 2.9 && !line) { line = 1; SCENE.pencil(); } }, cam(t) {
+      const e = soft(t / 5.7), p = near(me, [16.5 - e * 2.6, 1.9 + e * .5, -5.4 + e * .7]), q = near(me, [-46, 5.2, 4.6]), F = norm(sub(q, p)); cam.pit = 0; view.look = 0; view.shake = 0; CX = W / 2; CY = H * .5; p[1] = Math.max(p[1], groundAt(p[0], p[2]) + 2); view.f = F; view.u = UP; view.fov = wideFov(40 - e * 4); aimCamera(add(p, [Math.sin(t * 1.9) * .03, Math.sin(t * 2.6) * .03, 0]), F, UP, view.fov, true); if (!snap_ && t > .4) { snap_ = 1; SCENE.S.snap = 1; } },
+    end() { back(); o.rail = null; o.sunk = true; o.job = 'park'; view.f = me.f; view.u = UP; view.fov = wideFov(60); moveCamera(0, true); post.cut(); }
+  };
+}
 /* 場面の間の道筋。hold まっすぐ  beside 自機の隣に、寄って来てから付いて行く */
 const RAIL = {
   /* 力を失って落ちていく。海に着いたら水柱を立てて沈む */
   fall(o, w, dt, R) { if (R.done) return; tumble(o, dt); if (o.crashed) { o.crashed = false; o.sunk = true; R.done = 1; column([o.pos[0], 0, o.pos[2]], horiz(o.f)); } },
+  /* 自機の真後ろへ、ゆっくり寄る */
+  stalk(o, w, dt, R) { const me = w.me, [f, r] = level(me), k = soft(R.t / 4.6), P = add(me.pos, add(mul(f, lerp(-190, -47, k)), add(mul(r, lerp(20, 4, k)), [0, lerp(20, 7.5, k), 0]))), n = norm(sub(me.pos, P)); o.pos = P; o.f = o.nose = n; o.u = o.cu = flat(spin(UP, n, -.10 + .05 * Math.sin(R.t * 1.3)), n); Object.assign(o, { V: me.V, n: 1, w: 0, aoa: 0, stall: 0, thr: .8 }); },
   hold(o, w, dt, R) { const k = soft(R.t / .5), f = norm(add(mul(R.from, 1 - k), mul(R.f, k))); o.pos = mad(o.pos, f, R.V * dt); o.f = o.nose = f; o.u = o.cu = flat(norm(add(mul(R.u, 1 - k), mul(UP, k * 1.02))), f); o.V = R.V; o.n = 1; o.w = 0; o.aoa = 0; o.stall = 0; o.thr = .62; },
   beside(o, w, dt, R) { const [f, r] = level(w.me), k = both(R.t / R.T), q = R.at(R.t), s = R.from, L = [0, 1, 2].map(i => lerp(s[i], q[i], k)), v = R.was ? (L[2] - R.was) / dt : 0; R.was = L[2]; R.b = (R.b || 0) + (lim(v * .035, -.75, .75) - (R.b || 0)) * Math.min(1, dt * 7); const d = norm(add(w.me.f, mul(r, lim(v / Math.max(80, w.me.V), -.3, .3) * .6))); o.pos = add(w.me.pos, add(mul(f, L[0]), add(mul(r, L[2]), [0, L[1], 0]))); o.f = o.nose = d; o.u = o.cu = flat(spin(UP, d, R.b), d); o.V = w.me.V; o.n = 1; o.w = 0; o.aoa = 0; o.stall = 0; o.thr = .66; }
 };
-const ALL = { title, one, fox, left, sea };
+const ALL = { title, one, fox, left, sea, tree, quiet };
 function play(id, w, done) { const c = ALL[id](w); c.id = id; c.t = 0; c.done = done; for (const h of man?.hands || []) for (const f of h.F) f.k = 0; return c; }
 return { play, hold, near, level, crew, pose, rise, both, out, lift, rail: rail_, RAIL, ALL };
 })();
