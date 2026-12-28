@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "s_news_a"
+  },
+  "B": {
+   "src": "s_news_b"
+  },
+  "C": {
+   "src": "s_news_at"
+  },
+  "D": {
+   "src": "s_news_bt"
+  }
+ },
+ "said": "```json\n{\n  \"clips\": {\n    \"A\": {\n      \"human\": 8,\n      \"fit\": 2,\n      \"bad\": \"1950년대 뉴스의 씩씩하고 높은 톤과 달리 목소리가 지나치게 낮고 어둡고 천천히 읽습니다.\"\n    },\n    \"B\": {\n      \"human\": 9,\n      \"fit\": 7,\n      \"bad\": \"뉴스 해설 특유의 높게 지르는 억양과 과장된 씩씩함이 다소 부족하고 차분합니다.\"\n    },\n    \"C\": {\n      \"human\": 8,\n      \"fit\": 9,\n      \"bad\": \"대본의 두 번째 문장인 '밤 열 시, 모든 전선에서 총성이 멎었습니다'가 누락되어 있습니다.\"\n    },\n    \"D\": {\n      \"human\": 6,\n      \"fit\": 7,\n      \"bad\": \"중간 문장이 누락되었고 어조의 높낮이가 약간 뻣뻣하여 기계적인 느낌이 듭니다.\"\n    }\n  },\n  \"rank\": [\n    \"C\",\n    \"B\",\n    \"D\",\n    \"A\"\n  ],\n  \"why\": \"C는 옛날 스피커 효과와 함께 1950~60년대 대한뉴스 특유의 높은 톤과 씩씩한 어조를 가장 완벽하게 재현했습니다. B는 필터가 없는 깨끗한 음질이지만 해설 연기 톤을 잘 살렸고, D는 스피커 효과는 훌륭하나 어조가 다소 기계적이며 문장이 누락되었습니다. A는 음색은 자연스러우나 뉴스 해설 배역과 전혀 맞지 않는 낮고 어두운 톤입니다.\"\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

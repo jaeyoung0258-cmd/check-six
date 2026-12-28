@@ -1,0 +1,10 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "s_teach"
+  }
+ },
+ "said": "```json\n{\n  \"lines\": [\n    {\n      \"heard\": \"붙은 쪽으로 꺾어라\",\n      \"whisper\": false,\n      \"same\": true,\n      \"human\": 0\n    },\n    {\n      \"heard\": \"지금\",\n      \"whisper\": false,\n      \"same\": true,\n      \"human\": 0\n    },\n    {\n      \"heard\": \"늦다\",\n      \"whisper\": false,\n      \"same\": true,\n      \"human\": 0\n    },\n    {\n      \"heard\": \"됐다\",\n      \"whisper\": false,\n      \"same\": true,\n      \"human\": 0\n    },\n    {\n      \"heard\": \"속도 버리면 죽는다\",\n      \"whisper\": false,\n      \"same\": true,\n      \"human\": 0\n    },\n    {\n      \"heard\": \"당겨라. 땅이다\",\n      \"whisper\": false,\n      \"same\": true,\n      \"human\": 0\n    },\n    {\n      \"heard\": \"됐다\",\n      \"whisper\": false,\n      \"same\": true,\n      \"human\": 0\n    }\n  ],\n  \"why\": \"모든 마디가 동일한 60대 남성 화자의 음성으로 속삭임 없이 낮고 단호한 보통 목소리로 발화되었습니다.\"\n}\n```",
+ "why": []
+}

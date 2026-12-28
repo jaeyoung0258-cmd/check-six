@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "s_deok_b"
+  },
+  "B": {
+   "src": "s_deok_a"
+  },
+  "C": {
+   "src": "s_deok_br"
+  },
+  "D": {
+   "src": "s_deok_ar"
+  }
+ },
+ "said": "```json\n{\n  \"clips\": {\n    \"A\": {\n      \"human\": 8,\n      \"fit\": 5,\n      \"bad\": \"무전 교신 상황임에도 음성에 무전기 특유의 대역 제한이나 필터 효과가 없어 스튜디오에서 직접 지르는 느낌이 납니다.\"\n    },\n    \"B\": {\n      \"human\": 7,\n      \"fit\": 4,\n      \"bad\": \"무전 효과가 빠져 있을 뿐만 아니라 억양과 호흡이 긴박한 공중전 상황에 비해 다소 정돈되어 있습니다.\"\n    },\n    \"C\": {\n      \"human\": 9,\n      \"fit\": 9,\n      \"bad\": \"두 번째 외침 직후 무전 송신이 끝날 때 들어간 잡음 효과의 끝처리가 조금 부자연스럽게 절단됩니다.\"\n    },\n    \"D\": {\n      \"human\": 8,\n      \"fit\": 8,\n      \"bad\": \"무전기 필터 질감이 다소 일관된 백색 소음 형태여서 실제 1950년대 아날로그 무전기의 울림이나 긴박한 찌그러짐이 살짝 아쉽습니다.\"\n    }\n  },\n  \"rank\": [\n    \"C\",\n    \"D\",\n    \"A\",\n    \"B\"\n  ],\n  \"why\": \"장면 연출 특성상 무전기 노이즈와 송수신 효과음(PTT 버튼 잡음)이 들어간 C와 D가 1952년 전투기 조종사의 긴박한 교신 상황을 훨씬 잘 살렸습니다. 그중 C는 무전 교신 고유의 음역대 감쇄와 호흡 처리가 가장 자연스러웠으며, A와 B는 무전 효과가 누락되어 현장감이 떨어졌습니다.\"\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}
