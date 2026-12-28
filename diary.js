@@ -34,7 +34,7 @@ const M = {
   14: { b: 3, years: 61, pre: ['memo_day1'], date: 'memo_date14', real: 'leaf_real14', page: r => [['memo_14_1'], ['memo_14_2'], ['memo_14_3'], redone(r, 'memo_d4')].filter(Boolean), acts: { close: 'memo_a14' }, idle: () => ['memo_day2', 'memo_day3'], q: ['stood', 'broke', 'close', 'fuel'], num: r => [r.stood, r.broke, [r.close > 9000 ? 0 : r.close, 'm'], [r.fuel, '%']],
     fall: r => r.why === 'fired' ? [['memo_14d'], ['memo_14e'], ['memo_f4']] : r.why === 'push' ? [['memo_14d'], ['memo_14f'], ['memo_14g']] : [['memo_14d'], ['memo_14_1'], ['memo_f3']] },
   /* 孫が、空いていた頁に書き足す */
-  44: { b: 1, hand: 'mine', date: 'pen_date44', real: 'leaf_real44', slips: 0, rub: ['pen_44_1', 'pen_44_2'], dead: 5, page: r => !r.blocked ? [['mine_44_5']] : r.blocked === 4 ? [['mine_44_1'], ['mine_44_2']] : [['mine_44_3', r.blocked], ['mine_44_4', r.blocked]], acts: {}, q: ['blocked', 'grand', 'shots', 'dgrand'], num: r => [r.blocked, r.grand, shots_(r.shots), [r.dgrand, 'm']] },
+  44: { b: 1, hand: 'mine', date: 'pen_date44', real: 'leaf_real44', slips: 0, rub: ['pen_44_1', 'pen_44_2'], dead: 10, page: r => !r.blocked ? [['mine_44_5']] : r.blocked === 4 ? [['mine_44_1'], ['mine_44_2']] : [['mine_44_3', r.blocked], ['mine_44_4', r.blocked]], acts: {}, q: ['blocked', 'grand', 'shots', 'dgrand'], num: r => [r.blocked, r.grand, shots_(r.shots), [r.dgrand, 'm']] },
   17: { b: 3, date: 'memo_date17', real: 'leaf_real17', slips: 0, page: () => [['memo_17_1'], ['memo_17_2']], acts: {}, q: ['dkid', 'button', 'together', 'landed'], num: r => [[r.dkid, 'm'], [r.button, 's'], [r.together, 's'], r.landed] }
 }, ORDER = [1, 2, 3, 4, 5, 6, 7, 14, 44, 17], MADE = 10;      // MADE: ここまでの장を飛べる
 const page = (no, r) => ({ L: M[no].page(r), n: [r.owe, r.owed, r.holes] });
@@ -47,7 +47,8 @@ const JA = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'], 
 const read = n => { const l = typeof LANG === 'string' ? LANG : 'ko'; return typeof n !== 'number' ? n : l === 'ja' ? ja(n) : l !== 'ko' ? EN[n] || String(n) : n === 20 ? '스무' : n > 0 && n < 40 ? TEN[n / 10 | 0] + KO[n % 10] : String(n); };
 /* 単位がすぐ後ろに付く数は、読まずに数字のまま書く(33%、31m、12초) */
 const UNIT = '(?=[\\s\\u00a0\\u2060]?(?:%|％|퍼센트|m(?![a-z])|미터|meters?|초|일째|sec|秒|メートル))';
-const text = ([k, ...v]) => { let s = $t(k, ...v.map(read)); for (const n of v.filter(n => typeof n === 'number' && read(n) !== String(n)).sort((a, b) => b - a)) s = s.replace(new RegExp(read(n) + UNIT, 'gi'), n); return s; };
+/* 韓国語で数字のまま書く数(40から上)は、数える言葉をすぐ後ろに付ける(412발、60번)。読んで書く数は離したまま(세 번) */
+const text = ([k, ...v]) => { let s = $t(k, ...v.map(read)); const N = v.filter(n => typeof n === 'number').sort((a, b) => b - a); for (const n of N) if (read(n) !== String(n)) s = s.replace(new RegExp(read(n) + UNIT, 'gi'), n); else if (typeof LANG !== 'string' || LANG === 'ko') s = s.replace(new RegExp(`(^|[^\\d.-])${n} (?=[발대개번되장칸])`, 'g'), `$1${n}`); return s; };
 return { M, ORDER, MADE, AMMO, page, fallen, read, text };
 })();
 if (typeof module !== 'undefined') module.exports = DIARY;

@@ -12,7 +12,7 @@ const POOL = [1, 2, 3, 5, 6, 7, 14], pad = n => String(n).padStart(2, '0'), key 
 const days = k => Math.round(Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6)) / 864e5), mix = n => { n = Math.imul(n ^ n >>> 16, 0x45d9f3b); n = Math.imul(n ^ n >>> 16, 0x45d9f3b); return (n ^ n >>> 16) >>> 0; };
 /* 7日で7つを1度ずつ。並びは週ごとに替わる */
 function plan(k) { const d = days(k), w = Math.floor(d / 7), L = [...POOL]; let s = mix(w + 11); for (let i = L.length - 1; i > 0; i--) { s = mix(s + i); const j = s % (i + 1); [L[i], L[j]] = [L[j], L[i]]; } return { key: k, no: L[d % 7], n: 1 + mix(d * 7 + 3) % 3 }; }
-const date = k => $t('memo_today', +k.slice(0, 4), +k.slice(4, 6), +k.slice(6)), DEAD = ['0704', '0910', '0416', '0109'], dead = k => DEAD.indexOf(k.slice(4)) + 1;
+const date = k => $t('memo_today', +k.slice(0, 4), +k.slice(4, 6), +k.slice(6)), DEAD = ['0704', '0910', '', '0416', '0421', '0109', '0405', '0306', '0613'], dead = k => DEAD.indexOf(k.slice(4)) + 1;
 /* その장の日付から、天気を除いた所 */
 const base = no => { const s = $t(DIARY.M[no].date); return LANG === 'ko' ? (s.match(/^.*\d(일|월)/) || [s])[0] : LANG === 'ja' ? s.split('　')[0] : s.split('.')[0]; };
 const RESULT = { 1: r => ['memo_tk1', r.kills], 2: r => ['memo_tk2', r.trucks], 3: r => ['memo_tk3', String(Math.round(r.held))], 5: r => ['memo_tk5', r.spans], 6: r => ['memo_tk6', String(Math.round(r.time))], 7: r => ['memo_tk7', r.turned], 14: r => ['memo_tk14', r.stood] };
