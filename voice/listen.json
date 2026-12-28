@@ -9,7 +9,7 @@
  ],
  "asks": [
   {
-   "name": "call_1",
+   "name": "o1_shout",
    "models": [
     "gemini-3.7-flash",
     "gemini-3.6-flash",
@@ -17,10 +17,249 @@
     "gemini-3-flash-preview",
     "gemini-2.5-flash"
    ],
-   "ask": "전화 통화 녹음 하나를 듣는다. 게임 속 짧은 장면이다. 1987년, 아들이 공중전화로 경남 통영에 사는 아버지에게 건 전화다. 아들은 서른일곱, 아버지는 예순하나이고 수화기 너머에서 들린다.\n대본: 아들 \"아버지, 아들입니다.\" / 아버지 \"그래, 말해라.\" / 아들 \"아니요. 아들 낳았다고요.\" / 아버지 \"몇 킬로고.\" / 아들 \"삼 점 일이요.\" / 아버지 \"이름은 덕수로 해라.\" / 아들 \"덕수요? 요새 누가 덕수라고 지어요.\" / 아버지 \"덕수로 해라.\" / 아들 \"누군데요.\" / 아버지 \"옛날에 내 뒤에 있던 사람이다.\"\n좋게 말하지 말고 들리는 대로 적는다.\nheard: 들은 말을 그대로 받아 적는다\nhuman 0~10: 처음 듣는 사람이 기계 목소리라고 알아차리지 못할 정도인가\ntwo 0~10: 두 사람이 서로 다른 사람이고 서로의 말을 듣고 대답하는 것처럼 들리는가\nfather 0~10: 예순 넘은 경상도 아버지로 들리는가. 아니면 몇 살로 들리는가\nson 0~10: 막 아들을 얻은 서른일곱 남자로 들리는가\nworst: 가장 어색한 마디와 이유\nJSON만 답한다: {\"heard\":\"\",\"human\":0,\"two\":0,\"father\":0,\"father_age\":0,\"son\":0,\"son_age\":0,\"worst\":\"\",\"why\":\"\"}",
+   "ask": "비행 교관이 학생에게 하는 말을 여러 개 듣는다. 이름은 가렸다. 이 사람은 1944년 비행학교 교관이고 평안도 사람이다. 프로펠러 소리 너머로 학생에게 소리를 지르는 장면이다.\n좋게 말하지 말고 들리는 대로 적는다. 요즘 젊은 사람이 대본을 읽는 소리로 들리면 그렇게 적는다.\n조각마다\nage: 몇 살로 들리는가\nera 0~10: 1950년대 흑백영화나 옛날 기록에 나올 사람으로 들리는가. 0은 요즘 사람\nread 0~10: 글을 읽는 티가 나는가. 10은 완전히 낭독\nacted 0~10: 그 자리에서 진짜로 그 말을 하고 있는 것처럼 들리는가\nhuman 0~10: 처음 듣는 사람이 기계 목소리라고 알아차리지 못할 정도인가\naccent 0~10: 이북 말씨로 들리는가\nheard: 들은 말을 그대로 받아 적는다\nnote: 가장 어색한 데\nJSON만 답한다: {\"A\":{\"age\":0,\"era\":0,\"read\":0,\"acted\":0,\"human\":0,\"accent\":0,\"heard\":\"\",\"note\":\"\"},...,\"best\":[\"제일 나은 것부터 셋\"]}",
    "clips": {
     "A": {
-     "src": "call_1987"
+     "src": "q_ta_shout_2"
+    },
+    "B": {
+     "src": "old_shout"
+    },
+    "C": {
+     "src": "q_tb_shout_2"
+    },
+    "D": {
+     "src": "q_te_shout_2"
+    },
+    "E": {
+     "src": "q_te_shout_1"
+    },
+    "F": {
+     "src": "q_tc_shout_1"
+    },
+    "G": {
+     "src": "q_td_shout_2"
+    },
+    "H": {
+     "src": "q_ta_shout_1"
+    },
+    "I": {
+     "src": "q_td_shout_1"
+    },
+    "J": {
+     "src": "q_tb_shout_1"
+    },
+    "K": {
+     "src": "q_tc_shout_2"
+    }
+   }
+  },
+  {
+   "name": "o1_ground",
+   "models": [
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-3-flash-preview",
+    "gemini-2.5-flash"
+   ],
+   "ask": "비행 교관이 학생에게 하는 말을 여러 개 듣는다. 이름은 가렸다. 이 사람은 1944년 비행학교 교관이고 평안도 사람이다. 땅에서 학생들을 세워 놓고 혼내는 장면이다.\n좋게 말하지 말고 들리는 대로 적는다. 요즘 젊은 사람이 대본을 읽는 소리로 들리면 그렇게 적는다.\n조각마다\nage: 몇 살로 들리는가\nera 0~10: 1950년대 흑백영화나 옛날 기록에 나올 사람으로 들리는가. 0은 요즘 사람\nread 0~10: 글을 읽는 티가 나는가. 10은 완전히 낭독\nacted 0~10: 그 자리에서 진짜로 그 말을 하고 있는 것처럼 들리는가\nhuman 0~10: 처음 듣는 사람이 기계 목소리라고 알아차리지 못할 정도인가\naccent 0~10: 이북 말씨로 들리는가\nheard: 들은 말을 그대로 받아 적는다\nnote: 가장 어색한 데\nJSON만 답한다: {\"A\":{\"age\":0,\"era\":0,\"read\":0,\"acted\":0,\"human\":0,\"accent\":0,\"heard\":\"\",\"note\":\"\"},...,\"best\":[\"제일 나은 것부터 셋\"]}",
+   "clips": {
+    "A": {
+     "src": "q_tb_ground_1"
+    },
+    "B": {
+     "src": "q_tc_ground_2"
+    },
+    "C": {
+     "src": "q_tc_ground_1"
+    },
+    "D": {
+     "src": "q_td_ground_2"
+    },
+    "E": {
+     "src": "old_ground"
+    },
+    "F": {
+     "src": "q_td_ground_1"
+    },
+    "G": {
+     "src": "q_te_ground_2"
+    },
+    "H": {
+     "src": "q_ta_ground_2"
+    },
+    "I": {
+     "src": "q_ta_ground_1"
+    },
+    "J": {
+     "src": "q_tb_ground_2"
+    },
+    "K": {
+     "src": "q_te_ground_1"
+    }
+   }
+  },
+  {
+   "name": "o1_dead",
+   "models": [
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-3-flash-preview",
+    "gemini-2.5-flash"
+   ],
+   "ask": "비행 교관이 학생에게 하는 말을 여러 개 듣는다. 이름은 가렸다. 이 사람은 1944년 비행학교 교관이고 평안도 사람이다. 학생이 모의 공중전에서 진 직후다.\n좋게 말하지 말고 들리는 대로 적는다. 요즘 젊은 사람이 대본을 읽는 소리로 들리면 그렇게 적는다.\n조각마다\nage: 몇 살로 들리는가\nera 0~10: 1950년대 흑백영화나 옛날 기록에 나올 사람으로 들리는가. 0은 요즘 사람\nread 0~10: 글을 읽는 티가 나는가. 10은 완전히 낭독\nacted 0~10: 그 자리에서 진짜로 그 말을 하고 있는 것처럼 들리는가\nhuman 0~10: 처음 듣는 사람이 기계 목소리라고 알아차리지 못할 정도인가\naccent 0~10: 이북 말씨로 들리는가\nheard: 들은 말을 그대로 받아 적는다\nnote: 가장 어색한 데\nJSON만 답한다: {\"A\":{\"age\":0,\"era\":0,\"read\":0,\"acted\":0,\"human\":0,\"accent\":0,\"heard\":\"\",\"note\":\"\"},...,\"best\":[\"제일 나은 것부터 셋\"]}",
+   "clips": {
+    "A": {
+     "src": "q_td_dead_2"
+    },
+    "B": {
+     "src": "q_te_dead_1"
+    },
+    "C": {
+     "src": "q_tb_dead_1"
+    },
+    "D": {
+     "src": "old_dead"
+    },
+    "E": {
+     "src": "q_tc_dead_1"
+    },
+    "F": {
+     "src": "q_td_dead_1"
+    },
+    "G": {
+     "src": "q_tc_dead_2"
+    },
+    "H": {
+     "src": "q_tb_dead_2"
+    },
+    "I": {
+     "src": "q_ta_dead_2"
+    },
+    "J": {
+     "src": "q_te_dead_2"
+    },
+    "K": {
+     "src": "q_ta_dead_1"
+    }
+   }
+  },
+  {
+   "name": "o1_soft",
+   "models": [
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-3-flash-preview",
+    "gemini-2.5-flash"
+   ],
+   "ask": "비행 교관이 학생에게 하는 말을 여러 개 듣는다. 이름은 가렸다. 이 사람은 1944년 비행학교 교관이고 평안도 사람이다. 학생이 처음으로 잘했을 때다. 칭찬을 못 하는 사람이다.\n좋게 말하지 말고 들리는 대로 적는다. 요즘 젊은 사람이 대본을 읽는 소리로 들리면 그렇게 적는다.\n조각마다\nage: 몇 살로 들리는가\nera 0~10: 1950년대 흑백영화나 옛날 기록에 나올 사람으로 들리는가. 0은 요즘 사람\nread 0~10: 글을 읽는 티가 나는가. 10은 완전히 낭독\nacted 0~10: 그 자리에서 진짜로 그 말을 하고 있는 것처럼 들리는가\nhuman 0~10: 처음 듣는 사람이 기계 목소리라고 알아차리지 못할 정도인가\naccent 0~10: 이북 말씨로 들리는가\nheard: 들은 말을 그대로 받아 적는다\nnote: 가장 어색한 데\nJSON만 답한다: {\"A\":{\"age\":0,\"era\":0,\"read\":0,\"acted\":0,\"human\":0,\"accent\":0,\"heard\":\"\",\"note\":\"\"},...,\"best\":[\"제일 나은 것부터 셋\"]}",
+   "clips": {
+    "A": {
+     "src": "q_tc_soft_2"
+    },
+    "B": {
+     "src": "q_tc_soft_1"
+    },
+    "C": {
+     "src": "q_td_soft_1"
+    },
+    "D": {
+     "src": "q_te_soft_1"
+    },
+    "E": {
+     "src": "q_ta_soft_2"
+    },
+    "F": {
+     "src": "q_te_soft_2"
+    },
+    "G": {
+     "src": "q_td_soft_2"
+    },
+    "H": {
+     "src": "q_tb_soft_1"
+    },
+    "I": {
+     "src": "old_soft"
+    },
+    "J": {
+     "src": "q_tb_soft_2"
+    },
+    "K": {
+     "src": "q_ta_soft_1"
+    }
+   }
+  },
+  {
+   "name": "o1_cast",
+   "models": [
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-3-flash-preview",
+    "gemini-2.5-flash"
+   ],
+   "ask": "공중전 게임의 대사를 여러 개 듣는다. 이름은 가렸다. 순서대로 A~D는 스물일곱 살 여자 전투기 조종사의 무전, E~F는 마흔 살 남자 조종사의 무전, G~J는 1950년 통영 출신 스물세 살 조종사 덕수(경상도 말씨, 밝고 시끄러움), K~L은 같은 나이의 친구 영근(대답 없는 친구를 부름), M~N은 1983년 통영의 쉰여섯 살 아버지 전화다.\n좋게 말하지 말고 들리는 대로 적는다. 요즘 사람이 대본을 읽는 소리면 그렇게 적는다.\n조각마다 age 몇 살로 들리는가, fit 0~10 그 사람으로 들리는가, read 0~10 글을 읽는 티, acted 0~10 진짜로 그 말을 하는 것처럼 들리는가, human 0~10 기계라고 알아차리지 못할 정도, accent 0~10 경상도 말씨로 들리는가(해당되는 것만), heard 받아 적기, note 가장 어색한 데.\nJSON만 답한다: {\"A\":{\"age\":0,\"fit\":0,\"read\":0,\"acted\":0,\"human\":0,\"accent\":0,\"heard\":\"\",\"note\":\"\"},...}",
+   "clips": {
+    "A": {
+     "src": "q_hajin_a_call_1"
+    },
+    "B": {
+     "src": "q_hajin_a_call_2"
+    },
+    "C": {
+     "src": "q_hajin_b_call_1"
+    },
+    "D": {
+     "src": "q_hajin_b_call_2"
+    },
+    "E": {
+     "src": "q_me_a_ans_1"
+    },
+    "F": {
+     "src": "q_me_a_ans_2"
+    },
+    "G": {
+     "src": "q_deoksu_a_here_1"
+    },
+    "H": {
+     "src": "q_deoksu_a_here_2"
+    },
+    "I": {
+     "src": "q_deoksu_a_call_1"
+    },
+    "J": {
+     "src": "q_deoksu_a_call_2"
+    },
+    "K": {
+     "src": "q_younggeun_a_call_1"
+    },
+    "L": {
+     "src": "q_younggeun_a_call_2"
+    },
+    "M": {
+     "src": "q_grandpa_a_call_1"
+    },
+    "N": {
+     "src": "q_grandpa_a_call_2"
+    }
+   }
+  },
+  {
+   "name": "m1_arirang",
+   "models": [
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-3-flash-preview",
+    "gemini-2.5-flash"
+   ],
+   "ask": "게임의 엔딩 크레딧 음악을 듣는다. 71초다. 무전에서 들리는 휘파람으로 시작해서 관현악으로 커지는 아리랑이다. 좋게 말하지 말고 들리는 대로 적는다.\ntune: 무슨 노래로 들리는가\nwrong: 틀린 음이나 부딪치는 화음이 들리는 때(초)와 내용. 없으면 빈칸\nwhistle 0~10: 사람이 부는 휘파람으로 들리는가, 어색한 점\norchestra 0~10: 진짜 관현악으로 들리는가, 어색한 점\nbuild 0~10: 점점 커져서 벅차오르는가. 제일 벅찬 때는 몇 초인가\nbalance: 너무 크거나 안 들리는 악기\nrhythm: 박자가 어색한 데\nfeel: 다 듣고 난 느낌을 한 문장으로\nfix: 고치면 제일 좋아질 것 다섯 가지를 구체적으로(악기, 초, 무엇을)\nJSON만 답한다: {\"tune\":\"\",\"wrong\":\"\",\"whistle\":0,\"whistle_note\":\"\",\"orchestra\":0,\"orchestra_note\":\"\",\"build\":0,\"peak\":0,\"balance\":\"\",\"rhythm\":\"\",\"feel\":\"\",\"fix\":[\"\",\"\",\"\",\"\",\"\"]}",
+   "clips": {
+    "A": {
+     "src": "arirang_1"
     }
    }
   }
