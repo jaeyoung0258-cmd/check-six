@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "mx_men2"
+  },
+  "B": {
+   "src": "mx_c80"
+  },
+  "C": {
+   "src": "mx_a75"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"tune\": \"아리랑\",\n    \"melody\": 10,\n    \"off\": \"없음\",\n    \"whistle\": 9,\n    \"orchestra\": 9,\n    \"midi\": 2,\n    \"clean\": 9,\n    \"build\": 10,\n    \"moved\": 10,\n    \"bad\": [\n      \"14초: 현악기군 합류 시 음량이 과하게 튀어 밸런스 붕괴\",\n      \"26초: 금관악기 고음역대에서 노이즈 섞인 찌그러짐 발생\",\n      \"32초: 감정이 최고조인 상태에서 페이드아웃이 너무 급함\"\n    ],\n    \"use\": \"yes\"\n  },\n  \"B\": {\n    \"tune\": \"아리랑\",\n    \"melody\": 8,\n    \"off\": \"07초: 장식음 처리가 불안해 가락이 뭉개짐\",\n    \"whistle\": 4,\n    \"orchestra\": 3,\n    \"midi\": 9,\n    \"clean\": 6,\n    \"build\": 5,\n    \"moved\": 3,\n    \"bad\": [\n      \"00초: 사람 숨소리가 없는 기계적인 휘파람 소리\",\n      \"18초: 현악기 샘플이 너무 가볍고 건조해 웅장함이 전무\",\n      \"25초: 타악기 타격감이 부족해 비행 장면의 속도감을 못 살림\"\n    ],\n    \"use\": \"no\"\n  },\n  \"C\": {\n    \"tune\": \"아리랑\",\n    \"melody\": 10,\n    \"off\": \"없음\",\n    \"whistle\": 7,\n    \"orchestra\": 7,\n    \"midi\": 5,\n    \"clean\": 8,\n    \"build\": 8,\n    \"moved\": 7,\n    \"bad\": [\n      \"11초: 독주에서 합주로 넘어가는 전환부의 공간감이 따로 놂\",\n      \"22초: 중저음역대 악기들이 묻혀서 소리가 전체적으로 답답함\",\n      \"19초: 리버브가 과도하게 걸려 멜로디 라인이 흐릿함\"\n    ],\n    \"use\": \"no\"\n  },\n  \"best\": [\n    \"A\",\n    \"C\",\n    \"B\"\n  ]\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 15h35m17s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.5-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 15h35m15s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

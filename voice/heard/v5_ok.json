@@ -1,0 +1,43 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "R": {
+   "src": "dt_ref"
+  },
+  "A": {
+   "src": "dt_qb"
+  },
+  "B": {
+   "src": "dt_ok1_3"
+  },
+  "C": {
+   "src": "dt_ok1_1"
+  },
+  "D": {
+   "src": "dt_done"
+  },
+  "E": {
+   "src": "dt_ok3_1"
+  },
+  "F": {
+   "src": "dt_es"
+  },
+  "G": {
+   "src": "dt_ok2_3"
+  },
+  "H": {
+   "src": "dt_ok1_2"
+  },
+  "I": {
+   "src": "dt_ok2_2"
+  },
+  "J": {
+   "src": "dt_ok2_1"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"heard\": \"됐다!\",\n    \"same\": 8,\n    \"age\": 38,\n    \"era\": 7,\n    \"feel\": 4,\n    \"funny\": 1,\n    \"note\": \"R의 훈련장 호통 톤이 그대로 남아 있어 마지막 순간의 절제된 인정보다는 호통으로 들림.\"\n  },\n  \"B\": {\n    \"heard\": \"됐다!\",\n    \"same\": 8,\n    \"age\": 40,\n    \"era\": 7,\n    \"feel\": 5,\n    \"funny\": 1,\n    \"note\": \"목소리는 동일인이나 질책조가 강해 감정선이 살짝 튐.\"\n  },\n  \"C\": {\n    \"heard\": \"됐다!\",\n    \"same\": 8,\n    \"age\": 40,\n    \"era\": 7,\n    \"feel\": 6,\n    \"funny\": 0,\n    \"note\": \"질책조 속에 약간의 묵직함이 섞여 있음.\"\n  },\n  \"D\": {\n    \"heard\": \"읏, 됐다!\",\n    \"same\": 8,\n    \"age\": 42,\n    \"era\": 8,\n    \"feel\": 7,\n    \"funny\": 0,\n    \"note\": \"앞에 억눌린 호흡이 들어가 피격 상황과 어우러짐.\"\n  },\n  \"E\": {\n    \"heard\": \"됐다!\",\n    \"same\": 7,\n    \"age\": 38,\n    \"era\": 7,\n    \"feel\": 4,\n    \"funny\": 2,\n    \"note\": \"톤이 약간 날카롭고 높아 칭찬이나 인정이라기보다 신경질처럼 들릴 수 있음.\"\n  },\n  \"F\": {\n    \"heard\": \"됐다.\",\n    \"same\": 9,\n    \"age\": 42,\n    \"era\": 9,\n    \"feel\": 10,\n    \"funny\": 0,\n    \"note\": \"소리를 지르지 않고 고무 마스크 안에서 나직하고 묵직하게 뱉어, 무뚝뚝한 스승의 처음이자 마지막 칭찬 느낌과 여운이 가장 완벽하게 살아남.\"\n  },\n  \"G\": {\n    \"heard\": \"읏, 됐다...\",\n    \"same\": 8,\n    \"age\": 40,\n    \"era\": 8,\n    \"feel\": 8,\n    \"funny\": 0,\n    \"note\": \"마지막 호흡과 피격의 충격이 섞여 있어 비장하고 현장감이 뛰어남.\"\n  },\n  \"H\": {\n    \"heard\": \"됐다!\",\n    \"same\": 8,\n    \"age\": 40,\n    \"era\": 7,\n    \"feel\": 5,\n    \"funny\": 0,\n    \"note\": \"단호하나 길이나 표현이 다소 무난함.\"\n  },\n  \"I\": {\n    \"heard\": \"억, 됐다!\",\n    \"same\": 8,\n    \"age\": 40,\n    \"era\": 8,\n    \"feel\": 7,\n    \"funny\": 0,\n    \"note\": \"목이 막히는 짧은 음성이 포함되어 추락 순간의 느낌을 줌.\"\n  },\n  \"J\": {\n    \"heard\": \"됐다아...\",\n    \"same\": 7,\n    \"age\": 45,\n    \"era\": 8,\n    \"feel\": 6,\n    \"funny\": 2,\n    \"note\": \"끝음이 길게 끌리며 처져 다소 신음 소리나 연극조처럼 들림.\"\n  },\n  \"best\": [\n    \"F\",\n    \"G\",\n    \"D\"\n  ]\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

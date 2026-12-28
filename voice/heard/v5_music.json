@@ -1,0 +1,19 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "mx_b90"
+  },
+  "B": {
+   "src": "mx_men2"
+  },
+  "C": {
+   "src": "mx_a90"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"tune\": \"아리랑\",\n    \"melody\": 9,\n    \"off\": \"없음\",\n    \"whistle\": 4,\n    \"orchestra\": 5,\n    \"midi\": 6,\n    \"clean\": 9,\n    \"build\": 4,\n    \"moved\": 3,\n    \"bad\": [\n      \"00:00 휘파람이라기보다 리코더나 목관 악기 가상 음원에 가까움\",\n      \"00:26 풀 오케스트라가 아니라 소규모 현악 실내악 수준에 머무름\",\n      \"00:50 클라이맥스 폭발 없이 밋밋하게 마무리되어 감정을 끌어올리지 못함\"\n    ],\n    \"use\": \"no\"\n  },\n  \"B\": {\n    \"tune\": \"아리랑\",\n    \"melody\": 10,\n    \"off\": \"없음\",\n    \"whistle\": 9,\n    \"orchestra\": 8,\n    \"midi\": 3,\n    \"clean\": 9,\n    \"build\": 9,\n    \"moved\": 9,\n    \"bad\": [\n      \"00:34 금관악기 세션 진입 시 약간의 샘플 악기 질감이 묻어남\",\n      \"01:05 여운을 길게 남기지 않고 다소 급하게 페이드아웃됨\"\n    ],\n    \"use\": \"yes\"\n  },\n  \"C\": {\n    \"tune\": \"아리랑\",\n    \"melody\": 7,\n    \"off\": \"00:27-00:45\",\n    \"whistle\": 3,\n    \"orchestra\": 4,\n    \"midi\": 7,\n    \"clean\": 8,\n    \"build\": 3,\n    \"moved\": 2,\n    \"bad\": [\n      \"00:00 사람 휘파람이 아닌 가성 소프라노나 전자 음색처럼 들림\",\n      \"00:27 아코디언풍 왈츠 리듬이 추가되며 감동을 주어야 할 장면에 어울리지 않게 경쾌해짐\",\n      \"00:52 웅장한 관현악 대신 삼류 민속 무용곡 느낌으로 탈선함\"\n    ],\n    \"use\": \"no\"\n  },\n  \"best\": [\n    \"B\",\n    \"A\",\n    \"C\"\n  ]\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 15h35m28s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}
