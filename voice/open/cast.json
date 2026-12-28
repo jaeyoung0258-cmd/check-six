@@ -1,0 +1,178 @@
+[
+ {
+  "id": "t1",
+  "how": "clone",
+  "ref": "out/qwen/teacher_b_shout_1.opus",
+  "text": "늦었어! 또 늦었어! 붙은 쪽으로 꺾으라우, 붙은 쪽! 기렇디! 기렇디!",
+  "say": {
+   "turn": "붙은 쪽으로 꺾으라우! 붙은 쪽!",
+   "late": "늦었어! 죽었어, 너!",
+   "good": "기렇디! 기렇디!",
+   "speed": "속도 버리문 죽는다!",
+   "done": "됐다.",
+   "again": "다시! 다시 올라가라우!",
+   "pull": "땅이다! 당기라우!"
+  },
+  "times": 2
+ },
+ {
+  "id": "t2",
+  "how": "clone",
+  "ref": "out/qwen/teacher_d_ground_1.opus",
+  "text": "속도 버리문 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리문, 그 자리서 죽어.",
+  "say": {
+   "turn": "붙은 쪽으로 꺾으라우! 붙은 쪽!",
+   "late": "늦었어! 죽었어, 너!",
+   "good": "기렇디! 기렇디!",
+   "speed": "속도 버리문 죽는다!",
+   "done": "됐다.",
+   "again": "다시! 다시 올라가라우!",
+   "pull": "땅이다! 당기라우!"
+  },
+  "times": 2
+ },
+ {
+  "id": "t3",
+  "how": "clone",
+  "ref": "out/qwen/teacher_e_ground_2.opus",
+  "text": "속도 버리문 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리문, 그 자리서 죽어.",
+  "say": {
+   "turn": "붙은 쪽으로 꺾으라우! 붙은 쪽!",
+   "late": "늦었어! 죽었어, 너!",
+   "good": "기렇디! 기렇디!",
+   "speed": "속도 버리문 죽는다!",
+   "done": "됐다.",
+   "again": "다시! 다시 올라가라우!",
+   "pull": "땅이다! 당기라우!"
+  },
+  "times": 2
+ },
+ {
+  "id": "t4",
+  "how": "clone",
+  "ref": "out/qwen/teacher_a_dead_1.opus",
+  "text": "죽었어. 너 지금 죽었어. 다시 올라가라우.",
+  "say": {
+   "turn": "붙은 쪽으로 꺾으라우! 붙은 쪽!",
+   "late": "늦었어! 죽었어, 너!",
+   "good": "기렇디! 기렇디!",
+   "speed": "속도 버리문 죽는다!",
+   "done": "됐다.",
+   "again": "다시! 다시 올라가라우!",
+   "pull": "땅이다! 당기라우!"
+  },
+  "times": 2
+ },
+ {
+  "id": "t5",
+  "how": "clone",
+  "ref": "out/qwen/teacher_b_soft_2.opus",
+  "text": "됐다. 됐어. 내려가라우.",
+  "say": {
+   "turn": "붙은 쪽으로 꺾으라우! 붙은 쪽!",
+   "late": "늦었어! 죽었어, 너!",
+   "good": "기렇디! 기렇디!",
+   "speed": "속도 버리문 죽는다!",
+   "done": "됐다.",
+   "again": "다시! 다시 올라가라우!",
+   "pull": "땅이다! 당기라우!"
+  },
+  "times": 2
+ },
+ {
+  "id": "deok",
+  "how": "clone",
+  "ref": "out/qwen/deoksu_a_here_1.opus",
+  "text": "있다. 니는 앞에 봐라. 뒤는 내가 본다.",
+  "times": 2,
+  "say": {
+   "here": "있다. 니는 앞만 봐라.",
+   "tail": "영근아, 꼬리! 그대로 끌고 온나!",
+   "one": "한 되다.",
+   "send": "이놈 니 앞으로 보낸다!",
+   "shoot": "쏴라!",
+   "back": "영근아, 뒤!",
+   "done": "봤다. 됐다.",
+   "cant": "못 쏘겠네.",
+   "guard": "가라. 뒤는 내가 본다."
+  }
+ },
+ {
+  "id": "young",
+  "how": "clone",
+  "ref": "out/qwen/younggeun_a_call_1.opus",
+  "text": "덕수야, 뒤에 있나. 덕수야. 덕수야, 뒤에 있나.",
+  "times": 2,
+  "say": {
+   "call": "덕수야, 뒤에 있나.",
+   "name": "덕수야.",
+   "hit": "맞았다! 덕수야, 봤나!",
+   "teacher": "선생님.",
+   "done": "됐다."
+  }
+ },
+ {
+  "id": "grand",
+  "how": "clone",
+  "ref": "out/qwen/grandpa_a_call_2.opus",
+  "text": "잘했다. 다시는 그라지 마라.",
+  "times": 2,
+  "say": {
+   "well": "잘했다. 다시는 그라지 마라.",
+   "bye": "됐다. 끊는다.",
+   "rice": "밥은 묵었나."
+  }
+ },
+ {
+  "id": "me",
+  "how": "clone",
+  "ref": "out/qwen/me_a_ans_2.opus",
+  "text": "투. 봤어. 내가 간다. 너는 왼쪽 봐. 나도 총알 없어. 괜찮아, 할아버지 일지에 있어.",
+  "times": 2,
+  "say": {
+   "two": "투.",
+   "saw": "봤어.",
+   "none": "나도 없어.",
+   "book": "할아버지 일지에 있어.",
+   "eyes": "네가 봤잖아.",
+   "go": "보내. 시간 없어.",
+   "yes": "있습니다."
+  }
+ },
+ {
+  "id": "ha",
+  "how": "custom",
+  "speaker": "Sohee",
+  "as": "전투기 조종사가 산소마스크를 쓰고 무전으로 다급하게 소리친다. 숨이 차고 빠르다. 짧게 끊어 말한다. 낭독이 아니다.",
+  "say": {
+   "check": "편대, 체크!",
+   "call": "덕수 선배!",
+   "ammo": "총알 없습니다!",
+   "how": "그럼 어떻게 합니까!",
+   "count": "하나! 둘! 셋!",
+   "nine": "아홉 시!",
+   "six": "뒤, 여섯 시!",
+   "saw": "봤습니다!",
+   "over": "끝났습니까?"
+  },
+  "times": 2
+ },
+ {
+  "id": "hb",
+  "how": "custom",
+  "speaker": "Sohee",
+  "as": "Air force fighter pilot in combat, shouting into the radio through an oxygen mask. Urgent, breathless, clipped, low chest voice. Not reading, not cute.",
+  "say": {
+   "check": "편대, 체크!",
+   "call": "덕수 선배!",
+   "ammo": "총알 없습니다!",
+   "how": "그럼 어떻게 합니까!",
+   "count": "하나! 둘! 셋!",
+   "nine": "아홉 시!",
+   "six": "뒤, 여섯 시!",
+   "saw": "봤습니다!",
+   "over": "끝났습니까?"
+  },
+  "times": 2
+ }
+]

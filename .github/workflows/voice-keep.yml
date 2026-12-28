@@ -1,0 +1,44 @@
+# 정한 목소리로 여러 대사를 만든다. 이 가지(voice-lab)에서만 돈다
+name: voice-keep
+on:
+  push:
+    branches: [voice-lab]
+    paths: ['voice/open/cast.json']
+permissions:
+  contents: write
+concurrency: voice-keep
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg sox libsndfile1
+      - run: pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -q qwen-tts
+      - run: python voice/open/keep.py ${{ matrix.part }} 10 2>&1 | grep -v pad_token | tee voice/open/log_cast_${{ matrix.part }}.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cast_${{ matrix.part }}
+          path: |
+            voice/open/out/cast
+            voice/open/log_cast_*.txt
+  keep:
+    needs: say
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: voice/open, merge-multiple: true }
+      - run: |
+          git config user.name voice-lab
+          git config user.email voice-lab@users.noreply.github.com
+          git add -A voice/open && git commit -q -m "정한 목소리로 대사 받아 옴" || exit 0
+          for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase; done
