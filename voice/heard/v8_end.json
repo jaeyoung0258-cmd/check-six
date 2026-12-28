@@ -1,0 +1,13 @@
+{
+ "model": "gemini-3.5-flash",
+ "clips": {
+  "A": {
+   "src": "zz_f"
+  }
+ },
+ "said": "```json\n{\n  \"lines\": [\n    {\n      \"heard\": \"덕수야. 뒤에 있나. 덕수야.\",\n      \"clear\": 9,\n      \"real\": 9,\n      \"sec\": \"00:17-00:20\"\n    },\n    {\n      \"heard\": \"있다!\",\n      \"clear\": 9,\n      \"real\": 9,\n      \"sec\": \"00:20-00:21\"\n    },\n    {\n      \"heard\": \"있습니다.\",\n      \"clear\": 9,\n      \"real\": 9,\n      \"sec\": \"00:21-00:23\"\n    },\n    {\n      \"heard\": \"됐다.\",\n      \"clear\": 9,\n      \"real\": 9,\n      \"sec\": \"00:23-00:24\"\n    }\n  ],\n  \"music\": 9,\n  \"tail\": \"아리랑의 오케스트라 클라이맥스 후 잔향이 자연스럽게 페이드아웃되며 정적과 무전 소음으로 깔끔하게 연결됨.\",\n  \"voices_over_music\": \"음악이 완전히 잦아든 후 무전이 시작되어 음성이 묻히지 않고 무전 특유의 노이즈와 호흡이 명확하게 전달됨.\",\n  \"moved\": 9,\n  \"fix\": [],\n  \"use\": \"yes\"\n}\n```",
+ "why": [
+  "gemini-3.7-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 15h5m53s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 15h5m53s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

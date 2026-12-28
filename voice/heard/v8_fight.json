@@ -1,0 +1,18 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "fi_b"
+  },
+  "B": {
+   "src": "fi_f"
+  }
+ },
+ "said": "{\n  \"A\": {\n    \"lines\": [\n      {\"heard\": \"총알 없습니다.\", \"clear\": 9, \"real\": 4, \"sec\": 1.5},\n      {\"heard\": \"나도 없어.\", \"clear\": 8, \"real\": 5, \"sec\": 3.2},\n      {\"heard\": \"그럼 어떻게 합니까?\", \"clear\": 9, \"real\": 4, \"sec\": 4.8},\n      {\"heard\": \"할아버지 일지 있어.\", \"clear\": 7, \"real\": 5, \"sec\": 6.5},\n      {\"heard\": \"하나, 둘, 셋!\", \"clear\": 9, \"real\": 3, \"sec\": 9.2},\n      {\"heard\": \"편대, 체크.\", \"clear\": 9, \"real\": 6, \"sec\": 22.1},\n      {\"heard\": \"투.\", \"clear\": 10, \"real\": 7, \"sec\": 24.0}\n    ],\n    \"mix\": [\n      \"00:01-00:10 엔진 소리가 대사에 비해 너무 작음\",\n      \"00:12 입수 소리에 저음역대가 부족하여 무게감이 없음\",\n      \"00:15-00:21 도시 알람 소리가 너무 인위적이고 큼\"\n    ],\n    \"tension\": 5,\n    \"release\": 7,\n    \"splash\": 3,\n    \"fake\": [\n      \"00:09 하진의 비명이 산소마스크 안이 아니라 스튜디오 부스에서 지르는 소리임\",\n      \"00:12 미사일 입수음이 물 풍선 터지는 수준임\"\n    ],\n    \"use\": \"no\"\n  },\n  \"B\": {\n    \"lines\": [\n      {\"heard\": \"총알 없습니다.\", \"clear\": 7, \"real\": 7, \"sec\": 1.5},\n      {\"heard\": \"나도 없어.\", \"clear\": 7, \"real\": 8, \"sec\": 3.2},\n      {\"heard\": \"그럼 어떻게 합니까?\", \"clear\": 7, \"real\": 7, \"sec\": 4.8},\n      {\"heard\": \"할아버지 일지 있어.\", \"clear\": 6, \"real\": 7, \"sec\": 6.5},\n      {\"heard\": \"하나, 둘, 셋!\", \"clear\": 8, \"real\": 6, \"sec\": 9.2},\n      {\"heard\": \"편대, 체크.\", \"clear\": 8, \"real\": 8, \"sec\": 22.1},\n      {\"heard\": \"투.\", \"clear\": 9, \"real\": 9, \"sec\": 24.0}\n    ],\n    \"mix\": [\n      \"00:01 무전 노이즈와 엔진 간섭은 좋으나 대사 전달력이 약간 떨어짐\",\n      \"00:12 물 튀기는 소리(Splash)의 잔향을 더 키워야 함\",\n      \"00:22 마지막 무전은 마스크를 벗은 상태인지 쓴 상태인지 명확히 할 것\"\n    ],\n    \"tension\": 8,\n    \"release\": 9,\n    \"splash\": 5,\n    \"fake\": [\n      \"00:08 중력(G-force)을 견디는 호흡이나 눌림이 목소리에 전혀 없음\",\n      \"00:13 금속이 휘어지거나 부딪히는 고음역대 소리가 가짜 티 남\"\n    ],\n    \"use\": \"no\"\n  },\n  \"best\": [\"B\", \"A\"]\n}",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 15h5m19s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 15h5m19s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.5-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 15h5m18s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}
