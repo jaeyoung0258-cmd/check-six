@@ -343,6 +343,92 @@
      "src": "o_lead_r"
     }
    }
+  },
+  {
+   "name": "s1_news",
+   "ask": "이름표를 가린 녹음 4개를 듣는다. 1950~60년대 한국 극장에서 영화 앞에 틀던 뉴스의 해설을 흉내 낸 것이다. 그 시절 해설자는 또렷하고 높은 목소리로 씩씩하게, 문장 끝을 힘 있게 읽었다. 대본: 맹훈련을 마친 우리 공군 조종사들이 진해 기지에서 출격합니다. / 밤 열 시, 모든 전선에서 총성이 멎었습니다. / 세계에서 제일 빠른 전투기 팬텀이 우리 공군에 들어왔습니다. 두 개는 옛날 극장 스피커 소리로 바꾼 것이다.\n녹음마다 다음을 매긴다.\nhuman 0~10: 처음 듣는 사람이 \"기계 목소리네\" 하고 알아차리지 못할 정도인가\nfit 0~10: 배역과 장면에 맞는가\nbad: 가장 어색한 데를 한 문장으로\nJSON만 답한다: {\"clips\":{\"A\":{\"human\":0,\"fit\":0,\"bad\":\"\"}},\"rank\":[\"A\"],\"why\":\"\"}",
+   "clips": {
+    "A": {
+     "src": "s_news_a"
+    },
+    "B": {
+     "src": "s_news_b"
+    },
+    "C": {
+     "src": "s_news_at"
+    },
+    "D": {
+     "src": "s_news_bt"
+    }
+   },
+   "models": [
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-3-flash-preview",
+    "gemini-2.5-flash",
+    "gemini-3.1-flash-lite"
+   ]
+  },
+  {
+   "name": "s1_deok",
+   "ask": "이름표를 가린 녹음 4개를 듣는다. 1952년, 경남 통영 출신 스물다섯 살 전투기 조종사가 친구 영근이 뒤에 적기가 붙은 것을 보고 무전으로 외친다. 두 번째는 못 들은 것 같아서 더 크게 외친다. 대본: 영근아, 뒤! / 영근아! 뒤에! 두 개는 무전기 소리로 바꾼 것이다.\n녹음마다 다음을 매긴다.\nhuman 0~10: 처음 듣는 사람이 \"기계 목소리네\" 하고 알아차리지 못할 정도인가\nfit 0~10: 배역과 장면에 맞는가\nbad: 가장 어색한 데를 한 문장으로\nJSON만 답한다: {\"clips\":{\"A\":{\"human\":0,\"fit\":0,\"bad\":\"\"}},\"rank\":[\"A\"],\"why\":\"\"}",
+   "clips": {
+    "A": {
+     "src": "s_deok_b"
+    },
+    "B": {
+     "src": "s_deok_a"
+    },
+    "C": {
+     "src": "s_deok_br"
+    },
+    "D": {
+     "src": "s_deok_ar"
+    }
+   },
+   "models": [
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-3-flash-preview",
+    "gemini-2.5-flash",
+    "gemini-3.1-flash-lite"
+   ]
+  },
+  {
+   "name": "s1_teach",
+   "ask": "녹음 하나에 짧은 말 일곱 마디가 1초 간격으로 들어 있다. 예순쯤 된 무뚝뚝한 비행 교관이다. 들리는 대로 한 마디씩 한글로 받아 적고, 마디마다 속삭이는 소리인지 보통 목소리인지, 앞뒤 마디와 같은 사람으로 들리는지 적는다. 짐작하지 말고 들리는 대로 적는다.\nJSON만 답한다: {\"lines\":[{\"heard\":\"\",\"whisper\":false,\"same\":true,\"human\":0}],\"why\":\"\"}",
+   "clips": {
+    "A": {
+     "src": "s_teach"
+    }
+   },
+   "models": [
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-3-flash-preview",
+    "gemini-2.5-flash",
+    "gemini-3.1-flash-lite"
+   ]
+  },
+  {
+   "name": "s1_me",
+   "ask": "녹음 하나에 같은 말이 두 번 들어 있다. 마흔 살 전투기 조종사가 막내 조종사에게 무전으로 외치는 말이다. 대본: 막내야, 뒤! 두 번째는 무전기 소리로 바꾼 것이다.\n녹음마다 다음을 매긴다.\nhuman 0~10: 처음 듣는 사람이 \"기계 목소리네\" 하고 알아차리지 못할 정도인가\nfit 0~10: 배역과 장면에 맞는가\nbad: 가장 어색한 데를 한 문장으로\nJSON만 답한다: {\"clips\":{\"A\":{\"human\":0,\"fit\":0,\"bad\":\"\"}},\"rank\":[\"A\"],\"why\":\"\"}",
+   "clips": {
+    "A": {
+     "src": "s_me"
+    }
+   },
+   "models": [
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-3-flash-preview",
+    "gemini-2.5-flash",
+    "gemini-3.1-flash-lite"
+   ]
   }
  ]
 }
