@@ -26,6 +26,8 @@ const SRCS = {
   flame: ['Flame thrower', USC_, 'cc0', IA_ + 'SSE_Library_FIRE'], fire: ['Fire burning with rumble; without crackle', USC_, 'cc0', IA_ + 'SSE_Library_FIRE'], dive: ['G02-23 Prop Plane Sustained Dive', USC_, 'cc0', IA_ + 'GOLD_TAPE_01_02_Aircraft-Biplanes'],
   dokdo: ['East Sea Dokdo', 'YoonDesign', 'ofl', 'https://fonts.google.com/specimen/East+Sea+Dokdo'], myung: ['Song Myung', 'The Song Myung Project Authors', 'ofl', 'https://fonts.google.com/specimen/Song+Myung'], gowun: ['Gowun Batang', 'The Gowun Batang Project Authors', 'ofl', 'https://github.com/yangheeryu/Gowun-Batang'],
   klee: ['Klee One', 'The Klee Project Authors', 'ofl', 'https://github.com/fontworks-fonts/Klee'], shippori: ['Shippori Mincho', 'The Shippori Mincho Project Authors', 'ofl', 'https://github.com/fontdasu/ShipporiMincho'], zenkaku: ['Zen Kaku Gothic New', 'The Zen Project Authors', 'ofl', 'https://github.com/googlefonts/zen-kakugothic'],
+  gaegu: ['Gaegu', 'The Gaegu Project Authors', 'ofl', 'https://fonts.google.com/specimen/Gaegu'], nanum: ['Nanum Pen Script, Nanum Brush Script', 'NHN Corporation, Sandoll Communications', 'ofl', 'https://fonts.google.com/specimen/Nanum+Pen+Script'], gamja: ['Gamja Flower', 'YoonDesign', 'ofl', 'https://fonts.google.com/specimen/Gamja+Flower'],
+  kure: ['Zen Kurenaido', 'The Zen Kurenaido Project Authors', 'ofl', 'https://github.com/googlefonts/zen-kurenaido'], yomogi: ['Yomogi', 'The Yomogi Project Authors', 'ofl', 'https://github.com/satsuyako/YomogiFont'],
   vsco: ['VSCO 2 Community Edition', 'Versilian Studios, Sam Gossner, Simon Dalzell', 'cc0', 'https://github.com/sgossner/VSCO-2-CE'],
   s3: ['Supertonic 3', 'Supertone', 'rail', 'https://huggingface.co/Supertone/supertonic-3'], kok: ['Kokoro 82M', 'hexgrad', 'apache', 'https://huggingface.co/hexgrad/Kokoro-82M'],
   splash: ['Big Water Splash', 'qubodup', 'cc0', FS_ + 'qubodup/sounds/442773/'], fall: ['Solo Skydive Interior Plane and Freefall', 'DangerLaef', 'cc0', FS_ + 'DangerLaef/sounds/811077/']
@@ -71,7 +73,7 @@ const CREDIT = [
     ...(TALE ? [] : [[$t('credits_73'), ['saira'], $t('credits_74'), 2, '']]),
     [$t('credits_75'), ['b612'], $t('credits_76'), 2, ''],
     [$t('credits_77'), [LANG === 'ja' ? 'zenkaku' : 'wanted'], $t('credits_78'), 2, ''],
-    [$t('credits_85a'), [LANG === 'ja' ? 'klee' : 'dokdo'], '', 2, ''], [$t('credits_86a'), [LANG === 'ja' ? 'shippori' : 'myung'], '', 2, ''], [$t('credits_87a'), [LANG === 'ja' ? 'zenkaku' : 'gowun'], '', 2, '']]]
+    [$t('credits_85a'), [LANG === 'ja' ? 'klee' : 'dokdo'], '', 2, ''], [$t('credits_88a'), LANG === 'ja' ? ['kure', 'yomogi'] : ['gaegu', 'nanum', 'gamja'], '', 2, ''], [$t('credits_86a'), [LANG === 'ja' ? 'shippori' : 'myung'], '', 2, ''], [$t('credits_87a'), [LANG === 'ja' ? 'zenkaku' : 'gowun'], '', 2, '']]]
 ];
 
 /* ---------- 一覧 ---------- */

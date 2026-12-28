@@ -14,8 +14,5 @@
 - `python3 walk2.py en phone duty,free,meet`: 임무, 자유 대전과 리뷰, 둘이서, 훈련(`drill`, `try`), 지상 공격(`ground`), 임무 실전(`dutyrun`)을 같은 눈으로 봅니다.
 - `python3 crawl.py en phone aim 120 0 8130 11`: 자동 조종으로 놀면서 화면에 뜨는 글을 모두 살핍니다. `look.py`는 셋이 함께 쓰는 도구입니다.
 - `python3 two_win.py duo 0 5`: 창 두 개로 함께 출격을 실제로 돌립니다. `versus`는 맞대결. 교전마다 겉모습과 속의 기종이 같은지, 다시 출격하면 첫 기체로 시작하는지 봅니다. 끝에 `p51=2`를 붙이면 그 기체의 파일을 두 번 끊어 봅니다.
-- 환경 변수 `Q='?portal'`을 주면 위의 도구가 모두 포털판을 엽니다.
-- `python3 portal_names.py en`: 포털판의 모든 화면을 열어 실제 기체명이나 나라 이름이 남았는지 봅니다.
-- `python3 portal_run.py poki phone 20`: `tools/portal.py`로 묶은 판을 실제로 열어 오류, 바깥으로 나가는 요청, 첫 화면까지 받는 크기를 봅니다. `plain`, `crazygames`, `offline`(file://로 열고 통신은 모두 막음)도 있습니다.
-- `PEEK=1 python3 ../portal.py plain` 다음에 `python3 portal_same.py`: 묶은 판이 원래 코드와 한 프레임도 다르지 않게 움직이는지 봅니다.
+- `python3 portal_run.py poki phone ko-KR`: `tools/portal.py`로 묶은 판을 실제로 열어 하늘이 보일 때까지와 날기 시작할 때까지 받는 크기, 포털에 보내는 신호, 바깥으로 나가는 요청, 오류를 봅니다. `plain`, `crazygames`, `offline`(file://로 열고 통신은 모두 막음)도 있습니다.
 - `python3 count.py`: 방문 세기가 언제 무엇을 보내는지 봅니다. 실제로 보내지는 않습니다.

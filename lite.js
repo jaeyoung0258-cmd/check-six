@@ -8,7 +8,7 @@
 const NO = () => false, NOOP = () => {};
 /* 数え上げ stat.js */
 const STAT = NOOP;
-/* 尾行と隊列 station.js, shadow.js。地上の標的の分は flat.js */
+/* 尾行と隊列 station.js, shadow.js */
 const shadowOn = NO, glanceSide = NO, BESIDE = { k: 0 };
 /* 任務 missions.js, sortie.js, briefs.js, duty.js */
 const SORTIES = {}, BRIEF = {}, OPS = { id: '', log: {} }, OPS_LIST = [], doneOps = () => 0;

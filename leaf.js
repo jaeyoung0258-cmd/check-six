@@ -114,7 +114,7 @@ let typed = null;
 const faces = L => Promise.all(L.map(async ([name, file, how]) => { const r = await pull(`fonts/${file}.woff2`); if (!r.ok) throw new Error(file); document.fonts.add(await new FontFace(name, await r.arrayBuffer(), how).load()); }));
 /* 鉛筆の字がいちばん先。ほかの書体は、届いた時に替わる */
 const BODY = LANG === 'ja' ? [['Six Text', 'text-ja', { weight: '400 500' }], ['Six Text', 'textb-ja', { weight: '600 900' }]] : [['Six Text', `text-${LANG}`]], TONGUE = LANGS.filter(l => l !== LANG && l !== 'en').map(l => ['Tongue', 'tongue-' + l, { unicodeRange: l === 'ko' ? 'U+AC00-D7A3' : 'U+4E00-9FFF' }]);      // Tongue: 言語を選ぶ所の「한국어」「日本語」だけの書体
-const type = () => typed || (typed = faces([['Pencil', `hand-${LANG}`]]).catch(e => console.warn('書体', e)).then(() => { faces([['Voice', `say-${LANG}`], ['Form', `form-${LANG}`]]).then(() => faces([...BODY, ['Six Hud', 'hud'], ...TONGUE])).then(() => faces([['Pencil2', `hand2-${LANG}`], ['Crew', `crew-${LANG}`], ['Pen', `pen-${LANG}`], ['Mine', `mine-${LANG}`], ['Note', `note-${LANG}`]])).catch(e => console.warn('書体', e)); }));
+const type = () => typed || (typed = faces([['Pencil', `hand-${LANG}`]]).catch(e => console.warn('書体', e)).then(() => { faces([['Voice', `say-${LANG}`], ['Form', `form-${LANG}`]]).then(() => faces([...BODY, ['Six Hud', 'hud'], ...TONGUE])).then(() => faces([['Pencil2', `hand2-${LANG}`], ['Crew', `crew-${LANG}`], ['Note', `note-${LANG}`], ...(LITE ? [] : [['Pen', `pen-${LANG}`], ['Mine', `mine-${LANG}`]])])).catch(e => console.warn('書体', e)); }));
 
 /* ---------- 音。鉛筆と消しゴムが紙をこする ---------- */
 let hiss = null;

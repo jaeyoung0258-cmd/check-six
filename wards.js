@@ -17,7 +17,6 @@ const WARD_TYPES = {
     engines: [[4.6, -.3, 5.2], [4.0, 0, 10.8]],
     hull: { body: [-17.4, 12.6, 0, 1.50, 1.45], wing: [2.9, -.13, -2.7, .06, 21.5, .2], fin: [-17.2, -11.4, 1.1, 7.1, 0], stab: [-17.0, -13.6, 6.55, .5], eng: [-2.6, 2.8], pit: [9.8, 12.4] }
   },
-  /* @end */
   tu2: {
     name: NAMES.tu2, full: NAMES.tu2_full, side: 'red', year: 1951, engine: 'prop', m: 10400, S: 48.8, b: 18.9, len: 13.8, cruise: 400, hard: .42,
     engines: [[2.6, -.15, 2.9]],
@@ -28,7 +27,6 @@ const WARD_TYPES = {
     engines: [[2.0, -.05, .25]],
     hull: { body: [-9.0, 2.6, .05, 1.10, .85], wing: [1.05, 0, -1.40, 0, 9.1, 1.4], fin: [-9.4, -6.6, .6, 2.8, 0], stab: [-9.0, -7.0, 3.6, .35], eng: [1.2, 2.6], pit: [-.4, 1.2] }
   },
-  /* @full */
   rb47: {
     name: NAMES.rb47, full: NAMES.rb47_full, side: 'rok', year: 1965, engine: 'jet', m: 70000, S: 132.7, b: 35.4, len: 33.5, cruise: 780, hard: .19,
     engines: [[.6, -.2, 6.55], [-5.5, .7, 14.25]],
@@ -39,13 +37,11 @@ const WARD_TYPES = {
     engines: [[-6.4, -.05, 1.95]],
     hull: { body: [-19.0, 14.8, 0, 1.40, 2.0], wing: [5.6, -.79, -3.8, -.37, 16.5, -.5], fin: [-19.6, -11.0, 1.2, 7.3, 0], stab: [-19.7, -13.8, 5.9, 1.1], eng: [-6.4, 6.6], pit: [10.4, 13.0] }
   },
-  /* @end */
   il28: {
     name: NAMES.il28, full: NAMES.il28_full, side: 'red', year: 2022, engine: 'jet', m: 18400, S: 60.8, b: 21.45, len: 17.65, cruise: 700, hard: .34,
     engines: [[-4.0, -.24, 3.25]],
     hull: { body: [-9.4, 7.8, 0, 1.0, .92], wing: [1.95, -.085, -2.0, .121, 10.7, .5], fin: [-9.9, -5.6, .8, 4.1, 0], stab: [-9.7, -6.6, 3.55, 1.0], eng: [-4.2, 4.0], pit: [2.2, 5.0] }
   },
-  /* @full */
   b52: {
     name: NAMES.b52, full: NAMES.b52_full, side: 'rok', year: 1976, engine: 'jet', m: 150000, S: 371.6, b: 56.4, len: 47.7, cruise: 760, hard: .15,
     engines: [[7.0, -1.6, 10.3], [2.2, -1.9, 18.1]],

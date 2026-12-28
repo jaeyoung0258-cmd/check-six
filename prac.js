@@ -1,11 +1,11 @@
 'use strict';
 /* ==================================================================
-   연습。ある10の状況(drill.js)を、20秒ずつ飛ぶ。일지 の頁の1つ
+   연습。ある10の状況(drill.js)を、20秒ずつ飛ぶ。일지 の頁の1つ。ポータル版(LITE)には、1권に無いミサイルの1つを除いた9つ
      PRAC.pick(長, r)   落とされた時の様子から、合う1つを選ぶ      PRAC.open(どこから)  頁を開く      PRAC.fly(id)  飛ぶ(맨몸판 の枠を借りる)
    세 번 지운 자리(B.hw)があれば、合う1つに赤い印が付く。終わればこの頁へ戻り、앞면 を押せば、消していた所へ
    ================================================================== */
 const PRAC = (() => {
-const { esc, later } = LEAF, T = 20, IDS = DRILLS.slice(0, 10).map(d => d.id), GOAL = { escape: 'prac_g1', shoot: 'prac_g2', lead: 'prac_g3', speed: 'prac_g4', dodge: 'prac_g5' }, TICK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.500 11.200c1.700 1.300 3 2.900 4 5C9.300 11 12.300 7 17.200 3.600"/></svg>', S = { from: '', id: '' };
+const { esc, later } = LEAF, T = 20, IDS = DRILLS.slice(0, LITE ? 9 : 10).map(d => d.id), GOAL = { escape: 'prac_g1', shoot: 'prac_g2', lead: 'prac_g3', speed: 'prac_g4', dodge: 'prac_g5' }, TICK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.500 11.200c1.700 1.300 3 2.900 4 5C9.300 11 12.300 7 17.200 3.600"/></svg>', S = { from: '', id: '' };
 /* 撃たれた時の速さと、相手の近づき方で決める。山や海に落ちたなら、速度か、行き過ぎ */
 function pick(no, r) {
   if (no === 6) return 'over'; if (no === 7) return 'lag'; if (no === 14) return 'pass'; if (r.why === 'mate' || r.why === 'yak') return 'hot'; const w = fight, me = w?.me, by = me?.hitBy?.by, slow = me && me.V < me.p.vne / 3.6 * .33; if (r.why === 'shot' || r.why === 'lost') return slow ? 'slow' : by && by.V > me.V + 25 ? 'rush' : 'guns'; return slow ? 'tired' : 'hot';

@@ -78,9 +78,10 @@ function start(no, hold) {
     PAST.begin(); begin(w); takeOff(w); star(w); if (typeof STORE === 'object') STORE.begin(w, no, n); if (typeof KNEE === 'object') KNEE.start(w); REC.load(...VOX[no] || []); REC.whistle(); if (hold) { paused = true; document.body.classList.remove('inair'); }
   }; if (craft.me?.id === 'p51' && craft.foe?.id === 'yak9p') go(); else return ready_('p51', 'yak9p').then(go);
 }
-/* 편대장 の機体。形は同じ F-51D で、標識だけを米空軍の星に描き替える */
+/* 편대장 の機体。形は同じ F-51D で、標識だけを米空軍の星に描き替える。ポータル版では、実物の標識を出さない */
 let us = null;
 function star(w) {
+  if (LITE) return;
   const L = w.chap?.lead, c = L && craft[L.slot]; if (!c?.kit?.skin.map?.image) return; if (!us || us.kit !== c.kit) {
     const k = c.kit.skin, n = few ? 512 : 1024, cv_ = document.createElement('canvas'), x = cv_.getContext('2d'), q = n / 1400; cv_.width = cv_.height = n; x.drawImage(k.map.image, 0, 0, n, n); x.scale(q, q);
     for (const [X, Y, rx, ry, a] of [[982, 176, 62, 62, PI / 2], [982, 370, 62, 62, -PI / 2], [151, 914, 80, 43, 0], [897, 914, 80, 43, PI]]) { x.save(); x.translate(X, Y); x.scale(rx / 62, ry / 62); x.rotate(a); x.fillStyle = '#14285f'; x.beginPath(); x.arc(0, 0, 63, 0, 7); x.fill(); x.fillStyle = '#eceae2'; x.beginPath(); for (let i = 0; i < 10; i++) { const e = i * PI / 5, R = i % 2 ? 21.7 : 57; x.lineTo(Math.cos(e) * R, Math.sin(e) * R); } x.closePath(); x.fill(); x.restore(); }

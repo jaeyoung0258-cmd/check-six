@@ -4,7 +4,7 @@
    DIARY.M[長]          その長の決まり: b 何冊目(1 鉛筆、2 ボールペン、3 打った字)  date 日付  real 장 아래의 기록  acts 頼まれずにした事の文
                         page(記録) 書く行  fall(記録) 落とされた時の行(無ければ、いつもの物)  idle(日誌) 次の장との間に入る、出撃の無い日の行  pre その장の前に、その本の紙で入る行  years 前に入る年月の場面
                         q 뒷면 の数の名前4つ  num(記録, 帯の値) その値。{ v, u } の u は 's' 秒 'm' メートル
-   DIARY.ORDER          めくる順。44 は다시 4장
+   DIARY.ORDER          めくる順。44 は다시 4장。ポータル版(LITE)は1권の6つだけ
    DIARY.page(長, 記録) → { L: [[鍵, 値…], …], n: [낼 술, 받을 술, 구멍] }
      記録  owe 덕수が自分を助けた数  owed 自分が덕수を助けた数  kills 落とした数  holes 開いた穴  erase 消した数。ほかは長ごと
    文は鍵のまま残す。言葉(lang/)を替えて開いても、同じ日の同じ文が、その言葉で出る
@@ -19,16 +19,19 @@ function trucks(r) { const n = r.trucks; return [['pen_2_1'], !n ? ['pen_2_4'] :
 function bridge(r) { return [r.spans === 2 ? ['pen_5_1'] : r.spans ? ['pen_5_4', r.spans] : ['pen_5_5'], ...(r.mig ? [['pen_5_10']] : []), ['pen_5_2'], ['pen_5_3'], redone(r)].filter(Boolean); }
 /* 当たった数、弾の残り、聞かずに撃たれた穴 */
 function voice(r) { return [['pen_3_1'], ['pen_3_2'], r.hits ? ['pen_3_4', r.hits] : !r.shots ? ['pen_3_6'] : r.left > 0 ? ['pen_3_5', r.shots] : ['pen_3_3'], redone(r) || (r.doubt > 2 && r.holes ? ['pen_3_7', r.holes] : null)].filter(Boolean); }
+/* ポータル版。花札で物を賭ける行は、向こうの決まり(賭け事)に触れるので出さない */
+const LITE_ = typeof LITE !== 'undefined' && LITE;
 /* F-51D が積む弾。1장 と6장 は、減ると黙って足しているので、数はここで止める */
 const AMMO = 1880, shots_ = n => Math.min(n, AMMO);
 const M = {
   1: { b: 1, date: 'pen_date1', real: 'leaf_real1', page: first, acts: { tip: 'pen_a1', rain: 'pen_a2' }, idle: () => ['pen_day1'], q: ['shots', 'hits', 'first', 'six'], num: (r, t) => [shots_(t.shots), t.hits, [t.first, 'm'], [t.six, 's']] },
-  2: { b: 1, date: 'pen_date2', real: 'leaf_real2', page: trucks, acts: { roof: 'pen_a3' }, idle: () => ['pen_day2'], q: ['trucks', 'chain', 'rockets', 'time'], num: r => [r.trucks, r.chain, r.rockets, [Math.round(r.time), 's']], fall: r => [['pen_2_1'], [r.why === 'shot' ? 'pen_2_7' : 'pen_f7']] },
+  2: { b: 1, date: 'pen_date2', real: 'leaf_real2', page: trucks, acts: { roof: 'pen_a3' }, idle: () => LITE_ ? [] : ['pen_day2'], q: ['trucks', 'chain', 'rockets', 'time'], num: r => [r.trucks, r.chain, r.rockets, [Math.round(r.time), 's']], fall: r => [['pen_2_1'], [r.why === 'shot' ? 'pen_2_7' : 'pen_f7']] },
   3: { b: 1, date: 'pen_date3', real: 'leaf_real3', page: voice, acts: {}, idle: B => ['pen_day3', ...(B?.seen?.a2?.includes?.('roof') ? ['pen_day4'] : []), 'pen_day5'], q: ['trust', 'doubt', 'shots', 'held'], num: (r, t) => [r.trust, r.doubt, t.shots, [Math.round(r.held), 's']], fall: r => [['pen_3_1'], ['pen_3_7', Math.max(1, r.holes || 1)]] },
   /* 日付だけの頁 */
   4: { b: 1, date: 'pen_date4', void: 1, slips: 0 },
   5: { b: 1, date: 'pen_date5', real: 'leaf_real5', page: bridge, acts: {}, q: ['high', 'taken', 'spans', 'looks'], num: r => [[r.high, 'm'], r.holes, r.spans, r.looks], fall: r => [['pen_5_6'], [r.why === 'shot' ? r.beat === 'sea' ? 'pen_5_8' : 'pen_5_7' : r.why === 'bridge' ? 'pen_5_9' : 'pen_f7']], cold: 1 },
   6: { b: 1, date: 'pen_date6', real: 'leaf_real6', page: r => [['pen_6_1'], ['pen_6_2'], redone(r)].filter(Boolean), acts: {}, q: ['shots', 'hits', 'six', 'time'], num: (r, t) => [shots_(t.shots), t.hits, [t.six, 's'], [Math.round(r.time), 's']], fall: r => [['pen_6_1'], [r.why === 'hill' ? 'pen_6_4' : r.why === 'shot' ? 'pen_6_3' : r.why === 'yak' ? 'pen_f1' : 'pen_f7']] },
+  /* @full */
   7: { b: 2, years: 60, date: 'ink_date7', real: 'leaf_real7', page: r => [['ink_7_1'], ['ink_7_2'], ['ink_7_3'], ['ink_7_4'], redone(r, 'ink_d4')].filter(Boolean), acts: { tree: 'ink_a7' }, idle: () => ['ink_day1', 'ink_day2', 'ink_day3'], q: ['turned', 'past', 'near', 'lost'], num: r => [r.turned, r.past, [r.near > 9000 ? 0 : r.near, 'm'], r.lost],
     fall: r => r.why === 'fired' ? [['ink_7_1'], ['ink_7g'], ['ink_f4']] : r.why === 'close' ? [['ink_7_1'], ['ink_7h'], ['ink_7f']] : [['ink_7_1'], ['ink_7i'], [r.why === 'sea' || r.wet ? 'ink_f2' : 'ink_f1']] },
   14: { b: 3, years: 61, pre: ['memo_day1'], date: 'memo_date14', real: 'leaf_real14', page: r => [['memo_14_1'], ['memo_14_2'], ['memo_14_3'], redone(r, 'memo_d4')].filter(Boolean), acts: { close: 'memo_a14' }, idle: () => ['memo_day2', 'memo_day3'], q: ['stood', 'broke', 'close', 'fuel'], num: r => [r.stood, r.broke, [r.close > 9000 ? 0 : r.close, 'm'], [r.fuel, '%']],
@@ -36,7 +39,8 @@ const M = {
   /* 孫が、空いていた頁に書き足す */
   44: { b: 1, hand: 'mine', date: 'pen_date44', real: 'leaf_real44', slips: 0, rub: ['pen_44_1', 'pen_44_2'], dead: 10, page: r => !r.blocked ? [['mine_44_5']] : r.blocked === 4 ? [['mine_44_1'], ['mine_44_2']] : [['mine_44_3', r.blocked], ['mine_44_4', r.blocked]], acts: {}, q: ['blocked', 'grand', 'shots', 'dgrand'], num: r => [r.blocked, r.grand, shots_(r.shots), [r.dgrand, 'm']] },
   17: { b: 3, date: 'memo_date17', real: 'leaf_real17', slips: 0, page: () => [['memo_17_1'], ['memo_17_2']], acts: {}, q: ['dkid', 'button', 'together', 'landed'], num: r => [[r.dkid, 'm'], [r.button, 's'], [r.together, 's'], r.landed] }
-}, ORDER = [1, 2, 3, 4, 5, 6, 7, 14, 44, 17], MADE = 10;      // MADE: ここまでの장を飛べる
+  /* @end */
+}, ORDER = LITE_ ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 7, 14, 44, 17], MADE = ORDER.length;      // MADE: ここまでの장を飛べる
 const page = (no, r) => ({ L: M[no].page(r), n: [r.owe, r.owed, r.holes] });
 /* 落とされた時の頁。最後の行が、消しゴムで消す行。海の上で撃たれたら、降りる所も海 */
 const fallen = r => { const F = M[r.no]?.fall?.(r); return F?.length > 2 ? F : fallen_(r); };

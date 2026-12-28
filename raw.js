@@ -28,6 +28,7 @@ const dot_ = (x, y, r, c) => { g.fillStyle = SHADE_; g.beginPath(); g.arc(x, y, 
 /* 機体の外にある物の向き */
 const point_ = (P, c, pad = 0) => { const e = edgeOf(spot(P), 34 + pad, 44, H - 36); SCENE.chevron(e, 0, c); return e; };
 
+/* @full  ここから5つの遊びは、ポータル版の束から外す(tools/portal.mjs) */
 /* ==================================================================
    7  뒤에 붙기。B-52 へ寄ってくる미그の後ろに付いていれば、翼を振って帰っていく。미그は急に減速して、こちらを前へ押し出す。撃てば終わり
    ================================================================== */
@@ -81,11 +82,14 @@ const TAG = {
     if (R.six) closeOn(w.me, R.six); { const x = W / 2 - 90; bar_(x, 16, 180, 3, 'rgba(255,255,255,.35)'); bar_(x, 16, 180 * clamp(R.t / K.go, 0, 1), 3, '#fff'); }
   }
 };
+/* @end */
 /* 自分へ閉じてくる輪。横へ振っていれば白くなる */
 function closeOn(me, S) { const p = spot(vis(me).pos); if (!p.on) return; const k = clamp(1 - S.t / S.T, 0, 1), R0 = clamp(me.p.b * .5 * focal() / p.z, 40, 90), ok = JUKE.sway(me) > .42 || Math.abs(me.sx) > .8, c = ok ? '#fff' : RED_; ring_(p, R0, 0, TAU, 1.4, c); if (!S.done) ring_(p, R0 + clamp(H * .34, 90, 190) * k, 0, TAU, k < .4 ? 4 : 2.8, c); }
 /* 翼から、白い筋をひと吹き。急に減速した合図 */
 function fx_puffs(o, n) { const v = vis(o); if (!v?.pos) return; for (let i = 0; i < n; i++) for (const s of [-1, 1]) bit({ p: local(v, [-1.5 - i * .5, .3, s * 2.4]), v: mul(o.f, o.V * .75), r: .6, grow: 6, life: .55, col: [.92, .94, .98], a: .5 }); }
 
+let boat = null;
+/* @full */
 /* ==================================================================
    9  낮게 숨기。レーダーの帯が10拍で一回りし、帯が来た時に線より上にいれば見つかる。島の陰(暗い海)なら見つからない。低い所は遅く、後ろから追い付かれる。終わりでは、逆に高く上がって翼を振る
    ================================================================== */
@@ -317,12 +321,13 @@ const LAMP = {
 /* 画面の点が指す海面 */
 function seaAt(x, y) { const F = focal(), d = norm(add(view.fwd, add(mul(view.r, (x - CX) / F), mul(view.up, (CY - y) / F)))); return d[1] > -.03 ? null : mad(view.pos, d, -view.pos[1] / d[1]); }
 /* 船。明かりの中でだけ見える、ただの箱 */
-let boat = null; function hull_(R, K) { if (!boat) { boat = new THREE.Group(); const m = new THREE.MeshBasicMaterial({ color: 0 }), a = new THREE.Mesh(new THREE.BoxGeometry(17, 1.7, 3.6), m), b = new THREE.Mesh(new THREE.BoxGeometry(5, 1.8, 2.4), m); b.position.set(-2, 1.5, 0); boat.add(a, b); boat.m = m; scene.add(boat); } const b = R.boat, l = b.lit; boat.visible = !b.sunk; boat.position.set(R.C[0] + b.x, .6, R.C[2] + b.z); boat.rotation.y = -b.h; boat.m.color.setRGB(.004 + .95 * l, .005 + .88 * l, .007 + .74 * l); }
+function hull_(R, K) { if (!boat) { boat = new THREE.Group(); const m = new THREE.MeshBasicMaterial({ color: 0 }), a = new THREE.Mesh(new THREE.BoxGeometry(17, 1.7, 3.6), m), b = new THREE.Mesh(new THREE.BoxGeometry(5, 1.8, 2.4), m); b.position.set(-2, 1.5, 0); boat.add(a, b); boat.m = m; scene.add(boat); } const b = R.boat, l = b.lit; boat.visible = !b.sunk; boat.position.set(R.C[0] + b.x, .6, R.C[2] + b.z); boat.rotation.y = -b.h; boat.m.color.setRGB(.004 + .95 * l, .005 + .88 * l, .007 + .74 * l); }
 /* 水柱 */
 function splash_(P, big) { for (let i = 0; i < 26; i++) bit({ p: add(P, [rnd(-4, 4), 0, rnd(-4, 4)]), v: [rnd(-7, 7), rnd(24, 52) * (big ? 1.2 : 1), rnd(-7, 7)], r: 2, grow: 14, life: rnd(1, 1.9), col: [.55, .55, .52], a: .55 }); GLIM.flash(add(P, [0, 5, 0]), [0, 0, 0], big ? 1.4 : .5); if (typeof snd === 'function') snd(big ? 'boom1' : 'boom3', { at: P, v: big ? 1.3 : .8 }); }
+/* @end */
 
 /* ---------- 始める、終わる ---------- */
-const GAMES = { 7: TAG, 9: HUSH, 10: PHOTO, 12: LAMP, 14: CHICK }, S = { no: 0, run: 0, wins: 0, tries: 0 };
+const GAMES = { /* @full */ 7: TAG, 9: HUSH, 10: PHOTO, 12: LAMP, 14: CHICK /* @end */ }, S = { no: 0, run: 0, wins: 0, tries: 0 };
 const STILL_ = () => ({ x: 0, y: 0, quick: 10, help: 0, fire: false, brake: false, look: false, easy: false, msl: false, flare: false });
 function api(D, no) {
   const busy = w => { const me = w.me, R = w.raw; return !!R.over || !!D.busy?.(w, R) || me.firing || w.them.some(o => o.alive && !off(o) && (far(o, me) < 1200 || far(o, me) < 1800 && aimAt(me, o, 0).off < .9)) || w.wards.some(o => far(o, me) < 1200 && aimAt(me, o, 0).off < .9); };

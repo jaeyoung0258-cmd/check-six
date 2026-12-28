@@ -97,7 +97,7 @@ function propDisc([x, y, r, n], root) {       // 回っているプロペラ
   })); m.position.set(x, y, 0); m.rotation.y = Math.PI / 2; m.renderOrder = 3; m.castShadow = false; root.add(m); (root.userData.discs ||= []).push(m); root.traverse(o => { if (o.isMesh && o.userData.node === 'blades') o.visible = false; }); return u;
 }
 async function boot() {
-  const green = LITE && !RUNLOG.runs && !readSpot(), first = green ? [ERAS[0].me, ERAS[0].mix[0][0]] : TALE ? SCENE.first() : [prefs.me, prefs.foe];      // ポータル版に初めて来た人には、表紙を出さず、そのまま最初の戦いへ入る
+  const first = TALE ? SCENE.first() : [prefs.me, prefs.foe];
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, alpha: false, stencil: false, depth: false, powerPreference: 'high-performance' });
   if (!renderer.capabilities.isWebGL2 || !(renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'))) throw new Error('WebGL2'); renderer.shadowMap.enabled = !few; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
   $('gl').addEventListener('webglcontextlost', () => { if (mode === 'fight' && fight && !fight.over) pause(true); }); $('gl').addEventListener('webglcontextrestored', () => setTimeout(() => setHour(prefs.hour), 60));      // 携帯で別のアプリへ移ると、3D の描画の場が失われることがある。その間は止め、戻ったら機体に映り込む空を作り直す
@@ -110,7 +110,7 @@ async function boot() {
   world = makeWorld({ far, near, relief }, few, clouds); scene.add(world.group); puff.flipY = false; puff.colorSpace = THREE.NoColorSpace;
   fx = makeFx(puff, { uSun: airU.uSun }, boomA, boomB, world.noise, LEVEL0 > 0); fxScene.add(fx.puffs, fx.streaks); burn = makeBurn(world.noise); { const a = fx.begin, b = fx.end; fx.begin = () => { a(); GLIM.frame(); burn.begin(); for (const k in heatU) heatU[k].uHeat.value = 0; }; fx.end = () => { b(); burn.end(); }; } post = makePost(renderer); post.bind(clouds); setGfx(); loading(.97); await new Promise(r => setTimeout(r, 30));
   mode = 'menu'; clock = COVER_T; fleet([1, 1]); stageScene(0); post.warm(scene, fxScene, burn.warp, camera); await POWER.tryOut(); stageScene(0); paint();
-  loading(1); if (TALE) { document.body.classList.add('ready'); return LOGBOOK.ready(); } if (green) startRun(); document.body.classList.add('ready'); ready(); STAT('ready'); PORT.loaded();
+  loading(1); if (TALE) { document.body.classList.add('ready'); PORT.loaded(); return LOGBOOK.ready(); } document.body.classList.add('ready'); ready(); STAT('ready'); PORT.loaded();
 }
 
 /* 時刻に合わせて空・日差し・映り込みを作り直す */

@@ -4,7 +4,7 @@
    PORT.ready      SDK の用意。言語と記録の置き場所が要るポータルだけ待つ。広告よけなどで SDK が届かない時も、そのまま遊べる
    PORT.loaded()   読み込みが終わった(game.js の boot)
    PORT.tick()     毎フレーム。遊んでいるか止まっているかの変わり目だけを、始まりと止まりの合図として送る。同じ合図は続けて送らない
-   PORT.rest()     出撃と出撃の間。広告の場所だけを用意してあり、ADS が false の間は何もしない(runui.js の startRun)
+   PORT.rest()     出撃と出撃の間。広告の場所だけを用意してあり、ADS が false の間は何もしない(logbook.js の dawn)
    PORT.quiet      音を消す時(広告の間、CrazyGames の設定)。sound.js が見る
    ほかのポータルを足す時は、KINDS に同じ形で書く。src SDK の番地  wait 用意を待つ秒  init  loaded  play  stop  rest(消す)  cheer
    ================================================================== */
@@ -32,9 +32,9 @@ const ready = K && K.wait ? Promise.race([S.up, new Promise(r => setTimeout(r, K
 /* 用意ができてから、頼まれた順に送る */
 let line = S.up || Promise.resolve(false); const say_ = what => { if (K?.[what]) line = line.then(ok => { if (ok) try { K[what](); } catch (e) { console.warn(what, e?.message || e); } return ok; }); };
 const quiet = () => S.ad || S.mute, hush = () => { if (typeof tuneOut === 'function') tuneOut(); };
-/* 遊んでいる間: 戦いの画面で、止まっておらず、札も選んでいない時。はじめの1回は、触るか鍵を押すまで待つ */
+/* 遊んでいる間: 空を飛んでいて、止まっておらず、短い場面も流れていない時。紙の上にいる間は数えない。はじめの1回は、触るか鍵を押すまで待つ */
 function tick() {
-  if (!K) return; const on = S.touched && !S.ad && mode === 'fight' && !!fight && !fight.over && !paused && !RU.pick; if (on === S.on) return;
+  if (!K) return; const on = S.touched && !S.ad && mode === 'fight' && !!fight && !paused && LOGBOOK.S.state === 'fly' && !SCENE.S.film; if (on === S.on) return;
   if (!on && paused && (document.hidden || !document.hasFocus())) return;      // よそを見ている間は、ポータルの側が数える
   S.on = on; say_(on ? 'play' : 'stop');
 }

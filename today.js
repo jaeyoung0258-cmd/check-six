@@ -8,19 +8,20 @@
      TODAY.link(鍵)     開くと同じ空から始まる住所(?today=20261227)
    ================================================================== */
 const TODAY = (() => {
-const POOL = [1, 2, 3, 5, 6, 7, 14], pad = n => String(n).padStart(2, '0'), key = (d = new Date()) => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()), ok = k => /^20\d\d(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$/.test(k);
+const LITE_ = typeof LITE !== 'undefined' && LITE, POOL = LITE_ ? [1, 2, 3, 5, 6] : [1, 2, 3, 5, 6, 7, 14], pad = n => String(n).padStart(2, '0'), key = (d = new Date()) => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()), ok = k => /^20\d\d(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$/.test(k);
 const days = k => Math.round(Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6)) / 864e5), mix = n => { n = Math.imul(n ^ n >>> 16, 0x45d9f3b); n = Math.imul(n ^ n >>> 16, 0x45d9f3b); return (n ^ n >>> 16) >>> 0; };
-/* 7日で7つを1度ずつ。並びは週ごとに替わる */
-function plan(k) { const d = days(k), w = Math.floor(d / 7), L = [...POOL]; let s = mix(w + 11); for (let i = L.length - 1; i > 0; i--) { s = mix(s + i); const j = s % (i + 1); [L[i], L[j]] = [L[j], L[i]]; } return { key: k, no: L[d % 7], n: 1 + mix(d * 7 + 3) % 3 }; }
-const date = k => $t('memo_today', +k.slice(0, 4), +k.slice(4, 6), +k.slice(6)), DEAD = ['0704', '0910', '', '0416', '0421', '0109', '0405', '0306', '0613'], dead = k => DEAD.indexOf(k.slice(4)) + 1;
+/* 7日で7つを1度ずつ(ポータル版は5日で5つ)。並びは、ひと回りごとに替わる */
+function plan(k) { const N = POOL.length, d = days(k), w = Math.floor(d / N), L = [...POOL]; let s = mix(w + 11); for (let i = L.length - 1; i > 0; i--) { s = mix(s + i); const j = s % (i + 1); [L[i], L[j]] = [L[j], L[i]]; } return { key: k, no: L[d % N], n: 1 + mix(d * 7 + 3) % 3 }; }
+const date = k => $t('memo_today', +k.slice(0, 4), +k.slice(4, 6), +k.slice(6)), dead = k => LITE_ ? 0 : ['0704', '0910', '', '0416', '0421', '0109', '0405', '0306', '0613'].indexOf(k.slice(4)) + 1;
 /* その장の日付から、天気を除いた所 */
 const base = no => { const s = $t(DIARY.M[no].date); return LANG === 'ko' ? (s.match(/^.*\d(일|월)/) || [s])[0] : LANG === 'ja' ? s.split('　')[0] : s.split('.')[0]; };
-const RESULT = { 1: r => ['memo_tk1', r.kills], 2: r => ['memo_tk2', r.trucks], 3: r => ['memo_tk3', String(Math.round(r.held))], 5: r => ['memo_tk5', r.spans], 6: r => ['memo_tk6', String(Math.round(r.time))], 7: r => ['memo_tk7', r.turned], 14: r => ['memo_tk14', r.stood] };
+const RESULT = { 1: r => ['memo_tk1', r.kills], 2: r => ['memo_tk2', r.trucks], 3: r => ['memo_tk3', String(Math.round(r.held))], 5: r => ['memo_tk5', r.spans], 6: r => ['memo_tk6', String(Math.round(r.time))], /* @full */ 7: r => ['memo_tk7', r.turned], 14: r => ['memo_tk14', r.stood] /* @end */ };
 const lines = (no, r, run) => { const q = RESULT[no](r); return [['memo_td1', no], q[1] === 0 ? ['memo_tk0'] : q, no === 7 || no === 14 ? null : r.holes ? ['memo_tdh', r.holes] : ['memo_td0'], r.erase ? ['memo_d4', r.erase] : null, run > 1 ? ['memo_run', String(run)] : null].filter(Boolean); };
 const text = L => L[0] === 'memo_td1' ? $t('memo_td1', base(L[1])) : DIARY.text(L);
 const link = k => `${location.origin}${location.pathname}?today=${k}`;
 
-/* ---------- 送る絵 ---------- */
+/* ---------- 送る絵。ポータル版には無い ---------- */
+/* @full */
 const round = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
 async function card(P) {
   const c = document.createElement('canvas'), g = c.getContext('2d'), F = (px, w = 500) => `${w} ${px}px "Six Text",sans-serif`; c.width = 1200; c.height = 675; g.fillStyle = '#23271f'; g.fillRect(0, 0, 1200, 675); g.fillStyle = '#15181c'; round(g, 34, 26, 1132, 623, 40); g.fill(); g.fillStyle = '#f4f5f6'; round(g, 50, 42, 1100, 591, 28); g.fill(); g.textBaseline = 'alphabetic';
@@ -35,6 +36,7 @@ async function send(blob, k) {
   const f = new File([blob], `check-six-${k}.png`, { type: 'image/png' }), url = link(k); try { if (!inside && navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], text: url }); return 1; } } catch (e) { if (e.name === 'AbortError') return 0; }
   try { await navigator.clipboard?.writeText(url); } catch {} if (dl) { try { await dl.save({ filename: f.name, data: f }); return 2; } catch (e) { return e.code === 'declined' ? 0 : 3; } } const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000); return 2;
 }
-return { key, ok, plan, date, dead, base, lines, text, link, card, send, days, POOL };
+/* @end */
+return { key, ok, plan, date, dead, base, lines, text, days, POOL, /* @full */ link, card, send /* @end */ };
 })();
 if (typeof module !== 'undefined') module.exports = TODAY;

@@ -3,7 +3,6 @@
 
   python3 tools/test/serve.py 8130 . &
   python3 tools/pics.py poster          poster.webp、poster_tall.webp(公開版)
-  python3 tools/pics.py plain           plain/ の poster、poster_tall、thumbs(ポータル版。先に tools/plain_marks.py と tools/stamp.py)
 表紙は、ゲームが始まる瞬間(cover.js の COVER_T)と同じ絵。小さな絵は HANGAR(bay.js)の順に 4×6、1つ 260×116
 """
 import base64, os, sys, cv2, numpy as np
