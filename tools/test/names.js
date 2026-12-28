@@ -25,4 +25,4 @@ console.log(`${name}: files ${files.length}  names ${Object.keys(at).length}  ${
 const TALE_ONLY = listOf('TALE_ONLY');
 check(read(CODE), '全部入り', new Set(['readPack', 'LEAF', 'LOGBOOK', 'SCENE', 'CHAP', 'CUTS', 'REC', 'PAST', 'DIARY', 'RAW', 'LEAVES', 'LATE', 'SLIP', 'REPLAY', 'STORE', 'KNEE']));      // readPack は、まとめた版(tools/portal.py)だけで呼ぶ
  const TALE_ALL = ['lite', ...TALE_ONLY, ...listOf('TALE_LATE'), ...CODE.filter(f => !FULL_ONLY.has(f) || listOf('TALE_TOO').includes(f))], NOT = listOf('LITE_NOT');
- check(read(TALE_ALL), '비행 일지', ASLEEP); check(read([...TALE_ALL.filter(f => !NOT.includes(f)), 'thanks']), '포털판', new Set([...ASLEEP, 'POCKET', 'QR'])); process.exit(bad ? 1 : 0);
+ check(read([...TALE_ALL, ...listOf('TALE_SITE')]), '비행 일지', ASLEEP); check(read([...TALE_ALL.filter(f => !NOT.includes(f)), 'thanks']), '포털판', new Set([...ASLEEP, 'POCKET', 'QR'])); process.exit(bad ? 1 : 0);
