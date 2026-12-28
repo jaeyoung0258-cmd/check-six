@@ -1,5 +1,5 @@
 {
- "parts": 6,
+ "parts": 12,
  "model": "acestep-v15-turbo",
  "jobs": [
   {
@@ -90,36 +90,30 @@
    "key": "F major"
   },
   {
-   "name": "whi_55_4",
+   "name": "full_c80",
+   "caption": "Traditional Korean folk song Arirang arranged for symphony orchestra, slow waltz-like 3/4, tender beginning with solo flute and harp, then full string section playing the melody with wide vibrato, horns answering, a huge emotional climax with brass, timpani roll and crash cymbals, live orchestra recording, warm analog hall sound, no drum kit, no synthesizer",
+   "hold": 0.8,
+   "seed": 41,
    "src": "arirang.flac",
-   "a": 0,
-   "b": 17.8,
-   "caption": "A man whistling a slow Korean folk song Arirang alone, close microphone, breathy natural human whistle with gentle vibrato, quiet room, melancholic, solo, no instruments",
-   "hold": 0.55,
-   "seed": 34,
-   "bpm": 84,
+   "bpm": 88,
    "key": "F major"
   },
   {
-   "name": "whi_85_5",
+   "name": "full_c65",
+   "caption": "Traditional Korean folk song Arirang arranged for symphony orchestra, slow waltz-like 3/4, tender beginning with solo flute and harp, then full string section playing the melody with wide vibrato, horns answering, a huge emotional climax with brass, timpani roll and crash cymbals, live orchestra recording, warm analog hall sound, no drum kit, no synthesizer",
+   "hold": 0.65,
+   "seed": 42,
    "src": "arirang.flac",
-   "a": 0,
-   "b": 17.8,
-   "caption": "A man whistling a slow Korean folk song Arirang alone, close microphone, breathy natural human whistle with gentle vibrato, quiet room, melancholic, solo, no instruments",
-   "hold": 0.85,
-   "seed": 35,
-   "bpm": 84,
+   "bpm": 88,
    "key": "F major"
   },
   {
-   "name": "whi_70_6",
+   "name": "full_c50",
+   "caption": "Traditional Korean folk song Arirang arranged for symphony orchestra, slow waltz-like 3/4, tender beginning with solo flute and harp, then full string section playing the melody with wide vibrato, horns answering, a huge emotional climax with brass, timpani roll and crash cymbals, live orchestra recording, warm analog hall sound, no drum kit, no synthesizer",
+   "hold": 0.5,
+   "seed": 43,
    "src": "arirang.flac",
-   "a": 0,
-   "b": 17.8,
-   "caption": "A man whistling a slow Korean folk song Arirang alone, close microphone, breathy natural human whistle with gentle vibrato, quiet room, melancholic, solo, no instruments",
-   "hold": 0.7,
-   "seed": 36,
-   "bpm": 84,
+   "bpm": 88,
    "key": "F major"
   }
  ]

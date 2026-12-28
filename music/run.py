@@ -2,7 +2,7 @@
   python run.py <몇 번째>   plan.json 에서 하나를 골라 out/<이름>.opus"""
 import json,os,sys,glob,shutil,subprocess,time
 H=os.path.dirname(os.path.abspath(__file__)); P=json.load(open(H+'/plan.json',encoding='utf8')); i=int(sys.argv[1]); J=[j for k,j in enumerate(P['jobs']) if k%P['parts']==i]
-sys.path.insert(0,'/tmp/ace'); os.environ.setdefault('ACESTEP_CHECKPOINTS_DIR','/tmp/ck'); os.makedirs('/tmp/ck',exist_ok=True)
+sys.path.insert(0,'/tmp/ace'); os.environ.setdefault('ACESTEP_CHECKPOINTS_DIR','/tmp/ck'); os.makedirs('/tmp/ck',exist_ok=True); os.makedirs(H+'/out',exist_ok=True)
 import torch; torch.set_num_threads(os.cpu_count())
 from acestep.handler import AceStepHandler
 from acestep.inference import GenerationParams,GenerationConfig,generate_music
