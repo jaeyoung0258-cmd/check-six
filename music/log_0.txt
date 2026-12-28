@@ -1,0 +1,124 @@
+[32m2026-12-28 15:40:41.439 +00:00[0m | [34m[1mDEBUG   [0m | [36macestep.core.generation.handler.init_service_memory_basic[0m:[36m_apply_malloc_mmap_threshold[0m:[36m50[0m - [34m[1m[memory] Set M_MMAP_THRESHOLD=131072 for immediate OS reclaim of large frees[0m
+Failed to load /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/torchao/_C_cutlass_90a.abi3.so: Could not load this library: /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/torchao/_C_cutlass_90a.abi3.so
+Failed to load /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/torchao/_C_mxfp8.cpython-310-x86_64-linux-gnu.so: Could not load this library: /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/torchao/_C_mxfp8.cpython-310-x86_64-linux-gnu.so
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/peft/import_utils.py:52: FutureWarning: Support for Transformers < 5.6 is deprecated in PEFT and will be removed in the next release, v1.0. You have Transformers 4.57.6. Please upgrade to Transformers >= 5.6.
+  warnings.warn(
+[32m2026-12-28 15:40:43.840 +00:00[0m | [33m[1mWARNING [0m | [36macestep.training.data_module[0m:[36m<module>[0m:[36m25[0m - [33m[1mLightning not installed. Training module will not be available.[0m
+[32m2026-12-28 15:40:43.851 +00:00[0m | [33m[1mWARNING [0m | [36macestep.training.trainer[0m:[36m<module>[0m:[36m29[0m - [33m[1mLightning Fabric not installed. Training will use basic training loop.[0m
+[32m2026-12-28 15:40:43.851 +00:00[0m | [33m[1mWARNING [0m | [36macestep.training.trainer[0m:[36m<module>[0m:[36m40[0m - [33m[1mbitsandbytes not installed. Using standard AdamW.[0m
+[32m2026-12-28 15:40:43.884 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m645[0m - [33m[1m================================================================================[0m
+[32m2026-12-28 15:40:43.885 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m646[0m - [33m[1m⚠️ GPU NOT DETECTED - DIAGNOSTIC INFORMATION[0m
+[32m2026-12-28 15:40:43.885 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m647[0m - [33m[1m================================================================================[0m
+[32m2026-12-28 15:40:43.885 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m725[0m - [33m[1m⚠️ PyTorch build type: CPU-only[0m
+[32m2026-12-28 15:40:43.885 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m726[0m - [33m[1m[0m
+[32m2026-12-28 15:40:43.885 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m727[0m - [33m[1mYou have installed a CPU-only version of PyTorch![0m
+[32m2026-12-28 15:40:43.885 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m728[0m - [33m[1m[0m
+[32m2026-12-28 15:40:43.885 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m729[0m - [33m[1mFor NVIDIA GPUs:[0m
+[32m2026-12-28 15:40:43.885 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m730[0m - [33m[1m  pip install torch --index-url https://download.pytorch.org/whl/cu121[0m
+[32m2026-12-28 15:40:43.885 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m731[0m - [33m[1m[0m
+[32m2026-12-28 15:40:43.885 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m732[0m - [33m[1mFor AMD GPUs with ROCm:[0m
+[32m2026-12-28 15:40:43.885 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m733[0m - [33m[1m  Windows: See requirements-rocm.txt for detailed instructions[0m
+[32m2026-12-28 15:40:43.885 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m734[0m - [33m[1m  Linux: pip install torch --index-url https://download.pytorch.org/whl/rocm6.0[0m
+[32m2026-12-28 15:40:43.885 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m737[0m - [33m[1m[0m
+[32m2026-12-28 15:40:43.885 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m738[0m - [33m[1mFor more information, see README.md section 'AMD / ROCm GPUs'[0m
+[32m2026-12-28 15:40:43.885 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m740[0m - [33m[1m================================================================================[0m
+[32m2026-12-28 15:40:43.885 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.init_service_downloads[0m:[36m_ensure_models_present[0m:[36m32[0m - [1m[initialize_service] Main model not found, starting auto-download...[0m
+[32m2026-12-28 15:40:43.906 +00:00[0m | [1mINFO    [0m | [36macestep.model_downloader[0m:[36m_smart_download[0m:[36m249[0m - [1m[Model Download] Auto-detected: HuggingFace Hub[0m
+[32m2026-12-28 15:40:43.906 +00:00[0m | [1mINFO    [0m | [36macestep.model_downloader[0m:[36m_smart_download[0m:[36m252[0m - [1m[Model Download] Using HuggingFace Hub...[0m
+[32m2026-12-28 15:40:43.906 +00:00[0m | [1mINFO    [0m | [36macestep.model_downloader[0m:[36m_download_from_huggingface_internal[0m:[36m180[0m - [1m[Model Download] Downloading from HuggingFace: ACE-Step/Ace-Step1.5 -> /tmp/ck[0m
+
+============================================================
+Main model not found. Starting automatic download...
+============================================================
+
+Downloading main model from ACE-Step/Ace-Step1.5...
+Destination: /tmp/ck
+This may take a while depending on your internet connection...
+Fetching 28 files:   0%|          | 0/28 [00:00<?, ?it/s]Fetching 28 files:  29%|██▊       | 8/28 [00:00<00:00, 27.72it/s]Fetching 28 files:  57%|█████▋    | 16/28 [00:00<00:00, 29.13it/s]Fetching 28 files:  86%|████████▌ | 24/28 [00:03<00:00,  6.62it/s]Fetching 28 files:  93%|█████████▎| 26/28 [00:20<00:01,  1.30it/s]Fetching 28 files:  96%|█████████▋| 27/28 [00:47<00:01,  1.75s/it]Fetching 28 files: 100%|██████████| 28/28 [00:55<00:00,  2.00s/it]Fetching 28 files: 100%|██████████| 28/28 [00:55<00:00,  2.00s/it]
+[32m2026-12-28 15:41:40.034 +00:00[0m | [34m[1mDEBUG   [0m | [36macestep.model_downloader[0m:[36m_sync_model_code_files[0m:[36m131[0m - [34m[1m[Model Sync] Synced modeling_acestep_v15_turbo.py -> /tmp/ck/acestep-v15-turbo/modeling_acestep_v15_turbo.py[0m
+[32m2026-12-28 15:41:40.035 +00:00[0m | [34m[1mDEBUG   [0m | [36macestep.model_downloader[0m:[36m_sync_model_code_files[0m:[36m131[0m - [34m[1m[Model Sync] Synced configuration_acestep_v15.py -> /tmp/ck/acestep-v15-turbo/configuration_acestep_v15.py[0m
+[32m2026-12-28 15:41:40.035 +00:00[0m | [1mINFO    [0m | [36macestep.model_downloader[0m:[36mdownload_main_model[0m:[36m489[0m - [1m[Model Download] Synced code files for acestep-v15-turbo: ['modeling_acestep_v15_turbo.py', 'configuration_acestep_v15.py'][0m
+[32m2026-12-28 15:41:40.035 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.init_service_downloads[0m:[36m_ensure_models_present[0m:[36m36[0m - [1m[initialize_service] Successfully downloaded from HuggingFace: ACE-Step/Ace-Step1.5[0m
+[32m2026-12-28 15:41:40.035 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.init_service_loader[0m:[36m_load_main_model_from_checkpoint[0m:[36m174[0m - [1m[initialize_service] Attempting to load model with attention implementation: sdpa[0m
+There are modules in AutoencoderOobleck that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+[32m2026-12-28 15:41:47.182 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.mlx_dit_init[0m:[36m_init_mlx_dit[0m:[36m22[0m - [1m[MLX-DiT] MLX not available on this platform; skipping.[0m
+[32m2026-12-28 15:41:47.182 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.mlx_vae_init[0m:[36m_init_mlx_vae[0m:[36m37[0m - [1m[MLX-VAE] MLX not available on this platform; skipping.[0m
+('[OK] Model initialized successfully on cpu\nMain model: /tmp/ck/acestep-v15-turbo\nVAE: /tmp/ck/vae\nText encoder: /tmp/ck/Qwen3-Embedding-0.6B\nDtype: torch.float32\nAttention: sdpa\nCompiled: False\nQuantization: Disabled\nOffload to CPU: False\nOffload DiT to CPU: False\nMLX DiT: Unavailable (PyTorch fallback)\nMLX VAE: Unavailable (PyTorch fallback)', True) 63 초
+[32m2026-12-28 15:41:47.534 +00:00[0m | [1mINFO    [0m | [36macestep.inference[0m:[36mgenerate_music[0m:[36m660[0m - [1mSkipping LM for task_type='cover' - using DiT directly[0m
+[32m2026-12-28 15:41:47.535 +00:00[0m | [1mINFO    [0m | [36macestep.inference[0m:[36mgenerate_music[0m:[36m662[0m - [1m[generate_music] LLM usage decision: thinking=False, use_cot_caption=False, use_cot_language=False, use_cot_metas=False, need_lm_for_cot=False, llm_initialized=False, use_lm=False[0m
+[32m2026-12-28 15:41:47.535 +00:00[0m | [1mINFO    [0m | [36macestep.inference[0m:[36mgenerate_music[0m:[36m834[0m - [1m[generate_music] cover task: using params.caption='Korean folk song Arirang, cinematic orchestral film score, live symphony orchestra recorded in a concert hall. Begins with a lone human whistle, then harp and warm legato strings, builds to full orchestra with French horns, brass, timpani and cymbals, soaring and emotional, 3/4 time, expressive rubato, instrumental', params.lyrics='[Instrumental]'[0m
+[32m2026-12-28 15:41:47.535 +00:00[0m | [1mINFO    [0m | [36macestep.inference[0m:[36mgenerate_music[0m:[36m835[0m - [1m[generate_music] Final inputs: dit_input_caption='Korean folk song Arirang, cinematic orchestral film score, live symphony orchestra recorded in a concert hall. Begins with a lone human whistle, then harp and warm legato strings, builds to full orchestra with French horns, brass, timpani and cymbals, soaring and emotional, 3/4 time, expressive rubato, instrumental', dit_input_lyrics='[Instrumental]'[0m
+[32m2026-12-28 15:41:47.535 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.generate_music[0m:[36mgenerate_music[0m:[36m313[0m - [1m[generate_music] Turbo model detected: overriding guidance_scale 7.0 -> 1.0 (turbo does not use CFG).[0m
+[32m2026-12-28 15:41:47.535 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.generate_music[0m:[36mgenerate_music[0m:[36m329[0m - [1m[generate_music] Starting generation...[0m
+[32m2026-12-28 15:41:47.535 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.generate_music[0m:[36mgenerate_music[0m:[36m332[0m - [1m[generate_music] Preparing inputs...[0m
+[32m2026-12-28 15:41:47.537 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.generate_music_request[0m:[36m_prepare_reference_and_source_audio[0m:[36m188[0m - [1m[generate_music] Processing source audio...[0m
+[32m2026-12-28 15:41:47.559 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.progress[0m:[36m_start_diffusion_progress_estimator[0m:[36m179[0m - [1m[progress] No timing history — using fallback estimate (2.5s/step for batch_size=1).  This will self-calibrate after the first generation.[0m
+[32m2026-12-28 15:41:47.587 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.conditioning_target[0m:[36m_prepare_target_latents_and_wavs[0m:[36m104[0m - [1m[generate_music] Encoding target audio to latents for item 0...[0m
+[32m2026-12-28 15:41:47.587 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m645[0m - [33m[1m================================================================================[0m
+[32m2026-12-28 15:41:47.587 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m646[0m - [33m[1m⚠️ GPU NOT DETECTED - DIAGNOSTIC INFORMATION[0m
+[32m2026-12-28 15:41:47.587 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m647[0m - [33m[1m================================================================================[0m
+[32m2026-12-28 15:41:47.587 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m725[0m - [33m[1m⚠️ PyTorch build type: CPU-only[0m
+[32m2026-12-28 15:41:47.587 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m726[0m - [33m[1m[0m
+[32m2026-12-28 15:41:47.587 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m727[0m - [33m[1mYou have installed a CPU-only version of PyTorch![0m
+[32m2026-12-28 15:41:47.587 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m728[0m - [33m[1m[0m
+[32m2026-12-28 15:41:47.587 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m729[0m - [33m[1mFor NVIDIA GPUs:[0m
+[32m2026-12-28 15:41:47.588 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m730[0m - [33m[1m  pip install torch --index-url https://download.pytorch.org/whl/cu121[0m
+[32m2026-12-28 15:41:47.588 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m731[0m - [33m[1m[0m
+[32m2026-12-28 15:41:47.588 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m732[0m - [33m[1mFor AMD GPUs with ROCm:[0m
+[32m2026-12-28 15:41:47.588 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m733[0m - [33m[1m  Windows: See requirements-rocm.txt for detailed instructions[0m
+[32m2026-12-28 15:41:47.588 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m734[0m - [33m[1m  Linux: pip install torch --index-url https://download.pytorch.org/whl/rocm6.0[0m
+[32m2026-12-28 15:41:47.588 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m737[0m - [33m[1m[0m
+[32m2026-12-28 15:41:47.588 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m738[0m - [33m[1mFor more information, see README.md section 'AMD / ROCm GPUs'[0m
+[32m2026-12-28 15:41:47.588 +00:00[0m | [33m[1mWARNING [0m | [36macestep.gpu_config[0m:[36m_log_gpu_diagnostic_info[0m:[36m740[0m - [33m[1m================================================================================[0m
+[32m2026-12-28 15:43:30.996 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.conditioning_text[0m:[36m_prepare_text_conditioning_inputs[0m:[36m119[0m - [1m
+======================================================================[0m
+[32m2026-12-28 15:43:31.004 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.conditioning_text[0m:[36m_prepare_text_conditioning_inputs[0m:[36m120[0m - [1m🔍 [DEBUG] DiT TEXT ENCODER INPUT (Inference)[0m
+[32m2026-12-28 15:43:31.004 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.conditioning_text[0m:[36m_prepare_text_conditioning_inputs[0m:[36m121[0m - [1m======================================================================[0m
+[32m2026-12-28 15:43:31.004 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.conditioning_text[0m:[36m_prepare_text_conditioning_inputs[0m:[36m122[0m - [1mtext_prompt:
+# Instruction
+Fill the audio semantic mask based on the given conditions:
+
+# Caption
+Korean folk song Arirang, cinematic orchestral film score, live symphony orchestra recorded in a concert hall. Begins with a lone human whistle, then harp and warm legato strings, builds to full orchestra with French horns, brass, timpani and cymbals, soaring and emotional, 3/4 time, expressive rubato, instrumental
+
+# Metas
+- bpm: 88
+- timesignature: 3
+- keyscale: F major
+- duration: 73 seconds
+<|endoftext|>
+[0m
+[32m2026-12-28 15:43:31.004 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.conditioning_text[0m:[36m_prepare_text_conditioning_inputs[0m:[36m123[0m - [1m======================================================================[0m
+[32m2026-12-28 15:43:31.004 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.conditioning_text[0m:[36m_prepare_text_conditioning_inputs[0m:[36m124[0m - [1mlyrics_text:
+# Languages
+unknown
+
+# Lyric
+[Instrumental]<|endoftext|>[0m
+[32m2026-12-28 15:43:31.004 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.conditioning_text[0m:[36m_prepare_text_conditioning_inputs[0m:[36m125[0m - [1m======================================================================
+[0m
+[32m2026-12-28 15:43:31.111 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.conditioning_embed[0m:[36mpreprocess_batch[0m:[36m110[0m - [1m[preprocess_batch] Inferring prompt embeddings...[0m
+[32m2026-12-28 15:43:32.092 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.conditioning_embed[0m:[36mpreprocess_batch[0m:[36m113[0m - [1m[preprocess_batch] Inferring lyric embeddings...[0m
+[32m2026-12-28 15:43:32.092 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.conditioning_embed[0m:[36mpreprocess_batch[0m:[36m122[0m - [1m[preprocess_batch] Inferring non-cover text embeddings...[0m
+[32m2026-12-28 15:43:33.142 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.service_generate_execute[0m:[36m_execute_service_generate_diffusion[0m:[36m173[0m - [1m[service_generate] Generating audio... (DiT backend: PyTorch (cpu))[0m
+[32m2026-12-28 15:43:39.943 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.service_generate_execute[0m:[36m_execute_service_generate_diffusion[0m:[36m276[0m - [1m[service_generate] DiT diffusion via PyTorch (cpu)...[0m
+[32m2026-12-28 15:43:53.888 +00:00[0m | [1mINFO    [0m | [36macestep.models.common.dcw_correction[0m:[36m__init__[0m:[36m98[0m - [1m[DCW] Active — mode=double, scaler=0.0500, high_scaler=0.0200, wavelet='haar'[0m
+[32m2026-12-28 15:44:37.918 +00:00[0m | [1mINFO    [0m | [36macestep.models.common.dcw_loader[0m:[36mget[0m:[36m84[0m - [1m[DCW] Built DWT1D for wavelet='haar' (low-pass filter taps=2, device=cpu, dtype=torch.float32).[0m
+[32m2026-12-28 15:47:00.304 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.generate_music_decode[0m:[36m_prepare_generate_music_decode_state[0m:[36m42[0m - [1m[generate_music] Model generation completed. Decoding latents...[0m
+[32m2026-12-28 15:47:00.306 +00:00[0m | [34m[1mDEBUG   [0m | [36macestep.core.generation.handler.generate_music_decode[0m:[36m_prepare_generate_music_decode_state[0m:[36m64[0m - [34m[1m[generate_music] pred_latents: torch.Size([1, 1847, 64]), dtype=torch.float32[0m
+[32m2026-12-28 15:47:00.306 +00:00[0m | [34m[1mDEBUG   [0m | [36macestep.core.generation.handler.generate_music_decode[0m:[36m_prepare_generate_music_decode_state[0m:[36m65[0m - [34m[1m[generate_music] time_costs: {'encoder_time_cost': 13.942936658859253, 'diffusion_time_cost': 186.40873646736145, 'diffusion_per_step_time_cost': 23.30109205842018, 'total_time_cost': 200.3516731262207, 'offload_time_cost': 0.0}[0m
+[32m2026-12-28 15:47:00.308 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.generate_music_decode[0m:[36m_decode_generate_music_pred_latents[0m:[36m127[0m - [1m[generate_music] Decoding latents with VAE...[0m
+[32m2026-12-28 15:47:00.309 +00:00[0m | [34m[1mDEBUG   [0m | [36macestep.core.generation.handler.generate_music_decode[0m:[36m_decode_generate_music_pred_latents[0m:[36m136[0m - [34m[1m[generate_music] Before VAE decode: allocated=0.00GB, max=0.00GB[0m
+[32m2026-12-28 15:47:00.310 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.generate_music_decode[0m:[36m_decode_generate_music_pred_latents[0m:[36m154[0m - [1m[generate_music] Effective free VRAM before VAE decode: 0.00 GB[0m
+[32m2026-12-28 15:47:00.311 +00:00[0m | [33m[1mWARNING [0m | [36macestep.core.generation.handler.generate_music_decode[0m:[36m_decode_generate_music_pred_latents[0m:[36m159[0m - [33m[1m[generate_music] Only 0.00 GB free VRAM; auto-enabling CPU VAE decode[0m
+[32m2026-12-28 15:47:00.311 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.generate_music_decode[0m:[36m_decode_generate_music_pred_latents[0m:[36m165[0m - [1m[generate_music] Moving VAE to CPU for decode (ACESTEP_VAE_ON_CPU=1)...[0m
+[32m2026-12-28 15:47:00.313 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.generate_music_decode[0m:[36m_decode_generate_music_pred_latents[0m:[36m172[0m - [1m[generate_music] Using tiled VAE decode to reduce VRAM usage...[0m
+[32m2026-12-28 15:47:00.314 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.vae_decode[0m:[36mtiled_decode[0m:[36m56[0m - [1m[tiled_decode] chunk_size=256, offload_wav_to_cpu=True, latents_shape=torch.Size([1, 64, 1847])[0m
+[32m2026-12-28 15:49:39.776 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.generate_music_decode[0m:[36m_decode_generate_music_pred_latents[0m:[36m190[0m - [1m[generate_music] Restoring VAE to original device after CPU decode path...[0m
+[32m2026-12-28 15:49:39.779 +00:00[0m | [34m[1mDEBUG   [0m | [36macestep.core.generation.handler.generate_music_decode[0m:[36m_decode_generate_music_pred_latents[0m:[36m193[0m - [34m[1m[generate_music] After VAE decode: allocated=0.00GB, max=0.00GB[0m
+[32m2026-12-28 15:49:41.156 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.generate_music_payload[0m:[36m_build_generate_music_success_payload[0m:[36m38[0m - [1m[generate_music] VAE decode completed. Preparing audio tensors...[0m
+[32m2026-12-28 15:49:41.156 +00:00[0m | [1mINFO    [0m | [36macestep.core.generation.handler.generate_music_payload[0m:[36m_build_generate_music_success_payload[0m:[36m50[0m - [1m[generate_music] Done! Generated 1 audio tensors.[0m
+[32m2026-12-28 15:49:41.393 +00:00[0m | [1mINFO    [0m | [36macestep.inference[0m:[36mgenerate_music[0m:[36m1002[0m - [1m[Normalization] Audio 0 BEFORE: Peak=1.0000, Target=-1.0dB[0m
+[32m2026-12-28 15:49:41.415 +00:00[0m | [1mINFO    [0m | [36macestep.inference[0m:[36mgenerate_music[0m:[36m1007[0m - [1m[Normalization] Audio 0 AFTER: Peak=0.8913[0m
+[32m2026-12-28 15:49:41.582 +00:00[0m | [34m[1mDEBUG   [0m | [36macestep.audio_utils[0m:[36msave_audio[0m:[36m319[0m - [34m[1m[AudioSaver] Saved audio to /tmp/o/fb13f556-6d5f-4903-1f48-30d14df747cb.wav (wav, 48000Hz)[0m
+full_a90 True /tmp/o/fb13f556-6d5f-4903-1f48-30d14df747cb.wav 474 초
