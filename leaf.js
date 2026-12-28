@@ -102,12 +102,12 @@ const CSS = `
 /* ---------- 大きさと時計 ---------- */
 function fit() { const w = PAGE.w, h = PAGE.h, tall = w / h < 1.25; document.documentElement.style.setProperty('--u', (tall ? Math.min(w * .01, h * .00905) : Math.min(h * .0094, w * .0056)).toFixed(3) + 'px'); root.classList.toggle('tall', tall); }
 const root = el('div'); root.id = 'leaf'; root.className = 'now'; root.setAttribute('aria-label', $t('leaf_a4')); document.body.append(root); { const p = el('p'); p.id = 'say'; p.setAttribute('role', 'status'); const q = el('div'); q.id = 'shade'; document.body.append(q, p); } fit(); addEventListener('resize', fit);
-let clock_ = 0, jobs = [], serial = 0, last = 0; const S = { on: false, kind: '', manual: false, book: 1 };
+let clock_ = 0, jobs = [], serial = 0, last = 0; const S = { on: false, kind: '', manual: false, book: 1, slack: .12 };      // slack: 1コマで進めてよい秒。初めの日付を書く間だけ長くして、3D を読み込む引っ掛かりで空が遅れないようにする(logbook.js の dawn)
 /* 時間割。clear で、いまの頁の残りをまとめて捨てる */
 function later(ms, f, keep) { const j = { at: clock_ + ms / 1000, f, keep, id: ++serial }; jobs.push(j); return j; }
 const clear = () => { jobs = jobs.filter(j => j.keep); };
 function step(dt) { clock_ += dt; for (let n = 0; n < 200; n++) { let j = null; for (const q of jobs) if (q.at <= clock_ && (!j || q.at < j.at || q.at === j.at && q.id < j.id)) j = q; if (!j) break; jobs.splice(jobs.indexOf(j), 1); j.f(); } }
-requestAnimationFrame(function run(now) { requestAnimationFrame(run); const dt = Math.min(.12, (now - last) / 1000 || 0); last = now; if (!S.manual) step(dt); });
+requestAnimationFrame(function run(now) { requestAnimationFrame(run); const dt = Math.min(S.slack, (now - last) / 1000 || 0); last = now; if (!S.manual) step(dt); });
 
 /* ---------- 書体 ---------- */
 let typed = null;
@@ -136,9 +136,9 @@ const snug = e => { const box = e.closest('.ln'); if (!box) return; const [k, r]
 /* 写真を縮めて、下の記録が頁からはみ出さないようにする */
 const slim = l => { const p = l?.querySelector('.ph'); if (!p) return; for (const k of [100, 90, 80, 70, 60, 50]) { p.style.width = k < 100 ? k + '%' : ''; if (l.scrollHeight <= l.clientHeight + 1) break; } };
 /* 1字ずつ書く。書き終わる(秒)を返す */
-function write(e, text, { ms = 62, wait = 60, done = null, keep = false } = {}) {
+function write(e, text, { ms = 62, wait = 60, done = null, keep = false, rest = true } = {}) {      // rest: 終わりの句点の後にも、行の途中と同じ間を置く
   e.classList.add('w'); e.setAttribute('aria-label', text); e.innerHTML = spans(text); const L = [...e.children]; snug(e); if (quiet.matches) { for (const s of L) s.classList.add('on'); if (done) later(80, done, keep); return .1; }
-  let t = wait, mark = wait; L.forEach((s, i) => { later(t, () => s.classList.add('on'), keep); const c = text[i]; if (c === ' ' || i === L.length - 1) { const d = (t - mark) / 1000 + .05; later(mark, () => scrape(d), keep); mark = t + ms; } t += c === ' ' ? ms * .9 : c === '.' ? ms * 4 : ms * (.8 + .4 * Math.random()); }); if (done) later(t + 60, done, keep); return t / 1000;
+  let t = wait, mark = wait; L.forEach((s, i) => { later(t, () => s.classList.add('on'), keep); const c = text[i]; if (c === ' ' || i === L.length - 1) { const d = (t - mark) / 1000 + .05; later(mark, () => scrape(d), keep); mark = t + ms; } t += c === ' ' ? ms * .9 : c === '.' && (rest || i < L.length - 1) ? ms * 4 : ms * (.8 + .4 * Math.random()); }); if (done) later(t + 60, done, keep); return t / 1000;
 }
 const put = (e, text) => { e.classList.remove('w'); e.textContent = text; snug(e); };
 
