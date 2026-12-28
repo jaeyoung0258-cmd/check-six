@@ -65,7 +65,7 @@ function makePost(renderer) {
           float tau=-log(max(l.r,.004))/.15;
           ${q.near ? 'vec3 q=p+uSun*58.; float sl=bumpy(q,shell(q),m*1.23),rim=clamp((sl-s)/58.*.62+.42,0.,1.); tau+=(1.-rim)*3.4;' : 'tau+=.9*smoothstep(0.,-80.,s);'}
           if(wx){ bool dk=uWx.x>0.&&p.y<uWx.z+500.; float hi=dk?uWx.z:uWs.z,lo=dk?uWx.y:uRh.x,h=clamp((p.y-lo)/(hi-lo),0.,1.); tau=dk?max(0.,(hi-p.y)/uCl.w+60.)/max(uSun.y,.30)*.020+(1.-smoothstep(-40.,40.,wxDeck(p+uSun*150.)))*1.2:clamp(-wxNimb(p+uSun*330.)/70.,0.,7.)+clamp(-wxNimb(p+uSun*110.)/60.,0.,3.)+(1.-h)*2.2; ${q.near ? 'vec3 q=p+uSun*58.; tau+=(1.-clamp((wxBump(q,dk?wxDeck(q):wxNimb(q),m*1.23)-s)/58.*.62+.42,0.,1.))*2.6;' : ''} l.g=dk?mix(.62*wxThin(p),1.2,h*h)/mix(.42,1.,smoothstep(1300.,2500.,p.y-uCl.x)):mix(.20,1.05,smoothstep(.02,.95,h)); }
-          float lit=exp(-tau)*ph1*1.55+exp(-tau*.34)*ph2*1.75+exp(-tau*.085)*.018,w=(1.-tr)*T;
+          float lit=(wx&&uCl.w<1.?mix(1.,.66,smoothstep(.22,.50,uSun.y)):1.)*(exp(-tau)*ph1*1.55+exp(-tau*.34)*ph2*1.75+exp(-tau*.085)*.018),w=(1.-tr)*T;
           S+=w*lit; A+=w*max(l.g*mix(wx&&uWx.x<=0.?1.:.42,1.,smoothstep(1300.,2500.,p.y-uCl.x))*mix(1.,.50,smoothstep(12.,-60.,s)),wx?.05:.20)*lift; dm+=w*t; dw+=w; T*=tr; t+=st;
         } else t+=max(s*(wx?.62/max(uCl.w,.30):.62),st*.8);
       }

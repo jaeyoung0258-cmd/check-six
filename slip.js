@@ -12,12 +12,12 @@ const SET = { 2: ['tank', 'wire', 'light', 'red', 'mirror', 'bread'], 3: ['mirro
 const html = document.documentElement, S = { on: '', left: 0, used: 0, k: 0 };
 /* 並べる順は毎日ちがうが、同じ日の頁では同じ */
 function offer(to, B) {
-  const L = SET[to]; if (!L) return []; if (B.offer?.to === to) return B.offer.L; const O = DIARY.ORDER, was = B.pages[O[O.indexOf(to) - 1]], n = Math.min(L.length, was?.alone ? 2 : 3), P = L.slice(0, -1).sort(() => Math.random() - .5).slice(0, n - 1); P.push(Math.random() < .5 ? 'bread' : L.filter(k => !P.includes(k) && k !== 'bread')[0] || 'bread'); const R = [...new Set(P)].sort(() => Math.random() - .5); B.offer = { to, L: R }; return R;
+  const L = SET[to]; if (!L) return []; if (B.offer?.to === to && B.offer.L.every(k => L.includes(k))) return B.offer.L; const O = DIARY.ORDER, was = B.pages[O[O.indexOf(to) - 1]], n = Math.min(L.length, was?.alone ? 2 : 3), P = L.slice(0, -1).sort(() => Math.random() - .5).slice(0, n - 1); P.push(Math.random() < .5 ? 'bread' : L.filter(k => !P.includes(k) && k !== 'bread')[0] || 'bread'); const R = [...new Set(P)].sort(() => Math.random() - .5); B.offer = { to, L: R }; return R;
 }
 const TANK = { ...ORDS.gp500, id: 'tank', name: '', m: 180, dmg: 130, R: 17, S: .06, len: 2.6, dia: .52, sig: .003, span: .3 }; ORDS.tank = TANK; SHAPE.tank = { body: [[0, 0, 'skin'], [.04, .38, 'skin'], [.15, .8, 'skin'], [.32, 1, 'skin'], [.62, 1, 'skin'], [.82, .74, 'skin'], [.95, .34, 'skin'], [1, 0, 'skin']], fins: [] };
 const surf = w => !!(w.wards.length && w.wards[0].p.surf);
 function start(w) {
-  const id = w.slip = w.slip || '', me = w.me; if (!id) return; if (id === 'light') { me.p = { ...me.p, m: me.p.m * .88, tol: me.p.tol + .7 }; for (const G of me.guns) G.ammo = Math.ceil(G.ammo / 2); me.ammo = me.guns.reduce((s, G) => s + G.ammo, 0); } if (id === 'tank' && surf(w) && me.ord) me.ord.L.push({ K: TANK, n: 1, all: 1, at: [[.7, 2.3]] }); w.chap.gift = id === 'tank' || id === 'rocket' || id === 'wire' ? 1 : 0;
+  const no = w.chap?.no, id = w.slip = w.slip && (!SET[no] || SET[no].includes(w.slip)) ? w.slip : '', me = w.me; if (!id) return; if (id === 'light') { me.p = { ...me.p, m: me.p.m * .88, tol: me.p.tol + .7 }; for (const G of me.guns) G.ammo = Math.ceil(G.ammo / 2); me.ammo = me.guns.reduce((s, G) => s + G.ammo, 0); } if (id === 'tank' && surf(w) && me.ord) me.ord.L.push({ K: TANK, n: 1, all: 1, at: [[.7, 2.3]] }); w.chap.gift = id === 'tank' || id === 'rocket' || id === 'wire' ? 1 : 0;
 }
 /* 釦。落とす物と空へのロケットは、ロケットの釦を借りる。針金は、自分の釦 */
 let wire = null; function button() { if (wire) return; wire = document.createElement('button'); wire.id = 'wire'; wire.type = 'button'; wire.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M5 12h8M13 7l6 5-6 5z"/></svg>'; $('pad').append(wire); wire.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); S.want = 1; }); }

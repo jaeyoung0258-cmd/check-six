@@ -20,13 +20,13 @@ const BEAT = {
   },
   far(w, C, me) {
     const m = kid(w), o = w.them[0]; if (!C.k) { C.k = 1; const f = horiz(m.f); set(o, add(m.pos, add(mul(f, -620), [0, -460, 0])), f, m.V); o.job = 'shade'; o.rail = { k: 'shade', t: 0 }; C.look = 1; w.foe = o; tell(w, 'bring', { o }); tell(w, 'shade', { o }); }
-    if (C.look === 1 && C.t > 3.5) { C.look = 0; C.ask = C.T; tell(w, 'seat'); tell(w, 'button', { id: 'leaf_six' }); } if (C.hit && !C.look) { C.hit = 0; C.S.button = Math.round((C.T - C.ask) * 10) / 10; go(w, 'shake'); }
+    if (C.look === 1 && C.t > 3.5) { C.look = 0; C.ask = C.T; tell(w, 'seat'); tell(w, 'button', { id: 'leaf_w17' }); } if (C.hit && !C.look) { C.hit = 0; C.S.button = Math.round((C.T - C.ask) * 10) / 10; go(w, 'shake'); }
   },
   /* 一言だけ。聞いた막내は左へ切り、相手は前へ抜ける */
   shake(w, C) { const m = kid(w), o = w.them[0]; if (!C.k) { C.k = 1; tell(w, 'six'); } if (C.t > .55 && C.k < 2) { C.k = 2; C.look = 2; C.f2 = horiz(m.f); m.rail = { k: 'break', t: 0, f: m.f, V: m.V }; o.rail = { k: 'by17', t: 0, f: horiz(o.f), V: m.V + 34 }; tell(w, 'cut'); } if (C.t > 3.9) { C.look = 0; go(w, 'free'); } },
   free(w, C, me) {
     const m = kid(w); if (!C.k) { C.k = 1; const f = horiz(me.f), r = cross(f, UP); set(m, add(me.pos, add(mul(f, -240), add(mul(r, 60), [0, -20, 0]))), f, me.V + 30); m.job = 'mate'; m.rail = { k: 'near', t: 0, a: [-240, -20, 60], T: 5 }; park(w.them[0]); w.foe = w.them[0]; tell(w, 'bring', { o: m }); tell(w, 'seat'); tell(w, 'names'); }
-    if (C.t > 9 && once(w, 'btn')) tell(w, 'button', { id: 'leaf_land' }); if (C.hit) { C.hit = 0; go(w, 'land'); }
+    if (C.t > 9 && once(w, 'btn')) tell(w, 'button', { id: 'leaf_w17b' }); if (C.hit) { C.hit = 0; go(w, 'land'); }
   },
   land(w, C) { if (!C.k) { C.k = 1; C.hush = 1; C.go = 0; tell(w, 'land'); } if (C.go) { C.over = true; C.t = 0; tell(w, 'home'); } }
 };
@@ -82,14 +82,14 @@ L_.add(17, {
   },
   after(w, C, dt) { WORDS.step(w, dt); }, end() { BTN.hide(); document.documentElement.classList.remove('gaze'); SCENE.over(!!SCENE.S.pic); },
   mood: (w, C) => C.tune ? 'calm' : 'hush', busy: (w, C) => C.beat !== 'ahead' || far(kid(w), w.me) < 1200 || !!C.look, revive(w) { if (w.chap.beat === 'free') WORDS.rise(w); }, back_() {},
-  dress(w, C) { if (C.beat === 'free') WORDS.rise(w); if (C.ask && C.beat === 'far') BTN.show('leaf_six', () => { C.hit = 1; }); }, undress() { BTN.hide(); WORDS.clear(); document.documentElement.classList.remove('gaze'); }, red: 0
+  dress(w, C) { if (C.beat === 'free') WORDS.rise(w); if (C.ask && C.beat === 'far') BTN.show('leaf_w17', () => { C.hit = 1; }); }, undress() { BTN.hide(); WORDS.clear(); document.documentElement.classList.remove('gaze'); }, red: 0
 });
 
 /* ---------- 釦 ---------- */
 const BTN = (() => {
   const b = document.createElement('button'); b.id = 'word17'; b.type = 'button'; b.hidden = true; let f = null, on = false; const css = document.createElement('style'); css.textContent = `#word17{position:fixed;right:calc(var(--sr,0px) + 26px);bottom:calc(var(--sb,0px) + 30px);z-index:7;min-width:128px;min-height:128px;border-radius:50%;border:0;padding:0 14px;background:rgba(10,22,44,.34);box-shadow:inset 0 0 0 2.5px #fff;color:#fff;font:400 25px/1.25 Voice,"Six Text",serif;touch-action:none;cursor:pointer;opacity:0;transition:opacity .5s}#word17.on{opacity:1}#word17.ask{animation:ask17 1.25s infinite ease-in-out}#word17.low{min-width:84px;min-height:84px;font:500 16px/1.25 "Six Text",sans-serif;box-shadow:inset 0 0 0 1.6px #ffffffc0;background:rgba(10,22,44,.22)}@keyframes ask17{50%{box-shadow:inset 0 0 0 2.5px #fff,0 0 0 9px #ffffff2e}}body:not(.inair) #word17,.film #word17{opacity:0!important;pointer-events:none}`; document.head.append(css); document.body.append(b);
   b.addEventListener('pointerdown', e => { if (!on) return; e.preventDefault(); e.stopPropagation(); f?.(); }); b.addEventListener('click', e => { if (e.detail === 0 && on) f?.(); });
-  return { get on() { return on; }, show(id, g_) { f = g_; on = true; b.textContent = $t(id); b.className = id === 'leaf_six' ? 'ask' : 'low'; b.hidden = false; void b.offsetWidth; b.classList.add('on'); }, hide() { on = false; f = null; b.classList.remove('on', 'ask'); LEAF.later(520, () => { if (!on) b.hidden = true; }, true); } };
+  return { get on() { return on; }, show(id, g_) { f = g_; on = true; b.textContent = $t(id); b.className = id === 'leaf_w17' ? 'ask' : 'low'; b.hidden = false; void b.offsetWidth; b.classList.add('on'); }, hide() { on = false; f = null; b.classList.remove('on', 'ask'); LEAF.later(520, () => { if (!on) b.hidden = true; }, true); } };
 })();
 
 /* ---------- 空の名前 ----------

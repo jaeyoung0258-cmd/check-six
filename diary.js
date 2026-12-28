@@ -48,6 +48,6 @@ const read = n => { const l = typeof LANG === 'string' ? LANG : 'ko'; return typ
 /* 単位がすぐ後ろに付く数は、読まずに数字のまま書く(33%、31m、12초) */
 const UNIT = '(?=[\\s\\u00a0\\u2060]?(?:%|％|퍼센트|m(?![a-z])|미터|meters?|초|일째|sec|秒|メートル))';
 const text = ([k, ...v]) => { let s = $t(k, ...v.map(read)); for (const n of v.filter(n => typeof n === 'number' && read(n) !== String(n)).sort((a, b) => b - a)) s = s.replace(new RegExp(read(n) + UNIT, 'gi'), n); return s; };
-return { M, ORDER, MADE, page, fallen, read, text };
+return { M, ORDER, MADE, AMMO, page, fallen, read, text };
 })();
 if (typeof module !== 'undefined') module.exports = DIARY;

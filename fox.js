@@ -143,7 +143,8 @@ L_.add(3, {
      最後は煙を引いて、まっすぐ飛ぶ
    C.beat: meet(正面からすれ違う) → six → chase → six → hill(霧の丘) → six → last → sea(落ちた海) → home    C.stage 何度目か
    ================================================================== */
-const PEAK = [9100, -7025], MORN = { cover: 1, base: -70, top: 130, fold: .35, low: 1, fog: 360, fogTop: 130, lumpy: .12, haze: 0, lift: 900, thin: 60, mist: [2.0, 2.15, 2.15], wind: [3, 1] };
+/* 霧の面は起伏があり、盛り上がった所が 170m あまり(日によって 155、185)、くぼんだ所は 110m ほど。丘はその上へ出る */
+const PEAK = [9100, -7025], MORN = { cover: 1, base: -50, top: 153, fold: .35, low: 1, fog: 360, fogTop: 150, lumpy: .12, haze: 0, lift: 900, thin: 60, mist: [2.35, 2.50, 2.45], wind: [3, 1] };
 const NEXT = ['chase', 'chase', 'hill', 'last'];
 const BEAT6 = {
   meet(w, C, me, o) {
@@ -187,7 +188,7 @@ function hit6(w, C, me, o, how, A) { C.k = 3; C.at = C.t; C.fail++; C.left = C.h
 
 L_.add(6, {
   me: 'p51', foe: 'yak9p', old: 1, hour: 'dawn', sky: MORN, vox: ['say_you', 'say_away', 'say_pull', 'say_done'],
-  lay: [{ at: [12600, -2900], alt: 620, head: -52, hour: 'dawn', sky: MORN }, { at: [11900, -7600], alt: 640, head: 200, hour: 'dawn', sky: { ...MORN, top: 115, fogTop: 115 } }, { at: [12800, -5200], alt: 600, head: -90, hour: 'late', sky: { ...MORN, top: 145, fogTop: 145 } }],
+  lay: [{ at: [12600, -2900], alt: 620, head: -52, hour: 'dawn', sky: MORN }, { at: [11900, -7600], alt: 640, head: 200, hour: 'dawn', sky: { ...MORN, base: -65, top: 137, fogTop: 134 } }, { at: [12800, -5200], alt: 600, head: -90, hour: 'late', sky: { ...MORN, base: -40, top: 165, fogTop: 162, mist: [1.40, 1.47, 1.50] } }],
   make(lay) {
     const h = lay.head * PI / 180, f = [Math.sin(h), 0, -Math.cos(h)], w = newFight({ me: 'p51', foe: 'yak9p', us: 1, them: 1, skill: 'rookie', start: 'front', alt: lay.alt, arms: false, seed: Math.random() * 1e9 | 0, at: lay.at }), me = w.me, o = w.them[0];
     L_.base(w, { way: Math.random() < .5 ? -1 : 1, n: 0, stage: 0, fail: 0, dry: 1, top: 230, floor: 330, S: { dodge: 0, time: 0, done: 0 } }); set(me, [lay.at[0], lay.alt, lay.at[1]], f, 128); me.soft = o.soft = 1; o.hardy = 5; o.tracer = 1; park(o); w.foe = o; return w;
