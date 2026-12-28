@@ -1,37 +1,86 @@
 {
- "parts": 6,
+ "parts": 8,
  "refs": {
   "te": "속도 버리문 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리문, 그 자리서 죽어.",
   "td": "속도 버리문 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리문, 그 자리서 죽어.",
   "ha": "편대, 체크. 덕수 선배. 덕수 선배! 본류에 하나 더 있습니다. 다리 밑으로 들어갑니다.",
   "dk": "영근아, 뒤! 영근아! 뒤!",
-  "yg": "덕수야, 뒤에 있나. 덕수야. 덕수야, 뒤에 있나."
+  "yg": "덕수야, 뒤에 있나. 덕수야. 덕수야, 뒤에 있나.",
+  "me": "봤어. 내가 간다. 너는 왼쪽 봐. 나도 총알 없어. 괜찮아, 할아버지 일지에 있어."
  },
  "lines": [
   [
-   "td",
-   "ok1",
-   "go",
-   "됐다. 됐어. 내려가라우."
+   "me",
+   "nonea",
+   "fighter pilot in the middle of a dogfight, breathing hard inside an oxygen mask, tense, quick, low voice, talking over loud engine noise",
+   "나도 없어!"
   ],
   [
-   "td",
-   "ok2",
-   "low, dry, hoarse, almost to himself, slow, a grudging nod",
-   "됐다."
+   "me",
+   "noneb",
+   "战斗机飞行员戴着氧气面罩，呼吸急促，正在激烈空战中用无线电说话，声音低沉紧张，语速快，不是朗读",
+   "나도 없어!"
   ],
   [
-   "td",
-   "ok3",
-   "tired old soldier, low voice, one short word after a long silence",
-   "됐다. 내려가라우."
+   "me",
+   "booka",
+   "fighter pilot in the middle of a dogfight, breathing hard inside an oxygen mask, tense, quick, low voice, talking over loud engine noise",
+   "할아버지 일지에 있어!"
   ],
   [
-   "td",
-   "yes",
-   "short, rough, pleased but hiding it",
-   "기렇디."
+   "me",
+   "bookb",
+   "战斗机飞行员戴着氧气面罩，呼吸急促，正在激烈空战中用无线电说话，声音低沉紧张，语速快，不是朗读",
+   "할아버지 일지에 있어!"
+  ],
+  [
+   "me",
+   "twoa",
+   "fighter pilot in the middle of a dogfight, breathing hard inside an oxygen mask, tense, quick, low voice, talking over loud engine noise",
+   "투."
+  ],
+  [
+   "me",
+   "twob",
+   "战斗机飞行员戴着氧气面罩，呼吸急促，正在激烈空战中用无线电说话，声音低沉紧张，语速快，不是朗读",
+   "투."
+  ],
+  [
+   "me",
+   "sawa",
+   "fighter pilot in the middle of a dogfight, breathing hard inside an oxygen mask, tense, quick, low voice, talking over loud engine noise",
+   "봤어!"
+  ],
+  [
+   "me",
+   "sawb",
+   "战斗机飞行员戴着氧气面罩，呼吸急促，正在激烈空战中用无线电说话，声音低沉紧张，语速快，不是朗读",
+   "봤어!"
+  ],
+  [
+   "me",
+   "goa",
+   "fighter pilot in the middle of a dogfight, breathing hard inside an oxygen mask, tense, quick, low voice, talking over loud engine noise",
+   "보내! 시간 없어!"
+  ],
+  [
+   "me",
+   "gob",
+   "战斗机飞行员戴着氧气面罩，呼吸急促，正在激烈空战中用无线电说话，声音低沉紧张，语速快，不是朗读",
+   "보내! 시간 없어!"
+  ],
+  [
+   "me",
+   "havea",
+   "fighter pilot in the middle of a dogfight, breathing hard inside an oxygen mask, tense, quick, low voice, talking over loud engine noise",
+   "내가 간다. 이건 네가 맡아."
+  ],
+  [
+   "me",
+   "haveb",
+   "战斗机飞行员戴着氧气面罩，呼吸急促，正在激烈空战中用无线电说话，声音低沉紧张，语速快，不是朗读",
+   "내가 간다. 이건 네가 맡아."
   ]
  ],
- "times": 3
+ "times": 2
 }
