@@ -1,0 +1,25 @@
+[0;93m2026-12-28 15:20:21.571738565 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  8.84it/s]Fetching 4 files:  50%|█████     | 2/4 [00:00<00:00, 17.66it/s]Fetching 4 files: 100%|██████████| 4/4 [00:08<00:00,  2.06s/it]Fetching 4 files: 100%|██████████| 4/4 [00:08<00:00,  2.06s/it]
+읽어 들임 clone 37
+deok_shoot_1 1.6 초 소리 20 초 걸림
+grand_well_1 4.1 초 소리 46 초 걸림
+me_none_1 1.0 초 소리 18 초 걸림
+t1_done_1 0.9 초 소리 15 초 걸림
+t2_good_1 1.6 초 소리 24 초 걸림
+t3_turn_1 2.6 초 소리 32 초 걸림
+t3_again_1 2.3 초 소리 29 초 걸림
+t4_speed_1 1.6 초 소리 19 초 걸림
+t5_late_1 2.5 초 소리 29 초 걸림
+t5_pull_1 2.1 초 소리 24 초 걸림
+young_call_1 3.1 초 소리 36 초 걸림
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  50%|█████     | 2/4 [00:00<00:00, 18.25it/s]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.07s/it]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.07s/it]
+읽어 들임 custom 358
+ha_check_1 1.4 초 소리 16 초 걸림
+ha_nine_1 0.7 초 소리 8 초 걸림
+hb_call_1 0.9 초 소리 10 초 걸림
+hb_six_1 1.0 초 소리 11 초 걸림

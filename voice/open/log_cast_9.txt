@@ -1,0 +1,24 @@
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  7.72it/s]Fetching 4 files: 100%|██████████| 4/4 [00:03<00:00,  1.25it/s]Fetching 4 files: 100%|██████████| 4/4 [00:03<00:00,  1.25it/s]
+읽어 들임 clone 29
+deok_shoot_2 1.1 초 소리 10 초 걸림
+grand_well_2 4.4 초 소리 29 초 걸림
+me_none_2 1.2 초 소리 13 초 걸림
+t1_done_2 0.7 초 소리 9 초 걸림
+t2_good_2 1.9 초 소리 17 초 걸림
+t3_turn_2 2.7 초 소리 20 초 걸림
+t3_again_2 2.9 초 소리 20 초 걸림
+t4_speed_2 1.8 초 소리 13 초 걸림
+t5_late_2 2.5 초 소리 17 초 걸림
+t5_pull_2 2.2 초 소리 15 초 걸림
+young_call_2 2.2 초 소리 17 초 걸림
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|██▌       | 1/4 [00:00<00:00,  9.59it/s]Fetching 4 files: 100%|██████████| 4/4 [00:03<00:00,  1.26it/s]Fetching 4 files: 100%|██████████| 4/4 [00:03<00:00,  1.26it/s]
+읽어 들임 custom 235
+ha_check_2 1.8 초 소리 11 초 걸림
+ha_nine_2 1.0 초 소리 6 초 걸림
+hb_call_2 0.9 초 소리 6 초 걸림
+hb_six_2 1.8 초 소리 11 초 걸림
