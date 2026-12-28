@@ -25,9 +25,11 @@ function title(w) {
       const p = lift(add(P, rel0), top, P, e), F = swing(V0.f, B.fwd, e), U = norm(add(mul(V0.u, 1 - e), mul(f, e))); view.f = F; view.u = flat(U, F); view.fov = lerp(V0.fov, fov, e); aimCamera(p, F, view.u, view.fov, true);
       const s = out((t - IN * .55) / .55), q = both((t - T + OUT) / OUT), at = (x, y) => add(P, add([0, -1.7, 0], add(mul(B.r, x * px(low)), mul(B.up, y * px(low))))), wide = W * .7; if (s <= 0 || q >= .98) return hideTitle(); layTitle(C, k, at, px(low), { ...B, slide: (1 - s) * wide + q * wide });
     },
-    end() { hideTitle(); back(); if (at0) at0(); if (m?.alive) { m.rail = null; m.job = 'wing'; } view.f = V0.f; view.u = V0.u; view.fov = V0.fov; moveCamera(0, true); }
+    end() { hideTitle(); back(); if (at0) at0(); if (m?.alive) { m.job = 'wing'; part(w, m); } view.f = V0.f; view.u = V0.u; view.fov = V0.fov; moveCamera(0, true); }
   };
 }
+/* 題の間は真後ろに付いているので、終わったら横へ開かせる。離れるまでは道筋に乗せておく。すぐ放すと、自機が引いた時に背中へぶつかる */
+function part(w, m) { const P = sub(m.pos, w.me.pos), [f, r] = level(w.me); m.rail = { k: 'beside', t: 0, T: .9, end: 1.15, from: [dot(P, f), P[1], dot(P, r)], at: () => [-40, 6, dot(P, r) > 3 ? 30 : -30] }; }
 /* 自機の周りを、弧を描いて持ち上がる */
 function lift(a, b, c, e) { const p = sub(a, c), q = sub(b, c), P = len(p), Q = len(q); return add(c, mul(swing(mul(p, 1 / P), mul(q, 1 / Q), e), lerp(P, Q, e))); }
 /* 自機から見た [前, 上, 右] の所へ、T 秒で寄せて、付いて行かせる */
@@ -157,7 +159,7 @@ const RAIL = {
   /* 自機の真後ろへ、ゆっくり寄る */
   stalk(o, w, dt, R) { const me = w.me, [f, r] = level(me), k = soft(R.t / 4.6), P = add(me.pos, add(mul(f, lerp(-190, -47, k)), add(mul(r, lerp(20, 4, k)), [0, lerp(20, 7.5, k), 0]))), n = norm(sub(me.pos, P)); o.pos = P; o.f = o.nose = n; o.u = o.cu = flat(spin(UP, n, -.10 + .05 * Math.sin(R.t * 1.3)), n); Object.assign(o, { V: me.V, n: 1, w: 0, aoa: 0, stall: 0, thr: .8 }); },
   hold(o, w, dt, R) { const k = soft(R.t / .5), f = norm(add(mul(R.from, 1 - k), mul(R.f, k))); o.pos = mad(o.pos, f, R.V * dt); o.f = o.nose = f; o.u = o.cu = flat(norm(add(mul(R.u, 1 - k), mul(UP, k * 1.02))), f); o.V = R.V; o.n = 1; o.w = 0; o.aoa = 0; o.stall = 0; o.thr = .62; },
-  beside(o, w, dt, R) { const [f, r] = level(w.me), k = both(R.t / R.T), q = R.at(R.t), s = R.from, L = [0, 1, 2].map(i => lerp(s[i], q[i], k)), v = R.was ? (L[2] - R.was) / dt : 0; R.was = L[2]; R.b = (R.b || 0) + (lim(v * .035, -.75, .75) - (R.b || 0)) * Math.min(1, dt * 7); const d = norm(add(w.me.f, mul(r, lim(v / Math.max(80, w.me.V), -.3, .3) * .6))); o.pos = add(w.me.pos, add(mul(f, L[0]), add(mul(r, L[2]), [0, L[1], 0]))); o.f = o.nose = d; o.u = o.cu = flat(spin(UP, d, R.b), d); o.V = w.me.V; o.n = 1; o.w = 0; o.aoa = 0; o.stall = 0; o.thr = .66; }
+  beside(o, w, dt, R) { const [f, r] = level(w.me), k = both(R.t / R.T), q = R.at(R.t), s = R.from, L = [0, 1, 2].map(i => lerp(s[i], q[i], k)), v = R.was ? (L[2] - R.was) / dt : 0; R.was = L[2]; R.b = (R.b || 0) + (lim(v * .035, -.75, .75) - (R.b || 0)) * Math.min(1, dt * 7); const d = norm(add(w.me.f, mul(r, lim(v / Math.max(80, w.me.V), -.3, .3) * .6))); o.pos = add(w.me.pos, add(mul(f, L[0]), add(mul(r, L[2]), [0, L[1], 0]))); o.f = o.nose = d; o.u = o.cu = flat(spin(UP, d, R.b), d); o.V = w.me.V; o.n = 1; o.w = 0; o.aoa = 0; o.stall = 0; o.thr = .66; if (R.end && R.t >= R.end) o.rail = null; }
 };
 const ALL = { title, one, fox, left, sea, tree, quiet, kid: one };
 function play(id, w, done) { const c = ALL[id](w); c.id = id; c.t = 0; c.done = done; for (const h of man?.hands || []) for (const f of h.F) f.k = 0; return c; }
