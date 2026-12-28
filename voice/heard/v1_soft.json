@@ -1,0 +1,32 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "old_soft"
+  },
+  "B": {
+   "src": "x_tc_soft_2"
+  },
+  "C": {
+   "src": "x_ta_soft_2"
+  },
+  "D": {
+   "src": "q_tb_soft_2"
+  },
+  "E": {
+   "src": "x_td_soft_2"
+  },
+  "F": {
+   "src": "x_tb_soft_2"
+  },
+  "G": {
+   "src": "x_te_soft_2"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"age\": 28,\n    \"era\": 1,\n    \"read\": 9,\n    \"acted\": 1,\n    \"human\": 9,\n    \"accent\": 0,\n    \"clear\": 10,\n    \"heard\": \"됐다\",\n    \"note\": \"상황에 대한 이해 없이 단어만 읽는 느낌\"\n  },\n  \"B\": {\n    \"age\": 25,\n    \"era\": 2,\n    \"read\": 9,\n    \"acted\": 1,\n    \"human\": 8,\n    \"accent\": 2,\n    \"clear\": 10,\n    \"heard\": \"됐다. 됐다. 됐어. 내려가라우\",\n    \"note\": \"단어 사이의 호흡이 끊겨 있고 낭독조가 강함\"\n  },\n  \"C\": {\n    \"age\": 35,\n    \"era\": 5,\n    \"read\": 6,\n    \"acted\": 6,\n    \"human\": 10,\n    \"accent\": 6,\n    \"clear\": 10,\n    \"heard\": \"됐다. 됐어. 내려가라우!\",\n    \"note\": \"발성은 좋으나 옛날 영화를 흉내 내는 연기톤\"\n  },\n  \"D\": {\n    \"age\": 45,\n    \"era\": 9,\n    \"read\": 1,\n    \"acted\": 10,\n    \"human\": 10,\n    \"accent\": 9,\n    \"clear\": 10,\n    \"heard\": \"됐다! 됐어! 내려가라우! 허..\",\n    \"note\": \"무뚝뚝하지만 인정한 듯한 호흡이 가장 자연스러움\"\n  },\n  \"E\": {\n    \"age\": 24,\n    \"era\": 1,\n    \"read\": 10,\n    \"acted\": 0,\n    \"human\": 9,\n    \"accent\": 1,\n    \"clear\": 10,\n    \"heard\": \"됐다. 됐어. 내려가라우.\",\n    \"note\": \"교관이라기엔 목소리가 너무 가늘고 국어책 읽기 같음\"\n  },\n  \"F\": {\n    \"age\": 22,\n    \"era\": 0,\n    \"read\": 7,\n    \"acted\": 3,\n    \"human\": 10,\n    \"accent\": 0,\n    \"clear\": 10,\n    \"heard\": \"됐다 됐어 내려가라우\",\n    \"note\": \"요즘 대학생이 친구에게 말하는 속도와 톤\"\n  },\n  \"G\": {\n    \"age\": 40,\n    \"era\": 8,\n    \"read\": 2,\n    \"acted\": 9,\n    \"human\": 10,\n    \"accent\": 8,\n    \"clear\": 10,\n    \"heard\": \"됐다. 됐어. 내려가라우.\",\n    \"note\": \"엄격한 교관의 무게감이 잘 느껴짐\"\n  },\n  \"best\": [\"D\", \"G\", \"C\"]\n}\n```",
+ "why": [
+  "gemini-3.7-flash TimeoutError",
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 16h19m45s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.5-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 16h19m45s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

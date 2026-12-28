@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "rad_ha_2"
+  },
+  "B": {
+   "src": "rad_hb_1"
+  },
+  "C": {
+   "src": "rad_me_1"
+  },
+  "D": {
+   "src": "rad_hb_2"
+  },
+  "E": {
+   "src": "rad_ha_1"
+  },
+  "F": {
+   "src": "rad_me_2"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"age\": 22,\n    \"fit\": 3,\n    \"read\": 9,\n    \"acted\": 2,\n    \"human\": 6,\n    \"heard\": \"편대 체크. 총알 없습니다. 그럼 어떡합니까? 포 하나 둘 셋. 끝났습니까?\",\n    \"worst\": \"그럼 어떡합니까? (국어책 읽는 초등학생 같음)\",\n    \"good\": [\n      \"편대 체크\"\n    ]\n  },\n  \"B\": {\n    \"age\": 32,\n    \"fit\": 4,\n    \"read\": 8,\n    \"acted\": 3,\n    \"human\": 7,\n    \"heard\": \"편대 체크. 독수 선배, 총알 없습니다. 그럼 어떡합니까? 하나 둘 셋. 끝났습니까?\",\n    \"worst\": \"그럼 어떡합니까? (상황 긴박감이 전혀 없고 너무 공손함)\",\n    \"good\": [\n      \"하나 둘 셋\"\n    ]\n  },\n  \"C\": {\n    \"age\": 45,\n    \"fit\": 9,\n    \"read\": 1,\n    \"acted\": 9,\n    \"human\": 10,\n    \"heard\": \"투. 봤어. 나도 없어. 할아버지 위치에 있어. 내가 봤잖아. 보내. 시간 없어.\",\n    \"worst\": \"할아버지 위치에 있어 (발음이 뭉개짐)\",\n    \"good\": [\n      \"투\",\n      \"나도 없어\",\n      \"보내\",\n      \"시간 없어\"\n    ]\n  },\n  \"D\": {\n    \"age\": 20,\n    \"fit\": 2,\n    \"read\": 10,\n    \"acted\": 1,\n    \"human\": 5,\n    \"heard\": \"편대 체크. 독수 선배. 그럼 어떡합니까? 포 하나 둘 셋. 끝났습니까?\",\n    \"worst\": \"끝났습니까? (녹음 언제 끝나냐고 물어보는 느낌)\",\n    \"good\": []\n  },\n  \"E\": {\n    \"age\": 35,\n    \"fit\": 5,\n    \"read\": 7,\n    \"acted\": 4,\n    \"human\": 8,\n    \"heard\": \"편대 체크. 독수 선배. 총알 없습니다. 그럼 어떡합니까? 하나 둘 셋 메이. 끝났습니까?\",\n    \"worst\": \"총알 없습니다 (연극 톤이라 가짜 같음)\",\n    \"good\": [\n      \"편대 체크\"\n    ]\n  },\n  \"F\": {\n    \"age\": 42,\n    \"fit\": 10,\n    \"read\": 1,\n    \"acted\": 10,\n    \"human\": 10,\n    \"heard\": \"투. 봤어. 나도 없어. 내가 봤잖아. 보내. 시간 없어.\",\n    \"worst\": \"없음\",\n    \"good\": [\n      \"투\",\n      \"봤어\",\n      \"나도 없어\",\n      \"내가 봤잖아\",\n      \"보내\",\n      \"시간 없어\"\n    ]\n  }\n}\n```",
+ "why": [
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 16h21m1s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.5-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 16h21m1s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

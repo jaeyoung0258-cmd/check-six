@@ -1,0 +1,33 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "x_ta_shout_2"
+  },
+  "B": {
+   "src": "x_td_shout_2"
+  },
+  "C": {
+   "src": "old_shout"
+  },
+  "D": {
+   "src": "x_te_shout_2"
+  },
+  "E": {
+   "src": "x_tb_shout_2"
+  },
+  "F": {
+   "src": "q_tb_shout_1"
+  },
+  "G": {
+   "src": "x_tc_shout_2"
+  },
+  "H": {
+   "src": "q_td_shout_2"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"age\": 35,\n    \"era\": 5,\n    \"read\": 6,\n    \"acted\": 5,\n    \"human\": 5,\n    \"accent\": 4,\n    \"clear\": 7,\n    \"heard\": \"늦었어! 또 늦었어! 붙은 쪽으로 꺾으라우 붙은 쪽! 그렇티! 그렇티!\",\n    \"note\": \"소리를 지를 때 피치 변형과 기계적인 찌그러짐이 강하게 들림\"\n  },\n  \"B\": {\n    \"age\": 30,\n    \"era\": 5,\n    \"read\": 6,\n    \"acted\": 5,\n    \"human\": 5,\n    \"accent\": 4,\n    \"clear\": 7,\n    \"heard\": \"늦었어! 또 늦었어! 붙은 쪽으로 꺾으라우 붙은 쪽! 그렇티! 그렇티!\",\n    \"note\": \"고함 소리의 톤이 인위적이고 합성음 특유의 떨림이 있음\"\n  },\n  \"C\": {\n    \"age\": 25,\n    \"era\": 0,\n    \"read\": 9,\n    \"acted\": 1,\n    \"human\": 3,\n    \"accent\": 0,\n    \"clear\": 10,\n    \"heard\": \"왼쪽\",\n    \"note\": \"본 대사가 전혀 나오지 않고 '왼쪽' 단어 하나만 짧게 읽고 끝남\"\n  },\n  \"D\": {\n    \"age\": 35,\n    \"era\": 6,\n    \"read\": 5,\n    \"acted\": 6,\n    \"human\": 6,\n    \"accent\": 5,\n    \"clear\": 8,\n    \"heard\": \"늦었어! 또 늦었어! 붙은 쪽으로 꺾으라우 붙은 쪽! 그렇티! 그렇티!\",\n    \"note\": \"'붙은 쪽으로' 어절의 호흡과 억양이 다소 정형화되어 있음\"\n  },\n  \"E\": {\n    \"age\": 25,\n    \"era\": 3,\n    \"read\": 7,\n    \"acted\": 4,\n    \"human\": 5,\n    \"accent\": 3,\n    \"clear\": 8,\n    \"heard\": \"늦었어! 또 늦었어! 붙은 쪽으로 꺾으라우 붙은 쪽! 그렇티! 그렇티!\",\n    \"note\": \"속도가 너무 빠르고 톤이 젊은 사람 연극 대본 읽기 같음\"\n  },\n  \"F\": {\n    \"age\": 30,\n    \"era\": 4,\n    \"read\": 5,\n    \"acted\": 6,\n    \"human\": 6,\n    \"accent\": 4,\n    \"clear\": 8,\n    \"heard\": \"늦었어! 또 늦었어! 붙은 쪽으로 꺾으라우 붙은 쪽! 그렇티! 그렇티!\",\n    \"note\": \"첫 문장 '늦었어'의 음높이가 인위적으로 솟구침\"\n  },\n  \"G\": {\n    \"age\": 40,\n    \"era\": 7,\n    \"read\": 4,\n    \"acted\": 7,\n    \"human\": 7,\n    \"accent\": 7,\n    \"clear\": 8,\n    \"heard\": \"늦었어! 또 늦었어! 붙은 쪽으로 꺾으라우 붙은 쪽! 길어티! 길어티!\",\n    \"note\": \"끝부분 '길어티'의 억양 늘임이 다소 과장되게 들림\"\n  },\n  \"H\": {\n    \"age\": 45,\n    \"era\": 7,\n    \"read\": 3,\n    \"acted\": 8,\n    \"human\": 8,\n    \"accent\": 6,\n    \"clear\": 9,\n    \"heard\": \"늦었어! 또 늦었어! 붙은 쪽으로 꺾으라우 붙은 쪽! 그렇티! 그렇티!\",\n    \"note\": \"목소리 무게감과 소리 지르는 감정이 가장 자연스러우나 이북 사투리 색채는 다소 옅음\"\n  },\n  \"best\": [\n    \"H\",\n    \"G\",\n    \"D\"\n  ]\n}\n```",
+ "why": [
+  "gemini-3.7-flash TimeoutError"
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "tube_t4"
+  },
+  "B": {
+   "src": "tube_t2"
+  },
+  "C": {
+   "src": "tube_t5"
+  },
+  "D": {
+   "src": "tube_t1"
+  },
+  "E": {
+   "src": "tube_old"
+  },
+  "F": {
+   "src": "tube_t3"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"age\": 24,\n    \"era\": 3,\n    \"read\": 8,\n    \"acted\": 5,\n    \"human\": 10,\n    \"accent\": 6,\n    \"clear\": 8,\n    \"heard\": \"붙은 쪽으로 꺾으라우! 붙은 쪽! 늦었어! 죽었어 너! 기러띠! 기러띠! 속도 버리면 죽는다.\",\n    \"note\": \"목소리가 너무 젊고 평안도 사투리가 흉내에 그침\",\n    \"same\": 9\n  },\n  \"B\": {\n    \"age\": 27,\n    \"era\": 4,\n    \"read\": 7,\n    \"acted\": 7,\n    \"human\": 10,\n    \"accent\": 7,\n    \"clear\": 8,\n    \"heard\": \"붙은 쪽으로 꺾으라우! 붙은 쪽! 늦었어! 죽었어 너! 기러띠! 기러띠! 속도 버리면 죽는다.\",\n    \"note\": \"발성은 좋으나 긴박한 상황보다 무대 연기처럼 들림\",\n    \"same\": 9\n  },\n  \"C\": {\n    \"age\": 31,\n    \"era\": 2,\n    \"read\": 9,\n    \"acted\": 4,\n    \"human\": 10,\n    \"accent\": 5,\n    \"clear\": 9,\n    \"heard\": \"붙은 쪽으로 꺾으라우! 붙은 쪽! 늦었어! 죽었어 너! 기러띠! 기러띠! 속도 버리면 죽는다.\",\n    \"note\": \"전형적인 요즘 게임 성우의 낭독 톤\",\n    \"same\": 10\n  },\n  \"D\": {\n    \"age\": 35,\n    \"era\": 5,\n    \"read\": 7,\n    \"acted\": 7,\n    \"human\": 10,\n    \"accent\": 8,\n    \"clear\": 8,\n    \"heard\": \"붙은 쪽으로 꺾으라우! 붙은 쪽! 늦었어! 죽었어 너! 기러띠! 기러띠! 속도 버리면 죽는다.\",\n    \"note\": \"사투리 억양은 가장 자연스러우나 여전히 중년의 느낌은 부족함\",\n    \"same\": 10\n  },\n  \"E\": {\n    \"age\": 30,\n    \"era\": 0,\n    \"read\": 10,\n    \"acted\": 0,\n    \"human\": 3,\n    \"accent\": 0,\n    \"clear\": 9,\n    \"heard\": \"아냐. 왼쪽. 늦다.\",\n    \"note\": \"사람이 아니라 감정 없는 기계음(TTS)이 읽는 소리\",\n    \"same\": 10\n  },\n  \"F\": {\n    \"age\": 38,\n    \"era\": 3,\n    \"read\": 8,\n    \"acted\": 5,\n    \"human\": 10,\n    \"accent\": 4,\n    \"clear\": 10,\n    \"heard\": \"붙은 쪽으로 꺾으라우! 붙은 쪽! 늦었어! 죽었어 너! 기러띠! 기러띠! 속도 버리면 죽는다.\",\n    \"note\": \"목소리 무게감은 좋으나 사투리가 거의 안 느껴지는 표준어 화자\",\n    \"same\": 10\n  },\n  \"best\": [\"D\", \"B\", \"F\"]\n}\n```",
+ "why": [
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 16h21m21s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.5-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 16h21m20s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

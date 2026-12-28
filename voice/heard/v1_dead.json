@@ -1,0 +1,46 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "x_tc_dead_1"
+  },
+  "B": {
+   "src": "x_te_dead_1"
+  },
+  "C": {
+   "src": "x_tc_dead_2"
+  },
+  "D": {
+   "src": "q_ta_dead_1"
+  },
+  "E": {
+   "src": "x_td_dead_2"
+  },
+  "F": {
+   "src": "x_ta_dead_1"
+  },
+  "G": {
+   "src": "x_ta_dead_2"
+  },
+  "H": {
+   "src": "x_tb_dead_2"
+  },
+  "I": {
+   "src": "x_te_dead_2"
+  },
+  "J": {
+   "src": "old_dead"
+  },
+  "K": {
+   "src": "x_td_dead_1"
+  },
+  "L": {
+   "src": "x_tb_dead_1"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"age\": 45,\n    \"era\": 6,\n    \"read\": 2,\n    \"acted\": 8,\n    \"human\": 9,\n    \"accent\": 8,\n    \"clear\": 9,\n    \"heard\": \"죽었어! 너 지금 죽었어! 다시 올라가라오!\",\n    \"note\": \"샤우팅 발성은 좋으나 고음에서 성대가 약간 찢어지는 듯함\"\n  },\n  \"B\": {\n    \"age\": 45,\n    \"era\": 6,\n    \"read\": 2,\n    \"acted\": 8,\n    \"human\": 9,\n    \"accent\": 8,\n    \"clear\": 9,\n    \"heard\": \"죽었어! 너 지금 죽었어! 다시 올라가라오!\",\n    \"note\": \"A와 비슷하나 음색 왜곡이 살짝 강함\"\n  },\n  \"C\": {\n    \"age\": 40,\n    \"era\": 2,\n    \"read\": 8,\n    \"acted\": 2,\n    \"human\": 8,\n    \"accent\": 4,\n    \"clear\": 9,\n    \"heard\": \"죽었어. 너 지금 죽었어. 다시 올라가라오.\",\n    \"note\": \"분노해야 할 상황인데 대본을 국어책 읽듯 평조로 읽음\"\n  },\n  \"D\": {\n    \"age\": 40,\n    \"era\": 3,\n    \"read\": 5,\n    \"acted\": 5,\n    \"human\": 8,\n    \"accent\": 5,\n    \"clear\": 9,\n    \"heard\": \"죽었어! 너 지금 죽었어! 다시 올라가라오!\",\n    \"note\": \"현대 무대 연극조 느낌이 강하고 사투리 맛이 덜함\"\n  },\n  \"E\": {\n    \"age\": 30,\n    \"era\": 4,\n    \"read\": 4,\n    \"acted\": 6,\n    \"human\": 7,\n    \"accent\": 5,\n    \"clear\": 8,\n    \"heard\": \"죽었어! 너 지금 죽었어! 다시 올라가라오!\",\n    \"note\": \"목소리가 가볍고 기계음 느낌이 섞여 있음\"\n  },\n  \"F\": {\n    \"age\": 40,\n    \"era\": 7,\n    \"read\": 2,\n    \"acted\": 8,\n    \"human\": 8,\n    \"accent\": 7,\n    \"clear\": 8,\n    \"heard\": \"죽었어! 너 지금 죽었어! 다시 올라가라오!\",\n    \"note\": \"무전기 노이즈는 좋은데 잔음 처리가 조금 어색함\"\n  },\n  \"G\": {\n    \"age\": 30,\n    \"era\": 3,\n    \"read\": 4,\n    \"acted\": 5,\n    \"human\": 7,\n    \"accent\": 4,\n    \"clear\": 8,\n    \"heard\": \"죽었어! 너 지금 죽었어! 다시 올라가라오!\",\n    \"note\": \"감정이 지나쳐 교관이라기보다 오열하는 소리처럼 들림\"\n  },\n  \"H\": {\n    \"age\": 35,\n    \"era\": 3,\n    \"read\": 9,\n    \"acted\": 2,\n    \"human\": 7,\n    \"accent\": 3,\n    \"clear\": 7,\n    \"heard\": \"죽었어. 너 지금 죽었어. 다시 올라가라오.\",\n    \"note\": \"감정이 전혀 없고 노이즈만 입힌 낭독음\"\n  },\n  \"I\": {\n    \"age\": 25,\n    \"era\": 1,\n    \"read\": 4,\n    \"acted\": 6,\n    \"human\": 9,\n    \"accent\": 4,\n    \"clear\": 10,\n    \"heard\": \"죽었어! 너 지금 죽었어! 다시 올라가라오!\",\n    \"note\": \"요즘 젊은 성우가 깨끗한 스튜디오 마이크 앞에서 연기하는 티가 남\"\n  },\n  \"J\": {\n    \"age\": 35,\n    \"era\": 2,\n    \"read\": 7,\n    \"acted\": 2,\n    \"human\": 6,\n    \"accent\": 2,\n    \"clear\": 5,\n    \"heard\": \"늦었다.\",\n    \"note\": \"대사가 잘려서 '늦었다' 한 단어만 나옴\"\n  },\n  \"K\": {\n    \"age\": 45,\n    \"era\": 8,\n    \"read\": 2,\n    \"acted\": 9,\n    \"human\": 9,\n    \"accent\": 8,\n    \"clear\": 8,\n    \"heard\": \"죽었어! 너 지금 죽었어! 다시 올라가라오!\",\n    \"note\": \"지지직거리는 옛 군용 무전기 효과와 호통이 현장감 있게 어우러짐\"\n  },\n  \"L\": {\n    \"age\": 40,\n    \"era\": 5,\n    \"read\": 3,\n    \"acted\": 7,\n    \"human\": 8,\n    \"accent\": 7,\n    \"clear\": 8,\n    \"heard\": \"죽었어! 너 지금 죽었어! 다시 올라가라오!\",\n    \"note\": \"첫 부분 호흡에 헛웃음 같은 소리가 섞여 다소 과장됨\"\n  },\n  \"best\": [\"K\", \"A\", \"F\"]\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

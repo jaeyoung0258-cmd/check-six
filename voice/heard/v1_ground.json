@@ -1,0 +1,49 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "x_td_ground_1"
+  },
+  "B": {
+   "src": "x_te_ground_2"
+  },
+  "C": {
+   "src": "x_ta_ground_1"
+  },
+  "D": {
+   "src": "x_tc_ground_1"
+  },
+  "E": {
+   "src": "x_td_ground_2"
+  },
+  "F": {
+   "src": "x_tc_ground_2"
+  },
+  "G": {
+   "src": "old_ground"
+  },
+  "H": {
+   "src": "x_tb_ground_2"
+  },
+  "I": {
+   "src": "q_td_ground_1"
+  },
+  "J": {
+   "src": "x_te_ground_1"
+  },
+  "K": {
+   "src": "x_tb_ground_1"
+  },
+  "L": {
+   "src": "q_te_ground_2"
+  },
+  "M": {
+   "src": "x_ta_ground_2"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"age\": 45,\n    \"era\": 8,\n    \"read\": 2,\n    \"acted\": 8,\n    \"human\": 9,\n    \"accent\": 8,\n    \"clear\": 9,\n    \"heard\": \"속도 버리면 죽는다! 몇 번을 말해야 알간! 하늘에서 속도 버리면 그 자리서 죽어!\",\n    \"note\": \"호통치는 기세는 좋으나 약간 음색에 인공적인 가공 느낌이 남아있음\"\n  },\n  \"B\": {\n    \"age\": 52,\n    \"era\": 7,\n    \"read\": 3,\n    \"acted\": 7,\n    \"human\": 8,\n    \"accent\": 7,\n    \"clear\": 9,\n    \"heard\": \"속도 버리면 죽는다! 몇 번을 말해야 알간! 하늘에서 속도 버리면 그 자리서 죽어!\",\n    \"note\": \"목소리가 지나치게 묵직하고 저음 울림이 약간 인위적임\"\n  },\n  \"C\": {\n    \"age\": 42,\n    \"era\": 8,\n    \"read\": 2,\n    \"acted\": 8,\n    \"human\": 9,\n    \"accent\": 8,\n    \"clear\": 9,\n    \"heard\": \"속도 버리면 죽는다! 몇 번을 말해야 알간! 하늘에서 속도 버리면 그 자리서 죽어!\",\n    \"note\": \"박성이나 호통 연기는 훌륭하나 발음 끊김이 살짝 성우 연기톤 느낌을 줌\"\n  },\n  \"D\": {\n    \"age\": 62,\n    \"era\": 4,\n    \"read\": 8,\n    \"acted\": 3,\n    \"human\": 8,\n    \"accent\": 5,\n    \"clear\": 8,\n    \"heard\": \"속도 버리면 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리면 그 자리서 죽어.\",\n    \"note\": \"야단치는 상황인데 말하는 속도가 너무 느리고 글을 읽는 티가 많이 남\"\n  },\n  \"E\": {\n    \"age\": 35,\n    \"era\": 2,\n    \"read\": 9,\n    \"acted\": 2,\n    \"human\": 7,\n    \"accent\": 3,\n    \"clear\": 9,\n    \"heard\": \"속도 버리면 죽는다 몇 번을 말해야 알간 하늘에서 속도 버리면 그 자리서 죽어\",\n    \"note\": \"감정 표현이 전혀 없이 빠르게 국어책을 읽듯 말함\"\n  },\n  \"F\": {\n    \"age\": 40,\n    \"era\": 3,\n    \"read\": 8,\n    \"acted\": 3,\n    \"human\": 7,\n    \"accent\": 4,\n    \"clear\": 8,\n    \"heard\": \"속도 버리면 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리면 그 자리서 죽어.\",\n    \"note\": \"억양이 단조롭고 현장에서 지르는 호통이 아닌 낭독 소리로 들림\"\n  },\n  \"G\": {\n    \"age\": 30,\n    \"era\": 1,\n    \"read\": 5,\n    \"acted\": 2,\n    \"human\": 5,\n    \"accent\": 1,\n    \"clear\": 3,\n    \"heard\": \"너냐?\",\n    \"note\": \"대사 전체가 빠지고 '너냐' 한 단어만 잘려 나옴\"\n  },\n  \"H\": {\n    \"age\": 28,\n    \"era\": 2,\n    \"read\": 5,\n    \"acted\": 5,\n    \"human\": 8,\n    \"accent\": 4,\n    \"clear\": 9,\n    \"heard\": \"속도 버리면 죽는다! 몇 번을 말해야 알간! 하늘에서 속도 버리면 그 자리서 죽어!\",\n    \"note\": \"목소리가 너무 젊은 요즘 사람 같고 사투리 맛이나 서슬이 부족함\"\n  },\n  \"I\": {\n    \"age\": 48,\n    \"era\": 6,\n    \"read\": 4,\n    \"acted\": 6,\n    \"human\": 8,\n    \"accent\": 6,\n    \"clear\": 8,\n    \"heard\": \"속도 버리면 죽는다! 몇 번을 말해야 알간! 하늘에서 속도 버리면 그 자리서 죽어!\",\n    \"note\": \"만화 극화처럼 다소 과장되고 인위적인 발성으로 들림\"\n  },\n  \"J\": {\n    \"age\": 43,\n    \"era\": 9,\n    \"read\": 1,\n    \"acted\": 9,\n    \"human\": 9,\n    \"accent\": 9,\n    \"clear\": 9,\n    \"heard\": \"속도 버리면 죽는다! 몇 번을 말해야 알간! 하늘에서 속도 버리면 그 자리서 죽어!\",\n    \"note\": \"이북 억양과 현장에서 버럭 지르는 호통의 기세가 매우 자연스럽고 생동감 있음\"\n  },\n  \"K\": {\n    \"age\": 32,\n    \"era\": 3,\n    \"read\": 6,\n    \"acted\": 4,\n    \"human\": 8,\n    \"accent\": 5,\n    \"clear\": 9,\n    \"heard\": \"속도 버리면 죽는다? 몇 번을 말해야 알간. 하늘에서 속도 버리면 그 자리서 죽어.\",\n    \"note\": \"첫 문장 어미를 묻는 것처럼 올려 읊조려 야단치는 긴장감이 떨어짐\"\n  },\n  \"L\": {\n    \"age\": 55,\n    \"era\": 5,\n    \"read\": 7,\n    \"acted\": 4,\n    \"human\": 8,\n    \"accent\": 5,\n    \"clear\": 9,\n    \"heard\": \"속도 버리면 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리면 그 자리서 죽어.\",\n    \"note\": \"말하는 호흡이 늘어지고 혼내는 긴박함이 부족함\"\n  },\n  \"M\": {\n    \"age\": 35,\n    \"era\": 4,\n    \"read\": 7,\n    \"acted\": 4,\n    \"human\": 8,\n    \"accent\": 5,\n    \"clear\": 8,\n    \"heard\": \"속도 버리면 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리면 그 자리서 죽어.\",\n    \"note\": \"소리에 울림이 있고 서슬 퍼런 교관의 기세가 전달되지 않음\"\n  },\n  \"best\": [\n    \"J\",\n    \"A\",\n    \"C\"\n  ]\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

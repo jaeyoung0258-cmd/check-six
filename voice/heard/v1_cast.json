@@ -1,0 +1,55 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "x_deoksu_a_here_2"
+  },
+  "B": {
+   "src": "x_younggeun_a_call_1"
+  },
+  "C": {
+   "src": "q_grandpa_a_call_2"
+  },
+  "D": {
+   "src": "q_me_a_ans_2"
+  },
+  "E": {
+   "src": "x_me_a_ans_2"
+  },
+  "F": {
+   "src": "x_deoksu_a_here_1"
+  },
+  "G": {
+   "src": "q_deoksu_a_here_1"
+  },
+  "H": {
+   "src": "q_younggeun_a_call_1"
+  },
+  "I": {
+   "src": "x_deoksu_a_call_2"
+  },
+  "J": {
+   "src": "q_hajin_b_call_1"
+  },
+  "K": {
+   "src": "x_hajin_b_call_1"
+  },
+  "L": {
+   "src": "x_younggeun_a_call_2"
+  },
+  "M": {
+   "src": "x_hajin_a_call_2"
+  },
+  "N": {
+   "src": "x_grandpa_a_call_2"
+  },
+  "O": {
+   "src": "x_hajin_b_call_2"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"who\": \"덕수\",\n    \"age\": 25,\n    \"fit\": 7,\n    \"read\": 5,\n    \"acted\": 6,\n    \"human\": 9,\n    \"heard\": \"있다! 니는 앞에 봐라! 뒤는 내가 본다!\",\n    \"note\": \"사투리 억양은 있으나 요즘 서울 사람이 흉내 내는 연기 톤임.\"\n  },\n  \"B\": {\n    \"who\": \"영근\",\n    \"age\": 24,\n    \"fit\": 6,\n    \"read\": 7,\n    \"acted\": 4,\n    \"human\": 8,\n    \"heard\": \"덕수야, 뒤에 있나? 덕수야. 덕수야, 뒤에 있나?\",\n    \"note\": \"감정이 실리지 않고 녹음실에서 대본을 그대로 읽는 느낌.\"\n  },\n  \"C\": {\n    \"who\": \"아버지\",\n    \"age\": 58,\n    \"fit\": 9,\n    \"read\": 2,\n    \"acted\": 9,\n    \"human\": 10,\n    \"heard\": \"잘했다. 다시는 그러지 마라. (한숨)\",\n    \"note\": \"가장 자연스럽고 캐릭터에 몰입된 연기로 들림.\"\n  },\n  \"D\": {\n    \"who\": \"40세 남자 조종사\",\n    \"age\": 35,\n    \"fit\": 8,\n    \"read\": 4,\n    \"acted\": 6,\n    \"human\": 9,\n    \"heard\": \"봤어. 내가 간다. 너는 왼쪽 봐. 나도 총알 없어. 괜찮아. 할아버지 일지에 있어.\",\n    \"note\": \"전형적인 게임 캐릭터 대사 톤이며, 뒷부분이 약간 급하게 읽힘.\"\n  },\n  \"E\": {\n    \"who\": \"40세 남자 조종사\",\n    \"age\": 32,\n    \"fit\": 7,\n    \"read\": 6,\n    \"acted\": 5,\n    \"human\": 8,\n    \"heard\": \"봤어. 내가 간다. 너는 왼쪽 봐. 나도 총알 없어. 괜찮아. 할아버지 일지에 있어.\",\n    \"note\": \"D보다 더 국어책 읽는 느낌이 강하고 호흡이 어색함.\"\n  },\n  \"F\": {\n    \"who\": \"덕수\",\n    \"age\": 23,\n    \"fit\": 8,\n    \"read\": 4,\n    \"acted\": 8,\n    \"human\": 9,\n    \"heard\": \"있다! 니는 앞에 봐라! 뒤는 내가 본다!\",\n    \"note\": \"현장감이 느껴지나 사투리 끝처리가 약간 서울말 뉘앙스가 섞임.\"\n  },\n  \"G\": {\n    \"who\": \"덕수\",\n    \"age\": 22,\n    \"fit\": 8,\n    \"read\": 5,\n    \"acted\": 7,\n    \"human\": 8,\n    \"heard\": \"있다! 니는 앞에 봐라! 뒤는 내가 본다!\",\n    \"note\": \"소리를 크게 지르지만 절박함보다는 소음처럼 들리는 경향이 있음.\"\n  },\n  \"H\": {\n    \"who\": \"영근\",\n    \"age\": 24,\n    \"fit\": 8,\n    \"read\": 3,\n    \"acted\": 8,\n    \"human\": 9,\n    \"heard\": \"덕수야, 뒤에 있나? 덕수야. 덕수야, 뒤에 있나?\",\n    \"note\": \"숨소리가 섞여 있어 B보다 훨씬 상황에 맞는 연기로 들림.\"\n  },\n  \"I\": {\n    \"who\": \"덕수\",\n    \"age\": 23,\n    \"fit\": 9,\n    \"read\": 2,\n    \"acted\": 9,\n    \"human\": 10,\n    \"heard\": \"영근아, 튀! 영근아, 튀!\",\n    \"note\": \"매우 자연스럽고 다급한 현장 상황이 잘 전달됨.\"\n  },\n  \"J\": {\n    \"who\": \"27세 여자 조종사\",\n    \"age\": 26,\n    \"fit\": 8,\n    \"read\": 4,\n    \"acted\": 7,\n    \"human\": 9,\n    \"heard\": \"편대 체크, 덕수 선배, 덕수 선배! 볼류에 하나 더 있습니다. 다리 밑으로 들어갑니다.\",\n    \"note\": \"무전기 대사다운 톤이지만 감정이 조금 평탄함.\"\n  },\n  \"K\": {\n    \"who\": \"27세 여자 조종사\",\n    \"age\": 27,\n    \"fit\": 9,\n    \"read\": 3,\n    \"acted\": 8,\n    \"human\": 9,\n    \"heard\": \"편대 체크! 덕수 선배! 덕수 선배! 볼류에 하나 더 있습니다. 다리 밑으로 들어갑니다.\",\n    \"note\": \"J보다 긴박한 외침이 섞여 있어 전투 중인 느낌이 강함.\"\n  },\n  \"L\": {\n    \"who\": \"영근\",\n    \"age\": 25,\n    \"fit\": 5,\n    \"read\": 9,\n    \"acted\": 2,\n    \"human\": 7,\n    \"heard\": \"덕수야-, 뒤에 있나? 덕수야, 덕수야, 뒤에 있나?\",\n    \"note\": \"말을 늘어뜨리며 읽는 티가 너무 많이 나서 인공지능 같음.\"\n  },\n  \"M\": {\n    \"who\": \"27세 여자 조종사\",\n    \"age\": 28,\n    \"fit\": 9,\n    \"read\": 2,\n    \"acted\": 9,\n    \"human\": 10,\n    \"heard\": \"편대 체크, 덕수 선배, 덕수 선배! 볼류에 하나 더 있습니다! 다리 밑으로 들어갑니다!\",\n    \"note\": \"전문 성우가 상황에 몰입해서 소리치는 것처럼 매우 자연스러움.\"\n  },\n  \"N\": {\n    \"who\": \"아버지\",\n    \"age\": 55,\n    \"fit\": 8,\n    \"read\": 5,\n    \"acted\": 6,\n    \"human\": 8,\n    \"heard\": \"잘했다. 다시는 그러지 마라.\",\n    \"note\": \"목소리 톤은 좋으나 문장을 맺는 호흡이 약간 딱딱함.\"\n  },\n  \"O\": {\n    \"who\": \"27세 여자 조종사\",\n    \"age\": 27,\n    \"fit\": 9,\n    \"read\": 2,\n    \"acted\": 9,\n    \"human\": 9,\n    \"heard\": \"편대 체크! 덕수 선배! 덕수 선배! 볼류에 하나 더 있습니다! 다리 밑으로 들어갑니다!\",\n    \"note\": \"호흡 조절이 좋고 캐릭터 설정에 가장 잘 부합하는 연기.\"\n  }\n}\n```",
+ "why": [
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 16h20m56s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.5-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 16h20m55s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}
