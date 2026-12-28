@@ -1,0 +1,13 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "call_1987"
+  }
+ },
+ "said": "```json\n{\n  \"heard\": \"아버지, 아들입니다. / 그래, 말해라. / 아니요. 아들 낳았다고요. / 몇 킬로고. / 삼 점 일이요. / 이름은 덕수로 해라. / 덕수요? 요새 누가 덕수라고 지어요. / 덕수로 해라. / 누군데요. / 옛날에 내 뒤에 있던 사람이다.\",\n  \"human\": 4,\n  \"two\": 5,\n  \"father\": 6,\n  \"father_age\": 58,\n  \"son\": 4,\n  \"son_age\": 30,\n  \"worst\": \"삼 점 일이요.\",\n  \"why\": \"아들을 얻은 감격이나 득남의 기쁨이 전혀 느껴지지 않고, 기계적으로 국어책을 읽듯 톤이 밋밋하고 어색합니다.\"\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}
