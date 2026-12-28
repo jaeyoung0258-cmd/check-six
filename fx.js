@@ -19,14 +19,15 @@ function makeFx(tex, uni, boomA, boomB, noise, fine) {      // fine: 爆発と�
     ...over, depthTest: false, uniforms: { uPx: px, uNoise: { value: noise }, ...uni, ...deep },
     vertexShader: `attribute vec4 aA,aB,aC; uniform float uPx; uniform vec3 uSun; varying vec2 vP; varying vec4 vC; varying float vK,vZ; varying vec4 vW;
       varying float vF; void main(){ vec3 p=mix(aA.xyz,aB.xyz,position.x); vec4 mv=viewMatrix*vec4(p,1.); vec3 s=cross(mat3(viewMatrix)*(aB.xyz-aA.xyz),mv.xyz); s/=length(s)+1e-5;
-        float w=max(aA.w,-mv.z*uPx); mv.xyz+=s*position.y*w; vP=position.xy; vC=aC; vC.a*=sqrt(clamp(aA.w/w,.12,1.)); vK=aB.w; vec3 L=mat3(viewMatrix)*uSun; vW=vec4(dot(p,vec3(.71,.31,.63)),dot(p,vec3(-.42,.80,.43)),dot(s,L),aA.w); vC.a*=1.; float fc=dot(normalize(cross(s,normalize(mat3(viewMatrix)*(aB.xyz-aA.xyz)+1e-6))),L); vF=abs(fc); if(vK>1.5) vC.a*=smoothstep(3.,20.,-mv.z); vZ=-mv.z; gl_Position=projectionMatrix*mv; }`,
+        float w=max(aA.w,-mv.z*uPx); mv.xyz+=s*position.y*w; vP=position.xy; vC=aC; vC.a*=sqrt(clamp(aA.w/w,.12,1.)); vK=aB.w; vec3 L=mat3(viewMatrix)*uSun; vW=vec4(dot(p,vec3(.71,.31,.63)),dot(p,vec3(-.42,.80,.43)),dot(s,L),aA.w); vC.a*=1.; float fc=dot(normalize(cross(s,normalize(mat3(viewMatrix)*(aB.xyz-aA.xyz)+1e-6))),L); vF=abs(fc); vZ=-mv.z; gl_Position=projectionMatrix*mv; }`,
     fragmentShader: `varying vec2 vP; varying vec4 vC,vW; varying float vK,vF; uniform sampler2D uNoise; ${ROOM}
       void main(){ float x=vP.x,y=abs(vP.y),a,k=0.; vec3 c=vC.rgb;
         if(vK<.5){ float core=exp(-y*y*14.); a=(exp(-y*y*3.5)*.55+core)*pow(x,1.3)*smoothstep(1.,.96,x); c=mix(c,vec3(1.,.97,.86),core*smoothstep(.25,.75,vC.g)*.85+core*.18)*(3.+14.*core); k=.25; }
         else if(vK<1.5){ float e=1.-x*.86; a=smoothstep(e,e*.25,y)*pow(1.-x,1.15)*(1.+.55*sin(x*30.-1.2)*exp(-x*2.6)); c=mix(c,vec3(1.,.95,.85),smoothstep(e*.55,0.,y)*(1.-x)*.85)*7.; }
         else if(vK>2.5){ k=1.; a=smoothstep(1.,.45,y); }                       // 訓練の図の線。光の当たり方に左右されない
         else { k=1.; float yy=vP.y,l=clamp(.42+.58*(yy*vW.z+sqrt(max(0.,1.-yy*yy))*vF),.12,1.),q=smoothstep(.10,.6,vW.w); vec4 n=texture2D(uNoise,vW.xy*.021),n2=texture2D(uNoise,vW.yx*.083); a=exp(-yy*yy*2.4)*(1.-yy*yy)*mix(1.,.45+1.15*n.a*(.5+n2.a),q); c*=uSunC*.27*mix(1.,l,q)+uSkyE*.27; }
-        a*=vC.a*room(.35); gl_FragColor=vec4(c*a,a*k); }` }));
+        a*=vC.a*room(.35); if(vK>1.5) a*=smoothstep(3.,20.,vZ);      // 目の前を通る航跡は、点ごとの遠さで薄くする(頂点で薄くすると、長い一節がカメラを横切る時に四角く残る)
+        gl_FragColor=vec4(c*a,a*k); }` }));
   const pg = quad(-1), pA = buf(pg, 'aA', PN, 4), pB = buf(pg, 'aB', PN, 4), pC = buf(pg, 'aC', PN, 4);
   const puffs = new THREE.Mesh(pg, new THREE.ShaderMaterial({
     ...over, depthTest: false, uniforms: { uPuff: { value: tex }, uBA: { value: boomA }, uBB: { value: boomB }, uNoise: { value: noise }, ...uni, ...deep },
