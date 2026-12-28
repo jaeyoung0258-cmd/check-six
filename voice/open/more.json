@@ -1,0 +1,23 @@
+{"parts": 8, "refs": {
+ "te": "속도 버리문 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리문, 그 자리서 죽어.",
+ "td": "속도 버리문 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리문, 그 자리서 죽어.",
+ "ha": "편대, 체크. 덕수 선배. 덕수 선배! 본류에 하나 더 있습니다. 다리 밑으로 들어갑니다.",
+ "dk": "영근아, 뒤! 영근아! 뒤!",
+ "yg": "덕수야, 뒤에 있나. 덕수야. 덕수야, 뒤에 있나."},
+ "lines": [
+ ["te", "turn", "go", "붙은 쪽으로 꺾으라우! 붙은 쪽!"],
+ ["te", "late", "go", "늦었어! 또 늦었어! 죽었어, 너!"],
+ ["te", "good", "go", "기렇디! 기렇디! 기렇게 하란 말이야!"],
+ ["te", "done", "low, dry, almost to himself, a grudging nod, tired but satisfied", "됐다. 됐어. 내려가라우."],
+ ["te", "again", "go", "다시! 다시 올라가라우!"],
+ ["td", "turn", "go", "붙은 쪽으로 꺾으라우! 붙은 쪽!"],
+ ["td", "late", "go", "늦었어! 또 늦었어! 죽었어, 너!"],
+ ["td", "good", "go", "기렇디! 기렇디! 기렇게 하란 말이야!"],
+ ["td", "done", "low, dry, almost to himself, a grudging nod, tired but satisfied", "됐다. 됐어. 내려가라우."],
+ ["ha", "ammo", "go", "총알 없습니다! 총알 떨어졌습니다!"],
+ ["ha", "how", "go", "그럼 어떻게 합니까? 그게 됩니까?"],
+ ["ha", "count", "holding her breath, tense, very focused, counting slowly on the radio, the last word is shouted", "하나. 둘. 셋!"],
+ ["ha", "check", "exhausted, relieved, catching her breath, quiet, on the radio", "편대, 체크. 덕수 선배, 끝났습니다."],
+ ["dk", "here", "calm and warm, smiling, close to the radio, not shouting", "있다. 여기 있다."],
+ ["yg", "done", "quiet, relieved, a small smile in the voice, on the radio", "됐다. 됐다, 가자."]
+ ], "times": 2}
