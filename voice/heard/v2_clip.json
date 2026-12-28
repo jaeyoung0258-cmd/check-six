@@ -1,0 +1,15 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "clip_voice"
+  }
+ },
+ "said": "```json\n{\n  \"voice\": 6,\n  \"era\": 4,\n  \"last\": 5,\n  \"heard\": [\"속도 버리면 죽는다!\", \"됐다.\"],\n  \"mix\": \"첫 대사의 볼륨이 효과음에 비해 너무 크고 선명함. 마지막 '됐다'는 비행기 소리에 비해 너무 작음.\",\n  \"better\": \"voice\",\n  \"why\": \"평안도 출신 교관이라는 설정인데 억양이 너무 현대 서울 표준어임. 비장미가 부족하고 마지막 대사가 너무 짧아 허무함.\"\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 15h56m6s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 15h56m6s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.5-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 15h56m5s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

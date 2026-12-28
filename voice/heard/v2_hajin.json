@@ -1,0 +1,24 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "ha_q"
+  },
+  "B": {
+   "src": "ha_ref"
+  },
+  "C": {
+   "src": "ha_2"
+  },
+  "D": {
+   "src": "ha_1"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"age\": 28,\n    \"fit\": 1,\n    \"read\": 9,\n    \"acted\": 1,\n    \"human\": 6,\n    \"heard\": [\n      \"총알 없습니다.\",\n      \"그럼 어떻게 합니까?\",\n      \"하나, 둘, 셋\",\n      \"편대 체크\"\n    ],\n    \"bad\": [\n      \"총알 없습니다.\",\n      \"그럼 어떻게 합니까?\",\n      \"하나, 둘, 셋\",\n      \"편대 체크\"\n    ],\n    \"good\": []\n  },\n  \"B\": {\n    \"age\": 24,\n    \"fit\": 8,\n    \"read\": 1,\n    \"acted\": 9,\n    \"human\": 9,\n    \"heard\": [\n      \"편대 체크!\",\n      \"덕수 선배!\",\n      \"덕수 선배!\"\n    ],\n    \"bad\": [],\n    \"good\": [\n      \"편대 체크!\",\n      \"덕수 선배!\",\n      \"덕수 선배!\"\n    ]\n  },\n  \"C\": {\n    \"age\": 27,\n    \"fit\": 10,\n    \"read\": 0,\n    \"acted\": 10,\n    \"human\": 9,\n    \"heard\": [\n      \"총알 없습니다!\",\n      \"그럼 어떻게 합니까!\",\n      \"그게 됩니까!\",\n      \"하나!\",\n      \"둘!\",\n      \"셋!\",\n      \"편대 체크\"\n    ],\n    \"bad\": [],\n    \"good\": [\n      \"총알 없습니다!\",\n      \"그럼 어떻게 합니까!\",\n      \"그게 됩니까!\",\n      \"하나!\",\n      \"둘!\",\n      \"셋!\",\n      \"편대 체크\"\n    ]\n  },\n  \"D\": {\n    \"age\": 27,\n    \"fit\": 10,\n    \"read\": 0,\n    \"acted\": 10,\n    \"human\": 9,\n    \"heard\": [\n      \"총알 없습니다!\",\n      \"그럼 어떻게 합니까!\",\n      \"그게 됩니까!\",\n      \"하나!\",\n      \"둘!\",\n      \"셋!\",\n      \"편대 체크\"\n    ],\n    \"bad\": [],\n    \"good\": [\n      \"총알 없습니다!\",\n      \"그럼 어떻게 합니까!\",\n      \"그게 됩니까!\",\n      \"하나!\",\n      \"둘!\",\n      \"셋!\",\n      \"편대 체크\"\n    ]\n  }\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 15h56m29s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 15h56m29s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.5-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 15h56m29s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

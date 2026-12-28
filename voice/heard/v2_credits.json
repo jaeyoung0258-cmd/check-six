@@ -1,0 +1,18 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "cr_2"
+  },
+  "B": {
+   "src": "cr_1"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"lines\": [\n      {\n        \"who\": \"영근\",\n        \"heard\": \"덕수야, 뒤에 있나.\",\n        \"read\": 5,\n        \"acted\": 6,\n        \"human\": 7,\n        \"note\": \"사투리 억양은 잡혔으나 감정의 깊이가 다소 얕고 대본을 읽는 느낌이 남아있음.\"\n      },\n      {\n        \"who\": \"덕수\",\n        \"heard\": \"여기 있다!\",\n        \"read\": 4,\n        \"acted\": 8,\n        \"human\": 8,\n        \"note\": \"박력 있게 대답하지만 '여기'라는 단어가 붙어 대사가 조금 튐.\"\n      },\n      {\n        \"who\": \"조종사\",\n        \"heard\": \"있습니다.\",\n        \"read\": 5,\n        \"acted\": 5,\n        \"human\": 7,\n        \"note\": \"정석적인 군인 톤이지만 앞뒤 맥락과의 연결성이 다소 딱딱함.\"\n      },\n      {\n        \"who\": \"영근\",\n        \"heard\": \"됐다.\",\n        \"read\": 4,\n        \"acted\": 7,\n        \"human\": 8,\n        \"note\": \"안도감이 느껴지지만 여운이 짧음.\"\n      }\n    ],\n    \"scene\": 6,\n    \"use\": \"no\",\n    \"why\": \"전반적으로 무난하나 대사 간의 호흡이 끊기고, 마지막 장면의 무게감을 담기에는 연기가 평이함.\"\n  },\n  \"B\": {\n    \"lines\": [\n      {\n        \"who\": \"영근\",\n        \"heard\": \"덕수야 뒤에 있나, 덕수야.\",\n        \"read\": 1,\n        \"acted\": 10,\n        \"human\": 10,\n        \"note\": \"이름을 한 번 더 부르는 변주와 떨리는 호흡이 실제 상황처럼 절박함.\"\n      },\n      {\n        \"who\": \"덕수\",\n        \"heard\": \"있다!\",\n        \"read\": 2,\n        \"acted\": 9,\n        \"human\": 9,\n        \"note\": \"짧고 강렬하게 터져 나오는 외침에서 생사가 오가는 전장의 느낌이 살아남.\"\n      },\n      {\n        \"who\": \"조종사\",\n        \"heard\": \"있습니다.\",\n        \"read\": 2,\n        \"acted\": 9,\n        \"human\": 10,\n        \"note\": \"목소리에 밴 묵직한 울림이 시공간을 초월해 나란히 날고 있다는 경외감을 줌.\"\n      },\n      {\n        \"who\": \"영근\",\n        \"heard\": \"됐다.\",\n        \"read\": 1,\n        \"acted\": 10,\n        \"human\": 10,\n        \"note\": \"모든 짐을 내려놓는 듯한 깊은 호흡. 엔딩 크레딧의 여운을 완벽히 완성함.\"\n      }\n    ],\n    \"scene\": 10,\n    \"use\": \"yes\",\n    \"why\": \"연기력의 차이가 압도적임. 특히 첫 마디의 반복과 마지막 마디의 호흡이 죽은 자와 산 자가 만나는 장면의 미학을 극대화함.\"\n  }\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 15h55m17s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 15h55m17s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.5-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 15h55m17s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}
