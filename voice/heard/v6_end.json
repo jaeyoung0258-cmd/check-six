@@ -1,0 +1,12 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "zz_b"
+  }
+ },
+ "said": "```json\n{\n  \"lines\": [\n    {\n      \"heard\": \"덕수야, 뒤에 있나. 덕수야.\",\n      \"clear\": 9,\n      \"real\": 8,\n      \"sec\": \"00:17-00:20\"\n    },\n    {\n      \"heard\": \"있다.\",\n      \"clear\": 8,\n      \"real\": 8,\n      \"sec\": \"00:20-00:21\"\n    },\n    {\n      \"heard\": \"있습니다.\",\n      \"clear\": 9,\n      \"real\": 8,\n      \"sec\": \"00:22-00:23\"\n    },\n    {\n      \"heard\": \"됐다.\",\n      \"clear\": 9,\n      \"real\": 8,\n      \"sec\": \"00:24-00:25\"\n    }\n  ],\n  \"music\": 9,\n  \"tail\": \"아리랑 오케스트라의 클라이맥스 이후 여운이 자연스럽게 잔향을 남기며 잦아듦\",\n  \"voices_over_music\": \"음악이 잦아든 뒤 무전 음성이 차례로 들어와 가사 전달력이 매우 우수하고 부딪히지 않음\",\n  \"moved\": 9,\n  \"fix\": [],\n  \"use\": \"yes\"\n}\n```",
+ "why": [
+  "gemini-3.7-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 15h24m6s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

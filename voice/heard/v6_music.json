@@ -1,0 +1,17 @@
+{
+ "model": "gemini-3.5-flash",
+ "clips": {
+  "A": {
+   "src": "mz_men3"
+  },
+  "B": {
+   "src": "mx_men2"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"tune\": \"아리랑\",\n    \"melody\": 10,\n    \"off\": \"\",\n    \"whistle\": 9,\n    \"orchestra\": 9,\n    \"midi\": 2,\n    \"clean\": 9,\n    \"build\": 9,\n    \"moved\": 9,\n    \"bad\": [\n      \"0:02 휘파람 시작 잔향이 다소 울림\",\n      \"0:34 클라이맥스 직전 관악기 믹스 밸런스가 약간 과함\",\n      \"1:08 여운이 완전히 사러지기 전에 트랙이 닫힘\"\n    ],\n    \"use\": \"yes\"\n  },\n  \"B\": {\n    \"tune\": \"아리랑\",\n    \"melody\": 10,\n    \"off\": \"\",\n    \"whistle\": 9,\n    \"orchestra\": 9,\n    \"midi\": 2,\n    \"clean\": 9,\n    \"build\": 9,\n    \"moved\": 9,\n    \"bad\": [\n      \"0:02 휘파람 시작 잔향이 다소 울림\",\n      \"0:34 클라이맥스 직전 관악기 믹스 밸런스가 약간 과함\",\n      \"1:08 여운이 완전히 사라지기 전에 트랙이 닫힘\"\n    ],\n    \"use\": \"yes\"\n  },\n  \"best\": [\n    \"A\",\n    \"B\"\n  ]\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 15h23m13s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 15h23m11s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

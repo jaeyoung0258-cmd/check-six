@@ -1,0 +1,13 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "zz_t"
+  }
+ },
+ "said": "```json\n{\n  \"heard\": [\n    \"속도 버리문 죽는다!\",\n    \"됐다.\"\n  ],\n  \"era\": 8,\n  \"read\": 2,\n  \"first\": 9,\n  \"last\": 9,\n  \"same\": 9,\n  \"mix\": \"고무관 울림 효과와 비행기 통과음, 기관총 소리의 고저 배치가 훌륭함. 마지막 '됐다' 전후로 엔진 잔음이 자연스럽게 줄어들어 대사가 명확히 전달됨.\",\n  \"use\": \"yes\",\n  \"why\": \"평안도 사투리 특유의 억양('버리문')과 묵직한 교관의 톤이 1950년대 공중전 묵시록 분위기에 완벽히 부합하며, 마지막 덤덤한 '됐다'의 여운이 매우 강렬함.\"\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

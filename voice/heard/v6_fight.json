@@ -1,0 +1,13 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "zz_a"
+  }
+ },
+ "said": "```json\n{\n  \"lines\": [\n    {\n      \"heard\": \"총알 없습니다!\",\n      \"clear\": 7,\n      \"real\": 6,\n      \"sec\": \"00:01-00:03\"\n    },\n    {\n      \"heard\": \"나도 없어.\",\n      \"clear\": 9,\n      \"real\": 4,\n      \"sec\": \"00:03-00:04\"\n    },\n    {\n      \"heard\": \"그럼 어떻게 합니까?\",\n      \"clear\": 8,\n      \"real\": 6,\n      \"sec\": \"00:04-00:06\"\n    },\n    {\n      \"heard\": \"할아버지 일지에 있어.\",\n      \"clear\": 8,\n      \"real\": 4,\n      \"sec\": \"00:06-00:08\"\n    },\n    {\n      \"heard\": \"하나! 둘! 셋!\",\n      \"clear\": 8,\n      \"real\": 7,\n      \"sec\": \"00:08-00:11\"\n    },\n    {\n      \"heard\": \"편대, 체크.\",\n      \"clear\": 9,\n      \"real\": 8,\n      \"sec\": \"00:23-00:24\"\n    },\n    {\n      \"heard\": \"투.\",\n      \"clear\": 10,\n      \"real\": 8,\n      \"sec\": \"00:24-00:25\"\n    }\n  ],\n  \"mix\": [\n    \"00:01-00:11 초 무전기 및 마스크 필터가 전혀 없어 조종석 안이 아니라 녹음실에서 쌩목으로 지르는 소리로 들림\",\n    \"00:03-00:08 초 남자 목소리 볼륨이 엔진음 대비 너무 작고 건조하여 긴박감이 묻힘\",\n    \"00:13 초 미사일 입수/충돌음의 음량이 작고 스톡 효과음 티가 남\"\n  ],\n  \"tension\": 5,\n  \"release\": 7,\n  \"fake\": [\n    \"00:03-00:08 초 남자 연기가 한강 위 기체 조종 중이 아니라 방 안에서 책 읽는 연기 같음\",\n    \"00:13 초 수면 충돌음이 전투기/미사일 규모에 비해 얕은 물 튀기는 소리처럼 들림\"\n  ],\n  \"use\": \"no\"\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 15h23m6s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}
