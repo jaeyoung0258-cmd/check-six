@@ -7,10 +7,10 @@ Loading AudioVAE from pytorch: /home/runner/.cache/huggingface/hub/models--openb
 Running on device: cpu, dtype: bfloat16
 Loading model from safetensors: /home/runner/.cache/huggingface/hub/models--openbmb--VoxCPM2/snapshots/7936080b41163874f38610f46f438e2c0757f9fd/model.safetensors
 Loaded VoxCPM2Model
-읽어 들임 37 초
+읽어 들임 39 초
 
-td late 1 3.8 초 소리 120 초 걸림
+me sawa 1 1.1 초 소리 34 초 걸림
 
-yg done 1 3.2 초 소리 96 초 걸림
+me booka 2 1.8 초 소리 47 초 걸림
 
-td good 2 3.5 초 소리 112 초 걸림
+me havea 2 2.4 초 소리 61 초 걸림
