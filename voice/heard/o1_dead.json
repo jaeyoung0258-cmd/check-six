@@ -1,0 +1,42 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "q_td_dead_2"
+  },
+  "B": {
+   "src": "q_te_dead_1"
+  },
+  "C": {
+   "src": "q_tb_dead_1"
+  },
+  "D": {
+   "src": "old_dead"
+  },
+  "E": {
+   "src": "q_tc_dead_1"
+  },
+  "F": {
+   "src": "q_td_dead_1"
+  },
+  "G": {
+   "src": "q_tc_dead_2"
+  },
+  "H": {
+   "src": "q_tb_dead_2"
+  },
+  "I": {
+   "src": "q_ta_dead_2"
+  },
+  "J": {
+   "src": "q_te_dead_2"
+  },
+  "K": {
+   "src": "q_ta_dead_1"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"age\": 25,\n    \"era\": 1,\n    \"read\": 9,\n    \"acted\": 2,\n    \"human\": 2,\n    \"accent\": 3,\n    \"heard\": \"죽었사! 너 지금 죽었사! 다시 올라가라우!\",\n    \"note\": \"기계 합성음 티가 강하고 '죽었사' 발음이 매우 어색함.\"\n  },\n  \"B\": {\n    \"age\": 30,\n    \"era\": 2,\n    \"read\": 8,\n    \"acted\": 3,\n    \"human\": 7,\n    \"accent\": 4,\n    \"heard\": \"죽었어. 너 지금 죽었어. 다시 올라가라우.\",\n    \"note\": \"호통쳐야 할 상황인데 감정 없이 국어책을 읽음.\"\n  },\n  \"C\": {\n    \"age\": 35,\n    \"era\": 5,\n    \"read\": 2,\n    \"acted\": 8,\n    \"human\": 9,\n    \"accent\": 6,\n    \"heard\": \"죽었어! 너 지금 죽었어! 다시 올라가라우!\",\n    \"note\": \"현장감과 분노 감정 연기는 좋으나 무게감이 약간 아쉬움.\"\n  },\n  \"D\": {\n    \"age\": 0,\n    \"era\": 0,\n    \"read\": 0,\n    \"acted\": 0,\n    \"human\": 0,\n    \"accent\": 0,\n    \"heard\": \"늦다.\",\n    \"note\": \"대사 없이 잡음만 들림.\"\n  },\n  \"E\": {\n    \"age\": 30,\n    \"era\": 2,\n    \"read\": 6,\n    \"acted\": 3,\n    \"human\": 8,\n    \"accent\": 4,\n    \"heard\": \"죽었어... 너 지금 죽었어... 다시 올라가라우...\",\n    \"note\": \"교관의 호통이 아니라 속삭이는 듯한 톤이라 상황에 안 맞음.\"\n  },\n  \"F\": {\n    \"age\": 40,\n    \"era\": 6,\n    \"read\": 3,\n    \"acted\": 7,\n    \"human\": 8,\n    \"accent\": 5,\n    \"heard\": \"죽었어! 너 지금 죽었어! 다시 올라가라우!\",\n    \"note\": \"발성은 우렁차나 평안도 사투리 맛이 다소 부족함.\"\n  },\n  \"G\": {\n    \"age\": 30,\n    \"era\": 2,\n    \"read\": 8,\n    \"acted\": 2,\n    \"human\": 7,\n    \"accent\": 4,\n    \"heard\": \"죽었어. 너 지금 죽었어. 다시 올라가라우.\",\n    \"note\": \"긴박함이나 억조 없이 밋밋하게 읽음.\"\n  },\n  \"H\": {\n    \"age\": 35,\n    \"era\": 4,\n    \"read\": 4,\n    \"acted\": 6,\n    \"human\": 8,\n    \"accent\": 5,\n    \"heard\": \"죽었어! 너 지금 죽었어! 다시 올라가라우!\",\n    \"note\": \"소리는 지르지만 이북 억양이 옅고 현대적인 느낌이 남.\"\n  },\n  \"I\": {\n    \"age\": 30,\n    \"era\": 5,\n    \"read\": 2,\n    \"acted\": 8,\n    \"human\": 9,\n    \"accent\": 6,\n    \"heard\": \"죽었어! 너 지금 죽었어! 다시 올라가라우!\",\n    \"note\": \"숨소리와 거친 느낌은 살았으나 교관 특유의 중후함은 부족함.\"\n  },\n  \"J\": {\n    \"age\": 35,\n    \"era\": 3,\n    \"read\": 7,\n    \"acted\": 3,\n    \"human\": 8,\n    \"accent\": 4,\n    \"heard\": \"죽었어. 너 지금 죽었어. 다시 올라가라우.\",\n    \"note\": \"공중전 직후의 긴장감이 느껴지지 않는 무난한 톤.\"\n  },\n  \"K\": {\n    \"age\": 45,\n    \"era\": 7,\n    \"read\": 2,\n    \"acted\": 8,\n    \"human\": 9,\n    \"accent\": 7,\n    \"heard\": \"죽었어! 너 지금 죽었어! 다시 올라가라우!\",\n    \"note\": \"묵직한 성량과 엄격한 교관 느낌이 가장 잘 살아있음.\"\n  },\n  \"best\": [\n    \"K\",\n    \"C\",\n    \"I\"\n  ]\n}\n```",
+ "why": [
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

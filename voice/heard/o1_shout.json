@@ -1,0 +1,44 @@
+{
+ "model": "gemini-3.5-flash",
+ "clips": {
+  "A": {
+   "src": "q_ta_shout_2"
+  },
+  "B": {
+   "src": "old_shout"
+  },
+  "C": {
+   "src": "q_tb_shout_2"
+  },
+  "D": {
+   "src": "q_te_shout_2"
+  },
+  "E": {
+   "src": "q_te_shout_1"
+  },
+  "F": {
+   "src": "q_tc_shout_1"
+  },
+  "G": {
+   "src": "q_td_shout_2"
+  },
+  "H": {
+   "src": "q_ta_shout_1"
+  },
+  "I": {
+   "src": "q_td_shout_1"
+  },
+  "J": {
+   "src": "q_tb_shout_1"
+  },
+  "K": {
+   "src": "q_tc_shout_2"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"age\": 35,\n    \"era\": 7,\n    \"read\": 2,\n    \"acted\": 8,\n    \"human\": 10,\n    \"accent\": 8,\n    \"heard\": \"늦었어! 또 늦었어! 붙은쪽으로 꺾으라우 붙은쪽! 기러티! 기러티!\",\n    \"note\": \"성우 연기 느낌이 다소 남아있음\"\n  },\n  \"B\": {\n    \"age\": 25,\n    \"era\": 0,\n    \"read\": 1,\n    \"acted\": 1,\n    \"human\": 10,\n    \"accent\": 0,\n    \"heard\": \"왼쪽.\",\n    \"note\": \"지정된 대사를 읽지 않고 '왼쪽' 한 단어만 말함\"\n  },\n  \"C\": {\n    \"age\": 18,\n    \"era\": 1,\n    \"read\": 7,\n    \"acted\": 3,\n    \"human\": 9,\n    \"accent\": 4,\n    \"heard\": \"늦었어! 또 늦었어! 붙은쪽으로 꺾으라우 붙은쪽! 기러티! 기러티!\",\n    \"note\": \"목소리가 너무 가늘고 유치하여 1944년 교관 느낌이 전혀 안 남\"\n  },\n  \"D\": {\n    \"age\": 35,\n    \"era\": 6,\n    \"read\": 3,\n    \"acted\": 7,\n    \"human\": 9,\n    \"accent\": 7,\n    \"heard\": \"늦었어! 또 늦었어! 붙은쪽으로 꺾으라우! 붙은쪽! 기러티! 기러티!\",\n    \"note\": \"발성에 인공적인 울림이 느껴짐\"\n  },\n  \"E\": {\n    \"age\": 30,\n    \"era\": 4,\n    \"read\": 5,\n    \"acted\": 5,\n    \"human\": 9,\n    \"accent\": 6,\n    \"heard\": \"늦었어! 또 늦었어! 붙은쪽으로 꺾으라우 붙은쪽! 기러티! 기러티!\",\n    \"note\": \"소리를 지르는 현장감과 호흡이 다소 부족함\"\n  },\n  \"F\": {\n    \"age\": 40,\n    \"era\": 5,\n    \"read\": 4,\n    \"acted\": 4,\n    \"human\": 9,\n    \"accent\": 6,\n    \"heard\": \"느읏젔어! 또 느읏젔어! 붙은쪽으로 꺾으라우 붙은쪽! 기러티! 기러티!\",\n    \"note\": \"'늦었어'의 모음을 너무 어색하게 늘림\"\n  },\n  \"G\": {\n    \"age\": 35,\n    \"era\": 8,\n    \"read\": 2,\n    \"acted\": 9,\n    \"human\": 10,\n    \"accent\": 8,\n    \"heard\": \"늦었어! 또 늦었어! 붙은쪽으로 꺾으라우 붙은쪽! 기러티! 기러티!\",\n    \"note\": \"호통치는 박자감이 약간 현대극 느낌이 듦\"\n  },\n  \"H\": {\n    \"age\": 30,\n    \"era\": 6,\n    \"read\": 3,\n    \"acted\": 7,\n    \"human\": 9,\n    \"accent\": 7,\n    \"heard\": \"늦었어! 또 늦었어! 붙은쪽으로 꺾으라우 붙은쪽! 기러티! 기러티!\",\n    \"note\": \"말의 속도가 빨라 어미가 약간 뭉개짐\"\n  },\n  \"I\": {\n    \"age\": 35,\n    \"era\": 7,\n    \"read\": 2,\n    \"acted\": 8,\n    \"human\": 10,\n    \"accent\": 8,\n    \"heard\": \"늦었어! 또 늦었어! 붙은쪽으로 꺾으라우 붙은쪽! 기러티! 기러티!\",\n    \"note\": \"이북 억양이 다소 과장된 느낌\"\n  },\n  \"J\": {\n    \"age\": 40,\n    \"era\": 8,\n    \"read\": 1,\n    \"acted\": 9,\n    \"human\": 10,\n    \"accent\": 9,\n    \"heard\": \"늦었어! 또 늦었어! 붙은쪽으로 꺾으라우 붙은쪽! 기러티! 기러티!\",\n    \"note\": \"소리치는 톤과 사투리 억양이 매우 자연스러움\"\n  },\n  \"K\": {\n    \"age\": 30,\n    \"era\": 3,\n    \"read\": 6,\n    \"acted\": 2,\n    \"human\": 9,\n    \"accent\": 5,\n    \"heard\": \"또 늦었어. 붙은쪽으로 꺾으라우. 붙은쪽. 기러티. 기러티.\",\n    \"note\": \"소리를 지르지 않고 숨을 헐떡이며 속삭이듯 말해 상황에 전혀 맞지 않음\"\n  },\n  \"best\": [\n    \"J\",\n    \"G\",\n    \"A\"\n  ]\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash TimeoutError",
+  "gemini-3.6-flash TimeoutError"
+ ]
+}

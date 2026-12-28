@@ -1,0 +1,42 @@
+{
+ "model": "gemini-3.5-flash",
+ "clips": {
+  "A": {
+   "src": "q_tc_soft_2"
+  },
+  "B": {
+   "src": "q_tc_soft_1"
+  },
+  "C": {
+   "src": "q_td_soft_1"
+  },
+  "D": {
+   "src": "q_te_soft_1"
+  },
+  "E": {
+   "src": "q_ta_soft_2"
+  },
+  "F": {
+   "src": "q_te_soft_2"
+  },
+  "G": {
+   "src": "q_td_soft_2"
+  },
+  "H": {
+   "src": "q_tb_soft_1"
+  },
+  "I": {
+   "src": "old_soft"
+  },
+  "J": {
+   "src": "q_tb_soft_2"
+  },
+  "K": {
+   "src": "q_ta_soft_1"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"age\": 55,\n    \"era\": 3,\n    \"read\": 3,\n    \"acted\": 5,\n    \"human\": 8,\n    \"accent\": 5,\n    \"heard\": \"됐따 됐어 내려가라우\",\n    \"note\": \"비행기 소음이나 긴박한 상황에 비해 목소리가 너무 조용하고 기운이 없음\"\n  },\n  \"B\": {\n    \"age\": 60,\n    \"era\": 2,\n    \"read\": 4,\n    \"acted\": 3,\n    \"human\": 6,\n    \"accent\": 4,\n    \"heard\": \"됐따 됐어 내려가라우\",\n    \"note\": \"목소리에 긁히는 기계음이 섞여 있고 속삭이듯 말해 교관 느낌이 안 남\"\n  },\n  \"C\": {\n    \"age\": 45,\n    \"era\": 6,\n    \"read\": 2,\n    \"acted\": 8,\n    \"human\": 9,\n    \"accent\": 7,\n    \"heard\": \"됐따! 됐어! 내려가라우!\",\n    \"note\": \"성우 연기 톤이 약간 남아 있으나 억양과 발성이 호통치는 교관에 잘 어울림\"\n  },\n  \"D\": {\n    \"age\": 35,\n    \"era\": 4,\n    \"read\": 3,\n    \"acted\": 7,\n    \"human\": 9,\n    \"accent\": 5,\n    \"heard\": \"됐따! 됐어! 내려가라우!\",\n    \"note\": \"'됐어' 부분에서 요즘 서울 사람 말투 어조가 살짝 들림\"\n  },\n  \"E\": {\n    \"age\": 40,\n    \"era\": 5,\n    \"read\": 2,\n    \"acted\": 8,\n    \"human\": 9,\n    \"accent\": 7,\n    \"heard\": \"됐따! 됐어! 내려가라우!\",\n    \"note\": \"무뚝뚝하게 호통치듯 칭찬을 대신하는 느낌이 잘 살아있음\"\n  },\n  \"F\": {\n    \"age\": 50,\n    \"era\": 3,\n    \"read\": 6,\n    \"acted\": 4,\n    \"human\": 8,\n    \"accent\": 4,\n    \"heard\": \"됐따 됐어 내려가라우\",\n    \"note\": \"감정 없이 대본을 국어책 읽듯 밋밋하게 말함\"\n  },\n  \"G\": {\n    \"age\": 45,\n    \"era\": 5,\n    \"read\": 3,\n    \"acted\": 7,\n    \"human\": 9,\n    \"accent\": 6,\n    \"heard\": \"됐따! 됐어! 내려가라우!\",\n    \"note\": \"'내려가라우' 어미 처리가 약간 어색함\"\n  },\n  \"H\": {\n    \"age\": 40,\n    \"era\": 2,\n    \"read\": 4,\n    \"acted\": 3,\n    \"human\": 6,\n    \"accent\": 4,\n    \"heard\": \"됐따 됐어 내려가라우\",\n    \"note\": \"숨소리가 너무 과하고 자신감 없는 읊조림으로 들림\"\n  },\n  \"I\": {\n    \"age\": 40,\n    \"era\": 7,\n    \"read\": 5,\n    \"acted\": 2,\n    \"human\": 5,\n    \"accent\": 2,\n    \"heard\": \"됐따\",\n    \"note\": \"대사가 중간에 끊기고 노이즈만 남음\"\n  },\n  \"J\": {\n    \"age\": 45,\n    \"era\": 8,\n    \"read\": 2,\n    \"acted\": 9,\n    \"human\": 9,\n    \"accent\": 8,\n    \"heard\": \"됐따! 됐어! 내려가라우! 허\",\n    \"note\": \"무전기 소음 효과와 끝에 나오는 헛웃음이 실제 비행 상황 같은 현장감을 줌\"\n  },\n  \"K\": {\n    \"age\": 40,\n    \"era\": 2,\n    \"read\": 5,\n    \"acted\": 3,\n    \"human\": 6,\n    \"accent\": 3,\n    \"heard\": \"됐따\",\n    \"note\": \"뒷 대사가 잘리고 한숨 소리만 길게 남음\"\n  },\n  \"best\": [\n    \"J\",\n    \"C\",\n    \"E\"\n  ]\n}\n```",
+ "why": [
+  "gemini-3.6-flash TimeoutError"
+ ]
+}

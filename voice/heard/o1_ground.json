@@ -1,0 +1,43 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "q_tb_ground_1"
+  },
+  "B": {
+   "src": "q_tc_ground_2"
+  },
+  "C": {
+   "src": "q_tc_ground_1"
+  },
+  "D": {
+   "src": "q_td_ground_2"
+  },
+  "E": {
+   "src": "old_ground"
+  },
+  "F": {
+   "src": "q_td_ground_1"
+  },
+  "G": {
+   "src": "q_te_ground_2"
+  },
+  "H": {
+   "src": "q_ta_ground_2"
+  },
+  "I": {
+   "src": "q_ta_ground_1"
+  },
+  "J": {
+   "src": "q_tb_ground_2"
+  },
+  "K": {
+   "src": "q_te_ground_1"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"age\": 45,\n    \"era\": 6,\n    \"read\": 4,\n    \"acted\": 7,\n    \"human\": 9,\n    \"accent\": 4,\n    \"heard\": \"속도 버리면 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리면 그 자리서 죽어.\",\n    \"note\": \"다소 다듬어진 연극 무대나 성우 연기조의 발성\"\n  },\n  \"B\": {\n    \"age\": 50,\n    \"era\": 5,\n    \"read\": 5,\n    \"acted\": 6,\n    \"human\": 8,\n    \"accent\": 3,\n    \"heard\": \"속도 버리면 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리면 그 자리서 죽어.\",\n    \"note\": \"야외에서 혼내는 상황에 맞지 않게 속삭이듯 낮게 깔리는 톤\"\n  },\n  \"C\": {\n    \"age\": 25,\n    \"era\": 1,\n    \"read\": 8,\n    \"acted\": 3,\n    \"human\": 8,\n    \"accent\": 1,\n    \"heard\": \"속도 버리면 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리면 그 자리서 죽어.\",\n    \"note\": \"젊은 연기자가 차분하게 대본을 낭독하는 느낌\"\n  },\n  \"D\": {\n    \"age\": 35,\n    \"era\": 2,\n    \"read\": 7,\n    \"acted\": 4,\n    \"human\": 8,\n    \"accent\": 2,\n    \"heard\": \"속도 버리면 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리면 그 자리서 죽어.\",\n    \"note\": \"혼내는 분위기가 살지 않고 평조로 읽는 듯함\"\n  },\n  \"E\": {\n    \"age\": 0,\n    \"era\": 0,\n    \"read\": 0,\n    \"acted\": 0,\n    \"human\": 0,\n    \"accent\": 0,\n    \"heard\": \"아냐\",\n    \"note\": \"대사가 출력되지 않고 단편적인 잡음만 들림\"\n  },\n  \"F\": {\n    \"age\": 45,\n    \"era\": 8,\n    \"read\": 3,\n    \"acted\": 8,\n    \"human\": 9,\n    \"accent\": 5,\n    \"heard\": \"속도 버리면 죽는다! 몇 번을 말해야 알간! 하늘에서 속도 버리면 그 자리서 죽어!\",\n    \"note\": \"옛날 전쟁 영화나 시대극 흑백영화의 과장된 호통 연기 느낌\"\n  },\n  \"G\": {\n    \"age\": 45,\n    \"era\": 6,\n    \"read\": 2,\n    \"acted\": 9,\n    \"human\": 10,\n    \"accent\": 6,\n    \"heard\": \"속도 버리면 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리면 그 자리서 죽어.\",\n    \"note\": \"지휘관 특유의 무게감과 엄한 어조가 자연스럽게 표현됨\"\n  },\n  \"H\": {\n    \"age\": 50,\n    \"era\": 6,\n    \"read\": 3,\n    \"acted\": 8,\n    \"human\": 9,\n    \"accent\": 5,\n    \"heard\": \"속도 버리면 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리면 그 자리서 죽어.\",\n    \"note\": \"목소리를 굵고 거칠게 꾸며낸 티가 다소 남\"\n  },\n  \"I\": {\n    \"age\": 45,\n    \"era\": 7,\n    \"read\": 3,\n    \"acted\": 8,\n    \"human\": 9,\n    \"accent\": 5,\n    \"heard\": \"속도 버리면 죽는다! 몇 번을 말해야 알간! 하늘에서 속도 버리면 그 자리서 죽어!\",\n    \"note\": \"현장감은 있으나 고함치는 소리가 발성 위주로 다소 정형화됨\"\n  },\n  \"J\": {\n    \"age\": 25,\n    \"era\": 2,\n    \"read\": 8,\n    \"acted\": 3,\n    \"human\": 8,\n    \"accent\": 2,\n    \"heard\": \"속도 버리면 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리면 그 자리서 죽어.\",\n    \"note\": \"긴장감이 전혀 느껴지지 않는 국어책 낭독조\"\n  },\n  \"K\": {\n    \"age\": 50,\n    \"era\": 4,\n    \"read\": 5,\n    \"acted\": 6,\n    \"human\": 8,\n    \"accent\": 3,\n    \"heard\": \"속도 버리면 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리면 그 자리서 죽어.\",\n    \"note\": \"인위적으로 톤을 지나치게 낮추어 웅얼거리는 듯함\"\n  },\n  \"best\": [\n    \"G\",\n    \"F\",\n    \"I\"\n  ]\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}
