@@ -451,6 +451,124 @@
      "how": "tired, routine"
     }
    ]
+  },
+  {
+   "name": "teacher_e",
+   "voice": "ko-kr-training-2",
+   "times": 4,
+   "lines": [
+    {
+     "text": "붙은 쪽으로 꺾어라.",
+     "how": "plain speaking voice at normal volume, a flight instructor repeating a rule he has said a hundred times, firm, unhurried"
+    },
+    {
+     "text": "속도 버리면 죽는다.",
+     "how": "plain speaking voice at normal volume, matter of fact, not dramatic"
+    },
+    {
+     "text": "늦다.",
+     "how": "full voice, normal volume, not a whisper, dry and unimpressed, short"
+    },
+    {
+     "text": "됐다.",
+     "how": "full voice, normal volume, not a whisper, short and plain, the only praise he ever gives"
+    }
+   ]
+  },
+  {
+   "name": "news_a",
+   "voice": "ko-kr-storyteller-5",
+   "times": 2,
+   "lines": [
+    {
+     "text": "맹훈련을 마친 우리 공군 조종사들이 진해 기지에서 출격합니다.",
+     "how": "South Korean cinema newsreel announcer of the nineteen fifties, bright tenor, formal, brisk, projecting to a full theater, proud, every sentence ending carried high and clear"
+    },
+    {
+     "text": "밤 열 시, 모든 전선에서 총성이 멎었습니다.",
+     "how": "South Korean cinema newsreel announcer of the nineteen fifties, bright tenor, formal, brisk, projecting to a full theater, proud, every sentence ending carried high and clear"
+    },
+    {
+     "text": "세계에서 제일 빠른 전투기 팬텀이 우리 공군에 들어왔습니다.",
+     "how": "South Korean cinema newsreel announcer of the nineteen fifties, bright tenor, formal, brisk, projecting to a full theater, proud, every sentence ending carried high and clear"
+    },
+    {
+     "text": "판문점에서 북한군이 유엔군을 습격해, 미군 장교 두 명을 살해했습니다.",
+     "how": "South Korean cinema newsreel announcer of the nineteen fifties, bright tenor, formal, brisk, projecting to a full theater, proud, every sentence ending carried high and clear"
+    },
+    {
+     "text": "북한의 미그 십구 전투기가 수원 기지에 내렸습니다.",
+     "how": "South Korean cinema newsreel announcer of the nineteen fifties, bright tenor, formal, brisk, projecting to a full theater, proud, every sentence ending carried high and clear"
+    }
+   ]
+  },
+  {
+   "name": "news_b",
+   "voice": "ko-kr-tutor-11",
+   "times": 2,
+   "lines": [
+    {
+     "text": "맹훈련을 마친 우리 공군 조종사들이 진해 기지에서 출격합니다.",
+     "how": "South Korean cinema newsreel announcer of the nineteen fifties, bright tenor, formal, brisk, projecting to a full theater, proud, every sentence ending carried high and clear"
+    },
+    {
+     "text": "밤 열 시, 모든 전선에서 총성이 멎었습니다.",
+     "how": "South Korean cinema newsreel announcer of the nineteen fifties, bright tenor, formal, brisk, projecting to a full theater, proud, every sentence ending carried high and clear"
+    },
+    {
+     "text": "세계에서 제일 빠른 전투기 팬텀이 우리 공군에 들어왔습니다.",
+     "how": "South Korean cinema newsreel announcer of the nineteen fifties, bright tenor, formal, brisk, projecting to a full theater, proud, every sentence ending carried high and clear"
+    },
+    {
+     "text": "판문점에서 북한군이 유엔군을 습격해, 미군 장교 두 명을 살해했습니다.",
+     "how": "South Korean cinema newsreel announcer of the nineteen fifties, bright tenor, formal, brisk, projecting to a full theater, proud, every sentence ending carried high and clear"
+    },
+    {
+     "text": "북한의 미그 십구 전투기가 수원 기지에 내렸습니다.",
+     "how": "South Korean cinema newsreel announcer of the nineteen fifties, bright tenor, formal, brisk, projecting to a full theater, proud, every sentence ending carried high and clear"
+    }
+   ]
+  },
+  {
+   "name": "deoksu_a",
+   "voice": "ko-kr-commercial-4",
+   "times": 4,
+   "lines": [
+    {
+     "text": "영근아, 뒤!",
+     "how": "shouting over an aircraft radio, urgent warning to a close friend, Gyeongsang accent, short"
+    },
+    {
+     "text": "영근아! 뒤에!",
+     "how": "shouting louder, second time, he did not hear me, desperate, Gyeongsang accent"
+    }
+   ]
+  },
+  {
+   "name": "deoksu_b",
+   "voice": "ko-kr-tutor-4",
+   "times": 4,
+   "lines": [
+    {
+     "text": "영근아, 뒤!",
+     "how": "shouting over an aircraft radio, urgent warning to a close friend, Gyeongsang accent, short"
+    },
+    {
+     "text": "영근아! 뒤에!",
+     "how": "shouting louder, second time, he did not hear me, desperate, Gyeongsang accent"
+    }
+   ]
+  },
+  {
+   "name": "me_a",
+   "voice": "ko-kr-techagent-5",
+   "times": 5,
+   "lines": [
+    {
+     "text": "막내야, 뒤!",
+     "how": "a Korean fighter pilot around forty warning his young wingman over the radio, sharp and loud, one breath"
+    }
+   ]
   }
  ]
 }
