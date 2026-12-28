@@ -219,9 +219,10 @@ function numbers(me) {
 
 /* ---------- 落ちた、終わった ---------- */
 function die() { S.dead = .001; GRIP.drop(); S.ring = S.hold = null; S.cut = null; help(''); mark.className = ''; S.tag = null; buzz_([60, 40, 120]); later(2500, fallen, true); }
+/* 紙が出たら、飛んでいた時のエンジンを必ず止める。止まっている間は毎コマの mixSound が来ないので、ここで1度呼ぶ(呼ばないと、敵や덕수の音が最後の大きさのまま鳴り続け、鉛筆の音が埋もれる) */
 function fallen() {
   if (!S.on || !fight?.chap?.dead) return; const w = fight, C = w.chap, E = C.S.eras || [], at_ = C.T, same = E.filter(t => Math.abs(t - at_) < 22).length + 1, st = typeof STORE === 'object', away = { no: S.no, n: st && STORE.R?.n || 1, hour: prefs.hour, wx: st ? STORE.wx() : null, R: st && STORE.R };      // away: 연습 を飛んで帰ってきた時に、空と帯を元へ戻すため
-  paused = true; document.body.classList.remove('inair'); LOGBOOK.fallen({ no: S.no, same, at: at_, holes: C.S.holes, beat: C.beat, why: C.dead.why, chase: C.touch > w.t - 8, wet: C.dead.wet, photo: S.pic, S: C.S }, async () => { const no = away.no, q = PAST.back(at_, 12), n = C.S.erase + 1; if (!q) return start(no); q.chap.S.erase = n; q.chap.S.eras = [...E, Math.round(at_)]; q.me.hp = Math.max(q.me.hp, 60); w.play.leaf?.again?.(q, q.chap); if (same > 2) aid_(q); if (S.no !== no) { await stage(away); air_(q); begin(q); REC.load(...(LEAVES.get(no)?.vox || VOX[no]) || []); STORE.begin(q, no, away.n, away.R); } if (typeof STORE === 'object') STORE.rewind(q.chap.T); resume(q); { const D = q.play.leaf; airU.uOld.value = !D || D.old ? 1 : 0; } });
+  paused = true; mixSound(); document.body.classList.remove('inair'); LOGBOOK.fallen({ no: S.no, same, at: at_, holes: C.S.holes, beat: C.beat, why: C.dead.why, chase: C.touch > w.t - 8, wet: C.dead.wet, photo: S.pic, S: C.S }, async () => { const no = away.no, q = PAST.back(at_, 12), n = C.S.erase + 1; if (!q) return start(no); q.chap.S.erase = n; q.chap.S.eras = [...E, Math.round(at_)]; q.me.hp = Math.max(q.me.hp, 60); w.play.leaf?.again?.(q, q.chap); if (same > 2) aid_(q); if (S.no !== no) { await stage(away); air_(q); begin(q); REC.load(...(LEAVES.get(no)?.vox || VOX[no]) || []); STORE.begin(q, no, away.n, away.R); } if (typeof STORE === 'object') STORE.rewind(q.chap.T); resume(q); { const D = q.play.leaf; airU.uOld.value = !D || D.old ? 1 : 0; } });
 }
 const C1 = q => q.chap.no === 1;
 /* 같은 데서(22초 안쪽) 세 번 지웠다。같이 난 사람이 적 한 대를 맡아 간다 */
@@ -245,7 +246,7 @@ function pencil(T = 1.35, at_ = .56) {
   const e = document.createElement('div'), w = Math.round(PAGE.w * .66), P = Array.from({ length: 23 }, (_, i) => [w * i / 22, 17 + 1.7 * Math.sin(i * 1.7) + 1.3 * Math.sin(i * .63 + 1)]); e.id = 'pline'; e.innerHTML = `<svg width="${w}" height="34" aria-hidden="true"><path d="M${P.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(2)).join('L')}"/></svg>`; document.body.append(e);
   const p = e.querySelector('path'), L = p.getTotalLength(), t0 = LEAF.clock; p.style.strokeDasharray = L + ' ' + L; LEAF.scrape(T, { f: 3000, v: .15, beat: 7 }); const go = () => { const u = LEAF.lim((LEAF.clock - t0) / T, 0, 1), v = at_ * (u + .035 * Math.sin(u * 19)); p.style.strokeDashoffset = L * (1 - Math.min(at_, Math.max(0, v))); if (u < 1) later(16, go, true); }; go();
 }
-function finish_(rec) { if (typeof KNEE === 'object') KNEE.stop(); document.getElementById('pline')?.remove(); S.on = false; S.film = null; document.body.classList.remove('inair'); paused = true; ttl.className = ''; hideTitle(); LOGBOOK.done(S.no, rec, S.pic); }
+function finish_(rec) { if (typeof KNEE === 'object') KNEE.stop(); document.getElementById('pline')?.remove(); S.on = false; S.film = null; document.body.classList.remove('inair'); paused = true; mixSound(); ttl.className = ''; hideTitle(); LOGBOOK.done(S.no, rec, S.pic); }
 
 /* ---------- 毎コマ ---------- */
 /* 描いた直後。写真を撮る */
