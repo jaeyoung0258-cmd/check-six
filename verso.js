@@ -70,15 +70,25 @@ function seek(T) { V.T = clamp(T, 0, V.end); const w = fight; w.shots.length = 0
 const seen_ = (w, slot) => slot ? w.all.find(o => o.slot === slot) : null;
 function whom(w) { const R = around(V.q, find(V.q.ts, V.T)); V.who = { six: R.six && seen_(w, R.six[0]), front: R.front && seen_(w, R.front[0]) }; return V.who; }
 const alive_ = o => o && o.alive && !o.sunk;
-/* 地上の人。近くの陸の、少し高い所。離れすぎたら立つ所を替える */
-function spotLand(P) { let best = null, top = 1e9; for (let r = 500; r < 2600; r += 260) for (let i = 0; i < 14; i++) { const a = i / 14 * 2 * PI + r, x = P[0] + Math.cos(a) * r, z = P[2] + Math.sin(a) * r, h = groundAt(x, z); if (h < 4) continue; const c = Math.abs(r - 900) - h * 2; if (c < top) { top = c; best = [x, h + 5, z]; } } return best || [P[0] + 700, 14, P[2] + 700]; }
+/* 地上の人。開けた陸の、少し高い所に立つ。林の中、山の陰、霧の下は避ける(木の葉や斜面しか見えなくなる)。開けた陸が無ければ、海の上の舟から見る
+   これから6秒の道のりがよく見える所を選び、隠れたら立つ所を替える */
+const wood_ = (x, z) => { const S = typeof world !== 'undefined' && world?.low?.soil; let w = 0; if (S) for (const a of [0, -85, 85]) for (const b of [0, -85, 85]) w = Math.max(w, S(x + a, z + b)[0]); return w; };
+const hid_ = ([x, y, z], P) => { const dx = P[0] - x, dz = P[2] - z, d = Math.hypot(dx, dz) || 1; for (const s of [22, 60, 110, 190, 280, 400, 580, 840, 1200]) { if (s > d * .92) break; const a = x + dx * s / d, b = z + dz * s / d, h = groundAt(a, b), up = y + (P[1] - y) * s / d - h; if (h > .5 && up < 16 && up < (wood_(a, b) > .1 ? 16 : 3)) return true; } return false; };
+const clear_ = (Q, P) => hid_(Q, P) ? 0 : WX.sight(Q, P);
+function spotLand(P) {
+  const p = V.q.P.find(q => q.slot === 'me'), way = [0, 1.2, 2.6, 4.2, 6].map(k => at(V.q, p, Math.min(V.end, V.T + k)).pos), W = WX.S.now, L = [];
+  for (let r = 420; r < 2600; r += 220) for (let i = 0; i < 18; i++) { const a = i / 18 * 2 * PI + r, x = P[0] + Math.cos(a) * r, z = P[2] + Math.sin(a) * r, h = groundAt(x, z), land = h >= 4, y = land ? h + 6 : 4.5; if (land || h < .5) L.push([Math.abs(r - 900) + (land ? (wood_(x, z) > .1 ? 2400 : 0) - Math.min(h, 160) * 2 : 700) + (W.fog && y < W.fogTop + 12 ? 3000 : 0), [x, y, z]]); }
+  let best = null, top = 1e9; for (const [c0, q] of L.sort((a, b) => a[0] - b[0]).slice(0, 60)) { if (c0 >= top) break; let c = c0; for (const w of way) c += (1 - clear_(q, w)) * 900; if (c < top) { top = c; best = q; } } return best || [P[0] + 700, 14, P[2] + 700];
+}
+/* 雲の海や霧の上ばかり飛ぶ長では、地上からは何も見えない。その時は席を出さない */
+function landOk() { const p = V.q.P.find(q => q.slot === 'me'), T = V.T; let n = 0; for (const k of [.15, .3, .45, .6, .75, .9]) { V.T = V.end * k; const P = at(V.q, p, V.T).pos; if (clear_(spotLand(P), P) > .3) n++; } V.T = T; return n > 2; }
 function seat_(dt) {
   const w = fight, me = w.me, v = vis(me), m = w.chap.mate, W2 = whom(w), foe = alive_(W2.six) ? W2.six : alive_(W2.front) ? W2.front : null; let s = V.seat, p, F, fov = 50; const back = (o, d, h) => { const q = vis(o); return [add(mad(q.pos, q.n, -d), [0, h, 0]), q]; };
   if (s === 'foe' && !foe) s = 'me'; if (s === 'mate' && !alive_(m)) s = 'me';
   if (s === 'me') { const [P] = back(me, me.p.len * 1.75, me.p.len * .42); p = P; F = norm(sub(mad(v.pos, v.n, 60), P)); fov = 54; }
   else if (s === 'foe') { const [P, q] = back(foe, foe.p.len * 1.5, foe.p.len * .40), a = norm(sub(v.pos, P)), b = norm(sub(mad(q.pos, q.n, 80), P)); if (between(a, b) < 1.0) { p = P; F = norm(add(mul(a, .7), mul(b, .3))); } else { const c = norm(sub(v.pos, q.pos)); p = add(mad(q.pos, c, -foe.p.len * 1.5), [0, foe.p.len * .42, 0]); F = norm(sub(v.pos, p)); } fov = 48; }      // 前にいる敵の時は、敵の向こう側から自分の方を見る
   else if (s === 'mate') { const q = vis(m), a = norm(sub(v.pos, q.pos)); p = add(q.pos, add(mul(a, m.p.len * .75), [0, 2.2, 0])); F = norm(sub(v.pos, p)); const d = len(sub(v.pos, p)); fov = clamp(2 * Math.atan(me.p.b * 3.2 / d) * 180 / PI, 16, 52); }
-  else { if (!V.gnd || Math.hypot(V.gnd[0] - v.pos[0], V.gnd[2] - v.pos[2]) > 2600) { V.gnd = spotLand(v.pos); V.cam = null; } p = V.gnd; const gap = foe ? len(sub(foe.pos, me.pos)) : 9e9, o = gap < 420 ? add(mul(v.pos, .62), mul(vis(foe).pos, .38)) : v.pos; F = norm(sub(o, p)); const d = len(sub(o, p)); fov = clamp(2 * Math.atan((62 + (gap < 420 ? gap * .7 : 0)) / d) * 180 / PI, 7, 46); }
+  else { V.hid = V.gnd && clear_(V.gnd, v.pos) < .25 ? (V.hid || 0) + dt : 0; V.stood = (V.stood || 0) + dt; if (!V.gnd || !V.cam || V.cam.s !== 'gnd' || Math.hypot(V.gnd[0] - v.pos[0], V.gnd[2] - v.pos[2]) > 2600 || V.hid > .3 && V.stood > 2.2) { V.gnd = spotLand(v.pos); V.cam = null; V.hid = V.stood = 0; } p = V.gnd; const gap = foe ? len(sub(foe.pos, me.pos)) : 9e9, o = gap < 420 ? add(mul(v.pos, .62), mul(vis(foe).pos, .38)) : v.pos; F = norm(sub(o, p)); const d = len(sub(o, p)); fov = clamp(2 * Math.atan((gap < 420 ? 34 + gap * .42 : 42) / d) * 180 / PI, 4, 46); }
   const y = groundAt(p[0], p[2]) + 2.5; if (p[1] < y) p = [p[0], y, p[2]]; const C = V.cam && V.cam.s === s ? V.cam : null, e = C && V.play ? 1 - Math.exp(-dt * 7) : 1; F = C ? swing(C.F, F, e) : F; fov = C ? C.fov + (fov - C.fov) * e : fov; if (!C) post.cut(); V.cam = { s, F, fov }; CX = W / 2; CY = H / 2; cam.pit = 0; view.look = view.shake = 0; view.f = F; view.u = UP; view.fov = fov; aimCamera(p, F, UP, wideFov(fov), true); return true;
 }
 /* 手で描いた丸と、名前 */
@@ -130,7 +140,7 @@ async function open(no, root) {
   root.querySelector('#rpr').onclick = again; root.querySelector('#rpp').onclick = () => { V.snap = 1; }; { const b = root.querySelector('#rpm'); if (LITE || typeof MediaRecorder === 'undefined') b.hidden = true;      /* ポータルの枠の中では、ファイルを渡せない */ b.onclick = record; } seek(N[0] ? Math.max(0, N[0][0] - 2.5) : 0); V.box.querySelector('p').textContent = ''; mixSound();
 }
 const star_ = w => SCENE.star?.(w);
-const seats = w => [['me', 'leaf_c1'], ...(V.q.P.some(p => p.team && !p.ward && [.2, .4, .6, .8].some(k => cell(p, V.q.ts.length * k | 0).flag & 8)) ? [['foe', 'leaf_c2']] : []), ...(w.chap.mate ? [['mate', API.name && API.name !== 'name_mate' ? 'leaf_c5' : 'leaf_c3']] : []), ['gnd', 'leaf_c4']];
+const seats = w => [['me', 'leaf_c1'], ...(V.q.P.some(p => p.team && !p.ward && [.2, .4, .6, .8].some(k => cell(p, V.q.ts.length * k | 0).flag & 8)) ? [['foe', 'leaf_c2']] : []), ...(w.chap.mate ? [['mate', API.name && API.name !== 'name_mate' ? 'leaf_c5' : 'leaf_c3']] : []), ...(landOk() ? [['gnd', 'leaf_c4']] : [])];
 /* ここからもう一度操縦する */
 function again() { const q = V.q, S = q.snaps.filter(s => s.T <= V.T + .5), s = S[S.length - 1] || q.snaps[0]; if (!s) return; const n = find(q.ts, s.T) + 1, tape = { ...q, ts: Array.from(q.ts.slice(0, n)), P: q.P.map(p => ({ ...p, D: Array.from(p.D.slice(0, n * W1)) })), ev: q.ev.filter(e => e[0] <= s.T), snaps: q.snaps.filter(k => k.T <= s.T), rub: q.rub.slice() }; const no = V.no; shut(); LOGBOOK.resume(no, { no, n: q.n, hour: q.hour, wx: q.wx, slip: q.slip, s: s.s }, tape); }
 function shut() { V.my = (V.my || 0) + 1; if (!V.on) return; endRec(); V.on = false; V.g = null; V.box = null; document.documentElement.classList.remove('verso', 'vnote'); for (const id of ['gl', 'hud']) $(id).style.clipPath = ''; SCENE.quit(); fight = null; }
