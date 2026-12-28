@@ -1,0 +1,46 @@
+# 공개된 음성 모델로 목소리를 만들어 보는 작업. 이 가지(voice-lab)에서만 돈다
+name: voice-open
+on:
+  push:
+    branches: [voice-lab]
+    paths: ['voice/open/plan.json']
+permissions:
+  contents: write
+concurrency: voice-open
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [qwen, vox]
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg sox libsndfile1
+      - run: pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -q ${{ matrix.engine == 'qwen' && 'qwen-tts' || 'voxcpm torchcodec' }}
+      - run: python voice/open/run.py ${{ matrix.engine }} ${{ matrix.part }} 4 2>&1 | tee voice/open/log_${{ matrix.engine }}_${{ matrix.part }}.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.engine }}_${{ matrix.part }}
+          path: |
+            voice/open/out
+            voice/open/log_*.txt
+  keep:
+    needs: say
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: voice/open, merge-multiple: true }
+      - run: |
+          git config user.name voice-lab
+          git config user.email voice-lab@users.noreply.github.com
+          git add -A voice/open && git commit -q -m "공개 모델 목소리 받아 옴" || exit 0
+          for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase; done

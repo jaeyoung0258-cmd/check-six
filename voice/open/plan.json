@@ -1,0 +1,73 @@
+{
+ "cast": [
+  {
+   "who": "teacher",
+   "voice": {
+    "a": "A Korean man of about sixty from Pyongyang in the 1940s. Very hoarse, cracked, smoke-worn voice with a rough throat. An old flight instructor barking short orders at students over the roar of a propeller engine. Impatient, loud, uneven rhythm, really shouting. Not an announcer, not reading aloud.",
+    "b": "A strict officer in a 1950s black-and-white Korean film. Man in his forties, tense nasal voice projected from the chest, old-fashioned theatrical intonation, fast, with short hard sentence endings. Not a modern voice, not a narrator.",
+    "c": "A weathered old Korean soldier, fifty-five, low gravelly voice, dry and tired, few words, mutters from the back of the throat with a northern accent. Speaks to one person standing close. Not reading.",
+    "d": "六十岁左右的朝鲜老飞行教官，平壤口音，嗓子沙哑粗糙，是抽了几十年烟的烟嗓。在螺旋桨飞机的轰鸣声中扯着嗓子吼，短促、急、凶，像一九五〇年代黑白电影里的军人。绝对不是播音员，也不是朗读。",
+    "e": "一九五〇年代黑白电影里的朝鲜军官，四十多岁，鼻音重，声音紧而硬，语调老派，句尾短促有力，威严，不耐烦。不是现代人的声音。"
+   },
+   "say": {
+    "shout": "늦었어! 또 늦었어! 붙은 쪽으로 꺾으라우, 붙은 쪽! 기렇디! 기렇디!",
+    "ground": "속도 버리문 죽는다. 몇 번을 말해야 알간. 하늘에서 속도 버리문, 그 자리서 죽어.",
+    "soft": "됐다. 됐어. 내려가라우.",
+    "dead": "죽었어. 너 지금 죽었어. 다시 올라가라우."
+   },
+   "times": 2
+  },
+  {
+   "who": "hajin",
+   "voice": {
+    "a": "A Korean woman of twenty-seven, air force fighter pilot on the radio inside an oxygen mask. Alert, quick, clear and slightly low voice, breathing fast. Everyday professional speech, not an announcer.",
+    "b": "韩国空军女战斗机飞行员，二十七岁，戴着氧气面罩通过无线电说话，声音清亮偏低，反应快，呼吸急促，语气干脆，像平时说话，不是播音。"
+   },
+   "say": {
+    "call": "편대, 체크. 덕수 선배. 덕수 선배! 본류에 하나 더 있습니다. 다리 밑으로 들어갑니다."
+   },
+   "times": 2
+  },
+  {
+   "who": "me",
+   "voice": {
+    "a": "A Korean man of forty, fighter pilot on the radio. Low, calm, slightly tired voice with dry humour, short everyday sentences. Not an announcer."
+   },
+   "say": {
+    "ans": "투. 봤어. 내가 간다. 너는 왼쪽 봐. 나도 총알 없어. 괜찮아, 할아버지 일지에 있어."
+   },
+   "times": 2
+  },
+  {
+   "who": "deoksu",
+   "voice": {
+    "a": "A Korean young man of twenty-three from a southern fishing town in 1950, thick Gyeongsang dialect. Bright, loud, cheeky voice with a laugh in it, shouting over a propeller engine. Not reading."
+   },
+   "say": {
+    "here": "있다. 니는 앞에 봐라. 뒤는 내가 본다.",
+    "call": "영근아, 뒤! 영근아! 뒤!"
+   },
+   "times": 2
+  },
+  {
+   "who": "younggeun",
+   "voice": {
+    "a": "A Korean young man of twenty-three from a southern fishing town in 1950, Gyeongsang dialect. Quiet, stiff, anxious voice calling a friend over the radio who does not answer. Not reading."
+   },
+   "say": {
+    "call": "덕수야, 뒤에 있나. 덕수야. 덕수야, 뒤에 있나."
+   },
+   "times": 2
+  },
+  {
+   "who": "grandpa",
+   "voice": {
+    "a": "An old Korean fisherman of fifty-six on the telephone in 1983, Gyeongsang dialect. Gruff, few words, long pauses, his throat closing up while he hides it. Not reading."
+   },
+   "say": {
+    "call": "잘했다. 다시는 그라지 마라."
+   },
+   "times": 2
+  }
+ ]
+}
