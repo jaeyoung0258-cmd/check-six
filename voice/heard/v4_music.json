@@ -1,0 +1,16 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "mu_pno"
+  },
+  "B": {
+   "src": "mu_men2"
+  }
+ },
+ "said": "```json\n{\n  \"A\": {\n    \"tune\": \"아리랑\",\n    \"whistle\": 3,\n    \"orchestra\": 3,\n    \"midi\": 8,\n    \"build\": 4,\n    \"moved\": 3,\n    \"bad\": [\n      \"00:00-00:08 휘파람: 실제 사람의 입술 질감과 숨소리가 없어 가상 악기 리코더나 피리 음원처럼 기계적으로 들림\",\n      \"00:09 현악기 패드: 웅장한 관현악이 아닌 90년대 전자키보드 앙상블 음원처럼 베이스가 얇고 뻣뻣함\",\n      \"00:34 드럼 타악기: 행진곡이나 가요 반주 스타일의 단조로운 4박자 리듬이라 4대가 나란히 나는 비행 장면에 필요한 벅찬 감동을 주지 못함\",\n      \"00:35-00:50 관현악 절정부: 악기별 벨로시티(강약) 변화가 없어 싸구려 MIDI 음원의 뭉툭하고 답답한 소리가 그대로 노출됨\",\n      \"00:53 엔딩 전환: 클라이맥스 후 감정이 자연스럽게 여운으로 이어지지 않고 음량이 갑자기 꺼지며 맥없이 약해짐\"\n    ],\n    \"good\": [\n      \"00:00 무전기 음향 필터를 적용해 상공에서의 교신 연출을 시도한 의도\"\n    ],\n    \"use\": \"no\"\n  },\n  \"B\": {\n    \"tune\": \"아리랑\",\n    \"whistle\": 4,\n    \"orchestra\": 7,\n    \"midi\": 5,\n    \"build\": 8,\n    \"moved\": 7,\n    \"bad\": [\n      \"00:00-00:08 휘파람: 무전 톤은 잡았으나 피치 글라이드와 톤이 지나치게 매끄러워 미디 음원 티가 남 (실제 성우/인간 휘파람 녹음 필요)\",\n      \"00:18 빌드업 구간: 현악기에서 금관으로 넘어갈 때 저음역(튜바/트롬본)의 무게감이 약해 폭발력이 덜함\",\n      \"00:34 절정부 믹싱: 스네어 롤과 심벌즈가 터지지만 공간감(리버브)이 좁아 대형 풀 오케스트라 사운드라기엔 공간감이 답답함\",\n      \"00:48 중반 편곡: 멜로디 흐름이 순간 단조로워지면서 고조되던 감정선이 살짝 늘어짐\",\n      \"01:08 마감음: 곡이 끝나며 남는 서스테인 잔향이 너무 일찍 깎여 감동의 여운이 짧게 끊김\"\n    ],\n    \"good\": [\n      \"00:08 휘파람 뒤로 잔잔한 현악 화성이 깔리며 감정을 선율적으로 끌어올리는 서막 구성\",\n      \"00:34 웅장한 튜티(Tutti)로 터지며 편대 비행 장면에 어울리는 압도적인 아리랑 메인 테마 전달\",\n      \"00:58 고음역 금관과 타악기가 한 번 더 크게 터져주며 플레이어에게 확실한 감정적 벅차오름을 선사함\"\n    ],\n    \"use\": \"no\"\n  },\n  \"best\": [\n    \"B\"\n  ]\n}\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 15h39m1s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}
