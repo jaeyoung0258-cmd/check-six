@@ -654,6 +654,76 @@
      "how": "full voice, normal volume, not a whisper, short and exact"
     }
    ]
+  },
+  {
+   "name": "call_a",
+   "speakers": {
+    "할아버지": "ko-kr-assistant-4",
+    "아버지": "ko-kr-techagent-11"
+   },
+   "times": 2,
+   "lines": [
+    {
+     "who": "아버지",
+     "text": "아버지, 아들입니다.",
+     "how": "a man in his thirties on a pay phone, plain and natural, normal speaking volume, out of breath, happy",
+     "end": 1
+    },
+    {
+     "who": "할아버지",
+     "text": "그래, 말해라.",
+     "how": "a gruff old man from the south coast on a landline phone, short, dry, normal speaking volume, natural Gyeongsang dialect, thinks his son is just calling",
+     "end": 1
+    },
+    {
+     "who": "아버지",
+     "text": "아니요. 아들 낳았다고요.",
+     "how": "a man in his thirties on a pay phone, plain and natural, normal speaking volume, half laughing",
+     "end": 1
+    },
+    {
+     "who": "할아버지",
+     "text": "몇 킬로고.",
+     "how": "a gruff old man from the south coast on a landline phone, short, dry, normal speaking volume, natural Gyeongsang dialect, after a short silence",
+     "end": 1
+    },
+    {
+     "who": "아버지",
+     "text": "삼 점 일이요.",
+     "how": "a man in his thirties on a pay phone, plain and natural, normal speaking volume",
+     "end": 1
+    },
+    {
+     "who": "할아버지",
+     "text": "이름은 덕수로 해라.",
+     "how": "a gruff old man from the south coast on a landline phone, short, dry, normal speaking volume, natural Gyeongsang dialect, firm",
+     "end": 1
+    },
+    {
+     "who": "아버지",
+     "text": "덕수요? 요새 누가 덕수라고 지어요.",
+     "how": "a man in his thirties on a pay phone, plain and natural, normal speaking volume, taken aback",
+     "end": 1
+    },
+    {
+     "who": "할아버지",
+     "text": "덕수로 해라.",
+     "how": "a gruff old man from the south coast on a landline phone, short, dry, normal speaking volume, natural Gyeongsang dialect, not giving in",
+     "end": 1
+    },
+    {
+     "who": "아버지",
+     "text": "누군데요.",
+     "how": "a man in his thirties on a pay phone, plain and natural, normal speaking volume, curious",
+     "end": 1
+    },
+    {
+     "who": "할아버지",
+     "text": "옛날에 내 뒤에 있던 사람이다.",
+     "how": "a gruff old man from the south coast on a landline phone, short, dry, normal speaking volume, natural Gyeongsang dialect, quieter but clear",
+     "end": 1
+    }
+   ]
   }
  ]
 }
