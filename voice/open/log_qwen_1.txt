@@ -1,0 +1,37 @@
+qwen 14 개
+[0;93m2026-12-28 14:43:00.404881780 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.25s/it]Fetching 4 files: 100%|██████████| 4/4 [00:04<00:00,  1.25s/it]
+읽어 들임 39 초
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+teacher_a_shout_2 8.6 초 소리 55 초 걸림
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+teacher_a_soft_2 4.2 초 소리 27 초 걸림
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+teacher_b_shout_2 7.1 초 소리 45 초 걸림
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+teacher_b_soft_2 5.3 초 소리 34 초 걸림
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+teacher_c_shout_2 12.6 초 소리 79 초 걸림
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+teacher_c_soft_2 4.5 초 소리 28 초 걸림
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+teacher_d_shout_2 6.8 초 소리 44 초 걸림
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+teacher_d_soft_2 5.7 초 소리 36 초 걸림
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+teacher_e_shout_2 8.2 초 소리 52 초 걸림
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+teacher_e_soft_2 4.7 초 소리 30 초 걸림
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+hajin_a_call_2 7.7 초 소리 48 초 걸림
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+me_a_ans_2 10.6 초 소리 66 초 걸림
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+deoksu_a_call_2 6.9 초 소리 43 초 걸림
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+grandpa_a_call_2 6.0 초 소리 38 초 걸림
