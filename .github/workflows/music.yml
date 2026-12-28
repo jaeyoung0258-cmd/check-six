@@ -1,0 +1,45 @@
+# 엔딩 음악을 진짜 연주처럼 다시 그려 보는 작업. 이 가지(voice-lab)에서만 돈다
+name: music
+on:
+  push:
+    branches: [voice-lab]
+    paths: ['music/plan.json']
+permissions:
+  contents: write
+concurrency: music
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: { part: [0, 1, 2, 3, 4, 5] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libsndfile1 && sudo fallocate -l 12G /mnt/sw && sudo chmod 600 /mnt/sw && sudo mkswap /mnt/sw && sudo swapon /mnt/sw
+      - run: git clone -q https://github.com/ace-step/ACE-Step-1.5.git /tmp/ace && git -C /tmp/ace checkout -q 2e59c9d00d62c86ddb3d3b779203a20663f001f7
+      - run: pip install -q torch==2.10.0 torchvision==0.25.0 torchaudio==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -q "transformers>=4.51,<4.58" "diffusers>=0.37" "gradio==6.2.0" "matplotlib" scipy soundfile loguru einops accelerate fastapi diskcache "uvicorn" python-multipart "numba>=0.63.1" vector-quantize-pytorch "torchcodec>=0.9.1,<0.11" "torchao>=0.16,<0.17" toml modelscope typer-slim pytorch-wavelets pywavelets peft lycoris-lora "setuptools<72" huggingface_hub
+      - run: python music/run.py ${{ matrix.part }} 2>&1 | tee music/log_${{ matrix.part }}.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: music_${{ matrix.part }}
+          path: |
+            music/out
+            music/log_*.txt
+  keep:
+    needs: play
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: music, merge-multiple: true }
+      - run: |
+          git config user.name voice-lab
+          git config user.email voice-lab@users.noreply.github.com
+          git add -A music && git commit -q -m "음악 받아 옴" || exit 0
+          for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase; done

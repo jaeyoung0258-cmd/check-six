@@ -1,0 +1,126 @@
+{
+ "parts": 6,
+ "model": "acestep-v15-turbo",
+ "jobs": [
+  {
+   "name": "full_a90",
+   "caption": "Korean folk song Arirang, cinematic orchestral film score, live symphony orchestra recorded in a concert hall. Begins with a lone human whistle, then harp and warm legato strings, builds to full orchestra with French horns, brass, timpani and cymbals, soaring and emotional, 3/4 time, expressive rubato, instrumental",
+   "hold": 0.9,
+   "seed": 11,
+   "src": "arirang.flac",
+   "bpm": 88,
+   "key": "F major"
+  },
+  {
+   "name": "full_a75",
+   "caption": "Korean folk song Arirang, cinematic orchestral film score, live symphony orchestra recorded in a concert hall. Begins with a lone human whistle, then harp and warm legato strings, builds to full orchestra with French horns, brass, timpani and cymbals, soaring and emotional, 3/4 time, expressive rubato, instrumental",
+   "hold": 0.75,
+   "seed": 12,
+   "src": "arirang.flac",
+   "bpm": 88,
+   "key": "F major"
+  },
+  {
+   "name": "full_a60",
+   "caption": "Korean folk song Arirang, cinematic orchestral film score, live symphony orchestra recorded in a concert hall. Begins with a lone human whistle, then harp and warm legato strings, builds to full orchestra with French horns, brass, timpani and cymbals, soaring and emotional, 3/4 time, expressive rubato, instrumental",
+   "hold": 0.6,
+   "seed": 13,
+   "src": "arirang.flac",
+   "bpm": 88,
+   "key": "F major"
+  },
+  {
+   "name": "full_b90",
+   "caption": "Arirang, epic orchestral end credits, real symphony orchestra, lush legato violins carrying the melody, noble French horns, big brass, timpani, janggu drum, swelling cymbals, tearful and triumphant, natural concert hall reverb, instrumental, no synths",
+   "hold": 0.9,
+   "seed": 21,
+   "src": "arirang.flac",
+   "bpm": 88,
+   "key": "F major"
+  },
+  {
+   "name": "full_b75",
+   "caption": "Arirang, epic orchestral end credits, real symphony orchestra, lush legato violins carrying the melody, noble French horns, big brass, timpani, janggu drum, swelling cymbals, tearful and triumphant, natural concert hall reverb, instrumental, no synths",
+   "hold": 0.75,
+   "seed": 22,
+   "src": "arirang.flac",
+   "bpm": 88,
+   "key": "F major"
+  },
+  {
+   "name": "full_b60",
+   "caption": "Arirang, epic orchestral end credits, real symphony orchestra, lush legato violins carrying the melody, noble French horns, big brass, timpani, janggu drum, swelling cymbals, tearful and triumphant, natural concert hall reverb, instrumental, no synths",
+   "hold": 0.6,
+   "seed": 23,
+   "src": "arirang.flac",
+   "bpm": 88,
+   "key": "F major"
+  },
+  {
+   "name": "whi_100_1",
+   "src": "arirang.flac",
+   "a": 0,
+   "b": 17.8,
+   "caption": "A man whistling a slow Korean folk song Arirang alone, close microphone, breathy natural human whistle with gentle vibrato, quiet room, melancholic, solo, no instruments",
+   "hold": 1.0,
+   "seed": 31,
+   "bpm": 84,
+   "key": "F major"
+  },
+  {
+   "name": "whi_85_2",
+   "src": "arirang.flac",
+   "a": 0,
+   "b": 17.8,
+   "caption": "A man whistling a slow Korean folk song Arirang alone, close microphone, breathy natural human whistle with gentle vibrato, quiet room, melancholic, solo, no instruments",
+   "hold": 0.85,
+   "seed": 32,
+   "bpm": 84,
+   "key": "F major"
+  },
+  {
+   "name": "whi_70_3",
+   "src": "arirang.flac",
+   "a": 0,
+   "b": 17.8,
+   "caption": "A man whistling a slow Korean folk song Arirang alone, close microphone, breathy natural human whistle with gentle vibrato, quiet room, melancholic, solo, no instruments",
+   "hold": 0.7,
+   "seed": 33,
+   "bpm": 84,
+   "key": "F major"
+  },
+  {
+   "name": "whi_55_4",
+   "src": "arirang.flac",
+   "a": 0,
+   "b": 17.8,
+   "caption": "A man whistling a slow Korean folk song Arirang alone, close microphone, breathy natural human whistle with gentle vibrato, quiet room, melancholic, solo, no instruments",
+   "hold": 0.55,
+   "seed": 34,
+   "bpm": 84,
+   "key": "F major"
+  },
+  {
+   "name": "whi_85_5",
+   "src": "arirang.flac",
+   "a": 0,
+   "b": 17.8,
+   "caption": "A man whistling a slow Korean folk song Arirang alone, close microphone, breathy natural human whistle with gentle vibrato, quiet room, melancholic, solo, no instruments",
+   "hold": 0.85,
+   "seed": 35,
+   "bpm": 84,
+   "key": "F major"
+  },
+  {
+   "name": "whi_70_6",
+   "src": "arirang.flac",
+   "a": 0,
+   "b": 17.8,
+   "caption": "A man whistling a slow Korean folk song Arirang alone, close microphone, breathy natural human whistle with gentle vibrato, quiet room, melancholic, solo, no instruments",
+   "hold": 0.7,
+   "seed": 36,
+   "bpm": 84,
+   "key": "F major"
+  }
+ ]
+}
