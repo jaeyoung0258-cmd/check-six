@@ -8,9 +8,9 @@
   "n": 111
  },
  {
-  "job": "news_c",
+  "job": "call_a",
   "ok": true,
-  "lines": 8,
+  "lines": 20,
   "sent": {
    "model": "gemini-3.8-flash-tts",
    "input": [
@@ -19,304 +19,221 @@
      "content": [
       {
        "type": "text",
-       "text": "<short pause> 밤 열 시, 모든 전선에서 총성이 멎었습니다! <long pause>",
+       "text": "아버지, 아들입니다. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "style": "South Korean cinema newsreel announcer of the nineteen fifties, high bright tenor from the first word to the last, fast, proud, projecting to a full theater, never low, never slow, never solemn"
+         "speaker": "아버지",
+         "style": "a man in his thirties on a pay phone, plain and natural, normal speaking volume, out of breath, happy"
         }
        ]
       },
       {
        "type": "text",
-       "text": "세계에서 제일 빠른 전투기, 팬텀이 우리 공군에 들어왔습니다! <long pause>",
+       "text": "그래, 말해라. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "style": "South Korean cinema newsreel announcer of the nineteen fifties, high bright tenor from the first word to the last, fast, proud, projecting to a full theater, never low, never slow, never solemn"
+         "speaker": "할아버지",
+         "style": "a gruff old man from the south coast on a landline phone, short, dry, normal speaking volume, natural Gyeongsang dialect, thinks his son is just calling"
         }
        ]
       },
       {
        "type": "text",
-       "text": "판문점에서 북한군이 유엔군을 습격해, 미군 장교 두 명을 살해했습니다! <long pause>",
+       "text": "아니요. 아들 낳았다고요. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "style": "South Korean cinema newsreel announcer of the nineteen fifties, high bright tenor from the first word to the last, fast, proud, projecting to a full theater, never low, never slow, never solemn"
+         "speaker": "아버지",
+         "style": "a man in his thirties on a pay phone, plain and natural, normal speaking volume, half laughing"
         }
        ]
       },
       {
        "type": "text",
-       "text": "북한의 미그 십구 전투기가, 수원 기지에 내렸습니다! <long pause>",
+       "text": "몇 킬로고. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "style": "South Korean cinema newsreel announcer of the nineteen fifties, high bright tenor from the first word to the last, fast, proud, projecting to a full theater, never low, never slow, never solemn"
+         "speaker": "할아버지",
+         "style": "a gruff old man from the south coast on a landline phone, short, dry, normal speaking volume, natural Gyeongsang dialect, after a short silence"
         }
        ]
       },
       {
        "type": "text",
-       "text": "밤 열 시, 모든 전선에서 총성이 멎었습니다! <long pause>",
+       "text": "삼 점 일이요. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "style": "South Korean cinema newsreel announcer of the nineteen fifties, high bright tenor from the first word to the last, fast, proud, projecting to a full theater, never low, never slow, never solemn"
+         "speaker": "아버지",
+         "style": "a man in his thirties on a pay phone, plain and natural, normal speaking volume"
         }
        ]
       },
       {
        "type": "text",
-       "text": "세계에서 제일 빠른 전투기, 팬텀이 우리 공군에 들어왔습니다! <long pause>",
+       "text": "이름은 덕수로 해라. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "style": "South Korean cinema newsreel announcer of the nineteen fifties, high bright tenor from the first word to the last, fast, proud, projecting to a full theater, never low, never slow, never solemn"
+         "speaker": "할아버지",
+         "style": "a gruff old man from the south coast on a landline phone, short, dry, normal speaking volume, natural Gyeongsang dialect, firm"
         }
        ]
       },
       {
        "type": "text",
-       "text": "판문점에서 북한군이 유엔군을 습격해, 미군 장교 두 명을 살해했습니다! <long pause>",
+       "text": "덕수요? 요새 누가 덕수라고 지어요. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "style": "South Korean cinema newsreel announcer of the nineteen fifties, high bright tenor from the first word to the last, fast, proud, projecting to a full theater, never low, never slow, never solemn"
+         "speaker": "아버지",
+         "style": "a man in his thirties on a pay phone, plain and natural, normal speaking volume, taken aback"
         }
        ]
       },
       {
        "type": "text",
-       "text": "북한의 미그 십구 전투기가, 수원 기지에 내렸습니다! <long pause>",
+       "text": "덕수로 해라. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "style": "South Korean cinema newsreel announcer of the nineteen fifties, high bright tenor from the first word to the last, fast, proud, projecting to a full theater, never low, never slow, never solemn"
-        }
-       ]
-      }
-     ]
-    }
-   ],
-   "response_format": {
-    "type": "audio"
-   },
-   "generation_config": {
-    "speech_config": [
-     {
-      "voice": "ko-kr-storyteller-5"
-     }
-    ]
-   }
-  }
- },
- {
-  "job": "bro_b",
-  "ok": true,
-  "lines": 18,
-  "sent": {
-   "model": "gemini-3.8-flash-tts",
-   "input": [
-    {
-     "type": "user_input",
-     "content": [
-      {
-       "type": "text",
-       "text": "형, 저기.",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "speaker": "동생",
-         "style": "normal speaking volume, quick, young"
+         "speaker": "할아버지",
+         "style": "a gruff old man from the south coast on a landline phone, short, dry, normal speaking volume, natural Gyeongsang dialect, not giving in"
         }
        ]
       },
       {
        "type": "text",
-       "text": "봤다.",
+       "text": "누군데요. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "speaker": "형",
-         "style": "normal speaking volume, short, flat"
+         "speaker": "아버지",
+         "style": "a man in his thirties on a pay phone, plain and natural, normal speaking volume, curious"
         }
        ]
       },
       {
        "type": "text",
-       "text": "여기도 있는데. <long pause>",
+       "text": "옛날에 내 뒤에 있던 사람이다. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "speaker": "동생",
-         "style": "normal speaking volume, light"
+         "speaker": "할아버지",
+         "style": "a gruff old man from the south coast on a landline phone, short, dry, normal speaking volume, natural Gyeongsang dialect, quieter but clear"
         }
        ]
       },
       {
        "type": "text",
-       "text": "형, 나 죽었어.",
+       "text": "아버지, 아들입니다. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "speaker": "동생",
-         "style": "normal speaking volume, plain, a little embarrassed, no laughing"
+         "speaker": "아버지",
+         "style": "a man in his thirties on a pay phone, plain and natural, normal speaking volume, out of breath, happy"
         }
        ]
       },
       {
        "type": "text",
-       "text": "야, 그럼 나 혼자야? <long pause>",
+       "text": "그래, 말해라. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "speaker": "형",
-         "style": "normal speaking volume, annoyed, no laughing"
+         "speaker": "할아버지",
+         "style": "a gruff old man from the south coast on a landline phone, short, dry, normal speaking volume, natural Gyeongsang dialect, thinks his son is just calling"
         }
        ]
       },
       {
        "type": "text",
-       "text": "졌다. 내려가자. <long pause>",
+       "text": "아니요. 아들 낳았다고요. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "speaker": "형",
-         "style": "normal speaking volume, giving up, no sigh"
+         "speaker": "아버지",
+         "style": "a man in his thirties on a pay phone, plain and natural, normal speaking volume, half laughing"
         }
        ]
       },
       {
        "type": "text",
-       "text": "형, 저기.",
+       "text": "몇 킬로고. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "speaker": "동생",
-         "style": "normal speaking volume, quick, young"
+         "speaker": "할아버지",
+         "style": "a gruff old man from the south coast on a landline phone, short, dry, normal speaking volume, natural Gyeongsang dialect, after a short silence"
         }
        ]
       },
       {
        "type": "text",
-       "text": "봤다.",
+       "text": "삼 점 일이요. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "speaker": "형",
-         "style": "normal speaking volume, short, flat"
+         "speaker": "아버지",
+         "style": "a man in his thirties on a pay phone, plain and natural, normal speaking volume"
         }
        ]
       },
       {
        "type": "text",
-       "text": "여기도 있는데. <long pause>",
+       "text": "이름은 덕수로 해라. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "speaker": "동생",
-         "style": "normal speaking volume, light"
+         "speaker": "할아버지",
+         "style": "a gruff old man from the south coast on a landline phone, short, dry, normal speaking volume, natural Gyeongsang dialect, firm"
         }
        ]
       },
       {
        "type": "text",
-       "text": "형, 나 죽었어.",
+       "text": "덕수요? 요새 누가 덕수라고 지어요. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "speaker": "동생",
-         "style": "normal speaking volume, plain, a little embarrassed, no laughing"
+         "speaker": "아버지",
+         "style": "a man in his thirties on a pay phone, plain and natural, normal speaking volume, taken aback"
         }
        ]
       },
       {
        "type": "text",
-       "text": "야, 그럼 나 혼자야? <long pause>",
+       "text": "덕수로 해라. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "speaker": "형",
-         "style": "normal speaking volume, annoyed, no laughing"
+         "speaker": "할아버지",
+         "style": "a gruff old man from the south coast on a landline phone, short, dry, normal speaking volume, natural Gyeongsang dialect, not giving in"
         }
        ]
       },
       {
        "type": "text",
-       "text": "졌다. 내려가자. <long pause>",
+       "text": "누군데요. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "speaker": "형",
-         "style": "normal speaking volume, giving up, no sigh"
+         "speaker": "아버지",
+         "style": "a man in his thirties on a pay phone, plain and natural, normal speaking volume, curious"
         }
        ]
       },
       {
        "type": "text",
-       "text": "형, 저기.",
+       "text": "옛날에 내 뒤에 있던 사람이다. <long pause>",
        "annotations": [
         {
          "type": "speech_metadata",
-         "speaker": "동생",
-         "style": "normal speaking volume, quick, young"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "봤다.",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "speaker": "형",
-         "style": "normal speaking volume, short, flat"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "여기도 있는데. <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "speaker": "동생",
-         "style": "normal speaking volume, light"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "형, 나 죽었어.",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "speaker": "동생",
-         "style": "normal speaking volume, plain, a little embarrassed, no laughing"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "야, 그럼 나 혼자야? <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "speaker": "형",
-         "style": "normal speaking volume, annoyed, no laughing"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "졌다. 내려가자. <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "speaker": "형",
-         "style": "normal speaking volume, giving up, no sigh"
+         "speaker": "할아버지",
+         "style": "a gruff old man from the south coast on a landline phone, short, dry, normal speaking volume, natural Gyeongsang dialect, quieter but clear"
         }
        ]
       }
@@ -330,190 +247,15 @@
     "speech_config": {
      "speakers": [
       {
-       "speaker": "동생",
-       "voice": "ko-kr-commercial-8"
+       "speaker": "할아버지",
+       "voice": "ko-kr-assistant-4"
       },
       {
-       "speaker": "형",
-       "voice": "ko-kr-assistant-10"
+       "speaker": "아버지",
+       "voice": "ko-kr-techagent-11"
       }
      ]
     }
-   }
-  }
- },
- {
-  "job": "teacher_f",
-  "ok": true,
-  "lines": 15,
-  "sent": {
-   "model": "gemini-3.8-flash-tts",
-   "input": [
-    {
-     "type": "user_input",
-     "content": [
-      {
-       "type": "text",
-       "text": "<short pause> 그렇지. <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "style": "full voice, normal volume, not a whisper, short nod of approval from a strict teacher"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "늦다. <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "style": "full voice, normal volume, not a whisper, dry, short"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "지금. <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "style": "full voice, normal volume, not a whisper, short and exact"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "그렇지. <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "style": "full voice, normal volume, not a whisper, short nod of approval from a strict teacher"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "늦다. <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "style": "full voice, normal volume, not a whisper, dry, short"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "지금. <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "style": "full voice, normal volume, not a whisper, short and exact"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "그렇지. <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "style": "full voice, normal volume, not a whisper, short nod of approval from a strict teacher"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "늦다. <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "style": "full voice, normal volume, not a whisper, dry, short"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "지금. <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "style": "full voice, normal volume, not a whisper, short and exact"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "그렇지. <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "style": "full voice, normal volume, not a whisper, short nod of approval from a strict teacher"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "늦다. <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "style": "full voice, normal volume, not a whisper, dry, short"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "지금. <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "style": "full voice, normal volume, not a whisper, short and exact"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "그렇지. <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "style": "full voice, normal volume, not a whisper, short nod of approval from a strict teacher"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "늦다. <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "style": "full voice, normal volume, not a whisper, dry, short"
-        }
-       ]
-      },
-      {
-       "type": "text",
-       "text": "지금. <long pause>",
-       "annotations": [
-        {
-         "type": "speech_metadata",
-         "style": "full voice, normal volume, not a whisper, short and exact"
-        }
-       ]
-      }
-     ]
-    }
-   ],
-   "response_format": {
-    "type": "audio"
-   },
-   "generation_config": {
-    "speech_config": [
-     {
-      "voice": "ko-kr-training-2"
-     }
-    ]
    }
   }
  }
