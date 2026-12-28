@@ -569,6 +569,91 @@
      "how": "a Korean fighter pilot around forty warning his young wingman over the radio, sharp and loud, one breath"
     }
    ]
+  },
+  {
+   "name": "news_c",
+   "voice": "ko-kr-storyteller-5",
+   "times": 2,
+   "lines": [
+    {
+     "text": "밤 열 시, 모든 전선에서 총성이 멎었습니다!",
+     "how": "South Korean cinema newsreel announcer of the nineteen fifties, high bright tenor from the first word to the last, fast, proud, projecting to a full theater, never low, never slow, never solemn"
+    },
+    {
+     "text": "세계에서 제일 빠른 전투기, 팬텀이 우리 공군에 들어왔습니다!",
+     "how": "South Korean cinema newsreel announcer of the nineteen fifties, high bright tenor from the first word to the last, fast, proud, projecting to a full theater, never low, never slow, never solemn"
+    },
+    {
+     "text": "판문점에서 북한군이 유엔군을 습격해, 미군 장교 두 명을 살해했습니다!",
+     "how": "South Korean cinema newsreel announcer of the nineteen fifties, high bright tenor from the first word to the last, fast, proud, projecting to a full theater, never low, never slow, never solemn"
+    },
+    {
+     "text": "북한의 미그 십구 전투기가, 수원 기지에 내렸습니다!",
+     "how": "South Korean cinema newsreel announcer of the nineteen fifties, high bright tenor from the first word to the last, fast, proud, projecting to a full theater, never low, never slow, never solemn"
+    }
+   ]
+  },
+  {
+   "name": "bro_b",
+   "speakers": {
+    "동생": "ko-kr-commercial-8",
+    "형": "ko-kr-assistant-10"
+   },
+   "times": 3,
+   "lines": [
+    {
+     "who": "동생",
+     "text": "형, 저기.",
+     "how": "normal speaking volume, quick, young"
+    },
+    {
+     "who": "형",
+     "text": "봤다.",
+     "how": "normal speaking volume, short, flat"
+    },
+    {
+     "who": "동생",
+     "text": "여기도 있는데.",
+     "how": "normal speaking volume, light",
+     "end": 1
+    },
+    {
+     "who": "동생",
+     "text": "형, 나 죽었어.",
+     "how": "normal speaking volume, plain, a little embarrassed, no laughing"
+    },
+    {
+     "who": "형",
+     "text": "야, 그럼 나 혼자야?",
+     "how": "normal speaking volume, annoyed, no laughing",
+     "end": 1
+    },
+    {
+     "who": "형",
+     "text": "졌다. 내려가자.",
+     "how": "normal speaking volume, giving up, no sigh",
+     "end": 1
+    }
+   ]
+  },
+  {
+   "name": "teacher_f",
+   "voice": "ko-kr-training-2",
+   "times": 5,
+   "lines": [
+    {
+     "text": "그렇지.",
+     "how": "full voice, normal volume, not a whisper, short nod of approval from a strict teacher"
+    },
+    {
+     "text": "늦다.",
+     "how": "full voice, normal volume, not a whisper, dry, short"
+    },
+    {
+     "text": "지금.",
+     "how": "full voice, normal volume, not a whisper, short and exact"
+    }
+   ]
   }
  ]
 }
