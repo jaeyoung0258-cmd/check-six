@@ -3237,6 +3237,7 @@ pock_dm: 'Earn {0} medals',
 pock_de: 'Write the log to the end',
 pen_void: '',
 leaf_w17: 'Check six',
-leaf_w17b: 'Land'
+leaf_w17b: 'Land',
+gear_map: 'Map'
 };
 })();

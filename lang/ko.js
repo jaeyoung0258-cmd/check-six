@@ -3232,5 +3232,6 @@ pock_dm: '훈장 {0} 개 모으기',
 pock_de: '일지를 끝까지 적기',
 pen_void: '',
 leaf_w17: '뒤를 봐',
-leaf_w17b: '내리기'
+leaf_w17b: '내리기',
+gear_map: '지도'
 };

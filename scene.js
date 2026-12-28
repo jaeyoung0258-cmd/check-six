@@ -58,13 +58,13 @@ async function stage(q) {
 }
 async function reopen(q, hold, tape) {
   await stage(q); const no = q.no, D = LEAVES.get(no), w = STORE.unpack(q.s); w.play = D ? LEAVES.api(no) : CHAP; D ? D.revive?.(w) : CHAP.revive(w); air_(w); airU.uOld.value = !D || D.old ? 1 : 0;
-  PAST.begin(); begin(w); resume(w); airU.uOld.value = !D || D.old ? 1 : 0; STORE.begin(w, no, q.n, tape); if (!tape && STORE.R) STORE.R.slip = q.slip || ''; REC.load(...(D ? D.vox : VOX[1]) || []); GROUND.S.rk = null; if (hold) { paused = true; document.body.classList.remove('inair'); }
+  PAST.begin(); begin(w); resume(w); airU.uOld.value = !D || D.old ? 1 : 0; STORE.begin(w, no, q.n, tape); KNEE.start(w); if (!tape && STORE.R) STORE.R.slip = q.slip || ''; REC.load(...(D ? D.vox : VOX[1]) || []); GROUND.S.rk = null; if (hold) { paused = true; document.body.classList.remove('inair'); }
 }
 /* 2장から後。長の決まり(tale.js の LEAVES)が、空、機体、筋書きを持つ。始まったら解ける約束を返す */
 async function open_(no, hold) {
   clearAll(); await LATE.wait(); const D = LEAVES.get(no), B = LOGBOOK.book, T = B.turns || (B.turns = {}), td = LOGBOOK.S.today, n = td ? td.n : T[no] = (T[no] || 0) + 1; lay = D.lay[(n - 1) % D.lay.length]; const h = prefs.hour, hour = lay.hour || D.hour; dress_(D.me, D.foe, hour); if (prefs.hour !== h) setHour(hour);
   await Promise.all([ready_(D.me, D.foe, D.more || []), D.prep?.()]); const my = open_.n = (open_.n || 0) + 1; hideTitle(); mode = 'menu'; fight = null; S.no = no; S.on = true; WX.set(lay.sky || D.sky || 'clear'); const w = LEAVES.make(no, lay, n); if (my !== open_.n) return; w.slip = !td && B.slip?.no === no ? B.slip.id : ''; SLIP.start(w); S.pic = ''; airU.uOld.value = D.old ? 1 : 0; air_(w);
-  PAST.begin(); begin(w); airU.uOld.value = D.old ? 1 : 0; D.dress?.(w, w.chap); takeOff(w); star(w); STORE.begin(w, no, n); REC.load(...D.vox || []); GROUND.S.rk = null; if (hold) { paused = true; document.body.classList.remove('inair'); }
+  PAST.begin(); begin(w); airU.uOld.value = D.old ? 1 : 0; D.dress?.(w, w.chap); takeOff(w); star(w); STORE.begin(w, no, n); KNEE.start(w); REC.load(...D.vox || []); GROUND.S.rk = null; if (hold) { paused = true; document.body.classList.remove('inair'); }
 }
 /* 止めておいた空を動かす */
 function go_() { GEAR.level(); GEAR.vols(); paused = false; dirty = true; document.body.classList.add('inair'); mixSound(); }
@@ -75,7 +75,7 @@ function start(no, hold) {
   if (no > 1) return open_(no, hold); clearAll(); const B = LOGBOOK.book, n = LOGBOOK.S.today ? LOGBOOK.S.today.n + 1 : B.turn = (B.turn || 0) + 1; lay = LAY[(n - 1) % LAY.length]; if (prefs.me !== 'p51' || prefs.hour !== lay.hour) { const h = prefs.hour; dress_('p51', 'yak9p', lay.hour); if (h !== lay.hour) setHour(lay.hour); }
   const go = () => {
     hideTitle(); mode = 'menu'; fight = null; airU.uOld.value = 1; S.no = no; S.on = true; const w = CHAP.make({ site: lay }); if (n === 1) w.chap.way = -1; WX.set('showers'); lay.rain.forEach(([a, d], i) => { const f = spin(horiz(w.me.f), UP, -a); WX.showers[i].x = w.me.pos[0] + f[0] * d; WX.showers[i].z = w.me.pos[2] + f[2] * d; }); air_(w);
-    PAST.begin(); begin(w); takeOff(w); star(w); if (typeof STORE === 'object') STORE.begin(w, no, n); REC.load(...VOX[no] || []); REC.whistle(); if (hold) { paused = true; document.body.classList.remove('inair'); }
+    PAST.begin(); begin(w); takeOff(w); star(w); if (typeof STORE === 'object') STORE.begin(w, no, n); if (typeof KNEE === 'object') KNEE.start(w); REC.load(...VOX[no] || []); REC.whistle(); if (hold) { paused = true; document.body.classList.remove('inair'); }
   }; if (craft.me?.id === 'p51' && craft.foe?.id === 'yak9p') go(); else return ready_('p51', 'yak9p').then(go);
 }
 /* 편대장 の機体。形は同じ F-51D で、標識だけを米空軍の星に描き替える */
@@ -118,8 +118,8 @@ function mood() {
 function help(id) {
   if (S.aid === id) return; S.aid = id; aid.className = ''; if (!id) return; const caps = (L, go) => `<div class="kc ${go ? 'go' : ''}">${L.map(([t, c]) => `<b class="${c || ''}">${t}</b>`).join('')}</div>`;
   if (touch) { if (id !== 'stick' && id !== 'dodge' && id !== 'left') return; aid.innerHTML = `<i class="th ${id === 'dodge' ? 'sw' : id === 'left' ? 'sw lf' : ''}"></i>`; aid.style.cssText = 'left:calc(34px + var(--sl));top:auto;bottom:34px;right:auto'; }
-  else if (GEAR.kind === 'pad') { const B = { fire: 'fire', rocket: 'msl', eye: 'look' }[id]; if (!B && id !== 'stick' && id !== 'dodge' && id !== 'left') return; aid.innerHTML = B ? caps([[GEAR.padName(B), 'w a']], 1) : `<i class="th ${id === 'dodge' ? 'sw' : id === 'left' ? 'sw lf' : ''}"></i>`; aid.style.cssText = B ? 'left:50%;bottom:8%;translate:-50% 0' : 'left:8%;bottom:34px'; }
-  else { aid.innerHTML = id === 'stick' ? caps([['', 'x" style="visibility:hidden'], ['↑', 'a'], ['', 'x" style="visibility:hidden'], ['←', 'b'], ['↓', ''], ['→', 'a']], 1) : id === 'dodge' ? caps([['←', 'a'], ['', 'x" style="visibility:hidden'], ['→', 'b']], 1) : id === 'left' ? caps([['←', 'a'], ['', 'x" style="visibility:hidden'], ['→', '']], 1) : id === 'fire' ? caps([[GEAR.keyName('fire'), 'w a']], 1) : id === 'tap' ? caps([['Shift', 'w a']], 1) : id === 'rocket' ? caps([[GEAR.keyName('msl'), 'w a']], 1) : id === 'eye' ? caps([[GEAR.keyName('look'), 'w a']], 1) : ''; aid.style.cssText = id === 'stick' ? 'left:5%;bottom:calc(var(--vh)*6.5 + var(--u)*12)' : 'left:50%;bottom:8%;translate:-50% 0'; }
+  else if (GEAR.kind === 'pad') { const B = { fire: 'fire', rocket: 'msl', eye: 'look', map: 'map' }[id]; if (!B && id !== 'stick' && id !== 'dodge' && id !== 'left') return; aid.innerHTML = B ? caps([[GEAR.padName(B), 'w a']], 1) : `<i class="th ${id === 'dodge' ? 'sw' : id === 'left' ? 'sw lf' : ''}"></i>`; aid.style.cssText = B ? 'left:50%;bottom:8%;translate:-50% 0' : 'left:8%;bottom:34px'; }
+  else { aid.innerHTML = id === 'stick' ? caps([['', 'x" style="visibility:hidden'], ['↑', 'a'], ['', 'x" style="visibility:hidden'], ['←', 'b'], ['↓', ''], ['→', 'a']], 1) : id === 'dodge' ? caps([['←', 'a'], ['', 'x" style="visibility:hidden'], ['→', 'b']], 1) : id === 'left' ? caps([['←', 'a'], ['', 'x" style="visibility:hidden'], ['→', '']], 1) : id === 'fire' ? caps([[GEAR.keyName('fire'), 'w a']], 1) : id === 'tap' ? caps([['Shift', 'w a']], 1) : id === 'rocket' ? caps([[GEAR.keyName('msl'), 'w a']], 1) : id === 'eye' ? caps([[GEAR.keyName('look'), 'w a']], 1) : id === 'map' ? caps([[GEAR.keyName('map'), 'w a']], 1) : ''; aid.style.cssText = id === 'stick' ? 'left:5%;bottom:calc(var(--vh)*6.5 + var(--u)*12)' : 'left:50%;bottom:8%;translate:-50% 0'; }
   void aid.offsetWidth; aid.className = 'on';
 }
 
@@ -186,14 +186,14 @@ function cutIn(o) { const me = fight.me; S.cut = { o, t: 0, run: 0, p: me.pos, f
 function reseat() { const w = fight; trails = {}; paths = {}; view.f = w.me.f; view.u = UP; view.look = 0; view.d = chaseD(w.me.p.len); view.h = view.d * .25; view.fov = wideFov(60); GRIP.drop(); moveCamera(0, true); post.cut(); }
 function cutOut() { const me = fight.me; S.cut = null; view.f = me.f; view.u = UP; view.look = 0; view.d = chaseD(me.p.len); view.h = view.d * .25; view.fov = wideFov(60); moveCamera(0, true); post.cut(); }
 function cam_(dt, snap) {
-  const w = fight, me = w.me; if (w.play.view) return w.play.view.cam ? w.play.view.cam(dt, snap) : false; if (S.film) { cam.pit = 0; S.film.step?.(S.film.t, dt); S.film.cam(S.film.t, dt); return true; } { const D = w.play.leaf; if (D?.cam && me.alive && !S.cut && D.cam(w, w.chap, dt, snap)) return true; } if (!S.cut || !me.alive) return false;
+  const w = fight, me = w.me; if (typeof KNEE === 'object' && KNEE.cam(dt, snap)) return true; if (w.play.view) return w.play.view.cam ? w.play.view.cam(dt, snap) : false; if (S.film) { cam.pit = 0; S.film.step?.(S.film.t, dt); S.film.cam(S.film.t, dt); return true; } { const D = w.play.leaf; if (D?.cam && me.alive && !S.cut && D.cam(w, w.chap, dt, snap)) return true; } if (!S.cut || !me.alive) return false;
   /* 正面から。切り替えた時の速さのまま進む点に付いていくので、振り切った機体は画面の外へ抜けていく */
   const C = S.cut, v = vis(me), q = vis(C.o).pos || C.o.pos; C.t += dt; C.run += dt * S.rate; const r = cross(C.f, UP), base = add(C.p, mul(C.f, C.V * C.run)), pos = add(base, add(mul(C.f, 19.5 - .35 * C.t), add(mul(r, 5.6 * C.side), [0, 2.0, 0]))), a = norm(sub(add(v.pos, [0, 1.6, 0]), pos)), b = norm(sub(q, pos)), F = norm(add(mul(a, .74), mul(b, .26))); C.F = C.F ? swing(C.F, F, 1 - Math.exp(-dt * 5)) : F; const fov = wideFov(46); CX = W / 2; CY = H * .5; cam.pit = 0; view.f = C.F; view.u = UP; view.fov = fov; view.shake = Math.max(0, view.shake - dt * 2.2); aimCamera(pos, C.F, UP, fov, true); return true;
 }
 
 /* ---------- 毎コマ(空を描く前) ---------- */
 function hud() {
-  const w = fight, me = w.me; if (w.play.view) return w.play.view.hud(g); if (S.film) return; const C = w.chap, foe = w.foe;
+  const w = fight, me = w.me; if (typeof KNEE === 'object' && KNEE.k > .3) { if (S.ring) closing(me); return; } if (w.play.view) return w.play.view.hud(g); if (S.film) return; const C = w.chap, foe = w.foe;
   const D = w.play.leaf; if (S.cut) { ringOn(S.cut.o); return; } if (S.dead || !me.alive) return; if (D?.hud?.(w, C) === true) { if (S.ring) closing(me); if (prefs.num) numbers(me); return; } if (S.fire && !(onSurf(foe) && D?.rocket)) sight(me, foe); if (S.ring) closing(me); const m = C.mate; if (m && !w.play.off(m) && m.alive) { const p = spot(vis(m).pos), d = len(sub(m.pos, me.pos)); if (p.on && d > 60 && p.x > 0 && p.x < W && p.y > 0 && p.y < H) text($t(D?.mateName || 'name_mate'), p.x, p.y - clamp(wingOf(m) * .45 * focal() / p.z, 12, 80) - 12, 13, { f: '"Six Text",sans-serif', w: 700 }); }
   if (S.wave > 0) { S.wave -= 1 / 60; if (S.wave > 0) CUTS.pose(m, CHAP.rel(m, me)[2] > 0 ? 1 : -1, { t: w.t, wave: 1, fingers: [1, 1, 1, 1, 1] }); else CUTS.rise(); }
   if (S.tag) place_(S.tag); else for (const o of C.rolls) if (o.st === 2 && o.kind === 'mate' && S.chase) { S.tag = o.o; mark.className = 'on'; } if (!S.tag && foe?.alive && !w.play.off(foe)) edge(foe, 'rgba(255,255,255,.75)'); if (prefs.num) numbers(me);
@@ -244,13 +244,13 @@ function pencil(T = 1.35, at_ = .56) {
   const e = document.createElement('div'), w = Math.round(PAGE.w * .66), P = Array.from({ length: 23 }, (_, i) => [w * i / 22, 17 + 1.7 * Math.sin(i * 1.7) + 1.3 * Math.sin(i * .63 + 1)]); e.id = 'pline'; e.innerHTML = `<svg width="${w}" height="34" aria-hidden="true"><path d="M${P.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(2)).join('L')}"/></svg>`; document.body.append(e);
   const p = e.querySelector('path'), L = p.getTotalLength(), t0 = LEAF.clock; p.style.strokeDasharray = L + ' ' + L; LEAF.scrape(T, { f: 3000, v: .15, beat: 7 }); const go = () => { const u = LEAF.lim((LEAF.clock - t0) / T, 0, 1), v = at_ * (u + .035 * Math.sin(u * 19)); p.style.strokeDashoffset = L * (1 - Math.min(at_, Math.max(0, v))); if (u < 1) later(16, go, true); }; go();
 }
-function finish_(rec) { document.getElementById('pline')?.remove(); S.on = false; S.film = null; document.body.classList.remove('inair'); paused = true; ttl.className = ''; hideTitle(); LOGBOOK.done(S.no, rec, S.pic); }
+function finish_(rec) { if (typeof KNEE === 'object') KNEE.stop(); document.getElementById('pline')?.remove(); S.on = false; S.film = null; document.body.classList.remove('inair'); paused = true; ttl.className = ''; hideTitle(); LOGBOOK.done(S.no, rec, S.pic); }
 
 /* ---------- 毎コマ ---------- */
 /* 描いた直後。写真を撮る */
 function after(dt) {
   if (mode !== 'fight' || !fight?.play) return; const w = fight; WX.open(paused ? 0 : dt, !w.play.view && !w.chap?.hide); if (S.snap) { S.snap = 0; const c = document.createElement('canvas'), a = renderer.domElement, k = Math.max(640 / a.width, 360 / a.height); c.width = 640; c.height = 360; const x = c.getContext('2d'); x.drawImage(a, (640 - a.width * k) / 2, (360 - a.height * k) / 2, a.width * k, a.height * k); try { S.pic = c.toDataURL('image/jpeg', .74); } catch {} }
-  if (paused) return; if (S.film) { S.film.t += dt; if (S.film.t >= S.film.T) cutFilm(); eyeOf(w); return; } if (w.play.view) { w.play.view.after?.(dt); eyeOf(w); return; } if (S.dead) S.dead += dt; overhead(dt * S.rate); if (S.ring && (S.ring.t += dt * S.rate) > S.ring.T + .3) S.ring = null; eyeOf(w); drift(w, dt); w.play.leaf?.after?.(w, w.chap, dt * S.rate); w.chap.sun = sunSide(w.me.f); if (S.tag && (!S.tag.alive || w.play.off(S.tag))) { S.tag = null; mark.className = ''; } PAST.keep(w, dt * S.rate); guard_(w, dt); if (typeof STORE === 'object') { if (!STORE.R) STORE.begin(w, S.no, LOGBOOK.book.turn || 1); STORE.frame(w); }
+  if (paused) return; if (S.film) { S.film.t += dt; if (S.film.t >= S.film.T) cutFilm(); eyeOf(w); return; } if (w.play.view) { w.play.view.after?.(dt); if (typeof KNEE === 'object') KNEE.tick(w, dt); eyeOf(w); return; } if (S.dead) S.dead += dt; overhead(dt * S.rate); if (S.ring && (S.ring.t += dt * S.rate) > S.ring.T + .3) S.ring = null; eyeOf(w); drift(w, dt); w.play.leaf?.after?.(w, w.chap, dt * S.rate); w.chap.sun = sunSide(w.me.f); if (S.tag && (!S.tag.alive || w.play.off(S.tag))) { S.tag = null; mark.className = ''; } PAST.keep(w, dt * S.rate); if (typeof KNEE === 'object') KNEE.tick(w, dt * S.rate); guard_(w, dt); if (typeof STORE === 'object') { if (!STORE.R) STORE.begin(w, S.no, LOGBOOK.book.turn || 1); STORE.frame(w); }
 }
 /* 終わりの知らせを取りこぼしたり、筋書きが進まなくなったりしても、必ず頁へたどり着く。17장だけは、いつ降りるかを自分で決めるので数えない */
 let lastT = -1, still = 0;

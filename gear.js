@@ -14,7 +14,7 @@ const GEAR = (() => {
 const S = { kind: '', ok: false, on: false, g: null, base: null, pad: null, was: [], wait: null, x: 0, y: 0, held: {}, menu: 0 };
 const html = document.documentElement, get = (o, k, d) => o?.[k] ?? d;
 /* 行い → いつもの鍵とパッドの釦(標準の並び: 0 A 1 B 2 X 3 Y 4 LB 5 RB 6 LT 7 RT 9 START) */
-const ACTS = { fire: ['Space', [7, 0]], msl: ['KeyF', [5, 2]], look: ['KeyC', [4, 3]], brake: ['KeyX', [6, 1]] }, KINDS = { fire: 'f', msl: 'm', look: 'v', brake: 'b' };
+const ACTS = { fire: ['Space', [7, 0]], msl: ['KeyF', [5, 2]], look: ['KeyC', [4, 3]], brake: ['KeyX', [6, 1]], map: ['KeyM', [8, 11]] }, KINDS = { fire: 'f', msl: 'm', look: 'v', brake: 'b', map: 'n' };
 
 /* ---------- 傾き ----------
    重さの向きを画面の右と上に直す。ハンドルのように回せば左右、手前に起こせば機首上げ。前後の真ん中は、飛び始めた時の持ち方 */
@@ -42,10 +42,15 @@ function use(k) { if (S.kind === k) return; S.kind = k; html.classList.toggle('b
 addEventListener('keydown', e => { if (e.isTrusted) use('key'); if (S.wait?.kind === 'key' && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); S.wait.ok(e.code); } }, true); addEventListener('pointerdown', e => { if (e.pointerType === 'touch') use('touch'); else if (e.pointerType === 'mouse' && S.kind === 'pad') use('key'); }, true);
 let ticking = 0; const run = () => { ticking = requestAnimationFrame(run); poll(); }, wakeUp = () => { if (!ticking) run(); }; addEventListener('gamepadconnected', wakeUp); if (padOf()) wakeUp();
 
+/* 地図の鍵(M)。押した瞬間に効かせる */
+for (const [t, on] of [['keydown', true], ['keyup', false]]) addEventListener(t, e => { if (KEYS[e.code] === 'n' && !e.repeat && mode === 'fight' && !paused && typeof KNEE === 'object') KNEE.press(on); });
+
 /* ---------- 毎コマ ---------- */
 function read(k) {
   const T = lean(); if (T && stick.id === null) { k.x = clamp(k.x + T[0], -1, 1); k.y = clamp(k.y + (prefs.flip ? -T[1] : T[1]), -1, 1); if (Math.hypot(...T) > .08) k.quick = 10; }
   const p = S.pad; if (p && S.kind === 'pad') { const x = dead(p.axes[0] || 0) + (hit(p, 15) ? 1 : 0) - (hit(p, 14) ? 1 : 0), y = -dead(p.axes[1] || 0) + (hit(p, 12) ? 1 : 0) - (hit(p, 13) ? 1 : 0); if (x || y) { k.x = clamp(x, -1, 1); k.y = clamp(prefs.flip ? -y : y, -1, 1); k.quick = 10; } if (act(p, 'fire')) k.fire = true; if (act(p, 'look')) k.look = true; if (act(p, 'brake')) k.brake = true; const m = act(p, 'msl'); if (m && !S.held.msl) askMissile(); S.held.msl = m; if (m && GROUND.aiming()) k.msl = true; }
+  /* 地図。パッドも、画面の釦と同じ動き。右スティックを下へ倒しても見られる */
+  if (typeof KNEE === 'object' && p && S.kind === 'pad') { const m = act(p, 'map') || (p.axes[3] || 0) > .55; if (m !== !!S.held.map) { S.held.map = m; KNEE.press(m); } }
   if (prefs.one) single(k); return k;
 }
 /* 片手。照準が合えば、ひとりでに撃つ。ロケットと爆弾も、合った時に出る */
@@ -54,8 +59,8 @@ function single(k) { const w = fight, me = w?.me, o = w?.foe; if (!me?.alive || 
 
 /* ---------- 鍵の割り当て ---------- */
 function bind(a, kind) { return new Promise(r => { const end = v => { S.wait = null; if (v === null) return r(null); const box = kind === 'key' ? 'bind' : 'pad'; prefs[box] = { ...prefs[box], [a]: v }; savePrefs(); keysOf(); r(v); }; S.wait = { kind, ok: v => end(v === 'Escape' ? null : v) }; if (kind === 'pad') wakeUp(); setTimeout(() => { if (S.wait) end(null); }, 7000); }); }
-const KEY0 = { ...KEYS, KeyF: 'm', KeyI: 'm' }; function keysOf() { for (const c in KEYS) delete KEYS[c]; Object.assign(KEYS, KEY0); const B = prefs.bind || {}; for (const a in B) { for (const c in KEYS) if (KEYS[c] === KINDS[a]) delete KEYS[c]; KEYS[B[a]] = KINDS[a]; } }
-const nameOf = c => ({ Space: 'Space', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', ShiftLeft: 'Shift', ShiftRight: 'Shift', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', Enter: 'Enter' }[c] || String(c).replace(/^(Key|Digit|Numpad)/, '')), keyName = a => nameOf(prefs.bind?.[a] || ACTS[a][0]), PADS = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', '', '', 'L3', 'R3'], padName = a => { const i = prefs.pad?.[a] ?? ACTS[a][1][0]; return PADS[i] || String(i); };
+const KEY0 = { ...KEYS, KeyF: 'm', KeyI: 'm', KeyM: 'n' }; function keysOf() { for (const c in KEYS) delete KEYS[c]; Object.assign(KEYS, KEY0); const B = prefs.bind || {}; for (const a in B) { for (const c in KEYS) if (KEYS[c] === KINDS[a]) delete KEYS[c]; KEYS[B[a]] = KINDS[a]; } }
+const nameOf = c => ({ Space: 'Space', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', ShiftLeft: 'Shift', ShiftRight: 'Shift', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', Enter: 'Enter' }[c] || String(c).replace(/^(Key|Digit|Numpad)/, '')), keyName = a => nameOf(prefs.bind?.[a] || ACTS[a][0]), PADS = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L3', 'R3'], padName = a => { const i = prefs.pad?.[a] ?? ACTS[a][1][0]; return PADS[i] || String(i); };
 
 /* ---------- 釦の場所と大きさ ---------- */
 const BTNS = { fire: '#fire', msl: '#msl', look: '#look', brake: '#brake' };

@@ -7,7 +7,7 @@ const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m, i) =>
 const read = L => [...inline, ...['portal', 'names', 'lang/ko', 'words', ...L].map(f => [f + '.js', fs.readFileSync(path.join(dir, f + '.js'), 'utf8')])], CODE = listOf('CODE'), FULL_ONLY = new Set(listOf('FULL_ONLY'));
 let bad = 0;
 /* 連続出撃だけの版(LITE)では、任務やふたり用のファイルを読まない。そこにある名前を呼ぶ所は、LITE では通らない道の中だけのはず。下はそれを確かめた名前 */
-const ASLEEP = new Set('SLIP LATE indexedDB runIn upright easeIn DUEL bearOn brow stay strikeBox scathe rig haul flak puffUp wingLoose loose plunge DUO STAND wingStrike beginShadow beginStrike shadowTick shadowEnd strikeEnd DEMO_TAB MEET SURFKIT showCase DUTIES besideCam launchDuty FREE endCase explain dutyEnd plainEnd openOps drillWait drillEnd ordOf shadowEvent RV reviewScene drillScene DM demoScene labelReview labelCase labelDemo drawOpening drawSlot drawDuty drillSay shadowSay drillLines reviewKey drillKey demoKey quitCase redoDemo sunkWord shadowTally dutyYear dutyScene openDrill openReview launchCase watchDrill'.split(' '));
+const ASLEEP = new Set('SLIP LATE KNEE indexedDB runIn upright easeIn DUEL bearOn brow stay strikeBox scathe rig haul flak puffUp wingLoose loose plunge DUO STAND wingStrike beginShadow beginStrike shadowTick shadowEnd strikeEnd DEMO_TAB MEET SURFKIT showCase DUTIES besideCam launchDuty FREE endCase explain dutyEnd plainEnd openOps drillWait drillEnd ordOf shadowEvent RV reviewScene drillScene DM demoScene labelReview labelCase labelDemo drawOpening drawSlot drawDuty drillSay shadowSay drillLines reviewKey drillKey demoKey quitCase redoDemo sunkWord shadowTally dutyYear dutyScene openDrill openReview launchCase watchDrill'.split(' '));
 function check(files, name, sleep) {
 const at = {}, un = {};
 const PIT = new Set(['cockpit.js', 'pits.js', 'pits2.js', 'pitglow.js', 'game.js']);
@@ -23,6 +23,6 @@ const miss = Object.entries(un).filter(([n]) => !at[n] && !OK.has(n) && !sleep?.
 console.log(`${name}: files ${files.length}  names ${Object.keys(at).length}  ${bad ? '要確認' : 'ok'}`);
 }
 const TALE_ONLY = listOf('TALE_ONLY');
-check(read(CODE), '全部入り', new Set(['readPack', 'LEAF', 'LOGBOOK', 'SCENE', 'CHAP', 'CUTS', 'REC', 'PAST', 'DIARY', 'RAW', 'LEAVES', 'LATE', 'SLIP', 'REPLAY', 'STORE']));      // readPack は、まとめた版(tools/portal.py)だけで呼ぶ
+check(read(CODE), '全部入り', new Set(['readPack', 'LEAF', 'LOGBOOK', 'SCENE', 'CHAP', 'CUTS', 'REC', 'PAST', 'DIARY', 'RAW', 'LEAVES', 'LATE', 'SLIP', 'REPLAY', 'STORE', 'KNEE']));      // readPack は、まとめた版(tools/portal.py)だけで呼ぶ
  check(read(['lite', 'flat', 'thanks', ...CODE.filter(f => !FULL_ONLY.has(f))]), 'LITE', new Set([...ASLEEP, 'LEAF', 'LOGBOOK', 'SCENE']));
  check(read(['lite', ...TALE_ONLY, ...listOf('TALE_LATE'), ...CODE.filter(f => !FULL_ONLY.has(f) || listOf('TALE_TOO').includes(f))]), '비행 일지', ASLEEP); process.exit(bad ? 1 : 0);

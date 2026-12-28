@@ -343,10 +343,10 @@ function start(no) {
   const D = GAMES[no]; if (!D) return; const my = ++S.run; S.no = no; red.className = 'pen'; world.shared.uScanB.value.w = 0; if (boat) boat.visible = false; GLIM.sky.length = 0; SCENE.clearAll(); SCENE.white.style.opacity = 0; const h = prefs.hour; SCENE.dress(D.me, D.foe, D.hour); prefs.view = 'out'; if (h !== D.hour) setHour(D.hour);
   const go = () => {
     if (my !== S.run) return; hideTitle(); mode = 'menu'; fight = null; if (WX.S.name !== (D.sky || 'clear')) WX.set(D.sky || 'clear'); const w = D.make(); D.no = no; w.play = api(D, no); w.limit = 9e9; Object.assign(w.raw, { no, t: 0, over: null }); begin(w); airU.uOld.value = 0; const E = SCENE.S; E.on = true; E.no = no; E.film = E.cut = E.hold = E.ring = E.tag = null; E.dead = E.slow = E.ease = E.quiet = 0; E.fire = !!D.fire;
-    const c = document.body.classList, q = document.documentElement.classList; c.add('inair'); c.toggle('fing', touch); q.toggle('armed', !!D.fire); q.toggle('brk', !!D.brake); GRIP.drop(); paused = false; overT = 0;
+    const c = document.body.classList, q = document.documentElement.classList; c.add('inair'); c.toggle('fing', touch); q.toggle('armed', !!D.fire); q.toggle('brk', !!D.brake); GRIP.drop(); paused = false; overT = 0; if (typeof KNEE === 'object') KNEE.start(w);
   }; if (craft.me?.id === D.me && craft.foe?.id === D.foe) go(); else SCENE.ready(D.me, D.foe).then(go);
 }
-function stop() { S.run++; if (world) world.shared.uScanB.value.w = 0; red.className = 'pen'; if (boat) boat.visible = false; GLIM.sky.length = 0; SCENE.white.style.opacity = 0; document.documentElement.classList.remove('brk'); if (GAMES[S.no]?.quit) return GAMES[S.no].quit(); SCENE.clearAll(); mode = 'menu'; fight = null; LOGBOOK.back(); }
+function stop() { S.run++; if (typeof KNEE === 'object') KNEE.stop(); if (world) world.shared.uScanB.value.w = 0; red.className = 'pen'; if (boat) boat.visible = false; GLIM.sky.length = 0; SCENE.white.style.opacity = 0; document.documentElement.classList.remove('brk'); if (GAMES[S.no]?.quit) return GAMES[S.no].quit(); SCENE.clearAll(); mode = 'menu'; fight = null; LOGBOOK.back(); }
 addEventListener('pointerdown', e => { const R = fight?.raw, D = R && GAMES[R.no]; if (!D?.touch || mode !== 'fight' || paused || R.over || e.target.closest?.('button')) return; e.preventDefault(); D.touch(fight, R, PAGE.x(e), PAGE.y(e)); }, true);
 return { start, stop, GAMES, S, end, heavy: heavy_, fresh: fresh_, put, tone, ring: ring_, fill: fill_, dot: dot_, bar: bar_, point: point_, closeOn, puffs: fx_puffs };
 })();

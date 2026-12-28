@@ -719,6 +719,7 @@ html_13: '勲章',
 html_109: '勲章',
 pen_void: '',
 leaf_w17: '後ろを見ろ',
-leaf_w17b: '降りる'
+leaf_w17b: '降りる',
+gear_map: '地図'
 };
 })();
