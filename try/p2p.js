@@ -3,7 +3,7 @@
    リンクで会う部屋。wire.js の line と同じ形を返す
    URL の # の後ろの6文字が部屋の番号。同じ番号を持つ2人を、2つの道で同時に探し、先に通じた方で始める
      直接  PeerJS の仲介サーバーが引き合わせ、その後は端末どうしが直接やり取りする(WebRTC)。速い
-           先に来た人(host)が番号を自分の呼び名として取り、後の人はそこへつなぐ。先の人が抜けたら、残った人が番号を取り直して待つので、同じ링크でまた会える
+           先に来た人(host)が番号を自分の呼び名として取り、後の人はそこへつなぐ。先の人が抜けたら、残った人が番号を取り直して待つので、同じリンクでまた会える
      中継  公開の伝言板を通す(relay.js)。携帯の回線どうしなど、直接つなげない時の道。直接の道が通れば黙り、切れればまた引き受ける
    P2P.state: find 探している / wait 待っている / on つながった(via: direct か relay) / full もう2人いる / down どちらの道も使えない / stuck 相手はいるのにつながらない
    P2P.at: いまの state になった時刻  invited: リンクで来た人(自分で作った部屋を開き直した時は false)  again(): 初めからつなぎ直す
@@ -14,31 +14,32 @@ const STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com
 const W_ = typeof window === 'undefined' ? null : window, on = !!W_ && /^https?:$/.test(location.protocol), HEAD = 'check-six-1-', ABC = '23456789abcdefghjkmnpqrstuvwxyz', MINE = 'dogfight-room', KEEP = 7000, now = () => performance.now(), codeIn = h => (/^#([2-9a-hjkmnp-z]{6})$/.exec(h) || [])[1] || '';
 const pick = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), v => ABC[v % ABC.length]).join(''), made = () => { try { return sessionStorage.getItem(MINE) || ''; } catch { return ''; } };
 const S = { on, state: '', via: '', at: 0, code: on ? codeIn(location.hash) : '', invited: false, tell: null, again: () => {}, open, enter, link: () => `${location.origin}${location.pathname}#${S.code}` }; S.invited = !!S.code && S.code !== made();
-if (on) addEventListener('hashchange', () => { const c = codeIn(location.hash); if (c && c !== S.code || /^#(save|log)=/.test(location.hash)) location.reload(); });      // もう開いている頁に、別の링크を開いた時
+if (on) addEventListener('hashchange', () => { const c = codeIn(location.hash); if (c && c !== S.code || /^#(save|log)=/.test(location.hash)) location.reload(); });      // もう開いている頁に、別のリンクを開いた時
 let lib = null; const load = () => lib || (lib = new Promise((ok, no) => { const s = document.createElement('script'), bad = () => { lib = null; no(new Error('peerjs')); }; s.src = at('peerjs.min.js'); s.onload = () => W_.Peer ? ok(W_.Peer) : bad(); s.onerror = bad; document.head.append(s); }));
 /* 使えるか。中継があれば、PeerJS のファイルは待たない */
 async function open() { if (RELAY.on) { load().catch(() => {}); return true; } try { await load(); return true; } catch { return false; } }
 async function enter() {
   if (!S.code) { S.code = pick(6); S.invited = false; try { sessionStorage.setItem(MINE, S.code); } catch {} } history.replaceState(null, '', '#' + S.code);
   const uid = 'p' + pick(8), OPT = { debug: 0, token: pick(16), config: { iceServers: [...STUN, ...TURN] }, ...(W_.__p2p || {}) };      // token: 同じ番号を取り直した時に、サーバーが前の自分だと分かるように
-  let Peer = null, peer = null, link = null, own = {}, got = null, mate = '', sent = 0, fresh = false, said = 0, hi = -1e9, dead = false, host = false, up = false, tries = 0, timer = 0, full = 0, met = 0, t0 = now();
-  const direct = () => !!(link && link.open), here = () => !!got && now() - got.at < KEEP, quick = () => direct() && !!got && now() - got.near < 1500, later = (f, ms) => { clearTimeout(timer); timer = setTimeout(() => { if (!dead) f(); }, ms); };
+  let Peer = null, peer = null, link = null, own = {}, got = null, mate = '', sent = 0, hi = -1e9, deaf = -1e9, poked = -1e9, left = { u: '', at: -1e9 }, dead = false, host = false, up = false, tries = 0, timer = 0, full = 0, met = 0, t0 = now();
+  const direct = () => !!(link && link.open), here = () => !!got && now() - got.at < KEEP, quick = () => direct() && !!got && now() - got.near < 1000, later = (f, ms) => { clearTimeout(timer); timer = setTimeout(() => { if (!dead) f(); }, ms); };
   function look() {
     if (dead) return; const s = here() ? 'on' : now() < full ? 'full' : !up && !R.up() ? now() - t0 < 8000 ? 'find' : 'down' : met && now() - met > 9000 && !R.up() ? 'stuck' : 'wait', via = s !== 'on' ? '' : quick() ? 'direct' : 'relay'; if (S.state === s && S.via === via) return; if (S.state !== s) S.at = now(); S.state = s; S.via = via; S.tell?.(s);
   }
   /* 相手の状態が届いた。どちらの道でも同じ物。席にほかの人がいれば false */
   function take(d, near) {
-    const u = String(d.u).slice(0, 16); if (u === uid) return true; if (d.bye) { if (got?.u === u || mate === u) { got = null; mate = ''; look(); } return true; } if (!d.p || typeof d.p !== 'object') return true; if (here() && got.u !== u) return false;
-    const n = +d.n || 0, was = got?.u === u ? got : null; if (was && n <= was.n) { if (near) was.near = now(); return true; } got = { u, n, p: d.p, at: now(), near: near ? now() : was?.near || -1e9 }; mate = u; full = met = 0; if (!was) { fresh = true; said = 0; } look(); return true;
+    const u = String(d.u).slice(0, 16); if (u === uid) return true; if (d.bye) { left = { u, at: now() }; if (got?.u === u || mate === u) { got = null; mate = ''; look(); } return true; } if (left.u === u && now() - left.at < 3000) return true;      // もう1つの道に残っていた、出て行く前の便り
+    if (!d.p || typeof d.p !== 'object') return true; if (here() && got.u !== u) return false; if (!near && !d.q) deaf = now();
+    const n = +d.n || 0, was = got?.u === u ? got : null; if (was && n <= was.n) { if (near) was.near = now(); return true; } got = { u, n, p: d.p, at: now(), near: near ? now() : was?.near || -1e9 }; mate = u; full = met = 0; look(); return true;
   }
   /* ---------- 中継 ---------- */
   const R = RELAY.on ? RELAY.enter(S.code, uid, d => {
     const u = String(d.u).slice(0, 16); if (d.full) { if (!here()) { full = now() + 4000; mate = ''; look(); } return; } if (!d.hi) { if (!take(d)) R.to(u, { u: uid, full: 1 }); return; }
-    if (here() && got.u !== u) return R.to(u, { u: uid, full: 1 }); if (now() < full) return; if (!here() || mate !== u) { mate = u; fresh = true; said = 0; }
-  }) : { up: () => false, gap: () => 1e9, all() {}, to() {}, kick() {}, leave() {}, info: () => [] };
+    if (here() && got.u !== u) return R.to(u, { u: uid, full: 1 }); if (now() < full) return; mate = u;
+  }) : { up: () => false, all() {}, to() {}, feed() {}, poke() {}, kick() {}, leave() {}, info: () => [] };
   const beat = setInterval(() => {
     const t = now(); if (dead) return; if (t - hi > (here() ? 4000 : 1200) && t > full && R.up()) { hi = t; R.all({ hi: 1 }); }
-    if (mate && fresh && !quick() && t - said > R.gap() && R.up()) { said = t; fresh = false; R.to(mate, { u: uid, n: sent, p: own }); } look();
+    if (mate && (!quick() || t - deaf < 1500)) R.feed(mate, sent, { u: uid, n: sent, p: own, q: quick() ? 1 : 0 }); if (here() && t - got.at > 2500 && t - poked > 5000) { poked = t; R.poke(); } look();      // q: こちらには直接の道で聞こえている。聞こえていない相手には、こちらも中継で送る(deaf)
   }, 40);
   /* ---------- 直接 ---------- */
   const drop = () => { const p = peer; peer = null; link = null; up = false; try { p?.destroy(); } catch {} }, again = (ms = 400 + Math.random() * 700) => { drop(); later(claim, ms); }, rest = () => Math.min(20000, 2500 * ++tries);
@@ -59,7 +60,7 @@ async function enter() {
   }
   function lost(c) { if (c !== link) return; link = null; look(); if (host && peer && !peer.destroyed) { if (peer.disconnected) try { peer.reconnect(); } catch {} } else again(); }
   /* ---------- 送る ---------- */
-  function send() { sent++; fresh = true; if (!direct()) return; const q = link.dataChannel; if (q && q.bufferedAmount > 60000) return; try { link.send({ u: uid, n: sent, p: own }); } catch {} }
+  function send() { sent++; if (!direct()) return; const q = link.dataChannel; if (q && q.bufferedAmount > 60000) return; try { link.send({ u: uid, n: sent, p: own }); } catch {} }
   const bye = () => { try { if (direct()) link.send({ u: uid, bye: 1 }); } catch {} if (mate) R.to(mate, { u: uid, bye: 1 }); };
   /* リンクを送りに別のアプリへ行くと、その間に線が切れていることがある。戻ったら、すぐつなぎ直す */
   const back = () => { if (document.hidden || dead) return; R.kick(); if (!quick()) { tries = 0; hi = -1e9; later(() => { if (!direct() || !quick()) claim(); }, 300); } };

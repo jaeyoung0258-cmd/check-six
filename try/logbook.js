@@ -8,6 +8,7 @@
    LOGBOOK.fallen()    落とされた。最後の行を消させる     LOGBOOK.done()  1장が終わった。日誌を書く
    覚えておく物(dogfight-log): at 開いている頁  pages[長] = { L 文の鍵と値, n [낼 술, 받을 술, 구멍], photo 写真, smear 消した跡 }  seen もう見た場面(cuts.js)と文
    ================================================================== */
+document.title = document.querySelector('h1').textContent = 'CHECK SIX';      // 副題(cover.js)は表紙の物。비행 일지 には付けない
 const LOGBOOK = (() => {
 const { el, esc, later } = LEAF, KEY = 'dogfight-log', M = DIARY.M, M_ = M, HAND = { 1: 'pen', 2: 'ink', 3: 'memo' }, hand = no => M[no].hand || HAND[M[no].b], made = no => DIARY.ORDER.indexOf(no) < DIARY.MADE, LAST = DIARY.ORDER[DIARY.MADE - 1], after = no => DIARY.ORDER[DIARY.ORDER.indexOf(no) + 1], before = no => DIARY.ORDER[DIARY.ORDER.indexOf(no) - 1];
 const S = { no: 1, state: '', ready: false, want: 0, smear: null, from: '', t: { open: performance.now(), sky: 0, live: 0 }, sure: 0 };

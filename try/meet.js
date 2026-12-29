@@ -31,6 +31,8 @@ function startSpar() {
 function stopSpar() { if (!S.bot) return; S.bot.T.leave(); S.bot.foe.T.leave(); S.bot = null; S.T = S.net; }
 /* うまくいっていない訳。'' なら問題なし。off ファイルが来ない  down どちらの道も使えない  full もう2人いる  stuck 相手はいるのにつながらない  odd 版が違う  gone リンクで来たのに、呼んだ人がいない */
 const wrong = () => { if (!P2P.on || S.bot) return ''; if (S.state === 'off') return 'off'; if (!S.net) return ''; if (/^(down|full|stuck)$/.test(P2P.state)) return P2P.state; if (rival()) return ''; return S.net.odd() ? 'odd' : P2P.invited && P2P.state === 'wait' && performance.now() - P2P.at > 5000 ? 'gone' : ''; };
+/* リンクで来て、呼んだ人を探している間。この間は、まだ「링크 보내기」を勧めない */
+const seek = () => P2P.on && P2P.invited && !S.bot && !rival();
 /* もう1度つなぐ。newRoom は、番号も新しくする */
 function retry(newRoom) { S.note = ''; if (S.bad === 'odd') return location.reload(); if (newRoom) { leaveAll(); P2P.code = ''; P2P.invited = false; return open_(); } if (S.state === 'off' || !S.net) return open_(); P2P.again(); S.bad = ''; show(); }
 function frame() {
@@ -188,7 +190,7 @@ function show() {
   if (page !== 'meet' || $('meet').hidden) return; const T = S.T, on = !!(T && T.order), L = on ? T.roster().slice(0, TABLE.SEATS) : [], o = T ? T.options() : [own.era, own.arms, 0, own.duo], duo = o[3], E = TABLE.HALLS[o[0]], bay = duo ? TABLE.rides(o[0]) : E.L, foe = L.find(q => !q.me), M = T?.M, busy = M && M.st !== 'over' && T.seat() < 0;
   $('meet').classList.toggle('duo', !!duo); for (const b of $('mtMode').children) b.setAttribute('aria-pressed', +b.dataset.v === duo);
   const solo = duo ? $t('meet_90') : $t('meet_91'), bad = S.bad = wrong(), far = bad ? { off: $t('meet_95'), down: $t('meet_92'), full: $t('meet_93'), stuck: $t('meet_94'), odd: $t('meet_111'), gone: $t('meet_123') }[bad] : '';
-  $('mtSay').textContent = (S.note ? S.note + ' ' : '') + (far ? far : S.state === 'off' ? $t('meet_96', solo) : !on ? $t('meet_97') : busy ? $t('meet_98') : foe ? (duo ? $t('meet_99') : $t('meet_100')) + (P2P.via === 'relay' && !S.bot ? ' ' + $t('meet_126') : '') : P2P.on ? $t('meet_101') : $t('meet_104', duo ? $t('meet_102') : $t('meet_103')));
+  $('mtSay').textContent = (S.note ? S.note + ' ' : '') + (far ? far : S.state === 'off' ? $t('meet_96', solo) : !on ? $t('meet_97') : busy ? $t('meet_98') : foe ? (duo ? $t('meet_99') : $t('meet_100')) + (P2P.via === 'relay' && !S.bot ? ' ' + $t('meet_126') : '') : P2P.on ? $t(seek() ? 'meet_97' : 'meet_101') : $t('meet_104', duo ? $t('meet_102') : $t('meet_103')));
   const vs = $('mtVs'); vs.replaceChildren(make('span', 'plate', L.find(q => q.me)?.a[1] || own.name), ...(foe ? [make('span', duo ? 'plate' : 'plate foe', foe.a[1])] : []));
   $('mtWho').replaceChildren(...L.map(q => { const li = make('li', q.me ? 'me' : ''), i = make('i'), s = make('span'), r = T.isReady(q, o); i.style.cssText = thumbAt(q.a[2]); s.append(make('b', '', q.me ? $t('meet_105', q.a[1]) : q.a[1]), make('em', '', wide(q.a[2]))); li.append(i, s, make('u', r ? 'ok' : '', r ? $t('meet_106') : q.b ? $t('meet_107') : $t('meet_108'))); return li; }), ...(on && L.length < 2 ? [(() => { const li = make('li', 'empty'); li.append(make('i'), make('span', '', $t('meet_109'))); return li; })()] : []));
   for (const b of $('mtEra').children) b.setAttribute('aria-pressed', +b.dataset.v === o[0]); for (const b of $('mtArms').children) { b.setAttribute('aria-pressed', +b.dataset.v === (E.arms ? o[1] : 0)); b.disabled = !E.arms; } const me = T ? T.who.plane : planeOf(o[0]); for (const b of $('mtBay').querySelectorAll('button')) { b.hidden = !bay.includes(b.dataset.id); b.setAttribute('aria-pressed', b.dataset.id === me); }
@@ -197,12 +199,12 @@ function show() {
   const r = on && T.isReady({ r: T.ready }, o); $('mtGo').disabled = !on || busy; $('mtGo').textContent = !on ? S.state === 'off' ? $t('meet_112') : $t('meet_113') : r ? $t('meet_114') : $t('meet_115'); $('mtGo').classList.toggle('sub', !!r); $('mtSpar').hidden = !!foe; $('mtSpar').textContent = duo ? $t('meet_116') : $t('meet_117'); $('mtGo').classList.toggle('wait', !on && S.state !== 'off'); $('mtFoot').classList.toggle('alone', !foe); askFace(); dress_(foe?.a[2]);
 }
 /* リンクを送る釦。部屋の番号が決まるまでは、待っていることを見せる。うまくいっていない時は「다시 해 보기」になる */
-function askFace() { if (!P2P.on) return; const b = $('mtAsk'), ok = !!P2P.code || !!S.bad; b.disabled = !ok; b.classList.toggle('wait', !ok); if (!S.said) b.textContent = S.bad ? S.bad === 'odd' ? $t('html_123') : $t('meet_124') : ok ? $t('meet_118') : $t('meet_113'); }
+function askFace() { if (!P2P.on) return; const b = $('mtAsk'), ok = !!P2P.code && !seek() || !!S.bad; b.disabled = !ok; b.classList.toggle('wait', !ok); if (!S.said) b.textContent = S.bad ? S.bad === 'odd' ? $t('html_123') : $t('meet_124') : ok ? $t('meet_118') : $t('meet_113'); }
 /* リンクを送る */
 if (P2P.on) {
   P2P.tell = () => { if (S.state !== 'off') show(); }; $('mtFoot').classList.add('ask'); $('mtAsk').hidden = false; let back = 0;
   $('mtNew').onclick = () => retry(true); $('mtAsk').onclick = async () => { if (S.bad) return retry(); if (!P2P.code) return; const url = P2P.link(), b = $('mtAsk'), said = s => { clearTimeout(back); S.said = 1; b.textContent = s; back = setTimeout(() => { S.said = 0; askFace(); }, 2600); }; if (touch && navigator.share) { try { await navigator.share({ title: 'CHECK SIX', text: isDuo() ? $t('meet_119') : $t('meet_120'), url }); return; } catch (e) { if (e.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(url); said($t('meet_121')); } catch { prompt($t('meet_122'), url); } };
-  if (P2P.invited) { const t = setInterval(() => { if (!document.body.classList.contains('ready') || mode !== 'menu') return; clearInterval(t); if (page === 'cover') open_(); }, 150); }      // 링크로 온 사람은 바로 대기실로
+  if (P2P.code) { const t = setInterval(() => { if (!document.body.classList.contains('ready') || mode !== 'menu') return; clearInterval(t); if (page === 'cover') open_(); }, 150); }      // 番地に部屋の番号があれば、すぐ待合室へ。呼ばれた人も、リンクを送りに行った間に頁を読み直された人も
 }
 
 return { S, own, frame, pace, picked, cam: cam_, wing: () => isDuo() ? rival()?.a[2] || '' : '', coat: k => k === (isDuo() ? 'm2' : 'foe') ? rival()?.a[3] || '' : undefined, get duo() { return isDuo(); }, keys: keys_, hold, ready: ready_, finish, again, quit, event, draw, rival, show, leaveAll, open: open_ };
