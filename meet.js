@@ -14,7 +14,7 @@ const planeOf = (e, duo = own.duo) => duo ? own.wing[e] || TABLE.rides(e)[0] : o
 /* ---------- 部屋に入る、出る ---------- */
 const hooks = { load, place, last: (e, duo) => own[duo ? 'wing' : 'ride'][e], busy: () => mode !== 'menu', begin: launch, pave, spot: R => PLACES[eraOf(R).at], wave, placed, extra: w => w.run ? { v: [Math.round(w.run.score), w.run.kills] } : null, alone, lost, over(M) { if (M.m) return overDuo(M); if (mode === 'menu' || mode === 'end') { curtain(false); calmDown(); } S.end = M; if (fight?.net && !fight.over) fight.over = { win: M.L[1] === M.S[S.T.seat()][3], lose: M.L[1] >= 0 && M.L[1] !== M.S[S.T.seat()][3], both: M.L[1] < 0, t: fight.t, pts: 0, left: 1 }; show(); }, change: show };
 async function open_() {
-  goPage('meet'); S.state = 'wait'; S.step = S.touched = 0; PICKUI.reset(); show(); const ok = await WIRE.open(); if (page !== 'meet') return; if (!ok) { S.state = 'off'; return show(); }
+  if (S.net) leaveAll(); goPage('meet'); S.state = 'wait'; S.step = S.touched = 0; PICKUI.reset(); show(); const ok = await WIRE.open(); if (page !== 'meet') return; if (!ok) { S.state = 'off'; return show(); }
   await sitDown(0);
 }
 /* 席がいっぱいなら、次の部屋へ */
@@ -39,7 +39,7 @@ const relayed = () => P2P.via === 'relay' && performance.now() - P2P.at > 5000;
 function retry(newRoom) { S.note = ''; if (S.bad === 'odd') return location.reload(); if (newRoom) { leaveAll(); P2P.code = ''; P2P.invited = false; return open_(); } if (S.state === 'off' || !S.net) return open_(); P2P.again(); S.bad = ''; show(); }
 function frame() {
   if (page === 'meet' && mode === 'menu') {
-    if (S.bot && S.net?.order && S.net.roster().length > 1) { const q = S.net.roster().find(q => !q.me); stopSpar(); S.step = 0; S.note = $t('pick_32', q.a[1]); show(); }      // 연습の間に、待っていた人が来た
+    { const q = S.bot && S.net?.order ? S.net.roster().find(q => !q.me) : null; S.came = q ? S.came || performance.now() : 0; if (q && performance.now() - S.came > 1800) { S.came = 0; stopSpar(); S.step = 0; S.note = $t('pick_32', q.a[1]); show(); } }      // 연습の間に、待っていた人が来た。抜けたばかりの自分の影が残っていることがあるので、少し待って確かめる
     const T = S.T, q = rival(), o = T?.order ? T.options() : null; if (o && !o[5] && q && P2P.on && P2P.invited && !S.touched && !S.bot && q.v.join() !== T.vote.join()) T.setVote(q.v[0], q.v[1]);      // 呼ばれて来た人は、自分で触るまで、呼んだ人の選んだ物に合わせておく
     if (o && o[5] && !q) { S.lone = S.lone || performance.now(); if (performance.now() - S.lone > 3000) { S.lone = 0; S.note = S.with ? $t('pick_31', S.with) : ''; T.setOpt({ step: 0 }); } } else S.lone = 0; if (q) S.with = q.a[1];
   }
@@ -187,7 +187,8 @@ function calmDown(from) { $('meet').classList.remove('fight', 'dash', 'deal'); i
 /* ---------- 待合室 ---------- */
 Object.assign(PICKUI.on, {
   calls: () => CALLS, mine: () => own.name,
-  vote(e, m) { wake(); const T = S.T; if (T && T.order && T.options()[5]) return; S.touched = 1; S.note = ''; own.era = e ?? own.era; own.map = m ?? own.map; keep(); tick_(); if (T) T.setVote(own.era, own.map); show(); },
+  vote(e, m) { wake(); const T = S.T; if (T && T.order && T.options()[5]) return; S.touched = 1; S.note = ''; const v = T ? T.vote : [own.era, own.map]; own.era = e ?? v[0]; own.map = m ?? v[1]; keep();      // 呼んだ人に合わせていた物を、触っていない方は、そのまま残す
+    tick_(); if (T) T.setVote(own.era, own.map); show(); },
   mode(v) { wake(); if (v === (isDuo() ? 1 : 0)) return; own.duo = v; keep(); tick_(); if (S.bot) stopSpar(); S.note = ''; if (S.T) S.T.setOpt({ duo: v }); show(); },
   arms(v) { wake(); own.arms = v; keep(); tick_(); S.note = ''; if (S.T) S.T.setOpt({ arms: v }); show(); },
   ride(id) { wake(); const T = S.T; if (!T || id === T.who.plane) return; own[isDuo() ? 'wing' : 'ride'][T.options()[0]] = id; keep(); tick_(); T.setWho({ plane: id }); show(); },

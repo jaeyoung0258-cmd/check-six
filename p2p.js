@@ -18,9 +18,10 @@ if (on) addEventListener('hashchange', () => { const c = codeIn(location.hash); 
 let lib = null; const load = () => lib || (lib = new Promise((ok, no) => { const s = document.createElement('script'), bad = () => { lib = null; no(new Error('peerjs')); }; s.src = at('peerjs.min.js'); s.onload = () => W_.Peer ? ok(W_.Peer) : bad(); s.onerror = bad; document.head.append(s); }));
 /* 使えるか。中継があれば、PeerJS のファイルは待たない */
 async function open() { if (RELAY.on) { load().catch(() => {}); return true; } try { await load(); return true; } catch { return false; } }
+const mine = new Set();      // この頁で使った自分の番号。出てすぐ入り直した時に、片付く前の自分を相手だと思わないように
 async function enter() {
   if (!S.code) { S.code = pick(6); S.invited = false; try { sessionStorage.setItem(MINE, S.code); } catch {} } history.replaceState(null, '', '#' + S.code);
-  const uid = 'p' + pick(8), OPT = { debug: 0, token: pick(16), config: { iceServers: [...STUN, ...TURN] }, ...(W_.__p2p || {}) };      // token: 同じ番号を取り直した時に、サーバーが前の自分だと分かるように
+  const uid = 'p' + pick(8); mine.add(uid); const OPT = { debug: 0, token: pick(16), config: { iceServers: [...STUN, ...TURN] }, ...(W_.__p2p || {}) };      // token: 同じ番号を取り直した時に、サーバーが前の自分だと分かるように
   let Peer = null, peer = null, link = null, own = {}, got = null, mate = '', sent = 0, hi = -1e9, deaf = -1e9, poked = -1e9, left = { u: '', at: -1e9 }, dead = false, host = false, up = false, tries = 0, timer = 0, full = 0, met = 0, t0 = now();
   const direct = () => !!(link && link.open), here = () => !!got && now() - got.at < KEEP, quick = () => direct() && !!got && now() - got.near < 1000, later = (f, ms) => { clearTimeout(timer); timer = setTimeout(() => { if (!dead) f(); }, ms); };
   /* 席が空くのを待つ間は4秒ごとに確かめ直す。返事が来るまでは full のまま見せる(表示がちらつかない) */
@@ -29,7 +30,7 @@ async function enter() {
   }
   /* 相手の状態が届いた。どちらの道でも同じ物。席にほかの人がいれば false */
   function take(d, near) {
-    const u = String(d.u).slice(0, 16); if (u === uid) return true; if (d.bye) { left = { u, at: now() }; if (got?.u === u || mate === u) { got = null; mate = ''; look(); } return true; } if (left.u === u && now() - left.at < 3000) return true;      // もう1つの道に残っていた、出て行く前の便り
+    const u = String(d.u).slice(0, 16); if (mine.has(u)) return true; if (d.bye) { left = { u, at: now() }; if (got?.u === u || mate === u) { got = null; mate = ''; look(); } return true; } if (left.u === u && now() - left.at < 3000) return true;      // もう1つの道に残っていた、出て行く前の便り
     if (!d.p || typeof d.p !== 'object') return true; if (here() && got.u !== u) return false; if (!near && !d.q) deaf = now();
     const n = +d.n || 0, was = got?.u === u ? got : null; if (was && n <= was.n) { if (near) was.near = now(); return true; } got = { u, n, p: d.p, at: now(), near: near ? now() : was?.near || -1e9 }; mate = u; full = met = 0; look(); return true;
   }
@@ -48,7 +49,7 @@ async function enter() {
   /* 番号を取りに行く。取れれば待つ側、もう取られていれば訪ねる側 */
   function claim() {
     drop(); if (!Peer) return; host = true; const p = peer = new Peer(HEAD + S.code, OPT); p.on('open', () => { if (p === peer) { up = true; tries = 0; look(); } });
-    p.on('connection', c => { if (p !== peer) return; if (direct() && quick()) { c.on('open', () => { try { c.send({ full: 1 }); } catch {} setTimeout(() => { try { c.close(); } catch {} }, 600); }); return; } meet(c); });
+    p.on('connection', c => { if (p !== peer || dead) return; if (direct() && quick()) { c.on('open', () => { try { c.send({ full: 1 }); } catch {} setTimeout(() => { try { c.close(); } catch {} }, 600); }); return; } meet(c); });
     p.on('disconnected', () => { if (p !== peer || p.destroyed) return; up = false; later(() => { try { p.reconnect(); } catch {} }, 1500); }); p.on('error', e => { if (p !== peer) return; if (e.type === 'unavailable-id') return visit(); if (direct()) return; if (serverBad(e)) again(rest()); });
   }
   function visit() {
@@ -61,7 +62,7 @@ async function enter() {
   }
   function lost(c) { if (c !== link) return; link = null; look(); if (host && peer && !peer.destroyed) { if (peer.disconnected) try { peer.reconnect(); } catch {} } else again(); }
   /* ---------- 送る ---------- */
-  function send() { sent++; if (!direct()) return; const q = link.dataChannel; if (q && q.bufferedAmount > 60000) return; try { link.send({ u: uid, n: sent, p: own }); } catch {} }
+  function send() { sent++; if (dead || !direct()) return; const q = link.dataChannel; if (q && q.bufferedAmount > 60000) return; try { link.send({ u: uid, n: sent, p: own }); } catch {} }
   const bye = () => { try { if (direct()) link.send({ u: uid, bye: 1 }); } catch {} if (mate) R.to(mate, { u: uid, bye: 1 }); };
   /* リンクを送りに別のアプリへ行くと、その間に線が切れていることがある。戻ったら、すぐつなぎ直す */
   const back = () => { if (document.hidden || dead) return; R.kick(); if (!quick()) { tries = 0; hi = -1e9; later(() => { if (!direct() || !quick()) claim(); }, 300); } };
