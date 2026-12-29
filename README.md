@@ -158,6 +158,7 @@ PeerJS에 들어 있던 중계 서버(TURN)는 2026년 12월에 확인해 보니
 1. 글을 바꿨으면 `python3 tools/words.py`로 말마다 빠진 글이 없는지 보고, `python3 tools/fonts.py <node_modules 위치>`로 글꼴을 다시 뽑습니다. 에이스 이름을 바꿨으면 `python3 tools/letters.py <node_modules 위치>`도 돌립니다(하늘에 뜨는 큰 글자).
 2. 올리기 전에 항상 `python3 tools/stamp.py`를 돌립니다. 파일 내용으로 만든 표시가 주소에 붙어, 새 파일과 옛 파일이 섞이지 않습니다.
 3. 공개 전에 휴대폰으로 해 볼 판은 `python3 tools/try.py`로 gh-pages의 `try` 폴더에 올립니다. 주소는 https://jaeyoung0258-cmd.github.io/check-six/try/ 이고 공개판의 첫 화면은 그대로입니다. 시험판은 `sw.js`를 쓰지 않습니다. 저장 칸을 공개판과 같이 써서, 켜 두면 공개판이 담아 둔 파일을 지웁니다. 기록도 공개판과 같은 곳에 저장됩니다.
+   시험판을 올리면 gh-pages에 main에 없는 커밋이 생깁니다. 공개할 때는 gh-pages를 덮어쓰지 말고 main을 합칩니다(merge). 시험판은 `python3 tools/try.py off`로 지웁니다.
 
 확인하는 도구는 `tools/test`에 있습니다.
 
