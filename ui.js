@@ -61,7 +61,7 @@ let noticeT = 0; function notice(s, sec = 5) { const e = $('tell'); clearTimeout
 /* ---------- キーボード ---------- */
 addEventListener('keydown', e => { if (/^(Tab|Arrow|Enter|Space)/.test(e.code)) root.classList.add('kb'); }, true); addEventListener('pointerdown', () => { root.classList.remove('kb'); }, true);
 /* いま前に出ている画面。上に重なる物から順に見る */
-const LAYERS = ['clipBox', 'pass', 'specs', 'sources', 'setting', 'manual', 'medals', 'ride', 'cards', 'stop', 'end', 'cover', 'menu', 'ops', 'meet', 'paints'], front = () => LAYERS.map($).find(e => e && !e.hidden && getComputedStyle(e).visibility !== 'hidden');
+const LAYERS = ['mtCall', 'mtRule', 'clipBox', 'pass', 'specs', 'sources', 'setting', 'manual', 'medals', 'ride', 'cards', 'stop', 'end', 'cover', 'menu', 'ops', 'meet', 'paints'], front = () => LAYERS.map($).find(e => e && !e.hidden && getComputedStyle(e).visibility !== 'hidden');
 /* 重なっている小さな画面を1枚閉じる。閉じる物があれば true */
 const shut = () => { const b = front(); if (!b || !/^(pass|specs|sources|setting|manual|medals)$/.test(b.id)) return false; (b.id === 'pass' ? $('psShut') : b.id === 'specs' ? $('spClose') : b.querySelector('.bk')).click(); return true; };
 const ables = box => [...box.querySelectorAll('button,input,summary,a[href]')].filter(e => !e.disabled && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden');

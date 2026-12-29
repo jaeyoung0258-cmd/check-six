@@ -1,0 +1,168 @@
+'use strict';
+/* ==================================================================
+   고르는 화면の空(3D)。画面の文字と釦は pickui.js
+     where(時代, 맵)  その場所の空に年を立て、その時代の2機を前に飛ばす。맵を替えれば雲をくぐって次の場所へ、時代を替えれば字がめくれる
+     ride(型)         選んだ機体を手前に大きく、その後ろに型番を立てる。型番の前を機体が横切るのは、表紙と同じ見せ方
+     hot(on)          준비を押した。後燃器を入れ、カメラが後ろへ回る
+     dash(次)         年の字の間を抜けて、次の画面へ
+     versus(ふたり)   ふたりとも決まった後の対面
+   機体と字を収める場所は #mtStage の四角。画面の形が変わっても、その四角に合わせて寄り引きする
+   本物の時刻と天気(맵)をそのまま舞台にするので、入る時に借りて(lend)、出る時に返す
+   ================================================================== */
+const PICK = (() => {
+const S = { on: false, step: '', map: -1, era: -1, pair: ['', ''], ride: '', mate: '', duo: false, hot: 0, hotTo: 0, arms: true, vs: null }, FAR = 260;
+const T = { map: 9, ride: 9, mate: 9, pair: 9, step: 9 };      // それぞれが替わってからの秒数
+const TINT_ = { noon: '#e9eff0', late: '#eef0ec', dusk: '#f2dcbd', night: '#1b2740' }, tintOf = i => MAPS[i]?.id === 'storm' ? '#8b949b' : TINT_[MAPS[i]?.hour] || '#e9eff0';
+const out = k => 1 - (1 - clamp(k, 0, 1)) ** 3, both = k => { k = clamp(k, 0, 1); return k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; }, spring = k => { k = clamp(k, 0, 1); return 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; }, still = () => calm.matches;
+
+/* ---------- 入る、出る、場所を替える ---------- */
+let cut = null, own = null, turn = { a: 0, e: 0, rest: 0 }, hold = null;
+function enter() { if (S.on) return; S.on = true; S.step = ''; S.map = S.era = -1; S.pair = ['', '']; S.ride = S.mate = ''; S.vs = null; cut = null; S.hot = S.hotTo = 0; for (const k in T) T[k] = 9; }
+/* 戦いが始まる時。字を片付けるだけで、맵の時刻と天気はそのまま残す。戻って来れば、また立つ */
+function rest() { S.step = ''; S.vs = S.dash = null; cut = null; hush(); $('mist').style.opacity = 0; if (year) year.g.visible = false; for (const k in names) names[k].visible = false; S.era = -1; S.ride = S.mate = ''; S.pair = ['', '']; }
+function leave() { if (!S.on) return; rest(); S.on = false; $('mist').style.background = ''; if (WX.S.name !== 'clear') WX.set('clear'); view.shake = 0; S.map = -1; }
+/* 맵の時刻と天気にする。いちばん重い仕事なので、雲の中(cut)で行う */
+function world_(i) { const M = MAPS[i]; S.map = i; T.map = 0; lift.now = lift.to = 0; lend({ ...prefs, me: prefs.me, foe: prefs.foe, hour: M.hour }); if (WX.S.name !== (typeof M.wx === 'string' ? M.wx : 'own') || typeof M.wx !== 'string') WX.set(M.wx); $('mist').style.background = tintOf(i); dye(M); post.cut(); dirty = true; }
+/* 雲をくぐる。真っ白になった瞬間に f を呼ぶ */
+function through(f) { if (still() || document.hidden) return f(); if (cut && !cut.done) { cut.f = f; return; } if (S.map >= 0) $('mist').style.background = tintOf(S.map); cut = { t: 0, f, done: false }; snd('wind', { v: .5, rate: 1.5 }) || shot(300, .4, .5, 'lowpass'); }
+function where(era, map, duo) {
+  const first = S.step !== 'where', m = map !== S.map; S.duo = !!duo; if (first) { S.step = 'where'; T.step = 0; S.ride = S.mate = ''; S.hot = S.hotTo = 0; S.vs = null; turn = { a: 0, e: 0, rest: 0 }; }
+  const go = () => { if (S.map !== map) world_(map); setYear(era, first || m); pair_(era); }; if (m && S.map >= 0) { S.next = map; through(() => { if (S.next === map) go(); }); } else go();
+}
+/* その時代を代表する2機。離れてから、次の2機が入ってくる */
+function pair_(era) { const E = ERAS[era] || ERAS[2], L = [E.me === 'f16c' ? 'f15k' : E.me, E.foe]; if (S.step === 'where' && L.join() === S.pair.join()) return; const was = S.pair[0]; S.pair = L; bring('me', L[0], was ? 'pair' : ''); bring('foe', L[1], was ? 'pair' : ''); }
+/* 機体を替える。いまの機体が抜けるのを待ってから、読み終えた形を並べる。gone: 抜け始めてからの秒数(9 は、抜けていない) */
+const gone = { me: 9, foe: 9 }, want = { me: '', foe: '' }, clockOf = side => S.step === 'where' ? 'pair' : side === 'me' ? 'ride' : 'mate';
+async function bring(side, id, leaving) {
+  want[side] = id; const ok = () => S.on && want[side] === id; if (craft[side]?.id === id) { gone[side] = 9; T[clockOf(side)] = still() ? 9 : 0; if (S.step === 'ride' && side === 'me') pass(id); return; }
+  if (leaving && !still()) { if (gone[side] >= 9) gone[side] = 0; } else gone[side] = 9; const kit = needKit(id).then(() => 1, () => 0); if (leaving && !still()) await nap(300); const got = await kit; if (!ok()) return;
+  if (got) try { await board(side, id); } catch { } if (!ok()) return; if (craft[side]?.id !== id) return UI.notice(NO_KIT); gone[side] = 9; T[clockOf(side)] = still() ? 9 : 0; if (S.step === 'ride' && side === 'me') pass(id); dirty = true;
+}
+function ride(id, mate, duo, arms) {
+  S.arms = arms; S.duo = !!duo; const first = S.step !== 'ride'; if (first) { S.step = 'ride'; T.step = 0; S.hot = S.hotTo = 0; S.vs = null; S.pair = ['', '']; turn = { a: 0, e: 0, rest: 0 }; if (year) year.g.visible = false; }
+  if (S.ride !== id) { S.last = S.ride; S.ride = id; T.name = 0; hot(false); bring('me', id, first ? '' : 'me'); } mate = mate || ''; if (S.mate !== mate) { const was = S.mate; S.mate = mate; if (mate) bring('foe', mate, was ? 'foe' : ''); else gone.foe = 0; }
+}
+function hot(on) { if (S.hotTo === (on ? 1 : 0)) return; S.hotTo = on ? 1 : 0; if (on && !still()) { view.shake = .5; if (AIRCRAFT[S.ride]?.engine === 'ab') snd('boom3', { v: .5, rate: .52, cut: 460 }); } }
+
+/* ---------- 音。機体ごとの実際の録音を使う ---------- */
+let own_ = null;
+function pass(id) { if (!ac || !prefs.loud) return; const f = sndEng(id), c = sndClip(f, 'pass'); sndPull(sndFiles(id), true); if (!c) return; const s = ac.createBufferSource(), p = bus.panned ? bus.panned(bus.sfx) : bus.sfx, g = gain(.55, p), t = ac.currentTime; if (p.pan) { p.pan.setValueAtTime(-.6, t); p.pan.linearRampToValueAtTime(.3, t + 1.2); } s.buffer = c.buf; s.playbackRate.value = sndKin(id)[1]; s.connect(g); s.start(t, c.a + Math.max(0, (c.at || 1.1) - .55)); }
+/* 手前の機体のエンジン。待っている間は低く、준비を押すと後燃器まで上がる */
+function hum() {
+  if (!ac || !bus.sfx || !prefs.loud) return; const id = S.step === 'ride' && !S.vs ? S.ride : '', r = own_; if (r && r.id !== id) { hush(); } if (!id || own_) { if (own_) { const h = S.hot, k = own_.id === id ? out((T.ride - .3) / .8) : 0; for (const [q, n] of own_.L) set(n.g.gain, k * (q === 'lo' ? .12 * (1 - .5 * h) : q === 'hi' ? .10 + .12 * h : .34 * h) * volLow(), .12); } return; }
+  const F = sndLoops(id), K = Object.keys(F); if (!K.length || !K.every(k => sndClip(F[k], k))) return; own_ = { id, L: K.map(k => [k, sndRing(sndClip(F[k], k), bus.sfx, 0, sndKin(id)[1])]) };
+}
+const volLow = () => TALK.now ? .6 : 1; function hush() { if (!own_) return; for (const [, n] of own_.L) { try { sndStop(n, .25); } catch {} } own_ = null; }
+
+/* ---------- 字の肌 ---------- */
+/* 日差しには任せず、맵ごとに決めた色(maps.js の ink)で塗る。表は上から下への濃淡。縁は細く面取りして、向きで明るさを変える(日暮れは、暗い字の縁だけが金色に光る)。ときどき、光が斜めに横切る */
+const v3 = () => ({ value: new THREE.Vector3() }), ink = { uTop: v3(), uLow: v3(), uLit: v3(), uDim: v3(), uWay: v3(), uAt: v3(), uAx: v3(), uGl: { value: -9 } };
+const inkSkin = edge => airy(new THREE.MeshBasicMaterial(), { key: 'ink' + edge, uniforms: ink, head: 'uniform vec3 uTop,uLow,uLit,uDim,uWay,uAt,uAx; uniform float uGl; varying float vHi; varying vec3 vNw;', edit: s => {
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vHi; varying vec3 vNw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHi=position.y; vNw=mat3(modelMatrix)*normal;');
+  s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>\n{ float g=(dot(vWp-uAt,uAx)+vHi*.30-uGl)*5.5; g=exp(-g*g); ${edge ? 'float k=.5+.5*dot(normalize(vNw),uWay); gl_FragColor.rgb=mix(uDim,uLit,k*k)+uLit*g*.5;' : 'gl_FragColor.rgb=mix(uLow,uTop,smoothstep(-.55,.40,vHi))*(1.+.22*g)+uLit*g*.16;'} }`); } });
+let inks = null; const inkOf_ = () => inks || (inks = [inkSkin(0), inkSkin(1)]), solid = (q, deep) => { const g = new THREE.ExtrudeGeometry(q.S, { depth: deep, curveSegments: 6, bevelEnabled: true, bevelSegments: 1, bevelSize: .011, bevelThickness: .014, bevelOffset: -.004 }); g.deleteAttribute('uv'); return g; };
+function dye(M) { const e = 1 / EXPO[M.hour]; ['uTop', 'uLow', 'uLit', 'uDim'].forEach((k, i) => ink[k].value.fromArray(mul(M.ink[i], e))); }
+/* at: 字の真ん中  X: 字の並ぶ向き  half: 並びの半分の幅  t: 光が横切り始めてからの秒数 */
+function gleam(at, X, half, t) { const K = MAPS[S.map].key; ink.uAt.value.fromArray(at); ink.uAx.value.fromArray(mul(X, 1 / half)); ink.uWay.value.fromArray(norm(add(mul(view.r, K[0]), add(mul(view.up, K[1]), mul(view.fwd, -.25))))); ink.uGl.value = still() ? -9 : -1.7 + 3.6 * ((t % 7.5) / 1.25); }
+
+/* ---------- 空に立てる年。1字ずつ板のようにめくれて、次の年になる ---------- */
+let year = null; const digits = {}, digit = c => digits[c] || (digits[c] = (() => { const q = wordShapes(c, LATIN), g = solid(q, .10); g.translate(-q.w / 2, -.5, -.05); return { g, w: q.w }; })());
+const lay = s => { const L = [...s].map(c => digit(c).w + .02), w = L.reduce((a, b) => a + b, 0); let x = -w / 2; return { w, x: L.map(v => { const p = x + v / 2; x += v; return p; }) }; };
+function setYear(era, fresh) {
+  const E = TABLE.HALLS[era], s = String(E.y); if (!year) { const g = new THREE.Group(), L = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(digit('0').g, inkOf_()); m.frustumCulled = false; g.add(m); return m; }); scene.add(g); year = { g, L, a: s, b: s, t: 9, up: 1 }; } year.g.visible = true; if (S.era === era && !fresh) return;
+  const flip = !fresh && S.era >= 0 && year.b !== s; year.up = +s >= +year.b ? 1 : -1; year.a = flip ? year.b : s; year.b = s; year.t = flip && !still() ? 0 : 9; S.era = era; if (flip) { for (let i = 0; i < 4; i++) if (year.a[i] !== year.b[i]) setTimeout(() => S.on && (shot(190 + i * 26, .05, .5, 'lowpass'), shot(1900, .03, .10)), 120 + i * 70); stinger('title', .35); }
+}
+function drawYear(dt, at, size, X, Y, Z) {      // at: 字の並びの真ん中  size: 字の高さ
+  if (!year) return; year.t += dt; const A = lay(year.a), B = lay(year.b); year.L.forEach((m, i) => {
+    const same = year.a[i] === year.b[i], k = both((year.t - i * .07) / .46), c = k < .5 ? year.a[i] : year.b[i]; m.geometry = digit(c).g; m.position.set(lerp(A.x[i], B.x[i], k), 0, 0); m.rotation.x = same ? 0 : (k < .5 ? k : k - 1) * PI * year.up; const s = 1 + (same ? 0 : .10 * Math.sin(PI * k)); m.scale.setScalar(s); });
+  year.w = lerp(A.w, B.w, both(year.t / .5)); year.g.scale.setScalar(size); year.g.position.fromArray(at); orient(year.g, X, Y, Z); gleam(at, X, year.w * size / 2, T.map + (S.dash ? 3 : 0));
+}
+
+/* ---------- 機体の後ろに立てる型番 ---------- */
+const SHORT = { p51: 'F-51', f86: 'F-86', yak9p: 'YAK-9', il10: 'IL-10', mig15: 'MIG-15', mig17: 'MIG-17', mig19s: 'MIG-19', mig21: 'MIG-21', mig23: 'MIG-23', su7: 'SU-7', su25: 'SU-25', a37: 'A-37', f16c: 'KF-16', f35a: 'F-35' }, names = {};
+const nameOf = id => SHORT[id] || AIRCRAFT[id].name.toUpperCase();
+function nameMesh(id) {
+  const s = nameOf(id); if (names[s]) return names[s]; if ([...s].some(c => !LATIN[c])) return null; const g = solid(wordShapes(s, LATIN, .03), .06); g.computeBoundingBox(); const b = g.boundingBox; g.translate(-(b.min.x + b.max.x) / 2, -.5, 0);
+  const m = new THREE.Mesh(g, inkOf_()); m.frustumCulled = false; m.w = b.max.x - b.min.x; m.visible = false; scene.add(m); return names[s] = m;
+}
+
+/* ---------- 飛ぶ道。大きな輪を描いて進み、雲に掛かりそうなら上か下へよける ---------- */
+const lift = { now: 0, to: 0, t: 0 };
+function road(M, R, v, t) { const [x, y, z, look] = M.eye, h = look * PI / 180, w = v / R, a = h + w * t; return { p: [x + R * (Math.cos(h) - Math.cos(a)), y, z + R * (Math.sin(h) - Math.sin(a))], a, h }; }
+function steer(M, R, v, t, dt) {
+  if ((lift.t -= dt) < 0) {
+    lift.t = .4; const cost = q => { let c = Math.abs(q) * .0006; for (let s = 0; s <= 9; s += 1) { const { p, a } = road(M, R, v, t + s), y = p[1] + q, r = [Math.cos(a), 0, Math.sin(a)]; for (const [i, j] of [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -30]]) c += clouds.inside([p[0] + r[0] * i, y + j, p[2] + r[2] * i]) * (s < 4 ? 1 : .6); if (y - Math.max(0, groundAt(p[0], p[2])) < 260) c += 9; if (WX.S.now.cover > .5 && y > WX.S.now.base - 120 && y < WX.S.now.top + 420) c += .6; } return c; };
+    let best = lift.to, top = cost(lift.to) - .15; for (const q of [0, 120, -120, 260, -260, 420, -420, 620, 860]) { const c = cost(q); if (c < top) { top = c; best = q; } } if (T.map < .3) lift.now = best; lift.to = best;
+  } lift.now += (lift.to - lift.now) * (1 - Math.exp(-dt * .9));
+}
+/* 機体に当てる光。空の日差しに、横からの光を混ぜる。夜や嵐でも形が見えるようにする、撮影の照明 */
+function shine(P, K) { light(P); const [x, y, z, mix, k, r, g_, b] = K, E = air.sunAt(P[1]), d = norm(add(mul([SUN.x, SUN.y, SUN.z], mix), add(mul(view.r, x), add(mul(view.up, y), mul(view.fwd, -z))))); sunLight.color.setRGB(E[0] * k * r, E[1] * k * g_, E[2] * k * b); sunLight.target.position.fromArray(P); sunLight.position.set(P[0] + d[0] * 40, P[1] + d[1] * 40, P[2] + d[2] * 40); }
+function put(side, P, n, u, t, thr) { const c = craft[side], v = seen[side]; setSeat(c, false); v.pos = P; v.n = n; v.u = flat(u, n); v.r = cross(v.n, v.u); v.k = 1; c.root.visible = true; c.root.scale.setScalar(1); c.root.position.fromArray(P); orient(c.root, v.n, v.u, v.r); c.surfaces(.12 + .08 * Math.sin(t * .8), .16 * Math.cos(t * .55), 0, .1); if (c.disc) c.disc.uT.value = t * 23; stores(side, S.arms && LOADOUT[c.id] ? LOADOUT[c.id].n : -1); v.thr = thr; }
+/* すぐ横を流れる筋。止まって見える背景の前で、速さを見せる */
+const DUST = Array.from({ length: 30 }, (_, i) => [Math.sin(i * 12.9898) * .5 + .5, Math.sin(i * 78.233) * .5 + .5, Math.sin(i * 37.719) * .5 + .5]);
+function rush_(P, n, t, k) {
+  if (still()) return; const night = MAPS[S.map].hour === 'night', c = night ? [.10, .13, .20] : MAPS[S.map].hour === 'dusk' ? [.55, .42, .30] : [.9, .95, 1], B = 90, V = 210, r = norm(cross(n, UP)), u = cross(r, n);
+  for (let i = 0; i < DUST.length; i++) { const [a, b, d] = DUST[i], z = ((d * B * 2 - t * V * (.8 + .4 * a)) % (B * 2) + B * 2) % (B * 2) - B, x = (a - .5) * B, y = (b - .5) * B * .8; if (Math.hypot(x, y) < 7) continue; const p = add(P, add(mul(n, z), add(mul(r, x), mul(u, y)))), e = sub(p, view.pos), q = dot(e, view.fwd); if (q < 4) continue; fx.streak(mad(p, n, 3.6 + 3 * k), p, .022, 2, c, (.16 + .22 * k) * smooth((q - 4) / 9) * (1 - Math.abs(z) / B)); }
+}
+/* 年の字の足もとに流れる霞。字が海からそびえて見える */
+function feet(at, size, X, Y, t, C, k) { if (!C[3]) return; const w = year.w * size, n = 9; for (let i = 0; i < n; i++) { const [a, b, c] = DUST[i + 11], x = (((i + .5 + c * .6) / n + t * .006 * (.7 + .6 * a)) % 1 - .5) * w * 1.5, z = (i % 2 ? 1 : -1) * size * (.10 + .16 * b); fx.puff(add(mad(at, X, x), add(mul(Y, -size * (.52 - .10 * a)), mul(view.fwd, z))), size * (.46 + .24 * b), i % 4, a * 6 + t * .02 * (b - .5), C.slice(0, 3), C[3] * k * smooth((w * .75 - Math.abs(x)) / (w * .22)), 0, 0); } }
+const begin_ = () => { fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd; WX.draw(); }, mist_ = (side, k) => { const id = craft[side].id; if (AIRCRAFT[id].engine !== 'prop' && k > .02) burn.mist({ p: AIRCRAFT[id], type: id }, seen[side], k); };
+const box = () => { const r = PAGE.box($('mtStage')); return r.width > 60 && r.height > 40 ? r : { left: 0, top: 44, width: W, height: H - 120, bottom: H - 76 }; };
+const sizeOf = id => AIRCRAFT[id].len * .55 + AIRCRAFT[id].b * .45;
+const hideRest = L => { for (const s in craft) if (craft[s] && !L.includes(s)) craft[s].root.visible = false; };
+
+/* ---------- 시대와 맵 ---------- */
+function whereScene(dt, t) {
+  const M = MAPS[S.map], r = box(), low = PAGE.box($('mtTell')), e = still() ? 1 : out(T.map / 1.15), fov = 50 + 26 * (1 - e) + (S.dash ? 34 * S.dash.k : 0), { p, h } = road(M, 1500, 55, T.map), look = h + Math.sin(T.map * .06) * .10, q = (M.eye[4] + .6 * Math.sin(t * .23)) * PI / 180; steer(M, 1500, 55, T.map, dt);
+  p[1] = Math.max(p[1] + lift.now, groundAt(p[0], p[2]) + 220); const f = [Math.sin(look) * Math.cos(q), Math.sin(q), -Math.cos(look) * Math.cos(q)]; if (low.height) r.height = Math.min(r.height, low.top + low.height * .30 - r.top); CX = r.left + r.width / 2; CY = r.top + r.height * .5; view.f = f; view.u = UP; view.fov = fov; cam.pit = 0; const F = H / 2 / Math.tan(fov * PI / 360), F0 = H / 2 / Math.tan(25 * PI / 180); aimCamera(p, f, spin(UP, f, .03 * Math.sin(t * .31)), fov, true);
+  const D = FAR * (still() ? 1 : 1 + 3.2 * (1 - e)) * (S.dash ? 1 - .93 * S.dash.k : 1), size = Math.min(r.height * .82, r.width * .84 / (year?.w || 2.5)) * FAR / F0, X = norm(spin(view.r, view.up, .17)), at = add(mad(p, view.fwd, D), mul(X, Math.sin(t * .19) * 3)); drawYear(dt, at, size, X, view.up, cross(X, view.up));
+  const span = Math.min(r.height * .72, r.width * .27), Q = (x, y, d) => add(mad(p, view.fwd, d), add(mul(view.r, x * r.width * d / F0), mul(view.up, y * r.height * d / F0))), dir = (x, y, z) => norm(add(add(mul(view.r, x), mul(view.up, y)), mul(view.fwd, z))), shown = [];
+  for (const [side, x, y, q_, nx, ny, nz, roll, w] of [['me', .13, -.24, 1, .74, .15, -.60, .98, 0], ['foe', -.31, -.10, .46, .82, .05, -.50, .74, 2]]) { const d = F0 / (span * q_);
+    if (!craft[side] || craft[side].id !== want[side] && gone[side] > 1) { if (craft[side]) craft[side].root.visible = false; continue; } gone[side] += dt; const g = gone[side] < 9 ? clamp(gone[side] / .32, 0, 1) : 0, k = spring((T.pair - w * .06) / .95), s = sizeOf(craft[side].id), n = dir(nx, ny, nz); if (g >= 1) { craft[side].root.visible = false; continue; }
+    const P0 = Q(x + .015 * Math.sin(t * .5 + w), y + .02 * Math.sin(t * .63 + w), d * s), P = add(P0, mul(n, -(1 - k) * 70 * (1 + w) + g * g * 130 + (S.dash ? S.dash.k * 90 : 0))); put(side, P, n, spin(flat(UP, n), n, roll + .10 * Math.sin(t * .7 + w) + (1 - Math.min(1, k)) * 2.6 + g * 1.8), t + w, side === 'me' ? 1 : .96); shown.push(side); }
+  hideRest(shown); world.update(camera, dt); shine(shown[0] ? seen[shown[0]].pos : p, M.key); post.hole.w = 0; begin_(); for (const s of shown) { jets({ type: craft[s].id }, seen[s], seen[s].thr); mist_(s, .55 + .3 * Math.sin(t * 1.3)); } if (shown[0]) rush_(seen[shown[0]].pos, seen[shown[0]].n, t, .3 + (cut ? 1 : 0)); feet(at, size, X, view.up, t, M.fog, S.dash ? 1 - S.dash.k : 1); moveBits(dt, fx); fx.end();
+}
+
+/* ---------- 기종 ---------- */
+/* 決めの構え。nose: カメラの向きから測った機首の角度(180 でこちら向き、正は画面の右へ)  el: カメラの高さ  bank: 傾き。ゆっくり次の構えへ移っていく。腹の下の武装が見える構えを、2つに1つ入れる */
+const POSES = [{ nose: 158, el: 13, bank: .74, fov: 46 }, { nose: 150, el: -15, bank: -.52, fov: 50 }, { nose: 116, el: 9, bank: .92, fov: 42 }, { nose: 142, el: -9, bank: -.95, fov: 46 }], HOT = { nose: 34, el: -7, bank: .30, fov: 54 }, KEEP_ = 5.4, MOVE = 1.7;
+const blend = (a, b, k) => { const o = {}; for (const q in a) o[q] = lerp(a[q], b[q], k); return o; };
+function poseAt(t) { const n = POSES.length, u = t / KEEP_, i = Math.floor(u), k = both(((u - i) * KEEP_ - (KEEP_ - MOVE)) / MOVE), a = POSES[i % n], b = POSES[(i + 1) % n], q = blend(a, b, k); q.nose += 5 * Math.sin(t * .37); q.bank += .05 * Math.sin(t * .83); return q; }
+function rideScene(dt, t) {
+  const M = MAPS[S.map], r = box(), id = craft.me?.id === want.me ? craft.me.id : S.ride, me = craft.me && craft.me.id === want.me || gone.me < 1; T.name = (T.name ?? 9) + dt; S.hot += (S.hotTo - S.hot) * (1 - Math.exp(-dt * 3.2)); if (still()) S.hot = S.hotTo;
+  if (!hold) { turn.rest = Math.max(0, turn.rest - dt); if (!turn.rest) { const k = Math.exp(-dt * 1.4); turn.a *= k; turn.e *= k; } }
+  const go = still() ? 1 : spring((T.ride - .02) / .95), g = gone.me < 9 ? clamp((gone.me += dt) / .30, 0, 1) : 0, o = blend(poseAt(still() ? 0 : Math.max(0, T.ride)), HOT, both(S.hot)), e = still() ? 1 : out(T.step / 1.2); steer(M, 5200, 80, T.map, dt); const { p, h, a } = road(M, 5200, 80, T.map); p[1] = Math.max(p[1] + lift.now, groundAt(p[0], p[2]) + 260);
+  const look = a, L = [Math.sin(look), 0, -Math.cos(look)], R = cross(L, UP), el = clamp(o.el + turn.e, -52, 74) * PI / 180, na = (o.nose + turn.a) * PI / 180, fov = o.fov + 16 * (1 - e) + 3 * S.hot, F = H / 2 / Math.tan(fov * PI / 360), f = norm(add(mul(L, Math.cos(el)), [0, -Math.sin(el), 0])), s = sizeOf(id), fit_ = Math.min(r.height * 1.40, r.width * .70), D = s * F / fit_, n = norm(add(add(mul(L, Math.cos(na)), mul(R, Math.sin(na))), [0, .05, 0]));
+  CX = r.left + r.width * .52; CY = r.top + r.height * .60; view.f = f; view.u = UP; view.fov = fov; cam.pit = 0; view.shake = Math.max(view.shake - dt * 1.4, S.hot * .16); const P = add(p, [0, Math.sin(t * .6) * .22, 0]); aimCamera(mad(P, f, -D), f, UP, fov, true);
+  /* 型番。機体の後ろに立ち、上の3分の2は隠れないように置く。替わる時は横へ滑って入れ替わる */
+  for (const k in names) names[k].visible = false; if (year) year.g.visible = false; const word = (id, k, dir) => { const m = id && nameMesh(id); if (!m || Math.abs(k) >= 1) return; const d = D + s * 1.05, px = d / F, cap = Math.min(r.height * .66, r.width * .92 / m.w) * px, x = (r.left + r.width / 2 - CX + dir * k * (r.width + 120)) * px, y = (CY - (r.top + r.height * .035)) * px - cap / 2; m.visible = true; m.scale.setScalar(cap); m.position.fromArray(add(mad(view.pos, view.fwd, d), add(mul(view.r, x), mul(view.up, y)))); orient(m, view.r, view.up, mul(view.fwd, -1)); if (!dir || dir < 0) gleam([m.position.x, m.position.y, m.position.z], view.r, m.w * cap / 2, T.name); };
+  if (still()) word(S.ride, 0, 1); else { if (S.last && T.name < .26) word(S.last, both(T.name / .26), 1); word(S.ride, 1 - out((T.name - .10) / .42), -1); }
+  const shown = []; if (me && craft.me) { const roll = o.bank + (1 - Math.min(1, go)) * 4.4 + g * 2.4, off = add(mul(n, g * g * 90 + (S.vs ? 0 : 0)), add(mul(view.r, -(1 - go) * D * 1.5), mul(view.up, -(1 - go) * D * .55))); if (g < 1) { put('me', add(P, off), n, spin(flat(UP, n), n, roll), t, lerp(.84, 1, S.hot)); shown.push('me'); } }
+  /* 相手の機体。奥を小さく飛び、選び直せば入れ替わる。함께 출격なら、すぐ後ろの僚機 */
+  if (S.mate && craft.foe && (craft.foe.id === want.foe || gone.foe < 1)) { const g2 = gone.foe < 9 ? clamp((gone.foe += dt) / .30, 0, 1) : 0, k2 = still() ? 1 : spring(T.mate / 1.1), d = D * (S.duo ? 1.9 : 2.6) * sizeOf(craft.foe.id) / s, at = add(mad(view.pos, view.fwd, d), add(mul(view.r, (r.left + r.width * (S.duo ? .12 : .90) - CX) * d / F), mul(view.up, (CY - r.top - r.height * (S.duo ? .86 : .16)) * d / F))), na2 = S.duo ? na : -na * .92, n2 = norm(add(add(mul(L, Math.cos(na2)), mul(R, Math.sin(na2))), [0, .03, 0])); if (g2 < 1) { put('foe', add(at, mul(n2, -(1 - k2) * 80 + g2 * g2 * 90)), n2, spin(flat(UP, n2), n2, (S.duo ? o.bank : -o.bank) * .8 + (1 - Math.min(1, k2)) * 2 + .06 * Math.sin(t * .9)), t + 3, .9); shown.push('foe'); } }
+  hideRest(shown); world.update(camera, dt); shine(P, M.key); post.hole.w = 0; begin_(); for (const q of shown) jets({ type: craft[q].id }, seen[q], seen[q].thr); if (shown[0] === 'me') mist_('me', Math.max(.9 * (1 - T.ride / 1.5), S.hot * .35)); rush_(P, n, t, .25 + .9 * S.hot + .8 * (1 - Math.min(1, go))); moveBits(dt, fx); fx.end();
+}
+
+/* ---------- 対面 ---------- */
+/* ふたりとも준비を押した。左下から自分、右上から相手が入り、向かい合う */
+function versus(me, foe) { S.vs = { t: 0, me, foe }; want.me = me; want.foe = foe; gone.me = gone.foe = 9; if (!still()) { view.shake = .8; snd('boom1', { v: .5, rate: .7 }); pass(me); } dirty = true; }
+function versusScene(dt, t) {
+  const V = S.vs, M = MAPS[S.map]; V.t += dt; const { p, a } = road(M, 5200, 80, T.map); steer(M, 5200, 80, T.map, dt); p[1] = Math.max(p[1] + lift.now, groundAt(p[0], p[2]) + 260); const L = [Math.sin(a), 0, -Math.cos(a)], fov = 40 - 5 * out(V.t / 3), F = H / 2 / Math.tan(fov * PI / 360), f = norm(add(L, [0, .06, 0])); CX = W / 2; CY = H / 2; view.f = f; view.u = UP; view.fov = fov; cam.pit = 0; view.shake = Math.max(0, view.shake - dt * 1.6); aimCamera(p, f, spin(UP, f, -.05), fov, true); for (const k in names) names[k].visible = false; if (year) year.g.visible = false; const shown = [];
+  for (const [side, x, y, dir, roll] of [['me', -.215, -.09, 1, .62], ['foe', .225, .10, -1, -.62]]) {
+    if (!craft[side] || craft[side].id !== want[side]) continue; const s = sizeOf(craft[side].id), k = still() ? 1 : out((V.t - (side === 'me' ? 0 : .16)) / .55), d = s * F / Math.min(H * .80, W * .40), n = norm(add(add(mul(view.r, dir * .80), mul(view.up, .10 * dir)), mul(view.fwd, -.58))), slide = (1 - k) * 1.1 - .035 * Math.min(3, V.t), P = add(mad(p, view.fwd, d), add(mul(view.r, (x - dir * slide) * W * d / F), mul(view.up, y * H * d / F + Math.sin(t * .9 + x * 9) * .12))); put(side, P, n, spin(flat(UP, n), n, roll + (1 - k) * 1.6 + .04 * Math.sin(t * .8 + x)), t + x, 1); shown.push(side); }
+  hideRest(shown); world.update(camera, dt); shine(mad(p, view.fwd, 30), M.key); post.hole.w = 0; begin_(); for (const q of shown) { jets({ type: craft[q].id }, seen[q], 1); mist_(q, .8 * (1 - V.t / 1.6)); } rush_(mad(p, view.fwd, 40), view.r, t, .8); moveBits(dt, fx); fx.end();
+}
+
+/* ---------- 毎フレーム ---------- */
+function dash(f) { if (still() || S.step !== 'where') return f(); S.dash = { t: 0, k: 0, f }; stinger('title', .5); snd('boom3', { v: .4, rate: .5, cut: 420 }); }
+function scene_(dt) {
+  if (!S.on || S.map < 0 || !craft.me || !craft.foe) return false; const t = still() ? 2 : clock; for (const k of ['map', 'ride', 'mate', 'pair', 'step']) T[k] += dt; if (still()) { T.map = Math.min(T.map, 9); }
+  let fog = 0; if (cut) { cut.t += dt; if (!cut.done) { fog = smooth(cut.t / .22); if (cut.t > .25) { cut.done = true; cut.t = 0; fog = 1; const f = cut.f; f(); } } else { fog = 1 - smooth((cut.t - .04) / .62); if (cut.t > .7) cut = null; } }
+  if (S.dash) { const D = S.dash; D.t += dt; D.k = clamp(D.t / .62, 0, 1) ** 2.4; fog = Math.max(fog, smooth((D.t - .40) / .22)); if (D.t > .64) { S.dash = null; $('mist').style.background = tintOf(S.map); cut = { t: 0, done: true }; fog = 1; D.f(); } } $('mist').style.opacity = fog.toFixed(3); hum();
+  if (S.vs) versusScene(dt, t); else if (S.step === 'ride') rideScene(dt, t); else if (S.step === 'where') whereScene(dt, t); else return false; return true;
+}
+
+/* 指で機体を回す。機種を選んでいる間だけ。時代の画面では、横へ払うと次の時代へ(pickui.js) */
+{ const v = $('mtStage'), up = e => { if (hold?.id !== e.pointerId) return; hold = null; turn.rest = 2.6; }; if (v) { v.addEventListener('pointerdown', e => { if (hold || S.step !== 'ride') return; hold = { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e), a: turn.a, e: turn.e }; try { v.setPointerCapture(e.pointerId); } catch {} }); v.addEventListener('pointermove', e => { if (hold?.id !== e.pointerId) return; turn.a = hold.a - (PAGE.x(e) - hold.x) * .55; turn.e = clamp(hold.e + (PAGE.y(e) - hold.y) * .42, -60, 66); dirty = true; }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) v.addEventListener(t, up); } }
+return { S, T, enter, leave, rest, where, ride, hot, dash, versus, scene: scene_, nameOf, world: world_, get busy() { return !!(cut && !cut.done || S.dash); } };
+})();
