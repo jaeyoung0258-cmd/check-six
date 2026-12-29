@@ -70,7 +70,7 @@ const scrap = s => { const c = craft[s]; if (!c) return; c.root.removeFromParent
 /* 相手の i 番機の型。1つの組に2つの型が混ざる時は、先に needKit で読んでおく */
 const castOf = i => { const id = fight ? fight.them[i - 1]?.type : typeof page !== 'undefined' && page === 'duty' ? DUTIES[OPS.id]?.duty.foes?.[i]?.type : ''; return kitNow[id] && AIRCRAFT[id] ? id : craft.foe.id; };
 /* 味方の2機目からの型。人と組んでいる時は、その人が選んだ機体 */
-const allyOf = i => { const id = fight?.net ? fight.us[i - 1]?.type : !fight && page === 'meet' ? MEET.wing() : ''; return kitNow[id] && AIRCRAFT[id] ? id : craft.me.id; };
+const allyOf = i => { const id = fight?.net ? fight.us[i - 1]?.type : ''; return kitNow[id] && AIRCRAFT[id] ? id : craft.me.id; };
 /* 2機目からを、同じ型の形と模様を使い回して用意する。n = [味方, 相手] の機数。要らない機体は隠す */
 function fleet(n) {
   WRECK.reset();
@@ -114,8 +114,9 @@ async function boot() {
 }
 
 /* 時刻に合わせて空・日差し・映り込みを作り直す */
+const airs = new Map();      // 作った空は5つまで取っておく。맵を行き来するたびに作り直すと、そのたびに止まって見える
 function tuneAir() {
-  air?.tex.dispose(); air = makeAir(); airU.uSky.value = air.tex; airU.uSunE.value.fromArray(air.sunAt(0)); airU.uSkyE.value.fromArray(air.skyAt(0)); airU.uSunC.value.fromArray(air.sunAt(2600)); WX.tint(true);      // 天気(weather.js)が、日差しと空の明るさを決め直し、機体に映る空もそこで作る
+  const k = [SUN.x, SUN.y, SUN.z].map(v => v.toFixed(4)).join() + airU.uNight.value; air = airs.get(k); if (air) { airs.delete(k); air.tex.needsUpdate = true; } else air = makeAir(); airs.set(k, air); if (airs.size > 5) { const [o, q] = airs.entries().next().value; q.tex.dispose(); airs.delete(o); } airU.uSky.value = air.tex; airU.uSunE.value.fromArray(air.sunAt(0)); airU.uSkyE.value.fromArray(air.skyAt(0)); airU.uSunC.value.fromArray(air.sunAt(2600)); WX.tint(true);      // 天気(weather.js)が、日差しと空の明るさを決め直し、機体に映る空もそこで作る
 }
 function setHour(h) { aimSun(h); clouds.relight(); tuneAir(); post.cut(); dirty = true; }
 /* 画質。auto は端末の速さを測って決める(power.js) */
@@ -281,18 +282,17 @@ function drawShots() { const me = fight.me; for (const b of fight.shots) { const
 const STAGE = { noon: [-700, 2250, 2300, 340], late: [-408, 2250, 1484, 337], dusk: [1625, 2200, 517, 312], night: [-408, 2250, 1484, 337] };
 function menuScene(dt) {
   if (page === 'paint') return PAINTS.scene(dt);      // 塗装の画面(paintui.js)
-  const ops = page !== 'free', alone = page === 'meet' && (!MEET.rival() || MEET.duo), r = PAGE.box($(page === 'duty' ? 'opView' : ops ? 'mtView' : 'scene')), slip = $(page === 'meet' ? 'mtSpec' : 'facts'), box = PAGE.box(slip), aside = page !== 'duty' && slip.parentElement === $(ops ? 'mtView' : 'scene') && box.height, ph = Math.max(150, (aside ? box.top : r.bottom) - r.top); CX = r.left + r.width / 2; CY = r.top + ph * .56;
+  const ops = page === 'duty', r = PAGE.box($(ops ? 'opView' : 'scene')), slip = $('facts'), box = PAGE.box(slip), aside = !ops && slip.parentElement === $('scene') && box.height, ph = Math.max(150, (aside ? box.top : r.bottom) - r.top); CX = r.left + r.width / 2; CY = r.top + ph * .56;
   if (!craft.me || !craft.foe) return; const t = calm.matches ? 2 : clock, A = AIRCRAFT[craft.me.id], F = AIRCRAFT[craft.foe.id], s = (A.len + F.len) / 28, s_ = s, tall = r.width < ph * .85;
   const [bx, by, bz, head] = STAGE[prefs.hour], ha = (head - 354) * PI / 180, hc = Math.cos(ha), hs = Math.sin(ha), R = v => [v[0] * hc - v[2] * hs, v[1], v[0] * hs + v[2] * hc], sway = Math.sin(t * .22) * .10, B = add([bx, by, bz], R([700 * Math.sin(t * .05), 60 * Math.sin(t * .031), 0]));
   const pose = (side, pos, n, roll) => { const v = seen[side], c = craft[side]; setSeat(c, false); v.pos = pos; v.n = norm(R(n)); v.u = spin(flat(UP, v.n), v.n, roll); v.r = cross(v.n, v.u); c.root.visible = true; c.root.position.fromArray(pos); orient(c.root, v.n, v.u, v.r); c.surfaces(.2, .2 * Math.sin(t), 0, .1); if (c.disc) c.disc.uT.value = t * 23; };
   const crew = ['m2', 'm3', 'm4', 'f2', 'f3', 'f4'].filter(s => craft[s]?.root.visible); for (const s of ['me', 'foe', ...crew]) stores(s, prefs.arms ? LOADOUT[craft[s].id]?.n : -1);
   pose('me', add(B, R([Math.sin(t * .5) * .4, Math.sin(t * .63) * .3, 0])), [.74, .06, .67], .62 + Math.sin(t * .7) * .06);
   pose('foe', add(B, R(mul(tall ? [3.6, 10.6 + Math.sin(t * .47) * .4, -15] : [15, 8.6 + Math.sin(t * .47) * .5, -18], s))), [-.62, .10, .78], -.72 + Math.sin(t * .55) * .07);
-  for (const s of crew) { const i = +s[1], mine = s[0] === 'm', q = mine ? page === 'meet' ? tall ? [[11, 5.2, -14]] : [[13, 6.5, -14]] : tall ? [[-9, 3.2, -20], [-17, 6, -36], [10, 5, -44]] : [[-17, 1.5, -17], [-34, 4, -36], [-12, 7, -52]] : tall ? [[10, 13, -34], [-5, 17, -48], [17, 19, -60]] : [[31, 12, -34], [2, 15.5, -44], [44, 18, -62]], j = q[i - 2]; pose(s, add(B, R(add(mul(j, s_), [Math.sin(t * .5 + i) * .5, Math.sin(t * .57 + i * 2) * .5, 0]))), mine ? [.74, .06, .67] : [-.62, .10, .78], (mine ? .60 : -.70) + Math.sin(t * .6 + i) * .06); }
-  if (alone) craft.foe.root.visible = false;
+  for (const s of crew) { const i = +s[1], mine = s[0] === 'm', q = mine ? tall ? [[-9, 3.2, -20], [-17, 6, -36], [10, 5, -44]] : [[-17, 1.5, -17], [-34, 4, -36], [-12, 7, -52]] : tall ? [[10, 13, -34], [-5, 17, -48], [17, 19, -60]] : [[31, 12, -34], [2, 15.5, -44], [44, 18, -62]], j = q[i - 2]; pose(s, add(B, R(add(mul(j, s_), [Math.sin(t * .5 + i) * .5, Math.sin(t * .57 + i * 2) * .5, 0]))), mine ? [.74, .06, .67] : [-.62, .10, .78], (mine ? .60 : -.70) + Math.sin(t * .6 + i) * .06); }
   const f = norm(R([-.10 + sway, -.085, -1])), fov = wideFov(46), k = H / 2 / Math.tan(fov * PI / 360), far = s * Math.max((tall ? 17 : 24) * k / (r.width * .95), (tall ? 23 : 17) * k / (ph * .82));   // 2機が枠に収まる距離
   view.f = f; view.u = UP; view.shake = 0; view.fov = 46; cam.pit = 0; aimCamera(add(mad(B, f, -far * .90), R(mul([tall ? 1.7 : 6.4, tall ? 4 : 3, 0], s))), f, UP, fov, true);
-  world.update(camera, dt); light(seen.me.pos); fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd; for (const side of ['me', ...(alone ? [] : ['foe']), ...crew]) jets({ type: craft[side].id }, seen[side], 1); moveBits(dt, fx); fx.end();
+  world.update(camera, dt); light(seen.me.pos); fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd; for (const side of ['me', 'foe', ...crew]) jets({ type: craft[side].id }, seen[side], 1); moveBits(dt, fx); fx.end();
 }
 const pxSize = () => Math.tan(camera.fov * PI / 360) * 1.1 / H;
 function light(p) {                          // 日差し。雲の陰に入れば弱まる
@@ -316,7 +316,7 @@ function veils() {                            // 強いGで端から暗く、被
 let flash = 0, fitWas = null, downT = 0, newT = 0;                 // downT: 自分が落とされてからの秒数  newT: 乗り換えた直後の秒数
 const PLACES = [[0, 1500], [-5200, 5200], [6800, 6400], [-2600, -9000], [8600, -6200], [12400, 1800], [-6200, -10500]];      // 開戦の場所。0〜2 は海の上、3 からは陸に近く、4 と 5 は거제도の山と湾、6 は통영の北
 /* 開始画面に出す組の数 */
-const crewNow = () => prefs.goal !== 'air' && page === 'free' ? [prefs.pack, 1] : SIZES[prefs.size];
+const crewNow = () => page === 'meet' ? [1, 1] : prefs.goal !== 'air' && page === 'free' ? [prefs.pack, 1] : SIZES[prefs.size];
 function start() {
   if (fight?.net) return MEET.again();
   if (fight?.run) return fight.run.daily ? DAILY.start() : startRun(fight.run.from);
