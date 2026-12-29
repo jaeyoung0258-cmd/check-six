@@ -17,7 +17,9 @@
 - 예전 임무 15개는 코드와 기록을 그대로 두고 숨겼습니다. `missions.js`의 `DUTY_OPEN`을 `true`로 바꾸면 임무, 임무로 받는 훈장과 도색이 다시 나옵니다. 이미 받은 사람에게는 숨기지 않습니다.
 - 비행 일지는 `?log`나 기록을 옮기는 `#log=` 링크로만 열립니다.
 - 한국어와 영어가 있습니다. 일본어 브라우저에서는 아직 영어로 열립니다.
-- 어느 판을 열지는 `index.html` 맨 위의 `TALE`이 정합니다. korea-1950 가지와 합칠 때는 `?1950` 조건(`FIFTY`)이 남아 있어야 합니다. 빠지면 `tools/stamp.py`가 멈춥니다.
+- 어느 판을 열지는 `index.html` 맨 위의 `TALE`이 정합니다. korea-1950 가지와 합치면 `index.html`의 두 곳이 부딪힙니다. `?1950` 조건(`FIFTY`)은 그쪽 것을 남기고, 아래처럼 고칩니다. `FIFTY`가 빠지면 `tools/stamp.py`가 멈춥니다.
+  - `TALE = !FIFTY && (LITE || /[?&]log(?=[=&#]|$)/.test(location.search) || /^#log=/.test(location.hash))`
+  - 불러오는 동안의 그림: `if (!TALE && !FIFTY)`
 
 ## 비행 일지
 

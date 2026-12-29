@@ -33,10 +33,12 @@ function stopSpar() { if (!S.bot) return; S.bot.T.leave(); S.bot.foe.T.leave(); 
 const wrong = () => { if (!P2P.on || S.bot) return ''; if (S.state === 'off') return 'off'; if (!S.net) return ''; if (/^(down|full|stuck)$/.test(P2P.state)) return P2P.state; if (rival()) return ''; return S.net.odd() ? 'odd' : P2P.invited && P2P.state === 'wait' && performance.now() - P2P.at > 5000 ? 'gone' : ''; };
 /* リンクで来て、呼んだ人を探している間。この間は、まだ「링크 보내기」を勧めない */
 const seek = () => P2P.on && P2P.invited && !S.bot && !rival();
+/* 中継を通しているか。会ってすぐは、直接の道がまだ通っていないだけなので、5秒は言わない */
+const relayed = () => P2P.via === 'relay' && performance.now() - P2P.at > 5000;
 /* もう1度つなぐ。newRoom は、番号も新しくする */
 function retry(newRoom) { S.note = ''; if (S.bad === 'odd') return location.reload(); if (newRoom) { leaveAll(); P2P.code = ''; P2P.invited = false; return open_(); } if (S.state === 'off' || !S.net) return open_(); P2P.again(); S.bad = ''; show(); }
 function frame() {
-  if (page === 'meet' && mode === 'menu') { const b = wrong(), v = b + P2P.via; if (v !== S.was) { S.was = v; S.bad = b; show(); } }
+  if (page === 'meet' && mode === 'menu') { const b = wrong(), v = b + relayed(); if (v !== S.was) { S.was = v; S.bad = b; show(); } }
   if (S.net) { S.net.frame(); if (S.net.order && page === 'meet' && mode === 'menu') { const L = S.net.roster(), i = L.findIndex(q => q.me); if (i >= TABLE.SEATS) { const k = S.net.no + 1; S.net.leave(); S.net = null; S.state = 'wait'; if (k < 6) sitDown(k); } } }
   if (S.bot) { S.bot.T.frame(); if (S.bot.go && S.bot.T.order && S.bot.T.roster().length > 1) { S.bot.go = 0; S.bot.T.setReady(true); } S.bot?.foe.frame(); }
   tend();
@@ -190,7 +192,7 @@ function show() {
   if (page !== 'meet' || $('meet').hidden) return; const T = S.T, on = !!(T && T.order), L = on ? T.roster().slice(0, TABLE.SEATS) : [], o = T ? T.options() : [own.era, own.arms, 0, own.duo], duo = o[3], E = TABLE.HALLS[o[0]], bay = duo ? TABLE.rides(o[0]) : E.L, foe = L.find(q => !q.me), M = T?.M, busy = M && M.st !== 'over' && T.seat() < 0;
   $('meet').classList.toggle('duo', !!duo); for (const b of $('mtMode').children) b.setAttribute('aria-pressed', +b.dataset.v === duo);
   const solo = duo ? $t('meet_90') : $t('meet_91'), bad = S.bad = wrong(), far = bad ? { off: $t('meet_95'), down: $t('meet_92'), full: $t('meet_93'), stuck: $t('meet_94'), odd: $t('meet_111'), gone: $t('meet_123') }[bad] : '';
-  $('mtSay').textContent = (S.note ? S.note + ' ' : '') + (far ? far : S.state === 'off' ? $t('meet_96', solo) : !on ? $t('meet_97') : busy ? $t('meet_98') : foe ? (duo ? $t('meet_99') : $t('meet_100')) + (P2P.via === 'relay' && !S.bot ? ' ' + $t('meet_126') : '') : P2P.on ? $t(seek() ? 'meet_97' : 'meet_101') : $t('meet_104', duo ? $t('meet_102') : $t('meet_103')));
+  $('mtSay').textContent = (S.note ? S.note + ' ' : '') + (far ? far : S.state === 'off' ? $t('meet_96', solo) : !on ? $t('meet_97') : busy ? $t('meet_98') : foe ? (duo ? $t('meet_99') : $t('meet_100')) + (relayed() && !S.bot ? ' ' + $t('meet_126') : '') : P2P.on ? $t(seek() ? 'meet_97' : 'meet_101') : $t('meet_104', duo ? $t('meet_102') : $t('meet_103')));
   const vs = $('mtVs'); vs.replaceChildren(make('span', 'plate', L.find(q => q.me)?.a[1] || own.name), ...(foe ? [make('span', duo ? 'plate' : 'plate foe', foe.a[1])] : []));
   $('mtWho').replaceChildren(...L.map(q => { const li = make('li', q.me ? 'me' : ''), i = make('i'), s = make('span'), r = T.isReady(q, o); i.style.cssText = thumbAt(q.a[2]); s.append(make('b', '', q.me ? $t('meet_105', q.a[1]) : q.a[1]), make('em', '', wide(q.a[2]))); li.append(i, s, make('u', r ? 'ok' : '', r ? $t('meet_106') : q.b ? $t('meet_107') : $t('meet_108'))); return li; }), ...(on && L.length < 2 ? [(() => { const li = make('li', 'empty'); li.append(make('i'), make('span', '', $t('meet_109'))); return li; })()] : []));
   for (const b of $('mtEra').children) b.setAttribute('aria-pressed', +b.dataset.v === o[0]); for (const b of $('mtArms').children) { b.setAttribute('aria-pressed', +b.dataset.v === (E.arms ? o[1] : 0)); b.disabled = !E.arms; } const me = T ? T.who.plane : planeOf(o[0]); for (const b of $('mtBay').querySelectorAll('button')) { b.hidden = !bay.includes(b.dataset.id); b.setAttribute('aria-pressed', b.dataset.id === me); }

@@ -23,8 +23,9 @@ async function enter() {
   const uid = 'p' + pick(8), OPT = { debug: 0, token: pick(16), config: { iceServers: [...STUN, ...TURN] }, ...(W_.__p2p || {}) };      // token: 同じ番号を取り直した時に、サーバーが前の自分だと分かるように
   let Peer = null, peer = null, link = null, own = {}, got = null, mate = '', sent = 0, hi = -1e9, deaf = -1e9, poked = -1e9, left = { u: '', at: -1e9 }, dead = false, host = false, up = false, tries = 0, timer = 0, full = 0, met = 0, t0 = now();
   const direct = () => !!(link && link.open), here = () => !!got && now() - got.at < KEEP, quick = () => direct() && !!got && now() - got.near < 1000, later = (f, ms) => { clearTimeout(timer); timer = setTimeout(() => { if (!dead) f(); }, ms); };
+  /* 席が空くのを待つ間は4秒ごとに確かめ直す。返事が来るまでは full のまま見せる(表示がちらつかない) */
   function look() {
-    if (dead) return; const s = here() ? 'on' : now() < full ? 'full' : !up && !R.up() ? now() - t0 < 8000 ? 'find' : 'down' : met && now() - met > 9000 && !R.up() ? 'stuck' : 'wait', via = s !== 'on' ? '' : quick() ? 'direct' : 'relay'; if (S.state === s && S.via === via) return; if (S.state !== s) S.at = now(); S.state = s; S.via = via; S.tell?.(s);
+    if (dead) return; const s = here() ? 'on' : now() < full + (S.state === 'full' ? 5000 : 0) ? 'full' : !up && !R.up() ? now() - t0 < 8000 ? 'find' : 'down' : met && now() - met > 9000 && !R.up() ? 'stuck' : 'wait', via = s !== 'on' ? '' : quick() ? 'direct' : 'relay'; if (S.state === s && S.via === via) return; if (S.state !== s) S.at = now(); S.state = s; S.via = via; S.tell?.(s);
   }
   /* 相手の状態が届いた。どちらの道でも同じ物。席にほかの人がいれば false */
   function take(d, near) {
