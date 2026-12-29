@@ -37,9 +37,9 @@
 | `weather.js` | 흐림, 비, 먼 소나기, 안개, 눈, 번개 |
 | `raw.js` | 맨몸판 다섯 |
 | `site.js` | 공개 주소에서만 하는 일. 안드로이드 전체 화면, 뒤로 가기에 튕기지 않기, 끊겨도 열리게 담아 두기(`sw.js`) |
-| `rec.js`, `rec/` | 목소리. Gemini 3.8 Flash TTS로 만든 합성 음성 65개. 파일이 없는 말은 자막만 나옴 |
+| `rec.js`, `rec/` | 목소리. Gemini 3.8 Flash TTS로 만든 합성 음성 51개. 파일이 없는 말은 자막만 나옴. 선생님 말은 자막만 있음 |
 
-목소리를 바꿀 때는 `rec/`에 같은 이름으로 덮어쓰고 `python3 tools/stamp.py`를 돌립니다. 이름은 원고 순서대로 teacher 10, brother 6, instructor 5, leader 4, radio 14입니다. 같은 말을 두세 벌 넣을 때는 `teacher_02_2.mp3`처럼 뒤에 번호를 붙이고 `rec.js`의 `HAVE`에 이름을 더합니다. 이어서 같은 것이 나오지 않게 골라서 틉니다.
+목소리를 바꿀 때는 `rec/`에 같은 이름으로 덮어쓰고 `python3 tools/stamp.py`를 돌립니다. 이름은 원고 순서대로 brother 6, instructor 5, leader 4, radio 14입니다. 같은 말을 두세 벌 넣을 때는 `radio_03_2.mp3`처럼 뒤에 번호를 붙이고 `rec.js`의 `HAVE`에 이름을 더합니다. 이어서 같은 것이 나오지 않게 골라서 틉니다.
 
 ## 예전 모드에서 할 수 있는 것
 

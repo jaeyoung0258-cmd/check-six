@@ -1,6 +1,6 @@
 'use strict';
 /* ==================================================================
-   声の置き場。先生、편대장、무전の声はどれも、Gemini 3.8 Flash TTS で作った合成音声。無線機の音まで入った完成品で、ここでは加工しない
+   声の置き場。편대장、무전の声はどれも、Gemini 3.8 Flash TTS で作った合成音声。無線機の音まで入った完成品で、ここでは加工しない。先生の言葉には声を付けず、字幕だけを出す
      REC.say(言葉の鍵, { rank, wait, ttl, on, off })   順番を待って1つずつ話す。on(秒) は話し始め(字幕を出す)、off() は話し終わり
                                        rank 3 は話の途中でも割り込む  2 は先に話す  1 は順番。ttl 秒待っても話せなければ捨てる
      REC.load(鍵, …)                   その長で要る分だけ、先に取り寄せる。初めの画面までの量を増やさない
@@ -10,7 +10,7 @@
    画面の言葉を何にしても声は同じで、字幕だけが替わる
    ================================================================== */
 const REC = (() => {
-const HAVE = [/*rec*/'brother_01', 'brother_02', 'brother_03', 'brother_04', 'brother_05', 'brother_06', 'instructor_01', 'instructor_01_2', 'instructor_02', 'instructor_02_2', 'instructor_03', 'instructor_04', 'instructor_05', 'instructor_05_2', 'leader_01', 'leader_01_2', 'leader_01_3', 'leader_02', 'leader_02_2', 'leader_02_3', 'leader_03', 'leader_04', 'radio_01', 'radio_02', 'radio_03', 'radio_03_2', 'radio_03_3', 'radio_04', 'radio_04_2', 'radio_05', 'radio_05_2', 'radio_05_3', 'radio_06', 'radio_06_2', 'radio_06_3', 'radio_07', 'radio_07_2', 'radio_07_3', 'radio_08', 'radio_08_2', 'radio_08_3', 'radio_09', 'radio_09_2', 'radio_09_3', 'radio_10', 'radio_10_2', 'radio_11', 'radio_11_2', 'radio_12', 'radio_13', 'radio_14', 'teacher_01', 'teacher_01_2', 'teacher_02', 'teacher_02_2', 'teacher_03', 'teacher_03_2', 'teacher_04', 'teacher_04_2', 'teacher_05', 'teacher_06', 'teacher_07', 'teacher_08', 'teacher_09', 'teacher_10'];
+const HAVE = [/*rec*/'brother_01', 'brother_02', 'brother_03', 'brother_04', 'brother_05', 'brother_06', 'instructor_01', 'instructor_01_2', 'instructor_02', 'instructor_02_2', 'instructor_03', 'instructor_04', 'instructor_05', 'instructor_05_2', 'leader_01', 'leader_01_2', 'leader_01_3', 'leader_02', 'leader_02_2', 'leader_02_3', 'leader_03', 'leader_04', 'radio_01', 'radio_02', 'radio_03', 'radio_03_2', 'radio_03_3', 'radio_04', 'radio_04_2', 'radio_05', 'radio_05_2', 'radio_05_3', 'radio_06', 'radio_06_2', 'radio_06_3', 'radio_07', 'radio_07_2', 'radio_07_3', 'radio_08', 'radio_08_2', 'radio_08_3', 'radio_09', 'radio_09_2', 'radio_09_3', 'radio_10', 'radio_10_2', 'radio_11', 'radio_11_2', 'radio_12', 'radio_13', 'radio_14'];
 /* 言葉の鍵と、声の名前。名前の番号は、原稿の上からの順。長を作るたびに、その長の分を足す */
 const FILE = { say_ahead: 'teacher_01', say_six: 'teacher_02', rad_down: 'leader_01', rad_form: 'leader_02', rad_turn: 'leader_03', rad_lost: 'leader_04', say_left: 'teacher_03', say_now: 'teacher_04', say_late: 'teacher_05', say_good: 'teacher_06', say_you: 'teacher_07', say_away: 'teacher_08', say_pull: 'teacher_09', say_done: 'teacher_10', rad_go: 'radio_01', rad_hold: 'radio_02', rad_back: 'radio_03', rad_bingo: 'radio_12', rad_splash: 'radio_13', rad_gas: 'radio_14' };
 const bufs = {}, last = {}; let line = [], now = null, src = null, rest = 0, tick = null;
