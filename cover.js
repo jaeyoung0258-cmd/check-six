@@ -54,7 +54,8 @@ function goPage(p) {
   for (const [id, q] of [['cover', 'cover'], ['menu', 'free'], ['ops', 'duty'], ['meet', 'meet']]) if ($(id)) $(id).hidden = p !== q; document.body.classList.toggle('on-meet', p === 'meet'); document.body.classList.toggle('on-cover', p === 'cover'); document.body.classList.toggle('on-ops', p === 'duty'); dirty = true; if (mode === 'menu') { if (p !== 'duty') fleet(p === 'cover' || p === 'meet' ? [1, 1] : SIZES[prefs.size]); fit(); }
   const b = p === 'cover' ? firstOf() : p === 'free' ? $('go') : null; if (mode === 'menu' && b && !touch) b.focus({ preventScroll: true });
 }
-const stageScene = dt => { hideTitle(); return page === 'cover' ? coverScene(dt) : page === 'duty' ? dutyScene(dt) : page === 'free' && prefs.goal !== 'air' ? FREE.scene(dt) : page === 'meet' ? PICK.scene(dt) : (GROUND.unview(), menuScene(dt)); };
+const stageScene = dt => { hideTitle(); if (year3?.rel) standYear();      // 出撃の始めに空へ立てた年が残っていたら片付ける
+  return page === 'cover' ? coverScene(dt) : page === 'duty' ? dutyScene(dt) : page === 'free' && prefs.goal !== 'air' ? FREE.scene(dt) : page === 'meet' ? PICK.scene(dt) : (GROUND.unview(), menuScene(dt)); };
 /* 暗く落ちた瞬間に中身を替え、次のコマが描けてから明ける */
 let swiping = 0; function swipe(f) { if (calm.matches || document.hidden) return f(); if (swiping) return; const b = $('swipe'), end = () => { if (!swiping) return; b.className = ''; swiping = 0; }; swiping = 1; b.className = 'in'; setTimeout(() => { try { f(); } finally { requestAnimationFrame(() => requestAnimationFrame(end)); setTimeout(end, 900); } }, 170); }
 

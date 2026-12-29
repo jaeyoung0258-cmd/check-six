@@ -20,9 +20,9 @@ let cut = null, own = null, turn = { a: 0, e: 0, rest: 0 }, hold = null;
 function enter() { if (S.on) return; S.on = true; S.step = ''; S.map = S.era = -1; S.pair = ['', '']; S.ride = S.mate = ''; S.vs = null; cut = null; S.hot = S.hotTo = 0; for (const k in T) T[k] = 9; }
 /* 戦いが始まる時。字を片付けるだけで、맵の時刻と天気はそのまま残す。戻って来れば、また立つ */
 function rest() { S.step = ''; S.vs = S.dash = null; cut = null; hush(); $('mist').style.opacity = 0; if (year) year.g.visible = false; for (const k in names) names[k].visible = false; S.era = -1; S.ride = S.mate = ''; S.pair = ['', '']; }
-function leave() { if (!S.on) return; rest(); S.on = false; $('mist').style.background = ''; if (WX.S.name !== 'clear') WX.set('clear'); view.shake = 0; S.map = -1; }
+function leave() { if (!S.on) return; rest(); S.on = false; $('mist').style.background = ''; if (WX.S.name !== 'clear') WX.set('clear'); view.shake = wet = 0; S.map = -1; }
 /* 맵の時刻と天気にする。いちばん重い仕事なので、雲の中(cut)で行う */
-function world_(i) { const M = MAPS[i]; S.map = i; T.map = 0; lift.now = lift.to = 0; lend({ ...prefs, me: prefs.me, foe: prefs.foe, hour: M.hour }); if (WX.S.name !== (typeof M.wx === 'string' ? M.wx : 'own') || typeof M.wx !== 'string') WX.set(M.wx); $('mist').style.background = tintOf(i); dye(M); post.cut(); dirty = true; }
+function world_(i) { const M = MAPS[i]; S.map = i; T.map = 0; lift.now = lift.to = 0; lend({ ...prefs, me: prefs.me, foe: prefs.foe, hour: M.hour }); if (WX.S.name !== (typeof M.wx === 'string' ? M.wx : 'own') || typeof M.wx !== 'string') WX.set(M.wx); $('mist').style.background = tintOf(i); dye(M); if (M.id !== 'storm') wet = 0; post.cut(); dirty = true; }
 /* 雲をくぐる。真っ白になった瞬間に f を呼ぶ */
 function through(f) { if (still() || document.hidden) return f(); if (cut && !cut.done) { cut.f = f; return; } if (S.map >= 0) $('mist').style.background = tintOf(S.map); cut = { t: 0, f, done: false }; snd('wind', { v: .5, rate: 1.5 }) || shot(300, .4, .5, 'lowpass'); }
 function where(era, map, duo) {
@@ -46,10 +46,10 @@ function hot(on) { if (S.hotTo === (on ? 1 : 0)) return; S.hotTo = on ? 1 : 0; i
 
 /* ---------- 音。機体ごとの実際の録音を使う ---------- */
 let own_ = null;
-function pass(id) { if (!ac || !prefs.loud) return; const f = sndEng(id), c = sndClip(f, 'pass'); sndPull(sndFiles(id), true); if (!c) return; const s = ac.createBufferSource(), p = bus.panned ? bus.panned(bus.sfx) : bus.sfx, g = gain(.55, p), t = ac.currentTime; if (p.pan) { p.pan.setValueAtTime(-.6, t); p.pan.linearRampToValueAtTime(.3, t + 1.2); } s.buffer = c.buf; s.playbackRate.value = sndKin(id)[1]; s.connect(g); s.start(t, c.a + Math.max(0, (c.at || 1.1) - .55)); }
+function pass(id) { if (!ac || !prefs.loud) return; const f = sndEng(id), c = sndClip(f, 'pass'); sndPull(sndFiles(id), true); if (!c) return; const s = ac.createBufferSource(), p = bus.panned ? bus.panned(bus.sfx) : bus.sfx, g = gain(.42, p), t = ac.currentTime; if (p.pan) { p.pan.setValueAtTime(-.6, t); p.pan.linearRampToValueAtTime(.3, t + 1.2); } s.buffer = c.buf; s.playbackRate.value = sndKin(id)[1]; s.connect(g); s.start(t, c.a + Math.max(0, (c.at || 1.1) - .55)); }
 /* 手前の機体のエンジン。待っている間は低く、준비を押すと後燃器まで上がる */
 function hum() {
-  if (!ac || !bus.sfx || !prefs.loud) return; const id = S.step === 'ride' && !S.vs ? S.ride : '', r = own_; if (r && r.id !== id) { hush(); } if (!id || own_) { if (own_) { const h = S.hot, k = own_.id === id ? out((T.ride - .3) / .8) : 0; for (const [q, n] of own_.L) set(n.g.gain, k * (q === 'lo' ? .12 * (1 - .5 * h) : q === 'hi' ? .10 + .12 * h : .34 * h) * volLow(), .12); } return; }
+  if (!ac || !bus.sfx || !prefs.loud) return; const id = S.step === 'ride' && !S.vs ? S.ride : '', r = own_; if (r && r.id !== id) { hush(); } if (!id || own_) { if (own_) { const h = S.hot, k = own_.id === id ? out((T.ride - .3) / .8) : 0; for (const [q, n] of own_.L) set(n.g.gain, k * (q === 'lo' ? .075 * (1 - .4 * h) : q === 'hi' ? .06 + .10 * h : .28 * h) * volLow(), .12); } return; }
   const F = sndLoops(id), K = Object.keys(F); if (!K.length || !K.every(k => sndClip(F[k], k))) return; own_ = { id, L: K.map(k => [k, sndRing(sndClip(F[k], k), bus.sfx, 0, sndKin(id)[1])]) };
 }
 const volLow = () => TALK.now ? .6 : 1; function hush() { if (!own_) return; for (const [, n] of own_.L) { try { sndStop(n, .25); } catch {} } own_ = null; }
