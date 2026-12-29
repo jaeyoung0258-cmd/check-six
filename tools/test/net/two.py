@@ -8,6 +8,7 @@
     lines=0      공개 중계(relay.js)를 쓰지 않는다
     limit=900    끝날 때까지 기다리는 초
     peer=127.0.0.1:9010 mqtt=ws://127.0.0.1:9011   내 컴퓨터 안의 서버로 시험할 때
+RESULT 의 quiet_ms 는 상대 소식이 끊겨 있던 시간이다. 싸우는 동안 0.1초마다 잰다
 조종은 게임의 자동 조종(쉬는 중에 대신 나는 것)에 맡긴다. 화면은 필요할 때만 그려서 느린 컴퓨터에서도 제 속도로 난다"""
 import json, os, sys, time
 from playwright.sync_api import sync_playwright
@@ -38,7 +39,7 @@ with sync_playwright() as p:
     t = time.time(); ok = ok and until("(MEET.S.T?.roster().length || 0) > 1", 420, '상대'); note('상대를 만남', round(time.time() - t, 1), '초', g.evaluate(SEE)); g.wait_for_timeout(9000); note('9초 뒤', g.evaluate('({ via: P2P.via, say: $("mtSay").textContent })')); shot('lobby')
     if ok: note('방식', g.evaluate("[...document.querySelectorAll('#mtMode [aria-pressed=true], #mtEra [aria-pressed=true]')].map(e => e.textContent).join(' ')")); tap('#mtGo'); ok = until("mode === 'fight' && !!fight?.net", 180, '시작')
     if ok:
-        note('시작', g.evaluate(SEE)); g.wait_for_timeout(2500); shot('start'); V, last, end = [], 0, time.time() + LIMIT; g.evaluate("window.__fly = setInterval(() => { if (mode === 'fight') MEET.S.away = true; if (typeof RU === 'object' && RU.pick && !$('cards').hidden) document.querySelector('#cdList button')?.click(); if (!$('ride').hidden) $('rdGo').click(); }, 700); 0")
+        note('시작', g.evaluate(SEE)); g.wait_for_timeout(2500); shot('start'); V, last, end = [], 0, time.time() + LIMIT; g.evaluate("window.__fly = setInterval(() => { if (mode === 'fight') MEET.S.away = true; if (typeof RU === 'object' && RU.pick && !$('cards').hidden) document.querySelector('#cdList button')?.click(); if (!$('ride').hidden) $('rdGo').click(); }, 700); window.__q = []; let t0 = performance.now(); setInterval(() => { const T = MEET.S.T, o = T?.roster().find(q => !q.me), t = performance.now(), own = t - t0; t0 = t; if (o && own < 400 && mode === 'fight' && T.M?.st === 'go') __q.push([Math.round(T.D.quiet(o.id)), P2P.via]); }, 100); 0")
         while time.time() < end:
             s = g.evaluate(SEE); V.append(s)
             if s['mode'] == 'end': break
@@ -47,7 +48,7 @@ with sync_playwright() as p:
             if len(V) == 14: shot('mid')
             g.wait_for_timeout(1500)
         else: ok = False; note('시간 안에 안 끝남')
-        g.wait_for_timeout(2500); shot('end'); q = sorted(s['quiet'] for s in V if s['quiet'] >= 0); r = sorted(s['rtt'] for s in V if s['rtt'] > 0)
-        note('RESULT', json.dumps({'ok': ok and V[-1]['mode'] == 'end', 'who': WHO, 'kind': KIND, 'verdict': g.evaluate("$('verdict').textContent"), 'why': g.evaluate("$('why').textContent"), 'match': V[-1]['M'], 'via': {k: sum(s['via'] == k for s in V) for k in ('direct', 'relay', '')}, 'rtt': r[len(r) // 2] if r else 0, 'longest_gap_ms': q[-1] if q else -1, 'sec': round(time.time() - t), 'errors': errs[:5]}, ensure_ascii=False))
+        g.wait_for_timeout(2500); shot('end'); Q = g.evaluate('__q'); q = sorted(v[0] for v in Q); r = sorted(s['rtt'] for s in V if s['rtt'] > 0)
+        note('RESULT', json.dumps({'ok': ok and V[-1]['mode'] == 'end', 'who': WHO, 'kind': KIND, 'verdict': g.evaluate("$('verdict').textContent"), 'why': g.evaluate("$('why').textContent"), 'match': V[-1]['M'], 'via': {k: sum(v[1] == k for v in Q) for k in ('direct', 'relay', '')}, 'rtt': r[len(r) // 2] if r else 0, 'quiet_ms': {'mid': q[len(q) // 2], 'p95': q[int(len(q) * .95)], 'max': q[-1], 'over1s': sum(v > 1000 for v in q), 'n': len(q)} if q else {}, 'sec': round(time.time() - t), 'errors': errs[:5]}, ensure_ascii=False))
         if WHO == 'guest': g.wait_for_timeout(4000)
     note('도로 확인', g.evaluate('MEET.S.net?.D.line.info?.()')); b.close(); sys.exit(0 if ok else 1)
