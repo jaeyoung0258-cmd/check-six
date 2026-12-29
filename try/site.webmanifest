@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "CHECK SIX",
+  "short_name": "CHECK SIX",
+  "description": "브라우저에서 바로 하는 한반도 공중전",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#122647",
+  "theme_color": "#122647",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icon/192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon/512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon/512m.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
