@@ -113,6 +113,7 @@ const hideRest = L => { for (const s in craft) if (craft[s] && !L.includes(s)) c
 
 /* ---------- 시대와 맵 ---------- */
 function whereScene(dt, t) {
+  for (const k in names) names[k].visible = false;
   const M = MAPS[S.map], r = box(), low = PAGE.box($('mtTell')), e = still() ? 1 : out(T.map / 1.15), fov = 50 + 26 * (1 - e) + (S.dash ? 34 * S.dash.k : 0), { p, h } = road(M, 1500, 55, T.map), look = h + Math.sin(T.map * .06) * .10, q = (M.eye[4] + .6 * Math.sin(t * .23)) * PI / 180; steer(M, 1500, 55, T.map, dt);
   p[1] = Math.max(p[1] + lift.now, groundAt(p[0], p[2]) + 220); const f = [Math.sin(look) * Math.cos(q), Math.sin(q), -Math.cos(look) * Math.cos(q)]; if (low.height) r.height = Math.min(r.height, low.top + low.height * .30 - r.top); CX = r.left + r.width / 2; CY = r.top + r.height * .5; view.f = f; view.u = UP; view.fov = fov; cam.pit = 0; const F = H / 2 / Math.tan(fov * PI / 360), F0 = H / 2 / Math.tan(25 * PI / 180); aimCamera(p, f, spin(UP, f, .03 * Math.sin(t * .31)), fov, true);
   const D = FAR * (still() ? 1 : 1 + 3.2 * (1 - e)) * (S.dash ? 1 - .93 * S.dash.k : 1), size = Math.min(r.height * .82, r.width * .84 / (year?.w || 2.5)) * FAR / F0, X = norm(spin(view.r, view.up, .17)), at = add(mad(p, view.fwd, D), mul(X, Math.sin(t * .19) * 3)); drawYear(dt, at, size, X, view.up, cross(X, view.up));
