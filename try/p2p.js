@@ -43,7 +43,7 @@ async function enter() {
     if (mate && (!quick() || t - deaf < 1500)) R.feed(mate, sent, { u: uid, n: sent, p: own, q: quick() ? 1 : 0 }); if (here() && t - got.at > 2500 && t - poked > 5000) { poked = t; R.poke(); } look();      // q: こちらには直接の道で聞こえている。聞こえていない相手には、こちらも中継で送る(deaf)
   }, 40);
   /* ---------- 直接 ---------- */
-  const drop = () => { const p = peer; peer = null; link = null; up = false; try { p?.destroy(); } catch {} }, again = (ms = 400 + Math.random() * 700) => { drop(); later(claim, ms); }, rest = () => Math.min(20000, 2500 * ++tries);
+  const drop = () => { const p = peer; peer = null; link = null; up = false; try { p?.destroy(); } catch {} }, again = (ms = 400 + Math.random() * 700) => { drop(); later(claim, ms); }, rest = () => Math.min(here() && tries > 3 ? 60000 : 20000, 2500 * ++tries);      // rest: 中継で遊べている間は、直接の道を試し直すのは1分に1度でよい
   const serverBad = e => /network|server|socket|ssl/.test(e.type);
   /* 番号を取りに行く。取れれば待つ側、もう取られていれば訪ねる側 */
   function claim() {
