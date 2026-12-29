@@ -29,28 +29,49 @@ addEventListener('keydown', e => {
   } else if (e.code === 'Space' && mode === 'end') e.preventDefault();                        // 撃ちっぱなしで再戦が始まるのを防ぐ
 });
 addEventListener('keyup', e => { held.delete(e.code); if (mode === 'end' && e.code === 'Space') e.preventDefault(); });
-addEventListener('blur', () => { held.clear(); if (mode === 'fight' && !fight.over) pause(true); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'fight' && !fight.over) pause(true); });
+addEventListener('blur', () => { held.clear(); adrift(); if (mode === 'fight' && !fight.over) pause(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) adrift(); if (document.hidden && mode === 'fight' && !fight.over) pause(true); });
 addEventListener('contextmenu', e => { if (mode === 'fight') e.preventDefault(); });
 addEventListener('pointerdown', e => { if (e.pointerType) touch = e.pointerType === 'touch'; if (touch && mode === 'fight') $('pad').hidden = false; if (!$('moves').hidden && !e.target.closest?.('#moves,#move')) openMoves(false); if (!$('orders').hidden && !e.target.closest?.('#orders,#order')) openOrders(false); }, true);
 
 const pad = $('stick'), place = (el, x, y) => { const r = PAGE.box(pad); el.hidden = false; el.style.left = x - r.left + 'px'; el.style.top = y - r.top + 'px'; };
 const grab = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); };
-pad.addEventListener('pointerdown', e => { if (stick.id !== null) return; stick.id = e.pointerId; stick.at = performance.now(); stick.far = 0; stick.x0 = PAGE.x(e); stick.y0 = PAGE.y(e); stick.dx = stick.dy = 0; grab(pad, e); place($('ring'), PAGE.x(e), PAGE.y(e)); place($('knob'), PAGE.x(e), PAGE.y(e)); });
-pad.addEventListener('pointermove', e => {
-  if (e.pointerId !== stick.id) return;
-  let dx = PAGE.x(e) - stick.x0, dy = PAGE.y(e) - stick.y0; const m = Math.hypot(dx, dy), M = 6 + (FEEL[prefs.feel] || FEEL[1])[0]; stick.far = Math.max(stick.far, m);
+const take = (id, x, y, list) => { Object.assign(stick, { id, list, at: performance.now(), seen: performance.now(), far: 0, x, y, x0: x, y0: y, dx: 0, dy: 0 }); place($('ring'), x, y); place($('knob'), x, y); };
+const drag = (x, y) => {
+  if (x === stick.x && y === stick.y) return; Object.assign(stick, { x, y, seen: performance.now() }); let dx = x - stick.x0, dy = y - stick.y0; const m = Math.hypot(dx, dy), M = 6 + (FEEL[prefs.feel] || FEEL[1])[0]; stick.far = Math.max(stick.far, m);
   if (m > M) { stick.x0 += dx * (1 - M / m); stick.y0 += dy * (1 - M / m); dx *= M / m; dy *= M / m; place($('ring'), stick.x0, stick.y0); }
   stick.dx = dx; stick.dy = dy; place($('knob'), stick.x0 + dx, stick.y0 + dy);
-});
+};
+/* 触っている指。離した知らせだけを頼りにすると、それが届かなかった時に桿が倒れた所で固まり、次の判まで動かせない。
+   iPhone では、1本を離すのと同時に別の指が触れた時や、端末が触る操作を途中で打ち切った時に、その知らせが抜ける(WebKit 277486、239014)。
+   けれど触る知らせにはいつも、その瞬間に画面にある指の一覧(e.touches)が付いている。だから桿は一覧から読み、何かが届くたびに、もう無い指が押していた物を放す
+     HOLDS  押している間だけ効く釦。[釦, 押しているか, 放す](grip.js も足す)
+     met    知っている指。一覧にあるのに知らない指は、触れた知らせの方が抜けている
+   桿が空いていれば、左半分に置いたままの指がそのまま桿になる(判が替わっても、置き直さなくてよい)。右の親指が釦を外して桿になっている時や、2.5秒も動きの無い指は、左に来た新しい指に譲る */
+const LISTED = 'ontouchstart' in window, HOLDS = [], met = new Set(), left_ = t => PAGE.x(t) < W / 2;
+function feel(e) {
+  const L = Array.from(e.touches), born = e.type === 'touchstart' ? Array.from(e.changedTouches, t => t.identifier) : [], new_ = t => born.includes(t.identifier) || !met.has(t.identifier); if (stick.list && born.includes(stick.id)) letGo({ pointerId: stick.id });      // 前の指が残したままの番号で、新しい指が来た
+  for (const [el, on, off] of HOLDS) if (on() && !L.some(t => el.contains(t.target))) off(e);
+  if (stick.id === null || stick.list) {
+    const t = L.find(t => t.identifier === stick.id && t.target === pad); if (t) drag(PAGE.x(t), PAGE.y(t)); else if (stick.id !== null) { const q = e.type === 'touchend' && Array.from(e.changedTouches).find(t => t.identifier === stick.id); letGo({ pointerId: stick.id, type: q ? 'pointerup' : '', clientX: q?.clientX, clientY: q?.clientY }); }
+    const n = flying_() && L.find(q => q !== t && q.target === pad && (t ? new_(q) && left_(q) && (!left_(t) || performance.now() - stick.seen > 2500) : new_(q) || left_(q))); if (n) take(n.identifier, PAGE.x(n), PAGE.y(n), true);
+  }
+  if (flying_() && !thumb.fire && L.some(t => new_(t) && $('fire').contains(t.target))) press('fire', true); met.clear(); for (const t of L) met.add(t.identifier);
+}
+if (LISTED) for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) addEventListener(t, feel, { capture: true, passive: true });
+const adrift = () => { letGo({ pointerId: stick.id }); feel({ type: '', touches: [], changedTouches: [] }); };      // 画面を離れた。もう何も触っていない
+/* ペンと、一覧の無いブラウザの指 */
+const lone = f => e => { if (!LISTED || e.pointerType !== 'touch') f(e); };
+pad.addEventListener('pointerdown', lone(e => { if (stick.id !== null) return; grab(pad, e); take(e.pointerId, PAGE.x(e), PAGE.y(e), false); })); pad.addEventListener('pointermove', lone(e => { if (e.pointerId === stick.id && !stick.list) drag(PAGE.x(e), PAGE.y(e)); }));
 /* マウス。左の釦を押したまま引くと、触る時の操縦桿と同じに効く。右の釦で撃ち、ホイールで推力を変える。機体を軽く押せば表的になる。輪は hud.js が描く */
-cv.addEventListener('mousedown', e => { if (!flying_() || touch) return; e.preventDefault(); if (e.button === 2) { thumb.fire = true; return; } if (e.button || stick.id !== null) return; Object.assign(stick, { id: 'mouse', at: performance.now(), far: 0, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 }); });
+cv.addEventListener('mousedown', e => { if (!flying_() || touch) return; e.preventDefault(); if (e.button === 2) { thumb.fire = true; return; } if (e.button || stick.id !== null) return; Object.assign(stick, { id: 'mouse', list: false, at: performance.now(), far: 0, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0 }); });
 addEventListener('mousemove', e => { if (stick.id !== 'mouse') return; if (!(e.buttons & 1)) return letGo({ pointerId: 'mouse', type: 'pointercancel' }); let dx = e.clientX - stick.x0, dy = e.clientY - stick.y0; const m = Math.hypot(dx, dy), M = 6 + (FEEL[prefs.feel] || FEEL[1])[0]; stick.far = Math.max(stick.far, m); if (m > M) { stick.x0 += dx * (1 - M / m); stick.y0 += dy * (1 - M / m); dx *= M / m; dy *= M / m; } stick.dx = dx; stick.dy = dy; });
 addEventListener('mouseup', e => { if (e.button === 2) { if (!touch) thumb.fire = false; } else if (stick.id === 'mouse') letGo({ pointerId: 'mouse', type: 'pointerup', clientX: e.clientX, clientY: e.clientY }); });
 cv.addEventListener('wheel', e => { if (!flying_()) return; e.preventDefault(); GRIP.nudge(clamp(-e.deltaY, -120, 120) * .0009); }, { passive: false });
 const letGo = e => { if (e.pointerId !== stick.id) return; if (e.type === 'pointerup' && stick.far < 10 && performance.now() - stick.at < 260) HANDS.tap(PAGE.x(e), PAGE.y(e)); stick.id = null; stick.dx = stick.dy = 0; $('ring').hidden = $('knob').hidden = true; };
-for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(t, letGo);
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(t, lone(e => { if (!stick.list) letGo(e); }));
 const press = (id, on) => { if (id === 'flare' && on && !thumb.flare) askFlare(); thumb[id] = on; $(id).classList.toggle('hit', on); }, release = () => { for (const k in thumb) press(k, false); GRIP.drop(); };
+for (const id of ['fire', 'brake', 'flare', 'msl']) HOLDS.push([$(id), () => thumb[id], () => press(id, false)]);
 for (const id of Object.keys(thumb)) if (id !== 'look') { $(id).addEventListener('pointerdown', e => { grab($(id), e); press(id, true); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $(id).addEventListener(t, () => press(id, false)); }
 /* 押すたびに1回だけ効くボタン */
 $('msl').addEventListener('pointerdown', e => { grab($('msl'), e); askMissile(); thumb.msl = true; $('msl').classList.add('hit'); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('msl').addEventListener(t, () => { thumb.msl = false; $('msl').classList.remove('hit'); });

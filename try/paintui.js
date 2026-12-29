@@ -68,7 +68,7 @@ function scene_(dt) {
   if (job && (clock * 30 | 0) % 2 === 0) { const s = job.next(); if (s.done) job = null; }
 }
 /* 指やマウスで回す */
-{ const v = $('ptView'), up = e => { if (hold?.id !== e.pointerId) return; hold = null; turn.rest = 2.4; }; v.addEventListener('pointerdown', e => { if (e.target.closest('button') || hold) return; hold = { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e), a: turn.a, e: turn.e }; try { v.setPointerCapture(e.pointerId); } catch {} }); v.addEventListener('pointermove', e => { if (hold?.id !== e.pointerId) return; turn.a = hold.a + (PAGE.x(e) - hold.x) * .0085; turn.e = clamp(hold.e + (PAGE.y(e) - hold.y) * .0070, -1.0, 1.35); turn.v = 0; dirty = true; }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) v.addEventListener(t, up); }
+{ const v = $('ptView'), up = e => { if (hold?.id !== e.pointerId) return; hold = null; turn.rest = 2.4; }; v.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; hold = { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e), a: turn.a, e: turn.e }; try { v.setPointerCapture(e.pointerId); } catch {} }); v.addEventListener('pointermove', e => { if (hold?.id !== e.pointerId) return; turn.a = hold.a + (PAGE.x(e) - hold.x) * .0085; turn.e = clamp(hold.e + (PAGE.y(e) - hold.y) * .0070, -1.0, 1.35); turn.v = 0; dirty = true; }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) v.addEventListener(t, up); }
 
 /* ---------- 一覧の小さな絵。いまの型に1つずつ着せて、小さく撮る ---------- */
 const SNAP_W = 264, SNAP_H = 132; let kitS = null;

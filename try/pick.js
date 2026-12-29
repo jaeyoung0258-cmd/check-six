@@ -164,6 +164,6 @@ function scene_(dt) {
 }
 
 /* 指で機体を回す。機種を選んでいる間だけ。時代の画面では、横へ払うと次の時代へ(pickui.js) */
-{ const v = $('mtStage'), up = e => { if (hold?.id !== e.pointerId) return; hold = null; turn.rest = 2.6; }; if (v) { v.addEventListener('pointerdown', e => { if (hold || S.step !== 'ride') return; hold = { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e), a: turn.a, e: turn.e }; try { v.setPointerCapture(e.pointerId); } catch {} }); v.addEventListener('pointermove', e => { if (hold?.id !== e.pointerId) return; turn.a = hold.a - (PAGE.x(e) - hold.x) * .55; turn.e = clamp(hold.e + (PAGE.y(e) - hold.y) * .42, -60, 66); dirty = true; }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) v.addEventListener(t, up); } }
+{ const v = $('mtStage'), up = e => { if (hold?.id !== e.pointerId) return; hold = null; turn.rest = 2.6; }; if (v) { v.addEventListener('pointerdown', e => { if (S.step !== 'ride') return; hold = { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e), a: turn.a, e: turn.e }; try { v.setPointerCapture(e.pointerId); } catch {} }); v.addEventListener('pointermove', e => { if (hold?.id !== e.pointerId) return; turn.a = hold.a - (PAGE.x(e) - hold.x) * .55; turn.e = clamp(hold.e + (PAGE.y(e) - hold.y) * .42, -60, 66); dirty = true; }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) v.addEventListener(t, up); } }
 return { S, T, enter, leave, rest, where, ride, hot, dash, versus, scene: scene_, nameOf, world: world_, get busy() { return !!(cut && !cut.done || S.dash); } };
 })();
