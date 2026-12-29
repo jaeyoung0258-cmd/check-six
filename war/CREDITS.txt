@@ -1,0 +1,15 @@
+CHECK SIX / war
+
+地形 hill*.webp range*.webp path.json
+  Copernicus DEM GLO-30 を加工。
+  © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+音楽 score.mp3
+  曲は自作。楽器の録音は Sonatina Symphonic Orchestra (Mattias Westlund、Peter Eastman)、CC Sampling Plus 1.0
+  https://github.com/peastman/sso  https://creativecommons.org/licenses/sampling+/1.0/
+  ホルンの伸ばす音は Mattias Westlund、CC BY-SA 3.0
+  https://creativecommons.org/licenses/by-sa/3.0/
+  そのため、score.mp3 も CC BY-SA 3.0 で配る。
+
+爆発 blaze_*.webp、煙 powder.webp、雲海 sea.webp、木 tree.webp、岩の肌 rock.webp
+  自作の計算で作った (tools/fire、tools/land)。
