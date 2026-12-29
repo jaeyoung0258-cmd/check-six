@@ -27,8 +27,10 @@ with sync_playwright() as p:
     for g in P: g.wait_for_function("P2P.state === 'on'", timeout=40000)
     A.wait_for_timeout(1500); A.evaluate(f"document.querySelector('#mtMode button[data-v=\"{1 if KIND == 'duo' else 0}\"]').click(); 0"); A.wait_for_timeout(600); A.evaluate(f"document.querySelector('#mtEra button[data-v=\"{ERA}\"]').click(); 0"); A.wait_for_timeout(1200)
     note('방식', [g.evaluate("S_ = [...document.querySelectorAll('#mtMode [aria-pressed=true], #mtEra [aria-pressed=true]')].map(e => e.textContent).join(' ')") for g in P])
-    for g in P: g.evaluate("$('mtGo').click(); 0")
-    for g in P: g.wait_for_function("mode === 'fight' && !!fight?.net", timeout=90000)
+    for _ in range(2):      # 1번째는 시대와 맵의 결정, 2번째는 기종을 고른 뒤의 준비
+        for g in P: g.evaluate("$('mtGo').click(); 0")
+        for g in P: g.wait_for_function("mode === 'fight' && !!fight?.net" if _ else "$('meet').classList.contains('ride') && !PICKUI.busy", timeout=90000)
+        A.wait_for_timeout(1500)
     SEE = "(() => { const w = fight; return { n: w.run ? `${w.run.era}/${w.run.wave}` : String(w.net.M.n), me: w.me.type, craft: craft.me.id, off: misfits(w).map(o => o.slot + ':' + craft[o.slot].id + '≠' + o.type), them: w.them.map(o => o.type).join(',') }; })()"
     def look(tag, wait=1300):
         A.wait_for_timeout(wait); R = [g.evaluate(SEE) for g in P]

@@ -43,7 +43,11 @@ with sync_playwright() as p:
     if ok and 'stay' in O:
         for _ in range(int(O['stay']) // 10): g.wait_for_timeout(10000); note(json.dumps(g.evaluate('MEET.S.net?.D.line.info?.()')))
         note('RESULT', json.dumps({'ok': g.evaluate("P2P.state") == 'on', 'who': WHO, 'via': g.evaluate('P2P.via'), 'errors': errs[:5]})); note('직접 길의 기록', g.evaluate('__ev')); b.close(); sys.exit(0)
-    if ok: note('방식', g.evaluate("[...document.querySelectorAll('#mtMode [aria-pressed=true], #mtEra [aria-pressed=true]')].map(e => e.textContent).join(' ')")); tap('#mtGo'); ok = until("mode === 'fight' && !!fight?.net", 180, '시작')
+    if ok:      # 시대와 맵. 맞대결이면 방장과 손님이 서로 다른 것을 골라서, 제비뽑기까지 거친다
+        if KIND == 'versus':
+            for sel in (['#mtEra button[data-v="2"]', '#mtMap button[data-v="1"]'] if WHO == 'host' else ['#mtEra button[data-v="3"]', '#mtMap button[data-v="2"]']): tap(sel); g.wait_for_timeout(700)
+        g.wait_for_timeout(2500); shot('where'); note('고른 것', g.evaluate("[...document.querySelectorAll('#mtMode [aria-pressed=true], #mtEra [aria-pressed=true], #mtMap [aria-pressed=true]')].map(e => e.textContent).join(' ')")); tap('#mtGo'); ok = until("$('meet').classList.contains('ride') && !PICKUI.busy", 180, '기종 화면')
+    if ok: g.wait_for_timeout(3000); note('정해진 것', g.evaluate("$('mtSet').textContent"), g.evaluate("[...$('mtWho').children].map(e => e.textContent)")); shot('ride'); tap('#mtGo'); ok = until("mode === 'fight' && !!fight?.net", 180, '시작')
     if ok:
         note('시작', g.evaluate(SEE)); g.wait_for_timeout(2500); shot('start'); V, last, end = [], 0, time.time() + LIMIT; g.evaluate("window.__fly = setInterval(() => { if (mode === 'fight') MEET.S.away = true; if (typeof RU === 'object' && RU.pick && !$('cards').hidden) document.querySelector('#cdList button')?.click(); if (!$('ride').hidden) $('rdGo').click(); }, 700); window.__q = []; let t0 = performance.now(); setInterval(() => { const T = MEET.S.T, o = T?.roster().find(q => !q.me), t = performance.now(), own = t - t0; t0 = t; if (own >= 400) (window.__own ||= []).push(Math.round(own)); if (o && own < 400 && mode === 'fight' && T.M?.st === 'go') __q.push([Math.round(T.D.quiet(o.id)), P2P.via]); }, 100); 0")
         while time.time() < end:

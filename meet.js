@@ -106,9 +106,10 @@ function points(w, M, done) {
   for (const i of [t, 1 - t]) { const c = i === t ? '#fff' : '#ff8a96'; for (let k = 0; k < TABLE.WINS; k++) { board_(x + k * 17 - 1.5, x + k * 17 + 13.5, y, 15, 'rgba(4,16,52,.55)'); board_(x + k * 17, x + k * 17 + 12, y, 12, k < W_[i] ? i === t ? '#fff' : RED : 'rgba(255,255,255,.22)'); } text(name(i), x + TABLE.WINS * 17 + 6, y + .5, z, { a: 'left', f: KR, c, h: .8 }); y += z * 1.55; }
   const left = Math.max(0, Math.ceil(w.limit - w.t)); text(`${left / 60 | 0}:${String(left % 60).padStart(2, '0')}`, x - 1, y + z * .12, z * 1.35, { a: 'left', c: left <= 15 ? GOLD : INK, h: .8 });
 }
+/* 何番目の判か、どちらが後ろから始まるか。名前は対面の場面と左上に出ているので、ここでは繰り返さない */
 function opening(w, M) {
-  const N = w.net, t = N.S[N.mine].team, slim = slimW(), low = H < 480, u = w.now, a = clamp(Math.min(u / .25, (DUEL.READY - u) / .3), 0, 1), y = low ? H * .30 : H * .26, z = slim ? 46 : low ? 40 : 76, mine = N.S.filter(q => q.team === t).map(q => q.name).join(', '), foe = N.S.filter(q => q.team !== t).map(q => q.name).join(', '), at = M.w[t] === TABLE.WINS - 1 && M.w[1 - t] === TABLE.WINS - 1 ? $t('meet_29') : $t('meet_44', N.M.n), from = /^tail[01]$/.test(N.M.k) ? +N.M.k[4] === t ? $t('meet_45') : $t('meet_46') : $t('meet_47');
-  g.globalAlpha = a; text(at, W / 2, y - z * .92, slim ? 18 : 24, { f: KR, c: GOLD, h: .8 }); const k = calm.matches ? 0 : (1 - smooth(u / .3)) * W * .4; big(mine, W / 2 - k, y, z, { w: W - 40 }); text($t('meet_48'), W / 2, y + z * .84, slim ? 17 : 22, { f: KR, h: .8 }); big(foe, W / 2 + k, y + z * 1.66, z, { w: W - 40, d: REDD }); plate(from, W / 2, y + z * 2.36 + (slim || low ? 6 : 10), slim || low ? 15 : 19); g.globalAlpha = 1;
+  const N = w.net, t = N.S[N.mine].team, slim = slimW(), low = H < 480, u = w.now, a = clamp(Math.min(u / .25, (DUEL.READY - u) / .3), 0, 1), y = H * (low ? .24 : .20), z = slim ? 46 : low ? 44 : 76, at = M.w[t] === TABLE.WINS - 1 && M.w[1 - t] === TABLE.WINS - 1 ? $t('meet_29') : $t('meet_44', N.M.n), from = /^tail[01]$/.test(N.M.k) ? +N.M.k[4] === t ? $t('meet_45') : $t('meet_46') : $t('meet_47');
+  g.globalAlpha = a; const k = calm.matches ? 0 : (1 - smooth(u / .3)) * W * .4; big(at, W / 2 - k, y, z, { w: W - 40 }); plate(from, W / 2 + k, y + z * .98 + (slim || low ? 4 : 8), slim || low ? 16 : 19); g.globalAlpha = 1;
 }
 /* 自分が相手に掛けている輪。閉じれば、短い間だけ弾がよく効く */
 function target(w) {
