@@ -5,14 +5,14 @@
 
 見る事: どの言語にも同じ鍵があるか、使っていない鍵や無い鍵を呼んでいないか、値の入る所({0} など)の数が合うか、
         {@名前} が names.js にあるか、別の言語の字が混ざっていないか。問題があれば 1 で終わる
-日本語(ja)は비행 일지 だけなので、その画面に出る鍵(TALE)だけを見る
+任務の文(MISSION)は、任務を閉めている間(missions.js の DUTY_OPEN)、日本語に無くてもよい。開けたら、日本語にも要る
 """
 import glob, os, re, sys
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(SITE)
 L = {}
 for f in sorted(glob.glob('lang/*.js')): L[os.path.basename(f)[:-3]] = dict(re.findall(r'^(\w+): (.*?),?$', open(f, encoding='utf8').read(), re.M))
 base = L['ko']; bad = 0
-TALE = lambda k: re.match(r'(pen|ink|mine|slip|red|memo|say|rad|leaf|name|cr|credits)_', k) and not re.fullmatch(r'credits_6[2-7]', k) or k in ('html_12', 'html_75', 'html_120', 'html_121', 'html_124', 'game_4', 'grip_30', 'input_23', 'input_24', 'input_26', 'lang_ko', 'lang_en', 'lang_ja')
+OPEN = re.search(r'const DUTY_OPEN = true', open('missions.js', encoding='utf8').read()); MISSION = lambda k: not OPEN and re.match(r'(briefs|shadow|station)_', k)
 def tell(head, items, soft=0):      # soft: 知らせるだけ。原稿を先に入れて、使うコードを後から書く時
     global bad
     if items: bad += 0 if soft else len(items); print(f'{head}: {len(items)}'); [print('   ', i) for i in items[:40]]
@@ -24,7 +24,7 @@ names = set(re.findall(r'(?:^|[ {,])(\w+): (?:\'|\{ ko)', open('names.js', encod
 tell('無い鍵を呼んでいる', sorted(used - set(base))); tell('どこからも呼んでいない鍵', [k for k in base if k not in used and not k.endswith('_p')], 1)
 holes = lambda v: set(re.findall(r'\{(\d)', v))
 for l, D in L.items():
-    tell(f'{l}: 足りない鍵', [k for k in base if k not in D and not k.endswith('_p') and (l != 'ja' or TALE(k))]); tell(f'{l}: 余っている鍵', [k for k in D if k not in base and not k.endswith('_p')])
+    tell(f'{l}: 足りない鍵', [k for k in base if k not in D and not k.endswith('_p') and (l != 'ja' or not MISSION(k))]); tell(f'{l}: 余っている鍵', [k for k in D if k not in base and not k.endswith('_p')])
     tell(f'{l}: names.js に無い名前', sorted({n for v in D.values() for n in re.findall(r'\{@(\w+)', v)} - names))
     if l == 'ko': continue
     tell(f'{l}: 値の入る所が違う', [f'{k}  {base[k][:60]}  /  {v[:60]}' for k, v in D.items() if k in base and v.startswith("'") and base[k].startswith("'") and holes(v) - holes(base[k])])

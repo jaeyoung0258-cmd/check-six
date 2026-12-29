@@ -47,11 +47,12 @@ const DIAL = () => { const kt = prefs.unit === 'kt', T = (x, y, s, o = '') => `<
   ${dot(1, 128, 142)}${dot(2, 236, 170)}${dot(3, 192, 103)}${dot(4, 527, 142)}${dot(5, 364, 108)}${dot(6, 364, 72)}${dot(7, 124, 254)}${dot(8, 602, 176)}</svg></figure>
   <ol class="legend">${[[$t('manual_44'), $t('manual_45')], [$t('manual_46'), $t('manual_47')], [$t('manual_48'), $t('manual_49')], [$t('manual_50'), $t('manual_51')], [$t('manual_52'), $t('manual_53')], [$t('manual_54'), $t('manual_55')], [$t('manual_56'), $t('manual_57')], [$t('manual_58'), $t('manual_59')]].map(([b, s]) => `<li><div><b>${b}</b>${s}</div></li>`).join('')}</ol>`; };
 
-const HOW = () => `<h3>${$t('manual_63')}</h3><p>${$t('manual_64')} <strong>${$t('manual_65')}</strong>${$t('manual_66')}</p>
-<h3>${$t('manual_67')}</h3><p>${$t('manual_68')} <strong>${$t('manual_69')}</strong> ${$t('manual_70')}</p><p>${$t('manual_71')}</p>
-<h3>${$t('manual_72')}</h3><p>${$t('manual_73')} <strong>${$t('manual_74')}</strong>${$t('manual_75')}</p>
-<h3>${$t('manual_76')}</h3><p>${$t('manual_77')} <strong>${$t('manual_78')}</strong>${$t('manual_79')}</p>
-<h3>${$t('manual_80')}</h3><p>${$t('manual_81')} <strong>${$t('manual_82')}</strong>${$t('manual_83')} <strong>${$t('manual_84')}</strong>${$t('manual_85')} <strong>${$t('manual_86')}</strong>${$t('manual_87')}</p><p>${$t('manual_88')}</p>${mode === 'menu' && !LITE ? `<button type="button" id="mnTrain" class="slab sub">${$t('manual_62')}</button>` : ''}`;
+const SP = LANG === 'ja' ? '' : ' ';      // 日本語は、太い字の前後を空けない
+const HOW = () => `<h3>${$t('manual_63')}</h3><p>${$t('manual_64')}${SP}<strong>${$t('manual_65')}</strong>${$t('manual_66')}</p>
+<h3>${$t('manual_67')}</h3><p>${$t('manual_68')}${SP}<strong>${$t('manual_69')}</strong>${SP}${$t('manual_70')}</p><p>${$t('manual_71')}</p>
+<h3>${$t('manual_72')}</h3><p>${$t('manual_73')}${SP}<strong>${$t('manual_74')}</strong>${$t('manual_75')}</p>
+<h3>${$t('manual_76')}</h3><p>${$t('manual_77')}${SP}<strong>${$t('manual_78')}</strong>${$t('manual_79')}</p>
+<h3>${$t('manual_80')}</h3><p>${$t('manual_81')}${SP}<strong>${$t('manual_82')}</strong>${$t('manual_83')}${SP}<strong>${$t('manual_84')}</strong>${$t('manual_85')}${SP}<strong>${$t('manual_86')}</strong>${$t('manual_87')}</p><p>${$t('manual_88')}</p>${mode === 'menu' && !LITE ? `<button type="button" id="mnTrain" class="slab sub">${$t('manual_62')}</button>` : ''}`;
 
 /* ---------- 機動の線 ---------- */
 const PATHS = {

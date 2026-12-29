@@ -2,10 +2,11 @@
 /* ==================================================================
    画面に重ねる計器と印(2D)。速度は実機の計器と同じ指示対気速度(IAS)
    ================================================================== */
-const NUM = '"Six Num", "Six Text", "Roboto Condensed", "Apple SD Gothic Neo", sans-serif';           // 書体は tools/fonts.py で作る
-const KR = '"Six Text", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+const HOME_ = LANG === 'ja' ? '"Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif' : '"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';      // 端末にある書体。自前の書体に無い字(人が付けた名前)に使う
+const NUM = `"Six Num", "Six Text", "Roboto Condensed", ${HOME_}`;           // 書体は tools/fonts.py で作る
+const KR = `"Six Text", ${HOME_}`;
 const HUD = '"Six Hud", "Six Num", "Six Text", monospace';      // 計器の数字と記号。エアバスの操縦席の表示装置のために作られた B612
-const BIG = '"Six Lat", "Six Title", "Six Text", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+const BIG = `"Six Lat", "Six Title", "Six Text", ${HOME_}`;
 const RED = '#ff4a52', INK = '#f2fff4', GOLD = '#ffc83a', GREEN = '#7dffa0', DIM = 'rgba(4,14,32,.42)';
 const iasOf = (V, h) => V * Math.sqrt(density(h) / 1.225);                                   // 真対気速度 → 指示対気速度
 /* 単位。prefs.unit = 'km' | 'kt'。操縦席にいる間は、その機体の計器と同じ単位にそろえる。前方の表示と、相手の札や字とで単位が食い違わないように */
@@ -21,8 +22,8 @@ const U = {
 /* 字の下に敷く、ぼけた影。縁取りだと字が太って見えるので、外へ行くほど薄くなる影を字ごとに1度だけ描いておき、毎コマはそれを貼る
    FALL: 字の縁からの距離(字の大きさに対する割合)と、そこでの濃さ */
 const HALO = (() => {
-  const Z = 32, P = 15, TALL = 68, S = 1024, MOST = 4, FALL = [[.40, .02], [.34, .05], [.28, .11], [.22, .19], [.17, .28], [.12, .38], [.08, .47], [.045, .56]], M = new Map(), sheets = []; let x = null, px = 0, py = 0, left = null;
-  /* 紙は足りなくなったら足す。4枚を使い切った時と、書体が届いた時は、初めから作り直す */
+  const Z = 32, P = 15, TALL = 68, S = 1024, MOST = LANG === 'ja' ? 6 : 4, FALL = [[.40, .02], [.34, .05], [.28, .11], [.22, .19], [.17, .28], [.12, .38], [.08, .47], [.045, .56]], M = new Map(), sheets = []; let x = null, px = 0, py = 0, left = null;
+  /* 紙は足りなくなったら足す(漢字の多い日本語は多めに)。使い切った時と、書体が届いた時は、初めから作り直す */
   const sheet = () => { const c = document.createElement('canvas'); c.width = c.height = S; x = c.getContext('2d'); x.textBaseline = 'middle'; x.lineJoin = 'round'; px = py = 0; sheets.push(c); };
   const wipe = () => { M.clear(); left = null; sheets.length = x = 0; };
   function cell(L, face, ch) {
@@ -41,28 +42,29 @@ const HALO = (() => {
 })();
 /* 計器の字。書体を指定しなければ HUD。o.b 太字  o.h 0 なら影を敷かない */
 function text(s, x, y, size, o = {}) {
-  s = String(s); const hud = !o.f || o.f === NUM; if (hud) size *= .8; size = Math.max(11, size); const w = hud ? o.b || size > 15 ? 700 : 400 : Math.min(o.w || 600, 700), f = hud ? HUD : o.f, a = o.a || 'center'; if (o.h !== 0) HALO.lay(`${w} 32px ${f}`, s, x, y, size / 32, a);
+  s = tidy(String(s)); const hud = !o.f || o.f === NUM; if (hud) size *= .8; size = Math.max(11, size); const w = hud ? o.b || size > 15 ? 700 : 400 : Math.min(o.w || 600, 700), f = hud ? HUD : o.f, a = o.a || 'center'; if (o.h !== 0) HALO.lay(`${w} 32px ${f}`, s, x, y, size / 32, a);
   g.font = `${w} ${size}px ${f}`; g.textAlign = a; g.textBaseline = 'middle'; g.fillStyle = o.c || INK; g.fillText(s, x, y);
 }
 const HUD_ = undefined, LEAN = 0, BLU = '#0c2f6e', REDD = '#e4263a', SHADE = 'rgba(5,16,42,.62)';      // 板も字もまっすぐ。紺は味方、赤は敵
 /* 見出し。大きさは、字を太らせずに間を空けて見せる。o.c 色  o.a 揃え  o.w 収める幅  o.f 書体。使った大きさを返す。d に赤を渡した言葉は、敵の側の知らせ */
 function big(s, x, y, size, o = {}) {
-  size *= .62; const f = o.f || (/^[\x20-\x60\x7b-\x7e]+$/.test(s) ? HUD : KR); g.font = `700 ${size}px ${f}`; if (o.w) { const w = g.measureText(s).width; if (w > o.w) g.font = `700 ${size *= o.w / w}px ${f}`; } g.textAlign = o.a || 'center'; g.textBaseline = 'middle';
+  s = tidy(s); size *= .62; const f = o.f || (/^[\x20-\x60\x7b-\x7e]+$/.test(s) ? HUD : KR); g.font = `700 ${size}px ${f}`; if (o.w) { const w = g.measureText(s).width; if (w > o.w) g.font = `700 ${size *= o.w / w}px ${f}`; } g.textAlign = o.a || 'center'; g.textBaseline = 'middle';
   HALO.lay(`700 32px ${f}`, s, x, y, size / 32, o.a || 'center');
   g.fillStyle = o.d === REDD && (o.c || '#fff') === '#fff' ? '#ff6a72' : (o.c || '#fff') === '#fff' ? INK : o.c; g.fillText(s, x, y); return size;
 }
 /* 斜めの板に載せた短い知らせ。o.bg 板の色  o.c 字の色  o.big 見出しの書体 */
 function board_(x0, x1, y, h, c) { const k = h / 2 * LEAN; g.fillStyle = c; g.beginPath(); g.moveTo(x0 + k, y - h / 2); g.lineTo(x1 + k, y - h / 2); g.lineTo(x1 - k, y + h / 2); g.lineTo(x0 - k, y + h / 2); g.closePath(); g.fill(); }
 function plate(s, x, y, size, o = {}) {       // 短い知らせ。薄い板の左に、色の線を1本だけ立てる
-  size *= .94; g.font = `600 ${size}px ${KR}`; const w = g.measureText(s).width, pad = size * .72, h = size * 1.72, x0 = o.a === 'left' ? x + pad : o.a === 'right' ? x - w - pad : x - w / 2, solid = o.bg === GOLD || o.bg === '#fff';
+  s = tidy(s); size *= .94; g.font = `600 ${size}px ${KR}`; const w = g.measureText(s).width, pad = size * .72, h = size * 1.72, x0 = o.a === 'left' ? x + pad : o.a === 'right' ? x - w - pad : x - w / 2, solid = o.bg === GOLD || o.bg === '#fff';
   board_(x0 - pad, x0 + w + pad, y, h, solid ? o.bg : 'rgba(6,16,34,.52)'); if (!solid) board_(x0 - pad, x0 - pad + 2.5, y, h, o.bg && o.bg !== SHADE ? '#ff4a52' : o.c && o.c !== '#fff' ? o.c : INK); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = solid ? '#0a1730' : (o.c || INK) === '#fff' ? INK : o.c || INK; g.fillText(s, x0, y + size * .05); return h;
 }
 /* 危険は赤い板、それ以外は紺の板 */
 const alarm = c => c === '#ff8a96' || c === '#ffb3bb';
-/* 長い知らせは、狭い画面では2行に分ける。文の切れ目、なければ真ん中に近い空白で折る */
+/* 長い知らせは、狭い画面では2行に分ける。文の切れ目、なければ真ん中に近い空白で折る。空白のない日本語は、句読点の後か、ひらがなからほかの字に替わる所 */
+function foldAt(s) { const mid = s.length / 2; let at = -1, top = 1e9; for (let i = 1; i < s.length; i++) { const a = s[i - 1], b = s[i], mark = /[.,。、！？]/.test(a), ja = LANG === 'ja' && (mark || /[ぁ-ん]/.test(a) && !/[ぁ-んー。、！？）」]/.test(b)); if (b !== ' ' && !ja) continue; const v = Math.abs(i - mid) - (mark ? 4 : 0); if (v < top) { top = v; at = i; } } return at; }
 function lines2(s, x, y, size, o) {
-  g.font = `700 ${size}px ${KR}`; const P = { bg: alarm(o.c) ? REDD : SHADE, c: alarm(o.c) ? '#fff' : o.c }, room = W - 20 - size * 1.7, w = g.measureText(s).width; if (w < room) return plate(s, x, y, size, P); const mid = s.length / 2; let at = -1, top = 1e9; for (let i = 1; i < s.length; i++) if (s[i] === ' ') { const v = Math.abs(i - mid) - (/[.,]/.test(s[i - 1]) ? 4 : 0); if (v < top) { top = v; at = i; } }
-  if (at < 0) return plate(s, x, y, size * room / w, P); const L = [s.slice(0, at), s.slice(at + 1)], z = Math.min(size, size * room / Math.max(...L.map(q => g.measureText(q).width))); L.forEach((q, i) => plate(q, x - i * z * 1.75 * LEAN, y + i * z * 1.75, z, P));
+  s = tidy(s); g.font = `700 ${size}px ${KR}`; const P = { bg: alarm(o.c) ? REDD : SHADE, c: alarm(o.c) ? '#fff' : o.c }, room = W - 20 - size * 1.7, w = g.measureText(s).width; if (w < room) return plate(s, x, y, size, P); const at = foldAt(s);
+  if (at < 0) return plate(s, x, y, size * room / w, P); const L = [s.slice(0, at), s.slice(at).trimStart()], z = Math.min(size, size * room / Math.max(...L.map(q => g.measureText(q).width))); L.forEach((q, i) => plate(q, x - i * z * 1.75 * LEAN, y + i * z * 1.75, z, P));
 }
 const clockOf = (me, dir) => { const f = horiz(me.f), r = cross(f, UP), h = Math.round(Math.atan2(dot(dir, r), dot(dir, f)) / (PI / 6)); return (h + 12) % 12 || 12; };
 const line = (a, b, c, d, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); };

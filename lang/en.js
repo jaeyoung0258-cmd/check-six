@@ -1259,6 +1259,7 @@ teamlog_220: 'No one went down.',
 teamlog_221: (a, n) => `You brought down ${n} ${+n === 1 ? a : pl(a)}.`,
 teamlog_222: 'The turning point: at {0}, {1}.',
 teamlog_223: 'Fight time {0}. {1}{2} You were on someone’s six for {3}s, and someone was on yours for {4}s.{5}',
+teamlog_224: '{0} {1}',
 /* review.js */
 review_1: 'All',
 review_2: 'My plane',
