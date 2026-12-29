@@ -1,0 +1,18 @@
+# 멀티플레이를 컴퓨터 두 대로 시험한다. tools/test/net/job.json 을 고쳐 올릴 때만 돈다
+name: net
+on:
+  push:
+    branches: [cover]
+    paths: ['tools/test/net/job.json']
+permissions:
+  contents: read
+concurrency: { group: net, cancel-in-progress: true }
+jobs:
+  turn:
+    if: ${{ contains(github.event.head_commit.message, '[turn]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright
+      - run: python3 tools/test/net/turn.py
