@@ -17,6 +17,8 @@ const DYES = {
 };
 const DYED = { got: {}, seen: {} }; try { const d = JSON.parse(localStorage.getItem('dogfight-paint') || '{}'); for (const k in DYED) if (d[k] && typeof d[k] === 'object') for (const id in DYES) if (d[k][id]) DYED[k][id] = +d[k][id] || 1; } catch {}
 const saveDyes = () => { try { localStorage.setItem('dogfight-paint', JSON.stringify(DYED)); } catch {} }, hasPaint = id => id === 'stock' || !!DYED.got[id], dyesNew = () => Object.keys(DYED.got).filter(k => !DYED.seen[k]).length;
+/* 一覧に出すか。任務を閉めている間(DUTY_OPEN、missions.js)は、任務でしか開かない物を出さない。もう開けてある人には、そのまま残す */
+const inSight = id => DUTY_OPEN || hasPaint(id) || !['band', 'deep'].includes(id);
 /* いまの記録。連続出撃の途中なら、その出撃の分も足す */
 function dyeRec() { const R = mode === 'fight' ? fight?.run : null, A = new Set([...RUNLOG.aces, ...(R?.aces || [])]); return { kills: RUNLOG.kills + (R?.kills || 0), aces: A.size, era: Math.max(RUNLOG.era, R ? Math.min(R.era, ERAS.length - 1) : 0), ops: doneOps(), medals: Object.keys(MED.got).length, ...(TALE ? LOGBOOK.tally() : {}) }; }
 /* 条件を満たした塗装を開く。知らせは勲章と同じ札で、勲章の後に出す。呼ぶのは戦いが一段落した時だけ */
@@ -26,7 +28,7 @@ function dyeCheck(quiet) {
 }
 const DYE_ART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l1.600 7L21 14v2l-7.400-1.800-.6 4.300 2.500 2v1L12 20.700 8.500 21.500v-1l2.500-2-.6-4.300L3 16v-2l7.400-4.500z"/></svg>', LOCK_ART = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 11V8a4.500 4.500 0 0 1 9 0v3M5.500 11h13v9.500h-13z"/></svg>';
 /* 表紙と自由対戦の画面にある、入口の字 */
-function dyeFoot() { const n = LIVERY.filter(q => hasPaint(q.id)).length, b = $('cvPaint'); b.textContent = $t('paintui_10', n, LIVERY.length); b.classList.toggle('new', dyesNew() > 0); if (!SLIM) $('frPaintName').textContent = LIVERY[paintNo(prefs.paint)].name; }
+function dyeFoot() { const L = LIVERY.filter(q => inSight(q.id)), n = L.filter(q => hasPaint(q.id)).length, b = $('cvPaint'); b.textContent = $t('paintui_10', n, L.length); b.classList.toggle('new', dyesNew() > 0); if (!SLIM) $('frPaintName').textContent = LIVERY[paintNo(prefs.paint)].name; }
 
 const PAINTS = (() => {
 let night = false, from = 'cover', look = 'stock', hold = null, spot_ = null, spotFor = '', job = null, turn = { a: 2.45, e: .46, v: .17, rest: 0 }; const pics = {};
@@ -46,8 +48,8 @@ function build_() {
   const box = $('ptList'); if (box.children.length) return; box.innerHTML = LIVERY.map(q => `<button type="button" data-id="${q.id}"><canvas width="${SNAP_W}" height="${SNAP_H}" aria-hidden="true"></canvas><b>${q.name}</b><small></small>${LOCK_ART}</button>`).join(''); for (const b of box.children) b.onclick = () => pick(b.dataset.id);
 }
 function show() {
-  const r = dyeRec(), L = LIVERY[paintNo(look)], ok = hasPaint(look), part = id => { const [a, b] = DYES[id][1](r); return b > 1 ? ` (${Math.min(a, b)}/${b})` : ''; }; $('ptPlane').textContent = wa(AIRCRAFT[craft.me?.id || prefs.me].name); $('ptName').textContent = L.name; $('ptSay').innerHTML = ok ? L.say : `${LOCK_ART}<span>${DYES[look][0]}${part(look)}</span>`; $('ptDone').textContent = $t('paintui_11', LIVERY.length, LIVERY.filter(q => hasPaint(q.id)).length);
-  for (const b of $('ptList').children) { const id = b.dataset.id, has = hasPaint(id); b.classList.toggle('shut', !has); b.classList.toggle('see', id === look && !has); b.classList.toggle('new', has && id !== 'stock' && !DYED.seen[id]); b.setAttribute('aria-pressed', id === prefs.paint); b.querySelector('small').textContent = has ? '' : DYES[id][0]; b.setAttribute('aria-label', `${LIVERY[paintNo(id)].name}${has ? '' : $t('paintui_12', DYES[id][0])}`); }
+  const r = dyeRec(), L = LIVERY[paintNo(look)], ok = hasPaint(look), part = id => { const [a, b] = DYES[id][1](r); return b > 1 ? ` (${Math.min(a, b)}/${b})` : ''; }; $('ptPlane').textContent = wa(AIRCRAFT[craft.me?.id || prefs.me].name); $('ptName').textContent = L.name; $('ptSay').innerHTML = ok ? L.say : `${LOCK_ART}<span>${DYES[look][0]}${part(look)}</span>`; { const V = LIVERY.filter(q => inSight(q.id)); $('ptDone').textContent = $t('paintui_11', V.length, V.filter(q => hasPaint(q.id)).length); }
+  for (const b of $('ptList').children) { const id = b.dataset.id, has = hasPaint(id); b.hidden = !inSight(id); b.classList.toggle('shut', !has); b.classList.toggle('see', id === look && !has); b.classList.toggle('new', has && id !== 'stock' && !DYED.seen[id]); b.setAttribute('aria-pressed', id === prefs.paint); b.querySelector('small').textContent = has ? '' : DYES[id][0]; b.setAttribute('aria-label', `${LIVERY[paintNo(id)].name}${has ? '' : $t('paintui_12', DYES[id][0])}`); }
 }
 
 /* ---------- 飛んでいる自分の機体のまわりを、ゆっくり回って見せる ---------- */
@@ -90,7 +92,7 @@ function snap(kit, c, n) {
 const draw = (n, im) => { const c = $('ptList').children[n]?.firstElementChild; if (c) { c.getContext('2d').putImageData(im, 0, 0); c.classList.add('in'); } };
 /* 数コマに1つずつ。型が同じなら、前に撮った物を使う */
 function* snapAll() {
-  while (!craft.me) yield; const kit = craft.me.kit, have = pics[kit.id + prefs.hour] || {}, order = [paintNo(look), ...LIVERY.keys()].filter((n, i, a) => a.indexOf(n) === i); for (const n of order) if (have[n]) draw(n, have[n]); else $('ptList').children[n]?.firstElementChild.classList.remove('in'); if (order.every(n => have[n])) return;
+  while (!craft.me) yield; const kit = craft.me.kit, have = pics[kit.id + prefs.hour] || {}, order = [paintNo(look), ...LIVERY.keys()].filter((n, i, a) => a.indexOf(n) === i && inSight(LIVERY[n].id)); for (const n of order) if (have[n]) draw(n, have[n]); else $('ptList').children[n]?.firstElementChild.classList.remove('in'); if (order.every(n => have[n])) return;
   let ok = false; stampOf(kit).then(() => { ok = true; }); while (!ok) yield; const c = makeAircraft(kit); c.root.traverse(o => { o.layers.set(7); if (o.isMesh && o.material === kit.skin) o.userData.skin_ = 1; if (o.userData.node === 'blades') o.visible = false; });
   for (const n of order) { if (have[n]) continue; let done = !n; if (n) COATER.warm(kit, n).then(() => { done = true; }); while (!done) yield; if (craft.me?.kit !== kit) { job = snapAll(); return; } snap(kit, c, n); yield; yield; }
 }

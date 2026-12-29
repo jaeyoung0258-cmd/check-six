@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
-"""ゲームの画面から、読み込み中の表紙(poster)と機体の小さな絵(thumbs)を撮り直す。機体や表紙の見た目を変えた時に走らせる
+"""ゲームの画面から、表紙の絵を撮り直す。機体や表紙の見た目、副題(cover.js の SUBTITLE)を変えた時に走らせる
 
   python3 tools/test/serve.py 8130 . &
-  python3 tools/pics.py poster          poster.webp、poster_tall.webp(公開版)
+  python3 tools/pics.py cover           読み込み中の表紙 poster.webp、poster_tall.webp と、リンクを送った時に出る絵 og.jpg
+撮った時の副題は index.html の og:image:alt に書く。今の副題と違っていれば tools/stamp.py が止まる
 表紙は、ゲームが始まる瞬間(cover.js の COVER_T)と同じ絵。小さな絵は HANGAR(bay.js)の順に 4×6、1つ 260×116
 """
-import base64, os, sys, cv2, numpy as np
+import base64, os, re, sys, cv2, numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'test')); ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PLAIN = 'plain' in sys.argv; OUT_ = ROOT + ('/plain/' if PLAIN else '/')
 from lab import Lab, URL
 Lx = lambda w, h, dpr: Lab(w, h, False, dpr=dpr, lang='en-US', url=URL.split('?')[0] + ('?portal' if PLAIN else ''), store={'dogfight-prefs': {'gfx': '3'}, 'dogfight-run': {'runs': 1}})
-def poster(w, h, dpr, name):
+def poster(w, h, dpr, name, lay=''):
     L = Lx(w, h, dpr); g = L.page(); g.emulate_media(reduced_motion='reduce'); g.goto(L.url, wait_until='domcontentloaded'); g.wait_for_function("document.body.classList.contains('ready')", timeout=180000)
-    L.ev("(() => { const s = document.createElement('style'); s.textContent = '#cover,#top,#hud,#poster,.veil{visibility:hidden!important}'; document.head.append(s); dirty = true; })()"); L.wait(3500); b = g.screenshot(type='png'); im = cv2.imdecode(np.frombuffer(b, np.uint8), 1); L.close()
-    cv2.imwrite(OUT_ + name, im, [cv2.IMWRITE_WEBP_QUALITY, 62]); print(name, im.shape, os.path.getsize(OUT_ + name) // 1024, 'KB')
+    L.ev("(() => { const s = document.createElement('style'); s.textContent = '#cover,#top,#hud,#poster,.veil{visibility:hidden!important}'; document.head.append(s); " + lay + " dirty = true; })()"); L.wait(3500); b = g.screenshot(type='png'); im = cv2.imdecode(np.frombuffer(b, np.uint8), 1); L.close()
+    cv2.imwrite(OUT_ + name, im, [cv2.IMWRITE_JPEG_QUALITY, 88] if name.endswith('jpg') else [cv2.IMWRITE_WEBP_QUALITY, 62]); print(name, im.shape, os.path.getsize(OUT_ + name) // 1024, 'KB')
+def card():
+    """リンクの絵。題を真ん中に置く。上下や左右を切って見せる所でも、題が欠けないように周りを空ける"""
+    poster(1200, 630, 1, 'og.jpg', "Object.assign(COVER.wide, { w: 1200, h: 630, x: .5, y: 273, cap: 212, gap: 32, top: 24, len: 246, foe: 254, sub: [23, 23] });")
+    sub = re.search(r"^const SUBTITLE = '([^']+)';", open(ROOT + '/cover.js', encoding='utf8').read(), re.M)[1]; p = ROOT + '/index.html'; s = open(p, encoding='utf8').read(); s, n = re.subn(r'(<meta property="og:image:alt" content=")[^"]*(">)', lambda m: f'{m[1]}CHECK SIX: {sub}{m[2]}', s); assert n == 1; open(p, 'w', encoding='utf8').write(s)
 THUMB = """async id => {
   const kit = await needKit(id), W_ = 1040, H_ = 464, rt = new THREE.WebGLRenderTarget(W_, H_, { type: THREE.HalfFloatType, samples: 4 }), out = new THREE.WebGLRenderTarget(W_, H_, { depthBuffer: false }), c = makeAircraft(kit), red = AIRCRAFT[id].side !== 'rok', sd = red ? -1 : 1;
   const m = new THREE.ShaderMaterial({ uniforms: { uT: { value: rt.texture }, uE: { value: 1 } }, vertexShader: QUAD_VS, fragmentShader: `uniform sampler2D uT; uniform float uE; varying vec2 vU; void main(){ vec4 c=texture2D(uT,vec2(vU.x,1.-vU.y)); vec3 x=c.rgb/max(c.a,.001)*uE; x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); gl_FragColor=vec4(pow(x,vec3(1./2.2)),c.a); }`, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending }), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const box = new THREE.Scene(), q_ = new THREE.Mesh(g, m); q_.frustumCulled = false; box.add(q_);
@@ -31,5 +36,6 @@ def thumbs(name):
         if id == 'a37': continue      # ポータル版には出てこない機体(標識の描き替えも無い)。欄は空のまま
         a = np.frombuffer(base64.b64decode(L.g.evaluate(THUMB, id)), np.uint8).reshape(464, 1040, 4).astype(np.float32); A = a[..., 3:] / 255; p = cv2.resize(a[..., :3] * A, (260, 116), interpolation=cv2.INTER_AREA); q = cv2.resize(A, (260, 116), interpolation=cv2.INTER_AREA)[..., None]; c = np.concatenate([p / np.maximum(q, 1e-3), q * 255], 2); T[(i // 4) * 116:(i // 4 + 1) * 116, (i % 4) * 260:(i % 4 + 1) * 260] = np.clip(c[..., [2, 1, 0, 3]], 0, 255)
     print('errors', L.errs[:3]); L.close(); cv2.imwrite(OUT_ + name, T, [cv2.IMWRITE_WEBP_QUALITY, 84]); print(name, T.shape, os.path.getsize(OUT_ + name) // 1024, 'KB')
-if 'poster' in sys.argv or PLAIN: poster(1600, 900, 1, 'poster.webp'); poster(390, 760, 2, 'poster_tall.webp')
+if 'cover' in sys.argv or PLAIN: poster(1600, 900, 1, 'poster.webp'); poster(390, 760, 2, 'poster_tall.webp')
+if 'cover' in sys.argv: card()
 if PLAIN: thumbs('thumbs.webp')

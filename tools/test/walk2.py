@@ -45,7 +45,7 @@ if 'try' in what:
         for t in range(4): L.ev("$('dmNext')?.offsetParent && $('dmNext').click(); 0"); L.wait(160); see(f'try_{k}_demo{t}', shot=False)
         L.ev("mode === 'demo' && $('dmGo').click(); 0"); L.wait(400); L.ev("if (mode === 'fight') FF(1); 0"); L.wait(100); see(f'try_{k}_wait', shot=i % 5 == 0); L.ev("if (mode === 'fight') { doMove(bandList()[0].id); FF(9); let i = 0; while (mode === 'fight' && i++ < 900) FF(1/20); } 0"); L.wait(700); see(f'try_{k}_done', shot=i % 5 == 0); L.ev("mode === 'fight' && quitCase(); 0"); L.wait(300)
 if 'meet' in what:
-    L.ev(QUICK); L.ev("mode === 'menu' || toMenu(); 0"); L.wait(200); L.ev("$('cvMeet').click()"); L.wait(1500); see('mt_a'); L.ev("(() => { for (const b of $('mtMode').children) b.click(); })(); 0"); L.wait(500); see('mt_b')
+    L.ev(QUICK); L.ev("mode === 'menu' || toMenu(); 0"); L.wait(200); L.ev("$('cvVs').click()"); L.wait(1500); see('mt_a'); L.ev("(() => { for (const b of $('mtMode').children) b.click(); })(); 0"); L.wait(500); see('mt_b')
     for k in (0, 1):
         L.ev(f"$('mtMode').children[{k}].click(); 0"); L.wait(400); see(f'mt_{k}'); L.ev("$('mtSpar').click(); 0"); L.wait(1500); see(f'mt_{k}_in'); L.ev("0"); 
         for t in range(5): L.wait(1500); see(f'mt_{k}_{t}', shot=t in (0, 3))

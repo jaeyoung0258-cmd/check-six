@@ -5,7 +5,7 @@
    ホーム画面の案内は公開版(window.SITE がある所)で、触る端末の時だけ出す
    ================================================================== */
 const KEEPER = (() => {
-const ua = navigator.userAgent, ios = /iP(hone|ad|od)/.test(ua) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, kakao = /KAKAOTALK/i.test(ua), box = $('pass'), URL_ = 'https://jaeyoung0258-cmd.github.io/check-six/', can = () => !!window.SITE && navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches && !CARRY.solo;
+const ua = navigator.userAgent, ios = /iP(hone|ad|od)/.test(ua) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, kakao = /KAKAOTALK/i.test(ua), box = $('pass'), URL_ = window.SITE ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://jaeyoung0258-cmd.github.io/check-six/', can = () => !!window.SITE && navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches && !CARRY.solo;
 const SHARE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M8.500 7L12 3.500 15.500 7M7 10.500H5.500V20.500h13V10.500H17"/></svg>', words = q => [q.best ? $t('home_1', num(q.best)) : '', q.medals ? $t('home_2', q.medals) : '', $t('home_3', num(q.kills))].filter(Boolean).join(', '); let from = null, back = '';
 const link = async () => `${URL_}#save=${await CARRY.pack()}`, tell = s => { $('psNote').textContent = s; };
 function open(html, title) { from = document.activeElement; box.setAttribute('aria-label', title); $('psBody').innerHTML = `<h2>${title}</h2>${html}<p id="psNote" role="status"></p>`; box.hidden = false; $('psShut').focus({ preventScroll: true }); }

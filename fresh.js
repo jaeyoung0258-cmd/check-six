@@ -12,7 +12,7 @@ async function look(gap = 10) {
 }
 $('cvNew').onclick = () => location.reload(); document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
 /* 読み終えて少し落ち着いてから、置き場を作る。ホーム画面に置いた人には、残りの機体と音も少しずつ全部置く(合わせて20MBほど) */
-if ('serviceWorker' in navigator && !/KAKAOTALK/i.test(navigator.userAgent)) { const t = setInterval(() => {
+if (!window.TRIAL && 'serviceWorker' in navigator && !/KAKAOTALK/i.test(navigator.userAgent)) { const t = setInterval(() => {
   if (!document.body.classList.contains('ready')) return; clearInterval(t); setTimeout(async () => {
     try { await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); const r = await navigator.serviceWorker.ready; r.active?.postMessage({ ver: VER, have: performance.getEntriesByType('resource').map(q => q.name).filter(u => u.startsWith(location.origin)), all: CARRY.solo && !navigator.connection?.saveData }); } catch (e) { console.warn('sw', e); }
   }, 2500);

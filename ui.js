@@ -45,7 +45,7 @@ if (navigator.vibrate) { const go_ = navigator.vibrate.bind(navigator); try { na
 const resting = () => paused || !$('stop').hidden, flying = () => mode === 'fight' && !resting() && !RU.pick;
 document.addEventListener('click', e => {
   const b = e.target.closest?.('button,summary,a[href]'); if (!b || b.disabled || flying()) return; wake();
-  tap(b.dataset.tap || (b.matches('.bk,.x,#psShut,#clipBack') ? 'back' : b.matches('.slab:not(.sub),#cvRun') ? 'go' : 'on'));
+  tap(b.dataset.tap || (b.matches('.bk,.x,#psShut,#clipBack') ? 'back' : b.matches('.slab:not(.sub),#cvRun,#cvDaily') ? 'go' : 'on'));
 }, true);
 
 /* ---------- 2度押しの確かめ ---------- */
