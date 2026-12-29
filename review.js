@@ -179,7 +179,7 @@ $('rvPlay').onclick = () => playReview(!RV.play); $('rvBack').onclick = closeRev
   c.addEventListener('pointermove', e => { if (e.pointerId === on) seek_(to(e)); }); for (const t of ['pointerup', 'pointercancel']) c.addEventListener(t, e => { if (e.pointerId !== on) return; on = null; if (was) playReview(true); });
   // 景色を引っぱって回す。2本指とホイールで寄る・離れる
   const P = new Map(), spread = () => { const [a, b] = [...P.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }, eye = () => mode === 'review' ? RV : mode === 'drill' ? TR : null, near = k => { const q = eye(); q.zoom = clamp(q.zoom * k, .22, 5); q === RV ? stir() : stirCase(); };
-  cv.addEventListener('pointerdown', e => { if (!eye()) return; P.set(e.pointerId, [PAGE.x(e), PAGE.y(e)]); try { cv.setPointerCapture(e.pointerId); } catch {} });
+  cv.addEventListener('pointerdown', e => { if (!eye()) return; if (e.isPrimary) P.clear(); P.set(e.pointerId, [PAGE.x(e), PAGE.y(e)]); try { cv.setPointerCapture(e.pointerId); } catch {} });
   cv.addEventListener('pointermove', e => { const p = P.get(e.pointerId), q = eye(); if (!p || !q) return; const dx = PAGE.x(e) - p[0], dy = PAGE.y(e) - p[1], d = P.size === 2 ? spread() : 0; p[0] = PAGE.x(e); p[1] = PAGE.y(e); if (d) return near(d / Math.max(20, spread())); q.yaw -= dx * .006; if (q.cam !== 'top') q.pitch = clamp(q.pitch + dy * .005, -.12, 1.5); q === RV ? stir() : stirCase(); });
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(t, e => P.delete(e.pointerId)); cv.addEventListener('wheel', e => { if (eye()) { e.preventDefault(); near(Math.exp(clamp(e.deltaY, -120, 120) * .0016)); } }, { passive: false });
 }
