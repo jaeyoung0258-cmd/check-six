@@ -13,12 +13,12 @@ function after() { if (mode === 'end' && fight?.run && !S.pic) { try { S.pic = g
 function facts() {
   const R = fight.run, n = R.no - R.from * 4, D = R.daily, E = ERAS[R.from], ride = D && DAILY.plan(D).ride; return { score: $t('share_1', num(R.score)), top: D ? $t('share_2', DAILY.day(D)) : $t('share_3'), sub: D ? $t('share_4', E.year, wa(AIRCRAFT[ride].name), DAILY.TWISTS[R.twist][0]) : R.era >= ERAS.length ? $t('share_5', E.year) : R.era > R.from ? $t('share_6', E.year, ERAS[R.era].year) : $t('share_7', E.year), row: [[$t('share_8'), $t('share_9', n)], [$t('share_10'), $t('share_11', R.kills)], [$t('share_12'), $t('share_11', R.best || 0)]] };
 }
-const words = () => { const F = facts(); return `CHECK SIX ${F.top}\n${F.sub}\n${F.score}, ${F.row.map(q => q.join(' ')).join(', ')}\n${HOME}`; };
+const words = () => { const F = facts(); return [`CHECK SIX ${F.top}`, F.sub, `${F.score}, ${F.row.map(q => q.join(' ')).join(', ')}`, HOME].map(tidy).join('\n'); };
 async function card() {
   await document.fonts.ready; const w = 1080, h = 1350, c = document.createElement('canvas'), x = c.getContext('2d'), F = facts(), P = S.pic, G = $('grade').hidden ? '' : $('grade').textContent; c.width = w; c.height = h; x.fillStyle = '#0a1730'; x.fillRect(0, 0, w, h);
   if (P) { const k = Math.max(w / P.width, h / P.height); x.imageSmoothingQuality = 'high'; x.drawImage(P, (w - P.width * k) / 2, (h - P.height * k) * .45, P.width * k, P.height * k); }
   const shade = (y0, y1, a, b) => { const q = x.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, `rgba(7,14,28,${a})`); q.addColorStop(1, `rgba(7,14,28,${b})`); x.fillStyle = q; x.fillRect(0, y0, w, y1 - y0); }; shade(0, 330, .82, 0); shade(690, h, 0, .96);
-  const T = (s, a, y, z, f, col = LEAD, al = 'left', wt = 700) => { x.font = `${wt} ${z}px ${f}`; x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillStyle = col; x.fillText(s, a, y); }, N = `"Six Hud", ${KR}`;
+  const T = (s, a, y, z, f, col = LEAD, al = 'left', wt = 700) => { s = tidy(s); x.font = `${wt} ${z}px ${f}`; x.textAlign = al; x.textBaseline = 'alphabetic'; x.fillStyle = col; x.fillText(s, a, y); }, N = `"Six Hud", ${KR}`;
   T('CHECK SIX', 64, 128, 74, '"Six Lat", "Six Title"', LEAD, 'left', 400); T(F.top, w - 64, 104, 34, KR, LEAD, 'right'); T(F.sub, w - 64, 150, 28, KR, '#c3cfda', 'right', 500); T(F.score, 64, 1120, F.score.length > 9 ? 84 : 118, N);
   if (G) { x.beginPath(); x.arc(w - 124, 1080, 58, 0, 7); x.lineWidth = 3; x.strokeStyle = LEAD; x.stroke(); T(G, w - 124, 1106, 72, HUD, LEAD, 'center'); } x.fillStyle = 'rgba(242,255,244,.35)'; x.fillRect(64, 1160, w - 128, 1.5);
   F.row.forEach(([a, b], i) => { T(a, 64 + i * 320, 1210, 28, KR, SOFT, 'left', 500); T(b, 64 + i * 320, 1262, 42, N); }); T(HOME.replace(/^https:\/\/|\/$/g, ''), w - 64, 1312, 22, HUD, SOFT, 'right', 400); return c;
