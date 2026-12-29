@@ -19,7 +19,7 @@
     addEventListener('pointerdown', () => { if (armed || !flying()) return; try { history.pushState({ six: 1 }, ''); armed = true; } catch {} }, true);
     addEventListener('popstate', () => { armed = false; if (flying()) SCENE.pause(true); });
   }
-  if ('serviceWorker' in navigator && !/KAKAOTALK/i.test(ua)) { const t = setInterval(() => {
+  if (!window.TRIAL && 'serviceWorker' in navigator && !/KAKAOTALK/i.test(ua)) { const t = setInterval(() => {
     if (!document.body.classList.contains('ready')) return; clearInterval(t); setTimeout(async () => {
       try { await LATE.need(); } catch {}
       try { await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); const r = await navigator.serviceWorker.ready; r.active?.postMessage({ ver: VER, have: performance.getEntriesByType('resource').map(q => q.name).filter(u => u.startsWith(location.origin)), all: CARRY.solo && !navigator.connection?.saveData }); } catch (e) { console.warn('sw', e); }

@@ -78,4 +78,4 @@ function dutyEnd() {
   $('replay').hidden = w.duty.kind === 'shadow' || w.duty.kind === 'strike'; $('verdict').textContent = ok ? got[1] && got[2] ? $t('duty_88') : $t('duty_84') : $t('duty_85'); $('why').textContent = dutyWhy(w); $('extras').innerHTML = b.extra.map(([t], i) => `<li class="${got[i + 1] ? 'ok' : ''}">${t}</li>`).join(''); $('extras').hidden = false; $('again').textContent = $t('duty_89'); label($('back'), $t('duty_90'), 'list'); const i = OPS_LIST.indexOf(w.op), n = OPS_LIST[i + 1]; $('next').hidden = !ok || !n; $('next').onclick = () => { OPS.id = n; toMenu(); };
 }
 function plainEnd() { $('replay').hidden = false; $('extras').hidden = $('next').hidden = true; $('again').textContent = $t('duty_91'); label($('back'), $t('duty_87'), 'plane'); }
-$('cvDuty').onclick = () => { wake(); swipe(openOps); }; $('opGo').onclick = launchDuty; $('opHome').onclick = () => swipe(() => goPage('cover'));
+$('cvDuty').disabled = !DUTY_OPEN; if (DUTY_OPEN) $('cvDutySay').textContent = $t('html_42'); $('cvDuty').onclick = () => { wake(); swipe(openOps); }; $('opGo').onclick = launchDuty; $('opHome').onclick = () => swipe(() => goPage('cover'));

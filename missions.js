@@ -7,6 +7,8 @@
    soft: [味方, 相手] が弾を受けた時の傷の大きさ(1 が元のまま)。tough: 大きな機体の傷の小ささ
    釣り合いは tools/duty.js の模擬飛行で合わせてある
    ================================================================== */
+/* 任務を表紙から選べるか。作り直している間は false。true に戻すと、15の任務と、任務でしか取れない勲章と塗装が、前のまま出る */
+const DUTY_OPEN = false;
 const DUTIES = {
   suwon: { me: 'p51', foe: 'yak9p', us: 4, them: 4, skill: 'rookie', start: 'front', alt: 900, hour: 'noon', arms: false, at: 3,
     duty: { kind: 'guard', T: 110, hunters: 3, nerve: 6, ward: { type: 'c54', n: 1, ahead: -700, up: -150, right: 250, head: 100, V: 78, climb: 3, top: 700, tough: 2.4 } } },

@@ -1,4 +1,5 @@
 # 멀티플레이를 컴퓨터 두 대로 시험한다. tools/test/net/job.json 을 고쳐 올릴 때만 돈다
+# 커밋 메시지에 [two] 두 대로 한 판씩, [turn] 중계 서버(TURN) 살아 있는지, [mqtt] 공개 중계 속도
 name: net
 on:
   push:
@@ -8,6 +9,32 @@ permissions:
   contents: read
 concurrency: { group: net, cancel-in-progress: true }
 jobs:
+  plan:
+    if: ${{ contains(github.event.head_commit.message, '[two]') }}
+    runs-on: ubuntu-latest
+    outputs: { matrix: '${{ steps.a.outputs.matrix }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: a
+        run: python3 tools/test/net/plan.py "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+  two:
+    needs: plan
+    name: ${{ matrix.name }} ${{ matrix.who }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright
+      - run: |
+          echo "이 컴퓨터의 주소 $(curl -s https://api.ipify.org)"
+          python3 tools/test/net/two.py ${{ matrix.who }} ${{ matrix.kind }} ${{ matrix.url }} ${{ matrix.code }} ${{ matrix.more }}
+        env: { OUT: shots }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: '${{ matrix.name }}-${{ matrix.who }}', path: shots, if-no-files-found: ignore, retention-days: 14 }
   turn:
     if: ${{ contains(github.event.head_commit.message, '[turn]') }}
     runs-on: ubuntu-latest
@@ -23,6 +50,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q playwright
-      - run: |
-          for h in broker.emqx.io broker.hivemq.com test.mosquitto.org mqtt.eclipseprojects.io public.cloud.shiftr.io eu-0.turn.peerjs.com us-0.turn.peerjs.com staticauth.openrelay.metered.ca openrelay.metered.ca turn.evan-brass.net standard.relay.metered.ca; do echo "DNS $h $(getent ahostsv4 $h | awk '{print $1}' | sort -u | tr '\n' ' ')"; done
       - run: python3 tools/test/net/mqtt.py

@@ -33,6 +33,8 @@ const MEDALS = {
   tutor: [$t('medals_53'), $t('medals_54'), 'M3 9l9-4 9 4-9 4zM7 11.500V16c3 2 7 2 10 0v-4.500M21 9v6']
 };
 if (LITE) for (const k of ['clean', 'thrift', 'prop', 'ops']) delete MEDALS[k];      // 連続出撃では取れない物
+/* 一覧に出す物。任務を閉めている間(DUTY_OPEN、missions.js)は、任務の勲章を出さない。もらった印(MED.got)と保存した物には触らず、もう取った人にはそのまま見せる */
+const medalList = () => Object.keys(MEDALS).filter(k => DUTY_OPEN || k !== 'ops' || MED.got[k]);
 const MED = { got: {} }; try { const d = JSON.parse(localStorage.getItem('dogfight-medals') || '{}'); if (d.got && typeof d.got === 'object') for (const k in MEDALS) if (d.got[k]) MED.got[k] = +d.got[k] || 1; } catch {}
 const medalArt = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MEDALS[id][2]}"/></svg>`; let medalQ = [], medalT = 0;
 function award(id) { if (MED.got[id] || !MEDALS[id]) return; MED.got[id] = Date.now(); try { localStorage.setItem('dogfight-medals', JSON.stringify(MED)); } catch {} if (TALE) return; medalQ.push(id);      // 비행 일지 では知らせない。뒤표지 주머니 に増えているだけ
@@ -56,9 +58,9 @@ function medalEnd(w, win) {
 function medalSolo(w) { if (!w.team && w.over?.win && !w.drill) { const o = w.foe, h = o.hitBy; medalKill(w, o, h ? h.how : 'ground', h && h.how === 'gun' ? len(sub(w.me.pos, o.pos)) : 0); } }
 
 /* ---------- 一覧 ---------- */
-const footSay = () => { const n = Object.keys(MED.got).length; $('cvMedal').textContent = $t('medals_56', n, Object.keys(MEDALS).length); };
+const footSay = () => { const L = medalList(); $('cvMedal').textContent = $t('medals_56', L.filter(k => MED.got[k]).length, L.length); };
 function openMedals() {
-  const L = Object.keys(MEDALS), n = L.filter(k => MED.got[k]).length, row = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`; $('mdCount').textContent = `${n}/${L.length}`; $('mdStat').innerHTML = row($t('medals_57'), $t('medals_58', num(RUNLOG.kills))) + row($t('medals_59'), `${BOOK.aces()}/${BAY.length}`) + row($t('medals_60'), RUNLOG.best ? $t('medals_61', num(RUNLOG.best)) : $t('medals_62')) + (LITE ? '' : row($t('medals_63'), `${doneOps()}/${OPS_LIST.length}`));
+  const L = medalList(), n = L.filter(k => MED.got[k]).length, row = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`; $('mdCount').textContent = `${n}/${L.length}`; $('mdStat').innerHTML = row($t('medals_57'), $t('medals_58', num(RUNLOG.kills))) + row($t('medals_59'), `${BOOK.aces()}/${BAY.length}`) + row($t('medals_60'), RUNLOG.best ? $t('medals_61', num(RUNLOG.best)) : $t('medals_62')) + (LITE || !DUTY_OPEN ? '' : row($t('medals_63'), `${doneOps()}/${OPS_LIST.length}`));
   $('mdBook').innerHTML = BOOK.list(); $('mdList').innerHTML = L.map(k => `<li class="${MED.got[k] ? 'ok' : ''}">${medalArt(k)}<span><b>${MEDALS[k][0]}</b>${MEDALS[k][1]}</span></li>`).join(''); $('medals').hidden = false; $('medals').lastElementChild.scrollTop = 0; if (!touch) $('mdBack').focus({ preventScroll: true });
 }
 const shutMedals = () => { $('medals').hidden = true; if (!touch) $('cvMedal').focus({ preventScroll: true }); }; $('cvMedal').onclick = openMedals; $('mdBack').onclick = shutMedals; addEventListener('keydown', e => { if (e.code === 'Escape' && !$('medals').hidden) { shutMedals(); e.stopImmediatePropagation(); } }, true); footSay();
