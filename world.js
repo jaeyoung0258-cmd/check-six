@@ -25,6 +25,21 @@ function makeNoise() {
   const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
 
+/* 空の丸天井。巻雲、星、太陽 */
+function makeDome(noise) {
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.ShaderMaterial({
+    uniforms: { ...airU, uNoise: { value: noise } }, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth,
+    vertexShader: `varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position*100.,1.); gl_Position=p.xyww; }`,
+    fragmentShader: `varying vec3 vD; uniform sampler2D uNoise; uniform float uTime; ${SKY_GLSL} ${NIGHT_SKY}
+      void main(){ vec3 d=normalize(vD); vec3 h=hazeColor(d),c=d.y<0.?h:mix(h,skyColor(d),smoothstep(0.,.03,d.y)); float s=dot(d,uSun); if(uNight>.5&&d.y>-.005) c+=stars(d);
+        float up=9400.-cameraPosition.y; if(d.y>.012&&up>300.){          // 高い所の巻雲
+          float R=6371000.,b=R*d.y,t=-b+sqrt(b*b+2.*R*up); vec2 p=(cameraPosition.xz+d.xz*t)+uTime*14.; vec2 q=vec2(dot(p,vec2(.86,.51)),dot(p,vec2(-.51,.86)));
+          float lo=clamp(log2(t/16000.),0.,5.); vec4 a=textureLod(uNoise,q/vec2(74000.,31000.),lo); vec2 w=(a.rg-.5)*.16+(a.a-.5)*.22; float f=textureLod(uNoise,q/vec2(33000.,6100.)+w,lo).a*.62+textureLod(uNoise,q/vec2(12500.,1900.)+w*1.9,lo+.6).a*.38;
+          float k=smoothstep(.50,.86,f+(a.a-.5)*.55)*smoothstep(.012,.12,d.y)*smoothstep(300.,2500.,up); vec3 L=(uTopSun*(.050+.42*miePhase(s)*.35)+uTopSky*.20); c=mix(c,L*airLoss(cameraPosition,cameraPosition+d*min(t,60000.))+c*.45,k*.42); }
+        if(uNight>.5) c=moonOn(c,d,s); else c+=uTopE*(smoothstep(.999955,.999972,s)*60.+pow(max(s,0.),9000.)*1.2)*smoothstep(-.01,.02,d.y);
+        vec4 x=wxTo(cameraPosition+d*70000.); gl_FragColor=vec4(c*x.a+x.rgb,1.); }` })); dome.frustumCulled = false; dome.renderOrder = 10; return dome;
+}
+
 /* ---------- 地面と海 ---------- */
 function makeWorld(tex, few, clouds) {
   const group = new THREE.Group(), noise = makeNoise(); group.userData.land = 1;      // 景色の側に描く(post.js)
@@ -35,17 +50,7 @@ function makeWorld(tex, few, clouds) {
   const fold = v => { v = ((v % 2) + 2) % 2; return v > 1 ? 2 - v : v; }, at = (i, j) => H[clamp(j, 0, N - 1) * N + clamp(i, 0, N - 1)];
   groundAt = (x, z) => { const u = fold((x + MAP) / (2 * MAP)) * N - .5, v = fold((z + MAP) / (2 * MAP)) * N - .5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, h = lerp(lerp(at(i, j), at(i + 1, j), a), lerp(at(i, j + 1), at(i + 1, j + 1), a), b) / 255; return h > .004 ? HMAX * Math.pow(h, 1.5) : 0; };
 
-  const uni = airU, dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.ShaderMaterial({
-    uniforms: { ...airU, uNoise: { value: noise } }, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth,
-    vertexShader: `varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position*100.,1.); gl_Position=p.xyww; }`,
-    fragmentShader: `varying vec3 vD; uniform sampler2D uNoise; uniform float uTime; ${SKY_GLSL} ${NIGHT_SKY}
-      void main(){ vec3 d=normalize(vD); vec3 h=hazeColor(d),c=d.y<0.?h:mix(h,skyColor(d),smoothstep(0.,.03,d.y)); float s=dot(d,uSun); if(uNight>.5&&d.y>-.005) c+=stars(d);
-        float up=9400.-cameraPosition.y; if(d.y>.012&&up>300.){          // 高い所の巻雲
-          float R=6371000.,b=R*d.y,t=-b+sqrt(b*b+2.*R*up); vec2 p=(cameraPosition.xz+d.xz*t)+uTime*14.; vec2 q=vec2(dot(p,vec2(.86,.51)),dot(p,vec2(-.51,.86)));
-          float lo=clamp(log2(t/16000.),0.,5.); vec4 a=textureLod(uNoise,q/vec2(74000.,31000.),lo); vec2 w=(a.rg-.5)*.16+(a.a-.5)*.22; float f=textureLod(uNoise,q/vec2(33000.,6100.)+w,lo).a*.62+textureLod(uNoise,q/vec2(12500.,1900.)+w*1.9,lo+.6).a*.38;
-          float k=smoothstep(.50,.86,f+(a.a-.5)*.55)*smoothstep(.012,.12,d.y)*smoothstep(300.,2500.,up); vec3 L=(uTopSun*(.050+.42*miePhase(s)*.35)+uTopSky*.20); c=mix(c,L*airLoss(cameraPosition,cameraPosition+d*min(t,60000.))+c*.45,k*.42); }
-        if(uNight>.5) c=moonOn(c,d,s); else c+=uTopE*(smoothstep(.999955,.999972,s)*60.+pow(max(s,0.),9000.)*1.2)*smoothstep(-.01,.02,d.y);
-        vec4 x=wxTo(cameraPosition+d*70000.); gl_FragColor=vec4(c*x.a+x.rgb,1.); }` })); dome.frustumCulled = false; dome.renderOrder = 10; group.add(dome);
+  const uni = airU, dome = makeDome(noise); group.add(dome);
 
   const M = few ? 64 : 96, cell0 = few ? 48 : 32, levels = 7, half = M / 2;
   const grid = hole => {                      // 外側ほど粗い格子の輪
@@ -157,7 +162,7 @@ function makeEnvironment(renderer) {
       float h3(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); } float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); float r=0.; for(int k=0;k<8;k++){ vec3 o=vec3(k&1,(k>>1)&1,k>>2); vec3 w=mix(1.-f,f,o); r+=h3(i+o)*w.x*w.y*w.z; } return r; }
       void main(){ vec3 d=normalize(vD),c; float cl=vn(d*4.+3.)*.6+vn(d*9.)*.3+vn(d*19.)*.1; vec3 white=uSunC*.18+uSkyE*.2;
         if(d.y>0.){ c=skyAlt(d,uWx.x>.5&&uWx.y>0.?uWx.y*.5:2500.); c=mix(c,white*(.75+.5*max(dot(d,uSun),0.)),smoothstep(.52,.66,cl)*smoothstep(.42,.06,d.y)*.9*(1.-uWx.x)); }
-        else { vec3 g=mix(vec3(.020,.050,.062),vec3(.060,.075,.040),smoothstep(.46,.56,vn(d*5.+9.)))*.3183*(uSunE*uSun.y+uSkyE); c=mix(g,hazeColor(d),exp(d.y*7.)*.9); c=mix(c,white*.9,smoothstep(.60,.70,cl)*.8*smoothstep(0.,-.12,d.y)*(1.-uWx.x)); vec3 r=vec3(d.x,-d.y,d.z); c+=uSunE*.10*pow(max(dot(r,uSun),0.),60.); }
+        else { ${FIFTY ? 'c=mix(vec3(.30,.35,.44)*(uSunE*.10+uSkyE*.62)+white*.55*smoothstep(-.02,.8,dot(normalize(d.xz+1e-5),normalize(uSun.xz))),hazeColor(d),exp(d.y*6.)*.8); gl_FragColor=vec4(min(c,vec3(12.)),1.); return;' : ''} vec3 g=mix(vec3(.020,.050,.062),vec3(.060,.075,.040),smoothstep(.46,.56,vn(d*5.+9.)))*.3183*(uSunE*uSun.y+uSkyE); c=mix(g,hazeColor(d),exp(d.y*7.)*.9); c=mix(c,white*.9,smoothstep(.60,.70,cl)*.8*smoothstep(0.,-.12,d.y)*(1.-uWx.x)); vec3 r=vec3(d.x,-d.y,d.z); c+=uSunE*.10*pow(max(dot(r,uSun),0.),60.); }
         gl_FragColor=vec4(min(c,vec3(12.)),1.); }`
   });
   const ball = new THREE.SphereGeometry(10, 32, 24); s.add(new THREE.Mesh(ball, m)); const g = new THREE.PMREMGenerator(renderer), t = g.fromScene(s, .008); g.dispose(); m.dispose(); ball.dispose(); envRT?.dispose(); envRT = t; return t.texture;

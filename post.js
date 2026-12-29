@@ -43,7 +43,7 @@ function makePost(renderer) {
   const ray = { uIP: { value: new THREE.Matrix4() }, uCW: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() }, uFwd: { value: new THREE.Vector3() }, uNF: { value: new THREE.Vector2() }, uDepth: { value: null } }, last = new THREE.Matrix4(), now = new THREE.Matrix4(), eye0 = new THREE.Vector3();
   const vol = { uVol: { value: null }, uLit: { value: null }, uDet: { value: null } };
   const cU = { ...airU, ...ray, ...vol, uRes: { value: new THREE.Vector2() }, uJit: { value: new THREE.Vector3() }, uHole: { value: new THREE.Vector4() }, uPix: { value: .0015 } };      // uHole: 訓練の図で、2機の手前と奥にかかる雲を取り除く範囲(中心と半径)
-  const cloudFs = q => `precision highp float; ${RAY_GLSL} ${SKY_GLSL} ${CLOUD_GLSL}
+  const cloudFs = q => FIFTY ? PEAKS.seaFs(q) : `precision highp float; ${RAY_GLSL} ${SKY_GLSL} ${CLOUD_GLSL}
     uniform vec2 uRes; uniform vec3 uJit; uniform vec4 uHole; uniform float uPix; varying vec2 vU;
     float cR=0.; float hole(vec3 p){ if(cR>1.) return smoothstep(cR*.50,cR,distance(p,uEye)); if(uHole.w<1.) return 1.; vec3 c=uHole.xyz-uEye; float h=max(dot(p-uEye,c)/dot(c,c),0.),R=uHole.w*max(.35,h); return smoothstep(R,R*1.5,distance(p,uEye+c*h)); }
     float hg(float c,float g){ return .0795775*(1.-g*g)/pow(1.+g*g-2.*g*c,1.5); }

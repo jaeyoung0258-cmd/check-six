@@ -8,9 +8,10 @@
    これまでの版     ?classic。連続出撃、任務、訓練、自由対戦が、前のままそっくり開く。人を招く番地(#六文字)と記録を渡す番地(#save=)も、こちらで開く
    ポータル版(LITE) ?portal。비행 일지 のうち、1권 と오늘의 한 장 だけ。名前は別名(names.js と、lang/ の「鍵 + _p」)、実際の出来事の기록、뒷면 の名前、数え上げ、外への道は無し
                     ゲームのポータルへ出す物と同じ中身で開く(?portal=poki、?portal=crazy なら、その SDK もつなぐ)。まとめた物(tools/portal.py)では、この値が決まっている
-   SLIM             連続出撃の分のファイルだけで動かす版(비행 일지 とポータル版)。読まない物の代わりに lite.js を置く */
+   1950年代(FIFTY)  ?1950。朝鮮戦争の編。いまは山場の1分だけ(peaks.js、ace.js、score.js、fifty.js)。操縦と画面の釦はこれまでの版と同じ物を使う
+   SLIM             連続出撃の分のファイルだけで動かす版(비행 일지、ポータル版、1950年代)。読まない物の代わりに lite.js を置く */
 { const m = /[?&]portal(?:=(\w+))?(?=[&#]|$)/.exec(location.search); window.PORTAL = m ? m[1] || 'plain' : ''; }
-const LITE = !!window.PORTAL, TALE = LITE || !/[?&]classic(?=[=&#]|$)/.test(location.search) && !/^#(?:[2-9a-hjkmnp-z]{6}$|save=)/.test(location.hash), SLIM = TALE; if (TALE) document.documentElement.classList.add('tale');
+const FIFTY = !!window.ONLY50 || /[?&]1950(?=[=&#]|$)/.test(location.search), LITE = !FIFTY && !!window.PORTAL, TALE = !FIFTY && (LITE || !/[?&]classic(?=[=&#]|$)/.test(location.search) && !/^#(?:[2-9a-hjkmnp-z]{6}$|save=)/.test(location.hash)), SLIM = TALE || FIFTY; if (TALE) document.documentElement.classList.add('tale'); if (FIFTY) document.documentElement.classList.add('fifty');
 </script>
 <!-- 公開版だけ。アーティファクト版には入れない -->
 <meta name="description" content="브라우저에서 바로 하는 한반도 공중전.">
@@ -420,7 +421,7 @@ const PAGE = (() => {
 </head>
 <body class="menu on-cover">
 <canvas id="gl" aria-hidden="true"></canvas>
-<script>if (!TALE) document.write(`<picture><source media="(orientation:portrait) and (min-width:600px),(orientation:portrait) and (pointer:fine)" srcset="poster_tall.webp?v=5517511"><img id="poster" src="poster.webp?v=a48dc27" alt=""></picture>`);      // 비행 일지 では、これまでの表紙の絵を取り寄せない</script>
+<script>if (!TALE && !FIFTY) document.write(`<picture><source media="(orientation:portrait) and (min-width:600px),(orientation:portrait) and (pointer:fine)" srcset="poster_tall.webp?v=5517511"><img id="poster" src="poster.webp?v=a48dc27" alt=""></picture>`);      // 비행 일지 では、これまでの表紙の絵を取り寄せない</script>
 <div class="veil" id="mist"></div><div class="veil" id="dark"></div><div class="veil" id="hurt"></div>
 <div id="bars" aria-hidden="true"><i></i><i></i></div>
 <canvas id="hud" tabindex="-1" role="img" data-l-aria-label="html_5"></canvas>
@@ -572,12 +573,14 @@ const TALE_ONLY = ['leaf', 'diary', 'today', 'logbook', 'past', 'rec', 'chap', '
 const TALE_TOO = ['credits', 'ground', 'groundkit', 'groundfx'];
 /* 비행 일지 の、2장から後の物。初めの空が見えてから、裏で読む。長の枠(tale)と、本ごとの長(book1)。LATE.need() が、読み終わるのを待つ約束を返す。取れなければ諦める。LATE.wait() は、取れるまで待つ */
 const TALE_LATE = ['store', 'tale', 'slip', 'prac', 'pocket', 'book1', 'fox', 'low', 'jet', 'blank', 'last', 'years', 'qr', 'verso', 'knee'];
+/* 1950年代の編だけの物。山と雲海(peaks)、相手のエース(ace)、音楽(score)、流れとカメラ(fifty) */
+const FIFTY_ONLY = ['peaks', 'ace', 'score', 'fifty'];
 /* 公開の番地で開いた비행 일지 だけの物。全体の画面、戻る、置き場 */
 const TALE_SITE = ['site'];
 /* ポータル版では読まない物。2권 から後の장、年月の場面、옮기기 の印、주머니、1권 に出ない機体の訓練の表。出どころの画面は、名前と外への道の無い thanks に替える */
 const LITE_NOT = ['credits', 'newtab', 'pocket', 'jet', 'blank', 'last', 'years', 'qr'];
 if (LITE) { CODE[CODE.indexOf('credits')] = 'thanks'; CODE.splice(CODE.indexOf('newtab'), 1); } if (SLIM) { for (const f of FULL_ONLY) if (!TALE_TOO.includes(f)) CODE.splice(CODE.indexOf(f), 1); CODE.splice(CODE.indexOf('save') + 1, 0, 'lite'); }
-if (TALE) CODE.push(...TALE_ONLY.slice(4), ...(window.SITE ? TALE_SITE : []));
+if (TALE) CODE.push(...TALE_ONLY.slice(4), ...(window.SITE ? TALE_SITE : [])); if (FIFTY) CODE.push(...FIFTY_ONLY);
 FIRST.then(() => { for (const f of [...(TALE ? [] : ['portal', 'names', `lang/${LANG}`, 'words']), 'three.min', ...CODE]) ask(f + '.js', 'script'); });      // 1つずつ待つと、携帯の回線では往復の待ち時間だけで10秒近くかかる
 PAGE.lay();      // 本文の途中にある書式も数に入れる
 const loading = v => { document.getElementById('bar').style.width = Math.round(v * 100) + '%'; document.getElementById('loadNum').textContent = Math.round(v * 100) + '%'; };

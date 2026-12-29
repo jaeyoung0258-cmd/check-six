@@ -27,7 +27,7 @@ const UP = [0, 1, 0];
 const gauss = r => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * PI * r());
 const seeded = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
-let groundAt = () => 0;                       // 地形の高さ。world.js が差し替える
+let groundAt = () => 0, HILL = 900;           // 地形の高さと、これより上では弾と地面の当たりを見ない高さ。world.js や peaks.js が差し替える
 
 /* o.fit は部位ごとの残り(1=無傷, 0=使えない) */
 function makePlane(type, pos, dir, V) {
@@ -312,7 +312,7 @@ function moveShots(w, dt) {
         if (hit) { const hp = t.hp; end = true; b.by.hits++; b.pos = mad(t.pos, d, 1); (t.p.surf ? scathe : t.ward ? dent : wound)(w, t, b.by, b.R, hit[1]); b.run.hits++; b.run.dmg += hp - t.hp; w.hitLog.push({ t: w.t, by: b.by.tag, zone: hit[1], who: b.by, on: t }); w.tape.bangs.push({ t: w.now, p: add(was, mul(sub(b.pos, was), hit[0])), on: t.slot, he: b.R.he }); w.fx.push({ k: 'hit', pos: add(was, mul(sub(b.pos, was), hit[0])), on: t, by: b.by, he: b.R.he, zone: hit[1], at: mad(loc(sub(was, sub(t.pos, move))), sub(loc(d), loc(sub(was, sub(t.pos, move)))), hit[0]) }); }
       }
     }
-    if (!end && b.pos[1] < 900 && b.pos[1] < groundAt(b.pos[0], b.pos[2])) { end = true; w.fx.push({ k: 'splash', pos: b.pos, big: b.R.w }); }
+    if (!end && b.pos[1] < HILL && b.pos[1] < groundAt(b.pos[0], b.pos[2])) { end = true; w.fx.push({ k: 'splash', pos: b.pos, big: b.R.w }); }
     if (end) { w.shots.splice(i, 1); if (b.lit) b.done = b.age; }
   }
 }
