@@ -1,1 +1,10 @@
-{ "no": 2 }
+{
+  "no": 3,
+  "url": "https://jaeyoung0258-cmd.github.io/check-six/try/",
+  "cases": [
+    { "name": "versus", "kind": "versus" },
+    { "name": "duo", "kind": "duo" },
+    { "name": "versus-turn", "kind": "versus", "more": "ice=relay" },
+    { "name": "duo-turn", "kind": "duo", "more": "ice=relay" }
+  ]
+}
