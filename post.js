@@ -85,7 +85,7 @@ function makePost(renderer) {
   /* 雲の色。空気の霞と明かりをここで1度だけ計算し、景色にも機体にも同じ物を重ねる。rgb: 色  a: 後ろの景色が透ける割合 */
   const nU = { ...airU, ...ray, uCloud: { value: null } };
   const tintM = mat(`precision highp float; ${RAY_GLSL} ${SKY_GLSL} uniform sampler2D uCloud; varying vec2 vU;
-    void main(){ vec4 k=texture2D(uCloud,vU); if(k.z>.9985){ gl_FragColor=vec4(0.,0.,0.,1.); return; } vec3 rd=rayDir(vU),p=uEye+rd*min(k.w,50000.),L=airLoss(uEye,p),b=(uTopSky*.92+uTopE*uSun.y*vec3(.050,.066,.074))*.318; if(uWx.x>0.) b=mix(b,uWc*2.05,uWx.x*(1.-smoothstep(uWx.y,uWx.z,p.y))); vec3 c=uTopSun*k.x+b*k.y; if(uFl.w>0.){ vec3 q=(uFl.xyz-p)/vec3(1100.,700.,1100.); c+=vec3(2.6,3.0,4.2)*uFl.w/(.12+dot(q,q)); }
+    void main(){ vec4 k=texture2D(uCloud,vU); if(k.z>.9985){ gl_FragColor=vec4(0.,0.,0.,1.); return; } vec3 rd=rayDir(vU),p=uEye+rd*min(k.w,50000.),L=airLoss(uEye,p),b=(uTopSky*.92+uTopE*uSun.y*vec3(.050,.066,.074))*.318; if(uWx.x>0.) b=mix(b,uWc*2.05,uWx.x*(1.-smoothstep(uWx.y,uWx.z,p.y))); vec3 c=uTopSun*k.x+b*k.y; if(uFl.w>0.){ vec3 q=(uFl.xyz-p)/${FIFTY ? 'vec3(420.,380.,420.)' : 'vec3(1100.,700.,1100.)'}; c+=${FIFTY ? 'vec3(5.6,2.5,.85)' : 'vec3(2.6,3.0,4.2)'}*uFl.w/(.12+dot(q,q)); }
       for(int i=0;i<2;i++) if(uLamp[i].w>0.){ vec3 q=uLamp[i].xyz-p; c+=uLampC[i]*(1.-k.z)*.22/(dot(q,q)+uLamp[i].w+2500.); } c=c*L+hazeColor(rd)*(1.-L)*(1.-k.z); vec4 x=wxTo(p); gl_FragColor=vec4(c*x.a+x.rgb*(1.-k.z),k.z); }`, nU);
   /* 雲を景色に重ねる。粗い雲の絵は4点をなめらかに混ぜて広げ、山の稜線は隣の画素とも奥行きを見くらべて、縁を平均する */
   const VEIL_GLSL = `uniform sampler2D uTint,uCloud; uniform vec2 uRes;
@@ -214,7 +214,7 @@ function makePost(renderer) {
       // 太陽
       const sp = now4.set(o.sun.x * 1e5 + camera.position.x, o.sun.y * 1e5 + camera.position.y, o.sun.z * 1e5 + camera.position.z, 1).applyMatrix4(now), on = sp.w > 0, sx = sp.x / sp.w * .5 + .5, sy = sp.y / sp.w * .5 + .5, close = on ? clamp(1.45 - Math.max(Math.abs(sx - .5), Math.abs(sy - .5)), 0, 1) : 0; sunU.uS.value.set(sx, sy, on ? 1 : 0);
       let rayK = 0; if (Q.rays && close > 0) { rayK = close * (o.rays ?? 1); pass(maskM, T.rays[1]); rayU.uT.value = T.rays[1].texture; rayU.uK.value = .55; pass(rayM, T.rays[0]); rayU.uT.value = T.rays[0].texture; rayU.uK.value = .10; pass(rayM, T.rays[1]); }
-      fU.uScene.value = T.b.texture; fU.uBloom.value = T.down[0].texture; fU.uTiny.value = T.down[T.down.length - 1].texture; fU.uRays.value = T.rays[1].texture; fU.uSunK.value.set(o.sunE[0], o.sunE[1], o.sunE[2], rayK); fU.uExp.value = o.exp; fU.uLook.value.w = inner ? .98 : 1.42; fU.uT.value = (fU.uT.value + .0167) % 97; fU.uWet.value = o.wet || 0; pass(lastM, null);
+      fU.uScene.value = T.b.texture; fU.uBloom.value = T.down[0].texture; fU.uTiny.value = T.down[T.down.length - 1].texture; fU.uRays.value = T.rays[1].texture; { const k = o.glare ?? 1; fU.uSunK.value.set(o.sunE[0] * k, o.sunE[1] * k, o.sunE[2] * k, rayK * k); } fU.uExp.value = o.exp; fU.uLook.value.w = inner ? .98 : 1.42; fU.uT.value = (fU.uT.value + .0167) % 97; fU.uWet.value = o.wet || 0; pass(lastM, null);
       last.copy(now); eye0.copy(camera.position); fresh = false; renderer.autoClear = true; renderer.shadowMap.autoUpdate = auto;
     }
   };

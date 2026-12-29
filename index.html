@@ -12,6 +12,7 @@
    SLIM             連続出撃の分のファイルだけで動かす版(비행 일지、ポータル版、1950年代)。読まない物の代わりに lite.js を置く */
 { const m = /[?&]portal(?:=(\w+))?(?=[&#]|$)/.exec(location.search); window.PORTAL = m ? m[1] || 'plain' : ''; }
 const FIFTY = !!window.ONLY50 || /[?&]1950(?=[=&#]|$)/.test(location.search), LITE = !FIFTY && !!window.PORTAL, TALE = !FIFTY && (LITE || !/[?&]classic(?=[=&#]|$)/.test(location.search) && !/^#(?:[2-9a-hjkmnp-z]{6}$|save=)/.test(location.hash)), SLIM = TALE || FIFTY; if (TALE) document.documentElement.classList.add('tale'); if (FIFTY) document.documentElement.classList.add('fifty');
+const PREFS_KEY = FIFTY ? 'check-six-1950' : 'dogfight-prefs';      // 設定の置き場所。1950年代の編は、これまでの版の設定(選んだ機体や時刻)を書き換えない
 </script>
 <!-- 公開版だけ。アーティファクト版には入れない -->
 <meta name="description" content="브라우저에서 바로 하는 한반도 공중전.">

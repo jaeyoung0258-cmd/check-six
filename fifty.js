@@ -1,10 +1,193 @@
 'use strict';
+/* ==================================================================
+   1950年代の山場の、見せ方。流れと相手の飛び方は ace.js、山と雲は peaks.js、音楽は score.js
+   始まり(雲海の上を回る絵。画面を押すと始まる)→ 一騎打ち → 終わり。画面に出す字は、釦と、操作のひと言だけ
+   落とされたら、その場面の頭から1秒ほどでやり直す(again)
+   ================================================================== */
 const SCENE = (() => {
-const S = { on: false };
-function first() { Object.assign(prefs, { me: 'p51', foe: 'mig15', hour: 'morn52', view: 'out' }); return ['p51', 'mig15']; }
-function open() {
-  const w = newFight({ me: 'p51', foe: 'mig15', us: 1, them: 1, skill: 'vet', start: 'front', alt: 2000, arms: false, seed: 52, at: [-6000, -2000] });
-  w.play = { view: {}, off: () => false, step() {}, mind: (w, o) => ({ L: UP, fire: false, thr: .7 }), ride() {}, count() {} }; w.limit = 9e9; begin(w); S.on = true;
+const SAY = { go: '화면을 눌러 시작', on: '계속하기', anew: '처음부터', again: '다시', dodge: '꺾어서 피하기', shoot: '앞에 나왔을 때 쏘기', chase: '따라가며 쏘기', right: '오른쪽으로', head: '정면에서 쏘기' };
+const S = { on: false, film: null, state: 'cover', a: 0, glide: 0, wide: 0, white: 0, whiteK: 0, tip: null, shot: null, R: 0, rate: 1, slow: null, fall: null, dead: 0, dt: 0, told: {}, shown: 0, boss: 100, glare: 1 }, root = document.documentElement;
+
+/* ---------- 画面の釦 ---------- */
+{
+  const c = document.createElement('style'); c.textContent = `.fifty :is(#chase,#move,#moves,#order,#orders,#swap,#duo,#flare,#msl,#brake,#eye,#set){display:none!important}
+.fifty #ff{position:fixed;inset:0;z-index:30;pointer-events:none;font-family:var(--kr)}.fifty #ff>*{pointer-events:auto}.fifty #ff [hidden]{display:none!important}
+#ffGo{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;color:#fff;font:600 15px/1 var(--kr);letter-spacing:.02em;display:flex;align-items:flex-end;justify-content:center;padding:0 0 calc(30px + var(--sb,0px));text-shadow:0 1px 10px rgba(6,16,34,.75)}#ffGo span{animation:ffb 2.4s ease-in-out infinite}@keyframes ffb{50%{opacity:.45}}
+#ffStop{position:absolute;inset:0;display:grid;place-content:center;justify-items:stretch;gap:10px;background:rgba(6,14,28,.5)}#ffStop button,#ffAgain{min-width:176px;min-height:50px;padding:0 26px;border:0;border-radius:var(--r,4px);font:700 16px/1 var(--kr);background:#f3efe6;color:#10203a}#ffStop button+button{background:rgba(243,239,230,.16);color:#fff}
+#ffAgain{position:absolute;left:50%;translate:-50% 0;bottom:calc(26px + var(--sb,0px));animation:ffi .9s both}@keyframes ffi{from{opacity:0}}.fifty.quiet :is(#pad,#hold){display:none!important}.fifty body.menu #top{display:flex}`;
+  document.head.append(c); const b = document.createElement('div'); b.id = 'ff'; b.innerHTML = `<button id="ffGo" hidden><span>${SAY.go}</span></button><div id="ffStop" hidden><button id="ffOn">${SAY.on}</button><button id="ffNew">${SAY.anew}</button></div><button id="ffAgain" hidden>${SAY.again}</button>`; document.body.append(b);
+  $('ffGo').onclick = () => { wake(); S.state === 'cover' && fight && start(); }; $('ffOn').onclick = () => { wake(); pause_(false); }; $('ffNew').onclick = () => { wake(); $('ffStop').hidden = true; paused = false; open(); }; $('ffAgain').onclick = () => { wake(); open(); start(); };
 }
-return { S, first, open, hud() {}, cam: () => false, keys: () => keys(), pace: () => 1, event: () => false, after() {}, pause(on) { paused = on; }, mood: () => 'off', mayChase: () => true };
+
+/* ---------- 流れ ---------- */
+function first() { Object.assign(prefs, { me: 'p51', foe: 'mig15', hour: 'morn52', view: 'out', thr: '' }); return ['p51', 'mig15']; }
+function stage(w) { w.play.view = VIEW; begin(w); nose(w); view.open = 0; overT = 0; S.on = true; S.shot = S.slow = S.fall = S.tip = S.glow = S.chips = null; S.dead = 0; S.rate = 1; S.glare = 1; S.R = 0; S.boss = w.play.armor; paused = false; post.cut(); }
+function open() { stage(MIG52.make('wait')); S.state = 'cover'; S.a = 0; S.glide = 1; S.white = 0; S.told = {}; root.classList.add('quiet'); $('ffGo').hidden = false; $('ffAgain').hidden = $('ffStop').hidden = true; SCORE.play('wait'); moveCamera(0, true); }
+function start() { S.state = 'fly'; $('ffGo').hidden = true; root.classList.remove('quiet'); MIG52.go(fight, 'in'); }
+function again(at) { const P = fight.play; stage(MIG52.make(at, { time: P.time, tries: P.tries + 1, armor: { one: 100, gorge: MIG52.FLOOR.one, bend: P.save || MIG52.FLOOR.one, joust: MIG52.FLOOR.gorge }[at] })); S.glide = 0; S.white = 1; root.classList.remove('quiet'); moveCamera(0, true); }
+function pause_(on) { if (S.state !== 'fly') return; paused = on; dirty = true; $('ffStop').hidden = !on; if (on) { held.clear(); release(); } SCORE.hold(on); mixSound(); }
+
+/* ---------- 時間の速さ ---------- */
+/* to まで落とし、real 秒そのまま、back 秒かけて戻す */
+const slowTo = (to, real, back) => { S.slow = { to, real, back, t: 0 }; };
+function pace(dt) { const q = S.slow; let r = 1; if (q) { q.t += dt; r = q.t < q.real ? q.to : lerp(q.to, 1, smooth((q.t - q.real) / q.back)); if (q.t > q.real + q.back) S.slow = null; } const P = fight.play; if (P.beat === 'joust' && P.k === 1) { const d = len(sub(fight.foe.pos, fight.me.pos)); r = Math.min(r, lerp(.50, 1, smooth((d - 700) / 500))); } const K = S.shot; if (K && K.st === 0) r = P.t < .07 ? .16 : K.pace; /* 爆発から、火を抜けるまでが2秒半ほどになるように */ S.rate += (r - S.rate) * Math.min(1, dt * (r < S.rate ? 26 : 9)); S.dt = dt * S.rate; S.real = dt; return S.rate; }
+function keys_() { const w = fight, b = w.play.beat, k = keys(); if (b === 'wait' || b === 'kill' || b === 'after' || b === 'dead' || b === 'in' && w.play.t < 1.4) { k.x = k.y = 0; k.fire = false; k.thr = b === 'kill' || b === 'after' ? .9 : .8; k.look = false; } if (b === 'rise') { k.x *= .3; k.y *= .3; } k.msl = k.flare = false; k.easy = false; return k; }
+
+/* ---------- カメラ ---------- */
+let skip = false;
+/* ふだんの追う視点。計算は game.js に任せ、結果だけ受け取る */
+const follow = (dt, snap) => { skip = true; moveCamera(dt, snap); skip = false; return { p: view.pos, f: view.f, u: view.u, fov: view.fov }; };
+const put = q => { q.p[1] = Math.max(q.p[1], groundAt(q.p[0], q.p[2]) + 2.4); view.f = q.f; view.u = q.u; aimCamera(q.p, q.f, q.u, q.fov, true); };
+/* 始まりの絵。太陽を斜め前に見る、少し後ろの低い所から、ゆっくり回る */
+function orbit(dt) { const v = vis(fight.me); S.a += dt; const a = 148 + 9 * Math.sin(S.a * .11), D = MIG52.dirOf(a, 3.5 + 1.2 * Math.sin(S.a * .17)), at = v.pos || fight.me.pos, p = add(mad(at, D, -15.5), [0, .2, 0]); return { p, f: norm(add(D, mul(cross(D, UP), .13))), u: UP, fov: wideFov(46) }; }
+function cam_(dt, snap) {
+  if (skip) return false; const w = fight, P = w.play; cam.pit = 0; CX = W / 2; CY = H * .5;
+  if (S.shot && S.shot.cam(dt)) return true;
+  if (S.state === 'cover') { put(orbit(dt)); view.shake = 0; return true; }
+  if (S.dead) return fallen(dt);
+  const q = follow(dt, snap), low = P.beat === 'gorge' ? 1 : 0; S.wide += ((low ? 6.5 : 0) - S.wide) * (1 - Math.exp(-dt * 1.1)); q.fov = Math.min(84, q.fov + S.wide);
+  if (S.glide > 0) { const o = orbit(dt); if (S.state === 'fly') S.glide = Math.max(0, S.glide - dt / 2.3); const k = smooth(S.glide), at = vis(w.me).pos; q.p = add(at, add(mul(sub(q.p, at), 1 - k), mul(sub(o.p, at), k))); q.f = swing(q.f, o.f, k); q.u = flat(add(mul(q.u, 1 - k), mul(o.u, k)), q.f); q.fov = lerp(q.fov, o.fov, k); }
+  { const k = low ? .42 : .22; q.u = flat(add(mul(q.u, 1 - k), mul(UP, k)), q.f); }
+  if (low) { const h = w.me.pos[1] - w.me.ground, k = clamp(1 - h / 90, 0, 1); if (k > 0) view.shake = Math.max(view.shake, .10 + .16 * k); const A = S.fall; if (A && A.t > .7 && A.t < 8) { const d = Math.abs(P.sp - MIG52.SLIDE.s); view.shake = Math.max(view.shake, clamp(1 - d / 700, 0, 1) * .55); } }
+  put(q); return true;
+}
+/* 落とされた時。その場に残って、落ちていく機体を目で追う */
+function fallen(dt) { const at = vis(fight.me).pos; S.dead += dt; if (!S.eye) S.eye = view.pos.slice(); if (fight.me.why !== 'crash') S.eye = add(S.eye, mul(fight.me.f, fight.me.V * dt * S.rate * .55)); put({ p: S.eye, f: swing(view.f, norm(sub(at, S.eye)), 1 - Math.exp(-dt * 5)), u: UP, fov: view.fov }); if (S.dead > 1.35) { S.dead = 0; S.eye = null; again(fight.play.from); } return true; }
+
+/* 最後の爆発をくぐる絵。火の中を抜けてくる所を、太陽の側で待つ。通り過ぎたら、後ろ姿を見送る */
+function killShot(w) {
+  const P = w.play, me = w.me, K = { t: 0, st: 0, t1: 0 }; let F = horiz(me.f), Rt = cross(F, UP), eye = null;
+  K.cam = dt => {
+    const dg = dt * S.rate, ball = add(P.kpos, mul(P.kvel, .62 * (1 - Math.exp(-P.t * .9)) / .9)), gap = dot(sub(ball, me.pos), F); K.ball = ball; K.t += dt;
+    if (K.st === 0) { if (gap < 46 && !K.in) { K.in = 1; view.shake = 1.3; inFire(); } if (gap < -16 || P.t > 2.3) { K.st = 1; F = horiz(me.f); Rt = cross(F, UP); eye = add(add(me.pos, mul(F, 64)), add(mul(Rt, 9), [0, -2.2, 0])); post.cut(); slowTo(.24, 1.9, 2.6); reburn(ball, F, Rt); tellOut(); } else return false; }
+    K.t1 += dg; const at = vis(me).pos || me.pos, past = dot(sub(at, eye), F); eye = add(eye, mul(F, me.V * dg * (past < 0 ? .34 : lerp(.34, .99, smooth(past / 62))))); eye[1] += (at[1] - 1.2 + clamp(past, 0, 60) * .05 - eye[1]) * Math.min(1, dg * 1.4);
+    const n = len(sub(at, eye)), L = norm(sub(add(at, mul(F, past > 0 ? past * .5 : 2)), eye)), f = K.f = K.f ? swing(K.f, L, 1 - Math.exp(-dt * 13)) : L, fov = wideFov(past < 0 ? clamp(2 * Math.atan(8.2 / Math.max(9, n)) * 180 / PI, 14, 56) : lerp(56, 46, smooth(past / 160))); K.fov = K.fov ? K.fov + (fov - K.fov) * (1 - Math.exp(-dt * 6)) : fov; view.shake = Math.max(view.shake * .96, n < 34 && past < 18 ? .7 * (1 - n / 34) : 0);
+    if (P.t > 3.9 || P.beat === 'after') { K.k = Math.min(1, (K.k || 0) + dt / 3.6); const e = smooth(K.k), D = MIG52.dirOf(119 + 5 * Math.sin(P.t * .1), 1.5), p = add(mad(at, D, -15.5 - 3 * e), add(mul(cross(D, UP), -3.2), [0, 1.5, 0])); eye = add(mul(eye, 1 - e), mul(p, e)); put({ p: eye.slice(), f: swing(f, norm(add(D, [0, -.01, 0])), e), u: UP, fov: lerp(K.fov, wideFov(46), e) }); return true; }
+    put({ p: eye.slice(), f, u: UP, fov: K.fov }); return true;
+  };
+  return K;
+}
+/* 火の中。外の音をこもらせ、抜けた時に戻す */
+function inFire() { if (!ac) return; const t = ac.currentTime; bus.veil?.frequency.cancelScheduledValues(t); bus.veil?.frequency.setTargetAtTime(520, t, .04); snd('boom2', { v: 1, rate: .7 }); }
+const tellOut = () => { SCORE.play('out'); if (ac) { const t = ac.currentTime; bus.veil?.frequency.cancelScheduledValues(t); bus.veil?.frequency.setTargetAtTime(20000, t, .05); } snd('boom3', { v: .9, rate: .6 }); };
+
+/* ---------- 出来事 ---------- */
+function tip(k, t = 2.1) { if (S.told[k]) return; S.told[k] = 1; S.tip = { s: SAY[k], t, T: t }; }
+function event(e) {
+  const w = fight, P = w.play; if (e.k === 'ammo') return true;
+  if (e.k === 'splash') { if (P.beat === 'gorge' || P.beat === 'rise') snowAt(e.pos, e.big); return true; }
+  if (e.k !== 'k50') return false; const o = w.foe;
+  if (e.what === 'beat') { const b = e.beat; if (b !== 'wait') SCORE.play(b); if (b === 'gorge') tip('chase', 2.6); if (b === 'dead') { S.dead = .01; S.eye = null; slowTo(.4, 1.2, .3); } if (b === 'kill') { S.tip = null; root.classList.add('quiet'); } if (b === 'after') { S.state = 'end'; setTimeout(() => { if (S.state === 'end') $('ffAgain').hidden = false; }, 1500); } }
+  else if (e.what === 'by') { passBy(o); if (e.near) { view.shake = Math.max(view.shake, 1.05); if (P.beat === 'in') slowTo(.42, .40, .5); } }
+  else if (e.what === 'come') { fresh(o); }
+  else if (e.what === 'run') { fresh(o); tip('dodge', 2.6); }
+  else if (e.what === 'shot') { S.warn = .5; }
+  else if (e.what === 'torn') { torn(o); if (S.told.shoot !== 2) S.told.shoot = 2; }
+  else if (e.what === 'scrape') { snowAt(e.pos, 6); view.shake = Math.max(view.shake, .95); snd('crash', { v: .5, rate: 1.25 }) || shot(300, .3, 1.2); flash = Math.min(1, flash + .3); }
+  else if (e.what === 'slide') { avalanche(); tip('right', 3.2); }
+  else if (e.what === 'powder') { S.white = Math.max(S.white, .7); view.shake = 1; }
+  else if (e.what === 'enter') { S.white = 1; view.look = 0; o.nose = o.f; fresh(o); fresh(w.me); GRIP.drop?.(); moveCamera(0, true); post.cut(); }
+  else if (e.what === 'cut') { fresh(o); fresh(w.me); moveCamera(0, true); post.cut(); }
+  else if (e.what === 'joust') { fresh(o); if (e.first) tip('head', 2.4); passFrom(o); }
+  else if (e.what === 'kill') { S.shot = killShot(w); S.shot.pace = clamp((len(sub(o.pos, w.me.pos)) / 255 - .06) / 2.0, .16, .62); burstBig(o); }
+  return true;
+}
+/* 位置を置き直した後、なめらかにつなぐための前のコマを捨てる */
+function fresh(o) { showPlane(o.slot, o, 0, true); trails[o.slot] = []; soot[o.slot] = []; paths[o.slot] = []; }
+
+/* ---------- 音 ---------- */
+function passBy(o) { if (!ac || !prefs.loud) return; const c = sndClip(sndEng(o.type), 'pass'); if (!c) return; const s = ac.createBufferSource(), v = gain(1.0, bus.fx); s.buffer = c.buf; s.playbackRate.value = .90 + .08 * Math.random(); s.connect(v); s.start(ac.currentTime, c.a + Math.max(0, c.at - .55)); s.onended = () => v.disconnect(); }
+const passFrom = () => {};
+/* 低い地鳴り。雪崩の間 */
+function rumble(T, v) { if (!ac || !prefs.loud) return; const t = ac.currentTime, g = gain(.0001, bus.fx), a = filt('lowpass', 150, .7, g), b = filt('bandpass', 620, .4, gain(.22, g)), s = loop(bus.noise, a), q = ac.createBufferSource(); q.buffer = bus.noise; q.loop = true; q.playbackRate.value = .37; q.connect(b); q.start(); g.gain.exponentialRampToValueAtTime(v, t + 1.1); g.gain.setValueAtTime(v, t + T * .5); g.gain.exponentialRampToValueAtTime(.001, t + T); s.stop(t + T); q.stop(t + T); q.onended = () => g.disconnect(); }
+
+/* ---------- 雪と火 ---------- */
+/* 日なたの雪と、日陰の雪の色 */
+const snowCol = (p, k = 1) => { const s = PEAKS.sunlit(p); return [lerp(.86, 1.50, s) * k, lerp(.93, 1.38, s) * k, lerp(1.06, 1.24, s) * k]; };
+/* やわらかい煙の粒(war/powder.webp)。r から grow だけ広がって消える */
+const soft = (p, v, r, o) => bit({ p, v, r, grow: r * 4, life: 1.6, a: .5, drag: 1.4, ...o });
+function snowAt(p, big) { const n = few ? 2 : 4, q = [p[0], groundAt(p[0], p[2]) + .6, p[2]], k = Math.sqrt(big + .5); for (let i = 0; i < n; i++) soft(q, [rand(-3, 3), rand(4, 12) * k, rand(-3, 3)], rand(.7, 1.3) * k, { grow: rand(3, 6) * k, life: rand(.6, 1.2), col: snowCol(q), a: .75, drag: 2.2, fall: 5 }); }
+/* 低く飛ぶ機体が、雪面から巻き上げる煙 */
+function wash(o, dt) {
+  if (o.sunk || !o.alive) return; const h = o.pos[1] - groundAt(o.pos[0], o.pos[2]); if (h > 105 || h < 0) return; const k = (1 - h / 105) ** .8, R = cross(horiz(o.f), UP); o.snowT = (o.snowT || 0) + dt * o.V / (few ? 14 : 6.5) * (.35 + .65 * k);
+  while (o.snowT > 1) { o.snowT--; const w = rand(-1, 1), p = add(mad(o.pos, o.f, -rand(2, 24)), mul(R, w * (4 + h * .12))); p[1] = groundAt(p[0], p[2]) + .8; soft(p, add(mul(o.f, o.V * rand(.10, .24)), add(mul(R, w * rand(3, 9)), [0, rand(4, 12) * (.35 + k), 0])), rand(2, 4), { grow: rand(9, 20) * (.4 + .7 * k), life: rand(1.4, 2.8), col: snowCol(p), a: (.16 + .42 * k) * (few ? 1.3 : 1), drag: 1.2 }); }
+}
+/* 傷んだ相手が引く煙。はじめは白い蒸気、深手ほど黒く太い */
+function trailOf(o, P, dt) {
+  if (o.sunk || !o.alive || P.armor > 64.5) return; const k = P.armor > 40 ? 0 : P.armor > 28 ? .5 : 1, v = vis(o), z = v.k || 1; o.puffT = (o.puffT || 0) + dt * o.V / (few ? 11 : 5); const n = Math.min(12, o.puffT | 0); o.puffT -= n;
+  for (let i = 0; i < n; i++) { const p = mad(local(v, [-4.6, .1, 0]), o.f, -o.V * dt * i / n), s = PEAKS.sunlit(p), g = lerp(.78, .085, k ** .7), q = lerp(.62, 1, s); soft(add(p, mul(anyDir(), .3)), add(mul(o.f, o.V * .06), mul(anyDir(), 1.6)), rand(.7, 1.0) * (.8 + k * .5) * Math.sqrt(z), { grow: rand(3.6, 6.4) * (.6 + k * .7), life: rand(1.2, 2.2) * (.7 + .6 * k), col: [g * q, g * lerp(.70, 1, s), g * lerp(.86, 1, s)], a: lerp(.30, .66, k), drag: 1.2 }); }
+}
+/* 左の斜面から落ちる雪崩。先頭の位置と高さは ace.js の FRONT。ここでは、その中を満たす雪煙の粒を並べる */
+function avalanche() {
+  const n = few ? 44 : 96, L = []; for (let i = 0; i < n; i++) { const s = MIG52.SLIDE.s + rand(-1, 1) * rand(60, 215), c = PEAKS.at(s), u = Math.random() ** .75; L.push({ p: c.p, r: c.r, u, t0: rand(0, 1.5) * (1.1 - u * .55) + Math.abs(s - MIG52.SLIDE.s) / 260, k: rand(.62, .95), R: rand(24, 50), h: Math.random(), rot: rand(0, 6.28), spin: rand(-.22, .22), f: rand(20, 27), j: rand(-50, 40), w: rand(0, 1.4) }); } S.fall = { t: 0, L }; rumble(8.5, .9);
+}
+function slide(dt) {
+  const A = S.fall; if (!A) return; A.t += dt; if (A.t > 12.5) { S.fall = null; return; } const F = MIG52.FRONT(A.t);
+  for (const q of A.L) { const a = A.t - q.t0; if (a <= 0) continue; const e = smooth(a * q.k * .62), x = lerp(-455 + q.j, lerp(-350, F.x - 8, q.u), e), P = add(q.p, mul(q.r, x)), g = groundAt(P[0], P[2]), r = lerp(12, q.R, e) * (1 + a * .06); P[1] = g + r * .34 + q.h * F.top * .72 * e * (1.12 - q.u * .55) + 3 * Math.sin(a * 1.7 + q.rot); fx.puff(P, r, q.f & 3, q.rot + a * q.spin, snowCol(P, .86 + .22 * q.h), .95 * Math.min(1, a * 2.4) * (1 - smooth((A.t - 7.2 - q.w) / 3.6)), 0, 0); }
+  if (A.t < 5.2) { A.e = (A.e || 0) + dt * (few ? 18 : 46); while (A.e > 1) { A.e--; const s = MIG52.SLIDE.s + rand(-190, 190), c = PEAKS.at(s), P = add(c.p, mul(c.r, F.x + rand(-18, 8))); P[1] = groundAt(P[0], P[2]) + 2; soft(P, add(mul(c.r, rand(14, 40)), [0, rand(6, 22), 0]), rand(4, 8), { grow: rand(14, 30), life: rand(1.4, 2.6), col: snowCol(P), a: .8, drag: 1.0, fall: 4 }); } }
+}
+/* 傷が深くなった節目。破片と、短い炎 */
+function torn(o) { const v = vis(o), V = mul(o.f, o.V), p = local(v, [rand(-2.5, .5), .1, rand(-1.2, 1.2)]); for (let i = 0; i < (few ? 3 : 7); i++) WRECK.shard(p, add(mul(V, rand(.72, .9)), mul(anyDir(), rand(9, 24))), rand(.25, .8), [.55, .56, .57], Math.random() < .5 ? .8 : 0); boom(p, mul(V, .82), 3.2, { grow: 7, life: .75, f0: 3, f1: 26, fire: 1.2, a: .95, drag: 1.6 }); snd('boom2', { at: o.pos, v: .55, rate: 1.25 }); HITFX.S.kind = 1; HITFX.S.mark = HITFX.S.span = .45; }
+/* 最後の爆発 */
+function burstBig(o) {
+  const p = o.pos, V = mul(o.f, o.V * .62); GLIM.flash(p, V, 3.4); S.glow = { p, v: V, t: 0 };
+  bit({ p, v: V, r: 34, grow: 46, life: .045, col: [1, .88, .66], a: .9, glow: 1 }); bit({ ring: 1, p, v: [0, 0, 0], r: 8, grow: 430, life: .85, a: 1, drag: 0 }); craft[fight.me.slot].leaks = [];
+  boom(p, V, 32, { grow: 30, life: 3.6, fire: 1.3, a: .98 }); { const n = few ? 6 : 10, z0 = Math.random() * 6.28; for (let i = 0; i < n; i++) { const z = 1 - 2 * (i + .5) / n, q = z0 + i * 2.39996, r = Math.sqrt(1 - z * z), d = [Math.cos(q) * r, z * .8, Math.sin(q) * r], k = Math.random(); boom(mad(p, d, 13 + 9 * k), mad(V, d, 20 + 34 * k), rand(17, 29), { grow: rand(17, 32), life: rand(2.5, 3.9), wait: k * .14, fire: 1.25, a: .98, drag: 1.0 }); } }
+  S.chips = []; for (let i = 0; i < (few ? 9 : 20); i++) { const d = norm(add(anyDir(), [0, .3, 0])); S.chips.push({ p: mad(p, d, 7), v: mad(V, d, rand(50, 165)), T: [], t: 0, at: 0, life: rand(2.0, 3.8), w: rand(.5, 1.15) }); }
+  for (let i = 0; i < 56; i++) bit({ line: 1, p, v: mad(V, anyDir(), rand(50, 240)), r: .22, life: rand(.7, 2.4), col: [1, .66, .28], a: 1, fall: 9.8, drag: .45 });
+  view.shake = Math.max(view.shake, 1.2); for (const [n, wait, rate, v] of [['boom1', 0, .72, 1.3], ['boom2', .05, .58, 1.2], ['rip', .03, .8, .8], ['far1', .35, .8, 1.5]]) snd(n, { at: p, wait, rate, v });
+}
+/* 燃えながら弧を描く破片と、その後ろの煙の帯 */
+function chips(dt) {
+  if (!S.chips) return; let live = 0; for (const c of S.chips) {
+    c.t += dt; const on = c.t < c.life; if (on) { const q = Math.exp(-.42 * dt); c.v = [c.v[0] * q, c.v[1] * q - 9.8 * dt, c.v[2] * q]; c.p = mad(c.p, c.v, dt); if ((c.at -= dt) <= 0) { c.at = few ? .09 : .055; c.T.push({ p: c.p, t: 0, d: mul(anyDir(), 1.1) }); } } for (const q of c.T) { q.t += dt; q.p = mad(q.p, q.d, dt); } while (c.T.length && c.T[0].t > 2.3) c.T.shift(); if (on || c.T.length) live = 1;
+    let a = on ? { p: c.p, t: 0 } : null; for (let i = c.T.length - 1; i >= 0; i--) { const q = c.T[i]; if (a) { const t = (q.t + a.t) / 2; fx.streak(q.p, a.p, c.w * (.4 + t * 1.9), 2, [.115, .105, .10], .85 * S.glare * (1 - t / 2.3) ** 1.3); if (t < .22) fx.streak(q.p, a.p, c.w * (.7 - t * 1.6), 0, [1, .50, .14], .8 * (1 - t / .22)); } a = q; }
+    if (on) fx.puff(c.p, c.w * 2.4, 0, 0, [1, .60, .24], .9 * (1 - c.t / c.life), 1, 1);
+  } if (!live) S.chips = null;
+}
+/* 火の手をもう1度上げる。抜けてくる絵の、後ろの景色になる */
+function reburn(ball, F, R) { for (let i = 0; i < (few ? 9 : 20); i++) { const p = add(ball, add(mul(F, rand(-46, 14)), add(mul(R, rand(-62, 62)), [0, rand(-36, 38), 0]))); boom(p, mul(anyDir(), 9), rand(9, 21), { grow: rand(9, 18), life: rand(1.6, 2.8), f0: rand(2, 11), fire: rand(.9, 1.3), a: .97, drag: .8 }); } for (let i = 0; i < (few ? 5 : 11); i++) { const p = add(ball, add(mul(F, rand(-30, 20)), add(mul(R, rand(-66, 66)), [0, rand(-30, 44), 0]))); boom(p, mul(anyDir(), 7), rand(10, 20), { grow: rand(9, 16), life: rand(2.2, 3.4), f0: rand(24, 29), fire: 0, col: [.05, .046, .043], a: .92, drag: .8 }); } }
+/* くぐり抜けた機体にまとわりつく煙 */
+function shed(w, dt) { const K = S.shot; if (!K || K.st !== 1 || K.t1 > 1.5) return; const me = w.me, a = 1 - K.t1 / 1.5; K.e = (K.e || 0) + dt * (few ? 30 : 60); while (K.e > 1) { K.e--; const p = add(mad(me.pos, me.f, rand(-9, 2)), mul(anyDir(), rand(.5, 5.5))); boom(p, mul(me.f, me.V * rand(.30, .75)), rand(1.2, 2.6), { grow: rand(5, 11), life: rand(.5, 1.2), f0: rand(12, 22), fire: Math.random() < .3 * a ? .9 : 0, col: [.05, .046, .043], a: .5 * a, drag: 1.7 }); } }
+const VIEW = { sees(o) { const p = spot(vis(o).pos || o.pos); return p.on && p.x > -40 && p.x < W + 40 && p.y > -40 && p.y < H + 40; }, paint(w) {
+  const P = w.play, dt = S.dt || 0; GLIM.sky.length = 0; if (S.glow) { const q = S.glow; q.t += dt; q.p = mad(q.p, q.v, dt); if (q.t > 2.5) S.glow = null; else { const k = Math.exp(-q.t * 1.9) * smooth(q.t / .05); GLIM.sky.push({ p: q.p, s: 5e6 * k, c: [1, .60, .28], w: 900 }); wxU.uFl.value.set(q.p[0], q.p[1], q.p[2], 1.1 * k); } }
+  { const K = S.shot, to = K && K.in && K.st === 0 ? 0 : 1; S.glare += (to - S.glare) * Math.min(1, (S.real || 0) * (to ? 6 : 14)); } if (P.beat === 'gorge' || P.beat === 'rise') { wash(w.foe, dt); wash(w.me, dt); } slide(dt); chips(dt); shed(w, dt); trailOf(w.foe, P, dt); if (w.foe.alive) { for (const k in w.foe.fit) w.foe.fit[k] = 1; w.foe.fire = 0; w.foe.hp = 100; }
+  if (P.beat === 'dive' && w.foe.alive && !w.foe.sunk && P.t < 1.2 && Math.random() < dt * 30) boom(vis(w.foe).pos, mul(w.foe.f, w.foe.V * .7), 1.6, { grow: 5, life: .6, f0: 6, f1: 28, fire: 1, a: .9, drag: 1.4 });
+} };
+
+/* ---------- 画面の字と印 ---------- */
+function hud() {
+  const w = fight, P = w.play, me = w.me, o = w.foe, dt = S.real || 0; hazeOver(w, dt); if (S.state !== 'fly' || P.beat === 'dead' || P.beat === 'kill') { S.shown = 0; HITFX.S.word = null; if (P.beat === 'kill') HITFX.S.mark = 0; HITFX.draw(); return; } S.shown = Math.min(1, S.shown + dt * 1.6); g.globalAlpha = S.shown; const off = P.off(o);
+  sight(me, off ? null : o); if (!off && P.beat !== 'in') point(me, o); bar(P, dt); drawBody(me);
+  if (S.tip) { const q = S.tip; q.t -= dt; const a = clamp(q.t / .35, 0, 1) * clamp((q.T - q.t) / .18, 0, 1); if (q.t <= 0) S.tip = null; else { g.globalAlpha = a; text(q.s, W / 2, H * .235, 20, { b: 1, f: KR }); if (q.s === SAY.right) for (let i = 0; i < 3; i++) { g.globalAlpha = a * (.35 + .65 * (Math.sin(clock * 9 - i * 1.1) > 0)); arrow(W * .66 + i * 26, H * .46); } } }
+  g.globalAlpha = 1; HITFX.S.word = null; HITFX.draw(); if (P.mode === 'past' && P.mt > .9 && P.beat === 'one' && !S.told.shoot) tip('shoot', 2.4);
+}
+const arrow = (x, y) => { for (const [k, c] of [[8, 'rgba(4,14,32,.45)'], [4.4, '#fff']]) { g.strokeStyle = c; g.lineWidth = k; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x - 8, y - 17); g.lineTo(x + 8, y); g.lineTo(x - 8, y + 17); g.stroke(); } };
+/* 照準の輪。相手に重ねて撃つ。当たる所に来ると金色 */
+function sight(me, foe) {
+  const s = foe && foe.alive ? aimAt(me, foe, 0) : null, near = s && s.r < 1200 && s.off < .8, p = near ? spot(add(vis(foe).pos, mul(sub(me.nose, s.a), s.r))) : spot(mad(vis(me).pos, vis(me).n, 900)); if (!p.on) return; const ok = near && s.err < me.p.sight.gate / s.r + .003 && s.r < me.p.sight.v * 1.02, R = near ? clamp(wingOf(foe) * .55 * focal() / p.z, 17, 74) + 5 : 22, col = ok ? '#ffc61a' : 'rgba(255,248,232,.92)';
+  S.R = S.R ? S.R + (R - S.R) * .2 : R; arcAt(p.x, p.y, S.R, 0, 6.3, ok ? 5 : 4, 'rgba(4,14,32,.34)'); arcAt(p.x, p.y, S.R, 0, 6.3, hitMark > 0 ? 3.4 : ok ? 2.5 : 1.6, col); g.fillStyle = col; g.beginPath(); g.arc(p.x, p.y, 1.9, 0, 7); g.fill(); if (ok) GRIP.cueShoot(); if (HITFX.S.kind < 2) HITFX.mark?.(p.x, p.y);
+}
+/* 相手が画面の外にいる時の矢印。撃ってくる間は赤い。画面の中でも、遠くて見えにくい時は四隅の印で囲む */
+function point(me, o) { S.warn = Math.max(0, (S.warn || 0) - (S.real || 0)); const p = spot(vis(o).pos); if (p.on && p.x > 0 && p.x < W && p.y > 0 && p.y < H) { const r = len(sub(o.pos, me.pos)), k = smooth((r - 560) / 260); if (k > 0) { const z = 13, l = 5; g.save(); g.globalAlpha *= k; for (const [w, c] of [[3.4, 'rgba(4,14,32,.4)'], [1.6, '#fff']]) for (const [i, j] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { line(p.x + i * z, p.y + j * z, p.x + i * (z - l), p.y + j * z, w, c); line(p.x + i * z, p.y + j * z, p.x + i * z, p.y + j * (z - l), w, c); } g.restore(); } return; } const e = edgeOf(p, 34, 40, H - 34), hot = S.warn > 0; g.save(); g.translate(e.x, e.y); g.rotate(e.a); const k = hot ? 1.35 : 1; g.scale(k, k); g.strokeStyle = 'rgba(4,14,32,.45)'; g.fillStyle = hot ? '#ff4a52' : 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.beginPath(); g.moveTo(11, 0); g.lineTo(-6, -10); g.lineTo(-2, 0); g.lineTo(-6, 10); g.closePath(); g.stroke(); g.fill(); g.restore(); }
+/* 相手の残り。3つに区切った細い線 */
+function bar(P, dt) {
+  S.boss += (P.armor - S.boss) * (1 - Math.exp(-dt * 6)); if (P.beat === 'in' && P.k < 2) return; const wide = Math.min(216, W * .30), x0 = W / 2 - wide / 2, y = 24, cut = [0, 28, 64, 100]; for (let i = 0; i < 3; i++) { const a = x0 + wide * cut[i] / 100 + (i ? 2 : 0), b = x0 + wide * cut[i + 1] / 100 - (i < 2 ? 2 : 0), f = (v) => clamp((v - cut[i]) / (cut[i + 1] - cut[i]), 0, 1); g.fillStyle = 'rgba(4,14,32,.42)'; g.fillRect(a - 1, y - 1, b - a + 2, 6); g.fillStyle = '#ff5a52'; g.fillRect(a, y, (b - a) * f(S.boss), 4); g.fillStyle = '#fff'; g.fillRect(a, y, (b - a) * f(P.armor), 4); }
+}
+/* 雲の中の白 */
+function hazeOver(w, dt) { const P = w.play, k = PEAKS.inSea(view.pos), hard = P.beat === 'dive' ? smooth((P.k || 0) / .5) : 0; S.whiteK += (Math.max(k * .55, hard) - S.whiteK) * (1 - Math.exp(-dt * 7)); S.white = Math.max(0, S.white - dt / .95); const a = Math.max(smooth(S.white), S.whiteK); if (a < .004) return; g.globalAlpha = 1; g.fillStyle = `rgba(231,229,228,${a})`; g.fillRect(0, 0, W, H); }
+
+/* ---------- 相手の塗装。機首を赤く ---------- */
+let red = null;
+function nose(w) {
+  const c = craft[w.foe.slot]; if (!c?.kit?.skin.map?.image) return; if (!red || red.kit !== c.kit) {
+    const k = c.kit.skin, im = k.map.image, n = Math.min(few ? 1024 : 2048, im.width), cv_ = document.createElement('canvas'), x = cv_.getContext('2d'), G = c.kit.geo.main, A = G.attributes.position.array, U_ = G.attributes.uv.array, I = G.index.array, h = n * im.height / im.width; cv_.width = n; cv_.height = h; x.drawImage(im, 0, 0, n, h); x.fillStyle = x.strokeStyle = '#a8171d'; x.lineWidth = 1.2; const X0 = w.foe.p.hull.body[1] - 1.18;
+    x.beginPath(); for (let i = 0; i < I.length; i += 3) { const [a, b, d] = [I[i], I[i + 1], I[i + 2]]; if (Math.min(A[a * 3], A[b * 3], A[d * 3]) < X0) continue; x.moveTo(U_[a * 2] * n, U_[a * 2 + 1] * h); x.lineTo(U_[b * 2] * n, U_[b * 2 + 1] * h); x.lineTo(U_[d * 2] * n, U_[d * 2 + 1] * h); x.closePath(); } x.globalAlpha = .93; x.fill(); x.stroke();
+    const t = new THREE.CanvasTexture(cv_); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; red = { n: 0, kit: c.kit, mat: skinMat('mig15', t, k.roughnessMap, k.bumpMap), map: t, orm: k.roughnessMap, tint: 1, free() { } };
+  }
+  const was = c.coat ? c.coat.mat : c.kit.skin; if (was === red.mat) return; c.coat = red; c.root.traverse(o => { if (o.isMesh && o.material === was) o.material = red.mat; });
+}
+
+function after(dt) { SCORE.frame(dt); }
+return { S, SAY, first, open, start, again, hud, cam: cam_, keys: keys_, pace, event, after, pause: pause_, mood: () => 'off', mayChase: () => false, tap() {}, red: () => red };
 })();

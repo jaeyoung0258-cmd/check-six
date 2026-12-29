@@ -1,2 +1,40 @@
 'use strict';
-const SCORE = (() => { return { frame() {}, stop() {} }; })();
+/* ==================================================================
+   1950年代の山場の音楽。自作で、1曲を8つの切れに分けてある(tools/snd/mk_score.py と song1950.py。楽器と合唱は Sonatina Symphonic Orchestra)
+     in 4小節 → one 16小節(くり返す)→ dive 4 → gorge 24(終わりの8小節をくり返す)→ rise 4 → joust 4(くり返す)→ kill 爆発 → out 火を抜けた後
+   切れごとに、頭の前の 0.2 秒(LEAD。合唱のように立ち上がりの遅い音は、拍より先に出始める)と余韻が付いているので、次の切れは前の余韻に重ねて始める。入れ替えは拍の頭で。爆発とその後だけは、その瞬間に鳴らす
+   ================================================================== */
+const SCORE = (() => {
+const BAR = 60 / 152 * 4, PRE = .3, LEAD = .2, S = { buf: {}, on: [], cur: '', t0: 0, want: null, raw: null, bus: null };
+/* [始まりのバイト, 長さ, 秒, くり返しの頭(小節)。くり返さない物は -1、次に続く物の名前] */
+const CUT = { in: [0, 158032, 6.31579, -1, "one"], one: [158032, 461471, 25.26316, 0], dive: [619503, 158032, 6.31579, -1], gorge: [777535, 663345, 37.89474, 16], rise: [1440880, 158032, 6.31579, -1, "joust"], joust: [1598912, 158032, 6.31579, 0], kill: [1756944, 128357, 3.15789, -1], out: [1885301, 570558, 28.8, -1] };
+/* 触られる前でも展開できるように、音を出さない場で読んでおく。先に要る物から */
+async function load() {
+  const r = await pull('war/score.mp3'); if (!r.ok) throw new Error('score ' + r.status); S.raw = await r.arrayBuffer(); const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new O(2, 1, 44100);
+  for (const k of ['in', 'one', 'kill', 'dive', 'gorge', 'rise', 'joust', 'out']) { const q = CUT[k]; if (q) S.buf[k] = await new Promise((ok, no) => { const p = oc.decodeAudioData(S.raw.slice(q[0], q[0] + q[1]), ok, no); p?.catch?.(no); }); } S.raw = null;
+}
+const ready = load().catch(e => console.warn('score', e.message));
+const room = () => S.bus || (S.bus = gain(volOf('vm'), S.veil = filt('lowpass', 20000, .3, bus.all)));
+/* k を at から鳴らす。bar: 途中の小節から  old: それまでの音を消すまでの秒 */
+function go(k, at, { bar = 0, old = .07, v = 1 } = {}) {
+  const b = S.buf[k]; if (!ac || !b || !prefs.tune || !prefs.loud) return; at = Math.max(at, ac.currentTime + .01); if (old !== null) for (const n of S.on) { n.g.gain.cancelScheduledValues(at); n.g.gain.setTargetAtTime(0, at, old); try { n.s.stop(at + old * 8 + .1); } catch {} }
+  const s = ac.createBufferSource(), g = gain(v, room()); s.buffer = b; s.connect(g); if (bar) { g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + .012); } { const from = bar ? at : Math.max(ac.currentTime + .005, at - LEAD); s.start(from, PRE + bar * BAR - (at - from)); } const n = { s, g, k }; S.on.push(n); s.onended = () => { g.disconnect(); S.on = S.on.filter(q => q !== n); }; S.cur = k; S.t0 = at - bar * BAR; S.T = CUT[k][2]; S.next = null;
+}
+/* 今の曲の、次の拍 */
+const beat = (q = 1) => { const t = ac.currentTime + LEAD * .6, d = BAR / 4 * q; return S.on.length ? S.t0 + Math.ceil((t - S.t0) / d) * d : t; };
+function play(k, late) {
+  if (!ac) return; if (S.bus) { S.veil.frequency.cancelScheduledValues(ac.currentTime); S.veil.frequency.setTargetAtTime(20000, ac.currentTime, .05); } const now = ac.currentTime + .02;
+  if (k === 'wait') return hush(.35); if (k === 'dead') { if (S.bus) S.veil.frequency.setTargetAtTime(420, now, .12); return; } if (!S.buf[k === 'bend' ? 'gorge' : k]) { if (!late) ready.then(() => { if (fight?.play?.beat === k || k === 'in') play(k, 1); }); return; }
+  if (k === 'in' || k === 'kill' || k === 'out') return go(k, now, { old: k === 'out' ? .25 : k === 'kill' ? .03 : .1 }); if (k === 'one' && (S.cur === 'in' || S.cur === 'one') && S.on.length) return; if (k === 'after' || k === S.cur && S.on.length && k !== 'gorge') return;
+  if (k === 'bend') return go('gorge', now, { bar: 8, old: .1 }); go(k, beat(), {});
+}
+function hush(t = .2) { if (!ac) return; for (const n of S.on) { n.g.gain.setTargetAtTime(0, ac.currentTime, t); try { n.s.stop(ac.currentTime + t * 8); } catch {} } S.cur = ''; }
+/* 毎コマ。終わりが近づいたら、続きを予約する */
+function frame() {
+  if (!ac || !S.bus) return; const t = ac.currentTime, P = fight?.play; S.bus.gain.setTargetAtTime(volOf('vm') * (prefs.loud && prefs.tune ? 1 : 0) * (1 - .30 * (bus.duck || 0)) * (bus.firing ? .76 : 1), t, .08);
+  if (S.cur && !S.next && S.on.length) { const end = S.t0 + S.T, c = CUT[S.cur]; if (t > end - .35) { S.next = 1; if (c[3] >= 0) go(S.cur, end, { bar: c[3], old: null }); else if (c[4]) go(c[4], end, { old: null }); } } void P;
+}
+/* 一時停止。曲の時計ごと止める */
+function hold(on) { if (!ac) return; on ? ac.suspend().catch(() => {}) : ac.resume().catch(() => {}); }
+return { play, hold, frame, stop: hush, ready, S, CUT };
+})();
