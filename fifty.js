@@ -5,12 +5,13 @@
    落とされたら、その場面の頭から1秒ほどでやり直す(again)
    ================================================================== */
 const SCENE = (() => {
-const SAY = { go: '화면을 눌러 시작', on: '계속하기', anew: '처음부터', again: '다시', dodge: '꺾어서 피하기', shoot: '앞에 나왔을 때 쏘기', chase: '따라가며 쏘기', right: '오른쪽으로', head: '정면에서 쏘기' };
+const SAY = { go: '화면을 눌러 시작', on: '계속하기', anew: '처음부터', again: '다시', dodge: '고리가 닫힐 때 꺾기', move: '기동 버튼으로 피하기', read: '다른 기동으로 피하기', slow: '급제동! 추력 내리기', shoot: '앞에 나왔을 때 쏘기', first: '먼저 맞히기', chase: '따라가며 쏘기', right: '오른쪽으로', head: '정면에서 쏘기', narrow: '골짜기가 좁아서 못 씁니다' };
+const SHAPE = { fast: $t('rush_14'), near: $t('rush_16'), far: $t('rush_17') };      // 来方の呼び名。機動の一覧に添えた「いつ使うか」と同じ言葉
 const S = { on: false, film: null, state: 'cover', a: 0, glide: 0, wide: 0, white: 0, whiteK: 0, tip: null, shot: null, R: 0, rate: 1, slow: null, fall: null, dead: 0, dt: 0, told: {}, shown: 0, boss: 100, glare: 1 }, root = document.documentElement;
 
 /* ---------- 画面の釦 ---------- */
 {
-  const c = document.createElement('style'); c.textContent = `.fifty :is(#chase,#move,#moves,#order,#orders,#swap,#duo,#flare,#msl,#brake,#eye,#set){display:none!important}
+  const c = document.createElement('style'); c.textContent = `.fifty :is(#order,#orders,#swap,#duo,#tip,#flare,#msl,#brake,#eye,#set){display:none!important}
 .fifty #ff{position:fixed;inset:0;z-index:30;pointer-events:none;font-family:var(--kr)}.fifty #ff>*{pointer-events:auto}.fifty #ff [hidden]{display:none!important}
 #ffGo{position:absolute;inset:0;width:100%;height:100%;border:0;background:linear-gradient(transparent 66%,rgba(10,24,50,.5));color:#fff;font:600 15px/1 var(--kr);letter-spacing:.02em;display:flex;align-items:flex-end;justify-content:center;padding:0 0 calc(30px + var(--sb,0px));text-shadow:0 1px 10px rgba(6,16,34,.75)}#ffGo span{animation:ffb 2.4s ease-in-out infinite}@keyframes ffb{50%{opacity:.45}}
 #ffStop{position:absolute;inset:0;display:grid;place-content:center;justify-items:stretch;gap:10px;background:rgba(6,14,28,.5)}#ffStop button,#ffAgain{min-width:176px;min-height:50px;padding:0 26px;border:0;border-radius:var(--r,4px);font:700 16px/1 var(--kr);background:#f3efe6;color:#10203a}#ffStop button+button{background:rgba(243,239,230,.16);color:#fff}
@@ -24,14 +25,14 @@ function first() { Object.assign(prefs, { me: 'p51', foe: 'mig15', hour: 'morn52
 function stage(w) { w.play.view = VIEW; begin(w); nose(w); view.open = 0; overT = 0; S.on = true; S.shot = S.slow = S.fall = S.tip = S.glow = S.chips = null; S.dead = 0; S.rate = 1; S.glare = 1; S.R = 0; S.boss = w.play.armor; paused = false; post.cut(); }
 function open() { stage(MIG52.make('wait')); S.state = 'cover'; S.a = 0; S.glide = 1; S.white = 0; S.told = {}; root.classList.add('quiet'); $('ffGo').hidden = false; $('ffAgain').hidden = $('ffStop').hidden = true; SCORE.play('wait'); moveCamera(0, true); }
 function start() { S.state = 'fly'; $('ffGo').hidden = true; root.classList.remove('quiet'); MIG52.go(fight, 'in'); }
-function again(at) { const P = fight.play; stage(MIG52.make(at, { time: P.time, tries: P.tries + 1, armor: { one: 100, gorge: MIG52.FLOOR.one, bend: P.save || MIG52.FLOOR.one, joust: MIG52.FLOOR.gorge }[at] })); S.glide = 0; S.white = 1; root.classList.remove('quiet'); moveCamera(0, true); }
+function again(at) { const P = fight.play, keep = GRIP.S.chase === 2; stage(MIG52.make(at, { time: P.time, tries: P.tries + 1, same: P.at0 === at ? P.same + 1 : 1, at0: at, killer: P.mode, armor: MIG52.keepOf(P, at) })); if (keep) GRIP.follow(2); S.ring = 0; S.glide = 0; S.white = 1; root.classList.remove('quiet'); moveCamera(0, true); }
 function pause_(on) { if (S.state !== 'fly') return; paused = on; dirty = true; $('ffStop').hidden = !on; if (on) { held.clear(); release(); } SCORE.hold(on); mixSound(); }
 
 /* ---------- 時間の速さ ---------- */
 /* to まで落とし、real 秒そのまま、back 秒かけて戻す */
 const slowTo = (to, real, back) => { S.slow = { to, real, back, t: 0 }; };
-function pace(dt) { const q = S.slow; let r = 1; if (q) { q.t += dt; r = q.t < q.real ? q.to : lerp(q.to, 1, smooth((q.t - q.real) / q.back)); if (q.t > q.real + q.back) S.slow = null; } const P = fight.play; if (P.beat === 'joust' && P.k === 1) { const d = len(sub(fight.foe.pos, fight.me.pos)); r = Math.min(r, lerp(.50, 1, smooth((d - 700) / 500))); } const K = S.shot; if (K && K.st === 0) r = P.t < .07 ? .16 : K.pace; /* 爆発から、火を抜けるまでが2秒半ほどになるように */ S.rate += (r - S.rate) * Math.min(1, dt * (r < S.rate ? 26 : 9)); S.dt = dt * S.rate; S.real = dt; return S.rate; }
-function keys_() { const w = fight, b = w.play.beat, k = keys(); if (b === 'wait' || b === 'kill' || b === 'after' || b === 'dead' || b === 'in' && w.play.t < 1.4) { k.x = k.y = 0; k.fire = false; k.thr = b === 'kill' || b === 'after' ? .9 : .8; k.look = false; } if (b === 'rise') { k.x *= .3; k.y *= .3; } k.msl = k.flare = false; k.easy = false; return k; }
+function pace(dt) { const q = S.slow; let r = 1; if (q) { q.t += dt; r = q.t < q.real ? q.to : lerp(q.to, 1, smooth((q.t - q.real) / q.back)); if (q.t > q.real + q.back) S.slow = null; } const P = fight.play; if (P.beat === 'joust' && P.k === 1) { const d = len(sub(fight.foe.pos, fight.me.pos)); r = Math.min(r, lerp(.50, 1, smooth((d - 700) / 500))); } if (!$('moves').hidden) r = Math.min(r, .3); const K = S.shot; if (K && K.st === 0) r = P.t < .07 ? .16 : K.pace; /* 爆発から、火を抜けるまでが2秒半ほどになるように */ S.rate += (r - S.rate) * Math.min(1, dt * (r < S.rate ? 26 : 9)); S.dt = dt * S.rate; S.real = dt; return S.rate; }
+function keys_() { const w = fight, b = w.play.beat, k = keys(); if (b === 'wait' || b === 'kill' || b === 'after' || b === 'dead' || b === 'in' && w.play.t < 1.4) { k.x = k.y = 0; k.fire = false; k.thr = b === 'kill' || b === 'after' ? .9 : .8; k.look = false; } if (b === 'rise') { k.x *= .3; k.y *= .3; } if (k.thr === undefined) k.thr = !w.play.off(w.foe) && w.play.mode !== 'brake' && len(sub(w.foe.pos, w.me.pos)) < 95 ? .5 : 1;      /* 推力を機体に任せている時。ふつうの戦いの加減では遅すぎて、置いていかれる */ k.msl = k.flare = false; k.easy = false; return k; }
 
 /* ---------- カメラ ---------- */
 let skip = false;
@@ -80,13 +81,19 @@ function event(e) {
   if (e.what === 'beat') { const b = e.beat; if (b !== 'wait') SCORE.play(b); if (b === 'gorge') tip('chase', 2.6); if (b === 'dead') { S.dead = .01; S.eye = null; slowTo(.4, 1.2, .3); } if (b === 'kill') { S.tip = null; root.classList.add('quiet'); } if (b === 'after') { S.state = 'end'; setTimeout(() => { if (S.state === 'end') $('ffAgain').hidden = false; }, 1500); } }
   else if (e.what === 'by') { passBy(o); if (e.near) { view.shake = Math.max(view.shake, 1.05); if (P.beat === 'in') slowTo(.42, .40, .5); } }
   else if (e.what === 'come') { fresh(o); }
-  else if (e.what === 'run') { fresh(o); tip('dodge', 2.6); }
-  else if (e.what === 'shot') { S.warn = .5; }
+  else if (e.what === 'run') fresh(o);
+  else if (e.what === 'ring') { S.ringT = 0; if (e.shape === 'duel') tip('first', 1.7); else if (e.shape === 'head') ; else if (!S.told.dodge) tip('dodge', 2.4); else if (!S.used) tip('move', 2.2); }
+  else if (e.what === 'shot') { S.warn = .5; S.pop = { t: 0, ok: e.lv > 1, r: S.ring }; if (e.id) S.used = 1; if (e.lv > 1) { view.shake = Math.max(view.shake, .5); shot(1200, .14, .5); try { navigator.vibrate?.(14); } catch {} } }
+  else if (e.what === 'broke') { S.pop = { t: 0, ok: 1, r: 0 }; shot(1200, .14, .5); }
+  else if (e.what === 'read') S.tip = { s: SAY.read, t: 1.9, T: 1.9 };
+  else if (e.what === 'narrow') say(SAY.narrow, GOLD, 1.8);
+  else if (e.what === 'tight') { S.used = 1; note = null; shot(1500, .05, .5); }
+  else if (e.what === 'brake') { if (S.told.slow) S.cry = { s: $t('rush_1'), t: 1.5 }; tip('slow', 2.4); snd('rip', { at: o.pos, v: .35, rate: .7 }); }
   else if (e.what === 'torn') { torn(o); if (S.told.shoot !== 2) S.told.shoot = 2; }
   else if (e.what === 'scrape') { snowAt(e.pos, 6); view.shake = Math.max(view.shake, .95); snd('crash', { v: .5, rate: 1.25 }) || shot(300, .3, 1.2); flash = Math.min(1, flash + .3); }
   else if (e.what === 'slide') { avalanche(); tip('right', 3.2); }
   else if (e.what === 'powder') { S.white = Math.max(S.white, .7); view.shake = 1; }
-  else if (e.what === 'enter') { S.white = 1; view.look = 0; o.nose = o.f; fresh(o); fresh(w.me); GRIP.drop?.(); moveCamera(0, true); post.cut(); }
+  else if (e.what === 'enter') { S.white = 1; view.look = 0; o.nose = o.f; fresh(o); fresh(w.me); moveCamera(0, true); post.cut(); }
   else if (e.what === 'cut') { fresh(o); fresh(w.me); moveCamera(0, true); post.cut(); }
   else if (e.what === 'joust') { fresh(o); if (e.first) tip('head', 2.4); passFrom(o); }
   else if (e.what === 'kill') { S.shot = killShot(w); S.shot.pace = clamp((len(sub(o.pos, w.me.pos)) / 255 - .06) / 2.0, .16, .62); burstBig(o); }
@@ -170,7 +177,7 @@ const VIEW = { sees(o) { const p = spot(vis(o).pos || o.pos); return p.on && p.x
 /* ---------- 画面の字と印 ---------- */
 function hud() {
   const w = fight, P = w.play, me = w.me, o = w.foe, dt = S.real || 0; hazeOver(w, dt); if (S.state !== 'fly' || P.beat === 'dead' || P.beat === 'kill') { S.shown = 0; HITFX.S.word = null; if (P.beat === 'kill') HITFX.S.mark = 0; HITFX.draw(); return; } S.shown = Math.min(1, S.shown + dt * 1.6); g.globalAlpha = S.shown; const off = P.off(o);
-  sight(me, off ? null : o); if (!off && P.beat !== 'in') point(me, o); bar(P, dt); drawBody(me);
+  sight(me, off ? null : o); if (!off && P.beat !== 'in') point(me, o); bar(P, dt); drawBody(me); ring(P, me, dt); cry(o, off, dt); if (!S.tip) line_(me); drawMoves(me);
   if (S.tip) { const q = S.tip; q.t -= dt; const a = clamp(q.t / .35, 0, 1) * clamp((q.T - q.t) / .18, 0, 1); if (q.t <= 0) S.tip = null; else { g.globalAlpha = a; text(q.s, W / 2, H * .235, 20, { b: 1, f: KR }); if (q.s === SAY.right) for (let i = 0; i < 3; i++) { g.globalAlpha = a * (.35 + .65 * (Math.sin(clock * 9 - i * 1.1) > 0)); arrow(W * .66 + i * 26, H * .46); } } }
   g.globalAlpha = 1; HITFX.S.word = null; HITFX.draw(); if (P.mode === 'past' && P.mt > .9 && P.beat === 'one' && !S.told.shoot) tip('shoot', 2.4);
 }
@@ -181,7 +188,31 @@ function sight(me, foe) {
   S.R = S.R ? S.R + (R - S.R) * .2 : R; arcAt(p.x, p.y, S.R, 0, 6.3, ok ? 5 : 4, 'rgba(4,14,32,.34)'); arcAt(p.x, p.y, S.R, 0, 6.3, hitMark > 0 ? 3.4 : ok ? 2.5 : 1.6, col); g.fillStyle = col; g.beginPath(); g.arc(p.x, p.y, 1.9, 0, 7); g.fill(); if (ok) GRIP.cueShoot(); if (HITFX.S.kind < 2) HITFX.mark?.(p.x, p.y);
 }
 /* 相手が画面の外にいる時の矢印。撃ってくる間は赤い。画面の中でも、遠くて見えにくい時は四隅の印で囲む */
-function point(me, o) { S.warn = Math.max(0, (S.warn || 0) - (S.real || 0)); const p = spot(vis(o).pos); if (p.on && p.x > 0 && p.x < W && p.y > 0 && p.y < H) { const r = len(sub(o.pos, me.pos)), k = smooth((r - 560) / 260); if (k > 0) { const z = 13, l = 5; g.save(); g.globalAlpha *= k; for (const [w, c] of [[3.4, 'rgba(4,14,32,.4)'], [1.6, '#fff']]) for (const [i, j] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { line(p.x + i * z, p.y + j * z, p.x + i * (z - l), p.y + j * z, w, c); line(p.x + i * z, p.y + j * z, p.x + i * z, p.y + j * (z - l), w, c); } g.restore(); } return; } const e = edgeOf(p, 34, 40, H - 34), hot = S.warn > 0; g.save(); g.translate(e.x, e.y); g.rotate(e.a); const k = hot ? 1.35 : 1; g.scale(k, k); g.strokeStyle = 'rgba(4,14,32,.45)'; g.fillStyle = hot ? '#ff4a52' : 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.beginPath(); g.moveTo(11, 0); g.lineTo(-6, -10); g.lineTo(-2, 0); g.lineTo(-6, 10); g.closePath(); g.stroke(); g.fill(); g.restore(); }
+function point(me, o) { S.warn = Math.max(0, (S.warn || 0) - (S.real || 0)); const p = spot(vis(o).pos); if (p.on && p.x > 0 && p.x < W && p.y > 0 && p.y < H) { const r = len(sub(o.pos, me.pos)), k = smooth((r - 560) / 260); if (k > 0) { const z = 13, l = 5; g.save(); g.globalAlpha *= k; for (const [w, c] of [[3.4, 'rgba(4,14,32,.4)'], [1.6, '#fff']]) for (const [i, j] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { line(p.x + i * z, p.y + j * z, p.x + i * (z - l), p.y + j * z, w, c); line(p.x + i * z, p.y + j * z, p.x + i * z, p.y + j * (z - l), w, c); } g.restore(); } return; } const e = edgeOf(p, 34, 76, H - 34), hot = S.warn > 0; g.save(); g.translate(e.x, e.y); g.rotate(e.a); const k = hot ? 1.35 : 1; g.scale(k, k); g.strokeStyle = 'rgba(4,14,32,.45)'; g.fillStyle = hot ? '#ff4a52' : 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.beginPath(); g.moveTo(11, 0); g.lineTo(-6, -10); g.lineTo(-2, 0); g.lineTo(-6, 10); g.closePath(); g.stroke(); g.fill(); g.restore(); }
+/* 狙われている時の輪。閉じた時に撃ってくる。進路を変えられていれば白い。形はほかのモードと同じ(rush.js) */
+function ring(P, me, dt) {
+  const R = P.ring, p = spot(vis(me).pos), q = S.pop; sing(R && !R.st ? R.t / R.T : -1); if (!p.on) return; const r1 = clamp(me.p.b * .42 * focal() / p.z, 36, 74), span = clamp(Math.min(W / 2 - r1 - 16, H * .30), 84, 170), shade = 'rgba(4,14,32,.42)', a0 = g.globalAlpha;
+  if (q && (q.t += dt) > .38) S.pop = null; else if (q) { const k = q.t / .38; g.globalAlpha = a0 * (1 - k); arcAt(p.x, p.y, q.ok ? r1 + 46 * k : r1 * (1 - .25 * k), 0, 6.3, q.ok ? 4 : 6, q.ok ? '#fff' : '#ff4a52'); g.globalAlpha = a0; }
+  if (R && !R.st) {
+    S.ringT = (S.ringT || 0) + dt; const left = R.T - R.t, k = clamp(left / R.T, 0, 1), r = r1 + span * k, ok = R.ok > 1, hot = !ok && left <= Math.min(1.2, R.T) && left >= .32, col = ok ? '#fff' : hot ? '#ffc83a' : '#ff4a52', z1 = r1 + span * clamp(Math.min(1.2, R.T) / R.T, 0, 1), z0 = r1 + span * clamp(.32 / R.T, 0, 1); g.globalAlpha = a0 * clamp(S.ringT / .12, 0, 1); g.lineCap = 'butt';
+    g.fillStyle = hot ? 'rgba(255,200,58,.16)' : 'rgba(242,255,244,.05)'; g.beginPath(); g.arc(p.x, p.y, z1, 0, 7); g.arc(p.x, p.y, z0, 7, 0, true); g.fill(); arcAt(p.x, p.y, r1, 0, 6.3, 3.2, shade); arcAt(p.x, p.y, r1, 0, 6.3, 1.3, 'rgba(255,255,255,.9)'); const w1 = hot || ok ? 5 : 3, turn = calm.matches ? 0 : k * .9;
+    for (const [w2, c] of [[w1 + 4, shade], [w1, col]]) for (let i = 0; i < 4; i++) { const m = PI / 4 + i * PI / 2 + turn; arcAt(p.x, p.y, r, m - .6, m + .6, w2, c); }
+    for (let i = 0; i < 4; i++) { const m = PI / 4 + i * PI / 2 + turn; g.save(); g.translate(p.x + Math.cos(m) * (r - w1 / 2), p.y + Math.sin(m) * (r - w1 / 2)); g.rotate(m); g.fillStyle = col; g.beginPath(); g.moveTo(1, -5); g.lineTo(-8, 0); g.lineTo(1, 5); g.closePath(); g.fill(); g.restore(); } g.globalAlpha = a0;
+  }
+  const back = P.beat === 'one' && SHAPE[P.mode] ? P.mode : P.beat === 'gorge' && P.rev?.st === 1 ? 'near' : ''; S.back = back ? Math.min(1, (S.back || 0) + dt * 6) : 0; if (!back) return;      // 後ろに付かれている間は、どんな付かれ方かと距離を、相手の残りのすぐ下に
+  const x = W / 2, y = 47, z = 15, s = `${SHAPE[back]}  ${U.dist(len(sub(fight.foe.pos, me.pos)))}`; g.globalAlpha = a0 * S.back; g.font = `700 ${z}px ${KR}`; const hw = g.measureText(s).width / 2 + 12; board_(x - hw, x + hw, y, 25, 'rgba(150,18,30,.62)'); text(s, x, y + .5, z, { f: KR, w: 700, c: '#fff', h: 0 });
+  if (back === 'near') { const bw = hw * 2, k = clamp(P.grip, 0, 1); board_(x - hw, x + hw, y + 15, 3, DIM); board_(x - bw * k / 2, x + bw * k / 2, y + 15, 3, '#ff8a90'); } g.globalAlpha = a0;
+}
+/* 相手が手を打った時、その機体に添える言葉 */
+function cry(o, off, dt) { const q = S.cry; if (!q) return; if ((q.t -= dt) <= 0 || off || !o.alive) { S.cry = null; return; } const p = spot(vis(o).pos); if (!p.on) return; const a0 = g.globalAlpha; g.globalAlpha = a0 * clamp(q.t / .3, 0, 1); text(q.s, clamp(p.x, 60, W - 60), clamp(p.y - 40, 72, H - 60), 21, { b: 1, f: KR, c: '#ff8a90' }); g.globalAlpha = a0; }
+/* 機動の名前と、できない時のわけ */
+function line_(me) { const q = note ? [note.s, note.c] : moveNow(me) && !me.move.tight ? [moveNow(me), GOLD] : me.move?.tight ? [MOVE[me.move.id].name, GOLD] : null; if (q) lines2(q[0], W / 2, H < 480 ? H - 24 : 84, H < 480 ? 14.5 : 16, { c: q[1] }); }
+/* 輪が閉じるほど高くなる音。ほかのモードより小さく、音楽の下に置く */
+let tone = null;
+function sing(k) {
+  if (!ac || !prefs.loud) return; if (!tone) { if (k < 0) return; const o = ac.createOscillator(), q = ac.createOscillator(), v = gain(0, bus.sfx), m = gain(.5, v); o.type = 'triangle'; q.type = 'square'; q.frequency.value = 11; q.connect(gain(.5, m.gain)); o.connect(m); o.start(); q.start(); tone = { o, q, v }; }
+  set(tone.v.gain, k < 0 || paused ? 0 : .06 + .08 * k, .02); if (k >= 0) { set(tone.o.frequency, 260 * 3.1 ** k, .02); set(tone.q.frequency, 9 + 13 * k, .03); }
+}
 /* 相手の残り。3つに区切った細い線 */
 function bar(P, dt) {
   S.boss += (P.armor - S.boss) * (1 - Math.exp(-dt * 6)); if (P.beat === 'in' && P.k < 2) return; const wide = Math.min(216, W * .30), x0 = W / 2 - wide / 2, y = 24, cut = [0, 28, 64, 100]; for (let i = 0; i < 3; i++) { const a = x0 + wide * cut[i] / 100 + (i ? 2 : 0), b = x0 + wide * cut[i + 1] / 100 - (i < 2 ? 2 : 0), f = (v) => clamp((v - cut[i]) / (cut[i + 1] - cut[i]), 0, 1); g.fillStyle = 'rgba(4,14,32,.42)'; g.fillRect(a - 1, y - 1, b - a + 2, 6); g.fillStyle = '#ff5a52'; g.fillRect(a, y, (b - a) * f(S.boss), 4); g.fillStyle = '#fff'; g.fillRect(a, y, (b - a) * f(P.armor), 4); }
@@ -201,5 +232,5 @@ function nose(w) {
 }
 
 function after(dt) { SCORE.frame(dt); }
-return { S, SAY, first, open, start, again, hud, cam: cam_, keys: keys_, pace, event, after, pause: pause_, mood: () => 'off', mayChase: () => false, tap() {}, hurt, smash, red: () => red };
+return { S, SAY, first, open, start, again, hud, cam: cam_, keys: keys_, pace, event, after, pause: pause_, mood: () => 'off', mayChase: () => S.state === 'fly' && !!fight.play.chase?.(), tap() {}, hurt, smash, red: () => red };
 })();

@@ -147,7 +147,7 @@ function levelFrame(o, iy, dt) {              // 画面と操縦の「上」。�
    指を離せば、力を抜いたまま表적を追う。表적の方へ倒せば、倒した深さで表적へ向かい、行き過ぎずに照準まで運んでそこで止める。ほかへ倒せば、そのとおりに飛ぶ
    o.guide: w 手助けの深さ  lock 照準に着いた時の指の向き(同じ向きに倒したままなら離れない)  free 自分から離れた */
 function guide(o, t, s, c, k, ix, iy, m, dt, w) {
-  const G = o.guide || (o.guide = { w: 0, lock: null, free: false, of: t }), off = w && k.help >= 1 ? AMMO.away(w, o) : null, run = off ? { D: off, off: 1 } : w && t.p?.surf ? runIn(w, o, t, s) : null, low = t.pos[1] - t.ground < 320, D0 = run ? run.D || o.nose : low && s.r > Math.max(650, s.vc * 4.2) ? (h => norm([h[0], clamp((t.pos[1] + 40 + clamp((s.r - 500) * .15, 0, 420) - o.pos[1]) / (o.V * 3.5), -.45, .3), h[2]]))(horiz(s.dir)) : s.r > 1100 ? s.dir : s.a, e = mad(D0, o.nose, -dot(D0, o.nose)), el = between(D0, o.nose), idle = m < .04; if (G.of !== t) { G.of = t; G.lock = null; G.free = false; }
+  const G = o.guide || (o.guide = { w: 0, lock: null, free: false, of: t }), off = w && k.help >= 1 ? AMMO.away(w, o) : null, run = off ? { D: off, off: 1 } : w && t.p?.surf ? runIn(w, o, t, s) : null, low = t.pos[1] - t.ground < 320, own = run ? null : w?.play?.track?.(o, t, s), D0 = run ? run.D || o.nose : own ? own : low && s.r > Math.max(650, s.vc * 4.2) ? (h => norm([h[0], clamp((t.pos[1] + 40 + clamp((s.r - 500) * .15, 0, 420) - o.pos[1]) / (o.V * 3.5), -.45, .3), h[2]]))(horiz(s.dir)) : s.r > 1100 ? s.dir : s.a, e = mad(D0, o.nose, -dot(D0, o.nose)), el = between(D0, o.nose), idle = m < .04; if (G.of !== t) { G.of = t; G.lock = null; G.free = false; }
   const E = len(e) > 1e-3 ? norm(flat(e, o.f)) : o.cu, x = idle ? 0 : ix / m, y = idle ? 0 : iy / m, q = idle ? 1 : dot(add(mul(cross(o.f, o.cu), x), mul(o.cu, y)), E); let W;
   if (idle || k.help >= 1) { G.lock = null; G.free = false; W = 1 - smooth((m - .12) / .30); }      // 따라가기 を押している間は、倒せば自分の操縦、離せばまた追う
   else {
@@ -155,10 +155,10 @@ function guide(o, t, s, c, k, ix, iy, m, dt, w) {
     if (!G.lock && !G.free && el < .09 && q > -.2) G.lock = [x, y]; W = G.lock ? 1 : G.free ? 0 : smooth((q - .30) / .42);
   }
   G.w += clamp(W - G.w, -dt * (k.help >= 1 ? 14 : 7), dt * (idle ? 2.4 : 8)); if (G.w < (c.L ? .02 : .5)) return;      // 操縦席からは、手助けが深くなった時だけ替わる
-  let D = D0; const M = missOf(o, t); if (M) D = norm(add(D, mul(M, .9))); const room = o.pos[1] - o.ground, floor = clamp((t.pos[1] - t.ground) * .7, 45, 240) + Math.max(0, -o.f[1]) * o.V * (low ? 1 : 2); if (room < floor * 2) { const lo = lerp(.16, -.5, clamp((room - floor * .6) / (floor * 1.4), 0, 1)); if (D[1] < lo) D = norm([D[0], lo, D[2]]); }
+  let D = D0; const M = w?.play?.chase ? null : missOf(o, t); if (M) D = norm(add(D, mul(M, .9))); const room = o.pos[1] - o.ground, floor = clamp((t.pos[1] - t.ground) * .7, 45, 240) + Math.max(0, -o.f[1]) * o.V * (low ? 1 : 2); if (room < floor * 2) { const lo = lerp(.16, -.5, clamp((room - floor * .6) / (floor * 1.4), 0, 1)); if (D[1] < lo) D = norm([D[0], lo, D[2]]); }
   // 遅くなり過ぎたら、機首を下げて速さを取り戻しながら回る。余っていれば、上へ逃がしながら回る
-  if (!run && (el > .35 || s.r > 900)) { const q = o.V / o.best.vs, y = q < .95 ? -Math.min(.42, (.95 - q) * 2.2) * clamp((room - 260) / 400, 0, 1) : q > 1.12 && o.pos[1] - t.pos[1] < 200 ? Math.min(.30, (q - 1.12) * .9) : 0; if (y) D = norm([D[0], Math.min(D[1], y < 0 ? .06 : 9) + y, D[2]]); }
-  const top = idle || k.help >= 1 ? 1 + Math.max(.6, ((o.bold ? reach(o) : thrifty(o)) - 1) * k.help * (o.lift || 1)) : Math.max(1.6, 1 + Math.pow(m, 1.15) * (o.nAv - 1)), L = run?.L || toward(o, D, off ? Math.max(top, o.nAv * .9) : top, !off && (run || s.r < 1500) && el < .6 ? losRate(o, t, s) : null); c.L = c.L ? add(mul(c.L, 1 - G.w), mul(L, G.w)) : L; c.still = 0; if (G.w > .5) { c.top = run && !run.aim ? run.top : null; if (run?.aim) upright(o, c); }
+  if (!run && !w?.play?.chase && (el > .35 || s.r > 900)) { const q = o.V / o.best.vs, y = q < .95 ? -Math.min(.42, (.95 - q) * 2.2) * clamp((room - 260) / 400, 0, 1) : q > 1.12 && o.pos[1] - t.pos[1] < 200 ? Math.min(.30, (q - 1.12) * .9) : 0; if (y) D = norm([D[0], Math.min(D[1], y < 0 ? .06 : 9) + y, D[2]]); }
+  const top = idle || k.help >= 1 ? Math.min(o.reins || 99, 1 + Math.max(.6, ((o.bold ? reach(o) : thrifty(o)) - 1) * k.help * (o.lift || 1))) : Math.max(1.6, 1 + Math.pow(m, 1.15) * (o.nAv - 1)), L = run?.L || toward(o, D, off ? Math.max(top, o.nAv * .9) : top, !off && (run || s.r < 1500) && el < .6 ? losRate(o, t, s) : null); c.L = c.L ? add(mul(c.L, 1 - G.w), mul(L, G.w)) : L; c.still = 0; if (G.w > .5) { c.top = run && !run.aim ? run.top : null; if (run?.aim) upright(o, c); }
   if (off) { if (k.thr === undefined) { c.thr = 1; c.brake = 0; } return; }      // 弾が切れて離れる間は、全開で逃げる
   if (run && k.thr === undefined) easeIn(o, c);
   if (k.thr !== undefined) { if (o.V < o.Vs * 1.5 && D[1] > 0 && c.L) c.L = mul(c.L, clamp(o.V / (o.Vs * 1.6), .5, 1)); }      // 推力を自分で決めている時は、口を出さない
@@ -183,7 +183,7 @@ function pilot(o, t, k, mode, dt, w) {
     if ((Math.abs(k.x) > q && Math.sign(k.x) !== Math.sign(h.x)) || (Math.abs(k.y) > q && Math.sign(k.y) !== Math.sign(h.y)) || o.stall || !o.alive) endMove(w, o, m.on || t, o.stall ? 'stall' : 'hand');
     else { const q = flyMove(o, m.on || t, m, w, dt); if (!q) endMove(w, o, m.on || t, 'done'); else { c.L = q.L; c.top = q.top; c.thr = q.thr; c.brake = k.thr === undefined && k.brake || q.brake; o.sx = o.sy = 0; } }
   }
-  if (o.move) { if (mode === 'auto') levelFrame(o, 0, dt); else o.cu = o.u; const up = o.move.id !== 'splits' && (o.move.id === 'boom' ? saveFrom(o, .74, 25, 1.4) : saveFrom(o, .88)); if (up && !o.stall) { o.save = 1; c.L = up; c.top = null; c.brake = 0; } }      // スプリットSは、始める前に高さを確かめてある
+  if (o.move) { if (mode === 'auto') levelFrame(o, 0, dt); else o.cu = o.u; const up = o.move.tight ? o.skim(o) : o.move.id !== 'splits' && (o.move.id === 'boom' ? saveFrom(o, .74, 25, 1.4) : saveFrom(o, .88)); if (up && !o.stall) { o.save = 1; c.L = up; c.top = null; c.brake = 0; } }      // スプリットSは、始める前に高さを確かめてある
   else if (mode !== 'auto') { c.roll = ix * .78; c.still = !k.x; c.pull = iy; o.cu = o.u; if (k.help && t.alive && !o.stall) guide(o, t, s, c, k, ix, iy, m, dt, w); const up = mode === 'seat' && (t.p.surf ? saveFrom(o, .80, -32 + brow(o, t), 1.1) : saveFrom(o, .78)); if (up && !o.stall && !(iy > .5 && o.u[1] > .35)) { o.save = 1; c.L = up; c.brake = 0; } }
   else {
     levelFrame(o, iy, dt);

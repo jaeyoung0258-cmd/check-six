@@ -1,22 +1,29 @@
 'use strict';
 /* ==================================================================
    1950年代の山場。1952年1月15日の朝、승호리 の鉄橋を落とした帰り道、F-51D 1機と MiG-15 1機の一騎打ち。画面には依存しない(絵と音は fifty.js)
-   ふつうの空戦は相手も sim.js の決まりで飛ぶが、ここの相手だけは、見せたい間合いを作れるように決めた道を飛ぶ(o.rail)。弾と当たりは同じ決まり
+   ふつうの空戦は相手も sim.js の決まりで飛ぶが、ここの相手だけは、見せたい間合いを作れるように決めた道を飛ぶ(o.rail)。自分の弾は同じ決まりで当たる
    w.play.beat
      wait   始まる前。雲海の上をまっすぐ
      in     相手が太陽の側から撃ち下ろし、脇を抜けていく
-     one    雲の上。後ろから来て、撃って、前へ抜ける(run → past → hook)。前にいる間が、こちらの番
+     one    雲の上。相手は後ろから来て、撃って、前へ抜ける。前にいる間が、こちらの番。来方(P.mode)は3つで、続けて同じ物は来ない
+              far 遠くから大きな弾を2発、それから詰めてくる  fast 速さに任せて詰めてくる  near すぐ後ろに張り付いて何度も撃つ
+            前にいる間(past)も、急に止まって後ろへ回ろうとする(brake)。推力を絞るか、上へ逃がせば(하이요요)行き過ぎない
      dive   煙を引いて雲の中へ。後を追う。雲の中で、谷の入口へ置き直す
-     gorge  凍った川の上を追う。途中で雪崩
+     gorge  凍った川の上を追う。途中で雪崩。その先で相手が頭の上を越えて後ろへ回り(P.rev)、撃ってから、また前へ出る
      rise   峠を越えて、雲を突き抜ける
      joust  太陽を背に、正面から。当てきれなければ、もう1度
      kill   空中で砕ける     after  静かになる     dead 落とされた(同じ所から、すぐやり直す)
-   相手の残り armor は 100。雲の上では 64、谷では 28 より下へは減らない。早く減らしても、道は最後まで飛ぶ
+   相手の弾
+     撃つ前に輪(P.ring)が閉じる。閉じた時に進路を大きく変えているか、守りの機動の途中なら外れる。物差しはほかのモードと同じ(juke.js の sway と DUCK)
+     外れたか当たったかは輪が閉じた時に決まり、飛んでくる弾はその通りに見せるだけ。1回の傷は決めた重さ(toll)
+     同じ機動を続けて使うと読まれる。ただし、その来方に合う機動(BOOK)なら、続けて使ってもよい
+   相手の残り armor は 100。雲の上では 64、谷では 28 より下へは減らない
    ================================================================== */
 const MIG52 = (() => {
 const START = [-8700, 1800, -4420], HEAD = 117.5, D2 = PI / 180, dirOf = (az, el = 0) => [Math.sin(az * D2) * Math.cos(el * D2), Math.sin(el * D2), -Math.cos(az * D2) * Math.cos(el * D2)], SUNWARD = dirOf(125.5, 7.7);
-const FLOOR = { one: 64, dive: 64, gorge: 28, rise: 28, joust: 0 }, WORTH = { one: 1.5, dive: 1.5, gorge: 1.1, joust: 2.5 };
-const BEND = 4060, PASS_S = 7440, SLIDE = { s: 3560, side: -1, from: 3050 };
+const FLOOR = { one: 64, dive: 64, gorge: 28, rise: 28, joust: 0 }, WORTH = { one: .33, dive: .33, gorge: .46, joust: 1.0 };      // WORTH: 1発で減る量。F-51 は、よく狙えば1秒に30発ほど当てる
+const REINS = { one: 3.8, gorge: 5, joust: 6 };      // 따라가기 に任せた時に引く G。手で引けば 7 まで出るので、自分で操れる人ほどよく当たる
+const BEND = 4060, REV = 4110, PASS_S = 7440, SLIDE = { s: 3560, side: -1, from: 3050 };
 const tell = (w, what, more) => w.fx.push({ k: 'k50', what, ...more }), far = (a, b) => len(sub(a.pos, b.pos)), rnd = (w, a, b) => a + (b - a) * w.rnd();
 const go = (w, beat) => { const P = w.play; P.beat = beat; P.t = 0; P.k = 0; P.log.push([beat, +w.t.toFixed(1), Math.round(P.armor), Math.round(w.me.hp)]); tell(w, 'beat', { beat }); };
 const axes = me => { const f = horiz(me.f); return [f, cross(f, UP)]; };
@@ -41,32 +48,35 @@ function slip(o, w, dt) { const R = o.rail, me = w.me; R.t += dt; if (!R.f) [R.f
 /* ---------- 用意 ---------- */
 function make(at = 'wait', keep) {
   const w = newFight({ me: 'p51', foe: 'mig15', us: 1, them: 1, skill: 'vet', start: 'front', alt: 1800, arms: false, seed: (Math.random() * 1e9) | 0, at: [START[0], START[2]] }), me = w.me, o = w.foe, f = dirOf(HEAD);
-  place(me, START.slice(), f, 138); place(o, add(START, [-900, 500, -600]), f, 200); me.ammo = 1880; w.hot = true; w.limit = 9e9; me.thr = .8; me.grip = 1.55; me.soft = .5; o.guard = 0; o.rail = { k: 'park' }; o.sunk = true; o.tracer = 1; me.skim = q => dodgeWall(w, q);
-  const P = w.play = { beat: '', t: 0, k: 0, armor: 100, log: [], n: 0, hits: 0, view: {}, off: q => q === o && (o.sunk || o.rail?.k === 'park'), step, mind, ride, count, slide: null, tries: 0, sm: 0, wall: 0, hurt: 0, time: 0, seen: 0, ...keep };
-  if (at === 'wait') go(w, 'wait'); else set(w, at); void P; return w;
+  place(me, START.slice(), f, 138); place(o, add(START, [-900, 500, -600]), f, 200); me.ammo = 1880; w.hot = true; w.limit = 9e9; me.thr = .8; me.grip = 1.55; me.bold = 1; me.p = { ...me.p, best: null, roll: me.p.roll.map(([v, d]) => [v, d * 1.7]), rollT: .14, gOn: 12 }; me.safe = 9e9; me.sure = 1; o.guard = 0; o.rail = { k: 'park' }; o.sunk = true; o.tracer = 1; me.skim = q => dodgeWall(w, q);      // safe: 飛んでくる弾そのものでは傷付かない。傷は sting が付ける
+  const P = w.play = { beat: '', t: 0, k: 0, armor: 100, log: [], n: 0, hits: 0, view: {}, off: q => q === o && (o.sunk || o.rail?.k === 'park'), step, mind, ride, count, tight, move: id => allow(w, id), shelf: () => P.ring || ON_ME[P.mode] || P.rev?.st === 1 ? 1 : 0, cannot: id => P.beat === 'gorge' ? !TIGHT[id] : null, chase: () => mayFollow(w), track: (q, t, s) => trackIn(w, q, t, s), slide: null, tries: 0, same: 0, sm: 0, wall: 0, hurt: 0, time: 0, seen: 0, ring: null, sting: null, shots: 0, slips: 0, tally: {}, used: '', last: '', grip: 1, ...keep };
+  if (at === 'wait') go(w, 'wait'); else set(w, at); return w;
 }
 /* 途中から。落とされた後もここから始める */
 function set(w, at) {
-  const P = w.play, me = w.me, o = w.foe; me.hp = 100; me.fire = 0; me.alive = true; me.crashed = false; for (const k in me.fit) me.fit[k] = 1; if (at === 'one') { place(me, add(START, mul(dirOf(HEAD), 900)), dirOf(HEAD), 140); wake_(o); place(o, add(me.pos, add(mul(dirOf(HEAD), 250), [0, 26, 0])), dirOf(HEAD), 190); P.n = 0; P.hp0 = 100; go(w, 'one'); turnTo_(w, 'past'); }
-  P.hp0 = 100; if (at === 'gorge') enterGorge(w); if (at === 'bend') enterGorge(w, BEND); if (at === 'joust') { const d = dirOf(122, 3), p = PEAKS.at(PASS_S).p; place(me, add(p, [d[0] * 1500, 620, d[2] * 1500]), d, 142); wake_(o); go(w, 'joust'); }
+  const P = w.play, me = w.me, o = w.foe; me.hp = 100; me.fire = 0; me.alive = true; me.crashed = false; for (const k in me.fit) me.fit[k] = 1; if (at === 'one') { place(me, add(START, mul(dirOf(HEAD), 900)), dirOf(HEAD), 140); const [f, r] = axes(me), k = ON_ME[P.killer] ? P.killer : 'fast', [a0, a1, a2] = AT[k]; P.n = P.armor < 99 ? 3 : 1; P.last = k; wake_(o); place(o, add(me.pos, add(mul(f, a0 - 150), add(mul(r, a2), [0, a1, 0]))), f, 230); go(w, 'one'); turnTo_(w, k); P.mt = -.9; }
+  if (at === 'gorge') enterGorge(w); if (at === 'bend') enterGorge(w, BEND); if (at === 'joust') { const d = dirOf(122, 3), p = PEAKS.at(PASS_S).p; place(me, add(p, [d[0] * 1500, 620, d[2] * 1500]), d, 142); wake_(o); go(w, 'joust'); }
   tell(w, 'cut');
 }
 const wake_ = o => { o.sunk = false; o.trigger = false; o.offT = 0; tellFresh(o); }, tellFresh = o => { o.fresh = 1; };
+/* 弾を満たす。n より少ない時だけ */
+const refill = (me, n) => { if (me.ammo >= n) return; me.ammo = n; for (const G of me.guns) G.ammo = Math.round(n / me.guns.length); };
 
 /* ---------- 毎ステップ ---------- */
 function step(w, dt) {
-  const P = w.play, me = w.me, o = w.foe; P.t += dt; if (P.beat !== 'wait' && P.beat !== 'after' && P.beat !== 'kill') P.time += dt; if (o.offT > 0 && (o.offT -= dt) <= 0) o.trigger = false; tally(w); if (me.alive) { near(w, dt); spare(w); } BEAT[P.beat]?.(w, P, me, o, dt);
+  const P = w.play, me = w.me, o = w.foe; P.t += dt; if (P.beat !== 'wait' && P.beat !== 'after' && P.beat !== 'kill') P.time += dt; if (o.offT > 0 && (o.offT -= dt) <= 0) o.trigger = false; tally(w); for (const G of o.guns) G.ammo = G.g.rounds;
+  me.reins = REINS[P.beat] || 5; if (me.alive) { near(w, dt); for (const k in me.fit) me.fit[k] = 1; me.fire = 0; aimed(w, dt); stings(w, dt); } BEAT[P.beat]?.(w, P, me, o, dt);
 }
 /* 当てた数を、相手の残りへ */
 function tally(w) { const P = w.play, L = w.hitLog; for (; P.seen < L.length; P.seen++) { const h = L[P.seen]; if (h.by !== 'me' || h.on !== w.foe) continue; P.hits++; const was = P.armor, fl = P.beat === 'joust' && far(w.foe, w.me) > 640 ? 1 : FLOOR[P.beat] ?? 0, k = (WORTH[P.beat] || 0) * (h.zone === 'engine' || h.zone === 'pilot' ? 1.5 : 1); P.armor = Math.max(Math.min(was, fl), was - k); for (const q of [86, 74, 64, 50, 40, 28, 14]) if (was > q && P.armor <= q) tell(w, 'torn', { at: q, zone: h.zone }); } }
 /* 地面。まともに当たれば終わり、浅ければ機体を削って滑る */
 function near(w, dt) {
   const P = w.play, me = w.me, g = groundAt(me.pos[0], me.pos[2]), h = me.pos[1] - g; P.wall = Math.max(0, P.wall - dt); if (h > 7) return; const e = 6, n = norm([groundAt(me.pos[0] - e, me.pos[2]) - groundAt(me.pos[0] + e, me.pos[2]), 2 * e, groundAt(me.pos[0], me.pos[2] - e) - groundAt(me.pos[0], me.pos[2] + e)]), into = -dot(me.f, n);
-  if (P.beat === 'rise') { me.pos[1] = Math.max(me.pos[1], g + 7); return; } if (into > .60) { if (h < 3) { me.hp = 0; me.why = 'crash'; me.pos[1] = g + 3; } return; } me.pos[1] = Math.max(me.pos[1], g + 4.2); if (into > -.02) { me.f = norm(mad(me.f, n, into + .05)); me.nose = me.f; me.u = flat(me.u, me.f); } if (P.wall <= 0) { P.wall = .55; harm(w, 9 + 40 * Math.max(0, into)); me.V *= .965; tell(w, 'scrape', { pos: [me.pos[0], g + 1, me.pos[2]] }); }
+  if (P.beat === 'rise') { me.pos[1] = Math.max(me.pos[1], g + 7); return; } if (into > .60) { if (h < 3) { me.hp = 0; me.why = 'crash'; me.pos[1] = g + 3; } return; } me.pos[1] = Math.max(me.pos[1], g + 4.2); if (into > -.02) { me.f = norm(mad(me.f, n, into + .05)); me.nose = me.f; me.u = flat(me.u, me.f); } if (P.wall <= 0) { P.wall = .55; harm(w, 11 + 44 * Math.max(0, into)); me.V *= .965; tell(w, 'scrape', { pos: [me.pos[0], g + 1, me.pos[2]] }); }
 }
-/* 1回の攻撃で減るのは CAP まで。舵や発動機の傷は、飛べなくなる手前で止める */
-const CAP = 36; function spare(w) { const P = w.play, me = w.me; if (me.hp < (P.hp0 ?? 100) - CAP) me.guard = 0; else if (P.beat !== 'kill' && P.beat !== 'after') me.guard = .85; for (const k in me.fit) if (me.fit[k] < .74) me.fit[k] = .74; me.fire = 0; }
-function harm(w, d) { const me = w.me; me.hp -= d; w.play.hurt += d; if (me.hp <= 0) { me.hp = 0; me.why = me.why || 'blast'; } }
+/* 同じ所で何度も落とされた時は、4度目から傷を少しずつ軽くする */
+const mercy = P => Math.max(.6, 1 - .12 * Math.max(0, P.same - 2));
+function harm(w, d, why) { const me = w.me; me.hp -= d; w.play.hurt += d; if (me.hp <= 0) { me.hp = 0; me.why = me.why || why || 'blast'; } }
 /* 谷では、当たる直前にだけ、壁から身をかわす。ふだんの操縦(sim.js の saveFrom)は早く引き起こしすぎて、谷を飛べない */
 function dodgeWall(w, o) {
   const f = o.f, a = mul(sub(mul(o.u, o.n), mad(UP, f, -f[1])), G0 * .5); for (const t of [.3, .6, .9, 1.25, 1.7, 2.2]) { const q = add(mad(o.pos, f, o.V * t), mul(a, t * t)), g = groundAt(q[0], q[2]), room = t < .7 ? 9 : t < 1.5 ? 15 : 10; if (q[1] - g > room) continue; const e = 14, n = norm([groundAt(q[0] - e, q[2]) - groundAt(q[0] + e, q[2]), 2.2 * e, groundAt(q[0], q[2] - e) - groundAt(q[0], q[2] + e)]), d = add(n, [0, .35, 0]), l = mad(d, f, -dot(d, f)); if (len(l) < .1) return mul(flat(UP, f), Math.max(1.2, o.nAv)); return mul(norm(l), Math.max(1.4, o.nAv * (t < .7 ? 1 : t < 1.5 ? .86 : .62))); }
@@ -75,70 +85,133 @@ function dodgeWall(w, o) {
 /* 後を追わせる手助け。何も倒していない時ほど強く、D の方へ機首を向ける */
 function lead(w, D, rate, dt, all) { const me = w.me, free = all ? 1 : 1 - Math.min(1, Math.hypot(me.sx, me.sy)) * .8; me.f = JUKE.turnTo(me.f, D, rate * free * dt); me.nose = me.f; me.u = flat(me.u, me.f); me.cu = flat(me.cu, me.f); }
 
-/* 見せ場の間は、遅くなりすぎないように速さを少し足す。推力を絞れば、その分は落ちる */
+/* 見せ場の間は、遅くなりすぎないように速さを少し足す */
 const push = (me, V, dt) => { if (me.V < V) me.V += (V - me.V) * .7 * dt; };
+/* 推力の効き。ふだんの F-51 は、絞っても1秒に数 m しか遅くならない。ここでは間合いを推力で合わせられるように、レバーの位置に見合う速さ(lo〜hi)へ早く寄せる */
+const drive = (me, lo, hi, k, dt) => { const d = lerp(lo, hi, clamp(me.thr, 0, 1)) - me.V; me.V += d * (d < 0 ? k * 1.5 : k) * dt; };
 
 /* 谷に沿わせる手助け。1.5秒後に壁へ寄りすぎる向きの時だけ、川の方へ少し回す */
-function hug(w, P, me, dt) { const p1 = mad(me.pos, me.f, me.V * 1.5), q = PEAKS.near(p1, P.sp), over = Math.abs(q.d) - 82; if (over <= 0) return; const at = PEAKS.at(q.s + 40), T = add(at.p, mul(at.r, Math.sign(q.d) * 45)), D = norm([T[0] - me.pos[0], 0, T[2] - me.pos[2]]); lead(w, norm([D[0], me.f[1], D[2]]), .34 * clamp(over / 90, 0, 1), dt, 1); }
+function hug(w, P, me, dt) { const p1 = mad(me.pos, me.f, me.V * 1.5), q = PEAKS.near(p1, P.sp), over = Math.abs(q.d) - 88; if (over <= 0) return; const at = PEAKS.at(q.s + 40), T = add(at.p, mul(at.r, Math.sign(q.d) * 45)), D = norm([T[0] - me.pos[0], 0, T[2] - me.pos[2]]); lead(w, norm([D[0], me.f[1], D[2]]), .30 * clamp(over / 90, 0, 1), dt, 1); }
+
+/* ---------- 狙われている間 ---------- */
+/* 守りの機動と、来方ごとの定石。言葉は機動の一覧に添えてある物と同じ(멀리서 겨눌 때, 빨리 덮칠 때, 바짝 붙었을 때) */
+const DODGE = { break: 1, barrel: 1, scissors: 1, spiral: 1, splits: 1, immel: 1 }, BOOK = { far: 'break', fast: 'barrel', near: 'scissors' }, ON_ME = { far: 1, fast: 1, near: 1 };
+/* 今の動きで外れるか。0 当たる  1 半分  2 外れる */
+const swerve = me => { if (me.move && DODGE[me.move.id] && me.move.t > .35) return 2; const s = JUKE.sway(me); return s > JUKE.DUCK[1] ? 2 : s > JUKE.DUCK[0] ? 1 : 0; };
+/* 輪を出す。T 秒で閉じ、burst 秒撃つ。toll は当たった時の傷 */
+function warn(w, shape, T, toll, burst) { const P = w.play; P.shape = shape; P.ring = { t: 0, T, toll, burst, st: 0, ok: 0 }; P.res = null; tell(w, 'ring', { o: w.foe, shape }); }
+function aimed(w, dt) {
+  const P = w.play, R = P.ring, me = w.me, o = w.foe; if (!R) return; R.t += dt; if (R.st) { if (R.t > R.T + R.burst + .2) { P.ring = null; P.shots++; } return; } R.ok = swerve(me); if (R.t < R.T) return;
+  let lv = R.ok; const id = me.move && DODGE[me.move.id] && lv > 1 ? me.move.id : '', book = !!id && BOOK[P.shape] === id; if (id && id === P.used && !book) { lv = 0; tell(w, 'read'); } if (lv > 1) P.used = id;
+  R.st = 1; R.lv = lv; o.trigger = true; o.offT = R.burst; P.tally[P.shape + lv] = (P.tally[P.shape + lv] || 0) + 1; const L = me.trace, q = L[Math.max(0, L.length - 1 - Math.round(.55 / STEP))]; R.ghost = lv > 1 && q ? { p: q.pos, v: mul(q.f, q.V), a: mul(sub(mul(q.u, q.n), mad(UP, q.f, -q.f[1])), G0), t: .55 } : null;
+  if (lv > 1) P.slips++; else P.sting = { left: 4, wait: clamp(far(o, me) / 900, .12, .6), d: R.toll * mercy(P) * (lv ? .5 : 1) / 4 }; P.res = { lv, id, book }; if (book || lv > 1 && P.shape === 'near') P.grip -= book ? .5 : .2; tell(w, 'shot', { o, lv, id, book });
+}
+/* 当たった弾。撃ち始めから、弾の届く時間だけ遅れて、4つに分けて来る */
+function stings(w, dt) {
+  const P = w.play, S = P.sting, me = w.me; if (!S) return; if ((S.wait -= dt) > 0) return; S.wait = .11; S.left--; const h = me.p.hull.body, r = cross(me.nose, me.u), z = ['wingL', 'body', 'wingR', 'tail'][w.rnd() * 4 | 0], s = z === 'wingL' ? -1 : z === 'wingR' ? 1 : 0, at = [z === 'tail' ? h[0] + 1 : lerp(h[0], h[1], .30 + .3 * w.rnd()), h[2] + (w.rnd() - .3) * h[3], s ? s * (1.4 + 3.2 * w.rnd()) : (w.rnd() - .5) * h[4]];
+  me.took[z] = (me.took[z] || 0) + 1; me.hitBy = { by: w.foe, how: 'gun', t: w.t }; harm(w, S.d); w.fx.push({ k: 'hit', pos: add(me.pos, add(mul(me.nose, at[0]), add(mul(me.u, at[1]), mul(r, at[2])))), on: me, by: w.foe, he: 1.1, zone: z, at }); if (S.left <= 0) P.sting = null;
+}
+/* 相手の機首を向ける先。外れると決まった弾は、避けずに飛んでいた時に居たはずの所へ */
+function aimPoint(w, o) {
+  const P = w.play, me = w.me, R = P.ring, G = R?.st ? R.ghost : null; if (!G) { const s = aimAt(o, me, .05); return s.a; }
+  G.t += STEP; const d = len(sub(me.pos, o.pos)), T = G.t + d / 900, q = add(add(G.p, mul(G.v, T)), mul(G.a, T * T / 2)); return norm(sub(q, o.pos));
+}
+/* 機動の釦。雲の上と、正面の1騎打ちでは、ふつうの機動がそのまま使える。谷では狭いので3つだけ、谷に合わせた短い形で */
+const TIGHT = { break: 1.35, barrel: 1.7, scissors: 3.1 };
+function allow(w, id) { const P = w.play, b = P.beat; if (b === 'one' || b === 'joust') { if (id !== 'barrel') return true; startTight(w, id, 2.2); return false; } if (b === 'gorge') { if (TIGHT[id]) startTight(w, id); else tell(w, 'narrow'); } return false; }
+function startTight(w, id, T = TIGHT[id]) { const P = w.play, me = w.me, side = id === 'scissors' || Math.abs(P.d || 0) < 26 ? Math.sign(me.sx) || (w.rnd() < .5 ? -1 : 1) : -Math.sign(P.d); me.move = { id, tight: T, play: P, t: 0, st: 0, s: 0, side, on: w.foe, held: { x: me.sx, y: me.sy }, h0: horiz(me.f), r0: cross(horiz(me.f), UP), a: 0 }; me.hold = 0; tell(w, 'tight', { id }); }
+/* 谷の中の機動(moves.js の flyMove から)。終われば null。壁に寄りすぎた時は dodgeWall が代わる */
+function tight(o, m, dt) {
+  m.t += dt; const T = m.tight, f = o.f, r = cross(horiz(f), UP), yp = mad(UP, f, -f[1]), k = m.t / T, P = m.play, lift = clamp((P?.beat === 'gorge' ? (92 - P.high) / 300 : .05) - f[1] * 1.6, -.45, .5); if (k >= 1) return null;
+  if (m.id === 'barrel') { m.a += 2 * PI / T * dt; const e1 = flat(UP, f), e2 = cross(f, e1), u = add(mul(e1, Math.cos(m.a)), mul(e2, Math.sin(m.a) * m.side)); return { L: add(mul(u, 2.6), mul(yp, .5)), top: u, thr: .6 }; }
+  if (m.id === 'break') { const s = k < .52 ? 1 : -1; return { L: bend(o, add(mul(r, m.side * s), [0, lift, 0]), o.nAv * .95), thr: .5 }; }
+  const s = m.t < .55 ? 1 : ((m.t - .55) / .72 | 0) % 2 ? 1 : -1; return { L: bend(o, add(mul(r, m.side * s), [0, lift, 0]), o.nAv * .92), thr: .05 };
+}
+/* 따라가기 が効くか。相手が前にいる間だけ。後ろに回られている間は、付けたままでも何もしない(追って上を向くと、避ける役にも立たない)。前へ抜けたら、また追い始める */
+function mayFollow(w) { const P = w.play, o = w.foe, b = P.beat; return !P.off(o) && (b === 'one' || b === 'dive' || b === 'gorge' || b === 'joust') && rel(w.me, o)[0] > 8; }
+
+/* 谷での 따라가기。相手が川の曲がりの先にいる間は、川に沿って飛び、見通せる所へ来たら照準を合わせに行く。ふつうに追うと、角を近道して壁へ向かう */
+function trackIn(w, o, t, s) { const P = w.play; if (P.beat !== 'gorge') return null; const at = PEAKS.at(P.sp + 165), [u, h] = line(P.sp + 165), D = norm(sub(add(at.p, add(mul(at.r, u * .7), [0, h * .85 + 12, 0])), o.pos)), k = smooth((.46 - between(s.a, D)) / .22) * smooth((.62 - s.off) / .2); return k > .01 ? norm(add(mul(D, 1 - k), mul(s.a, k))) : D; }
 
 const BEAT = {
   wait(w, P, me) { me.pos[1] += (START[1] - me.pos[1]) * .002; },
   /* 太陽の側から撃ち下ろして、すぐ脇を抜ける */
   in(w, P, me, o, dt) {
     if (P.k === 0 && P.t > 3.1) { P.k = 1; wake_(o); const [f, r] = axes(me); place(o, add(me.pos, add(mul(f, -1050), add(mul(r, 230), [0, 470, 0]))), mul(f, 1), 300); o.rail = { k: 'by', t: 0, K: [[0, [-1050, 470, 230]], [.95, [-420, 190, 100]], [1.55, [-60, 30, 26]], [1.75, [40, 14, 15]], [2.25, [160, 18, -6]], [3.0, [200, 24, -24]], [3.9, [225, 26, -34]]] }; tell(w, 'come', { o }); }
-    if (P.k === 1 && o.rail.t > .35 && o.rail.t < 1.45) { o.trigger = true; o.wild = 1; } else o.trigger = false; if (P.k === 1 && o.rail.t > 1.58) { P.k = 2; tell(w, 'by', { o, near: 1 }); } if (P.k === 2 && o.rail.t > 2.9) { go(w, 'one'); turnTo_(w, 'past'); } void dt;
+    if (P.k === 1 && o.rail.t > .35 && o.rail.t < 1.45) o.trigger = true; else o.trigger = false; if (P.k === 1 && o.rail.t > 1.58) { P.k = 2; tell(w, 'by', { o, near: 1 }); } if (P.k === 2 && o.rail.t > 2.9) { go(w, 'one'); turnTo_(w, 'past'); } void dt;
   },
   one(w, P, me, o, dt) {
-    void o; push(me, 124, dt); if (P.armor <= FLOOR.one && P.n > 0 && P.mode === 'past' && P.mt > 1.6 || P.n > 1 && P.mode === 'hook') { P.armor = Math.min(P.armor, FLOOR.one); go(w, 'dive'); turnTo_(w, 'sink'); }
+    drive(me, 106, 172, .30, dt); push(me, 100, dt); const x = rel(me, o)[0]; if (me.move && x > 60 && P.ft > .25 && P.mode === 'past' && (me.move.id === 'scissors' || me.move.id === 'spiral' || me.move.id === 'break')) endMove(w, me, o, 'done');
+    if (!me.move && x < 8) { const f = horiz(me.f); lead(w, norm([f[0], clamp((1800 - me.pos[1]) / 1500, -.20, .16), f[2]]), .22, dt); }      // 相手が後ろにいて、何もしていない間は、ゆっくり水平に戻る
+    if (P.armor <= FLOOR.one && !ON_ME[P.mode] && P.mode !== 'hook' && x > 40) { P.ring = null; go(w, 'dive'); turnTo_(w, 'sink'); }
   },
   dive(w, P, me, o, dt) {
-    lead(w, norm(sub(add(o.pos, [0, -30, 0]), me.pos)), P.t < 1 ? .25 : .75, dt); P.k = PEAKS.inSea(me.pos) > .5 || P.t > 4.6 ? P.k + dt : 0; if (P.k > .55) enterGorge(w);
+    lead(w, norm(sub(add(o.pos, [0, -30, 0]), me.pos)), P.t < 1 ? .25 : .75, dt); if (me.move && P.t > .8) endMove(w, me, o, 'done'); P.k = PEAKS.inSea(me.pos) > .5 || P.t > 4.6 ? P.k + dt : 0; if (P.k > .55) enterGorge(w);
   },
   gorge(w, P, me, o, dt) {
-    const q = PEAKS.near(me.pos, P.sp); P.sp = q.s; P.d = q.d; P.high = me.pos[1] - q.y; if (P.slide) slide(w, P, me, dt); else if (P.sm > SLIDE.from && !P.slid) { P.slid = 1; P.slide = { t: 0, hit: 0 }; o.trigger = true; o.offT = .7; o.wild = 2; tell(w, 'slide'); }
-    push(me, 118 + 60 * me.thr, dt); hug(w, P, me, dt); if (P.high > 520) lead(w, norm(sub(add(o.pos, [0, -60, 0]), me.pos)), .8, dt);      // 谷から出てしまったら、引き戻す
-    if (q.s > BEND && !P.save) P.save = P.armor; if (q.s > PASS_S - 260) go(w, 'rise');
+    const q = PEAKS.near(me.pos, P.sp); P.sp = q.s; P.d = q.d; P.high = me.pos[1] - q.y; if (P.slide) slide(w, P, me, dt); else if (P.sm > SLIDE.from && !P.slid) { P.slid = 1; P.slide = { t: 0, hit: 0 }; o.trigger = true; o.offT = .7; tell(w, 'slide'); }
+    drive(me, 116, 184, .42, dt); if (!me.move) hug(w, P, me, dt); if (P.high > 520) lead(w, norm(sub(add(o.pos, [0, -60, 0]), me.pos)), .8, dt);      // 谷から出てしまったら、引き戻す
+    if (!me.move && rel(me, o)[0] < 8) lead(w, norm([me.f[0], clamp((95 - P.high) / 220, -.35, .22), me.f[2]]), .5, dt);      // 後ろに回られている間も、谷の底から離れすぎないように、高さだけ手助けする
+    if (q.s > BEND && !P.save) P.save = P.armor; if (q.s > REV && !P.rev) P.rev = { st: 0, t: 0, side: P.d > 0 ? -1 : 1 }; if (q.s > PASS_S - 260) go(w, 'rise');
   },
   /* 峠を越え、雲を突き抜けて太陽の中へ */
   rise(w, P, me, o, dt) {
-    const D = dirOf(P.t < 1.3 ? 116 : 123, P.t < .9 ? 15 : P.t < 3.6 ? 30 : 8); lead(w, D, 1.15, dt, 1); push(me, 165, dt);
+    const D = dirOf(P.t < 1.3 ? 116 : 123, P.t < .9 ? 15 : P.t < 3.6 ? 30 : 8); if (me.move) endMove(w, me, o, 'done'); P.ring = P.sting = null; lead(w, D, 1.15, dt, 1); push(me, 165, dt);
     if (P.k === 0 && P.t > 3.1) { P.k = 1; o.rail = { k: 'park' }; } if (P.k === 1 && (P.t > 4.4 && me.pos[1] > 1290 || P.t > 6.5)) go(w, 'joust');
   },
+  /* 1度のすれ違いで2回撃ってくる。1回目は遠くから。避けて、すぐ狙い直す。2回目の輪は、閉じる前にこちらの弾を当てれば破れる(先に当てた方が勝つ) */
   joust(w, P, me, o, dt) {
-    if (P.k === 0) { P.k = 1; P.pass = (P.pass || 0) + 1; const first = P.pass === 1, D = first ? SUNWARD : norm(add(me.f, [0, .12, 0])); P.hp0 = me.hp; P.armor = Math.min(P.armor, 40); wake_(o); place(o, add(me.pos, add(mul(D, first ? 2350 : 2050), first ? [0, 40, 0] : mul(cross(me.f, UP), rnd(w, -260, 260)))), mul(D, -1), 205); o.rail = { k: 'joust' }; P.t = 0; tell(w, 'joust', { o, first }); if (me.ammo < 520) { me.ammo = 520; for (const G of me.guns) G.ammo = Math.round(520 / me.guns.length); } }
-    const d = sub(o.pos, me.pos), x = dot(d, me.f), D = len(d); if (first_(P) && P.t < 1.6) lead(w, norm(d), .55, dt); if (P.k === 1) { o.trigger = D < 1250 && D > 230 && (P.t * 2.4 | 0) % 3 < 2; o.wild = 0; } if (P.armor <= 0) return burst(w);
+    if (P.k === 0) { P.k = 1; P.v = 0; P.pass = (P.pass || 0) + 1; const first = P.pass === 1, a = first ? 0 : (w.rnd() < .5 ? -1 : 1) * rnd(w, .22, .42), D = first ? SUNWARD : norm(add(spin(horiz(me.f), UP, a), [0, .10, 0])); if (first) P.armor0 = P.armor = Math.min(P.armor, 46); wake_(o); place(o, add(me.pos, add(mul(D, first ? 2450 : 2150), first ? [0, 40, 0] : [0, 0, 0])), mul(D, -1), 205); o.rail = { k: 'joust', ph: w.rnd() * 6 }; P.t = 0; P.used = ''; tell(w, 'joust', { o, first }); refill(me, 520); }
+    drive(me, 116, 168, .25, dt); const d = sub(o.pos, me.pos), x = dot(d, me.f), D = len(d); if (first_(P) && P.t < 1.6) lead(w, norm(d), .55, dt); if (P.armor <= 0) return burst(w);
+    if (P.k === 1 && !P.ring && P.v === 0 && D < 1760) { P.v = 1; warn(w, 'head', P.pass > 1 ? 1.0 : 1.2, 32, .55); } if (P.k === 1 && !P.ring && P.v === 1 && D < 880) { P.v = 2; P.h2 = P.hits; warn(w, 'duel', .80, 32, .5); } if (P.ring && !P.ring.st && P.ring.t > .1 && P.shape === 'duel' && P.hits > P.h2 + 3) { P.ring = null; tell(w, 'broke', { o }); }
     if (P.k === 1 && (x < 0 || D < 40)) { P.k = 2; P.at = P.t; o.trigger = false; tell(w, 'by', { o, near: D < 60 }); } if (P.k === 2 && P.t - P.at > 3.1) { P.k = 0; P.t = 0; }
   },
   kill(w, P, me, o, dt) { void o; if (P.t < 3) lead(w, dirOf(124, 5), .25, dt); if (P.t > 8.5) go(w, 'after'); if (me.V < 130) me.V += 12 * dt; },
   after(w, P, me, o, dt) { lead(w, dirOf(124, 1.5), .2, dt); if (me.V < 128) me.V += 12 * dt; }
 };
 const first_ = P => P.pass === 1;
-function burst(w) { const P = w.play, o = w.foe, me = w.me; for (let i = w.shots.length - 1; i >= 0; i--) if (w.shots[i].by === o) w.shots.splice(i, 1); o.trigger = false; o.hp = 0; o.alive = false; o.why = 'blast'; o.hitBy = { by: me, how: 'gun', t: w.t }; P.win = P.time; P.kpos = o.pos; P.kvel = mul(o.f, o.V); me.guard = 0; go(w, 'kill'); tell(w, 'kill', { o }); }
+function burst(w) { const P = w.play, o = w.foe, me = w.me; for (let i = w.shots.length - 1; i >= 0; i--) if (w.shots[i].by === o) w.shots.splice(i, 1); P.ring = P.sting = null; if (me.move) endMove(w, me, o, 'done'); o.trigger = false; o.hp = 0; o.alive = false; o.why = 'blast'; o.hitBy = { by: me, how: 'gun', t: w.t }; P.win = P.time; P.kpos = o.pos; P.kvel = mul(o.f, o.V); go(w, 'kill'); tell(w, 'kill', { o }); }
 function enterGorge(w, s0 = 260) {
-  const P = w.play, me = w.me, o = w.foe, late = s0 > 1000, q = PEAKS.at(s0); place(me, add(q.p, [0, late ? 120 : 520, 0]), norm(add(q.f, [0, late ? 0 : -.20, 0])), Math.max(162, Math.min(me.V, 185))); wake_(o); P.sm = s0 + (late ? 220 : 300); P.sp = s0; P.slid = late ? 1 : 0; P.slide = null; P.gap = 300; o.rail = { k: 'road', j: 0, jt: 0 }; const m = PEAKS.at(P.sm), [mu, mh] = line(P.sm); place(o, add(m.p, add(mul(m.r, mu), [0, mh, 0])), m.f, 180); if (me.hp < 100) me.hp = Math.min(100, me.hp + 35); P.hp0 = me.hp; go(w, 'gorge'); tell(w, 'enter');
+  const P = w.play, me = w.me, o = w.foe, late = s0 > 1000, q = PEAKS.at(s0); P.ring = P.sting = P.rev = null; P.used = ''; P.fooled = 0; me.move = null; place(me, add(q.p, [0, late ? 120 : 520, 0]), norm(add(q.f, [0, late ? 0 : -.20, 0])), Math.max(162, Math.min(me.V, 185))); wake_(o); refill(me, 1880); P.sm = s0 + (late ? 220 : 300); P.sp = s0; P.slid = late ? 1 : 0; P.slide = null; P.gap = 300; o.rail = { k: 'road', j: 0, jt: 0 }; const m = PEAKS.at(P.sm), [mu, mh] = line(P.sm); place(o, add(m.p, add(mul(m.r, mu), [0, mh, 0])), m.f, 180); if (me.hp < 100) me.hp = Math.min(100, me.hp + 40); go(w, 'gorge'); tell(w, 'enter');
 }
 
 /* ---------- 雪崩 ---------- */
 /* 左の斜面から落ちてくる。t 秒後の先頭の、川の中心からの横位置と、雲の高さ */
 const FRONT = t => { const x = lerp(-300, 60, clamp((t - .5) / 3.4, 0, 1) ** 1.35); return { x, top: 60 + 95 * smooth((t - .8) / 2.6) }; };
-function slide(w, P, me, dt) { const L = P.slide; L.t += dt; if (L.t > 11) { P.slide = null; return; } const F = FRONT(L.t), on = Math.abs(P.sp - SLIDE.s) < 185 && L.t > .8 && P.d < F.x && P.high < F.top; if (on) { if (!L.hit) tell(w, 'powder'); L.hit += dt; harm(w, 26 * dt); me.V -= 22 * dt; } else L.hit = Math.max(0, L.hit - dt * .5); }
+function slide(w, P, me, dt) { const L = P.slide; L.t += dt; if (L.t > 11) { P.slide = null; return; } const F = FRONT(L.t), on = Math.abs(P.sp - SLIDE.s) < 185 && L.t > .8 && P.d < F.x && P.high < F.top; if (on) { if (!L.hit) tell(w, 'powder'); L.hit += dt; harm(w, 34 * dt); me.V -= 22 * dt; } else L.hit = Math.max(0, L.hit - dt * .5); }
 
 /* ---------- 相手の飛び方 ---------- */
-const turnTo_ = (w, m) => { const P = w.play, o = w.foe; P.mode = m; P.mt = 0; P.dealt = P.armor; P.hp0 = Math.min(P.hp0 ?? 100, w.me.hp); o.rail = { k: m === 'hook' || m === 'run' || m === 'past' || m === 'sink' ? 'free' : 'park', a: o.rail?.a }; if (m === 'run') { P.n++; P.fired = 0; P.next = 0; P.hp0 = w.me.hp; tell(w, 'run', { o }); } if (m === 'past') { P.way = w.rnd() < .5 ? -1 : 1; P.trick = P.n > 1 && w.rnd() < .6 ? 1 : 0; } if (m === 'hook') P.side = w.rnd() < .5 ? -1 : 1; };
+/* 次の来方。初めの3回は易しい順。その後は、続けて同じ物が来ないように選ぶ */
+function pick(w) { const P = w.play, L = ['fast', 'far', 'near'], k = P.n < 3 ? L[P.n] : L.filter(q => q !== P.last)[w.rnd() * 2 | 0]; P.last = k; return k; }
+const AT = { far: [-860, 190, 170], fast: [-600, 225, 240], near: [-430, 90, 110] };      // 後ろへ置く場所 [前, 上, 右]
+function turnTo_(w, m, more) {
+  const P = w.play, o = w.foe; P.mode = m; P.mt = 0; P.dealt = P.armor; o.rail = { k: 'free', a: o.rail?.a }; if (ON_ME[m]) { P.shots = 0; P.next = 0; P.shape = m; P.grip = 1; P.fooled = 0; P.res = null; refill(w.me, 420); tell(w, 'run', { o, shape: m }); }
+  if (m === 'past') { P.ft = 0; P.by = 0; P.way = w.rnd() < .5 ? -1 : 1; P.dance = P.fooled || P.n < 1 ? '' : P.brk && w.rnd() < .5 ? w.rnd() < .5 ? 'roll' : 'turn' : 'brake'; P.at = 1.5 + w.rnd() * .9; } if (m === 'hook') { P.side = w.rnd() < .5 ? -1 : 1; P.fooled = 0; } if (m === 'brake') { P.brk = 1; tell(w, 'brake', { o }); } Object.assign(P, more);
+}
 function mind(w, o) { return { L: UP, thr: 1, fire: !!o.trigger }; }
+/* すれ違いざまに、機体どうしが重ならないように */
+const apart = (o, me, d0) => { const D = sub(o.pos, me.pos), d = len(D); if (d < d0) o.pos = add(o.pos, mul(d > .1 ? mul(D, 1 / d) : UP, d0 - d)); };
 function ride(o, w, dt) {
-  const R = o.rail, P = w.play, me = w.me; o.thr = 1; if (R.k === 'park') { o.sunk = true; return; } if (R.k === 'by') return void slip(o, w, dt); if (R.k === 'road') return road(o, w, dt); if (R.k === 'joust') return charge(o, w, dt); P.mt += dt; const [f, r] = axes(me), [x, y, z] = rel(me, o), d = far(o, me), t = P.mt;
-  if (P.mode === 'hook') {                    // 上へ回り込んで見えなくなり、後ろの上から出てくる
-    const a = t < 1.1 ? add(mul(f, 1), add(mul(r, .95 * P.side), [0, .55, 0])) : sub(add(me.pos, add(mul(f, -700), add(mul(r, 420 * P.side), [0, 260, 0]))), o.pos); steer(o, norm(a), 1.7, t < 1.1 ? me.V + 85 : 330, dt); const hid = !P.view.sees?.(o);
-    if (t > 2.1 && hid || t > 4.5) { place(o, add(me.pos, add(mul(f, -590), add(mul(r, 250 * P.side), [0, 215, 0]))), norm(add(f, add(mul(r, -.38 * P.side), [0, -.33, 0]))), me.V + 130); o.rail.a = null; tellFresh(o); turnTo_(w, 'run'); } return;
+  const R = o.rail, P = w.play, me = w.me; o.thr = 1; if (R.k === 'park') { o.sunk = true; return; } if (R.k === 'by') return void slip(o, w, dt); if (R.k === 'road') return road(o, w, dt); if (R.k === 'joust') return charge(o, w, dt); P.mt += dt; const [f, r] = axes(me), [x, y, z] = rel(me, o), d = far(o, me), t = P.mt, low = PEAKS.SEA.base + 360; void y;
+  if (P.mode === 'hook') {                    // 上へ回り込んで見えなくなり、後ろの上から出てくる。傷付くほど、戻ってくるのが早い
+    const a = t < 1.1 ? add(mul(f, 1), add(mul(r, .95 * P.side), [0, .55, 0])) : sub(add(me.pos, add(mul(f, -700), add(mul(r, 420 * P.side), [0, 260, 0]))), o.pos); steer(o, norm(a), 1.7, t < 1.1 ? me.V + 95 : 330, dt); const hid = !P.view.sees?.(o);
+    if (t > lerp(1.5, 2.1, clamp((P.armor - 64) / 36, 0, 1)) && hid || t > 4.5) { const k = pick(w), [a0, a1, a2] = AT[k]; P.n++; place(o, add(me.pos, add(mul(f, a0), add(mul(r, a2 * P.side), [0, a1, 0]))), norm(add(f, add(mul(r, -a2 / -a0 * P.side), [0, -a1 / -a0, 0]))), me.V + 120); o.rail.a = null; tellFresh(o); turnTo_(w, k); } return;
   }
-  if (P.mode === 'run') {                     // 撃ちながら詰める。狙いは少し遅れるので、曲がり続けていれば外れる
-    const s = aimAt(o, me, .24), aim = norm(add(s.a, mul(cross(s.a, UP), Math.sin(w.t * 2.7) * .007))), ahead = d < 230; steer(o, ahead ? norm(add(f, mul(add(mul(r, z > 0 ? 1 : -1), [0, .55, 0]), clamp(30 / Math.max(d, 40), 0, .4)))) : aim, 1.8, me.V + 128, dt); o.nose = d < 640 && !ahead ? aim : o.nose; o.wild = 0;
-    if (!ahead && d < 600 && t > .55 && t > P.next && P.fired < 3) { o.trigger = true; o.offT = .36; P.next = t + .82; P.fired++; tell(w, 'shot', { o }); } if (x > 6 || t > 6.5) { o.trigger = false; turnTo_(w, 'past'); tell(w, 'by', { o, near: d < 90 }); } return;
+  if (ON_ME[P.mode]) {                        // 後ろから
+    const s = aimPoint(w, o), aim = norm(add(s, mul(cross(s, UP), Math.sin(w.t * 2.7) * .004))), m = P.mode, base = m === 'far' ? 760 : m === 'near' ? 232 : 0;
+    if (m === 'fast') { const by = d < 215 || P.shots; steer(o, by ? norm(add(f, mul(add(mul(r, z > 0 ? 1 : -1), [0, .55, 0]), clamp(34 / Math.max(d, 40), 0, .42)))) : aim, 1.8, Math.min(me.V + 150, 330), dt); if (!P.ring && !P.shots && t > .25) warn(w, 'fast', 1.15, 36, .55); }
+    else { steer(o, aim, m === 'near' ? 2.0 : 1.5, me.V + clamp((-x - base) * .55, -55, 110), dt); if (!P.ring && t > .3 && t > P.next) { const n = P.shots, last = m === 'far' ? n > 1 : n > 2; if (!last) { warn(w, m, m === 'far' ? n ? .95 : 1.15 : [1.15, 1.0, .9][n], m === 'far' ? 30 : 22, m === 'far' ? .32 : .42); P.next = t + 99; } } if (P.ring) P.next = t + .32; }
+    if (d < 900) o.nose = aim; if (m === 'near') P.grip -= dt * (Math.max(0, JUKE.sway(me) - .3) * .30 + (me.move && DODGE[me.move.id] ? me.move.id === 'scissors' ? .30 : .10 : 0) + (me.thr < .3 ? .14 : 0));
+    if (P.ring) return; const out = m === 'fast' ? x > 6 || t > 7 : m === 'far' ? P.shots > 1 || P.res?.book : P.grip <= 0 || P.shots > 2; if (!out) return; o.trigger = false; const book = !!P.res?.book || m === 'near' && P.grip <= 0;
+    if (m === 'far' && !book) { turnTo_(w, 'fast'); P.next = 0; return; } P.fooled = book ? 1 : 0; turnTo_(w, 'past'); return;
   }
-  if (P.mode === 'past') {                    // 前へ抜けた後。振り切ろうと左右へ切り返しながら、雲の上へ降りていく。ここがこちらの番
-    const hurt = P.dealt - P.armor, T = 6.6 - Math.min(1.6, hurt * .06), gap = 168 + 36 * Math.sin(t * .9), V = t < .7 && P.n ? me.V + 78 : me.V + clamp((gap - d) * .55, -26, 60), w1 = 1.45 + P.n * .17, sw = Math.sin(t * w1 + (P.way > 0 ? .3 : 3.44)), low = PEAKS.SEA.base + 360, y = clamp((Math.max(low, me.pos[1] - 46 - t * 13) - o.pos[1]) / 280, -.26, .30), D = norm(add(mul(f, 1), add(mul(r, (.24 + P.n * .06) * sw - clamp(z / 620, -.45, .45)), [0, y + .07 * Math.sin(t * 1.9), 0]))), roll = P.trick && t > 2.6 && t < 3.7 ? (t - 2.6) / 1.1 * 2 * PI * P.way : 0;
-    steer(o, D, 1.15, V, dt, roll); if (t > T || x < -30 && t > 1.6) turnTo_(w, 'hook'); return;
+  if (P.mode === 'past') {                    // 前へ抜けた後。1秒ほど鋭く切り返しては、少しの間まっすぐ飛ぶ。まっすぐの間が狙い目。定石で外した後(fooled)は、しばらく勢いを殺される。ft: 前に出てからの秒
+    if (x > 40) P.ft += dt; if (!P.by && x > 2) { P.by = 1; if (P.n) tell(w, 'by', { o, near: d < 90, fooled: P.fooled }); } const F = P.fooled && P.ft < 4.0, cut = P.dealt - P.armor, T = P.fooled ? 7.4 : P.n ? 6.2 : 4.6, gap = F ? 104 : 168 + 34 * Math.sin(t * .9), V = x < gap * .72 && P.ft < 1.4 ? me.V + clamp((gap - x) * .6, 30, x < 0 ? 140 : 105) : lerp(F ? 130 : 154, me.V, .55) + clamp((gap - d) * .42, -24, 44), A = F ? .15 : .34 + Math.min(P.n, 4) * .025, jt = P.ft / 1.95, u = P.ft - P.at, turn = P.dance === 'turn' && u > 0 && u < 3.2 ? P.way * (u < 1.7 ? .62 : -.62) : 0, sw = turn || (jt % 1 < .54 ? A * P.way * ((jt | 0) % 2 ? -1 : 1) : 0), h = clamp((Math.max(low, me.pos[1] - 26 - Math.min(P.ft * 9, 30)) - o.pos[1]) / 210, -.30, .34), roll = P.dance === 'roll' && u > 0 && u < 1.05 ? u / 1.05 * 2 * PI * P.way : 0;
+    steer(o, norm(add(mul(f, 1), add(mul(r, sw - clamp(z / 430, -.5, .5)), [0, h + .08 * Math.sin(t * 1.9) + (roll ? -.34 * Math.sin(roll * P.way) : 0), 0]))), 1.2, V, dt, roll); apart(o, me, 17);
+    if (P.dance === 'brake' && u > 0 && x > 50 && x < 270 && Math.abs(z) < x * .55) return void turnTo_(w, 'brake', { side: P.way }); if (P.ft > T || cut > (P.fooled ? 14 : 10) || t > 4.2 && x < 0 || t > 11) turnTo_(w, 'hook'); return;
+  }
+  if (P.mode === 'brake') {                   // 急に止まる。そのまま追えば行き過ぎて、後ろを取られる
+    const D = norm(add(mul(f, 1), add(mul(r, .10 * P.side - clamp(z / 500, -.3, .3)), [0, t < .9 ? .36 : t < 1.8 ? .06 : -.02, 0]))); steer(o, D, 1.4, t < 2.8 ? 88 : 150, dt); apart(o, me, 17); if (x < -14) { tell(w, 'by', { o, near: d < 70 }); turnTo_(w, 'near'); P.next = .5; P.last = 'near'; return; } if (t > 3.0) { P.fooled = 1; turnTo_(w, 'past'); tell(w, 'missed', { o }); } return;
   }
   if (P.mode === 'sink') { const D = norm(add(mul(f, 1), add(mul(r, .12 * Math.sin(t * 1.4)), [0, t < .8 ? .12 : -.62, 0]))); steer(o, D, 1.3, me.V + clamp((330 - d) * .3, -20, 70), dt, t < .9 ? t / .9 * PI : t < 1.7 ? PI * (1 - (t - .9) / .8) : 0); if (o.pos[1] < 760) o.pos[1] = 760; }
 }
@@ -146,11 +219,27 @@ function ride(o, w, dt) {
 const LINE = [[0, 0, 330], [700, 8, 240], [1000, -20, 130], [1350, 34, 84], [1700, -30, 70], [2050, -18, 64], [2450, -12, 60], [2800, 30, 84], [3150, 20, 92], [3560, 62, 120], [3950, 10, 84], [4300, -28, 60], [4650, -30, 62], [5000, -24, 64], [5350, 32, 92], [5700, 38, 70], [6050, -22, 62], [6400, -16, 64], [6800, -8, 72], [7150, -6, 88], [PASS_S, 0, 96], [PASS_S + 260, 0, 210], [PASS_S + 700, 0, 620], [PASS_S + 1200, 0, 1250]];      // 切り返しと、まっすぐ飛ぶ所を交互に
 const line = s => { let i = 0; while (i < LINE.length - 2 && s > LINE[i + 1][0]) i++; const q = curve(LINE.map(([a, u, h]) => [a, [0, h, u]]), s); return [q[2], q[1]]; };
 function road(o, w, dt) {
-  const P = w.play, R = o.rail, me = w.me, gap = P.sm - (P.sp ?? 0), rest = clamp((P.sm - 700) / 500, 0, 1), want = P.gap = lerp(270, 186 + 36 * Math.sin(P.sm / 520), rest), Vf = P.beat === 'rise' ? 215 : clamp(me.V * clamp(dot(me.f, PEAKS.at(P.sp ?? 0).f), .5, 1) + (want - gap) * .62, 96, 240); R.v = (R.v ?? 170) + clamp(Vf - (R.v ?? 170), -75 * dt, 55 * dt); P.sm += R.v * dt; R.jt -= dt; const hot = P.hits > (R.h || 0); R.h = P.hits; if (hot && R.jt <= 0) { R.jt = 1.5; R.jw = w.rnd() < .5 ? -1 : 1; R.j0 = 1; }
-  R.j = (R.j || 0) + ((R.jt > .5 ? (R.jw || 0) * 18 : 0) - (R.j || 0)) * Math.min(1, dt * 2.6); const q = PEAKS.at(P.sm), [u, h] = line(P.sm), T = add(q.p, add(mul(q.r, u + R.j), [0, h, 0])), g = groundAt(T[0], T[2]) + 24; if (T[1] < g) T[1] = g; const f0 = o.f, v = sub(T, o.pos), l = len(v), f1 = l > .05 ? JUKE.turnTo(o.f, mul(v, 1 / l), 3.2 * dt) : o.f; o.V = l / Math.max(dt, 1e-4); lean(o, f0, f1, dt); o.pos = T; o.ground = g - 24; if (P.beat === 'rise' && P.sm > 8650) o.rail = { k: 'park' };
+  const P = w.play, R = o.rail, me = w.me, V = P.rev; if (V && V.st < 3 && P.beat === 'gorge') return over(o, w, dt, V); const gap = P.sm - (P.sp ?? 0), rest = clamp((P.sm - 700) / 500, 0, 1), want = P.gap = lerp(270, 178 + 34 * Math.sin(P.sm / 520), rest), Vf = P.beat === 'rise' ? 215 : clamp(lerp(160, me.V * clamp(dot(me.f, PEAKS.at(P.sp ?? 0).f), .5, 1), .62) + (want - gap) * .30, 96, 240) * (R.wait > 0 ? .86 : 1); if (R.wait > 0) R.wait -= dt; R.v = (R.v ?? 170) + clamp(Vf - (R.v ?? 170), -75 * dt, 55 * dt); P.sm += R.v * dt; R.jt -= dt; const hot = P.hits > (R.h || 0); R.h = P.hits; if (hot && R.jt <= 0) { R.jt = 1.25; R.jw = w.rnd() < .5 ? -1 : 1; }
+  R.j = (R.j || 0) + ((R.jt > .35 ? (R.jw || 0) * 24 : 0) - (R.j || 0)) * Math.min(1, dt * 3.0); const q = PEAKS.at(P.sm), [u, h] = line(P.sm), T = add(q.p, add(mul(q.r, u + R.j), [0, h, 0])); along(o, T, dt, 'road'); if (P.beat === 'rise' && P.sm > 8650) o.rail = { k: 'park' };
 }
-/* 正面から */
-function charge(o, w, dt) { const me = w.me, P = w.play, d = sub(me.pos, o.pos), D = len(d), past = P.k === 2, [f, r] = axes(o), s = aimAt(o, me, .1), A = past ? norm(add(o.f, [0, .3, 0])) : norm(add(s.dir, mul(add(mul(r, .55), [0, .35, 0]), clamp(26 / Math.max(D, 60), 0, .16)))); steer(o, A, past ? .5 : 1.1, past ? 260 : 212, dt); if (!past && D < 1500) o.nose = norm(add(s.a, mul(r, Math.sin(w.t * 5.1) * .010 + Math.sin(w.t * 1.7) * .006))); void f; }
-function count(w) { const P = w.play, me = w.me; if (me.hp <= 0 && P.beat !== 'dead' && P.beat !== 'kill' && P.beat !== 'after') { me.alive = false; me.hitBy = me.hitBy || { by: w.foe, how: 'gun', t: w.t }; P.from = { in: 'one', dive: 'one', rise: 'joust', gorge: P.save ? 'bend' : 'gorge' }[P.beat] || P.beat; w.foe.trigger = false; go(w, 'dead'); } }
-return { make, set, go, rel, FRONT, SLIDE, PASS_S, SUNWARD, dirOf, FLOOR, START, line };
+/* 決めた点を通す。向きは動いた方へ、少し遅れて。道の決め方が替わった時(key)は、その時のずれを1秒ほどかけて消す */
+function along(o, T, dt, key, lift = 0) { const R = o.rail; if (R.key !== key) { if (R.key) R.off = sub(add(o.pos, mul(o.f, o.V * dt)), T); R.key = key; } if (R.off) { T = add(T, R.off); R.off = len(R.off) < .3 ? null : mul(R.off, Math.exp(-dt * 1.7)); } const g = groundAt(T[0], T[2]) + 24; if (T[1] < g) T[1] = g; const f0 = o.f, v = sub(T, o.pos), l = len(v), D = l > .05 ? mul(v, 1 / l) : o.f, f1 = JUKE.turnTo(o.f, lift ? norm(add(D, [0, lift, 0])) : D, 3.2 * dt); o.V = l / Math.max(dt, 1e-4); lean(o, f0, f1, dt); o.pos = T; o.ground = g - 24; }
+/* 谷で頭の上を越え、後ろへ回る。st: 0 前で急に止まる  1 後ろから撃つ  2 また上を抜けて前へ  3 終わり。0 の間に行き過ぎずにいれば、あきらめてまた逃げる */
+function over(o, w, dt, V) {
+  const P = w.play, me = w.me; V.t += dt; const gap = P.sm - P.sp, U = () => { const q = PEAKS.at(P.sm), [u, h] = line(P.sm); return [q, u, h]; };
+  if (V.st === 0) {
+    if (!V.told) { V.told = 1; V.v = o.V; V.h0 = 0; tell(w, 'brake', { o }); } V.v += clamp(92 - V.v, -70 * dt, 40 * dt); P.sm += (gap < -40 ? me.V - 160 : V.v) * dt; const [q, u, h] = U(), b = Math.exp(-((gap / 62) ** 2)), up = 40 * smooth(V.t / 1.6), base = add(q.p, add(mul(q.r, u), [0, h + up, 0])), top = add(me.pos, add(mul(q.f, gap), add(mul(q.r, 9 * V.side), [0, 24, 0]))); along(o, add(mul(base, 1 - b), mul(top, b)), dt, 'stop', gap > 0 ? .34 : 0);
+    if (gap < 6 && !V.by) { V.by = 1; tell(w, 'by', { o, near: 1 }); } if (gap < -205) { V.st = 1; V.t = 0; P.shots = 0; P.next = .2; P.grip = 1; P.shape = 'near'; P.used = ''; } else if (V.t > 4.6 && gap > 14) { V.st = 3; o.rail.v = 100; o.rail.wait = 2.2; tell(w, 'missed', { o }); } return;
+  }
+  if (V.st === 1) {
+    P.sm = P.sp - 212 + 10 * Math.sin(V.t * 1.7); const [q] = U(); V.u = (V.u ?? P.d) + ((P.d || 0) - (V.u ?? P.d)) * Math.min(1, dt * 1.4); V.h = (V.h ?? P.high) + (P.high - (V.h ?? P.high)) * Math.min(1, dt * 1.6); along(o, add(q.p, add(mul(q.r, clamp(V.u, -70, 70)), [0, Math.max(V.h + 15, 44), 0])), dt, 'six'); o.nose = aimPoint(w, o); if (!P.ring && V.t > P.next) { if (P.shots > 2 || P.grip <= 0 || P.sp > 5700) { V.st = 2; V.t = 0; V.side = (P.d || 0) > 0 ? -1 : 1; V.slow = P.grip <= .45; return; } warn(w, 'near', [1.1, .95, .85][P.shots], 28, .42); P.next = V.t + 99; } if (P.ring) P.next = V.t + .3; return;
+  }
+  V.v = me.V + (gap < 40 ? 150 : clamp(((V.slow ? 110 : 178) - gap) * 1.4, 0, 150)); P.sm += V.v * dt; const [q, u, h] = U(), b = Math.exp(-((gap / 80) ** 2)), k = smooth((gap + 212) / 380), base = add(q.p, add(mul(q.r, lerp(V.u || 0, u, k)), [0, lerp((V.h || 70) + 15, h, k), 0])), top = add(me.pos, add(mul(q.f, gap), add(mul(q.r, 13 * V.side), [0, 17, 0]))); along(o, add(mul(base, 1 - b), mul(top, b)), dt, 'by'); if (gap > 0 && !V.by2) { V.by2 = 1; tell(w, 'by', { o, near: 1 }); } if (gap > (V.slow ? 96 : 160)) { V.st = 3; o.rail.v = V.slow ? 150 : 205; o.rail.wait = V.slow ? 2.4 : 0; }
+}
+/* 正面から。2度目からは、少し横へ振りながら来る */
+function charge(o, w, dt) { const me = w.me, P = w.play, d = sub(me.pos, o.pos), D = len(d), past = P.k === 2, r = cross(horiz(o.f), UP), wv = P.pass > 1 ? .055 * Math.sin(P.t * 2.1 + (o.rail.ph || 0)) * smooth((D - 420) / 500) : 0, A = past ? norm(add(o.f, [0, .3, 0])) : norm(add(mul(d, 1 / D), mul(add(mul(r, .55), [0, .35, 0]), clamp(26 / Math.max(D, 60), 0, .16) + wv))); steer(o, A, past ? .5 : 1.1, past ? 260 : 212, dt); if (!past && D < 1500) o.nose = norm(add(aimPoint(w, o), mul(r, Math.sin(w.t * 5.1) * .004))); }
+function count(w) { const P = w.play, me = w.me; if (me.hp <= 0 && P.beat !== 'dead' && P.beat !== 'kill' && P.beat !== 'after') { me.alive = false; me.move = null; me.hitBy = me.hitBy || { by: w.foe, how: 'gun', t: w.t }; P.from = { in: 'one', dive: 'one', rise: 'joust', gorge: P.save ? 'bend' : 'gorge' }[P.beat] || P.beat; P.ring = P.sting = null; w.foe.trigger = false; go(w, 'dead'); } }
+/* 落とされた後、どこまで減らした所から始めるか */
+const keepOf = (P, at) => ({ one: P.armor <= 82 ? 82 : 100, gorge: FLOOR.one, bend: P.save || FLOOR.one, joust: Math.min(P.armor0 || 40, 40) })[at];
+return { make, set, go, rel, FRONT, SLIDE, PASS_S, SUNWARD, dirOf, FLOOR, START, line, keepOf, swerve };
 })();
