@@ -23,4 +23,4 @@ tap('#ffStop button'); L.step(10); L.g.wait_for_timeout(300); L.step(2); snap('5
 L.ev("() => { fight.me.hp = 0; fight.me.alive = false; }"); go(14); snap('6dead'); go(46); snap('7again')
 L.ev("() => { SCENE.again('joust'); }"); go(120); L.ev("() => { fight.play.armor = 0; }"); go(60); snap('8fire'); go(360); L.g.wait_for_timeout(2900); L.step(3); snap('9end')
 tap('#ffAgain'); L.step(20); L.g.wait_for_timeout(200); L.step(2); snap('Aredo')
-sheet(P,f'work/out/{tag}_ui.jpg',cols=2 if w>h else 4,w=860 if w>h else 440); print(L.errs[:4]); L.close()
+sheet(P, f'{os.environ.get("CS_OUT", "work/out/")}{tag}_ui.jpg',cols=2 if w>h else 4,w=860 if w>h else 440); print(L.errs[:4]); L.close()

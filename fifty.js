@@ -179,7 +179,7 @@ function hud() {
   const w = fight, P = w.play, me = w.me, o = w.foe, dt = S.real || 0; hazeOver(w, dt); if (S.state !== 'fly' || P.beat === 'dead' || P.beat === 'kill') { S.shown = 0; HITFX.S.word = null; if (P.beat === 'kill') HITFX.S.mark = 0; HITFX.draw(); return; } S.shown = Math.min(1, S.shown + dt * 1.6); g.globalAlpha = S.shown; const off = P.off(o);
   sight(me, off ? null : o); if (!off && P.beat !== 'in') point(me, o); bar(P, dt); drawBody(me); ring(P, me, dt); cry(o, off, dt); if (!S.tip) line_(me); drawMoves(me);
   if (S.tip) { const q = S.tip; q.t -= dt; const a = clamp(q.t / .35, 0, 1) * clamp((q.T - q.t) / .18, 0, 1); if (q.t <= 0) S.tip = null; else { g.globalAlpha = a; text(q.s, W / 2, H * .235, 20, { b: 1, f: KR }); if (q.s === SAY.right) for (let i = 0; i < 3; i++) { g.globalAlpha = a * (.35 + .65 * (Math.sin(clock * 9 - i * 1.1) > 0)); arrow(W * .66 + i * 26, H * .46); } } }
-  g.globalAlpha = 1; HITFX.S.word = null; HITFX.draw(); if (P.mode === 'past' && P.mt > .9 && P.beat === 'one' && !S.told.shoot) tip('shoot', 2.4);
+  g.globalAlpha = 1; HITFX.S.word = null; HITFX.draw(); if (P.mode === 'past' && P.ft > .3 && P.beat === 'one' && !S.told.shoot) tip('shoot', 2.4);
 }
 const arrow = (x, y) => { for (const [k, c] of [[8, 'rgba(4,14,32,.45)'], [4.4, '#fff']]) { g.strokeStyle = c; g.lineWidth = k; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x - 8, y - 17); g.lineTo(x + 8, y); g.lineTo(x - 8, y + 17); g.stroke(); } };
 /* 照準の輪。相手に重ねて撃つ。当たる所に来ると金色 */

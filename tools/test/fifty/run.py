@@ -15,7 +15,7 @@ def go(secs, every, tag, at='', skill=1, shots=True, stop='end', w=844, h=390, d
         if L.errs: print('ERR', L.errs[:3]); break
         if s[14] == 'end' and stop == 'end': break
     for r in rows: print(r)
-    if P: sheet(P, f'work/out/{tag}_sheet.jpg', cols=cols, w=sw)
+    if P: sheet(P, f'{os.environ.get("CS_OUT", "work/out/")}{tag}_sheet.jpg', cols=cols, w=sw)
     print('sec', round(time.time() - t0), L.errs[:4]); print(L.ev("() => fight.play.log")); return L
 if __name__ == '__main__':
     a = sys.argv; L = go(float(a[1]), float(a[2]), a[3], a[4] if len(a) > 4 and a[4] != '-' else '', float(a[5]) if len(a) > 5 else 1, shots=not (len(a) > 6 and a[6] == 'no')); L.close()

@@ -8,4 +8,4 @@ info="() => [fight.play.beat, +fight.play.t.toFixed(2), +SCENE.S.dead?.toFixed?.
 if how=='crash': L.ev("() => { const w = fight; w.me.f = norm([w.me.f[0] * .3, -.95, w.me.f[2] * .3]); w.me.pos = [w.me.pos[0], groundAt(w.me.pos[0], w.me.pos[2]) + 26, w.me.pos[2]]; w.me.guard = 0; }")
 for i in range(16):
     L.ev("() => draw_(true)"); L.step(3,60); P.append(L.shot(f'{tag}_{i:02d}',90)); print(L.ev(info)); L.ev("() => draw_(false)"); L.step(5,60)
-sheet(P,f'work/out/{tag}_sheet.jpg',cols=2,w=780); print(L.errs[:3]); L.close()
+sheet(P, f'{os.environ.get("CS_OUT", "work/out/")}{tag}_sheet.jpg',cols=2,w=780); print(L.errs[:3]); L.close()

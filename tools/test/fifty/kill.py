@@ -17,4 +17,4 @@ print('few', L.ev('() => [few, level, LEVEL0, W, H, renderer.domElement.width, r
 for i in range(n):
     if i==14: gap=44
     L.ev("() => draw_(true)"); L.step(5,60); P.append(L.shot(f'{tag}_{len(P):02d}',92)); print(L.ev(info)); L.ev("() => draw_(false)"); L.step(max(1,gap-5),60)
-sheet(P,f'work/out/{tag}_sheet.jpg',cols=2,w=840); print(L.errs[:3]); L.close()
+sheet(P, f'{os.environ.get("CS_OUT", "work/out/")}{tag}_sheet.jpg',cols=2,w=840); print(L.errs[:3]); L.close()
