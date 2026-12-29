@@ -76,10 +76,13 @@ function slopes(A, cell, tree) {
 const VS = `uniform vec3 uEye; varying vec3 vW,vT,vH; ${SKY_GLSL}
   void main(){ vW=position; vec2 d=vW.xz-uEye.xz; vec3 V=vW-cameraPosition; vT=airLoss(cameraPosition,vW); vH=hazeColor(normalize(V))*(1.-vT); gl_Position=projectionMatrix*viewMatrix*vec4(vW.x,vW.y-dot(d,d)/12742000.,vW.z,1.); }`;
 const FS = `uniform sampler2D uNm,uLm,uDt,uNoise; uniform vec4 uOrg; uniform float uTime; varying vec3 vW,vT,vH; ${SKY_GLSL}
+  /* 10m ごとの点を、3次の曲線でなめらかにつなぐ。直線でつなぐと、足元の雪で光の縁が多角形に見える */
+  vec4 cub(sampler2D t,vec2 u){ vec2 n=vec2(${N}.),p=u*n+.5,i=floor(p),f=p-i,o=1.-f,w0=o*o*o/6.,w1=(4.-6.*f*f+3.*f*f*f)/6.,w3=f*f*f/6.,g=w0+w1,h=1.-g,a=(i-1.5+w1/g)/n,b=(i+.5+w3/h)/n; return g.y*(g.x*textureLod(t,a,0.)+h.x*textureLod(t,vec2(b.x,a.y),0.))+h.y*(g.x*textureLod(t,vec2(a.x,b.y),0.)+h.x*textureLod(t,b,0.)); }
   void main(){
-    vec3 V=vW-cameraPosition; float D=length(V); V/=D; vec2 uv=(vW.xz-uOrg.xy)/uOrg.z+.5; vec4 nm=texture2D(uNm,uv); vec3 lm=texture2D(uLm,uv).rgb, N=vec3(nm.r,0.,nm.g); N.y=sqrt(max(.05,1.-dot(N.xz,N.xz)));
-    float k1=exp(-D/6500.),k2=exp(-D/1500.),k3=exp(-D/380.); vec3 w=abs(N); w=w*w*w; w/=w.x+w.y+w.z;
-    vec4 n1=texture2D(uNoise,vW.xz/1900.),n2=texture2D(uNoise,vW.xz/470.+.37),n3=texture2D(uNoise,vec2(vW.z,-vW.x)/61.+.13);
+    vec3 V=vW-cameraPosition; float D=length(V); V/=D; vec2 uv=(vW.xz-uOrg.xy)/uOrg.z+.5; vec4 nm=texture2D(uNm,uv); vec3 lm=texture2D(uLm,uv).rgb;
+    float k1=exp(-D/6500.),k2=exp(-D/1500.),k3=exp(-D/380.),kn=smoothstep(1250.,850.,D); vec4 n1=texture2D(uNoise,vW.xz/1900.),n2=texture2D(uNoise,vW.xz/470.+.37),n3=texture2D(uNoise,vec2(vW.z,-vW.x)/61.+.13);
+    if(kn>0.&&uOrg.z<20000.){ nm=mix(nm,cub(uNm,uv),kn); lm=mix(lm,cub(uLm,uv+(n3.ag-.5)*vec2(.0016,.0009)).rgb,kn); }
+    vec3 N=vec3(nm.r,0.,nm.g); N.y=sqrt(max(.05,1.-dot(N.xz,N.xz))); vec3 w=abs(N); w=w*w*w; w/=w.x+w.y+w.z;
     /* 岩と雪の細かな起伏。急な所では横から貼り、縦に伸びないようにする */
     vec3 dx=texture2D(uDt,vW.zy/310.).rgb,dz=texture2D(uDt,vW.xy/310.+.4).rgb,dy=texture2D(uDt,vW.xz/310.+.7).rgb, d=dx*w.x+dz*w.z+dy*w.y; vec3 B=(vec3(0.,dx.g-.5,dx.r-.5)*w.x+vec3(dz.r-.5,dz.g-.5,0.)*w.z+vec3(dy.r-.5,0.,dy.g-.5)*w.y)*k1;
     if(k2>.04){ vec3 ex=texture2D(uDt,vW.zy/67.).rgb,ez=texture2D(uDt,vW.xy/67.+.4).rgb,ey=texture2D(uDt,vW.xz/67.+.7).rgb,e=ex*w.x+ez*w.z+ey*w.y; B+=(vec3(0.,ex.g-.5,ex.r-.5)*w.x+vec3(ez.r-.5,ez.g-.5,0.)*w.z+vec3(ey.r-.5,0.,ey.g-.5)*w.y)*k2*.9; d.b=mix(d.b,e.b,.45*k2); }
@@ -93,7 +96,7 @@ const FS = `uniform sampler2D uNm,uLm,uDt,uNoise; uniform vec4 uOrg; uniform flo
     vec3 E=uSunE*sun, K=uSkyE*lm.g*(.60+.40*N.y), R=uSunE*vec3(1.,.84,.62)*lm.b*lm.b*.62; vec3 c=A*.3183*(E+K+R);
     float s=max(dot(V,uSun),0.); c+=uSunE*lm.r*(1.-rk)*(1.-tk)*(.030*pow(s,5.)*(1.-abs(dot(N,V)))+.012*smoothstep(.70,.96,n3.a)*k3*pow(max(dot(reflect(V,N),uSun),0.),8.)*9.);      // 逆光の雪の縁と、近くのきらめき
     if(nm.a>.02){                                      // 凍った川。雪が吹き寄せられ、磨かれた氷がのぞく
-      vec2 q=vW.xz; vec4 g=texture2D(uNoise,q/330.+.2),g2=texture2D(uNoise,q/73.); float ice=nm.a*smoothstep(.44,.60,g.a*.62+g2.a*.38+.02*sin(q.x*.05)); vec3 I=vec3(.125,.185,.225)*(.75+.5*g2.a); I=mix(I,vec3(.55,.62,.68),smoothstep(.035,.0,abs(g2.b-.42))*.35);
+      vec2 q=vW.xz; vec4 g=texture2D(uNoise,q/330.+.2),g2=texture2D(uNoise,q/73.); float ice=nm.a*smoothstep(.02,.32,nm.a)*smoothstep(.44,.60,g.a*.62+g2.a*.38+.02*sin(q.x*.05)); vec3 I=vec3(.125,.185,.225)*(.75+.5*g2.a); I=mix(I,vec3(.55,.62,.68),smoothstep(.035,.0,abs(g2.b-.42))*.35);
       vec3 M=normalize(vec3((g.r-.5)*.05+(g2.r-.5)*.03,1.,(g.g-.5)*.05+(g2.g-.5)*.03)),r=reflect(V,M); r.y=abs(r.y)+.02; float f=.04+.96*pow(1.-max(dot(M,-V),0.),5.); vec3 z=I*.3183*(uSunE*uSun.y*lm.r+uSkyE*lm.g)+skyAlt(normalize(r),400.)*f*mix(.45,1.,lm.g)+uSunE*lm.r*f*3.*pow(max(dot(normalize(r),uSun),0.),420.); c=mix(c,z,ice); }
     vec4 x=wxTo(vW); gl_FragColor=vec4((c*vT+vH)*x.a+x.rgb,1.);
   }`;

@@ -92,7 +92,7 @@ function showArms(me) {
    ほかの画面では、2本指と、釦でない所の2度押しだけを止める。書式の touch-action だけでは、iPhone が見落とすことがある */
 {
   const stop = e => { if (e.cancelable) e.preventDefault(); }, O = { passive: false }; let last = 0;
-  document.addEventListener('touchstart', e => { if (e.touches.length > 1 || flying_() && !e.target.closest?.('#top,#quit,#redo')) stop(e); }, O);
+  document.addEventListener('touchstart', e => { if (e.touches.length > 1 || flying_() && !e.target.closest?.('#top,#quit,#redo,#ff')) stop(e); }, O);
   document.addEventListener('touchmove', e => { if (e.touches.length > 1 || flying_()) stop(e); }, O);
   document.addEventListener('touchend', e => { const t = performance.now(), near = t - last < 380; last = t; if (near && !e.target.closest?.('button,a,input,textarea,summary,label,video')) stop(e); }, O);
   for (const t of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(t, stop, O);

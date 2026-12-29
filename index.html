@@ -598,7 +598,7 @@ function tellTips() { const L = [$t('html_113'), $t('html_114'), $t('html_115'),
   (async () => {
     await load('portal'); await PORT.ready;      // ポータルの SDK がある時は、言語と記録の置き場所がここで決まる
     if (TALE && location.hash.startsWith('#log=')) { await load('save'); await CARRY.ready; CODE.splice(CODE.indexOf('save'), 1); }      // 다른 기기로 옮기기 の札から来た時。日誌を開く前に取り込む
-    if (!TALE) loadType(); for (const f of ['names', `lang/${LANG}`, 'words', ...EARLY]) await load(f); fillWords(); if (TALE) LOGBOOK.open(); else tellTips(); await FIRST;
+    if (!TALE) loadType(); for (const f of ['names', `lang/${LANG}`, 'words', ...EARLY]) await load(f); fillWords(); if (TALE) LOGBOOK.open(); else if (!FIFTY) tellTips(); await FIRST;
     try { await script(at('three.min.js')); } catch { await script('https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js'); }
     loading(.2); for (const f of CODE) { await load(f); if (f === 'save') await CARRY.ready; }
     const t = document.createElement('canvas'); if (!t.getContext('webgl2')) return broken($t('html_120'));

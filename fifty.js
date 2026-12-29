@@ -12,7 +12,7 @@ const S = { on: false, film: null, state: 'cover', a: 0, glide: 0, wide: 0, whit
 {
   const c = document.createElement('style'); c.textContent = `.fifty :is(#chase,#move,#moves,#order,#orders,#swap,#duo,#flare,#msl,#brake,#eye,#set){display:none!important}
 .fifty #ff{position:fixed;inset:0;z-index:30;pointer-events:none;font-family:var(--kr)}.fifty #ff>*{pointer-events:auto}.fifty #ff [hidden]{display:none!important}
-#ffGo{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;color:#fff;font:600 15px/1 var(--kr);letter-spacing:.02em;display:flex;align-items:flex-end;justify-content:center;padding:0 0 calc(30px + var(--sb,0px));text-shadow:0 1px 10px rgba(6,16,34,.75)}#ffGo span{animation:ffb 2.4s ease-in-out infinite}@keyframes ffb{50%{opacity:.45}}
+#ffGo{position:absolute;inset:0;width:100%;height:100%;border:0;background:linear-gradient(transparent 66%,rgba(10,24,50,.5));color:#fff;font:600 15px/1 var(--kr);letter-spacing:.02em;display:flex;align-items:flex-end;justify-content:center;padding:0 0 calc(30px + var(--sb,0px));text-shadow:0 1px 10px rgba(6,16,34,.75)}#ffGo span{animation:ffb 2.4s ease-in-out infinite}@keyframes ffb{50%{opacity:.45}}
 #ffStop{position:absolute;inset:0;display:grid;place-content:center;justify-items:stretch;gap:10px;background:rgba(6,14,28,.5)}#ffStop button,#ffAgain{min-width:176px;min-height:50px;padding:0 26px;border:0;border-radius:var(--r,4px);font:700 16px/1 var(--kr);background:#f3efe6;color:#10203a}#ffStop button+button{background:rgba(243,239,230,.16);color:#fff}
 #ffAgain{position:absolute;left:50%;translate:-50% 0;bottom:calc(26px + var(--sb,0px));animation:ffi .9s both}@keyframes ffi{from{opacity:0}}.fifty.quiet :is(#pad,#hold){display:none!important}.fifty body.menu #top{display:flex}`;
   document.head.append(c); const b = document.createElement('div'); b.id = 'ff'; b.innerHTML = `<button id="ffGo" hidden><span>${SAY.go}</span></button><div id="ffStop" hidden><button id="ffOn">${SAY.on}</button><button id="ffNew">${SAY.anew}</button></div><button id="ffAgain" hidden>${SAY.again}</button>`; document.body.append(b);
@@ -52,7 +52,7 @@ function cam_(dt, snap) {
   put(q); return true;
 }
 /* 落とされた時。その場に残って、落ちていく機体を目で追う */
-function fallen(dt) { const at = vis(fight.me).pos; S.dead += dt; if (!S.eye) S.eye = view.pos.slice(); if (fight.me.why !== 'crash') S.eye = add(S.eye, mul(fight.me.f, fight.me.V * dt * S.rate * .55)); put({ p: S.eye, f: swing(view.f, norm(sub(at, S.eye)), 1 - Math.exp(-dt * 5)), u: UP, fov: view.fov }); if (S.dead > 1.35) { S.dead = 0; S.eye = null; again(fight.play.from); } return true; }
+function fallen(dt) { const at = vis(fight.me).pos; S.dead += dt; if (!S.eye) { S.eye = add(view.pos, add(mul(view.f, -20), [0, 4, 0])); if (fight.me.why === 'crash') { const F = horiz(fight.me.f), R = cross(F, UP); S.eye = add(at, add(mul(F, -58), add(mul(R, 20), [0, 21, 0]))); S.eye[1] = Math.max(S.eye[1], groundAt(S.eye[0], S.eye[2]) + 12); view.f = norm(sub(at, S.eye)); post.cut(); } } if (fight.me.why !== 'crash') S.eye = add(S.eye, mul(fight.me.f, fight.me.V * dt * S.rate * .55)); put({ p: S.eye, f: swing(view.f, norm(sub(at, S.eye)), 1 - Math.exp(-dt * 5)), u: UP, fov: view.fov }); if (S.dead > 1.35) { S.dead = 0; S.eye = null; again(fight.play.from); } return true; }
 
 /* 最後の爆発をくぐる絵。火の中を抜けてくる所を、太陽の側で待つ。通り過ぎたら、後ろ姿を見送る */
 function killShot(w) {
@@ -106,16 +106,21 @@ function rumble(T, v) { if (!ac || !prefs.loud) return; const t = ac.currentTime
 const snowCol = (p, k = 1) => { const s = PEAKS.sunlit(p); return [lerp(.86, 1.50, s) * k, lerp(.93, 1.38, s) * k, lerp(1.06, 1.24, s) * k]; };
 /* やわらかい煙の粒(war/powder.webp)。r から grow だけ広がって消える */
 const soft = (p, v, r, o) => bit({ p, v, r, grow: r * 4, life: 1.6, a: .5, drag: 1.4, ...o });
-function snowAt(p, big) { const n = few ? 2 : 4, q = [p[0], groundAt(p[0], p[2]) + .6, p[2]], k = Math.sqrt(big + .5); for (let i = 0; i < n; i++) soft(q, [rand(-3, 3), rand(4, 12) * k, rand(-3, 3)], rand(.7, 1.3) * k, { grow: rand(3, 6) * k, life: rand(.6, 1.2), col: snowCol(q), a: .75, drag: 2.2, fall: 5 }); }
-/* 低く飛ぶ機体が、雪面から巻き上げる煙 */
+function snowAt(p, big) { const n = few ? 1 : 2, q = [p[0], groundAt(p[0], p[2]) + .8, p[2]], k = Math.sqrt(big + .5); for (let i = 0; i < n; i++) soft(q, [rand(-4, 4), rand(4, 13) * k, rand(-4, 4)], rand(1.4, 2.2) * k, { grow: rand(5, 9) * k, life: rand(.7, 1.4), col: snowCol(q), a: .42, drag: 2.0, fall: 5 }); }
+/* 低く飛ぶ機体が、雪面から巻き上げる煙。1つずつの形が見えないよう、薄く大きい粒を重ねる */
 function wash(o, dt) {
-  if (o.sunk || !o.alive) return; const h = o.pos[1] - groundAt(o.pos[0], o.pos[2]); if (h > 105 || h < 0) return; const k = (1 - h / 105) ** .8, R = cross(horiz(o.f), UP); o.snowT = (o.snowT || 0) + dt * o.V / (few ? 14 : 6.5) * (.35 + .65 * k);
-  while (o.snowT > 1) { o.snowT--; const w = rand(-1, 1), p = add(mad(o.pos, o.f, -rand(2, 24)), mul(R, w * (4 + h * .12))); p[1] = groundAt(p[0], p[2]) + .8; soft(p, add(mul(o.f, o.V * rand(.10, .24)), add(mul(R, w * rand(3, 9)), [0, rand(4, 12) * (.35 + k), 0])), rand(2, 4), { grow: rand(9, 20) * (.4 + .7 * k), life: rand(1.4, 2.8), col: snowCol(p), a: (.16 + .42 * k) * (few ? 1.3 : 1), drag: 1.2 }); }
+  if (o.sunk || !o.alive) return; const h = o.pos[1] - groundAt(o.pos[0], o.pos[2]); if (h > 72 || h < 0) return; const k = smooth((72 - h) / 50), R = cross(horiz(o.f), UP); o.snowT = (o.snowT || 0) + dt * o.V / (few ? 13 : 7) * (.3 + .7 * k);
+  while (o.snowT > 1) { o.snowT--; const w = rand(-1, 1), p = add(mad(o.pos, o.f, -rand(4, 34)), mul(R, w * (5 + h * .16))); p[1] = groundAt(p[0], p[2]) + 1.4; soft(p, add(mul(o.f, o.V * rand(.16, .34)), add(mul(R, w * rand(3, 9)), [0, rand(3, 9) * (.35 + k), 0])), rand(5, 8), { grow: rand(14, 26) * (.5 + .6 * k), life: rand(1.6, 3.0), col: snowCol(p), a: (.05 + .17 * k) * (few ? 1.5 : 1), drag: 1.1 }); }
 }
 /* 傷んだ相手が引く煙。はじめは白い蒸気、深手ほど黒く太い */
 function trailOf(o, P, dt) {
   if (o.sunk || !o.alive || P.armor > 64.5) return; const k = P.armor > 40 ? 0 : P.armor > 28 ? .5 : 1, v = vis(o), z = v.k || 1; o.puffT = (o.puffT || 0) + dt * o.V / (few ? 11 : 5); const n = Math.min(12, o.puffT | 0); o.puffT -= n;
   for (let i = 0; i < n; i++) { const p = mad(local(v, [-4.6, .1, 0]), o.f, -o.V * dt * i / n), s = PEAKS.sunlit(p), g = lerp(.78, .085, k ** .7), q = lerp(.62, 1, s); soft(add(p, mul(anyDir(), .3)), add(mul(o.f, o.V * .06), mul(anyDir(), 1.6)), rand(.7, 1.0) * (.8 + k * .5) * Math.sqrt(z), { grow: rand(3.6, 6.4) * (.6 + k * .7), life: rand(1.2, 2.2) * (.7 + .6 * k), col: [g * q, g * lerp(.70, 1, s), g * lerp(.86, 1, s)], a: lerp(.30, .66, k), drag: 1.2 }); }
+}
+/* 傷んだ自機が、腹の冷却器から引く蒸気と煙。後ろから見る絵をふさがないよう、機体の下へ流す */
+function hurt(o, v, dt) {
+  const sick = clamp(Math.max(o.fire ? 1 : 0, (.62 - o.fit.engine) * 2, (56 - o.hp) / 50), 0, 1); if (sick <= 0 || o.sunk) return; o.puffT = (o.puffT || 0) + dt * o.V / (few ? 7 : 3.6); const n = Math.min(10, o.puffT | 0), g = lerp(.80, .30, sick); o.puffT -= n;
+  for (let i = 0; i < n; i++) { const p = mad(local(v, [-2.1, -.95, rand(-.15, .15)]), o.f, -o.V * dt * i / n), s = PEAKS.sunlit(p), q = lerp(.62, 1.05, s); soft(p, add(mul(o.f, o.V * .05), add(mul(anyDir(), .9), [0, -1.2, 0])), rand(.30, .46), { grow: rand(2.2, 4.2) * (.8 + .5 * sick), life: rand(.9, 1.7), col: [g * q, g * lerp(.72, 1, s), g * lerp(.88, 1, s)], a: lerp(.20, .42, sick), drag: 1.1 }); }
 }
 /* 左の斜面から落ちる雪崩。先頭の位置と高さは ace.js の FRONT。ここでは、その中を満たす雪煙の粒を並べる */
 function avalanche() {
@@ -127,7 +132,14 @@ function slide(dt) {
   if (A.t < 5.2) { A.e = (A.e || 0) + dt * (few ? 18 : 46); while (A.e > 1) { A.e--; const s = MIG52.SLIDE.s + rand(-190, 190), c = PEAKS.at(s), P = add(c.p, mul(c.r, F.x + rand(-18, 8))); P[1] = groundAt(P[0], P[2]) + 2; soft(P, add(mul(c.r, rand(14, 40)), [0, rand(6, 22), 0]), rand(4, 8), { grow: rand(14, 30), life: rand(1.4, 2.6), col: snowCol(P), a: .8, drag: 1.0, fall: 4 }); } }
 }
 /* 傷が深くなった節目。破片と、短い炎 */
-function torn(o) { const v = vis(o), V = mul(o.f, o.V), p = local(v, [rand(-2.5, .5), .1, rand(-1.2, 1.2)]); for (let i = 0; i < (few ? 3 : 7); i++) WRECK.shard(p, add(mul(V, rand(.72, .9)), mul(anyDir(), rand(9, 24))), rand(.25, .8), [.55, .56, .57], Math.random() < .5 ? .8 : 0); boom(p, mul(V, .82), 3.2, { grow: 7, life: .75, f0: 3, f1: 26, fire: 1.2, a: .95, drag: 1.6 }); snd('boom2', { at: o.pos, v: .55, rate: 1.25 }); HITFX.S.kind = 1; HITFX.S.mark = HITFX.S.span = .45; }
+function torn(o) { const v = vis(o), V = mul(o.f, o.V), p = local(v, [rand(-2.5, .5), .1, rand(-1.2, 1.2)]); for (let i = 0; i < (few ? 3 : 7); i++) WRECK.shard(p, add(mul(V, rand(.72, .9)), mul(anyDir(), rand(9, 24))), rand(.25, .8), [.55, .56, .57], Math.random() < .5 ? .8 : 0); for (let i = 0; i < 4; i++) boom(mad(p, o.f, -i * 1.8), add(mul(V, .84 - i * .05), mul(anyDir(), 7)), rand(1.5, 2.6), { grow: rand(2.5, 5), life: rand(.45, .85), f0: rand(2, 6), f1: 29, fire: 1.2, a: .95, drag: 1.6, wait: i * .03 }); snd('boom2', { at: o.pos, v: .55, rate: 1.25 }); HITFX.S.kind = 1; HITFX.S.mark = HITFX.S.span = .45; }
+/* 雪の上に落ちた時。火は地面から上へ、雪は外へ広がる */
+function smash(p, H) {
+  GLIM.flash(p, H, 1.2); for (let i = 0; i < (few ? 7 : 12); i++) { const a = rand(0, 6.28), r = rand(0, 8), c = Math.cos(a), z = Math.sin(a), w = rand(4, 13); boom(add(p, [c * r, rand(5, 13), z * r]), add(mul(H, rand(.4, 1.3)), [c * w, rand(8, 20), z * w]), rand(5, 8.5), { grow: rand(5, 10), life: rand(1.2, 2.1), wait: rand(0, .1), fire: 1.1, a: .97, drag: 1.1 }); }
+  for (let i = 0; i < (few ? 9 : 18); i++) { const a = rand(0, 6.28), c = Math.cos(a), z = Math.sin(a), w = rand(12, 34); soft(add(p, [c * 3, 1, z * 3]), add(mul(H, .6), [c * w, rand(8, 26), z * w]), rand(2.5, 5), { grow: rand(10, 20), life: rand(1.3, 2.4), col: snowCol(p), a: .8, drag: 1.7, fall: 7 }); }
+  for (let i = 0; i < (few ? 4 : 8); i++) boom(add(p, [rand(-5, 5), rand(8, 15), rand(-5, 5)]), add(mul(H, .5), [rand(-3, 3), rand(9, 18), rand(-3, 3)]), rand(5, 8), { grow: rand(10, 18), life: rand(2.2, 3.4), f0: rand(23, 28), fire: 0, wait: rand(.15, .5), col: [.05, .047, .044], a: .85, drag: .8 });
+  for (let i = 0; i < 34; i++) { const d = anyDir(); bit({ line: 1, p, v: add(mul(H, .8), mul([d[0], Math.abs(d[1]) + .15, d[2]], rand(30, 95))), r: .14, life: rand(.4, 1.5), col: [1, .66, .28], a: 1, fall: 9.8, drag: .6 }); }
+}
 /* 最後の爆発 */
 function burstBig(o) {
   const p = o.pos, V = mul(o.f, o.V * .62); GLIM.flash(p, V, 3.4); S.glow = { p, v: V, t: 0 };
@@ -189,5 +201,5 @@ function nose(w) {
 }
 
 function after(dt) { SCORE.frame(dt); }
-return { S, SAY, first, open, start, again, hud, cam: cam_, keys: keys_, pace, event, after, pause: pause_, mood: () => 'off', mayChase: () => false, tap() {}, red: () => red };
+return { S, SAY, first, open, start, again, hud, cam: cam_, keys: keys_, pace, event, after, pause: pause_, mood: () => 'off', mayChase: () => false, tap() {}, hurt, smash, red: () => red };
 })();

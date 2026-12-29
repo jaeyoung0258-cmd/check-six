@@ -28,8 +28,8 @@ const keep = () => { if (prefs.gfx === 'auto') try { localStorage.setItem(KEY, J
 
 /* n 枚描いて、GPU が描き終わるまで待った時の、1枚あたりの時間 */
 function cost(n = 1) { const gl = renderer.getContext(), read = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); read(); const t = now(); for (let i = 0; i < n; i++) paint(); read(); return (now() - t) / n; }
-/* 重い場面:街のすぐ上から、雲の並ぶ水平線を見る */
-function heavy() { const f = norm([.09, -.07, -1]); CX = W / 2; CY = H / 2; aimCamera([-1900, 330, -9900], f, UP, 66, true); view.f = f; world.update(camera, .016); light(view.pos); }
+/* 重い場面:街のすぐ上から、雲の並ぶ水平線を見る。1950年代の編では、雲海を見下ろす所がいちばん重い */
+function heavy() { const f = norm(FIFTY ? [.885, -.15, .47] : [.09, -.07, -1]); CX = W / 2; CY = H / 2; aimCamera(FIFTY ? [-7600, 1880, -3800] : [-1900, 330, -9900], f, UP, 66, true); view.f = f; world.update(camera, .016); light(view.pos); }
 /* 読み込みの終わりに1度だけ。速ければ段を上げ、遅ければ下げて、もう1度測る */
 async function tryOut() {
   if (prefs.gfx !== 'auto' || S.held) return; const air = () => new Promise(r => setTimeout(r, 0)); let fell = false;
