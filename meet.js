@@ -45,7 +45,7 @@ function frame() {
     const T = S.T, q = rival(), o = T?.order ? T.options() : null; if (o && !o[5] && q && P2P.on && P2P.invited && !S.touched && !S.bot && q.v.join() !== T.vote.join()) T.setVote(q.v[0], q.v[1]);      // 呼ばれて来た人は、自分で触るまで、呼んだ人の選んだ物に合わせておく
     if (o && o[5] && !q) { S.lone = S.lone || performance.now(); if (performance.now() - S.lone > LONE) { S.lone = 0; S.note = S.with ? $t('pick_31', S.with.name) : ''; T.setOpt({ step: 0 }); } } else S.lone = 0;
     /* 初めの呼び名は、くじで付く。先に座っていた人と同じなら、別の物にする。自分で選んだ名前は変えない */
-    if (q && !S.bot && !own.pick && own.no >= 0 && T.order > q.a[4] && q.a[1] === own.name) { own.no = (own.no + 1 + Math.floor(Math.random() * (CALLS.length - 1))) % CALLS.length; own.name = CALLS[own.no]; keep(); T.setWho({ name: own.name }); show(); }
+    if (q && !S.bot && !own.pick && own.no >= 0 && q.a[1] === own.name && T.roster()[1]?.me) { own.no = (own.no + 1 + Math.floor(Math.random() * (CALLS.length - 1))) % CALLS.length; own.name = CALLS[own.no]; keep(); T.setWho({ name: own.name }); show(); }
   }
   if (page === 'meet' && mode === 'menu') { const b = wrong(), v = b + relayed(); if (v !== S.was) { S.was = v; S.bad = b; show(); } }
   if (S.net) { S.net.frame(); if (S.net.order && page === 'meet' && mode === 'menu') { const L = S.net.roster(), i = L.findIndex(q => q.me); if (i >= TABLE.SEATS) { const k = S.net.no + 1; S.net.leave(); S.net = null; S.state = 'wait'; if (k < 6) sitDown(k); } } }
