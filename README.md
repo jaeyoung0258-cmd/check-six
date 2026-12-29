@@ -107,7 +107,7 @@
 두 가지 길로 동시에 상대를 찾고, 먼저 통한 길로 시작합니다. 하는 도중에 한쪽이 끊기면 다른 길이 이어받습니다.
 
 - 직접(`p2p.js`): 두 기기를 바로 잇습니다(WebRTC). 처음 서로를 찾을 때만 [PeerJS](https://peerjs.com)의 공개 서버를 거칩니다. 상대가 내 IP 주소를 알 수 있으니 아는 사람에게만 링크를 보내세요.
-- 중계(`relay.js`): 바로 잇지 못할 때 공개 MQTT 서버([EMQX](https://www.emqx.com/en/mqtt/public-mqtt5-broker), [HiveMQ](https://www.hivemq.com/mqtt/public-mqtt-broker/))를 거칩니다. 가입이 필요 없는 시험용 서버라 언제 막힐지 모릅니다. 방 번호로 만든 열쇠로 잠가서 보냅니다.
+- 중계(`relay.js`): 바로 잇지 못할 때 공개 MQTT 서버([EMQX](https://www.emqx.com/en/mqtt/public-mqtt5-broker), [HiveMQ](https://www.hivemq.com/mqtt/public-mqtt-broker/))를 거칩니다. 두 곳에 함께 보내서 한쪽이 막혀도 이어집니다. 가입이 필요 없는 시험용 서버라 언제 없어질지 모릅니다. 방 번호로 만든 열쇠로 잠가서 보냅니다.
 
 PeerJS에 들어 있던 중계 서버(TURN)는 2026년 12월에 확인해 보니 주소가 없어졌습니다. 따로 빌린 TURN이 있으면 `p2p.js`의 `TURN`에 주소, 이름, 비밀번호를 넣습니다. 그러면 휴대폰 데이터끼리도 직접 길에서 먼저 이어집니다.
 

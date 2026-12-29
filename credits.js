@@ -73,7 +73,7 @@ const CREDIT = [
     ...(TALE ? [] : [[$t('credits_73'), ['saira'], $t('credits_74'), 2, '']]),
     [$t('credits_75'), ['b612'], $t('credits_76'), 2, ''],
     [$t('credits_77'), [LANG === 'ja' ? 'zenkaku' : 'wanted'], $t('credits_78'), 2, ''],
-    [$t('credits_85a'), [LANG === 'ja' ? 'klee' : 'dokdo'], '', 2, ''], [$t('credits_88a'), LANG === 'ja' ? ['kure', 'yomogi'] : ['gaegu', 'nanum', 'gamja'], '', 2, ''], [$t('credits_86a'), [LANG === 'ja' ? 'shippori' : 'myung'], '', 2, ''], [$t('credits_87a'), [LANG === 'ja' ? 'zenkaku' : 'gowun'], '', 2, '']]]
+    ...(!TALE ? [] : [[$t('credits_85a'), [LANG === 'ja' ? 'klee' : 'dokdo'], '', 2, ''], [$t('credits_88a'), LANG === 'ja' ? ['kure', 'yomogi'] : ['gaegu', 'nanum', 'gamja'], '', 2, ''], [$t('credits_86a'), [LANG === 'ja' ? 'shippori' : 'myung'], '', 2, ''], [$t('credits_87a'), [LANG === 'ja' ? 'zenkaku' : 'gowun'], '', 2, '']])]]
 ];
 
 /* ---------- 一覧 ---------- */
