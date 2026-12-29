@@ -15,17 +15,25 @@ const SEA = { base: 900, amp: 405, deep: 190 };          // 雲海の底、盛�
 let H = null, F = null, sunH = null, road = [], M = {}, uni = null, group = null; const SN = 256, SC = 40;
 
 /* ---------- 絵を数に戻す ---------- */
+const drawn = async (name, o = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }) => { const b = await fetchFile('war/' + name); try { return await createImageBitmap(b, o); } catch { const im = new Image(); im.src = URL.createObjectURL(b); await im.decode(); return im; } };
 async function bits(name) {
-  const r = await pull('war/' + name); if (!r.ok) throw new Error(name + ' ' + r.status); const im = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
-  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; im.close?.(); return d;
+  const im = await drawn(name), c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; im.close?.(); return d;
 }
 async function sheet(name, wrap) {
-  const r = await pull('war/' + name); if (!r.ok) throw new Error(name + ' ' + r.status); const im = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), t = new THREE.Texture(im);
-  t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t;
+  const t = new THREE.Texture(await drawn(name)); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t;
+}
+/* 標高は 16bit の灰色の PNG。canvas で読み戻すと、追跡よけに値を揺らすブラウザ(iPhone など)で山がとげだらけになるので、中身を自分でほどく */
+async function tall(name) {
+  const b = await (await fetchFile('war/' + name)).arrayBuffer(), V = new DataView(b), Z = []; let p = 8, w = 0, h = 0; while (p < b.byteLength) { const n = V.getUint32(p), k = V.getUint32(p + 4); if (k === 0x49484452) { w = V.getUint32(p + 8); h = V.getUint32(p + 12); } else if (k === 0x49444154) Z.push(new Uint8Array(b, p + 8, n)); p += n + 12; }
+  const d = new Uint8Array(await new Response(new Blob(Z).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), L = w * 2, o = new Uint16Array(w * h); let up = new Uint8Array(L), at = new Uint8Array(L), q = 0;
+  for (let y = 0; y < h; y++) {
+    const f = d[q++]; for (let x = 0; x < L; x++) { const a = x > 1 ? at[x - 2] : 0, u = up[x], c = x > 1 ? up[x - 2] : 0; let v = 0; if (f === 1) v = a; else if (f === 2) v = u; else if (f === 3) v = a + u >> 1; else if (f === 4) { const e = a + u - c, i = Math.abs(e - a), j = Math.abs(e - u), k = Math.abs(e - c); v = i <= j && i <= k ? a : j <= k ? u : c; } at[x] = d[q++] + v; }
+    for (let x = 0, i = y * w; x < w; x++, i++) o[i] = at[x * 2] << 8 | at[x * 2 + 1]; [up, at] = [at, up];
+  } return o;
 }
 async function load() {
-  const [tr, h, m, f, l, fl, dt, sea, way] = await Promise.all([bits('tree.webp'), bits('hill.webp'), bits('hill_m.webp'), bits('range.webp'), sheet('hill_l.webp'), sheet('range_l.webp'), sheet('rock.webp', 1), sheet('sea.webp', 1), pull('war/path.json').then(r => r.json())]);
-  H = new Float32Array(N * N); F = new Float32Array(N * N); for (let i = 0; i < N * N; i++) { H[i] = LO + (h[i * 4] * 256 + h[i * 4 + 1]) * STEP_H; F[i] = FLO + (f[i * 4] * 256 + f[i * 4 + 1]) * FSTEP; }
+  const [tr, h, m, f, l, fl, dt, sea, way] = await Promise.all([bits('tree.webp'), tall('hill.png'), bits('hill_m.webp'), tall('range.png'), sheet('hill_l.webp'), sheet('range_l.webp'), sheet('rock.webp', 1), sheet('sea.webp', 1), fetchFile('war/path.json').then(async b => JSON.parse(await b.text()))]);
+  H = new Float32Array(N * N); F = new Float32Array(N * N); for (let i = 0; i < N * N; i++) { H[i] = LO + h[i] * STEP_H; F[i] = FLO + f[i] * FSTEP; }
   M = { mask: m, l, fl, dt, sea, tr: leaves(tr) }; airU.uSeaT.value = sea; lay(way.path); shadeLine(); groundAt = ground; HILL = 2400;
 }
 

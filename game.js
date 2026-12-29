@@ -33,7 +33,7 @@ const LEVEL0 = prefs.gfx === 'auto' ? POWER.start($('gl')) : 2, few = phone && (
 
 /* ---------- 読み込み ---------- */
 const SIZE_KB = { 'far.webp': 419, 'near.webp': 603, 'relief.webp': 441, 'puff.webp': 42, 'cloud.webp': 120, 'billow.webp': 114, 'boom_a.webp': 251, 'boom_b.webp': 196 };
-let got = 0, whole = Object.values(SIZE_KB).reduce((a, b) => a + b) + (window.PACKED ? 800 : 1250);
+let got = 0, whole = FIFTY ? 5170 : Object.values(SIZE_KB).reduce((a, b) => a + b) + (window.PACKED ? 800 : 1250);
 /* 途中で切れたら、少し待って2度まで取り直す */
 async function fetchFile(name, left = 2) {
   const was = got; try {

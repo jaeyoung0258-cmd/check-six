@@ -1,6 +1,6 @@
 CHECK SIX / war
 
-地形 hill*.webp range*.webp path.json
+地形 hill* range* path.json
   Copernicus DEM GLO-30 を加工。
   © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 

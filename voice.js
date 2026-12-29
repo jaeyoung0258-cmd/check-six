@@ -13,7 +13,7 @@ const talkFile = who => /^w[234]$/.test(who) || who === 'ctl' ? 'v_' + who : who
 const TALK_PRI = { msl: 3, behind: 3, six: 3, sixL: 3, sixR: 3, pull: 3, warn: 3, cf: 3, out: 1, overg: 3, killb: 2, killc: 2, kill4: 2, kill5: 2, kill9: 2, flak: 2, hot: 2, shack: 2, good: 1, good2: 1, help: 2, help2: 2, hit: 2, fire: 2, eject: 2, down: 2, ace: 2, intro: 2, introA: 2, introB: 2, more: 2, kill: 2, kill2: 2, kill3: 2, acedown: 2, fox: 2, got: 1, got2: 1, nice: 1, nice2: 1, safe: 0, engage: 0, join: 1, hurt: 2 };
 const TALK_BIG = /^(kill\d|acedown|clear|change|ok|record)$/;
 function voice(who, id, { pri, ttl, wait = 0, tag } = {}) {
-  if (TALE) return false;                      // 비행 일지 には、合成した声を入れない(rec.js)
+  if (TALE || FIFTY) return false;             // 비행 일지 と1950年代の編には、合成した声を入れない(rec.js)
   if (!prefs.talk || !prefs.loud || !ac) return false; const ids = [].concat(id), f = talkFile(who), T = SNDTAB[f], keys = ids.map(i => talkKey(who, i)); if (!T || !keys.every(k => T[k])) return false; sndPull([f]); for (const k of keys) sndClip(f, k);
   const p = pri ?? Math.max(...ids.map(i => TALK_PRI[i] ?? 1)), t = ac.currentTime, key = who + '/' + ids.join('+'); if (t - (TALK.last[key] ?? -99) < (p > 2 ? 2.5 : 4)) return false; TALK.last[key] = t;
   if (TALK_BIG.test(ids[0])) { TALK.big = t; TALK.line = TALK.line.filter(j => j.tag !== 'kill'); } else if (tag === 'kill' && t - (TALK.big ?? -9) < 1.4) return false;      // 「두 대째」や「에이스가 떨어졌다」がある時は、ただの撃墜確認を重ねない
@@ -75,7 +75,7 @@ function voiceGround(what, e) {
 }
 /* 場面の変わり目を見張る。mixSound() から毎フレーム呼ばれる */
 function talkWatch() {
-  if (TALE) return;                            // 비행 일지 では、昔の無線の声を読み込みもしない
+  if (TALE || FIFTY) return;                   // 昔の無線の声を読み込みもしない
   const w = mode === 'fight' && !paused ? fight : null; if (!w || w.drill) { if (mode === 'menu' && TALK.line.length) talkHush(); TALK.w = w && w.drill ? w : TALK.w; return talkTick(); } const me = w.me, t = ac.currentTime;
   if (TALK.w !== w) {                          // 新しい戦い
     const fresh = !w.run; TALK.w = w; Object.assign(TALK, { hurt: 0, tail: 0, tailT: 0, over: 0, msl: new Set(), dead: 0 }); const L = ['v_ctl', 'v_me']; TALK.seat = {}; w.us.forEach((o, i) => { if (i) L.push('v_' + wingVoice(o)); }); if (w.run) L.push('v_ace', 'v_w2'); sndPull(L);

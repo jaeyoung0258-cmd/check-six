@@ -10,7 +10,7 @@ const BAR = 60 / 152 * 4, PRE = .3, LEAD = .2, S = { buf: {}, on: [], cur: '', t
 const CUT = { in: [0, 158032, 6.31579, -1, "one"], one: [158032, 461471, 25.26316, 0], dive: [619503, 158032, 6.31579, -1], gorge: [777535, 663345, 37.89474, 16], rise: [1440880, 158032, 6.31579, -1, "joust"], joust: [1598912, 158032, 6.31579, 0], kill: [1756944, 128357, 3.15789, -1], out: [1885301, 570558, 28.8, -1] };
 /* 触られる前でも展開できるように、音を出さない場で読んでおく。先に要る物から */
 async function load() {
-  const r = await pull('war/score.mp3'); if (!r.ok) throw new Error('score ' + r.status); S.raw = await r.arrayBuffer(); const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new O(2, 1, 44100);
+  for (let n = 3; ;) try { const r = await pull('war/score.mp3'); if (!r.ok) throw new Error('score ' + r.status); S.raw = await r.arrayBuffer(); break; } catch (e) { if (!--n) throw e; await new Promise(ok => setTimeout(ok, 1200)); } const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new O(2, 1, 44100);
   for (const k of ['in', 'one', 'kill', 'dive', 'gorge', 'rise', 'joust', 'out']) { const q = CUT[k]; if (q) S.buf[k] = await new Promise((ok, no) => { const p = oc.decodeAudioData(S.raw.slice(q[0], q[0] + q[1]), ok, no); p?.catch?.(no); }); } S.raw = null;
 }
 const ready = load().catch(e => console.warn('score', e.message));

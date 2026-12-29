@@ -62,12 +62,16 @@ cur=gaussian_filter(G,6)-G      # くぼんだ所
 # 林。谷に沿ってまとまり、間は雪のまま残す
 v=.62*nz(26,5)+.55*nz(64,6)+.34*nz(150,8)+cur*.075; tree=np.clip((v-.02)/.62,0,1); tree=tree*tree*(3-2*tree); tree*=np.clip((1.16-sl)/.28,0,1)*np.clip((1180-G)/260,0,1)*np.clip((np.abs(d)-82)/26,0,1); tree=np.where(np.abs(d)<2600,tree,tree*.8); print('forest',float((tree[np.abs(d)<350]>.5).mean()))
 # ファイルへ
-def h16(H,lo,step,path):
-    q=np.clip(np.round((H-lo)/step),0,65535).astype(np.uint16); im=np.zeros(q.shape+(3,),np.uint8); im[...,0]=q>>8; im[...,1]=q&255; Image.fromarray(im).save(path,lossless=True,quality=100,method=6); print(path,os.path.getsize(path)//1024,'KB'); return q
+def h16(H,lo,step,path):      # 16bit の灰色の PNG。oxipng があれば縮める
+    import cv2
+    q=np.clip(np.round((H-lo)/step),0,65535).astype(np.uint16); cv2.imwrite(path,q,[cv2.IMWRITE_PNG_COMPRESSION,9])
+    try: import oxipng; d=oxipng.optimize_from_memory(open(path,'rb').read(),level=6,strip=oxipng.StripChunks.all(),bit_depth_reduction=False,deflate=oxipng.Deflaters.zopfli(12)); open(path,'wb').write(d)
+    except ImportError: pass
+    print(path,os.path.getsize(path)//1024,'KB'); return q
 def rgb(a,b,c,path,q=86): Image.fromarray((np.clip(np.stack([a,b,c],-1),0,1)*255+.5).astype(np.uint8)).save(path,quality=q,method=6); print(path,os.path.getsize(path)//1024,'KB')
-h16(G,250.,.25,OUT+'hill.webp'); rgb(sv,sk,np.sqrt(np.clip(bn,0,1)),OUT+'hill_l.webp',88); rgb(tree,river,np.clip(np.abs(d)/2550.,0,1),OUT+'hill_m.webp',82)
+h16(G,250.,.25,OUT+'hill.png'); rgb(sv,sk,np.sqrt(np.clip(bn,0,1)),OUT+'hill_l.webp',88); rgb(tree,river,np.clip(np.abs(d)/2550.,0,1),OUT+'hill_m.webp',82)
 # 遠い山。雲の下に沈む所は平らに寝かせる
-low=620.; F3=np.maximum(FH2,low); sf=sunny(F3,FC,F3,FC,ax,ay,math.tan(el),.03); kf=skyful(F3,FC,12,9000.); FQ=h16(F3,low,.5,OUT+'range.webp'); rgb(sf,kf,np.zeros_like(sf),OUT+'range_l.webp',84)
+low=620.; F3=np.maximum(FH2,low); sf=sunny(F3,FC,F3,FC,ax,ay,math.tan(el),.03); kf=skyful(F3,FC,12,9000.); FQ=h16(F3,low,.5,OUT+'range.png'); rgb(sf,kf,np.zeros_like(sf),OUT+'range_l.webp',84)
 np.save('near_final.npy',G.astype(np.float32)); np.save('far_final.npy',F3.astype(np.float32)); Q=np.load('path0.npy'); F=np.load('floor.npy')
 import json; json.dump({'path':[[round(a,1),round(b,1),round(c,1)] for a,b,c in zip(Q[::2,0],Q[::2,1],F[::2])]},open(OUT+'path.json','w')); print('path',os.path.getsize(OUT+'path.json'))
 im=np.stack([.17*sk+1.05*lit+.5*bn,.23*sk+.78*lit+.33*bn,.42*sk+.45*lit+.18*bn],-1)*(1-np.clip((sl-1.15)/.35,0,1)[...,None]*.62); im*=1-.45*tree[...,None]; Image.fromarray((np.clip(im**.8,0,1)*255).astype(np.uint8)).save('work/out/near_lit.jpg',quality=88)
