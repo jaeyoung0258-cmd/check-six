@@ -1,7 +1,7 @@
 """임무를 저절로 날려 본다. python3 mis.py 번호 [구간] [솜씨] [초] [찍는 간격 | 0] [gfx] [배율] [줄 번호] [이름]
  솜씨: good mid poor idle(아무것도 안 함). 간격이 0 이면 그리지 않고 빨리 돌린다"""
 import sys, os, json, time
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); os.environ.setdefault('CS_OUT', '/home/claude/work/out/')
 from lab2 import *
 KIND = {'poor': dict(lag=.62, pd=.55, pr=.25, pm=.5, err=1.5), 'mid': dict(lag=.45, pd=.80, pr=.5, pm=.6, err=1.2), 'good': dict(lag=.32, pd=.95, pr=.85, pm=.75, err=1.0), 'idle': dict(lag=9, pd=0, pr=0, pm=0, err=0, idle=1)}
 BOT = """(o) => { window.BOT = Object.assign({ t: 0, plan: null, flick: null, ring: null, moves: 0, flicks: 0, seenB: {}, pressed: [] }, o); const real = SCENE.keys, B = BOT;

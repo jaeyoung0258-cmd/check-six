@@ -20,7 +20,7 @@ function pull(w, o, on, dt) {
   G.t += dt * [1, .5, .25][bore(w, o)]; if (G.t > span(o)) { G.rest = rest(o); G.n++; tell(w, 'cut', { n: G.n }); } return true;
 }
 /* 弾切れの後の決まりを使う戦いか */
-const may = w => !w.drill && !w.chap?.dry && w.duty?.kind !== 'shadow' && !faceoff(w);
+const may = w => !w.drill && !w.play?.dry && !w.chap?.dry && w.duty?.kind !== 'shadow' && !faceoff(w);
 const nearest = (w, o) => { let e = null, top = 1e9; for (const L of [w.them, w.wards]) for (const t of L) if (t.alive && t.team && !gone(t)) { const r = len(sub(t.pos, o.pos)); if (r < top) { top = r; e = t; } } return e; };
 /* 毎ステップ(stepFight から) */
 function step(w, dt) {

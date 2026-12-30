@@ -28,6 +28,8 @@ function replay(o, key, t, dt) { const L = S.tape; if (!L.length) return; let i 
 /* ---------- 画 ---------- */
 const SHOTS = {
   home: { sky: 1, cap: '1952년 1월 15일, 양양', in() { S.pre = 0; quiet(1); YANG.enter(); }, step(dt) { YANG.step(dt); if (!S.pre && YANG.S.t > YANG.T1 - .42) { S.pre = 1; FOLEY.thread(); } }, cam: dt => YANG.cam(dt), mark: () => YANG.mark(), done: () => YANG.over(), out() { YANG.leave(); } },
+  /* 형 の側から見た집。미그 が越えていく */
+  yardmig: { sky: 1, cap: '양양', in() { S.pre = 0; quiet(1); YANG.enter({ T: 21, mark: 0, ships: [{ o: fight.me, v: 92, at: 3.2, dx: -1.5, y: 18, climb: 15.6, turn: .024, me: 1 }] }); }, step(dt) { YANG.step(dt); }, cam: dt => YANG.cam(dt), mark: () => YANG.mark(), done: () => YANG.over(), out() { YANG.leave(); } },
   /* 1秒16コマ。lead 始まりの札、T_ 場面の長さ、tail 流れ終わって白く残る */
   film: { sky: 1, lead: .62, tail: .95, in() { S.film = reel() || { R: [[0, 0]], T: 0 }; S.n = -1; S.at = 0; const w = fight; w.foe.sunk = false; w.foe.alive = true; w.me.alive = true; MIG52.go(w, 'coda'); SCENE.S.shot = null; SCENE.S.wake = null; bits.length = 0; w.shots.length = 0; w.me.rail = { fly() {} }; w.foe.rail = { fly() {} }; SHOTS.film.pose(0); SCENE.fresh(w.foe); SCENE.fresh(w.me); quiet(0); FOLEY.reel(SHOTS.film.lead + S.film.T); post.cut(); },
     pose(dt) { const t = timeAt(clamp(S.t - SHOTS.film.lead, 0, S.film.T)); for (const [o, key] of [[fight.me, 'me'], [fight.foe, 'o']]) { replay(o, key, t, dt); o.ground = groundAt(o.pos[0], o.pos[2]); } },

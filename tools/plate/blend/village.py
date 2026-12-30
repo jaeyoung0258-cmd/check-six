@@ -84,7 +84,10 @@ def plate(name, cam, q='low', size=(2400, 1130), spp=48, bands=5):      # 빛깔
         if i > 0: v[:ov * 2] *= t
         if i < n - 1: v[m - ov * 2:] *= t[::-1]
         C[y0:y0 + m] += a[..., :4] * v; Wt[y0:y0 + m] += v
-    S.render.use_border = False; S.render.use_persistent_data = False; C /= np.maximum(Wt, 1e-4); np.save(o + '_c.npy', C.astype(np.float16)); depth(o + '_z.exr'); z = pixels(o + '_z.exr'); np.savez(o + '.npz', c=C.astype(np.float16), z=z[..., 0].astype(np.float32), za=z[..., 3].astype(np.float16), cam=np.array([*cam[0], cam[1], cam[2], cam[3]])); os.remove(o + '.exr'); os.remove(o + '_z.exr')
+    S.render.use_border = False; S.render.use_persistent_data = False; C /= np.maximum(Wt, 1e-4); np.save(o + '_c.npy', C.astype(np.float16)); os.remove(o + '.exr')
+    if q == 'low': deep(name, cam, size, k)
+def deep(name, cam, size=(2400, 1130), k=1.):      # 거리만. 빛깔을 구운 뒤 따로 돌린다(메모리 때문에)
+    S = bpy.context.scene; S.render.resolution_x, S.render.resolution_y = round(size[0] * k), round(size[1] * k); S.render.image_settings.file_format = 'OPEN_EXR'; camera(*cam, size[0] / size[1]); o = f'/home/claude/work/out/{name}'; C = np.load(o + '_c.npy'); depth(o + '_z.exr'); z = pixels(o + '_z.exr'); np.savez(o + '.npz', c=C.astype(np.float16), z=z[..., 0].astype(np.float32), za=z[..., 3].astype(np.float16), cam=np.array([*cam[0], cam[1], cam[2], cam[3]])); os.remove(o + '_z.exr')
 def walkmap():      # 마당과 어머니가 걷는 길의 높이, 그 길에서 해가 보이는 만큼
     import json; xs = np.arange(-14, 18.1, .5); zs = np.arange(-8, 30.1, .5); X, Z = np.meshgrid(xs, zs); H = relief(X, Z)[0]; K = np.array([[-.7, .1], [1.1, 2.4], [3.5, 5.5], [5.4, 8.5], [6.1, 10.9], [6.25, 13.8], [6.45, 17.0], [6.9, 20.4], [7.7, 23.8]]); P = []
     for i in range(len(K) - 1):
@@ -98,4 +101,6 @@ def walkmap():      # 마당과 어머니가 걷는 길의 높이, 그 길에서
     json.dump({'x0': -14, 'z0': -8, 'd': .5, 'nx': len(xs), 'nz': len(zs), 'h': [int(round(v * 100)) for v in H.ravel()], 'lit': V, 'ds': .25}, open('/home/claude/check-six/war/yard.json', 'w'), separators=(',', ':')); print('길', V, flush=True)
 CAMS = {'yard': ((6, 9, -34.4), -.02, -.105, 34.)}
 if __name__ == '__main__':
-    q = (sys.argv[1:] or ['low'])[0]; sk = sys.argv[2] if len(sys.argv) > 2 else 'home52'; bpy.context.scene and None; fresh(); t = time.time(); M, O = build(fine=.07 if q == 'low' else .062); village(M, pines=3600 if q != 'low' else 2200); print('마을', round(time.time() - t), flush=True); world(sk); walkmap(); bpy.context.scene.cycles.adaptive_threshold = .03; plate('yard_' + sk + ('' if q == 'final' else '_' + q), CAMS['yard'], q)
+    q = (sys.argv[1:] or ['low'])[0]; sk = sys.argv[2] if len(sys.argv) > 2 else 'home52'; bpy.context.scene and None; fresh(); t = time.time(); M, O = build(fine=.07 if q == 'low' else .062); village(M, pines=3600 if q != 'low' else 2200); print('마을', round(time.time() - t), flush=True)
+    if q == 'z': deep('yard_' + sk, CAMS['yard']); sys.exit()
+    world(sk); walkmap(); bpy.context.scene.cycles.adaptive_threshold = .03; plate('yard_' + sk + ('' if q == 'final' else '_' + q), CAMS['yard'], q)

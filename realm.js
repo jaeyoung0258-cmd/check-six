@@ -17,7 +17,9 @@ const WHERE = {
   july53: { land: 'east', sea: 'east_aug', lit: 'jul53', sun: [293, 7], snow: 0, exp: 1.05, wx: 'clear', cloud: { base: 1300, amp: 900, deep: -470, thick: .045, gap: [2000, -30000, 2000, 30000, 9000] }, unit: .05 },
   spring44: { land: 'dae', sea: 'dae_apr', lit: 'apr44', sun: [262, 13], snow: 0, exp: 1.0, wx: 'clear', cloud: { base: 2300, amp: 700, deep: -390, thick: .035, gap: [0, -60000, 0, -60000, 100] }, unit: .05 },
   july50: { land: 'dae', sea: 'dae_jul', lit: 'jul50', sun: [95, 24], snow: 0, exp: 1.0, wx: 'clear', cloud: { base: 1900, amp: 900, deep: -480, thick: .045, gap: [0, -60000, 0, -60000, 100] }, unit: .05 },
+  dark12: { land: 'east', sea: 'east_win', lit: 'home52', sun: [113, -4.2], snow: 1, exp: 3.4, wx: 'clear', cloud: { base: 1900, amp: 620, deep: -300, thick: .034, gap: [-9000, -14000, -12000, 20000, 11500] }, unit: .05 },
   dawn52: { land: 'sun', sea: 'sun_win', lit: 'jan12', sun: [121, 4], snow: 1, exp: 1.12, wx: 'clear', cloud: { base: 1700, amp: 620, deep: -300, thick: .040, gap: [0, -60000, 0, -60000, 100] }, unit: .05 },
+  high51: { land: 'sun', sea: 'sun_win', lit: 'jan15', sun: [132, 16], snow: 1, exp: 1.0, wx: 'clear', cloud: { base: 2300, amp: 760, deep: -330, thick: .040, gap: [0, -60000, 0, -60000, 100] }, unit: .05 },
   morn52: { land: 'sun', sea: 'sun_win', lit: 'jan15', sun: [132, 13], snow: 1, exp: 1.0, wx: 'clear', cloud: { base: 1700, amp: 620, deep: -270, thick: .040, gap: [0, -60000, 0, -60000, 100] }, unit: .05 },
   autumn55: { land: 'east', sea: 'east_oct', lit: 'oct55', sun: [236, 26], snow: 0, exp: 1.0, wx: 'clear', cloud: { base: 1500, amp: 620, deep: -330, thick: .040, gap: [-9000, -14000, -12000, 20000, 11500] }, unit: .05 },
 };

@@ -38,5 +38,7 @@ function frame() {
 }
 /* 一時停止。曲の時計ごと止める */
 function hold(on) { if (!ac) return; on ? ac.suspend().catch(() => {}) : ac.resume().catch(() => {}); }
-return { play, hold, frame, stop: hush, cut, ready, S, CUT };
+/* 低い所だけを残して、こもらせる。拍だけが聞こえる */
+function muffle(hz) { if (!ac || !S.bus) return; S.veil.frequency.cancelScheduledValues(ac.currentTime); S.veil.frequency.setTargetAtTime(hz, ac.currentTime + .06, .03); }
+return { muffle, play, hold, frame, stop: hush, cut, ready, S, CUT };
 })();
