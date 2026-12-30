@@ -2,7 +2,7 @@
 """ゲームの画面から、表紙の絵を撮り直す。機体や表紙の見た目、副題(cover.js の SUBTITLE)を変えた時に走らせる
 
   python3 tools/test/serve.py 8130 . &
-  python3 tools/pics.py cover           読み込み中の表紙 poster.webp、poster_tall.webp と、リンクを送った時に出る絵 og.jpg
+  python3 tools/pics.py cover           読み込み中の表紙 poster.webp、poster_pad.webp、poster_tall.webp と、リンクを送った時に出る絵 og.jpg
   python3 tools/pics.py maps            멀티플레이で맵を選ぶ札の絵 maps.webp。maps.js の MAPS の順に横へ並べる
 撮った時の副題は index.html の og:image:alt に書く。今の副題と違っていれば tools/stamp.py が止まる
 表紙は、ゲームが始まる瞬間(cover.js の COVER_T)と同じ絵。小さな絵は HANGAR(bay.js)の順に 4×6、1つ 260×116
@@ -15,6 +15,12 @@ def poster(w, h, dpr, name, lay=''):
     L = Lx(w, h, dpr); g = L.page(); g.emulate_media(reduced_motion='reduce'); g.goto(L.url, wait_until='domcontentloaded'); g.wait_for_function("document.body.classList.contains('ready')", timeout=180000)
     L.ev("(() => { const s = document.createElement('style'); s.textContent = '#cover,#top,#hud,#poster,.veil{visibility:hidden!important}'; document.head.append(s); " + lay + " dirty = true; })()"); L.wait(3500); b = g.screenshot(type='png'); im = cv2.imdecode(np.frombuffer(b, np.uint8), 1); L.close()
     cv2.imwrite(OUT_ + name, im, [cv2.IMWRITE_JPEG_QUALITY, 88] if name.endswith('jpg') else [cv2.IMWRITE_WEBP_QUALITY, 62]); print(name, im.shape, os.path.getsize(OUT_ + name) // 1024, 'KB')
+def haze():
+    """絵が届くまでの下地。絵をうんと小さくして、index.html の CSS に直に書く"""
+    p = ROOT + '/index.html'; s = open(p, encoding='utf8').read()
+    for f, w, h in (('poster', 50, 20), ('poster_pad', 32, 28), ('poster_tall', 24, 28)):
+        im = cv2.imread(f'{ROOT}/{f}.webp'); im = cv2.resize(cv2.GaussianBlur(im, (0, 0), im.shape[1] / w * .8), (w, h), interpolation=cv2.INTER_AREA); b = base64.b64encode(cv2.imencode('.webp', im, [cv2.IMWRITE_WEBP_QUALITY, 45])[1].tobytes()).decode(); s, n = re.subn(r'(--' + f + r':url\()[^)]*\)', lambda m: f'{m[1]}data:image/webp;base64,{b})', s); assert n == 1, f; print(f, '下地', len(b), 'B')
+    open(p, 'w', encoding='utf8').write(s)
 def card():
     """リンクの絵。題を真ん中に置く。上下や左右を切って見せる所でも、題が欠けないように周りを空ける"""
     poster(1200, 630, 1, 'og.jpg', "Object.assign(COVER.wide, { w: 1200, h: 630, x: .5, y: 273, cap: 212, gap: 32, top: 24, len: 246, foe: 254, sub: [23, 23] });")
@@ -50,6 +56,11 @@ def maps():
     for i, id in enumerate(ids): a = cv2.imdecode(np.frombuffer(base64.b64decode(L.g.evaluate(SEE, [id, EYES[id]])), np.uint8), 1); T[:, i * 320:(i + 1) * 320] = cv2.resize(a, (320, 200), interpolation=cv2.INTER_AREA)
     print('errors', L.errs[:3]); L.close(); cv2.imwrite(ROOT + '/maps.webp', T, [cv2.IMWRITE_WEBP_QUALITY, 78]); print('maps.webp', T.shape, os.path.getsize(ROOT + '/maps.webp') // 1024, 'KB')
 if 'maps' in sys.argv: maps()
-if 'cover' in sys.argv or PLAIN: poster(1600, 900, 1, 'poster.webp'); poster(390, 760, 2, 'poster_tall.webp')
+# 表紙の置き方(cover.js の COVER)は、画面の縦か横のどちらか一方だけで大きさが決まる。だから、それぞれの範囲の端まで広く撮っておけば、間のどの縦横比でも、読み終えた後の本物とずれずに重なる
+#   poster.webp       横長(7:4 から 2.5:1)。高さに合わせ、題のある横 67% を軸に左右を切る
+#   poster_pad.webp   タブレット(17:20 から 7:4)。幅に合わせ、上から見せて下を切る
+#   poster_tall.webp  縦長(17:20 まで)。高さに合わせ、左右を切る
+if 'cover' in sys.argv or PLAIN: poster(2250, 900, 1, 'poster.webp'); poster(1280, 1100, 1.1, 'poster_pad.webp'); poster(640, 760, 1.6, 'poster_tall.webp')
+if 'cover' in sys.argv or 'haze' in sys.argv: haze()
 if 'cover' in sys.argv: card()
 if PLAIN: thumbs('thumbs.webp')

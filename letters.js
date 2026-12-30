@@ -124,9 +124,9 @@ function wordShapes(s, L, gap = 0) {      // gap: 字の間に足す隙間(字�
 function wordGeo(s, t = .2) {
   const key = s + t; if (wordKit[key]) return wordKit[key]; const { S, w: x } = wordShapes(s, LETTER), g = new THREE.ExtrudeGeometry(S, { depth: t, bevelEnabled: false, curveSegments: 5 }); g.deleteAttribute('uv'); g.computeBoundingSphere(); return wordKit[key] = { g, w: x };
 }
-/* 題の字。厚みはなく、機体の下に寝かせて置く。x0 と x1 は左右の端(大文字の高さを1として) */
+/* 題の字。厚みはなく、機体の下に寝かせて置く。機体の影は受けない(S の上に、染みのように見える)。x0 と x1 は左右の端(大文字の高さを1として) */
 function flatWord(s, gap) {
-  const g = new THREE.ShapeGeometry(wordShapes(s, LATIN, gap).S, 10); g.deleteAttribute('uv'); g.computeBoundingBox(); const m = new THREE.Mesh(g, flatWord.mat || (flatWord.mat = wordSkin(0xffffff, 0xffffff, .30))); m.material.side = THREE.DoubleSide; m.material.color.setScalar(1.5); m.receiveShadow = true; m.frustumCulled = false; m.x0 = g.boundingBox.min.x; m.x1 = g.boundingBox.max.x; return m;
+  const g = new THREE.ShapeGeometry(wordShapes(s, LATIN, gap).S, 10); g.deleteAttribute('uv'); g.computeBoundingBox(); const m = new THREE.Mesh(g, flatWord.mat || (flatWord.mat = wordSkin(0xffffff, 0xffffff, .30))); m.material.side = THREE.DoubleSide; m.material.color.setScalar(1.5); m.frustumCulled = false; m.x0 = g.boundingBox.min.x; m.x1 = g.boundingBox.max.x; return m;
 }
 /* 表の面は白く光り、厚みの面は青い(敵の名前は赤い)。どちらも遠くほどかすむ */
 const wordMats = {}, wordSkin = (c, e, k) => airy(new THREE.MeshStandardMaterial({ color: c, emissive: e, emissiveIntensity: k, roughness: .85, metalness: 0 }), { key: 'word' });
