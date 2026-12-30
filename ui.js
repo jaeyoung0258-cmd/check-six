@@ -69,7 +69,7 @@ function pane() {
 /* ---------- 縦に送れる所の端 ----------
    続きのある側だけ、字を薄く消す(.fa 上  .fb 下)。送った時と、大きさや中身が変わった時に見る */
 if (!TALE && window.ResizeObserver) {
-  const Q = '.sc,.full>.bd,#mtCard,#hgCard,#enSay', mark = e => { const n = e.scrollHeight - e.clientHeight; e.classList.toggle('fa', n > 3 && e.scrollTop > 3); e.classList.toggle('fb', n > 3 && e.scrollTop < n - 3); };
+  const Q = '.sc,.full>.bd,#mtCard,#hgCard,#enSay', mark = e => { const n = /auto|scroll/.test(getComputedStyle(e).overflowY) ? e.scrollHeight - e.clientHeight : 0; e.classList.toggle('fa', n > 3 && e.scrollTop > 3); e.classList.toggle('fb', n > 3 && e.scrollTop < n - 3); };
   const ro = new ResizeObserver(L => { for (const x of L) mark(x.target); }), mo = new MutationObserver(L => { for (const e of new Set(L.map(x => x.target.closest?.(Q)))) if (e) mark(e); });
   for (const e of document.querySelectorAll(Q)) { ro.observe(e); mo.observe(e, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] }); } addEventListener('scroll', e => { if (e.target.matches?.(Q)) mark(e.target); }, { capture: true, passive: true });
 }
