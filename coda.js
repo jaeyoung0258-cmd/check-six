@@ -39,7 +39,7 @@ const SHOTS = {
   /* 灯りが点く。1度ちらついて、点く */
   board: { T: 6.1, cap: '강릉', in() { FOLEY.lamp(.115); FOLEY.chalk(1.25); FOLEY.hush(true); }, draw() { const t = S.t, on = t < .14 ? 0 : t < .19 ? .75 : t < .27 ? .10 : lerp(1.18, 1, soft(.27, .9, t)); PLATE.board({ a: 'g15a', b: 'g15b', tm: 'g15t', k: (t - 1.25) / 3.0, lit: on, z: 1.02 + .022 * t / 6.1, x: .010 * t / 6.1, y: -.004 }); } },
   /* 리력서。上から下へ同じ速さで。最後の欄だけが、いま書かれていく。書き終えてから、そのまま待つ */
-  form: { T: 18.4, in() { FOLEY.pen(0); }, draw() { const t = S.t, z = lerp(-.106, .066, ease(clamp((t - 1.0) / 9.0, 0, 1))); PLATE.paper({ z, k: (t - 8.7) / 5.0, lit: soft(.35, 1.5, t) * (t > 17.6 ? 1 - soft(17.6, 18.3, t) : 1) }); } },
+  form: { T: 18.4, in() { FOLEY.pen(0); }, step() { if (S.t > 15.4) STRIP.dawn(); /* 画が止まっている間に、次の空を用意する */ }, draw() { const t = S.t, z = lerp(-.106, .066, ease(clamp((t - 1.0) / 9.0, 0, 1))); PLATE.paper({ z, k: (t - 8.7) / 5.0, lit: soft(.35, 1.5, t) * (t > 17.6 ? 1 - soft(17.6, 18.3, t) : 1) }); } },
   andong: { T: 5.2, cap: '1951년 12월, 안둥', in() { FOLEY.hush(false); FOLEY.jet({ p: 0, v: .0, cut: 300 }); }, step() { FOLEY.jet({ p: .04, v: .30 * soft(0, 1.4, S.t), cut: 460, soft: .2 }); }, draw() { const t = S.t; PLATE.board({ a: 'an', lit: 1, z: 1.03 + .02 * t / 5.2, x: -.006 * t / 5.2, y: .006 }); } },
   strip: { sky: 1, in() { quiet(0); STRIP.enter(); }, step: dt => STRIP.step(dt), cam: dt => STRIP.cam(dt), done: () => STRIP.over(), out() { STRIP.leave(); } }
 };
@@ -54,7 +54,7 @@ const now = () => S.on ? SHOTS[ORDER[S.i]] : null;
 const wipe = () => { trails = {}; soot = {}; paths = {}; bits.length = 0; for (const k in craft) for (const l of craft[k]?.leaks || []) l.T = null; };
 function next() { const a = now(); a?.out?.(); wipe(); S.i++; S.t = 0; S.black = 0; const b = now(); if (!b) return end(); if (typeof b.in === 'function') b.in(); S.cap = b.cap ? { s: b.cap, t: 0 } : null; if (!b.sky) quiet(0); dirty = true; }
 function end() { S.on = false; S.cap = null; quiet(0); clear(); SCENE.finish(); }
-function stop() { FOLEY.stop(); quiet(1); S.cap = null; if (!S.on) return; const a = now(); S.on = false; a?.out?.(); clear(); }
+function stop() { FOLEY.stop(); quiet(1); S.cap = null; if (!S.on) return; const a = now(); S.on = false; a?.out?.(); STRIP.dusk(); clear(); }
 /* 1コマ進める。返す数は、空の計算の速さ */
 function step(dt) { const q = now(); if (!q) return 1; S.t += dt; S.dt = dt; PLATE.tick(dt); if (S.cap) S.cap.t += dt; q.step?.(dt); const T = typeof q.T === 'function' ? q.T() : q.T; if (q.done ? q.done() : S.t >= T) { next(); return step.call(null, 0); } return q.sky ? 1 : 0; }
 /* 画面を室内の絵で塗る。空の画の時は false。フィルムは、コマが替わった時だけ描き直す */
@@ -75,7 +75,7 @@ const prep = () => busy || (busy = (async () => {
 /* 室内の絵を下ろす。次に始めた時に、また開く */
 const clear = () => { S.ready = false; PLATE.free(); };
 /* 止まっても目立たない時。表紙、始まりの、まだ遠い間、落とされた直後、当たって見送っている間 */
-const calm_ = () => { const s = SCENE.S, P = fight?.play; return s.state === 'cover' || s.dead > 0 || s.state === 'coda' && P?.t > 3 || P?.beat === 'in' && P.t < 2; };
+const calm_ = () => { const s = SCENE.S, P = fight?.play; return s.state === 'cover' || s.dead > 0 || s.state === 'coda' && P?.t > 3 || P?.beat === 'in' && P.t < 3.5; };
 function probe(G) { if (S.on) return; const [a, b] = post.full, T = new THREE.WebGLRenderTarget(a, b, { depthBuffer: false }), land = world.group.visible; world.group.visible = false; G.peek(true); SCENE.S.to = T; try { skyPaint(); } finally { SCENE.S.to = null; G.peek(false); world.group.visible = land; T.dispose(); post.cut(); } }
 /* 左下の、時と所 */
 function hud() { const c = S.cap; if (!c || !S.on) return; const T = 4.2, a = clamp((c.t - .55) / .5, 0, 1) * clamp((T - c.t) / .6, 0, 1); if (a <= 0) return; g.globalAlpha = a; g.font = `500 15px ${KR}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const x = Math.max(26, SL + 18), y = H - Math.max(24, 20); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 8; g.fillStyle = 'rgba(255,255,255,.94)'; g.fillText(c.s, x, y); g.shadowBlur = 0; g.globalAlpha = 1; }

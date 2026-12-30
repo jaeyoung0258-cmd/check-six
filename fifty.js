@@ -24,7 +24,7 @@ const S = { on: false, film: null, state: 'cover', a: 0, glide: 0, wide: 0, whit
 /* ---------- 流れ ---------- */
 function first() { Object.assign(prefs, { me: 'p51', foe: 'mig15', hour: 'morn52', view: 'out', thr: '' }); return ['p51', 'mig15']; }
 function stage(w) { veilU.value = 1; w.play.view = VIEW; begin(w); nose(w); blue(w); view.open = 0; overT = 0; S.on = true; S.shot = S.slow = S.fall = S.tip = S.glow = S.chips = S.wake = null; S.dead = 0; S.rate = 1; S.glare = 1; S.R = 0; S.boss = w.play.armor; paused = false; post.cut(); }
-function open() { CODA.stop(); S.dark = 0; stage(MIG52.make('wait')); S.state = 'cover'; S.a = 0; S.glide = 1; S.white = 0; S.told = {}; root.classList.add('quiet'); $('ffGo').hidden = $('ffLast').hidden = false; $('ffEnd').hidden = $('ffStop').hidden = true; SCORE.play('wait'); moveCamera(0, true); CODA.prep(); }
+function open() { CODA.stop(); S.dark = 0; stage(MIG52.make('wait')); S.state = 'cover'; S.a = 0; S.glide = 1; S.white = 0; S.told = {}; root.classList.add('quiet'); $('ffGo').hidden = false; $('ffLast').hidden = !CODA.S.ready; $('ffEnd').hidden = $('ffStop').hidden = true; SCORE.play('wait'); moveCamera(0, true); CODA.prep().then(() => { if (S.state === 'cover') $('ffLast').hidden = !CODA.S.ready; }); }
 /* 最後の1合から */
 function tail_() { wake(); if (S.state !== 'cover' || !fight) return; S.state = 'fly'; S.glide = 0; $('ffGo').hidden = $('ffLast').hidden = true; again('last'); }
 function start() { S.state = 'fly'; $('ffGo').hidden = $('ffLast').hidden = true; root.classList.remove('quiet'); MIG52.go(fight, 'in'); }

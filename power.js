@@ -42,6 +42,7 @@ async function tryOut() {
 function shift(up) { level = clamp(level + up, 0, 3); setLevel(); }
 /* 遅れているかを見張る */
 function pace(dt) {
+  if (FIFTY && CODA.S.on) return;      // 物語の画の途中では、細かさを変えない
   crawl -= dt; S.rest -= dt; if (S.rest > 0 || --S.warm > 0) return; S.laps.push(dt); if (S.laps.length < 40) return; const ms = S.laps.sort((a, b) => a - b)[20] * 1000; S.laps = []; if (ms > 48) crawl = 9;               // 20fps も出ない時は案内を出す
   if (ms > 21 || scale < 1 && ms < 18.5) S.probe = ms; else S.rest = 2;
 }

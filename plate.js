@@ -18,7 +18,7 @@ function make() {
   if (quad) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); quad = new THREE.Mesh(g); quad.frustumCulled = false; box = new THREE.Scene(); box.add(quad); cam_ = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   /* 칠판。書いている画は、時刻の絵(tm)で、その時刻に来た所だけ「書いた後」に替える */
   M.board = mat(`uniform sampler2D uA,uB,uTm; uniform vec4 uFit; uniform vec3 uK; uniform float uT; ${GRAIN}
-    void main(){ vec2 p=(vU-.5)*uFit.xy+.5+uFit.zw; p=clamp(p,.001,.999); vec3 a=texture2D(uA,p).rgb; if(uK.y>.5){ vec3 b=texture2D(uB,p).rgb; float m=texture2D(uTm,p).r*1.02; float r=m<1.005?smoothstep(0.,.010,uK.x-m):0.; r=max(r,smoothstep(1.02,1.2,uK.x)); a=mix(a,b,r); } a=pow(a,vec3(2.2))*uK.z; gl_FragColor=vec4(finish(a,vU,.52,.030,uT),1.); }`,
+    void main(){ vec2 p=(vU-.5)*uFit.xy+.5+uFit.zw; float bar=smoothstep(-.004,.004,min(p.y,1.-p.y)); p=clamp(p,.001,.999); vec3 a=texture2D(uA,p).rgb; if(uK.y>.5){ vec3 b=texture2D(uB,p).rgb; float m=texture2D(uTm,p).r*1.02; float r=m<1.005?smoothstep(0.,.010,uK.x-m):0.; r=max(r,smoothstep(1.02,1.2,uK.x)); a=mix(a,b,r); } a=pow(a,vec3(2.2))*uK.z; gl_FragColor=vec4(finish(a,vU,.52,.030,uT)*bar,1.); }`,
     { uA: V(null), uB: V(null), uTm: V(null), uFit: V(new THREE.Vector4(1, 1, 0, 0)), uK: V(new THREE.Vector3(0, 0, 1)), uT: V(0) });
   /* 서류。カメラは紙の上 22cm から、47度の角度で見下ろし、手前へ平行に動く。ピントの合う線から離れるほどぼける */
   M.paper = mat(`uniform sampler2D uA,uB,uTm,uD; uniform vec4 uC,uP,uDk; uniform vec3 uK; uniform float uT; ${GRAIN}
@@ -59,11 +59,11 @@ const free = () => { for (const k in T) { T[k].dispose(); delete T[k]; } S.ready
 
 /* ---------- 描く ---------- */
 const AR = 2;      // 칠판 の絵の横:縦
-/* 画面を絵で覆う。z 1 で、短い側がちょうど収まる */
-function fitOf(z, x, y) { const a = W / H, k = a > AR ? [1, AR / a] : [a / AR, 1]; return [k[0] / z, k[1] / z, x, y]; }
+/* 画面を絵で覆う。z 1 で、横がちょうど収まる */
+function fitOf(z, x, y) { const a = W / H, w = a > AR ? 1 : Math.max(a / AR, .94); return [w / z, w * AR / a / z, x, y]; }      // 細い画面では、左右の字が切れないように、上下に黒い帯を残す
 function board(o) { make(); const u = M.board.uniforms; u.uA.value = T[o.a]; u.uB.value = T[o.b || o.a]; u.uTm.value = T[o.tm || 'g15t']; u.uFit.value.set(...fitOf(o.z || 1.02, o.x || 0, o.y || 0)); u.uFit.value.y *= -1; u.uK.value.set(o.k ?? -1, o.b ? 1 : 0, o.lit ?? 1); u.uT.value = S.clock; show(M.board); }
 function paper(o) { make(); const u = M.paper.uniforms, fov = o.fov || 27, t = Math.tan(fov * Math.PI / 360), tilt = .818, h = .222; u.uA.value = T.pa; u.uB.value = T.pb; u.uTm.value = T.pt; u.uD.value = T.desk; u.uC.value.set(o.x || .004, h, o.z + h / Math.tan(tilt), tilt); const wide = Math.max(W / H, 1.5); u.uK.value.set(o.k ?? 0, t * wide, t * wide / (W / H)); u.uLit_.value = o.lit ?? 1; u.uT.value = S.clock; show(M.paper); }
 /* o.n コマ  on 明るさ  white 白飛び(0〜1)  slip コマのずれ  lead 札 */
-function film(tex, o) { make(); const u = M.film.uniforms, a = W / H; u.uF.value = tex; const k = 1.10; u.uG.value.set(a * k, k, 1, 1); u.uG.value.z = 1; u.uG.value.w = 1; u.uN.value.set(o.n, o.on ?? 1, o.white || 0, o.slip || 0); u.uX.value.set(o.lead ? 1 : 0, 1, 0); u.uL.value = o.lead || null; show(M.film); }
+function film(tex, o) { make(); const u = M.film.uniforms, a = W / H; u.uF.value = tex; const k = Math.max(1.10, 1.3334 * 1.06 / a); u.uG.value.set(a * k, k, 1, 1); u.uG.value.z = 1; u.uG.value.w = 1; u.uN.value.set(o.n, o.on ?? 1, o.white || 0, o.slip || 0); u.uX.value.set(o.lead ? 1 : 0, 1, 0); u.uL.value = o.lead || null; show(M.film); }
 return { S, T, M, SRC, load, fill, free, lift, make, board, paper, film, tick(dt) { S.clock += dt; } };
 })();

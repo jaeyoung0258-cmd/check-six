@@ -89,12 +89,16 @@ const load = () => going || (going = (async () => { const pic = async n => PLATE
 const back = k => { const q = k ? { t: tex.b, b: [-2, -.12, 30, 1.9] } : { t: tex.a, b: [-52, -.4, 88, 3.2] }, D = PI / 180; U.uPl.value = q.t; U.uPb.value.set(...q.b.map(v => v * D)); U.uPs.value.set(0, 2 / q.t.size[1]); };
 
 /* ---------- 入る、出る ---------- */
-const SKY = { cover: .52, base: 5400, top: 6000, thin: 900, lift: 3000, fog: 1300, fogTop: 17, lumpy: 0, haze: 11000, tone: [2.75, 2.98, 3.36], mist: [.98, 1.02, 1.08], wind: [5, 2] };
+const SKY = { cover: .52, base: 5400, top: 6000, fog: 1300, fogTop: 17, lumpy: 0, haze: 11000, tone: [2.75, 2.98, 3.36], mist: [.98, 1.02, 1.08], wind: [5, 2] };
+/* 朝の空と光。計算に少し掛かるので、前の、動かない画の間に済ませておく(coda.js) */
+function dawn() { if (was) return; was = { hour: prefs.hour, dusk: airU.uDusk.value }; HOURS.andong = [128, 12.5, '']; EXPO.andong = 1.14; prefs.hour = 'andong'; aimSun('andong'); tuneAir(); air.sunAt = () => [6.3, 5.25, 4.05]; WX.set(SKY); /* もやを通った朝日。計算どおりだと雪が砂の色になるので、赤みを弱める */ airU.uDusk.value = .46; }
+/* 空を元へ戻す */
+function dusk() { if (!was) return; airU.uDusk.value = was.dusk; prefs.hour = was.hour; aimSun(was.hour); tuneAir(); WX.set('clear'); was = null; }
 function enter() {
-  const w = fight; S.on = true; S.t = 0; S.n = 0; S.fed = 0; S.over = 0; was = { ground: groundAt, sea: airU.uSeaK.value.x, up: world.update, hour: prefs.hour, dusk: airU.uDusk.value }; world.group.visible = false; group.visible = park.visible = veil.visible = true; groundAt = () => 0; airU.uSeaK.value.x = -9000; HOURS.andong = [128, 12.5, '']; EXPO.andong = 1.14; prefs.hour = 'andong'; aimSun('andong'); tuneAir(); air.sunAt = () => [6.3, 5.25, 4.05]; WX.set(SKY); /* もやを通った朝日。計算どおりだと雪が砂の色になるので、赤みを弱める */ airU.uDusk.value = .46;
+  const w = fight; if (!was) dawn(); S.on = true; S.t = 0; S.n = 0; S.fed = 0; S.over = 0; Object.assign(was, { ground: groundAt, sea: airU.uSeaK.value.x, up: world.update }); world.group.visible = false; group.visible = park.visible = veil.visible = true; groundAt = () => 0; airU.uSeaK.value.x = -9000;
   world.update = (cam, dt) => { WX.step(dt); wxU.uWx.value.x = 0; /* 光と霞だけを薄曇りにする。高い空の雲は描かない */ airU.uTime.value += dt; U.uT.value += dt; }; w.me.sunk = true; w.me.rail = { k: 'park' }; w.foe.sunk = false; w.foe.alive = true; w.foe.took = {}; w.foe.hp = 100; MIG52.go(w, 'coda'); w.foe.rail = { fly }; WRECK.mend(craft.foe); /* ひと月前の、傷のない機体 */ craft.foe.root.add(legs); legs.visible = true; SCENE.S.shot = SCENE.S.wake = null; bits.length = 0; w.shots.length = 0; shot(0);
 }
-function leave() { S.on = false; FOLEY.away(); group.visible = park.visible = veil.visible = false; world.group.visible = true; legs.removeFromParent(); groundAt = was.ground; world.update = was.up; airU.uSeaK.value.x = was.sea; airU.uDusk.value = was.dusk; prefs.hour = was.hour; aimSun(was.hour); tuneAir(); WX.set('clear'); fight.me.sunk = false; fight.foe.sunk = true; bits.length = 0; post.cut(); }
+function leave() { S.on = false; FOLEY.away(); group.visible = park.visible = veil.visible = false; world.group.visible = true; legs.removeFromParent(); groundAt = was.ground; world.update = was.up; airU.uSeaK.value.x = was.sea; dusk(); fight.me.sunk = false; fight.foe.sunk = true; bits.length = 0; post.cut(); }
 /* 画を替える */
 function shot(n) { S.n = n; S.c = 0; back(n); park.visible = !!n; bits.length = 0; const w = fight; fly(w.foe, w, 0); SCENE.fresh(w.foe); if (!n) for (let i = 0; i < 46; i++) blow(-i * .06); post.cut(); }
 
@@ -131,9 +135,9 @@ const EYE = at(0, 2.3, 1.2);
 /* ---------- カメラ。どちらも三脚に載せたまま動かさない ---------- */
 function cam_() {
   let p, f, fov; const D = PI / 180, look = (az, el) => [Math.sin(az * D) * Math.cos(el * D), Math.sin(el * D), -Math.cos(az * D) * Math.cos(el * D)]; cam.pit = 0; CX = W / 2; CY = H / 2; view.shake = 0; view.look = 0;
-  if (!S.n) { const n = STAND + 4.55; p = at(n + 3.35, -1.26, .55); const q = power(), j = .00030 * q; f = norm(add(norm(sub(at(n - 1.4, -.04, 1.17), p)), [j * Math.sin(S.t * 71), j * Math.sin(S.t * 89 + 1), 0])); fov = 27; }
+  if (!S.n) { const n = STAND + 4.55; p = at(n + 3.35, -1.26, .55); const q = power(), j = .00030 * q; f = norm(add(norm(sub(at(n - 1.4, -.04, 1.17), p)), [j * Math.sin(S.t * 71), j * Math.sin(S.t * 89 + 1), 0])); fov = W / H < 2 ? Math.min(42, 2 * Math.atan(Math.tan(13.5 * D) * 2 / (W / H)) / D) : 27; }
   else { const n = len(sub(fight.foe.pos, EYE)), j = .00020 + .0042 * Math.exp(-n / 42); p = EYE; const w = W / H, h = Math.atan(Math.tan(5.1 * D) * w) / D; f = look(12 + h * .13 + (j * Math.sin(S.t * 61) + j * .7 * Math.sin(S.t * 97)) / D, 2.75 + 5.2 * smooth((S.c - 5.0) / .95) + j * Math.sin(S.t * 73 + 2) / D); fov = 10.2; }
   view.f = f; view.u = UP; view.fov = fov; aimCamera(p, f, UP, fov, true); return true;
 }
-return { S, TA, TB, load, enter, leave, step, cam: cam_, at, power, over: () => S.n === 1 && S.c > TB, get group() { return group; }, peek(on) { group.visible = park.visible = veil.visible = on; if (on) craft.foe.root.add(legs); else legs.removeFromParent(); } };
+return { S, TA, TB, load, dawn, dusk, enter, leave, step, cam: cam_, at, power, over: () => S.n === 1 && S.c > TB, get group() { return group; }, peek(on) { group.visible = park.visible = veil.visible = on; if (on) craft.foe.root.add(legs); else legs.removeFromParent(); } };
 })();
