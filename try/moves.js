@@ -14,7 +14,7 @@ const MOVES = [
   { id: 'scissors', name: $t('moves_38'), short: $t('moves_38'), steps: [$t('moves_39')], use: $t('moves_40'), how: $t('moves_41') },
   { id: 'spiral', name: $t('moves_42'), short: $t('moves_43'), steps: [$t('moves_44'), $t('moves_45')], use: $t('moves_46'), how: $t('moves_47') },
   { id: 'extend', name: $t('moves_48'), short: $t('moves_49'), steps: [$t('moves_50')], use: $t('moves_51'), how: $t('moves_52') },
-  { id: 'boom', name: $t('moves_53'), short: $t('moves_54'), steps: [$t('moves_55'), $t('moves_56'), $t('moves_57')], use: $t('moves_58'), how: $t('moves_59') }
+  { id: 'boom', name: $t('moves_53'), short: $t('moves_54'), steps: [$t('moves_55'), $t('moves_56'), $t('moves_57'), $t('moves_60')], use: $t('moves_58'), how: $t('moves_59') }
 ];
 const MOVE = Object.fromEntries(MOVES.map((m, i) => [m.id, Object.assign(m, { key: i + 1 })]));
 
@@ -71,17 +71,33 @@ function flyMove(o, t, m, w, dt) {
     case 'extend': {
       if (m.t > 9 || (o.V > Math.max(R.vs * 1.38, m.V0 * 1.12) && m.t > 2)) return null; const away = on ? horiz(sub(o.pos, t.pos)) : m.h0, low = room < 900, D = norm(add(add(horiz(f), mul(away, .30)), [0, low ? .02 : -.30, 0])); return { L: toward(o, D, low ? 1.6 : 1.4), thr: 1 };
     }
-    case 'boom': {                            // 上から一撃して、また上へ抜ける。先に高さを稼ぐ所も含む
-      const k = clamp(R.vs / 120, .8, 1.8), dh = o.pos[1] - t.pos[1], need = boomRoom(o), hot = o.V * 3.6 * Math.sqrt(density(o.pos[1]) / 1.225) > o.p.vne * .92;
-      if (m.st === 0) { if (!on || dh >= need || o.V < R.vs * .92 || m.s > 8) next(); else { const D = norm(add(mul(s.off > 1.9 ? horiz(f) : horiz(s.dir), .55), [0, .84, 0])); return { L: toward(o, D, Math.min(o.nAv, tol)), thr: 1 }; } }
-      if (m.st === 1) { if (!on || (s.r < 150 * k + o.p.b && m.s > .5) || (m.s > 5 && s.off > 1.3) || (s.off > 1.15 && s.r < 480 * k && m.s > 2.5) || m.s > 18) { next(); m.y0 = o.pos[1]; } else return { L: s.off > 1.1 ? toward(o, norm(add(s.dir, [0, -.8, 0])), Math.min(o.nAv, tol)) : toward(o, chasing, o.nAv, s.r < 1100 * k ? losRate(o, t, s) : null), thr: hot ? .15 : 1, brake: hot ? 1 : 0 }; }
+    case 'boom': {                            // 一度押せば、一撃して抜けるまで続く。0 上へ回り込む  1 突っ込んで狙う  2 上へ抜ける  3 相手より上に立てなかったので、追いながら速さを取り戻し、0 からやり直す
+      const B = BOOM, k = clamp(R.vs / 120, .8, 1.8), dh = o.pos[1] - t.pos[1], need = boomRoom(o), hot = o.V * 3.6 * Math.sqrt(density(o.pos[1]) / 1.225) > o.p.vne * .92, go = n => { m.st = n; m.s = 0; m.y0 = o.pos[1]; };
+      if (!on && m.st !== 2) { if (m.st !== 1) return null; go(2); }
+      if (m.st === 3) { if (m.t > B.wait) return null; if (m.s < Math.min(B.rest * 2 ** (o.flop - 1), B.most)) return { chase: 1 }; go(0); }
+      if (m.st === 0) {                       // 後ろにいる相手へは、上へ半分回りながら向き直る。前にいれば、なだらかに上がる。強く引くと、上がるための力をそこで使い切ってしまう。横にいて速さが足りている時だけ、強く引いて向き直る(弱いと、相手の周りを回り続ける)
+        const back = s.off > 1.9; if (dh >= need && !back || o.V < R.vs * B.slow && !(back && f[1] > .2) || m.s > 9) { if (dh < need * B.low) { o.flop = (o.flop || 0) + 1; go(3); return { chase: 1 }; } o.flop = 0; go(1); }
+        else return { L: back ? toward(o, norm(add(s.dir, UP)), Math.min(o.nAv, tol * .75)) : toward(o, norm(add(mul(horiz(s.dir), .77), [0, .64, 0])), Math.min(o.nAv, s.off > .8 && o.V > R.vs * .9 ? tol * .75 : 3.5)), thr: 1 };
+      }
+      if (m.st === 1) { if ((s.r < 150 * k + o.p.b && m.s > .5) || (m.s > 9 && s.off > 1.3) || (s.off > 1.15 && s.r < 480 * k && m.s > 2.5) || m.s > 18) go(2); else return { L: s.off > 1.1 ? toward(o, norm(add(s.dir, [0, -.8, 0])), Math.min(o.nAv, tol)) : toward(o, chasing, o.nAv, s.r < 1100 * k ? losRate(o, t, s) : null), thr: hot ? .15 : 1, brake: hot ? 1 : 0 }; }
       if (o.V < R.vs * .98 || m.s > 5.5 || on && dh > need * 1.15 || o.pos[1] - m.y0 > need * 1.8) return null; return { L: toward(o, norm(add(mul(horiz(f), .62), [0, m.s < .5 ? .5 : .80, 0])), Math.min(o.nAv, tol)), thr: 1 };
     }
   }
   return null;
 }
+/* 急降下攻撃。人の操縦をまねた試合をくり返して決めた
+   slow 上がる時は、旋回に一番よい速さの、この倍まで遅くなってよい  low 突っ込み始めるのに最低限いる、相手より上の高さ(boomRoom の倍)
+   rest 上に立てなかった時、追いながら待つ秒。続けて失敗するほど延び(o.flop)、most で頭打ち。ふたりとも上がり続けて決着が付かないのを防ぐ  wait 押してからこの秒を過ぎて失敗したら、そこでやめる
+   hand 途中で手で避けても続ける秒(sim.js の pilot)  edge、off 釦を光らせる条件(boomNow)。相手より力が足りなくてもよい分(boomRoom の倍)と、機首が相手から外れている角度 */
+const BOOM = { slow: .7, low: .35, rest: .6, most: 4, wait: 9, hand: 1.6, edge: -.4, off: .5 };
 /* 一撃の前に欲しい、相手より上の高さ(m)。速い機体ほど大きい */
 const boomRoom = o => clamp(o.best.vs * o.best.vs / (2 * G0) * .55, 230, 620);
+/* いま始めれば得か。画面の釦を光らせる(grip.js、arms.js)。回り合う試合のいろいろな瞬間から、そのまま回り続けた時と、急降下攻撃を1回した時を比べて決めた
+   機首が相手に向いておらず、力(高さと速さ)でひどく負けていない時。近すぎる時、どちらかが速すぎる時、狙われている最中は勧めない。後ろに付かれている間は 기동 が光るので、こちらは消しておく */
+function boomNow(w, o, t) {
+  if (!w.hot || w.over || !o.alive || !t.alive || t.p.surf || o.move || o.stall || !(o.ammo > 0) || inbound(w, o) || w.rush?.hunter || w.rush?.atk && w.rush.atk.st !== 'come') return false;
+  const s = aimAt(o, t, 0), k = Math.sqrt(HUNT.wide(o)), edge = (HUNT.energy(o) - HUNT.energy(t)) / boomRoom(o); return s.r > 250 * k && s.r < 3500 * k && o.V < o.best.vs * 1.25 && t.V < t.best.vs * 1.2 && edge > BOOM.edge && s.off > BOOM.off;
+}
 function makeMove(o, t, id, side) {
   const h0 = Math.abs(o.f[1]) > .985 ? horiz(mul(o.u, -Math.sign(o.f[1]))) : horiz(o.f), s = aimAt(o, t, 0);
   return { id, t: 0, st: 0, s: 0, V0: o.V, side: side || (id === 'barrel' ? -sideOf(o, t) || 1 : sideOf(o, t)), h0, r0: cross(h0, UP) };
@@ -93,14 +109,14 @@ function rehearse(o, t, id, side, V) {
   for (; i < 720; i++) { const c = flyMove(q, e, m, null, dt); if (!c) break; fly(q, c, dt, () => .5); e.pos = mad(e.pos, e.f, e.V * dt); slow = Math.min(slow, q.V / q.Vs); low = Math.min(low, q.pos[1] - q.ground); top = Math.max(top, q.pos[1]); bottom = Math.min(bottom, q.pos[1]); if (!q.alive || q.stall) break; }
   return { ok: q.alive && !q.stall && slow > 1.06 && low > 180, slow, low, up: top - h0, down: h0 - bottom, turn: between(horiz(o.f), horiz(q.f)), time: i * dt, q };
 }
-/* 機動を始める。できない時は理由を返す { no: 'speed'|'height'|'target', need } */
+/* 機動を始める。できない時は理由を返す { no: 'speed'|'height'|'target', need }。急降下攻撃だけは、足りない速さも自分で稼ぐので、相手がいればいつでも始まる */
 function startMove(w, o, t, id, held) {
   if (MOVE[id]?.pair) return startPair(w, o, t, id, held);
   const s = aimAt(o, t, 0); if (!o.alive || o.stall || !MOVE[id]) return { no: 'stall' };
   if ((id === 'hiyo' || id === 'loyo') && (!t.alive || s.off > 1.75)) return { no: 'target' };
   const lean = dot(o.u, cross(horiz(o.f), UP)), dodge_ = w && w.rush && w.rush.hunter && o === w.me && Math.abs(lean) > .2 && (id === 'break' || id === 'spiral' || id === 'scissors' || id === 'barrel') ? -Math.sign(lean) : 0;      // 狙われている時は、今の旋回と逆へ切り返す
   const q0 = id === 'break' && w ? inbound(w, o) : null, side = held && held.x && (id === 'break' || id === 'spiral' || id === 'barrel' || id === 'scissors') ? Math.sign(held.x) : dodge_ && !q0 ? dodge_ : q0 ? Math.sign(dot(q0.dir, cross(horiz(o.f), UP))) || 1 : 0, m = makeMove(o, t, id, side);
-  if (id === 'boom' && !t.alive) return { no: 'target' }; if (id === 'boom' && o.pos[1] - t.pos[1] < boomRoom(o) * .8 && o.V < o.best.vs * 1.08) return { no: 'power' };
+  if (id === 'boom' && !t.alive) return { no: 'target' };
   if (id !== 'break' && id !== 'scissors' && id !== 'boom') {
     const q = rehearse(o, t, id, side);
     if (!q.ok) {
