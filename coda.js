@@ -67,11 +67,13 @@ function step(dt) { const q = now(); if (!q) return 1; S.t += dt; S.dt = dt; PLA
 /* 画面を室内の絵で塗る。空の画の時は false。フィルムは、コマが替わった時だけ描き直す */
 let held_ = null;
 function plate() {
-  if (SCENE.S.dark) { renderer.setRenderTarget(null); renderer.setClearColor(0, 1); renderer.clear(true, false, false); return true; } const q = now(); if (!q) return false; if (!q.sky) { q.draw(); return true; } if (!q.look) return false;
+  if (SCENE.S.dark) { renderer.setRenderTarget(null); renderer.setClearColor(0, 1); renderer.clear(true, false, false); return true; } if (typeof WAR !== 'undefined' && WAR.S.on && WAR.S.lens) return lens_(WAR.S.lens); const q = now(); if (!q) return false; if (!q.sky) { q.draw(); return true; } if (!q.look) return false;
   const n = Math.floor(S.t * 16), F = q, t = S.t - F.lead; if (n === S.n) return true; S.n = n; const [a, b] = post.full; if (!held_ || held_.width !== a || held_.height !== b) { held_?.dispose(); held_ = new THREE.WebGLRenderTarget(a, b, { depthBuffer: false, generateMipmaps: false }); }
   const white = t < 0 ? 0 : t < .07 ? 1 : t > F_T() ? soft(0, .16, t - F_T()) : S.cutAt && Math.abs(t - S.cutAt) < .06 ? .8 : 0; if (t >= 0 && t <= F_T() + .2) { SCENE.S.to = held_; paintSky(); SCENE.S.to = null; }
   PLATE.film(held_.texture, { n, on: t > F_T() + F.tail - .10 ? 0 : 1, white, slip: t > F_T() ? .06 * Math.sin(n * 2.1) * soft(0, .3, t - F_T()) : 0, lead: t < 0 ? PLATE.T.lead : null }); return true;
 }
+/* 任務の景色を、フィルムとして写す。L: { k 0 白黒の4:3 〜 1 いつもの画面, t 秒 } */
+function lens_(L) { const [a, b] = post.full; if (!held_ || held_.width !== a || held_.height !== b) { held_?.dispose(); held_ = new THREE.WebGLRenderTarget(a, b, { depthBuffer: false, generateMipmaps: false }); } const n = Math.floor(L.t * 16); if (L.k < .22 && n === L.n) return true; L.n = n; SCENE.S.to = held_; paintSky(); SCENE.S.to = null; PLATE.film(held_.texture, { n, on: L.on ?? 1, white: L.white || 0, wide: L.k }); return true; }
 const F_T = () => S.film.T, paintSky = () => skyPaint();
 /* ---------- 用意。表紙を見ている間に、絵と音を取り寄せ、1度ずつ見えない所に描いて、GPU の用意まで済ませる ---------- */
 const rest = ms => new Promise(r => setTimeout(r, ms));

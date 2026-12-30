@@ -32,7 +32,7 @@ function make() {
     float n1(float x){ float i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(h21(vec2(i,3.7)),h21(vec2(i+1.,3.7)),f); }
     float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y); }
     float lum(vec2 u){ return dot(texture2D(uF,u).rgb,vec3(.42,.50,.08)); }
-    void main(){ vec2 q=(vU-.5)*uG.xy; float n=uN.x; vec2 wv=vec2(h21(vec2(n,1.))-.5,h21(vec2(n,2.))-.5)*vec2(.0035,.0060)+vec2(0.,uN.w); q+=wv; vec2 a=abs(q)-vec2(.6667,.5)+.045; float e=length(max(a,0.))+min(max(a.x,a.y),0.)-.045,in_=smoothstep(.0035,-.0035,e+.0022*(vn(q*46.+n)-.5));
+    void main(){ vec2 q=(vU-.5)*uG.xy; float n=uN.x,wd=uX.z; vec2 wv=vec2(h21(vec2(n,1.))-.5,h21(vec2(n,2.))-.5)*vec2(.0035,.0060)+vec2(0.,uN.w); q+=wv*(1.-wd); vec2 a=abs(q)-mix(vec2(.6667,.5),uG.xy*.5+.09,wd)+.045; float e=length(max(a,0.))+min(max(a.x,a.y),0.)-.045,in_=smoothstep(.0035,-.0035,e+.0022*(vn(q*46.+n)-.5));
       float hal=exp(-max(e,0.)*26.)*.050; if(in_<=0.){ gl_FragColor=vec4(vec3(hal)*uN.y*vec3(1.,.97,.90)*(.3+uX.y),1.); return; }
       vec2 u=.5+q/uG.xy*uG.zw; vec2 d=vec2(.0011,.0011*uG.x/uG.y); float c=(lum(u)*2.+lum(u+vec2(d.x,0.))+lum(u-vec2(d.x,0.))+lum(u+vec2(0.,d.y))+lum(u-vec2(0.,d.y)))/6.; c=pow(c,2.2); c=c*1.35/(1.+c*.62); c=smoothstep(-.02,.92,pow(c,.62)); c=c*c*(3.-2.*c)*.55+c*.45;
       if(uX.x>.5){ vec4 L=texture2D(uL,vec2(q.x/1.3334+.5,.5-q.y)); c=mix(.82,.07,L.r)*(.92+.16*vn(q*5.+n)); }
@@ -40,7 +40,7 @@ function make() {
       c*=1.-.30*dot(q,q)*1.6; c*=.93+.11*h21(vec2(n,5.))+.05*sin(n*.9);
       for(int i=0;i<3;i++){ float f=float(i),x=(n1(n*.031+f*13.)-.5)*1.33+(h21(vec2(n,f))-.5)*.002,on=step(.52,n1(n*.07+f*31.)); c+=on*(i==1?-.30:.22)*smoothstep(.0011,.0002,abs(q.x-x))*(.4+.6*vn(vec2(q.y*9.,n+f))); }
       for(int i=0;i<5;i++){ float f=float(i)*7.+n; if(h21(vec2(f,8.))>.42) continue; vec2 o=vec2(h21(vec2(f,9.))-.5,h21(vec2(f,10.))-.5)*vec2(1.33,1.); float r=.0015+.0065*pow(h21(vec2(f,11.)),4.); c=mix(c,h21(vec2(f,12.))>.35?.05:.95,smoothstep(r,r*.55,length((q-o)*vec2(1.,.6+.8*h21(vec2(f,13.)))))); }
-      c=mix(c,1.03-.10*vn(q*3.+n)*(1.-uN.z),uN.z); vec3 o=vec3(1.,.985,.93)*clamp(c,0.,1.)*uN.y; o+=hal*.3; gl_FragColor=vec4(o*in_,1.); }`,
+      c=mix(c,1.03-.10*vn(q*3.+n)*(1.-uN.z),uN.z); vec3 o=vec3(1.,.985,.93)*clamp(c,0.,1.)*uN.y; o+=hal*.3; if(wd>0.) o=mix(o,texture2D(uF,u).rgb,smoothstep(.12,.92,wd)); gl_FragColor=vec4(o*in_,1.); }`,
     { uF: V(null), uL: V(null), uG: V(new THREE.Vector4(1, 1, 1, 1)), uN: V(new THREE.Vector4(0, 1, 0, 0)), uX: V(new THREE.Vector3(0, 0, 0)) });
 }
 function show(m) { make(); quad.material = m; const a = renderer.autoClear; renderer.autoClear = false; renderer.setRenderTarget(null); renderer.render(box, cam_); renderer.autoClear = a; }
@@ -64,6 +64,6 @@ function fitOf(z, x, y) { const a = W / H, w = a > AR ? 1 : Math.max(a / AR, .94
 function board(o) { make(); const u = M.board.uniforms; u.uA.value = T[o.a]; u.uB.value = T[o.b || o.a]; u.uTm.value = T[o.tm || 'g15t']; u.uFit.value.set(...fitOf(o.z || 1.02, o.x || 0, o.y || 0)); u.uFit.value.y *= -1; u.uK.value.set(o.k ?? -1, o.b ? 1 : 0, o.lit ?? 1); u.uT.value = S.clock; show(M.board); }
 function paper(o) { make(); const u = M.paper.uniforms, fov = o.fov || 27, t = Math.tan(fov * Math.PI / 360), tilt = .818, h = .222; u.uA.value = T.pa; u.uB.value = T.pb; u.uTm.value = T.pt; u.uD.value = T.desk; u.uC.value.set(o.x || .004, h, o.z + h / Math.tan(tilt), tilt); const wide = Math.max(W / H, 1.5); u.uK.value.set(o.k ?? 0, t * wide, t * wide / (W / H)); u.uLit_.value = o.lit ?? 1; u.uT.value = S.clock; show(M.paper); }
 /* o.n コマ  on 明るさ  white 白飛び(0〜1)  slip コマのずれ  lead 札 */
-function film(tex, o) { make(); const u = M.film.uniforms, a = W / H; u.uF.value = tex; const k = Math.max(1.10, 1.3334 * 1.06 / a); u.uG.value.set(a * k, k, 1, 1); u.uG.value.z = 1; u.uG.value.w = 1; u.uN.value.set(o.n, o.on ?? 1, o.white || 0, o.slip || 0); u.uX.value.set(o.lead ? 1 : 0, 1, 0); u.uL.value = o.lead || null; show(M.film); }
+function film(tex, o) { make(); const u = M.film.uniforms, a = W / H; u.uF.value = tex; const k = Math.max(1.10, 1.3334 * 1.06 / a); u.uG.value.set(a * k, k, 1, 1); u.uG.value.z = 1; u.uG.value.w = 1; u.uN.value.set(o.n, o.on ?? 1, o.white || 0, o.slip || 0); u.uX.value.set(o.lead ? 1 : 0, 1, o.wide || 0); u.uL.value = o.lead || null; show(M.film); }
 return { S, T, M, SRC, load, fill, free, lift, make, board, paper, film, tick(dt) { S.clock += dt; } };
 })();
