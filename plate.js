@@ -9,7 +9,9 @@
    ================================================================== */
 const PLATE = (() => {
 const SRC = { g15a: 'p_g15a.webp', g15b: 'p_g15b.webp', g15t: 'p_g15t.png', an: 'p_an.webp', pa: 'p_pa.webp', pb: 'p_pb.webp', pt: 'p_pt.png', desk: 'p_desk.webp', lead: 'p_lead.png', ld73: 'p_ld73.png', ld1220: 'p_ld1220.png', ld112: 'p_ld112.png', ld44: 'p_ld44.png' }, BASE = ['g15a', 'g15b', 'g15t', 'an', 'pa', 'pb', 'pt', 'desk', 'lead'], T = {}, S = { ready: false, clock: 0 };
-let quad = null, box = null, cam_ = null, M = {};
+/* 1장 のほかの絵(tools/plate/more.js)。_t は、書かれる時刻の絵 */
+for (const k of 'd1a d1b d1c d1_t l50 l52 pwa pwb pw_t mapa mapb map_t leda ledb led_t g20a g20b g20_t g12a g12b g12_t g27a g27b g27c g27d g27_t g27b_t j25a j25b j25c j25_t j25b_t'.split(' ')) SRC[k] = `p_${k}.${k.endsWith('_t') ? 'png' : 'webp'}`;
+let quad = null, box = null, cam_ = null, M = {}, fit_ = [1, 1, 0, 0];
 const GRAIN = `float h21(vec2 p){ p=fract(p*vec2(443.897,441.423)); p+=dot(p,p.yx+19.19); return fract((p.x+p.y)*p.x); }
   vec3 finish(vec3 c,vec2 u,float vig,float gr,float t){ vec2 q=(u-.5)*vec2(1.,.86); c*=mix(1.,smoothstep(.80,.16,length(q)),vig); c=mix(12.92*c,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)); float l=dot(c,vec3(.3,.6,.1)),n=h21(gl_FragCoord.xy+fract(t*7.13)*517.)+h21(gl_FragCoord.xy*1.31+fract(t*3.7)*311.)-1.; return c+n*gr*(1.15-l*.7); }`;
 const VS_ = 'varying vec2 vU; void main(){ vU=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }';
@@ -62,9 +64,11 @@ const free = () => { for (const k in T) { T[k].dispose(); delete T[k]; } S.ready
 const AR = 2;      // 칠판 の絵の横:縦
 /* 画面を絵で覆う。z 1 で、横がちょうど収まる */
 function fitOf(z, x, y) { const a = W / H, w = a > AR ? 1 : Math.max(a / AR, .94); return [w / z, w * AR / a / z, x, y]; }      // 細い画面では、左右の字が切れないように、上下に黒い帯を残す
-function board(o) { make(); const u = M.board.uniforms; u.uA.value = T[o.a]; u.uB.value = T[o.b || o.a]; u.uTm.value = T[o.tm || 'g15t']; u.uFit.value.set(...fitOf(o.z || 1.02, o.x || 0, o.y || 0)); u.uFit.value.y *= -1; u.uK.value.set(o.k ?? -1, o.b ? 1 : 0, o.lit ?? 1); u.uT.value = S.clock; show(M.board); }
-function paper(o) { make(); const u = M.paper.uniforms, fov = o.fov || 27, t = Math.tan(fov * Math.PI / 360), tilt = .818, h = .222; u.uA.value = T.pa; u.uB.value = T.pb; u.uTm.value = T.pt; u.uD.value = T.desk; u.uC.value.set(o.x || .004, h, o.z + h / Math.tan(tilt), tilt); const wide = Math.max(W / H, 1.5); u.uK.value.set(o.k ?? 0, t * wide, t * wide / (W / H)); u.uLit_.value = o.lit ?? 1; u.uT.value = S.clock; show(M.paper); }
+function board(o) { make(); const u = M.board.uniforms; u.uA.value = T[o.a]; u.uB.value = T[o.b || o.a]; u.uTm.value = T[o.tm || 'g15t']; u.uFit.value.set(...(fit_ = fitOf(o.z || 1.02, o.x || 0, o.y || 0))); u.uFit.value.y *= -1; u.uK.value.set(o.k ?? -1, o.b ? 1 : 0, o.lit ?? 1); u.uT.value = S.clock; show(M.board); }
+function paper(o) { make(); const u = M.paper.uniforms, fov = o.fov || 27, t = Math.tan(fov * Math.PI / 360), tilt = .818, h = .222; u.uA.value = T[o.a || 'pa']; u.uB.value = T[o.b || 'pb']; u.uTm.value = T[o.tm || 'pt']; u.uD.value = T.desk; u.uC.value.set(o.x || .004, h, o.z + h / Math.tan(tilt), tilt); const wide = Math.max(W / H, 1.5); u.uK.value.set(o.k ?? 0, t * wide, t * wide / (W / H)); u.uLit_.value = o.lit ?? 1; u.uT.value = S.clock; show(M.paper); }
 /* o.n コマ  on 明るさ  white 白飛び(0〜1)  slip コマのずれ  lead 札 */
 function film(tex, o) { make(); const u = M.film.uniforms, a = W / H; u.uF.value = tex; const k = Math.max(1.10, 1.3334 * 1.06 / a); u.uG.value.set(a * k, k, 1, 1); u.uG.value.z = 1; u.uG.value.w = 1; u.uN.value.set(o.n, o.on ?? 1, o.white || 0, o.slip || 0); u.uX.value.set(o.lead ? 1 : 0, 1, o.wide || 0); u.uL.value = o.lead || null; show(M.film); }
-return { S, T, M, SRC, load, fill, free, lift, make, board, paper, film, tick(dt) { S.clock += dt; } };
+/* 絵の中の点(左上から 0〜1)が、画面のどこに来ているか */
+const at = (u, v) => [(.5 + (u - .5 - fit_[2]) / fit_[0]) * W, (.5 + (v - .5 - fit_[3]) / fit_[1]) * H];
+return { S, T, M, SRC, at, load, fill, free, lift, make, board, paper, film, tick(dt) { S.clock += dt; } };
 })();

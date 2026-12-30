@@ -36,13 +36,13 @@ const SHOTS = {
     step(dt) { SHOTS.film.pose(dt); const t = S.t - SHOTS.film.lead, w = fight; if (t > 0 && S.film.T) { const at = timeAt(clamp(t, 0, S.film.T)), L = S.tape, b = L.find(q => q.b === 'fall'); if (b && at > b.t && !S.film.hit) { S.film.hit = 1; SCENE.S.wake = { T: [], at: 0, t: 0 }; SCENE.struck(w.foe); } } },
     fire() { const t = S.t - SHOTS.film.lead; return t > 0 && t < S.film.T && !!S.tape[S.at]?.fire; },
     /* 左の翼の前縁に付いたカメラ。機体に固定されているので、自機が傾けば景色も傾く。横の画角は17度 */
-    cam(z) { const v = vis(fight.me), p = add(v.pos || fight.me.pos, add(mul(v.n, 2.0), add(mul(v.u, -.35), mul(v.r, -1.35)))), f = norm(add(v.n, add(mul(v.r, .010), mul(v.u, -.002)))); view.f = f; view.u = v.u; view.shake = fight.me.firing ? .22 : 0; cam.pit = 0; const j = S.n; CX = W / 2 + Math.sin(j * 12.9) * .7; CY = H / 2 + Math.sin(j * 7.7) * .9; view.fov = z || 15.2; aimCamera(p, f, v.u, view.fov, true); hulk(fight.me).root.visible = false; return true; },
+    cam: () => SHOTS.film.lens(15.2), lens(z) { const v = vis(fight.me), p = add(v.pos || fight.me.pos, add(mul(v.n, 2.0), add(mul(v.u, -.35), mul(v.r, -1.35)))), f = norm(add(v.n, add(mul(v.r, .010), mul(v.u, -.002)))); view.f = f; view.u = v.u; view.shake = fight.me.firing ? .22 : 0; cam.pit = 0; const j = S.n; CX = W / 2 + Math.sin(j * 12.9) * .7; CY = H / 2 + Math.sin(j * 7.7) * .9; view.fov = z || 15.2; aimCamera(p, f, v.u, view.fov, true); hulk(fight.me).root.visible = false; return true; },
     T: () => SHOTS.film.lead + S.film.T + SHOTS.film.tail, look: () => ({ film: 1 }),
     out() { fight.foe.sunk = true; fight.me.rail = null; hulk(fight.me).root.visible = true; } },
   /* 任務の戦い(war.js)の写真銃。録っておいた全機の動き(WAR.film)を、そのまま置き直す */
   gun: { sky: 1, lead: .62, tail: .95, in() { const F = WAR.film || { L: [], T: 0 }; S.film = F; S.n = -1; S.at = 0; S.cutAt = 0; const w = fight; WAR.S.shot = null; WAR.hold_(w); SHOTS.gun.pose(); for (const o of w.all) if (!o.sunk) SCENE.fresh(o); bits.length = 0; w.shots.length = 0; quiet(0); FOLEY.reel(SHOTS.gun.lead + F.T); post.cut(); },
     pose() { const F = S.film, L = F.L; if (!L.length) return; const t = L[0].t + clamp(S.t - SHOTS.gun.lead, 0, F.T); let i = S.at || 0; if (!L[i] || L[i].t > t) i = 0; while (i < L.length - 2 && L[i + 1].t < t) i++; S.at = i; const A = L[i], B = L[i + 1] || A, k = B.t > A.t ? clamp((t - A.t) / (B.t - A.t), 0, 1) : 0; for (const o of fight.all) { const a = A.P[o.slot], b = B.P[o.slot] || a; if (!a) { o.sunk = true; continue; } o.sunk = false; o.alive = true; o.pos = mix_(a[0], b[0], k); o.nose = norm(mix_(a[1], b[1], k)); o.u = o.cu = flat(mix_(a[2], b[2], k), o.nose); o.f = norm(mix_(a[3], b[3], k)); o.V = a[4]; o.pin = 1; o.n = 1; o.w = 0; o.stall = 0; o.shake = 0; o.smoke_ = a[5] * smooth((S.t - SHOTS.gun.lead - .3) / 1.1); o.ground = groundAt(o.pos[0], o.pos[2]); } },
-    step() { SHOTS.gun.pose(); for (const k in craft) for (const l of craft[k]?.leaks || []) l.T = null; }, fire() { const t = S.t - SHOTS.gun.lead; return t > 0 && t < S.film.T && !!S.film.L[S.at]?.fire; }, cam: () => SHOTS.film.cam(S.film.fov), T: () => SHOTS.gun.lead + S.film.T + SHOTS.gun.tail, look: () => ({ film: 1 }), out() { hulk(fight.me).root.visible = true; for (const o of fight.all) { o.pin = 0; o.smoke_ = undefined; } } },
+    step() { SHOTS.gun.pose(); for (const k in craft) for (const l of craft[k]?.leaks || []) l.T = null; }, fire() { const t = S.t - SHOTS.gun.lead; return t > 0 && t < S.film.T && !!S.film.L[S.at]?.fire; }, cam: () => SHOTS.film.lens(S.film.fov), T: () => SHOTS.gun.lead + S.film.T + SHOTS.gun.tail, look: () => ({ film: 1 }), out() { hulk(fight.me).root.visible = true; for (const o of fight.all) { o.pin = 0; o.smoke_ = undefined; } } },
   /* 灯りが点く。1度ちらついて、点く */
   board: { T: 6.1, cap: '강릉', in() { FOLEY.lamp(.115); FOLEY.chalk(1.25); FOLEY.hush(true); }, draw() { const t = S.t, on = t < .14 ? 0 : t < .19 ? .75 : t < .27 ? .10 : lerp(1.18, 1, soft(.27, .9, t)); PLATE.board({ a: 'g15a', b: 'g15b', tm: 'g15t', k: (t - 1.25) / 3.0, lit: on, z: 1.02 + .022 * t / 6.1, x: .010 * t / 6.1, y: -.004 }); } },
   /* 리력서。上から下へ同じ速さで。最後の欄だけが、いま書かれていく。書き終えてから、そのまま待つ */
@@ -50,6 +50,28 @@ const SHOTS = {
   andong: { T: 5.2, cap: '1951년 12월, 안둥', in() { FOLEY.hush(false); FOLEY.jet({ p: 0, v: .0, cut: 300 }); }, step() { FOLEY.jet({ p: .04, v: .30 * soft(0, 1.4, S.t), cut: 460, soft: .2 }); }, draw() { const t = S.t; PLATE.board({ a: 'an', lit: 1, z: 1.03 + .02 * t / 5.2, x: -.006 * t / 5.2, y: .006 }); } },
   strip: { sky: 1, in() { quiet(0); STRIP.enter(); }, step: dt => STRIP.step(dt), cam: dt => STRIP.cam(dt), done: () => STRIP.over(), out() { STRIP.leave(); } }
 };
+/* 動かない絵。a はじめ  b 書いた後(消した後)  tm その時刻の絵  ink その音  at 書き始めるまでの秒  tail 書き終えてから  sub [[出る, 消える, 字] …] 外国の字の読み */
+const still = o => ({ need: [o.a, o.b, o.tm].filter(Boolean), inks: o.ink ? [o.ink] : [], cap: o.cap, sub: o.sub, T: () => (o.at || 0) + (o.ink ? FOLEY.lengthOf(o.ink) : 0) + o.tail, in() { FOLEY.hush(!o.quiet); if (o.lamp) FOLEY.lamp(.115); if (o.ink) FOLEY.ink(o.ink, o.at, o.v ?? 1); }, draw() { const t = S.t, T = SHOTS_T(), k = clamp(t / T, 0, 1), lit = (o.lamp ? t < .14 ? 0 : t < .19 ? .75 : t < .27 ? .10 : lerp(1.18, 1, soft(.27, .9, t)) : soft(0, .7, t)) * (1 - soft(T - .45, T - .03, t)); PLATE.board({ a: o.a, b: o.b, tm: o.tm, k: o.ink ? (t - o.at) / FOLEY.lengthOf(o.ink) : -1, lit, z: lerp(o.z?.[0] ?? 1.02, o.z?.[1] ?? 1.05, k), x: lerp(o.x?.[0] ?? 0, o.x?.[1] ?? 0, o.pan ? ease(k) : k), y: lerp(o.y?.[0] ?? 0, o.y?.[1] ?? 0, o.pan ? ease(k) : k) }); }, mark: o.mark });
+const SHOTS_T = () => { const q = now(); return typeof q.T === 'function' ? q.T() : q.T; };
+/* 絵の上の小さな札。飛んでいる時の札と同じ形 */
+const tag_ = (s, u, v, a) => { if (a <= 0) return; const [x, y] = PLATE.at(u, v); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `600 15px ${KR}`; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 6; g.fillStyle = '#fff'; g.fillText(s, x, y - 25); g.fillRect(x - .5, y - 18, 1, 14); g.shadowBlur = 0; g.globalAlpha = 1; };
+Object.assign(SHOTS, {
+  /* 1번 の後。대구 の 칠판、翌年の春、워싱턴 の地図 */
+  d44: still({ a: 'd1a', tail: 6.2, z: [1.03, 1.06], sub: [[1.0, 5.6, '속도를 버리지 마라']] }),
+  d45: still({ a: 'd1b', b: 'd1c', tm: 'd1_t', ink: 'd1', at: 1.7, tail: 2.6, cap: '1945년 3월', z: [1.03, 1.06], sub: [[7.4, 10.8, '만주']] }),
+  map: still({ a: 'mapa', b: 'mapb', tm: 'map_t', ink: 'map', at: 1.9, tail: 4.0, cap: '1945년 8월, 워싱턴', z: [1.02, 1.05], mark() { const t = S.t - 1.9 - FOLEY.lengthOf('map'); tag_('집', .5495, .5035, soft(.5, 1.0, t) * (1 - soft(3.5, 3.9, t))); } }),
+  /* 2번 の前。원호 の 이력서、어머니 の手紙 */
+  file: { need: ['pwa', 'pwb', 'pw_t', 'desk'], inks: ['pw'], cap: '1949년 10월, 여의도', T: () => 7.0 + FOLEY.lengthOf('pw'), in() { FOLEY.hush(true); FOLEY.ink('pw', 5.0, 1.4); }, draw() { const t = S.t, T = SHOTS_T(); PLATE.paper({ a: 'pwa', b: 'pwb', tm: 'pw_t', z: lerp(-.050, .066, ease(clamp((t - .6) / 4.0, 0, 1))), k: (t - 5.0) / FOLEY.lengthOf('pw'), lit: soft(.2, 1.1, t) * (1 - soft(T - .5, T - .05, t)) }); } },
+  let50: still({ a: 'l50', cap: '1950년 봄', tail: 11.5, z: [1.36, 1.36], x: [.120, -.128], y: [-.13, -.115], pan: 1 }),
+  /* 6月25日 の朝。외출 の札を消して、비상 */
+  j25: { need: ['j25a', 'j25b', 'j25c', 'j25_t', 'j25b_t'], inks: ['j25', 'j25b'], cap: '1950년 6월 25일, 여의도', T: () => 2.4 + FOLEY.lengthOf('j25') + .5 + FOLEY.lengthOf('j25b') + 2.0, in() { FOLEY.hush(true); const a = FOLEY.lengthOf('j25'); FOLEY.ink('j25', 2.4, 1.1); FOLEY.ink('j25b', 2.9 + a, 1.15); }, draw() { const t = S.t, T = SHOTS_T(), a = FOLEY.lengthOf('j25'), u = t - 2.9 - a, z = 1.03 + .03 * t / T, lit = soft(0, .7, t) * (1 - soft(T - .45, T - .03, t)); PLATE.board(u < 0 ? { a: 'j25a', b: 'j25b', tm: 'j25_t', k: (t - 2.4) / a, lit, z } : { a: 'j25b', b: 'j25c', tm: 'j25b_t', k: u / FOLEY.lengthOf('j25b'), lit, z }); } },
+  g20: still({ a: 'g20a', b: 'g20b', tm: 'g20_t', ink: 'g20', at: 1.5, tail: 2.6, cap: '강릉', lamp: 1, z: [1.02, 1.045] }),
+  led: still({ a: 'leda', b: 'ledb', tm: 'led_t', ink: 'led', at: 1.9, tail: 2.2, v: 1.4, cap: '1952년 1월 12일, 강릉', z: [1.03, 1.06] }),
+  g12: still({ a: 'g12a', b: 'g12b', tm: 'g12_t', ink: 'g12', at: 1.6, tail: 3.0, z: [1.02, 1.045] }),
+  let52: still({ a: 'l52', cap: '1952년 5월', tail: 14, z: [1.36, 1.36], x: [.120, -.128], y: [-.13, -.115], pan: 1 }),
+  g27: still({ a: 'g27a', b: 'g27b', tm: 'g27_t', ink: 'g27', at: 1.8, tail: 2.2, cap: '1953년 7월 27일, 강릉', z: [1.02, 1.045] }),
+  g27b: still({ a: 'g27c', b: 'g27d', tm: 'g27b_t', ink: 'g27b', at: 1.8, tail: 3.4, z: [1.02, 1.045] })
+});
 /* 動き出しと止まりだけをなめらかに。間は同じ速さ */
 const ease = x => { const a = .16; if (x < a) return x * x / (2 * a * (1 - a)); if (x > 1 - a) return 1 - (1 - x) * (1 - x) / (2 * a * (1 - a)); return (x - a / 2) / (1 - a); };
 let ORDER = ['home', 'film', 'board', 'form', 'andong', 'strip'];
@@ -78,6 +100,8 @@ const F_T = () => S.film.T, paintSky = () => skyPaint();
 /* ---------- 用意。表紙を見ている間に、絵と音を取り寄せ、1度ずつ見えない所に描いて、GPU の用意まで済ませる ---------- */
 const rest = ms => new Promise(r => setTimeout(r, ms));
 let busy = null;
+/* 並べた画に要る物だけを取り寄せる */
+const ready = async L => { FOLEY.load(); const K = [...new Set(L.flatMap(k => SHOTS[k]?.need || []))], N = L.flatMap(k => SHOTS[k]?.inks || []); await Promise.all([K.length && PLATE.fill(K), N.length && FOLEY.more(N), ...L.map(k => SHOTS[k]?.load?.())]); };
 const prep = () => busy || (busy = (async () => {
   await rest(300); FOLEY.load(); await PLATE.fill(); if (!S.built) { await YANG.ready(); await rest(60); await STRIP.load(); for (const G of [YANG, STRIP]) { while (!calm_()) await rest(200); probe(G); await rest(90); } S.built = true; } S.ready = true;
 })().catch(e => console.warn('coda', e.message)).finally(() => { busy = null; }));
@@ -87,6 +111,6 @@ const clear = () => { S.ready = false; PLATE.free(); };
 const calm_ = () => { const s = SCENE.S, P = fight?.play; return s.state === 'cover' || s.dead > 0 || s.state === 'coda' && P?.t > 3 || P?.beat === 'in' && P.t < 3.5; };
 function probe(G) { if (S.on) return; const [a, b] = post.full, T = new THREE.WebGLRenderTarget(a, b, { depthBuffer: false }), land = world.group.visible; world.group.visible = false; G.peek(true); SCENE.S.to = T; try { skyPaint(); } finally { SCENE.S.to = null; G.peek(false); world.group.visible = land; T.dispose(); post.cut(); } }
 /* 左下の、時と所 */
-function hud() { if (S.on) now()?.mark?.(); const c = S.cap; if (!c || !S.on) return; const T = 4.2, a = clamp((c.t - .55) / .5, 0, 1) * clamp((T - c.t) / .6, 0, 1); if (a <= 0) return; g.globalAlpha = a; g.font = `500 15px ${KR}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const x = Math.max(26, SL + 18), y = H - Math.max(24, 20); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 8; g.fillStyle = 'rgba(255,255,255,.94)'; g.fillText(c.s, x, y); g.shadowBlur = 0; g.globalAlpha = 1; }
-return { S, SHOTS, begin, step, plate, hud, tape, stop, next, now, quiet, get id() { return S.on ? ORDER[S.i] : ''; }, cam: dt => { const q = now(); return !!q?.cam && q.cam(dt) !== false; }, firing: () => (CODA.id === 'film' || CODA.id === 'gun') && now().fire(), prep };
+function hud() { if (S.on) { now()?.mark?.(); for (const [a, b, s] of now()?.sub || []) { const k = soft(a, a + .5, S.t) * (1 - soft(b - .5, b, S.t)); if (k > 0) { g.globalAlpha = k; g.font = `500 17px ${KR}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 8; g.fillStyle = 'rgba(255,255,255,.96)'; g.fillText(s, W / 2, H - 26); g.shadowBlur = 0; g.globalAlpha = 1; } } } const c = S.cap; if (!c || !S.on) return; const T = 4.2, a = clamp((c.t - .55) / .5, 0, 1) * clamp((T - c.t) / .6, 0, 1); if (a <= 0) return; g.globalAlpha = a; g.font = `500 15px ${KR}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const x = Math.max(26, SL + 18), y = H - Math.max(24, 20); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 8; g.fillStyle = 'rgba(255,255,255,.94)'; g.fillText(c.s, x, y); g.shadowBlur = 0; g.globalAlpha = 1; }
+return { S, SHOTS, begin, step, plate, hud, tape, stop, next, now, quiet, ready, get id() { return S.on ? ORDER[S.i] : ''; }, cam: dt => { const q = now(); return !!q?.cam && q.cam(dt) !== false; }, firing: () => (CODA.id === 'film' || CODA.id === 'gun') && now().fire(), prep };
 })();
