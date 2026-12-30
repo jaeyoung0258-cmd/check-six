@@ -66,6 +66,14 @@ function pane() {
   if (!ask) return; ask = false; try { let a = renderer.domElement; for (const w of [224, 112, 56, 28, 56, 112, 224, 448]) { const c = document.createElement('canvas'), x = c.getContext('2d'), h = Math.max(6, Math.round(w * H / W)); c.width = w; c.height = h; x.imageSmoothingQuality = 'high'; x.drawImage(a, 0, 0, w, h); a = c; } root.style.setProperty('--pane', `url(${a.toDataURL('image/jpeg', .82)})`); } catch {}
 }
 
+/* ---------- 縦に送れる所の端 ----------
+   続きのある側だけ、字を薄く消す(.fa 上  .fb 下)。送った時と、大きさや中身が変わった時に見る */
+if (!TALE && window.ResizeObserver) {
+  const Q = '.sc,.full>.bd,#mtCard,#hgCard,#enSay', mark = e => { const n = e.scrollHeight - e.clientHeight; e.classList.toggle('fa', n > 3 && e.scrollTop > 3); e.classList.toggle('fb', n > 3 && e.scrollTop < n - 3); };
+  const ro = new ResizeObserver(L => { for (const x of L) mark(x.target); }), mo = new MutationObserver(L => { for (const e of new Set(L.map(x => x.target.closest?.(Q)))) if (e) mark(e); });
+  for (const e of document.querySelectorAll(Q)) { ro.observe(e); mo.observe(e, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open'] }); } addEventListener('scroll', e => { if (e.target.matches?.(Q)) mark(e.target); }, { capture: true, passive: true });
+}
+
 /* ---------- キーボード ---------- */
 addEventListener('keydown', e => { if (/^(Tab|Arrow|Enter|Space)/.test(e.code)) root.classList.add('kb'); }, true); addEventListener('pointerdown', () => { root.classList.remove('kb'); }, true);
 /* いま前に出ている画面。上に重なる物から順に見る */

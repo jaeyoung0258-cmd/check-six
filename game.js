@@ -450,7 +450,7 @@ function beat(now) {
   if (mode === 'demo') { if (DM.stop && !dirty) return; clock += dt; dirty = false; demoScene(dt); if (mode === 'demo') { paint(); drawHud(); veils(); } return; }
   if (mode === 'clip') { clock += dt; mixSound(); CLIP.frame(); if (mode === 'clip') { paint(); CLIP.after(); } return; }
   if (!SLIM && PICK.S.over) { clock += dt; PICK.scene(dt); POWER.pace(dt); dirty = false; mixSound(); POWER.draw(); drawHud(); veils(); return; }      // 乗り換える機体を選んでいる間と、結果の空を見せている間。戦いは待たせておく(solo.js、finale.js)
-  if (paused && !dirty) return; if (mode === 'menu' && !dirty && UI.covered()) return mixSound();
+  if (paused && !dirty) return; if (mode === 'menu' && page !== 'meet' && !dirty && UI.covered()) return mixSound();      // 설정などが全体を覆っている間は、下の景色を描かない。멀티플레이の間は、相手の都合で場面が進むので止めない
   if (mode === 'menu') { clock += dt; stageScene(dt); POWER.pace(dt); } else { if (!paused) { clock += dt; advance(dt); POWER.pace(dt); } else { moveCamera(0); HALT.cam(dt); } }
   showMarks();
   dirty = HALT.busy(); mixSound(); if (craft.me && craft.foe) POWER.draw(); if (TALE) SCENE.after(dt); SNAP.after(); UI.pane(); PIP.draw(dt); if (TALE && typeof SLIP === 'object') SLIP.draw(); drawHud(); if (!SLIM) MEET.draw(); veils();

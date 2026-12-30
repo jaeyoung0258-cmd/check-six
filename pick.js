@@ -113,7 +113,9 @@ function steer(M, R, v, t, dt) {
   } lift.now += (lift.to - lift.now) * (1 - Math.exp(-dt * .9));
 }
 /* 機体に当てる光。空の日差しに、横からの光を混ぜる。夜や嵐でも形が見えるようにする、撮影の照明 */
-function shine(P, K) { light(P); const [x, y, z, mix, k, r, g_, b] = K, E = air.sunAt(P[1]), d = norm(add(mul([SUN.x, SUN.y, SUN.z], mix), add(mul(view.r, x), add(mul(view.up, y), mul(view.fwd, -z))))); sunLight.color.setRGB(E[0] * k * r, E[1] * k * g_, E[2] * k * b); sunLight.target.position.fromArray(P); sunLight.position.set(P[0] + d[0] * 40, P[1] + d[1] * 40, P[2] + d[2] * 40); }
+/* 夜の灯りは暗い機体に合わせて強くしてある。銀や明るい灰色の機体では白く飛ぶので、その分だけ弱める */
+const GLARE = { p51: .34, f86: .58, f5a: .60, mig15: .55, mig17: .58, mig19s: .60, su7: .66, f16c: .60, kf21: .78, fa50: .80, mig29: .85, a5: .75 };
+function shine(P, K, id) { light(P); const [x, y, z, mix, k0, r, g_, b] = K, g0 = GLARE[id] || 1, k = k0 * (hourNow === 'night' ? g0 : 1 - (1 - g0) * .45), E = air.sunAt(P[1]), d = norm(add(mul([SUN.x, SUN.y, SUN.z], mix), add(mul(view.r, x), add(mul(view.up, y), mul(view.fwd, -z))))); sunLight.color.setRGB(E[0] * k * r, E[1] * k * g_, E[2] * k * b); sunLight.target.position.fromArray(P); sunLight.position.set(P[0] + d[0] * 40, P[1] + d[1] * 40, P[2] + d[2] * 40); }
 function put(side, P, n, u, t, thr) { const c = craft[side], v = seen[side]; setSeat(c, false); v.pos = P; v.n = n; v.u = flat(u, n); v.r = cross(v.n, v.u); v.k = 1; c.root.visible = true; c.root.scale.setScalar(1); c.root.position.fromArray(P); orient(c.root, v.n, v.u, v.r); c.surfaces(.12 + .08 * Math.sin(t * .8), .16 * Math.cos(t * .55), 0, .1); if (c.disc) c.disc.uT.value = t * 23; stores(side, S.arms && LOADOUT[c.id] ? LOADOUT[c.id].n : -1); v.thr = thr; }
 /* すぐ横を流れる筋。止まって見える背景の前で、速さを見せる */
 const DUST = Array.from({ length: 30 }, (_, i) => [Math.sin(i * 12.9898) * .5 + .5, Math.sin(i * 78.233) * .5 + .5, Math.sin(i * 37.719) * .5 + .5]);
@@ -139,7 +141,7 @@ function whereScene(dt, t) {
   for (const [side, x, y, q_, nx, ny, nz, roll, w] of [['me', .13, -.24, 1, .74, .15, -.60, .98, 0], ['foe', -.31, -.10, .46, .82, .05, -.50, .74, 2]]) { const d = F0 / (span * q_);
     if (!craft[side] || craft[side].id !== want[side] && gone[side] > 1) { if (craft[side]) craft[side].root.visible = false; continue; } gone[side] += dt; const g = gone[side] < 9 ? clamp(gone[side] / .32, 0, 1) : 0, k = spring((T.pair - w * .06) / .95), s = sizeOf(craft[side].id), n = dir(nx, ny, nz); if (g >= 1) { craft[side].root.visible = false; continue; }
     const P0 = Q(x + .015 * Math.sin(t * .5 + w), y + .02 * Math.sin(t * .63 + w), d * s), P = add(P0, mul(n, -(1 - k) * 70 * (1 + w) + g * g * 130 + (S.dash ? S.dash.k * 90 : 0))); put(side, P, n, spin(flat(UP, n), n, roll + .10 * Math.sin(t * .7 + w) + (1 - Math.min(1, k)) * 2.6 + g * 1.8), t + w, side === 'me' ? 1 : .96); shown.push(side); }
-  hideRest(shown); world.update(camera, dt); shine(shown[0] ? seen[shown[0]].pos : p, M.key); post.hole.w = 0; begin_(); for (const s of shown) { jets({ type: craft[s].id }, seen[s], seen[s].thr); mist_(s, .55 + .3 * Math.sin(t * 1.3)); } if (shown[0]) rush_(seen[shown[0]].pos, seen[shown[0]].n, t, .3 + (cut ? 1 : 0)); feet(at, size, X, view.up, t, M.fog, S.dash ? 1 - S.dash.k : 1); moveBits(dt, fx); fx.end();
+  hideRest(shown); world.update(camera, dt); shine(shown[0] ? seen[shown[0]].pos : p, M.key, craft[shown[0]]?.id); post.hole.w = 0; begin_(); for (const s of shown) { jets({ type: craft[s].id }, seen[s], seen[s].thr); mist_(s, .55 + .3 * Math.sin(t * 1.3)); } if (shown[0]) rush_(seen[shown[0]].pos, seen[shown[0]].n, t, .3 + (cut ? 1 : 0)); feet(at, size, X, view.up, t, M.fog, S.dash ? 1 - S.dash.k : 1); moveBits(dt, fx); fx.end();
 }
 
 /* ---------- 기종 ---------- */
@@ -160,7 +162,7 @@ function rideScene(dt, t) {
   const shown = []; if (me && craft[A_]) { const roll = o.bank + (1 - Math.min(1, go)) * 4.4 + g * 2.4, off = add(mul(n, g * g * 90 + (S.vs ? 0 : 0)), add(mul(view.r, -(1 - go) * D * 1.5), mul(view.up, -(1 - go) * D * .55))); if (g < 1) { put(A_, add(P, off), n, spin(flat(UP, n), n, roll), t, lerp(.84, 1, S.hot)); shown.push(A_); } }
   /* 相手の機体。奥を小さく飛び、選び直せば入れ替わる。함께 출격なら、すぐ後ろの僚機 */
   if (S.mate && craft[B_] && (craft[B_].id === want[B_] || gone[B_] < 1)) { const g2 = gone[B_] < 9 ? clamp((gone[B_] += dt) / .30, 0, 1) : 0, k2 = still() ? 1 : spring(T.mate / 1.1), d = D * (S.duo ? 1.9 : 2.6) * sizeOf(craft[B_].id) / s, at = add(mad(view.pos, view.fwd, d), add(mul(view.r, (r.left + r.width * (S.duo ? .12 : .90) - CX) * d / F), mul(view.up, (CY - r.top - r.height * (S.duo ? .86 : .16)) * d / F))), na2 = S.duo ? na : -na * .92, n2 = norm(add(add(mul(L, Math.cos(na2)), mul(R, Math.sin(na2))), [0, .03, 0])); if (g2 < 1) { put(B_, add(at, mul(n2, -(1 - k2) * 80 + g2 * g2 * 90)), n2, spin(flat(UP, n2), n2, (S.duo ? o.bank : -o.bank) * .8 + (1 - Math.min(1, k2)) * 2 + .06 * Math.sin(t * .9)), t + 3, .9); shown.push(B_); } }
-  hideRest(shown); world.update(camera, dt); shine(P, M.key); post.hole.w = 0; begin_(); for (const q of shown) jets({ type: craft[q].id }, seen[q], seen[q].thr); if (shown[0] === A_) mist_(A_, Math.max(.9 * (1 - T.ride / 1.5), S.hot * .35)); rush_(P, n, t, .25 + .9 * S.hot + .8 * (1 - Math.min(1, go))); moveBits(dt, fx); fx.end();
+  hideRest(shown); world.update(camera, dt); shine(P, M.key, id); post.hole.w = 0; begin_(); for (const q of shown) jets({ type: craft[q].id }, seen[q], seen[q].thr); if (shown[0] === A_) mist_(A_, Math.max(.9 * (1 - T.ride / 1.5), S.hot * .35)); rush_(P, n, t, .25 + .9 * S.hot + .8 * (1 - Math.min(1, go))); moveBits(dt, fx); fx.end();
 }
 
 /* ---------- 対面 ---------- */
@@ -217,7 +219,7 @@ function endScene(dt, t) {
   Q.lead.slice(0, LEAD.length).forEach((slot, i) => {
     const c = craft[slot]; if (!c) return; const [x0, y0, z] = LEAD[i], x = i || wide ? x0 : .09, y = i ? y0 : low, s = sizeOf(c.id), d = F0 / (span * z) * s, go = still() ? 1 : spring((T.ride - .10 - i * .14) / 1.05), way = norm(add(add(mul(view.r, .78 * side), mul(view.up, .20)), mul(view.fwd, -.56))), a = i ? 0 : turn.a * DEG * side, n = norm(spin(spin(way, view.up, -a), view.r, i ? 0 : -turn.e * DEG)), roll = (.92 + .09 * Math.sin(t * .7 + i * 1.7)) * side + (1 - Math.min(1, go)) * 5.4 * side;
     const P = add(Q_(x * side + .012 * Math.sin(t * .5 + i * 2), y + .016 * Math.sin(t * .63 + i * 2), d), mul(way, -(1 - go) * (60 + 40 * i))); if (go <= 0) { c.root.visible = false; return; } put(slot, P, n, spin(flat(UP, n), n, roll), t + i, go < .98 ? 1 : .955); stores(slot, Q.left?.[slot] ?? -1); shown.push(slot); });
-  hideRest(shown); world.update(camera, dt); shine(shown[0] ? seen[shown[0]].pos : p, M.key); post.hole.w = 0; begin_(); fallen(Q.fall, t, r, F0); for (const s of shown) { jets({ type: craft[s].id }, seen[s], seen[s].thr); mist_(s, Math.max(0, .9 * (1 - T.ride / 1.6))); } if (shown[0]) rush_(seen[shown[0]].pos, seen[shown[0]].n, t, .3 + .8 * Math.max(0, 1 - T.ride)); feet(at, size, X, view.up, t, M.fog, 1, score.at.w); moveBits(dt, fx); fx.end();
+  hideRest(shown); world.update(camera, dt); shine(shown[0] ? seen[shown[0]].pos : p, M.key, craft[shown[0]]?.id); post.hole.w = 0; begin_(); fallen(Q.fall, t, r, F0); for (const s of shown) { jets({ type: craft[s].id }, seen[s], seen[s].thr); mist_(s, Math.max(0, .9 * (1 - T.ride / 1.6))); } if (shown[0]) rush_(seen[shown[0]].pos, seen[shown[0]].n, t, .3 + .8 * Math.max(0, 1 - T.ride)); feet(at, size, X, view.up, t, M.fog, 1, score.at.w); moveBits(dt, fx); fx.end();
 }
 
 /* 終わりの舞台を、画面とは別の大きさの絵に1枚撮る(share.js)。点は止まり、機体は並び終えた所。r は点と機体を収める四角。雲は何コマか重ねて滑らかになるので、少し回してから写す */
@@ -244,7 +246,7 @@ function coatScene(dt, t) {
   for (const k in names) names[k].visible = false; if (year) year.g.visible = false; const k = clamp(T.name / .56, 0, 1), q = k < .5 && S.old ? S.old : S.skin, m = wordMesh(q.word); if (S.inked !== q) { S.inked = q; dye(q.ink ? { ...M, ink: q.ink } : M); }
   if (m) { const d = D + s * 1.15, px = d / F, cap = Math.min(r.height * .62, r.width * .66 / m.w) * px, at = add(mad(view.pos, view.fwd, d), add(mul(view.r, (r.left + r.width * .505 - CX) * px), mul(view.up, (CY - (r.top + r.height * .055)) * px - cap / 2))), w = (k < .5 ? out(k * 2) : out(k * 2 - 1) - 1) * PI / 2, y = spin(view.up, view.r, w); m.visible = true; m.scale.setScalar(cap); m.position.fromArray(at); orient(m, view.r, y, cross(view.r, y)); gleam(at, view.r, m.w * cap / 2, T.name); }
   put('me', add(P, add(mul(view.r, -(1 - go) * D * 1.5), mul(view.up, -(1 - go) * D * .55))), n, spin(flat(UP, n), n, .70 * Math.sin(na) + .07 * Math.sin(t * .47) + (1 - Math.min(1, go)) * 4.4 + both(u) * 2 * PI), t, .86);      // どちらを向いても、背中がカメラの側へ傾く
-  hideRest(['me']); world.update(camera, dt); shine(P, M.key); post.hole.w = 0; begin_(); jets({ type: c.id }, seen.me, seen.me.thr); mist_('me', Math.max(.9 * (1 - T.ride / 1.5), u < 1 ? .85 * Math.sin(PI * u) : 0)); rush_(P, n, t, .25 + .8 * (1 - Math.min(1, go)) + (u < 1 ? .7 * Math.sin(PI * u) : 0)); moveBits(dt, fx); fx.end();
+  hideRest(['me']); world.update(camera, dt); shine(P, M.key, c.id); post.hole.w = 0; begin_(); jets({ type: c.id }, seen.me, seen.me.thr); mist_('me', Math.max(.9 * (1 - T.ride / 1.5), u < 1 ? .85 * Math.sin(PI * u) : 0)); rush_(P, n, t, .25 + .8 * (1 - Math.min(1, go)) + (u < 1 ? .7 * Math.sin(PI * u) : 0)); moveBits(dt, fx); fx.end();
 }
 
 /* ---------- 物を1つ ---------- */
