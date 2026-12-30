@@ -116,10 +116,10 @@ function opening(w, M) {
   const N = w.net, t = N.S[N.mine].team, slim = slimW(), low = H < 480, u = w.now, a = clamp(Math.min(u / .25, (DUEL.READY - u) / .3), 0, 1), y = H * (low ? .24 : .20), z = slim ? 46 : low ? 44 : 76, at = M.w[t] === TABLE.WINS - 1 && M.w[1 - t] === TABLE.WINS - 1 ? $t('meet_29') : $t('meet_44', N.M.n);
   g.globalAlpha = a; const k = calm.matches ? 0 : (1 - smooth(u / .3)) * W * .4; big(at, W / 2 - k, y, z, { w: W - 40 }); plate($t('meet_47'), W / 2 + k, y + z * .98 + (slim || low ? 4 : 8), slim || low ? 16 : 19); g.globalAlpha = 1;
 }
-/* 自分が相手に掛けている輪。閉じれば、短い間だけ弾がよく効く */
+/* 自分が相手に掛けている輪。閉じれば、短い間だけ弾がよく効く。上から速く突っ込んで掛けた輪(速く閉じて、よく効く)は、閉じる前から黄色 */
 function target(w) {
   const L = w.net.lock; if (!L || !L.o.alive || !prefs.hud && !touch) return; const p = spot(vis(L.o).pos); if (!p.on) return; const r0 = clamp(wingOf(L.o) * .62 * focal() / p.z, 20, 70), shade = 'rgba(4,16,52,.5)'; g.lineCap = 'butt';
-  if (L.st === 'wind') { const T = L.Tf - L.t0, k = clamp((L.Tf - w.now) / T, 0, 1), r = r0 + 62 * k; for (const [q, c] of [[7, shade], [3.4, '#fff']]) for (let i = 0; i < 4; i++) { const m = i * PI / 2 + k * .8; arcAt(p.x, p.y, r, m - .42, m + .42, q, c); } }
+  if (L.st === 'wind') { const T = L.Tf - L.t0, k = clamp((L.Tf - w.now) / T, 0, 1), r = r0 + 62 * k; for (const [q, c] of [[7, shade], [3.4, DUEL.diving(w) ? GOLD : '#fff']]) for (let i = 0; i < 4; i++) { const m = i * PI / 2 + k * .8; arcAt(p.x, p.y, r, m - .42, m + .42, q, c); } }
   else { const k = clamp(1 - (w.now - L.Tf) / L.B, 0, 1); arcAt(p.x, p.y, r0 + 3, -PI / 2, -PI / 2 + 2 * PI * k, 10, shade); arcAt(p.x, p.y, r0 + 3, -PI / 2, -PI / 2 + 2 * PI * k, 5.5, GOLD); if (!HANDS.on() || !prefs.auto) plate($t('meet_49'), p.x, p.y + r0 + 28 > H - 84 ? p.y - r0 - 26 : p.y + r0 + 28, slimW() ? 16 : 19, { bg: GOLD, c: '#000' }); }
 }
 /* 判の決着と、次の判までの間 */

@@ -6,6 +6,7 @@
    時計   w.now は、その判の全員に共通の秒。届く物には送った側の w.now(ms)が付いている
    照準   相手を捉え続けると輪が閉じ(N.lock)、閉じてからの短い間だけ弾がまともに効く。相手の画面でも同じ時刻に同じ輪が閉じる
    避ける 輪が閉じる時に進路を大きく変えていれば、その1回は外れる。決めるのは狙われた側(judge)で、撃った側へ返す
+   急降下 上から相手より速く突っ込んで狙うと、輪が速く閉じ、傷も重い(DIVE)。速さで引き離していく相手は、後ろからは捉えられない。だから、一撃して抜けていく戦い方が、回り続けるのと同じくらい強い
    粘り   後ろに付いた相手の粘りも、追われる側が数える。なくなると、近くにいた相手は勢い余って前へ出てしまい(swept)、離れていた相手は 따라가기 が外れる(lost)
    傷     弾が当たったかは撃った側が決め、これまでの合計だけを送る(give)。途中が抜けても、次に届いた合計で帳尻が合う。避けた間の傷は、受けた側が捨てる(safe)
    ミサイル  当たったかは、狙われた側が決めて返す(x)
@@ -18,6 +19,8 @@ const ZONE = ['engine', 'pilot', 'body', 'tail', 'wingL', 'wingR'], ROUND_T = 12
 /* RING 輪が閉じるまで  BURST 弾が効く間  REST 次に狙えるまで  CAP 1回の傷の上限  LOOSE 輪の外で当てた弾の効き目
    HOLD 後ろに付いた相手の粘り  NEAR これより近くで粘りがなくなると、前へ出てしまう(m)  LOST その後、따라가기 を使えない秒 */
 const RING = 1.3, BURST = 1.1, REST = 1.6, CAP = 28, GAIN = 1.55, LOOSE = .30, SPILL = 5, FAR = 900, HOLD = 3.5, NEAR = 330, LOST = 2.2;      // SPILL: 輪の外の弾で1秒に与えられる傷の上限
+/* 上からの一撃に付ける得。ring 輪が閉じるまでを縮める割合  least それでも、これより速くは閉じない(秒)。避ける間を残すため  hurt 1回の傷を重くする割合  most 重くした後の上限。無傷の機体(100)が1回で落ちないように  away 相手がこれより速く遠ざかる間は、後ろからは捉えられない(旋回に一番よい速さに対する割合) */
+const DIVE = { ring: .3, least: .8, hurt: .5, most: 90, away: .08 };
 const ms = v => Math.round(v * 1000), r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000, r4 = v => Math.round(v * 1e4) / 1e4, vec = (v, f) => [f(v[0]), f(v[1]), f(v[2])], num3 = a => Array.isArray(a) && a.length > 2 && isFinite(a[0] + a[1] + a[2]);
 /* 機体の差をならす、1回の射撃の重さ。同じ腕なら五分に近くなるように、遠くから正面で始める決まりで、ふたりの操縦(回り続ける人と、急降下をくり返す人)をまねた試合をくり返して決めた。格闘で不利な機体ほど、当てた時は重い。頑丈さの違い(p.hard)は、ここでは数えない */
 const EVEN = { p51: .67, yak9p: 1.18, il10: 1.25, f86: .68, mig15: 1.48, mig17: .48, mig19s: .62, mig21: 1.38, f4e: 1.42, mig23: 1.55, f5e: 1.25, f16c: 1.60, mig29: .98, f15k: .85, fa50: .70, su25: 2.5, kf21: .62, f35a: .97, f4d: 2.35, su7: 1.43, f5a: .88, a5: .78, a37: .54 }, punch = o => EVEN[o.type] || 1;
@@ -76,15 +79,22 @@ function cut(w, dt) {
   const N = w.net, me = w.me, o = w.foe, k = HUNT.wide(me); let on = false; if (w.hot && !w.over && me.alive && o.alive && !me.flung && !(N.lost > w.now)) { const s = aimAt(me, o, 0), q = aimAt(o, me, 0); on = s.r < 800 * k && s.off < 1.7 && s.off < q.off - .25; }
   N.edge = clamp((N.edge || 0) + (on ? dt / 7 : -dt / 1.5), 0, 1); me.lift = 1 + .28 * N.edge; me.push = 1 + .30 * N.edge;
 }
+/* どれだけ上から、相手より速く突っ込んでいるか(0-1)。下を向いた角度と、速さの差だけで決める。だから기동でも、手で操縦しても同じ。相手の正面から撃つ時は 0 */
+const swoop = (me, o) => { const s = aimAt(me, o, 0); return s.tail < .9 ? 0 : Math.sqrt(clamp((-me.f[1] - .12) / .25, 0, 1) * clamp(((me.V - o.V) / me.best.vs - .04) / .16, 0, 1)); };
 /* 自分の照準。捉え続ければ輪が閉じ、閉じてからの間だけ弾がまともに効く */
 function aim(w, dt) {
   const N = w.net, me = w.me; let L = N.lock; if (!w.rush || !me.alive || !w.hot || me.flung || w.t < READY) { N.lock = null; return; }
   const o = L ? L.o : w.foe, on = o.alive && caught(w, o, L);
-  if (!L) { if (on && N.rest <= 0) N.lock = { o, id: ++N.lockN, st: 'wind', t0: w.now, Tf: w.now + RING * (1 - .35 * late(w)) + Math.min(.45, o.wire || 0), B: BURST, slip: 0, given: 0 }; return; }
+  if (!L) { if (on && N.rest <= 0) { const T = RING * (1 - .35 * late(w)), dive = swoop(me, o); N.lock = { o, id: ++N.lockN, st: 'wind', t0: w.now, Tf: w.now + Math.max(Math.min(T, DIVE.least), T * (1 - DIVE.ring * dive)) + Math.min(.45, o.wire || 0), B: BURST, slip: 0, given: 0, dive }; } return; }
   if (!o.alive) { N.lock = null; return; } if (L.st === 'wind') { L.slip = on ? Math.max(0, L.slip - dt) : L.slip + dt; if (L.slip > .32) { N.lock = null; N.rest = .35; return; } if (w.now >= L.Tf) { L.st = 'fire'; w.fx.push({ k: 'net', what: 'open', o }); } }
   else if (w.now > L.Tf + L.B) { N.past = L; N.lock = null; N.rest = REST; }
 }
-function caught(w, o, L) { const me = w.me, s = aimAt(me, o, 0); return s.r < FAR * Math.sqrt(HUNT.wide(me)) && s.off < .7 && s.err < (L ? .24 : .13) + 8 / Math.max(40, s.r) && !me.stall && me.ammo > 0 && !groundBetween(me.pos, o.pos); }
+function caught(w, o, L) {
+  const me = w.me, s = aimAt(me, o, 0); if (!(s.r < FAR * Math.sqrt(HUNT.wide(me)) && s.off < .7 && s.err < (L ? .24 : .13) + 8 / Math.max(40, s.r) && !me.stall && me.ammo > 0 && !groundBetween(me.pos, o.pos))) return false;
+  if (s.tail > 2 && s.vc < -DIVE.away * me.best.vs) { w.net.fled = w.now; return false; } return true;      // 前を、こちらより速く遠ざかっていく
+}
+/* 画面の一言に使う。outrun: 向きも間合いも合っているのに、相手が速く遠ざかるので輪ができない  diving: いまの輪は、上から突っ込んで掛けた物 */
+const outrun = w => !w.net.lock && w.now - (w.net.fled ?? -9) < .6, diving = w => (w.net.lock?.dive || 0) > .35;
 const open = w => !!(w.net.lock && w.net.lock.st === 'fire');
 /* 輪が閉じた後の弾は、少しなら自分から相手の方へ寄っていく。だから、避けなければ当たる。撃たれる側の画面でも同じ向きに飛ぶ */
 const LEAN_ = .15, auto = w => { if (!open(w)) return false; const s = aimAt(w.me, w.net.lock.o, 0); return s.err < LEAN_ + .03 && s.r < 1300; };
@@ -141,7 +151,7 @@ function flung(o, w, dt) {
 /* 自分の弾が o に当たった(sim.js の wound から)。true なら、その場では傷を付けない。1度の輪で与える傷には上限があり、長引くほど上がる。遠い弾は効き目が落ちる */
 function hit(w, o, by, R, zone) {
   if (by !== w.me || !o.net) return !!o.net; const N = w.net, P = N.past, L = N.lock && N.lock.st === 'fire' ? N.lock : P && w.now < P.Tf + P.B + 1.1 ? P : null, hot = L && L.o === o, far = clamp(1.25 - len(sub(o.pos, by.pos)) / 1100, .45, 1.1); let d = R.dmg * (.65 + .7 * w.rnd()) * GAIN * far * punch(by) * (hot ? 1 : LOOSE);
-  if (hot) { const cap = CAP * punch(by) * (1 + .6 * late(w)); d = Math.min(d * clamp(1.25 - L.given / cap, .1, 1), Math.max(0, cap - L.given)); L.given += d; } const D = N.give[o.seat] || (N.give[o.seat] = [0, 0, 0, 0, 0, 0, 0, 0]); D[0]++; D[1] = ms(w.now); if (!hot) { d = Math.min(d, N.spill); N.spill -= d; } D[2 + ZONE.indexOf(zone)] += d; return true;
+  if (hot) { const c = CAP * punch(by) * (1 + .6 * late(w)), cap = Math.max(c, Math.min(DIVE.most, c * (1 + DIVE.hurt * L.dive))); d = Math.min(d * cap / c * clamp(1.25 - L.given / cap, .1, 1), Math.max(0, cap - L.given)); L.given += d; } const D = N.give[o.seat] || (N.give[o.seat] = [0, 0, 0, 0, 0, 0, 0, 0]); D[0]++; D[1] = ms(w.now); if (!hot) { d = Math.min(d, N.spill); N.spill -= d; } D[2 + ZONE.indexOf(zone)] += d; return true;
 }
 /* 相手が数えた合計から、まだ受けていない分を受ける。避けていた間の分は捨てる */
 function suffer(w, o, D) {
@@ -221,5 +231,5 @@ function brain(w, m, q, dt) {
 }
 const roofed = o => JUKE.roof(o, o.f);
 
-return { far, met, drift, snap, state, posed, wear, spark: sting_, ZONE, vec, r1, r2, r3, ms, auto, bore, due, make, step, drive, cmd, evading, guard, stalked, shake, hit, flung, verdict, pack, read, popped, open, brain, READY, MEET, ROUND_T, RING, EVEN };
+return { far, met, drift, snap, state, posed, wear, spark: sting_, ZONE, vec, r1, r2, r3, ms, auto, bore, due, make, step, drive, cmd, evading, guard, stalked, shake, hit, flung, verdict, pack, read, popped, open, outrun, diving, brain, READY, MEET, ROUND_T, RING, EVEN };
 })();
