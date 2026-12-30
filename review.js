@@ -15,7 +15,7 @@ const toneOf = (s, T) => !fight.team ? TONE[s] : planeOf(s).team ? TONE.foe : s 
 
 /* ---------- 開く・閉じる ---------- */
 function openReview() {
-  shrink();
+  FINALE.off(); shrink();
   if (fight?.over && mode === 'end') RELIVE.open();      // 記録は無傷の姿から始め、落ちた時刻から壊れた姿になる(relive.js)
   const w = fight; if (!w?.over || mode !== 'end') return; if (RV.of !== w) { RV.of = w; RV.A = analyze(w, U); }
   skyFor(null);      // 一面の雲や雨の中では飛んだ跡が見えないので、ここだけ晴れにする

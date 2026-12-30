@@ -187,7 +187,7 @@ function runCam(dt) {
 /* ---------- 終わり ---------- */
 /* 連続出撃の結果の頭。点を数え上げ、時代の並びのどこまで進んだかを見せる。赤は落とされた組 */
 function runCard(R, sum, fresh, mark) {
-  $('end').classList.add('score'); tickUp($('verdict'), sum); $('enMark').hidden = !mark; $('enMark').textContent = mark; const past = R.era >= ERAS.length; $('enRoad').hidden = false;
+  $('end').classList.add('score'); $('verdict').dataset.sum = Math.round(sum); tickUp($('verdict'), sum); $('enMark').hidden = !mark; $('enMark').textContent = mark; const past = R.era >= ERAS.length; $('enRoad').hidden = false;
   $('enRoad').innerHTML = ERAS.map((E, i) => `<span class="${i < R.from ? '' : i < R.era ? 'was' : i === R.era ? 'now' : ''}"><i>${[0, 1, 2, 3].map(k => `<u class="${i >= R.from && (i < R.era || i === R.era && k < R.wave) ? 'ok' : i === R.era && k === R.wave ? 'at' : ''}"></u>`).join('')}</i>${E.year}</span>`).join(''); $('enRoad').setAttribute('aria-label', past ? $t('runui_160') : $t('runui_161', ERAS[R.era].year));
 }
 let counting = 0; function tickUp(e, n) { const id = ++counting, t0 = performance.now(), T = calm.matches || n < 1 ? 0 : 900, put = v => { e.innerHTML = `${num(v)}<small>${$t('runui_162')}</small>`; }, step = () => { if (id !== counting || !e.isConnected) return; const u = T ? clamp((performance.now() - t0) / T, 0, 1) : 1; put(n * (1 - (1 - u) ** 3)); if (u < 1) requestAnimationFrame(step); }; step(); }
