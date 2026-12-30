@@ -307,7 +307,7 @@ function soar(o, w, dt) {
 function lineOf(o) { const [s] = sd(o.pos); return sub(spotOf(clamp(s + 620, -3600, -700), 0, LAST.y + 26), o.pos); }
 /* 自機を傾けて回す。すれ違った側へ回り始め、相手(line なら 능선 への道)の方へ向いたら終わり。操縦桿に触れたら、その場で返す */
 function wheel(o, w, dt) {
-  const R = o.rail, P = w.play, c = o.cmd || {}, foe = w.foe, cu = o.cu, f = horiz(o.f); R.t += dt; if (Math.hypot(c.x || 0, c.y || 0) > .3 && R.t > .15 || !o.alive) { o.rail = null; o.w = 0; o.pos = mad(o.pos, o.f, o.V * dt); return; }
+  const R = o.rail, P = w.play, c = o.cmd || {}, foe = w.foe, cu = o.cu, f = horiz(o.f); R.t += dt; if (Math.hypot(c.x || 0, c.y || 0) > .3 && R.t > .15 || o.move || !o.alive) { o.rail = null; o.w = 0; o.pos = mad(o.pos, o.f, o.V * dt); return; }
   const T = R.line ? lineOf(o) : sub(foe.pos, o.pos); let D = norm(horiz(T)); D = norm([D[0], clamp(T[1] / len(T), -.16, .22), D[2]]); const a = between(o.f, D); if (a > 1.9) D = norm(add(spin(f, UP, (R.line ? -Math.sign(dot(D, cross(f, UP)) || 1) : -R.s) * 1.45), [0, .05, 0]));
   steer(o, D, 1.12, 150, dt); o.nose = o.f; const q = 1 - Math.exp(-dt * 3.4); o.cu = flat(add(mul(flat(cu, o.f), 1 - q), mul(flat(UP, o.f), q)), o.f); o.n = Math.min(o.n, 5.2); if (c.thr !== undefined) o.thr += (c.thr - o.thr) * Math.min(1, dt * 6); o.stall = 0; o.shake = Math.max(0, (o.shake || 0) - dt); if (a < .09 && R.t > .6 || R.t > 7) { o.rail = null; o.w = 0; } void P;
 }

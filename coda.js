@@ -23,7 +23,7 @@ function reel() {
 }
 const timeAt = t => { for (const [a, b] of S.film.R) { if (t < b - a) return a + t; t -= b - a; } const e = S.film.R[S.film.R.length - 1]; return e[1]; };
 const mix_ = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
-function replay(o, key, t, dt) { const L = S.tape; let i = S.at || 0; if (!L[i] || L[i].t > t) i = 0; while (i < L.length - 2 && L[i + 1].t < t) i++; S.at = i; const A = L[i], B = L[i + 1] || A, k = B.t > A.t ? clamp((t - A.t) / (B.t - A.t), 0, 1) : 0, a = A[key], b = B[key]; o.pos = mix_(a[0], b[0], k); o.nose = norm(mix_(a[1], b[1], k)); o.u = o.cu = flat(mix_(a[2], b[2], k), o.nose); o.f = norm(mix_(a[3], b[3], k)); o.V = a[4] + (b[4] - a[4]) * k; o.pin = 1; o.n = 1; o.w = 0; o.stall = 0; o.shake = 0; void dt; return A; }
+function replay(o, key, t, dt) { const L = S.tape; if (!L.length) return; let i = S.at || 0; if (!L[i] || L[i].t > t) i = 0; while (i < L.length - 2 && L[i + 1].t < t) i++; S.at = i; const A = L[i], B = L[i + 1] || A, k = B.t > A.t ? clamp((t - A.t) / (B.t - A.t), 0, 1) : 0, a = A[key], b = B[key]; o.pos = mix_(a[0], b[0], k); o.nose = norm(mix_(a[1], b[1], k)); o.u = o.cu = flat(mix_(a[2], b[2], k), o.nose); o.f = norm(mix_(a[3], b[3], k)); o.V = a[4] + (b[4] - a[4]) * k; o.pin = 1; o.n = 1; o.w = 0; o.stall = 0; o.shake = 0; void dt; return A; }
 
 /* ---------- 画 ---------- */
 const SHOTS = {

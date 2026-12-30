@@ -5,12 +5,12 @@
      FOLEY.load()  取り寄せて展開する
      thread()      영사기 を回し始める(필름 の画の少し前から)   reel(T)  필름 が流れる T 秒と、流れ終わった後
      lamp chalk pen(wait)  wait 秒後に。chalk と pen は、字が書かれる時刻に合わせて作ってある   hush(on)  部屋の静かな音
-     wind(v)       空に残ったカメラの、風の音
+     wind(v)       空に残ったカメラの、風の音   step(v)  雪を踏む音を1つ
      jet(o)        ジェットの音。p 推力(0〜1)  v 大きさ  cut こもり(Hz)  k 高さ(近づく時は高い)。null で消える   over(wait)  頭の上を越える音
    ================================================================== */
 const FOLEY = (() => {
 /* [始まりのバイト, 長さ, 鳴らし始める秒, 輪の長さか、音の長さ] */
-const CUT = { start: [0, 8882, 0.0851, 0.8], run: [8882, 42319, 0.0851, 4.0], tail: [51201, 18547, 0.0851, 1.75], lamp: [69748, 8098, 0.0851, 0.7], chalk: [77846, 33959, 0.0851, 3.3], pen: [111805, 144980, 0.0851, 14.4], hush: [256785, 62172, 0.0851, 6.0] };
+const CUT = { start: [0, 8882, 0.0851, 0.8], run: [8882, 42319, 0.0851, 4.0], tail: [51201, 18547, 0.0851, 1.75], lamp: [69748, 8098, 0.0851, 0.7], chalk: [77846, 33959, 0.0851, 3.3], pen: [111805, 144980, 0.0851, 14.4], hush: [256785, 62172, 0.0851, 6.0], snow: [318957, 21421, 0.0851, 2.04] };
 const S = { buf: {}, on: [], bus: null, start: 0, jet: null, tone: null, raw: null }, HEAR = () => !!ac && prefs.loud;
 let going = null;
 const load = () => going || (going = (async () => { sndPull(['e_mig15']); for (let n = 3; ;) try { S.raw = await (await fetchFile('war/foley.mp3')).arrayBuffer(); break; } catch (e) { if (!--n) { going = null; return console.warn('foley', e.message); } await new Promise(r => setTimeout(r, 1000)); } const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new O(2, 1, 44100); for (const k in CUT) S.buf[k] = await new Promise((ok, no) => { const q = CUT[k], p = oc.decodeAudioData(S.raw.slice(q[0], q[0] + q[1]), ok, no); p?.catch?.(no); }); S.raw = null; })());
@@ -29,9 +29,11 @@ function jet(o) {
 }
 function over(wait = 0, v = 1) { if (!HEAR()) return; const c = sndClip('e_mig15', 'pass'); if (!c) return; const s = ac.createBufferSource(), g = gain(v, out()); s.buffer = c.buf; s.connect(g); s.start(ac.currentTime + wait, c.a); const n = { s, g }; S.on.push(n); s.onended = () => { g.disconnect(); S.on = S.on.filter(x => x !== n); }; return n; }
 function stop() { if (!ac) return; const t = ac.currentTime; for (const n of S.on) end(n, t, .02); S.on = []; S.tone = null; jet(null); wind(0); }
+/* 雪を踏む音を1つ。6つの歩みを順に使う */
+function step(v = .3) { const b = S.buf.snow, q = CUT.snow; if (!HEAR() || !b) return; const s = ac.createBufferSource(), g = gain(v, filt('lowpass', 3600, .3, out())), k = S.foot = ((S.foot ?? -1) + 1) % 6; s.buffer = b; s.playbackRate.value = .94 + .12 * Math.random(); s.connect(g); s.start(ac.currentTime + .005, q[2] + k * .34, .33); s.onended = () => g.disconnect(); }
 /* 機体が行ってしまった後に残る、風の音。風切り音の録音を、低くこもらせて回す。0 で消える */
 function wind(v, soft = .5) { if (!HEAR()) return; const t = ac.currentTime; if (!v) { if (S.air) end(S.air, t, .12); S.air = null; return; } if (!S.air) { const c = sndClip('fx', 'wind'); if (!c) return; const g = gain(0, out()), r = sndRing(c, filt('highpass', 110, .4, filt('lowpass', 520, .5, g)), 1, .72); S.air = { g, s: r.s }; } S.air.g.gain.setTargetAtTime(v, t, soft); }
 /* 最後の画が黒くなった後。鳴り残りだけを、遠ざかりながら消す */
 function away() { if (!HEAR() || !S.jet) return; const t = ac.currentTime, J = S.jet; J.f.frequency.cancelScheduledValues(t); J.f.frequency.setTargetAtTime(900, t + .28, .42); J.g.gain.cancelScheduledValues(t); J.g.gain.setTargetAtTime(0, t + .30, .40); for (const r of [J.lo, J.hi]) { r.s.playbackRate.setTargetAtTime(.80, t + .10, .16); try { r.s.stop(t + 3); } catch {} } setTimeout(() => J.g.disconnect(), 3400); S.jet = null; }
-return { S, CUT, load, away, thread, reel, lamp: w => soon('lamp', w), chalk: w => soon('chalk', w), pen: w => soon('pen', w, { v: 1.55 }), hush, jet, over, wind, stop };
+return { S, CUT, load, away, thread, reel, lamp: w => soon('lamp', w), chalk: w => soon('chalk', w), pen: w => soon('pen', w, { v: 1.55 }), hush, jet, over, wind, step, stop };
 })();

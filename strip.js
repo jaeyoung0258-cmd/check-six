@@ -136,7 +136,7 @@ const EYE = at(0, 2.3, 1.2);
 function cam_() {
   let p, f, fov; const D = PI / 180, look = (az, el) => [Math.sin(az * D) * Math.cos(el * D), Math.sin(el * D), -Math.cos(az * D) * Math.cos(el * D)]; cam.pit = 0; CX = W / 2; CY = H / 2; view.shake = 0; view.look = 0;
   if (!S.n) { const n = STAND + 4.55; p = at(n + 3.35, -1.26, .55); const q = power(), j = .00030 * q; f = norm(add(norm(sub(at(n - 1.4, -.04, 1.17), p)), [j * Math.sin(S.t * 71), j * Math.sin(S.t * 89 + 1), 0])); fov = W / H < 2 ? Math.min(42, 2 * Math.atan(Math.tan(13.5 * D) * 2 / (W / H)) / D) : 27; }
-  else { const n = len(sub(fight.foe.pos, EYE)), j = .00020 + .0042 * Math.exp(-n / 42); p = EYE; const w = W / H, h = Math.atan(Math.tan(5.1 * D) * w) / D; f = look(12 + h * .13 + (j * Math.sin(S.t * 61) + j * .7 * Math.sin(S.t * 97)) / D, 2.75 + 5.2 * smooth((S.c - 5.0) / .95) + j * Math.sin(S.t * 73 + 2) / D); fov = 10.2; }
+  else { const n = len(sub(fight.foe.pos, EYE)), j = .00014 + .0019 * Math.exp(-n / 42); p = EYE; const w = W / H, h = Math.atan(Math.tan(5.1 * D) * w) / D; f = look(12 + h * .13 + (j * Math.sin(S.t * 61) + j * .7 * Math.sin(S.t * 97)) / D, 2.75 + 5.2 * smooth((S.c - 5.0) / .95) + j * Math.sin(S.t * 73 + 2) / D); fov = 10.2; }
   view.f = f; view.u = UP; view.fov = fov; aimCamera(p, f, UP, fov, true); return true;
 }
 return { S, TA, TB, load, dawn, dusk, enter, leave, step, cam: cam_, at, power, over: () => S.n === 1 && S.c > TB, get group() { return group; }, peek(on) { group.visible = park.visible = veil.visible = on; if (on) craft.foe.root.add(legs); else legs.removeFromParent(); } };

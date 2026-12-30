@@ -1,4 +1,4 @@
-"""1950년대 편의 실내 소리를 만든다. 영사기, 전등 스위치, 분필, 펜촉, 방의 조용한 울림. 녹음은 쓰지 않고 전부 계산으로 만든다
+"""1950년대 편의 실내 소리를 만든다. 영사기, 전등 스위치, 분필, 펜촉, 방의 조용한 울림, 눈 밟는 소리. 녹음은 쓰지 않고 전부 계산으로 만든다
    python3 tools/snd/mk_foley.py            war/foley.mp3 와 목차(foley.js 의 CUT)를 쓴다
    python3 tools/snd/mk_foley.py <폴더>     귀로 들어 볼 wav 도 같이 쓴다
    부딪히는 소리는 물건마다 정해진 몇 개의 울림(모드)이 빨리 사라지는 모양, 긁는 소리는 굵기가 다른 알갱이의 연속으로 만든다. 분필과 펜의 시각은 그림에 글씨가 쓰이는 시각(tools/plate/plates.js 의 STROKE)과 같다"""
@@ -83,7 +83,17 @@ pen_ = np.zeros(sec(14.4)); pen_[:sec(8.0)] += write(lines(7.75), 8.0, NIB) * np
 def hush(): n = sec(6.6); w = low(noise(n), 700) * .30 + band(noise(n), 210, 520) * (1 + .7 * np.sin(2 * np.pi * T(n) / 3.3 + 1)) * .16 + np.sin(2 * np.pi * 100 * T(n)) * .010; x = np.stack([w, np.roll(w, 900) * .6 + low(noise(n), 700) * .18], 1); return x
 
 OUT = {'start': (start, 0), 'run': (ring(np.asarray(run), LOOP_L), LOOP_L), 'tail': (tail(), 0), 'lamp': (lamp(), 0), 'chalk': (chalk, 0), 'pen': (pen, 0), 'hush': (ring(hush(), 6.0, .5), 6.0)}
-GAIN = {'start': .55, 'run': .55, 'tail': .62, 'lamp': .60, 'chalk': .62, 'pen': .34, 'hush': .10}
+"""눈 밟는 소리. 눈 알갱이가 눌려 부서지는 잔 소리가 두 번(뒤꿈치, 앞꿈치) 몰리고, 밑에 둔한 울림이 조금. 여섯 걸음을 .34초 칸에 하나씩"""
+STEP = .34
+def snow():
+    x = np.zeros(sec(STEP * 6) + sec(.1))
+    for k in range(6):
+        a, b = R.uniform(.030, .045), R.uniform(.120, .150); t = np.r_[a + R.normal(0, .017, 130), b + R.normal(0, .024, 95)]; t = t[(t > .004) & (t < .24)]
+        for q in t: m = sec(.016); g = noise(m) * np.exp(-T(m) / R.uniform(.0009, .0034)); f = np.exp(R.normal(np.log(2100), .42)); add(x, band(np.r_[g, np.zeros(200)], max(420, f * .62), f * 1.7), k * STEP + q, np.exp(R.normal(-.5, .75)) * R.uniform(.8, 1.1))
+        n = sec(.22); e = np.exp(-((T(n) - .045) / .020) ** 2) + .55 * np.exp(-((T(n) - .140) / .028) ** 2); add(x, band(noise(n), 90, 260) * e, k * STEP, 2.4); add(x, band(noise(n), 500, 2600) * e, k * STEP, .8)
+    return np.stack([x, x], 1)[:sec(STEP * 6)]
+OUT['snow'] = (snow(), 0)
+GAIN = {'start': .55, 'run': .55, 'tail': .62, 'lamp': .60, 'chalk': .62, 'pen': .34, 'hush': .10, 'snow': .50}
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(here, '..', '..'); blob, cut = b'', []
     for k, (x, L) in OUT.items():

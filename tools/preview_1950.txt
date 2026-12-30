@@ -147,4 +147,5 @@ war/tree.webp
 war/yy.json
 war/yy_a.webp
 war/yy_b.webp
+war/yy_c.webp
 war/yy_t.webp
