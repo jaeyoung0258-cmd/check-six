@@ -154,10 +154,10 @@ function alone() {
   const w = fight, R = RU.R, P = S.picked; S.picked = null; if (!(mode === 'fight' && w?.net?.duo) || !R) { if (mode !== 'menu' && mode !== 'end') return; curtain(false); RU.busy = false; if (mode === 'end') { RU.R = fight?.run || null; S.end = S.T?.M || S.end; } else RU.R = null; calmDown(); S.note = $t('meet_57'); return show(); }      // 結果の画面から出直す支度の間に抜けた時も、幕を上げて戻す
   const n = palName(); DUO.alone(w); if (w.over || !w.me.alive) return; Object.assign(R, { duo: false, mates: 0, guest: 1 }); say($t('meet_60', n), GOLD, 4); if (P) nextUp(R, w, P.change, P.seat);
 }
-/* 毎フレーム。選ぶのを待たせすぎないよう、20秒たてば最初の物に決める。相手が選んだ機体の形も先に読んでおく */
+/* 毎フレーム。選ぶのを待たせすぎないよう、20秒たてば、強化は最初の物、機体はいま選んでいる物に決める。相手が選んだ機体の形も先に読んでおく */
 const CHOOSE = 20;
 function tend() {
-  const N = fight?.net; if (!N?.duo) return; const t = WIRE.now(); if (RU.pick && !N.lone) { if (!S.askAt) { S.askAt = t; S.askN = 99; S.head = $('cdHead').textContent; } const n = Math.ceil(CHOOSE - (t - S.askAt) / 1000); if (n <= 0) { S.askAt = 0; (RU.ride || takeCard)(RU.pick[0]); } else if (n !== S.askN) { S.askN = n; if (n <= 10) $('cdHead').textContent = `${S.head} ${n}`; } } else S.askAt = 0;
+  const N = fight?.net; if (!N?.duo) return; const t = WIRE.now(); if (RU.pick && !N.lone) { if (!S.askAt) { S.askAt = t; S.askN = 99; S.head = $('cdHead').textContent; } const n = Math.ceil(CHOOSE - (t - S.askAt) / 1000); if (n <= 0) { S.askAt = 0; RU.sure ? RU.sure() : takeCard(RU.pick[0]); } else if (n !== S.askN) { S.askN = n; if (RU.ride) SOLO.count(n); else if (n <= 10) $('cdHead').textContent = `${S.head} ${n}`; } } else S.askAt = 0;
   if (S.picked) { const q = S.T?.roster().find(q => !q.me), id = /:(\w{2,8})$/.exec(q?.l || '')?.[1]; if (id && Object.hasOwn(AIRCRAFT, id) && !kitNow[id] && S.pre !== id) { S.pre = id; needKit(id).then(() => readyPaints([[id, q.a[3]]])).catch(() => {}); } if (S.picked.sent && S.picked.change && t - S.picked.sent > 900) $('ctWhat').textContent = $t('meet_63', palName()); }
 }
 /* 落とされた後は、相手のすぐ後ろから見守る(moveCamera から) */
