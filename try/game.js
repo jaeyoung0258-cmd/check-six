@@ -13,10 +13,10 @@ const craft = { me: null, foe: null }, seen = { me: {}, foe: {} }, cam = { pit: 
 const vis = o => seen[o.slot] || (seen[o.slot] = {}), hulk = o => craft[o.slot];
 
 /* 端末に覚えておく設定 */
-const prefs = { me: 'f5e', foe: 'mig21', skill: 'rookie', start: 'front', alt: 3000, arms: true, size: '1x1', ctl: 'auto', flip: false, loud: true, assist: true, zoom: true, hud: true, tips: true, talk: true, tune: true, unit: 'km', view: 'out', hour: 'late', goal: 'air', pack: 2, gfx: 'auto', hide: false, auto: false, help: false, thr: '', lang: '', aim: phone ? 1 : 2, feel: 1, full: true, buzz: true, vm: 10, vf: 10, vt: 10, v: 2 };      // buzz 触った時の震え  vm vf vt 音楽・効果音・無線の大きさ 0〜10  auto 自動で撃つ  help 相手を追う  thr 推力('' は端末に合わせる)  aim 照準の補助 0〜2  feel 指の感度 0〜2  lang 言語('' はブラウザに合わせる)
+const prefs = { me: 'f5e', foe: 'mig21', skill: 'rookie', start: 'front', alt: 3000, arms: true, size: '1x1', ctl: 'auto', flip: false, loud: true, assist: true, zoom: true, hud: true, tips: true, talk: true, tune: true, unit: 'km', view: 'out', hour: 'late', map: 0, goal: 'air', pack: 2, gfx: 'auto', hide: false, auto: false, help: false, thr: '', lang: '', aim: phone ? 1 : 2, feel: 1, full: true, buzz: true, vm: 10, vf: 10, vt: 10, v: 2 };      // buzz 触った時の震え  vm vf vt 音楽・効果音・無線の大きさ 0〜10  auto 自動で撃つ  help 相手を追う  thr 推力('' は端末に合わせる)  aim 照準の補助 0〜2  feel 指の感度 0〜2  lang 言語('' はブラウザに合わせる)
 prefs.paint = 'stock';                        // 塗装(paint.js の LIVERY の id)
 const adopt = d => { if (d && !(d.v >= 2)) { for (const k of ['auto', 'help']) delete d[k]; if (d.assist === false) d.aim = 0; }      // 2 から、自分で狙って撃つのを標準にした
-  for (const k in prefs) if (k !== 'v') if (d && typeof d[k] === typeof prefs[k]) prefs[k] = d[k]; for (const k of ['me', 'foe']) if (!AIRCRAFT[prefs[k]]) prefs[k] = k === 'me' ? 'f5e' : 'mig21'; if (!HOURS[prefs.hour]) prefs.hour = 'late'; if (!SIZES[prefs.size]) prefs.size = '1x1'; if (prefs.goal !== 'air' && !SORTIES[prefs.goal]) prefs.goal = 'air'; prefs.pack = clamp(Math.round(prefs.pack), 1, 3); if (!/^[0-3]$/.test(prefs.gfx)) prefs.gfx = 'auto'; for (const k of ['vm', 'vf', 'vt']) prefs[k] = clamp(Math.round(prefs[k]), 0, 10); if (!prefs.tune) prefs.vm = 0; if (!prefs.talk) prefs.vt = 0; };
+  for (const k in prefs) if (k !== 'v') if (d && typeof d[k] === typeof prefs[k]) prefs[k] = d[k]; for (const k of ['me', 'foe']) if (!AIRCRAFT[prefs[k]]) prefs[k] = k === 'me' ? 'f5e' : 'mig21'; if (!HOURS[prefs.hour]) prefs.hour = 'late'; if (!SIZES[prefs.size]) prefs.size = '1x1'; if (prefs.goal !== 'air' && !SORTIES[prefs.goal]) prefs.goal = 'air'; prefs.pack = clamp(Math.round(prefs.pack), 1, 3); prefs.map = clamp(Math.round(prefs.map), 0, 5); if (!/^[0-3]$/.test(prefs.gfx)) prefs.gfx = 'auto'; for (const k of ['vm', 'vf', 'vt']) prefs[k] = clamp(Math.round(prefs[k]), 0, 10); if (!prefs.tune) prefs.vm = 0; if (!prefs.talk) prefs.vt = 0; };
 try { adopt(JSON.parse(localStorage.getItem('dogfight-prefs') || '{}')); } catch {}
 if (!paintNo(prefs.paint)) prefs.paint = 'stock';      // 無くなった塗装
 /* 連続出撃や任務の間は、機体や時刻の設定を借りて書き換え、離れる時に元へ戻す。LOAN.own が借りる前の値 */
@@ -122,6 +122,8 @@ let hourNow = '';      // いまの空に入っている時刻
 function setHour(h) { hourNow = h; aimSun(h); clouds.relight(); tuneAir(); post.cut(); dirty = true; }
 /* 時刻を選んですぐ、空が替わる前に画面を離れることがある。設定と空が食い違っていたら合わせる */
 const sameHour = () => { if (post && hourNow !== prefs.hour) setHour(prefs.hour); };
+/* 天気を、これからの戦いに合わせる。자유 대전 は選んだ맵の物(w.map)、ほかは晴れ。人どうしの戦いは、約束した맵の物のまま(meet.js) */
+const skyFor = w => { if (w?.net) return; const q = w?.map >= 0 ? MAPS[w.map].wx : 'clear'; if (WX.S.name !== (typeof q === 'string' ? q : 'own')) WX.set(q); };
 /* 画質。auto は端末の速さを測って決める(power.js) */
 let level = 2;
 function setLevel() {                         // 段 level に合わせて、景色・影・絵の大きさを作り直す
@@ -324,7 +326,7 @@ function start() {
   if (fight?.run) return fight.run.daily ? DAILY.start() : startRun(fight.run.from);
   if (page === 'duty') return launchDuty(); if (prefs.goal !== 'air') return FREE.launch();
   if (!world || !craft.me || !craft.foe || craft.me.id !== prefs.me || craft.foe.id !== prefs.foe) return;
-  const [us, them] = SIZES[prefs.size], w = newFight({ us, them, me: prefs.me, foe: prefs.foe, skill: prefs.skill, start: prefs.start, alt: prefs.alt, arms: prefs.arms, assist: prefs.aim > 0, seed: (Math.random() * 1e9) | 0, at: PLACES[Math.random() * PLACES.length | 0] }); w.alt = prefs.alt; begin(w);
+  const [us, them] = SIZES[prefs.size], w = newFight({ us, them, me: prefs.me, foe: prefs.foe, skill: prefs.skill, start: prefs.start, alt: prefs.alt, arms: prefs.arms, assist: prefs.aim > 0, seed: (Math.random() * 1e9) | 0, at: oneOf(...MAPS[prefs.map].spots) }); w.alt = prefs.alt; w.map = prefs.map; begin(w);
 }
 /* 雲の中で始まらないよう、最初の8秒の道が晴れている所まで、全機をまとめてずらす。守る相手や訓練のある時は、決めた場所のまま */
 function clearStart(w) {
@@ -333,10 +335,10 @@ function clearStart(w) {
 }
 function begin(w) {                           // 用意した場面から戦闘を始める。訓練もここを通る
   hideTitle(); GUIDE.hide(); SETUP.close(); MANUAL.close(); for (const id of ['medals', 'sources', 'pass', 'specs']) if ($(id)) $(id).hidden = true;      // 形を読み込む間に開いた画面が、戦いの上に残らないように
-  post.hole.w = 0; clearStart(w); CLIP.reset(); if (!w.run) SNAP.reset(); if (!SLIM) $('share').hidden = $('homeTip').hidden = true; fight = w; know = w.know; RUSH.begin(w); STAT(w.net ? 'meet' : w.run ? w.run.daily ? 'daily' : 'run' : w.op ? 'duty' : w.drill ? 'drill' : 'free');
+  post.hole.w = 0; if (!SLIM) skyFor(w); clearStart(w); CLIP.reset(); if (!w.run) SNAP.reset(); if (!SLIM) $('share').hidden = $('homeTip').hidden = true; fight = w; know = w.know; RUSH.begin(w); STAT(w.net ? 'meet' : w.run ? w.run.daily ? 'daily' : 'run' : w.op ? 'duty' : w.drill ? 'drill' : 'free');
   for (const o of w.all) o.p.sight.gate = 1.3; fleet([w.us.length, w.them.length]); for (const s of WARDS) if (craft[s]?.surf) scrap(s); convoy(w.wards || []); STANCE.ready(); HALO.warm(1e9); if (craft.me) markSpots(craft.me.kit); world.low.ready(); GROUND.begin(w); mode = 'fight'; overT = lag = flash = hitMark = downT = newT = markT = 0; RU.pops = []; note = null; feed = []; bits = []; trails = {}; soot = {}; paths = {}; fitWas = { ...fight.me.fit }; ammoShown = -1; armShown = ''; duo = duoWas = ''; duoT = 1; band = bandHome(); showDuo(); cue = { ok: 0, why: '', t: 0 }; hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; Object.assign(once, { msl: 0, flare: 0 }); openMoves(false); openOrders(false); sweepBirds(); for (const o of w.all) stores(o.slot, o.msl ? o.msl.n : -1); showOrder();
   leaveReview(); shrink(); held.clear(); letGo({ pointerId: stick.id }); release(); wake(); stingReady(); tuneSound(prefs.me, prefs.foe);
-  document.body.classList.remove('menu', 'cine'); for (const id of ['cover', 'ops', 'end', 'quit', 'redo']) if ($(id)) $(id).hidden = true; if (!SLIM) SOLO.off(); $('hold').hidden = $('eye').hidden = false; $('pad').hidden = !touch;
+  document.body.classList.remove('menu', 'cine'); for (const id of ['cover', 'ops', 'end', 'quit', 'redo']) if ($(id)) $(id).hidden = true; if (!SLIM) SOLO.off(false, true); $('hold').hidden = $('eye').hidden = false; $('pad').hidden = !touch;
   document.body.classList.toggle('escort', shadowOn()); if (!SLIM) $('replay').hidden = false; label($('look'), shadowOn() ? $t('game_3') : $t('game_4')); BESIDE.k = 0; for (const o of w.all) showPlane(o.slot, o, 0, true); view.open = w.team && w.start === 'front' && prefs.view !== 'pit' && !calm.matches && !w.play ? OPEN : 0; view.look = 0; view.d = chaseD(fight.me.p.len); view.h = view.d * .25; view.shake = 0; view.fov = wideFov(60); moveCamera(0, true); world.uni.uTime.value %= 600; pause(false); cv.focus({ preventScroll: true });
 }
 function pause(on) {

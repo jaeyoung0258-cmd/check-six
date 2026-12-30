@@ -1,7 +1,7 @@
 'use strict';
 /* ==================================================================
    맵。둘이서 고르는, 싸울 곳과 때와 날씨。同じ64km四方の中から、見え方のまったく違う所を選んである
-   番号(並び)は部屋の約束(table.js)で送るので、途中に足したり並べ替えたりしたら、TABLE の版も上げる
+   番号(並び)は部屋の約束(table.js)で送るので、途中に足したり並べ替えたりしたら、TABLE の版も上げる。足した時は、下の HOUR_EYE と MAP_ALT、game.js の adopt にある番号の上限も
      hour 時刻(air.js の HOURS)  wx 天気(weather.js の PRESET の名前か、その中身)
      alt  戦いを始める高さ(m)。0 なら、その時代の高さのまま  spots 始める場所 [x, z]
      eye  고르는 화면のカメラ [x, 高さ, z, 見る方位, 傾き]。小さな絵(maps.webp)も、ここから撮る(tools/pics.py maps)
@@ -25,5 +25,21 @@ const MAPS = [
 ];
 /* 연속 출격 と함께 출격 は、時代ごとに飛ぶ時刻が決まっている(run.js の ERAS)。同じ時刻の맵の番号 */
 const ERA_MAP = [0, 1, 0, 2, 4];
-/* 자유 대전 の고르는 화면の空。飛ぶのはどの時刻でも한산도の上なので、そこを時刻ごとに見せる。字の色と光は、同じ時刻の맵の物 */
-const HOME_SKY = { noon: 0, late: 6, dusk: 7, night: 8 }, SKIES = [...MAPS, { ...MAPS[1], id: 'home', eye: [2600, 1150, 5200, 318, -6] }, { ...MAPS[2], id: 'home', eye: [6400, 760, 3600, 247, -3] }, { ...MAPS[4], id: 'home', eye: [900, 1050, 5600, 352, -8] }];
+/* 자유 대전 では、맵にどの時刻でも掛け合わせられる。本来の時刻なら MAPS の物をそのまま使い、替えた時は、字の色と光をその時刻の맵から借りる(雲と嵐は、昼の間は自分の物のまま)
+   HOUR_EYE 맵ごとの、時刻を替えた時のカメラ  MAP_ALT 맵を選んだ時に合わせる高度(m)。조건 で替えられる */
+const HOUR_EYE = [
+  { late: [2600, 1150, 5200, 318, -6], dusk: [6400, 760, 3600, 247, -3], night: [900, 1050, 5600, 352, -8] },
+  { noon: [21500, 1150, 5200, 340, -5], dusk: [21500, 1150, 5200, 272, -5], night: [21500, 1150, 5200, 352, -5] },
+  { noon: [15800, 620, 10200, 20, -2], late: [15800, 620, 10200, 310, -2], night: [15800, 620, 10200, 300, -2] },
+  { noon: [6000, 1950, 8000, 340, 0], dusk: [6000, 1950, 8000, 250, 0], night: [6000, 1950, 8000, 232, 0] },
+  { noon: [2600, 980, -6200, 0, -9], late: [2600, 980, -6200, 290, -9], dusk: [2600, 980, -6200, 280, -9] },
+  { noon: [2600, 760, 5200, 340, -1], dusk: [2600, 760, 5200, 330, -1], night: [2600, 760, 5200, 352, -1] }
+], MAP_ALT = [3000, 1500, 3000, 3000, 3000, 600], SKIES = [...MAPS], skyAt = {};
+/* 고르는 화면の空の番号。初めて使う組み合わせは、ここで作る */
+function skyOf(map, hour) {
+  const M = MAPS[map], k = map + hour; if (M.hour === hour) return map; if (skyAt[k]) return skyAt[k]; const H = MAPS[{ noon: 0, late: 1, dusk: 2, night: 4 }[hour]], L = typeof M.wx !== 'string' && /noon|late/.test(hour) || M.id === 'storm' && hour !== 'night' ? M : H;
+  return skyAt[k] = SKIES.push({ ...M, hour, key: L.key, ink: L.ink, fog: L.fog, eye: HOUR_EYE[map][hour] }) - 1;
+}
+/* 一面の雲がある맵の、雲の底と頂き。無ければ null
+   inDeck 厚い雲の中になる高度か。そこからは始めない  overDeck 雲の上か */
+const deckOf = map => { const W = MAPS[map].wx, Q = typeof W === 'string' ? WX.PRESET[W] : W; return Q.cover ? Q : null; }, inDeck = (map, alt) => { const Q = deckOf(map); return !!Q && alt > Q.base - 200 && alt < Q.top + 400; }, overDeck = (map, alt) => alt > (deckOf(map)?.top ?? 1e9);

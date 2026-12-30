@@ -18,6 +18,7 @@ function openReview() {
   shrink();
   if (fight?.over && mode === 'end') RELIVE.open();      // 記録は無傷の姿から始め、落ちた時刻から壊れた姿になる(relive.js)
   const w = fight; if (!w?.over || mode !== 'end') return; if (RV.of !== w) { RV.of = w; RV.A = analyze(w, U); }
+  skyFor(null);      // 一面の雲や雨の中では飛んだ跡が見えないので、ここだけ晴れにする
   mode = 'review'; RV.open = true; document.body.classList.add('review'); $('end').hidden = true; $('review').hidden = false; bits = []; flash = 0; sweepBirds(); sweepBirds(); $('rvRate').textContent = '1×';
   RV.end = Math.min((w.tape.me.length - 2) * TAPE, w.over.t + RELIVE.tail(w)); RV.T = Math.max(0, (w.pass || 0) - 2.5); RV.rate = 1; RV.base = null; RV.now = -1; RV.at = null;
   RV.who = ''; RV.slip = [0, 0, 0]; RV.w = {}; for (const s of sides()) { const o = planeOf(s); setSeat(craft[s], false); RV.o[s] = { type: o.type, p: o.p, fit: { engine: 1 }, side: s, slot: s, ward: o.ward }; }
@@ -27,7 +28,7 @@ function leaveReview() {                      // 画面の物を片づける。�
   if (!RV.open) return; RV.open = RV.play = false; document.body.classList.remove('review'); $('review').hidden = true; for (const l of RV.lines) { l.removeFromParent(); l.geometry.dispose(); l.material.dispose(); } RV.lines = [];
   for (const s in craft) if (craft[s]) craft[s].root.scale.setScalar(1); for (const s of SIDES) if (craft[s]) craft[s].root.visible = true; bits = []; sweepBirds(); sweepBirds();
 }
-function closeReview() { leaveReview(); mode = 'end'; lag = 0; $('end').hidden = false; RELIVE.close(); for (const s of sides()) showPlane(s, planeOf(s), 0, true); moveCamera(0, true); drawTrack(); $('replay').focus({ preventScroll: true }); }
+function closeReview() { leaveReview(); skyFor(fight); mode = 'end'; lag = 0; $('end').hidden = false; RELIVE.close(); for (const s of sides()) showPlane(s, planeOf(s), 0, true); moveCamera(0, true); drawTrack(); $('replay').focus({ preventScroll: true }); }
 function drawPaths() {                        // 飛んだ跡の全体を細い線で残す
   for (const s of sides()) { const R = fight.tape[s], all_ = Math.min(R.length, Math.ceil(RV.end / TAPE) + 1), hit = fight.team ? R.findIndex(p => p[13] & 8) : -1, n = hit > 0 ? Math.min(all_, hit + 1) : all_, P = new Float32Array(n * 3); for (let i = 0; i < n; i++) { P[i * 3] = R[i][0]; P[i * 3 + 1] = R[i][1]; P[i * 3 + 2] = R[i][2]; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); if (fight.team) { const C = new Float32Array(n * 3), foe = planeOf(s).team; for (let i = 0; i < n; i++) C.set(foe ? [1, .15, .065] : s === meAt(i * TAPE) ? [1, 1, 1] : [.13, .57, 1], i * 3); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); }

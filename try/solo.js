@@ -7,9 +7,10 @@
                       選んだ型を返す約束。やめた時は null。戦いの途中や結果の画面の上に、空ごと重ねて出す
      SOLO.off()     片付ける(戦いが始まる時、画面を離れる時)
    자유 대전 では、右上の2つの札が、どちらの機体を選ぶかの切り替えになる。押した方が手前へ出る
+   맵の釦を押すと、下の列が機体から맵に替わる(S.where)。選べば、機体はそのままで後ろの空が替わる
    ================================================================== */
 const SOLO = (() => {
-const root = $('hang'), S = { side: 'me', flag: '', q: null, run: null, busy: false }, land_ = () => prefs.goal !== 'air';
+const root = $('hang'), S = { side: 'me', flag: '', where: false, q: null, run: null, busy: false }, land_ = () => prefs.goal !== 'air';
 const line = PICKUI.strip($('hgBay').lastElementChild, id => S.run ? S.run.show(id) : FREE.choose(S.side, id));
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }, set = (e, s) => { if (e.textContent !== s) e.textContent = s; };
 /* 右上の札。f があれば、押して切り替えられる */
@@ -17,13 +18,21 @@ function seat(cls, small, name, on, f) { const li = el('li', cls + (on ? ' on' :
 let seatKey = ''; const seats = (key, make) => { if (key === seatKey) return; seatKey = key; const had = document.activeElement?.closest?.('#hgWho li')?.className.split(' ')[0]; $('hgWho').replaceChildren(...make()); if (had) $('hgWho').querySelector('.' + had)?.focus({ preventScroll: true }); };
 
 /* ---------- 자유 대전 ---------- */
-$('hgFlag').append(...[['rok', $t('pick_35')], ['red', $t('pick_36')]].map(([v, s]) => { const b = el('button', '', s); b.type = 'button'; b.dataset.v = v; b.onclick = () => { S.flag = v; row(); }; return b; }));
-function row() { const id = prefs[S.side], far = land_() ? '' : prefs[S.side === 'me' ? 'foe' : 'me'], L = BAY.filter(k => AIRCRAFT[k].side === S.flag); for (const b of $('hgFlag').children) b.setAttribute('aria-pressed', b.dataset.v === S.flag); const load = S.q.load; line.show(L, id, far, S.q.arms, true, load && (k => load(k).slice(0, 1).map(PICKUI.loadTick).join(''))); }
-function turn(side) { if (S.side === side || S.busy || land_()) return; S.side = side; S.flag = ''; shot(1500, .04, .3); free(S.q); }
+$('hgFlag').append(...[['rok', $t('pick_35')], ['red', $t('pick_36')]].map(([v, s]) => { const b = el('button', '', s); b.type = 'button'; b.dataset.v = v; b.onclick = () => { S.flag = v; S.where = false; free(S.q); }; return b; }));
+$('hgMaps').append(...MAPS.map((M, i) => PICKUI.mapCard(i, FREE.place))); $('hgMap').onclick = () => { if (S.busy) return; S.where = !S.where; shot(1500, .04, .3); free(S.q); if (!touch) $('hgMaps').querySelector('[aria-pressed=true]')?.focus({ preventScroll: true }); };
+function row() { const id = prefs[S.side], far = land_() ? '' : prefs[S.side === 'me' ? 'foe' : 'me'], L = BAY.filter(k => AIRCRAFT[k].side === S.flag); for (const b of $('hgFlag').children) b.setAttribute('aria-pressed', !S.where && b.dataset.v === S.flag); const load = S.q.load; line.show(L, id, far, S.q.arms, true, load && (k => load(k).slice(0, 1).map(PICKUI.loadTick).join(''))); }
+function turn(side) { if (S.busy || land_() || S.side === side && !S.where) return; if (S.side !== side) S.flag = ''; S.side = side; S.where = false; shot(1500, .04, .3); free(S.q); }
+/* いまの맵。釦の小さな絵と名前、맵を選んでいる間は、下の列と、その場所の一言 */
+let place_ = ''; function spot_(q) {
+  const i = prefs.map, on = S.where, t = $('hgTell'); $('hgMap').setAttribute('aria-expanded', on); $('hgMap').firstElementChild.style.backgroundPosition = PICKUI.photo(i); set($('hgMap').querySelector('b'), $t('pick_m' + i)); for (const b of $('hgMaps').children) b.setAttribute('aria-pressed', +b.dataset.v === i);
+  if (!on) { place_ = ''; return set(t, q.how); } if (place_ !== 'm' + i) { const L = $('hgMaps'), b = L.children[i]; L.scrollTo({ left: b.offsetLeft - (L.clientWidth - b.offsetWidth) / 2, behavior: place_ && !calm.matches ? 'smooth' : 'instant' }); place_ = 'm' + i; }
+  /* 時刻や高度を替えて、その場所の一言が合わなくなった時は出さない。雲のある맵は、雲の上か下かを書く */
+  const own = prefs.hour === MAPS[i].hour, over = overDeck(i, prefs.alt), same = over === overDeck(i, MAP_ALT[i]); t.replaceChildren(el('b', '', $t('pick_m' + i)), el('span', '', !own ? HOURS[prefs.hour][2] : deckOf(i) ? $t(over ? 'pick_h3' : 'pick_h5') : $t('pick_h' + i)), el('em', '', own && same ? $t('pick_l' + i) : ''));
+}
 function free(q) {
-  S.q = q; if (page !== 'free' || S.run) return; if (q.land || !S.in) S.side = 'me'; S.in = true; const mine = S.side === 'me', id = prefs[S.side], far = prefs[mine ? 'foe' : 'me']; root.className = `pg free${q.land ? ' land' : mine ? '' : ' flip'}`; if (S.last !== id) { S.last = id; S.flag = ''; } S.flag ||= AIRCRAFT[id].side;
-  if (q.land) { if (PICK.S.step) PICK.rest(); sameHour(); } else { const m = HOME_SKY[prefs.hour]; if (!PICK.S.on) PICK.enter('hgStage', true); if (PICK.S.map < 0) PICK.world(m); else if (PICK.S.map !== m) PICK.through(() => PICK.world(HOME_SKY[prefs.hour])); PICK.ride(id, far, false, q.arms, S.side); }
-  set($('hgTitle'), $t('html_43')); $('hgHome').disabled = false; set($('hgSet'), ''); set($('hgTell'), q.how); set($('hgSay'), q.rules); $('hgCount').hidden = true; row();
+  S.q = q; if (page !== 'free' || S.run) return; if (q.land || !S.in) { S.side = 'me'; S.where = false; } S.in = true; const mine = S.side === 'me', id = prefs[S.side], far = prefs[mine ? 'foe' : 'me']; root.className = `pg free${q.land ? ' land' : mine ? '' : ' flip'}${S.where ? ' where' : ''}`; if (S.last !== id) { S.last = id; S.flag = ''; } S.flag ||= AIRCRAFT[id].side;
+  if (q.land) { PICK.leave(); sameHour(); } else { const m = skyOf(prefs.map, prefs.hour); if (!PICK.S.on) PICK.enter('hgStage', true); if (PICK.S.map < 0) PICK.world(m); else if (PICK.S.map !== m) PICK.through(() => PICK.world(skyOf(prefs.map, prefs.hour))); PICK.ride(id, far, false, q.arms, S.side); }
+  set($('hgTitle'), $t('html_43')); $('hgHome').disabled = false; set($('hgSet'), ''); spot_(q); set($('hgSay'), q.rules); $('hgCount').hidden = true; row();
   seats(['free', S.side, prefs.me, prefs.foe, prefs.goal].join(), () => [seat('me', $t('pick_5'), wa(AIRCRAFT[prefs.me].name), mine && !q.land, q.land ? null : () => turn('me')), q.land ? seat('foe', $t('solo_2'), SORTIES[prefs.goal]) : seat('foe', $t('html_60'), wa(AIRCRAFT[prefs.foe].name), !mine, () => turn('foe'))]);
   PICKUI.card($('hgCard'), id, q.land ? '' : far, q.arms, true, { load: q.load?.(id) }); ready();
 }
@@ -56,8 +65,8 @@ async function undo(was) { const w = fight; off(true); if (mode === 'menu') retu
 const count = n => { $('hgCount').hidden = n > 10; set($('hgCount'), String(n)); };
 
 /* ---------- 片付け ---------- */
-/* plain: 白く抜けずに、そのまま消す */
-function off(plain) { rules(false); S.in = false; if (root.hidden && !PICK.S.over) return; const on = PICK.S.on && (PICK.S.over || page === 'free'), m = $('mist'); root.hidden = true; root.classList.remove('dash'); S.busy = false; if (!on) return; PICK.leave(); if (plain || calm.matches) return; m.style.background = '#e9eff0'; m.style.opacity = 1; setTimeout(() => { m.style.transition = 'opacity .5s'; m.style.opacity = 0; setTimeout(() => { m.style.transition = ''; }, 560); }, 50); }
+/* plain: 白く抜けずに、そのまま消す  stay: 天気は残す(PICK.leave) */
+function off(plain, stay) { rules(false); S.in = S.where = false; if (root.hidden && !PICK.S.over) return; const on = PICK.S.on && (PICK.S.over || page === 'free'), m = $('mist'); root.hidden = true; root.classList.remove('dash'); S.busy = false; if (!on) return; PICK.leave(stay); if (plain || calm.matches) return; m.style.background = '#e9eff0'; m.style.opacity = 1; setTimeout(() => { m.style.transition = 'opacity .5s'; m.style.opacity = 0; setTimeout(() => { m.style.transition = ''; }, 560); }, 50); }
 PICK.grip($('hgStage'));
 return { S, free, ride, off, count, launch };
 })();
