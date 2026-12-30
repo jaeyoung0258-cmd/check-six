@@ -90,7 +90,7 @@ function watch(me, m, c) {
 const nose_ = a => (a.tail - a.off) / PI;     // +1 自分が後ろ  −1 相手が後ろ
 function gained(m, me) {
   const how = m.ev?.end, a = S.a, t = other(m); if (!how || how === 'hand' || how === 'stall' || how === 'next' || !me.alive || !t.alive) return null; const b = frameOf(me, t), g = nose_(b) - nose_(a), up = me.pos[1] - t.pos[1], fast = me.V - S.vmin;
-  if (g > .45 && nose_(a) < -.2) return $t('reel_3'); if (g > .30 && nose_(b) > .35) return $t('reel_4'); if (m.id === 'boom' && up > 150) return $t('reel_5', U.alt(up)); if (m.id === 'immel') return $t('reel_5b', U.alt(S.hi - S.y0)); if ((m.id === 'extend' || m.id === 'splits') && me.V - S.V0 > 18) return $t('reel_6', U.spd(me.V - S.V0, 0)); if (g > .22) return $t('flair_1'); return null;
+  if (g > .45 && nose_(a) < -.2) return $t('reel_3'); if (g > .30 && nose_(b) > .35) return $t('reel_4'); if (m.id === 'boom' && up > 150) return $t('flair_2', U.alt(up)); if (m.id === 'immel') return $t('reel_5b', U.alt(S.hi - S.y0)); if ((m.id === 'extend' || m.id === 'splits') && me.V - S.V0 > 18) return $t('reel_6', U.spd(me.V - S.V0, 0)); if (g > .22) return $t('flair_1'); return null;
 }
 function finish(m, me) {
   const q = S.show; S.m = null; if (!q || q.id !== m.id) return; q.out = gained(m, me) || ''; q.gone = 0; if (q.out) { stinger('back', .30); buzz(18); } for (const b of S.bands) if (b.live) { b.live = false; b.end = fight.t; }
@@ -98,12 +98,18 @@ function finish(m, me) {
 
 /* ---------- 帯 ---------- */
 const SPAN = 460;                             // 1本に置ける点の数。0.035秒ごとで16秒ぶん
+const pool = [];                              // 使い終わった帯。形も絵も捨てずに回すので、釦を押した瞬間に引っかからない
+function make() {
+  const g = new THREE.BufferGeometry(), I = new Uint16Array((SPAN - 1) * 6); for (let i = 0; i < SPAN - 1; i++) I.set([i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2], i * 6); for (const k of ['position', 'aR', 'aK']) { const a = new THREE.BufferAttribute(new Float32Array(SPAN * 6), 3); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); }
+  g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(0, 0); const o = new THREE.Mesh(g, BAND.material(...BAND.mine)); o.frustumCulled = false; o.renderOrder = 5; scene.add(o); return o;
+}
+/* 戦いの始めに1本作って、何も描かずに1度通しておく。絵の準備(シェーダー)が、最初の機動の時に走らないように */
+function warm() { for (const id in SIGN) signOf(id); if (!pool.length && !S.bands.length) { const o = make(); o.visible = true; pool.push(o); } }
 function layBand() {
   for (const b of S.bands) if (b.live) { b.live = false; b.end = fight.t; } while (S.bands.length > 2) drop(S.bands.shift());
-  const g = new THREE.BufferGeometry(), I = new Uint16Array((SPAN - 1) * 6); for (let i = 0; i < SPAN - 1; i++) I.set([i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2], i * 6); for (const k of ['position', 'aR', 'aK']) { const a = new THREE.BufferAttribute(new Float32Array(SPAN * 6), 3); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(0, 0);
-  const o = new THREE.Mesh(g, BAND.material(...BAND.mine, fight.t)); o.frustumCulled = false; o.renderOrder = 5; scene.add(o); S.bands.push({ o, n: 0, at: -9, live: true, end: 0, x: null, w: fight.me.p.b / 2, of: fight.me });
+  const o = pool.pop() || make(); o.geometry.setDrawRange(0, 0); o.material.uniforms.uT0.value = fight.t; o.visible = true; S.bands.push({ o, n: 0, at: -9, live: true, end: 0, w: fight.me.p.b / 2, of: fight.me });
 }
-const drop = b => { b.o.removeFromParent(); b.o.geometry.dispose(); b.o.material.dispose(); };
+const drop = b => { b.o.geometry.setDrawRange(0, 0); b.o.visible = false; pool.push(b.o); };
 function put(b, i, pos, x, t, g) { const G = b.o.geometry, P = G.attributes.position.array, R = G.attributes.aR.array, K = G.attributes.aK.array; for (const s of [0, 1]) { const j = (i * 2 + s) * 3; P[j] = pos[0]; P[j + 1] = pos[1]; P[j + 2] = pos[2]; R[j] = x[0]; R[j + 1] = x[1]; R[j + 2] = x[2]; K[j] = s ? 1 : -1; K[j + 1] = t; K[j + 2] = g; } }
 function bandStep(dt) {
   const w = fight, T = w.t; for (let i = S.bands.length - 1; i >= 0; i--) {
@@ -119,7 +125,7 @@ const few = typeof SLIM !== 'undefined' && matchMedia('(pointer: coarse)').match
 /* ---------- 1コマ ---------- */
 /* 機体を動かした後、カメラを決める前に呼ぶ。dt 実際の時間  t ゲームの中の時間 */
 function step(dt, t) {
-  const w = fight, me = w.me, m = me.alive && !w.over ? me.move : null; if (w !== S.of) { reset(); S.of = w; S.me = me; } if (me !== S.me) { S.me = me; S.m = null; cut(); S.show = null; }
+  const w = fight, me = w.me, m = me.alive && !w.over ? me.move : null; if (w !== S.of) { reset(); warm(); S.of = w; S.me = me; } if (me !== S.me) { S.me = me; S.m = null; cut(); S.show = null; }
   if (m !== S.m) { const old = S.m; if (old) finish(old, me); if (m) { begin(m); S.m = m; } }
   const q = S.show; if (q) { q.t += dt; if (!m) q.gone += dt; if (q.gone > (q.out ? 1.9 : .35) || w.over || !me.alive) S.show = null; }
   if (m) { S.t += t; S.u += t; S.hi = Math.max(S.hi, me.pos[1]); S.lo = Math.min(S.lo, me.pos[1]); S.vmin = Math.min(S.vmin, me.V); S.vmax = Math.max(S.vmax, me.V); S.gmax = Math.max(S.gmax, me.n); if (S.was) S.turn += between(S.was, me.f); S.was = me.f; }
@@ -189,12 +195,12 @@ const busy = () => !!S.show, loud = () => busy() && (S.kind !== 'pair' || S.show
 function draw(x, y) {
   const q = S.show; if (!q) return null; const low = H < 480, slim = W < 520, m = S.m, t = q.t, out = q.out, a = (out ? smooth(clamp(q.gone / .12, 0, 1)) * (1 - ramp(q.gone, 1.55, 1.9)) : m ? 1 : 1 - ramp(q.gone, .1, .35)) * smooth(clamp(t / .10, 0, 1)), k = calm.matches ? 1 : ramp(t, 1.15, 1.55), Z = low ? 31 : slim ? 30 : 38, z = lerp(Z, low ? 17 : 19, out ? 1 : k), step_ = m ? moveNow(fight.me) : '', s = out || (step_.startsWith(q.name + ': ') ? step_.slice(q.name.length + 2) : step_);
   if (q.say !== s && !out) { q.say = s; q.sayAt = t; } g.save(); g.globalAlpha = a; g.textBaseline = 'alphabetic'; g.textAlign = 'center'; const base = y + (low ? 23 : 26), rise = calm.matches ? 0 : (1 - smooth(clamp(t / .26, 0, 1))) * z * .9;
-  g.font = `800 ${z}px ${KR}`; const nw = g.measureText(q.name).width; let wide = nw; g.save(); g.beginPath(); g.rect(x - nw, base - z * 1.1, nw * 2, z * 1.42); g.clip(); g.shadowColor = 'rgba(4,14,36,.75)'; g.shadowBlur = 9; g.fillStyle = INK; g.fillText(q.name, x, base + rise); g.restore();
+  g.font = `800 ${z}px ${KR}`; const nw = g.measureText(q.name).width; let wide = nw; g.save(); g.beginPath(); g.rect(x - nw, base - z * 1.1, nw * 2, z * 1.42); g.clip(); g.shadowColor = 'rgba(4,14,36,.85)'; g.shadowBlur = 11; g.fillStyle = INK; for (let i = 0; i < 2; i++) g.fillText(q.name, x, base + rise); g.restore();      // 明るい雲の前でも読めるよう、影を2度敷く
   if (q.sky && k < 1 && !out) { g.globalAlpha = a * (1 - k) * smooth(clamp((t - .12) / .2, 0, 1)); g.font = `400 ${low ? 11 : 12.5}px "Six Lat","Six Title"`; g.shadowColor = 'rgba(4,14,36,.75)'; g.shadowBlur = 6; g.fillStyle = GOLD; if ('letterSpacing' in g) g.letterSpacing = '2.4px'; g.fillText(q.sky, x + 1.2, base - z * 1.02); if ('letterSpacing' in g) g.letterSpacing = '0px'; g.shadowBlur = 0; g.globalAlpha = a; }
   if (m && !m.pair) q.p = Math.max(q.p || 0, along(m, fight.me)); if (SIGN[q.id] && !out) { const iw = Math.max(36, z * 1.62); sign(q.id, x - nw / 2 - iw - z * .52, base - z * .92, iw, q.p || 0, smooth(clamp((t - .08) / .2, 0, 1))); wide += iw * 2 + z; }
   /* 段階の目盛り。済んだ物は白、いまの物は金、これからの物は薄く */
   const n = q.n, ln = laneOf(q.id, m ? m.st : 9), by = base + z * .30, bw = clamp((Math.max(nw, 84) - (n - 1) * 4) / Math.max(1, n), 14, 46), x0 = x - (bw * n + 4 * (n - 1)) / 2; if (n && !out) for (let i = 0; i < n; i++) { const X = x0 + i * (bw + 4), on = i < ln ? 1 : i === ln ? Math.min(1, .12 + S.u / 2.4) : 0; g.fillStyle = 'rgba(244,251,255,.30)'; g.fillRect(X, by, bw * smooth(clamp((t - .16 - i * .06) / .18, 0, 1)), 2.5); if (on) { g.fillStyle = i === ln ? GOLD : INK; g.fillRect(X, by, bw * on, 2.5); } }
-  let bottom = by + 4; if (s) { const sz = out ? low ? 16 : 18 : low ? 14 : 15.5, al = out ? 1 : smooth(clamp((t - q.sayAt - .05) / .16, 0, 1)); g.globalAlpha = a * al; g.font = `${out ? 700 : 600} ${sz}px ${KR}`; let w1 = g.measureText(s).width, zz = sz; if (w1 > W - 24) { zz = sz * (W - 24) / w1; g.font = `${out ? 700 : 600} ${zz}px ${KR}`; w1 = W - 24; } g.shadowColor = 'rgba(4,14,36,.8)'; g.shadowBlur = 7; g.fillStyle = out ? GOLD : INK; g.fillText(tidy(s), x, by + zz * 1.36 + (out ? -4 : 0)); wide = Math.max(wide, w1); bottom = by + zz * 1.75; }
+  let bottom = by + 4; if (s) { const sz = out ? low ? 16 : 18 : low ? 14 : 15.5, al = out ? 1 : smooth(clamp((t - q.sayAt - .05) / .16, 0, 1)); g.globalAlpha = a * al; g.font = `${out ? 700 : 600} ${sz}px ${KR}`; let w1 = g.measureText(s).width, zz = sz; if (w1 > W - 24) { zz = sz * (W - 24) / w1; g.font = `${out ? 700 : 600} ${zz}px ${KR}`; w1 = W - 24; } g.shadowColor = 'rgba(4,14,36,.85)'; g.shadowBlur = 8; g.fillStyle = out ? GOLD : INK; for (let i = 0; i < 2; i++) g.fillText(tidy(s), x, by + zz * 1.36 + (out ? -4 : 0)); wide = Math.max(wide, w1); bottom = by + zz * 1.75; }
   g.restore(); return [x - wide / 2 - 10, base - z - (q.sky && k < 1 ? 12 : 0), x + wide / 2 + 10, bottom];
 }
 return { S, step, pace, cam: cam_, cut, draw, busy, loud, reset, SHOT, WEIGHT };

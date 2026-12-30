@@ -13,6 +13,7 @@ const PAD = () => `<ul class="keysay">${[
   item(ring('missile', $t('manual_5')), $t('manual_5'), $t('manual_6')),
   item(ring('flare', $t('manual_7')), $t('manual_7'), $t('manual_8')),
   item(ring('loop', $t('manual_9')), $t('manual_9'), $t('manual_10')),
+  item(ring('dive', $t('moves_54')), $t('moves_54'), $t('manual_100')),
   item(ring('chase', $t('manual_11')), $t('manual_11'), $t('manual_12')),
   item(ring('eye', $t('manual_13')), $t('manual_13'), $t('manual_14')),
   item(LEVER, $t('manual_15'), $t('manual_16')),
@@ -25,6 +26,7 @@ const KEY = () => `<ul class="keysay">${[
   item(K('F'), $t('manual_5'), $t('manual_26')),
   item(K('G'), $t('manual_7'), $t('manual_27')),
   item(`${K('1')}~${K('0')}`, $t('manual_9'), $t('manual_28')),
+  item(K('B'), $t('moves_54'), $t('manual_100')),
   item(K('Shift'), $t('manual_11'), $t('manual_29')),
   item(K('- ='), $t('manual_30'), $t('manual_31')),
   item(K('X Z'), $t('manual_32'), $t('manual_33')),
@@ -62,7 +64,7 @@ const PATHS = {
 };
 const art = id => { const [a, b, c] = PATHS[id] || ['', '', '']; return `<svg viewBox="0 0 64 64" fill="none" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">${c ? `<path d="${c}" stroke="#ff6a70" stroke-width="1.8" marker-end="url(#mkE)"/>` : ''}${b ? `<path d="${b}" stroke="#7cc0ff" marker-end="url(#mkM)"/>` : ''}<path d="${a}" stroke="#f2fff4" marker-end="url(#mkA)"/></svg>`; };
 const HEADS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${[['mkA', '#f2fff4'], ['mkM', '#7cc0ff'], ['mkE', '#ff6a70']].map(([id, c]) => `<marker id="${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L10 5 0 10z" fill="${c}"/></marker>`).join('')}</defs></svg>`;
-const MOVES_ = () => { const row = (L, keys) => `<ul class="mvs">${L.map((m, i) => `<li>${art(m.id)}<div><b>${m.name}${keys ? `<kbd>${(i + 1) % 10}</kbd>` : ''}</b>${$t('manual_99', m.use, m.how)}</div></li>`).join('')}</ul>`; return `${HEADS}<h3>${$t('manual_91')}</h3><p>${$t('manual_92', hands_ ? $t('manual_89') : $t('manual_90'))}</p>${row(MOVES, pen)}<h3>${$t('manual_93')}</h3><p>${$t('manual_94')}</p>${row(PAIRS, pen)}`; };
+const MOVES_ = () => { const row = (L, keys) => `<ul class="mvs">${L.map((m, i) => `<li>${art(m.id)}<div><b>${m.name}${keys ? `<kbd>${(i + 1) % 10}</kbd>` : ''}</b>${$t('manual_99', m.use, m.how)}</div></li>`).join('')}</ul>`; return `${HEADS}<h3>${$t('manual_91')}</h3><p>${$t('manual_92', hands_ ? $t('manual_89') : $t('manual_90'))}</p><p>${$t('manual_101')}${SLIM ? '' : SP + $t('manual_102')}</p>${row(MOVES, pen)}<h3>${$t('manual_93')}</h3><p>${$t('manual_94')}</p>${row(PAIRS, pen)}`; };
 
 const TABS = { ...(hands_ ? { pad: [$t('manual_95'), PAD] } : null), ...(pen || !hands_ ? { key: [$t('manual_96'), KEY] } : null), dial: [$t('manual_97'), DIAL], how: [$t('manual_98'), HOW], move: [$t('manual_9'), MOVES_] };
 function draw() { $('mnTabs').innerHTML = Object.entries(TABS).map(([k, [t]]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === S.tab}">${t}</button>`).join(''); body.innerHTML = TABS[S.tab][1](); body.scrollTop = 0; const b = $('mnTrain'); if (b) b.onclick = () => { close(); swipe(openDrill); }; }

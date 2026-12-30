@@ -144,7 +144,7 @@ function result(q) { return q.kill ? $t('reel_1') : q.hits ? $t('reel_2', q.hits
 function letters(x, w, h, film) {
   const q = S.q, c = S.c; if (!q || !c) return; S.w = w; S.h = h; const tall = h > w, k = film ? w / 1000 : clamp(Math.min(w, h * 1.9) / 760, .82, 1.9), t = S.t, last = c.kind === 'whole', L = (film ? 44 : 20) + (film ? 0 : SL), B = h - (film ? 40 : 18) - (film ? 0 : tall ? 84 : 0), A = AIRCRAFT[craft[q.me].id].name, E = craft[q.foe] ? AIRCRAFT[craft[q.foe].id].name : '', ink = '#f4fbff';
   const put = (s, X, Y, z, o = {}) => { x.font = `${o.w || 700} ${z * k}px ${o.f || KR}`; x.textAlign = o.a || 'left'; x.textBaseline = o.b || 'alphabetic'; x.globalAlpha = o.al ?? 1; x.fillStyle = o.c || ink; x.shadowColor = 'rgba(4,14,36,.72)'; x.shadowBlur = 9 * k; x.fillText(tidy(String(s)), X, Y); x.shadowBlur = 0; const n = x.measureText(s).width; x.globalAlpha = 1; return n; };
-  { const g = x.createLinearGradient(0, h - 150 * k, 0, h); g.addColorStop(0, 'rgba(5,14,34,0)'); g.addColorStop(1, 'rgba(5,14,34,.58)'); x.fillStyle = g; x.fillRect(0, h - 150 * k, w, 150 * k); }
+  { const z = (last && !film ? 215 : 150) * k, g = x.createLinearGradient(0, h - z, 0, h); g.addColorStop(0, 'rgba(5,14,34,0)'); g.addColorStop(last ? .55 : 1, `rgba(5,14,34,${last ? .46 : .58})`); g.addColorStop(1, 'rgba(5,14,34,.62)'); x.fillStyle = g; x.fillRect(0, h - z, w, z); }
   if (last || c.kind === 'wide') tags(x, w, h, k, put, last); else if (c.kind === 'strike') mark_(x, w, h, k, put);
   /* 名前。左下に大きく。最後のカットでは、起きたことを下に添える */
   const a = wait_(t, .25), y0 = B - (last ? 34 : 24) * k; x.save(); x.beginPath(); x.rect(L - 6, y0 - 46 * k, w, 60 * k); x.clip(); put(MOVE[q.id].name, L, y0 + (1 - a) * 44 * k, 38, { w: 800 }); x.restore();

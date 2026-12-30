@@ -2487,6 +2487,9 @@ manual_96: 'Keyboard',
 manual_97: 'Reading the HUD',
 manual_98: 'How to Fight',
 manual_99: 'For when {0}. {1}',
+manual_100: 'Climbs over the enemy and dives on him. Gold means now is the moment. You do the shooting. Steer away to dodge and it carries on afterwards. Press again to stop.',
+manual_101: 'During a move the camera swings to where its shape shows best, and comes back when you aim.',
+manual_102: 'After the fight, <strong>My moves</strong> on the result screen plays them back and can save a video.',
 /* menu.js */
 menu_1: 'Mission',
 menu_2: 'Dogfight',
@@ -3358,6 +3361,7 @@ moves_61: 'Pivot at the top',
 setup_90: 'Maneuver camera',
 setup_91: 'During a maneuver the camera swings to where its shape shows best. It snaps back when you aim.',
 flair_1: 'Better position',
+flair_2: '{0} above the enemy',
 reel_5b: 'Climbed {0} and reversed'
 };
 })();
