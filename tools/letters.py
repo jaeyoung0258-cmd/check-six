@@ -39,6 +39,8 @@ for c in sorted(want):
     elif ja and ord(c) in ja.getBestCmap(): new[c] = draw(ja, c, 900 / ja['head'].unitsPerEm, 0, 0)
     else: print('書体に無い字', c)
 s = s[:i] + ',\n'.join(f"  '{c}': {v}" for c, v in new.items()) + s[j:]
-semi = TTFont(f'{NM}/@fontsource/saira-condensed/files/saira-condensed-latin-600-normal.woff2'); caps = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'; i = s.index('const LATIN = {\n') + len('const LATIN = {\n'); j = s.index('\n};', i)
-s = s[:i] + ',\n'.join(f"  {c if c.isalpha() else repr(c)}: {draw(semi, c, 1000 / 688, 0)}" for c in caps) + s[j:]
+semi = TTFont(f'{NM}/@fontsource/saira-condensed/files/saira-condensed-latin-600-normal.woff2'); caps = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ-0123456789:,/'; dash = "[400, 'M46 392L354 392L354 546L46 546Z']"      # 型番の横線は、大文字の高さの真ん中に来るように手で書いた物
+# 結果の画面(pick.js の finale)で : , / も使う
+i = s.index('const LATIN = {\n') + len('const LATIN = {\n'); j = s.index('\n};', i)
+s = s[:i] + ',\n'.join(f"  {c if c.isalpha() else repr(c)}: {dash if c == '-' else draw(semi, c, 1000 / 688, 0)}" for c in caps) + s[j:]
 open(p, 'w', encoding='utf8').write(s); print(len(new), '字', ''.join(new), '除いた字', ''.join(set(have) - set(new)), 'LATIN', len(caps))
