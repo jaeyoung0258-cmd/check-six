@@ -41,7 +41,8 @@ const CARD_TEXT = {
   breath: [$t('runui_49'), $t('runui_50'), 'M3 8h10a2.500 2.500 0 1 0-2.500-2.500M3 12h15a2.500 2.500 0 1 1-2.500 2.500M3 16h8a2 2 0 1 1-2 2'],
   spare: [$t('runui_51'), $t('runui_52'), 'M4 20l9-9M13 11l4-7 3 3-7 4M4 20l1-4M4 20l4-1M17 15v6M14 18h6']
 };
-const picture = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CARD_TEXT[id][2]}"/></svg>`;
+/* 札の絵。金属の板 cards.webp(tools/mint/cards.py)に CARD_TEXT と同じ順で、横に7つずつ並んでいる */
+const CARD_ORDER = Object.keys(CARD_TEXT), picture = id => { const i = CARD_ORDER.indexOf(id); return `<i class="cdp" aria-hidden="true" style="background-position:${(i % 7 / 6 * 100).toFixed(3)}% ${(i / 7 | 0) / 3 * 100}%"></i>`; };
 /* エースの無線。[原語, 訳] の時は両方出す。honcho は、国連軍の操縦士が腕の立つミグ乗りに付けた呼び名(班長から)。ソ連の操縦士は無線でロシア語を禁じられていたが、とっさにはロシア語が出た */
 const ACE = {
   fox: { about: $t('runui_53'), intro: $t('runui_54'), trick: $t('runui_55'), tail: $t('runui_56'), hit: $t('runui_57'), gothim: $t('runui_58'), down: $t('runui_59') },
@@ -83,7 +84,7 @@ async function startRun(era = 0, spot = null, plan = null) {
   if (!RUNLOG.runs && !era && !spot && !plan) Object.assign(R, { foe: ERAS[0].mix[0][0], foe2: '', drawn: R.no });      // 初めての人の最初の相手は、いつも同じ型
   RU.shown = R.score; if (era && !spot) { const L = Object.keys(CARDS).filter(k => !['fix', 'mate'].includes(k)); for (let i = 0; i < era * 2; i++) { const id = L.splice(Math.floor(R.rnd() * L.length), 1)[0]; R.cards[id] = 1; R.order.push(id); } R.no = era * 4; }
   if (!spot && !plan) { R.ride = await askRide(R, true); if (RU.R !== R) { if (!RU.R || RU.R === fight?.run) RU.busy = false; return; } } SNAP.reset(); if (!spot) dropSpot(plan ? 'daily' : 'run'); const E = eraOf(R);      // 途中の記録は、機体を選び終えて本当に出る時に消す
-  curtain(true, { ...E, season: seasonOf(R), hour: hourOf(R) }, plan ? $t('runui_103', DAILY.TWISTS[plan.twist][1]) : R.era ? $t('runui_104') : $t('runui_105'), [E.me, foeOf(R)]); wake(); stingReady();
+  curtain(true, { ...E, season: seasonOf(R), hour: hourOf(R) }, plan ? $t('runui_103', DAILY.TWISTS[plan.twist][1]) : R.era ? $t('runui_104') : $t('runui_105'), [E.me, foeOf(R)]); wake(); stingReady(); eraPic('cards.webp');
   try { await Promise.all([boardEra(R), nap(1100)]); if (RU.flown) await PORT.rest(); if (RU.R !== R) return; RU.flown = true; begin(nextWave(R, null, PLACES[E.at])); if (spot) fight.me.hp = fight.rt.hp = clamp(spot.hp || 100, 30, 100); hail(fight); keepSpot(fight); } catch (e) { console.error(e); if (RU.R === R) { if (mode === 'menu') handBack(); UI.notice(NO_KIT); } } finally { if (RU.R === R) { RU.busy = false; setTimeout(() => curtain(false), 60); } }
 }
 /* 画面と操縦はそのまま、戦いの中身だけを次の組に替える */
@@ -169,7 +170,7 @@ function openCards() {
   $('cdHave').innerHTML = R.order.filter(id => id !== 'fix' && id !== 'mate').map(id => `<span title="${CARD_TEXT[id][0]}">${picture(id)}</span>`).join(''); for (const b of all('#cdList button')) b.onclick = () => takeCard(b.dataset.id, b); $('cards').classList.remove('took'); $('cards').hidden = false; if (!touch) $('cdList').querySelector('button')?.focus({ preventScroll: true }); shot(900, .2, .4);
 }
 /* 選んだ札だけを灯して、すぐに引っこめる。その間も戦いは動き出している */
-function shutCards(id, b) { const c = $('cards'), L = [...all('#cdList button')]; b ||= L.find(q => q.dataset.id === id); if (calm.matches || !b) { c.hidden = true; return; } for (const q of L) q.classList.toggle('got', q === b); c.classList.add('took'); UI.tap('go'); setTimeout(() => { if (c.classList.contains('took')) { c.hidden = true; c.classList.remove('took'); } }, 340); }
+function shutCards(id, b) { const c = $('cards'), L = [...all('#cdList button')]; b ||= L.find(q => q.dataset.id === id); if (calm.matches || !b) { c.hidden = true; return; } for (const q of L) q.classList.toggle('got', q === b); c.classList.add('took'); UI.tap('go'); setTimeout(() => { if (c.classList.contains('took')) { c.hidden = true; c.classList.remove('took'); } }, 500); }
 /* 指を離し損ねた連打で選んでしまわないよう、出てから少しの間は受け付けない */
 async function takeCard(id, from) {
   if (!RU.pick || clock - RU.at < .45 || RU.busy) return; const w = fight, R = w.run, prev = w; RU.busy = true; R.great_ = (R.great_ || 0) + (w.rush?.n.slip || 0); RU.pick = null; shutCards(id, from); document.body.classList.remove('picking'); if (touch) $('pad').hidden = false; shot(700, .10, .5); shot(1400, .16, .4); const change = choose_(R, id, w); if (id === 'mate') { tellFeed($t('runui_144'), SKY, 4); radioVoice('w2', 'join'); }

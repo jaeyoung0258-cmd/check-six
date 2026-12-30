@@ -42,7 +42,7 @@ function tap(k) {
 /* 震えの設定を切っている時は、どこから頼まれても震わせない */
 if (navigator.vibrate) { const go_ = navigator.vibrate.bind(navigator); try { navigator.vibrate = q => prefs.buzz ? go_(q) : false; } catch {} }
 /* 飛んでいる間の釦は、それぞれの部品が鳴らす */
-const resting = () => paused || !$('stop').hidden, flying = () => mode === 'fight' && !resting() && !RU.pick;
+const resting = () => paused && !HALT.leaving() || !$('stop').hidden, flying = () => mode === 'fight' && !resting() && !RU.pick;
 document.addEventListener('click', e => {
   const b = e.target.closest?.('button,summary,a[href]'); if (!b || b.disabled || flying()) return; wake();
   tap(b.dataset.tap || (b.matches('.bk,.x,#psShut,#clipBack') ? 'back' : b.matches('.slab:not(.sub),#cvRun,#cvDaily') ? 'go' : 'on'));

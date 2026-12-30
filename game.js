@@ -344,7 +344,7 @@ function begin(w) {                           // 用意した場面から戦闘�
 function pause(on) {
   if (fight?.net && mode === 'fight') return MEET.hold(on);      // 人どうしの戦いは止まらない(meet.js)
   if (fight?.play && mode === 'fight') return SCENE.pause(on);   // 비행 일지 では、止めると表紙の内側が開く(scene.js)
-  paused = on; dirty = true; $('stop').hidden = !on; if (on) { held.clear(); release(); openMoves(false); openOrders(false); const b = fight?.op ? BRIEF[fight.op] : fight?.sortie; $('stopGoal').hidden = !b; if (b) $('stopGoal').textContent = b.task; $('stopSay').hidden = !fight?.run; $('stopSay').textContent = $t('game_5'); $('goOn').focus({ preventScroll: true }); } else { SETUP.close(); MANUAL.close(); } mixSound();
+  paused = on; dirty = true; $('stop').hidden = !on; if (on) { held.clear(); release(); openMoves(false); openOrders(false); $('stop').classList.remove('live'); HALT.words(); HALT.on(); $('goOn').focus({ preventScroll: true }); } else { HALT.clear(); SETUP.close(); MANUAL.close(); } mixSound();
 }
 /* 勝ち 1、引き分け 0、負け -1。時間切れは判定点で決める。境目は、画面の字(debrief.js、teamlog.js)と同じ */
 const resultOf = w => w.over.win ? 1 : w.over.lose ? -1 : w.over.both || Math.abs(w.over.pts) <= 4 ? 0 : Math.sign(w.over.pts);
@@ -451,7 +451,7 @@ function beat(now) {
   if (mode === 'clip') { clock += dt; mixSound(); CLIP.frame(); if (mode === 'clip') { paint(); CLIP.after(); } return; }
   if (!SLIM && PICK.S.over) { clock += dt; PICK.scene(dt); POWER.pace(dt); dirty = false; mixSound(); POWER.draw(); drawHud(); veils(); return; }      // 乗り換える機体を選んでいる間と、結果の空を見せている間。戦いは待たせておく(solo.js、finale.js)
   if (paused && !dirty) return;
-  if (mode === 'menu') { clock += dt; stageScene(dt); POWER.pace(dt); } else { if (!paused) { clock += dt; advance(dt); POWER.pace(dt); } else moveCamera(0); }
+  if (mode === 'menu') { clock += dt; stageScene(dt); POWER.pace(dt); } else { if (!paused) { clock += dt; advance(dt); POWER.pace(dt); } else { moveCamera(0); HALT.cam(dt); } }
   showMarks();
-  dirty = false; mixSound(); if (craft.me && craft.foe) POWER.draw(); if (TALE) SCENE.after(dt); SNAP.after(); PIP.draw(dt); if (TALE && typeof SLIP === 'object') SLIP.draw(); drawHud(); if (!SLIM) MEET.draw(); veils();
+  dirty = HALT.busy(); mixSound(); if (craft.me && craft.foe) POWER.draw(); if (TALE) SCENE.after(dt); SNAP.after(); PIP.draw(dt); if (TALE && typeof SLIP === 'object') SLIP.draw(); drawHud(); if (!SLIM) MEET.draw(); veils();
 }
