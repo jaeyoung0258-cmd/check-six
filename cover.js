@@ -51,7 +51,7 @@ function tracers(t) {
 function goPage(p) {
   PAINTS.page(p);                               // 塗装の画面(paintui.js)
   if (!SLIM && p !== 'free') SOLO.off(true); page = p; if (!SLIM && p !== 'meet') PICK.leave(); if (p !== 'duty') { GROUND.unview(); convoy([]); if (p !== 'meet') { handBack(); if (mode === 'menu') sameHour(); } }      // 멀티플레이の間は、맵の時刻と天気を借りたまま
-  for (const [id, q] of [['cover', 'cover'], ['hang', 'free'], ['ops', 'duty'], ['meet', 'meet']]) if ($(id)) $(id).hidden = p !== q; document.body.classList.toggle('on-meet', p === 'meet' || p === 'free'); document.body.classList.toggle('on-cover', p === 'cover'); document.body.classList.toggle('on-ops', p === 'duty'); dirty = true; if (mode === 'menu') { if (p !== 'duty') fleet(crewNow()); fit(); } if (p === 'free') FREE.show();
+  for (const [id, q] of [['cover', 'cover'], ['hang', 'free'], ['ops', 'duty'], ['meet', 'meet']]) if ($(id)) $(id).hidden = p !== q; document.body.classList.toggle('on-meet', p === 'meet' || p === 'free'); document.body.classList.toggle('on-cover', p === 'cover'); document.body.classList.toggle('on-ops', p === 'duty'); dirty = true; if (mode === 'menu') { if (p !== 'duty') fleet(crewNow()); fit(); } if (p === 'free') FREE.show(); if (!SLIM) MEDPAGE.page(p);
   const b = p === 'cover' ? firstOf() : p === 'free' ? $('hgGo') : null; if (mode === 'menu' && b && !touch) b.focus({ preventScroll: true });
 }
 const stageScene = dt => { hideTitle(); if (year3?.rel) standYear();      // 出撃の始めに空へ立てた年が残っていたら片付ける

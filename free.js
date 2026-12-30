@@ -11,7 +11,13 @@ $('rules').innerHTML = Object.entries(RULES).map(([k, [name, list]]) => `<span i
 
 /* 自分の機体を替えると、相手も同じ時代の機体になる。相手だけを替えればどの組み合わせでも戦える。形を読んで並べるのは、空の舞台(pick.js)。地上攻撃の時だけ、ここで並べる */
 function choose(side, id) {
-  prefs[side] = id; if (side === 'me') prefs.foe = RIVAL[id]; savePrefs(); showPrefs(); ready(); if (prefs.goal !== 'air') Promise.all([board('me', prefs.me), board('foe', prefs.foe)]).then(ready).catch(e => { console.error(e); UI.notice(NO_KIT); });
+  prefs[side] = id; if (side === 'me') prefs.foe = RIVAL[id]; savePrefs(); showPrefs(); ready();
+}
+/* 地上攻撃の時は、ここで機体を並べる。形を読んでいる途中で지상 공격 へ切り替えられた時の続きも、ここが受け持つ。毎回の表示から呼ばれるので、同じ組では1度だけ */
+let lined = '';
+function lineUp() {
+  const key = prefs.me + prefs.foe; if (mode !== 'menu') return; if (craft.me?.id === prefs.me && craft.foe?.id === prefs.foe) { wanted.me = prefs.me; wanted.foe = prefs.foe; lined = ''; return; } if (lined === key) return; lined = key;      // もう並んでいる組に戻した時は、読んでいる途中の別の組を取りやめる
+  Promise.all([board('me', prefs.me), board('foe', prefs.foe)]).then(ready).catch(e => { console.error(e); UI.notice(NO_KIT); }).finally(() => { if (lined === key) lined = ''; });
 }
 /* 맵を選ぶ。時刻と高度も、その맵の物に合わせる。後から조건 で替えられる */
 function place(i) { if (prefs.map === i && prefs.hour === MAPS[i].hour) return; Object.assign(prefs, { hour: MAPS[i].hour, alt: MAP_ALT[i] }); setPref('map', i); }
@@ -25,6 +31,7 @@ const sortieScene = dt => { const S = sortieNow(); GROUND.preview({ me: S.me, us
 
 /* 選べる条件だけを見せる。土に向かう時と空で戦う時で、条件が違う */
 function showFree() {
+  if (page === 'free' && prefs.goal !== 'air') lineUp();
   const A = AIRCRAFT[prefs.me], B = AIRCRAFT[prefs.foe], land = prefs.goal !== 'air', Q = [A, B].map(p => LOADOUT[p.id]), any = Q[0] || Q[1], on = !!(any && prefs.arms);
   for (const [k, v] of [['pack', land], ['size', !land], ['start', !land], ['alt', !land], ['arms', !land]]) { const l = $('l-' + k); l.hidden = l.nextElementSibling.hidden = !v; } $('l-skill').textContent = land ? $t('menu_35') : $t('menu_13'); for (const b of all('#rules button[data-k=skill]')) b.textContent = b.dataset.v === 'vet' ? land ? $t('menu_36') : $t('menu_15') : land ? $t('menu_37') : $t('menu_14');
   for (const b of all('#rules button[data-k=arms]')) { b.disabled = !any; if (!any) b.setAttribute('aria-pressed', b.dataset.v === 'false'); }

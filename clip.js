@@ -121,7 +121,7 @@ async function fetchSounds(k) {
 /* ---------- 始める、終える ---------- */
 async function start() {
   const c = S.cand; if (!c || S.busy || mode !== 'end') return; if (S.made === c && S.file) return show(); S.busy = true; wake(); text($t('clip_9'));
-  try { await Promise.all([fetchSounds(c.k), ...(c.w === fight ? [] : types(c.w).map(needKit))]); if (mode !== 'end' || S.cand !== c) return; if (c.w !== fight) { const b = { w: fight, hour: prefs.hour }; swap(c.w, c.hour); S.back = b; } open(c); } catch (e) { console.error(e); if (mode === 'clip') quit(); text(FAIL); } finally { S.busy = false; }
+  try { await Promise.all([fetchSounds(c.k), ...(c.w === fight ? [] : types(c.w).map(needKit))]); if (mode !== 'end' || S.cand !== c) return; FINALE.off(); if (c.w !== fight) { const b = { w: fight, hour: prefs.hour }; swap(c.w, c.hour); S.back = b; } open(c); } catch (e) { console.error(e); if (mode === 'clip') quit(); text(FAIL); } finally { S.busy = false; }
 }
 function open(c) {
   const w = c.w, k = c.k, R = w.run; if (!w.over) w.over = { win: true, lose: false, both: false, t: k.now + 5.6 - 7.8 - TAPE * 2 };      // 前の組は「決着」が無いので、撃墜の少し後までを決着の後とみなして記録を延ばす

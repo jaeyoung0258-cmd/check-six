@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""勲章の浮き彫りの元。機体を決まった方向から見た法線と奥行きを、CS_MINT に置く(tools/mint/strike.py が使う)
+
+  python3 tools/test/serve.py 8130 . &
+  python3 tools/mint/relief.py [名前 ...]      名前は 見る方向_型。top 真上  front 正面  side 真横  q 斜め前  over 斜め上
+"""
+import base64, os, re, sys, numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE + '/../test'); from lab import Lab
+S = 1024; OUT = os.environ.get('CS_MINT', '/tmp/check-six-mint'); os.makedirs(OUT, exist_ok=True); D = np.radians
+to = lambda a, e: (np.cos(D(a)) * np.cos(D(e)), np.sin(D(e)), np.sin(D(a)) * np.cos(D(e)))
+VIEW = {'top': ((0, 1, 0), (1, 0, 0)), 'front': ((1, .06, 0), (0, 1, 0)), 'side': ((0, .10, 1), (0, 1, 0)), 'q': (to(38, 24), (0, 1, 0)), 'over': (to(62, 46), (0, 1, 0))}      # 機体からカメラへの向き(前 x、上 y、右 z)と、絵の上
+JS = """async ([id, dir, up, S]) => {
+  const kit = await needKit(id), c = makeAircraft(kit), sc = new THREE.Scene(), h = kit.skin.bumpMap; c.root.position.set(0, 0, 0); c.root.quaternion.identity(); c.root.updateMatrixWorld(true);
+  const mat = glass => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uH: { value: h }, uK: { value: glass || !h ? 0 : 1 }, uD: { value: new THREE.Vector3(...dir).normalize() } }, vertexShader: 'varying vec3 vN,vP,vV; varying vec2 vU; uniform vec3 uD; void main(){ vU=uv; vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vec4 v=viewMatrix*w; vV=v.xyz; vN=normalMatrix*normal; gl_Position=projectionMatrix*v; }', fragmentShader: 'varying vec3 vN,vP,vV; varying vec2 vU; uniform sampler2D uH; uniform float uK; uniform vec3 uD; void main(){ vec3 n=normalize(vN); if(n.z<0.) n=-n; if(uK>.5){ float h=texture2D(uH,vU).r, dx=texture2D(uH,vU+dFdx(vU)).r-h, dy=texture2D(uH,vU+dFdy(vU)).r-h; n=normalize(n-vec3(dx,dy,0.)*2.2*uK); } gl_FragColor=vec4(n.xy,dot(vP,uD),1.); }' });
+  const box = new THREE.Box3(); c.root.traverse(o => { if (!o.isMesh || o.userData.node === 'blades') return; const m = new THREE.Mesh(o.geometry, mat(o.userData.node === 'glass')); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); m.matrixWorld.copy(o.matrixWorld); m.frustumCulled = false; sc.add(m); });
+  const D = new THREE.Vector3(...dir).normalize(), U = new THREE.Vector3(...up), X = new THREE.Vector3().crossVectors(U, D).normalize(), Y = new THREE.Vector3().crossVectors(D, X).normalize(); let a = 1e9, b = -1e9, e = 1e9, f = -1e9; const v = new THREE.Vector3();
+  sc.traverse(o => { if (!o.isMesh) return; const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i += 3) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrix); const x = v.dot(X), y = v.dot(Y); a = Math.min(a, x); b = Math.max(b, x); e = Math.min(e, y); f = Math.max(f, y); } });
+  const cx = (a + b) / 2, cy = (e + f) / 2, half = Math.max(b - a, f - e) / 2 * 1.03, cam = new THREE.OrthographicCamera(-half, half, half, -half, 1, 200); cam.matrixAutoUpdate = false; const p = new THREE.Vector3().addScaledVector(X, cx).addScaledVector(Y, cy).addScaledVector(D, 80); cam.matrix.makeBasis(X, Y, D).setPosition(p); cam.matrixWorld.copy(cam.matrix); cam.matrixWorldInverse.copy(cam.matrix).invert(); sc.matrixWorldAutoUpdate = false; cam.matrixWorldAutoUpdate = false;
+  const rt = new THREE.WebGLRenderTarget(S, S, { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, samples: 0 }), keep = renderer.getRenderTarget(), auto = renderer.autoClear, cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha(); renderer.autoClear = true; renderer.setClearColor(0, 0); renderer.setRenderTarget(rt); renderer.render(sc, cam); const d = new Float32Array(S * S * 4); renderer.readRenderTargetPixels(rt, 0, 0, S, S, d); renderer.setRenderTarget(keep); renderer.autoClear = auto; renderer.setClearColor(cc, ca); rt.dispose();
+  const q = new Int16Array(S * S * 4); for (let i = 0; i < S * S; i++) { q[i * 4] = d[i * 4] * 32000; q[i * 4 + 1] = d[i * 4 + 1] * 32000; q[i * 4 + 2] = Math.max(-32000, Math.min(32000, d[i * 4 + 2] / half * 16000)); q[i * 4 + 3] = d[i * 4 + 3] * 32000; } const u = new Uint8Array(q.buffer); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return [btoa(s), half];
+}"""
+s = open(HERE + '/strike.py', encoding='utf8').read(); want = sys.argv[1:] or sorted(set(re.findall(r"\b((?:top|front|side|q|over)_[a-z0-9]+)'", s)) | {'top_' + k for k in re.findall(r"'([a-z0-9]+)'", ' '.join(re.findall(r"\(\(('p51'.*?)\)\)|\[('p51'.*?)\]", s)[i][j] for i in range(2) for j in (0, 1)))})
+L = Lab(500, 300, False, dpr=1); L.open(); L.ev("(() => { const r = renderer.render.bind(renderer); renderer.render = (...a) => renderer.getRenderTarget() ? r(...a) : undefined; })(); 0")
+for k in want: v, id = k.split('_'); d, u = VIEW[v]; b, half = L.g.evaluate(JS, [id, [float(x) for x in d], [float(x) for x in u], S]); a = np.frombuffer(base64.b64decode(b), np.int16).reshape(S, S, 4)[::-1]; np.savez_compressed(f'{OUT}/{k}.npz', a=a, half=half); print(k, round(half, 2), 'm')
+print('errors', L.errs[:3]); L.close()
