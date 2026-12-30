@@ -42,7 +42,7 @@ function tap(k) {
 /* 震えの設定を切っている時は、どこから頼まれても震わせない */
 if (navigator.vibrate) { const go_ = navigator.vibrate.bind(navigator); try { navigator.vibrate = q => prefs.buzz ? go_(q) : false; } catch {} }
 /* 飛んでいる間の釦は、それぞれの部品が鳴らす */
-const resting = () => paused || !$('stop').hidden, flying = () => mode === 'fight' && !resting() && !RU.pick;
+const resting = () => paused && !HALT.leaving() || !$('stop').hidden, flying = () => mode === 'fight' && !resting() && !RU.pick;
 document.addEventListener('click', e => {
   const b = e.target.closest?.('button,summary,a[href]'); if (!b || b.disabled || flying()) return; wake();
   tap(b.dataset.tap || (b.matches('.bk,.x,#psShut,#clipBack') ? 'back' : b.matches('.slab:not(.sub),#cvRun,#cvDaily') ? 'go' : 'on'));
@@ -57,6 +57,14 @@ function sure(b, word, job) {
 /* ---------- 戦いの外の知らせ ---------- */
 /* 飛んでいる間の知らせは計器の画面に描く(hud.js の say)。表紙や結果の画面では計器を描かないので、こちらへ出す */
 let noticeT = 0; function notice(s, sec = 5) { const e = $('tell'); clearTimeout(noticeT); e.textContent = s; e.classList.add('on'); noticeT = setTimeout(() => e.classList.remove('on'), sec * 1000); }
+
+/* ---------- 全体を覆う板(설정、조작법、출처)の後ろ ----------
+   開いた時の空を小さく写し、少しずつ引き伸ばしてぼかした絵を敷く(--pane)。写すのは描いた直後に1度だけ。表紙から開いた時は、閉じるまで下の景色を描かない(game.js の beat) */
+const PANES = ['sources', 'setting', 'manual', SLIM ? 'medals' : ''].map($).filter(Boolean); let paned = false, ask = false;
+if (!TALE) { const see = () => { const on = PANES.some(e => !e.hidden); if (on === paned) return; paned = on; if (on) { ask = true; dirty = true; } }, eye = new MutationObserver(see); for (const e of PANES) eye.observe(e, { attributes: true, attributeFilter: ['hidden'] }); }
+function pane() {
+  if (!ask) return; ask = false; try { let a = renderer.domElement; for (const w of [224, 112, 56, 28, 56, 112, 224, 448]) { const c = document.createElement('canvas'), x = c.getContext('2d'), h = Math.max(6, Math.round(w * H / W)); c.width = w; c.height = h; x.imageSmoothingQuality = 'high'; x.drawImage(a, 0, 0, w, h); a = c; } root.style.setProperty('--pane', `url(${a.toDataURL('image/jpeg', .82)})`); } catch {}
+}
 
 /* ---------- キーボード ---------- */
 addEventListener('keydown', e => { if (/^(Tab|Arrow|Enter|Space)/.test(e.code)) root.classList.add('kb'); }, true); addEventListener('pointerdown', () => { root.classList.remove('kb'); }, true);
@@ -77,7 +85,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape' && mode !== 'fight') { if (shut()) return e.preventDefault(); const b = mode === 'menu' ? box.querySelector('.bk') : null; if (b && b.offsetWidth) { b.click(); e.preventDefault(); } return; }
   if (!/^Arrow/.test(e.code) || f?.matches?.('input:not([type=range])') || f?.type === 'range' && /Left|Right/.test(e.code)) return; e.preventDefault(); step(box, e.code);
 });
-return { tap, sure, notice, front, shut, resting, step };
+return { tap, sure, notice, front, shut, resting, step, pane, covered: () => paned && !ask };
 })();
 /* つまみの、左から埋まっている所を合わせる */
 const fillOf = r => r.style.setProperty('--k', `${(r.value - r.min) / (r.max - r.min || 1) * 100}%`);

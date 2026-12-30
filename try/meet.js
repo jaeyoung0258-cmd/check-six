@@ -59,7 +59,7 @@ async function sureKits(L) { for (let i = 0; ; i++) try { return await Promise.a
 /* どうしても読めなかった。前の機体の姿のまま戦わせず、待合室へ戻して知らせる */
 function lost(M, e) { console.error(e); if (mode === 'menu') quit(); else toMenu(); curtain(false); RU.busy = false; RU.R = null; S.note = NO_KIT + '.'; show(); }
 async function load(M) {
-  const T = S.T, i = T.seat(), me = M.S[i], foes = M.S.filter(q => q[3] !== me[3]), E = TABLE.HALLS[M.e], stage = mode === 'menu' && page === 'meet' && PICK.S.on; S.end = null; S.away = false; wake(); stingReady(); S.note = ''; if (stage) faceOff(M, me, foes[0]); else curtain(true, { year: E.y, season: $t('pick_m' + M.p) }, $t('meet_16', me[1], foes.map(q => q[1]).join(', ')), [me[2], foes[0][2]]); await sureKits(M.S.map(q => q[2])); if (S.T !== T || T.M?.i !== M.i || T.seat() < 0) return;      // 読んでいる間に、どちらかが抜けた
+  const T = S.T, i = T.seat(), me = M.S[i], foes = M.S.filter(q => q[3] !== me[3]), E = TABLE.HALLS[M.e], stage = mode === 'menu' && page === 'meet' && PICK.S.on; S.end = null; S.away = false; wake(); stingReady(); S.note = ''; if (stage) faceOff(M, me, foes[0]); else curtain(true, { year: E.y, season: $t('pick_m' + M.p), hour: MAPS[M.p].hour }, $t('meet_16', me[1], foes.map(q => q[1]).join(', ')), [me[2], foes[0][2]]); await sureKits(M.S.map(q => q[2])); if (S.T !== T || T.M?.i !== M.i || T.seat() < 0) return;      // 読んでいる間に、どちらかが抜けた
   if (PICK.S.map !== M.p) { if (!stage) await nap(420); PICK.world(M.p); } lend({ me: me[2], foe: foes[0][2], arms: !!M.a, alt: TABLE.altOf(M), skill: 'vet', hour: MAPS[M.p].hour }); await Promise.all([board('me', me[2]), board('foe', foes[0][2]), nap(stage ? 1500 : 1300), ...M.S.map(q => needKit(q[2]))]); await readyPaints(M.S.filter((q, k) => k !== i).map(q => [q[2], q[4]]));
 }
 /* その맵の中で、雲にも山にも掛からない所を選ぶ。ふたりの始める所から、出会う所まで見る。[x, z, 向き, 高さのずれ] */
@@ -75,7 +75,7 @@ function launch(w, M) {
 const pace = dt => DUEL.due(fight, S.T ? S.T.time() : 0, lag) / Math.max(1e-4, dt);
 function keys_() { const w = fight; if (w.net.duo) return S.away && w.me.alive ? DUEL.brain(w, S.auto, { wit: .4, seed: 5 }, 1 / 60) : view.open > .25 && w.rt?.hush ? { x: 0, y: 0 } : keys(); if (w.t < DUEL.READY) return { x: 0, y: 0 }; return S.away ? DUEL.brain(w, S.auto, { wit: .4, seed: 5 }, 1 / 60) : keys(); }
 /* 一時停止の代わり。相手は待ってくれないので、その間は機体に任せる */
-function openSheet(on) { const st = $('stop'); st.hidden = !on; $('anew').hidden = on; const h = st.querySelector('h2'); h.textContent = on ? $t('meet_17') : $t('meet_18'); $('stopSay').hidden = true; $('stopGoal').hidden = !on; if (!on) { SETUP.close(); MANUAL.close(); } if (on) { $('stopGoal').textContent = $t('meet_21', fight?.net?.duo ? $t('meet_19') : $t('meet_20')); $('goOn').focus({ preventScroll: true }); } }
+function openSheet(on) { const st = $('stop'); st.hidden = !on; st.classList.toggle('live', on); $('stFacts').innerHTML = ''; $('anew').hidden = on; const h = st.querySelector('h2'); h.textContent = on ? $t('meet_17') : $t('meet_18'); $('stopSay').hidden = true; $('stopGoal').hidden = !on; if (!on) { SETUP.close(); MANUAL.close(); } if (on) { $('stopGoal').textContent = $t('meet_21', fight?.net?.duo ? $t('meet_19') : $t('meet_20')); $('goOn').focus({ preventScroll: true }); } }
 function hold(on) { held.clear(); if (on && (document.hidden || !document.hasFocus())) return; if (on === S.away) return; S.away = on; release(); openSheet(on); }
 /* 試合の終わりの画面を出してよいか */
 const ready_ = () => !!(S.end && fight?.net && fight.net.M.i === S.end.i);
@@ -133,7 +133,7 @@ const palName = () => fight?.net?.mate?.nick || '';
 /* 試合の始まり。幕を下ろして、最初の時代の形を読む */
 async function pave(M, R) {
   const q = M.S[1 - S.T.seat()], E = eraOf(R); Object.assign(S, { end: null, away: false, picked: null, spec: 0, note: '' }); Object.assign(RU, { R, pick: null, big: null, pops: [], shown: 0, busy: true, wait: 0 }); $('cards').hidden = true;
-  curtain(true, { ...E, season: seasonOf(R) }, $t('meet_54', q[1]), [E.me, R.foe]); wake(); stingReady(); setTimeout(() => { if (RU.R === R) { calmDown(); WX.set('clear'); PICK.S.map = -1; } }, 460); await sureKits([E.me, R.foe, R.foe2, q[2]]); if (RU.R !== R) return; await Promise.all([boardEra(R), needKit(q[2]), nap(1300)]); await readyPaints([[q[2], q[4]]]);
+  curtain(true, { ...E, season: seasonOf(R), hour: hourOf(R) }, $t('meet_54', q[1]), [E.me, R.foe]); wake(); stingReady(); setTimeout(() => { if (RU.R === R) { calmDown(); WX.set('clear'); PICK.S.map = -1; } }, 460); await sureKits([E.me, R.foe, R.foe2, q[2]]); if (RU.R !== R) return; await Promise.all([boardEra(R), needKit(q[2]), nap(1300)]); await readyPaints([[q[2], q[4]]]);
 }
 /* 次の組の世界を舞台に出す。置き場所はこの後で決まるので、知らせは placed で出す */
 function wave(w, M, fresh) { KC.stop(); S.picked = null; S.spec = 0; RU.pick = RU.ride = null; RU.busy = false; $('cards').hidden = true; document.body.classList.remove('picking', 'riding'); if (fresh) { begin(w); $('meet').hidden = true; } else joinWave(w); if (touch) $('pad').hidden = false; }
@@ -145,7 +145,7 @@ function placed(w, fresh) {
 async function picked(R, change) {
   const T = S.T, w = fight, P = S.picked = { change, at: WIRE.now(), seat: 0, sent: 0 }, ok = () => S.picked === P && fight === w && mode === 'fight'; RU.busy = true; cv.focus({ preventScroll: true });
   try {
-    if (change) { R.ride = await askRide(R); if (!ok()) return; P.seat = 1; DUO.seedFor(R, T.M); const E = eraOf(R); curtain(true, { ...E, season: seasonOf(R) }, $t('meet_55', wa(AIRCRAFT[E.me].name)), [E.me, R.foe]); radioVoice('ctl', ERAS[R.era]?.or.length ? 'ride' : 'change'); await nap(420); await sureKits([E.me, foeOf(R), R.foe2]); if (!ok()) return; await Promise.all([boardEra(R), nap(1300)]); }
+    if (change) { R.ride = await askRide(R); if (!ok()) return; P.seat = 1; DUO.seedFor(R, T.M); const E = eraOf(R); curtain(true, { ...E, season: seasonOf(R), hour: hourOf(R) }, $t('meet_55', wa(AIRCRAFT[E.me].name)), [E.me, R.foe]); radioVoice('ctl', ERAS[R.era]?.or.length ? 'ride' : 'change'); await nap(420); await sureKits([E.me, foeOf(R), R.foe2]); if (!ok()) return; await Promise.all([boardEra(R), nap(1300)]); }
     else { DUO.seedFor(R, T.M); await Promise.all([needKit(R.foe), R.foe2 && needKit(R.foe2)]); if (!ok()) return; prefs.foe = R.foe; await board('foe', R.foe); }
     if (!ok()) return; P.sent = WIRE.now(); T.turn = change; T.next(eraOf(R).me);
   } catch (e) { console.error(e); if (!ok()) return; toMenu(); UI.notice(NO_KIT); curtain(false); }
