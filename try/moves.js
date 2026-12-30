@@ -80,7 +80,7 @@ function flyMove(o, t, m, w, dt) {
         else return { L: back ? toward(o, norm(add(s.dir, UP)), Math.min(o.nAv, tol * .75)) : toward(o, norm(add(mul(horiz(s.dir), .77), [0, .64, 0])), Math.min(o.nAv, s.off > .8 && o.V > R.vs * .9 ? tol * .75 : 3.5)), thr: 1 };
       }
       if (m.st === 1) { if ((s.r < 150 * k + o.p.b && m.s > .5) || (m.s > 9 && s.off > 1.3) || (s.off > 1.15 && s.r < 480 * k && m.s > 2.5) || m.s > 18) go(2); else return { L: s.off > 1.1 ? toward(o, norm(add(s.dir, [0, -.8, 0])), Math.min(o.nAv, tol)) : toward(o, chasing, o.nAv, s.r < 1100 * k ? losRate(o, t, s) : null), thr: hot ? .15 : 1, brake: hot ? 1 : 0 }; }
-      if (o.V < R.vs * .98 || m.s > 5.5 || on && dh > need * 1.15 || o.pos[1] - m.y0 > need * 1.8) return null; return { L: toward(o, norm(add(mul(horiz(f), .62), [0, m.s < .5 ? .5 : .80, 0])), Math.min(o.nAv, tol)), thr: 1 };
+      if (m.s > B.pull && o.V < R.vs * B.done || m.s > 5.5 || on && dh > need * 1.15 || o.pos[1] - m.y0 > need * 1.8) return null; return { L: toward(o, norm(add(mul(horiz(f), .62), [0, clamp((o.V / R.vs - .72) * 2.2, .06, .8), 0])), Math.min(o.nAv, tol)), thr: 1 };      // 遅いほど浅く上がる。突っ込みで得た速さが少なくても、まっすぐ離れて立て直す
     }
   }
   return null;
@@ -88,15 +88,16 @@ function flyMove(o, t, m, w, dt) {
 /* 急降下攻撃。人の操縦をまねた試合をくり返して決めた
    slow 上がる時は、旋回に一番よい速さの、この倍まで遅くなってよい  low 突っ込み始めるのに最低限いる、相手より上の高さ(boomRoom の倍)
    rest 上に立てなかった時、追いながら待つ秒。続けて失敗するほど延び(o.flop)、most で頭打ち。ふたりとも上がり続けて決着が付かないのを防ぐ  wait 押してからこの秒を過ぎて失敗したら、そこでやめる
-   hand 途中で手で避けても続ける秒(sim.js の pilot)  edge、off 釦を光らせる条件(boomNow)。相手より力が足りなくてもよい分(boomRoom の倍)と、機首が相手から外れている角度 */
-const BOOM = { slow: .7, low: .35, rest: .6, most: 4, wait: 9, hand: 1.6, edge: -.4, off: .5 };
+   pull 抜ける時に、少なくとも上がり続ける秒  done その後、旋回に一番よい速さのこの倍より遅くなったら終える
+   hand 途中で手で避けても続ける秒(sim.js の pilot)  edge、prop、off 釦を光らせる条件(boomNow)。相手との力の差(boomRoom の倍)の下限と、機首が相手から外れている角度。プロペラ機(prop)は上がり直す力が弱いので、はっきり勝っている時だけ光らせる */
+const BOOM = { slow: .7, low: .35, rest: .6, most: 4, wait: 9, pull: 1.5, done: .8, hand: 1.6, edge: -.4, prop: .3, off: .5 };
 /* 一撃の前に欲しい、相手より上の高さ(m)。速い機体ほど大きい */
 const boomRoom = o => clamp(o.best.vs * o.best.vs / (2 * G0) * .55, 230, 620);
 /* いま始めれば得か。画面の釦を光らせる(grip.js、arms.js)。回り合う試合のいろいろな瞬間から、そのまま回り続けた時と、急降下攻撃を1回した時を比べて決めた
    機首が相手に向いておらず、力(高さと速さ)でひどく負けていない時。近すぎる時、どちらかが速すぎる時、狙われている最中は勧めない。後ろに付かれている間は 기동 が光るので、こちらは消しておく */
 function boomNow(w, o, t) {
   if (!w.hot || w.over || !o.alive || !t.alive || t.p.surf || o.move || o.stall || !(o.ammo > 0) || inbound(w, o) || w.rush?.hunter || w.rush?.atk && w.rush.atk.st !== 'come') return false;
-  const s = aimAt(o, t, 0), k = Math.sqrt(HUNT.wide(o)), edge = (HUNT.energy(o) - HUNT.energy(t)) / boomRoom(o); return s.r > 250 * k && s.r < 3500 * k && o.V < o.best.vs * 1.25 && t.V < t.best.vs * 1.2 && edge > BOOM.edge && s.off > BOOM.off;
+  const s = aimAt(o, t, 0), k = Math.sqrt(HUNT.wide(o)), edge = (HUNT.energy(o) - HUNT.energy(t)) / boomRoom(o); return s.r > 250 * k && s.r < 3500 * k && o.V < o.best.vs * 1.25 && t.V < t.best.vs * 1.2 && edge > (o.p.engine === 'prop' ? BOOM.prop : BOOM.edge) && s.off > BOOM.off;
 }
 function makeMove(o, t, id, side) {
   const h0 = Math.abs(o.f[1]) > .985 ? horiz(mul(o.u, -Math.sign(o.f[1]))) : horiz(o.f), s = aimAt(o, t, 0);
