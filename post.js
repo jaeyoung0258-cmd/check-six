@@ -42,10 +42,10 @@ function makePost(renderer) {
   let Q = LEVELS[2], w = 0, h = 0, ow = 0, oh = 0, T = {}, frame = 0, hist = 0, fresh = true;      // w, h: 景色の点の数  ow, oh: 画面の点の数
   const ray = { uIP: { value: new THREE.Matrix4() }, uCW: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() }, uFwd: { value: new THREE.Vector3() }, uNF: { value: new THREE.Vector2() }, uDepth: { value: null } }, last = new THREE.Matrix4(), now = new THREE.Matrix4(), eye0 = new THREE.Vector3();
   const vol = { uVol: { value: null }, uLit: { value: null }, uDet: { value: null } };
-  const cU = { ...airU, ...ray, ...vol, uRes: { value: new THREE.Vector2() }, uJit: { value: new THREE.Vector3() }, uHole: { value: new THREE.Vector4() }, uPix: { value: .0015 } };      // uHole: 訓練の図で、2機の手前と奥にかかる雲を取り除く範囲(中心と半径)
+  const cU = { ...airU, ...ray, ...vol, uRes: { value: new THREE.Vector2() }, uJit: { value: new THREE.Vector3() }, uHole: { value: new THREE.Vector4() }, uIn: { value: new THREE.Vector3() }, uPix: { value: .0015 } };      // uHole: 訓練の図で、2機の手前と奥にかかる雲を取り除く範囲(中心と半径)
   const cloudFs = q => `precision highp float; ${RAY_GLSL} ${SKY_GLSL} ${CLOUD_GLSL}
-    uniform vec2 uRes; uniform vec3 uJit; uniform vec4 uHole; uniform float uPix; varying vec2 vU;
-    float cR=0.; float hole(vec3 p){ if(cR>1.) return smoothstep(cR*.50,cR,distance(p,uEye)); if(uHole.w<1.) return 1.; vec3 c=uHole.xyz-uEye; float h=max(dot(p-uEye,c)/dot(c,c),0.),R=uHole.w*max(.35,h); return smoothstep(R,R*1.5,distance(p,uEye+c*h)); }
+    uniform vec2 uRes; uniform vec3 uJit; uniform vec4 uHole; uniform float uPix; uniform vec3 uIn; varying vec2 vU;
+    float cR=0.; float hole(vec3 p){ float k=cR>1.?smoothstep(cR*.50,cR,distance(p,uEye)):1.; if(uHole.w<1.) return k; vec3 c=uHole.xyz-uEye; float h=max(dot(p-uEye,c)/dot(c,c),0.),R=uHole.w*max(.35,h)*(1.+1.4*textureLod(uDet,normalize(p-uEye)*.55+.31,0.).r); return min(k,smoothstep(R,R*1.5,distance(p,uEye+c*h))); }
     float hg(float c,float g){ return .0795775*(1.-g*g)/pow(1.+g*g-2.*g*c,1.5); }
     void main(){
       vec2 uv=(gl_FragCoord.xy+uJit.xy)/uRes; vec3 rd=rayDir(uv),ro=uEye; vec2 e=.27/uRes; cR=uCl.z; if(uCl.w<1.&&uWx.x>0.) cR=max(cR,440.*smoothstep(45.,-15.,wxDeck(ro)));
@@ -69,6 +69,7 @@ function makePost(renderer) {
           S+=w*lit; A+=w*max(l.g*mix(wx&&uWx.x<=0.?1.:.42,1.,smoothstep(1300.,2500.,p.y-uCl.x))*mix(1.,.50,smoothstep(12.,-60.,s)),wx?.05:.20)*lift; dm+=w*t; dw+=w; T*=tr; t+=st;
         } else t+=max(s*(wx?.62/max(uCl.w,.30):.62),st*.8);
       }
+      if(uIn.x+uIn.y>.01){ float q=uIn.y*(1.-T),f=0.,r=70.; S=mix(S,max(S,.052),q); A=mix(A,max(A,.50),q); q=uIn.z*(1.-T); S=mix(S,max(S,.034),q); A=mix(A,min(A,.55),q); for(int i=0;i<4;i++){ float u=r*(.86+.28*j); if(u>far) break; vec3 p=ro+rd*u; vec2 c=textureLod(uDet,p/(r*1.7+90.)+float(i)*.37,0.).rg; f+=((c.r-.45)+(c.g-.5)*.5)*(i==0?.7:1.); r*=1.75; } f=clamp(f*uIn.x,-.6,.8); S*=1.+f*.85; A*=1.+f*.55; }      // uIn: 雲の中を飛んでいる(x)。そばを流れていく切れ端のむら。浮かぶ雲の中(y)は、日の光が回りこんで明るい。雨雲や蓋の上のほう(z)は、青みを抜いて灰色に寄せる
       T=T<.03?0.:T; gl_FragColor=vec4(S,A,T,dw>.002?dm/dw:6e4);
     }`;
   let cloudM = null;
@@ -145,7 +146,7 @@ function makePost(renderer) {
         c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); return mix(c,c*c*(3.-2.*c),.20); }
       float zOf(vec2 u){ return uNF.x*uNF.y/((uNF.y-uNF.x)*(1.-texture2D(uCraftZ,u).r)+uNF.x); }
       void main(){
-        vec2 u=vU; if(uWk>0.) u+=texture2D(uWarp,vU).xy*uWk; float glint=0.; if(uWet>.01){ vec3 d=drops(u,uWet); u-=d.xy; glint=d.z*uWet; }
+        vec2 u=vU; if(uWk>0.) u+=texture2D(uWarp,vU).xy*uWk; float glint=0.; if(uWet>.01){ vec3 d=drops(u,uWet); if(uPk>.5) d*=1.-smoothstep(.30,.70,max(texture2D(uPit,vU).a,texture2D(uPit,u-d.xy).a)); u-=d.xy; glint=d.z*uWet; }
         vec3 b=texture2D(uBloom,u).rgb*uLook.y,glow=max(b-1.2,0.)*.10+glint*b*.9,beam=vec3(0.),lens=vec3(0.); { float r=texture2D(uRays,vU).r; beam=uSunK.rgb*r*(.35+1.1*r)*uSunK.w*.062; }      // 筋は、明るい所だけを残す。薄い所まで足すと、画面の半分が白く曇る
         if(vSun>.004){                             // 太陽を直接見た時のレンズの光
           vec2 p=(vU-uS.xy)*uA,q=(vU-.5)*uA,s=(uS.xy-.5)*uA; float r=length(p),a=atan(p.y,p.x); vec3 f=uSunK.rgb*(.075*exp(-r*9.)+.026/(1.+r*r*90.))*1.4;
@@ -196,7 +197,7 @@ function makePost(renderer) {
       // 景色。機体の影の地図は、機体を描く時にだけ作る
       renderer.shadowMap.autoUpdate = false; camera.layers.set(0); renderer.autoClear = true; renderer.setRenderTarget(T.main); renderer.render(scene, camera);
       // 雲
-      const i = frame % 16, hal = (n, b) => { let f = 1, r = 0; for (n++; n > 0; n = Math.floor(n / b)) { f /= b; r += f * (n % b); } return r; }; cU.uRes.value.set(T.cloud.width, T.cloud.height); cU.uPix.value=2*Math.tan(camera.fov*Math.PI/360)/T.cloud.height; cU.uJit.value.set(hal(i, 2) - .5, hal(i, 3) - .5, frame % 64); pass(cloudM, T.cloud);
+      const i = frame % 16, hal = (n, b) => { let f = 1, r = 0; for (n++; n > 0; n = Math.floor(n / b)) { f /= b; r += f * (n % b); } return r; }; cU.uRes.value.set(T.cloud.width, T.cloud.height); cU.uPix.value=2*Math.tan(camera.fov*Math.PI/360)/T.cloud.height; cU.uJit.value.set(hal(i, 2) - .5, hal(i, 3) - .5, frame % 64); { const q = cU.uIn.value, p = view.pos, a = clouds.inside(p), b = WX.thick(p), W = WX.S.now, c = W.cover > .5 && !W.low && p[1] < W.top ? b * smooth((p[1] - W.base) / (W.top - W.base)) : b; q.x += ((calm.matches ? 0 : Math.max(a, b)) - q.x) * .14; q.y += (a * (1 - c) - q.y) * .14; q.z += (c - q.z) * .14; } pass(cloudM, T.cloud);
       tU.uNew.value = T.cloud.texture; tU.uOld.value = T.hist[hist].texture; tU.uKeep.value = fresh ? 0 : 1; hist ^= 1; pass(tempM, T.hist[hist]); const K = T.hist[hist].texture; nU.uCloud.value = mU.uCloud.value = K; pass(tintM, T.tint); pass(mistM, T.mist); oU.uCloud.value = D.uCloud.value = T.mist.texture; oU.uTint.value = T.tint.texture; oU.uScene.value = T.main.texture; pass(overM, T.b);
       // 効果(奥行きはシェーダーの中で比べる)。機体に隠れる分は、上に機体が重なるので気にしない
       D.uDepth.value = T.main.depthTexture; D.uInv.value.set(1 / w, 1 / h); renderer.setRenderTarget(T.b); renderer.autoClear = false; if (o.fx !== false) renderer.render(fxScene, camera);

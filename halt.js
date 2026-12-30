@@ -24,7 +24,7 @@ function look() {
 function cam(dt) {
   if (!S.out) return; S.e = clamp(S.e + S.way * dt / (S.way > 0 ? IN : OUT), 0, 1); if (S.way > 0 && S.e === 1) S.way = 0; if (S.way < 0 && S.e === 0) { const go = S.then; clear(); go?.(); return; }
   const e = smooth(S.e), v = vis(fight.me), q = sub(view.pos, v.pos), d = len(q), o = swing(mul(q, 1 / d), S.out, e), F = swing(view.fwd, mul(S.out, -1), e), U = norm(add(mul(view.up, 1 - e), mul(UP, e))), fov = lerp(camera.fov, wideFov(38), e), p = add(v.pos, mul(o, lerp(d, S.D, e))), y = groundAt(p[0], p[2]) + 3; if (p[1] < y) p[1] = y;
-  const x0 = CX, y0 = CY; CX = lerp(CX, (W - side()) / 2 + (wide() ? W * .01 : 0), e); CY = lerp(CY, H * (wide() ? .44 : .36), e); aimCamera(p, F, U, fov, true); CX = x0; CY = y0;
+  const x0 = CX, y0 = CY; CX = lerp(CX, (W - side()) / 2 + (wide() ? W * .01 : 0), e); CY = lerp(CY, H * (wide() ? .44 : .36), e); aimCamera(p, F, U, fov, true); partClouds(v.pos, e); CX = x0; CY = y0;
 }
 function clear() { S.e = S.way = 0; S.out = S.then = null; }
 /* 止めた。操縦席から見ている時と、動きを減らす設定では、回り込みを見せずに置く */
