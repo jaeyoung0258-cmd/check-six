@@ -1,7 +1,7 @@
 'use strict';
 /* ==================================================================
    1950年代の編の、戦いの後。5번 の終わりから 6번 の始まりまで
-     집        양양 の家の上を通る。'날개 흔들기' を押すと、마당 に白い点が出てくる                    yang.js
+     집        양양 の家の脇を低く越える。'날개 흔들기' を押すと、어머니 が出てきて、田んぼまで追う       yang.js
      필름      その日の写真銃。さっき自分が撃った場面を、翼のカメラの位置から白黒で                      plate.js の film
      칠판      灯りが点き、강릉 の 칠판 に "미그 1" が書かれる                                            plate.js の board
      서류      チョークの音がペンの音に替わり、형 の 리력서 を上から下へ
@@ -27,7 +27,7 @@ function replay(o, key, t, dt) { const L = S.tape; let i = S.at || 0; if (!L[i] 
 
 /* ---------- 画 ---------- */
 const SHOTS = {
-  home: { sky: 1, cap: '1952년 1월 15일, 양양', in() { S.pre = 0; quiet(1); YANG.enter(); }, step(dt) { YANG.step(dt); if (!S.pre && YANG.S.t > YANG.T1 - .42) { S.pre = 1; FOLEY.thread(); } }, cam: dt => YANG.cam(dt), done: () => YANG.over(), out() { YANG.leave(); } },
+  home: { sky: 1, cap: '1952년 1월 15일, 양양', in() { S.pre = 0; quiet(1); YANG.enter(); }, step(dt) { YANG.step(dt); if (!S.pre && YANG.S.t > YANG.T1 - .42) { S.pre = 1; FOLEY.thread(); } }, cam: dt => YANG.cam(dt), mark: () => YANG.mark(), done: () => YANG.over(), out() { YANG.leave(); } },
   /* 1秒16コマ。lead 始まりの札、T_ 場面の長さ、tail 流れ終わって白く残る */
   film: { sky: 1, lead: .62, tail: .95, in() { S.film = reel() || { R: [[0, 0]], T: 0 }; S.n = -1; S.at = 0; const w = fight; w.foe.sunk = false; w.foe.alive = true; w.me.alive = true; MIG52.go(w, 'coda'); SCENE.S.shot = null; SCENE.S.wake = null; bits.length = 0; w.shots.length = 0; w.me.rail = { fly() {} }; w.foe.rail = { fly() {} }; SHOTS.film.pose(0); SCENE.fresh(w.foe); SCENE.fresh(w.me); quiet(0); FOLEY.reel(SHOTS.film.lead + S.film.T); post.cut(); },
     pose(dt) { const t = timeAt(clamp(S.t - SHOTS.film.lead, 0, S.film.T)); for (const [o, key] of [[fight.me, 'me'], [fight.foe, 'o']]) { replay(o, key, t, dt); o.ground = groundAt(o.pos[0], o.pos[2]); } },
@@ -79,6 +79,6 @@ const clear = () => { S.ready = false; PLATE.free(); };
 const calm_ = () => { const s = SCENE.S, P = fight?.play; return s.state === 'cover' || s.dead > 0 || s.state === 'coda' && P?.t > 3 || P?.beat === 'in' && P.t < 3.5; };
 function probe(G) { if (S.on) return; const [a, b] = post.full, T = new THREE.WebGLRenderTarget(a, b, { depthBuffer: false }), land = world.group.visible; world.group.visible = false; G.peek(true); SCENE.S.to = T; try { skyPaint(); } finally { SCENE.S.to = null; G.peek(false); world.group.visible = land; T.dispose(); post.cut(); } }
 /* 左下の、時と所 */
-function hud() { const c = S.cap; if (!c || !S.on) return; const T = 4.2, a = clamp((c.t - .55) / .5, 0, 1) * clamp((T - c.t) / .6, 0, 1); if (a <= 0) return; g.globalAlpha = a; g.font = `500 15px ${KR}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const x = Math.max(26, SL + 18), y = H - Math.max(24, 20); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 8; g.fillStyle = 'rgba(255,255,255,.94)'; g.fillText(c.s, x, y); g.shadowBlur = 0; g.globalAlpha = 1; }
+function hud() { if (S.on) now()?.mark?.(); const c = S.cap; if (!c || !S.on) return; const T = 4.2, a = clamp((c.t - .55) / .5, 0, 1) * clamp((T - c.t) / .6, 0, 1); if (a <= 0) return; g.globalAlpha = a; g.font = `500 15px ${KR}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const x = Math.max(26, SL + 18), y = H - Math.max(24, 20); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 8; g.fillStyle = 'rgba(255,255,255,.94)'; g.fillText(c.s, x, y); g.shadowBlur = 0; g.globalAlpha = 1; }
 return { S, SHOTS, begin, step, plate, hud, tape, stop, next, now, quiet, get id() { return S.on ? ORDER[S.i] : ''; }, cam: dt => { const q = now(); return !!q?.cam && q.cam(dt) !== false; }, firing: () => CODA.id === 'film' && SHOTS.film.fire(), prep };
 })();

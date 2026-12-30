@@ -5,6 +5,7 @@
      FOLEY.load()  取り寄せて展開する
      thread()      영사기 を回し始める(필름 の画の少し前から)   reel(T)  필름 が流れる T 秒と、流れ終わった後
      lamp chalk pen(wait)  wait 秒後に。chalk と pen は、字が書かれる時刻に合わせて作ってある   hush(on)  部屋の静かな音
+     wind(v)       空に残ったカメラの、風の音
      jet(o)        ジェットの音。p 推力(0〜1)  v 大きさ  cut こもり(Hz)  k 高さ(近づく時は高い)。null で消える   over(wait)  頭の上を越える音
    ================================================================== */
 const FOLEY = (() => {
@@ -27,8 +28,10 @@ function jet(o) {
   const p = o.p, k = (o.k || 1) * lerp(.60, 1, p ** .8); J.g.gain.setTargetAtTime(o.v, t, o.soft || .06); J.f.frequency.setTargetAtTime(o.cut, t, .06); J.lo.g.gain.setTargetAtTime(.95 * Math.cos(p * PI / 2) ** .7, t, .08); J.hi.g.gain.setTargetAtTime(Math.sin(p * PI / 2) ** 1.2, t, .08); J.lo.s.playbackRate.setTargetAtTime(k, t, .08); J.hi.s.playbackRate.setTargetAtTime(k, t, .08);
 }
 function over(wait = 0, v = 1) { if (!HEAR()) return; const c = sndClip('e_mig15', 'pass'); if (!c) return; const s = ac.createBufferSource(), g = gain(v, out()); s.buffer = c.buf; s.connect(g); s.start(ac.currentTime + wait, c.a); const n = { s, g }; S.on.push(n); s.onended = () => { g.disconnect(); S.on = S.on.filter(x => x !== n); }; return n; }
-function stop() { if (!ac) return; const t = ac.currentTime; for (const n of S.on) end(n, t, .02); S.on = []; S.tone = null; jet(null); }
+function stop() { if (!ac) return; const t = ac.currentTime; for (const n of S.on) end(n, t, .02); S.on = []; S.tone = null; jet(null); wind(0); }
+/* 機体が行ってしまった後に残る、風の音。風切り音の録音を、低くこもらせて回す。0 で消える */
+function wind(v, soft = .5) { if (!HEAR()) return; const t = ac.currentTime; if (!v) { if (S.air) end(S.air, t, .12); S.air = null; return; } if (!S.air) { const c = sndClip('fx', 'wind'); if (!c) return; const g = gain(0, out()), r = sndRing(c, filt('highpass', 110, .4, filt('lowpass', 520, .5, g)), 1, .72); S.air = { g, s: r.s }; } S.air.g.gain.setTargetAtTime(v, t, soft); }
 /* 最後の画が黒くなった後。鳴り残りだけを、遠ざかりながら消す */
 function away() { if (!HEAR() || !S.jet) return; const t = ac.currentTime, J = S.jet; J.f.frequency.cancelScheduledValues(t); J.f.frequency.setTargetAtTime(900, t + .28, .42); J.g.gain.cancelScheduledValues(t); J.g.gain.setTargetAtTime(0, t + .30, .40); for (const r of [J.lo, J.hi]) { r.s.playbackRate.setTargetAtTime(.80, t + .10, .16); try { r.s.stop(t + 3); } catch {} } setTimeout(() => J.g.disconnect(), 3400); S.jet = null; }
-return { S, CUT, load, away, thread, reel, lamp: w => soon('lamp', w), chalk: w => soon('chalk', w), pen: w => soon('pen', w, { v: 1.55 }), hush, jet, over, stop };
+return { S, CUT, load, away, thread, reel, lamp: w => soon('lamp', w), chalk: w => soon('chalk', w), pen: w => soon('pen', w, { v: 1.55 }), hush, jet, over, wind, stop };
 })();
