@@ -27,7 +27,8 @@ function sortieNow() { const key = [prefs.goal, prefs.me, prefs.pack, prefs.skil
 function launchSortie() {
   if (!world || !craft.me || !craft.foe || craft.me.id !== prefs.me || craft.foe.id !== prefs.foe) return; const S = sortieNow(), w = newFight({ us: S.us, them: 1, me: S.me, foe: prefs.foe, skill: prefs.skill, start: 'front', alt: S.alt, arms: false, assist: prefs.aim > 0, seed: SORTIE.seed, at: S.duty.from.at, duty: S.duty }); w.alt = S.alt; w.sortie = S; SORTIE.seed = (Math.random() * 1e9) | 0; begin(w); say(S.task, INK, 6);
 }
-const sortieScene = dt => { const S = sortieNow(); GROUND.preview({ me: S.me, us: S.us, duty: S.duty }, SORTIE.key, dt, PAGE.box($('hgStage'))); };
+/* 絵は、下の字にかからない高さに収める */
+const sortieScene = dt => { const S = sortieNow(), r = PAGE.box($('hgStage')), h = clamp(PAGE.box($('hgTell')).top - r.top, 90, r.height); GROUND.preview({ me: S.me, us: S.us, duty: S.duty }, SORTIE.key, dt, { left: r.left + r.width * .07, right: r.right, top: r.top, width: r.width, height: h, bottom: r.top + h }); };
 
 /* 選べる条件だけを見せる。土に向かう時と空で戦う時で、条件が違う */
 function showFree() {
