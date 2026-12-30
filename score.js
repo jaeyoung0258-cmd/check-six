@@ -24,11 +24,13 @@ function go(k, at, { bar = 0, old = .07, v = 1 } = {}) {
 const beat = (q = 1) => { const t = ac.currentTime + LEAD * .6, d = BAR / 4 * q; return S.on.length ? S.t0 + Math.ceil((t - S.t0) / d) * d : t; };
 function play(k, late) {
   if (!ac) return; if (S.bus) { S.veil.frequency.cancelScheduledValues(ac.currentTime); S.veil.frequency.setTargetAtTime(20000, ac.currentTime, .05); } const now = ac.currentTime + .02;
-  if (k === 'wait') return hush(.35); if (k === 'dead') { if (S.bus) S.veil.frequency.setTargetAtTime(420, now, .12); return; } if (!S.buf[k === 'bend' ? 'gorge' : k]) { if (!late) ready.then(() => { if (fight?.play?.beat === k || k === 'in') play(k, 1); }); return; }
+  if (k === 'wait') return hush(.35); if (k === 'sign' || k === 'fall' || k === 'coda') return; if (k === 'dead') { if (S.bus) S.veil.frequency.setTargetAtTime(420, now, .12); return; } if (!S.buf[k === 'bend' ? 'gorge' : k]) { if (!late) ready.then(() => { if (fight?.play?.beat === k || k === 'in') play(k, 1); }); return; }
   if (k === 'in' || k === 'kill' || k === 'out') return go(k, now, { old: k === 'out' ? .25 : k === 'kill' ? .03 : .1 }); if (k === 'one' && (S.cur === 'in' || S.cur === 'one') && S.on.length) return; if (k === 'after' || k === S.cur && S.on.length && k !== 'gorge') return;
   if (k === 'bend') return go('gorge', now, { bar: 8, old: .1 }); go(k, beat(), {});
 }
 function hush(t = .2) { if (!ac) return; for (const n of S.on) { n.g.gain.setTargetAtTime(0, ac.currentTime, t); try { n.s.stop(ac.currentTime + t * 8); } catch {} } S.cur = ''; }
+/* その場で止める。余韻も残さない */
+function cut() { if (!ac) return; const t = ac.currentTime; for (const n of S.on) { n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0, t, .012); try { n.s.stop(t + .12); } catch {} } S.cur = ''; S.next = null; }
 /* 毎コマ。終わりが近づいたら、続きを予約する */
 function frame() {
   if (!ac || !S.bus) return; const t = ac.currentTime, P = fight?.play; S.bus.gain.setTargetAtTime(volOf('vm') * (prefs.loud && prefs.tune ? 1 : 0) * (1 - .30 * (bus.duck || 0)) * (bus.firing ? .76 : 1), t, .08);
@@ -36,5 +38,5 @@ function frame() {
 }
 /* 一時停止。曲の時計ごと止める */
 function hold(on) { if (!ac) return; on ? ac.suspend().catch(() => {}) : ac.resume().catch(() => {}); }
-return { play, hold, frame, stop: hush, ready, S, CUT };
+return { play, hold, frame, stop: hush, cut, ready, S, CUT };
 })();

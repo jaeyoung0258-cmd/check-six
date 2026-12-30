@@ -163,5 +163,5 @@ function world_(few, clouds) {
   return { group, uni, clouds, dome, noise, shared, tris, trees, low: { ready: no, look: () => 0, prep: no, u: { uLow: { value: 0 } } }, wash: { ready: no, update: no }, settle: no, town: null, coast: null, parts: { ma, mb },
     update(cam, dt) { WX.step(dt); uni.uTime.value += dt; airU.uSeaK.value.z += dt; shared.uEye.value.copy(cam.position); const p = view.pos, q = near_(p), deep = clamp((q.y + 520 - p[1]) / 360, 0, 1) * smooth((900 - Math.abs(q.d)) / 400); airU.uDusk.value += (lerp(.72, .34, deep) - airU.uDusk.value) * (dt > 0 ? 1 - Math.exp(-dt * 2.5) : 1); } };
 }
-return { load, world: world_, at: at_, near: near_, ground, sunlit, inSea, seaFs, SEA, get road() { return road; }, get len() { return (road.length - 1) * GAP; } };
+return { load, world: world_, at: at_, near: near_, ground, sunlit, inSea, seaFs, SEA, leaf: async name => leaves(await bits(name)), get road() { return road; }, get len() { return (road.length - 1) * GAP; } };
 })();

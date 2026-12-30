@@ -1,0 +1,81 @@
+'use strict';
+/* ==================================================================
+   1950年代の編の、戦いの後。5번 の終わりから 6번 の始まりまで
+     집        양양 の家の上を通る。'날개 흔들기' を押すと、마당 に白い点が出てくる                    yang.js
+     필름      その日の写真銃。さっき自分が撃った場面を、翼のカメラの位置から白黒で                      plate.js の film
+     칠판      灯りが点き、강릉 の 칠판 に "미그 1" が書かれる                                            plate.js の board
+     서류      チョークの音がペンの音に替わり、형 の 리력서 を上から下へ
+     안둥      형 の側の 칠판
+     이륙      赤い機首の 미그 が、カメラの上を越えていく                                                  strip.js
+   字は、その場にある物に書かれた字と、左下の小さな「時と所」だけ。1つの画は4秒より長く、ゆっくりした動きと寄りは使わない(칠판 の、分からないくらいの寄りだけ)
+   ================================================================== */
+const CODA = (() => {
+const S = { on: false, i: -1, t: 0, T: 0, cap: null, tape: [], film: null, n: -1, seen: 0 };
+const soft = (a, b, x) => smooth((x - a) / (b - a)), root = document.documentElement;
+const quiet = (v, k = .05) => { if (ac && bus.sfx) bus.sfx.gain.setTargetAtTime(v * volOf('vf'), ac.currentTime, k); };      // 発動機や風など、空の音をまとめて絞る
+
+/* ---------- 記録。最後の1合を、フィルムのために取っておく ---------- */
+const poseOf = o => [o.pos, o.nose, o.u, o.f, o.V];
+function tape(w) { const P = w.play, L = S.tape, on = P.beat === 'sign' || P.beat === 'fall' || P.beat === 'last' && P.k; if (!on) { if (P.beat !== 'coda') L.length = 0; return; } if (P.beat === 'fall' && P.t > 4) return; if (P.beat === 'last' && L.length && L[L.length - 1].b !== 'last') L.length = 0; L.push({ t: w.t, b: P.beat, me: poseOf(w.me), o: poseOf(w.foe), fire: !!w.me.firing }); if (L.length > 1500) L.shift(); }
+/* フィルムに焼く時刻の並び。翼の合図と、当たった前後。間が空いていれば、そこでつなぐ(引き金を離して、また引いた所) */
+function reel() {
+  const L = S.tape, a = L.find(q => q.b === 'sign'), b = L.find(q => q.b === 'fall'); if (!a || !b) return null; const r0 = a.t + .15, r1 = a.t + MIG52.ROCK.from + MIG52.ROCK.one * 2 + .1, end = b.t + 2.5, R = b.t - r1 > 1.1 ? [[r0, r1 + .2], [b.t - .65, end]] : [[r0, end]]; return { R, T: R.reduce((s, q) => s + q[1] - q[0], 0) };
+}
+const timeAt = t => { for (const [a, b] of S.film.R) { if (t < b - a) return a + t; t -= b - a; } const e = S.film.R[S.film.R.length - 1]; return e[1]; };
+const mix_ = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+function replay(o, key, t, dt) { const L = S.tape; let i = S.at || 0; if (!L[i] || L[i].t > t) i = 0; while (i < L.length - 2 && L[i + 1].t < t) i++; S.at = i; const A = L[i], B = L[i + 1] || A, k = B.t > A.t ? clamp((t - A.t) / (B.t - A.t), 0, 1) : 0, a = A[key], b = B[key]; o.pos = mix_(a[0], b[0], k); o.nose = norm(mix_(a[1], b[1], k)); o.u = o.cu = flat(mix_(a[2], b[2], k), o.nose); o.f = norm(mix_(a[3], b[3], k)); o.V = a[4] + (b[4] - a[4]) * k; o.n = 1; o.w = 0; o.stall = 0; o.shake = 0; void dt; return A; }
+
+/* ---------- 画 ---------- */
+const SHOTS = {
+  home: { sky: 1, cap: '1952년 1월 15일, 양양', in() { S.pre = 0; quiet(1); YANG.enter(); }, step(dt) { YANG.step(dt); if (!S.pre && YANG.S.t > YANG.T1 - .42) { S.pre = 1; FOLEY.thread(); } }, cam: dt => YANG.cam(dt), done: () => YANG.over(), out() { YANG.leave(); } },
+  /* 1秒16コマ。lead 始まりの札、T_ 場面の長さ、tail 流れ終わって白く残る */
+  film: { sky: 1, lead: .62, tail: .95, in() { S.film = reel() || { R: [[0, 0]], T: 0 }; S.n = -1; S.at = 0; const w = fight; w.foe.sunk = false; w.foe.alive = true; w.me.alive = true; MIG52.go(w, 'coda'); SCENE.S.shot = null; SCENE.S.wake = null; bits.length = 0; w.shots.length = 0; const go = key => ({ fly: (o, w_, dt) => { const t = timeAt(clamp(S.t - SHOTS.film.lead, 0, S.film.T)); replay(o, key, t, dt); o.ground = groundAt(o.pos[0], o.pos[2]); } }); w.me.rail = go('me'); w.foe.rail = go('o'); SCENE.fresh(w.foe); SCENE.fresh(w.me); quiet(0); FOLEY.reel(SHOTS.film.lead + S.film.T); post.cut(); },
+    step() { const t = S.t - SHOTS.film.lead, w = fight; if (t > 0 && S.film.T) { const at = timeAt(clamp(t, 0, S.film.T)), L = S.tape, b = L.find(q => q.b === 'fall'); if (b && at > b.t && !S.film.hit) { S.film.hit = 1; SCENE.S.wake = { T: [], at: 0, t: 0 }; SCENE.struck(w.foe); } } },
+    fire() { const t = S.t - SHOTS.film.lead; return t > 0 && t < S.film.T && !!S.tape[S.at]?.fire; },
+    /* 左の翼の前縁に付いたカメラ。機体に固定されているので、自機が傾けば景色も傾く。横の画角は17度 */
+    cam() { const v = vis(fight.me), p = add(v.pos || fight.me.pos, add(mul(v.n, 2.0), add(mul(v.u, -.35), mul(v.r, -1.35)))), f = norm(add(v.n, add(mul(v.r, .010), mul(v.u, -.002)))); view.f = f; view.u = v.u; view.shake = fight.me.firing ? .22 : 0; cam.pit = 0; const j = S.n; CX = W / 2 + Math.sin(j * 12.9) * .7; CY = H / 2 + Math.sin(j * 7.7) * .9; view.fov = 15.2; aimCamera(p, f, v.u, view.fov, true); hulk(fight.me).root.visible = false; return true; },
+    T: () => SHOTS.film.lead + S.film.T + SHOTS.film.tail, look: () => ({ film: 1 }),
+    out() { fight.foe.sunk = true; fight.me.rail = null; hulk(fight.me).root.visible = true; } },
+  /* 灯りが点く。1度ちらついて、点く */
+  board: { T: 6.1, cap: '강릉', in() { FOLEY.lamp(.115); FOLEY.chalk(1.25); FOLEY.hush(true); }, draw() { const t = S.t, on = t < .14 ? 0 : t < .19 ? .75 : t < .27 ? .10 : lerp(1.18, 1, soft(.27, .9, t)); PLATE.board({ a: 'g15a', b: 'g15b', tm: 'g15t', k: (t - 1.25) / 3.0, lit: on, z: 1.02 + .022 * t / 6.1, x: .010 * t / 6.1, y: -.004 }); } },
+  /* 리력서。上から下へ同じ速さで。最後の欄だけが、いま書かれていく。書き終えてから、そのまま待つ */
+  form: { T: 18.4, in() { FOLEY.pen(0); }, draw() { const t = S.t, z = lerp(-.106, .066, ease(clamp((t - 1.0) / 9.0, 0, 1))); PLATE.paper({ z, k: (t - 8.7) / 5.0, lit: soft(.35, 1.5, t) * (t > 17.6 ? 1 - soft(17.6, 18.3, t) : 1) }); } },
+  andong: { T: 5.2, cap: '1951년 12월, 안둥', in() { FOLEY.hush(false); FOLEY.jet({ p: 0, v: .0, cut: 300 }); }, step() { FOLEY.jet({ p: .04, v: .30 * soft(0, 1.4, S.t), cut: 460, soft: .2 }); }, draw() { const t = S.t; PLATE.board({ a: 'an', lit: 1, z: 1.03 + .02 * t / 5.2, x: -.006 * t / 5.2, y: .006 }); } },
+  strip: { sky: 1, in() { quiet(0); STRIP.enter(); }, step: dt => STRIP.step(dt), cam: dt => STRIP.cam(dt), done: () => STRIP.over(), out() { STRIP.leave(); } }
+};
+/* 動き出しと止まりだけをなめらかに。間は同じ速さ */
+const ease = x => { const a = .16; if (x < a) return x * x / (2 * a * (1 - a)); if (x > 1 - a) return 1 - (1 - x) * (1 - x) / (2 * a * (1 - a)); return (x - a / 2) / (1 - a); };
+let ORDER = ['home', 'film', 'board', 'form', 'andong', 'strip'];
+
+/* ---------- 進行 ---------- */
+function begin(order) { if (order) ORDER = order; S.on = true; S.i = -1; S.seen = 1; root.classList.add('quiet'); SCENE.S.state = 'coda'; next(); }
+const now = () => S.on ? SHOTS[ORDER[S.i]] : null;
+function next() { const a = now(); a?.out?.(); S.i++; S.t = 0; S.black = 0; const b = now(); if (!b) return end(); if (typeof b.in === 'function') b.in(); S.cap = b.cap ? { s: b.cap, t: 0 } : null; if (!b.sky) quiet(0); dirty = true; }
+function end() { S.on = false; S.cap = null; quiet(0); clear(); SCENE.finish(); }
+function stop() { FOLEY.stop(); quiet(1); S.cap = null; if (!S.on) return; const a = now(); S.on = false; a?.out?.(); clear(); }
+/* 1コマ進める。返す数は、空の計算の速さ */
+function step(dt) { const q = now(); if (!q) return 1; S.t += dt; S.dt = dt; PLATE.tick(dt); if (S.cap) S.cap.t += dt; q.step?.(dt); const T = typeof q.T === 'function' ? q.T() : q.T; if (q.done ? q.done() : S.t >= T) { next(); return step.call(null, 0); } return q.sky ? 1 : 0; }
+/* 画面を室内の絵で塗る。空の画の時は false。フィルムは、コマが替わった時だけ描き直す */
+let held_ = null;
+function plate() {
+  if (SCENE.S.dark) { renderer.setRenderTarget(null); renderer.setClearColor(0, 1); renderer.clear(true, false, false); return true; } const q = now(); if (!q) return false; if (!q.sky) { q.draw(); return true; } if (!q.look) return false;
+  const n = Math.floor(S.t * 16), F = SHOTS.film, t = S.t - F.lead; if (n === S.n) return true; S.n = n; const [a, b] = post.full; if (!held_ || held_.width !== a || held_.height !== b) { held_?.dispose(); held_ = new THREE.WebGLRenderTarget(a, b, { depthBuffer: false, generateMipmaps: false }); }
+  const white = t < 0 ? 0 : t < .07 ? 1 : t > F_T() ? soft(0, .16, t - F_T()) : S.cutAt && Math.abs(t - S.cutAt) < .06 ? .8 : 0; if (t >= 0 && t <= F_T() + .2) { SCENE.S.to = held_; paintSky(); SCENE.S.to = null; }
+  PLATE.film(held_.texture, { n, on: t > F_T() + F.tail - .10 ? 0 : 1, white, slip: t > F_T() ? .06 * Math.sin(n * 2.1) * soft(0, .3, t - F_T()) : 0, lead: t < 0 ? PLATE.T.lead : null }); return true;
+}
+const F_T = () => S.film.T, paintSky = () => skyPaint();
+/* ---------- 用意。表紙を見ている間に、絵と音を取り寄せ、1度ずつ見えない所に描いて、GPU の用意まで済ませる ---------- */
+const rest = ms => new Promise(r => setTimeout(r, ms));
+let busy = null;
+const prep = () => busy || (busy = (async () => {
+  await rest(300); FOLEY.load(); await PLATE.fill(); if (!S.built) { await YANG.load(); await rest(60); await STRIP.load(); for (const G of [YANG, STRIP]) { while (!calm_()) await rest(200); probe(G); await rest(90); } S.built = true; } S.ready = true;
+})().catch(e => console.warn('coda', e.message)).finally(() => { busy = null; }));
+/* 室内の絵を下ろす。次に始めた時に、また開く */
+const clear = () => { S.ready = false; PLATE.free(); };
+/* 止まっても目立たない時。表紙、始まりの、まだ遠い間、落とされた直後、当たって見送っている間 */
+const calm_ = () => { const s = SCENE.S, P = fight?.play; return s.state === 'cover' || s.dead > 0 || s.state === 'coda' && P?.t > 3 || P?.beat === 'in' && P.t < 2; };
+function probe(G) { if (S.on) return; const [a, b] = post.full, T = new THREE.WebGLRenderTarget(a, b, { depthBuffer: false }), land = world.group.visible; world.group.visible = false; G.peek(true); SCENE.S.to = T; try { skyPaint(); } finally { SCENE.S.to = null; G.peek(false); world.group.visible = land; T.dispose(); post.cut(); } }
+/* 左下の、時と所 */
+function hud() { const c = S.cap; if (!c || !S.on) return; const T = 4.2, a = clamp((c.t - .55) / .5, 0, 1) * clamp((T - c.t) / .6, 0, 1); if (a <= 0) return; g.globalAlpha = a; g.font = `500 15px ${KR}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const x = Math.max(26, SL + 18), y = H - Math.max(24, 20); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 8; g.fillStyle = 'rgba(255,255,255,.94)'; g.fillText(c.s, x, y); g.shadowBlur = 0; g.globalAlpha = 1; }
+return { S, SHOTS, begin, step, plate, hud, tape, stop, next, now, quiet, get id() { return S.on ? ORDER[S.i] : ''; }, cam: dt => { const q = now(); return !!q?.cam && q.cam(dt) !== false; }, firing: () => CODA.id === 'film' && SHOTS.film.fire(), prep };
+})();

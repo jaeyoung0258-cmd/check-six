@@ -93,7 +93,7 @@ const discGeo = {};
 function propDisc([x, y, r, n], root) {       // 回っているプロペラ
   const u = { uT: { value: 0 }, uN: { value: n } }, m = new THREE.Mesh(discGeo[r] ||= new THREE.CircleGeometry(r, 40), new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 vP; void main(){ vP=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: 'uniform float uT,uN; varying vec2 vP; void main(){ float r=length(vP),a=atan(vP.y,vP.x); float b=pow(abs(cos((a-uT)*uN*.5)),5.); float k=(.07+.17*b)*smoothstep(1.,.97,r)*smoothstep(.10,.22,r)*(1.25-r*.6); vec3 c=mix(vec3(.05),vec3(.80,.62,.10),smoothstep(.93,.95,r)); gl_FragColor=vec4(c,k); }'
+    fragmentShader: 'uniform float uT,uN; varying vec2 vP; void main(){ float r=length(vP),a=atan(vP.y,vP.x); float b=pow(abs(cos((a-uT)*uN*.5)),5.); float k=(.07+.17*b)*smoothstep(1.,.97,r)*smoothstep(.10,.22,r)*(1.25-r*.6); vec3 c=mix(vec3(.05),vec3(.80,.62,.10),smoothstep(.93,.95,r)); gl_FragColor=vec4(c,k' + (FIFTY ? '*(1.-.62*smoothstep(.92,.95,r))' : '') + '); }'
   })); m.position.set(x, y, 0); m.rotation.y = Math.PI / 2; m.renderOrder = 3; m.castShadow = false; root.add(m); (root.userData.discs ||= []).push(m); root.traverse(o => { if (o.isMesh && o.userData.node === 'blades') o.visible = false; }); return u;
 }
 async function boot() {
@@ -298,9 +298,10 @@ const pxSize = () => Math.tan(camera.fov * PI / 360) * 1.1 / H;
 function light(p) {                          // 日差し。雲の陰に入れば弱まる
   sunny += (clouds.sunlit(p) - sunny) * (mode === 'fight' ? .10 : 1); const E = air.sunAt(p[1]), k = (.06 + .94 * sunny) * WX.sun(p); for (const l of [sunLight, sunIn]) { l.color.setRGB(E[0] * k, E[1] * k, E[2] * k); const d = l === sunIn ? 8 : 40, c = l === sunIn && fight ? local(vis(fight.me), [...LOOK[fight.me.type].eye, 0]) : p; l.target.position.fromArray(c); l.position.set(c[0] + SUN.x * d, c[1] + SUN.y * d, c[2] + SUN.z * d); } }
 const EXPO = { noon: 1.0, late: 1.25, dusk: 2.3, night: 2.2, morn52: 1.28 };
-function paint() {                            // 景色・雲・効果・操縦席の順に重ねる
+function paint() { if (!FIFTY || !CODA.plate()) skyPaint(); }      // 1950年代の編の、室内の絵(plate.js)の間は、景色を描かない
+function skyPaint() {                         // 景色・雲・効果・操縦席の順に重ねる
   camera.near = 1.2; camera.far = 130000; camera.updateProjectionMatrix();
-  post.draw(scene, camera, fxScene, cam.pit ? inner : null, { sun: SUN, sunE: mul(air.sunAt(view.pos[1]), prefs.hour === 'night' ? .34 : 1), exp: EXPO[prefs.hour], blur: mode === 'fight' && !few && !paused && !calm.matches && !KC.far ? .40 : 0, wet, rays: FIFTY ? .3 : 1, warp: burn.hot && !calm.matches ? burn.warp : null, rush: rushNow(), deep: fx.deep, glare: FIFTY ? SCENE.S.glare : 1 });
+  post.draw(scene, camera, fxScene, cam.pit ? inner : null, { sun: SUN, sunE: mul(air.sunAt(view.pos[1]), prefs.hour === 'night' ? .34 : 1), exp: EXPO[prefs.hour], blur: mode === 'fight' && !few && !paused && !calm.matches && !KC.far ? .40 : 0, wet, rays: FIFTY ? .3 : 1, warp: burn.hot && !calm.matches ? burn.warp : null, rush: rushNow(), deep: fx.deep, glare: FIFTY ? SCENE.S.glare : 1, to: FIFTY ? SCENE.S.to : null });
 }
 /* 景色の流れ(post.js)。[進む先の画面の位置, 強さ]。速いほど、低いほど、後燃器を入れた瞬間ほど強い */
 function rushNow() {

@@ -5,7 +5,7 @@
    落とされたら、その場面の頭から1秒ほどでやり直す(again)
    ================================================================== */
 const SCENE = (() => {
-const SAY = { go: '화면을 눌러 시작', on: '계속하기', anew: '처음부터', again: '다시', dodge: '고리가 닫힐 때 꺾기', move: '기동 버튼으로 피하기', read: '다른 기동으로 피하기', slow: '급제동! 추력 내리기', shoot: '앞에 나왔을 때 쏘기', first: '먼저 맞히기', chase: '따라가며 쏘기', right: '오른쪽으로', head: '정면에서 쏘기', narrow: '골짜기가 좁아서 못 씁니다' };
+const SAY = { go: '화면을 눌러 시작', on: '계속하기', anew: '처음부터', again: '처음부터', last: '마지막 장면부터', dodge: '고리가 닫힐 때 꺾기', move: '기동 버튼으로 피하기', read: '다른 기동으로 피하기', slow: '급제동! 추력 내리기', shoot: '앞에 나왔을 때 쏘기', first: '먼저 맞히기', chase: '따라가며 쏘기', right: '오른쪽으로', head: '정면에서 쏘기', narrow: '골짜기가 좁아서 못 씁니다', drop: '추력을 끝까지 내리기' };
 const SHAPE = { fast: $t('rush_14'), near: $t('rush_16'), far: $t('rush_17') };      // 来方の呼び名。機動の一覧に添えた「いつ使うか」と同じ言葉
 const S = { on: false, film: null, state: 'cover', a: 0, glide: 0, wide: 0, white: 0, whiteK: 0, tip: null, shot: null, R: 0, rate: 1, slow: null, fall: null, dead: 0, dt: 0, told: {}, shown: 0, boss: 100, glare: 1 }, root = document.documentElement;
 
@@ -14,25 +14,28 @@ const S = { on: false, film: null, state: 'cover', a: 0, glide: 0, wide: 0, whit
   const c = document.createElement('style'); c.textContent = `.fifty :is(#order,#orders,#swap,#duo,#tip,#flare,#msl,#brake,#eye,#set){display:none!important}
 .fifty #ff{position:fixed;inset:0;z-index:30;pointer-events:none;font-family:var(--kr)}.fifty #ff>*{pointer-events:auto}.fifty #ff [hidden]{display:none!important}
 #ffGo{position:absolute;inset:0;width:100%;height:100%;border:0;background:linear-gradient(transparent 66%,rgba(10,24,50,.5));color:#fff;font:600 15px/1 var(--kr);letter-spacing:.02em;display:flex;align-items:flex-end;justify-content:center;padding:0 0 calc(30px + var(--sb,0px));text-shadow:0 1px 10px rgba(6,16,34,.75)}#ffGo span{animation:ffb 2.4s ease-in-out infinite}@keyframes ffb{50%{opacity:.45}}
-#ffStop{position:absolute;inset:0;display:grid;place-content:center;justify-items:stretch;gap:10px;background:rgba(6,14,28,.5)}#ffStop button,#ffAgain{min-width:176px;min-height:50px;padding:0 26px;border:0;border-radius:var(--r,4px);font:700 16px/1 var(--kr);background:#f3efe6;color:#10203a}#ffStop button+button{background:rgba(243,239,230,.16);color:#fff}
-#ffAgain{position:absolute;left:50%;translate:-50% 0;bottom:calc(26px + var(--sb,0px));animation:ffi .9s both}@keyframes ffi{from{opacity:0}}.fifty.quiet :is(#pad,#hold){display:none!important}.fifty body.menu #top{display:flex}`;
-  document.head.append(c); const b = document.createElement('div'); b.id = 'ff'; b.innerHTML = `<button id="ffGo" hidden><span>${SAY.go}</span></button><div id="ffStop" hidden><button id="ffOn">${SAY.on}</button><button id="ffNew">${SAY.anew}</button></div><button id="ffAgain" hidden>${SAY.again}</button>`; document.body.append(b);
-  $('ffGo').onclick = () => { wake(); S.state === 'cover' && fight && start(); }; $('ffOn').onclick = () => { wake(); pause_(false); }; $('ffNew').onclick = () => { wake(); $('ffStop').hidden = true; paused = false; open(); }; $('ffAgain').onclick = () => { wake(); open(); start(); };
+#ffStop{position:absolute;inset:0;display:grid;place-content:center;justify-items:stretch;gap:10px;background:rgba(6,14,28,.5)}#ffStop button{min-width:176px;min-height:50px;padding:0 26px;border:0;border-radius:var(--r,4px);font:700 16px/1 var(--kr);background:#f3efe6;color:#10203a}#ffStop button+button{background:rgba(243,239,230,.16);color:#fff}
+#ffEnd{position:absolute;inset:0;display:grid;place-content:center;justify-items:stretch;gap:10px;animation:ffi 1.2s both}#ffEnd button{min-width:176px;min-height:50px;padding:0 26px;border:0;border-radius:var(--r,4px);font:600 15px/1 var(--kr);background:rgba(243,239,230,.12);color:#f3efe6}#ffLast{position:absolute;right:calc(20px + var(--sr,0px));bottom:calc(18px + var(--sb,0px));min-height:44px;padding:0 16px;border:0;border-radius:var(--r,4px);background:rgba(10,24,50,.34);color:#fff;font:600 14px/1 var(--kr)}@keyframes ffi{from{opacity:0}}.fifty.quiet :is(#pad,#hold){display:none!important}
+#ffRock{position:absolute;right:calc(30px + var(--sr,0px));bottom:calc(34px + var(--sb,0px));width:104px;height:104px;border:0;border-radius:50%;display:grid;place-content:center;justify-items:center;gap:5px;background:rgba(18,26,36,.34);box-shadow:inset 0 0 0 1.6px rgba(255,255,255,.86);color:#fff;font:700 14px/1.2 var(--kr);text-shadow:0 0 4px rgba(4,12,30,.8);animation:ffi .8s .5s both,ffk 1.9s 1.6s infinite ease-out}#ffRock svg{width:50px;height:25px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px rgba(4,12,30,.8))}#ffRock.hit{background:rgba(255,255,255,.42)}@keyframes ffk{from{outline:0 solid rgba(255,255,255,.5)}to{outline:15px solid rgba(255,255,255,0)}}.fifty body.menu #top{display:flex}`;
+  document.head.append(c); const b = document.createElement('div'); b.id = 'ff'; b.innerHTML = `<button id="ffGo" hidden><span>${SAY.go}</span></button><div id="ffStop" hidden><button id="ffOn">${SAY.on}</button><button id="ffNew">${SAY.anew}</button></div><button id="ffLast" hidden>${SAY.last}</button><div id="ffEnd" hidden><button id="ffAgain">${SAY.again}</button><button id="ffTail">${SAY.last}</button></div>`; document.body.append(b);
+  $('ffGo').onclick = () => { wake(); S.state === 'cover' && fight && start(); }; $('ffOn').onclick = () => { wake(); pause_(false); }; $('ffNew').onclick = () => { wake(); $('ffStop').hidden = true; paused = false; open(); }; $('ffAgain').onclick = () => { wake(); open(); start(); }; $('ffLast').onclick = tail_; $('ffTail').onclick = () => { wake(); open(); tail_(); };
 }
 
 /* ---------- 流れ ---------- */
 function first() { Object.assign(prefs, { me: 'p51', foe: 'mig15', hour: 'morn52', view: 'out', thr: '' }); return ['p51', 'mig15']; }
-function stage(w) { w.play.view = VIEW; begin(w); nose(w); view.open = 0; overT = 0; S.on = true; S.shot = S.slow = S.fall = S.tip = S.glow = S.chips = null; S.dead = 0; S.rate = 1; S.glare = 1; S.R = 0; S.boss = w.play.armor; paused = false; post.cut(); }
-function open() { stage(MIG52.make('wait')); S.state = 'cover'; S.a = 0; S.glide = 1; S.white = 0; S.told = {}; root.classList.add('quiet'); $('ffGo').hidden = false; $('ffAgain').hidden = $('ffStop').hidden = true; SCORE.play('wait'); moveCamera(0, true); }
-function start() { S.state = 'fly'; $('ffGo').hidden = true; root.classList.remove('quiet'); MIG52.go(fight, 'in'); }
+function stage(w) { veilU.value = 1; w.play.view = VIEW; begin(w); nose(w); blue(w); view.open = 0; overT = 0; S.on = true; S.shot = S.slow = S.fall = S.tip = S.glow = S.chips = S.wake = null; S.dead = 0; S.rate = 1; S.glare = 1; S.R = 0; S.boss = w.play.armor; paused = false; post.cut(); }
+function open() { CODA.stop(); S.dark = 0; stage(MIG52.make('wait')); S.state = 'cover'; S.a = 0; S.glide = 1; S.white = 0; S.told = {}; root.classList.add('quiet'); $('ffGo').hidden = $('ffLast').hidden = false; $('ffEnd').hidden = $('ffStop').hidden = true; SCORE.play('wait'); moveCamera(0, true); CODA.prep(); }
+/* 最後の1合から */
+function tail_() { wake(); if (S.state !== 'cover' || !fight) return; S.state = 'fly'; S.glide = 0; $('ffGo').hidden = $('ffLast').hidden = true; again('last'); }
+function start() { S.state = 'fly'; $('ffGo').hidden = $('ffLast').hidden = true; root.classList.remove('quiet'); MIG52.go(fight, 'in'); }
 function again(at) { const P = fight.play, keep = GRIP.S.chase === 2; stage(MIG52.make(at, { time: P.time, tries: P.tries + 1, same: P.at0 === at ? P.same + 1 : 1, at0: at, killer: P.mode, armor: MIG52.keepOf(P, at) })); if (keep) GRIP.follow(2); S.ring = 0; S.glide = 0; S.white = 1; root.classList.remove('quiet'); moveCamera(0, true); }
 function pause_(on) { if (S.state !== 'fly') return; paused = on; dirty = true; $('ffStop').hidden = !on; if (on) { held.clear(); release(); } SCORE.hold(on); mixSound(); }
 
 /* ---------- 時間の速さ ---------- */
 /* to まで落とし、real 秒そのまま、back 秒かけて戻す */
 const slowTo = (to, real, back) => { S.slow = { to, real, back, t: 0 }; };
-function pace(dt) { const q = S.slow; let r = 1; if (q) { q.t += dt; r = q.t < q.real ? q.to : lerp(q.to, 1, smooth((q.t - q.real) / q.back)); if (q.t > q.real + q.back) S.slow = null; } const P = fight.play; if (P.beat === 'joust' && P.k === 1) { const d = len(sub(fight.foe.pos, fight.me.pos)); r = Math.min(r, lerp(.50, 1, smooth((d - 700) / 500))); } if (!$('moves').hidden) r = Math.min(r, .3); const K = S.shot; if (K && K.st === 0) r = P.t < .07 ? .16 : K.pace; /* 爆発から、火を抜けるまでが2秒半ほどになるように */ S.rate += (r - S.rate) * Math.min(1, dt * (r < S.rate ? 26 : 9)); S.dt = dt * S.rate; S.real = dt; return S.rate; }
-function keys_() { const w = fight, b = w.play.beat, k = keys(); if (b === 'wait' || b === 'kill' || b === 'after' || b === 'dead' || b === 'in' && w.play.t < 1.4) { k.x = k.y = 0; k.fire = false; k.thr = b === 'kill' || b === 'after' ? .9 : .8; k.look = false; } if (b === 'rise') { k.x *= .3; k.y *= .3; } if (k.thr === undefined) k.thr = !w.play.off(w.foe) && w.play.mode !== 'brake' && len(sub(w.foe.pos, w.me.pos)) < 95 ? .5 : 1;      /* 推力を機体に任せている時。ふつうの戦いの加減では遅すぎて、置いていかれる */ k.msl = k.flare = false; k.easy = false; return k; }
+function pace(dt) { if (CODA.S.on) { S.rate = CODA.step(dt); S.dt = dt * S.rate; S.real = dt; return S.rate; } if (fight.play.beat === 'fall' && fight.play.t > 9.8 && S.state === 'coda') { if (CODA.S.ready) { CODA.begin(); return pace(dt); } CODA.prep(); if (fight.play.t > 40) { finish(); return 0; } } /* 絵がまだ届いていなければ、見送る画のまま待つ */ const q = S.slow; let r = 1; if (q) { q.t += dt; r = q.t < q.real ? q.to : lerp(q.to, 1, smooth((q.t - q.real) / q.back)); if (q.t > q.real + q.back) S.slow = null; } const P = fight.play; if (P.beat === 'joust' && P.k === 1) { const d = len(sub(fight.foe.pos, fight.me.pos)); r = Math.min(r, lerp(.50, 1, smooth((d - 700) / 500))); } if (!$('moves').hidden) r = Math.min(r, .3); const K = S.shot; if (K && K.st === 0 && K.pace) r = P.t < .07 ? .16 : K.pace; /* 爆発から、火を抜けるまでが2秒半ほどになるように */ S.rate += (r - S.rate) * Math.min(1, dt * (r < S.rate ? 26 : 9)); S.dt = dt * S.rate; S.real = dt; return S.rate; }
+function keys_() { const w = fight, b = w.play.beat, k = keys(); if (b === 'wait' || b === 'kill' || b === 'after' || b === 'dead' || b === 'fall' || b === 'coda' || b === 'in' && w.play.t < 1.4) { k.x = k.y = 0; k.fire = false; k.thr = b === 'kill' || b === 'after' ? .9 : .8; k.look = false; } if (b === 'rise') { k.x *= .3; k.y *= .3; } if (k.thr === undefined) k.thr = !w.play.off(w.foe) && w.play.mode !== 'brake' && len(sub(w.foe.pos, w.me.pos)) < 95 ? .5 : 1;      /* 推力を機体に任せている時。ふつうの戦いの加減では遅すぎて、置いていかれる */ k.msl = k.flare = false; k.easy = false; if (CODA.S.on) { k.fire = CODA.firing(); k.thr = .7; } return k; }
 
 /* ---------- カメラ ---------- */
 let skip = false;
@@ -43,7 +46,7 @@ const put = q => { q.p[1] = Math.max(q.p[1], groundAt(q.p[0], q.p[2]) + 2.4); vi
 function orbit(dt) { const v = vis(fight.me); S.a += dt; const a = 148 + 9 * Math.sin(S.a * .11), D = MIG52.dirOf(a, 3.5 + 1.2 * Math.sin(S.a * .17)), at = v.pos || fight.me.pos, p = add(mad(at, D, -15.5), [0, .2, 0]); return { p, f: norm(add(D, mul(cross(D, UP), .13))), u: UP, fov: wideFov(46) }; }
 function cam_(dt, snap) {
   if (skip) return false; const w = fight, P = w.play; cam.pit = 0; CX = W / 2; CY = H * .5;
-  if (S.shot && S.shot.cam(dt)) return true;
+  if (CODA.S.on && CODA.cam(dt)) return true; if (S.shot && S.shot.cam(dt)) return true;
   if (S.state === 'cover') { put(orbit(dt)); view.shake = 0; return true; }
   if (S.dead) return fallen(dt);
   const q = follow(dt, snap), low = P.beat === 'gorge' ? 1 : 0; S.wide += ((low ? 6.5 : 0) - S.wide) * (1 - Math.exp(-dt * 1.1)); q.fov = Math.min(84, q.fov + S.wide);
@@ -68,6 +71,15 @@ function killShot(w) {
   };
   return K;
 }
+/* 煙を引いて下りていく相手を見送る絵。追う視点から、自機の左の後ろへゆっくり下がり、능선 と自機と相手を1つの枠に入れて、相手が見えなくなった後もそのまま待つ */
+function sinkShot(w) {
+  const me = w.me, o = w.foe, K = { t: 0, p: sub(view.pos, vis(me).pos || me.pos), f: view.f, fov: view.fov, look: null };
+  K.cam = dt => {
+    K.t += dt; const at = vis(me).pos || me.pos, k = smooth((K.t - .5) / 3.2), F = horiz(me.f), R = cross(F, UP), side = add(add(mul(F, -25.5), mul(R, -9.5)), [0, 5.2, 0]), q = add(mul(K.p, 1 - k), mul(side, k)), far = o.sunk ? K.last : vis(o).pos || o.pos; K.last = far;
+    const a = norm(sub(add(at, mul(F, 60)), add(at, q))), b = norm(sub(far, add(at, q))), want = norm(add(mul(a, .52), mul(b, .48))); K.look = K.look ? swing(K.look, want, 1 - Math.exp(-dt * (o.sunk ? .25 : 1.5))) : want; view.shake = Math.max(0, view.shake - dt * 1.2); put({ p: add(at, q), f: swing(K.f, K.look, smooth(K.t / 2.6)), u: UP, fov: lerp(K.fov, wideFov(45), smooth(K.t / 4)) }); return true;
+  };
+  return K;
+}
 /* 火の中。外の音をこもらせ、抜けた時に戻す */
 function inFire() { if (!ac) return; const t = ac.currentTime; bus.veil?.frequency.cancelScheduledValues(t); bus.veil?.frequency.setTargetAtTime(520, t, .04); snd('boom2', { v: 1, rate: .7 }); }
 const tellOut = () => { SCORE.play('out'); if (ac) { const t = ac.currentTime; bus.veil?.frequency.cancelScheduledValues(t); bus.veil?.frequency.setTargetAtTime(20000, t, .05); } snd('boom3', { v: .9, rate: .6 }); };
@@ -75,16 +87,21 @@ const tellOut = () => { SCORE.play('out'); if (ac) { const t = ac.currentTime; b
 /* ---------- 出来事 ---------- */
 function tip(k, t = 2.1) { if (S.told[k]) return; S.told[k] = 1; S.tip = { s: SAY[k], t, T: t }; }
 function event(e) {
-  const w = fight, P = w.play; if (e.k === 'ammo') return true;
+  const w = fight, P = w.play; if (e.k === 'ammo') return true; if ((P.beat === 'sign' || P.beat === 'coda') && e.on === w.foe && Math.random() < .7) return true;      // 翼の合図が、当たった火花で隠れないように
   if (e.k === 'splash') { if (P.beat === 'gorge' || P.beat === 'rise') snowAt(e.pos, e.big); return true; }
   if (e.k !== 'k50') return false; const o = w.foe;
-  if (e.what === 'beat') { const b = e.beat; if (b !== 'wait') SCORE.play(b); if (b === 'gorge') tip('chase', 2.6); if (b === 'dead') { S.dead = .01; S.eye = null; slowTo(.4, 1.2, .3); } if (b === 'kill') { S.tip = null; root.classList.add('quiet'); } if (b === 'after') { S.state = 'end'; setTimeout(() => { if (S.state === 'end') $('ffAgain').hidden = false; }, 1500); } }
+  if (e.what === 'beat') { const b = e.beat; if (b !== 'wait') SCORE.play(b === 'last' ? 'joust' : b); if (b === 'last') S.tip = { s: SAY.drop, t: 3.4, T: 3.4 }; if (b === 'gorge') tip('chase', 2.6); if (b === 'dead') { S.dead = .01; S.eye = null; slowTo(.4, 1.2, .3); } if (b === 'kill') { S.tip = null; root.classList.add('quiet'); } if (b === 'after') { S.state = 'end'; setTimeout(() => { if (S.state === 'end') $('ffEnd').hidden = false; }, 1500); } }
   else if (e.what === 'by') { passBy(o); if (e.near) { view.shake = Math.max(view.shake, 1.05); if (P.beat === 'in') slowTo(.42, .40, .5); } }
   else if (e.what === 'come') { fresh(o); }
   else if (e.what === 'run') fresh(o);
-  else if (e.what === 'ring') { S.ringT = 0; if (e.shape === 'duel') tip('first', 1.7); else if (e.shape === 'head') ; else if (!S.told.dodge) tip('dodge', 2.4); else if (!S.used) tip('move', 2.2); }
+  else if (e.what === 'ring') { S.ringT = 0; if (e.shape === 'duel') tip('first', 1.7); else if (e.shape === 'head') ; else if (P.beat === 'last') ; else if (!S.told.dodge) tip('dodge', 2.4); else if (!S.used) tip('move', 2.2); }
   else if (e.what === 'shot') { S.warn = .5; S.pop = { t: 0, ok: e.lv > 1, r: S.ring }; if (e.id) S.used = 1; if (e.lv > 1) { view.shake = Math.max(view.shake, .5); shot(1200, .14, .5); try { navigator.vibrate?.(14); } catch {} } }
   else if (e.what === 'broke') { S.pop = { t: 0, ok: 1, r: 0 }; shot(1200, .14, .5); }
+  else if (e.what === 'only') { if (!S.tip || S.tip.s !== SAY.drop) S.tip = { s: SAY.drop, t: 2.2, T: 2.2 }; }
+  else if (e.what === 'over') { S.tip = null; passBy(o); view.shake = Math.max(view.shake, .9); }
+  else if (e.what === 'white') S.white = Math.min(1, S.white + (S.dt || 0) * 5);
+  else if (e.what === 'spent') { torn(o); torn(o); S.tip = null; }
+  else if (e.what === 'felled') { S.shot = sinkShot(w); S.shot.quiet = 1; S.state = 'coda'; S.tip = S.pop = null; root.classList.add('quiet'); S.wake = { T: [], at: 0, t: 0 }; SCORE.cut(); snd('hit3', { v: .8, rate: .62 }); snd('tink2', { v: .5, rate: .6, wait: .05 }); struck(o); }
   else if (e.what === 'read') S.tip = { s: SAY.read, t: 1.9, T: 1.9 };
   else if (e.what === 'narrow') say(SAY.narrow, GOLD, 1.8);
   else if (e.what === 'tight') { S.used = 1; note = null; shot(1500, .05, .5); }
@@ -121,8 +138,16 @@ function wash(o, dt) {
 }
 /* 傷んだ相手が引く煙。はじめは白い蒸気、深手ほど黒く太い */
 function trailOf(o, P, dt) {
-  if (o.sunk || !o.alive || P.armor > 64.5) return; const k = P.armor > 40 ? 0 : P.armor > 28 ? .5 : 1, v = vis(o), z = v.k || 1; o.puffT = (o.puffT || 0) + dt * o.V / (few ? 11 : 5); const n = Math.min(12, o.puffT | 0); o.puffT -= n;
+  if (P.beat === 'fall' || CODA.S.on && CODA.id !== 'film') return; if (o.sunk || !o.alive || P.armor > 64.5) return; const thin = P.beat === 'last' || P.beat === 'sign' || CODA.S.on; if (thin) { o.puffT = (o.puffT || 0) + dt * o.V / 4.4; const v = vis(o); while (o.puffT > 1) { o.puffT--; const p = local(v, [-5.2, .1, 0]), q = lerp(.72, 1.1, PEAKS.sunlit(p)); soft(p, mul(o.f, o.V * .05), rand(.24, .34), { grow: rand(1.0, 1.7), life: rand(.7, 1.1), col: [.86 * q, .84 * q, .84 * q], a: .17, drag: 1.2 }); } return; } const k = P.armor > 40 ? 0 : P.armor > 28 ? .5 : 1, v = vis(o), z = v.k || 1; o.puffT = (o.puffT || 0) + dt * o.V / (few ? 11 : 5); const n = Math.min(12, o.puffT | 0); o.puffT -= n;
   for (let i = 0; i < n; i++) { const p = mad(local(v, [-4.6, .1, 0]), o.f, -o.V * dt * i / n), s = PEAKS.sunlit(p), g = lerp(.78, .085, k ** .7), q = lerp(.62, 1, s); soft(add(p, mul(anyDir(), .3)), add(mul(o.f, o.V * .06), mul(anyDir(), 1.6)), rand(.7, 1.0) * (.8 + k * .5) * Math.sqrt(z), { grow: rand(3.6, 6.4) * (.6 + k * .7), life: rand(1.2, 2.2) * (.7 + .6 * k), col: [g * q, g * lerp(.70, 1, s), g * lerp(.86, 1, s)], a: lerp(.30, .66, k), drag: 1.2 }); }
+}
+/* 当たった後に引く、細く長く残る煙。はじめは白く、すぐ灰色に。風で少し流れながら広がる */
+function thread(o, dt) {
+  const W = S.wake; if (!W) return; W.t += dt; if (!o.sunk) { const v = vis(o), z = v.k || 1, p = local(v, [-4.7 * z, .1, 0]), L = W.T[W.T.length - 1]; if (!L || len(sub(L.p, p)) > (few ? 7 : 3.4)) W.T.push({ p, t: 0, k: Math.random() * 4 | 0, r: Math.random() * 6.28, j: rand(.88, 1.14), d: [rand(-.3, .3), rand(-.1, .3), rand(-.3, .3)], b: W.t }); }
+  let b = null; for (const q of W.T) {
+    q.t += dt; q.p = add(q.p, mul(add(q.d, [1.6, .10, .8]), dt)); const s = PEAKS.sunlit(q.p), dk = smooth(q.b / 1.8), g = lerp(.80, .40, dk) * lerp(1, 1.2, smooth(q.t / 7)), c = lerp(.60, 1.10, s), a = Math.min(1, q.t * 4) * (1 - smooth((q.t - 3) / 10)), r = .55 + 1.75 * Math.pow(q.t, .60), C = [g * c, g * lerp(.76, 1, s), g * lerp(.95, .97, s)];
+    fx.puff(q.p, r * 1.5 * q.j, q.k, q.r + q.t * .08, C, a * .20, 0, 0); if (b) fx.streak(q.p, b.p, r * .9, 2, C.map(v => v * .8), Math.min(a, b.a) * .30); b = { p: q.p, a };
+  }
 }
 /* 傷んだ自機が、腹の冷却器から引く蒸気と煙。後ろから見る絵をふさがないよう、機体の下へ流す */
 function hurt(o, v, dt) {
@@ -138,6 +163,8 @@ function slide(dt) {
   for (const q of A.L) { const a = A.t - q.t0; if (a <= 0) continue; const e = smooth(a * q.k * .62), x = lerp(-455 + q.j, lerp(-350, F.x - 8, q.u), e), P = add(q.p, mul(q.r, x)), g = groundAt(P[0], P[2]), r = lerp(12, q.R, e) * (1 + a * .06); P[1] = g + r * .34 + q.h * F.top * .72 * e * (1.12 - q.u * .55) + 3 * Math.sin(a * 1.7 + q.rot); fx.puff(P, r, q.f & 3, q.rot + a * q.spin, snowCol(P, .86 + .22 * q.h), .95 * Math.min(1, a * 2.4) * (1 - smooth((A.t - 7.2 - q.w) / 3.6)), 0, 0); }
   if (A.t < 5.2) { A.e = (A.e || 0) + dt * (few ? 18 : 46); while (A.e > 1) { A.e--; const s = MIG52.SLIDE.s + rand(-190, 190), c = PEAKS.at(s), P = add(c.p, mul(c.r, F.x + rand(-18, 8))); P[1] = groundAt(P[0], P[2]) + 2; soft(P, add(mul(c.r, rand(14, 40)), [0, rand(6, 22), 0]), rand(4, 8), { grow: rand(14, 30), life: rand(1.4, 2.6), col: snowCol(P), a: .8, drag: 1.0, fall: 4 }); } }
 }
+/* とどめの一撃。炎も爆発も無く、外板が2、3枚めくれて、短い煙が出るだけ */
+function struck(o) { const v = vis(o), V = mul(o.f, o.V), p = local(v, [-1.6, .25, .3]); for (let i = 0; i < 4; i++) WRECK.shard(p, add(mul(V, rand(.80, .92)), mul(anyDir(), rand(5, 13))), rand(.25, .6), [.60, .61, .62], 0); for (let i = 0; i < (few ? 4 : 8); i++) soft(add(p, mul(anyDir(), .5)), add(mul(V, rand(.55, .85)), mul(anyDir(), 4)), rand(.35, .7), { grow: rand(2, 4), life: rand(.7, 1.4), col: [.42, .40, .39], a: .34, drag: 1.6 }); }
 /* 傷が深くなった節目。破片と、短い炎 */
 function torn(o) { const v = vis(o), V = mul(o.f, o.V), p = local(v, [rand(-2.5, .5), .1, rand(-1.2, 1.2)]); for (let i = 0; i < (few ? 3 : 7); i++) WRECK.shard(p, add(mul(V, rand(.72, .9)), mul(anyDir(), rand(9, 24))), rand(.25, .8), [.55, .56, .57], Math.random() < .5 ? .8 : 0); bit({ p, v: mul(V, .9), r: 2.2, grow: 5, life: .11, col: [1, .82, .52], a: .95, glow: 1 }); for (let i = 0; i < 5; i++) boom(add(mad(p, o.f, -i * 1.3), mul(anyDir(), .8)), add(mul(V, .86 - i * .05), mul(anyDir(), 9)), rand(.7, 1.4), { grow: rand(1.6, 3.2), life: rand(.20, .38), f0: rand(1, 4), f1: 17, fire: 1.3, a: .95, drag: 1.8 }); for (let i = 0; i < (few ? 5 : 9); i++) soft(add(p, mul(anyDir(), 1)), add(mul(V, rand(.35, .75)), mul(anyDir(), 8)), rand(.8, 1.5), { grow: rand(4, 8), life: rand(.9, 1.8), col: [.095, .088, .082], a: .62, drag: 1.8 }); snd('boom2', { at: o.pos, v: .55, rate: 1.25 }); HITFX.S.kind = 1; HITFX.S.mark = HITFX.S.span = .45; }
 /* 雪の上に落ちた時。火は地面から上へ、雪は外へ広がる */
@@ -170,13 +197,13 @@ function reburn(ball, F, R) { for (let i = 0; i < (few ? 9 : 20); i++) { const p
 function shed(w, dt) { const K = S.shot; if (!K || K.st !== 1 || K.t1 > 1.5) return; const me = w.me, a = 1 - K.t1 / 1.5; K.e = (K.e || 0) + dt * (few ? 30 : 60); while (K.e > 1) { K.e--; const p = add(mad(me.pos, me.f, rand(-9, 2)), mul(anyDir(), rand(.5, 5.5))); boom(p, mul(me.f, me.V * rand(.30, .75)), rand(1.2, 2.6), { grow: rand(5, 11), life: rand(.5, 1.2), f0: rand(12, 22), fire: Math.random() < .3 * a ? .9 : 0, col: [.05, .046, .043], a: .5 * a, drag: 1.7 }); } }
 const VIEW = { sees(o) { const p = spot(vis(o).pos || o.pos); return p.on && p.x > -40 && p.x < W + 40 && p.y > -40 && p.y < H + 40; }, paint(w) {
   const P = w.play, dt = S.dt || 0; GLIM.sky.length = 0; if (S.glow) { const q = S.glow; q.t += dt; q.p = mad(q.p, q.v, dt); if (q.t > 2.5) S.glow = null; else { const k = Math.exp(-q.t * 1.9) * smooth(q.t / .05); GLIM.sky.push({ p: q.p, s: 5e6 * k, c: [1, .60, .28], w: 900 }); wxU.uFl.value.set(q.p[0], q.p[1], q.p[2], 1.1 * k); } }
-  { const K = S.shot, to = K && K.in && K.st === 0 ? 0 : 1; S.glare += (to - S.glare) * Math.min(1, (S.real || 0) * (to ? 6 : 14)); } if (P.beat === 'gorge' || P.beat === 'rise') { wash(w.foe, dt); wash(w.me, dt); } slide(dt); chips(dt); shed(w, dt); trailOf(w.foe, P, dt); if (w.foe.alive) { for (const k in w.foe.fit) w.foe.fit[k] = 1; w.foe.fire = 0; w.foe.hp = 100; }
+  { const K = S.shot, to = K && K.in && K.st === 0 ? 0 : 1; S.glare += (to - S.glare) * Math.min(1, (S.real || 0) * (to ? 6 : 14)); } if (YANG.S.on) S.glare = 0; if (P.beat === 'gorge' || P.beat === 'rise') { wash(w.foe, dt); wash(w.me, dt); } slide(dt); chips(dt); shed(w, dt); trailOf(w.foe, P, dt); thread(w.foe, dt); if (w.foe.alive) { for (const k in w.foe.fit) w.foe.fit[k] = 1; w.foe.fire = 0; w.foe.hp = 100; }
   if (P.beat === 'dive' && w.foe.alive && !w.foe.sunk && P.t < 1.2 && Math.random() < dt * 30) boom(vis(w.foe).pos, mul(w.foe.f, w.foe.V * .7), 1.6, { grow: 5, life: .6, f0: 6, f1: 28, fire: 1, a: .9, drag: 1.4 });
 } };
 
 /* ---------- 画面の字と印 ---------- */
 function hud() {
-  const w = fight, P = w.play, me = w.me, o = w.foe, dt = S.real || 0; hazeOver(w, dt); if (S.state !== 'fly' || P.beat === 'dead' || P.beat === 'kill') { S.shown = 0; HITFX.S.word = null; if (P.beat === 'kill') HITFX.S.mark = 0; HITFX.draw(); return; } S.shown = Math.min(1, S.shown + dt * 1.6); g.globalAlpha = S.shown; const off = P.off(o);
+  if (CODA.S.on) return CODA.hud(); const w = fight, P = w.play, me = w.me, o = w.foe, dt = S.real || 0; hazeOver(w, dt); if (S.state !== 'fly' || P.beat === 'dead' || P.beat === 'kill') { S.shown = 0; HITFX.S.word = null; if (P.beat === 'kill') HITFX.S.mark = 0; HITFX.draw(); return; } S.shown = Math.min(1, S.shown + dt * 1.6); g.globalAlpha = S.shown; const off = P.off(o);
   sight(me, off ? null : o); if (!off && P.beat !== 'in') point(me, o); bar(P, dt); drawBody(me); ring(P, me, dt); cry(o, off, dt); if (!S.tip) line_(me); drawMoves(me);
   if (S.tip) { const q = S.tip; q.t -= dt; const a = clamp(q.t / .35, 0, 1) * clamp((q.T - q.t) / .18, 0, 1); if (q.t <= 0) S.tip = null; else { g.globalAlpha = a; text(q.s, W / 2, H * .235, 20, { b: 1, f: KR }); if (q.s === SAY.right) for (let i = 0; i < 3; i++) { g.globalAlpha = a * (.35 + .65 * (Math.sin(clock * 9 - i * 1.1) > 0)); arrow(W * .66 + i * 26, H * .46); } } }
   g.globalAlpha = 1; HITFX.S.word = null; HITFX.draw(); if (P.mode === 'past' && P.ft > .3 && P.beat === 'one' && !S.told.shoot) tip('shoot', 2.4);
@@ -185,7 +212,7 @@ const arrow = (x, y) => { for (const [k, c] of [[8, 'rgba(4,14,32,.45)'], [4.4, 
 /* 照準の輪。相手に重ねて撃つ。当たる所に来ると金色 */
 function sight(me, foe) {
   const s = foe && foe.alive ? aimAt(me, foe, 0) : null, near = s && s.r < 1200 && s.off < .8, p = near ? spot(add(vis(foe).pos, mul(sub(me.nose, s.a), s.r))) : spot(mad(vis(me).pos, vis(me).n, 900)); if (!p.on) return; const ok = near && s.err < me.p.sight.gate / s.r + .003 && s.r < me.p.sight.v * 1.02, R = near ? clamp(wingOf(foe) * .55 * focal() / p.z, 17, 74) + 5 : 22, col = ok ? '#ffc61a' : 'rgba(255,248,232,.92)';
-  S.R = S.R ? S.R + (R - S.R) * .2 : R; arcAt(p.x, p.y, S.R, 0, 6.3, ok ? 5 : 4, 'rgba(4,14,32,.34)'); arcAt(p.x, p.y, S.R, 0, 6.3, hitMark > 0 ? 3.4 : ok ? 2.5 : 1.6, col); g.fillStyle = col; g.beginPath(); g.arc(p.x, p.y, 1.9, 0, 7); g.fill(); if (ok) GRIP.cueShoot(); if (HITFX.S.kind < 2) HITFX.mark?.(p.x, p.y);
+  S.R = S.R ? S.R + (R - S.R) * .2 : R; arcAt(p.x, p.y, S.R, 0, 6.3, ok ? 5 : 4, 'rgba(4,14,32,.34)'); arcAt(p.x, p.y, S.R, 0, 6.3, hitMark > 0 ? 3.4 : ok ? 2.5 : 1.6, col); g.fillStyle = col; g.beginPath(); g.arc(p.x, p.y, 1.9, 0, 7); g.fill(); if (ok) GRIP.cueShoot(); if (HITFX.S.kind < 2 && fight.play.beat !== 'sign') HITFX.mark?.(p.x, p.y);
 }
 /* 相手が画面の外にいる時の矢印。撃ってくる間は赤い。画面の中でも、遠くて見えにくい時は四隅の印で囲む */
 function point(me, o) { S.warn = Math.max(0, (S.warn || 0) - (S.real || 0)); const p = spot(vis(o).pos); if (p.on && p.x > 0 && p.x < W && p.y > 0 && p.y < H) { const r = len(sub(o.pos, me.pos)), k = smooth((r - 560) / 260); if (k > 0) { const z = 13, l = 5; g.save(); g.globalAlpha *= k; for (const [w, c] of [[3.4, 'rgba(4,14,32,.4)'], [1.6, '#fff']]) for (const [i, j] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { line(p.x + i * z, p.y + j * z, p.x + i * (z - l), p.y + j * z, w, c); line(p.x + i * z, p.y + j * z, p.x + i * z, p.y + j * (z - l), w, c); } g.restore(); } return; } const e = edgeOf(p, 34, 76, H - 34), hot = S.warn > 0; g.save(); g.translate(e.x, e.y); g.rotate(e.a); const k = hot ? 1.35 : 1; g.scale(k, k); g.strokeStyle = 'rgba(4,14,32,.45)'; g.fillStyle = hot ? '#ff4a52' : 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.beginPath(); g.moveTo(11, 0); g.lineTo(-6, -10); g.lineTo(-2, 0); g.lineTo(-6, 10); g.closePath(); g.stroke(); g.fill(); g.restore(); }
@@ -226,11 +253,25 @@ function nose(w) {
   const c = craft[w.foe.slot]; if (!c?.kit?.skin.map?.image) return; if (!red || red.kit !== c.kit) {
     const k = c.kit.skin, im = k.map.image, n = Math.min(few ? 1024 : 2048, im.width), cv_ = document.createElement('canvas'), x = cv_.getContext('2d'), G = c.kit.geo.main, A = G.attributes.position.array, U_ = G.attributes.uv.array, I = G.index.array, h = n * im.height / im.width; cv_.width = n; cv_.height = h; x.drawImage(im, 0, 0, n, h); x.fillStyle = x.strokeStyle = '#a8171d'; x.lineWidth = 1.2; const X0 = w.foe.p.hull.body[1] - 1.18;
     x.beginPath(); for (let i = 0; i < I.length; i += 3) { const [a, b, d] = [I[i], I[i + 1], I[i + 2]]; if (Math.min(A[a * 3], A[b * 3], A[d * 3]) < X0) continue; x.moveTo(U_[a * 2] * n, U_[a * 2 + 1] * h); x.lineTo(U_[b * 2] * n, U_[b * 2 + 1] * h); x.lineTo(U_[d * 2] * n, U_[d * 2 + 1] * h); x.closePath(); } x.globalAlpha = .93; x.fill(); x.stroke();
+    x.beginPath(); for (let i = 0; i < I.length; i += 3) { const T = [I[i], I[i + 1], I[i + 2]]; if (T.some(q => A[q * 3] < 3.6 || A[q * 3 + 1] > -.545 || Math.abs(A[q * 3 + 2]) < .10)) continue; T.forEach((q, j) => x[j ? 'lineTo' : 'moveTo'](U_[q * 2] * n, U_[q * 2 + 1] * h)); x.closePath(); } x.fillStyle = x.strokeStyle = '#33373b'; x.globalAlpha = .9; x.fill(); x.stroke();      // 銃身は鋼の色に
     const t = new THREE.CanvasTexture(cv_); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; red = { n: 0, kit: c.kit, mat: skinMat('mig15', t, k.roughnessMap, k.bumpMap), map: t, orm: k.roughnessMap, tint: 1, free() { } };
   }
   const was = c.coat ? c.coat.mat : c.kit.skin; if (was === red.mat) return; c.coat = red; c.root.traverse(o => { if (o.isMesh && o.material === was) o.material = red.mat; });
 }
 
-function after(dt) { SCORE.frame(dt); }
-return { S, SAY, first, open, start, again, hud, cam: cam_, keys: keys_, pace, event, after, pause: pause_, mood: () => 'off', mayChase: () => S.state === 'fly' && !!fight.play.chase?.(), tap() {}, hurt, smash, red: () => red };
+function after(dt) { SCORE.frame(dt); if (fight?.play && !CODA.S.on) CODA.tape(fight); }
+/* 自機の機首は青。赤い機首は、相手の1機だけの印にする。機首の三角形にあたる所の、赤い点だけを塗り替える */
+let sky_ = null;
+function blue(w) {
+  const c = craft[w.me.slot]; if (c?.id !== 'p51' || !c.kit.skin.map?.image) return; if (!sky_ || sky_.kit !== c.kit) {
+    const k = c.kit.skin, im = k.map.image, n = Math.min(few ? 1024 : 2048, im.width), h = Math.round(n * im.height / im.width), mk = () => { const q = document.createElement('canvas'); q.width = n; q.height = h; return q; }, cv_ = mk(), x = cv_.getContext('2d', { willReadFrequently: true }), mask = mk(), m = mask.getContext('2d', { willReadFrequently: true }), B = [1e9, 1e9, 0, 0]; x.drawImage(im, 0, 0, n, h); m.fillStyle = m.strokeStyle = '#fff'; m.lineWidth = 3;
+    c.root.traverse(o => { if (!o.isMesh || o.material !== k) return; const G = o.geometry, A = G.attributes.position.array, U_ = G.attributes.uv.array, I = G.index.array, e = U_ instanceof Uint16Array ? 65535 : 1; for (let i = 0; i < I.length; i += 3) { if ((A[I[i] * 3] + A[I[i + 1] * 3] + A[I[i + 2] * 3]) / 3 + o.position.x < 2.6) continue; m.beginPath(); for (let j = 0; j < 3; j++) { const q = I[i + j], u = U_[q * 2] / e * n, v = U_[q * 2 + 1] / e * h; j ? m.lineTo(u, v) : m.moveTo(u, v); m.rect(u - 3, v - 3, 6, 6); m.moveTo(u, v); B[0] = Math.min(B[0], u - 5); B[1] = Math.min(B[1], v - 5); B[2] = Math.max(B[2], u + 5); B[3] = Math.max(B[3], v + 5); } m.fill(); m.beginPath(); for (let j = 0; j < 3; j++) { const q = I[i + j]; m.lineTo(U_[q * 2] / e * n, U_[q * 2 + 1] / e * h); } m.closePath(); m.fill(); m.stroke(); } });
+    const X = Math.max(0, B[0] | 0), Y = Math.max(0, B[1] | 0), w_ = Math.min(n, Math.ceil(B[2])) - X, h_ = Math.min(h, Math.ceil(B[3])) - Y; if (w_ > 0 && h_ > 0) { const D = x.getImageData(X, Y, w_, h_), M = m.getImageData(X, Y, w_, h_).data, d = D.data; for (let i = 0; i < d.length; i += 4) { if (M[i] < 128) continue; const r = d[i], g_ = d[i + 1], b = d[i + 2]; if (r > 60 && r > g_ * 1.5 && r > b * 1.5) { const l = r / 215; d[i] = 34 * l; d[i + 1] = 64 * l; d[i + 2] = 128 * l; } } x.putImageData(D, X, Y); }
+    const t = new THREE.CanvasTexture(cv_); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; sky_ = { n: 0, kit: c.kit, mat: skinMat('p51', t, k.roughnessMap, k.bumpMap), map: t, orm: k.roughnessMap, tint: 1, free() { } };
+  }
+  const was = c.coat ? c.coat.mat : c.kit.skin; if (was === sky_.mat) return; c.coat = sky_; c.root.traverse(o => { if (o.isMesh && o.material === was) o.material = sky_.mat; });
+}
+/* 物語の1区切りが終わった。黒い画面に、もう1度の釦だけ */
+function finish() { S.state = 'end'; S.dark = 1; setTimeout(() => { if (S.state === 'end') $('ffEnd').hidden = false; }, 2400); }
+return { S, SAY, first, open, start, again, finish, fresh, struck, put, hud, cam: cam_, keys: keys_, pace, event, after, pause: pause_, mood: () => 'off', mayChase: () => S.state === 'fly' && !!fight.play.chase?.(), tap() {}, hurt, smash, red: () => red };
 })();

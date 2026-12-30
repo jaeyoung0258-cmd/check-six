@@ -188,7 +188,7 @@ function makePost(renderer) {
     warm(scene, fxScene, warp, camera) { renderer.setRenderTarget(T.main); renderer.compile(scene, camera); renderer.setRenderTarget(T.b); renderer.compile(fxScene, camera); renderer.compile(warp, camera); for (const m of [cloudM, tempM, tintM, mistM, overM, downA, downB, upM, maskM, rayM, blurM, lastM]) { quad.material = m; renderer.setRenderTarget(m === lastM ? null : T.b); renderer.compile(box, cam); } renderer.setRenderTarget(null); },
     cut() { fresh = true; },                  // 場面が飛んだ時は前の画面を使わない
     /* 景色 → 雲 → 効果 → 流れ、機体 → 手前の効果、(操縦席) → にじみ・日差し → 仕上げ
-       o.deep: 効果のシェーダーが読む奥行きと雲(fx.js)  o.land: 景色の入れ物 */
+       o.deep: 効果のシェーダーが読む奥行きと雲(fx.js)  o.land: 景色の入れ物  o.to: 画面の代わりに描く先 */
     draw(scene, camera, fxScene, inner, o) {
       const D = o.deep, auto = renderer.shadowMap.autoUpdate, moved = scene.matrixWorldAutoUpdate; frame++; ray.uIP.value.copy(camera.projectionMatrixInverse); ray.uCW.value.copy(camera.matrixWorld); ray.uEye.value.copy(camera.position); const m = camera.matrixWorld.elements; ray.uFwd.value.set(-m[8], -m[9], -m[10]).normalize(); ray.uNF.value.set(camera.near, camera.far); ray.uDepth.value = T.main.depthTexture; D.uNF.value.set(camera.near, camera.far);
       now.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); if (fresh || eye0.distanceToSquared(camera.position) > 250000) { last.copy(now); fresh = true; }
@@ -214,7 +214,7 @@ function makePost(renderer) {
       // 太陽
       const sp = now4.set(o.sun.x * 1e5 + camera.position.x, o.sun.y * 1e5 + camera.position.y, o.sun.z * 1e5 + camera.position.z, 1).applyMatrix4(now), on = sp.w > 0, sx = sp.x / sp.w * .5 + .5, sy = sp.y / sp.w * .5 + .5, close = on ? clamp(1.45 - Math.max(Math.abs(sx - .5), Math.abs(sy - .5)), 0, 1) : 0; sunU.uS.value.set(sx, sy, on ? 1 : 0);
       let rayK = 0; if (Q.rays && close > 0) { rayK = close * (o.rays ?? 1); pass(maskM, T.rays[1]); rayU.uT.value = T.rays[1].texture; rayU.uK.value = .55; pass(rayM, T.rays[0]); rayU.uT.value = T.rays[0].texture; rayU.uK.value = .10; pass(rayM, T.rays[1]); }
-      fU.uScene.value = T.b.texture; fU.uBloom.value = T.down[0].texture; fU.uTiny.value = T.down[T.down.length - 1].texture; fU.uRays.value = T.rays[1].texture; { const k = o.glare ?? 1; fU.uSunK.value.set(o.sunE[0] * k, o.sunE[1] * k, o.sunE[2] * k, rayK * k); } fU.uExp.value = o.exp; fU.uLook.value.w = inner ? .98 : 1.42; fU.uT.value = (fU.uT.value + .0167) % 97; fU.uWet.value = o.wet || 0; pass(lastM, null);
+      fU.uScene.value = T.b.texture; fU.uBloom.value = T.down[0].texture; fU.uTiny.value = T.down[T.down.length - 1].texture; fU.uRays.value = T.rays[1].texture; { const k = o.glare ?? 1; fU.uSunK.value.set(o.sunE[0] * k, o.sunE[1] * k, o.sunE[2] * k, rayK * k); } fU.uExp.value = o.exp; fU.uLook.value.w = inner ? .98 : 1.42; fU.uT.value = (fU.uT.value + .0167) % 97; fU.uWet.value = o.wet || 0; pass(lastM, o.to || null);
       last.copy(now); eye0.copy(camera.position); fresh = false; renderer.autoClear = true; renderer.shadowMap.autoUpdate = auto;
     }
   };

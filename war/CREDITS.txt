@@ -1,6 +1,6 @@
 CHECK SIX / war
 
-地形 hill* range* path.json
+地形 hill* range* path.json、遠くの山 an_a.webp an_b.webp
   Copernicus DEM GLO-30 を加工。
   © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 
@@ -11,5 +11,11 @@ CHECK SIX / war
   https://creativecommons.org/licenses/by-sa/3.0/
   そのため、score.mp3 も CC BY-SA 3.0 で配る。
 
-爆発 blaze_*.webp、煙 powder.webp、雲海 sea.webp、木 tree.webp、岩の肌 rock.webp
+爆発 blaze_*.webp、煙 powder.webp、雲海 sea.webp、木 tree.webp yy_t.webp、岩の肌 rock.webp、村 yy_a.webp yy_b.webp yy.json
   自作の計算で作った (tools/fire、tools/land)。
+
+칠판、서류、필름 の札 p_*.webp p_*.png
+  自作 (tools/plate)。字の元の書体は Nanum Pen Script、Nanum Brush Script、Nanum Myeongjo (NAVER)、Gowun Batang (Yang Heeryun)、Song Myung (JIKJI)。どれも SIL Open Font License 1.1。
+
+영사기、분필、펜 の音 foley.mp3
+  録音は使わず、計算で作った (tools/snd/mk_foley.py)。

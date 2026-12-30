@@ -25,11 +25,12 @@ function skinMat(id, map, orm, h, cut = '') {
           for(int i=0;i<2;i++) if(uLamp[i].w>0.){ vec3 l=(viewMatrix*vec4(uLamp[i].xyz-vWp,0.)).xyz; float q=dot(l,l); l/=sqrt(q); float nl=saturate(dot(geometryNormal,l)),nh_=saturate(dot(geometryNormal,normalize(l+geometryViewDir))); vec3 I=uLampC[i]*nl/(q+uLamp[i].w); reflectedLight.directDiffuse+=BRDF_Lambert(diffuseColor.rgb)*I; reflectedLight.directSpecular+=I*mix(vec3(.05),diffuseColor.rgb,metalnessFactor)*pow(nh_,mix(120.,10.,roughnessFactor))*mix(6.,.5,roughnessFactor); } }`)
         .replace('#include <emissivemap_fragment>', `{ float h=max(cans(uJ0),cans(uJ1)); totalEmissiveRadiance+=vec3(1.,.33,.07)*h*(.02+.5*uHeat+13.*uHeat*uHeat*uHeat); }`); } });
 }
-/* 風防:正面からは透け、斜めからは空を映す */
+/* 風防:正面からは透け、斜めからは空を映す。veilU を上げると、空の映り込みで中が見えなくなる(1950年代の編) */
+const veilU = { value: 0 };
 function glassMat(id) {
   const gold = /^(f16c|f35a)/.test(id) && !id.endsWith('dial'), m = new THREE.MeshStandardMaterial({ color: gold ? 0xd9b160 : 0xa9c0c8, roughness: .035, metalness: 0, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.25 });
   m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; const u = m.userData.clear = { value: 1 }; 
-  return airy(m, { key: 'glass', uniforms: { uClear: u }, head: 'uniform float uClear;', edit: s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ float c=abs(dot(normal,normalize(vViewPosition))),rim=uClear*clamp(c/max(fwidth(c)*1.4,1e-4),0.,1.),f=.11+.89*pow(1.-c,4.5),a=mix(.24,.86,pow(1.-c,2.2)); vec3 spec=(reflectedLight.directSpecular+reflectedLight.indirectSpecular)*(f/.04)*.72,body=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*a*.55; gl_FragColor=vec4((min(spec,vec3(60.))+body)*rim,a*rim); }`); } });
+  return airy(m, { key: 'glass', uniforms: { uClear: u, uVeil: veilU }, head: 'uniform float uClear,uVeil,uDusk;', edit: s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ float c=abs(dot(normal,normalize(vViewPosition))),rim=uClear*clamp(c/max(fwidth(c)*1.4,1e-4),0.,1.),f=.11+.89*pow(1.-c,4.5),a=mix(.24,.86,pow(1.-c,2.2)),q=pow(1.-c,3.); f=mix(f,.34+.66*q,uVeil); a=mix(a,.965,uVeil); vec3 spec=(reflectedLight.directSpecular+reflectedLight.indirectSpecular)*(f/.04)*.72*mix(1.,uDusk,uVeil),body=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*a*mix(.55,.10,uVeil); gl_FragColor=vec4((min(spec,vec3(60.))+body)*rim,a*rim); }`); } });
 }
 
 function buildKit(id, rows, map, orm, h, few) {
