@@ -67,8 +67,8 @@ function net(get, tol, keep) {
   const cut = (ax, ay, bx, by, cx, cy) => { const mx = ax + bx >> 1, my = ay + by >> 1; if (Math.abs(ax - cx) + Math.abs(ay - cy) > 1 && E[my * n + mx] > 1) { cut(cx, cy, ax, ay, mx, my); cut(bx, by, cx, cy, mx, my); return; } if (keep && !keep(ax, ay, bx, by, cx, cy)) return; const g = Math.min(G - 1, (ay + by + cy) / 3 / s * G | 0) * G + Math.min(G - 1, (ax + bx + cx) / 3 / s * G | 0); B[g].push(v(ax, ay), v(bx, by), v(cx, cy)); };
   cut(0, 0, s, s, s, 0); cut(s, s, 0, 0, 0, s); return { V, B, n };
 }
-function meshes({ V, B }, cell, half, mat, into, skirt) {
-  const P = new Float32Array(V.length), lo = 1e9; for (let i = 0; i < V.length; i += 3) { P[i] = X0 + (V[i] + .5) * cell - half; P[i + 1] = V[i + 1]; P[i + 2] = Z0 + (V[i + 2] + .5) * cell - half; } const pos = new THREE.BufferAttribute(P, 3); let tris = 0;
+function meshes({ V, B }, cell, half, mat, into, skirt, ox = X0, oz = Z0) {
+  const P = new Float32Array(V.length), lo = 1e9; for (let i = 0; i < V.length; i += 3) { P[i] = ox + (V[i] + .5) * cell - half; P[i + 1] = V[i + 1]; P[i + 2] = oz + (V[i + 2] + .5) * cell - half; } const pos = new THREE.BufferAttribute(P, 3); let tris = 0;
   for (const I of B) { if (!I.length) continue; const g = new THREE.BufferGeometry(), a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; if (skirt) hem(I, V, P, skirt); for (const q of I) for (let c = 0; c < 3; c++) { const x = P[q * 3 + c]; if (x < a[c]) a[c] = x; if (x > b[c]) b[c] = x; } g.setAttribute('position', pos); g.setIndex(new THREE.BufferAttribute(P.length / 3 > 65535 ? new Uint32Array(I) : new Uint16Array(I), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 2 + 40); const m = new THREE.Mesh(g, mat); m.matrixAutoUpdate = false; m.renderOrder = 1; into.add(m); tris += I.length / 3; }
   void lo; return tris;
 }
@@ -145,7 +145,7 @@ const seaFs = q => `precision highp float; ${RAY_GLSL} ${SKY_GLSL} ${SEA_GLSL}
       if(s<soft){ if(in_>.5){ in_=0.; t-=st*.5*j; } st=max(7.,t*.0075); float d=smoothstep(soft,-soft,s),tr=exp(-d*uSeaK.w*st),dep=max(0.,top-p.y),w=(1.-tr)*T,lit=m.g*(.42*exp(-dep/34.)+.58*exp(-dep/150.)); S+=w*lit*ph*mix(1.,.45,fall*.5); A+=w*mix(.26,.86,m.b*m.b)*(.45+.55*exp(-dep/120.)); dm+=w*t; dw+=w; T*=tr; t+=st; }
       else t+=max(st,s/(max(-rd.y,0.)+.92));
     }
-    if(T>.03&&rd.y<-.0012&&t<t1){ float k=clamp((uSeaK.x+uSeaK.y*.42-ro.y)/rd.y,0.,9e4); if(k<far){ vec3 m=seaAt(ro.xz+rd.xz*k,k*uPix*2.); S+=T*m.g*ph; A+=T*mix(.26,.86,m.b*m.b); dm+=T*k; dw+=T; T=0.; } }      // 歩数が尽きた遠くは、平らな雲海として塗る
+    if(T>.03&&rd.y<-.0012&&t<t1&&ro.y>uSeaK.x+uSeaK.y*.42){ float k=clamp((uSeaK.x+uSeaK.y*.42-ro.y)/rd.y,0.,9e4); if(k<far){ vec3 m=seaAt(ro.xz+rd.xz*k,k*uPix*2.); float q=T; if(uGapR.y<0.){ vec2 e=ro.xz+rd.xz*k; q*=smoothstep(-40.,60.,uSeaK.y*m.r+uGapR.y)*smoothstep(uGapR.x,uGapR.x+900.,seaGap(e)); } S+=q*m.g*ph; A+=q*mix(.26,.86,m.b*m.b); dm+=q*k; dw+=q; T-=q; } }      // 歩数が尽きた遠くは、平らな雲海として塗る
     T=T<.03?0.:T; gl_FragColor=vec4(S,A,T,dw>.002?dm/dw:6e4);
   }`;
 /* 雲の面の高さ。画面の側(seaAt)と同じ式を、粗い絵で。潜る所、突き抜ける所、煙や音をここに合わせる */
@@ -169,5 +169,5 @@ function world_(few, clouds) {
   return { group, uni, clouds, dome, noise, shared, tris, trees, low: { ready: no, look: () => 0, prep: no, u: { uLow: { value: 0 } } }, wash: { ready: no, update: no }, settle: no, town: null, coast: null, parts: { ma, mb },
     update(cam, dt) { WX.step(dt); uni.uTime.value += dt; airU.uSeaK.value.z += dt; shared.uEye.value.copy(cam.position); const p = view.pos, q = near_(p), deep = clamp((q.y + 520 - p[1]) / 360, 0, 1) * smooth((900 - Math.abs(q.d)) / 400); airU.uDusk.value += (lerp(.72, .34, deep) - airU.uDusk.value) * (dt > 0 ? 1 - Math.exp(-dt * 2.5) : 1); } };
 }
-return { load, world: world_, at: at_, near: near_, ground, sunlit, inSea, top: topAt, seaFs, SEA, leaf: async name => leaves(await bits(name)), get road() { return road; }, get len() { return (road.length - 1) * GAP; } };
+return { load, world: world_, at: at_, near: near_, ground, sunlit, inSea, top: topAt, seaFs, SEA, leaf: async name => leaves(await bits(name)), net, meshes, slopes, tall, sheet, mix4, get dt() { return M.dt; }, get road() { return road; }, get len() { return (road.length - 1) * GAP; } };
 })();

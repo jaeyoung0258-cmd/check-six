@@ -1,0 +1,85 @@
+'use strict';
+/* ==================================================================
+   1950年代の編の、任務ごとの土地。実際の標高(Copernicus DEM)と衛星写真(Sentinel-2)から、季節と時刻ごとに前もって焼いた絵で組む(tools/land/realm)
+   x 東、y 上、z 南(m)。横は実物の 0.8 倍、縦は 1.3 倍ほど。近い範囲は 20km 四方、遠い範囲は 123km 四方
+     REALM.load(名前)      絵を取り寄せて組む(WHERE の名前)。もう組んであればそれを返す
+     REALM.on(名前)        今の世界と入れ替える。空、日、天気、groundAt もここで   REALM.off()  山(peaks.js)へ戻す
+     REALM.near(p, r)      木を立てる
+   絵: *_h, *_f 高さ(近い、遠い)  *_a, *_b 地面の色  *_m, *_n 木、水ぎわ、内陸  *_l, *_k 日の当たる所、空の見える分、照り返し
+   ================================================================== */
+const REALM = (() => {
+const N = 1024, C = 20, FC = 120, HALF = N * C / 2, FHALF = N * FC / 2;
+/* land 高さの名  sea 季節の名  sun 光の名と、日の方位と高度  wx 天気  exp 露出  low 地面の雪の量  sky: 'field' 切れ切れの雲、'none' なし、'big' 積雲 */
+const WHERE = {
+  winter51: { land: 'east', sea: 'east_win', lit: 'win51', sun: [226, 15], snow: 1, exp: 1.0, wx: 'clear', cloud: { base: 1700, amp: 620, deep: -270, thick: .040, gap: [-9000, -14000, -12000, 20000, 11500] }, unit: .05 },
+  june50: { land: 'east', sea: 'east_jun', lit: 'jun50', sun: [250, 42], snow: 0, exp: .92, wx: 'clear', cloud: { base: 1500, amp: 760, deep: -400, thick: .045, gap: [14000, -30000, 14000, 30000, 9000] }, unit: .05 },
+  july53: { land: 'east', sea: 'east_aug', lit: 'jul53', sun: [293, 7], snow: 0, exp: 1.05, wx: 'clear', cloud: { base: 1300, amp: 900, deep: -470, thick: .045, gap: [2000, -30000, 2000, 30000, 9000] }, unit: .05 },
+  spring44: { land: 'dae', sea: 'dae_apr', lit: 'apr44', sun: [262, 13], snow: 0, exp: 1.0, wx: 'clear', cloud: { base: 2300, amp: 700, deep: -390, thick: .035, gap: [0, -60000, 0, -60000, 100] }, unit: .05 },
+  july50: { land: 'dae', sea: 'dae_jul', lit: 'jul50', sun: [95, 24], snow: 0, exp: 1.0, wx: 'clear', cloud: { base: 1900, amp: 900, deep: -480, thick: .045, gap: [0, -60000, 0, -60000, 100] }, unit: .05 },
+  dawn52: { land: 'sun', sea: 'sun_win', lit: 'jan12', sun: [121, 4], snow: 1, exp: 1.12, wx: 'clear', cloud: { base: 1700, amp: 620, deep: -300, thick: .040, gap: [0, -60000, 0, -60000, 100] }, unit: .05 },
+  morn52: { land: 'sun', sea: 'sun_win', lit: 'jan15', sun: [132, 13], snow: 1, exp: 1.0, wx: 'clear', cloud: { base: 1700, amp: 620, deep: -270, thick: .040, gap: [0, -60000, 0, -60000, 100] }, unit: .05 },
+  autumn55: { land: 'east', sea: 'east_oct', lit: 'oct55', sun: [236, 26], snow: 0, exp: 1.0, wx: 'clear', cloud: { base: 1500, amp: 620, deep: -330, thick: .040, gap: [-9000, -14000, -12000, 20000, 11500] }, unit: .05 },
+};
+const S = { on: '', kit: {}, now: null, was: null };
+
+/* ---------- 地面 ---------- */
+const VS = `uniform vec3 uEye; varying vec3 vW,vT,vH; ${SKY_GLSL}
+  void main(){ vW=position; vec2 d=vW.xz-uEye.xz; vec3 V=vW-cameraPosition; vT=airLoss(cameraPosition,vW); vH=hazeColor(normalize(V))*(1.-vT); gl_Position=projectionMatrix*viewMatrix*vec4(vW.x,vW.y-dot(d,d)/12742000.,vW.z,1.); }`;
+/* 海と川。3段の波の傾きに、空の映り込みと、日のきらめき。sd 岸からの距離(m。水の側が正) */
+const SEA_GLSL = `
+  vec3 waters(vec2 p,vec3 V,float D,float sd,float inl,float shade,vec3 bed){
+    float t=uTime; vec4 n1=texture2D(uNoise,p/2300.),n2=texture2D(uNoise,p/610.+.37),n3=texture2D(uNoise,p/143.+.71),n4=texture2D(uNoise,vec2(p.y,-p.x)/39.+.13); vec2 gx=dFdx(p),gy=dFdy(p);
+    vec2 w1=textureGrad(uNoise,p/1500.+vec2(t*.0040,t*.0016),gx/1500.,gy/1500.).rg*2.-1.,w2=textureGrad(uNoise,p/390.+vec2(-t*.007,t*.011),gx/390.,gy/390.).rg*2.-1.,w3=textureGrad(uNoise,p/97.+vec2(t*.03,-t*.021),gx/97.,gy/97.).rg*2.-1.,w4=textureGrad(uNoise,p.yx/27.+vec2(-t*.07,t*.05),gx.yx/27.,gy.yx/27.).rg*2.-1.;
+    float a1=exp(-D/30000.),a2=exp(-D/8000.),a3=exp(-D/2300.),a4=exp(-D/700.),calm=mix(1.,.22,inl); vec2 w=(w1*.045*a1+w2*.060*a2+w3*.080*a3+w4*.070*a4)*calm; float v2=(.0030+.0035*(1.-a2)+.0055*(1.-a3)+.0050*(1.-a4)+.010*(1.-a1)+.006*n2.a*n1.a)*mix(1.,.35,inl);
+    vec3 N=normalize(vec3(w.x,1.,w.y)); float cv=max(dot(N,-V),.03),F=.02+.98*pow(1.-cv,5.); F=min(F,mix(.92,.46,smoothstep(600.,14000.,D))); vec3 R=reflect(V,N); R.y=abs(R.y)+.03+v2*1.6; R=normalize(R);
+    vec3 deep=vec3(.0040,.0150,.0230)*(.80+.45*n1.a),shal=vec3(.022,.075,.078),body=mix(shal,deep,smoothstep(0.,210.,sd+(n2.a-.5)*90.)); body=mix(body,bed,.30*smoothstep(60.,0.,sd)); body=mix(body,vec3(.018,.034,.034),inl); vec3 sunH=uSunE*uSun.y*shade,S=body*.3183*(sunH+uSkyE)*(1.-F)+skyAlt(R,60.)*F*mix(.74,1.,shade);
+    vec3 h=normalize(uSun-V); float ch=max(dot(N,h),.02),tn=(1.-ch*ch)/(ch*ch),Fh=.02+.98*pow(1.-max(dot(h,-V),0.),5.); S+=uSunE*shade*Fh*exp(-tn/v2)/(3.1416*v2*pow(ch,4.)*4.*max(cv,.10))*(.45+1.1*n3.a*n2.a*2.);
+    float cap=smoothstep(.77,.95,n3.a*.55+n4.a*.35+n1.a*.25)*smoothstep(.62,.92,n2.b)*exp(-D/5200.)*.60*(1.-inl); S=mix(S,vec3(.75)*.3183*(sunH+uSkyE),cap*.5);
+    float roll=0.; for(int i=0;i<3;i++){ float s=float(i),o=7.+s*19.+9.*sin(dot(p,vec2(.013,.017))*(1.+s*.3)+s*2.1)+6.*(n2.a-.5)*2.-fract(t*.050+s*.31)*19.,k=abs(sd-o); roll=max(roll,smoothstep(3.4+s*.5,.4,k+2.2*(n4.b-.4))*smoothstep(.36,.62,n3.a*.6+n2.b*.5)*(1.-s*.26)); } roll=max(roll,smoothstep(7.,1.,abs(sd-2.-2.5*sin(t*.6+p.x*.021+p.y*.017)))*.8*(.5+n4.a)); S=mix(S,vec3(.72,.76,.78)*.3183*(sunH+uSkyE),clamp(roll*(.5+.8*n4.b),0.,.94)*exp(-D/7000.)*(1.-inl));
+    return S; }`;
+const FS = o => `uniform sampler2D uNm,uMk,uLm,uAl,uDt,uNoise; uniform vec4 uOrg; uniform vec3 uGnd; uniform float uTime; varying vec3 vW,vT,vH; ${SKY_GLSL} ${SEA_GLSL}
+  vec4 cub(sampler2D t,vec2 u,float n){ vec2 p=u*n+.5,i=floor(p),f=p-i,q=1.-f,w0=q*q*q/6.,w1=(4.-6.*f*f+3.*f*f*f)/6.,w3=f*f*f/6.,g=w0+w1,h=1.-g,a=(i-1.5+w1/g)/n,b=(i+.5+w3/h)/n; return g.y*(g.x*textureLod(t,a,0.)+h.x*textureLod(t,vec2(b.x,a.y),0.))+h.y*(g.x*textureLod(t,vec2(a.x,b.y),0.)+h.x*textureLod(t,b,0.)); }
+  void main(){
+    vec3 V=vW-cameraPosition; float D=length(V); V/=D; vec2 uv=(vW.xz-uOrg.xy)/uOrg.z+.5,ed=abs(uv-.5); float out_=smoothstep(.490,.4995,max(ed.x,ed.y)); vec3 mk=texture2D(uMk,uv).rgb; vec4 n1=texture2D(uNoise,vW.xz/1900.),n2=texture2D(uNoise,vW.xz/470.+.37),n3=texture2D(uNoise,vec2(vW.z,-vW.x)/61.+.13); mk.g=mix(mk.g,1.,out_*step(.45,mk.g));
+    float px=uOrg.w,sd=(mk.g-.5)*px+(n3.a-.5)*px*.012*exp(-D/2200.),wat=smoothstep(-px*.0045,px*.0045,sd); vec3 lm=texture2D(uLm,uv).rgb,al=texture2D(uAl,uv).rgb; al=pow(al,vec3(2.2)); vec3 c=vec3(0.);
+    if(wat<1.){
+      float k1=exp(-D/7000.),k2=exp(-D/1900.),k3=exp(-D/430.),kn=smoothstep(2600.,1700.,D); vec4 nm=texture2D(uNm,uv); ${o.near ? `if(kn>0.){ nm=mix(nm,cub(uNm,uv,${N}.),kn); lm=mix(lm,cub(uLm,uv+(n3.ag-.5)*vec2(.0010,.0006),${N}.).rgb,kn); if(D<1500.) al=mix(al,pow(cub(uAl,uv+(n3.rg-.5)*.0004,2048.).rgb,vec3(2.2)),smoothstep(1500.,900.,D)); }` : ''}
+      vec3 N=vec3(nm.r,0.,nm.g); N.y=sqrt(max(.05,1.-dot(N.xz,N.xz))); vec3 w=abs(N); w=w*w*w; w/=w.x+w.y+w.z; float tr=mk.r,Y=dot(al,vec3(.3,.59,.11));
+      vec3 dx=texture2D(uDt,vW.zy/310.).rgb,dz=texture2D(uDt,vW.xy/310.+.4).rgb,dy=texture2D(uDt,vW.xz/310.+.7).rgb,d=dx*w.x+dz*w.z+dy*w.y,B=(vec3(0.,dx.g-.5,dx.r-.5)*w.x+vec3(dz.r-.5,dz.g-.5,0.)*w.z+vec3(dy.r-.5,0.,dy.g-.5)*w.y)*k1*smoothstep(.01,.10,1.-N.y);
+      if(k2>.04){ vec3 ex=texture2D(uDt,vW.zy/67.).rgb,ez=texture2D(uDt,vW.xy/67.+.4).rgb,ey=texture2D(uDt,vW.xz/67.+.7).rgb,e=ex*w.x+ez*w.z+ey*w.y; B+=(vec3(0.,ex.g-.5,ex.r-.5)*w.x+vec3(ez.r-.5,ez.g-.5,0.)*w.z+vec3(ey.r-.5,0.,ey.g-.5)*w.y)*k2*(.25+.65*smoothstep(.01,.12,1.-N.y)); d.b=mix(d.b,e.b,.45*k2); }
+      /* 林。近くでは、衛星写真の1点(10m)の色を、木と、木の間の地面に分ける。平均の明るさは変えない */
+      float gr=texture2D(uNoise,vW.xz/212.).b*.62+texture2D(uNoise,vW.zx/97.+.31).b*.38,cov=clamp(tr*1.12-.05,0.,.96),tk=smoothstep(1.02-cov*.92,1.20-cov*.92,gr+.26*(n2.a-.5)+.12*(n3.a-.5)),kt=smoothstep(.10,.55,exp(-D/5200.)); vec3 tree=mix(uGnd.x>.5?vec3(.040,.043,.036):vec3(.022,.040,.016),al*.55,.35),gap=clamp((al-tree*cov)/max(1.-cov,.16),al,uGnd.x>.5?vec3(.80,.83,.88):al*1.7); vec3 A=mix(al,mix(gap,tree,tk),kt*smoothstep(.06,.30,tr));
+      A*=1.+(n1.a-.5)*.10+(n2.a-.5)*.14*k1+(n3.a-.5)*.16*k2+(d.b-.5)*.30*k1*smoothstep(.03,.2,1.-N.y); ${o.near ? 'if(k3>.04){ vec4 n4=texture2D(uNoise,vW.xz/9.3); A*=1.+(n4.a-.5)*.22*k3+(n4.b-.42)*.26*k3; B+=vec3(n4.r-.5,0.,n4.g-.5)*.22*k3; }' : ''}
+      float sn=uGnd.x*smoothstep(.22,.55,dot(A,vec3(.3,.59,.11))); N=normalize(N+B*mix(.55,1.3,1.-sn)); float nl=dot(N,uSun),sun=lm.r*mix(max(nl,0.),max((nl+.16)/1.16,0.),sn*.5); vec3 E=uSunE*sun,K=uSkyE*lm.g*(.60+.40*N.y),R=uSunE*vec3(1.,.90,.74)*lm.b*lm.b*uGnd.y; c=A*.3183*(E+K+R);
+      if(sn>0.) c+=uSunE*lm.r*sn*(.026*pow(max(dot(V,uSun),0.),5.)*(1.-abs(dot(N,V)))+.10*smoothstep(.70,.96,n3.a)*k3*pow(max(dot(reflect(V,N),uSun),0.),8.));
+      c=mix(c,c*vec3(.62,.66,.72),smoothstep(-px*.03,0.,sd)*(1.-wat)*(1.-uGnd.x*.4)); }
+    if(wat>0.) c=mix(c,waters(vW.xz,V,D,max(sd,0.),mk.b,mix(1.,lm.r,.8*(1.-out_)),al),wat);
+    vec4 x=wxTo(vW); vec3 z=(c*vT+vH)*x.a+x.rgb; gl_FragColor=vec4(mix(z,hazeColor(V),${o.near ? '0.' : 'smoothstep(.470,.4990,max(ed.x,ed.y))*step(mk.g,.5)'}),1.);
+  }`;
+
+/* ---------- 組み立て ---------- */
+const nums = { h: null };
+async function load(id) {
+  if (S.kit[id]) return S.kit[id]; const Q = WHERE[id], w = n => `${n}.webp`; const [h, f, a, b, m, n, l, k] = await Promise.all([PEAKS.tall(Q.land + '_h.png'), PEAKS.tall(Q.land + '_f.png'), PEAKS.sheet(w(Q.sea + '_a')), PEAKS.sheet(w(Q.sea + '_b')), PEAKS.sheet(w(Q.sea + '_m')), PEAKS.sheet(w(Q.sea + '_n')), PEAKS.sheet(w(Q.lit + '_l')), PEAKS.sheet(w(Q.lit + '_k'))]);
+  const H = new Float32Array(N * N), F = new Float32Array(N * N); for (let i = 0; i < N * N; i++) { H[i] = h[i] * Q.unit; F[i] = f[i] * Q.unit; } return S.kit[id] = { id, Q, H, F, t: { a, b, m, n, l, k } };
+}
+function build(K) {
+  const { Q, H, F, t } = K, group = new THREE.Group(); group.userData.land = 1; const base = world_(), shared = { ...airU, uEye: { value: new THREE.Vector3() }, uNoise: { value: base.noise }, uDt: { value: PEAKS.dt }, uGnd: { value: new THREE.Vector3(Q.snow, Q.bounce ?? .62, 0) } }, few_ = few ? 1.8 : 1;
+  const stuff = (nm, mk, lm, al, size, sdf, near) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS({ near }), uniforms: { ...shared, uNm: { value: nm }, uMk: { value: mk }, uLm: { value: lm }, uAl: { value: al }, uOrg: { value: new THREE.Vector4(0, 0, size, sdf) } } });
+  const ma = stuff(PEAKS.slopes(H, C), t.m, t.l, t.a, HALF * 2, 500, 1), mb = stuff(PEAKS.slopes(F, FC), t.n, t.k, t.b, FHALF * 2, 3000, 0), in_ = HALF / FC - 1.5, c = N / 2 - .5, inside = (x, y) => Math.abs(x - c) < in_ && Math.abs(y - c) < in_;
+  const a = PEAKS.net((j, i) => H[i * N + j], (x, y) => few_ * clamp(2.2 + Math.hypot(x - c, y - c) * C / 2600, 2.2, 7)), b = PEAKS.net((j, i) => F[i * N + j], (x, y) => few_ * clamp(12 + (Math.hypot(x - c, y - c) * FC - 9000) * .0016, 12, 70), (ax, ay, bx, by, cx, cy) => !(inside(ax, ay) && inside(bx, by) && inside(cx, cy)));
+  const tris = [PEAKS.meshes(a, C, HALF, ma, group, null, 0, 0), PEAKS.meshes(b, FC, FHALF, mb, group, null, 0, 0)];
+  { const n = 96, m = 10, P = [], I = []; for (let i = 0; i <= n; i++) { const w = i / n * 2 * PI, s = Math.max(Math.abs(Math.cos(w)), Math.abs(Math.sin(w))), r0 = FHALF * .985 / s; for (let j = 0; j <= m; j++) { const r = r0 + (128000 - r0) * (j / m) ** 1.3; P.push(Math.cos(w) * r, 0, Math.sin(w) * r); } if (i < n) for (let j = 0; j < m; j++) { const k = i * (m + 1) + j, l = k + m + 1; I.push(k, k + 1, l, l, k + 1, l + 1); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setIndex(I); const o = new THREE.Mesh(g, mb); o.material = mb; o.frustumCulled = false; o.renderOrder = 1; mb.side = THREE.DoubleSide; group.add(o); }      // 絵の外の海
+  group.add(base.dome.clone ? new THREE.Mesh(base.dome.geometry, base.dome.material) : base.dome); { const d = group.children[group.children.length - 1]; d.frustumCulled = false; d.renderOrder = base.dome.renderOrder; }
+  const no = () => {}; K.ground = (x, z) => { const u = x / C + N / 2 - .5, v = z / C + N / 2 - .5; return Math.max(0, u > 0 && v > 0 && u < N - 1 && v < N - 1 ? PEAKS.mix4(H, N, u, v) : PEAKS.mix4(F, N, x / FC + N / 2 - .5, z / FC + N / 2 - .5)); };
+  return { group, uni: airU, clouds, dome: base.dome, noise: base.noise, shared, tris, trees: 0, low: { ready: no, look: () => 0, prep: no, u: { uLow: { value: 0 } } }, wash: { ready: no, update: no }, settle: no, town: null, coast: null, parts: { ma, mb }, update(cam, dt) { WX.step(dt); airU.uTime.value += dt; airU.uSeaK.value.z += dt; shared.uEye.value.copy(cam.position); airU.uDusk.value += (.9 - airU.uDusk.value) * (dt > 0 ? 1 - Math.exp(-dt * 2.5) : 1); } };
+}
+let home = null; const world_ = () => home || (home = world);
+/* 入れ替える */
+async function on(id) {
+  const K = await load(id), Q = K.Q; world_(); if (!S.was) S.was = { ground: groundAt, hour: prefs.hour, sea: airU.uSeaK.value.clone(), gap: airU.uGap.value.clone(), gapR: airU.uGapR.value.clone(), amp: airU.uSeaA?.value }; if (S.now && S.now !== K) scene.remove(S.now.world.group); if (!K.world) K.world = build(K); scene.remove(home.group); scene.add(K.world.group); world = K.world; S.now = K; S.on = id; groundAt = K.ground; light_(Q); return K;
+}
+function light_(Q) { const h = 'r_' + Q.lit; HOURS[h] = [...Q.sun, '']; EXPO[h] = Q.exp; prefs.hour = h; aimSun(h); tuneAir(); const c = Q.cloud; if (c) { airU.uSeaK.value.set(c.base, c.amp, 0, c.thick); airU.uGap.value.set(...c.gap.slice(0, 4)); airU.uGapR.value.set(c.gap[4], c.deep, 0, 0); } else airU.uSeaK.value.x = -9000; WX.set(Q.wx || 'clear'); post.cut(); }
+function off() { if (!S.was) return; scene.remove(S.now.world.group); scene.add(home.group); world = home; groundAt = S.was.ground; airU.uSeaK.value.copy(S.was.sea); airU.uGap.value.copy(S.was.gap); airU.uGapR.value.copy(S.was.gapR); prefs.hour = S.was.hour; aimSun(prefs.hour); tuneAir(); WX.set('clear'); S.was = null; S.on = ''; S.now = null; post.cut(); }
+return { S, WHERE, load, on, off, ground: (x, z) => S.now?.ground(x, z) ?? 0 };
+})();
