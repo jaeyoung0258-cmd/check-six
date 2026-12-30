@@ -147,6 +147,8 @@ function openingWords(name, sub) {
 }
 const runOpening = () => { const E = eraOf(fight.run); openingWords(fight.me.p.name, $t('runui_130', E.year, seasonOf(fight.run), rollOf(fight.them))); };
 
+const freeOpening = () => openingWords(fight.me.p.name, $t('runui_203', $t('pick_m' + Math.max(0, fight.map)), rollOf(fight.them)));
+
 /* ---------- 強化の札 ---------- */
 function openCards() {
   const w = fight, R = w.run, next = R.wave === 3 ? ERAS[R.era + 1] : null; RU.pick = deal(R, w.me); RU.at = clock; view.f0 = view.f; RU.yaw = sunSide(w.me.f); held.clear(); release(); letGo({ pointerId: stick.id }); openMoves(false); $('pad').hidden = true; document.body.classList.add('picking');

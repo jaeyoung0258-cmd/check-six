@@ -1992,6 +1992,7 @@ runui_199: '{0} so far',
 runui_200: 'Best {0}, reached {1}',
 runui_201: '1950 to {0}, stronger with every win',
 runui_202: 'Start over?',
+runui_203: '{0}, against {1}',
 /* book.js */
 book_1: 'Ace',
 book_2: 'Double ace',
