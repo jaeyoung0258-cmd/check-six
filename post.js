@@ -50,14 +50,14 @@ function makePost(renderer) {
     void main(){
       vec2 uv=(gl_FragCoord.xy+uJit.xy)/uRes; vec3 rd=rayDir(uv),ro=uEye; vec2 e=.27/uRes; cR=uCl.z; if(uCl.w<1.&&uWx.x>0.) cR=max(cR,440.*smoothstep(45.,-15.,wxDeck(ro)));
       float z=max(max(texture2D(uDepth,vU+e).r,texture2D(uDepth,vU-e).r),max(texture2D(uDepth,vU+vec2(e.x,-e.y)).r,texture2D(uDepth,vU+vec2(-e.x,e.y)).r));
-      float far=min(farOf(z,rd),52000.),y0=uWx.x>0.?min(YB+90.,uWx.y-260.):YB+90.,y1=YT-60.,a=(y0-ro.y)/rd.y,b=(y1-ro.y)/rd.y; if(abs(rd.y)<1e-4){ a=ro.y<y1&&ro.y>y0?-1.:9e5; b=9e5; }
+      float fz=farOf(z,rd),far=min(fz,52000.),y0=uWx.x>0.?min(YB+90.,uWx.y-260.):YB+90.,y1=YT-60.,a=(y0-ro.y)/rd.y,b=(y1-ro.y)/rd.y; if(abs(rd.y)<1e-4){ a=ro.y<y1&&ro.y>y0?-1.:9e5; b=9e5; }
       float t=max(cR*.5,min(a,b)),t1=min(far,max(a,b)); gl_FragColor=vec4(0.,0.,1.,6e4); if(t>=t1) return;
       float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uJit.z*5.588238,vec2(.06711056,.00583715))));
       float mu=dot(rd,uSun),T=1.,S=0.,A=0.,dm=0.,dw=0.,ph1=hg(mu,.72)*1.0+hg(mu,-.20)*.35,ph2=hg(mu,.35)*.8+.022,first=1.,lift=mix(2.1,1.,smoothstep(.34,.64,uSun.y)); t+=j*min(60.,t*.012+10.);      // lift: 日が低いと、照り返しと空の明るさが影の側へ回りこむ
 
       for(int i=0;i<${q.steps};i++){
-        if(t>=t1||T<.025) break; vec3 p=ro+rd*t; p.y+=dot(p.xz-ro.xz,p.xz-ro.xz)/12742000.; float st=max(14.,t*.0115),s=shell(p),wd=1e4; if(uWx.x>0.) wd=wxDeck(p); if(uRh.w>0.) wd=min(wd,wxNimb(p)); bool wx=wd<s; s=min(s,wd);      // wx: 天気の雲(蓋と雨雲)
-        if(s>150.){ t+=max(s-134.,st); continue; }
+        if(t>=t1||T<.025) break; vec3 p=ro+rd*t; p.y+=dot(p.xz-ro.xz,p.xz-ro.xz)/12742000.; float st=max(14.,t*.0115),s=shell(p),wd=1e4,go=s-134.; if(uRh.w>0.){ wd=wxNimb(p); go=min(go,wd-134.); } if(uWx.x>0.){ float k=wxDeck(p),q=p.y-uWx.z-470.*uCl.w; wd=min(wd,k); go=min(go,max(k-134.,q/max(-rd.y,.004))); } bool wx=wd<s; s=min(s,wd);      // wx: 天気の雲(蓋と雨雲)
+        if(s>150.){ t+=max(go,st); continue; }      // go: 蓋の上を飛ぶ時は、視線が蓋に届く所まで一度に進む
         float m=t*uPix; s=wx?wxBump(p,s,m):bumpy(p,s,m); if(m<4.8&&abs(s)<46.){ vec2 c=textureLod(uDet,p/83.+.17,log2(max(1.,m/1.3))).rg; c.r=1.-c.r; s+=((c.r*c.r-.32)*42.+(.52-c.g)*14.)*(1.-smoothstep(1.4,4.8,m)); } float soft=(9.+t*.0036)*(wx?mix(2.6,1.,uCl.w):1.);
         if(s<soft){
           st=max(7.,t*.0062)*(T<.45?1.7:1.); if(first>.5){ first=0.; t-=st*.6*j; }
@@ -70,6 +70,11 @@ function makePost(renderer) {
           S+=w*lit; A+=w*max(l.g*mix(wx&&uWx.x<=0.?1.:.42,1.,smoothstep(1300.,2500.,p.y-uCl.x))*mix(1.,.50,smoothstep(12.,-60.,s)),wx?.05:.20+.22*low)*lift; dm+=w*t; dw+=w; T*=tr; t+=st;
         } else t+=max(s*(wx?.62/max(uCl.w,.30):.62),st*.8);
       }
+      if(uWx.x>0.&&uCl.w>.99&&T>.03&&rd.y<0.&&ro.y>uWx.z+60.){      // 歩幅が尽きて届かなかった遠くの蓋。面として足し、水平線まで雲海を続ける
+        float h=ro.y-uWx.z,D=rd.y*rd.y-h/3185500.; if(D>0.){ float g=2.*h/(sqrt(D)-rd.y); vec2 q=wxFold(ro.xz+rd.xz*g); float h2=h-q.x*640.-q.y*300.,D2=rd.y*rd.y-h2/3185500.; if(h2>0.&&D2>0.) g=2.*h2/(sqrt(D2)-rd.y);
+          if(g>t+400./min(rd.y,-.004)&&g<fz){ vec3 p=ro+rd*g; p.y+=dot(p.xz-ro.xz,p.xz-ro.xz)/12742000.; float m=g*uPix; p.y-=wxBump(p,wxDeck(p),m); float k=smoothstep(10.,-50.,wxDeck(p-vec3(0.,120.,0.)))*T,y=clamp((p.y-uWx.y)/(uWx.z-uWx.y),0.,1.); vec3 e=p+uSun*58.;
+            float tau=max(0.,uWx.z-p.y+60.)/max(uSun.y,.30)*.020+(1.-smoothstep(-40.,40.,wxDeck(p+uSun*150.)))*1.2+(1.-clamp(wxBump(e,wxDeck(e),m*1.23)/58.*.62+.42,0.,1.))*2.6;
+            S+=k*(exp(-tau)*ph1*1.55+exp(-tau*.34)*ph2*1.75+exp(-tau*.085)*.018); A+=k*mix(.62*wxThin(p),1.2,y*y)*.88*lift; dm+=k*max(g,t); dw+=k; T-=k; } } }
       if(uIn.x+uIn.y>.01){ float q=uIn.y*(1.-T),f=0.,r=70.; S=mix(S,max(S,.052),q); A=mix(A,max(A,.50),q); q=uIn.z*(1.-T); S=mix(S,max(S,.034),q); A=mix(A,min(A,.55),q); for(int i=0;i<4;i++){ float u=r*(.86+.28*j); if(u>far) break; vec3 p=ro+rd*u; vec2 c=textureLod(uDet,p/(r*1.7+90.)+float(i)*.37,0.).rg; f+=((c.r-.45)+(c.g-.5)*.5)*(i==0?.7:1.); r*=1.75; } f=clamp(f*uIn.x,-.6,.8); S*=1.+f*.85; A*=1.+f*.55; }      // uIn: 雲の中を飛んでいる(x)。そばを流れていく切れ端のむら。浮かぶ雲の中(y)は、日の光が回りこんで明るい。雨雲や蓋の上のほう(z)は、青みを抜いて灰色に寄せる
       T=T<.03?0.:T; gl_FragColor=vec4(S,A,T,dw>.002?dm/dw:6e4);
     }`;
