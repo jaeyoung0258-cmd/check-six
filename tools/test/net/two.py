@@ -8,6 +8,7 @@
     lines=0      공개 중계(relay.js)를 쓰지 않는다
     limit=900    끝날 때까지 기다리는 초
     stay=90      싸우지 않고 대기실에 90초 있으면서 이어진 상태만 본다
+    to=3         함께 출격에서 시대가 3번(2015)으로 바뀌어 싸움이 이어질 때까지만 본다. 거기까지 가도록 맞아도 떨어지지 않게 한다
     peer=127.0.0.1:9010 mqtt=ws://127.0.0.1:9011   내 컴퓨터 안의 서버로 시험할 때
 RESULT 의 quiet_ms 는 상대 소식이 끊겨 있던 시간, own_stall_ms 는 이 컴퓨터가 느려서 멈춘 시간이다. 싸우는 동안 0.1초마다 잰다
 조종은 게임의 자동 조종(쉬는 중에 대신 나는 것)에 맡긴다. 화면은 필요할 때만 그려서 느린 컴퓨터에서도 제 속도로 난다"""
@@ -49,16 +50,18 @@ with sync_playwright() as p:
         g.wait_for_timeout(2500); shot('where'); note('고른 것', g.evaluate("[...document.querySelectorAll('#mtMode [aria-pressed=true], #mtEra [aria-pressed=true], #mtMap [aria-pressed=true]')].map(e => e.textContent).join(' ')")); tap('#mtGo'); ok = until("$('meet').classList.contains('ride') && !PICKUI.busy", 180, '기종 화면')
     if ok: g.wait_for_timeout(3000); note('정해진 것', g.evaluate("$('mtSet').textContent"), g.evaluate("[...$('mtWho').children].map(e => e.textContent)")); shot('ride'); tap('#mtGo'); ok = until("mode === 'fight' && !!fight?.net", 180, '시작')
     if ok:
-        note('시작', g.evaluate(SEE)); g.wait_for_timeout(2500); shot('start'); V, last, end = [], 0, time.time() + LIMIT; g.evaluate("window.__fly = setInterval(() => { if (mode === 'fight') MEET.S.away = true; if (typeof RU === 'object' && RU.pick && !$('cards').hidden) document.querySelector('#cdList button')?.click(); if (!$('hang').hidden) $('hgGo').click(); }, 700); window.__q = []; let t0 = performance.now(); setInterval(() => { const T = MEET.S.T, o = T?.roster().find(q => !q.me), t = performance.now(), own = t - t0; t0 = t; if (own >= 400) (window.__own ||= []).push(Math.round(own)); if (o && own < 400 && mode === 'fight' && T.M?.st === 'go') __q.push([Math.round(T.D.quiet(o.id)), P2P.via]); }, 100); 0")
+        note('시작', g.evaluate(SEE)); g.wait_for_timeout(2500); shot('start'); V, last, end, hung, there = [], 0, time.time() + LIMIT, 0, 0; g.evaluate("window.__fly = setInterval(() => { if (mode === 'fight') MEET.S.away = true; if (typeof RU === 'object' && RU.pick && !$('cards').hidden) document.querySelector('#cdList button')?.click(); if (!$('hang').hidden && (window.__ride = (window.__ride || 0) + 1) > 9) { $('hgGo').click(); window.__ride = 0; } if (window.__to && mode === 'fight' && fight.me.alive) fight.me.hp = Math.max(fight.me.hp, 100); }, 700); window.__to = %d; window.__q = []; let t0 = performance.now(); setInterval(() => { const T = MEET.S.T, o = T?.roster().find(q => !q.me), t = performance.now(), own = t - t0; t0 = t; if (own >= 400) (window.__own ||= []).push(Math.round(own)); if (o && own < 400 && mode === 'fight' && T.M?.st === 'go') __q.push([Math.round(T.D.quiet(o.id)), P2P.via]); }, 100); 0" % int(O.get('to', 0)))
         while time.time() < end:
             s = g.evaluate(SEE); V.append(s)
             if s['mode'] == 'end': break
+            if g.evaluate("!$('hang').hidden") and not hung: hung = 1; note('시대가 바뀌어 기체를 다시 고름', g.evaluate("[$('hgTitle').textContent, $('hgSet').textContent, $('hgWho').textContent, $('hgGo').textContent]")); g.wait_for_timeout(1500); shot('change')
+            if 'to' in O and s['mode'] == 'fight' and int(s['wave'].split('/')[0]) >= int(O['to']) and s['them'] and s['t'] > 4 and g.evaluate("$('hang').hidden && !RU.busy"): note('바뀐 시대에서 싸우는 중', json.dumps(s, ensure_ascii=False)); there = 1; g.wait_for_timeout(15000); break
             if s['mode'] == 'menu': note('대기실로 돌아와 버림', s, errs[:4]); ok = False; break
             if time.time() - last > 20: last = time.time(); note(json.dumps(s, ensure_ascii=False)); 
             if len(V) == 14: shot('mid')
             g.wait_for_timeout(1500)
         else: ok = False; note('시간 안에 안 끝남')
         g.wait_for_timeout(2500); shot('end'); Q = g.evaluate('__q'); q = sorted(v[0] for v in Q); r = sorted(s['rtt'] for s in V if s['rtt'] > 0)
-        note('RESULT', json.dumps({'ok': ok and V[-1]['mode'] == 'end', 'who': WHO, 'kind': KIND, 'verdict': g.evaluate("$('verdict').textContent"), 'why': g.evaluate("$('why').textContent"), 'match': V[-1]['M'], 'via': {k: sum(v[1] == k for v in Q) for k in ('direct', 'relay', '')}, 'rtt': r[len(r) // 2] if r else 0, 'quiet_ms': {'mid': q[len(q) // 2], 'p95': q[int(len(q) * .95)], 'max': q[-1], 'over1s': sum(v > 1000 for v in q), 'n': len(q)} if q else {}, 'own_stall_ms': g.evaluate("(L => ({ n: L.length, max: Math.max(0, ...L), sum: L.reduce((a, b) => a + b, 0) }))(window.__own || [])"), 'sec': round(time.time() - t), 'errors': errs[:5]}, ensure_ascii=False))
+        note('RESULT', json.dumps({'ok': ok and (V[-1]['mode'] == 'end' or bool(there)), 'who': WHO, 'kind': KIND, 'verdict': g.evaluate("$('verdict').textContent"), 'why': g.evaluate("$('why').textContent"), 'match': V[-1]['M'], 'via': {k: sum(v[1] == k for v in Q) for k in ('direct', 'relay', '')}, 'rtt': r[len(r) // 2] if r else 0, 'quiet_ms': {'mid': q[len(q) // 2], 'p95': q[int(len(q) * .95)], 'max': q[-1], 'over1s': sum(v > 1000 for v in q), 'n': len(q)} if q else {}, 'own_stall_ms': g.evaluate("(L => ({ n: L.length, max: Math.max(0, ...L), sum: L.reduce((a, b) => a + b, 0) }))(window.__own || [])"), 'sec': round(time.time() - t), 'errors': errs[:5]}, ensure_ascii=False))
         if WHO == 'guest': g.wait_for_timeout(4000)
     note('도로 확인', g.evaluate('MEET.S.net?.D.line.info?.()')); note('직접 길의 기록', g.evaluate('__ev')); b.close(); sys.exit(0 if ok else 1)
