@@ -105,7 +105,7 @@ function hear() {
 
 /* ---------- 選んだ2機に合わせる ---------- */
 /* 専用の録音を持たない型が借りるエンジン: [型, 高さ, 再燃焼だけ借りる型]。F-4 の録音は mig21、F/A-18(F404・F414)は mig29、F-15 の再燃焼は f16c のファイルにある */
-const SNDKIN = { f4e: ['mig21', 1], mig23: ['mig21', .93], mig19s: ['mig21', 1.07], su25: ['mig21', 1.03], mig17: ['mig15', .96, 'mig21'], f15k: ['f16c', .96], fa50: ['mig29', 1.03], kf21: ['mig29', .97], f4d: ['mig21', 1], f5a: ['f5e', 1.04], a37: ['f5e', 1.0], su7: ['mig21', .91], a5: ['mig21', 1.07], il10: ['yak9p', .93], f35a: ['f16c', .90] }, GUNKIN = { gau22: 'm61_50', mini: 'm3' };      // GUNKIN: 録音の無い砲が借りる砲
+const SNDKIN = { f4e: ['mig21', 1], mig23: ['mig21', .93], mig19s: ['mig21', 1.07], su25: ['mig21', 1.03], mig17: ['mig15', .96, 'mig21'], f15k: ['f16c', .96], fa50: ['mig29', 1.03], kf21: ['mig29', .97], f4d: ['mig21', 1], f5a: ['f5e', 1.04], a37: ['f5e', 1.0], su7: ['mig21', .91], a5: ['mig21', 1.07], il10: ['yak9p', .93], ki9: ['yak9p', .74], t6: ['p51', .80], f35a: ['f16c', .90] }, GUNKIN = { gau22: 'm61_50', mini: 'm3' };      // GUNKIN: 録音の無い砲が借りる砲
 const sndKin = id => SNDTAB['e_' + id] ? [id, 1] : SNDKIN[id] || [kinOf(id), 1], sndEng = id => 'e_' + sndKin(id)[0];
 /* エンジンの輪: { lo, hi, ab } それぞれのファイル。再燃焼の無い型は ab を使わない */
 const sndLoops = id => { const [k, , burn] = sndKin(id), f = 'e_' + k, L = {}; for (const q in SNDTAB[f]) if (q !== 'pass') L[q] = f; if (burn) L.ab = 'e_' + burn; if (AIRCRAFT[id].engine !== 'ab') delete L.ab; return L; };
