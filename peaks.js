@@ -34,7 +34,7 @@ async function tall(name) {
 async function load() {
   const [tr, h, m, f, l, fl, dt, sea, way] = await Promise.all([bits('tree.webp'), tall('hill.png'), bits('hill_m.webp'), tall('range.png'), sheet('hill_l.webp'), sheet('range_l.webp'), sheet('rock.webp', 1), sheet('sea.webp', 1), fetchFile('war/path.json').then(async b => JSON.parse(await b.text()))]);
   H = new Float32Array(N * N); F = new Float32Array(N * N); for (let i = 0; i < N * N; i++) { H[i] = LO + h[i] * STEP_H; F[i] = FLO + f[i] * FSTEP; }
-  M = { mask: m, l, fl, dt, sea, tr: leaves(tr) }; airU.uSeaT.value = sea; lay(way.path); shadeLine(); groundAt = ground; HILL = 2400;
+  M = { mask: m, l, fl, dt, sea, tr: leaves(tr) }; airU.uSeaT.value = sea; coarse(sea.image); lay(way.path); shadeLine(); groundAt = ground; HILL = 2400;
 }
 
 /* 縦に4枚並んだ灰色の絵(形、明るさ、雪、横向き)を、1枚の4色に */
@@ -148,8 +148,14 @@ const seaFs = q => `precision highp float; ${RAY_GLSL} ${SKY_GLSL} ${SEA_GLSL}
     if(T>.03&&rd.y<-.0012&&t<t1){ float k=clamp((uSeaK.x+uSeaK.y*.42-ro.y)/rd.y,0.,9e4); if(k<far){ vec3 m=seaAt(ro.xz+rd.xz*k,k*uPix*2.); S+=T*m.g*ph; A+=T*mix(.26,.86,m.b*m.b); dm+=T*k; dw+=T; T=0.; } }      // 歩数が尽きた遠くは、平らな雲海として塗る
     T=T<.03?0.:T; gl_FragColor=vec4(S,A,T,dw>.002?dm/dw:6e4);
   }`;
-/* 雲海の中にいる深さ(0〜1)。計算の側で使う粗い見積もり */
-const inSea = p => { const g = airU.uGap.value, a = [g.x, g.y], b = [g.z - g.x, g.w - g.y], t = clamp(((p[0] - a[0]) * b[0] + (p[2] - a[1]) * b[1]) / (b[0] * b[0] + b[1] * b[1]), 0, 1), d = Math.hypot(p[0] - a[0] - b[0] * t, p[2] - a[1] - b[1] * t), R = airU.uGapR.value.x, k = airU.uSeaK.value, top = k.x + k.y * .42 - smooth((R + 1100 - d) / 1100) * 560; return clamp(Math.min(top - p[1], p[1] - (k.x - SEA.deep), (d - R) * .8) / 45, 0, 1); };
+/* 雲の面の高さ。画面の側(seaAt)と同じ式を、粗い絵で。潜る所、突き抜ける所、煙や音をここに合わせる */
+let CO = null; const CN = 256;
+function coarse(im) { try { const c = document.createElement('canvas'); c.width = c.height = CN; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, CN, CN); const d = x.getImageData(0, 0, CN, CN).data; CO = new Float32Array(CN * CN); for (let i = 0; i < CN * CN; i++) CO[i] = d[i * 4] / 255; } catch { CO = null; } }
+const co = (u, v) => { u = (u - Math.floor(u)) * CN - .5; v = (v - Math.floor(v)) * CN - .5; const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, q = (y, x) => CO[((y + CN) % CN) * CN + (x + CN) % CN]; return (q(j, i) * (1 - a) + q(j, i + 1) * a) * (1 - b) + (q(j + 1, i) * (1 - a) + q(j + 1, i + 1) * a) * b; };
+const gapAt = (x, z) => { const g = airU.uGap.value, a = [g.x, g.y], b = [g.z - g.x, g.w - g.y], t = clamp(((x - a[0]) * b[0] + (z - a[1]) * b[1]) / (b[0] * b[0] + b[1] * b[1]), 0, 1); return Math.hypot(x - a[0] - b[0] * t, z - a[1] - b[1] * t); };
+const topAt = (x, z) => { const k = airU.uSeaK.value, R = airU.uGapR.value.x, fall = smooth((R + 1100 - gapAt(x, z)) / 1100) * 560; if (!CO) return k.x + k.y * .42 - fall; const X = x + k.z * 5, Z = z + k.z * 2, w = smooth((co(X / 47000 + .3, Z / 47000 + .3) - .40) / .22), r = lerp(co(X / 6000, Z / 6000), co(X / 6000 + .37, Z / 6000 + .61), w) * .80 + (co(X / 21000 + .17, Z / 21000 + .17) - .45) * .40 + .05; return k.x + k.y * r - fall; };
+/* 雲海の中にいる深さ(0〜1) */
+const inSea = p => { const k = airU.uSeaK.value; return clamp(Math.min(topAt(p[0], p[2]) - p[1], p[1] - (k.x - SEA.deep), (gapAt(p[0], p[2]) - airU.uGapR.value.x) * .8) / 45, 0, 1); };
 
 /* ---------- 組み立て ---------- */
 function world_(few, clouds) {
@@ -163,5 +169,5 @@ function world_(few, clouds) {
   return { group, uni, clouds, dome, noise, shared, tris, trees, low: { ready: no, look: () => 0, prep: no, u: { uLow: { value: 0 } } }, wash: { ready: no, update: no }, settle: no, town: null, coast: null, parts: { ma, mb },
     update(cam, dt) { WX.step(dt); uni.uTime.value += dt; airU.uSeaK.value.z += dt; shared.uEye.value.copy(cam.position); const p = view.pos, q = near_(p), deep = clamp((q.y + 520 - p[1]) / 360, 0, 1) * smooth((900 - Math.abs(q.d)) / 400); airU.uDusk.value += (lerp(.72, .34, deep) - airU.uDusk.value) * (dt > 0 ? 1 - Math.exp(-dt * 2.5) : 1); } };
 }
-return { load, world: world_, at: at_, near: near_, ground, sunlit, inSea, seaFs, SEA, leaf: async name => leaves(await bits(name)), get road() { return road; }, get len() { return (road.length - 1) * GAP; } };
+return { load, world: world_, at: at_, near: near_, ground, sunlit, inSea, top: topAt, seaFs, SEA, leaf: async name => leaves(await bits(name)), get road() { return road; }, get len() { return (road.length - 1) * GAP; } };
 })();

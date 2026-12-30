@@ -21,6 +21,7 @@ drill.js
 drilltab.js
 entry.js
 fifty.js
+flyer.js
 foley.js
 fx.js
 game.js
