@@ -70,9 +70,9 @@ function makePost(renderer) {
           S+=w*lit; A+=w*max(l.g*mix(wx&&uWx.x<=0.?1.:.42,1.,smoothstep(1300.,2500.,p.y-uCl.x))*mix(1.,.50,smoothstep(12.,-60.,s)),wx?.05:.20+.22*low)*lift; dm+=w*t; dw+=w; T*=tr; t+=st;
         } else t+=max(s*(wx?.62/max(uCl.w,.30):.62),st*.8);
       }
-      if(uWx.x>0.&&uCl.w>.99&&T>.03&&rd.y<0.&&ro.y>uWx.z+60.){      // 歩幅が尽きて届かなかった遠くの蓋。面として足し、水平線まで雲海を続ける
+      if(uWx.x>0.&&uCl.w>.99&&T>.03&&rd.y<0.&&ro.y>uWx.z+60.&&(t<t1||fz>51900.)){      // 歩幅が尽きて届かなかった遠くの蓋。面として足し、水平線まで雲海を続ける
         float h=ro.y-uWx.z,D=rd.y*rd.y-h/3185500.; if(D>0.){ float g=2.*h/(sqrt(D)-rd.y); vec2 q=wxFold(ro.xz+rd.xz*g); float h2=h-q.x*640.-q.y*300.,D2=rd.y*rd.y-h2/3185500.; if(h2>0.&&D2>0.) g=2.*h2/(sqrt(D2)-rd.y);
-          if(g>t+400./min(rd.y,-.004)&&g<fz){ vec3 p=ro+rd*g; p.y+=dot(p.xz-ro.xz,p.xz-ro.xz)/12742000.; float m=g*uPix; p.y-=wxBump(p,wxDeck(p),m); float k=smoothstep(10.,-50.,wxDeck(p-vec3(0.,120.,0.)))*T,y=clamp((p.y-uWx.y)/(uWx.z-uWx.y),0.,1.); vec3 e=p+uSun*58.;
+          if(g>t+400./min(rd.y,-.004)&&g<fz){ vec3 p=ro+rd*g; p.y+=dot(p.xz-ro.xz,p.xz-ro.xz)/12742000.; float m=g*uPix; p.y-=wxBump(p,wxDeck(p),m); float k=smoothstep(10.,-50.,wxDeck(p-vec3(0.,120.,0.)))*hole(p)*T,y=clamp((p.y-uWx.y)/(uWx.z-uWx.y),0.,1.); vec3 e=p+uSun*58.;
             float tau=max(0.,uWx.z-p.y+60.)/max(uSun.y,.30)*.020+(1.-smoothstep(-40.,40.,wxDeck(p+uSun*150.)))*1.2+(1.-clamp(wxBump(e,wxDeck(e),m*1.23)/58.*.62+.42,0.,1.))*2.6;
             S+=k*(exp(-tau)*ph1*1.55+exp(-tau*.34)*ph2*1.75+exp(-tau*.085)*.018); A+=k*mix(.62*wxThin(p),1.2,y*y)*.88*lift; dm+=k*max(g,t); dw+=k; T-=k; } } }
       if(uIn.x+uIn.y>.01){ float q=uIn.y*(1.-T),f=0.,r=70.; S=mix(S,max(S,.052),q); A=mix(A,max(A,.50),q); q=uIn.z*(1.-T); S=mix(S,max(S,.034),q); A=mix(A,min(A,.55),q); for(int i=0;i<4;i++){ float u=r*(.86+.28*j); if(u>far) break; vec3 p=ro+rd*u; vec2 c=textureLod(uDet,p/(r*1.7+90.)+float(i)*.37,0.).rg; f+=((c.r-.45)+(c.g-.5)*.5)*(i==0?.7:1.); r*=1.75; } f=clamp(f*uIn.x,-.6,.8); S*=1.+f*.85; A*=1.+f*.55; }      // uIn: 雲の中を飛んでいる(x)。そばを流れていく切れ端のむら。浮かぶ雲の中(y)は、日の光が回りこんで明るい。雨雲や蓋の上のほう(z)は、青みを抜いて灰色に寄せる
