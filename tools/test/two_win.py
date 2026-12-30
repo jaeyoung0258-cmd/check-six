@@ -42,11 +42,14 @@ with sync_playwright() as p:
     look('첫 교전'); shot('start')
     if KIND == 'duo':
         KILL = "(() => { if (mode !== 'fight' || !fight?.them || fight.cleared) return; for (const o of [...fight.them, ...fight.wards]) if (o.alive && !o.net) { o.hp = 0; o.why = 'fire'; o.hitBy = { by: fight.me, how: 'gun', t: fight.t }; } })()"
+        asked = 0
+        for g in P: g.evaluate('window.__seen = 1; 0')      # 機体を選ぶ画面は、ふたりとも出てから写して進む
         for k in range(WAVES):
             key = A.evaluate("fight.net.key")
             for q in range(60):
                 for g in P:
-                    g.evaluate(KILL); g.evaluate("(() => { const r = $('rdGo'), c = document.querySelector('#cdList button'); RU.at = Math.min(RU.at, clock - 1); if (!$('ride').hidden) r.click(); else if (!$('cards').hidden && c) c.click(); })()")
+                    g.evaluate(KILL); g.evaluate("(() => { const c = document.querySelector('#cdList button'); RU.at = Math.min(RU.at, clock - 1); if (!$('hang').hidden) { if (!window.__seen) $('hgGo').click(); } else if (!$('cards').hidden && c) c.click(); })()")
+                if not asked and all(g.evaluate("!$('hang').hidden") for g in P): asked = 1; A.wait_for_timeout(1500); shot('ride'); [g.evaluate('window.__seen = 0') for g in P]      # 時代が替わる時の、機体を選ぶ画面
                 A.wait_for_timeout(700)
                 if all(g.evaluate("mode === 'fight' && fight.net.key") != key and g.evaluate("mode === 'fight' && !RU.busy && !RU.pick") for g in P): break
             else: bad.append(f'{k + 1}번째에서 멈춤'); note('멈춤', [g.evaluate("({ mode, busy: RU.busy, pick: !!RU.pick, clr: fight?.cleared, left: fight?.them?.filter(o => o.alive).length })") for g in P]); break

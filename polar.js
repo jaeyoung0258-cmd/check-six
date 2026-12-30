@@ -1,6 +1,6 @@
 'use strict';
 /* ==================================================================
-   機体の性能。初めに見せる札(card)と、その先の旋回率の曲線(EM 線図)・数字の表(fill)。数値はすべてゲームの飛行モデル(aero.js)で計算した値
+   機体の性能。くわしい比べに出す旋回率の曲線(EM 線図)・数字の表。数値はすべてゲームの飛行モデル(aero.js)で計算した値
    線図 横は指示対気速度で、戦闘中の速度の目盛りと同じ。縦は1秒に回れる角度
      太い線 速度を保ったまま回れる限り(余剰推力 0)   細い線 一瞬だけ回れる限り(揚力か機体の強度で決まる)   丸 コーナー速度
      自分の太い線が相手より上にある速度では緑に、下では赤に、間を薄く塗る。指でなぞれば、その速度での値が出る
@@ -64,29 +64,10 @@ function fill(box, a, b, brief) {
   if (box.key !== key) { box.key = key; box.A = polar(a); box.B = b ? polar(b) : null; box.cur = null; const s = b ? advice(box.A, box.B) : ''; box.children[1].textContent = s; box.children[1].hidden = !s; box.lastElementChild.innerHTML = table(a, b, brief); }
   chart(box.canvas, box.A, box.B, box.cur);
 }
-/* ---------- 一目で分かる札 ----------
-   機体を選ぶ画面で初めに見せるのは、こちら。何で戦う機体かのひと言と、5本の棒と、いまの相手への勝ち筋だけ。数字と線図は、札を押した先(open)に置く
-   棒の長さは、全部の型を並べた中での位置。上の白が自分、下の赤が相手 */
-const ROLE = {
-  p51: $t('polar_32'), yak9p: $t('polar_33'), il10: $t('polar_34'), f86: $t('polar_35'), mig15: $t('polar_36'), mig17: $t('polar_37'), mig19s: $t('polar_38'), f5a: $t('polar_39'), f5e: $t('polar_40'), f4d: $t('polar_41'), f4e: $t('polar_42'),
-  a37: $t('polar_43'), mig21: $t('polar_44'), su7: $t('polar_45'), a5: $t('polar_46'), mig23: $t('polar_47'), su25: $t('polar_48'), f16c: $t('polar_49'), f15k: $t('polar_50'), fa50: $t('polar_51'), kf21: $t('polar_52'), f35a: $t('polar_53'), mig29: $t('polar_54')
-};
-const HEAT = { pl2: .35, aim9p: .5, r60m: .62, aim9m: .8, r73: .92, aim9x: 1, irist: 1 }, fire = (q, arms) => { const L = arms && LOADOUT[q.p.id], g_ = Math.sqrt(q.kg / 19.5); return arms ? .5 * g_ + (L ? .5 * (HEAT[L.kind] || .5) * Math.min(1, .7 + .075 * L.n) : 0) : g_; };
-const BARS = [[$t('polar_55'), q => (q.best.w - 8) / 9.6], [$t('polar_10'), q => (q.corner.w - 11) / 15], [$t('polar_56'), q => q.top / 1540], [$t('polar_57'), q => Math.sqrt(q.roc / 345)], [$t('polar_58'), fire]];
-function bars(a, b, arms) {
-  const A = polar(a), B = b ? polar(b) : null; return BARS.map(([name, f]) => { const p = clamp(f(A, arms), .04, 1), q = B ? clamp(f(B, arms), .04, 1) : 0, d = B ? p - q : 0, w = !B ? '' : d > .035 ? 'up' : d < -.035 ? 'down' : 'even'; return `<span class="${w}"><b>${name}</b><u style="--a:${p.toFixed(3)};--b:${q.toFixed(3)}"></u>${B ? `<em>${{ up: $t('polar_59'), down: $t('polar_60'), even: $t('polar_61') }[w]}</em>` : ''}</span>`; }).join('');
-}
-const kitOf_ = (id, arms) => [join(GRIP.gunOf(id)), arms && LOADOUT[id] ? `${join(MISSILES[LOADOUT[id].kind].name)} ×${LOADOUT[id].n}` : ''].filter(Boolean).join(', ');
-/* box に札を入れる。中身が変わった時だけ書き直し、棒は前の長さから伸び縮みさせる */
-function card(box, a, b, o = {}) {
-  const arms = o.arms !== false, key = [a, b, arms, prefs.unit, o.say].join(); if (box.key === key) return; const fresh = !box.key; box.key = key; box.classList.add('sum'); if (fresh) { box.innerHTML = `<button type="button"><span class="tx"><b></b><span></span><small></small><i>${$t('polar_62')}</i></span><span class="lg"></span><span class="bars"></span></button>`; box.firstElementChild.onclick = () => { shot(1500, .04, .3); open(box.ids[0], box.ids[1]); }; } box.ids = [a, b];
-  const [tx, lg, br] = box.firstElementChild.children, was = [...br.querySelectorAll('u')].map(u => u.getAttribute('style')); tx.children[0].textContent = ROLE[a] || ''; tx.children[1].textContent = o.say ?? (b ? advice(polar(a), polar(b)) : ''); tx.children[1].hidden = !tx.children[1].textContent; tx.children[2].textContent = kitOf_(a, arms); tx.children[3].textContent = b ? $t('polar_62') : $t('polar_63');
-  lg.innerHTML = `<span><i></i>${wa(AIRCRAFT[a].name)}</span>${b ? `<span class="foe"><i></i>${wa(AIRCRAFT[b].name)}</span>` : ''}`; br.innerHTML = bars(a, b, arms); if (was.length && !calm.matches) { const U = [...br.querySelectorAll('u')], to = U.map(u => u.getAttribute('style')); U.forEach((u, i) => u.setAttribute('style', was[i])); void br.offsetWidth; requestAnimationFrame(() => U.forEach((u, i) => u.setAttribute('style', to[i]))); }
-}
 /* ---------- くわしい比べ ---------- */
 let back_ = null;
 function open(a, b) { back_ = document.activeElement; $('spHead').innerHTML = `${wa(AIRCRAFT[a].name)}${b ? ` <span>${$t('polar_64')}</span> <em>${wa(AIRCRAFT[b].name)}</em>` : ''}`; $('spHint').textContent = b ? $t('polar_65') : $t('polar_66'); $('specs').hidden = false; $('spBody').scrollTop = 0; fill($('spSpec'), a, b, false); if (!touch) $('spClose').focus({ preventScroll: true }); }
 function close() { if ($('specs').hidden) return; $('specs').hidden = true; if (!touch) back_?.focus?.({ preventScroll: true }); back_ = null; }
 $('spClose').onclick = close; $('specs').onclick = e => { if (e.target.id === 'specs') close(); }; addEventListener('keydown', e => { if (!$('specs').hidden) { if (e.code === 'Escape') close(); if (e.code !== 'Tab' && e.code !== 'Enter' && e.code !== 'Space') { e.preventDefault(); e.stopImmediatePropagation(); } } }, true); addEventListener('resize', () => { if (!$('specs').hidden) { const B = $('spSpec'); chart(B.canvas, B.A, B.B, B.cur); } });
-return { fill, polar, advice, chart, card, bars, open, close, ROLE };
+return { polar, open, close };
 })();

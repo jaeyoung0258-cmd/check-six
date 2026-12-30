@@ -224,7 +224,7 @@ let ammoShown = -1;
 const inside = () => cam.pit > .5;
 const say = (s, c, t = 2.2) => { note = { s: wayOf(s), c, t }; };
 function drawHud() {
-  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); tagBox = []; foeTagBox = shootY = null; if (mode === 'review') return labelReview(); if (mode === 'drill') return labelCase(); if (mode === 'demo') return labelDemo(); if (mode !== 'fight' || paused || RU.pick) return; if (fight.play) return SCENE.hud();
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); tagBox = []; foeTagBox = shootY = null; if (mode === 'review') return labelReview(); if (mode === 'drill') return labelCase(); if (mode === 'demo') return labelDemo(); if (mode !== 'fight' || paused || RU.pick || !SLIM && PICK.S.over) return; if (fight.play) return SCENE.hud();
   if (KC.on && KC.K.full) return KC.hud();
   if (ACEIN.on) return ACEIN.hud();
   if (RUSH.cut) return RUSH.hud();

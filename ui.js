@@ -61,9 +61,9 @@ let noticeT = 0; function notice(s, sec = 5) { const e = $('tell'); clearTimeout
 /* ---------- キーボード ---------- */
 addEventListener('keydown', e => { if (/^(Tab|Arrow|Enter|Space)/.test(e.code)) root.classList.add('kb'); }, true); addEventListener('pointerdown', () => { root.classList.remove('kb'); }, true);
 /* いま前に出ている画面。上に重なる物から順に見る */
-const LAYERS = ['mtCall', 'mtRule', 'clipBox', 'pass', 'specs', 'sources', 'setting', 'manual', 'medals', 'ride', 'cards', 'stop', 'end', 'cover', 'menu', 'ops', 'meet', 'paints'], front = () => LAYERS.map($).find(e => e && !e.hidden && getComputedStyle(e).visibility !== 'hidden');
+const LAYERS = ['mtCall', 'mtRule', 'hgRules', 'clipBox', 'pass', 'specs', 'sources', 'setting', 'manual', 'medals', 'hang', 'cards', 'stop', 'end', 'cover', 'ops', 'meet', 'paints'], front = () => LAYERS.map($).find(e => e && !e.hidden && getComputedStyle(e).visibility !== 'hidden');
 /* 重なっている小さな画面を1枚閉じる。閉じる物があれば true */
-const shut = () => { const b = front(); if (!b || !/^(pass|specs|sources|setting|manual|medals)$/.test(b.id)) return false; (b.id === 'pass' ? $('psShut') : b.id === 'specs' ? $('spClose') : b.querySelector('.bk')).click(); return true; };
+const shut = () => { const b = front(); if (!b || !/^(mtCall|mtRule|hgRules|pass|specs|sources|setting|manual|medals)$/.test(b.id)) return false; ($({ mtCall: 'mtCallX', mtRule: 'mtRuleX', hgRules: 'hgRulesX', pass: 'psShut', specs: 'spClose' }[b.id]) || b.querySelector('.bk')).click(); return true; };
 const ables = box => [...box.querySelectorAll('button,input,summary,a[href]')].filter(e => !e.disabled && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden');
 function step(box, k) {
   const L = ables(box), now = document.activeElement, at = L.includes(now) ? PAGE.box(now) : null; if (!at) { (box.querySelector('.slab:not(.sub):not([hidden]):enabled') || L[0])?.focus(); return; }
@@ -73,7 +73,7 @@ function step(box, k) {
 }
 addEventListener('keydown', e => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || flying() || !/^(menu|end|fight)$/.test(mode)) return; const f = document.activeElement, box = front(); if (!box) return;
-  if (RU.pick && !resting() && (box.id === 'ride' || box.id === 'cards')) { if (mode === 'fight') return; if (cardKey(e)) return; if (e.code === 'Escape' && RU.quit) { RU.quit(); e.preventDefault(); } return; }      // 戦いの中では input.js が見る
+  if (RU.pick && !resting() && /^(hang|cards)$/.test(box.id)) { if (mode === 'fight') return; if (cardKey(e)) return; if (e.code === 'Escape' && RU.quit) { RU.quit(); e.preventDefault(); } return; }      // 戦いの中では input.js が見る
   if (e.code === 'Escape' && mode !== 'fight') { if (shut()) return e.preventDefault(); const b = mode === 'menu' ? box.querySelector('.bk') : null; if (b && b.offsetWidth) { b.click(); e.preventDefault(); } return; }
   if (!/^Arrow/.test(e.code) || f?.matches?.('input:not([type=range])') || f?.type === 'range' && /Left|Right/.test(e.code)) return; e.preventDefault(); step(box, e.code);
 });

@@ -193,7 +193,7 @@ function flyBy(w) {
   }
 }
 function mixSound() {
-  if (!ac) return; talkWatch(); tuneWatch(); const t = ac.currentTime, on = mode === 'fight' && !paused && fight, { me } = fight || {}, pit = on && inside(); bus.dt = clamp(t - bus.t, 0, .1); bus.t = t; for (const f of bus.todo.splice(0)) f(); bus.due = bus.due.filter(([T, k]) => T > t || (bus.duck = Math.max(bus.duck, k), false));
+  if (!ac) return; talkWatch(); tuneWatch(); const t = ac.currentTime, on = mode === 'fight' && !paused && !(!SLIM && PICK.S.over) && fight, { me } = fight || {}, pit = on && inside(); bus.dt = clamp(t - bus.t, 0, .1); bus.t = t; for (const f of bus.todo.splice(0)) f(); bus.due = bus.due.filter(([T, k]) => T > t || (bus.duck = Math.max(bus.duck, k), false));
   if (mode === 'menu' && bus.seen !== prefs.me + prefs.foe) { bus.seen = prefs.me + prefs.foe; sndPull([...sndFiles(prefs.me), ...sndFiles(prefs.foe)], true); sndPull(['fx2']); }      // 選んだ機体の分から取り寄せる
   if (!bus.me) return; const close = L => L.reduce((a, b) => !b.alive ? a : !a || len(sub(b.pos, view.pos)) < len(sub(a.pos, view.pos)) ? b : a, null), foe = on ? fight.team ? close(fight.them) || fight.foe : fight.foe : null, rec = v => v.rec ? 1 : 0;
   if (!bus.windy && sndClip('fx', 'wind')) { const c = sndClip('fx', 'wind'); bus.windy = [sndRing(c, filt('highpass', 240, .3, bus.air), .55), sndRing(c, filt('lowpass', 170, .8, bus.buf), 1.1, .7)]; bus.airN.stop(t + .3); bus.bufN.stop(t + .3); }

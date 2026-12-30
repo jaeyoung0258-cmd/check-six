@@ -40,7 +40,7 @@ def thumbs(name):
 # 맵の札。見る場所は [x, 高さ, z, 見る方位, 傾き, 画角]。機体も字も入れない
 EYES = {'hansan': [-1500, 1050, 9000, 8, -7, 40], 'geoje': [21000, 700, 5600, 288, -5, 40], 'maemul': [15800, 560, 10200, 252, -4, 40], 'cloud': [6000, 2250, 8000, 250, -10, 44], 'city': [900, 760, -5900, 312, -12, 42], 'storm': [2600, 640, 5200, 330, 1, 52]}
 SEE = """async ([id, [x, y, z, head, pitch, fov]]) => {
-  window.requestAnimationFrame = () => 0; for (const q of ['cover', 'menu', 'top']) $(q).hidden = true; hideTitle(); const M = MAPS.find(m => m.id === id); prefs.hour = M.hour; setHour(M.hour); WX.set(M.wx); clock = 40; if (id === 'storm') for (let k = 0; k < 30; k++) WX.step(.05);
+  window.requestAnimationFrame = () => 0; for (const q of ['cover', 'hang', 'top']) $(q).hidden = true; hideTitle(); const M = MAPS.find(m => m.id === id); prefs.hour = M.hour; setHour(M.hour); WX.set(M.wx); clock = 40; if (id === 'storm') for (let k = 0; k < 30; k++) WX.step(.05);
   const h = head * PI / 180, q = pitch * PI / 180, f = [Math.sin(h) * Math.cos(q), Math.sin(q), -Math.cos(h) * Math.cos(q)], P = [x, y, z]; for (const s in craft) if (craft[s]) craft[s].root.visible = false;
   if (id === 'storm') { view.pos = P; view.fwd = f; let r = 7; Math.random = () => (r = r * 16807 % 2147483647) / 2147483647; WX.strike([x + Math.sin(h - .26) * 2300, 0, z - Math.cos(h - .26) * 2300]); WX.step(.07); }      // 稲妻を1本。枝の形が毎回同じになるように、乱数を決めておく
   for (let i = 0; i < 6; i++) { CX = W / 2; CY = H / 2; view.f = f; view.u = UP; view.shake = 0; view.fov = fov; cam.pit = 0; aimCamera(P, f, UP, fov, true); world.update(camera, .016); light(P); fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd; WX.draw(); moveBits(.016, fx); fx.end(); paint(); }
