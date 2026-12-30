@@ -63,6 +63,8 @@ const eraName = E => $t('runui_102', E.year, E.season);
 /* 時代の幕。空、年、2機を別々の絵で重ね、少しずつずらして動かす(絵は tools/title.py)。V: [自分の型, 相手の型]。右を向く機体を左に、左を向く機体を右に置き、向き合わせる
    hour は、これから戦う空の時刻。絵が届いていない間は、字だけを出しておく */
 const ERA_PIC = {}, eraPic = f => ERA_PIC[f] || (ERA_PIC[f] = (() => { const m = new Image(); m.src = at(f); m.decode?.().catch(() => {}); return m; })());
+/* 斜め前から見た機体。to: 'r' 右向き 'l' 左向き(tools/title.py planes) */
+const sideArt = (id, to) => at(`side/${id}${(AIRCRAFT[id].side === 'rok') === (to === 'r') ? '' : `-${to}`}.webp`);
 const eraArt = (E, V = []) => [`era/${E.hour || 'noon'}.webp`, `era/${E.year}-${E.hour || 'noon'}.webp`, ...V.map(id => `side/${id}.webp`)], warmEra = (E, V) => { if (!SLIM) for (const f of eraArt(E, V)) eraPic(f); };
 function curtain(on, E, sub, V) {
   const c = $('curtain'), was = c.classList.contains('on'); if (E && !SLIM) {
