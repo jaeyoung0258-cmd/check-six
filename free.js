@@ -16,7 +16,7 @@ function choose(side, id) {
 /* 地上攻撃の時は、ここで機体を並べる。形を読んでいる途中で지상 공격 へ切り替えられた時の続きも、ここが受け持つ。毎回の表示から呼ばれるので、同じ組では1度だけ */
 let lined = '';
 function lineUp() {
-  const key = prefs.me + prefs.foe; if (mode !== 'menu' || lined === key || craft.me?.id === prefs.me && craft.foe?.id === prefs.foe) return; lined = key;
+  const key = prefs.me + prefs.foe; if (mode !== 'menu') return; if (craft.me?.id === prefs.me && craft.foe?.id === prefs.foe) { wanted.me = prefs.me; wanted.foe = prefs.foe; lined = ''; return; } if (lined === key) return; lined = key;      // もう並んでいる組に戻した時は、読んでいる途中の別の組を取りやめる
   Promise.all([board('me', prefs.me), board('foe', prefs.foe)]).then(ready).catch(e => { console.error(e); UI.notice(NO_KIT); }).finally(() => { if (lined === key) lined = ''; });
 }
 /* 맵を選ぶ。時刻と高度も、その맵の物に合わせる。後から조건 で替えられる */

@@ -39,10 +39,10 @@ function where(era, map, duo) {
 }
 /* その時代を代表する2機。離れてから、次の2機が入ってくる */
 function pair_(era) { const E = ERAS[era] || ERAS[2], L = [E.me === 'f16c' ? 'f15k' : E.me, E.foe]; if (S.step === 'where' && L.join() === S.pair.join()) return; const was = S.pair[0]; S.pair = L; bring('me', L[0], was ? 'pair' : ''); bring('foe', L[1], was ? 'pair' : ''); }
-/* 機体を替える。いまの機体が抜けるのを待ってから、読み終えた形を並べる。gone: 抜け始めてからの秒数(9 は、抜けていない) */
+/* 機体を替える。いまの機体が抜けるのを待ってから、読み終えた形を並べる。もう並んでいる機体に戻した時は、読んでいる途中の別の機体が後から割り込まないように、wanted(game.js)も戻す。gone: 抜け始めてからの秒数(9 は、抜けていない) */
 const gone = { me: 9, foe: 9 }, want = { me: '', foe: '' }, clockOf = side => S.step === 'where' ? 'pair' : side === S.hero ? 'ride' : 'mate';
 async function bring(side, id, leaving) {
-  want[side] = id; const ok = () => S.on && want[side] === id; if (craft[side]?.id === id) { gone[side] = 9; T[clockOf(side)] = still() ? 9 : 0; if (S.step === 'ride' && side === S.hero) pass(id); return; }
+  want[side] = id; const ok = () => S.on && want[side] === id; if (craft[side]?.id === id) { wanted[side] = id; gone[side] = 9; T[clockOf(side)] = still() ? 9 : 0; if (S.step === 'ride' && side === S.hero) pass(id); return; }
   if (leaving && !still()) { if (gone[side] >= 9) gone[side] = 0; } else gone[side] = 9; const kit = needKit(id).then(() => 1, () => 0); if (leaving && !still()) await nap(300); const got = await kit; if (!ok()) return;
   if (got) try { await board(side, id); } catch { } if (!ok()) return; if (craft[side]?.id !== id) return UI.notice(NO_KIT); gone[side] = 9; T[clockOf(side)] = still() ? 9 : 0; if (S.step === 'ride' && side === S.hero) pass(id); dirty = true; ready();
 }
