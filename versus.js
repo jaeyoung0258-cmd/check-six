@@ -23,7 +23,7 @@ const RING = 1.3, BURST = 1.1, REST = 1.6, CAP = 28, GAIN = 1.55, LOOSE = .30, S
 const DIVE = { ring: .3, least: .8, hurt: .5, most: 90, away: .08 };
 const ms = v => Math.round(v * 1000), r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000, r4 = v => Math.round(v * 1e4) / 1e4, vec = (v, f) => [f(v[0]), f(v[1]), f(v[2])], num3 = a => Array.isArray(a) && a.length > 2 && isFinite(a[0] + a[1] + a[2]);
 /* 機体の差をならす、1回の射撃の重さ。同じ腕なら五分に近くなるように、遠くから正面で始める決まりで、ふたりの操縦(回り続ける人と、急降下をくり返す人)をまねた試合をくり返して決めた。格闘で不利な機体ほど、当てた時は重い。頑丈さの違い(p.hard)は、ここでは数えない */
-const EVEN = { p51: .67, yak9p: 1.18, il10: 1.25, f86: .68, mig15: 1.48, mig17: .48, mig19s: .62, mig21: 1.38, f4e: 1.42, mig23: 1.55, f5e: 1.25, f16c: 1.60, mig29: .98, f15k: .85, fa50: .70, su25: 2.5, kf21: .62, f35a: .97, f4d: 2.35, su7: 1.43, f5a: .88, a5: .78, a37: .54 }, punch = o => EVEN[o.type] || 1;
+const EVEN = { p51: .95, yak9p: .85, il10: 1.38, f86: .56, mig15: 1.80, mig17: .48, mig19s: .60, mig21: 1.34, f4e: 1.25, mig23: 1.85, f5e: 1.30, f16c: 1.60, mig29: .98, f15k: .85, fa50: .70, su25: 2.5, kf21: .62, f35a: .97, f4d: 2.50, su7: 1.62, f5a: .90, a5: .80, a37: .50 }, punch = o => EVEN[o.type] || 1;
 const late = w => clamp((w.t - MEET - 20) / 55, 0, 1);      // 長引くほど、輪は速く閉じ、1回の傷は重くなる
 const fxr = (w, what, more) => w.fx.push({ k: 'rush', what, ...more });
 
