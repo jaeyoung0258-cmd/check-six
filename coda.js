@@ -70,7 +70,7 @@ Object.assign(SHOTS, {
   map: still({ a: 'mapa', b: 'mapb', tm: 'map_t', ink: 'map', at: 1.9, tail: 4.0, cap: '1945년 8월, 워싱턴', z: [1.02, 1.05], mark() { const t = S.t - 1.9 - FOLEY.lengthOf('map'); tag_('집', .5495, .5035, soft(.5, 1.0, t) * (1 - soft(3.5, 3.9, t))); } }),
   /* 2번 の前。원호 の 이력서、어머니 の手紙 */
   file: { need: ['pwa', 'pwb', 'pw_t', 'desk'], inks: ['pw'], cap: '1949년 10월, 여의도', T: () => 7.0 + FOLEY.lengthOf('pw'), in() { FOLEY.hush(true); FOLEY.ink('pw', 5.0, 1.4); }, draw() { const t = S.t, T = SHOTS_T(); PLATE.paper({ a: 'pwa', b: 'pwb', tm: 'pw_t', z: lerp(-.050, .066, ease(clamp((t - .6) / 4.0, 0, 1))), k: (t - 5.0) / FOLEY.lengthOf('pw'), lit: soft(.2, 1.1, t) * (1 - soft(T - .5, T - .05, t)) }); } },
-  let50: still({ a: 'l50', cap: '1950년 봄', tail: 11.5, z: [1.36, 1.36], x: [.120, -.128], y: [-.13, -.115], pan: 1 }),
+  let50: still({ a: 'l50', cap: '1950년 봄', tail: 11.5, z: [1.26, 1.26], x: [.088, -.094], y: [-.062, -.055], pan: 1 }),
   /* 6月25日 の朝。외출 の札を消して、비상 */
   j25: { need: ['j25a', 'j25b', 'j25c', 'j25_t', 'j25b_t'], inks: ['j25', 'j25b'], cap: '1950년 6월 25일, 여의도', T: () => 2.4 + FOLEY.lengthOf('j25') + .5 + FOLEY.lengthOf('j25b') + 2.0, in() { FOLEY.hush(true); const a = FOLEY.lengthOf('j25'); FOLEY.ink('j25', 2.4, 1.1); FOLEY.ink('j25b', 2.9 + a, 1.15); }, draw() { const t = S.t, T = SHOTS_T(), a = FOLEY.lengthOf('j25'), u = t - 2.9 - a, z = 1.03 + .03 * t / T, lit = soft(0, .7, t) * (1 - soft(T - .45, T - .03, t)); PLATE.board(u < 0 ? { a: 'j25a', b: 'j25b', tm: 'j25_t', k: (t - 2.4) / a, lit, z } : { a: 'j25b', b: 'j25c', tm: 'j25b_t', k: u / FOLEY.lengthOf('j25b'), lit, z }); } },
   g20: still({ a: 'g20a', b: 'g20b', tm: 'g20_t', ink: 'g20', at: 1.5, tail: 2.6, cap: '강릉', lamp: 1, z: [1.02, 1.045] }),
@@ -87,7 +87,7 @@ Object.assign(SHOTS, {
     draw() { const R = PROJ[S.pass], t = S.pt, T = R.lead + R.n / 16, n = Math.floor(S.t * 16), i = clamp(Math.floor((t - R.lead) * 16), 0, R.n - 1), dark = S.pass === 2 ? 1 - soft(0, .22, S.end_) : 1, on = t < 0 ? 0 : soft(0, .12, t) * dark, tail = t > T ? soft(0, .14, t - T) : 0; PLATE.room({ film: R.film, i: R.from + i, n, on, white: tail, lum: t < R.lead ? .78 : lerp(R.lum, .95, tail), lead: t < R.lead ? R.card : null, z: S.z, x: lerp(0, -.035, (S.z - 1.02) / .11), y: lerp(.004, -.030, (S.z - 1.02) / .11) }); } },
   /* 3번 の後。어머니 はもう 문 の前に立っていて、북쪽 を見ている */
   yard3: { sky: 1, cap: '양양', load: () => YANG.ready(), in() { quiet(1); const u = fight.us || [fight.me]; YANG.enter({ T: 13.5, mom: 'gate', mark: 0, press: 0, ships: [{ o: fight.me, v: 76, at: 4.4, dx: -2, y: 21, climb: 7, me: 1 }, ...(u[1] ? [{ o: u[1], v: 76, at: 5.2, dx: 19, dy: 6, y: 25, climb: 7.6 }] : [])] }); }, step(dt) { YANG.step(dt); }, cam: dt => YANG.cam(dt), mark: () => YANG.mark(), done: () => YANG.over(), out() { YANG.leave(); } },
-  let52: still({ a: 'l52', cap: '1952년 5월', tail: 14, z: [1.36, 1.36], x: [.120, -.128], y: [-.13, -.115], pan: 1 }),
+  let52: still({ a: 'l52', cap: '1952년 5월', tail: 14, z: [1.26, 1.26], x: [.088, -.094], y: [-.062, -.055], pan: 1 }),
   g27: still({ a: 'g27a', b: 'g27b', tm: 'g27_t', ink: 'g27', at: 1.8, tail: 2.2, cap: '1953년 7월 27일, 강릉', z: [1.02, 1.045] }),
   g27b: still({ a: 'g27c', b: 'g27d', tm: 'g27b_t', ink: 'g27b', at: 1.8, tail: 3.4, z: [1.02, 1.045] })
 });
