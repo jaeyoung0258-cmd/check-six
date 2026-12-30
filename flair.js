@@ -86,6 +86,8 @@ function watch(me, m, c) {
   else if (m.id === 'immel') { if (me.u[1] < -.72 && me.f[1] < .55) beat('top', .5, .8); } else if (m.id === 'splits') { if (me.u[1] < -.80) beat('back', .5, .75); }
   if (m.st !== S.st) { S.st = m.st; S.u = 0; if (m.st === 1 && (m.id === 'boom' || m.id === 'splits')) { snd('dive', { v: .5, rate: 1.05 }); view.shake = Math.max(view.shake, still() ? 0 : .35); } else if (m.id === 'boom' && m.st === 2 || m.id === 'spiral' && m.st === 1) { snd('boom3', { v: .5, rate: .6, cut: 700 }); buzz([20, 30, 30]); view.shake = Math.max(view.shake, still() ? 0 : .6); } }
 }
+/* 照準の輪を隠すか。横や前から撮っている間は、輪が空の変な所に浮いて見える */
+const aside = () => S.w > .35;
 /* 終わった時に、何が得られたかを1つだけ言う。大きな出来事から順に。自分で止めた時と失速した時は言わない */
 const nose_ = a => (a.tail - a.off) / PI;     // +1 自分が後ろ  −1 相手が後ろ
 function gained(m, me) {
@@ -153,7 +155,7 @@ const aimFor = (q, x, y) => { const r = norm(cross(q, UP)), u = cross(r, q); ret
    機体の周りの位置(方位、仰角、隔たり)と、機体を画面のどこに置くかの2つを、いつもの視点から移していく。だから、回り込む間も機体は画面から出ない */
 function cam_(p, dt, snap) {
   const w = fight, me = w.me, v = vis(me); if (snap || !v.pos) cut(); const kk = keys(), A = w.rush?.atk; S.hand = Math.hypot(kk.x || 0, kk.y || 0) > .14 ? .55 : Math.max(0, S.hand - dt);
-  let L = null, want = 0, quick = false; if (S.m && !snap) { L = look(dt); want = L.k; if (still() || cam.pit || cam.zoom || KC.on || w.over || view.look > .02 || S.t < .02 || shadowOn()) want = 0; if (S.hand > 0 || kk.fire && L.c.s.off < 1 || A && A.st !== 'come' && !GUARD[S.id] || inbound(w, me) && S.id !== 'break') { want = 0; quick = true; } }
+  let L = null, want = 0, quick = false; if (S.m && !snap) { L = look(dt); want = L.k; if (still() || cam.pit || KC.on || w.over || view.look > .02 || S.t < .02 || shadowOn()) want = 0; if (S.hand > 0 || kk.fire && L.c.s.off < 1 || A && A.st !== 'come' && !GUARD[S.id] || inbound(w, me) && S.id !== 'break') { want = 0; quick = true; } }
   const turn = Math.abs(S.dy) / PI; S.w += clamp(want - S.w, -dt / (quick ? .20 + .16 * turn : .42 + .50 * turn), dt / (.42 + .42 * turn)); if (S.w <= .001) { cut(); return null; }
   const at = v.pos, O = sub(p, at), D = len(O), d1 = mul(O, 1 / D), y1 = yawOf(d1), p1 = pitOf(d1), Ln = me.p.len, tall = H > W;
   if (L) {
@@ -203,5 +205,5 @@ function draw(x, y) {
   let bottom = by + 4; if (s) { const sz = out ? low ? 16 : 18 : low ? 14 : 15.5, al = out ? 1 : smooth(clamp((t - q.sayAt - .05) / .16, 0, 1)); g.globalAlpha = a * al; g.font = `${out ? 700 : 600} ${sz}px ${KR}`; let w1 = g.measureText(s).width, zz = sz; if (w1 > W - 24) { zz = sz * (W - 24) / w1; g.font = `${out ? 700 : 600} ${zz}px ${KR}`; w1 = W - 24; } g.shadowColor = 'rgba(4,14,36,.85)'; g.shadowBlur = 8; g.fillStyle = out ? GOLD : INK; for (let i = 0; i < 2; i++) g.fillText(tidy(s), x, by + zz * 1.36 + (out ? -4 : 0)); wide = Math.max(wide, w1); bottom = by + zz * 1.75; }
   g.restore(); return [x - wide / 2 - 10, base - z - (q.sky && k < 1 ? 12 : 0), x + wide / 2 + 10, bottom];
 }
-return { S, step, pace, cam: cam_, cut, draw, busy, loud, reset, SHOT, WEIGHT };
+return { S, step, pace, cam: cam_, cut, draw, busy, loud, get aside() { return aside(); }, reset, SHOT, WEIGHT };
 })();
