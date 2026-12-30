@@ -68,6 +68,6 @@ function openDeck(k) {
   if (!touch) (back ? $(was === 'multi' ? 'cvMulti' : 'cvSolo') : firstOf()).focus({ preventScroll: true });
 }
 if (!SLIM) {
-  $('cvSolo').onclick = () => { wake(); openDeck('solo'); }; $('cvMulti').onclick = () => { wake(); openDeck('multi'); }; $('cvBack').onclick = () => openDeck('main');
+  $('cvSolo').onclick = () => { wake(); openDeck('solo'); warmEra(ERAS[0], [ERAS[0].me, ...ERAS[0].mix[0]]); { const q = DAILY.plan(DAILY.today()); warmEra({ ...ERAS[q.era || 0], hour: q.hour }, [q.ride]); } }; $('cvMulti').onclick = () => { wake(); openDeck('multi'); }; $('cvBack').onclick = () => openDeck('main');
   $('cvFree').onclick = () => swipe(() => goPage('free')); $('cvTrain').onclick = () => swipe(openDrill); 
 }

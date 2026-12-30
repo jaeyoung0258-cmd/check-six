@@ -76,7 +76,7 @@ const inkSkin = edge => airy(new THREE.MeshBasicMaterial(), { key: 'ink' + edge,
 let inks = null; const inkOf_ = () => inks || (inks = [inkSkin(0), inkSkin(1)]), solid = (q, deep) => { const g = new THREE.ExtrudeGeometry(q.S, { depth: deep, curveSegments: 6, bevelEnabled: true, bevelSegments: 1, bevelSize: .011, bevelThickness: .014, bevelOffset: -.004 }); g.deleteAttribute('uv'); return g; };
 function dye(M) { const e = 1 / EXPO[M.hour]; ['uTop', 'uLow', 'uLit', 'uDim'].forEach((k, i) => ink[k].value.fromArray(mul(M.ink[i], e))); }
 /* at: 字の真ん中  X: 字の並ぶ向き  half: 並びの半分の幅  t: 光が横切り始めてからの秒数 */
-function gleam(at, X, half, t) { const K = SKIES[S.map].key; ink.uAt.value.fromArray(at); ink.uAx.value.fromArray(mul(X, 1 / half)); ink.uWay.value.fromArray(norm(add(mul(view.r, K[0]), add(mul(view.up, K[1]), mul(view.fwd, -.25))))); ink.uGl.value = still() ? -9 : -1.7 + 3.6 * ((t % 7.5) / 1.25); }
+function gleam(at, X, half, t, K = SKIES[S.map].key) { ink.uAt.value.fromArray(at); ink.uAx.value.fromArray(mul(X, 1 / half)); ink.uWay.value.fromArray(norm(add(mul(view.r, K[0]), add(mul(view.up, K[1]), mul(view.fwd, -.25))))); ink.uGl.value = still() ? -9 : -1.7 + 3.6 * ((t % 7.5) / 1.25); }
 
 /* ---------- 空に立てる年。1字ずつ板のようにめくれて、次の年になる ---------- */
 let year = null; const digits = {}, digit = c => digits[c] || (digits[c] = (() => { const q = wordShapes(c, LATIN), g = solid(q, .10); g.translate(-q.w / 2, -.5, -.05); return { g, w: q.w }; })());
@@ -99,6 +99,9 @@ function wordMesh(s) {
   if (names[s]) return names[s]; if ([...s].some(c => !LATIN[c])) return null; const g = solid(wordShapes(s, LATIN, .03), .06); g.computeBoundingBox(); const b = g.boundingBox; g.translate(-(b.min.x + b.max.x) / 2, -.5, 0);
   const m = new THREE.Mesh(g, inkOf_()); m.frustumCulled = false; m.w = b.max.x - b.min.x; m.visible = false; scene.add(m); return names[s] = m;
 }
+
+/* この画面の外(出撃の始めの空、時代の幕の絵)でも、同じ字を立てる。i: 空(SKIES)の番号  at: 字の真ん中  size: 字の高さ  t: 光が横切り始めてからの秒数。戻り値の w は、高さを1とした幅 */
+function stand(s, i, at, X, Y, size, t = 0) { const m = wordMesh(s), M = SKIES[i]; if (!m) return null; if (at) { dye(M); m.visible = true; m.scale.setScalar(size); m.position.fromArray(at); orient(m, X, Y, cross(X, Y)); gleam(at, X, m.w * size / 2, t, M.key); } return m; }
 
 /* ---------- 飛ぶ道。大きな輪を描いて進み、雲に掛かりそうなら上か下へよける ---------- */
 const lift = { now: 0, to: 0, t: 0 };
@@ -256,5 +259,5 @@ function scene_(dt) {
 /* 指で機体を回す。機種を選んでいる間だけ。時代の画面では、横へ払うと次の時代へ(pickui.js) */
 function grip(v) { const up = e => { if (hold?.id !== e.pointerId) return; hold = null; turn.rest = 2.6; }; v.addEventListener('pointerdown', e => { if (!['ride', 'end', 'coat'].includes(S.step)) return; hold = { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e), a: turn.a, e: turn.e }; try { v.setPointerCapture(e.pointerId); } catch {} }); v.addEventListener('pointermove', e => { if (hold?.id !== e.pointerId) return; turn.a = hold.a - (PAGE.x(e) - hold.x) * .55; turn.e = clamp(hold.e + (PAGE.y(e) - hold.y) * .42, -60, 66); dirty = true; }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) v.addEventListener(t, up); }
 grip($('mtStage'));
-return { S, T, enter, through, dawn, grip, leave, rest, where, ride, hot, dash, versus, finale, coat, prop, spring, scene: scene_, nameOf, world: world_, get busy() { return !!(cut && !cut.done || S.dash); } };
+return { S, T, enter, through, dawn, grip, leave, rest, where, ride, hot, dash, versus, finale, coat, prop, spring, stand, scene: scene_, nameOf, world: world_, get busy() { return !!(cut && !cut.done || S.dash); } };
 })();

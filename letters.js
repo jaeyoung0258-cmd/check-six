@@ -135,13 +135,12 @@ const wordMat = (glow = .55, red) => { const k = glow + (red ? 'r' : 'b'); retur
 function skyWord(lines, size, lead = .98, t, glow, red) {
   const G = new THREE.Group(); G.w = 0; lines.forEach((s, i) => { const { g, w } = wordGeo(s, t), m = new THREE.Mesh(g, wordMat(glow, red)); m.scale.setScalar(size); m.position.y = (lines.length - 1 - i) * size * lead; G.add(m); G.w = Math.max(G.w, w * size); }); G.h = lines.length * size * lead; return G;
 }
-/* 出撃の始めに、年を機体の向こうの空へ立てる。最初のコマのカメラから見て横いっぱいに収まる大きさで置き、その後は機体に付いてくる。カメラが後ろへ回り込むと、字は横へ流れて消える */
-let year3 = null, yearIs = '';
+/* 出撃の始めに、年を機体の向こうの空へ立てる。字は、기체を選ぶ画面や結果と同じ物(pick.js の stand)。最初のコマのカメラから見て横いっぱいに収まる大きさで置き、その後は機体に付いてくる。カメラが後ろへ回り込むと、字は横へ流れて消える */
+let year3 = null;
 function standYear() {
   document.body.classList.toggle('titled', mode === 'fight' && !!fight && view.open >= .5 && !fight.drill);      // 始まりを横から見せている間は、押す物を隠す(CSS の .titled)
-  const want = mode === 'fight' && fight && view.open > 0 && !fight.drill ? fight.run ? String(eraOf(fight.run).year) : fight.op ? String(dutyYear(fight.op)) : '' : ''; if (!want) { if (year3 && year3.rel) { year3.visible = false; year3.rel = null; } return; }
-  if (yearIs !== want) { if (year3) scene.remove(year3); year3 = skyWord([want], 1, 1, .09, .95); year3.traverse(o => { o.frustumCulled = false; }); scene.add(year3); yearIs = want; year3.rel = null; }
+  const want = mode === 'fight' && fight && view.open > 0 && !fight.drill ? fight.run ? String(eraOf(fight.run).year) : fight.op ? String(dutyYear(fight.op)) : '' : ''; if (!want) { if (year3 && year3.rel) { year3.m.visible = false; year3 = null; } return; }
   const P = vis(fight.me).pos, u = OPEN - view.open, tall = H > W;
-  if (!year3.rel) { const d = len(sub(P, view.pos)) + 105, wide = W / focal() * d, high = H / focal() * d, k = year3.k = Math.min(wide * (tall ? .91 : .80) / year3.w, high * .58), X = norm(spin(horiz(view.r), UP, .16)); year3.X = X; year3.rel = sub(add(mad(view.pos, view.fwd, d), add(mul(view.up, high * (tall ? .145 : .10) - k * .38), mul(X, -year3.w * k * .5))), P); year3.scale.setScalar(k); stinger('title', .55); }
-  year3.visible = true; year3.position.fromArray(add(add(P, year3.rel), mul(year3.X, (u - .4) * year3.k * .10))); orient(year3, year3.X, UP, cross(year3.X, UP));
+  if (!year3 || year3.s !== want) { if (year3) year3.m.visible = false; const m = PICK.stand(want), d = len(sub(P, view.pos)) + 105, wide = W / focal() * d, high = H / focal() * d, k = Math.min(wide * (tall ? .88 : .78) / m.w, high * .52), X = norm(spin(horiz(view.r), UP, .16)); year3 = { s: want, m, k, X, i: skyOf(0, hourNow), rel: sub(add(mad(view.pos, view.fwd, d), mul(view.up, high * (tall ? .145 : .13))), P) }; stinger('title', .55); }
+  PICK.stand(want, year3.i, add(add(P, year3.rel), mul(year3.X, (u - .4) * year3.k * .10)), year3.X, UP, year3.k, u - .5);
 }
