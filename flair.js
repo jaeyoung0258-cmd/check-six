@@ -106,7 +106,7 @@ function make() {
   g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(0, 0); const o = new THREE.Mesh(g, BAND.material(...BAND.mine)); o.frustumCulled = false; o.renderOrder = 5; scene.add(o); return o;
 }
 /* 戦いの始めに1本作って、何も描かずに1度通しておく。絵の準備(シェーダー)が、最初の機動の時に走らないように */
-function warm() { for (const id in SIGN) signOf(id); if (!pool.length && !S.bands.length) { const o = make(); o.visible = true; pool.push(o); } }
+function warm() { for (const id in MOVE_LINE) signOf(id); if (!pool.length && !S.bands.length) { const o = make(); o.visible = true; pool.push(o); } }
 function layBand() {
   for (const b of S.bands) if (b.live) { b.live = false; b.end = fight.t; } while (S.bands.length > 2) drop(S.bands.shift());
   const o = pool.pop() || make(); o.geometry.setDrawRange(0, 0); o.material.uniforms.uT0.value = fight.t; o.visible = true; S.bands.push({ o, n: 0, at: -9, live: true, end: 0, w: fight.me.p.b / 2, of: fight.me });
@@ -173,12 +173,8 @@ function cam_(p, dt, snap) {
 function rail(on, me, v, dt) { S.off = on ? mix(S.off, mul(v.u, -on * Math.min(clamp(me.n, 0, 6) * G0 / 1.87, S.r * .25)), soft(dt, 6)) : mul(S.off, 1 - soft(dt, 4)); }      // 揚力の向きの先に、らせんの芯がある
 
 /* ---------- 形の印 ----------
-   名前の左に出す、横から見た飛び方の線。飛んだ分だけ金色になる。100×60 の枠 */
-const SIGN = {
-  boom: 'M2 46C18 46 22 8 42 8C62 8 62 54 76 54C88 54 92 32 98 16', hiyo: 'M2 50C24 50 34 8 54 10C74 12 78 40 98 44', loyo: 'M2 14C24 14 34 54 54 52C74 50 78 22 98 18', barrel: 'M2 38C26 40 62 42 66 22C68 6 46 2 42 18C38 38 70 46 98 38',
-  immel: 'M2 54L52 54C96 54 96 8 52 8L22 8', splits: 'M22 8L52 8C96 8 96 54 52 54L2 54', scissors: 'M2 12C26 12 16 48 38 48C60 48 50 12 70 12C86 12 84 34 98 48', spiral: 'M10 6C40 0 92 4 86 16C80 27 26 20 30 31C34 41 74 34 70 44C66 53 48 50 40 57',
-  break: 'M2 54L46 54C92 54 94 30 76 6', extend: 'M2 20C30 20 60 34 98 44'
-}, signs = {}, signOf = id => signs[id] ||= (() => { if (!SIGN[id]) return []; const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', SIGN[id]); const L = e.getTotalLength(), n = 44; return Array.from({ length: n + 1 }, (_, i) => { const q = e.getPointAtLength(L * i / n); return [q.x / 100, q.y / 100]; }); })();
+   名前の左に、飛び方の線(moves.js の MOVE_LINE)を出す。飛んだ分だけ金色になる */
+const signs = {}, signOf = id => signs[id] ||= (() => { if (!MOVE_LINE[id]) return []; const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', MOVE_LINE[id]); const L = e.getTotalLength(), n = 44; return Array.from({ length: n + 1 }, (_, i) => { const q = e.getPointAtLength(L * i / n); return [q.x / 100, q.y / 100]; }); })();
 /* いま形のどこまで飛んだか(0〜1) */
 function along(m, me) {
   const u = S.u, k = (a, b, T) => a + (b - a) * Math.min(1, u / T), th = between(me.f, m.h0) / PI, st = m.st; switch (m.id) {
@@ -199,7 +195,7 @@ function draw(x, y) {
   if (q.say !== s && !out) { q.say = s; q.sayAt = t; } g.save(); g.globalAlpha = a; g.textBaseline = 'alphabetic'; g.textAlign = 'center'; const base = y + (low ? 23 : 26), rise = calm.matches ? 0 : (1 - smooth(clamp(t / .26, 0, 1))) * z * .9;
   g.font = `800 ${z}px ${KR}`; const nw = g.measureText(q.name).width; let wide = nw; g.save(); g.beginPath(); g.rect(x - nw, base - z * 1.1, nw * 2, z * 1.42); g.clip(); g.shadowColor = 'rgba(4,14,36,.85)'; g.shadowBlur = 11; g.fillStyle = INK; for (let i = 0; i < 2; i++) g.fillText(q.name, x, base + rise); g.restore();      // 明るい雲の前でも読めるよう、影を2度敷く
   if (q.sky && k < 1 && !out) { g.globalAlpha = a * (1 - k) * smooth(clamp((t - .12) / .2, 0, 1)); g.font = `400 ${low ? 11 : 12.5}px "Six Lat","Six Title"`; g.shadowColor = 'rgba(4,14,36,.75)'; g.shadowBlur = 6; g.fillStyle = GOLD; if ('letterSpacing' in g) g.letterSpacing = '2.4px'; g.fillText(q.sky, x + 1.2, base - z * 1.02); if ('letterSpacing' in g) g.letterSpacing = '0px'; g.shadowBlur = 0; g.globalAlpha = a; }
-  if (m && !m.pair) q.p = Math.max(q.p || 0, along(m, fight.me)); if (SIGN[q.id] && !out) { const iw = Math.max(36, z * 1.62); sign(q.id, x - nw / 2 - iw - z * .52, base - z * .92, iw, q.p || 0, smooth(clamp((t - .08) / .2, 0, 1))); wide += iw * 2 + z; }
+  if (m && !m.pair) q.p = Math.max(q.p || 0, along(m, fight.me)); if (MOVE_LINE[q.id] && !out) { const iw = Math.max(36, z * 1.62); sign(q.id, x - nw / 2 - iw - z * .52, base - z * .92, iw, q.p || 0, smooth(clamp((t - .08) / .2, 0, 1))); wide += iw * 2 + z; }
   /* 段階の目盛り。済んだ物は白、いまの物は金、これからの物は薄く */
   const n = q.n, ln = laneOf(q.id, m ? m.st : 9), by = base + z * .30, bw = clamp((Math.max(nw, 84) - (n - 1) * 4) / Math.max(1, n), 14, 46), x0 = x - (bw * n + 4 * (n - 1)) / 2; if (n && !out) for (let i = 0; i < n; i++) { const X = x0 + i * (bw + 4), on = i < ln ? 1 : i === ln ? Math.min(1, .12 + S.u / 2.4) : 0; g.fillStyle = 'rgba(244,251,255,.30)'; g.fillRect(X, by, bw * smooth(clamp((t - .16 - i * .06) / .18, 0, 1)), 2.5); if (on) { g.fillStyle = i === ln ? GOLD : INK; g.fillRect(X, by, bw * on, 2.5); } }
   let bottom = by + 4; if (s) { const sz = out ? low ? 16 : 18 : low ? 14 : 15.5, al = out ? 1 : smooth(clamp((t - q.sayAt - .05) / .16, 0, 1)); g.globalAlpha = a * al; g.font = `${out ? 700 : 600} ${sz}px ${KR}`; let w1 = g.measureText(s).width, zz = sz; if (w1 > W - 24) { zz = sz * (W - 24) / w1; g.font = `${out ? 700 : 600} ${zz}px ${KR}`; w1 = W - 24; } g.shadowColor = 'rgba(4,14,36,.85)'; g.shadowBlur = 8; g.fillStyle = out ? GOLD : INK; for (let i = 0; i < 2; i++) g.fillText(tidy(s), x, by + zz * 1.36 + (out ? -4 : 0)); wide = Math.max(wide, w1); bottom = by + zz * 1.75; }

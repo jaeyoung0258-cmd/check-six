@@ -807,7 +807,7 @@ hud_often_4: ',-.0123456789GILMSbiklms가간갔강건게겨격공관교그급기
 sound_1: '소리 파일을 받지 못했습니다',
 /* input.js */
 input_1: '공격',
-input_2: '내가 높을 때',
+input_2: '적이 옆이나 뒤일 때',
 input_3: '너무 빠를 때',
 input_4: '각도가 안 줄 때',
 input_5: '방어',

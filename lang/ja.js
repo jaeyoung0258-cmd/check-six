@@ -775,7 +775,7 @@ hud_often_4: '-.0123456789ABCDEFGIKLMRSTacefhikmpt×、。あいうえおかが�
 sound_1: '音声ファイルを受け取れませんでした',
 /* input.js */
 input_1: '攻撃',
-input_2: '自分が高い時',
+input_2: '敵が横か後ろの時',
 input_3: '速すぎる時',
 input_4: '角度が縮まらない時',
 input_5: '防御',

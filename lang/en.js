@@ -815,7 +815,7 @@ hud_often_4: '!,.:-0123456789CDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
 sound_1: 'Could not load the sound file',
 /* input.js */
 input_1: 'Attack',
-input_2: 'you are above',
+input_2: 'beside or behind',
 input_3: 'too fast',
 input_4: 'can’t get the angle',
 input_5: 'Defend',
