@@ -79,8 +79,8 @@ function flyMove(o, t, m, w, dt) {
       if ((dot(f, m.h0) < 0 && f[1] > -.10) || m.s > 16) return null; const fast = o.V > R.vc * 1.12; return { L: mul(cross(f, m.r0), Math.min(o.nAv, tol + .3)), thr: fast ? .25 : .8, brake: fast ? 1 : 0 };
     }
     case 'scissors': {
-      if (!on || m.t > 16 || (s.off < .75 && (m.ahead ? m.n > 1 : m.t > 1.2)) || o.V < o.Vs * 1.12) return null;
-      const now = dot(s.dir, r); if (m.s > 1 && Math.sign(now) !== m.side && Math.abs(now) > .12 || m.s > 1.75 && w && w.rush || m.s > 2.4 && m.ahead) { m.side = Math.sign(now) !== m.side && Math.abs(now) > .12 ? Math.sign(now) : -m.side; m.s = 0; m.n = (m.n || 0) + 1; if (m.n > 6) return null; }
+      if (!on || m.t > 16 || (s.off < .75 && (m.ahead ? m.n > 2 : m.t > 1.2)) || o.V < o.Vs * 1.12) return null;
+      const now = dot(s.dir, r); if (m.s > (m.ahead ? 1.7 : 1) && Math.sign(now) !== m.side && Math.abs(now) > .12 || m.s > 1.75 && w && w.rush || m.s > 2.4 && m.ahead) { m.side = Math.sign(now) !== m.side && Math.abs(now) > .12 ? Math.sign(now) : -m.side; m.s = 0; m.n = (m.n || 0) + 1; if (m.n > 6) return null; }
       const keep = o.V < o.Vs * 1.42; return { L: bend(o, add(mul(r, m.side), [0, clamp(.16 - f[1] * 1.4, -.5, .5), 0]), o.nAv * .94), thr: keep ? 1 : .08, brake: keep ? 0 : 1 };
     }
     case 'spiral': {
@@ -134,9 +134,10 @@ function boomNow(w, o, t) {
   if (!w.hot || w.over || !o.alive || !t.alive || t.p.surf || o.move || o.stall || !(o.ammo > 0) || inbound(w, o) || w.rush?.atk && w.rush.atk.st !== 'come') return false;
   const s = aimAt(o, t, 0), k = Math.sqrt(HUNT.wide(o)), edge = (HUNT.energy(o) - HUNT.energy(t)) / boomRoom(o); return s.r > 250 * k && s.r < 3500 * k && o.V < o.best.vs * 1.25 && t.V < t.best.vs * 1.2 && edge > BOOM.edge && s.off > BOOM.off;
 }
+/* ahead: 追われていない時に押した。守りの機動は、相手が前へ出たら終わるが、この時は形をひととおり描いてから終わる */
 function makeMove(o, t, id, side) {
   const h0 = Math.abs(o.f[1]) > .985 ? horiz(mul(o.u, -Math.sign(o.f[1]))) : horiz(o.f), s = aimAt(o, t, 0);
-  return { id, t: 0, st: 0, s: 0, V0: o.V, ahead: s.off < .7, side: side || (id === 'barrel' ? -sideOf(o, t) || 1 : sideOf(o, t)), h0, r0: cross(h0, UP) };
+  return { id, t: 0, st: 0, s: 0, V0: o.V, ahead: id === 'break' ? s.off < .7 : s.off < 1.4 || s.r > 1300, side: side || (id === 'barrel' ? -sideOf(o, t) || 1 : sideOf(o, t)), h0, r0: cross(h0, UP) };
 }
 
 /* 本番の前に同じ飛行モデルで先に飛ばしてみる。高さや速度が足りるかを調べる */

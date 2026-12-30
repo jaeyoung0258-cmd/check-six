@@ -48,8 +48,8 @@ const SHOT = {
   immel: c => { const k = clamp(1 - (dot(c.n, c.H) + 1) / 2, 0, 1); return [from(v3([.92 * S.side, c.R], [-.34, c.H], [-.20, UP]), v3([.86 * S.side, c.R], [.30, c.H], [.34, UP]), k), lerp(2.0, 2.4, k), 52, 0, 0, lerp(-.10, .10, k)]; },
   /* 스플릿 S: 裏返るのを少し上から見て、そのまま一緒に落ちる。地面が画面いっぱいに広がる */
   splits: c => { const k = clamp(1 - (dot(c.n, c.H) + 1) / 2, 0, 1); return [from(v3([.80 * S.side, c.R], [-.42, c.H], [.42, UP]), v3([.88 * S.side, c.R], [.20, c.H], [-.10, UP]), k), lerp(1.8, 2.3, k), 54, 0, 0, lerp(.06, -.08, k)]; },
-  /* 시저스: 少し先の高い所から振り返る。右へ左へ返す自分の後ろで、相手が行き過ぎそうになりながら交わる */
-  scissors: c => { const h = S.head = S.head ? norm(mix(S.head, horiz(c.n), soft(c.dt, .8))) : c.H, b = c.s.r < 1200 ? .34 : .15; return [v3([.86, h], [.34, UP], [c.sd * .22, cross(h, UP)]), 2.0, 58, b, 0, -.16]; },
+  /* 시저스: 少し先の高い所から振り返る。右へ左へ返す自分の後ろで、相手が行き過ぎそうになりながら交わる。相手が前へ出たら、背中ごしに回り込む */
+  scissors: c => { const h = S.head = S.head ? norm(mix(S.head, horiz(c.n), soft(c.dt, .8))) : c.H, k = ramp(dot(c.E, h), -.2, .5); return [from(v3([.86, h], [.34, UP], [c.sd * .22, cross(h, UP)]), both(c.E, -c.sd, .46, .70), k), 1.9, 58, lerp(c.s.r < 1200 ? .34 : .15, .36, k), 0, lerp(-.16, -.10, k)]; },
   /* 스파이럴: 外側の同じ高さから、機首を真下近くへ向けて回るのを横顔で。上から追ってくる相手も入る。引き起こしは低い所から */
   spiral: c => { const o = cross(UP, horiz(c.n)); return c.m.st ? [v3([-.76, c.n], [c.m.side * .5, o], [-.30, UP]), 1.8, 58, 0, 0, -.06] : [from(v3([c.m.side * .60, o], [.40, UP], [-.55, horiz(c.n)]), v3([c.m.side * .82, o], [.10, UP], [.30, horiz(c.n)]), ramp(c.t, .3, 2)), lerp(1.7, 2.0, ramp(c.t, 0, 2)), 56, .24, 0, -.06]; },
   /* 브레이크: 前から振り返って、追ってくる相手ごと撮る。相手が前へ出てくるにつれて、カメラも自分の後ろへ回り込む */
@@ -62,7 +62,7 @@ const SHOT = {
 const WEIGHT = {
   boom: c => c.m.st === 3 ? 0 : c.m.st === 1 ? ramp(c.s.off, .40, .95) : c.m.st === 2 ? 1 - ramp(c.u, 2.5, 3.3) : 1, hiyo: c => c.m.st > 1 ? 0 : c.m.st ? ramp(c.s.off, .32, .75) : 1, loyo: c => c.m.st ? ramp(c.s.off, .30, .70) : 1,
   barrel: c => c.m.st > 1 ? 1 - ramp(c.u, 0, .7) : 1, immel: c => c.m.st ? 1 - ramp(c.u, .5, 1.3) : 1, splits: c => c.m.st && dot(c.n, c.H) < 0 ? 1 - ramp(c.n[1], -.22, .02) : 1,
-  scissors: c => ramp(c.s.off, .5, 1), spiral: c => c.m.st ? 1 - ramp(c.n[1], -.45, -.12) : 1, break: c => ramp(c.s.off, .5, 1.05), extend: c => 1 - ramp(c.t, 3.4, 4.6), pair: c => ramp(c.s.off, .45, .95)
+  scissors: c => c.m.ahead ? 1 : ramp(c.s.off, .5, 1), spiral: c => c.m.st ? 1 - ramp(c.n[1], -.45, -.12) : 1, break: c => c.m.ahead ? 1 : ramp(c.s.off, .5, 1.05), extend: c => 1 - ramp(c.t, 3.4, 4.6), pair: c => ramp(c.s.off, .45, .95)
 };
 /* 守りの機動。狙われたから使うので、狙われている間も撮り続ける */
 const GUARD = { break: 1, barrel: 1, scissors: 1, spiral: 1, extend: 1 };
@@ -161,9 +161,9 @@ function cam_(p, dt, snap) {
   if (L) {
     const [d, r, fov, q, px = 0, py = 0, hold = 0] = L.shot; if (!S.on) Object.assign(S, { on: true, yaw: y1, pit: p1, yv: 0, pv: 0, r: D, fov: view.fov, q: 0, off: [0, 0, 0], born: 0, put: null }); S.born += dt; const T = lerp(.42, .24, ramp(S.born, .2, 1.2));
     [S.yaw, S.yv] = damp(S.yaw, S.yv, near(yawOf(d), S.yaw), T, 3.4, dt); [S.pit, S.pv] = damp(S.pit, S.pv, clamp(pitOf(d), -.95, 1.16), T, 2.2, dt); S.r += (r * Ln * (tall ? 1.42 : 1) + 1.5 - S.r) * soft(dt, 3.2); S.fov += (fov - S.fov) * soft(dt, 3); S.q += (q - S.q) * soft(dt, 3); S.t0 = other(S.m); rail(hold, me, v, dt);
-    /* 画面での置き方。機体を真ん中に置いた向きから、相手の方へ振る。機体が端から出るほどは振らない */
+    /* 画面での置き方。機体を真ん中に置いた向きから、相手の方へ振る。機体の端が切れるほど(上は名前にかかるほど)は振らない */
     const C = sub(at, S.off), P = mad(C, dirOf(S.yaw, S.pit), S.r), hv = wideFov(S.fov) * DEG / 2, hh = Math.atan(Math.tan(hv) * W / H), a0 = norm(sub(C, P)); let f = a0; if (S.q > .01) { const b0 = norm(sub(vis(S.t0).pos || S.t0.pos, P)), ang = between(a0, b0); f = swing(a0, b0, Math.min(S.q, Math.min(hh, hv * 1.5) * .60 / Math.max(.01, ang))); }
-    f = dirOf(yawOf(f), clamp(pitOf(f), -1.22, 1.0)); const g = spotIn(a0, f), a = Math.tan(hv), to = [clamp(g[0] + px * a * W / H, -a * W / H * .72, a * W / H * .72), clamp(g[1] + py * a, -a * .72, a * .72)]; S.put = S.put ? mix(S.put, to, soft(dt, 4.5)) : to;
+    f = dirOf(yawOf(f), clamp(pitOf(f), -1.22, 1.0)); const g = spotIn(a0, f), a = Math.tan(hv), to = [clamp(g[0] + px * a * W / H, -a * W / H * .72, a * W / H * .72), clamp(g[1] + py * a, -a * (tall ? .56 : .46), a * (tall ? .50 : .34))]; S.put = S.put ? mix(S.put, to, soft(dt, 4.5)) : to;
   }
   if (!S.on || !S.put) { cut(); return null; }
   const e = smooth(S.w), dy = S.dy = near(S.yaw - y1, S.dy || S.yaw - y1), C = mad(at, S.off, -e), P = mad(C, dirOf(y1 + dy * e, lerp(p1, S.pit, e)), lerp(D, S.r, e)), floor = Math.max(groundAt(P[0], P[2]), 0) + 4; if (P[1] < floor) P[1] = floor;
