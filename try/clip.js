@@ -121,7 +121,7 @@ async function fetchSounds(k) {
 /* ---------- 始める、終える ---------- */
 async function start() {
   const c = S.cand; if (!c || S.busy || mode !== 'end') return; if (S.made === c && S.file) return show(); S.busy = true; wake(); text($t('clip_9'));
-  try { await Promise.all([fetchSounds(c.k), ...(c.w === fight ? [] : types(c.w).map(needKit))]); if (mode !== 'end' || S.cand !== c) return; if (c.w !== fight) { const b = { w: fight, hour: prefs.hour }; swap(c.w, c.hour); S.back = b; } open(c); } catch (e) { console.error(e); if (mode === 'clip') quit(); text(FAIL); } finally { S.busy = false; }
+  try { await Promise.all([fetchSounds(c.k), ...(c.w === fight ? [] : types(c.w).map(needKit))]); if (mode !== 'end' || S.cand !== c) return; FINALE.off(); if (c.w !== fight) { const b = { w: fight, hour: prefs.hour }; swap(c.w, c.hour); S.back = b; } open(c); } catch (e) { console.error(e); if (mode === 'clip') quit(); text(FAIL); } finally { S.busy = false; }
 }
 function open(c) {
   const w = c.w, k = c.k, R = w.run; if (!w.over) w.over = { win: true, lose: false, both: false, t: k.now + 5.6 - 7.8 - TAPE * 2 };      // 前の組は「決着」が無いので、撃墜の少し後までを決着の後とみなして記録を延ばす
@@ -139,7 +139,7 @@ function done() {
   rec.onstop = () => { const T = (rec.mimeType || typeOf()).split(';')[0], b = new Blob(S.bits, { type: T }); S.end = null; S.bits = []; for (const t of rec.stream.getTracks()) t.stop(); mute(); leave(); if (b.size < 4000) return text(FAIL); S.made = c; if (S.url) URL.revokeObjectURL(S.url); S.file = new File([b], `check-six-kill.${/mp4/.test(T) ? 'mp4' : 'webm'}`, { type: T }); S.url = URL.createObjectURL(b); show(); }; try { rec.stop(); } catch (e) { console.error(e); S.rec = rec; quit(); text(FAIL); }
 }
 /* 途中でやめる */
-function quit() { const rec = S.rec || S.end; S.rec = S.end = null; S.stop = 2; if (rec) { rec.onstop = rec.ondataavailable = null; try { if (rec.state !== 'inactive') rec.stop(); } catch {} for (const t of rec.stream.getTracks()) t.stop(); } mute(); S.bits = []; if (mode === 'clip') leave(); }
+function quit() { if (S.big) return S.big.quit(); const rec = S.rec || S.end; S.rec = S.end = null; S.stop = 2; if (rec) { rec.onstop = rec.ondataavailable = null; try { if (rec.state !== 'inactive') rec.stop(); } catch {} for (const t of rec.stream.getTracks()) t.stop(); } mute(); S.bits = []; if (mode === 'clip') leave(); }
 
 /* ---------- 送る、しまう ----------
    비공개판(Claude の中)では送る窓も普通の保存も使えないので、向こうが用意した保存(downloads)を使う */
@@ -149,7 +149,9 @@ function show() {
   const v = $('clipVid'), can = !inside_ && !!(navigator.share && navigator.canShare?.({ files: [S.file] })), keep_ = !inside_ || !!S.dl; $('clipBox').hidden = false; document.body.classList.add('clipped'); v.src = S.url; v.muted = !prefs.loud; v.play().catch(() => {}); $('clipSend').hidden = !can; $('clipSave').hidden = !keep_; $('clipSave').classList.toggle('sub', can);
   note_(!can && !keep_ ? $t('clip_10') : can && apple ? $t('clip_11') : $t('clip_12', (S.file.size / 1048576).toFixed(1), Math.round(S.all))); $(can ? 'clipSend' : keep_ ? 'clipSave' : 'clipBack').focus({ preventScroll: true });
 }
-function shut() { const v = $('clipVid'); v.pause(); v.removeAttribute('src'); v.load?.(); $('clipBox').hidden = true; document.body.classList.remove('clipped'); $('clip').focus({ preventScroll: true }); }
+/* ほかの画面(reel.js)が録った動画を、同じ窓で渡す。home は閉じた後に戻る釦 */
+function give(file, secs, home) { if (S.url) URL.revokeObjectURL(S.url); S.made = null; S.file = file; S.url = URL.createObjectURL(file); S.all = secs; S.home = home; show(); }
+function shut() { const v = $('clipVid'); v.pause(); v.removeAttribute('src'); v.load?.(); $('clipBox').hidden = true; document.body.classList.remove('clipped'); (S.home || $('clip')).focus({ preventScroll: true }); S.home = null; }
 async function send() { try { await navigator.share({ files: [S.file] }); } catch (e) { if (e.name !== 'AbortError') save(); } }
 function save() {
   if (S.dl) return S.dl.save({ filename: S.file.name, data: S.file }).then(() => note_($t('clip_13')), e => note_(e.code === 'declined' ? $t('clip_14') : /host_unavailable|unavailable|not_granted/.test(e.code) ? $t('clip_10') : $t('clip_15')));
@@ -157,5 +159,5 @@ function save() {
 }
 $('clip').onclick = start; $('clipNo').onclick = quit; $('clipBack').onclick = shut; $('clipSend').onclick = send; $('clipSave').onclick = save;
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'clip') quit(); });
-return { S, W: W0, H: H0, reset, keep, offer, frame, after, quit, start, shut, typeOf, pick };
+return { S, W: W0, H: H0, HOME, reset, keep, offer, frame, after, quit, start, shut, give, typeOf, pick, swap };
 })();

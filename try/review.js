@@ -15,7 +15,7 @@ const toneOf = (s, T) => !fight.team ? TONE[s] : planeOf(s).team ? TONE.foe : s 
 
 /* ---------- 開く・閉じる ---------- */
 function openReview() {
-  shrink();
+  FINALE.off(); shrink();
   if (fight?.over && mode === 'end') RELIVE.open();      // 記録は無傷の姿から始め、落ちた時刻から壊れた姿になる(relive.js)
   const w = fight; if (!w?.over || mode !== 'end') return; if (RV.of !== w) { RV.of = w; RV.A = analyze(w, U); }
   skyFor(null);      // 一面の雲や雨の中では飛んだ跡が見えないので、ここだけ晴れにする
@@ -106,14 +106,15 @@ function reviewCamera(dt, step = 0) {
   view.fov = fov; view.f = norm(sub(at, p)); view.u = UP; aimCamera(p, view.f, UP, fov, true);
 }
 /* 機体とミサイルの名札 */
-function labelReview(box = PAGE.box($('rvView')), T = RV.T) {
-  const small = box.width < 560; if (fight.team) return labelTeam(box, T, small);
+/* 相手までの距離 */
+const farOf = T => { if (!fight.team) return $t('review_13', U.dist(len(sub(seen.me.pos, seen.foe.pos)))); const me = meAt(T), prey = preyAt(T); return $t('review_15', slotName(fight, planeOf(prey)), U.dist(len(sub(seen[me].pos, seen[prey].pos)))); };
+function labelReview(box = PAGE.box($('rvView')), T = RV.T, far = true) {      // far: 距離も書くか
+  const small = box.width < 560; if (far) text(farOf(T), CX, box.bottom - 14, 14, { f: KR, w: 600 }); if (fight.team) return labelTeam(box, T, small);
   const near2 = (() => { const a = spot(seen.me.pos), b = spot(seen.foe.pos); return a.on && b.on && Math.hypot(a.x - b.x, a.y - b.y) < 90; })(); let taken = null;
   for (const s of SIDES) { const o = RV.o[s], p = spot(seen[s].pos); if (!p.on || p.x < box.left + 8 || p.x > box.right - 8 || p.y < box.top - 6 || p.y > box.bottom + 6) continue; const r = Math.max(18, RV.k[s] * o.p.len * .5 * focal() / p.z), up = near2 ? s === 'me' ? p.y < spot(seen.foe.pos).y : spot(seen.me.pos).y >= p.y : p.y - r - 44 > box.top - 30, y0 = up ? p.y - r - 26 : p.y + r + 14, y = taken && Math.abs(taken.y - y0) < 38 && Math.abs(taken.x - p.x) < 150 ? taken.y + (y0 >= taken.y ? 40 : -40) : y0, x = clamp(p.x, box.left + 74, box.right - 74), col = s === 'me' ? INK : '#ff8a96';
     taken = { x: p.x, y };
     text(`${s === 'me' ? $t('review_11') : $t('review_12')} ${o.p.name}`, x, y, small ? 13 : 15, { f: KR, c: col }); if (o.alive) text(`${U.spd(o.V, o.pos[1])}  ${U.alt(o.pos[1])}  ${o.n.toFixed(1)}G`, x, y + 17, small ? 12 : 13, { w: 600, f: KR }); }
   for (const m of fight.tape.missiles) { const age = T - m.now; if (age < .2 || !m.shown || age > m.track[m.track.length - 1]?.[3]) continue; const p = spot(m.shown); if (p.on && p.x > box.left && p.x < box.right && p.y > box.top && p.y < box.bottom) text(m.K.name, p.x, p.y - 18, 13, { c: m.by_ === 'me' ? GOLD : '#ff8a96' }); }
-  text($t('review_13', U.dist(len(sub(seen.me.pos, seen.foe.pos)))), CX, box.bottom - 14, 14, { f: KR, w: 600 });
 }
 
 /* 編隊戦の名札。自分と狙っている相手は2行、ほかは呼び名だけ。空いた所を上・下・右・左の順に探し、なければ出さない */
@@ -127,7 +128,6 @@ function labelTeam(box, T, small) {
     used.push(at[2]); text(name, at[0], at[1] - (two ? 9 : 0), size, { f: KR, c: col }); if (two) text(info, at[0], at[1] + 9, small ? 12 : 13, { w: 600, f: KR });
   }
   for (const m of fight.tape.missiles) { const age = T - m.now; if (age < .2 || !m.shown || age > m.track[m.track.length - 1]?.[3]) continue; const p = spot(m.shown); if (p.on && p.x > box.left && p.x < box.right && p.y > box.top && p.y < box.bottom) text(m.K.name, p.x, p.y - 16, 12, { c: m.by_ === 'foe' ? '#ff8a96' : m.by_ === 'me' ? GOLD : '#7cc0ff' }); }
-  text($t('review_15', slotName(fight, planeOf(prey)), U.dist(len(sub(seen[me].pos, seen[prey].pos)))), CX, box.bottom - 14, 14, { f: KR, w: 600 });
 }
 
 /* ---------- 時間の図 ---------- */

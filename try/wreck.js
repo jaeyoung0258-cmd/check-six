@@ -482,11 +482,14 @@ function carry(w) {
 }
 function reset() { if (skip) { skip = false; return; } BAIL.reset(); KC.stop(); HITFX.clear(); while (pieces.length) drop(pieces[0]); chips.length = 0; if (shards) shards.count = 0; for (const c of hurt) mend(c); hurt.clear(); if (fight) for (const o of fight.all) o.wreck = null; for (const s in craft) if (craft[s]) { craft[s].grow = 0; prep(craft[s].kit); } }
 
+/* 結果の空(finale.js)を見せている間は、戦いで散った破片と落下傘を隠しておく */
+function veil(on) { for (const q of pieces) q.g.visible = !on; if (shards) shards.visible = !on; for (const m of BAIL.men) if (m.g) m.g.visible = !on && m.stage !== 'wait'; }
+
 /* 試験用。シミュレーションと同じ手順で、その機体を決まった壊れ方で落とす */
 window.__wreck = (slot = 'foe', why = 'wing', part) => {
   const w = fight, o = w && w.all.find(q => q.slot === slot); if (!o || !o.alive) return false; const F = o.fit; if (why === 'wing') F[part || 'wingR'] = 0; else if (why === 'tail') F.tail = 0; else if (why === 'pilot') F.pilot = 0; else if (why === 'engine') F.engine = .1; else if (why === 'fire') o.fire = 1;
   o.hp = 0; o.why = why; o.hitBy = { by: o.team ? w.me : w.foe, how: why === 'msl' ? 'msl' : why === 'crash' ? 'crash' : 'gun', t: w.t }; return true;
 };
 
-return { outward, carve, panels, prep, send, forget, rest, idle, rush, plan, kill, step, stepOne, swell, leap, drawChips, quiet, heard, big, grown, reset, mend, unbreak, sever, shed, spots, scar, lose, burnAt, toss, lidOff, vacate, impact, trailOf, carry, shard, skinAt, bodyOf, pieces, chips, hurt, SNAP, flameAt, sootAt, mistAt, burstAt, busy: () => jobs.length + warmQ.length, PART: { CORE, NOSE, TAIL, WL, WR, CREW, BACK, LID } };
+return { outward, carve, panels, prep, send, forget, rest, idle, rush, plan, kill, step, stepOne, swell, leap, drawChips, quiet, heard, big, grown, reset, mend, unbreak, sever, shed, spots, scar, lose, burnAt, toss, lidOff, vacate, impact, trailOf, carry, veil, shard, skinAt, bodyOf, pieces, chips, hurt, SNAP, flameAt, sootAt, mistAt, burstAt, busy: () => jobs.length + warmQ.length, PART: { CORE, NOSE, TAIL, WL, WR, CREW, BACK, LID } };
 })();
