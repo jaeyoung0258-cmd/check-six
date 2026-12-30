@@ -79,7 +79,7 @@ function flyMove(o, t, m, w, dt) {
       if ((dot(f, m.h0) < 0 && f[1] > -.10) || m.s > 16) return null; const fast = o.V > R.vc * 1.12; return { L: mul(cross(f, m.r0), Math.min(o.nAv, tol + .3)), thr: fast ? .25 : .8, brake: fast ? 1 : 0 };
     }
     case 'scissors': {
-      if (!on || m.t > 16 || (s.off < .75 && (m.ahead ? m.n > 2 : m.t > 1.2)) || o.V < o.Vs * 1.12) return null;
+      if (!on || m.t > 16 || (s.off < .75 && (m.ahead ? m.n > 2 : m.t > 1.2)) || m.ahead && m.n > 3 || o.V < o.Vs * 1.12) return null;
       const now = dot(s.dir, r); if (m.s > (m.ahead ? 1.7 : 1) && Math.sign(now) !== m.side && Math.abs(now) > .12 || m.s > 1.75 && w && w.rush || m.s > 2.4 && m.ahead) { m.side = Math.sign(now) !== m.side && Math.abs(now) > .12 ? Math.sign(now) : -m.side; m.s = 0; m.n = (m.n || 0) + 1; if (m.n > 6) return null; }
       const keep = o.V < o.Vs * 1.42; return { L: bend(o, add(mul(r, m.side), [0, clamp(.16 - f[1] * 1.4, -.5, .5), 0]), o.nAv * .94), thr: keep ? 1 : .08, brake: keep ? 0 : 1 };
     }
