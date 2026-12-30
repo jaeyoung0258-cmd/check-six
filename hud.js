@@ -232,7 +232,7 @@ function drawHud() {
   HITFX.draw();
   const { me, foe } = fight;
   const glass = inside() && LOOK[me.type].pit.sight === 'hud';
-  if (view.open > .5) { if (prefs.hud) drawTeam(me, foe); if (fight.run) runOpening(); else if (fight.duty) drawOpening(); return; }                // 隊形を見せている間は計器を出さない
+  if (view.open > .5) { if (prefs.hud) drawTeam(me, foe); if (fight.run) runOpening(); else if (fight.duty) drawOpening(); else if (!SLIM && !fight.net && !fight.drill) freeOpening(); return; }                // 隊形を見せている間は計器を出さない
   if (me.alive && !fight.over) { if (glass) drawGlass(me); if (prefs.hud && fight.team) { drawTeam(me, foe); if (fight.wards?.length) drawWards(me); if (fight.hot && tight()) drawHunters(me, foe); drawCry(me, foe); drawMate(me, foe); } if (prefs.hud && !(faceoff(fight) && fight.now < DUEL.READY)) drawFoeTag(me, foe); if (shadowOn()) drawSlot(me); else if (!GROUND.hud(me, foe) && !FLAIR.aside) drawSight(me, foe); if (prefs.hud || glass) drawSeeker(me, foe); if (prefs.hud) { drawThreat(me, foe); if (!glass && !(shadowOn() && BESIDE.k > .5)) { g.globalAlpha = 1 - .72 * smooth(FLAIR.S.w); drawGauges(me, foe); g.globalAlpha = 1; } drawBody(me); drawInbound(me); } }
   if (prefs.hud || fight.rush) RUSH.draw();
   const D = fight.drill, left = Math.max(0, Math.ceil(D ? D.D.T - fight.now : fight.limit - fight.t)); if (fight.run) drawRun(); else if (!fight.net) text(D ? $t('hud_2', left) : `${left / 60 | 0}:${String(left % 60).padStart(2, '0')}`, slimW() ? D ? W / 2 - 26 : 14 : W / 2, slimW() ? 27 : 30, D ? 20 : slimW() ? 21 : 26, { a: slimW() && !D ? 'left' : 'center', b: 1, c: left <= (D ? 3 : 15) ? GOLD : INK, f: D ? KR : HUD_ });
