@@ -27,7 +27,7 @@ function lend(d) {
 function handBack() { if (!LOAN.own) return; const h = prefs.hour; Object.assign(prefs, LOAN.own); LOAN.own = null; if (h !== prefs.hour) setHour(prefs.hour); convoy([]); showPrefs(); Promise.all([board('me', prefs.me), board('foe', prefs.foe)]).then(ready).catch(e => console.error(e)); ready(); }
 const own_ = () => ({ ...prefs, ...(typeof PAINTS !== 'undefined' && PAINTS.night ? { hour: 'night' } : null), ...LOAN.own, ...(typeof TR !== 'undefined' && TR.foe0 ? { foe: TR.foe0 } : null) });      // 任務や訓練の間に借りている設定は保存しない
 const savePrefs = () => { try { localStorage.setItem('dogfight-prefs', JSON.stringify(own_())); } catch {} };
-const setPref = (k, v) => { prefs[k] = v; if (k === 'ctl') prefs.flip = false; savePrefs(); showPrefs(); dirty = true; if (/^(size|goal|pack)$/.test(k) && mode === 'menu') fleet(crewNow()); if (post && k === 'hour') setTimeout(() => setHour(prefs.hour), 30); if (k === 'full') FULL.set(v); if (post && k === 'gfx') setGfx(); if (mode === 'drill') showCase(TR.id); };
+const setPref = (k, v) => { prefs[k] = v; if (k === 'ctl') prefs.flip = false; savePrefs(); showPrefs(); dirty = true; if (/^(size|goal|pack)$/.test(k) && mode === 'menu') fleet(crewNow()); if (post && k === 'hour' && !(mode === 'menu' && page === 'free' && prefs.goal === 'air')) setTimeout(() => setHour(prefs.hour), 30); if (k === 'full') FULL.set(v); if (post && k === 'gfx') setGfx(); if (mode === 'drill') showCase(TR.id); };
 /* 画質の始めの段と、非力な電話のために絵を小さくし、粒を減らすかどうか */
 const LEVEL0 = prefs.gfx === 'auto' ? POWER.start($('gl')) : 2, few = phone && (prefs.gfx === 'auto' ? LEVEL0 : +prefs.gfx) < 2;
 
@@ -104,7 +104,7 @@ async function boot() {
   scene = new THREE.Scene(); inner = new THREE.Scene(); fxScene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(58, 1, 1.2, 130000);
   const [far, near, relief, puff, cloud, billow, boomA, boomB] = await Promise.all([texture('far.webp'), texture('near.webp', few ? 2048 : 0), texture('relief.webp'), texture('puff.webp'), texture('cloud.webp'), texture('billow.webp'), texture('boom_a.webp', few ? 1024 : 0), texture('boom_b.webp', few ? 1024 : 0), board('me', first[0]), board('foe', first[1])]);
   if (TALE) await LOGBOOK.calm; loading(.93); await new Promise(r => setTimeout(r, 30));      // 비행 일지 では、空が見えるまで重い用意を待つ
-  aimSun(prefs.hour); clouds = makeClouds({ cloud, billow }); loading(.95); await new Promise(r => setTimeout(r, 20)); tuneAir();
+  aimSun(hourNow = prefs.hour); clouds = makeClouds({ cloud, billow }); loading(.95); await new Promise(r => setTimeout(r, 20)); tuneAir();
   const lamp = (to, box, size, bias) => { const l = new THREE.DirectionalLight(0xffffff, 1); l.layers.enable(CRAFT); to.add(l, l.target); { const s = l.shadow; s.mapSize.set(size, size); Object.assign(s.camera, { left: -box, right: box, top: box, bottom: -box, near: 2, far: 80 }); s.normalBias = bias; s.bias = -.0012; } return l; };
   sunLight = lamp(scene, 9.6, 2048, .06); sunIn = lamp(inner, 1.7, 1024, .012);
   world = makeWorld({ far, near, relief }, few, clouds); scene.add(world.group); puff.flipY = false; puff.colorSpace = THREE.NoColorSpace;
@@ -118,7 +118,10 @@ const airs = new Map();      // 作った空は5つまで取っておく。맵�
 function tuneAir() {
   const k = [SUN.x, SUN.y, SUN.z].map(v => v.toFixed(4)).join() + airU.uNight.value; air = airs.get(k); if (air) { airs.delete(k); air.tex.needsUpdate = true; } else air = makeAir(); airs.set(k, air); if (airs.size > 5) { const [o, q] = airs.entries().next().value; q.tex.dispose(); airs.delete(o); } airU.uSky.value = air.tex; airU.uSunE.value.fromArray(air.sunAt(0)); airU.uSkyE.value.fromArray(air.skyAt(0)); airU.uSunC.value.fromArray(air.sunAt(2600)); WX.tint(true);      // 天気(weather.js)が、日差しと空の明るさを決め直し、機体に映る空もそこで作る
 }
-function setHour(h) { aimSun(h); clouds.relight(); tuneAir(); post.cut(); dirty = true; }
+let hourNow = '';      // いまの空に入っている時刻
+function setHour(h) { hourNow = h; aimSun(h); clouds.relight(); tuneAir(); post.cut(); dirty = true; }
+/* 時刻を選んですぐ、空が替わる前に画面を離れることがある。設定と空が食い違っていたら合わせる */
+const sameHour = () => { if (post && hourNow !== prefs.hour) setHour(prefs.hour); };
 /* 画質。auto は端末の速さを測って決める(power.js) */
 let level = 2;
 function setLevel() {                         // 段 level に合わせて、景色・影・絵の大きさを作り直す
@@ -280,9 +283,8 @@ function drawShots() { const me = fight.me; for (const b of fight.shots) { const
 
 /* 開始画面:選んだ2機が編隊からほどける場面。時刻ごとに、大きな雲へ横から日が差す場所と向きを選ぶ */
 const STAGE = { noon: [-700, 2250, 2300, 340], late: [-408, 2250, 1484, 337], dusk: [1625, 2200, 517, 312], night: [-408, 2250, 1484, 337] };
-function menuScene(dt) {
-  if (page === 'paint') return PAINTS.scene(dt);      // 塗装の画面(paintui.js)
-  const ops = page === 'duty', r = PAGE.box($(ops ? 'opView' : 'scene')), slip = $('facts'), box = PAGE.box(slip), aside = !ops && slip.parentElement === $('scene') && box.height, ph = Math.max(150, (aside ? box.top : r.bottom) - r.top); CX = r.left + r.width / 2; CY = r.top + ph * .56;
+function menuScene(dt) {                      // 임무 の画面で、2機を飛ばして見せる(duty.js)
+  const r = PAGE.box($('opView')), ph = Math.max(150, r.height); CX = r.left + r.width / 2; CY = r.top + ph * .56;
   if (!craft.me || !craft.foe) return; const t = calm.matches ? 2 : clock, A = AIRCRAFT[craft.me.id], F = AIRCRAFT[craft.foe.id], s = (A.len + F.len) / 28, s_ = s, tall = r.width < ph * .85;
   const [bx, by, bz, head] = STAGE[prefs.hour], ha = (head - 354) * PI / 180, hc = Math.cos(ha), hs = Math.sin(ha), R = v => [v[0] * hc - v[2] * hs, v[1], v[0] * hs + v[2] * hc], sway = Math.sin(t * .22) * .10, B = add([bx, by, bz], R([700 * Math.sin(t * .05), 60 * Math.sin(t * .031), 0]));
   const pose = (side, pos, n, roll) => { const v = seen[side], c = craft[side]; setSeat(c, false); v.pos = pos; v.n = norm(R(n)); v.u = spin(flat(UP, v.n), v.n, roll); v.r = cross(v.n, v.u); c.root.visible = true; c.root.position.fromArray(pos); orient(c.root, v.n, v.u, v.r); c.surfaces(.2, .2 * Math.sin(t), 0, .1); if (c.disc) c.disc.uT.value = t * 23; };
@@ -316,7 +318,7 @@ function veils() {                            // 強いGで端から暗く、被
 let flash = 0, fitWas = null, downT = 0, newT = 0;                 // downT: 自分が落とされてからの秒数  newT: 乗り換えた直後の秒数
 const PLACES = [[0, 1500], [-5200, 5200], [6800, 6400], [-2600, -9000], [8600, -6200], [12400, 1800], [-6200, -10500]];      // 開戦の場所。0〜2 は海の上、3 からは陸に近く、4 と 5 は거제도の山と湾、6 は통영の北
 /* 開始画面に出す組の数 */
-const crewNow = () => page === 'meet' ? [1, 1] : prefs.goal !== 'air' && page === 'free' ? [prefs.pack, 1] : SIZES[prefs.size];
+const crewNow = () => page === 'free' && prefs.goal !== 'air' ? [prefs.pack, 1] : [1, 1];
 function start() {
   if (fight?.net) return MEET.again();
   if (fight?.run) return fight.run.daily ? DAILY.start() : startRun(fight.run.from);
@@ -334,7 +336,7 @@ function begin(w) {                           // 用意した場面から戦闘�
   post.hole.w = 0; clearStart(w); CLIP.reset(); if (!w.run) SNAP.reset(); if (!SLIM) $('share').hidden = $('homeTip').hidden = true; fight = w; know = w.know; RUSH.begin(w); STAT(w.net ? 'meet' : w.run ? w.run.daily ? 'daily' : 'run' : w.op ? 'duty' : w.drill ? 'drill' : 'free');
   for (const o of w.all) o.p.sight.gate = 1.3; fleet([w.us.length, w.them.length]); for (const s of WARDS) if (craft[s]?.surf) scrap(s); convoy(w.wards || []); STANCE.ready(); HALO.warm(1e9); if (craft.me) markSpots(craft.me.kit); world.low.ready(); GROUND.begin(w); mode = 'fight'; overT = lag = flash = hitMark = downT = newT = markT = 0; RU.pops = []; note = null; feed = []; bits = []; trails = {}; soot = {}; paths = {}; fitWas = { ...fight.me.fit }; ammoShown = -1; armShown = ''; duo = duoWas = ''; duoT = 1; band = bandHome(); showDuo(); cue = { ok: 0, why: '', t: 0 }; hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; Object.assign(once, { msl: 0, flare: 0 }); openMoves(false); openOrders(false); sweepBirds(); for (const o of w.all) stores(o.slot, o.msl ? o.msl.n : -1); showOrder();
   leaveReview(); shrink(); held.clear(); letGo({ pointerId: stick.id }); release(); wake(); stingReady(); tuneSound(prefs.me, prefs.foe);
-  document.body.classList.remove('menu', 'cine'); for (const id of ['cover', 'menu', 'ops', 'end', 'quit', 'redo']) if ($(id)) $(id).hidden = true; $('hold').hidden = $('eye').hidden = false; $('pad').hidden = !touch;
+  document.body.classList.remove('menu', 'cine'); for (const id of ['cover', 'ops', 'end', 'quit', 'redo']) if ($(id)) $(id).hidden = true; if (!SLIM) SOLO.off(); $('hold').hidden = $('eye').hidden = false; $('pad').hidden = !touch;
   document.body.classList.toggle('escort', shadowOn()); if (!SLIM) $('replay').hidden = false; label($('look'), shadowOn() ? $t('game_3') : $t('game_4')); BESIDE.k = 0; for (const o of w.all) showPlane(o.slot, o, 0, true); view.open = w.team && w.start === 'front' && prefs.view !== 'pit' && !calm.matches && !w.play ? OPEN : 0; view.look = 0; view.d = chaseD(fight.me.p.len); view.h = view.d * .25; view.shake = 0; view.fov = wideFov(60); moveCamera(0, true); world.uni.uTime.value %= 600; pause(false); cv.focus({ preventScroll: true });
 }
 function pause(on) {
@@ -443,6 +445,7 @@ function beat(now) {
   if (mode === 'drill') { if (!TR.play && !dirty && (TR.rest -= dt) < 0) return; clock += dt; dirty = false; drillScene(dt); paint(); drawHud(); veils(); return; }
   if (mode === 'demo') { if (DM.stop && !dirty) return; clock += dt; dirty = false; demoScene(dt); if (mode === 'demo') { paint(); drawHud(); veils(); } return; }
   if (mode === 'clip') { clock += dt; mixSound(); CLIP.frame(); if (mode === 'clip') { paint(); CLIP.after(); } return; }
+  if (!SLIM && PICK.S.over) { clock += dt; PICK.scene(dt); POWER.pace(dt); dirty = false; mixSound(); POWER.draw(); drawHud(); veils(); return; }      // 乗り換える機体を選んでいる間。戦いは待たせておく(solo.js)
   if (paused && !dirty) return;
   if (mode === 'menu') { clock += dt; stageScene(dt); POWER.pace(dt); } else { if (!paused) { clock += dt; advance(dt); POWER.pace(dt); } else moveCamera(0); }
   showMarks();

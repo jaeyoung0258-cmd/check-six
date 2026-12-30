@@ -47,7 +47,7 @@ const NOT = new Set(listOf('LITE_NOT')), TOO = listOf('TALE_TOO'), FULL = new Se
 const CODE = [...listOf('CODE').filter(f => !FULL.has(f) && f !== 'newtab').map(f => f === 'credits' ? 'thanks' : f), ...ONLY.slice(4)]; CODE.splice(CODE.indexOf('save') + 1, 0, 'lite');
 /* 始めの手順から、使い回す関数だけを抜く */
 const pick = (src, names) => parse(src).body.filter(n => n.type === 'FunctionDeclaration' ? names.includes(n.id.name) : n.type === 'VariableDeclaration' && n.declarations.some(d => names.includes(d.id.name))).map(n => src.slice(n.start, n.end)).join('\n');
-const LANGS = vm.runInNewContext(/const LANGS = TALE \? (\[[^\]]*\])/.exec(head)[1]);
+const LANGS = vm.runInNewContext(/const LANGS = (\[[^\]]*\])/.exec(head)[1]);
 
 /* ---------- 名前と音の表 ---------- */
 /* 実物の名前は、鍵だけを残して消す */

@@ -28,7 +28,7 @@ if 'free' in what:
         L.ev("(() => { for (const b of document.querySelectorAll('#rvCam button, #rvWhat button')) b.click(); })(); 0"); L.wait(200); see(f'fr{i}_rv2', shot=False); L.ev("mode === 'review' && closeReview(); 0"); L.wait(200)
 if 'ground' in what:
     for i, gk in enumerate(('convoy', 'boats', 'flak', 'bridge')):
-        L.ev(QUICK); L.ev("mode === 'menu' || toMenu(); 0"); L.wait(200); L.ev(f"goPage('free'); setPref('goal', '{gk}')"); L.wait(700); L.ev("$('go').click(); 0"); L.until("mode === 'fight'", 60000); L.ev("FF(3); 0"); L.wait(100); see(f'gr_{gk}_a')
+        L.ev(QUICK); L.ev("mode === 'menu' || toMenu(); 0"); L.wait(200); L.ev(f"goPage('free'); setPref('goal', '{gk}')"); L.wait(700); L.ev("$('hgGo').click(); 0"); L.until("mode === 'fight'", 60000); L.ev("FF(3); 0"); L.wait(100); see(f'gr_{gk}_a')
         for t in range(6): L.ev("fight.over || FF(6); 0"); L.wait(100); see(f'gr_{gk}_{t}', shot=False)
         L.ev("(() => { fight.limit = fight.t + .1; let i = 0; while (mode === 'fight' && i++ < 1500) FF(1/20); if (mode === 'fight') { fight.me.hp = 0; i = 0; while (mode === 'fight' && i++ < 900) FF(1/20); } })(); 0"); L.wait(700); see(f'gr_{gk}_end')
     L.ev("setPref('goal', 'air'); 0")

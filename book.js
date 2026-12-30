@@ -19,7 +19,7 @@ const leg = R => { const id = eraOf(R).me; (R.legs = R.legs || {})[id] = (R.legs
 function run(R) { leg(R); for (const id in R.legs) add(id, { k: R.by?.[id] || 0, n: 1, b: R.guest || R.duo ? 0 : R.legs[id] }); }
 const tag = id => { const k = of(id).k; return k ? `<em class="st" aria-label="${$t('book_4', k)}">${STAR.repeat(stars(k))}${k}</em>` : ''; };
 const line = id => { const q = of(id); return q.n ? [$t('book_4', num(q.k)), $t('book_5', num(q.n)), q.b ? $t('book_6', num(q.b)) : ''].filter(Boolean).join(', ') : $t('book_7'); };
-function show() { for (const b of all('#mine button[data-id], #mtBay button[data-id]')) { b.querySelector('.st')?.remove(); b.insertAdjacentHTML('beforeend', tag(b.dataset.id)); } }
+function show() { for (const b of all('#hgBay button[data-id], #mtBay button[data-id]')) { b.querySelector('.st')?.remove(); b.insertAdjacentHTML('beforeend', tag(b.dataset.id)); } }
 /* 勲章の画面の一覧 */
 const list = () => BAY.map(id => `<li class="${of(id).k ? '' : 'no'}"><i style="${thumbAt(id)}"></i><b>${wa(AIRCRAFT[id].name)}</b><small>${of(id).k ? $t('book_9', of(id).k, of(id).b ? $t('book_8', num(of(id).b)) : '') : of(id).n ? $t('book_10') : $t('book_11')}</small>${stars(of(id).k) ? `<em class="st">${STAR.repeat(stars(of(id).k))}</em>` : ''}</li>`).join('');
 return { of, add, leg, run, tag, line, show, list, aces };
