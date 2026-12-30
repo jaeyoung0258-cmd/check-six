@@ -76,7 +76,7 @@ const inkSkin = edge => airy(new THREE.MeshBasicMaterial(), { key: 'ink' + edge,
 let inks = null; const inkOf_ = () => inks || (inks = [inkSkin(0), inkSkin(1)]), solid = (q, deep) => { const g = new THREE.ExtrudeGeometry(q.S, { depth: deep, curveSegments: 6, bevelEnabled: true, bevelSegments: 1, bevelSize: .011, bevelThickness: .014, bevelOffset: -.004 }); g.deleteAttribute('uv'); return g; };
 function dye(M) { const e = 1 / EXPO[M.hour]; ['uTop', 'uLow', 'uLit', 'uDim'].forEach((k, i) => ink[k].value.fromArray(mul(M.ink[i], e))); }
 /* at: 字の真ん中  X: 字の並ぶ向き  half: 並びの半分の幅  t: 光が横切り始めてからの秒数 */
-function gleam(at, X, half, t) { const K = SKIES[S.map].key; ink.uAt.value.fromArray(at); ink.uAx.value.fromArray(mul(X, 1 / half)); ink.uWay.value.fromArray(norm(add(mul(view.r, K[0]), add(mul(view.up, K[1]), mul(view.fwd, -.25))))); ink.uGl.value = still() ? -9 : -1.7 + 3.6 * ((t % 7.5) / 1.25); }
+function gleam(at, X, half, t, K = SKIES[S.map].key) { ink.uAt.value.fromArray(at); ink.uAx.value.fromArray(mul(X, 1 / half)); ink.uWay.value.fromArray(norm(add(mul(view.r, K[0]), add(mul(view.up, K[1]), mul(view.fwd, -.25))))); ink.uGl.value = still() ? -9 : -1.7 + 3.6 * ((t % 7.5) / 1.25); }
 
 /* ---------- 空に立てる年。1字ずつ板のようにめくれて、次の年になる ---------- */
 let year = null; const digits = {}, digit = c => digits[c] || (digits[c] = (() => { const q = wordShapes(c, LATIN), g = solid(q, .10); g.translate(-q.w / 2, -.5, -.05); return { g, w: q.w }; })());
@@ -100,6 +100,9 @@ function wordMesh(s) {
   const m = new THREE.Mesh(g, inkOf_()); m.frustumCulled = false; m.w = b.max.x - b.min.x; m.visible = false; scene.add(m); return names[s] = m;
 }
 
+/* この画面の外(出撃の始めの空、時代の幕の絵)でも、同じ字を立てる。i: 空(SKIES)の番号  at: 字の真ん中  size: 字の高さ  t: 光が横切り始めてからの秒数。戻り値の w は、高さを1とした幅 */
+function stand(s, i, at, X, Y, size, t = 0) { const m = wordMesh(s), M = SKIES[i]; if (!m) return null; if (at) { dye(M); m.visible = true; m.scale.setScalar(size); m.position.fromArray(at); orient(m, X, Y, cross(X, Y)); gleam(at, X, m.w * size / 2, t, M.key); } return m; }
+
 /* ---------- 飛ぶ道。大きな輪を描いて進み、雲に掛かりそうなら上か下へよける ---------- */
 const lift = { now: 0, to: 0, t: 0 };
 function road(M, R, v, t) { const [x, y, z, look] = M.eye, h = look * PI / 180, w = v / R, a = h + w * t; return { p: [x + R * (Math.cos(h) - Math.cos(a)), y, z + R * (Math.sin(h) - Math.sin(a))], a, h }; }
@@ -121,7 +124,8 @@ function rush_(P, n, t, k) {
 /* 年の字の足もとに流れる霞。字が海からそびえて見える */
 function feet(at, size, X, Y, t, C, k, wide = year.w) { if (!C[3]) return; const w = wide * size, n = 9; for (let i = 0; i < n; i++) { const [a, b, c] = DUST[i + 11], x = (((i + .5 + c * .6) / n + t * .006 * (.7 + .6 * a)) % 1 - .5) * w * 1.5, z = (i % 2 ? 1 : -1) * size * (.10 + .16 * b); fx.puff(add(mad(at, X, x), add(mul(Y, -size * (.52 - .10 * a)), mul(view.fwd, z))), size * (.46 + .24 * b), i % 4, a * 6 + t * .02 * (b - .5), C.slice(0, 3), C[3] * k * smooth((w * .75 - Math.abs(x)) / (w * .22)), 0, 0); } }
 const begin_ = () => { fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd; WX.draw(); }, mist_ = (side, k) => { const id = craft[side].id; if (AIRCRAFT[id].engine !== 'prop' && k > .02) burn.mist({ p: AIRCRAFT[id], type: id }, seen[side], k); };
-const box = () => { const r = PAGE.box($(S.stage)); return r.width > 60 && r.height > 40 ? r : { left: 0, top: 44, width: W, height: H - 120, bottom: H - 76 }; };
+let framed = null;                            // 舞台の四角の代わり(photo)
+const box = () => { if (framed) return framed; const r = PAGE.box($(S.stage)); return r.width > 60 && r.height > 40 ? r : { left: 0, top: 44, width: W, height: H - 120, bottom: H - 76 }; };
 const sizeOf = id => AIRCRAFT[id].len * .55 + AIRCRAFT[id].b * .45;
 const hideRest = L => { for (const s in craft) if (craft[s] && !L.includes(s)) craft[s].root.visible = false; };
 
@@ -216,6 +220,13 @@ function endScene(dt, t) {
   hideRest(shown); world.update(camera, dt); shine(shown[0] ? seen[shown[0]].pos : p, M.key); post.hole.w = 0; begin_(); fallen(Q.fall, t, r, F0); for (const s of shown) { jets({ type: craft[s].id }, seen[s], seen[s].thr); mist_(s, Math.max(0, .9 * (1 - T.ride / 1.6))); } if (shown[0]) rush_(seen[shown[0]].pos, seen[shown[0]].n, t, .3 + .8 * Math.max(0, 1 - T.ride)); feet(at, size, X, view.up, t, M.fog, 1, score.at.w); moveBits(dt, fx); fx.end();
 }
 
+/* 終わりの舞台を、画面とは別の大きさの絵に1枚撮る(share.js)。点は止まり、機体は並び終えた所。r は点と機体を収める四角。雲は何コマか重ねて滑らかになるので、少し回してから写す */
+function photo(w, h, r) {
+  const b = { W, H, CX, CY, T: { ...T }, turn, lift: lift.now, at: score.t, set: score.set, shake: view.shake }, c = document.createElement('canvas'), g = renderer.domElement;
+  try { framed = { ...r, bottom: r.top + r.height }; W = w; H = h; resize_(1); T.map = 7; T.ride = T.step = 9; score.t = 99; turn = { a: 0, e: 0, rest: 0 }; view.shake = 0; post.cut(); for (let i = 0; i < 4; i++) { endScene(i ? .016 : 0, clock); paint(); } c.width = w; c.height = h; c.getContext('2d').drawImage(g, 0, 0, w, h); return c; }
+  finally { framed = null; ({ W, H, CX, CY, turn } = b); Object.assign(T, b.T); lift.now = b.lift; score.t = b.at; score.set = b.set; view.shake = b.shake; fit(); post.cut(); }
+}
+
 /* ---------- 塗装 ---------- */
 /* 自分の機体が、ゆっくり向きを変えながら飛ぶ。塗り替える時(mid がある時)は翼を一回転させ、背中が向こうを向いた所で mid を呼ぶ(paintui.js が、そこで新しい柄を着せる)。字の板は裏返って次の字になる
    q = { word 立てる字  ink 字の色4つ(無ければ空の色)  mid 塗り替える関数 } */
@@ -256,5 +267,5 @@ function scene_(dt) {
 /* 指で機体を回す。機種を選んでいる間だけ。時代の画面では、横へ払うと次の時代へ(pickui.js) */
 function grip(v) { const up = e => { if (hold?.id !== e.pointerId) return; hold = null; turn.rest = 2.6; }; v.addEventListener('pointerdown', e => { if (!['ride', 'end', 'coat'].includes(S.step)) return; hold = { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e), a: turn.a, e: turn.e }; try { v.setPointerCapture(e.pointerId); } catch {} }); v.addEventListener('pointermove', e => { if (hold?.id !== e.pointerId) return; turn.a = hold.a - (PAGE.x(e) - hold.x) * .55; turn.e = clamp(hold.e + (PAGE.y(e) - hold.y) * .42, -60, 66); dirty = true; }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) v.addEventListener(t, up); }
 grip($('mtStage'));
-return { S, T, enter, through, dawn, grip, leave, rest, where, ride, hot, dash, versus, finale, coat, prop, spring, scene: scene_, nameOf, world: world_, get busy() { return !!(cut && !cut.done || S.dash); } };
+return { S, T, enter, through, dawn, grip, leave, rest, where, ride, hot, dash, versus, finale, photo, coat, prop, spring, stand, scene: scene_, nameOf, world: world_, get busy() { return !!(cut && !cut.done || S.dash); } };
 })();

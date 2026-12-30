@@ -339,12 +339,12 @@ function begin(w) {                           // 用意した場面から戦闘�
   for (const o of w.all) o.p.sight.gate = 1.3; fleet([w.us.length, w.them.length]); for (const s of WARDS) if (craft[s]?.surf) scrap(s); convoy(w.wards || []); STANCE.ready(); HALO.warm(1e9); if (craft.me) markSpots(craft.me.kit); world.low.ready(); GROUND.begin(w); mode = 'fight'; overT = lag = flash = hitMark = downT = newT = markT = 0; RU.pops = []; note = null; feed = []; bits = []; trails = {}; soot = {}; paths = {}; fitWas = { ...fight.me.fit }; ammoShown = -1; armShown = ''; duo = duoWas = ''; duoT = 1; band = bandHome(); showDuo(); cue = { ok: 0, why: '', t: 0 }; hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; Object.assign(once, { msl: 0, flare: 0 }); openMoves(false); openOrders(false); sweepBirds(); for (const o of w.all) stores(o.slot, o.msl ? o.msl.n : -1); showOrder();
   leaveReview(); shrink(); held.clear(); letGo({ pointerId: stick.id }); release(); wake(); stingReady(); tuneSound(prefs.me, prefs.foe);
   document.body.classList.remove('menu', 'cine'); for (const id of ['cover', 'ops', 'end', 'quit', 'redo']) if ($(id)) $(id).hidden = true; if (!SLIM) { FINALE.drop(); SOLO.off(false, true); medalWarm(); } $('hold').hidden = $('eye').hidden = false; $('pad').hidden = !touch;
-  document.body.classList.toggle('escort', shadowOn()); if (!SLIM) $('replay').hidden = false; label($('look'), shadowOn() ? $t('game_3') : $t('game_4')); BESIDE.k = 0; for (const o of w.all) showPlane(o.slot, o, 0, true); view.open = w.team && w.start === 'front' && prefs.view !== 'pit' && !calm.matches && !w.play ? OPEN : 0; view.look = 0; view.d = chaseD(fight.me.p.len); view.h = view.d * .25; view.shake = 0; view.fov = wideFov(60); moveCamera(0, true); world.uni.uTime.value %= 600; pause(false); cv.focus({ preventScroll: true });
+  document.body.classList.toggle('escort', shadowOn()); if (!SLIM) $('replay').hidden = false; label($('look'), shadowOn() ? $t('game_3') : $t('game_4')); BESIDE.k = 0; for (const o of w.all) showPlane(o.slot, o, 0, true); view.open = w.start === 'front' && !w.drill && prefs.view !== 'pit' && !calm.matches && !w.play ? OPEN : 0; view.look = 0; view.d = chaseD(fight.me.p.len); view.h = view.d * .25; view.shake = 0; view.fov = wideFov(60); moveCamera(0, true); world.uni.uTime.value %= 600; pause(false); cv.focus({ preventScroll: true });
 }
 function pause(on) {
   if (fight?.net && mode === 'fight') return MEET.hold(on);      // 人どうしの戦いは止まらない(meet.js)
   if (fight?.play && mode === 'fight') return SCENE.pause(on);   // 비행 일지 では、止めると表紙の内側が開く(scene.js)
-  paused = on; dirty = true; $('stop').hidden = !on; if (on) { held.clear(); release(); openMoves(false); openOrders(false); const b = fight?.op ? BRIEF[fight.op] : fight?.sortie; $('stopGoal').hidden = !b; if (b) $('stopGoal').textContent = b.task; $('stopSay').hidden = !fight?.run; $('stopSay').textContent = $t('game_5'); $('goOn').focus({ preventScroll: true }); } else { SETUP.close(); MANUAL.close(); } mixSound();
+  paused = on; dirty = true; $('stop').hidden = !on; if (on) { held.clear(); release(); openMoves(false); openOrders(false); $('stop').classList.remove('live'); HALT.words(); HALT.on(); $('goOn').focus({ preventScroll: true }); } else { HALT.clear(); SETUP.close(); MANUAL.close(); } mixSound();
 }
 /* 勝ち 1、引き分け 0、負け -1。時間切れは判定点で決める。境目は、画面の字(debrief.js、teamlog.js)と同じ */
 const resultOf = w => w.over.win ? 1 : w.over.lose ? -1 : w.over.both || Math.abs(w.over.pts) <= 4 ? 0 : Math.sign(w.over.pts);
@@ -450,8 +450,8 @@ function beat(now) {
   if (mode === 'demo') { if (DM.stop && !dirty) return; clock += dt; dirty = false; demoScene(dt); if (mode === 'demo') { paint(); drawHud(); veils(); } return; }
   if (mode === 'clip') { clock += dt; mixSound(); CLIP.frame(); if (mode === 'clip') { paint(); CLIP.after(); } return; }
   if (!SLIM && PICK.S.over) { clock += dt; PICK.scene(dt); POWER.pace(dt); dirty = false; mixSound(); POWER.draw(); drawHud(); veils(); return; }      // 乗り換える機体を選んでいる間と、結果の空を見せている間。戦いは待たせておく(solo.js、finale.js)
-  if (paused && !dirty) return;
-  if (mode === 'menu') { clock += dt; stageScene(dt); POWER.pace(dt); } else { if (!paused) { clock += dt; advance(dt); POWER.pace(dt); } else moveCamera(0); }
+  if (paused && !dirty) return; if (mode === 'menu' && !dirty && UI.covered()) return mixSound();
+  if (mode === 'menu') { clock += dt; stageScene(dt); POWER.pace(dt); } else { if (!paused) { clock += dt; advance(dt); POWER.pace(dt); } else { moveCamera(0); HALT.cam(dt); } }
   showMarks();
-  dirty = false; mixSound(); if (craft.me && craft.foe) POWER.draw(); if (TALE) SCENE.after(dt); SNAP.after(); PIP.draw(dt); if (TALE && typeof SLIP === 'object') SLIP.draw(); drawHud(); if (!SLIM) MEET.draw(); veils();
+  dirty = HALT.busy(); mixSound(); if (craft.me && craft.foe) POWER.draw(); if (TALE) SCENE.after(dt); SNAP.after(); UI.pane(); PIP.draw(dt); if (TALE && typeof SLIP === 'object') SLIP.draw(); drawHud(); if (!SLIM) MEET.draw(); veils();
 }

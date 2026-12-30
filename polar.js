@@ -66,7 +66,9 @@ function fill(box, a, b, brief) {
 }
 /* ---------- くわしい比べ ---------- */
 let back_ = null;
-function open(a, b) { back_ = document.activeElement; $('spHead').innerHTML = `${wa(AIRCRAFT[a].name)}${b ? ` <span>${$t('polar_64')}</span> <em>${wa(AIRCRAFT[b].name)}</em>` : ''}`; $('spHint').textContent = b ? $t('polar_65') : $t('polar_66'); $('specs').hidden = false; $('spBody').scrollTop = 0; fill($('spSpec'), a, b, false); if (!touch) $('spClose').focus({ preventScroll: true }); }
+/* 見出し。空を背に、左の自分は右を、右の相手は左を向く */
+const ride = (id, to) => `<b class="${to === 'l' ? 'foe' : ''}">${SLIM ? '' : `<img src="${sideArt(id, to)}" alt="">`}<i>${wa(AIRCRAFT[id].name)}</i></b>`;
+function open(a, b) { back_ = document.activeElement; $('spHead').innerHTML = `${ride(a, 'r')}${b ? ` <span>${$t('polar_64')}</span> ${ride(b, 'l')}` : ''}`; $('spTop').classList.toggle('bare', SLIM); $('spHint').textContent = b ? $t('polar_65') : $t('polar_66'); $('specs').hidden = false; $('spBody').scrollTop = 0; fill($('spSpec'), a, b, false); if (!touch) $('spClose').focus({ preventScroll: true }); }
 function close() { if ($('specs').hidden) return; $('specs').hidden = true; if (!touch) back_?.focus?.({ preventScroll: true }); back_ = null; }
 $('spClose').onclick = close; $('specs').onclick = e => { if (e.target.id === 'specs') close(); }; addEventListener('keydown', e => { if (!$('specs').hidden) { if (e.code === 'Escape') close(); if (e.code !== 'Tab' && e.code !== 'Enter' && e.code !== 'Space') { e.preventDefault(); e.stopImmediatePropagation(); } } }, true); addEventListener('resize', () => { if (!$('specs').hidden) { const B = $('spSpec'); chart(B.canvas, B.A, B.B, B.cur); } });
 return { polar, open, close };

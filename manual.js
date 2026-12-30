@@ -41,18 +41,21 @@ const DIAL = () => { const kt = prefs.unit === 'kt', T = (x, y, s, o = '') => `<
   <path d="M206 92h4v22h-4z" fill="#6fe39a"/><path d="M212 170l9-5v10zM428 118l-9-5v10z" fill="#ff4a52"/>
   ${T(185, 147, kt ? '470' : '870', 'text-anchor="end" font-size="17" font-weight="700"')}${T(502, 147, kt ? '7,800' : '2,380', 'text-anchor="end" font-size="17" font-weight="700"')}${T(196, 60, kt ? 'KT' : 'KM/H', 'text-anchor="end" font-size="11"')}${T(446, 60, kt ? 'FT' : 'M', 'font-size="11"')}
   ${T(196, 233, 'G 5.2', 'text-anchor="end"')}${T(196, 250, 'M .82', 'text-anchor="end"')}${T(196, 267, 'PS +34', 'text-anchor="end"')}${T(196, 284, 'E +320', 'text-anchor="end"')}${T(446, 234, kt ? 'R 2,600' : 'R 790')}
-  <g fill="none" stroke="#ffc83a" stroke-width="1.6"><circle cx="320" cy="126" r="24"/><path d="M320 93a33 33 0 1 1-31 44" stroke-width="2.6"/></g><path d="M298 126h12M330 126h12M320 128v14" stroke="#f2fff4" stroke-width="1.2" transform="translate(-8 26)"/><path d="M320 119l3 6 12 5v2l-12-2-1 6 3 2v1h-10v-1l3-2-1-6-12 2v-2l12-5z" fill="#0c1a30"/><circle cx="320" cy="126" r="2" fill="#ffc83a"/>
+  <g fill="none" stroke="#ffc83a" stroke-width="1.6"><circle cx="320" cy="126" r="24"/><path d="M320 93a33 33 0 1 1-31 44" stroke-width="2.6"/></g><path d="M298 126h12M330 126h12M320 128v14" stroke="#f2fff4" stroke-width="1.2" transform="translate(-8 26)"/>${SLIM ? '<path d="M320 119l3 6 12 5v2l-12-2-1 6 3 2v1h-10v-1l3-2-1-6-12 2v-2l12-5z" fill="#0c1a30"/>' : `<image href="${sideArt('mig29', 'l')}" x="298" y="114" width="44" height="22"/>`}<circle cx="320" cy="126" r="2" fill="#ffc83a"/>
   ${T(320, 76, kt ? '1,500ft' : '460m', 'text-anchor="middle" font-size="14" font-weight="700"')}${T(320, 58, 'SHOOT', 'text-anchor="middle" font-weight="700" style="fill:#ffc83a"')}
   <path d="M598 196l14 11-14 11" fill="none" stroke="#ff4a52" stroke-width="2.6"/><text x="586" y="205" text-anchor="end" font-family="Six Text,sans-serif" font-weight="600">${$t('manual_61')}</text><text x="586" y="222" text-anchor="end">+200m</text>
   ${dot(1, 128, 142)}${dot(2, 236, 170)}${dot(3, 192, 103)}${dot(4, 527, 142)}${dot(5, 364, 108)}${dot(6, 364, 72)}${dot(7, 124, 254)}${dot(8, 602, 176)}</svg></figure>
   <ol class="legend">${[[$t('manual_44'), $t('manual_45')], [$t('manual_46'), $t('manual_47')], [$t('manual_48'), $t('manual_49')], [$t('manual_50'), $t('manual_51')], [$t('manual_52'), $t('manual_53')], [$t('manual_54'), $t('manual_55')], [$t('manual_56'), $t('manual_57')], [$t('manual_58'), $t('manual_59')]].map(([b, s]) => `<li><div><b>${b}</b>${s}</div></li>`).join('')}</ol>`; };
 
 const SP = LANG === 'ja' ? '' : ' ';      // 日本語は、太い字の前後を空けない
-const HOW = () => `<h3>${$t('manual_63')}</h3><p>${$t('manual_64')}${SP}<strong>${$t('manual_65')}</strong>${$t('manual_66')}</p>
-<h3>${$t('manual_67')}</h3><p>${$t('manual_68')}${SP}<strong>${$t('manual_69')}</strong>${SP}${$t('manual_70')}</p><p>${$t('manual_71')}</p>
-<h3>${$t('manual_72')}</h3><p>${$t('manual_73')}${SP}<strong>${$t('manual_74')}</strong>${$t('manual_75')}</p>
-<h3>${$t('manual_76')}</h3><p>${$t('manual_77')}${SP}<strong>${$t('manual_78')}</strong>${$t('manual_79')}</p>
-<h3>${$t('manual_80')}</h3><p>${$t('manual_81')}${SP}<strong>${$t('manual_82')}</strong>${$t('manual_83')}${SP}<strong>${$t('manual_84')}</strong>${$t('manual_85')}${SP}<strong>${$t('manual_86')}</strong>${$t('manual_87')}</p><p>${$t('manual_88')}</p>${mode === 'menu' && !LITE ? `<button type="button" id="mnTrain" class="slab sub">${$t('manual_62')}</button>` : ''}`;
+/* 節ごとに、強化の札の絵(cards.webp)を印に使う */
+const tip = (art_, head, ...L) => `<section class="how">${picture(art_)}<div><h3>${head}</h3>${L.map(p => `<p>${p}</p>`).join('')}</div></section>`;
+const HOW = () => tip('tail', $t('manual_63'), `${$t('manual_64')}${SP}<strong>${$t('manual_65')}</strong>${$t('manual_66')}`)
+  + tip('mirror', $t('manual_67'), `${$t('manual_68')}${SP}<strong>${$t('manual_69')}</strong>${SP}${$t('manual_70')}`, $t('manual_71'))
+  + tip('hawk', $t('manual_72'), `${$t('manual_73')}${SP}<strong>${$t('manual_74')}</strong>${$t('manual_75')}`)
+  + tip('flare', $t('manual_76'), `${$t('manual_77')}${SP}<strong>${$t('manual_78')}</strong>${$t('manual_79')}`)
+  + tip('mate', $t('manual_80'), `${$t('manual_81')}${SP}<strong>${$t('manual_82')}</strong>${$t('manual_83')}${SP}<strong>${$t('manual_84')}</strong>${$t('manual_85')}${SP}<strong>${$t('manual_86')}</strong>${$t('manual_87')}`, $t('manual_88'))
+  + (mode === 'menu' && !LITE ? `<button type="button" id="mnTrain" class="slab sub">${$t('manual_62')}</button>` : '');
 
 /* ---------- 機動の線 ---------- */
 const PATHS = {

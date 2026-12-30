@@ -19,7 +19,7 @@ for a in (r'(<title>)[^<]*(</title>)', r'(<meta property="og:title" content=")[^
 open('index.html', 'w', encoding='utf8').write(h)
 # korea-1950 の枝を合わせた後で、?1950 で開く条件が消えていないか
 if os.path.exists('fifty.js'): assert re.search(r'FIFTY = [^;]*\[\?&\]1950', h) and re.search(r'TALE = !FIFTY', h) and re.search(r'SLIM = TALE \|\| FIFTY', h), 'index.html 의 ?1950 조건(FIFTY)이 빠졌습니다. korea-1950 가지의 index.html 13행과 견주어 되돌리세요'
-files = sorted(f for p in ('*.js', 'lang/*.js', '*.json', 'planes/*', 'plain/*', 'snd/*.mp3', 'rec/*', '*.webp', 'medals/*.webp', 'fonts/*.woff2') for f in glob.glob(p))
+files = sorted(f for p in ('*.js', 'lang/*.js', '*.json', 'planes/*', 'plain/*', 'snd/*.mp3', 'rec/*', '*.webp', 'medals/*.webp', 'era/*.webp', 'side/*.webp', 'fonts/*.woff2') for f in glob.glob(p))
 ver = {f: hashlib.sha256(open(f, 'rb').read()).hexdigest()[:7] for f in files}
 s = open('index.html', encoding='utf8').read()
 s, n = re.subn(r'window\.VER = \{[^}]*\};', 'window.VER = {' + ','.join(f'"{f}":"{v}"' for f, v in ver.items()) + '};', s); assert n == 1
