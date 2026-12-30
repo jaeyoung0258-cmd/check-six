@@ -164,6 +164,25 @@ function cam_(p, dt, snap) {
 /* 배럴 롤 のように、らせんの芯の上に据え付けて、機体だけを動かして見せる時の、芯からのずれ */
 function rail(on, me, v, dt) { S.off = on ? mix(S.off, mul(v.u, -on * Math.min(clamp(me.n, 0, 6) * G0 / 1.87, S.r * .25)), soft(dt, 6)) : mul(S.off, 1 - soft(dt, 4)); }      // 揚力の向きの先に、らせんの芯がある
 
+/* ---------- 形の印 ----------
+   名前の左に出す、横から見た飛び方の線。飛んだ分だけ金色になる。100×60 の枠 */
+const SIGN = {
+  boom: 'M2 46C18 46 22 8 42 8C62 8 62 54 76 54C88 54 92 32 98 16', hiyo: 'M2 50C24 50 34 8 54 10C74 12 78 40 98 44', loyo: 'M2 14C24 14 34 54 54 52C74 50 78 22 98 18', barrel: 'M2 38C26 40 62 42 66 22C68 6 46 2 42 18C38 38 70 46 98 38',
+  immel: 'M2 54L52 54C96 54 96 8 52 8L22 8', splits: 'M22 8L52 8C96 8 96 54 52 54L2 54', scissors: 'M2 12C26 12 16 48 38 48C60 48 50 12 70 12C86 12 84 34 98 48', spiral: 'M10 6C40 0 92 4 86 16C80 27 26 20 30 31C34 41 74 34 70 44C66 53 48 50 40 57',
+  break: 'M2 54L46 54C92 54 94 30 76 6', extend: 'M2 20C30 20 60 34 98 44'
+}, signs = {}, signOf = id => signs[id] ||= (() => { if (!SIGN[id]) return []; const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', SIGN[id]); const L = e.getTotalLength(), n = 44; return Array.from({ length: n + 1 }, (_, i) => { const q = e.getPointAtLength(L * i / n); return [q.x / 100, q.y / 100]; }); })();
+/* いま形のどこまで飛んだか(0〜1) */
+function along(m, me) {
+  const u = S.u, k = (a, b, T) => a + (b - a) * Math.min(1, u / T), th = between(me.f, m.h0) / PI, st = m.st; switch (m.id) {
+    case 'boom': return st === 0 ? k(0, .38, 6) : st === 4 ? k(.38, .48, 2) : st === 1 ? k(.48, .76, 6) : st === 2 ? k(.76, 1, 3.5) : 0; case 'hiyo': return st === 0 ? k(0, .42, 2.4) : st === 1 ? k(.42, .74, 4) : k(.74, 1, 3); case 'loyo': return st === 0 ? k(0, .46, 2.4) : k(.46, 1, 4.5);
+    case 'barrel': return st === 0 ? k(0, .20, 1.2) : st === 1 ? .20 + .58 * Math.min(1, (m.a || 0) / (2 * PI)) : k(.78, 1, 1.6); case 'immel': return st === 0 ? .10 + .76 * th : k(.86, 1, 1.6); case 'splits': return st === 0 ? k(0, .16, 1) : .16 + .80 * th; case 'break': return Math.min(1, .12 + .9 * th);
+    case 'spiral': return st === 0 ? k(0, .84, 9) : k(.84, 1, 3); default: return Math.min(1, S.t / 9); }
+}
+function sign(id, x, y, w, p, a) {            // x, y 左上  w 幅
+  const L = signOf(id), n = L.length - 1; if (n < 1) return; const at = i => [x + L[i][0] * w, y + L[i][1] * w], line = (j, c, lw) => { g.beginPath(); for (let i = 0; i <= j; i++) g[i ? 'lineTo' : 'moveTo'](...at(i)); g.strokeStyle = c; g.lineWidth = lw; g.lineJoin = g.lineCap = 'round'; g.stroke(); };
+  g.save(); g.globalAlpha *= a; g.shadowColor = 'rgba(4,14,36,.75)'; g.shadowBlur = 5; line(n, 'rgba(244,251,255,.42)', 2); const j = Math.round(clamp(p, 0, 1) * n); if (j > 0) line(j, GOLD, 2.6); g.shadowBlur = 0; const q = at(j); g.beginPath(); g.arc(q[0], q[1], 3.4, 0, 7); g.fillStyle = '#fff'; g.fill(); g.restore();
+}
+
 /* ---------- 名前 ----------
    始めは大きく、1秒あまりで小さくなって、段階の名と並ぶ。終わった時は、得た物を金色で出す。描いた枠 [左, 上, 右, 下] を返す */
 const busy = () => !!S.show, loud = () => busy() && (S.kind !== 'pair' || S.show.t < 1.8);      // loud: 狭い画面で、無線より先に見せるか。編隊の機動は、始めだけ名を見せて、後は僚機の声に譲る
@@ -172,6 +191,7 @@ function draw(x, y) {
   if (q.say !== s && !out) { q.say = s; q.sayAt = t; } g.save(); g.globalAlpha = a; g.textBaseline = 'alphabetic'; g.textAlign = 'center'; const base = y + (low ? 23 : 26), rise = calm.matches ? 0 : (1 - smooth(clamp(t / .26, 0, 1))) * z * .9;
   g.font = `800 ${z}px ${KR}`; const nw = g.measureText(q.name).width; let wide = nw; g.save(); g.beginPath(); g.rect(x - nw, base - z * 1.1, nw * 2, z * 1.42); g.clip(); g.shadowColor = 'rgba(4,14,36,.75)'; g.shadowBlur = 9; g.fillStyle = INK; g.fillText(q.name, x, base + rise); g.restore();
   if (q.sky && k < 1 && !out) { g.globalAlpha = a * (1 - k) * smooth(clamp((t - .12) / .2, 0, 1)); g.font = `400 ${low ? 11 : 12.5}px "Six Lat","Six Title"`; g.shadowColor = 'rgba(4,14,36,.75)'; g.shadowBlur = 6; g.fillStyle = GOLD; if ('letterSpacing' in g) g.letterSpacing = '2.4px'; g.fillText(q.sky, x + 1.2, base - z * 1.02); if ('letterSpacing' in g) g.letterSpacing = '0px'; g.shadowBlur = 0; g.globalAlpha = a; }
+  if (m && !m.pair) q.p = Math.max(q.p || 0, along(m, fight.me)); if (SIGN[q.id] && !out) { const iw = Math.max(36, z * 1.62); sign(q.id, x - nw / 2 - iw - z * .52, base - z * .92, iw, q.p || 0, smooth(clamp((t - .08) / .2, 0, 1))); wide += iw * 2 + z; }
   /* 段階の目盛り。済んだ物は白、いまの物は金、これからの物は薄く */
   const n = q.n, ln = laneOf(q.id, m ? m.st : 9), by = base + z * .30, bw = clamp((Math.max(nw, 84) - (n - 1) * 4) / Math.max(1, n), 14, 46), x0 = x - (bw * n + 4 * (n - 1)) / 2; if (n && !out) for (let i = 0; i < n; i++) { const X = x0 + i * (bw + 4), on = i < ln ? 1 : i === ln ? Math.min(1, .12 + S.u / 2.4) : 0; g.fillStyle = 'rgba(244,251,255,.30)'; g.fillRect(X, by, bw * smooth(clamp((t - .16 - i * .06) / .18, 0, 1)), 2.5); if (on) { g.fillStyle = i === ln ? GOLD : INK; g.fillRect(X, by, bw * on, 2.5); } }
   let bottom = by + 4; if (s) { const sz = out ? low ? 16 : 18 : low ? 14 : 15.5, al = out ? 1 : smooth(clamp((t - q.sayAt - .05) / .16, 0, 1)); g.globalAlpha = a * al; g.font = `${out ? 700 : 600} ${sz}px ${KR}`; let w1 = g.measureText(s).width, zz = sz; if (w1 > W - 24) { zz = sz * (W - 24) / w1; g.font = `${out ? 700 : 600} ${zz}px ${KR}`; w1 = W - 24; } g.shadowColor = 'rgba(4,14,36,.8)'; g.shadowBlur = 7; g.fillStyle = out ? GOLD : INK; g.fillText(tidy(s), x, by + zz * 1.36 + (out ? -4 : 0)); wide = Math.max(wide, w1); bottom = by + zz * 1.75; }
