@@ -65,8 +65,9 @@ function makePost(renderer) {
           float tau=-log(max(l.r,.004))/.15;
           ${q.near ? 'vec3 q=p+uSun*58.; float sl=bumpy(q,shell(q),m*1.23),rim=clamp((sl-s)/58.*.62+.42,0.,1.); tau+=(1.-rim)*3.4;' : 'tau+=.9*smoothstep(0.,-80.,s);'}
           if(wx){ bool dk=uWx.x>0.&&p.y<uWx.z+500.; float hi=dk?uWx.z:uWs.z,lo=dk?uWx.y:uRh.x,h=clamp((p.y-lo)/(hi-lo),0.,1.); tau=dk?max(0.,(hi-p.y)/uCl.w+60.)/max(uSun.y,.30)*.020+(1.-smoothstep(-40.,40.,wxDeck(p+uSun*150.)))*1.2:clamp(-wxNimb(p+uSun*330.)/70.,0.,7.)+clamp(-wxNimb(p+uSun*110.)/60.,0.,3.)+(1.-h)*2.2; ${q.near ? 'vec3 q=p+uSun*58.; tau+=(1.-clamp((wxBump(q,dk?wxDeck(q):wxNimb(q),m*1.23)-s)/58.*.62+.42,0.,1.))*2.6;' : ''} l.g=dk?mix(.62*wxThin(p),1.2,h*h)/mix(.42,1.,smoothstep(1300.,2500.,p.y-uCl.x)):mix(.20,1.05,smoothstep(.02,.95,h)); }
-          float lit=(wx&&uCl.w<1.?mix(1.,.66,smoothstep(.22,.50,uSun.y)):1.)*(exp(-tau)*ph1*1.55+exp(-tau*.34)*ph2*1.75+exp(-tau*.085)*.018),w=(1.-tr)*T;
-          S+=w*lit; A+=w*max(l.g*mix(wx&&uWx.x<=0.?1.:.42,1.,smoothstep(1300.,2500.,p.y-uCl.x))*mix(1.,.50,smoothstep(12.,-60.,s)),wx?.05:.20)*lift; dm+=w*t; dw+=w; T*=tr; t+=st;
+          float low=wx?0.:smoothstep(-.02,.20,rd.y)*(1.-smoothstep(1500.,2400.,p.y-uCl.x)); if(low>.01) low*=(.62+.95*textureLod(uDet,p/780.+.6,1.).r)*(1.-.55*uNight);      // low: 下から見上げた時の底。海と地面の照り返しと、雲を抜けてきた光で、黒く沈まない
+          float lit=(wx&&uCl.w<1.?mix(1.,.66,smoothstep(.22,.50,uSun.y)):1.)*(exp(-tau)*ph1*1.55+exp(-tau*.34)*ph2*1.75+exp(-tau*.085)*.018+low*.0095),w=(1.-tr)*T;
+          S+=w*lit; A+=w*max(l.g*mix(wx&&uWx.x<=0.?1.:.42,1.,smoothstep(1300.,2500.,p.y-uCl.x))*mix(1.,.50,smoothstep(12.,-60.,s)),wx?.05:.20+.22*low)*lift; dm+=w*t; dw+=w; T*=tr; t+=st;
         } else t+=max(s*(wx?.62/max(uCl.w,.30):.62),st*.8);
       }
       if(uIn.x+uIn.y>.01){ float q=uIn.y*(1.-T),f=0.,r=70.; S=mix(S,max(S,.052),q); A=mix(A,max(A,.50),q); q=uIn.z*(1.-T); S=mix(S,max(S,.034),q); A=mix(A,min(A,.55),q); for(int i=0;i<4;i++){ float u=r*(.86+.28*j); if(u>far) break; vec3 p=ro+rd*u; vec2 c=textureLod(uDet,p/(r*1.7+90.)+float(i)*.37,0.).rg; f+=((c.r-.45)+(c.g-.5)*.5)*(i==0?.7:1.); r*=1.75; } f=clamp(f*uIn.x,-.6,.8); S*=1.+f*.85; A*=1.+f*.55; }      // uIn: 雲の中を飛んでいる(x)。そばを流れていく切れ端のむら。浮かぶ雲の中(y)は、日の光が回りこんで明るい。雨雲や蓋の上のほう(z)は、青みを抜いて灰色に寄せる
