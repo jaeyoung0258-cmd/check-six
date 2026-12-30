@@ -24,9 +24,11 @@ const inSight = id => DUTY_OPEN || hasPaint(id) || !['band', 'deep'].includes(id
 function dyeRec() { const R = mode === 'fight' ? fight?.run : null, A = new Set([...RUNLOG.aces, ...(R?.aces || [])]); return { kills: RUNLOG.kills + (R?.kills || 0), aces: A.size, era: Math.max(RUNLOG.era, R ? Math.min(R.era, ERAS.length - 1) : 0), ops: doneOps(), medals: Object.keys(MED.got).length, ...(TALE ? LOGBOOK.tally() : {}) }; }
 /* 条件を満たした塗装を開く。知らせは勲章と同じ札で、勲章の後に出す。呼ぶのは戦いが一段落した時だけ */
 function dyeCheck(quiet) {
-  const r = dyeRec(); let n = 0; for (const id in DYES) { if (DYED.got[id]) continue; const [a, b] = DYES[id][1](r); if (a < b) continue; DYED.got[id] = Date.now(); n++; if (quiet !== true) { medalQ.push({ html: `${DYE_ART}<span><small>${$t('paintui_9')}</small><b>${LIVERY[paintNo(id)].name}</b></span>` }); if (medalQ.length === 1 && !medalT) nextMedal(); } }
+  const r = dyeRec(); let n = 0; for (const id in DYES) { if (DYED.got[id]) continue; const [a, b] = DYES[id][1](r); if (a < b) continue; DYED.got[id] = Date.now(); n++; if (quiet !== true) { medalQ.push({ html: `${SLIM ? DYE_ART : dyePic(paintNo(id) - 1)}<span><small>${$t('paintui_9')}</small><b>${LIVERY[paintNo(id)].name}</b></span>` }); if (medalQ.length === 1 && !medalT) nextMedal(); } }
   if (n) saveDyes(); dyeFoot();
 }
+/* 塗装を着た機体の小さな絵。dyes.webp に、stock を除いた LIVERY の順で横に4つずつ並んでいる(tools/title.py dyes) */
+const dyePic = i => `<i class="dyp" style="background-position:${i % 4 / 3 * 100}% ${(i / 4 | 0) * 100}%"></i>`;
 const DYE_ART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l1.600 7L21 14v2l-7.400-1.800-.6 4.300 2.500 2v1L12 20.700 8.500 21.500v-1l2.500-2-.6-4.300L3 16v-2l7.400-4.500z"/></svg>', LOCK_ART = '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 11V8a4.500 4.500 0 0 1 9 0v3M5.500 11h13v9.500h-13z"/></svg>';
 /* 表紙と自由対戦の画面にある、入口の字 */
 function dyeFoot() { const L = LIVERY.filter(q => inSight(q.id)), n = L.filter(q => hasPaint(q.id)).length, b = $('cvPaint'); b.textContent = $t('paintui_10', n, L.length); b.classList.toggle('new', dyesNew() > 0); if (!SLIM) $('frPaintName').textContent = LIVERY[paintNo(prefs.paint)].name; }

@@ -38,7 +38,7 @@ const medalList = () => Object.keys(MEDALS).filter(k => DUTY_OPEN || k !== 'ops'
 const MED = { got: {} }; try { const d = JSON.parse(localStorage.getItem('dogfight-medals') || '{}'); if (d.got && typeof d.got === 'object') for (const k in MEDALS) if (d.got[k]) MED.got[k] = +d.got[k] || 1; } catch {}
 /* 小さな絵。medals.webp に MINT.DATA(mint.js)と同じ順で、横に6つずつ並んでいる。紙の上に並べる版(SLIM)は、線の絵のまま */
 const MDL = 'first ace thirty link four far near face side inv dirt low dodge edge clean thrift save pair prop types fleet ops fox honcho twins shade tutor'.split(' '), medalPic = id => { if (SLIM) return medalArt(id); const i = MDL.indexOf(id); return `<i class="mdl" aria-hidden="true" style="background-position:${i % 6 * 20}% ${(i / 6 | 0) * 25}%"></i>`; };
-const medalWarm = () => { if (!medalWarm.im) (medalWarm.im = new Image()).src = at('medals.webp'); };      // 戦いの初めに読んでおく。知らせが出た時に、絵が遅れて出ないように
+const medalWarm = () => { if (!medalWarm.im) { (medalWarm.im = new Image()).src = at('medals.webp'); if (LIVERY.some(q => inSight(q.id) && !hasPaint(q.id))) (medalWarm.dye = new Image()).src = at('dyes.webp'); } };      // 戦いの初めに読んでおく。知らせが出た時に、絵が遅れて出ないように
 const medalArt = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MEDALS[id][2]}"/></svg>`; let medalQ = [], medalT = 0;
 function award(id) { if (MED.got[id] || !MEDALS[id]) return; MED.got[id] = Date.now(); try { localStorage.setItem('dogfight-medals', JSON.stringify(MED)); } catch {} if (TALE) return; medalQ.push(id);      // 비행 일지 では知らせない。뒤표지 주머니 に増えているだけ
   footSay(); if (medalQ.length === 1 && !medalT) nextMedal(); }

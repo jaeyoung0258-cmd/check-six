@@ -145,6 +145,7 @@
 | --- | --- | --- |
 | `era/`, `side/` | 연속 출격의 연도 화면, 제원 비교 머리. `side/`는 기체마다 오른쪽과 왼쪽을 보는 그림 둘 | `tools/title.py skies`, `years`, `planes` |
 | `cards.webp` | 강화 카드 26장. 순서는 `runui.js`의 `CARD_TEXT` | `tools/mint/cards.py`(고친 것만 하려면 뒤에 이름) |
+| `dyes.webp` | 도색이 열렸다는 알림. `LIVERY`에서 `stock`을 뺀 순서 | `tools/title.py dyes` |
 | `poster*.webp`, `og.jpg` | 불러오는 동안의 표지, 링크 미리보기 | `tools/pics.py cover` |
 | `icon/` | 홈 화면 아이콘 | `tools/pics.py icons` |
 | `maps.webp` | 맵 고르는 화면 | `tools/pics.py maps` |
