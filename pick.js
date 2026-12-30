@@ -14,7 +14,7 @@
 const PICK = (() => {
 const S = { on: false, over: false, stage: 'mtStage', hero: 'me', keep: false, step: '', map: -1, era: -1, pair: ['', ''], ride: '', mate: '', duo: false, hot: 0, hotTo: 0, arms: true, vs: null }, FAR = 260;
 const T = { map: 9, ride: 9, mate: 9, pair: 9, step: 9 };      // それぞれが替わってからの秒数
-const TINT_ = { noon: '#e9eff0', late: '#eef0ec', dusk: '#f2dcbd', night: '#1b2740' }, tintOf = i => SKIES[i]?.id === 'storm' ? '#8b949b' : TINT_[SKIES[i]?.hour] || '#e9eff0';
+const TINT_ = { noon: '#e9eff0', late: '#eef0ec', dusk: '#f2dcbd', night: '#1b2740' }, tintOf = i => SKIES[i]?.id === 'storm' && SKIES[i].hour !== 'night' ? '#8b949b' : TINT_[SKIES[i]?.hour] || '#e9eff0';
 const out = k => 1 - (1 - clamp(k, 0, 1)) ** 3, both = k => { k = clamp(k, 0, 1); return k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; }, spring = k => { k = clamp(k, 0, 1); return 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; }, still = () => calm.matches;
 
 /* ---------- 入る、出る、場所を替える ---------- */
@@ -22,7 +22,8 @@ let cut = null, own = null, turn = { a: 0, e: 0, rest: 0 }, hold = null;
 function enter(stage = 'mtStage', keep = false) { S.stage = stage; S.keep = keep; if (S.on) return; S.on = true; S.hero = 'me'; S.step = ''; S.map = S.era = -1; S.pair = ['', '']; S.ride = S.mate = ''; S.vs = null; cut = null; S.hot = S.hotTo = 0; for (const k in T) T[k] = 9; }
 /* 戦いが始まる時。字を片付けるだけで、맵の時刻と天気はそのまま残す。戻って来れば、また立つ */
 function rest() { S.step = ''; S.vs = S.dash = null; cut = null; hush(); $('mist').style.opacity = 0; if (year) year.g.visible = false; for (const k in names) names[k].visible = false; S.era = -1; S.ride = S.mate = ''; S.pair = ['', '']; }
-function leave() { if (!S.on) return; rest(); S.on = S.over = false; $('mist').style.background = ''; if (WX.S.name !== 'clear') WX.set('clear'); view.shake = wet = 0; S.map = -1; }
+/* stay: 天気はそのまま残す(その空でそのまま戦う時) */
+function leave(stay) { if (!S.on) return; rest(); S.on = S.over = false; $('mist').style.background = ''; if (!stay && WX.S.name !== 'clear') WX.set('clear'); view.shake = wet = 0; S.map = -1; }
 /* 맵の時刻と天気にする。S.keep なら、借りずに自分の設定のまま(자유 대전)。いちばん重い仕事なので、雲の中(cut)で行う */
 function world_(i) { const M = SKIES[i]; S.map = i; T.map = 0; lift.now = lift.to = 0; if (!S.keep) lend({ ...prefs, me: prefs.me, foe: prefs.foe, hour: M.hour }); else { prefs.hour = M.hour; sameHour(); } if (WX.S.name !== (typeof M.wx === 'string' ? M.wx : 'own') || typeof M.wx !== 'string') WX.set(M.wx); $('mist').style.background = tintOf(i); dye(M); if (M.id !== 'storm') wet = 0; post.cut(); dirty = true; }
 /* 雲をくぐる。真っ白になった瞬間に f を呼ぶ */

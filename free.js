@@ -13,7 +13,9 @@ $('rules').innerHTML = Object.entries(RULES).map(([k, [name, list]]) => `<span i
 function choose(side, id) {
   prefs[side] = id; if (side === 'me') prefs.foe = RIVAL[id]; savePrefs(); showPrefs(); ready(); if (prefs.goal !== 'air') Promise.all([board('me', prefs.me), board('foe', prefs.foe)]).then(ready).catch(e => { console.error(e); UI.notice(NO_KIT); });
 }
-/* 자유 대전의 지상 공격。選んだ条件で1回分を用意しておき、画面の絵と実際の出撃に同じ物を使う */
+/* 맵を選ぶ。時刻と高度も、その맵の物に合わせる。後から조건 で替えられる */
+function place(i) { if (prefs.map === i && prefs.hour === MAPS[i].hour) return; Object.assign(prefs, { hour: MAPS[i].hour, alt: MAP_ALT[i] }); setPref('map', i); }
+/* 지상 공격。選んだ条件で1回分を用意しておき、画面の絵と実際の出撃に同じ物を使う */
 const SORTIE = { key: '', S: null, seed: (Math.random() * 1e9) | 0 };
 function sortieNow() { const key = [prefs.goal, prefs.me, prefs.pack, prefs.skill, prefs.hour, SORTIE.seed].join(); if (SORTIE.key !== key) { SORTIE.key = key; SORTIE.S = makeSortie(prefs.goal, prefs.me, { us: prefs.pack, skill: prefs.skill, seed: SORTIE.seed, sun: (l => [SUN.x / l, SUN.z / l])(Math.hypot(SUN.x, SUN.z) || 1) }); } return SORTIE.S; }
 function launchSortie() {
@@ -26,6 +28,8 @@ function showFree() {
   const A = AIRCRAFT[prefs.me], B = AIRCRAFT[prefs.foe], land = prefs.goal !== 'air', Q = [A, B].map(p => LOADOUT[p.id]), any = Q[0] || Q[1], on = !!(any && prefs.arms);
   for (const [k, v] of [['pack', land], ['size', !land], ['start', !land], ['alt', !land], ['arms', !land]]) { const l = $('l-' + k); l.hidden = l.nextElementSibling.hidden = !v; } $('l-skill').textContent = land ? $t('menu_35') : $t('menu_13'); for (const b of all('#rules button[data-k=skill]')) b.textContent = b.dataset.v === 'vet' ? land ? $t('menu_36') : $t('menu_15') : land ? $t('menu_37') : $t('menu_14');
   for (const b of all('#rules button[data-k=arms]')) { b.disabled = !any; if (!any) b.setAttribute('aria-pressed', b.dataset.v === 'false'); }
+  /* 一面の雲の中になる高度は選べない。高さの代わりに、訳を書く */
+  const deck = v => !land && inDeck(prefs.map, v); if (deck(prefs.alt)) prefs.alt = MAP_ALT[prefs.map]; for (const b of all('#rules button[data-k=alt]')) { const [v, s] = RULES.alt[1].find(q => String(q[0]) === b.dataset.v), no = deck(v); b.disabled = no; b.textContent = no ? $t('solo_8') : s; no ? b.setAttribute('aria-label', `${s}, ${$t('solo_8')}`) : b.removeAttribute('aria-label'); b.setAttribute('aria-pressed', prefs.alt === v); }
   const note = land ? '' : !any ? $t('menu_38') : !on || Q[0] && Q[1] ? '' : $t('menu_39', wa((Q[0] ? B : A).name)); $('armNote').textContent = note; $('armNote').hidden = !note;
   /* 札に出す1行。ふつうの事(正面から、ミサイルあり)は書かない */
   const word = (k, v = prefs[k]) => RULES[k][1].find(q => String(q[0]) === String(v))?.[1] || '', S = land ? [word('pack'), `${$t('menu_35')} ${prefs.skill === 'vet' ? $t('menu_36') : $t('menu_37')}`, word('hour')] : [word('size'), word('skill'), prefs.start === 'front' ? '' : word('start'), word('alt'), word('hour'), any && !on ? $t('menu_24') : ''];
@@ -33,5 +37,5 @@ function showFree() {
 }
 function readyFree() { if (typeof SOLO === 'object' && SOLO.S.run) return; const ok = mode !== 'load' && craft.me?.id === prefs.me && craft.foe?.id === prefs.foe; $('hgGo').disabled = $('train').disabled = !ok; $('hgGo').classList.toggle('wait', !ok); if (page === 'free') $('hgGo').textContent = ok ? $t('menu_29') : $t('menu_30'); }
 
-return { show: showFree, ready: readyFree, choose, launch: launchSortie, scene: sortieScene };
+return { show: showFree, ready: readyFree, choose, place, launch: launchSortie, scene: sortieScene };
 })();

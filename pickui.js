@@ -46,7 +46,9 @@ function strip(box, pick) {
 }
 const eras = $('mtEra'), maps = $('mtMap');
 eras.append(...TABLE.HALLS.map((E, i) => { const b = make('button'); b.type = 'button'; b.dataset.v = i; b.append(make('b', '', String(E.y)), make('u', 'mi'), make('u', 'fo')); b.onclick = () => on.vote?.(i, null); return b; }));
-maps.append(...MAPS.map((M, i) => { const b = make('button'); b.type = 'button'; b.dataset.v = i; const p = make('i'); p.style.backgroundPosition = `${i * 100 / (MAPS.length - 1)}% 0`; b.append(p, make('b', '', $t('pick_m' + i)), make('small', '', $t('pick_h' + i)), make('u', 'mi', $t('pick_5')), make('u', 'fo')); b.onclick = () => on.vote?.(null, i); return b; }));
+/* 맵の札。絵は maps.webp に横一列で並んでいる。자유 대전(solo.js)でも使う */
+const photo = i => `${i * 100 / (MAPS.length - 1)}% 0`, mapCard = (i, f) => { const b = make('button'), p = make('i'); b.type = 'button'; b.dataset.v = i; p.style.backgroundPosition = photo(i); b.append(p, make('b', '', $t('pick_m' + i)), make('small', '', $t('pick_h' + i))); b.onclick = () => f(i); return b; };
+maps.append(...MAPS.map((M, i) => { const b = mapCard(i, k => on.vote?.(null, k)); b.append(make('u', 'mi', $t('pick_5')), make('u', 'fo')); return b; }));
 const bay = strip($('mtBay').lastElementChild, id => on.ride?.(id));
 $('mtMode').append(...[[0, $t('meet_84')], [1, $t('meet_85')]].map(([v, s]) => { const b = make('button', '', s); b.type = 'button'; b.dataset.v = v; b.onclick = () => on.mode?.(v); return b; }));
 $('mtArms').append(...[[1, $t('pick_17')], [0, $t('pick_18')]].map(([v, s]) => { const b = make('button', '', s); b.type = 'button'; b.dataset.v = v; b.onclick = () => on.arms?.(v); return b; }));
@@ -117,5 +119,5 @@ function rule(v) { const b = $('mtRule'); b.hidden = !v; if (!v) return; const d
 $('mtHow').onclick = () => rule(true); $('mtRuleX').onclick = () => rule(false); $('mtRule').onclick = e => { if (e.target === $('mtRule')) rule(false); };
 /* 横へ払うと、隣の時代へ */
 { const v = $('mtStage'); let at = null; v.addEventListener('pointerdown', e => { at = $('meet').classList.contains('ride') || at && !e.isPrimary ? null : { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e) }; }); v.addEventListener('pointerup', e => { if (at?.id !== e.pointerId) return; const d = PAGE.x(e) - at.x, h = PAGE.y(e) - at.y; at = null; if (Math.abs(d) > 46 && Math.abs(d) > Math.abs(h) * 1.4) on.vote?.(clamp(+eras.querySelector('[aria-pressed=true]').dataset.v + (d < 0 ? 1 : -1), 0, eras.children.length - 1), null); }); v.addEventListener('pointercancel', () => { at = null; }); }
-return { on, draw, deal, call, strip, card, loadTick, get busy() { return busy_; }, reset() { whoKey = lineKey = ''; $('mtCard').key_ = ''; bay.reset(); } };
+return { on, draw, deal, call, strip, card, mapCard, photo, loadTick, get busy() { return busy_; }, reset() { whoKey = lineKey = ''; $('mtCard').key_ = ''; bay.reset(); } };
 })();
