@@ -8,10 +8,10 @@
      段 0 は시대와 맵を選ぶ所、1 は기종を選ぶ所。どちらも、ふたりとも「결정」(r)を押せば次へ進む。0 では、host がふたりの v を合わせて条件に決める。食い違っていれば、どちらかをくじで決め、くじの中身 [時代 a, 時代 b, 맵 a, 맵 b] も載せる
      l 用意の済んだ試合   f 飛んでいる姿(versus.js の pack)   M 試合の進み。いちばん先に座った人(host)の物だけを使う
    함께 출격(m: 1)も同じ卓を使う。n は通しの組の番号(run.js の R.no)、E は敵の置き場所(duo.js の layout)。強化を選び終えた人は l に「試合/組:機体」を載せ、ふたりそろえば host が次の組を作る
-   M = { i 試合, p 맵, st: load 用意中 / go 飛ぶ / over 終わり, n 何判目, r0: その判の始まり(host の時計 ms), S 顔ぶれ, w 勝ち数, L [何判目, 勝った隊(-1 引き分け), 訳], e 時代, a ミサイル, c 場所, k 始まり方, seed }
+   M = { i 試合, p 맵, st: load 用意中 / go 飛ぶ / over 終わり, n 何判目, r0: その判の始まり(host の時計 ms), S 顔ぶれ, w 勝ち数, L [何判目, 勝った隊(-1 引き分け), 訳], e 時代, a ミサイル, c 場所, seed }
    ================================================================== */
 const TABLE = (() => {
-const V = 6, WINS = 3, SEATS = 2, known = id => typeof id === 'string' && Object.hasOwn(AIRCRAFT, id);
+const V = 7, WINS = 3, SEATS = 2, known = id => typeof id === 'string' && Object.hasOwn(AIRCRAFT, id);
 /* 時代ごとに乗れる機体 */
 const HALLS = [
   { y: 1950, L: ['p51', 'yak9p', 'il10'], alt: 1700, arms: 0 }, { y: 1953, L: ['f86', 'mig15'], alt: 2600, arms: 0 }, { y: 1986, L: ['f5e', 'mig21', 'f4e', 'mig23', 'f4d', 'su7', 'f5a', 'a5', 'mig19s', 'mig17', 'a37'], alt: 2300, arms: 1 }, { y: 2015, L: ['f16c', 'mig29', 'f15k', 'fa50', 'su25'], alt: 2500, arms: 1 }, { y: 2026, L: ['kf21', 'mig29', 'f35a', 'f15k', 'f16c'], alt: 2600, arms: 1 }
@@ -49,11 +49,9 @@ function sit(D, who, hooks) {
   function startMatch(L, o) {
     if (o[3]) { const K = rides(o[0]), S = L.slice(0, 2).map((q, i) => [q.id, q.a[1], K.includes(q.a[2]) ? q.a[2] : K[0], i, q.a[3]]); return publish({ i: newId(), m: 1, p: 0, st: 'load', n: -1, r0: 0, hb: D.id, S, w: [0, 0], L: null, e: o[0], a: 1, c: [0, 0, 0, 0], k: '', seed: Math.floor(Math.random() * 1e6), t: WIRE.now(), E: null }); }
     const E = HALLS[o[0]], S = L.slice(0, SEATS).map((q, i) => [q.id, q.a[1], E.L.includes(q.a[2]) ? q.a[2] : E.L[i % 2], i % 2, q.a[3]]);
-    publish({ i: newId(), p: o[4], st: 'load', n: 0, r0: 0, hb: D.id, S, w: [0, 0], L: null, e: o[0], a: o[1] && E.arms ? 1 : 0, c: [0, altOf({ e: o[0], p: o[4] }), 1500, 0], k: 'front', seed: 1, t: WIRE.now() });
+    publish({ i: newId(), p: o[4], st: 'load', n: 0, r0: 0, hb: D.id, S, w: [0, 0], L: null, e: o[0], a: o[1] && E.arms ? 1 : 0, c: [0, altOf({ e: o[0], p: o[4] }), 1500, 0], seed: 1, t: WIRE.now() });
   }
-  /* 追う側と追われる側から始め、判ごとに入れ替わる。最後の1判だけ、正面から */
-  const startOf = (M, w, n) => w[0] === WINS - 1 && w[1] === WINS - 1 ? 'front' : `tail${(n + [...M.i].reduce((s, c) => s + c.charCodeAt(0), 0)) % 2}`;
-  function nextRound(M, wait, more) { const n = M.n + 1, P = hooks.place?.(M, n) || [0, 1500, Math.random() * 6.283]; publish({ ...M, ...more, st: 'go', n, r0: Math.round(WIRE.now() + wait), hb: D.id, c: [Math.round(P[0]), altOf(M) + Math.round(P[3] || 0), Math.round(P[1]), Math.round(P[2] * 1000) / 1000], k: startOf(M, more?.w || M.w, n), seed: Math.floor(Math.random() * 1e6) }); }
+  function nextRound(M, wait, more) { const n = M.n + 1, P = hooks.place?.(M, n) || [0, 1500, Math.random() * 6.283]; publish({ ...M, ...more, st: 'go', n, r0: Math.round(WIRE.now() + wait), hb: D.id, c: [Math.round(P[0]), altOf(M) + Math.round(P[3] || 0), Math.round(P[1]), Math.round(P[2] * 1000) / 1000], seed: Math.floor(Math.random() * 1e6) }); }
   /* 決着。自分の世界で見えている生き死にで決める。ほとんど同時なら引き分け */
   function judge(M) {
     const w = T.w, side = t => M.S.map((q, i) => w.net.by[i]).filter((o, i) => M.S[i][3] === t), up = t => side(t).some(o => o.alive), hp = t => side(t).reduce((s, o) => s + (o.alive ? o.hp : 0), 0) / side(t).length, a = up(0), b = up(1); let win = a === b ? -1 : a ? 0 : 1, why = 'down'; if (a && b) { const d = hp(0) - hp(1); win = Math.abs(d) < 4 ? -1 : d > 0 ? 0 : 1; why = 'time'; }

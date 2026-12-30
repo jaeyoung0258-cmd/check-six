@@ -62,10 +62,10 @@ async function load(M) {
   const T = S.T, i = T.seat(), me = M.S[i], foes = M.S.filter(q => q[3] !== me[3]), E = TABLE.HALLS[M.e], stage = mode === 'menu' && page === 'meet' && PICK.S.on; S.end = null; S.away = false; wake(); stingReady(); S.note = ''; if (stage) faceOff(M, me, foes[0]); else curtain(true, { year: E.y, season: $t('pick_m' + M.p) }, $t('meet_16', me[1], foes.map(q => q[1]).join(', ')), [me[2], foes[0][2]]); await sureKits(M.S.map(q => q[2])); if (S.T !== T || T.M?.i !== M.i || T.seat() < 0) return;      // 読んでいる間に、どちらかが抜けた
   if (PICK.S.map !== M.p) { if (!stage) await nap(420); PICK.world(M.p); } lend({ me: me[2], foe: foes[0][2], arms: !!M.a, alt: TABLE.altOf(M), skill: 'vet', hour: MAPS[M.p].hour }); await Promise.all([board('me', me[2]), board('foe', foes[0][2]), nap(stage ? 1500 : 1300), ...M.S.map(q => needKit(q[2]))]); await readyPaints(M.S.filter((q, k) => k !== i).map(q => [q[2], q[4]]));
 }
-/* その맵の中で、雲に掛からない所を選ぶ。[x, z, 向き, 高さのずれ] */
+/* その맵の中で、雲にも山にも掛からない所を選ぶ。ふたりの始める所から、出会う所まで見る。[x, z, 向き, 高さのずれ] */
 function place(M, n) {
-  let best = null, top = 1e9; const alt = TABLE.altOf(M), low = Math.min(700, alt * .6), P = MAPS[M.p].spots, up = MAPS[M.p].id === 'storm' ? 0 : 120; for (let i = 0; i < 26 && top > .05; i++) {
-    const [x, z] = P[Math.floor(Math.random() * P.length)], th = Math.random() * 2 * PI, y = alt + (i % 3) * up, C = [x, y, z], e = [Math.sin(th), 0, -Math.cos(th)], r = cross(e, UP); let c = 0; for (const s of [-1100, -750, -400, 0, 400, 750, 1100]) for (const q of [-560, 0, 560]) { const p = add(C, add(mul(e, s), mul(r, q))); c += clouds.inside(p); if (y - Math.max(0, groundAt(p[0], p[2])) < low) c += 3; } if (c < top) { top = c; best = [x, z, th, y - alt]; }
+  let best = null, top = 1e9; const alt = TABLE.altOf(M), low = Math.min(700, alt * .6), P = MAPS[M.p].spots, up = MAPS[M.p].id === 'storm' ? 0 : 120, R = Math.max(...M.S.map(q => DUEL.far(q[2], alt))); for (let i = 0; i < 26 && top > .05; i++) {
+    const [x, z] = P[Math.floor(Math.random() * P.length)], th = Math.random() * 2 * PI, y = alt + (i % 3) * up, C = [x, y, z], e = [Math.sin(th), 0, -Math.cos(th)], r = cross(e, UP); let c = 0; for (const s of [-1, -.75, -.5, -.25, 0, .25, .5, .75, 1]) for (const q of [-560, 0, 560]) { const p = add(C, add(mul(e, s * R), mul(r, q))); c += clouds.inside(p); if (y - Math.max(0, groundAt(p[0], p[2])) < low) c += 3; } if (c < top) { top = c; best = [x, z, th, y - alt]; }
   } return best;
 }
 function launch(w, M) {
@@ -111,10 +111,10 @@ function points(w, M, done) {
   for (const i of [t, 1 - t]) { const c = i === t ? '#fff' : '#ff8a96'; for (let k = 0; k < TABLE.WINS; k++) { board_(x + k * 17 - 1.5, x + k * 17 + 13.5, y, 15, 'rgba(4,16,52,.55)'); board_(x + k * 17, x + k * 17 + 12, y, 12, k < W_[i] ? i === t ? '#fff' : RED : 'rgba(255,255,255,.22)'); } text(name(i), x + TABLE.WINS * 17 + 6, y + .5, z, { a: 'left', f: KR, c, h: .8 }); y += z * 1.55; }
   const left = Math.max(0, Math.ceil(w.limit - w.t)); text(`${left / 60 | 0}:${String(left % 60).padStart(2, '0')}`, x - 1, y + z * .12, z * 1.35, { a: 'left', c: left <= 15 ? GOLD : INK, h: .8 });
 }
-/* 何番目の判か、どちらが後ろから始まるか。名前は対面の場面と左上に出ているので、ここでは繰り返さない */
+/* 何番目の判か。名前は対面の場面と左上に出ているので、ここでは繰り返さない */
 function opening(w, M) {
-  const N = w.net, t = N.S[N.mine].team, slim = slimW(), low = H < 480, u = w.now, a = clamp(Math.min(u / .25, (DUEL.READY - u) / .3), 0, 1), y = H * (low ? .24 : .20), z = slim ? 46 : low ? 44 : 76, at = M.w[t] === TABLE.WINS - 1 && M.w[1 - t] === TABLE.WINS - 1 ? $t('meet_29') : $t('meet_44', N.M.n), from = /^tail[01]$/.test(N.M.k) ? +N.M.k[4] === t ? $t('meet_45') : $t('meet_46') : $t('meet_47');
-  g.globalAlpha = a; const k = calm.matches ? 0 : (1 - smooth(u / .3)) * W * .4; big(at, W / 2 - k, y, z, { w: W - 40 }); plate(from, W / 2 + k, y + z * .98 + (slim || low ? 4 : 8), slim || low ? 16 : 19); g.globalAlpha = 1;
+  const N = w.net, t = N.S[N.mine].team, slim = slimW(), low = H < 480, u = w.now, a = clamp(Math.min(u / .25, (DUEL.READY - u) / .3), 0, 1), y = H * (low ? .24 : .20), z = slim ? 46 : low ? 44 : 76, at = M.w[t] === TABLE.WINS - 1 && M.w[1 - t] === TABLE.WINS - 1 ? $t('meet_29') : $t('meet_44', N.M.n);
+  g.globalAlpha = a; const k = calm.matches ? 0 : (1 - smooth(u / .3)) * W * .4; big(at, W / 2 - k, y, z, { w: W - 40 }); plate($t('meet_47'), W / 2 + k, y + z * .98 + (slim || low ? 4 : 8), slim || low ? 16 : 19); g.globalAlpha = 1;
 }
 /* 自分が相手に掛けている輪。閉じれば、短い間だけ弾がよく効く */
 function target(w) {
