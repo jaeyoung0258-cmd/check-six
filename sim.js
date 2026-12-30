@@ -181,7 +181,7 @@ function pilot(o, t, k, mode, dt, w) {
   o.save = 0; let own = false;
   if (o.move) {                               // 戦闘機動。新しく方向キーが入ったら操縦者に返す
     const m = o.move, h = m.held, q = k.quick ? .5 : .3; if (Math.abs(k.x) < q) h.x = 0; if (Math.abs(k.y) < q) h.y = 0;      // 触っている時は、指が少し触れただけでは止めない
-    const push = (Math.abs(k.x) > q && Math.sign(k.x) !== Math.sign(h.x)) || (Math.abs(k.y) > q && Math.sign(k.y) !== Math.sign(h.y)); m.hand = push ? (m.hand || 0) + dt : 0; own = push && m.id === 'boom' && m.hand < BOOM.hand;      // 急降下攻撃は、狙われて少し避けただけなら止めない。離せば続きから飛ぶ
+    const push = (Math.abs(k.x) > q && Math.sign(k.x) !== Math.sign(h.x)) || (Math.abs(k.y) > q && Math.sign(k.y) !== Math.sign(h.y)); m.hand = push ? (m.hand || 0) + dt : 0; own = push && m.hand < (m.id === 'boom' ? BOOM.hand : .35);      // 少し触れただけなら止めない。離せば続きから飛ぶ。急降下攻撃は、狙われて避ける間も続ける
     if (push && !own || o.stall || !o.alive) { endMove(w, o, m.on || t, o.stall ? 'stall' : 'hand'); own = false; }
     else if (!own) { const q = flyMove(o, m.on || t, m, w, dt); if (m.ev && m.st !== m.st_) { m.st_ = m.st; m.ev.marks.push([m.st, w.t]); } if (!q) endMove(w, o, m.on || t, 'done'); else if (q.chase) { own = true; k = { ...k, help: 1, thr: 1 }; c.thr = 1; } else { c.L = q.L; c.top = q.top; c.fine = q.fine; c.hang = q.hang; c.thr = q.thr; c.brake = k.thr === undefined && k.brake || q.brake; o.sx = o.sy = 0; } }
   }

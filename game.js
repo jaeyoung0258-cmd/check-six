@@ -175,7 +175,7 @@ function moveCamera(dt, snap) {
   if (ACEIN.cam(dt)) return;                  // エースの登場(entry.js)
   if (fight.run && runCam(dt)) return;
   if (fight.net && MEET.cam(dt)) return;      // 落とされた後、相手を見守る
-  if (KC.cam(dt, snap)) return;               // 撃墜の場面の間は killcam.js が受け持つ
+  if (KC.cam(dt, snap)) return FLAIR.cut();   // 撃墜の場面の間は killcam.js が受け持つ
   const { me } = fight, foe = view.look > 0 && fight.rush?.hunter?.o || fight.foe, tall = H > W, k = v => snap ? 1 : 1 - Math.exp(-dt * v), at = vis(me).pos || me.pos, to = sub(vis(foe).pos || foe.pos, at), dist = len(to), dir = mul(to, 1 / (dist || 1)), L = me.p.len;
   CX = W / 2 - (touch && !tall ? clamp((700 - W) * .1, 0, 15) : 0); CY = touch && tall ? thumbY() : H * (touch ? .46 : .48); const lost = fight.team && !fight.over && !me.alive && downT > .35, over = lost || (fight.over && overT > 1.3);
   cam.pit = prefs.view === 'pit' && me.alive && !over ? 1 : 0;
