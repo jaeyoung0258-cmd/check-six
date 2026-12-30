@@ -210,7 +210,7 @@ function mixSound() {
   } else for (const v of [bus.me, bus.foe, bus.mate]) if (v) { set(v.g.gain, 0, .1); runGuns(v, null, 0); }
   if (!on) bigHum(false);
   bus.duck = Math.max(0, bus.duck - bus.dt * 1.5); const W = (bus.windy ? 2 : 1) * (.35 + .65 * bus.slow) * (on && KC.on ? .4 : 1);
-  set(bus.air.gain, on && me.alive ? (clamp((me.V - 70) / 330, 0, 1) * .05 + clamp((me.n - 3) / 6, 0, 1) * .07 + me.brk * .05) * W : 0, .1); set(bus.buf.gain, on && me.alive && !KC.on ? me.shake * (bus.windy ? .45 : .9) + clamp((me.n - 4) / 5, 0, 1) * (bus.windy ? .10 : 0) : 0, .05);
+  set(bus.air.gain, on && me.alive ? (clamp((me.V - 70) / 330, 0, 1) * .05 + clamp((me.n - 3) / 6, 0, 1) * .07 + me.brk * .05 + (view.mist || 0) * .035) * W : 0, .1); set(bus.buf.gain, on && me.alive && !KC.on ? me.shake * (bus.windy ? .45 : .9) + clamp((me.n - 4) / 5, 0, 1) * (bus.windy ? .10 : 0) : 0, .05);
   set(bus.stall.gain, on && me.alive && !KC.on && (me.stall || me.V < me.Vs * 1.10) ? .05 : 0, .02);
   const live = on && me.alive && !fight.over && !KC.on, A = live && fight.hot && me.msl?.n ? me.msl : null, lk = !A ? 0 : A.on ? 1 : A.lock > 0 ? .5 : 0, q = live ? inbound(fight, me) : null;
   set(bus.seek.gain, lk === 1 ? .055 : lk ? .04 : 0, .03); if (lk) { set(bus.seekO.frequency, lk === 1 ? 620 : 190, .03); set(bus.seekF.frequency, lk === 1 ? 1500 : 600, .04); set(bus.seekL.frequency, lk === 1 ? 31 : 17, .05); }

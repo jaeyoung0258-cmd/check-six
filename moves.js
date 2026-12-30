@@ -17,17 +17,12 @@ const MOVES = [
   { id: 'boom', name: $t('moves_53'), short: $t('moves_54'), steps: [$t('moves_55'), $t('moves_56'), $t('moves_57'), $t('moves_60'), $t('moves_61')], use: $t('moves_58'), how: $t('moves_59') }
 ];
 const MOVE = Object.fromEntries(MOVES.map((m, i) => [m.id, Object.assign(m, { key: i + 1 })]));
-/* 横から見た飛び方の線。一覧の釦と、飛んでいる間の名前の左(flair.js)に出す。100×60 の枠 */
+/* 横から見た飛び方の線。飛んでいる間、名前の左(flair.js)に出す。100×60 の枠 */
 const MOVE_LINE = {
   boom: 'M2 46C18 46 22 8 42 8C62 8 62 54 76 54C88 54 92 32 98 16', hiyo: 'M2 50C24 50 34 8 54 10C74 12 78 40 98 44', loyo: 'M2 14C24 14 34 54 54 52C74 50 78 22 98 18', barrel: 'M2 38C26 40 62 42 66 22C68 6 46 2 42 18C38 38 70 46 98 38',
   immel: 'M2 54L52 54C96 54 96 8 52 8L22 8', splits: 'M22 8L52 8C96 8 96 54 52 54L2 54', scissors: 'M2 12C26 12 16 48 38 48C60 48 50 12 70 12C86 12 84 34 98 48', spiral: 'M10 6C40 0 92 4 86 16C80 27 26 20 30 31C34 41 74 34 70 44C66 53 48 50 40 57',
   break: 'M2 54L46 54C92 54 94 30 76 6', extend: 'M2 20C30 20 60 34 98 44'
 };
-function lineArt(id) {                       // 一覧の釦に付ける小さな絵。終わりに矢じりを付け、上へ抜けるのか下へ抜けるのかを見分けられるようにする
-  const d = MOVE_LINE[id]; if (!d) return '';
-  const [x0, y0, x, y] = d.match(/-?[\d.]+/g).slice(-4).map(Number), a = Math.atan2(y - y0, x - x0), end = s => `${Math.round(x - 21 * Math.cos(a + s))} ${Math.round(y - 21 * Math.sin(a + s))}`;
-  return `<svg class="ln" viewBox="-12 -12 124 84" aria-hidden="true"><path d="${d}M${end(.72)}L${x} ${y}L${end(-.72)}"/></svg>`;
-}
 
 /* 方向 w へ、合計 n G で曲がるための揚力 */
 function bend(o, w, n) { const d = flat(w, o.f), yp = mad(UP, o.f, -o.f[1]), b = dot(yp, d), N = Math.max(1.02, Math.min(n, o.nAv)); return mad(yp, d, -b + Math.sqrt(Math.max(0, b * b + N * N - dot(yp, yp)))); }

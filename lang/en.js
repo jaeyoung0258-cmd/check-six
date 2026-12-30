@@ -2000,6 +2000,8 @@ halt_1: 'Score',
 halt_2: 'Hull',
 halt_3: 'Time left',
 halt_4: '{0}, {1} fight, against {2}',
+/* parade.js */
+parade_1: 'One aircraft from each of the five eras',
 /* book.js */
 book_1: 'Ace',
 book_2: 'Double ace',
