@@ -197,7 +197,7 @@ function askRide(R, may) {
 /* 札を選ぶ間は、自分の機体のまわりをゆっくり回る */
 function runCam(dt) {
   if (!RU.pick) return false; const me = fight.me.alive || !fight.net ? fight.me : fight.net.mate, v = vis(me), T = clock - RU.at, tall = H > W, e = smooth(T / 1.1), L = me.p.len, a = (2.35 - .11 * T * (calm.matches ? 0 : 1)) * RU.yaw, f = horiz(v.n), r = cross(f, UP), D = L * (tall ? 2.1 : 1.32), out = norm(add(add(mul(f, -Math.cos(a)), mul(r, Math.sin(a))), [0, .16, 0])), at = v.pos;
-  const back = mad(mad(at, view.f0, -view.d), UP, view.h), goal = add(at, mul(out, D)); CX = W / 2; CY = H * (tall ? .40 - .15 * e : .46 - .10 * e); let p = add(mul(back, 1 - e), mul(goal, e)); const floor = groundAt(p[0], p[2]) + 3; if (p[1] < floor) p[1] = floor; view.shake = 0; const F = norm(sub(at, p)); aimCamera(p, F, UP, lerp(view.fov, wideFov(40), e), true); return true;
+  const back = mad(mad(at, view.f0, -view.d), UP, view.h), goal = add(at, mul(out, D)); CX = W / 2; CY = H * (tall ? .40 - .15 * e : .46 - .10 * e); let p = add(mul(back, 1 - e), mul(goal, e)); const floor = groundAt(p[0], p[2]) + 3; if (p[1] < floor) p[1] = floor; view.shake = 0; const F = norm(sub(at, p)); aimCamera(p, F, UP, lerp(view.fov, wideFov(40), e), true); partClouds(at, e); return true;
 }
 
 /* ---------- 終わり ---------- */
