@@ -115,7 +115,7 @@ function startPair(w, o, t, id, held) {
   if (!w || !w.team || !o.alive || o.stall) return { no: o && o.stall ? 'stall' : 'mate' }; const M = w.us.filter(m => m !== o && m.alive); if (!M.length) return { no: 'mate' };
   const cry = M.filter(m => m.chaser && len(sub(m.pos, o.pos)) < 4500).sort((a, b) => len(sub(a.pos, o.pos)) - len(sub(b.pos, o.pos)))[0], b = o.chaser ? guardOf(w) : cry || guardOf(w), e = o.chaser || (b.chaser && b.chaser.alive ? b.chaser : null) || (t && t.alive && !t.ward ? t : alive(w.them).sort((p, q) => len(sub(p.pos, o.pos)) - len(sub(q.pos, o.pos)))[0]); if (!e || !b) return { no: 'target' };
   if (o.move) endMove(w, o, o.move.on || t, 'next'); if (w.foe !== e) setFoe(w, e, 6); const P = w.pair = pairUp(w, id, o, b, e), h0 = horiz(o.f), m = { id, pair: true, t: 0, st: 0, s: 0, V0: o.V, side: P.side, h0, r0: cross(h0, UP), on: e, role: P.A.role, mate: b, held: held ? { x: held.x, y: held.y } : { x: 0, y: 0 } };
-  o.move = m; o.hold = 0; m.ev = { t: w.t, t1: w.t, k: 'move', by: 'me', id, a: frameOf(o, e), b: null, end: '' }; w.events.push(m.ev); return { ok: true, m };
+  o.move = m; o.hold = 0; m.ev = { t: w.t, t1: w.t, k: 'move', by: 'me', id, a: frameOf(o, e), b: null, end: '', who: o.slot, on: e.slot, pal: b.slot, marks: [] }; w.events.push(m.ev); return { ok: true, m };
 }
 
 /* ==================================================================

@@ -157,5 +157,5 @@ function save() {
 }
 $('clip').onclick = start; $('clipNo').onclick = quit; $('clipBack').onclick = shut; $('clipSend').onclick = send; $('clipSave').onclick = save;
 document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'clip') quit(); });
-return { S, W: W0, H: H0, reset, keep, offer, frame, after, quit, start, shut, typeOf, pick };
+return { S, W: W0, H: H0, reset, keep, offer, frame, after, quit, start, shut, typeOf, pick, swap };
 })();

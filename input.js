@@ -19,7 +19,7 @@ function keys() {                             // y は「機首上げ」が +
   return { x, y, quick: stick.id !== null ? 10 : 0, help: HANDS.help(), fire: !!down('f') || thumb.fire || HANDS.gun(), thr: T ? T.thr : undefined, brake: !!down('b') || thumb.brake || !!T?.brake, look: !!down('v') || thumb.look, easy: !!down('e'), msl: once.msl > 0 || (thumb.msl || held.has('KeyF') || !!down('m')) && GROUND.aiming(), flare: !!once.flare };
 }
 addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return; if (mode === 'clip') { if (e.code === 'Escape') CLIP.quit(); return; } if (e.code === 'Escape' && $('clipBox')?.hidden === false) return CLIP.shut(); if (mode === 'review') return reviewKey(e); if (mode === 'drill') return drillKey(e); if (mode === 'demo') return demoKey(e); if (e.code === 'KeyM' && !e.repeat && !(TALE && mode === 'fight')) return toggleSound();      // 비행 일지 の空では、M は地図(knee.js)
+  if (e.ctrlKey || e.metaKey || e.altKey) return; if (mode === 'clip') { if (e.code === 'Escape') CLIP.quit(); return; } if (mode === 'reel') return REEL.key(e); if (e.code === 'Escape' && $('clipBox')?.hidden === false) return CLIP.shut(); if (mode === 'review') return reviewKey(e); if (mode === 'drill') return drillKey(e); if (mode === 'demo') return demoKey(e); if (e.code === 'KeyM' && !e.repeat && !(TALE && mode === 'fight')) return toggleSound();      // 비행 일지 の空では、M は地図(knee.js)
  
   if (mode === 'fight') {
     if (UI.resting()) { if (!e.repeat && (e.code === 'Escape' || e.code === 'KeyP')) { if (!UI.shut()) pause(false); e.preventDefault(); } return; }      // 休んでいる間、矢印は釦を選ぶのに使う(ui.js)。飛ぶ鍵では再開しない
