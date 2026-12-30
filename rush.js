@@ -4,7 +4,7 @@
    決まりごとは hunt.js と juke.js(人どうしの時は versus.js も)。ここは w.rush を読んで見せるだけ。ひとりの時も人どうしの時も、見せる物は同じ
    ================================================================== */
 const RUSH = (() => {
-const S = { word: null, hold: null, ring: null, gone: null, ploy: null, box: null, still: 0, jump: null, why: null, tone: null };
+const S = { word: null, hold: null, ring: null, gone: null, ploy: null, box: null, still: 0, jump: null, why: null, tone: null, tier: null };      // tier: 기세 の目盛りの四角。相手の札が避ける
 const THEIRS = () => RED;
 
 /* ---------- 始まりと終わり ---------- */
@@ -99,8 +99,8 @@ function mark_(o) { const v = vis(o), p = v.pos && spot(v.pos); if (!p || !p.on)
 /* 기세の段と倍率。右上のボタンの下に小さく出す。段が上がった時だけ、少し大きくなって戻る */
 const TONE = ['#c9d6cc', '#f2fff4', '#7cc4ff', GOLD, '#ff6a4c'];
 function moodBoard(w, X) {
-  if (PIP.P.o || view.open > .5 || slimW() && w.duty && !w.run && note && w.t < 9) return; const K = X.keep, slim = slimW(), low = H < 480, r = K.rank, x1 = W - SR - (slim ? 14 : low ? document.body.classList.contains('thumbs') ? 118 : 162 : 26), y = low ? 30 : slim ? 60 : 78, bw = slim || low ? 62 : 92, lo = r ? JUKE.STEPS[r - 1] : 0, hi = r < 4 ? JUKE.STEPS[r] : 100, k = clamp((K.mo - lo) / (hi - lo), 0, 1), J = S.jump, u = J ? J.t : 9, q = calm.matches || !J || u <= 0 ? 1 : 1 + .8 * (u < .10 ? u / .10 : 1 - smooth((u - .30) / .30)), z = slim || low ? 21 : 27;
-  text(JUKE.RANK[r], x1, y, z * q, { a: 'right', b: 1, c: TONE[r] }); if (w.run && r && q < 1.2) text(`×${JUKE.TIMES[r]}`, x1 - z - 2, y + .5, z * .72, { a: 'right' }); const y1 = y + z * .5 + 5; board_(x1 - bw - 1, x1 + 1, y1, 4.5, DIM); if (!low || W > 620) text($t('rush_18'), x1 - bw - 7, y1, slim || low ? 11 : 13, { a: 'right', f: KR }); if (k > .02) board_(x1 - bw * k, x1, y1, 2.5, TONE[r]);
+  S.tier = null; if (PIP.P.o || view.open > .5 || slimW() && w.duty && !w.run && note && w.t < 9) return; const K = X.keep, slim = slimW(), low = H < 480, r = K.rank, x1 = W - SR - (slim ? 14 : low ? document.body.classList.contains('thumbs') ? 118 : 162 : 26), y = low ? 30 : slim ? 60 : 78, bw = slim || low ? 62 : 92, lo = r ? JUKE.STEPS[r - 1] : 0, hi = r < 4 ? JUKE.STEPS[r] : 100, k = clamp((K.mo - lo) / (hi - lo), 0, 1), J = S.jump, u = J ? J.t : 9, q = calm.matches || !J || u <= 0 ? 1 : 1 + .8 * (u < .10 ? u / .10 : 1 - smooth((u - .30) / .30)), z = slim || low ? 21 : 27;
+  text(JUKE.RANK[r], x1, y, z * q, { a: 'right', b: 1, c: TONE[r] }); if (w.run && r && q < 1.2) text(`×${JUKE.TIMES[r]}`, x1 - z - 2, y + .5, z * .72, { a: 'right' }); const y1 = y + z * .5 + 5; board_(x1 - bw - 1, x1 + 1, y1, 4.5, DIM); S.tier = [x1 - bw - 42, y - z * .7, x1 + 4, y1 + 7]; if (!low || W > 620) text($t('rush_18'), x1 - bw - 7, y1, slim || low ? 11 : 13, { a: 'right', f: KR }); if (k > .02) board_(x1 - bw * k, x1, y1, 2.5, TONE[r]);
   if (S.why) praise(x1, y1 + 16);
 }
 /* 何が良かったかの一言。기세の段の下に出す */
