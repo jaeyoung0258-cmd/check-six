@@ -4,6 +4,7 @@
   python3 tools/test/serve.py 8130 . &
   python3 tools/pics.py cover           読み込み中の表紙 poster.webp、poster_pad.webp、poster_tall.webp と、リンクを送った時に出る絵 og.jpg
   python3 tools/pics.py icons           ホーム画面とタブの絵 icon/*.png
+  python3 tools/pics.py shots           ホーム画面に加える時に Android と PC の Chrome が見せる画面の写真 icon/shot*.webp(site.webmanifest)
   python3 tools/pics.py maps            멀티플레이で맵を選ぶ札の絵 maps.webp。maps.js の MAPS の順に横へ並べる
 撮った時の副題は index.html の og:image:alt に書く。今の副題と違っていれば tools/stamp.py が止まる
 表紙は、ゲームが始まる瞬間(cover.js の COVER_T)と同じ絵。小さな絵は HANGAR(bay.js)の順に 4×6、1つ 260×116
@@ -31,6 +32,12 @@ def icons():
     for name, cap, long, sizes in (('512', 280, 364, (512, 192, 180)), ('512m', 226, 300, (512,))):
         t = f'icon/_{name}.png'; poster(1024, 1024, 1, t, f"Object.assign(LANE, {{ x: 9000, z: 24000 }}); prefs.hour = 'noon'; setHour('noon'); Object.assign(COVER.wide, {{ w: 512, h: 512, x: {.5 - cap * .000186:.3f}, y: 252, cap: {cap}, gap: {cap * .152:.1f}, top: 9e3, len: {long}, foe: 9e3, sub: [9e3, 1] }}); post.cut();"); im = cv2.imread(OUT_ + t); os.remove(OUT_ + t)
         for n in sizes: f = f"icon/{n if name != '512m' else name}.png"; cv2.imwrite(OUT_ + f, cv2.resize(im, (n, n), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 9]); print(f, os.path.getsize(OUT_ + f) // 1024, 'KB')
+def shots():
+    """横に持った電話の画面を3枚。表紙、기체 고르기、연속 출격の空戦"""
+    L = Lab(844, 390, True, dpr=1.5, lang='ko-KR', url=URL.split('?')[0], store={'dogfight-prefs': {'gfx': '3', 'me': 'kf21', 'foe': 'mig29'}, 'dogfight-run': {'runs': 5, 'best': 18430, 'era': 3, 'juke': 1, 'dive': 1, 'learn': {k: 1 for k in 'aim fire chase thr boom look shake swap order msl turn burst dry'.split()}, 'moves': 9}}); L.open(); g = L.g
+    def one(n, ms): L.wait(ms); im = cv2.imdecode(np.frombuffer(g.screenshot(type='png'), np.uint8), 1); f = f'icon/shot{n}.webp'; cv2.imwrite(OUT_ + f, im, [cv2.IMWRITE_WEBP_QUALITY, 76]); print(f, im.shape[1], 'x', im.shape[0], os.path.getsize(OUT_ + f) // 1024, 'KB')
+    one(1, 2500); L.ev("($('cvSolo').click(), $('cvFree').click(), 0)"); g.wait_for_function("page === 'free' && !$('hgGo').disabled && craft.me.id === prefs.me", timeout=90000); one(2, 7000)
+    L.ev("(goPage('cover'), startRun(0), 0)"); g.wait_for_function("mode === 'fight' && fight.run && view.open <= 0 && fight.t > 5 && !RU.busy", timeout=240000); one(3, 1500); print('errors', L.errs[:3]); L.close()
 THUMB = """async id => {
   const kit = await needKit(id), W_ = 1040, H_ = 464, rt = new THREE.WebGLRenderTarget(W_, H_, { type: THREE.HalfFloatType, samples: 4 }), out = new THREE.WebGLRenderTarget(W_, H_, { depthBuffer: false }), c = makeAircraft(kit), red = AIRCRAFT[id].side !== 'rok', sd = red ? -1 : 1;
   const m = new THREE.ShaderMaterial({ uniforms: { uT: { value: rt.texture }, uE: { value: 1 } }, vertexShader: QUAD_VS, fragmentShader: `uniform sampler2D uT; uniform float uE; varying vec2 vU; void main(){ vec4 c=texture2D(uT,vec2(vU.x,1.-vU.y)); vec3 x=c.rgb/max(c.a,.001)*uE; x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); gl_FragColor=vec4(pow(x,vec3(1./2.2)),c.a); }`, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending }), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const box = new THREE.Scene(), q_ = new THREE.Mesh(g, m); q_.frustumCulled = false; box.add(q_);
@@ -70,4 +77,5 @@ if 'cover' in sys.argv or PLAIN: poster(2250, 900, 1, 'poster.webp'); poster(128
 if 'cover' in sys.argv or 'haze' in sys.argv: haze()
 if 'cover' in sys.argv: card()
 if 'icons' in sys.argv: icons()
+if 'shots' in sys.argv: shots()
 if PLAIN: thumbs('thumbs.webp')

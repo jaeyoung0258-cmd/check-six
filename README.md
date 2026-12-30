@@ -148,6 +148,7 @@
 | `dyes.webp` | 도색이 열렸다는 알림. `LIVERY`에서 `stock`을 뺀 순서 | `tools/title.py dyes` |
 | `poster*.webp`, `og.jpg` | 불러오는 동안의 표지, 링크 미리보기 | `tools/pics.py cover` |
 | `icon/` | 홈 화면 아이콘 | `tools/pics.py icons` |
+| `icon/shot*.webp` | 안드로이드와 PC의 크롬에서 홈 화면에 추가할 때 나오는 화면 사진 | `tools/pics.py shots` |
 | `maps.webp` | 맵 고르는 화면 | `tools/pics.py maps` |
 
 없는 주소로 들어오면 `404.html`이 열리고 게임으로 가는 버튼이 나옵니다.
