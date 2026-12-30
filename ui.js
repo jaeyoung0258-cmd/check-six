@@ -63,7 +63,7 @@ addEventListener('keydown', e => { if (/^(Tab|Arrow|Enter|Space)/.test(e.code)) 
 /* いま前に出ている画面。上に重なる物から順に見る */
 const LAYERS = ['mtCall', 'mtRule', 'hgRules', 'clipBox', 'pass', 'specs', 'sources', 'setting', 'manual', 'medals', 'hang', 'cards', 'stop', 'end', 'cover', 'ops', 'meet', 'paints'], front = () => LAYERS.map($).find(e => e && !e.hidden && getComputedStyle(e).visibility !== 'hidden');
 /* 重なっている小さな画面を1枚閉じる。閉じる物があれば true */
-const shut = () => { const b = front(); if (!b || !/^(mtCall|mtRule|hgRules|pass|specs|sources|setting|manual|medals)$/.test(b.id)) return false; ($({ mtCall: 'mtCallX', mtRule: 'mtRuleX', hgRules: 'hgRulesX', pass: 'psShut', specs: 'spClose' }[b.id]) || b.querySelector('.bk')).click(); return true; };
+const shut = () => { const b = front(); if (b?.id === 'hang' && b.matches('.where')) { $('hgMap').click(); $('hgMap').focus({ preventScroll: true }); return true; } if (!b || !/^(mtCall|mtRule|hgRules|pass|specs|sources|setting|manual|medals)$/.test(b.id)) return false; ($({ mtCall: 'mtCallX', mtRule: 'mtRuleX', hgRules: 'hgRulesX', pass: 'psShut', specs: 'spClose' }[b.id]) || b.querySelector('.bk')).click(); return true; };
 const ables = box => [...box.querySelectorAll('button,input,summary,a[href]')].filter(e => !e.disabled && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden');
 function step(box, k) {
   const L = ables(box), now = document.activeElement, at = L.includes(now) ? PAGE.box(now) : null; if (!at) { (box.querySelector('.slab:not(.sub):not([hidden]):enabled') || L[0])?.focus(); return; }

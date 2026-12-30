@@ -47,7 +47,7 @@ function openDrill() {                        // 訓練は同じ時代の相手�
 /* 訓練のために替えた相手を、開始画面へ戻る時に元へ戻す */
 function giveBack() { const f = TR.foe0; if (!f) return; TR.foe0 = null; prefs.foe = f; savePrefs(); showPrefs(); board('foe', f).then(ready).catch(e => console.error(e)); }
 function showBoard() {
-  mode = 'drill'; TR.open = true; paused = false; fleet(TR.kind === 'pair' ? [2, 1] : [1, 1]); document.body.classList.remove('menu', 'cine'); document.body.classList.add('review'); for (const id of ['cover', 'hang', 'end', 'pad', 'hold', 'eye', 'stop', 'quit', 'redo', 'demo']) $(id).hidden = true; $('drill').hidden = false; bits = []; flash = 0; note = null; openMoves(false); openOrders(false); hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; showHint(); sweepBirds(); sweepBirds(); mixSound();
+  SOLO.off(true); skyFor(null); mode = 'drill'; TR.open = true; paused = false; fleet(TR.kind === 'pair' ? [2, 1] : [1, 1]); document.body.classList.remove('menu', 'cine'); document.body.classList.add('review'); for (const id of ['cover', 'hang', 'end', 'pad', 'hold', 'eye', 'stop', 'quit', 'redo', 'demo']) $(id).hidden = true; $('drill').hidden = false; bits = []; flash = 0; note = null; openMoves(false); openOrders(false); hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; showHint(); sweepBirds(); sweepBirds(); mixSound();
 }
 function leaveBoard() {
   if (!TR.open) return; TR.open = false; document.body.classList.remove('review'); $('drill').hidden = $('demo').hidden = true; post.hole.w = 0; for (const s in craft) if (craft[s]) craft[s].root.scale.setScalar(1); for (const s of SIDES) if (craft[s]) craft[s].root.visible = true; bits = []; sweepBirds(); sweepBirds();
