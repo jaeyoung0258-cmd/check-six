@@ -346,6 +346,8 @@ function pause(on) {
   if (fight?.play && mode === 'fight') return SCENE.pause(on);   // 비행 일지 では、止めると表紙の内側が開く(scene.js)
   paused = on; dirty = true; $('stop').hidden = !on; if (on) { held.clear(); release(); openMoves(false); openOrders(false); const b = fight?.op ? BRIEF[fight.op] : fight?.sortie; $('stopGoal').hidden = !b; if (b) $('stopGoal').textContent = b.task; $('stopSay').hidden = !fight?.run; $('stopSay').textContent = $t('game_5'); $('goOn').focus({ preventScroll: true }); } else { SETUP.close(); MANUAL.close(); } mixSound();
 }
+/* 勝ち 1、引き分け 0、負け -1。時間切れは判定点で決める。境目は、画面の字(debrief.js、teamlog.js)と同じ */
+const resultOf = w => w.over.win ? 1 : w.over.lose ? -1 : w.over.both || Math.abs(w.over.pts) <= 4 ? 0 : Math.sign(w.over.pts);
 function finish() {
   if (fight.drill) return endCase();
   if (fight.net) return MEET.finish();
@@ -354,7 +356,7 @@ function finish() {
   const [head, why] = explain(fight, U), m = fight.me, sum = o => Object.entries(o.took).reduce((a, [k, n]) => { const z = k[0] === 'w' ? $t('game_8') : { engine: $t('game_9'), pilot: $t('game_10'), tail: $t('game_11'), body: $t('game_12') }[k]; a[z] = (a[z] || 0) + n; return a; }, {}), list = o => Object.entries(sum(o)).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ');
   stampGrade(fight.drill || shadowOn() ? '' : fight.rush?.grade); plainCard(); $('verdict').textContent = head; $('why').textContent = wa(why);          // 機体名の途中で改行させない
   const row = (k, v) => `<span>${k} <b>${v}</b></span>`; $('tally').innerHTML = fight.team ? teamTally(row, shots) : row($t('game_13'), `${fight.t / 60 | 0}:${String(Math.round(fight.t) % 60).padStart(2, '0')}`) + row($t('game_14'), m.fired ? $t('game_15', m.hits, m.fired, (100 * m.hits / m.fired).toFixed(0)) : $t('game_16')) + row($t('game_17'), Math.max(...fight.log.map(l => l.n)).toFixed(1)) + (m.msl ? row($t('game_18'), shots('me')) : '') + (fight.foe.msl && fight.events.some(e => e.k === 'fox' && e.by === 'foe') ? row($t('game_19'), shots('foe')) : '') + (m.hits ? row($t('game_20'), list(fight.foe)) : '') + (fight.foe.hits ? row($t('game_21'), list(m)) : '');
-  fight.duty ? dutyEnd() : plainEnd(); $('end').classList.toggle('lost', !fight.over.win); $('end').hidden = false; $('pad').hidden = $('hold').hidden = $('eye').hidden = true; drawTrack(); mixSound(); $($('next').hidden ? 'again' : 'next').focus({ preventScroll: true });
+  fight.duty ? dutyEnd() : plainEnd(); $('end').classList.toggle('lost', resultOf(fight) < 0); $('end').hidden = false; $('pad').hidden = $('hold').hidden = $('eye').hidden = true; drawTrack(); mixSound(); $($('next').hidden ? 'again' : 'next').focus({ preventScroll: true });
   CLIP.offer(); dyeCheck();                    // 新しく開いた塗装
 }
 function drawTrack() {                        // 上から見た飛行の跡。右の細い欄は高度
