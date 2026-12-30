@@ -7,8 +7,9 @@
      dash(次)         年の字の間を抜けて、次の画面へ
      versus(ふたり)   ふたりとも決まった後の対面
      finale(q)        戦いの終わり。戦っていた空に点を立て、残った機体がその前を飛ぶ
+     prop(f)          機体の代わりに、物を1つ見せる(훈장)。空だけを用意し、物の置き方は f が決める
      coat(q)          塗装選び。自分の機体だけを大きく飛ばし、塗り替えるたびに一回転する
-   使うのは멀티플레이(meet.js)と、혼자 고르는 화면(solo.js)、結果の画面(finale.js)、塗装の画面(paintui.js)。機体と字を収める場所は S.stage の四角。画面の形が変わっても、その四角に合わせて寄り引きする
+   使うのは멀티플레이(meet.js)と、혼자 고르는 화면(solo.js)、結果の画面(finale.js)、塗装の画面(paintui.js)、훈장 の画面(mint.js)。機体と字を収める場所は S.stage の四角。画面の形が変わっても、その四角に合わせて寄り引きする
    S.over: 戦いの途中や結果の画面の上に、この舞台を重ねている間(연속 출격 で時代が替わる時)。戦いの方は描かずに待たせる(game.js の beat)
    S.hero: 手前に大きく見せる方。자유 대전 では、自分の機体も相手の機体も手前に出せる
    本物の時刻と天気(맵)をそのまま舞台にするので、入る時に借りて(lend)、出る時に返す
@@ -235,17 +236,25 @@ function coatScene(dt, t) {
   hideRest(['me']); world.update(camera, dt); shine(P, M.key); post.hole.w = 0; begin_(); jets({ type: c.id }, seen.me, seen.me.thr); mist_('me', Math.max(.9 * (1 - T.ride / 1.5), u < 1 ? .85 * Math.sin(PI * u) : 0)); rush_(P, n, t, .25 + .8 * (1 - Math.min(1, go)) + (u < 1 ? .7 * Math.sin(PI * u) : 0)); moveBits(dt, fx); fx.end();
 }
 
+/* ---------- 物を1つ ---------- */
+/* 空を背に、f(dt, t, { r 舞台の四角, F 焦点距離, M 空, at(画面の横, 縦, 距離) 画面の点 }) が物を置く。機体は出さない */
+function prop(f) { S.step = 'prop'; S.vs = null; S.hot = S.hotTo = 0; S.prop = f; T.step = still() ? 9 : 0; view.shake = 0; if (year) year.g.visible = false; dirty = true; }
+function propScene(dt, t) {
+  const M = SKIES[S.map], r = box(), fov = 40, F = H / 2 / Math.tan(fov * PI / 360), { p, h } = road(M, 2600, 42, T.map), look = h + Math.sin(T.map * .05) * .06, q = (M.eye[4] + 1.5) * PI / 180; steer(M, 2600, 42, T.map, dt); p[1] = Math.max(p[1] + lift.now, groundAt(p[0], p[2]) + 260); const f = [Math.sin(look) * Math.cos(q), Math.sin(q), -Math.cos(look) * Math.cos(q)]; CX = r.left + r.width / 2; CY = r.top + r.height / 2; view.f = f; view.u = UP; view.fov = fov; cam.pit = 0; view.shake = Math.max(0, view.shake - dt * 1.8); aimCamera(p, f, UP, fov, true);
+  for (const k in names) names[k].visible = false; if (year) year.g.visible = false; hideRest([]); S.prop(dt, t, { r, F, M, at: (x, y, d) => add(mad(view.pos, view.fwd, d), add(mul(view.r, (x - CX) * d / F), mul(view.up, (CY - y) * d / F))) }); world.update(camera, dt); shine(mad(p, view.fwd, 30), M.key); post.hole.w = 0; begin_(); moveBits(dt, fx); fx.end();
+}
+
 /* ---------- 毎フレーム ---------- */
 function dash(f) { if (still() || S.step !== 'where') return f(); S.dash = { t: 0, k: 0, f }; stinger('title', .5); snd('boom3', { v: .4, rate: .5, cut: 420 }); }
 function scene_(dt) {
   if (!S.on || S.map < 0 || !craft.me || !craft.foe) return false; const t = still() ? 2 : clock; for (const k of ['map', 'ride', 'mate', 'pair', 'step']) T[k] += dt; if (still()) { T.map = Math.min(T.map, 9); }
   let fog = 0; if (cut) { cut.t += dt; if (!cut.done) { fog = smooth(cut.t / .22); if (cut.t > .25) { cut.done = true; cut.t = 0; fog = 1; const f = cut.f; f(); } } else { fog = 1 - smooth((cut.t - .04) / .62); if (cut.t > .7) cut = null; } }
   if (S.dash) { const D = S.dash; D.t += dt; D.k = clamp(D.t / .62, 0, 1) ** 2.4; fog = Math.max(fog, smooth((D.t - .40) / .22)); if (D.t > .64) { S.dash = null; $('mist').style.background = tintOf(S.map); cut = { t: 0, done: true }; fog = 1; D.f(); } } $('mist').style.opacity = fog.toFixed(3); hum();
-  if (S.vs) versusScene(dt, t); else if (S.step === 'end') endScene(dt, t); else if (S.step === 'coat') coatScene(dt, t); else if (S.step === 'ride') rideScene(dt, t); else if (S.step === 'where') whereScene(dt, t); else return false; return true;
+  if (S.vs) versusScene(dt, t); else if (S.step === 'end') endScene(dt, t); else if (S.step === 'coat') coatScene(dt, t); else if (S.step === 'prop') propScene(dt, t); else if (S.step === 'ride') rideScene(dt, t); else if (S.step === 'where') whereScene(dt, t); else return false; return true;
 }
 
 /* 指で機体を回す。機種を選んでいる間だけ。時代の画面では、横へ払うと次の時代へ(pickui.js) */
 function grip(v) { const up = e => { if (hold?.id !== e.pointerId) return; hold = null; turn.rest = 2.6; }; v.addEventListener('pointerdown', e => { if (!['ride', 'end', 'coat'].includes(S.step)) return; hold = { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e), a: turn.a, e: turn.e }; try { v.setPointerCapture(e.pointerId); } catch {} }); v.addEventListener('pointermove', e => { if (hold?.id !== e.pointerId) return; turn.a = hold.a - (PAGE.x(e) - hold.x) * .55; turn.e = clamp(hold.e + (PAGE.y(e) - hold.y) * .42, -60, 66); dirty = true; }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) v.addEventListener(t, up); }
 grip($('mtStage'));
-return { S, T, enter, through, dawn, grip, leave, rest, where, ride, hot, dash, versus, finale, coat, scene: scene_, nameOf, world: world_, get busy() { return !!(cut && !cut.done || S.dash); } };
+return { S, T, enter, through, dawn, grip, leave, rest, where, ride, hot, dash, versus, finale, coat, prop, spring, scene: scene_, nameOf, world: world_, get busy() { return !!(cut && !cut.done || S.dash); } };
 })();

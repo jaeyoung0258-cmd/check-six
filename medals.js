@@ -36,11 +36,13 @@ if (LITE) for (const k of ['clean', 'thrift', 'prop', 'ops']) delete MEDALS[k]; 
 /* 一覧に出す物。任務を閉めている間(DUTY_OPEN、missions.js)は、任務の勲章を出さない。もらった印(MED.got)と保存した物には触らず、もう取った人にはそのまま見せる */
 const medalList = () => Object.keys(MEDALS).filter(k => DUTY_OPEN || k !== 'ops' || MED.got[k]);
 const MED = { got: {} }; try { const d = JSON.parse(localStorage.getItem('dogfight-medals') || '{}'); if (d.got && typeof d.got === 'object') for (const k in MEDALS) if (d.got[k]) MED.got[k] = +d.got[k] || 1; } catch {}
+/* 小さな絵。medals.webp に MINT.DATA(mint.js)と同じ順で、横に6つずつ並んでいる */
+const MDL = 'first ace thirty link four far near face side inv dirt low dodge edge clean thrift save pair prop types fleet ops fox honcho twins shade tutor'.split(' '), medalPic = id => { const i = MDL.indexOf(id); return `<i class="mdl" aria-hidden="true" style="background-position:${i % 6 * 20}% ${(i / 6 | 0) * 25}%"></i>`; };
 const medalArt = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MEDALS[id][2]}"/></svg>`; let medalQ = [], medalT = 0;
 function award(id) { if (MED.got[id] || !MEDALS[id]) return; MED.got[id] = Date.now(); try { localStorage.setItem('dogfight-medals', JSON.stringify(MED)); } catch {} if (TALE) return; medalQ.push(id);      // 비행 일지 では知らせない。뒤표지 주머니 に増えているだけ
   footSay(); if (medalQ.length === 1 && !medalT) nextMedal(); }
 function nextMedal() {
-  const id = medalQ.shift(), b = $('medal'); if (!id) { medalT = 0; b.classList.remove('on'); return; } b.innerHTML = id.html || `${medalArt(id)}<span><small>${$t('medals_55')}</small><b>${MEDALS[id][0]}</b></span>`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); shot(1500, .14, .4); setTimeout(() => shot(2000, .22, .4), 110); medalT = setTimeout(nextMedal, 3400);
+  const id = medalQ.shift(), b = $('medal'); if (!id) { medalT = 0; b.classList.remove('on'); return; } b.innerHTML = id.html || `${medalPic(id)}<span><small>${$t('medals_55')}</small><b>${MEDALS[id][0]}</b></span>`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); shot(1500, .14, .4); setTimeout(() => shot(2000, .22, .4), 110); medalT = setTimeout(nextMedal, 3400);
 }
 /* 自分が o を落とした時の様子 */
 function medalKill(w, o, how, d) {
@@ -59,8 +61,12 @@ function medalSolo(w) { if (!w.team && w.over?.win && !w.drill) { const o = w.fo
 
 /* ---------- 一覧 ---------- */
 const footSay = () => { const L = medalList(); $('cvMedal').textContent = $t('medals_56', L.filter(k => MED.got[k]).length, L.length); };
-function openMedals() {
-  const L = medalList(), n = L.filter(k => MED.got[k]).length, row = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`; $('mdCount').textContent = `${n}/${L.length}`; $('mdStat').innerHTML = row($t('medals_57'), $t('medals_58', num(RUNLOG.kills))) + row($t('medals_59'), `${BOOK.aces()}/${BAY.length}`) + row($t('medals_60'), RUNLOG.best ? $t('medals_61', num(RUNLOG.best)) : $t('medals_62')) + (LITE || !DUTY_OPEN ? '' : row($t('medals_63'), `${doneOps()}/${OPS_LIST.length}`));
-  $('mdBook').innerHTML = BOOK.list(); $('mdList').innerHTML = L.map(k => `<li class="${MED.got[k] ? 'ok' : ''}">${medalArt(k)}<span><b>${MEDALS[k][0]}</b>${MEDALS[k][1]}</span></li>`).join(''); $('medals').hidden = false; $('medals').lastElementChild.scrollTop = 0; if (!touch) $('mdBack').focus({ preventScroll: true });
+function medalStat() {
+  const row = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`; $('mdStat').innerHTML = row($t('medals_57'), $t('medals_58', num(RUNLOG.kills))) + row($t('medals_59'), `${BOOK.aces()}/${BAY.length}`) + row($t('medals_60'), RUNLOG.best ? $t('medals_61', num(RUNLOG.best)) : $t('medals_62')) + (LITE || !DUTY_OPEN ? '' : row($t('medals_63'), `${doneOps()}/${OPS_LIST.length}`));
+  $('mdBook').innerHTML = BOOK.list();
 }
-const shutMedals = () => { $('medals').hidden = true; if (!touch) $('cvMedal').focus({ preventScroll: true }); }; $('cvMedal').onclick = openMedals; $('mdBack').onclick = shutMedals; addEventListener('keydown', e => { if (e.code === 'Escape' && !$('medals').hidden) { shutMedals(); e.stopImmediatePropagation(); } }, true); footSay();
+function openMedals() {
+  if (typeof MEDPAGE === 'object') return MEDPAGE.open();      // 全部入りの版は、勲章を3Dで見せる(mint.js)
+  const L = medalList(); $('mdCount').textContent = `${L.filter(k => MED.got[k]).length}/${L.length}`; medalStat(); $('mdList').innerHTML = L.map(k => `<li class="${MED.got[k] ? 'ok' : ''}">${medalPic(k)}<span><b>${MEDALS[k][0]}</b>${MEDALS[k][1]}</span></li>`).join(''); $('medals').hidden = false; $('medals').lastElementChild.scrollTop = 0; if (!touch) $('mdBack').focus({ preventScroll: true });
+}
+const shutMedals = () => { if (typeof MEDPAGE === 'object') return MEDPAGE.close(); $('medals').hidden = true; if (!touch) $('cvMedal').focus({ preventScroll: true }); }; $('cvMedal').onclick = openMedals; $('mdBack').onclick = shutMedals; addEventListener('keydown', e => { if (e.code === 'Escape' && !$('medals').hidden) { shutMedals(); e.stopImmediatePropagation(); } }, true); footSay();
