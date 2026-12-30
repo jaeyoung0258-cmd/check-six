@@ -235,7 +235,7 @@ function showPlane(side, o, dt, snap) {
   const v = seen[side], c = craft[side], e = snap ? 1 : 1 - Math.exp(-dt * 34), wob = o.alive && !calm.matches ? (o.stall ? .05 : o.shake * .010) : 0;
   v.n = snap ? o.nose : norm(add(mul(v.n, 1 - e), mul(o.nose, e))); v.u = flat(snap ? o.u : add(mul(v.u, 1 - e), mul(o.u, e)), v.n); if (wob) v.u = spin(v.u, v.n, Math.sin(clock * 41) * wob); if (o.rock > 0) v.u = spin(o.u, v.n, Math.sin(o.rock * 8.4) * .62 * Math.min(1, o.rock * 1.5));      // rock: 翼を振る残り時間
   v.r = cross(v.n, v.u); v.pos = o.crashed || o.pin ? o.pos : mad(o.pos, o.f, o.V * lag * (o.tk || 1));      // pin: 位置を、計算の歩みではなく画面の時刻で決めている機体(1950年代の編の、物語の画)。端数の分を足すと、毎コマ前後に震える
-  c.root.visible = !o.sunk; c.root.position.fromArray(v.pos); orient(c.root, v.n, v.u, v.r); if (c.disc) c.disc.uT.value = clock * 23;
+  c.root.visible = !o.sunk && !o.unseen; c.root.position.fromArray(v.pos); orient(c.root, v.n, v.u, v.r); if (c.disc) c.disc.uT.value = clock * 23;
   c.surfaces(clamp((o.n - 1) / (o.p.nMax - 1), -1, 1), clamp(o.w / 2.4, -1, 1), 0, dt);
 }
 function jets(o, v, thr, k = 1) {              // 炎は burn.js、ここではノズルの奥のにじみだけ
@@ -263,7 +263,7 @@ function wakes(dt) {                          // 翼端の筋(強く引くほど
     if (o.p.surf) continue; const side = o.slot, v = seen[side], L = LOOK[o.type], [x, y, z] = L.tip, T = trails[side] || (trails[side] = []), S = soot[side] || (soot[side] = []), far = fight.team ? len(sub(v.pos, view.pos)) : 0, lay = tick_ && (far < 900 || (o.layN = (o.layN || 0) + 1) % (far < 2200 ? 2 : 4) === 0); for (const Q of [T, S]) for (const p of Q) p.t += dt; while (T.length && T[0].t > 1.7) T.shift(); while (S.length && S[0].t > 3.4) S.shift();
     if (o !== fight.me && !o.sunk) pathOf(o, v, dt);
     if (!o.sunk) {
-      const g1 = o.alive ? clamp((o.n - 3.2) / 3.2, 0, 1) * clamp((o.V - 80) / 70, .2, 1) : 0, now = { p: [local(v, [x, y, -z]), local(v, [x, y, z])], t: 0, a: (o.ace ? .5 : low ? .010 : .03) + g1 * (low ? .42 : .60) }; if (lay) T.push(now); ribbon(lay ? T : [...T, now], 1.7, o.ace ? .20 : .045, o.ace ? .42 : .16, o.ace ? [1, .16, .08] : [1, 1, 1], 1);
+      const g1 = o.alive ? clamp((o.n - 3.2) / 3.2, 0, 1) * clamp((o.V - 80) / 70, .2, 1) : 0, now = { p: [local(v, [x, y, -z]), local(v, [x, y, z])], t: 0, a: (o.ace ? .5 : FIFTY ? 0 : low ? .010 : .03) + g1 * (low ? .42 : .60) }; if (lay) T.push(now); ribbon(lay ? T : [...T, now], 1.7, o.ace ? .20 : .045, o.ace ? .42 : .16, o.ace ? [1, .16, .08] : [1, 1, 1], 1);
       if (L.smoke > .1 && o.alive) { const k = L.smoke * smooth((o.thr - .2) / .4) * (L.flame ? 1 - .85 * smooth((o.thr - .88) / .08) : 1), s = { p: L.jets.map(j => local(v, j)), t: 0, a: k * .42 }; if (lay) S.push(s); ribbon(lay ? S : [...S, s], 3.4, .22, .55, [.20, .19, .18], 1); }
       if (lay && o.alive && o.n > 5.4 && o.V > 140) for (const s of [-1, 1]) bit({ p: local(v, [rand(-1.2, .2), .25, s * rand(.35, .85) * z]), v: mul(o.f, o.V * .90), r: .8, grow: 1.1, life: .16, col: [1, 1, 1], a: clamp((o.n - 5.4) / 3, 0, 1) * .34, drag: 0 });
     } else { ribbon(T, 1.7, .045, .16, [1, 1, 1], 1); ribbon(S, 3.4, .22, .55, [.20, .19, .18], 1); }
