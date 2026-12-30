@@ -157,7 +157,7 @@ const BEAT = {
     const q = PEAKS.near(me.pos, P.sp); P.sp = q.s; P.d = q.d; P.high = me.pos[1] - q.y; if (P.slide) slide(w, P, me, dt); else if (P.sm > SLIDE.from && !P.slid) { P.slid = 1; P.slide = { t: 0, hit: 0 }; o.trigger = true; o.offT = .7; tell(w, 'slide'); }
     drive(me, 116, 184, .42, dt); if (!me.move) hug(w, P, me, dt); if (P.high > 520) lead(w, norm(sub(add(o.pos, [0, -60, 0]), me.pos)), .8, dt);      // 谷から出てしまったら、引き戻す
     if (!me.move && rel(me, o)[0] < 8) lead(w, norm([me.f[0], clamp((95 - P.high) / 220, -.35, .22), me.f[2]]), .5, dt);      // 後ろに回られている間も、谷の底から離れすぎないように、高さだけ手助けする
-    if (q.s > BEND && !P.save) P.save = P.armor; if (q.s > REV && !P.rev) P.rev = { st: 0, t: 0, side: P.d > 0 ? -1 : 1 }; if (q.s > PASS_S - 260) go(w, 'rise');
+    if (q.s > BEND && !P.save) P.save = P.armor; if (!P.rev && q.s > (P.revAt || REV) && q.s < 5800) { const hard = P.revAt ? 1 : 0; P.rev = { st: 0, t: 0, side: P.d > 0 ? -1 : 1, hard, max: hard ? 2 : 4, end: hard ? 6450 : 5650 }; } if (q.s > PASS_S - 260) go(w, 'rise');
   },
   /* 峠を越え、雲を突き抜けて太陽の中へ */
   rise(w, P, me, o, dt) {
@@ -168,7 +168,7 @@ const BEAT = {
   joust(w, P, me, o, dt) {
     if (P.k === 0) { P.k = 1; P.v = 0; P.pass = (P.pass || 0) + 1; const first = P.pass === 1, a = first ? 0 : (w.rnd() < .5 ? -1 : 1) * rnd(w, .22, .42), D = first ? SUNWARD : norm(add(spin(horiz(me.f), UP, a), [0, .10, 0])); if (first) P.armor0 = P.armor = Math.min(P.armor, 46); wake_(o); place(o, add(me.pos, add(mul(D, first ? 2450 : 2150), first ? [0, 40, 0] : [0, 0, 0])), mul(D, -1), 205); o.rail = { k: 'joust', ph: w.rnd() * 6 }; P.t = 0; P.used = ''; tell(w, 'joust', { o, first }); refill(me, 520); }
     drive(me, 116, 168, .25, dt); const d = sub(o.pos, me.pos), x = dot(d, me.f), D = len(d); if (first_(P) && P.t < 1.6) lead(w, norm(d), .55, dt); if (P.armor <= 0) return burst(w);
-    if (P.k === 1 && !P.ring && P.v === 0 && D < 1760) { P.v = 1; warn(w, 'head', P.pass > 1 ? 1.0 : 1.2, 36, .55); } if (P.k === 1 && !P.ring && P.v === 1 && D < 880) { P.v = 2; P.h2 = P.hits; warn(w, 'duel', .80, 36, .5); } if (P.ring && !P.ring.st && P.ring.t > .1 && P.shape === 'duel' && P.hits > P.h2 + 3) { P.ring = null; tell(w, 'broke', { o }); }
+    if (P.k === 1 && !P.ring && P.v === 0 && D < 1760) { P.v = 1; warn(w, 'head', P.pass > 1 ? 1.0 : 1.2, 36, .55); } if (P.k === 1 && !P.ring && P.v === 1 && D < 880) { P.v = 2; P.h2 = P.hits; warn(w, 'duel', .80, 36, .5); } if (P.ring && !P.ring.st && P.ring.t > .1 && P.shape === 'duel' && P.hits > P.h2 + 4) { P.ring = null; tell(w, 'broke', { o }); }
     if (P.k === 1 && (x < 0 || D < 40)) { P.k = 2; P.at = P.t; o.trigger = false; tell(w, 'by', { o, near: D < 60 }); } if (P.k === 2 && P.t - P.at > 3.1) { P.k = 0; P.t = 0; }
   },
   kill(w, P, me, o, dt) { void o; if (P.t < 3) lead(w, dirOf(124, 5), .25, dt); if (P.t > 8.5) go(w, 'after'); if (me.V < 130) me.V += 12 * dt; },
@@ -177,7 +177,7 @@ const BEAT = {
 const first_ = P => P.pass === 1;
 function burst(w) { const P = w.play, o = w.foe, me = w.me; for (let i = w.shots.length - 1; i >= 0; i--) if (w.shots[i].by === o) w.shots.splice(i, 1); P.ring = P.sting = null; if (me.move) endMove(w, me, o, 'done'); o.trigger = false; o.hp = 0; o.alive = false; o.why = 'blast'; o.hitBy = { by: me, how: 'gun', t: w.t }; P.win = P.time; P.kpos = o.pos; P.kvel = mul(o.f, o.V); go(w, 'kill'); tell(w, 'kill', { o }); }
 function enterGorge(w, s0 = 260) {
-  const P = w.play, me = w.me, o = w.foe, late = s0 > 1000, q = PEAKS.at(s0); P.ring = P.sting = P.rev = null; P.used = ''; P.fooled = 0; me.move = null; place(me, add(q.p, [0, late ? 120 : 520, 0]), norm(add(q.f, [0, late ? 0 : -.20, 0])), Math.max(162, Math.min(me.V, 185))); wake_(o); refill(me, 1880); P.sm = s0 + (late ? 220 : 300); P.sp = s0; P.slid = late ? 1 : 0; P.slide = null; P.gap = 300; o.rail = { k: 'road', j: 0, jt: 0 }; const m = PEAKS.at(P.sm), [mu, mh] = line(P.sm); place(o, add(m.p, add(mul(m.r, mu), [0, mh, 0])), m.f, 180); if (me.hp < 100) me.hp = Math.min(100, me.hp + 40); go(w, 'gorge'); tell(w, 'enter');
+  const P = w.play, me = w.me, o = w.foe, late = s0 > 1000, q = PEAKS.at(s0); P.ring = P.sting = P.rev = null; P.revAt = 0; P.used = ''; P.fooled = 0; me.move = null; place(me, add(q.p, [0, late ? 120 : 520, 0]), norm(add(q.f, [0, late ? 0 : -.20, 0])), Math.max(162, Math.min(me.V, 185))); wake_(o); refill(me, 1880); P.sm = s0 + (late ? 220 : 300); P.sp = s0; P.slid = late ? 1 : 0; P.slide = null; P.gap = 300; o.rail = { k: 'road', j: 0, jt: 0 }; const m = PEAKS.at(P.sm), [mu, mh] = line(P.sm); place(o, add(m.p, add(mul(m.r, mu), [0, mh, 0])), m.f, 180); if (me.hp < 100) me.hp = Math.min(100, me.hp + 40); go(w, 'gorge'); tell(w, 'enter');
 }
 
 /* ---------- 雪崩 ---------- */
@@ -229,15 +229,15 @@ function road(o, w, dt) {
 }
 /* 決めた点を通す。向きは動いた方へ、少し遅れて。道の決め方が替わった時(key)は、その時のずれを1秒ほどかけて消す */
 function along(o, T, dt, key, lift = 0) { const R = o.rail; if (R.key !== key) { if (R.key) R.off = sub(add(o.pos, mul(o.f, o.V * dt)), T); R.key = key; } if (R.off) { T = add(T, R.off); R.off = len(R.off) < .3 ? null : mul(R.off, Math.exp(-dt * 1.7)); } const g = groundAt(T[0], T[2]) + 24; if (T[1] < g) T[1] = g; const f0 = o.f, v = sub(T, o.pos), l = len(v), D = l > .05 ? mul(v, 1 / l) : o.f, f1 = JUKE.turnTo(o.f, lift ? norm(add(D, [0, lift, 0])) : D, 3.2 * dt); o.V = l / Math.max(dt, 1e-4); lean(o, f0, f1, dt); o.pos = T; o.ground = g - 24; }
-/* 谷で頭の上を越え、後ろへ回る。st: 0 前で急に止まる  1 後ろから撃つ  2 また上を抜けて前へ  3 終わり。0 の間に行き過ぎずにいれば、あきらめてまた逃げる */
+/* 谷で頭の上を越え、後ろへ回る。st: 0 前で急に止まる  1 後ろから撃つ  2 また上を抜けて前へ  3 終わり。0 の間に行き過ぎずにいれば、あきらめてまた逃げる。ただし先で、もう1度だけ、前より急に止まる(hard) */
 function over(o, w, dt, V) {
   const P = w.play, me = w.me; V.t += dt; const gap = P.sm - P.sp, U = () => { const q = PEAKS.at(P.sm), [u, h] = line(P.sm); return [q, u, h]; };
   if (V.st === 0) {
-    if (!V.told) { V.told = 1; V.v = o.V; V.h0 = 0; tell(w, 'brake', { o }); } V.v += clamp(92 - V.v, -70 * dt, 40 * dt); P.sm += (gap < -40 ? me.V - 160 : V.v) * dt; const [q, u, h] = U(), b = Math.exp(-((gap / 62) ** 2)), up = 40 * smooth(V.t / 1.6), base = add(q.p, add(mul(q.r, u), [0, h + up, 0])), top = add(me.pos, add(mul(q.f, gap), add(mul(q.r, 9 * V.side), [0, 24, 0]))); along(o, add(mul(base, 1 - b), mul(top, b)), dt, 'stop', gap > 0 ? .34 : 0);
-    if (gap < 6 && !V.by) { V.by = 1; tell(w, 'by', { o, near: 1 }); } if (gap < -205) { V.st = 1; V.t = 0; P.shots = 0; P.next = .2; P.grip = 1; P.shape = 'near'; P.used = ''; } else if (V.t > 4.6 && gap > 14) { V.st = 3; o.rail.v = 100; o.rail.wait = 2.2; tell(w, 'missed', { o }); } return;
+    if (!V.told) { V.told = 1; V.v = o.V; V.h0 = 0; tell(w, 'brake', { o }); } V.v += clamp((V.hard ? 84 : 92) - V.v, (V.hard ? -105 : -70) * dt, 40 * dt); P.sm += (gap < -40 ? me.V - 160 : V.v) * dt; const [q, u, h] = U(), b = Math.exp(-((gap / 62) ** 2)), up = 40 * smooth(V.t / 1.6), base = add(q.p, add(mul(q.r, u), [0, h + up, 0])), top = add(me.pos, add(mul(q.f, gap), add(mul(q.r, 9 * V.side), [0, 24, 0]))); along(o, add(mul(base, 1 - b), mul(top, b)), dt, 'stop', gap > 0 ? .34 : 0);
+    if (gap < 6 && !V.by) { V.by = 1; tell(w, 'by', { o, near: 1 }); } if (gap < -205) { V.st = 1; V.t = 0; P.shots = 0; P.next = .2; P.grip = 1; P.shape = 'near'; P.used = ''; } else if (V.t > (V.hard ? 5.2 : 4.6) && gap > 14) { V.st = 3; o.rail.v = 100; o.rail.wait = 2.2; if (!V.hard) { P.revAt = Math.max(P.sp + 480, 5150); P.rev = null; } tell(w, 'missed', { o }); } return;
   }
   if (V.st === 1) {
-    P.sm = P.sp - 212 + 10 * Math.sin(V.t * 1.7); const [q] = U(); V.u = (V.u ?? P.d) + ((P.d || 0) - (V.u ?? P.d)) * Math.min(1, dt * 1.4); V.h = (V.h ?? P.high) + (P.high - (V.h ?? P.high)) * Math.min(1, dt * 1.6); along(o, add(q.p, add(mul(q.r, clamp(V.u, -70, 70)), [0, Math.max(V.h + 15, 44), 0])), dt, 'six'); o.nose = aimPoint(w, o); if (!P.ring && V.t > P.next) { if (P.shots > 3 || P.grip <= 0 || P.sp > 5650) { V.st = 2; V.t = 0; V.side = (P.d || 0) > 0 ? -1 : 1; V.slow = P.grip <= .45; return; } warn(w, 'near', [1.1, .95, .86, .86][P.shots], 32, .42); P.next = V.t + 99; } if (P.ring) P.next = V.t + .3; return;
+    P.sm = P.sp - 212 + 10 * Math.sin(V.t * 1.7); const [q] = U(); V.u = (V.u ?? P.d) + ((P.d || 0) - (V.u ?? P.d)) * Math.min(1, dt * 1.4); V.h = (V.h ?? P.high) + (P.high - (V.h ?? P.high)) * Math.min(1, dt * 1.6); along(o, add(q.p, add(mul(q.r, clamp(V.u, -70, 70)), [0, Math.max(V.h + 15, 44), 0])), dt, 'six'); o.nose = aimPoint(w, o); if (!P.ring && V.t > P.next) { if (P.shots >= V.max || P.grip <= 0 || P.sp > V.end) { V.st = 2; V.t = 0; V.side = (P.d || 0) > 0 ? -1 : 1; V.slow = P.grip <= .45; return; } warn(w, 'near', [1.1, .95, .86, .86][P.shots], 32, .42); P.next = V.t + 99; } if (P.ring) P.next = V.t + .3; return;
   }
   V.v = me.V + (gap < 40 ? 150 : clamp(((V.slow ? 110 : 178) - gap) * 1.4, 0, 150)); P.sm += V.v * dt; const [q, u, h] = U(), b = Math.exp(-((gap / 80) ** 2)), k = smooth((gap + 212) / 380), base = add(q.p, add(mul(q.r, lerp(V.u || 0, u, k)), [0, lerp((V.h || 70) + 15, h, k), 0])), top = add(me.pos, add(mul(q.f, gap), add(mul(q.r, 13 * V.side), [0, 17, 0]))); along(o, add(mul(base, 1 - b), mul(top, b)), dt, 'by'); if (gap > 0 && !V.by2) { V.by2 = 1; tell(w, 'by', { o, near: 1 }); } if (gap > (V.slow ? 96 : 160)) { V.st = 3; o.rail.v = V.slow ? 150 : 205; o.rail.wait = V.slow ? 2.4 : 0; }
 }
