@@ -183,7 +183,7 @@ function drawFoeTag(me, foe) {
     if (onPad(lx - hw, t - 9, lx + hw, t + sz + 9)) { const q = clearOf(lx, t + sz / 2, hw + 2, sz / 2 + 9); if (Math.abs(q[0] - lx) < 140 && Math.abs(q[1] - t) < 120) { lx = q[0]; t = q[1] - sz / 2; } else return; }      // 相手がボタンの下を通る時は、札だけを脇へ寄せる。寄せる所がなければ、その間は出さない
     if (underTitle(lx, t + 8) || underPop(lx, t + 8)) return; foeTagBox = [lx - hw - 4, t - 9, lx + hw + 4, t + sz + 9]; const vc = fight.hot && d < 4000 ? -dot(sub(mul(foe.f, foe.V), mul(me.f, me.V)), mul(sub(foe.pos, me.pos), 1 / (d || 1))) * U.k() : 0;      // 近づく速さ
     text(line, lx, t, sz, { b: 1 }); text(`${Math.abs(dh) < 75 ? '±0' : `${dh > 0 ? '+' : '−'}${U.alt(Math.abs(dh))}`}${Math.abs(vc) > 15 ? `  VC ${vc > 0 ? '+' : '−'}${Math.round(Math.abs(vc) / 10) * 10}` : ''}`, lx, t + sz, sz * .82, { c: low ? GOLD : INK });
-    const P = RUSH.S.ploy, called = P && P.o === foe; if (called) { g.globalAlpha = clamp((1.9 - P.t) / .3, 0, 1); text(MOVE[P.id].name, lx, up ? t - (foe.hp < 99 ? 27 : 17) : t + sz * 2 + 8, sz * .95, { f: KR, w: 700, c: '#ff9aa2' }); g.globalAlpha = 1; }      // 相手がいま始めた機動
+    const P = RUSH.S.ploy, called = P && P.o === foe; if (called) { g.globalAlpha = clamp((1.9 - P.t) / .3, 0, 1); text(MOVE[P.id].name, lx, up ? t - (foe.hp < 99 ? 27 : 17) : t + sz * 2 + 8, sz * .95, { f: KR, w: 700, c: '#ff9aa2' }); g.globalAlpha = 1; } else if (foe.refit_) text($t('hud_refit'), lx, up ? t - (foe.hp < 99 ? 27 : 17) : t + sz * 2 + 8, sz * .95, { f: KR, w: 700, c: GOLD });      // 相手がいま始めた機動。なければ、弾を受け取っている知らせ
     if (foe.hp < 99) { const by = up ? t - 13 : t + sz * 2 - 3; g.fillStyle = DIM; g.fillRect(lx - 23, by - 1, 46, 4.5); g.fillStyle = RED; g.fillRect(lx - 22, by, 44 * clamp(foe.hp / 100, 0, 1), 2.5); }
     return;
   }

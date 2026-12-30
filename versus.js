@@ -168,13 +168,13 @@ function settle(w, D) {                        // 狙われた側から返って
 /* ---------- 送る・受ける ---------- */
 /* 自分の今の姿と、まだ伝わっていないかもしれない出来事 */
 /* 機体の姿を数の並びにする。state と posed は対になっている */
-const state = (o, now) => [ms(now), ...vec(o.pos, r2), ...vec(o.f, r4), ...vec(o.u, r3), r2(o.V), r2(o.n), r2(o.w), r1(clamp(o.ps ? (o.ps / o.V - o.f[1]) * G0 : 0, -60, 60)), r3(o.aoa), r2(o.thr), r2(o.brk), (o.firing ? 1 : 0) | (o.stall ? 2 : 0) | (o.fire ? 4 : 0) | (o.flung ? 8 : 0) | (o.alive ? 16 : 0), r1(Math.max(0, o.hp)), o.tk > 1 ? o.tk : 1, ...FITS.map(k => Math.round(o.fit[k] * 100))], FITS = ['engine', 'wingL', 'wingR', 'tail'];
+const state = (o, now) => [ms(now), ...vec(o.pos, r2), ...vec(o.f, r4), ...vec(o.u, r3), r2(o.V), r2(o.n), r2(o.w), r1(clamp(o.ps ? (o.ps / o.V - o.f[1]) * G0 : 0, -60, 60)), r3(o.aoa), r2(o.thr), r2(o.brk), (o.firing ? 1 : 0) | (o.stall ? 2 : 0) | (o.fire ? 4 : 0) | (o.flung ? 8 : 0) | (o.alive ? 16 : 0) | (o.refit_ ? 32 : 0), r1(Math.max(0, o.hp)), o.tk > 1 ? o.tk : 1, ...FITS.map(k => Math.round(o.fit[k] * 100))], FITS = ['engine', 'wingL', 'wingR', 'tail'];
 function posed(s) {
   if (!Array.isArray(s) || s.length < 24 || !s.every(v => isFinite(v))) return null; const R = { pos: s.slice(1, 4), f: norm(s.slice(4, 7)), u: s.slice(7, 10), V: clamp(s[10], 10, 1500), n: clamp(s[11], -5, 14), w: clamp(s[12], -20, 20), acc: clamp(s[13], -60, 60), aoa: clamp(s[14], -.5, .8), thr: s[15], brk: s[16], bits: s[17], hp: s[18], tk: clamp(s[19], .02, 2) }; R.u = flat(R.u, R.f); return isFinite(R.u[0] + R.f[0]) ? R : null;
 }
 const wear = (o, s) => { FITS.forEach((k, i) => { o.fit[k] = clamp(s[20 + i] / 100, 0, 1); }); o.fire = s[17] & 4 ? 1 : 0; };
 function pack(w) {
-  const N = w.net, o = w.me, O = N.out, F = { r: N.key, q: ++N.sent, s: state(o, w.now) }; if (o.move) F.v = o.move.id;
+  const N = w.net, o = w.me, O = N.out; o.refit_ = !!(w.dry && w.dry.left && w.dry.k > .04); const F = { r: N.key, q: ++N.sent, s: state(o, w.now) }; if (o.move) F.v = o.move.id;
   const L = N.lock; if (L) F.a = [L.o.seat, L.id, ms(L.Tf), ms(L.B)]; if (Object.keys(N.give).length) F.d = Object.fromEntries(Object.entries(N.give).map(([k, D]) => [k, D.map(r1)]));
   for (const m of w.missiles) if (m.by === o && !m.sent) { m.sent = 1; O.m.push([m.id, m.K.id, m.prey.seat, ms(w.now), vec(m.pos, r1), vec(m.v, r1), m.side]); if (O.m.length > 3) O.m.shift(); }
   const now = ms(w.now), M = O.m.filter(q => now - q[3] < 3000), X = O.x.filter(q => now - q[3] < 3000); if (M.length) F.m = M; if (X.length) F.x = X; { const E = O.e.filter(q => now - q[1] < 2000); if (E.length) F.e = E; } if (O.l && now - O.lT < 2000) F.l = [O.l, O.lT]; if (N.dead) F.k = N.dead; return F;
@@ -185,6 +185,7 @@ function read(w, id, F) {
   if (o.alive && !w.over) { for (let k = clamp(w.now - T, 0, .6); k > 1e-4; k -= .02) drift(R, Math.min(k, .02) * R.tk); const d = sub(o.pos, R.pos); o.ref = R; o.off = len(d) > 160 ? [0, 0, 0] : d; o.gap_ = len(d); }
   { const v = clamp(w.now - T, 0, .6); o.wire = o.wire === undefined ? v : lerp(o.wire, v, .08); }      // wire: 相手の姿が届くまでの遅れ。その分だけ輪をゆっくり閉じれば、相手の画面で見えている長さは、線の速さによらず同じになる
   o.hp = o.alive ? Math.max(.1, s[18]) : 0; o.bits_ = R.bits; wear(o, s);
+  { const v = !!(R.bits & 32) && o.alive && !w.over; if (v && !o.refit_ && !(w.now - o.refitT < 4)) { o.refitT = w.now; w.fx.push({ k: 'net', what: 'refit', o }); } o.refit_ = v; }      // 弾を受け取っている相手。いまは避けられないので、狙い時
   const a = F.a; o.aim_ = Array.isArray(a) && a.length > 3 ? { to: a[0], id: a[1], Tf: a[2] / 1000, B: clamp(a[3] / 1000, 0, 3) } : null;
   if (F.v !== o.move_) { o.move_ = F.v; if (typeof F.v === 'string' && Object.hasOwn(MOVE, F.v) && o === w.foe && !w.over && (s => s.off < 1 && s.r < 1500)(aimAt(w.me, o, 0))) fxr(w, 'ploy', { o, id: F.v }); }      // 追っている相手が始めた機動の名前を出す
   if (o.team && F.d && F.d[N.mine]) suffer(w, o, F.d[N.mine]);

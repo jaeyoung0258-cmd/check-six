@@ -53,7 +53,7 @@ function ammo(e) {
   if (e.what === 'hand') { if (e.o) { fleet([fight.us.length, fight.them.length]); trails[e.o.slot] = []; soot[e.o.slot] = []; stores(e.o.slot, e.o.msl ? e.o.msl.n : -1); showPlane(e.o.slot, e.o, 0, true); dressAll(); } voiceOrder('mine'); shot(1800, .05, .4); showOrder(); return tellFeed($t('grip_19', mates()[0]?.no || 2, e.o ? $t('grip_17') : $t('grip_18')), SKY, 4); }
 }
 /* 弾切れの間、上の知らせに出す文 */
-const dryLine = () => { const D = fight.dry; if (!D) return null; const h = $('order').hidden ? '' : touch ? $t('grip_20') : $t('grip_21'); return [!D.left ? $t('grip_22') : D.on ? $t('grip_23') : following() ? $t('grip_24', touch || !h ? '' : `   ${h}`) : $t('grip_27', touch ? $t('grip_25') : $t('grip_26'), touch || !h ? '' : `   ${h}`), GOLD]; };
+const dryLine = () => { const D = fight.dry; if (!D) return null; const duel = faceoff(fight), h = $('order').hidden ? '' : touch ? $t('grip_20') : $t('grip_21'); return [!D.left ? duel ? $t('grip_38') : $t('grip_22') : duel && D.back ? D.bent > .35 ? $t('grip_40') : $t('grip_39', D.more) : D.on ? $t('grip_23') : following() ? $t('grip_24', touch || !h ? '' : `   ${h}`) : $t('grip_27', touch ? $t('grip_25') : $t('grip_26'), touch || !h ? '' : `   ${h}`), GOLD]; };
 const deny = s => { say(s, INK, 1.8); shot(420, .06, .4); };
 function follow(v) { S.chase = v; S.of = v ? fight.foe : null; $('chase').classList.toggle('on', !!v); $('chase').setAttribute('aria-pressed', !!v); }
 const following = () => !!S.chase && mayChase();
