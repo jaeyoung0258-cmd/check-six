@@ -146,7 +146,7 @@ function makePost(renderer) {
         c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); return mix(c,c*c*(3.-2.*c),.20); }
       float zOf(vec2 u){ return uNF.x*uNF.y/((uNF.y-uNF.x)*(1.-texture2D(uCraftZ,u).r)+uNF.x); }
       void main(){
-        vec2 u=vU; if(uWk>0.) u+=texture2D(uWarp,vU).xy*uWk; float glint=0.; if(uWet>.01){ vec3 d=drops(u,uWet); u-=d.xy; glint=d.z*uWet; }
+        vec2 u=vU; if(uWk>0.) u+=texture2D(uWarp,vU).xy*uWk; float glint=0.; if(uWet>.01){ vec3 d=drops(u,uWet); if(uPk>.5) d*=1.-smoothstep(.30,.70,max(texture2D(uPit,vU).a,texture2D(uPit,u-d.xy).a)); u-=d.xy; glint=d.z*uWet; }
         vec3 b=texture2D(uBloom,u).rgb*uLook.y,glow=max(b-1.2,0.)*.10+glint*b*.9,beam=vec3(0.),lens=vec3(0.); { float r=texture2D(uRays,vU).r; beam=uSunK.rgb*r*(.35+1.1*r)*uSunK.w*.062; }      // 筋は、明るい所だけを残す。薄い所まで足すと、画面の半分が白く曇る
         if(vSun>.004){                             // 太陽を直接見た時のレンズの光
           vec2 p=(vU-uS.xy)*uA,q=(vU-.5)*uA,s=(uS.xy-.5)*uA; float r=length(p),a=atan(p.y,p.x); vec3 f=uSunK.rgb*(.075*exp(-r*9.)+.026/(1.+r*r*90.))*1.4;
