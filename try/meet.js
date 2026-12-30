@@ -92,6 +92,7 @@ function quit() { const T = S.T; if (!T) return; T.giveUp(); curtain(false); S.e
 /* ---------- 出来事 ---------- */
 function event(e) {
   if (e.what === 'open') { shot(2100, .05, .5); shot(2800, .07, .4); try { navigator.vibrate?.(15); } catch {} return; }
+  if (e.what === 'refit') { RUSH.word($t('meet_127'), INK, 1.8, 0); shot(1500, .06, .4); shot(1900, .08, .4); return; }      // 相手が弾を受け取り始めた
   if (e.what === 'missed') { RUSH.word($t('meet_39'), INK, .9, 0); shot(1100, .10, .4); return; }
   if (e.what === 'lost') { RUSH.word($t('meet_40'), INK, 1.1, 0); shot(700, .16, .5); try { navigator.vibrate?.(30); } catch {} return; }      // 따라가기 が、しばらく使えない
   if (e.what === 'swept') { RUSH.word($t('meet_41'), INK, 1.3, 0); stinger('slow', .5); view.shake = 1; try { navigator.vibrate?.([40, 30, 60]); } catch {} trails[fight.me.slot] = []; return; }
