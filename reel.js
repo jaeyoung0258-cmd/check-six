@@ -9,15 +9,13 @@
    ================================================================== */
 const REEL = (() => {
 const S = { on: false, film: false, list: [], bank: [], i: 0, q: null, cuts: [], k: -1, c: null, t: 0, T: 0, u: 0, all: 0, yaw: 0, pitch: 0, vy: 0, vp: 0, still: 9, grab: null, held: 0, back: null, band: null, foe: null, word: null, a: null, busy: false, at: 0, told: 0 };
-/* 空に立てる名前。どの言語でも、操縦者どうしで通じる英語の名のまま */
-const SKY = { boom: ['BOOM', 'ZOOM'], hiyo: ['HIGH', 'YO-YO'], loyo: ['LOW', 'YO-YO'], barrel: ['BARREL', 'ROLL'], immel: ['IMMELMANN'], splits: ['SPLIT S'], scissors: ['SCISSORS'], spiral: ['SPIRAL', 'DIVE'], break: ['BREAK', 'TURN'], extend: ['EXTEND'], cross: ['CROSS', 'TURN'], split: ['SPLIT'], sand: ['SANDWICH'], brack: ['BRACKET'], drag: ['DRAG'] };
 const sun_ = () => [SUN.x, SUN.y, SUN.z], tall_ = () => S.h > S.w, mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ease = (a, b, x) => lerp(a, b, smooth(x));
 
 /* ---------- 記録から、見せる機動を選ぶ ---------- */
 const COL = { V: 9, g: 10, flag: 13 }, rowI = t => Math.max(0, Math.round((t - STEP) / TAPE)), nose_ = a => (a.tail - a.off) / PI;      // +1 自分が後ろ  −1 相手が後ろ
 function study(w, e) {
   const R = w.tape[e.who || 'me'], i0 = rowI(e.t), i1 = Math.min(rowI(e.t1), (R?.length || 0) - 2); if (!R || i1 - i0 < 22) return null;
-  const q = { w, e, id: e.id, me: e.who || 'me', foe: e.on || 'foe', t0: e.t, t1: e.t + Math.min(e.t1 - e.t, 17), hour: prefs.hour, gmax: 0, tg: e.t, vmin: 1e9, vmax: 0, lo: 1e9, hi: -1e9, tHi: e.t, tLo: e.t, turn: 0, tInv: 0, inv: 9 };
+  const q = { w, e, id: e.id, me: e.who || 'me', foe: e.on?.slot || e.on || 'foe', t0: e.t, t1: e.t + Math.min(e.t1 - e.t, 17), hour: prefs.hour, gmax: 0, tg: e.t, vmin: 1e9, vmax: 0, lo: 1e9, hi: -1e9, tHi: e.t, tLo: e.t, turn: 0, tInv: 0, inv: 9 };
   let last = null; for (let i = i0; i <= Math.min(i1, rowI(q.t1)); i++) { const r = R[i], t = i * TAPE + STEP, f = [r[15], r[16], r[17]]; if (r[13] & 8) return null; if (r[10] > q.gmax) { q.gmax = r[10]; q.tg = t; } q.vmin = Math.min(q.vmin, r[9]); q.vmax = Math.max(q.vmax, r[9]); if (r[1] > q.hi) { q.hi = r[1]; q.tHi = t; } if (r[1] < q.lo) { q.lo = r[1]; q.tLo = t; } if (r[7] < q.inv) { q.inv = r[7]; q.tInv = t; } if (last) q.turn += between(last, f); last = f; }
   q.y0 = R[i0][1]; q.gain = e.a && e.b ? nose_(e.b) - nose_(e.a) : 0;
   const near = t => t > e.t && t < q.t1 + 4.5, mine = w.kills?.find(k => k.tag === 'me' && k.how !== 'crash' && near(k.now)); q.kill = mine || w.over?.win && !w.team && w.foe.fate && near(w.foe.fate.now) ? 1 : 0; q.hits = w.events.reduce((n, x) => n + (x.k === 'gun' && x.by === 'me' && near(x.t) ? x.hits || 0 : 0), 0) || (w.net ? w.net.reel?.filter(h => near(h[0])).length || 0 : 0);
@@ -96,27 +94,27 @@ function shoot(c, u, dt) {
 }
 
 /* ---------- 帯 ---------- */
-const BAND_VS = 'attribute vec3 aR;attribute vec3 aK;uniform float uW;varying vec3 vK;varying float vZ;void main(){vK=aK;vec4 mv=modelViewMatrix*vec4(position+aR*aK.x*uW,1.);vZ=-mv.z;gl_Position=projectionMatrix*mv;}';
-const BAND_FS = 'uniform vec3 uA,uB;uniform float uT,uT0,uFilm,uGain,uFade,uE,uOld;varying vec3 vK;varying float vZ;void main(){float t=vK.y;if(t>uT||t<uT0)discard;float e=smoothstep(uE,uE+(1.-uE)*.5,abs(vK.x)),w=fwidth(t)*1.4+.012,s=abs(fract(t-uT0+.5)-.5),tick=(1.-smoothstep(w*.5,w,s))*step(.3,t-uT0)*step(.01,uFilm),age=uT-t,a=mix(uFilm*(.62+.38*vK.z),.96,max(e,tick*.85));a*=uFade*smoothstep(0.,.5,t-uT0)*exp(-age*uOld);vec3 c=(gl_FrontFacing?uA:uB)*(1.+.9*vK.z)*uGain;c+=vec3(1.,.96,.86)*uGain*.8*exp(-age*2.4);gl_FragColor=vec4(c,a);}';
 function strip(slot, a, b, A, B) {            // a から b 秒までの帯
   const n = Math.max(2, Math.ceil((b - a) / .035)), P = new Float32Array(n * 6), R = new Float32Array(n * 6), K = new Float32Array(n * 6), I = []; let i = 0, r0 = null;
   for (; i < n; i++) { const t = a + (b - a) * i / (n - 1), r = rowAt(slot, t); let x = cross(r.n, r.u); if (r0) x = norm(mix(r0, x, .5)); r0 = x; for (const s of [0, 1]) { const j = (i * 2 + s) * 3; P.set(r.pos, j); R.set(x, j); K.set([s ? 1 : -1, t, clamp((r.g - 2) / 5, 0, 1)], j); } if (i) I.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aR', new THREE.BufferAttribute(R, 3)); g.setAttribute('aK', new THREE.BufferAttribute(K, 3)); g.setIndex(I);
-  const m = new THREE.ShaderMaterial({ vertexShader: BAND_VS, fragmentShader: BAND_FS, uniforms: { uW: { value: 5 }, uT: { value: 0 }, uT0: { value: a }, uFilm: { value: .4 }, uGain: { value: 1 }, uFade: { value: 1 }, uE: { value: .8 }, uOld: { value: 0 }, uA: { value: new THREE.Color(...A) }, uB: { value: new THREE.Color(...B) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide }), o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 5; scene.add(o); return o;
+  const o = new THREE.Mesh(g, BAND.material(A, B, a)); o.frustumCulled = false; o.renderOrder = 5; scene.add(o); return o;
 }
 const drop_ = o => { if (!o) return; o.removeFromParent(); o.traverse(q => { if (q.geometry && !q.shared) q.geometry.dispose(); }); };
-/* 空に立てる名前。形の向こう側に、こちらを向けて置く */
+/* 空に立てる名前。最後のカット(whole)で画面の上に収まる大きさと所に、形の向こう側へ置く。横から見る形では地平に立て、上から見下ろす形ではこちらへ寝かせる */
 const skyKit = {}; function wordFor(q) {
-  const L = q.piv && q.id === 'boom' ? ['HAMMER', 'HEAD'] : SKY[q.id] || [q.id.toUpperCase()], G = new THREE.Group(), size = [], kits = L.map(s => skyKit[s] ||= (() => { const { S: H_, w } = wordShapes(s, LATIN, .03), g = new THREE.ExtrudeGeometry(H_, { depth: .16, bevelEnabled: false, curveSegments: 5 }); g.deleteAttribute('uv'); return { g, w }; })()); const wide = Math.max(...kits.map(k => k.w)), h = Math.min(q.R * 1.9 / wide, q.R * 1.15 / L.length);
-  kits.forEach(({ g, w }, i) => { const m = new THREE.Mesh(g, wordMat(.62)); m.shared = 1; m.scale.setScalar(h * .92); m.position.set(-w * h * .46, (L.length - 1 - i) * h * 1.02, 0); G.add(m); }); const z = horiz(q.N), at = add(mad(q.C, z, -q.R * 1.5), [0, -L.length * h * .30, 0]), x = norm(cross(UP, z)); if (at[1] < 40) at[1] = 40; G.matrixAutoUpdate = false; G.matrix.makeBasis(new THREE.Vector3(...x), new THREE.Vector3(...UP), new THREE.Vector3(...z)).setPosition(...at); G.matrixWorldNeedsUpdate = true; scene.add(G); return G;
+  const L = q.piv && q.id === 'boom' ? ['HAMMER', 'HEAD'] : SKYNAME[q.id] || [q.id.toUpperCase()], G = new THREE.Group(), kits = L.map(s => skyKit[s] ||= (() => { const { S: H_, w } = wordShapes(s, LATIN, .03), g = new THREE.ExtrudeGeometry(H_, { depth: .16, bevelEnabled: false, curveSegments: 5 }); g.deleteAttribute('uv'); return { g, w }; })()), wide = Math.max(...kits.map(k => k.w)), n = L.length, one = n < 2;
+  const w0 = S.film ? CLIP.W : W, h0 = S.film ? CLIP.H : H, tall = h0 > w0, fov = fitFov(36), t = Math.tan(fov * DEG / 2), x = norm(cross(UP, q.N)), yc = cross(q.N, x), y = norm(mix(UP, yc, smooth(clamp((Math.abs(q.N[1]) - .22) / .3, 0, 1)))), z = cross(x, y), D = wideD(q.R, fov) * 1.10, deep = q.R * 1.25, hh = (D + deep) * t, ww = hh * w0 / h0, k = Math.max(.4, dot(y, yc));
+  const h = Math.min(ww * (tall ? 1.7 : one ? 1.05 : .74) / wide, hh * (one ? .62 : .84) / n / k), top = hh * (tall ? .84 : .87), C = mad(q.C, yc, -(tall ? .20 : .17) * t * (D + deep)), at = mad(mad(C, q.N, -deep), yc, top - n * h * k);      // C: カメラの真ん中が通る点
+  kits.forEach(({ g, w }, i) => { const m = new THREE.Mesh(g, wordMat(.62)); m.shared = 1; m.scale.setScalar(h * .92); m.position.set(-w * h * .46, (n - 1 - i) * h * 1.02, 0); G.add(m); }); if (Math.abs(q.N[1]) < .3 && at[1] < 30) at[1] = 30; G.matrixAutoUpdate = false; G.matrix.makeBasis(new THREE.Vector3(...x), new THREE.Vector3(...y), new THREE.Vector3(...z)).setPosition(...at); G.matrixWorldNeedsUpdate = true; scene.add(G); return G;
 }
 
 /* ---------- 1コマ ---------- */
 function scene_(c, T0, T, dt) {
   const q = S.q, step = Math.max(0, T - T0), G = sides(), far = c.kind === 'wide' || c.kind === 'whole'; S.T = T; for (const s of G) { pose(s, T, dt); RV.k[s] = 1; craft[s].root.scale.setScalar(1); } shoot(c, S.u, dt);
   if (far) { const px = Math.min(W, H) * .15; for (const s of G) { const L = AIRCRAFT[craft[s].id].len, D = len(sub(seen[s].pos, view.pos)), k = clamp((s === q.me ? px : px * .72) * D / (focal() * L), 1, q.R * .30 / L); RV.k[s] = k; craft[s].root.scale.setScalar(k); } } else for (const s of G) { if (s === q.me) continue; const A = AIRCRAFT[craft[s].id], n = (A.b + A.len) / 2 * focal() / Math.max(12, len(sub(seen[s].pos, view.pos))), k = Math.min(9, wideAt(n) / n); if (k > 1.02) { RV.k[s] = k; craft[s].root.scale.setScalar(k); } } if (fight.team) G.sort((a, b) => len(sub(seen[a].pos, view.pos)) - len(sub(seen[b].pos, view.pos))); RELIVE.step(T0, T, step);
-  const half = AIRCRAFT[craft[q.me].id].b / 2, hour = { noon: 1.15, late: 1, dusk: .62, night: .34 }[prefs.hour] || 1, U = (o, s, w, film, fade) => { if (!o) return; const u = o.material.uniforms, r = RV.o[s]; u.uW.value = w; u.uT.value = T - (far ? RV.k[s] * AIRCRAFT[craft[s].id].len * .42 / Math.max(60, r.V) : 0); u.uFilm.value = film; u.uGain.value = hour; u.uFade.value = fade; u.uE.value = far ? .8 : .985; u.uOld.value = far ? 0 : .55; o.visible = fade > .01; };
-  U(S.band, q.me, half * (far ? RV.k[q.me] * .8 : 1), far ? .46 : 0, far ? 1 : .40); U(S.foe, q.foe, half * (far ? RV.k[q.foe] * .32 : .8), far ? .30 : 0, far ? .80 : .25); U(S.pal, q.pal, half * (far ? RV.k[q.pal] * .6 : 1), far ? .40 : 0, far ? .9 : .35); if (S.word) S.word.visible = far;
+  const half = AIRCRAFT[craft[q.me].id].b / 2, hour = BAND.gain(), U = (o, s, w, film, fade) => { if (!o) return; const u = o.material.uniforms, r = RV.o[s]; u.uW.value = w; u.uT.value = T - (far ? RV.k[s] * AIRCRAFT[craft[s].id].len * .42 / Math.max(60, r.V) : 0); u.uFilm.value = film; u.uGain.value = hour; u.uFade.value = fade; u.uE.value = far ? .8 : .985; u.uOld.value = far ? 0 : .55; o.visible = fade > .01; };
+  U(S.band, q.me, half * (far ? RV.k[q.me] * .8 : 1), far ? .62 : 0, far ? 1 : .40); U(S.foe, q.foe, half * (far ? RV.k[q.foe] * .32 : .8), far ? .30 : 0, far ? .80 : .25); U(S.pal, q.pal, half * (far ? RV.k[q.pal] * .6 : 1), far ? .40 : 0, far ? .9 : .35); if (S.word) S.word.visible = far;
   world.update(camera, dt); light(far ? add(seen[q.me].pos, [0, 9000, 0]) : seen[q.me].pos); fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd;
   for (const s of G) { const o = RV.o[s], v = seen[s]; if (o.sunk) continue; jets(o, v, o.alive ? o.thr : 0, RV.k[s]); if (step > 0) smokeFrom(o, v, step); const mist = clamp((o.n - 3.4) / 3.2, 0, 1) * clamp((o.V - 70) / 60, 0, 1) * clamp(1.25 - o.pos[1] / 9000, .2, 1); if (o.alive && !far) { burn.mist(o, v, s === q.me ? Math.min(1, mist * 1.15) : mist); tips(s, T); } }
   playShots(T0, T, step); fx.end();
@@ -126,7 +124,7 @@ function tips(s, T) { const [x, y, z] = LOOK[craft[s].id].tip; let p = null; for
 
 function go(i) {                              // i 番目の機動を初めから
   S.i = (i + S.list.length) % S.list.length; const q = S.list[S.i]; clear(); if (q.w !== fight || q.hour !== prefs.hour) { S.back ||= { w: fight, hour: prefs.hour }; CLIP.swap(q.w, q.hour); } S.q = q; enter(); shape(q); S.cuts = plan(q); S.k = -1; S.c = null; S.t = 0; S.u = 0; S.T = S.cuts[0].T0; Object.assign(S, { yaw: 0, pitch: 0, vy: 0, vp: 0, still: 9, spin: 0, done: false, told: 0, say: '', sayAt: 0 });
-  const [a, b] = [q.t0 - .25, S.cuts[S.cuts.length - 1].T1 + .1]; S.band = strip(q.me, a, b, [.90, .97, 1], [1, .70, .24]); S.foe = q.w.tape[q.foe] ? strip(q.foe, a, b, [1, .24, .16], [.85, .12, .10]) : null; q.pal = q.e.pal && q.w.tape[q.e.pal] ? q.e.pal : ''; S.pal = q.pal ? strip(q.pal, a, b, [.42, .72, 1], [.2, .45, .9]) : null; S.word = wordFor(q); post.cut(); bits = []; ui();
+  const [a, b] = [q.t0 - .25, S.cuts[S.cuts.length - 1].T1 + .1]; S.band = strip(q.me, a, b, ...BAND.gold); S.foe = q.w.tape[q.foe] ? strip(q.foe, a, b, ...BAND.foe) : null; q.pal = q.e.pal && q.w.tape[q.e.pal] ? q.e.pal : ''; S.pal = q.pal ? strip(q.pal, a, b, ...BAND.pal) : null; S.word = wordFor(q); post.cut(); bits = []; ui();
 }
 /* 記録を見せる用意。落ちた機体も、無傷の姿から始める */
 function enter() { const w = fight; if (!w.over) w.over = { win: true, lose: false, both: false, t: w.now - 7.8 - TAPE * 2, late: 1 }; const R = w.run, N = w.net; w.run = null; try { if (!N && !w.reeled) RELIVE.open(); else { RV.down = {}; WRECK.reset(); } w.reeled = 1; } finally { w.run = R; } RV.play = true; RV.down = {}; RV.w = {}; RV.now = -1; RV.rate = 1; for (const s of sides()) { const o = planeOf(s); setSeat(craft[s], false); RV.o[s] = { type: o.type, p: o.p, fit: { engine: 1 }, side: s, slot: s, ward: o.ward }; RV.k[s] = 1; } sweepBirds(); sweepBirds(); }
@@ -154,8 +152,8 @@ function letters(x, w, h, film) {
   if (film) put('CHECK SIX', w - 44, 62, 26, { a: 'right', f: HALF, w: 400 });
   /* 計器。右下に、その瞬間の高さと速さとG。最後は、この機動でいちばん大きかった値に替わる */
   const o = RV.o[q.me], v = last ? [[$t('reel_9'), q.gmax.toFixed(1), ''], [$t('reel_10'), ...split_(U.alt(q.hi - q.lo))], [$t('reel_11'), ...split_(spd(q.vmin, q.hi))], [$t('reel_12'), (q.t1 - q.t0).toFixed(1), $t('reel_13')]] : [[$t('reel_14'), ...split_(U.alt(Math.max(0, o.pos[1])))], [$t('reel_15'), ...split_(spd(o.V, o.pos[1]))], ['G', o.n.toFixed(1), '']];
-  if (tall && last) return; const step = (last ? 92 : 88) * k, X1 = w - (film ? 44 : 20 + SR), Yb = tall ? 118 * k : film || !last ? B : B - 74; if (tall) { v.forEach(([n, z, u], i) => { const X = L + i * (w - L * 2) / v.length; put(n, X, Yb - 26 * k, 11, { w: 600, c: '#c3d3e4' }); const m = put(z, X, Yb, 24, { f: HUD, w: 700 }); put(u, X + m + 4 * k, Yb, 11, { w: 600, c: '#c3d3e4' }); }); return; }
-  v.forEach(([n, z, u], i) => { const X = X1 - (v.length - 1 - i) * step, al = last ? wait_(t, c.at + .15 + i * .12) : wait_(t, .5); const m = put(u, X, Yb, 11, { a: 'right', w: 600, c: '#c3d3e4', al }); put(z, X - (u ? m + 4 * k : 0), Yb, 25, { a: 'right', f: HUD, w: 700, al }); put(n, X, Yb - 28 * k, 11, { a: 'right', w: 600, c: '#c3d3e4', al }); });
+  if (tall && last) return; const X1 = w - (film ? 44 : 20 + SR), Yb = tall ? 118 * k : film || !last ? B : B - 74; if (tall) { v.forEach(([n, z, u], i) => { const X = L + i * (w - L * 2) / v.length; put(n, X, Yb - 26 * k, 11, { w: 600, c: '#c3d3e4' }); const m = put(z, X, Yb, 24, { f: HUD, w: 700 }); put(u, X + m + 4 * k, Yb, 11, { w: 600, c: '#c3d3e4' }); }); return; }
+  let X = X1; for (let i = v.length - 1; i >= 0; i--) { const [n, z, u] = v[i], al = last ? wait_(t, c.at + .15 + i * .12) : wait_(t, .5), m = put(u, X, Yb, 11, { a: 'right', w: 600, c: '#c3d3e4', al }), z1 = put(z, X - (u ? m + 4 * k : 0), Yb, 25, { a: 'right', f: HUD, w: 700, al }), n1 = put(n, X, Yb - 28 * k, 11, { a: 'right', w: 600, c: '#c3d3e4', al }); X -= Math.max(last ? 0 : [96, 100, 50][i] * k, z1 + (u ? m + 4 * k : 0) + 24 * k, n1 + 18 * k); }
 }
 /* 時刻 T に、機動のどの段階にいるか */
 const stepNow = (q, T) => { let n = 0; for (const [st, t] of q.e.marks || []) if (t <= T + .05) n = st; return q.e.pal ? '' : MOVE[q.id].steps[n] || ''; };
@@ -164,14 +162,14 @@ const split_ = s => { const m = /^([-−\d.,]+)\s*(.*)$/.exec(s); return m ? [m[
 function tags(x, w, h, k, put, last) {
   const q = S.q, T = S.T, at = [[q.id === 'loyo' || q.id === 'spiral' || q.id === 'splits' ? q.tLo : q.tHi, 'h', -1], [q.tg, 'g', 1], [q.t0, 'v', 1]]; if (last) at.push([q.t1, 'v', 1]); const used = [];
   for (const [t, kind, dir] of at) { if (T < t) continue; const r = rowAt(q.me, t), p = spot(r.pos); if (!p.on || p.x < 0 || p.x > W || p.y < 0 || p.y > H) continue; const X = p.x * w / W, Y = p.y * h / H, a = smooth(clamp((T - t) / .5, 0, 1)), s = kind === 'h' ? U.alt(Math.max(0, r.pos[1])) : kind === 'g' ? `${r.g.toFixed(1)}G` : spd(r.V, r.pos[1]), l = 30 * k * a; let y = Y + dir * l; const wd = 74 * k; if (last && y > h - 122 * k || y < 26 * k || X < 40 * k || X > w - 40 * k) continue; if (used.some(([a_, b_]) => Math.abs(a_ - X) < wd && Math.abs(b_ - y) < 20 * k)) continue; used.push([X, y]);
-    x.globalAlpha = a; x.strokeStyle = 'rgba(244,251,255,.85)'; x.lineWidth = 1.2 * k; x.beginPath(); x.moveTo(X, Y); x.lineTo(X, y); x.stroke(); x.fillStyle = kind === 'g' ? GOLD : '#fff'; x.beginPath(); x.arc(X, Y, 3 * k, 0, 7); x.fill(); x.globalAlpha = 1; put(s, X, y + (dir < 0 ? -5 : 15) * k, 13.5, { a: 'center', f: HUD, w: 700, al: a, c: kind === 'g' ? GOLD : '#fff' }); }
+    x.globalAlpha = a; x.strokeStyle = 'rgba(244,251,255,.85)'; x.lineWidth = 1.2 * k; x.beginPath(); x.moveTo(X, Y); x.lineTo(X, y); x.stroke(); x.fillStyle = kind === 'g' ? GOLD : '#fff'; x.beginPath(); x.arc(X, Y, 3 * k, 0, 7); x.fill(); x.font = `700 ${13.5 * k}px ${HUD}`; { const sw = x.measureText(s).width / 2 + 6 * k, sy = y + (dir < 0 ? -18 : 2) * k; x.globalAlpha = a * .5; x.fillStyle = '#071226'; x.fillRect(X - sw, sy, sw * 2, 18 * k); } x.globalAlpha = 1; put(s, X, y + (dir < 0 ? -5 : 15) * k, 13.5, { a: 'center', f: HUD, w: 700, al: a, c: kind === 'g' ? GOLD : '#fff' }); }
 }
 /* 狙っている相手。赤い角と隔たり */
 function mark_(x, w, h, k, put) {
   const q = S.q, b = seen[q.foe]; if (!b?.pos || RV.o[q.foe]?.sunk) return; const p = spot(b.pos); if (!p.on || p.x < 0 || p.x > W || p.y < 0 || p.y > H) return; const X = p.x * w / W, Y = p.y * h / H, z = Math.max(13 * k, AIRCRAFT[craft[q.foe].id].len * RV.k[q.foe] * focal() / p.z * .62 * w / W), n = 6 * k; if (z > h * .3) return;
   x.strokeStyle = '#ff4a52'; x.lineWidth = 1.8 * k; x.beginPath(); for (const i of [-1, 1]) for (const j of [-1, 1]) { x.moveTo(X + i * z, Y + j * (z - n)); x.lineTo(X + i * z, Y + j * z); x.lineTo(X + i * (z - n), Y + j * z); } x.stroke(); put(U.dist(len(sub(b.pos, seen[q.me].pos))), X, Y + z + 16 * k, 12.5, { a: 'center', f: HUD, w: 700 });
 }
-function hud() { letters(g, W, H, false); }
+function hud() { if (!S.film) letters(g, W, H, false); }
 
 /* ---------- 音 ---------- */
 const ring_ = (f, n, v, rate = 1, to) => { const c = f && sndClip(f, n); if (!c) return null; const r = sndRing(c, to || S.a.top, 0, rate); r.g.gain.setTargetAtTime(v, ac.currentTime, .06); S.a.live.push(r.s); return r; };
@@ -208,8 +206,28 @@ const pad = $('rlView'); pad.addEventListener('pointerdown', e => { S.grab = { i
 pad.addEventListener('pointermove', e => { const G = S.grab; if (!G || G.id !== e.pointerId) return; const dx = (e.clientX - G.x) / Math.max(320, Math.min(W, H) * 1.3), dy = (e.clientY - G.y) / Math.max(320, Math.min(W, H) * 1.3); G.x = e.clientX; G.y = e.clientY; G.far += Math.abs(dx) + Math.abs(dy); if (G.far < .012) return; S.yaw -= dx * 3; S.pitch = clamp(S.pitch - dy * 2.2, -1.4, 1.4); const now = performance.now(), d = Math.max(8, now - (G.was || now - 16)) / 1000; G.was = now; S.vy = clamp(-dx * 3 / d, -3, 3); S.vp = clamp(-dy * 2.2 / d, -2, 2); S.still = 0; });
 const lift = e => { const G = S.grab; if (!G || G.id !== e.pointerId) return; S.grab = null; S.still = 0; if (performance.now() - (G.was || 0) > 90) S.vy = S.vp = 0; if (G.far < .012 && performance.now() - G.at < 350 && S.k >= 0 && S.k < S.cuts.length - 1) S.t = S.cuts[S.k].at + S.cuts[S.k].dur; }; pad.addEventListener('pointerup', lift); pad.addEventListener('pointercancel', lift);
 $('reel').onclick = () => open(0); $('rlBack').onclick = close; $('rlNext').onclick = () => next(1); $('rlAgain').onclick = () => next(0); $('rlSave').onclick = () => save();
-const key = e => { if (e.code === 'Escape') close(); else if (e.code === 'ArrowRight') next(1); else if (e.code === 'ArrowLeft') next(-1); else if (e.code === 'Space' || e.code === 'Enter') { if (document.activeElement?.closest?.('#rlAct')) return; S.done ? next(0) : S.k < S.cuts.length - 1 && (S.t = S.cuts[S.k].at + S.cuts[S.k].dur); } else return; e.preventDefault(); };
-function save() {}
-document.addEventListener('visibilitychange', () => { if (document.hidden && S.on && S.a) hush(); else if (!document.hidden && S.on && !S.a) tune(false); });
-return { S, begin, keep, offer, open, close, frame, hud, key, letters, find, study, go };
+const key = e => { if (film) { if (e.code === 'Escape') cut_(); return; } if ($('clipBox')?.hidden === false) { if (e.code === 'Escape') CLIP.shut(); return; } if (e.code === 'Escape') close(); else if (e.code === 'ArrowRight') next(1); else if (e.code === 'ArrowLeft') next(-1); else if (e.code === 'Space' || e.code === 'Enter') { if (document.activeElement?.closest?.('#rlAct')) return; S.done ? next(0) : S.k < S.cuts.length - 1 && (S.t = S.cuts[S.k].at + S.cuts[S.k].dur); } else return; e.preventDefault(); };
+
+/* ---------- 영상 저장 ----------
+   いま見ている機動を、初めから 1280×720 で撮り直す。撮る間の板と窓は 격추 영상(clip.js) の物を借りる。最後に題字を 1.5 秒 */
+const TAIL = 2.6; let film = null;
+function save() {
+  if (film || !S.on || !CLIP.typeOf()) return; const q = S.q; if (S.clip?.q === q) return CLIP.give(S.clip.file, S.clip.secs, $('rlSave'));
+  film = { q, x: $('clipCv').getContext('2d', { alpha: false }), rec: null, bits: [], n: 0 }; S.film = true; CLIP.S.big = { quit: cut_ }; hush(); fit(); document.body.classList.add('clip'); $('clipRun').hidden = false; $('clipRun').querySelector('p').textContent = $t('reel_25'); $('clipBar').style.width = '0'; film.x.globalAlpha = 1; film.x.fillStyle = '#071226'; film.x.fillRect(0, 0, CLIP.W, CLIP.H); go(S.i); $('clipNo').focus({ preventScroll: true });
+}
+/* 描いた後に毎コマ呼ぶ。景色を板に写し、字を重ねる */
+function after() {
+  const F = film; if (!F || F.over) return; const x = F.x, w = CLIP.W, h = CLIP.H, c = renderer.domElement, end = S.all + TAIL, t = S.t; x.drawImage(c, 0, 0, c.width, c.height, 0, 0, w, h); letters(x, w, h, true); const a = smooth(clamp((t - S.all - .7) / .5, 0, 1));
+  if (a > 0) { x.globalAlpha = a * .78; x.fillStyle = '#071226'; x.fillRect(0, 0, w, h); x.globalAlpha = a; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#fff'; x.font = '400 118px "Six Lat","Six Title"'; x.fillText('CHECK SIX', w / 2, h / 2 + 24); x.font = `400 25px ${HUD}`; x.fillStyle = '#a7b5c6'; x.fillText(CLIP.HOME, w / 2, h / 2 + 88); x.globalAlpha = 1; }
+  if (!F.rec) { if (++F.n < 3) { S.t = 0; S.k = -1; return; } S.t = 0; S.k = -1; roll(F); return; } $('clipBar').style.width = `${Math.min(100, t / end * 100)}%`; if (t >= end) { F.over = 1; setTimeout(() => F === film && F.rec.stop(), 160); }      // 初めの数コマは、形や絵を送る引っかかりを残さないための空撮り
+}
+function roll(F) {
+  const st = new MediaStream([...$('clipCv').captureStream(30).getVideoTracks(), ...tune(true)]), rec = F.rec = new MediaRecorder(st, { mimeType: CLIP.typeOf(), videoBitsPerSecond: 8e6, audioBitsPerSecond: 128e3 }); rec.ondataavailable = e => { if (e.data?.size) F.bits.push(e.data); }; rec.onerror = e => { console.error(e.error || e); cut_(); };
+  rec.onstop = () => { const T = (rec.mimeType || CLIP.typeOf()).split(';')[0], b = new Blob(F.bits, { type: T }), secs = S.all + TAIL; for (const t of st.getTracks()) t.stop(); leave_(); if (b.size < 4000) return; S.clip = { q: F.q, secs, file: new File([b], `check-six-${F.q.id}.${/mp4/.test(T) ? 'mp4' : 'webm'}`, { type: T }) }; CLIP.give(S.clip.file, secs, $('rlSave')); }; rec.start();
+}
+function cut_() { const F = film; if (!F) return; if (F.rec) { F.rec.onstop = F.rec.ondataavailable = null; try { if (F.rec.state !== 'inactive') F.rec.stop(); } catch {} for (const t of F.rec.stream.getTracks()) t.stop(); } leave_(); $('rlSave').focus({ preventScroll: true }); }
+/* 撮り終えたら、形を描き終えた所へ戻す */
+function leave_() { hush(); film = null; S.film = false; CLIP.S.big = null; document.body.classList.remove('clip'); $('clipRun').hidden = true; $('clipRun').querySelector('p').textContent = $t('html_88'); fit(); post.cut(); S.t = S.all; S.spin = 0; tune(false); }
+document.addEventListener('visibilitychange', () => { if (document.hidden && film) cut_(); if (document.hidden && S.on && S.a) hush(); else if (!document.hidden && S.on && !S.a) tune(false); });
+return { S, begin, keep, offer, open, close, frame, after, hud, key, letters, find, study, go, save };
 })();

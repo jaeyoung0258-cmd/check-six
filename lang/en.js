@@ -3352,6 +3352,12 @@ reel_20: 'My moves',
 reel_21: 'Results',
 reel_22: 'Replay',
 reel_23: 'Save video',
-reel_24: 'Next move'
+reel_24: 'Next move',
+reel_25: 'Making the video',
+moves_61: 'Pivot at the top',
+setup_90: 'Maneuver camera',
+setup_91: 'During a maneuver the camera swings to where its shape shows best. It snaps back when you aim.',
+flair_1: 'Better position',
+reel_5b: 'Climbed {0} and reversed'
 };
 })();

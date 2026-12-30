@@ -14,7 +14,7 @@ const MOVES = [
   { id: 'scissors', name: $t('moves_38'), short: $t('moves_38'), steps: [$t('moves_39')], use: $t('moves_40'), how: $t('moves_41') },
   { id: 'spiral', name: $t('moves_42'), short: $t('moves_43'), steps: [$t('moves_44'), $t('moves_45')], use: $t('moves_46'), how: $t('moves_47') },
   { id: 'extend', name: $t('moves_48'), short: $t('moves_49'), steps: [$t('moves_50')], use: $t('moves_51'), how: $t('moves_52') },
-  { id: 'boom', name: $t('moves_53'), short: $t('moves_54'), steps: [$t('moves_55'), $t('moves_56'), $t('moves_57'), $t('moves_60')], use: $t('moves_58'), how: $t('moves_59') }
+  { id: 'boom', name: $t('moves_53'), short: $t('moves_54'), steps: [$t('moves_55'), $t('moves_56'), $t('moves_57'), $t('moves_60'), $t('moves_61')], use: $t('moves_58'), how: $t('moves_59') }
 ];
 const MOVE = Object.fromEntries(MOVES.map((m, i) => [m.id, Object.assign(m, { key: i + 1 })]));
 

@@ -1,0 +1,167 @@
+'use strict';
+/* ==================================================================
+   機動の見せ方。釦を押した瞬間から終わるまで、どの機動をどう飛んでいるかが一目で分かるように、カメラ、帯、名前、音をつける
+   カメラ: 機動ごとに、形がいちばんよく見える所へ回り込む(SHOT)。多くは「相手と自分を1枚に収める向き」(both)が基本で、相手が正面に来るほど、いつもの後ろからの視点と同じ向きになる。だから狙う時には、継ぎ目なく照準の視点に戻っている
+           スティックに触れた時、引き金を引いて狙っている時、狙われている時は、すぐ戻る(weight)
+   帯:     両方の翼端を結んだ面。飛んだ通りにねじれるので、どこで返して、どこで引いたかが空に残る。短い線は1秒ごと。싸움 뒤の 내 기동(reel.js) も同じ物を使う(BAND)
+   時間:   頂上や背面になる所で、ひと息だけ遅くする(一人で飛ぶ時だけ)
+   設定の 기동 카메라 を切るか、端末が「動きを減らす」なら、カメラと時間はそのままで、帯と名前だけを出す
+   ================================================================== */
+/* 帯。t は時刻。uT0〜uT の間だけを描き、uOld が大きいほど古い所から消える。uNear より近い所は、目の前をふさがないように透かす */
+const BAND = {
+  vs: 'attribute vec3 aR;attribute vec3 aK;uniform float uW;varying vec3 vK;varying float vZ;void main(){vK=aK;vec4 mv=modelViewMatrix*vec4(position+aR*aK.x*uW,1.);vZ=-mv.z;gl_Position=projectionMatrix*mv;}',
+  fs: 'uniform vec3 uA,uB;uniform float uT,uT0,uFilm,uGain,uFade,uE,uOld,uNear;varying vec3 vK;varying float vZ;void main(){float t=vK.y;if(t>uT||t<uT0)discard;float e=smoothstep(uE,uE+(1.-uE)*.5,abs(vK.x)),w=fwidth(t)*1.4+.012,s=abs(fract(t-uT0+.5)-.5),tick=(1.-smoothstep(w*.5,w,s))*step(.3,t-uT0)*step(.01,uFilm),age=uT-t,a=mix(uFilm*(.62+.38*vK.z),.96,max(e,tick*.85));a*=uFade*smoothstep(0.,.5,t-uT0)*exp(-age*uOld)*smoothstep(uNear*.35,uNear+.01,vZ);vec3 c=(gl_FrontFacing?uA:uB)*(1.+.9*vK.z)*uGain;c+=vec3(1.,.96,.86)*uGain*.8*exp(-age*2.4);gl_FragColor=vec4(c,a);}',
+  material(A, B, t0 = 0) { return new THREE.ShaderMaterial({ vertexShader: BAND.vs, fragmentShader: BAND.fs, uniforms: { uW: { value: 5 }, uT: { value: 0 }, uT0: { value: t0 }, uFilm: { value: .4 }, uGain: { value: 1 }, uFade: { value: 1 }, uE: { value: .8 }, uOld: { value: 0 }, uNear: { value: 0 }, uA: { value: new THREE.Color(...A) }, uB: { value: new THREE.Color(...B) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide }); },
+  gain: () => ({ noon: 1.15, late: 1, dusk: .62, night: .34 }[prefs.hour] || 1),
+  mine: [[.90, .97, 1], [1, .70, .24]], gold: [[1, .55, .07], [.92, .26, .04]], foe: [[1, .24, .16], [.85, .12, .10]], pal: [[.42, .72, 1], [.2, .45, .9]]
+};
+/* 空で通じる英語の名 */
+const SKYNAME = { boom: ['BOOM', 'ZOOM'], hiyo: ['HIGH', 'YO-YO'], loyo: ['LOW', 'YO-YO'], barrel: ['BARREL', 'ROLL'], immel: ['IMMELMANN'], splits: ['SPLIT S'], scissors: ['SCISSORS'], spiral: ['SPIRAL', 'DIVE'], break: ['BREAK', 'TURN'], extend: ['EXTEND'], cross: ['CROSS', 'TURN'], split: ['SPLIT'], sand: ['SANDWICH'], brack: ['BRACKET'], drag: ['DRAG'] };
+
+const FLAIR = (() => {
+const S = { m: null, id: '', w: 0, d: null, r: 1, fov: 55, q: 0, px: 0, py: 0, x: null, side: 1, hand: 0, t: 0, y0: 0, hi: 0, lo: 0, vmin: 0, vmax: 0, gmax: 0, turn: 0, was: null, slow: null, beat: '', next: 0, show: null, bands: [], far: 0 };
+const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), soft = (dt, k) => 1 - Math.exp(-dt * k), ramp = (x, a, b) => smooth(clamp((x - a) / (b - a), 0, 1));
+const still = () => calm.matches || !prefs.cine;
+
+/* ---------- 機動ごとの撮り方 ----------
+   返す物 [機体から見たカメラの向き, 隔たり(全長の倍), 画角, 相手の方へ画面を振る割合, 機体を画面のどこに置くか x, y(±1 が端)]
+   c: m 機動  n 機首  E 相手への向き  s aimAt  R 右(始めた時の向きから見て)  H 始めた時の向き  sd 相手のいる側(右なら 1)  t 始めてからの秒  u いまの段階に入ってからの秒 */
+const v3 = (...L) => norm(L.reduce((a, [k, v]) => mad(a, v, k), [0, 0, 0]));
+function both(E, sd, a, b) {                  // 自分をはさんで相手の反対側から、a だけ外して見る。b は外す向き(0 横、PI/2 真上)
+  const x = Math.abs(E[1]) > .97 && S.x ? S.x : S.x = norm(cross(E, UP)), y = cross(x, E); return v3([-Math.cos(a), E], [Math.sin(a) * sd * Math.cos(b), x], [Math.sin(a) * Math.sin(b), y]);
+}
+const from = (a, b, k) => swing(a, b, smooth(clamp(k, 0, 1)));
+const SHOT = {
+  /* 急降下。低い所から見上げて押し出し、上がるにつれて、眼下の相手を機体ごしに見下ろす。抜ける時は振り返る */
+  boom: c => { const over = both(c.E, -c.sd, .52, .55);
+    if (c.m.st === 0) { const k = ramp(c.t, .55, 2.1); return [from(v3([-.78, c.n], [-c.sd * .55, c.R], [-.36, UP]), over, k), lerp(1.65, 2.15, k), lerp(62, 54, k), .46 * k, lerp(.12 * c.sd, 0, k), lerp(-.10, -.12, k)]; }
+    if (c.m.st === 4) return [both(c.E, -c.sd, .40, .60), lerp(1.9, 1.6, ramp(c.u, 0, 1.2)), 48, .44, 0, -.10];
+    if (c.m.st === 2) return [both(c.E, c.sd, .46, -.12), 1.9, 56, .42, 0, -.05]; return [both(c.E, -c.sd, .30, .85), 1.7, 54, .40, 0, 0]; },
+  /* 하이 요요: 旋回の外、低い所から持ち上がるのを見て、頂上では高い所から、背中ごしに相手を見下ろす */
+  hiyo: c => { const k = ramp(c.t, .9, 2.4) * (c.m.st ? 1 : .7); return [from(v3([-.74, c.n], [-c.sd * .62, c.R], [-.26, UP]), both(c.E, -c.sd, .50, .80), k), lerp(1.8, 2.2, k), lerp(60, 54, k), .42 * k, lerp(.10 * c.sd, 0, k), lerp(-.08, -.18, k)]; },
+  /* 로우 요요: 高い所から、相手の旋回の内側へ沈むのを見て、引き上げる時は下から見上げる */
+  loyo: c => c.m.st ? [both(c.E, -c.sd, .38, -.45), 1.8, 58, .42, 0, 0] : [both(c.E, c.sd, .50, .95), lerp(1.9, 2.4, ramp(c.t, 0, 2)), 58, .40, 0, -.20],
+  /* 배럴 롤: 進む向きの真後ろに据え付けて、機体だけに大きな円を描かせる。追い越していく相手が、横を抜けて前へ出る */
+  barrel: c => { const A = c.m.ax ? norm(c.m.ax) : c.H; return [v3([-1, A], [.10, UP], [-c.m.side * .10, c.R]), 3.0, 60, 0, 0, 0, c.m.st === 1 ? 1 : .35]; },
+  /* 임멜만: 横に据えて、半分の宙返りを横顔で見せる。頂上では、描いてきた形を見下ろす */
+  immel: c => { const k = clamp(1 - (dot(c.n, c.H) + 1) / 2, 0, 1); return [from(v3([.92 * S.side, c.R], [-.34, c.H], [-.20, UP]), v3([.86 * S.side, c.R], [.30, c.H], [.34, UP]), k), lerp(2.0, 2.4, k), 52, 0, 0, lerp(-.10, .10, k)]; },
+  /* 스플릿 S: 裏返るのを少し上から見て、そのまま一緒に落ちる。地面が画面いっぱいに広がる */
+  splits: c => { const k = clamp(1 - (dot(c.n, c.H) + 1) / 2, 0, 1); return [from(v3([.80 * S.side, c.R], [-.42, c.H], [.42, UP]), v3([.88 * S.side, c.R], [.20, c.H], [-.10, UP]), k), lerp(1.8, 2.3, k), 54, 0, 0, lerp(.06, -.08, k)]; },
+  /* 시저스: 少し先の高い所から振り返る。右へ左へ返す自分の後ろで、相手が行き過ぎそうになりながら交わる */
+  scissors: c => { const h = S.head = S.head ? norm(mix(S.head, horiz(c.n), soft(c.dt, .8))) : c.H, b = c.s.r < 1200 ? .34 : .15; return [v3([.86, h], [.34, UP], [c.sd * .22, cross(h, UP)]), 2.0, 58, b, 0, -.16]; },
+  /* 스파이럴: 外側の同じ高さから、機首を真下近くへ向けて回るのを横顔で。上から追ってくる相手も入る。引き起こしは低い所から */
+  spiral: c => { const o = cross(UP, horiz(c.n)); return c.m.st ? [v3([-.76, c.n], [c.m.side * .5, o], [-.30, UP]), 1.8, 58, 0, 0, -.06] : [from(v3([c.m.side * .60, o], [.40, UP], [-.55, horiz(c.n)]), v3([c.m.side * .82, o], [.10, UP], [.30, horiz(c.n)]), ramp(c.t, .3, 2)), lerp(1.7, 2.0, ramp(c.t, 0, 2)), 56, .24, 0, -.06]; },
+  /* 브레이크: 前から振り返って、追ってくる相手ごと撮る。相手が前へ出てくるにつれて、カメラも自分の後ろへ回り込む */
+  break: c => [both(c.E, -c.m.side, lerp(.80, .50, ramp(c.t, .3, 2.2)), lerp(-.10, .42, ramp(c.t, .2, 2))), lerp(1.25, 1.75, ramp(c.t, .3, 1.8)), lerp(64, 56, ramp(c.t, 0, 1.2)), .42, 0, -.12],
+  /* 이탈: 斜め前から。後ろで小さくなっていく相手と、伸びる炎を1枚に */
+  extend: c => [from(both(c.E, S.side, .72, .22), both(c.E, S.side, .50, .16), ramp(c.t, 0, 3)), lerp(1.7, 2.1, ramp(c.t, 0, 3)), 54, .40, 0, -.02],
+  pair: c => [both(c.E, S.side, .48, .55), 2.7, 60, .42, 0, .04]
+};
+/* どれだけ機動のカメラに任せるか(0〜1)。狙う段階では、相手が正面に来るほど、いつもの視点へ返す */
+const WEIGHT = {
+  boom: c => c.m.st === 3 ? 0 : c.m.st === 1 ? ramp(c.s.off, .40, .95) : c.m.st === 2 ? 1 - ramp(c.u, 2.5, 3.3) : 1, hiyo: c => c.m.st > 1 ? 0 : c.m.st ? ramp(c.s.off, .32, .75) : 1, loyo: c => c.m.st ? ramp(c.s.off, .30, .70) : 1,
+  barrel: c => c.m.st > 1 ? 1 - ramp(c.u, 0, .7) : 1, immel: c => c.m.st ? 1 - ramp(c.u, .5, 1.3) : 1, splits: c => c.m.st && dot(c.n, c.H) < 0 ? 1 - ramp(c.n[1], -.22, .02) : 1,
+  scissors: c => ramp(c.s.off, .5, 1), spiral: c => c.m.st ? 1 - ramp(c.n[1], -.45, -.12) : 1, break: c => ramp(c.s.off, .5, 1.05), extend: c => 1 - ramp(c.t, 3.4, 4.6), pair: c => ramp(c.s.off, .45, .95)
+};
+/* 守りの機動。狙われたから使うので、狙われている間も撮り続ける */
+const GUARD = { break: 1, barrel: 1, scissors: 1, spiral: 1, extend: 1 };
+
+/* ---------- 始まり、段階の変わり目、終わり ---------- */
+const other = m => m.on && m.on.pos ? m.on : fight.foe;
+function begin(m) {
+  const w = fight, me = w.me, t = other(m), R0 = cross(m.h0 || horiz(me.f), UP); Object.assign(S, { id: m.id, t: 0, u: 0, st: 0, head: null, y0: me.pos[1], hi: me.pos[1], lo: me.pos[1], V0: me.V, vmin: me.V, vmax: me.V, gmax: 0, turn: 0, was: me.f, a: frameOf(me, t), beat: '', next: 0 });
+  S.side = dot(R0, [SUN.x, 0, SUN.z]) >= 0 ? 1 : -1; const pair = !!m.pair, name = MOVE[m.id]?.name || ''; S.kind = pair ? 'pair' : m.id;      // S.side: 日の当たる側から撮る
+  S.show = { id: m.id, name, sky: LANG === 'en' ? '' : (SKYNAME[m.id] || []).join(m.id === 'boom' ? ' & ' : ' '), n: pair ? 0 : LANE[m.id] || MOVE[m.id].steps.length, t: 0, say: '', sayAt: 0, out: null, gone: 0 };
+  if (!w.play) layBand(); if (!w.play && !cam.pit) { view.push = still() ? 0 : 1; view.shake = Math.max(view.shake, still() ? 0 : .5); } snd('boom3', { v: .42, rate: .56, cut: 520 }); snd('rip', { v: .24, rate: .82, wait: .05 }); buzz([16, 40, 26]);
+}
+const buzz = q => { if (prefs.buzz) try { navigator.vibrate?.(q); } catch {} };
+const LANE = { boom: 3 };                     // 段階の数。急降下の 3(追い直し) と 4(頂上で返す) は、並びの外
+const laneOf = (id, st) => id === 'boom' ? st === 4 ? 0 : st === 3 ? 0 : st : st;
+/* 頂上や背面。ひと息だけ遅くして、音を消す。1つの機動で1度だけ */
+function beat(k, deep, span) { if (S.beat) return; S.beat = k; if (fight.net || still() || fight.play || KC.on || S.w < .5) return; S.slow = { t: 0, deep, span }; stinger('slow', .34); }
+function watch(me, m, c) {
+  if (m.id === 'boom') { if (m.st === 4) beat('top', .42, 1.05); else if (m.st === 1 && S.st !== 1 && S.w > .7) beat('top', .5, .7); }
+  else if (m.id === 'hiyo') { if (m.st === 1 && c.u > .15) beat('top', .5, .8); } else if (m.id === 'barrel') { if (m.st === 1 && me.u[1] < -.35) beat('back', .5, .8); }
+  else if (m.id === 'immel') { if (me.u[1] < -.72 && me.f[1] < .55) beat('top', .5, .8); } else if (m.id === 'splits') { if (me.u[1] < -.80) beat('back', .5, .75); }
+  if (m.st !== S.st) { S.st = m.st; S.u = 0; if (m.st === 1 && (m.id === 'boom' || m.id === 'splits')) { snd('dive', { v: .5, rate: 1.05 }); view.shake = Math.max(view.shake, still() ? 0 : .35); } else if (m.id === 'boom' && m.st === 2 || m.id === 'spiral' && m.st === 1) { snd('boom3', { v: .5, rate: .6, cut: 700 }); buzz([20, 30, 30]); view.shake = Math.max(view.shake, still() ? 0 : .6); } }
+}
+/* 終わった時に、何が得られたかを1つだけ言う。大きな出来事から順に。自分で止めた時と失速した時は言わない */
+const nose_ = a => (a.tail - a.off) / PI;     // +1 自分が後ろ  −1 相手が後ろ
+function gained(m, me) {
+  const how = m.ev?.end, a = S.a, t = other(m); if (!how || how === 'hand' || how === 'stall' || how === 'next' || !me.alive || !t.alive) return null; const b = frameOf(me, t), g = nose_(b) - nose_(a), up = me.pos[1] - t.pos[1], fast = me.V - S.vmin;
+  if (g > .45 && nose_(a) < -.2) return $t('reel_3'); if (g > .30 && nose_(b) > .35) return $t('reel_4'); if (m.id === 'boom' && up > 150) return $t('reel_5', U.alt(up)); if (m.id === 'immel') return $t('reel_5b', U.alt(S.hi - S.y0)); if ((m.id === 'extend' || m.id === 'splits') && me.V - S.V0 > 18) return $t('reel_6', U.spd(me.V - S.V0, 0)); if (g > .22) return $t('flair_1'); return null;
+}
+function finish(m, me) {
+  const q = S.show; S.m = null; if (!q || q.id !== m.id) return; q.out = gained(m, me) || ''; q.gone = 0; if (q.out) { stinger('back', .30); buzz(18); } for (const b of S.bands) if (b.live) { b.live = false; b.end = fight.t; }
+}
+
+/* ---------- 帯 ---------- */
+const SPAN = 460;                             // 1本に置ける点の数。0.035秒ごとで16秒ぶん
+function layBand() {
+  for (const b of S.bands) if (b.live) { b.live = false; b.end = fight.t; } while (S.bands.length > 2) drop(S.bands.shift());
+  const g = new THREE.BufferGeometry(), I = new Uint16Array((SPAN - 1) * 6); for (let i = 0; i < SPAN - 1; i++) I.set([i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2], i * 6); for (const k of ['position', 'aR', 'aK']) { const a = new THREE.BufferAttribute(new Float32Array(SPAN * 6), 3); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(0, 0);
+  const o = new THREE.Mesh(g, BAND.material(...BAND.mine, fight.t)); o.frustumCulled = false; o.renderOrder = 5; scene.add(o); S.bands.push({ o, n: 0, at: -9, live: true, end: 0, x: null, w: fight.me.p.b / 2, of: fight.me });
+}
+const drop = b => { b.o.removeFromParent(); b.o.geometry.dispose(); b.o.material.dispose(); };
+function put(b, i, pos, x, t, g) { const G = b.o.geometry, P = G.attributes.position.array, R = G.attributes.aR.array, K = G.attributes.aK.array; for (const s of [0, 1]) { const j = (i * 2 + s) * 3; P[j] = pos[0]; P[j + 1] = pos[1]; P[j + 2] = pos[2]; R[j] = x[0]; R[j + 1] = x[1]; R[j + 2] = x[2]; K[j] = s ? 1 : -1; K[j + 1] = t; K[j + 2] = g; } }
+function bandStep(dt) {
+  const w = fight, T = w.t; for (let i = S.bands.length - 1; i >= 0; i--) {
+    const b = S.bands[i], u = b.o.material.uniforms; if (b.live && b.of === w.me && w.me.alive) {
+      const v = vis(w.me), tail = mad(v.pos, v.n, -w.me.p.len * .30), g = clamp((w.me.n - 2) / 5, 0, 1); if (T - b.at >= .035 && b.n < SPAN - 1) { b.at = T; b.n++; } if (b.n) { put(b, b.n - 1, tail, v.r, T, g); const G = b.o.geometry; for (const k of ['position', 'aR', 'aK']) G.attributes[k].needsUpdate = true; G.setDrawRange(0, Math.max(0, b.n - 1) * 6); } b.T = T;
+    } else if (b.live) { b.live = false; b.end = T; }
+    const age = b.live ? 0 : T - b.end, fade = 1 - ramp(age, .6, 3.4); if (fade <= .01 || T < b.end - 1) { drop(b); S.bands.splice(i, 1); continue; }
+    u.uT.value = b.T || T; u.uW.value = b.w; u.uFilm.value = few ? .16 : .34; u.uE.value = .90; u.uGain.value = BAND.gain(); u.uFade.value = fade * (cam.pit ? 0 : 1); u.uOld.value = .045; u.uNear.value = lerp(60, 13, S.w);
+  }
+}
+const few = typeof SLIM !== 'undefined' && matchMedia('(pointer: coarse)').matches && (navigator.hardwareConcurrency || 8) < 6;
+
+/* ---------- 1コマ ---------- */
+/* 機体を動かした後、カメラを決める前に呼ぶ。dt 実際の時間  t ゲームの中の時間 */
+function step(dt, t) {
+  const w = fight, me = w.me, m = me.alive && !w.over ? me.move : null; if (w !== S.of) { reset(); S.of = w; S.me = me; } if (me !== S.me) { S.me = me; S.m = null; S.w = 0; S.show = null; }
+  if (m !== S.m) { const old = S.m; if (old) finish(old, me); if (m) { begin(m); S.m = m; } }
+  const q = S.show; if (q) { q.t += dt; if (!m) q.gone += dt; if (q.gone > (q.out ? 1.9 : .35) || w.over || !me.alive) S.show = null; }
+  if (m) { S.t += t; S.u += t; S.hi = Math.max(S.hi, me.pos[1]); S.lo = Math.min(S.lo, me.pos[1]); S.vmin = Math.min(S.vmin, me.V); S.vmax = Math.max(S.vmax, me.V); S.gmax = Math.max(S.gmax, me.n); if (S.was) S.turn += between(S.was, me.f); S.was = me.f; }
+  if (cam.pit) { S.w = 0; S.d = null; } bandStep(t);
+}
+/* 時間の速さ。advance() の遅さに掛ける */
+function pace(dt) { const L = S.slow; if (!L) return 1; if (!S.m || fight.net || fight.over || S.hand > 0) L.t = Math.max(L.t, L.span - .3); L.t += dt; if (L.t >= L.span) { S.slow = null; return 1; } return lerp(1, L.deep, ramp(L.t, 0, .14) * (1 - ramp(L.t, L.span - .34, L.span))); }
+function reset() { for (const b of S.bands) drop(b); S.bands = []; Object.assign(S, { of: null, m: null, w: 0, d: null, show: null, slow: null, hand: 0 }); }
+
+/* ---------- カメラ ---------- */
+function look(dt) {                           // いまの段階の撮り方と、任せる割合
+  const w = fight, me = w.me, m = S.m, v = vis(me), t = other(m), E = norm(sub(vis(t).pos || t.pos, v.pos)), c = { m, me, n: v.n, E, s: aimAt(me, t, 0), H: m.h0 || S.head || horiz(v.n), t: S.t, u: S.u, dt }; c.R = cross(c.H, UP); c.sd = S.sd = S.t < .1 || !S.sd ? sideOf(me, t) : S.sd;
+  if (!still()) watch(me, m, c); else if (m.st !== S.st) { S.st = m.st; S.u = 0; } return { c, E, shot: (SHOT[S.kind] || SHOT.pair)(c), k: (WEIGHT[S.kind] || WEIGHT.pair)(c) };
+}
+/* moveCamera() の最後に呼ぶ。p と view.f view.u view.fov がいつもの視点。任せる分だけ移した物を返す。任せていなければ null */
+function cam_(p, dt, snap) {
+  const w = fight, me = w.me, v = vis(me); if (snap || !v.pos) { S.w = 0; S.d = null; } const kk = keys(), A = w.rush?.atk; S.hand = Math.hypot(kk.x || 0, kk.y || 0) > .14 ? .55 : Math.max(0, S.hand - dt);
+  let L = null, want = 0, quick = false; if (S.m && !snap) { L = look(dt); want = L.k; if (still() || cam.pit || cam.zoom || KC.on || w.over || view.look > .02 || S.t < .02) want = 0; if (S.hand > 0) { want = 0; quick = true; } if (kk.fire && L.c.s.off < 1) { want = 0; quick = true; } if (A && A.st !== 'come' && !GUARD[S.id] || inbound(w, me) && S.id !== 'break') { want = Math.min(want, .0); quick = true; } if (besideOn()) want = 0; }
+  S.w += clamp(want - S.w, -dt / (quick ? .24 : .55), dt / .50); if (S.w <= .001) { S.w = 0; S.d = null; return null; }
+  const at = v.pos, O = sub(p, at), D = len(O), d1 = mul(O, 1 / D), Ln = me.p.len, tall = H > W;
+  if (L) { const [d, r, fov, q, px = 0, py = 0, hold = 0] = L.shot; if (!S.d) { S.d = d1; S.r = D; S.fov = view.fov; S.q = 0; S.px = S.py = 0; S.off = [0, 0, 0]; S.born = 0; } S.born += dt; const k = lerp(2.2, 5.2, ramp(S.born, 0, .8)); S.d = swing(S.d, d, soft(dt, k)); S.r += (r * Ln * (tall ? 1.42 : 1) + 1.5 - S.r) * soft(dt, 3.2); S.fov += (fov - S.fov) * soft(dt, 3); S.q += (q - S.q) * soft(dt, 3); S.px += (px - S.px) * soft(dt, 3); S.py += (py - S.py) * soft(dt, 3); S.E = L.E; S.t0 = other(S.m); rail(hold, me, v, dt); }
+  const e = smooth(S.w), dir = swing(d1, S.d, e), P = mad(mad(at, dir, lerp(D, S.r, e)), S.off || [0, 0, 0], -e), floor = Math.max(groundAt(P[0], P[2]), 0) + 4; if (P[1] < floor) P[1] = floor;
+  /* 画面の中での置き方。機体を真ん中に置いた向きから、相手の方へ振る。機体が端から出るほどは振らない */
+  const fov = lerp(view.fov, wideFov(S.fov), e), hv = fov * DEG / 2, hh = Math.atan(Math.tan(hv) * W / H), a0 = norm(sub(sub(at, S.off || [0, 0, 0]), P)); let f = a0; if (S.q > .01 && S.t0) { const b0 = norm(sub(vis(S.t0).pos || S.t0.pos, P)), ang = between(a0, b0); f = swing(a0, b0, Math.min(S.q, Math.min(hh, hv * 1.5) * .62 / Math.max(.01, ang))); }
+  { const r = norm(cross(f, UP)), u = cross(r, f), a = Math.tan(hv); f = norm(mad(mad(f, r, -S.px * a * W / H), u, -S.py * a)); }
+  const F = swing(view.f, f, e), U2 = Math.abs(F[1]) > .93 && S.up ? S.up : UP, U1 = flat(U2, F); S.up = U1; return { p: P, f: F, u: flat(add(mul(view.u, 1 - e), mul(U1, e)), F), fov };
+}
+/* 배럴 롤 のように、らせんの芯の上に据え付けて、機体だけを動かして見せる時の、芯からのずれ */
+function rail(on, me, v, dt) { S.off = on ? mix(S.off, mul(v.u, -on * Math.min(clamp(me.n, 0, 6) * G0 / 1.87, S.r * .25)), soft(dt, 6)) : mul(S.off, 1 - soft(dt, 4)); }      // 揚力の向きの先に、らせんの芯がある
+const besideOn = () => shadowOn();
+
+/* ---------- 名前 ----------
+   始めは大きく、1秒あまりで小さくなって、段階の名と並ぶ。終わった時は、得た物を金色で出す。描いた枠 [左, 上, 右, 下] を返す */
+const busy = () => !!S.show && !S.show.dead;
+function draw(x, y) {
+  const q = S.show; if (!q) return null; const low = H < 480, slim = W < 520, m = S.m, t = q.t, out = q.out, a = (out ? smooth(clamp(q.gone / .12, 0, 1)) * (1 - ramp(q.gone, 1.55, 1.9)) : m ? 1 : 1 - ramp(q.gone, .1, .35)) * smooth(clamp(t / .10, 0, 1)), k = calm.matches ? 1 : ramp(t, 1.15, 1.55), Z = low ? 31 : slim ? 30 : 38, z = lerp(Z, low ? 17 : 19, out ? 1 : k), step_ = m ? moveNow(fight.me) : '', s = out || (step_.startsWith(q.name + ': ') ? step_.slice(q.name.length + 2) : step_);
+  if (q.say !== s && !out) { q.say = s; q.sayAt = t; } g.save(); g.globalAlpha = a; g.textBaseline = 'alphabetic'; g.textAlign = 'center'; const base = y + (low ? 23 : 26), rise = calm.matches ? 0 : (1 - smooth(clamp(t / .26, 0, 1))) * z * .9;
+  g.font = `800 ${z}px ${KR}`; const nw = g.measureText(q.name).width; let wide = nw; g.save(); g.beginPath(); g.rect(x - nw, base - z * 1.1, nw * 2, z * 1.42); g.clip(); g.shadowColor = 'rgba(4,14,36,.75)'; g.shadowBlur = 9; g.fillStyle = INK; g.fillText(q.name, x, base + rise); g.restore();
+  if (q.sky && k < 1 && !out) { g.globalAlpha = a * (1 - k) * smooth(clamp((t - .12) / .2, 0, 1)); g.font = `400 ${low ? 11 : 12.5}px "Six Lat","Six Title"`; g.shadowColor = 'rgba(4,14,36,.75)'; g.shadowBlur = 6; g.fillStyle = GOLD; if ('letterSpacing' in g) g.letterSpacing = '2.4px'; g.fillText(q.sky, x + 1.2, base - z * 1.02); if ('letterSpacing' in g) g.letterSpacing = '0px'; g.shadowBlur = 0; g.globalAlpha = a; }
+  /* 段階の目盛り。済んだ物は白、いまの物は金、これからの物は薄く */
+  const n = q.n, ln = laneOf(q.id, m ? m.st : 9), by = base + z * .30, bw = clamp((Math.max(nw, 84) - (n - 1) * 4) / Math.max(1, n), 14, 46), x0 = x - (bw * n + 4 * (n - 1)) / 2; if (n && !out) for (let i = 0; i < n; i++) { const X = x0 + i * (bw + 4), on = i < ln ? 1 : i === ln ? Math.min(1, .12 + S.u / 2.4) : 0; g.fillStyle = 'rgba(244,251,255,.30)'; g.fillRect(X, by, bw * smooth(clamp((t - .16 - i * .06) / .18, 0, 1)), 2.5); if (on) { g.fillStyle = i === ln ? GOLD : INK; g.fillRect(X, by, bw * on, 2.5); } }
+  let bottom = by + 4; if (s) { const sz = out ? low ? 16 : 18 : low ? 14 : 15.5, al = out ? 1 : smooth(clamp((t - q.sayAt - .05) / .16, 0, 1)); g.globalAlpha = a * al; g.font = `${out ? 700 : 600} ${sz}px ${KR}`; let w1 = g.measureText(s).width, zz = sz; if (w1 > W - 24) { zz = sz * (W - 24) / w1; g.font = `${out ? 700 : 600} ${zz}px ${KR}`; w1 = W - 24; } g.shadowColor = 'rgba(4,14,36,.8)'; g.shadowBlur = 7; g.fillStyle = out ? GOLD : INK; g.fillText(tidy(s), x, by + zz * 1.36 + (out ? -4 : 0)); wide = Math.max(wide, w1); bottom = by + zz * 1.75; }
+  g.restore(); return [x - wide / 2 - 10, base - z - (q.sky && k < 1 ? 12 : 0), x + wide / 2 + 10, bottom];
+}
+return { S, step, pace, cam: cam_, draw, busy, reset, SHOT, WEIGHT };
+})();

@@ -15,7 +15,7 @@ const SORTIES = {}, BRIEF = {}, OPS = { id: '', log: {} }, OPS_LIST = [], doneOp
 /* ふたり versus.js, duo.js, meet.js。w.net は無いので、DUEL と DUO は呼ばれない */
 const faceoff = NO;
 /* 訓練、見本、リビュー、動画、共有 */
-const TR = { foe0: null }, leaveReview = NOOP, leaveBoard = NOOP, giveBack = NOOP, CLIP = { S: { on: false }, reset: NOOP, keep: NOOP, offer: NOOP, after: NOOP, frame: NOOP }, REEL = { S: { on: false }, begin: NOOP, keep: NOOP, offer: NOOP }, SNAP = { reset: NOOP, want: NOOP, ready: NOOP, after: NOOP };
+const TR = { foe0: null }, leaveReview = NOOP, leaveBoard = NOOP, giveBack = NOOP, CLIP = { S: { on: false }, reset: NOOP, keep: NOOP, offer: NOOP, after: NOOP, frame: NOOP }, REEL = { S: { on: false }, begin: NOOP, keep: NOOP, offer: NOOP, after: NOOP }, SNAP = { reset: NOOP, want: NOOP, ready: NOOP, after: NOOP };
 /* ホーム画面の案内、全体の画面、新しい版の知らせ home.js, full.js, fresh.js */
 const KEEPER = { can: NO, tips: NOOP, add: NOOP, move: NOOP }, FULL = { can: false, ios: false, set: NOOP }, FRESH = { look: NOOP };
 /* 縮めた形のファイル(tools/portal.py の pack_plane)。目次の長さ(4バイト)、目次(JSON)、zlib で縮めた数の並び。並びは成分ごとに分け、1つ前との差にしてある。戻すと planes/<機種>.json と同じ中身になる */
