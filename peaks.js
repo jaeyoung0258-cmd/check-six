@@ -136,7 +136,7 @@ const seaFs = q => `precision highp float; ${RAY_GLSL} ${SKY_GLSL} ${SEA_GLSL}
   float hg(float c,float g){ return .0795775*(1.-g*g)/pow(1.+g*g-2.*g*c,1.5); }
   void main(){
     vec2 uv=(gl_FragCoord.xy+uJit.xy)/uRes; vec3 rd=rayDir(uv),ro=uEye; vec2 e=.27/uRes; float z=max(max(texture2D(uDepth,vU+e).r,texture2D(uDepth,vU-e).r),max(texture2D(uDepth,vU+vec2(e.x,-e.y)).r,texture2D(uDepth,vU+vec2(-e.x,e.y)).r));
-    float far=min(farOf(z,rd),90000.),Y1=uSeaK.x+uSeaK.y*1.02,Y0=uSeaK.x-uGapR.y-60.,a=(Y1-ro.y)/rd.y,b=(Y0-ro.y)/rd.y; if(abs(rd.y)<1e-4){ a=ro.y<Y1&&ro.y>Y0?-1.:9e5; b=9e5; } float t=max(0.,min(a,b)),t1=min(far,max(a,b)+(rd.y<0.?t*.25:0.)); gl_FragColor=vec4(0.,0.,1.,6e4); if(t>=t1) return;
+    float far=min(farOf(z,rd),90000.),Y1=uSeaK.x+uSeaK.y*1.02,Y0=uSeaK.x-uGapR.y-60.,a=(Y1-ro.y)/rd.y,b=(Y0-ro.y)/rd.y; if(abs(rd.y)<1e-4){ a=ro.y<Y1&&ro.y>Y0?-1.:9e5; b=9e5; } float t=max(0.,min(a,b)),t1=min(far,max(a,b)+(rd.y<0.?t*.25:0.)); gl_FragColor=vec4(0.,0.,1.,6e4); if(t>=t1&&!(rd.y<-.0012&&ro.y>9e2+uSeaK.x&&farOf(z,rd)>9e4)) return;
     float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uJit.z*5.588238,vec2(.06711056,.00583715)))),mu=dot(rd,uSun),T=1.,S=0.,A=0.,dm=0.,dw=0.,ph=.135+.66*hg(mu,.52)+.07*hg(mu,.86),in_=1.; t+=j*min(70.,t*.016+5.);
     for(int i=0;i<${q.steps + 14};i++){
       if(t>=t1||T<.02) break; vec3 p=ro+rd*t; vec2 o=p.xz-ro.xz; p.y+=dot(o,o)/12742000.; float L=max(1.,t*uPix); vec3 m=seaAt(p.xz,L); float g=seaGap(p.xz),fall=smoothstep(uGapR.x+1100.,uGapR.x,g),top=uSeaK.x+uSeaK.y*m.r-fall*560.,s=max(p.y-top,uSeaK.x-uGapR.y+50.*(m.r-.5)-p.y); s=max(s,(uGapR.x-g)*.8);
@@ -145,7 +145,7 @@ const seaFs = q => `precision highp float; ${RAY_GLSL} ${SKY_GLSL} ${SEA_GLSL}
       if(s<soft){ if(in_>.5){ in_=0.; t-=st*.5*j; } st=max(7.,t*.0075); float d=smoothstep(soft,-soft,s),tr=exp(-d*uSeaK.w*st),dep=max(0.,top-p.y),w=(1.-tr)*T,lit=m.g*(.42*exp(-dep/34.)+.58*exp(-dep/150.)); S+=w*lit*ph*mix(1.,.45,fall*.5); A+=w*mix(.26,.86,m.b*m.b)*(.45+.55*exp(-dep/120.)); dm+=w*t; dw+=w; T*=tr; t+=st; }
       else t+=max(st,s/(max(-rd.y,0.)+.92));
     }
-    if(T>.03&&rd.y<-.0012&&t<t1&&ro.y>uSeaK.x+uSeaK.y*.42){ float k=clamp((uSeaK.x+uSeaK.y*.42-ro.y)/rd.y,0.,9e4); if(k<far){ vec3 m=seaAt(ro.xz+rd.xz*k,k*uPix*2.); float q=T; if(uGapR.y<0.){ vec2 e=ro.xz+rd.xz*k; q*=smoothstep(-40.,60.,uSeaK.y*m.r+uGapR.y)*smoothstep(uGapR.x,uGapR.x+900.,seaGap(e)); } S+=q*m.g*ph; A+=q*mix(.26,.86,m.b*m.b); dm+=q*k; dw+=q; T-=q; } }      // 歩数が尽きた遠くは、平らな雲海として塗る
+    if(T>.03&&rd.y<-.0012&&(t<t1||t1>=89000.)&&ro.y>uSeaK.x+uSeaK.y*.42){ float v_=-rd.y,q2=v_*v_-(ro.y-uSeaK.x-uSeaK.y*.42)/3185500.,k=q2>0.?6371000.*(v_-sqrt(q2)):9e9; if(k<min(farOf(z,rd),3.2e5)){      /* 地球の丸みに沿った雲の面 */ vec3 m=seaAt(ro.xz+rd.xz*k,k*uPix*2.); float q=T; if(uGapR.y<0.){ vec2 e=ro.xz+rd.xz*k; q*=smoothstep(-40.,60.,uSeaK.y*m.r+uGapR.y)*smoothstep(uGapR.x,uGapR.x+900.,seaGap(e)); } S+=q*m.g*ph; A+=q*mix(.26,.86,m.b*m.b); dm+=q*k; dw+=q; T-=q; } }      // 歩数が尽きた遠くは、平らな雲海として塗る
     T=T<.03?0.:T; gl_FragColor=vec4(S,A,T,dw>.002?dm/dw:6e4);
   }`;
 /* 雲の面の高さ。画面の側(seaAt)と同じ式を、粗い絵で。潜る所、突き抜ける所、煙や音をここに合わせる */

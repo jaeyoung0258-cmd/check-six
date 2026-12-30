@@ -271,7 +271,7 @@ function wakes(dt) {                          // 翼端の筋(強く引くほど
 }
 const SPECKS = Array.from({ length: 40 }, () => [rand(0, 1), rand(0, 1), rand(0, 1)]);
 function specks(v) { const me = fight.me;                          // すぐ横を流れる粒。速さが目で分かるように
-  if (calm.matches || !me.alive || cam.zoom || view.open > 0) return; const B = 95, c = view.pos, a = clamp((v - 70) / 200, .05, 1) * .10, L = .020 * v, f = me.f;
+  if (calm.matches || !me.alive || cam.zoom || view.open > 0 || FIFTY && (CODA.S.on || me.pos[1] > 6500)) return; const B = 95, c = view.pos, a = clamp((v - 70) / 200, .05, 1) * .10, L = .020 * v, f = me.f;
   for (const s of SPECKS) { const p = [0, 1, 2].map(i => c[i] + (((s[i] * B - c[i]) % B + B) % B) - B / 2), d = sub(p, c), z = dot(d, view.fwd); if (z < 5 || Math.hypot(...mad(d, f, -dot(d, f))) < 7) continue; fx.streak(mad(p, f, L), p, .02, 2, [1, 1, 1], a * smooth((z - 5) / 12)); }
 }
 /* 曳光弾。自分の弾は、撃っている手応えが出るように太く長く光らせ、間の弾も薄く見せる */

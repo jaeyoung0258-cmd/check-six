@@ -337,5 +337,5 @@ function charge(o, w, dt) {
 function count(w) { const P = w.play, me = w.me; if (me.hp <= 0 && P.beat !== 'dead' && P.beat !== 'kill' && P.beat !== 'after' && P.beat !== 'fall') { me.alive = false; me.move = null; me.hitBy = me.hitBy || { by: w.foe, how: 'gun', t: w.t }; P.from = { in: 'one', dive: 'one', rise: 'joust', gorge: P.save ? 'bend' : 'gorge', sign: 'last' }[P.beat] || P.beat; P.ring = P.sting = null; w.foe.trigger = false; go(w, 'dead'); } }
 /* 落とされた後、どこまで減らした所から始めるか */
 const keepOf = (P, at) => ({ one: [73, 82, 91].find(v => P.armor <= v) || 100, gorge: FLOOR.one, bend: P.save || FLOOR.one, joust: Math.min(P.armor0 || 40, 40), last: FLOOR.last })[at];
-return { make, set, go, rel, FRONT, SLIDE, PASS_S, SUNWARD, dirOf, FLOOR, START, LAST, ROCK, BEAT, line, keepOf, swerve, steer, lean, place, sd, spotOf };
+return { tight, startTight, make, set, go, rel, FRONT, SLIDE, PASS_S, SUNWARD, dirOf, FLOOR, START, LAST, ROCK, BEAT, line, keepOf, swerve, steer, lean, place, sd, spotOf };
 })();

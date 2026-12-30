@@ -37,6 +37,10 @@ const SHOTS = {
     cam() { const v = vis(fight.me), p = add(v.pos || fight.me.pos, add(mul(v.n, 2.0), add(mul(v.u, -.35), mul(v.r, -1.35)))), f = norm(add(v.n, add(mul(v.r, .010), mul(v.u, -.002)))); view.f = f; view.u = v.u; view.shake = fight.me.firing ? .22 : 0; cam.pit = 0; const j = S.n; CX = W / 2 + Math.sin(j * 12.9) * .7; CY = H / 2 + Math.sin(j * 7.7) * .9; view.fov = 15.2; aimCamera(p, f, v.u, view.fov, true); hulk(fight.me).root.visible = false; return true; },
     T: () => SHOTS.film.lead + S.film.T + SHOTS.film.tail, look: () => ({ film: 1 }),
     out() { fight.foe.sunk = true; fight.me.rail = null; hulk(fight.me).root.visible = true; } },
+  /* 任務の戦い(war.js)の写真銃。録っておいた全機の動き(WAR.film)を、そのまま置き直す */
+  gun: { sky: 1, lead: .62, tail: .95, in() { const F = WAR.film || { L: [], T: 0 }; S.film = F; S.n = -1; S.at = 0; S.cutAt = 0; const w = fight; WAR.S.shot = null; WAR.hold_(w); SHOTS.gun.pose(); for (const o of w.all) if (!o.sunk) SCENE.fresh(o); bits.length = 0; w.shots.length = 0; quiet(0); FOLEY.reel(SHOTS.gun.lead + F.T); post.cut(); },
+    pose() { const F = S.film, L = F.L; if (!L.length) return; const t = L[0].t + clamp(S.t - SHOTS.gun.lead, 0, F.T); let i = S.at || 0; if (!L[i] || L[i].t > t) i = 0; while (i < L.length - 2 && L[i + 1].t < t) i++; S.at = i; const A = L[i], B = L[i + 1] || A, k = B.t > A.t ? clamp((t - A.t) / (B.t - A.t), 0, 1) : 0; for (const o of fight.all) { const a = A.P[o.slot], b = B.P[o.slot] || a; if (!a) { o.sunk = true; continue; } o.sunk = false; o.alive = true; o.pos = mix_(a[0], b[0], k); o.nose = norm(mix_(a[1], b[1], k)); o.u = o.cu = flat(mix_(a[2], b[2], k), o.nose); o.f = norm(mix_(a[3], b[3], k)); o.V = a[4]; o.pin = 1; o.n = 1; o.w = 0; o.stall = 0; o.shake = 0; o.smoke_ = a[5]; o.ground = groundAt(o.pos[0], o.pos[2]); } },
+    step() { SHOTS.gun.pose(); }, fire() { const t = S.t - SHOTS.gun.lead; return t > 0 && t < S.film.T && !!S.film.L[S.at]?.fire; }, cam: () => SHOTS.film.cam(), T: () => SHOTS.gun.lead + S.film.T + SHOTS.gun.tail, look: () => ({ film: 1 }), out() { hulk(fight.me).root.visible = true; for (const o of fight.all) { o.pin = 0; o.smoke_ = undefined; } } },
   /* 灯りが点く。1度ちらついて、点く */
   board: { T: 6.1, cap: '강릉', in() { FOLEY.lamp(.115); FOLEY.chalk(1.25); FOLEY.hush(true); }, draw() { const t = S.t, on = t < .14 ? 0 : t < .19 ? .75 : t < .27 ? .10 : lerp(1.18, 1, soft(.27, .9, t)); PLATE.board({ a: 'g15a', b: 'g15b', tm: 'g15t', k: (t - 1.25) / 3.0, lit: on, z: 1.02 + .022 * t / 6.1, x: .010 * t / 6.1, y: -.004 }); } },
   /* 리력서。上から下へ同じ速さで。最後の欄だけが、いま書かれていく。書き終えてから、そのまま待つ */
@@ -49,12 +53,12 @@ const ease = x => { const a = .16; if (x < a) return x * x / (2 * a * (1 - a)); 
 let ORDER = ['home', 'film', 'board', 'form', 'andong', 'strip'];
 
 /* ---------- 進行 ---------- */
-function begin(order) { if (order) ORDER = order; S.on = true; S.i = -1; S.seen = 1; root.classList.add('quiet'); SCENE.S.state = 'coda'; next(); }
+function begin(order, then) { if (order) ORDER = order; S.then = then || null; S.on = true; S.i = -1; S.seen = 1; root.classList.add('quiet'); SCENE.S.state = 'coda'; next(); }
 const now = () => S.on ? SHOTS[ORDER[S.i]] : null;
 /* 前の場所に残った、翼端の筋、煙、航跡、粒を消す */
 const wipe = () => { trails = {}; soot = {}; paths = {}; bits.length = 0; for (const k in craft) for (const l of craft[k]?.leaks || []) l.T = null; };
 function next() { const a = now(); a?.out?.(); wipe(); S.i++; S.t = 0; S.black = 0; const b = now(); if (!b) return end(); if (typeof b.in === 'function') b.in(); S.cap = b.cap ? { s: b.cap, t: 0 } : null; if (!b.sky) quiet(0); dirty = true; }
-function end() { S.on = false; S.cap = null; quiet(0); clear(); SCENE.finish(); }
+function end() { S.on = false; S.cap = null; quiet(0); clear(); const f = S.then; S.then = null; f ? f() : SCENE.finish(); }
 function stop() { FOLEY.stop(); quiet(1); S.cap = null; if (!S.on) return; const a = now(); S.on = false; a?.out?.(); STRIP.dusk(); clear(); }
 /* 1コマ進める。返す数は、空の計算の速さ */
 function step(dt) { const q = now(); if (!q) return 1; S.t += dt; S.dt = dt; PLATE.tick(dt); if (S.cap) S.cap.t += dt; q.step?.(dt); const T = typeof q.T === 'function' ? q.T() : q.T; if (q.done ? q.done() : S.t >= T) { next(); return step.call(null, 0); } return q.sky ? 1 : 0; }
@@ -62,7 +66,7 @@ function step(dt) { const q = now(); if (!q) return 1; S.t += dt; S.dt = dt; PLA
 let held_ = null;
 function plate() {
   if (SCENE.S.dark) { renderer.setRenderTarget(null); renderer.setClearColor(0, 1); renderer.clear(true, false, false); return true; } const q = now(); if (!q) return false; if (!q.sky) { q.draw(); return true; } if (!q.look) return false;
-  const n = Math.floor(S.t * 16), F = SHOTS.film, t = S.t - F.lead; if (n === S.n) return true; S.n = n; const [a, b] = post.full; if (!held_ || held_.width !== a || held_.height !== b) { held_?.dispose(); held_ = new THREE.WebGLRenderTarget(a, b, { depthBuffer: false, generateMipmaps: false }); }
+  const n = Math.floor(S.t * 16), F = q, t = S.t - F.lead; if (n === S.n) return true; S.n = n; const [a, b] = post.full; if (!held_ || held_.width !== a || held_.height !== b) { held_?.dispose(); held_ = new THREE.WebGLRenderTarget(a, b, { depthBuffer: false, generateMipmaps: false }); }
   const white = t < 0 ? 0 : t < .07 ? 1 : t > F_T() ? soft(0, .16, t - F_T()) : S.cutAt && Math.abs(t - S.cutAt) < .06 ? .8 : 0; if (t >= 0 && t <= F_T() + .2) { SCENE.S.to = held_; paintSky(); SCENE.S.to = null; }
   PLATE.film(held_.texture, { n, on: t > F_T() + F.tail - .10 ? 0 : 1, white, slip: t > F_T() ? .06 * Math.sin(n * 2.1) * soft(0, .3, t - F_T()) : 0, lead: t < 0 ? PLATE.T.lead : null }); return true;
 }
@@ -71,7 +75,7 @@ const F_T = () => S.film.T, paintSky = () => skyPaint();
 const rest = ms => new Promise(r => setTimeout(r, ms));
 let busy = null;
 const prep = () => busy || (busy = (async () => {
-  await rest(300); FOLEY.load(); await PLATE.fill(); if (!S.built) { await YANG.load(); await rest(60); await STRIP.load(); for (const G of [YANG, STRIP]) { while (!calm_()) await rest(200); probe(G); await rest(90); } S.built = true; } S.ready = true;
+  await rest(300); FOLEY.load(); await PLATE.fill(); if (!S.built) { await YANG.ready(); await rest(60); await STRIP.load(); for (const G of [YANG, STRIP]) { while (!calm_()) await rest(200); probe(G); await rest(90); } S.built = true; } S.ready = true;
 })().catch(e => console.warn('coda', e.message)).finally(() => { busy = null; }));
 /* 室内の絵を下ろす。次に始めた時に、また開く */
 const clear = () => { S.ready = false; PLATE.free(); };
@@ -80,5 +84,5 @@ const calm_ = () => { const s = SCENE.S, P = fight?.play; return s.state === 'co
 function probe(G) { if (S.on) return; const [a, b] = post.full, T = new THREE.WebGLRenderTarget(a, b, { depthBuffer: false }), land = world.group.visible; world.group.visible = false; G.peek(true); SCENE.S.to = T; try { skyPaint(); } finally { SCENE.S.to = null; G.peek(false); world.group.visible = land; T.dispose(); post.cut(); } }
 /* 左下の、時と所 */
 function hud() { if (S.on) now()?.mark?.(); const c = S.cap; if (!c || !S.on) return; const T = 4.2, a = clamp((c.t - .55) / .5, 0, 1) * clamp((T - c.t) / .6, 0, 1); if (a <= 0) return; g.globalAlpha = a; g.font = `500 15px ${KR}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const x = Math.max(26, SL + 18), y = H - Math.max(24, 20); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 8; g.fillStyle = 'rgba(255,255,255,.94)'; g.fillText(c.s, x, y); g.shadowBlur = 0; g.globalAlpha = 1; }
-return { S, SHOTS, begin, step, plate, hud, tape, stop, next, now, quiet, get id() { return S.on ? ORDER[S.i] : ''; }, cam: dt => { const q = now(); return !!q?.cam && q.cam(dt) !== false; }, firing: () => CODA.id === 'film' && SHOTS.film.fire(), prep };
+return { S, SHOTS, begin, step, plate, hud, tape, stop, next, now, quiet, get id() { return S.on ? ORDER[S.i] : ''; }, cam: dt => { const q = now(); return !!q?.cam && q.cam(dt) !== false; }, firing: () => (CODA.id === 'film' || CODA.id === 'gun') && now().fire(), prep };
 })();

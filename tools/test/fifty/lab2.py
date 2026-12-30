@@ -4,9 +4,18 @@ from playwright.sync_api import sync_playwright
 ARGS = ['--use-gl=angle', '--use-angle=vulkan', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding']
 UA = 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36'
 IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1'
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+def serve(port):      # 그 자리에서 띄우는 작은 서버. 이미 떠 있으면 그대로 쓴다
+    import socket, threading, functools; from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+    with socket.socket() as c:
+        c.settimeout(.4)
+        if c.connect_ex(('127.0.0.1', port)) == 0: return
+    class Q(SimpleHTTPRequestHandler):
+        def log_message(s, *a): pass
+    h = ThreadingHTTPServer(('127.0.0.1', port), functools.partial(Q, directory=ROOT if port != 8131 else ROOT + '/dist/1950')); threading.Thread(target=h.serve_forever, daemon=True).start()
 class Lab:
     def __init__(s, port=8130, q='', w=844, h=390, dpr=1, touch=True, out=os.environ.get('CS_OUT', 'work/out/'), lang='ko-KR', prefs=None, ios=False, ls=None):
-        s.out = out; os.makedirs(out, exist_ok=True); s.errs = []; s.logs = []; s.pw = sync_playwright().start(); s.b = s.pw.chromium.launch(headless=True, args=ARGS)
+        serve(port); s.out = out; os.makedirs(out, exist_ok=True); s.errs = []; s.logs = []; s.pw = sync_playwright().start(); s.b = s.pw.chromium.launch(headless=True, args=ARGS)
         kw = dict(viewport={'width': w, 'height': h}, device_scale_factor=dpr, has_touch=touch, is_mobile=touch, locale=lang, timezone_id='Asia/Seoul', service_workers='block')
         if touch: kw['user_agent'] = IPHONE if ios else UA; kw['screen'] = {'width': w, 'height': h}
         s.c = s.b.new_context(**kw); s.g = g = s.c.new_page()

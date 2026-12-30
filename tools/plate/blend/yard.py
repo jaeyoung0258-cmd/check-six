@@ -34,16 +34,26 @@ TRACK = [([(6.3, 13.0), (6.5, 17), (6.9, 20.4), (7.7, 23.8)], 0), ([(5.6, -5.0),
 ROADZ = lambda x: 13.4 + 1.3 * np.sin(x / 31 + .4) + .8 * np.sin(x / 13)
 def paddies(x, z):      # 논두렁까지의 거리와 논마다의 난수
     from numpy.random import default_rng as R; u = x * .985 + z * .17 + 7 * noise(x, z, 60, 40); v = -x * .17 + z * .985 + 5 * noise(x, z, 70, 41); sx, sz = 34., 17.; I = np.floor(v / sz); q = R(4).random((512, 512)); off = q[(I.astype(int)) % 512, 7]; U = u / sx + off; J = np.floor(U); a = U - J; b = v / sz - I; wob = .06 * noise(u, v, 9, 42); d = np.minimum(np.minimum(a, 1 - a) * sx, np.minimum(b + wob, 1 - b - wob) * sz); return d, q[(I.astype(int) * 7 + 3) % 512, (J.astype(int) * 13 + 5) % 512]
+X0, Z0 = 6300., 6020.      # 집이 놓일 곳(realm 의 east). 동해가 뒤, 앞은 들과 금강산. x_동 = X0 - z, z_남 = Z0 + x
+_D = {}
+def dem(x, z):
+    if 'h' not in _D: _D['h'] = np.load('/home/claude/work/out/east_h.npy')
+    from numpy import floor; h = _D['h']; u = (X0 - np.asarray(z, float)) / 20 + 511.5; v = (Z0 + np.asarray(x, float)) / 20 + 511.5; u = np.clip(u, 1, 1021.9); v = np.clip(v, 1, 1021.9); i = floor(u).astype(int); j = floor(v).astype(int); a = u - i; b = v - j; W4 = lambda t: ((1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t ** 2 + 4) / 6, (-3 * t ** 3 + 3 * t ** 2 + 3 * t + 1) / 6, t ** 3 / 6); wa, wb = W4(a), W4(b); o = 0
+    for q in range(4):
+        for p in range(4): o = o + h[np.clip(j + q - 1, 0, 1023), np.clip(i + p - 1, 0, 1023)] * wa[p] * wb[q]
+    return o
 def relief(x, z):
     x = np.asarray(x, float); z = np.asarray(z, float); h = .16 * fbm(x, z, 14, 1, 4) + .035 * fbm(x, z, 2.3, 5, 3, .55) + .55 * fbm(x, z, 95, 9, 2)*sm(12, 60, np.hypot(x, z)); dirt = np.zeros_like(h)
     if not WIN: h *= .6
     d, r = paddies(x, z); f = sm(20, 25, z + 3 * noise(x, z, 20, 44)); bund = np.exp(-(d / .52) ** 2); h += f * (.34 * bund + (r - .5) * .22 - .14); dirt += f * .34 * np.exp(-((d - .25) / .5) ** 2) * sm(.1, .9, noise(x, z, 2.1, 45) + .4)
+    g = sm(1.2, 2.4, x) * sm(23.5, 22.2, x) * sm(-25.5, -24.2, z) * sm(-8.2, -9.6, z); u_ = (x * .97 + z * .10) / .92; w_ = np.abs((u_ % 1) - .5) * 2; g = g * sm(-.55, .35, noise(x, z, 7.5, 94) + .5 * noise(x, z, 2.4, 93) + .25); h += g * (.085 * sm(.15, .85, 1 - w_) - .03 + .03 * noise(x, z, .7, 95)); dirt += g * .36 * np.exp(-((w_ - .52) / .16) ** 2) * sm(-.35, .75, noise(x, z, 1.7, 96))
     e = np.abs(z - ROADZ(x)); h += .16 * sm(3.2, 1.9, e) - .10 * sm(1.9, 1.2, e) - .07 * np.exp(-((e - .72) / .20) ** 2); dirt += .30 * np.exp(-((e - .72) / .16) ** 2) * sm(-.2, .8, noise(x, z, 5, 46))
     for H, over in ((HOUSE, .74), (SHED, .5)):      # 집 둘레. 처마 밑은 눈이 얕고, 낙숫물 자국이 났다
         c, s = math.cos(H[2]), math.sin(H[2]); lx = (x - H[0]) * c + (z - H[1]) * s; lz = -(x - H[0]) * s + (z - H[1]) * c; q = np.maximum(np.abs(lx) - H[3] / 2, np.abs(lz) - H[4] / 2); h = np.where(q < 3, mix(h, .02 * noise(x, z, 1.1, 47), sm(2.6, 0, q)), h); inn = sm(.12, -.18, q); h -= .10 * inn; dirt += .95 * sm(.05, -.35, q); h += .10 * np.exp(-((q - .62) / .34) ** 2) * (1 + .4 * noise(x, z, .9, 48)); h -= .05 * np.exp(-(q / .07) ** 2) * (.6 + .4 * noise(x, z, .22, 49))
     for P, w in SWEPT: dd, at = seg(x, z, P); k = sm(w * 1.5, w * .6, dd + .16 * noise(x, z, .8, 50) + .07 * noise(x, z, .25, 51)); h = mix(h, .015 * noise(x, z, .5, 52) - .015, k * .95); dirt = np.maximum(dirt, k * (.64 + .24 * noise(x, z, .9, 53))); h += (1 - k) * .10 * np.exp(-((dd - w * 1.75) / (w * .52)) ** 2) * (1 + .5 * noise(x, z, .7, 54))
+    r_ = np.hypot(x, (z - 8) * .9); k = sm(60, 210, r_); D_ = dem(x, z); slope = np.clip(np.abs(D_ - dem(x + 14, z)) / 14 + np.abs(D_ - dem(x, z + 14)) / 14, 0, 1); h = h * mix(1, 1 - .75 * sm(.06, .25, slope), k) + k * (np.maximum(D_, 1.2) - LEVEL + sm(.05, .3, slope) * (1.1 * fbm(x, z, 26, 91, 4) + .5 * fbm(x, z, 7, 92, 3))); dirt = np.clip(dirt + k * sm(.12, .5, slope) * .22, 0, 1)
     return LEVEL + h, np.clip(dirt, 0, 1)
-def axis(lo, a, b, hi, st, g=1.035):
+def axis(lo, a, b, hi, st, g=1.028):
     L = [a]; s = st
     while L[-1] > lo: s *= g; L.append(L[-1] - s)
     R = [b]; s = st
@@ -58,7 +68,7 @@ def walkway(P, step=.60, dens=1., k=1., seed=1, wide=.10):
     r = np.random.default_rng(seed); P = np.array(P, float); t = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; out = []; s = .2; n = 0
     while s < t[-1]: x = np.interp(s, t, P[:, 0]); z = np.interp(s, t, P[:, 1]); i = min(len(P) - 2, max(0, np.searchsorted(t, s) - 1)); a = math.atan2(P[i + 1, 0] - P[i, 0], P[i + 1, 1] - P[i, 1]); g = 1 if n % 2 else -1; out.append((x + math.cos(a) * g * wide + r.normal(0, .03), z - math.sin(a) * g * wide + r.normal(0, .03), a + g * .12 + r.normal(0, .08), k * r.uniform(.75, 1.1))); s += step / dens * r.uniform(.92, 1.08); n += 1
     return out
-def ground(M, fine=.05, near=(-16, 17, -23, 18), far=(-420, 420, -150, 620)):
+def ground(M, fine=.05, near=(-16, 17, -23, 18), far=(-1300, 1300, -150, 1700)):
     xs = axis(far[0], near[0], near[1], far[1], fine); zs = axis(far[2], near[2], near[3], far[3], fine); X, Z = np.meshgrid(xs, zs); H, D = relief(X, Z)
     if WIN:
         L = []; 
@@ -166,7 +176,7 @@ def house(M, spec, own=True, seed=3):
         for k_ in (.30, .55, .80): J([X + .62 - .48 * k_, .02 + 1.34 * k_, zz - .26 + .13 * k_], [X + .62 - .48 * k_, .02 + 1.34 * k_, zz + .26 - .13 * k_], .020)
         J([X + .46, .46, zz - .20], [X + 1.02, .80, zz - .24], .024); J([X + .46, .46, zz + .20], [X + 1.02, .80, zz + .24], .024)
         J([X + .16, .02, .15], [X + .07, 1.02, .10], .016); b = []; n = 260; a = r.uniform(0, 6.28, n); q = r.uniform(.01, .15, n); t = np.linspace(0, 1, 4)[None, :, None]; b = np.array([X + .10, .55, .12]) + np.stack([np.cos(a) * q * .55 + .06, np.full(n, -.54), np.sin(a) * q], -1)[:, None] * t; O.append(strands(S('broom'), W(b), .0028, M['twig'], {'rnd': r.random(n)}))
-        t = np.linspace(0, 6.5 * math.pi, 150); ra = .035 + .0052 * t; sp = np.stack([ra * np.cos(t), ra * np.sin(t)], -1); y_ = np.linspace(0, 1.25, 2); V_ = np.array([[X + .30 + p[0], .04 + h_, -Zw + .28 + p[1]] for h_ in y_ for p in sp]); O.append(mesh(S('mat'), W(V_), grid_faces(150, 2), M['straw'], attrs={'rnd': np.full(300, .55), 'age': np.full(300, .3)}))
+        t = np.linspace(0, 7 * math.pi, 170); ra = .03 + .0042 * t; sp = np.stack([ra * np.cos(t), ra * np.sin(t)], -1); V_ = np.array([[X + .30 + .02 * k_ + p[0], .10 + p[1] + .0 * k_, -Zw + .35 + 1.55 * k_] for k_ in (0, .33, .66, 1.) for p in sp]); O.append(mesh(S('mat'), W(V_), grid_faces(170, 4), M['straw'], attrs={'rnd': np.tile(.25 + .45 * (np.sin(t * 60) * .5 + .5), 4), 'age': np.full(680, .45)}))
     for i in range(int(2 * (wl + wd) / .42)):      # 기단의 돌
         s = i * .42; p = (-X + s, Zw + .22) if s < wl else (X + .22, Zw - (s - wl)) if s < wl + wd else (X - (s - wl - wd), -Zw - .22) if s < 2 * wl + wd else (-X - .22, -Zw + (s - 2 * wl - wd)); ST.append(blob([p[0] + r.normal(0, .03), -.03, p[1] + r.normal(0, .03)], r.uniform(.15, .24), .62, 12, int(r.integers(999))))
     v, F = join(WOOD); O.append(mesh(S('wood'), W(v), F, M['wood'])); v, F = join(ST); O.append(mesh(S('stone'), W(v), F, M['stone'])); return O
@@ -219,13 +229,13 @@ def branchy(at, H=6., seed=9, trunk=.17, up=.55, levels=6, zig=.35, kids=(2, 4),
         grow(P[-1], e, l * .80, R[-1] * .92, lv + 1)
     grow(np.array([at[0], y - .1, at[1]]), np.array([.05, 1., .03]), H * .30, trunk, 0); return L
 def tree(M, at, seed=9, H=6., gam=18, name='tree', **k):
-    r = np.random.default_rng(seed + 1); L = branchy(at, H, seed, **k); O = []; big = [tube(P, R, 9, False) for P, R, lv in L if lv < 3]; v, F = join(big); O.append(mesh(name, v, F, M['bark'])); sm_ = [(P, R) for P, R, lv in L if lv >= 3]; O.append(strands(name + 'tw', np.array([p for p, _ in sm_]), np.array([q for _, q in sm_]), M['twig'], {'rnd': r.uniform(.05, .45, len(sm_))}))
+    r = np.random.default_rng(seed + 1); L = branchy(at, H, seed, **k); O = []; big = [tube(P, R, 9, False) for P, R, lv in L if lv < 3]; v, F = join(big); O.append(mesh(name, v, F, M['bark'])); sm_ = [(P, R) for P, R, lv in L if lv >= 3]; O.append(strands(name + 'tw', np.array([p for p, _ in sm_]), np.array([q for _, q in sm_]), M['twig'], {'rnd': r.uniform(.02, .30, len(sm_))}))
     if WIN:      # 가지 위에 얹힌 눈
         S = []; Rr = []
         for P, R, lv in L:
             d = P[-1] - P[0]; flat_ = math.hypot(d[0], d[2]) / (np.linalg.norm(d) + 1e-9)
-            if flat_ < .35 or r.random() < .12: continue
-            q = np.clip(R * .62, .0035, .06) * r.uniform(.7, 1.25); S.append(P + np.array([0, 1, 0]) * (R * .78 + q * .55)[:, None]); Rr.append(q)
+            if flat_ < .35 or R[0] < .011 or r.random() < .30: continue
+            q = np.clip(R * .60, .004, .045) * r.uniform(.6, 1.15); S.append(P + np.array([0, 1, 0]) * (R * .78 + q * .55)[:, None]); Rr.append(q)
         O.append(strands(name + 'sn', np.array(S), np.array(Rr), M['cap']))
     tips = [P[-1] for P, R, lv in L if lv >= 4 and P[-1][1] > hat(*at) + H * .42]; r.shuffle(tips); G_ = []; C = []
     for p in tips[:gam]: v, F = lathe([(.001, -.050), (.036, -.042), (.052, -.006), (.046, .025), (.020, .042), (.003, .039)], 14); G_.append((v + p + [0, -.062, 0], F[:, ::-1])); WIN and C.append((lathe([(.042, .028), (.036, .046), (.017, .057), (.001, .058)], 12)[0] + p + [0, -.062, 0], lathe([(.042, .028), (.036, .046), (.017, .057), (.001, .058)], 12)[1]))
@@ -244,12 +254,21 @@ def stubble(M, x0=-70, x1=70, z0=21, z1=118, n=26000):      # 벼 그루터기. 
 def grass(M, n=5200):      # 두렁과 울 밑의 마른 풀
     r = np.random.default_rng(61); P = []; rn = []
     X = r.uniform(-60, 60, 60000); Z = r.uniform(-30, 110, 60000); d, q = paddies(X, Z); e = np.abs(Z - ROADZ(X)); w = np.where(Z > 22, np.exp(-(d / .55) ** 2), 0) + .8 * np.exp(-((e - 2.4) / .5) ** 2) + .05 * (Z < 0); ok = r.random(60000) < w * sm(-.1, .9, noise(X, Z, 3.1, 62)) * .5; X, Z = X[ok][:n], Z[ok][:n]; Y = relief(X, Z)[0]; k = 16; m = len(X); a = r.uniform(0, 6.283, (m, k)); l = r.uniform(.12, .42, (m, k)); b = np.stack([X[:, None] + r.normal(0, .06, (m, k)), np.repeat(Y[:, None] - .02, k, 1), Z[:, None] + r.normal(0, .06, (m, k))], -1); t = np.linspace(0, 1, 4)[None, None, :, None]; C = b[:, :, None] + np.stack([np.cos(a) * .45, np.ones((m, k)), np.sin(a) * .45], -1)[:, :, None] * l[..., None, None] * t + np.stack([np.cos(a) * .3, -np.ones((m, k)) * .35, np.sin(a) * .3], -1)[:, :, None] * l[..., None, None] * t ** 2; return [strands('grass', C.reshape(-1, 4, 3), .0020, M['straw'], {'rnd': r.uniform(.2, .95, m * k), 'age': r.uniform(.1, .7, m * k)})]
+def garden(M):      # 텃밭에 남은 옥수숫대와 배추 그루
+    r = np.random.default_rng(71); P = []; Lf = []; rn = []; O = []
+    for row in range(3):
+        for i in range(17):
+            if r.random() < .22: continue
+            x = 9.2 + row * 1.86 + r.normal(0, .06); z = -23.4 + i * .82 + r.normal(0, .07); y = hat(x, z); H = r.uniform(.9, 1.9) * (1 if r.random() < .8 else .35); a = r.uniform(0, 6.28); l = r.uniform(.02, .30); t = np.linspace(0, 1, 6)[:, None]; S = np.array([x, y - .04, z]) + np.array([math.cos(a) * l * H, H, math.sin(a) * l * H]) * t + r.normal(0, .012, (6, 3)) * t; P.append(tube(S, np.linspace(.017, .008, 6), 6))
+            for _ in range(r.integers(3, 7)): k = r.uniform(.2, .95); b = r.uniform(0, 6.28); L = r.uniform(.25, .55); q = S[0] + (S[-1] - S[0]) * k; u = np.linspace(0, 1, 7)[:, None]; c = q + np.array([math.cos(b), .5, math.sin(b)]) * L * u + np.array([0, -1.15, 0]) * L * u ** 1.8; w = np.array([-math.sin(b), 0, math.cos(b)]) * .024 * np.sin(np.clip(u * 3.0 + .15, 0, 3.14)); Lf.append((np.concatenate([c - w, c + w]), np.stack([np.arange(6), np.arange(1, 7), np.arange(8, 14), np.arange(7, 13)], -1)))
+    m = Mat('husk', (.38, .29, .17), .8, .15); m.color(m.ramp(m.noise(3, 4, .6), [(.3, (.215, .155, .085)), (.7, (.46, .37, .23))])); M['husk'] = m; v, F = join(P); O.append(mesh('stalk', v, F, m)); v, F = join(Lf); O.append(mesh('husk', v, F, m))
+    return O
 # ---------- 빛 ----------
 def light(kind='morn'):
     if kind == 'morn': sun((.62, -.78), 11.5, 9.2, 1.1, (1., .775, .535)); sky([(-1, (.20, .22, .26)), (-.02, (.46, .47, .48)), (.0, (.62, .60, .56)), (.10, (.47, .53, .60)), (.35, (.225, .315, .460)), (1., (.095, .165, .310))], .92, ((.62, .2, -.78), (1., .72, .42), .8, 14.))
     if kind == 'noon': sun((-.60, .72), 15, 5.2, 1.2, (1., .86, .69)); sky([(-1, (.2, .22, .26)), (0, (.60, .62, .64)), (.12, (.42, .51, .62)), (.4, (.215, .315, .480)), (1., (.10, .18, .335))], 1.05)
 def build(own=True, near=True, fine=.05):
-    M = materials(); O = {}; t = time.time(); O['ground'], hm = ground(M, fine); O['ground'] = [O['ground']]; O['house'] = house(M, HOUSE, True, 3) + flue(M); O['shed'] = house(M, SHED, False, 4); print('집', round(time.time() - t), flush=True); O['jars'] = jars(M); O['fence'] = sum((fence(M, P, 1.42, s) for P, s in FENCES), []) + gate(M); O['stack'] = stack(M, (-14.6, 5.2), 1.55, 2.9, 41) + stack(M, (-17.8, 3.4), 1.35, 2.5, 42); O['tree'] = tree(M, TREE, 12, 7.6, 46, trunk=.20, zig=.42, spread=(.5, 1.05), levels=7); O['field'] = stubble(M) + grass(M); print('지음', round(time.time() - t), 's', flush=True); return M, O
+    M = materials(); O = {}; t = time.time(); O['ground'], hm = ground(M, fine); O['ground'] = [O['ground']]; O['house'] = house(M, HOUSE, True, 3) + flue(M); O['shed'] = house(M, SHED, False, 4); print('집', round(time.time() - t), flush=True); O['jars'] = jars(M); O['fence'] = sum((fence(M, P, 1.42, s) for P, s in FENCES), []) + gate(M); O['stack'] = stack(M, (-14.6, 5.2), 1.55, 2.9, 41) + stack(M, (-17.8, 3.4), 1.35, 2.5, 42); O['tree'] = tree(M, TREE, 12, 7.6, 46, trunk=.20, zig=.42, spread=(.5, 1.05), levels=7); O['field'] = stubble(M) + grass(M) + garden(M); print('지음', round(time.time() - t), 's', flush=True); return M, O
 END = dict(p=(6, 9 + LEVEL * 0, -34.4), yaw=-.045, pitch=-.105, fov=29.)
 if __name__ == '__main__':
     a = sys.argv[1:]; q = a[0] if a else 'low'; W_, H_, S_ = {'low': (1100, 510, 24), 'mid': (1688, 780, 64), 'crop': (1100, 700, 48)}[q]; fresh(S_, W_, H_); M, O = build(fine=.07 if q == 'low' else .05); light('morn')

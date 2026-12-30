@@ -12,6 +12,7 @@ const N = 1024, C = 20, FC = 120, HALF = N * C / 2, FHALF = N * FC / 2;
 /* land 高さの名  sea 季節の名  sun 光の名と、日の方位と高度  wx 天気  exp 露出  low 地面の雪の量  sky: 'field' 切れ切れの雲、'none' なし、'big' 積雲 */
 const WHERE = {
   winter51: { land: 'east', sea: 'east_win', lit: 'win51', sun: [226, 15], snow: 1, exp: 1.0, wx: 'clear', cloud: { base: 1700, amp: 620, deep: -270, thick: .040, gap: [-9000, -14000, -12000, 20000, 11500] }, unit: .05 },
+  home52: { land: 'east', sea: 'east_win', lit: 'home52', sun: [128.5, 14.5], snow: 1, exp: 1.0, wx: 'clear', cloud: { base: 1900, amp: 620, deep: -250, thick: .036, gap: [-9000, -14000, -12000, 20000, 11500] }, unit: .05 },
   june50: { land: 'east', sea: 'east_jun', lit: 'jun50', sun: [250, 42], snow: 0, exp: .92, wx: 'clear', cloud: { base: 1500, amp: 760, deep: -400, thick: .045, gap: [14000, -30000, 14000, 30000, 9000] }, unit: .05 },
   july53: { land: 'east', sea: 'east_aug', lit: 'jul53', sun: [293, 7], snow: 0, exp: 1.05, wx: 'clear', cloud: { base: 1300, amp: 900, deep: -470, thick: .045, gap: [2000, -30000, 2000, 30000, 9000] }, unit: .05 },
   spring44: { land: 'dae', sea: 'dae_apr', lit: 'apr44', sun: [262, 13], snow: 0, exp: 1.0, wx: 'clear', cloud: { base: 2300, amp: 700, deep: -390, thick: .035, gap: [0, -60000, 0, -60000, 100] }, unit: .05 },
@@ -33,7 +34,7 @@ const SEA_GLSL = `
     float a1=exp(-D/30000.),a2=exp(-D/8000.),a3=exp(-D/2300.),a4=exp(-D/700.),calm=mix(1.,.22,inl); vec2 w=(w1*.045*a1+w2*.060*a2+w3*.080*a3+w4*.070*a4)*calm; float v2=(.0030+.0035*(1.-a2)+.0055*(1.-a3)+.0050*(1.-a4)+.010*(1.-a1)+.006*n2.a*n1.a)*mix(1.,.35,inl);
     vec3 N=normalize(vec3(w.x,1.,w.y)); float cv=max(dot(N,-V),.03),F=.02+.98*pow(1.-cv,5.); F=min(F,mix(.92,.46,smoothstep(600.,14000.,D))); vec3 R=reflect(V,N); R.y=abs(R.y)+.03+v2*1.6; R=normalize(R);
     vec3 deep=vec3(.0040,.0150,.0230)*(.80+.45*n1.a),shal=vec3(.022,.075,.078),body=mix(shal,deep,smoothstep(0.,210.,sd+(n2.a-.5)*90.)); body=mix(body,bed,.30*smoothstep(60.,0.,sd)); body=mix(body,vec3(.018,.034,.034),inl); vec3 sunH=uSunE*uSun.y*shade,S=body*.3183*(sunH+uSkyE)*(1.-F)+skyAlt(R,60.)*F*mix(.74,1.,shade);
-    vec3 h=normalize(uSun-V); float ch=max(dot(N,h),.02),tn=(1.-ch*ch)/(ch*ch),Fh=.02+.98*pow(1.-max(dot(h,-V),0.),5.); S+=uSunE*shade*Fh*exp(-tn/v2)/(3.1416*v2*pow(ch,4.)*4.*max(cv,.10))*(.45+1.1*n3.a*n2.a*2.);
+    vec3 h=normalize(uSun-V); float ch=max(dot(N,h),.02),tn=(1.-ch*ch)/(ch*ch),Fh=.02+.98*pow(1.-max(dot(h,-V),0.),5.); { vec3 gl=uSunE*shade*Fh*exp(-tn/v2)/(3.1416*v2*pow(ch,4.)*4.*max(cv,.10))*(.45+1.1*n3.a*n2.a*2.); float gm=max(gl.r,max(gl.g,gl.b)); S+=gl/(1.+gm/3.2); }
     float cap=smoothstep(.77,.95,n3.a*.55+n4.a*.35+n1.a*.25)*smoothstep(.62,.92,n2.b)*exp(-D/5200.)*.60*(1.-inl); S=mix(S,vec3(.75)*.3183*(sunH+uSkyE),cap*.5);
     float roll=0.; for(int i=0;i<3;i++){ float s=float(i),o=7.+s*19.+9.*sin(dot(p,vec2(.013,.017))*(1.+s*.3)+s*2.1)+6.*(n2.a-.5)*2.-fract(t*.050+s*.31)*19.,k=abs(sd-o); roll=max(roll,smoothstep(3.4+s*.5,.4,k+2.2*(n4.b-.4))*smoothstep(.36,.62,n3.a*.6+n2.b*.5)*(1.-s*.26)); } roll=max(roll,smoothstep(7.,1.,abs(sd-2.-2.5*sin(t*.6+p.x*.021+p.y*.017)))*.8*(.5+n4.a)); S=mix(S,vec3(.72,.76,.78)*.3183*(sunH+uSkyE),clamp(roll*(.5+.8*n4.b),0.,.94)*exp(-D/7000.)*(1.-inl));
     return S; }`;
@@ -76,10 +77,12 @@ function build(K) {
 }
 let home = null; const world_ = () => home || (home = world);
 /* 入れ替える */
-async function on(id) {
-  const K = await load(id), Q = K.Q; world_(); if (!S.was) S.was = { ground: groundAt, hour: prefs.hour, sea: airU.uSeaK.value.clone(), gap: airU.uGap.value.clone(), gapR: airU.uGapR.value.clone(), amp: airU.uSeaA?.value }; if (S.now && S.now !== K) scene.remove(S.now.world.group); if (!K.world) K.world = build(K); scene.remove(home.group); scene.add(K.world.group); world = K.world; S.now = K; S.on = id; groundAt = K.ground; light_(Q); return K;
+async function on(id) { await load(id); return show(id); }
+/* もう読んである土地へ、すぐ入れ替える */
+function show(id) {
+  const K = S.kit[id], Q = K.Q; world_(); if (!S.was) S.was = { ground: groundAt, hour: prefs.hour, sea: airU.uSeaK.value.clone(), gap: airU.uGap.value.clone(), gapR: airU.uGapR.value.clone(), amp: airU.uSeaA?.value }; if (S.now && S.now !== K) scene.remove(S.now.world.group); if (!K.world) K.world = build(K); scene.remove(home.group); scene.add(K.world.group); world = K.world; S.now = K; S.on = id; groundAt = K.ground; light_(Q); return K;
 }
 function light_(Q) { const h = 'r_' + Q.lit; HOURS[h] = [...Q.sun, '']; EXPO[h] = Q.exp; prefs.hour = h; aimSun(h); tuneAir(); const c = Q.cloud; if (c) { airU.uSeaK.value.set(c.base, c.amp, 0, c.thick); airU.uGap.value.set(...c.gap.slice(0, 4)); airU.uGapR.value.set(c.gap[4], c.deep, 0, 0); } else airU.uSeaK.value.x = -9000; WX.set(Q.wx || 'clear'); post.cut(); }
 function off() { if (!S.was) return; scene.remove(S.now.world.group); scene.add(home.group); world = home; groundAt = S.was.ground; airU.uSeaK.value.copy(S.was.sea); airU.uGap.value.copy(S.was.gap); airU.uGapR.value.copy(S.was.gapR); prefs.hour = S.was.hour; aimSun(prefs.hour); tuneAir(); WX.set('clear'); S.was = null; S.on = ''; S.now = null; post.cut(); }
-return { S, WHERE, load, on, off, ground: (x, z) => S.now?.ground(x, z) ?? 0 };
+return { S, WHERE, load, on, show, off, ground: (x, z) => S.now?.ground(x, z) ?? 0 };
 })();

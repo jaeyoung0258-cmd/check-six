@@ -85,7 +85,7 @@ function makePost(renderer) {
   /* 雲の色。空気の霞と明かりをここで1度だけ計算し、景色にも機体にも同じ物を重ねる。rgb: 色  a: 後ろの景色が透ける割合 */
   const nU = { ...airU, ...ray, uCloud: { value: null } };
   const tintM = mat(`precision highp float; ${RAY_GLSL} ${SKY_GLSL} uniform sampler2D uCloud; varying vec2 vU;
-    void main(){ vec4 k=texture2D(uCloud,vU); if(k.z>.9985){ gl_FragColor=vec4(0.,0.,0.,1.); return; } vec3 rd=rayDir(vU),p=uEye+rd*min(k.w,50000.),L=airLoss(uEye,p),b=(uTopSky*.92+uTopE*uSun.y*vec3(.050,.066,.074))*.318; if(uWx.x>0.) b=mix(b,uWc*2.05,uWx.x*(1.-smoothstep(uWx.y,uWx.z,p.y))); vec3 c=uTopSun*k.x+b*k.y; if(uFl.w>0.){ vec3 q=(uFl.xyz-p)/${FIFTY ? 'vec3(420.,380.,420.)' : 'vec3(1100.,700.,1100.)'}; c+=${FIFTY ? 'vec3(5.6,2.5,.85)' : 'vec3(2.6,3.0,4.2)'}*uFl.w/(.12+dot(q,q)); }
+    void main(){ vec4 k=texture2D(uCloud,vU); if(k.z>.9985){ gl_FragColor=vec4(0.,0.,0.,1.); return; } vec3 rd=rayDir(vU),p=uEye+rd*min(k.w,${FIFTY ? '110000.' : '50000.'}),L=airLoss(uEye,p),b=(uTopSky*.92+uTopE*uSun.y*vec3(.050,.066,.074))*.318; if(uWx.x>0.) b=mix(b,uWc*2.05,uWx.x*(1.-smoothstep(uWx.y,uWx.z,p.y))); vec3 c=uTopSun*k.x+b*k.y; if(uFl.w>0.){ vec3 q=(uFl.xyz-p)/${FIFTY ? 'vec3(420.,380.,420.)' : 'vec3(1100.,700.,1100.)'}; c+=${FIFTY ? 'vec3(5.6,2.5,.85)' : 'vec3(2.6,3.0,4.2)'}*uFl.w/(.12+dot(q,q)); }
       for(int i=0;i<2;i++) if(uLamp[i].w>0.){ vec3 q=uLamp[i].xyz-p; c+=uLampC[i]*(1.-k.z)*.22/(dot(q,q)+uLamp[i].w+2500.); } c=c*L+hazeColor(rd)*(1.-L)*(1.-k.z); vec4 x=wxTo(p); gl_FragColor=vec4(c*x.a+x.rgb*(1.-k.z),k.z); }`, nU);
   /* 雲を景色に重ねる。粗い雲の絵は4点をなめらかに混ぜて広げ、山の稜線は隣の画素とも奥行きを見くらべて、縁を平均する */
   const VEIL_GLSL = `uniform sampler2D uTint,uCloud; uniform vec2 uRes;
