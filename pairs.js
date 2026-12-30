@@ -98,7 +98,7 @@ function pairMine(w, o, m, dt) {
   const P = w && w.pair; if (!P || P.a !== o || P.A.done) return null; pairTick(w, P, dt); const X = P.A, q = pairJob(w, P, o, X, dt); m.t += dt; m.st = X.st; m.role = X.role; noteStep(w, 'steps', X, !!q); if (!q) { X.done = true; return null; }
   const miss = missAny(w, o), s = aimAt(o, P.e, 0); if (miss) return { L: toward(o, norm(add(o.nose, mul(miss, .7))), 99), thr: 1 };
   let D = q.D; if (D) { const room = o.pos[1] - o.ground, floor = 500 + Math.max(0, -o.f[1]) * o.V * 2.2; if (room < floor * 2) { const k = lerp(.22, -.5, clamp((room - floor * .6) / (floor * 1.4), 0, 1)); if (D[1] < k) D = norm([D[0], k, D[2]]); } }
-  return { L: q.L || toward(o, D, q.g ?? 99, q.track ? losRate(o, P.e, s) : null), thr: q.thr ?? holdSpeed(o, o.V, o.n), brake: q.brake || 0 };
+  return { L: q.L || toward(o, D, q.g ?? 99, q.track ? losRate(o, P.e, s) : null), thr: q.thr ?? holdSpeed(o, o.V, o.n), brake: q.brake || 0, aim: q.track };
 }
 /* 僚機の分。wingPilot から呼ばれる。自分が操縦を取り返しても、終わるまで続ける */
 function pairWing(w, o, dt) {

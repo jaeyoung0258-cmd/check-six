@@ -28,12 +28,13 @@ function keyOf(q) {
 }
 const SHAPELY = { boom: 1.2, immel: 1.1, hiyo: 1, splits: 1, barrel: 1.1, spiral: .7, loyo: .5, scissors: .5, break: .2, extend: 0 };
 const worth = q => q.kill * 5 + Math.min(3, q.hits * .35) + Math.max(0, q.gain) * 2.4 + (SHAPELY[q.id] ?? .6) + Math.min(1.2, (q.hi - q.lo) / 700) + q.gmax / 14 - (q.e.end === 'hand' ? .8 : 0) - (q.e.end === 'stall' ? .5 : 0);
-/* その戦いで使った物から、同じ機動は良い方だけを残す */
-function find(w) {
-  if (!w?.tape?.me?.length || w.drill || w.play || !w.events) return []; const best = {};
-  for (const e of w.events) if (e.k === 'move' && e.by === 'me' && e.t1 - e.t > 1.1) { const q = study(w, e); if (q && (!best[q.id] || q.v > best[q.id].v)) best[q.id] = q; } return Object.values(best);
+/* その戦いで使った物を全部調べる */
+const find = w => !w?.tape?.me?.length || w.drill || w.play || !w.events ? [] : w.events.filter(e => e.k === 'move' && e.by === 'me' && e.t1 - e.t > 1.1).map(e => study(w, e)).filter(Boolean);
+/* 見せる5つ。先に機動ごとの一番良い物を並べ、空きがあれば同じ機動の2番目、3番目を続ける。短く切れた物と、一番良い物に遠く及ばない物は続けない */
+function top5(L) {
+  const n = {}, r = []; for (const q of [...L].sort((a, b) => b.v - a.v)) { const m = n[q.id] ||= { k: 0, v: q.v }; if (m.k && (m.k > 2 || q.t1 - q.t0 < 3 || q.v < m.v * .45)) continue; r.push([m.k++, q]); }
+  return r.sort((a, b) => a[0] - b[0] || b[1].v - a[1].v).slice(0, 5).map(a => a[1]);
 }
-const top5 = L => { const best = {}; for (const q of L) if (!best[q.id] || q.v > best[q.id].v) best[q.id] = q; return Object.values(best).sort((a, b) => b.v - a.v).slice(0, 5); };
 /* 組や判が替わる直前に呼ぶ。続けて遊ぶ間は、良い物を5つまで持ち越す */
 const keep = w => { if (w && !w.kept) { w.kept = 1; S.bank = top5([...S.bank, ...find(w)]); } }, begin = w => { const p = fight; if (p && p !== w && w.net && !w.net.duo && (w.net.M?.n || 1) > 1) keep(p); else S.bank = []; };
 function offer() { const b = $('reel'); S.list = top5([...S.bank, ...(fight.kept ? [] : find(fight))]); b.hidden = !S.list.length; }
