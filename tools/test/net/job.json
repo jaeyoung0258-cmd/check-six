@@ -1,8 +1,8 @@
 {
-  "no": 13,
-  "url": "https://jaeyoung0258-cmd.github.io/check-six/try/",
+  "no": 14,
+  "url": "https://jaeyoung0258-cmd.github.io/check-six/",
   "cases": [
     { "name": "versus", "kind": "versus" },
-    { "name": "change", "kind": "duo", "more": "to=3 limit=700" }
+    { "name": "duo", "kind": "duo" }
   ]
 }
