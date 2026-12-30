@@ -234,7 +234,7 @@ function showPlane(side, o, dt, snap) {
   if (o.p.surf) return GROUND.show(side, o, dt, snap);
   const v = seen[side], c = craft[side], e = snap ? 1 : 1 - Math.exp(-dt * 34), wob = o.alive && !calm.matches ? (o.stall ? .05 : o.shake * .010) : 0;
   v.n = snap ? o.nose : norm(add(mul(v.n, 1 - e), mul(o.nose, e))); v.u = flat(snap ? o.u : add(mul(v.u, 1 - e), mul(o.u, e)), v.n); if (wob) v.u = spin(v.u, v.n, Math.sin(clock * 41) * wob); if (o.rock > 0) v.u = spin(o.u, v.n, Math.sin(o.rock * 8.4) * .62 * Math.min(1, o.rock * 1.5));      // rock: 翼を振る残り時間
-  v.r = cross(v.n, v.u); v.pos = o.crashed ? o.pos : mad(o.pos, o.f, o.V * lag * (o.tk || 1));
+  v.r = cross(v.n, v.u); v.pos = o.crashed || o.pin ? o.pos : mad(o.pos, o.f, o.V * lag * (o.tk || 1));      // pin: 位置を、計算の歩みではなく画面の時刻で決めている機体(1950年代の編の、物語の画)。端数の分を足すと、毎コマ前後に震える
   c.root.visible = !o.sunk; c.root.position.fromArray(v.pos); orient(c.root, v.n, v.u, v.r); if (c.disc) c.disc.uT.value = clock * 23;
   c.surfaces(clamp((o.n - 1) / (o.p.nMax - 1), -1, 1), clamp(o.w / 2.4, -1, 1), 0, dt);
 }

@@ -96,7 +96,7 @@ function dawn() { if (was) return; was = { hour: prefs.hour, dusk: airU.uDusk.va
 function dusk() { if (!was) return; airU.uDusk.value = was.dusk; prefs.hour = was.hour; aimSun(was.hour); tuneAir(); WX.set('clear'); was = null; }
 function enter() {
   const w = fight; if (!was) dawn(); S.on = true; S.t = 0; S.n = 0; S.fed = 0; S.over = 0; Object.assign(was, { ground: groundAt, sea: airU.uSeaK.value.x, up: world.update }); world.group.visible = false; group.visible = park.visible = veil.visible = true; groundAt = () => 0; airU.uSeaK.value.x = -9000;
-  world.update = (cam, dt) => { WX.step(dt); wxU.uWx.value.x = 0; /* 光と霞だけを薄曇りにする。高い空の雲は描かない */ airU.uTime.value += dt; U.uT.value += dt; }; w.me.sunk = true; w.me.rail = { k: 'park' }; w.foe.sunk = false; w.foe.alive = true; w.foe.took = {}; w.foe.hp = 100; MIG52.go(w, 'coda'); w.foe.rail = { fly }; WRECK.mend(craft.foe); /* ひと月前の、傷のない機体 */ craft.foe.root.add(legs); legs.visible = true; SCENE.S.shot = SCENE.S.wake = null; bits.length = 0; w.shots.length = 0; shot(0);
+  world.update = (cam, dt) => { WX.step(dt); wxU.uWx.value.x = 0; /* 光と霞だけを薄曇りにする。高い空の雲は描かない */ airU.uTime.value += dt; U.uT.value += dt; }; w.me.sunk = true; w.me.rail = { k: 'park' }; w.foe.sunk = false; w.foe.alive = true; w.foe.took = {}; w.foe.hp = 100; MIG52.go(w, 'coda'); w.foe.rail = { fly() {} }; WRECK.mend(craft.foe); /* ひと月前の、傷のない機体 */ craft.foe.root.add(legs); legs.visible = true; SCENE.S.shot = SCENE.S.wake = null; bits.length = 0; w.shots.length = 0; shot(0);
 }
 function leave() { S.on = false; FOLEY.away(); group.visible = park.visible = veil.visible = false; world.group.visible = true; legs.removeFromParent(); groundAt = was.ground; world.update = was.up; airU.uSeaK.value.x = was.sea; dusk(); fight.me.sunk = false; fight.foe.sunk = true; bits.length = 0; post.cut(); }
 /* 画を替える */
@@ -109,7 +109,7 @@ function fly(o, w, dt) {
   const D = PI / 180; let s, d = 0, v = 0, h = 0, a = 0, r = 0, dip = 0;
   if (!S.n) { const p = power(), go = Math.max(0, S.t - (TA - .42)); s = STAND + go * go * 1.6; dip = -.55 * smooth((p - .5) / .5) * (1 - smooth(go / .22)) + .35 * smooth(go / .3); a = dip * D; const q = .0016 + .0032 * p; h = q * (Math.sin(S.t * 117) + Math.sin(S.t * 83 + 1)) * .5; r = q * .55 * Math.sin(S.t * 97 + 2); }
   else { const t = S.c; s = S0 + V0 * t + .5 * ACC * t * t; v = V0 + ACC * t; const up = Math.max(0, t - OFF); a = D * (7.4 * smooth((t - 2.7) / 1.7) + .16 * Math.sin(t * 7.1) * (up ? 0 : 1)); h = 1.62 * up * up; const j = up ? Math.exp(-up * 6) : 1; h += .014 * j * Math.sin(t * 23) * Math.sin(t * 5.1); r = D * (.45 * j * Math.sin(t * 6.1 + .6) + .9 * smooth(up / .8) * Math.sin(up * 2.4)); d = .10 * Math.sin(t * .9); }
-  const f = add(mul(F, Math.cos(a)), [0, Math.sin(a), 0]), x = -.18; o.nose = o.f = norm(f); o.u = o.cu = norm(spin(flat(UP, o.nose), o.nose, r)); const c = at(s - x * Math.cos(a), d, h + WHEEL * Math.cos(a) - x * Math.sin(a)); o.pos = c; o.V = v; o.n = 1; o.w = 0; o.aoa = 0; o.stall = 0; o.shake = 0; o.thr = power() > .8 ? .86 : .5; o.ground = 0; S.s = s; S.h = h;
+  const f = add(mul(F, Math.cos(a)), [0, Math.sin(a), 0]), x = -.18; o.nose = o.f = norm(f); o.u = o.cu = norm(spin(flat(UP, o.nose), o.nose, r)); const c = at(s - x * Math.cos(a), d, h + WHEEL * Math.cos(a) - x * Math.sin(a)); o.pos = c; o.V = v; o.pin = 1; o.n = 1; o.w = 0; o.aoa = 0; o.stall = 0; o.shake = 0; o.thr = power() > .8 ? .86 : .5; o.ground = 0; S.s = s; S.h = h;
   if (legs) { const k = S.n ? smooth((S.c - OFF) / .30) : 0; for (const g of legs.main) g.low.position.y = -.17 * k; legs.nose.position.y = S.n ? -.06 * smooth((S.c - 2.9) / .5) : -dip * .055; legs.spin(v * dt); }
   U.uAo.value.set(c[0], c[2], h, S.on ? 1 : 0); void w;
 }
@@ -121,7 +121,7 @@ function blow(age = 0) {
 /* 雪煙の色。日の当たる側の、明るく暖かい白 */
 const TINT = k => { const q = rand(.86, 1.06) * k; return [.93 * q, .97 * q, 1.03 * q]; };
 function step(dt) {
-  S.t += dt; S.c += dt; trails[fight.foe.slot] = []; soot[fight.foe.slot] = []; flutter(S.t); if (!S.n && S.t >= TA) shot(1); U.uGust.value = S.n ? .85 + .25 * Math.sin(S.t * .8) : 1.1; S.fed += dt * (S.n ? (few ? 20 : 38) : (few ? 14 : 26) * power()); while (S.fed > 1) { S.fed--; blow(); }
+  S.t += dt; S.c += dt; trails[fight.foe.slot] = []; soot[fight.foe.slot] = []; flutter(S.t); if (!S.n && S.t >= TA) shot(1); fly(fight.foe, fight, dt); U.uGust.value = S.n ? .85 + .25 * Math.sin(S.t * .8) : 1.1; S.fed += dt * (S.n ? (few ? 20 : 38) : (few ? 14 : 26) * power()); while (S.fed > 1) { S.fed--; blow(); }
   noise_();
   if (S.n) { const p = fight.foe.pos, q = sub(p, EYE), e = PI / 180; U.uJet.value.set(Math.atan2(q[0], -q[2]), Math.atan2(q[1] + .6, Math.hypot(q[0], q[2])) + 0 * e, clamp(260 / len(q), .4, 1.6), 1); } else U.uJet.value.set(0, 0, 0, .5);
 }

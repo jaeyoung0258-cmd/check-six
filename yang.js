@@ -79,16 +79,16 @@ const load = () => going || (going = (async () => { const T_ = PEAKS.leaf('yy_t.
 
 /* ---------- 入る、出る ---------- */
 function enter() { const w = fight; S.on = true; S.t = S.press = S.rock = S.out = S.smoke = 0; was = { ground: groundAt, sea: airU.uSeaK.value.x, hour: prefs.hour, up: world.update }; world.group.visible = false; group.visible = true; groundAt = ground; airU.uSeaK.value.x = -9000; WX.set({ cover: 1, base: 700, top: 1400, haze: 1500, snow: .34, white: 0, tone: [3.80, 4.04, 4.26], wind: [5, 2] }); airU.uDusk.value = .60;
-  world.update = (cam, dt) => { WX.step(dt); airU.uTime.value += dt; U.uEye.value.copy(cam.position); }; w.foe.sunk = true; w.foe.rail = { k: 'park' }; w.me.alive = true; w.me.hp = 100; w.me.took = {}; MIG52.go(w, 'coda'); w.me.rail = { fly }; const A = path(0); MIG52.place(w.me, A.p, A.f, 92); SCENE.fresh(w.me); SCENE.S.shot = SCENE.S.wake = null; bits.length = 0; dot_.visible = false; btn(true); post.cut(); }
+  world.update = (cam, dt) => { WX.step(dt); airU.uTime.value += dt; U.uEye.value.copy(cam.position); }; w.foe.sunk = true; w.foe.rail = { k: 'park' }; w.me.alive = true; w.me.hp = 100; w.me.took = {}; MIG52.go(w, 'coda'); w.me.rail = { fly() {} }; const A = path(0); MIG52.place(w.me, A.p, A.f, 92); SCENE.fresh(w.me); SCENE.S.shot = SCENE.S.wake = null; bits.length = 0; dot_.visible = false; btn(true); post.cut(); }
 function leave() { S.on = false; group.visible = false; world.group.visible = true; groundAt = was.ground; world.update = was.up; airU.uSeaK.value.x = was.sea; WX.set('clear'); btn(false); post.cut(); }
 
 /* ---------- 飛ぶ道と、カメラ ---------- */
 /* 内陸の側を南へ。家を左に見て、ゆるく左へ曲がり続ける */
 const T1 = 13.6, SPD = 70, path = t => { const R = 1700, s = -512 + SPD * t, a = s / R, y = 118 - 6 * smooth(t / 9); return { p: [R * Math.sin(a), y, 176 - R * (1 - Math.cos(a))], f: [Math.cos(a), 0, -Math.sin(a)] }; };
-function fly(o, w, dt) { const t = S.t, A = path(t), rk = S.rock > 0 ? -.50 * Math.sin((1 - S.rock / ROCK_T) * 4 * PI) * Math.min(1, S.rock * 3, (ROCK_T - S.rock) * 4) : 0; o.pos = add(A.p, [0, .35 * Math.sin(t * .9), 0]); o.f = A.f; o.nose = norm(add(A.f, [0, .03, 0])); const b = -.13 + rk + .012 * Math.sin(t * 1.7); o.u = o.cu = norm(spin(flat(UP, o.nose), o.nose, b)); o.V = SPD; o.n = 1; o.w = 0; o.aoa = 0; o.stall = 0; o.shake = 0; o.thr = .55; o.ground = ground(o.pos[0], o.pos[2]); void w; void dt; }
+function fly(o, w, dt) { const t = S.t, A = path(t), rk = S.rock > 0 ? -.50 * Math.sin((1 - S.rock / ROCK_T) * 4 * PI) * Math.min(1, S.rock * 3, (ROCK_T - S.rock) * 4) : 0; o.pos = add(A.p, [0, .35 * Math.sin(t * .9), 0]); o.f = A.f; o.nose = norm(add(A.f, [0, .03, 0])); const b = -.13 + rk + .012 * Math.sin(t * 1.7); o.u = o.cu = norm(spin(flat(UP, o.nose), o.nose, b)); o.V = SPD; o.pin = 1; o.n = 1; o.w = 0; o.aoa = 0; o.stall = 0; o.shake = 0; o.thr = .55; o.ground = ground(o.pos[0], o.pos[2]); void w; void dt; }
 const ROCK_T = 2.5;
 function step(dt) {
-  S.t += dt; if (S.rock > 0) S.rock = Math.max(0, S.rock - dt); if (!S.press && S.t > 9.2) S.out = S.out || .001; if (S.out || S.press && S.t - S.press > 1.1) S.out += dt;      // 押さなくても、音を聞いて出てくる
+  S.t += dt; if (S.rock > 0) S.rock = Math.max(0, S.rock - dt); fly(fight.me, fight, dt); /* 計算の歩み(1秒に120回)に任せると、画面とずれて震えるので、1コマに1度ここで置く */ if (!S.press && S.t > 9.2) S.out = S.out || .001; if (S.out || S.press && S.t - S.press > 1.1) S.out += dt;      // 押さなくても、音を聞いて出てくる
   if (S.out) { const k = smooth(S.out / 3.4); dot_.visible = S.out > .25; const x = lerp(-.6, 2.4, k), z = lerp(-.7, 6.2, k); dot_.position.set(x, height(x, z) - .1 + (k < 1 ? .03 * Math.abs(Math.sin(S.out * 7)) : 0), z); }
   S.smoke -= dt; if (S.smoke <= 0) { S.smoke = few ? .16 : .08; bit({ p: [-4.6 + rand(-.1, .1), height(-4.6, -5.9) + 3.1, -5.9], v: [1.0 + rand(-.15, .15), 2.3, -.4 + rand(-.15, .15)], r: .36, grow: 3.4, life: rand(8, 11), col: [.66, .73, .82], a: .32, drag: .12 }); } }
 /* 機体のまわりを、右の後ろから右の前へ回りながら、家を画面に入れ続ける。寄ったり引いたりはしない */
