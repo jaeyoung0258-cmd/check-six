@@ -50,7 +50,9 @@ let ORDER = ['home', 'film', 'board', 'form', 'andong', 'strip'];
 /* ---------- 進行 ---------- */
 function begin(order) { if (order) ORDER = order; S.on = true; S.i = -1; S.seen = 1; root.classList.add('quiet'); SCENE.S.state = 'coda'; next(); }
 const now = () => S.on ? SHOTS[ORDER[S.i]] : null;
-function next() { const a = now(); a?.out?.(); S.i++; S.t = 0; S.black = 0; const b = now(); if (!b) return end(); if (typeof b.in === 'function') b.in(); S.cap = b.cap ? { s: b.cap, t: 0 } : null; if (!b.sky) quiet(0); dirty = true; }
+/* 前の場所に残った、翼端の筋、煙、航跡、粒を消す */
+const wipe = () => { trails = {}; soot = {}; paths = {}; bits.length = 0; for (const k in craft) for (const l of craft[k]?.leaks || []) l.T = null; };
+function next() { const a = now(); a?.out?.(); wipe(); S.i++; S.t = 0; S.black = 0; const b = now(); if (!b) return end(); if (typeof b.in === 'function') b.in(); S.cap = b.cap ? { s: b.cap, t: 0 } : null; if (!b.sky) quiet(0); dirty = true; }
 function end() { S.on = false; S.cap = null; quiet(0); clear(); SCENE.finish(); }
 function stop() { FOLEY.stop(); quiet(1); S.cap = null; if (!S.on) return; const a = now(); S.on = false; a?.out?.(); clear(); }
 /* 1コマ進める。返す数は、空の計算の速さ */
