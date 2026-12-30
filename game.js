@@ -317,7 +317,7 @@ function rushNow() {
   const v = smooth((me.V - 150) / 210), low = v * (1 - smooth((me.pos[1] - Math.max(0, me.ground || 0) - 60) / 700)), z = (.018 * v + .010 * low + .032 * view.kick) * (cam.zoom ? .4 : 1); return z > .003 ? [clamp(q.x / W, -.2, 1.2), clamp(1 - q.y / H, -.2, 1.2), z] : null;
 }
 function veils() {                            // 強いGで端から暗く、被弾で赤く
-  const me = fight && mode === 'fight' ? fight.me : null, dark = me && me.alive ? clamp((me.n - 5) / 4, 0, 1) * .22 + me.strain * .85 + (me.stall ? .25 : 0) : 0, fog = me ? clouds.inside(view.pos) : 0; wet = clamp(wet + (fog > .5 || (WX.S.wet || 0) > wet + .06 ? .05 : -.006), 0, 1);
+  const me = fight && mode === 'fight' ? fight.me : null, dark = me && me.alive ? clamp((me.n - 5) / 4, 0, 1) * .22 + me.strain * .85 + (me.stall ? .25 : 0) : 0, fog = view.mist = me ? inCloud(view.pos) : 0; wet = clamp(wet + (fog > .5 || (WX.S.wet || 0) > wet + .06 ? .05 : -.006), 0, 1);
   $('dark').style.opacity = Math.min(.96, dark).toFixed(2); $('hurt').style.opacity = (flash * (cam.pit ? .7 : 1)).toFixed(2);
 }
 
