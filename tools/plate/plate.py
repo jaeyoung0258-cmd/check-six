@@ -7,16 +7,18 @@ import sys, os, io, base64, http.server, threading, time
 from PIL import Image
 from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..'); FONTS, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]); os.makedirs(OUT, exist_ok=True)
-BOARD, PAPER = (2304, 1152, 72), (1856, 2522, 40); JOB = dict(g15a=BOARD, g15b=BOARD, g15t=BOARD, an=BOARD, pa=PAPER, pb=PAPER, pt=PAPER, desk=PAPER); TIME = ('g15t', 'pt')
+BOARD, PAPER = (2304, 1152, 72), (1856, 2522, 40); JOB = dict(g15a=BOARD, g15b=BOARD, g15t=BOARD, an=BOARD, pa=PAPER, pb=PAPER, pt=PAPER, desk=PAPER); TIME = ('g15t', 'pt'); LEAD = dict(lead='1.15', ld73='7.3', ld1220='12.20', ld112='1.12', ld44='4.18')
 class H(http.server.SimpleHTTPRequestHandler):
     def translate_path(s, p): p = p.split('?')[0]; return os.path.join(FONTS, p[7:]) if p.startswith('/fonts/') else os.path.join(ROOT, 'three.min.js') if p == '/three.min.js' else os.path.join(HERE, p.lstrip('/'))
     def log_message(s, *a): pass
 S = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=S.serve_forever, daemon=True).start()
 with sync_playwright() as p:
     b = p.chromium.launch(headless=True, args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); g = b.new_page(viewport={'width': 800, 'height': 600}); g.set_default_timeout(3600000); g.on('pageerror', lambda e: print('ERR', e)); g.goto(f'http://127.0.0.1:{S.server_port}/plate.html'); g.evaluate('fontsReady()')
-    g.evaluate(open(f'{HERE}/scenes.js', encoding='utf-8').read() + '; window.SCENES = SCENES; 1'); g.evaluate(open(f'{HERE}/plates.js', encoding='utf-8').read() + '; Object.assign(window, { STROKE, timing }); 1')
+    g.evaluate(open(f'{HERE}/scenes.js', encoding='utf-8').read() + '; window.SCENES = SCENES; 1'); g.evaluate(open(f'{HERE}/plates.js', encoding='utf-8').read() + '; Object.assign(window, { STROKE, timing, lead_ }); 1')
     for n in sys.argv[3:] or JOB:
-        t = time.time(); d = g.evaluate("async ([n, w, h, N]) => { const s = await SCENES[n](); const k = s.size || [w, h]; return shoot(s, k[0], k[1], N); }", [n, *JOB[n]]); im = Image.open(io.BytesIO(base64.b64decode(d.split(',')[1]))); im.save(f'{OUT}/{n}.png')
+        t = time.time()
+        if n in LEAD: Image.open(io.BytesIO(base64.b64decode(g.evaluate('t => lead_(t)', LEAD[n]).split(',')[1]))).convert('L').save(f'{ROOT}/war/p_{n}.png', optimize=True); print(n, LEAD[n], flush=True); continue
+        d = g.evaluate("async ([n, w, h, N]) => { const s = await SCENES[n](); const k = s.size || [w, h]; return shoot(s, k[0], k[1], N); }", [n, *JOB[n]]); im = Image.open(io.BytesIO(base64.b64decode(d.split(',')[1]))); im.save(f'{OUT}/{n}.png')
         if n in TIME: im.convert('L').save(f'{ROOT}/war/p_{n}.png', optimize=True)
         else: im.convert('RGB').save(f'{ROOT}/war/p_{n}.webp', quality=85, method=6)
         print(n, im.size, round(time.time() - t, 1), flush=True)

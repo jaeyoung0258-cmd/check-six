@@ -35,7 +35,7 @@ function make(D) {
   park(w.foe); return w;
 }
 /* 따라가기 は、うしろへ回った相手にも向き直る。ただし、こちらが狙われている間は、前にいる相手だけ */
-const mayFollow = w => { const o = w.foe, h = w.play.h; return o.alive && !o.sunk && !o.hide && !w.me.rail && !w.play.hold && (rel(w.me, o)[0] > 8 || !(h && ON_ME[h.mode])); };
+const mayFollow = w => { const o = w.foe, h = w.play.h; return !w.play.mute && o.alive && !o.sunk && !o.hide && !w.me.rail && !w.play.hold && (rel(w.me, o)[0] > 8 || !(h && ON_ME[h.mode])); };
 /* 横転と 시저스 は、すぐ撃ち返せるように短くまとめた形(ace.js と同じ) */
 const allow = (w, id) => { const T = { barrel: 2.2, scissors: 3.0 }[id]; if (!T || w.play.D.long) return true; MIG52.startTight(w, id, T); return false; };
 
@@ -43,7 +43,7 @@ const allow = (w, id) => { const T = { barrel: 2.2, scissors: 3.0 }[id]; if (!T 
 function step(w, dt) {
   const P = w.play, me = w.me; P.t += dt; P.T += dt; for (const o of w.all) { if (o.offT > 0 && (o.offT -= dt) <= 0) o.trigger = false; if (o !== me) for (const G of o.guns) G.ammo = G.g.rounds; if (o !== me && o.alive && !o.sunk && !o.pin && o.pos[1] < o.ground + 46 && !(o.rail && o.rail.k === 'sink')) { o.pos[1] += (o.ground + 46 - o.pos[1]) * Math.min(1, dt * 5); if (o.f[1] < .06) { o.f = norm([o.f[0], .06, o.f[2]]); o.u = flat(o.u, o.f); } } if (o.tough && o.alive) { o.fire = 0; o.hp = Math.max(o.hp, o.tough); for (const k in o.fit) o.fit[k] = 1; } }
   if (me.alive && !me.sunk) { for (const k in me.fit) me.fit[k] = 1; me.fire = 0; if (P.D.free !== false) for (const G of me.guns) if (G.ammo < 12) G.ammo = G.g.rounds; skim(w, dt); aimed(w, dt); stings(w, dt); if (!P.ring && !P.sting) me.hp = Math.min(100, me.hp + dt * 1.1); }
-  if (P.cam) snap_(w, dt); command_(w, dt); if (P.run) { const q = P.run.next(dt); if (q.done) { P.run = null; next(w); } } hunt(w, dt);
+  if (!!P.mute !== !!P.mute_) { P.mute_ = P.mute; if (P.mute) GRIP.drop(); } if (P.cam) snap_(w, dt); command_(w, dt); if (P.run) { const q = P.run.next(dt); if (q.done) { P.run = null; next(w); } } hunt(w, dt);
 }
 /* 写真銃。相手を円に入れたまま押していると、フィルムが回る。P.cam = { need 要る秒, far 届く距離, t, on, done } */
 function snap_(w, dt) { const P = w.play, C = P.cam, o = w.foe, off = P.off(o), s = off ? null : aimAt(w.me, o, 0); C.on = !!s && s.r < (C.far || 340) && s.off < (C.wide || .085); if (P.trig && !P.mute) { C.tick = (C.tick || 0) - dt; if (C.tick <= 0) { C.tick = 1 / 14; if (ac && prefs.loud) tick_(2900 + 500 * Math.random(), .011, .16, 0); } if (C.on) { C.t += dt; if (C.t >= C.need) C.done = 1; } } }
@@ -225,7 +225,8 @@ const TAPE_ = []; let film = null;
 const poseOf = o => [o.pos, o.nose, o.u, o.f, o.V, o.smoke_ ?? clamp((62 - o.hp) / 46, 0, 1)];
 function tape() { const w = S.w; if (!w || CODA.S.on || paused || S.state !== 'fly') return; const l = TAPE_[TAPE_.length - 1]; if (l && (l.w !== w || w.t < l.t)) TAPE_.length = 0; if (l && w.t - l.t < 1 / 40) return; const P = {}; for (const o of w.all) if (!o.sunk && !o.crashed) P[o.slot] = poseOf(o); TAPE_.push({ w, t: w.t, P, fire: !!w.me.firing }); while (TAPE_.length && TAPE_[0].t < w.t - 12) TAPE_.shift(); }
 /* 今から before 秒前から、今までを、フィルムにする */
-function keepFilm(before) { const w = S.w, L = TAPE_.filter(q => q.w === w && q.t >= w.t - before); if (L.length < 8) return; WAR.film = { L, T: L[L.length - 1].t - L[0].t }; }
+/* on 写した相手(遠ければ、長いレンズにする)  card 始まりの日付の札 */
+function keepFilm(before, on, card) { const w = S.w, L = TAPE_.filter(q => q.w === w && q.t >= w.t - before); if (L.length < 8) return; const r = on ? Math.max(60, len(sub(on.pos, w.me.pos))) : 0; WAR.film = { L, T: L[L.length - 1].t - L[0].t, card, fov: r ? clamp(2 * Math.atan(on.p.b / .30 / 2 / r) * 180 / PI, 5.5, 15.2) : 0 }; }
 /* 画の間は、全機を止めておく */
 function hold_(w) { const P = w.play; P.run = null; P.h = P.ring = P.sting = null; P.prowl = 0; for (const o of w.all) { o.rail = { k: 'still', fly() {} }; o.trigger = false; if (!o.alive) { o.alive = true; o.popped = 0; o.crashed = false; o.counted = 0; o.hp = 100; o.wreck = null; } } clearBtn(); }
 return { S, wait, till, make, join: join_, put, park, from, rel, axes, far, dirOf, form, route, head, lead, rockOf, charge, drop, warn, slowTo, shot: shot_, tip, btn, hide, press, clearBtn, click: click_, hiss, caption: caption_, tell, need, enter, next, again, leave, pace, keys: keys_, cam: cam_, event, hud, after, knowOf, steer, aimPoint, tag, VIEW, ahead, apart, keepFilm, hold_, plume, film };

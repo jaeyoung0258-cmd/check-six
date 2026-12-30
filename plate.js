@@ -8,7 +8,7 @@
      PLATE.film(tex, o)    景色の絵 tex を、白黒のフィルムとして4:3の枠に写す。o: n コマの番号  on 灯り  burn 端の白  lead 始まりの札
    ================================================================== */
 const PLATE = (() => {
-const SRC = { g15a: 'p_g15a.webp', g15b: 'p_g15b.webp', g15t: 'p_g15t.png', an: 'p_an.webp', pa: 'p_pa.webp', pb: 'p_pb.webp', pt: 'p_pt.png', desk: 'p_desk.webp', lead: 'p_lead.png' }, T = {}, S = { ready: false, clock: 0 };
+const SRC = { g15a: 'p_g15a.webp', g15b: 'p_g15b.webp', g15t: 'p_g15t.png', an: 'p_an.webp', pa: 'p_pa.webp', pb: 'p_pb.webp', pt: 'p_pt.png', desk: 'p_desk.webp', lead: 'p_lead.png', ld73: 'p_ld73.png', ld1220: 'p_ld1220.png', ld112: 'p_ld112.png', ld44: 'p_ld44.png' }, BASE = ['g15a', 'g15b', 'g15t', 'an', 'pa', 'pb', 'pt', 'desk', 'lead'], T = {}, S = { ready: false, clock: 0 };
 let quad = null, box = null, cam_ = null, M = {};
 const GRAIN = `float h21(vec2 p){ p=fract(p*vec2(443.897,441.423)); p+=dot(p,p.yx+19.19); return fract((p.x+p.y)*p.x); }
   vec3 finish(vec3 c,vec2 u,float vig,float gr,float t){ vec2 q=(u-.5)*vec2(1.,.86); c*=mix(1.,smoothstep(.80,.16,length(q)),vig); c=mix(12.92*c,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)); float l=dot(c,vec3(.3,.6,.1)),n=h21(gl_FragCoord.xy+fract(t*7.13)*517.)+h21(gl_FragCoord.xy*1.31+fract(t*3.7)*311.)-1.; return c+n*gr*(1.15-l*.7); }`;
@@ -46,14 +46,15 @@ function make() {
 function show(m) { make(); quad.material = m; const a = renderer.autoClear; renderer.autoClear = false; renderer.setRenderTarget(null); renderer.render(box, cam_); renderer.autoClear = a; }
 
 /* ---------- 絵。取り寄せた物は縮んだまま持っておき、要る間だけ開いて GPU に置く(開いた絵は1枚で数十MBになる) ---------- */
-const B = {}, rest = ms => new Promise(r => setTimeout(r, ms)), RAW = ['g15t', 'pt', 'lead']; let going = null, filling = null;
+const B = {}, rest = ms => new Promise(r => setTimeout(r, ms)), isRaw = k => SRC[k].endsWith('.png'), isTime = k => /^(g15t|pt)$|_t$/.test(k); let filling = Promise.resolve();
 /* blob を開いて、GPU へ送り、開いた絵は捨てる。o: raw 数の表として読む  near 補間しない  mip 縮めた絵も作る */
 async function lift(blob, { raw = false, near = false, mip = !raw, aniso = 4 } = {}) {
   let im; try { im = await createImageBitmap(blob, raw ? { colorSpaceConversion: 'none', premultiplyAlpha: 'none' } : {}); } catch { im = new Image(); im.src = URL.createObjectURL(blob); await im.decode(); URL.revokeObjectURL(im.src); }
   const t = new THREE.Texture(im); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = mip; t.magFilter = near ? THREE.NearestFilter : THREE.LinearFilter; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : t.magFilter; t.anisotropy = mip ? aniso : 1; t.needsUpdate = true; t.size = [im.width, im.height]; renderer.initTexture(t); t.image = null; im.close?.(); return t;
 }
-const load = () => going || (going = (async () => { for (const k in SRC) if (!B[k]) B[k] = await fetchFile('war/' + SRC[k]); })().catch(e => { going = null; throw e; }));
-const fill = () => filling || (filling = (async () => { await load(); make(); for (const k in SRC) { if (T[k]) continue; T[k] = await lift(B[k], { raw: RAW.includes(k), near: k === 'g15t' || k === 'pt' }); await rest(50); } S.ready = true; })().finally(() => { filling = null; }));
+const load = async (K = BASE) => { for (const k of K) if (!B[k]) B[k] = await fetchFile('war/' + SRC[k]); };
+/* K の絵だけを開く。書かなければ、5번 の終わりから 6번 の始まりまでの一式 */
+const fill = (K = BASE) => { const run = async () => { await load(K); make(); for (const k of K) { if (T[k]) continue; T[k] = await lift(B[k], { raw: isRaw(k), near: isTime(k) }); await rest(30); } S.ready = true; }; return filling = filling.catch(() => {}).then(run); };
 /* 使い終わったら、GPU から下ろす */
 const free = () => { for (const k in T) { T[k].dispose(); delete T[k]; } S.ready = false; };
 
