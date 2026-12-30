@@ -48,11 +48,14 @@ const DIAL = () => { const kt = prefs.unit === 'kt', T = (x, y, s, o = '') => `<
   <ol class="legend">${[[$t('manual_44'), $t('manual_45')], [$t('manual_46'), $t('manual_47')], [$t('manual_48'), $t('manual_49')], [$t('manual_50'), $t('manual_51')], [$t('manual_52'), $t('manual_53')], [$t('manual_54'), $t('manual_55')], [$t('manual_56'), $t('manual_57')], [$t('manual_58'), $t('manual_59')]].map(([b, s]) => `<li><div><b>${b}</b>${s}</div></li>`).join('')}</ol>`; };
 
 const SP = LANG === 'ja' ? '' : ' ';      // 日本語は、太い字の前後を空けない
-const HOW = () => `<h3>${$t('manual_63')}</h3><p>${$t('manual_64')}${SP}<strong>${$t('manual_65')}</strong>${$t('manual_66')}</p>
-<h3>${$t('manual_67')}</h3><p>${$t('manual_68')}${SP}<strong>${$t('manual_69')}</strong>${SP}${$t('manual_70')}</p><p>${$t('manual_71')}</p>
-<h3>${$t('manual_72')}</h3><p>${$t('manual_73')}${SP}<strong>${$t('manual_74')}</strong>${$t('manual_75')}</p>
-<h3>${$t('manual_76')}</h3><p>${$t('manual_77')}${SP}<strong>${$t('manual_78')}</strong>${$t('manual_79')}</p>
-<h3>${$t('manual_80')}</h3><p>${$t('manual_81')}${SP}<strong>${$t('manual_82')}</strong>${$t('manual_83')}${SP}<strong>${$t('manual_84')}</strong>${$t('manual_85')}${SP}<strong>${$t('manual_86')}</strong>${$t('manual_87')}</p><p>${$t('manual_88')}</p>${mode === 'menu' && !LITE ? `<button type="button" id="mnTrain" class="slab sub">${$t('manual_62')}</button>` : ''}`;
+/* 節ごとに、強化の札の絵(cards.webp)を印に使う */
+const tip = (art_, head, ...L) => `<section class="how">${picture(art_)}<div><h3>${head}</h3>${L.map(p => `<p>${p}</p>`).join('')}</div></section>`;
+const HOW = () => tip('tail', $t('manual_63'), `${$t('manual_64')}${SP}<strong>${$t('manual_65')}</strong>${$t('manual_66')}`)
+  + tip('mirror', $t('manual_67'), `${$t('manual_68')}${SP}<strong>${$t('manual_69')}</strong>${SP}${$t('manual_70')}`, $t('manual_71'))
+  + tip('hawk', $t('manual_72'), `${$t('manual_73')}${SP}<strong>${$t('manual_74')}</strong>${$t('manual_75')}`)
+  + tip('flare', $t('manual_76'), `${$t('manual_77')}${SP}<strong>${$t('manual_78')}</strong>${$t('manual_79')}`)
+  + tip('mate', $t('manual_80'), `${$t('manual_81')}${SP}<strong>${$t('manual_82')}</strong>${$t('manual_83')}${SP}<strong>${$t('manual_84')}</strong>${$t('manual_85')}${SP}<strong>${$t('manual_86')}</strong>${$t('manual_87')}`, $t('manual_88'))
+  + (mode === 'menu' && !LITE ? `<button type="button" id="mnTrain" class="slab sub">${$t('manual_62')}</button>` : '');
 
 /* ---------- 機動の線 ---------- */
 const PATHS = {
