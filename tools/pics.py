@@ -3,6 +3,7 @@
 
   python3 tools/test/serve.py 8130 . &
   python3 tools/pics.py cover           読み込み中の表紙 poster.webp、poster_pad.webp、poster_tall.webp と、リンクを送った時に出る絵 og.jpg
+  python3 tools/pics.py icons           ホーム画面とタブの絵 icon/*.png
   python3 tools/pics.py maps            멀티플레이で맵を選ぶ札の絵 maps.webp。maps.js の MAPS の順に横へ並べる
 撮った時の副題は index.html の og:image:alt に書く。今の副題と違っていれば tools/stamp.py が止まる
 表紙は、ゲームが始まる瞬間(cover.js の COVER_T)と同じ絵。小さな絵は HANGAR(bay.js)の順に 4×6、1つ 260×116
@@ -25,6 +26,11 @@ def card():
     """リンクの絵。題を真ん中に置く。上下や左右を切って見せる所でも、題が欠けないように周りを空ける"""
     poster(1200, 630, 1, 'og.jpg', "Object.assign(COVER.wide, { w: 1200, h: 630, x: .5, y: 273, cap: 212, gap: 32, top: 24, len: 246, foe: 254, sub: [23, 23] });")
     sub = re.search(r"^const SUBTITLE = '([^']+)';", open(ROOT + '/cover.js', encoding='utf8').read(), re.M)[1]; p = ROOT + '/index.html'; s = open(p, encoding='utf8').read(); s, n = re.subn(r'(<meta property="og:image:alt" content=")[^"]*(">)', lambda m: f'{m[1]}CHECK SIX: {sub}{m[2]}', s); assert n == 1; open(p, 'w', encoding='utf8').write(s)
+def icons():
+    """ホーム画面の絵。表紙の題から SIX だけを、機体を I にしたまま、島のない海の上で正方形に撮る。512m は Android が丸や角丸に切る物で、まわりを広めに空ける。32 はこの大きさでは字が潰れるので、前からの機体の形の絵のまま"""
+    for name, cap, long, sizes in (('512', 280, 364, (512, 192, 180)), ('512m', 226, 300, (512,))):
+        t = f'icon/_{name}.png'; poster(1024, 1024, 1, t, f"Object.assign(LANE, {{ x: 9000, z: 24000 }}); prefs.hour = 'noon'; setHour('noon'); Object.assign(COVER.wide, {{ w: 512, h: 512, x: {.5 - cap * .000186:.3f}, y: 252, cap: {cap}, gap: {cap * .152:.1f}, top: 9e3, len: {long}, foe: 9e3, sub: [9e3, 1] }}); post.cut();"); im = cv2.imread(OUT_ + t); os.remove(OUT_ + t)
+        for n in sizes: f = f"icon/{n if name != '512m' else name}.png"; cv2.imwrite(OUT_ + f, cv2.resize(im, (n, n), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 9]); print(f, os.path.getsize(OUT_ + f) // 1024, 'KB')
 THUMB = """async id => {
   const kit = await needKit(id), W_ = 1040, H_ = 464, rt = new THREE.WebGLRenderTarget(W_, H_, { type: THREE.HalfFloatType, samples: 4 }), out = new THREE.WebGLRenderTarget(W_, H_, { depthBuffer: false }), c = makeAircraft(kit), red = AIRCRAFT[id].side !== 'rok', sd = red ? -1 : 1;
   const m = new THREE.ShaderMaterial({ uniforms: { uT: { value: rt.texture }, uE: { value: 1 } }, vertexShader: QUAD_VS, fragmentShader: `uniform sampler2D uT; uniform float uE; varying vec2 vU; void main(){ vec4 c=texture2D(uT,vec2(vU.x,1.-vU.y)); vec3 x=c.rgb/max(c.a,.001)*uE; x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); gl_FragColor=vec4(pow(x,vec3(1./2.2)),c.a); }`, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending }), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const box = new THREE.Scene(), q_ = new THREE.Mesh(g, m); q_.frustumCulled = false; box.add(q_);
@@ -63,4 +69,5 @@ if 'maps' in sys.argv: maps()
 if 'cover' in sys.argv or PLAIN: poster(2250, 900, 1, 'poster.webp'); poster(1280, 1100, 1.1, 'poster_pad.webp'); poster(640, 760, 1.6, 'poster_tall.webp')
 if 'cover' in sys.argv or 'haze' in sys.argv: haze()
 if 'cover' in sys.argv: card()
+if 'icons' in sys.argv: icons()
 if PLAIN: thumbs('thumbs.webp')
