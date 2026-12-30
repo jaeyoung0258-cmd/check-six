@@ -24,7 +24,7 @@ const skyNow = () => { const w = fight, i = WX.S.name === 'storm' ? 5 : WX.S.nam
 
 function raise(first) {
   S.st = 2; S.h = H; const q = plan(); bits = []; sweepBirds(); sweepBirds(); if (q.whole) { KC.stop(); WRECK.reset(); for (const s of q.lead) if (craft[s]) craft[s].root.scale.setScalar(1); } WRECK.veil(true);
-  PICK.leave(true); PICK.enter('enStage', true); PICK.S.over = true; PICK.finale({ ...q, sky: skyNow(), left: Object.fromEntries(fight.all.map(o => [o.slot, o.msl ? o.msl.n : -1])), done: !first }); const m = $('mist'); m.style.transition = ''; if (first) PICK.dawn(); else m.style.opacity = 0; root.classList.add('up'); root.classList.toggle('in', first); thin(); drawTrack();
+  PICK.leave(true); PICK.enter('enStage', true); PICK.S.over = true; PICK.finale({ ...q, sky: skyNow(), left: Object.fromEntries(fight.all.map(o => [o.slot, o.msl ? o.msl.n : -1])), done: !first }); if (!$('share').hidden) SNAP.pose(); const m = $('mist'); m.style.transition = ''; if (first) PICK.dawn(); else m.style.opacity = 0; root.classList.add('up'); root.classList.toggle('in', first); thin(); drawTrack();
 }
 /* 空の点と同じことを言っている行(残りの機数)は、背の低い画面では省く。跡の図の場所を空けるため */
 const SAME = [$t('squad_42'), $t('squad_49')], thin = () => { for (const e of $('tally').children) e.hidden = H < 520 && SAME.includes(e.firstChild.textContent.trim()); };
