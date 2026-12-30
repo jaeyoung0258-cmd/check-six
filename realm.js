@@ -86,5 +86,8 @@ function show(id) {
 }
 function light_(Q) { const h = 'r_' + Q.lit; HOURS[h] = [...Q.sun, '']; EXPO[h] = Q.exp; prefs.hour = h; aimSun(h); tuneAir(); const c = Q.cloud; if (c) { airU.uSeaK.value.set(c.base, c.amp, 0, c.thick); airU.uGap.value.set(...c.gap.slice(0, 4)); airU.uGapR.value.set(c.gap[4], c.deep, 0, 0); } else airU.uSeaK.value.x = -9000; WX.set(Q.wx || 'clear'); post.hue?.(Q.hue); post.cut(); }
 function off() { if (!S.was) return; scene.remove(S.now.world.group); scene.add(home.group); world = home; groundAt = S.was.ground; airU.uSeaK.value.copy(S.was.sea); airU.uGap.value.copy(S.was.gap); airU.uGapR.value.copy(S.was.gapR); prefs.hour = S.was.hour; aimSun(prefs.hour); tuneAir(); WX.set('clear'); post.hue?.(); S.was = null; S.on = ''; S.now = null; post.cut(); }
-return { S, WHERE, load, on, show, off, ground: (x, z) => S.now?.ground(x, z) ?? 0 };
+/* 使い終えた土地を、GPU と控えから下ろす。電話の記憶は少ない */
+function trim(keep = []) { for (const id in S.kit) { if (keep.includes(id) || S.now === S.kit[id]) continue; const K = S.kit[id]; delete S.kit[id]; for (const k in K.t) K.t[k]?.dispose?.(); if (K.world) { for (const m of [K.world.parts.ma, K.world.parts.mb]) { m.uniforms.uNm.value?.dispose?.(); m.dispose(); } K.world.group.traverse(o => { if (o.geometry && o.geometry !== K.world.dome.geometry) o.geometry.dispose(); }); } } }
+const files = id => { const Q = WHERE[id]; return S.kit[id] ? [] : [`war/${Q.land}_h.png`, `war/${Q.land}_f.png`, ...['a', 'b', 'm', 'n'].map(k => `war/${Q.sea}_${k}.webp`), `war/${Q.lit}_l.webp`, `war/${Q.lit}_k.webp`]; };
+return { S, WHERE, load, on, show, off, trim, files, ground: (x, z) => S.now?.ground(x, z) ?? 0 };
 })();

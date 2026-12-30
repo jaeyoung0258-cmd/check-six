@@ -8,8 +8,8 @@ index.html では、公開版だけの札(og や icon)と印(VER)を外し、題
 """
 import os, re, shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT); OUT = 'dist/1950'
-TITLE = 'CHECK SIX 5번 끝에서 6번 이륙까지'
-ABOUT = '1952년 1월, F-51D 머스탱으로 붉은 코의 미그-15 한 대와 싸우는 공중전 게임의 한 부분. 구름바다 위에서 시작해 눈 덮인 골짜기를 따라 쫓고, 마지막 한 합 뒤에 양양의 집 위를 지나 필름, 칠판, 서류, 안둥 활주로의 이륙으로 이어진다. 폰을 가로로 들고 왼손으로 조종하고 오른손으로 쏜다. 3D flight combat, dogfight, boss fight, WebGL.'
+TITLE = 'CHECK SIX 1950년대 편 확인판'
+ABOUT = '1950년대 한반도를 배경으로 한 공중전 게임의 확인판. F-51D 머스탱, 미그-15, F-86F 세이버로 동해안, 승호리 철교, 청천강, 양양 하늘을 나는 임무를 번호 순서로 이어서 하거나 골라서 할 수 있다. 진짜 지형과 새벽부터 노을까지의 빛, 눈 덮인 초가집, 필름과 칠판 장면. 폰을 가로로 들고 왼손으로 조종하고 오른손으로 쏜다. 3D flight combat game, WebGL.'
 shutil.rmtree(OUT, ignore_errors=True); files = open('tools/preview_1950.txt', encoding='utf8').read().split()
 for f in [*files, 'war/CREDITS.txt']: os.makedirs(os.path.dirname(f'{OUT}/{f}') or OUT, exist_ok=True); shutil.copyfile(f, f'{OUT}/{f}')
 s = open('index.html', encoding='utf8').read()
