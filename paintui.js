@@ -2,6 +2,7 @@
 /* ==================================================================
    塗装を選ぶ画面と、戦いの記録で塗装が増えていく決まり
    絵を焼く仕組みと柄は paint.js。ここは画面(page === 'paint')・条件・知らせだけ
+   全部入りの版では、空を画面いっぱいに敷いて塗装を下に1列で並べる(ROOM。機体と字の動きは pick.js の coat)。ほかの版は、左に機体、右に一覧のまま
    DYED.got = { 塗装: 開いた時刻 }、DYED.seen は画面で見た物。端末に覚えておく
    ================================================================== */
 /* 条件の言葉と、記録 r から [いまの数, 要る数]。はじめの物は最初の出撃で開く */
@@ -30,26 +31,51 @@ const DYE_ART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l
 /* 表紙と自由対戦の画面にある、入口の字 */
 function dyeFoot() { const L = LIVERY.filter(q => inSight(q.id)), n = L.filter(q => hasPaint(q.id)).length, b = $('cvPaint'); b.textContent = $t('paintui_10', n, L.length); b.classList.toggle('new', dyesNew() > 0); if (!SLIM) $('frPaintName').textContent = LIVERY[paintNo(prefs.paint)].name; }
 
+/* 機体の後ろに立てる字と、その色 [表の上, 表の下, 日の当たる縁, 陰の縁]。色の無い物は、空の色のまま */
+const DYE_WORD = {
+  six: ['SIX', [[2.7, 2.75, 2.8], [2.2, 2.3, 2.45], [2.0, .10, .13], [.50, .012, .03]]],
+  tiger: ['TIGER', [[2.3, .74, .05], [1.35, .26, .012], [.10, .06, .03], [.012, .008, .006]]],
+  mirror: ['MIRROR', [[2.6, 2.75, 3.0], [.09, .15, .26], [3.6, 3.7, 3.9], [.16, .23, .34]]],
+  band: ['1953', [[2.2, 1.15, .05], [1.6, .72, .02], [.09, .07, .04], [.012, .010, .008]]],
+  ice: ['ICE', [[1.75, 2.6, 3.1], [.14, .56, 1.20], [3.2, 3.7, 4.0], [.07, .28, .60]]],
+  deep: ['SEA', [[.20, .52, 1.05], [.02, .085, .25], [1.1, 2.0, 2.9], [.015, .05, .14]]],
+  night: ['BLACK', [[.060, .064, .076], [.014, .015, .020], [3.0, 1.75, .50], [.80, .36, .07]]],
+  gold: ['GOLD', [[1.9, 1.0, .28], [.95, .30, .03], [2.8, 2.2, 1.1], [.42, .15, .02]]]
+};
+
 const PAINTS = (() => {
-let night = false, from = 'cover', look = 'stock', hold = null, spot_ = null, spotFor = '', job = null, turn = { a: 2.45, e: .46, v: .17, rest: 0 }; const pics = {};
+/* 全部入りの版の置き方。字と釦を組み替えて、舞台(#ptStage)を画面いっぱいに敷く */
+const ROOM = !SLIM; if (ROOM) { const root = $('paints'), d = id => { const e = document.createElement('div'); e.id = id; return e; }, st = d('ptStage'), tx = d('ptText'); st.setAttribute('aria-hidden', 'true'); $('ptPlane').className = $('ptName').className = ''; tx.append($('ptPlane'), $('ptName'), $('ptSay')); const L = [st, $('ptHome'), $('ptDone'), tx, $('ptList')]; root.replaceChildren(...L); root.classList.add('sky'); }
+const stageOn = () => ROOM && page === 'paint' && PICK.S.step === 'coat', wordOf = id => DYE_WORD[id] ? { word: DYE_WORD[id][0], ink: DYE_WORD[id][1] } : { word: PICK.nameOf(craft.me?.id || prefs.me) };
+let held = 0, shown = false, night = false, from = 'cover', look = 'stock', hold = null, spot_ = null, spotFor = '', job = null, turn = { a: 2.45, e: .46, v: .17, rest: 0 }; const pics = {};
 /* ---------- 開く、閉じる、選ぶ ---------- */
-function open() { from = page === 'free' ? 'free' : 'cover'; look = prefs.paint; turn = { a: 2.45, e: .46, v: .17, rest: 0 }; goPage('paint'); }
+function open() { from = page === 'free' ? 'free' : 'cover'; look = prefs.paint; turn = { a: 2.45, e: .46, v: .17, rest: 0 }; goPage('paint'); if (ROOM) enter_(); }
+/* 空を借りて舞台に立つ。どの塗装の色も見分けられる、늦은 오후 の空にする */
+function enter_() { const m = from === 'free' && prefs.map !== 3 && prefs.map !== 5 ? prefs.map : 1; if (!held) { held = 1; PICK.grip($('ptStage')); } PICK.enter('ptStage'); PICK.world(skyOf(m, 'late')); if (craft.me && craft.foe) PICK.coat(wordOf(look)); }
 const back = () => swipe(() => goPage(from));
 /* 画面が替わるたびに goPage から呼ばれる */
 function onPage(p) {
-  const on = p === 'paint'; if (on !== night && (night || prefs.hour === 'night')) { night = on; prefs.hour = on ? 'late' : 'night'; setHour(prefs.hour); }      // 夜の色では塗装が見分けられないので、この画面の間だけ昼にする
-  $('paints').hidden = !on; if (!on) { if (job) job = null; if (look !== prefs.paint) { look = prefs.paint; dressAll(); } return; }
+  const on = p === 'paint'; if (!ROOM && on !== night && (night || prefs.hour === 'night')) { night = on; prefs.hour = on ? 'late' : 'night'; setHour(prefs.hour); }      // 夜の色では塗装が見分けられないので、この画面の間だけ昼にする
+  $('paints').hidden = !on; if (!on) { if (job) job = null; if (look !== prefs.paint || shown) { shown = false; look = prefs.paint; dressAll(); } return; } shown = true;
   build_(); show(); job = snapAll(); if (!touch) $('ptList').querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });
 }
 function pick(id) {
-  look = id; if (hasPaint(id)) { if (prefs.paint !== id) { prefs.paint = id; savePrefs(); shot(700, .10, .5); shot(1400, .16, .4); } } else shot(300, .08, .3, 'lowpass'); if (craft.me) repaint(craft.me, paintNo(id)).then(() => { dirty = true; }); if (!DYED.seen[id] && DYED.got[id]) { DYED.seen[id] = 1; saveDyes(); } show(); dyeFoot(); dirty = true;
+  look = id; if (hasPaint(id)) { if (prefs.paint !== id) { prefs.paint = id; savePrefs(); shot(700, .10, .5); shot(1400, .16, .4); } } else shot(300, .08, .3, 'lowpass'); if (craft.me) wear(id); if (!DYED.seen[id] && DYED.got[id]) { DYED.seen[id] = 1; saveDyes(); } show(); dyeFoot(); dirty = true;
+}
+/* 選んだ塗装を着せる。舞台では、焼く用意ができてから一回転させ、背中が向こうを向いた間に着せ替える */
+let turnNo = 0; function wear(id) {
+  const c = craft.me, n = paintNo(id), put = () => repaint(c, n).then(() => { dirty = true; }); if (!stageOn()) return put(); if ((c.coat?.n || 0) === n && c.wants === n) return PICK.coat(wordOf(id));
+  const k = ++turnNo, ok = () => k === turnNo && page === 'paint' && look === id && craft.me === c; (n ? readyCoat(c.kit, n) : Promise.resolve()).then(() => { if (ok()) PICK.coat({ ...wordOf(id), mid: () => ok() && put() }); });
 }
 function build_() {
   const box = $('ptList'); if (box.children.length) return; box.innerHTML = LIVERY.map(q => `<button type="button" data-id="${q.id}"><canvas width="${SNAP_W}" height="${SNAP_H}" aria-hidden="true"></canvas><b>${q.name}</b><small></small>${LOCK_ART}</button>`).join(''); for (const b of box.children) b.onclick = () => pick(b.dataset.id);
 }
 function show() {
-  const r = dyeRec(), L = LIVERY[paintNo(look)], ok = hasPaint(look), part = id => { const [a, b] = DYES[id][1](r); return b > 1 ? ` (${Math.min(a, b)}/${b})` : ''; }; $('ptPlane').textContent = wa(AIRCRAFT[craft.me?.id || prefs.me].name); $('ptName').textContent = L.name; $('ptSay').innerHTML = ok ? L.say : `${LOCK_ART}<span>${DYES[look][0]}${part(look)}</span>`; { const V = LIVERY.filter(q => inSight(q.id)); $('ptDone').textContent = $t('paintui_11', V.length, V.filter(q => hasPaint(q.id)).length); }
-  for (const b of $('ptList').children) { const id = b.dataset.id, has = hasPaint(id); b.hidden = !inSight(id); b.classList.toggle('shut', !has); b.classList.toggle('see', id === look && !has); b.classList.toggle('new', has && id !== 'stock' && !DYED.seen[id]); b.setAttribute('aria-pressed', id === prefs.paint); b.querySelector('small').textContent = has ? '' : DYES[id][0]; b.setAttribute('aria-label', `${LIVERY[paintNo(id)].name}${has ? '' : $t('paintui_12', DYES[id][0])}`); }
+  /* 開けるまでの進み具合。1つずつ数えられる長さなら、目盛りで見せる */
+  const bar = id => { const [a, b] = DYES[id][1](r); return b < 2 ? '' : `<span class="bar" aria-hidden="true">${'<i class="on"></i>'.repeat(Math.min(a, b))}${'<i></i>'.repeat(Math.max(0, b - a))}</span><b>${Math.min(a, b)}/${b}</b>`; };
+  const r = dyeRec(), L = LIVERY[paintNo(look)], ok = hasPaint(look), part = id => { const [a, b] = DYES[id][1](r); return b > 1 ? ` (${Math.min(a, b)}/${b})` : ''; }; $('ptPlane').textContent = wa(AIRCRAFT[craft.me?.id || prefs.me].name); $('ptName').textContent = L.name; $('ptSay').innerHTML = ok ? L.say : `${LOCK_ART}<span>${DYES[look][0]}${ROOM ? '' : part(look)}</span>${ROOM ? bar(look) : ''}`; { const V = LIVERY.filter(q => inSight(q.id)), n = V.filter(q => hasPaint(q.id)).length, say = $t('paintui_11', V.length, n); if (ROOM) { $('ptDone').textContent = `${n}/${V.length}`; $('ptDone').setAttribute('aria-label', say); } else $('ptDone').textContent = say; }
+  for (const b of $('ptList').children) { const id = b.dataset.id, has = hasPaint(id), [a, z] = has || !ROOM ? [] : DYES[id][1](r); b.hidden = !inSight(id); b.classList.toggle('shut', !has); b.classList.toggle('see', id === look && !has); b.classList.toggle('new', has && id !== 'stock' && !DYED.seen[id]); b.setAttribute('aria-pressed', id === prefs.paint); b.querySelector('small').textContent = has ? '' : ROOM ? z > 1 ? `${Math.min(a, z)}/${z}` : '' : DYES[id][0]; b.setAttribute('aria-label', `${LIVERY[paintNo(id)].name}${has ? '' : $t('paintui_12', DYES[id][0])}`); }
+  if (ROOM) { const l = $('ptList'), b = l.children[paintNo(look)]; if (l.scrollWidth > l.clientWidth + 4) l.scrollTo({ left: b.offsetLeft - l.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? 'instant' : 'smooth' }); }      // 横に入らない幅では、選んだ札を見える所へ
 }
 
 /* ---------- 飛んでいる自分の機体のまわりを、ゆっくり回って見せる ---------- */
@@ -59,16 +85,19 @@ function clearSpot() {
   for (let i = 0; i < 90; i++) { const p = [bx + (i % 5 - 2) * 170, 1900 + (i / 5 | 0) * 95, bz + (i % 3 - 1) * 190]; if (ring(p) < .02 && clouds.sunlit(p) > .75) return spot_ = p; } return spot_ = [bx, 4200, bz];
 }
 function scene_(dt) {
+  if (ROOM) { if (PICK.S.on && PICK.S.step !== 'coat' && craft.me && craft.foe) PICK.coat(wordOf(look)); if (PICK.scene(dt)) shoot(); return; }
   const c = craft.me; if (!c) return; const r = PAGE.box($('ptView')), A = AIRCRAFT[c.id], t = calm.matches ? 2 : clock, tall = r.width < r.height * 1.25, S = Math.hypot(A.len, A.b) * .74 + A.len * .06, fov = 34, F = H / 2 / Math.tan(fov * PI / 360), fit_ = Math.min(r.width * .88, (r.height - 96) * (tall ? 1.5 : 1.35)), D = S * F / fit_ + A.len * .22;
   for (const s in craft) if (s !== 'me' && craft[s]) craft[s].root.visible = false; setSeat(c, false); stores('me', prefs.arms && LOADOUT[c.id] ? LOADOUT[c.id].n : -1);
   if (!hold && !calm.matches) { turn.rest = Math.max(0, turn.rest - dt); const k = 1 - Math.exp(-dt * 1.6); turn.v += ((turn.rest ? 0 : .17) - turn.v) * k; turn.a += turn.v * dt; if (!turn.rest) turn.e += (.44 + .20 * Math.sin(t * .19) - turn.e) * k * .5; }
   const at = add(clearSpot(), [0, Math.sin(t * .5) * .25, 0]), n = norm([-.62, .03, -.78]), v = seen.me, bank = .16 * Math.sin(t * .33) + .10; v.pos = at; v.n = n; v.u = spin(flat(UP, n), n, bank); v.r = cross(v.n, v.u); c.root.visible = true; c.root.scale.setScalar(1); c.root.position.fromArray(at); orient(c.root, v.n, v.u, v.r); c.surfaces(.12, .16 * Math.cos(t * .33), 0, .1); if (c.disc) c.disc.uT.value = t * 23;
   const f = horiz(n), q = cross(f, UP), dir = add(add(mul(f, Math.cos(turn.a) * Math.cos(turn.e)), mul(q, Math.sin(turn.a) * Math.cos(turn.e))), [0, Math.sin(turn.e), 0]), p = mad(at, dir, D); CX = r.left + r.width / 2; CY = r.top + r.height * (tall ? .62 : .56); cam.pit = 0; view.f = mul(dir, -1); view.u = UP; view.shake = 0; view.fov = fov; aimCamera(p, view.f, UP, fov, true);
   world.update(camera, dt); light(at); fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd; jets({ type: c.id }, v, .84); moveBits(dt, fx); fx.end();
-  if (job && (clock * 30 | 0) % 2 === 0) { const s = job.next(); if (s.done) job = null; }
+  shoot();
 }
+/* 一覧の絵を、数コマに1つずつ撮る。舞台では、機体が入ってくる間と回っている間は撮らない */
+function shoot() { if (!job || (clock * 30 | 0) % 2 || ROOM && (PICK.T.ride < 1 || PICK.T.roll < 1)) return; const s = job.next(); if (s.done) job = null; }
 /* 指やマウスで回す */
-{ const v = $('ptView'), up = e => { if (hold?.id !== e.pointerId) return; hold = null; turn.rest = 2.4; }; v.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; hold = { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e), a: turn.a, e: turn.e }; try { v.setPointerCapture(e.pointerId); } catch {} }); v.addEventListener('pointermove', e => { if (hold?.id !== e.pointerId) return; turn.a = hold.a + (PAGE.x(e) - hold.x) * .0085; turn.e = clamp(hold.e + (PAGE.y(e) - hold.y) * .0070, -1.0, 1.35); turn.v = 0; dirty = true; }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) v.addEventListener(t, up); }
+if (!ROOM) { const v = $('ptView'), up = e => { if (hold?.id !== e.pointerId) return; hold = null; turn.rest = 2.4; }; v.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; hold = { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e), a: turn.a, e: turn.e }; try { v.setPointerCapture(e.pointerId); } catch {} }); v.addEventListener('pointermove', e => { if (hold?.id !== e.pointerId) return; turn.a = hold.a + (PAGE.x(e) - hold.x) * .0085; turn.e = clamp(hold.e + (PAGE.y(e) - hold.y) * .0070, -1.0, 1.35); turn.v = 0; dirty = true; }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) v.addEventListener(t, up); }
 
 /* ---------- 一覧の小さな絵。いまの型に1つずつ着せて、小さく撮る ---------- */
 const SNAP_W = 264, SNAP_H = 132; let kitS = null;
