@@ -35,7 +35,7 @@ function pause_(on) { if (S.state !== 'fly') return; paused = on; dirty = true; 
 /* to まで落とし、real 秒そのまま、back 秒かけて戻す */
 const slowTo = (to, real, back) => { S.slow = { to, real, back, t: 0 }; };
 function pace(dt) { if (CODA.S.on) { S.rate = CODA.step(dt); S.dt = dt * S.rate; S.real = dt; return S.rate; } if (fight.play.beat === 'fall' && fight.play.t > 9.8 && S.state === 'coda') { if (CODA.S.ready) { CODA.begin(); return pace(dt); } CODA.prep(); if (fight.play.t > 40) { finish(); return 0; } } /* 絵がまだ届いていなければ、見送る画のまま待つ */ const q = S.slow; let r = 1; if (q) { q.t += dt; r = q.t < q.real ? q.to : lerp(q.to, 1, smooth((q.t - q.real) / q.back)); if (q.t > q.real + q.back) S.slow = null; } const P = fight.play; if (P.beat === 'joust' && P.k === 1) { const d = len(sub(fight.foe.pos, fight.me.pos)); r = Math.min(r, lerp(.50, 1, smooth((d - 700) / 500))); } if (!$('moves').hidden) r = Math.min(r, .3); const K = S.shot; if (K && K.st === 0 && K.pace) r = P.t < .07 ? .16 : K.pace; /* 爆発から、火を抜けるまでが2秒半ほどになるように */ S.rate += (r - S.rate) * Math.min(1, dt * (r < S.rate ? 26 : 9)); S.dt = dt * S.rate; S.real = dt; return S.rate; }
-function keys_() { const w = fight, b = w.play.beat, k = keys(); if (b === 'wait' || b === 'kill' || b === 'after' || b === 'dead' || b === 'fall' || b === 'coda' || b === 'in' && w.play.t < 1.4) { k.x = k.y = 0; k.fire = false; k.thr = b === 'kill' || b === 'after' ? .9 : .8; k.look = false; } if (b === 'rise') { k.x *= .3; k.y *= .3; } if (k.thr === undefined) k.thr = !w.play.off(w.foe) && w.play.mode !== 'brake' && len(sub(w.foe.pos, w.me.pos)) < 95 ? .5 : 1;      /* 推力を機体に任せている時。ふつうの戦いの加減では遅すぎて、置いていかれる */ k.msl = k.flare = false; k.easy = false; if (CODA.S.on) { k.fire = CODA.firing(); k.thr = .7; } return k; }
+function keys_() { const w = fight, b = w.play.beat, k = keys(); if (b === 'wait' || b === 'kill' || b === 'after' || b === 'dead' || b === 'fall' || b === 'coda' || b === 'in' && w.play.t < 1.4) { k.x = k.y = 0; k.fire = false; k.thr = b === 'kill' || b === 'after' ? .9 : .8; k.look = false; } if (b === 'rise') { const q = w.play.k ? .3 : .6; k.x *= q; k.y *= q; if (w.play.k) k.fire = false; } if (k.thr === undefined) k.thr = !w.play.off(w.foe) && w.play.mode !== 'brake' && len(sub(w.foe.pos, w.me.pos)) < 95 ? .5 : 1;      /* 推力を機体に任せている時。ふつうの戦いの加減では遅すぎて、置いていかれる */ k.msl = k.flare = false; k.easy = false; if (CODA.S.on) { k.fire = CODA.firing(); k.thr = .7; } return k; }
 
 /* ---------- カメラ ---------- */
 let skip = false;
@@ -112,7 +112,7 @@ function event(e) {
   else if (e.what === 'powder') { S.white = Math.max(S.white, .7); view.shake = 1; }
   else if (e.what === 'enter') { S.white = 1; view.look = 0; o.nose = o.f; fresh(o); fresh(w.me); moveCamera(0, true); post.cut(); }
   else if (e.what === 'cut') { fresh(o); fresh(w.me); moveCamera(0, true); post.cut(); }
-  else if (e.what === 'joust') { fresh(o); if (e.first) tip('head', 2.4); passFrom(o); }
+  else if (e.what === 'joust') { if (!e.cont) fresh(o); if (e.first) tip('head', 2.4); passFrom(o); }
   else if (e.what === 'kill') { S.shot = killShot(w); S.shot.pace = clamp((len(sub(o.pos, w.me.pos)) / 255 - .06) / 2.0, .16, .62); burstBig(o); }
   return true;
 }
@@ -138,8 +138,8 @@ function wash(o, dt) {
 }
 /* 傷んだ相手が引く煙。はじめは白い蒸気、深手ほど黒く太い */
 function trailOf(o, P, dt) {
-  if (P.beat === 'fall' || CODA.S.on && CODA.id !== 'film') return; if (o.sunk || !o.alive || P.armor > 64.5) return; const thin = P.beat === 'last' || P.beat === 'sign' || CODA.S.on; if (thin) { o.puffT = (o.puffT || 0) + dt * o.V / 4.4; const v = vis(o); while (o.puffT > 1) { o.puffT--; const p = local(v, [-5.2, .1, 0]), q = lerp(.72, 1.1, PEAKS.sunlit(p)); soft(p, mul(o.f, o.V * .05), rand(.24, .34), { grow: rand(1.0, 1.7), life: rand(.7, 1.1), col: [.86 * q, .84 * q, .84 * q], a: .17, drag: 1.2 }); } return; } const k = P.armor > 40 ? 0 : P.armor > 28 ? .5 : 1, v = vis(o), z = v.k || 1; o.puffT = (o.puffT || 0) + dt * o.V / (few ? 11 : 5); const n = Math.min(12, o.puffT | 0); o.puffT -= n;
-  for (let i = 0; i < n; i++) { const p = mad(local(v, [-4.6, .1, 0]), o.f, -o.V * dt * i / n), s = PEAKS.sunlit(p), g = lerp(.78, .085, k ** .7), q = lerp(.62, 1, s); soft(add(p, mul(anyDir(), .3)), add(mul(o.f, o.V * .06), mul(anyDir(), 1.6)), rand(.7, 1.0) * (.8 + k * .5) * Math.sqrt(z), { grow: rand(3.6, 6.4) * (.6 + k * .7), life: rand(1.2, 2.2) * (.7 + .6 * k), col: [g * q, g * lerp(.70, 1, s), g * lerp(.86, 1, s)], a: lerp(.30, .66, k), drag: 1.2 }); }
+  if (P.beat === 'fall' || CODA.S.on && CODA.id !== 'film') return; if (o.sunk || !o.alive || P.armor > 64.5) return; const thin = P.beat === 'last' || P.beat === 'sign' || CODA.S.on; if (thin) { o.puffT = (o.puffT || 0) + dt * o.V / 4.4; const v = vis(o); while (o.puffT > 1) { o.puffT--; const p = local(v, [-5.2, .1, 0]), q = lerp(.72, 1.1, PEAKS.sunlit(p)); soft(p, mul(o.f, o.V * .05), rand(.24, .34), { grow: rand(1.0, 1.7), life: rand(.7, 1.1), col: [.86 * q, .84 * q, .84 * q], a: .17, drag: 1.2 }); } return; } const arc = o.rail?.k === 'soar' ? 1 : P.beat === 'joust' ? .5 : 0, k = Math.max(P.armor > 40 ? 0 : P.armor > 28 ? .5 : 1, arc ? .8 : 0), v = vis(o), z = v.k || 1; o.puffT = (o.puffT || 0) + dt * o.V / (few ? 11 : 5); const n = Math.min(12, o.puffT | 0); o.puffT -= n;
+  for (let i = 0; i < n; i++) { const p = mad(local(v, [-4.6, .1, 0]), o.f, -o.V * dt * i / n), s = PEAKS.sunlit(p), g = lerp(.78, .085, k ** .7), q = lerp(.62, 1, s); soft(add(p, mul(anyDir(), .3)), add(mul(o.f, o.V * .06), mul(anyDir(), 1.6)), rand(.7, 1.0) * (.8 + k * .5) * Math.sqrt(z), { grow: rand(3.6, 6.4) * (.6 + k * .7) * (1 + .35 * arc), life: rand(1.2, 2.2) * (.7 + .6 * k) * (1 + 1.5 * arc), col: [g * q, g * lerp(.70, 1, s), g * lerp(.86, 1, s)], a: lerp(.30, .66, k), drag: 1.2 }); }
 }
 /* 当たった後に引く、細く長く残る煙。はじめは白く、すぐ灰色に。風で少し流れながら広がる */
 function thread(o, dt) {
@@ -203,7 +203,8 @@ const VIEW = { sees(o) { const p = spot(vis(o).pos || o.pos); return p.on && p.x
 
 /* ---------- 画面の字と印 ---------- */
 function hud() {
-  if (CODA.S.on) return CODA.hud(); const w = fight, P = w.play, me = w.me, o = w.foe, dt = S.real || 0; hazeOver(w, dt); if (S.state !== 'fly' || P.beat === 'dead' || P.beat === 'kill') { S.shown = 0; HITFX.S.word = null; if (P.beat === 'kill') HITFX.S.mark = 0; HITFX.draw(); return; } S.shown = Math.min(1, S.shown + dt * 1.6); g.globalAlpha = S.shown; const off = P.off(o);
+  if (CODA.S.on) return CODA.hud(); const w = fight, P = w.play, me = w.me, o = w.foe, dt = S.real || 0; hazeOver(w, dt); if (S.state !== 'fly' || P.beat === 'dead' || P.beat === 'kill') { S.shown = 0; HITFX.S.word = null; if (P.beat === 'kill') HITFX.S.mark = 0; HITFX.draw(); return; } S.shown = Math.min(1, S.shown + dt * 1.6); g.globalAlpha = S.shown; const off = P.off(o) || Math.max(smooth(S.white), S.whiteK) > .72;      // 雲の中では、相手の印も消す
+ 
   sight(me, off ? null : o); if (!off && P.beat !== 'in') point(me, o); bar(P, dt); drawBody(me); ring(P, me, dt); cry(o, off, dt); if (!S.tip) line_(me); drawMoves(me);
   if (S.tip) { const q = S.tip; q.t -= dt; const a = clamp(q.t / .35, 0, 1) * clamp((q.T - q.t) / .18, 0, 1); if (q.t <= 0) S.tip = null; else { g.globalAlpha = a; text(q.s, W / 2, H * .235, 20, { b: 1, f: KR }); if (q.s === SAY.right) for (let i = 0; i < 3; i++) { g.globalAlpha = a * (.35 + .65 * (Math.sin(clock * 9 - i * 1.1) > 0)); arrow(W * .66 + i * 26, H * .46); } } }
   g.globalAlpha = 1; HITFX.S.word = null; HITFX.draw(); if (P.mode === 'past' && P.ft > .3 && P.beat === 'one' && !S.told.shoot) tip('shoot', 2.4);
@@ -245,7 +246,7 @@ function bar(P, dt) {
   S.boss += (P.armor - S.boss) * (1 - Math.exp(-dt * 6)); if (P.beat === 'in' && P.k < 2) return; const wide = Math.min(216, W * .30), x0 = W / 2 - wide / 2, y = 24, cut = [0, 28, 64, 100]; for (let i = 0; i < 3; i++) { const a = x0 + wide * cut[i] / 100 + (i ? 2 : 0), b = x0 + wide * cut[i + 1] / 100 - (i < 2 ? 2 : 0), f = (v) => clamp((v - cut[i]) / (cut[i + 1] - cut[i]), 0, 1); g.fillStyle = 'rgba(4,14,32,.42)'; g.fillRect(a - 1, y - 1, b - a + 2, 6); g.fillStyle = '#ff5a52'; g.fillRect(a, y, (b - a) * f(S.boss), 4); g.fillStyle = '#fff'; g.fillRect(a, y, (b - a) * f(P.armor), 4); }
 }
 /* 雲の中の白 */
-function hazeOver(w, dt) { const P = w.play, k = PEAKS.inSea(view.pos), hard = P.beat === 'dive' ? smooth((P.k || 0) / .5) : 0; S.whiteK += (Math.max(k * .55, hard) - S.whiteK) * (1 - Math.exp(-dt * 7)); S.white = Math.max(0, S.white - dt / .95); const a = Math.max(smooth(S.white), S.whiteK); if (a < .004) return; g.globalAlpha = 1; g.fillStyle = `rgba(231,229,228,${a})`; g.fillRect(0, 0, W, H); }
+function hazeOver(w, dt) { const P = w.play, k = PEAKS.inSea(view.pos), hard = P.beat === 'dive' ? smooth((P.k || 0) / .5) : P.beat === 'rise' && !P.k ? smooth((P.fog || 0) / .42) : 0; S.whiteK += (Math.max(k * .55, hard) - S.whiteK) * (1 - Math.exp(-dt * 7)); S.white = Math.max(0, S.white - dt / .95); const a = Math.max(smooth(S.white), S.whiteK); if (a < .004) return; g.globalAlpha = 1; g.fillStyle = `rgba(${P.beat === 'rise' ? '204,187,168' : '231,229,228'},${a})`; g.fillRect(0, 0, W, H); }      // 峠の先の雲は、日の当たらない側から入って、明るい上へ抜ける。色も、その間の色にする
 
 /* ---------- 相手の塗装。機首を赤く ---------- */
 let red = null;

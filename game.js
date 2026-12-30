@@ -393,7 +393,7 @@ function advance(dt) {
     HITFX.hit(e);
     const on = e.on, mine = on === me; if (!(mine && cam.pit)) sparkAt(swollen(on, e.pos), e.he, mul(on.f, on.V));
     if (mine) { flash = Math.min(1, flash + .25 + e.he * .35); view.shake = Math.max(view.shake, .45 + e.he * .2); shot(240, .18, 1.6 + e.he * .5, 'lowpass'); try { navigator.vibrate?.(25); } catch {} for (const p in PART) if (me.fit[p] < .7 && fitWas[p] >= .7) say(PART[p], '#ffb3bb'); fitWas = { ...me.fit }; if (me.fire && !me.lit_) { me.lit_ = 1; say($t('game_31'), '#ff6a78', 3); } }
-    else if (e.by === me) { hitMark = .3; if (Math.random() < .5 && !sndHas('fx', 'tink1')) shot(3000, .05, .22); if (on.fire && !on.lit_) { on.lit_ = 1; say($t('game_32'), GOLD); } }
+    else if (e.by === me) { hitMark = .3; if (Math.random() < .5 && !sndHas('fx', 'tink1')) shot(3000, .05, .22); if (on.fire && !on.lit_) { on.lit_ = 1; if (!FIFTY) say($t('game_32'), GOLD); } }
   }
   if (me.alive) { view.shake = Math.max(view.shake, me.stall ? .42 : me.shake * .30, me.firing ? .16 + me.p.guns[0].rps * 0 + (me.p.guns.some(q => q.kind === 'n37' || q.kind === 'gsh30') ? .12 : 0) : 0); }
   for (const o of planes) if (!o.alive && !o.popped && o.p.surf) GROUND.fell(o); for (const o of planes) if (!o.alive && !o.popped) { HITFX.kill(o); WRECK.kill(o); KC.fell(o); }      // 壊れ方の用意がある機体は、ここで popped になる
