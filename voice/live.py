@@ -19,7 +19,7 @@ async def session(client, types, job, model, sem):
         try:
             async with client.aio.live.connect(model=model, config=cfg) as s:
                 for n, t in enumerate(job['turns']):
-                    f = os.path.join(d, f"{t['id']}_{job.get('take', 0)}.flac")
+                    f = os.path.join(d, f"{t['id']}_{t.get('take', job.get('take', 0))}.flac")
                     if os.path.exists(f): done += 1; continue
                     if job.get('send') == 'content': await s.send_client_content(turns={'role': 'user', 'parts': [{'text': t['say']}]}, turn_complete=True)
                     else: await s.send_realtime_input(text=t['say'])
