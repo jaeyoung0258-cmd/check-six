@@ -140,9 +140,10 @@ function aimPoint(w, o) {
 const TIGHT = { break: 1.35, barrel: 1.7, scissors: 3.1 };
 function allow(w, id) { const P = w.play, b = P.beat; if (b === 'one' || b === 'joust' || b === 'last') { const T = { barrel: 2.2, scissors: 3.0 }[id]; if (!T) return true; startTight(w, id, T); return false; } if (b === 'gorge') { if (TIGHT[id]) startTight(w, id); else tell(w, 'narrow'); } return false; }
 function startTight(w, id, T = TIGHT[id]) { const P = w.play, me = w.me, side = id === 'scissors' || Math.abs(P.d || 0) < 26 ? Math.sign(me.sx) || (w.rnd() < .5 ? -1 : 1) : -Math.sign(P.d); me.move = { id, tight: T, play: P, t: 0, st: 0, s: 0, side, on: w.foe, held: { x: me.sx, y: me.sy }, h0: horiz(me.f), r0: cross(horiz(me.f), UP), a: 0 }; me.hold = 0; tell(w, 'tight', { id }); }
-/* 谷の中の機動(moves.js の flyMove から)。終われば null。壁に寄りすぎた時は dodgeWall が代わる */
+/* 谷の中の機動(moves.js の flyMove から)。終われば null。壁に寄りすぎた時は dodgeWall が代わる
+   P.high(谷底からの高さ)は最初の1歩の後に決まる。場面が始まった瞬間に釦を押されても、位置が壊れないようにする */
 function tight(o, m, dt) {
-  m.t += dt; const T = m.tight, f = o.f, r = cross(horiz(f), UP), yp = mad(UP, f, -f[1]), k = m.t / T, P = m.play, lift = clamp((P?.beat === 'gorge' ? (92 - P.high) / 300 : .05) - f[1] * 1.6, -.45, .5); if (k >= 1) return null;
+  m.t += dt; const T = m.tight, f = o.f, r = cross(horiz(f), UP), yp = mad(UP, f, -f[1]), k = m.t / T, P = m.play, lift = clamp((P?.beat === 'gorge' ? (92 - (P.high ?? 92)) / 300 : .05) - f[1] * 1.6, -.45, .5); if (k >= 1) return null;
   if (m.id === 'barrel') { m.a += 2 * PI / T * dt; const e1 = flat(UP, f), e2 = cross(f, e1), u = add(mul(e1, Math.cos(m.a)), mul(e2, Math.sin(m.a) * m.side)); return { L: add(mul(u, 2.6), mul(yp, .5)), top: u, thr: .6 }; }
   if (m.id === 'break') { const s = k < .52 ? 1 : -1; return { L: bend(o, add(mul(r, m.side * s), [0, lift, 0]), o.nAv * .95), thr: .5 }; }
   const s = m.t < .55 ? 1 : ((m.t - .55) / .72 | 0) % 2 ? 1 : -1; return { L: bend(o, add(mul(r, m.side * s), [0, lift, 0]), o.nAv * .92), thr: .05 };
