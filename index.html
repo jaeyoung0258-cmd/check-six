@@ -559,13 +559,25 @@ const PAGE = (() => {
   P.is = q => q.split(',').some(one => one.split(/\band\b/).every(c => { const m = /(min|max)-(width|height):\s*([\d.]+)px/.exec(c), o = /orientation:\s*(\w+)/.exec(c), a = /(min|max)-aspect-ratio:\s*(\d+)\s*\/\s*(\d+)/.exec(c); if (a) return a[1] === 'min' ? P.w * a[3] >= P.h * a[2] : P.w * a[3] <= P.h * a[2]; if (m) { const v = m[2] === 'width' ? P.w : P.h; return m[1] === 'min' ? v >= +m[3] : v <= +m[3]; } return o ? (o[1] === 'landscape') === P.w >= P.h : matchMedia(c.trim()).matches; }));
   P.x = e => P.laid ? P.w - e.clientY : e.clientX; P.y = e => P.laid ? e.clientX : e.clientY; P.at = (x, y) => P.laid ? document.elementFromPoint(y, P.w - x) : document.elementFromPoint(x, y);
   P.box = el => { const r = el.getBoundingClientRect(); return P.laid ? new DOMRect(P.w - r.bottom, r.left, r.height, r.width) : r; };
+  /* iPhone のホーム画面から開いた時、iOS は縦の高さを、時計の帯の分だけ多く答えることがある(向きを変えて戻した後など)。そのまま使うと、倒した画面の左の端が下へはみ出して切れる
+     頁が始まる所は、上の余白(safe-area)があれば画面の一番上、無ければ帯の下。そこから画面の下の縁までより高くはしない。帯の高さ(bar)は、正しく答えた時に覚えておく */
+  const home = phone && navigator.standalone === true, full = Math.max(screen.width, screen.height), pin = document.createElement('i'); let bar = 0, last = '';
+  if (home) { pin.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100svh;padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none'; root.append(pin); try { bar = +localStorage.getItem('check-six-bar') || 0; } catch {} }
+  const tall = () => {
+    const h = innerHeight; if (!home || h <= innerWidth) return h;
+    const c = getComputedStyle(pin), top = parseFloat(c.paddingTop) || 0, gap = top || full - Math.min(h, root.clientHeight || h, parseFloat(c.height) || h); if (gap >= 20 && gap <= 90 && gap !== bar) { bar = gap; try { localStorage.setItem('check-six-bar', bar); } catch {} }
+    return Math.min(h, full - (bar || (full > Math.min(screen.width, screen.height) * 2 ? Math.round(full * .071) : 0)) + top);
+  };
   const lay = () => {
-    const w = innerWidth, h = innerHeight; if (P.laid && w > h && document.activeElement?.matches?.('input,textarea')) return;      // 文字を打つ板が出て、残りが横長に見えているだけ
+    const w = innerWidth, h = tall(); last = w + 'x' + h; if (P.laid && w > h && document.activeElement?.matches?.('input,textarea')) return;      // 文字を打つ板が出て、残りが横長に見えているだけ
     const on = phone && h > w; P.laid = on; P.w = on ? h : w; P.h = on ? w : h; root.classList.toggle('laid', on); for (const k of ['w', 'h']) if (on) root.style.setProperty('--v' + k, P[k] / 100 + 'px'); else root.style.removeProperty('--v' + k);
     for (const [r, q] of rules) { const want = !on ? q : P.is(q) ? 'all' : 'not all'; if (r.media.mediaText !== want) r.media.mediaText = want; }
   };
   P.lay = () => { for (const s of document.styleSheets) { let all = []; try { all = s.cssRules; } catch {} for (const r of all) if (r.media && !rules.has(r) && /width|height|orientation|aspect/.test(r.media.mediaText)) rules.set(r, r.media.mediaText); } lay(); };      // よその書式は中を読めないので飛ばす
-  P.lay(); addEventListener('resize', lay); return P;
+  P.lay(); addEventListener('resize', lay);
+  /* 向きを変えた直後や、よそのアプリから戻った直後は、まだ前の大きさを答えることがある。1秒ごとに見て、違っていたら知らせ直す */
+  if (phone) setInterval(() => { if (!document.hidden && innerWidth + 'x' + tall() !== last) dispatchEvent(new Event('resize')); }, 1000);
+  return P;
 })();
 </script>
 </head>
