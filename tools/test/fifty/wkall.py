@@ -1,14 +1,14 @@
 """WebKit(사파리와 같은 엔진)로, 묶은 확인판의 모든 임무와 장면을 차례로 켜 본다. 먼저 python3 tools/preview.py
-  python3 wkall.py [임무,줄;…] [넘길 초] [폭 높이]"""
+  python3 wkall.py [임무,줄;…] [넘길 초] [폭 높이]      SITE=1 이면 저장소를 공개 주소처럼 열어(?1950) 본다"""
 import sys, os, time, threading, http.server, functools
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wk import WK
-OUT = os.environ.get('CS_OUT', '/home/claude/work/out/'); ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../dist/1950'))
+OUT = os.environ.get('CS_OUT', '/home/claude/work/out/'); SITE = bool(os.environ.get('SITE')); ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..' if SITE else '../../../dist/1950'))
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s, *a): pass
 S = http.server.ThreadingHTTPServer(('127.0.0.1', 8143), functools.partial(Q, directory=ROOT)); threading.Thread(target=S.serve_forever, daemon=True).start()
 want = [tuple(map(int, q.split(','))) for q in sys.argv[1].split(';')] if len(sys.argv) > 1 and sys.argv[1] not in ('', '-') else None; T = float(sys.argv[2]) if len(sys.argv) > 2 else 3; w, h = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else (874, 482)
-K = WK(w=w, h=h); K.go('http://127.0.0.1:8143/index.html'); t = time.time()
+K = WK(w=w, h=h); K.go('http://127.0.0.1:8143/index.html' + ('?1950' if SITE else '')); t = time.time()
 while time.time() - t < 240:
     time.sleep(2); r = K.ev("return typeof TOUR !== 'undefined' && !!document.body && document.body.className.includes('ready') && renderer.domElement.width > 320")
     if r is True: break

@@ -38,7 +38,7 @@ function land() {
 function dome() {
   const m = new THREE.ShaderMaterial({ uniforms: { ...airU, ...U }, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth, vertexShader: 'varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position*100.,1.); gl_Position=p.xyww; }', fragmentShader: `uniform sampler2D uPl,uNoise; uniform vec4 uPb,uJet; uniform vec2 uPs; uniform float uT; varying vec3 vD; ${SKY_GLSL}
     float cell(vec2 u,float k){ return texture2D(uPl,vec2(u.x,(k+clamp(1.-u.y,uPs.y,1.-uPs.y))*.25)).r; }
-    void main(){ vec3 d=normalize(vD),c=mix(skyAlt(d,12.),wxCeil(d),.52); vec4 z=wxTo(cameraPosition+d*60000.); c=c*z.a+z.rgb;
+    void main(){ vec3 d=normalize(vD),c=mix(skyAlt(d,12.),wxCeil(d),.16); vec4 z=wxTo(cameraPosition+d*60000.); c=c*z.a+z.rgb;
       vec2 a=vec2(atan(d.x,-d.z),asin(d.y)); /* 立ちのぼる熱と、地面すれすれのゆらぎ */ vec2 e=(a-uJet.xy)/vec2(.030,.016); float hot=uJet.z*exp(-dot(e*vec2(1.,e.y>0.?.42:1.),e*vec2(1.,e.y>0.?.42:1.))),q=.00010*exp(-max(a.y,0.)/.012)*uJet.w+.00095*hot; vec4 n=texture2D(uNoise,vec2(a.x*5.1,a.y*13.-uT*.31)),n2=texture2D(uNoise,vec2(a.x*13.+.3,a.y*31.-uT*.83)); a+=vec2(n.r+n2.g-1.,n.b+n2.a-1.)*q*2.6;
       vec2 u=(a-uPb.xy)/uPb.zw; if(u.x>0.&&u.x<1.&&u.y<1.){ u.y=max(u.y,0.); float k=cell(u,3.); if(k>.004){ float s=cell(u,0.),b=cell(u,1.),r=300.*exp2(8.*cell(u,2.)); vec3 T,H; airTo(cameraPosition+d*r,T,H); vec3 g=(s*s*1.5*uSunE*vec3(1.,.95,.90)*.5+b*b*uSkyE)*.3183; c=mix(c,g*T+H,k); } }
       gl_FragColor=vec4(c,1.); }` });
@@ -56,7 +56,7 @@ function drift() {
 
 /* ---------- 脚。寸法は MiG-15 の、前後の車輪の間 3.18m、左右 3.81m、主輪 660mm、前輪 480mm ---------- */
 let mats = null;
-const M_ = () => mats || (mats = Object.fromEntries(Object.entries({ steel: [0x7f878c, .42, .75], chrome: [0xd4dade, .16, 1], tyre: [0x141517, .94, 0], hub: [0x46554b, .55, .2], plate: [0xaeb4b8, .40, .92], back: [0x66716b, .7, .1], well: [0x08090a, 1, 0], lens: [0x9aa4aa, .07, .85] }).map(([k, [c, r, m]]) => [k, airy(new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, side: THREE.DoubleSide, envMapIntensity: .42 }), { key: 'gear' })])));
+const M_ = () => mats || (mats = Object.fromEntries(Object.entries({ steel: [0x7f878c, .42, .75], chrome: [0xd4dade, .16, 1], tyre: [0x141517, .94, 0], hub: [0x46554b, .55, .2], plate: [0xaeb4b8, .40, .92], back: [0x66716b, .7, .1], well: [0x08090a, 1, 0], lens: [0x9aa4aa, .07, .85], gun: [0x2b2d31, .36, .85], duct: [0xffffff, .62, 0] }).map(([k, [c, r, m]]) => [k, airy(new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, side: THREE.DoubleSide, envMapIntensity: k === 'duct' ? .06 : .42, vertexColors: k === 'duct' }), { key: 'gear' })])));
 function gear() {
   const G = new THREE.Group(), m = M_(), W_ = [], put = (g, k, to = G) => { const o = new THREE.Mesh(g, m[k]); o.castShadow = o.receiveShadow = true; to.add(o); return o; }, Y = new THREE.Vector3(0, 1, 0);
   const rod = (a, b, r, k, to) => { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), o = put(new THREE.CylinderGeometry(r, r, d.length(), 12), k, to); o.position.copy(A).addScaledVector(d, .5); o.quaternion.setFromUnitVectors(Y, d.normalize()); return o; };
@@ -68,6 +68,14 @@ function gear() {
   const L = []; for (const q of [-1, 1]) { const g = new THREE.Group(); G.add(g); L.push(g); rod([-.40, -.10, q * 2.02], [-.255, -.72, q * 1.985], .064, 'steel', g); const low = new THREE.Group(); g.add(low); rod([-.315, -.45, q * 1.995], [-.205, -.93, q * 1.965], .043, 'chrome', low); rod([-.18, -1.0, q * 1.985], [-.18, -1.0, q * 1.74], .036, 'steel', low); rod([-.205, -.93, q * 1.965], [-.18, -1.0, q * 1.965], .050, 'steel', low); rod([-.33, -.70, q * 1.985], [-.43, -.86, q * 1.975], .016, 'steel', low); rod([-.43, -.86, q * 1.975], [-.21, -.97, q * 1.97], .016, 'steel', low); wheel([-.18, -1.0, q * 1.80], .33, .165, low); g.low = low; rod([-.38, -.12, q * 1.36], [-.30, -.50, q * 1.985], .024, 'steel', g); plate([-.33, -.50, q * 2.085], [.40, .72, .014], 0, q * .03, .22, 'plate', g); plate([-.16, -.735, q * .505], [1.02, .34, .012], 0, q * -.24, 0, 'plate', g); plate([-.36, -.168, q * 1.62], [.62, .010, .66], 0, q * .10, 0, 'well', g); }
   /* 吸気口の仕切りに付いた着陸灯 */
   { const g = new THREE.Group(); G.add(g); const o = put(new THREE.CylinderGeometry(.099, .088, .20, 24, 1, true), 'plate', g); o.rotation.z = -PI / 2; o.position.set(4.415, 0, 0); const e = put(new THREE.TorusGeometry(.096, .009, 8, 28), 'chrome', g); e.rotation.y = PI / 2; e.position.set(4.515, 0, 0); const l = put(new THREE.SphereGeometry(.20, 24, 10, 0, 2 * PI, 0, .50), 'lens', g); l.rotation.z = -PI / 2; l.position.set(4.345, 0, 0); }
+  /* 近くで見る時だけの仕上げ。砲身は焼いた鋼、吸気口は奥へ行くほど暗い。飛んでいる機体の絵(mig15.webp)は、離れて見るための物なので、ここだけ上からかぶせる */
+  { const g = new THREE.Group(); G.add(g); const X = (r0, r1, l, x, y, z, k, open) => { const o = put(new THREE.CylinderGeometry(r1, r0, l, 28, 1, !!open), k, g); o.rotation.z = -PI / 2; o.position.set(x + l / 2, y, z); return o; };
+    for (const [x0, x1, m0, r, q, y, z] of [[3.02, 4.36, 4.34, .043, .056, -.59, .20], [2.70, 3.88, 3.86, .034, .042, -.566, -.27], [2.62, 3.72, 3.70, .034, .042, -.616, -.13]]) { X(r, r, x1 - x0, x0, y, z, 'gun'); const m1 = m0 + .195; X(q, q, m1 - m0, m0, y, z, 'gun'); X(q, q * .82, .016, m1, y, z, 'gun'); const b = put(new THREE.CircleGeometry(q * .56, 24), 'well', g); b.rotation.y = PI / 2; b.position.set(m1 + .0175, y, z); }
+    const T = (geo, f) => { const P = geo.attributes.position, C = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { const v = f(P.getX(i), P.getY(i), P.getZ(i)); C.set([v * .98, v, v * 1.03], i * 3); } geo.setAttribute('color', new THREE.BufferAttribute(C, 3)); return geo; };
+    const duct = new THREE.LatheGeometry([[.366, 4.49], [.362, 4.40], [.352, 4.20], [.338, 3.95], [.318, 3.65], [.290, 3.30], [.250, 2.95]].map(([r, x]) => new THREE.Vector2(r, x)), 72); duct.rotateZ(-PI / 2); put(T(duct, (x, y) => .15 * Math.exp(-(4.49 - x) * 5.2) * (1 - .45 * smooth((y + .1) / .4))), 'duct', g);
+    for (const q of [-1, 1]) { const S_ = new THREE.PlaneGeometry(1.4, .72, 30, 16), P = S_.attributes.position; for (let i = 0; i < P.count; i++) { const d = P.getX(i) + .7, y = P.getY(i), w = .0438 + .17 * smooth(d / 1.3) + .060 * Math.exp(-((y / .13) ** 2)) * smooth(d / .10) * smooth((.75 - d) / .6) + .045 * smooth((Math.abs(y) - .22) / .14) * smooth(d / .30); P.setXYZ(i, 4.405 - d, y * (.362 - .040 * d) / .36, q * w); } S_.computeVertexNormals(); put(T(S_, (x, y) => .24 * Math.exp(-(4.405 - x) * 3.6) * (1 - .55 * smooth((Math.abs(y) - .10) / .24))), 'duct', g); }
+    { const e = put(T(new THREE.CapsuleGeometry(.044, .66, 6, 18), (x, y) => .30 * (1 - .4 * smooth((Math.abs(y) - .16) / .2))), 'duct', g); e.position.set(4.405, 0, 0); }
+  }
   G.nose = N; G.main = L; G.spin = a => { for (const [h, r] of W_) h.rotation.z -= a / r; }; return G;
 }
 
@@ -89,9 +97,9 @@ const load = () => going || (going = (async () => { const pic = async n => PLATE
 const back = k => { const q = k ? { t: tex.b, b: [-2, -.12, 30, 1.9] } : { t: tex.a, b: [-52, -.4, 88, 3.2] }, D = PI / 180; U.uPl.value = q.t; U.uPb.value.set(...q.b.map(v => v * D)); U.uPs.value.set(0, 2 / q.t.size[1]); };
 
 /* ---------- 入る、出る ---------- */
-const SKY = { cover: .52, base: 5400, top: 6000, fog: 1300, fogTop: 17, lumpy: 0, haze: 11000, tone: [2.75, 2.98, 3.36], mist: [.98, 1.02, 1.08], wind: [5, 2] };
+const SKY = { cover: .16, base: 5400, top: 6000, fog: 1500, fogTop: 15, lumpy: 0, haze: 17000, tone: [2.75, 2.98, 3.36], mist: [1.10, 1.02, .98], wind: [5, 2] };
 /* 朝の空と光。計算に少し掛かるので、前の、動かない画の間に済ませておく(coda.js) */
-function dawn() { if (was) return; was = { hour: prefs.hour, dusk: airU.uDusk.value }; HOURS.andong = [128, 12.5, '']; EXPO.andong = 1.14; prefs.hour = 'andong'; aimSun('andong'); tuneAir(); air.sunAt = () => [6.3, 5.25, 4.05]; WX.set(SKY); /* もやを通った朝日。計算どおりだと雪が砂の色になるので、赤みを弱める */ airU.uDusk.value = .46; }
+function dawn() { if (was) return; was = { hour: prefs.hour, dusk: airU.uDusk.value }; HOURS.andong = [122, 7.5, '']; EXPO.andong = 1.10; prefs.hour = 'andong'; aimSun('andong'); tuneAir(); air.sunAt = () => [7.9, 6.25, 4.75]; WX.set(SKY); /* もやを通った朝日。計算どおりだと雪が砂の色になるので、赤みを弱める */ airU.uDusk.value = .46; }
 /* 空を元へ戻す */
 function dusk() { if (!was) return; airU.uDusk.value = was.dusk; prefs.hour = was.hour; aimSun(was.hour); tuneAir(); WX.set('clear'); was = null; }
 function enter() {

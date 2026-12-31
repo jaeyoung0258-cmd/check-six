@@ -18,6 +18,8 @@ prefs.paint = 'stock';                        // 塗装(paint.js の LIVERY の 
 const adopt = d => { if (d && !(d.v >= 2)) { for (const k of ['auto', 'help']) delete d[k]; if (d.assist === false) d.aim = 0; }      // 2 から、自分で狙って撃つのを標準にした
   for (const k in prefs) if (k !== 'v') if (d && typeof d[k] === typeof prefs[k]) prefs[k] = d[k]; for (const k of ['me', 'foe']) if (!AIRCRAFT[prefs[k]]) prefs[k] = k === 'me' ? 'f5e' : 'mig21'; if (!HOURS[prefs.hour]) prefs.hour = 'late'; if (!SIZES[prefs.size]) prefs.size = '1x1'; if (prefs.goal !== 'air' && !SORTIES[prefs.goal]) prefs.goal = 'air'; prefs.pack = clamp(Math.round(prefs.pack), 1, 3); prefs.map = clamp(Math.round(prefs.map), 0, 5); if (!/^[0-3]$/.test(prefs.gfx)) prefs.gfx = 'auto'; for (const k of ['vm', 'vf', 'vt']) prefs[k] = clamp(Math.round(prefs[k]), 0, 10); if (!prefs.tune) prefs.vm = 0; if (!prefs.talk) prefs.vt = 0; };
 try { adopt(JSON.parse(localStorage.getItem(PREFS_KEY) || '{}')); } catch {}
+/* 1950年代の編には設定の画面が無い。指の感度、上下の向き、音、画質は、表紙の설정 で決めた物に合わせる */
+if (FIFTY && window.SITE) try { const q = JSON.parse(localStorage.getItem('dogfight-prefs') || '{}'); adopt({ v: 2, ...Object.fromEntries(['ctl', 'flip', 'feel', 'loud', 'tune', 'vm', 'vf', 'gfx', 'full', 'buzz'].filter(k => k in q).map(k => [k, q[k]])) }); } catch {}
 if (!paintNo(prefs.paint)) prefs.paint = 'stock';      // 無くなった塗装
 /* 連続出撃や任務の間は、機体や時刻の設定を借りて書き換え、離れる時に元へ戻す。LOAN.own が借りる前の値 */
 const LOAN = { own: null, keys: ['me', 'foe', 'skill', 'start', 'alt', 'arms', 'size', 'hour'] };
