@@ -15,7 +15,7 @@ const can = () => ac && ac.state === 'running' && prefs.loud && prefs.talk !== f
 
 /* ---------- 声。任務ごとに1つのファイルを、要る時に取り寄せて開く ---------- */
 async function load(k) { if (!k || S.pack[k] || !Object.values(TAB).some(q => q[0] === k)) return; S.pack[k] = 1; try { const raw = await (await pull(`war/vox/${k}.mp3`)).arrayBuffer(), O = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new O(1, 1, 24000); S.buf[k] = await new Promise((ok, no) => { const p = oc.decodeAudioData(raw, ok, no); p?.catch?.(no); }); } catch (e) { delete S.pack[k]; console.warn('vox', k, e.message || e); } }
-function voice(id, room) { const q = TAB[id], b = q && S.buf[q[0]]; if (!b || !can()) return null; const s = ac.createBufferSource(), v = gain(room ? 1.05 : 1.0, bus.talk); s.buffer = b; s.connect(v); s.start(ac.currentTime + .02, q[1], q[2] + .12); s.onended = () => v.disconnect(); return { s, v }; }
+function voice(id, room) { const q = TAB[id], b = q && S.buf[q[0]]; if (!b || !can()) return null; const s = ac.createBufferSource(), v = gain(room ? 1.25 : 1.2, bus.talk); s.buffer = b; s.connect(v); s.start(ac.currentTime + .02, q[1], q[2] + .12); s.onended = () => v.disconnect(); return { s, v }; }
 function hushVoice(t = .04) { const n = S.node; S.node = null; if (n) try { n.v.gain.setTargetAtTime(0, ac.currentTime, t); n.s.stop(ac.currentTime + t * 6); } catch {} }
 /* 押釦の音と、話している間の薄い雑音 */
 function key(on) { if (!ac || !prefs.loud) return; WAR.click(1, 0, on ? .8 : .5); }
@@ -30,6 +30,11 @@ function step(dt) {
   if (S.ban) { S.ban.t += dt; if (S.ban.t > S.ban.T) S.ban = null; } if (S.goal) S.goal.t += dt;
 }
 const clear = () => { S.q.length = 0; if (S.cur) { S.cur.then = null; S.cur.room = true; end(); } S.rest = 0; }, reset = () => { clear(); S.goal = S.ban = null; };
+/* 말하는 동안, 음악과 바깥 소리를 낮춘다. 말이 끝나면 천천히 되돌린다。毎コマ(fifty.js の frame から) */
+function duck(dt) {
+  const c = S.cur, on = c && S.node && !S.held && c.t < c.T + .05 ? 1 : 0; S.duck = (S.duck || 0) + (on - (S.duck || 0)) * (1 - Math.exp(-dt * (on ? 16 : 4))); if (S.duck < .004) S.duck = 0;
+  if (ac && bus.hood && S.hood_ !== S.duck) { S.hood_ = S.duck; bus.hood.gain.setTargetAtTime(1 - .58 * S.duck, ac.currentTime, .03); }
+}
 const busy = () => !!S.cur || S.q.length > 0, hold = on => { S.held = on; if (on) hushVoice(); };
 
 /* ---------- 今やること ---------- */
@@ -56,5 +61,5 @@ function top(dt, k = 1) {
   if (G.bar !== undefined) { const bw = 150, by = y + z * .82, k_ = clamp(G.bar, 0, 1); g.fillStyle = 'rgba(4,14,32,.45)'; g.fillRect(W / 2 - bw / 2 - 1, by - 1, bw + 2, 5); g.fillStyle = k_ < .25 ? '#ff6a70' : '#fff'; g.fillRect(W / 2 - bw / 2, by, bw * k_, 3); } g.restore(); return y + z;
 }
 const has = k => Object.values(TAB).some(q => q[0] === k);
-return { S, has, say, all, step, subtitle, top, goal, done, fail, clear, reset, busy, hold, load, guess, lenOf, get cur() { return S.cur; } };
+return { S, has, say, all, step, duck, subtitle, top, goal, done, fail, clear, reset, busy, hold, load, guess, lenOf, get cur() { return S.cur; } };
 })();

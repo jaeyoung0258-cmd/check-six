@@ -42,7 +42,7 @@ function hush(t = .2) { if (!ac) return; for (const n of S.on) { n.g.gain.setTar
 function cut() { if (!ac) return; const t = ac.currentTime; for (const n of S.on) { n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0, t, .012); try { n.s.stop(t + .12); } catch {} } S.cur = ''; S.next = null; }
 /* 毎コマ。終わりが近づいたら、続きを予約する */
 function frame() {
-  if (!ac || !S.bus) return; const t = ac.currentTime, P = fight?.play; S.bus.gain.setTargetAtTime(volOf('vm') * (prefs.loud && prefs.tune ? 1 : 0) * (1 - .30 * (bus.duck || 0)) * (bus.firing ? .76 : 1), t, .08);
+  if (!ac || !S.bus) return; const t = ac.currentTime, P = fight?.play; S.bus.gain.setTargetAtTime(volOf('vm') * (prefs.loud && prefs.tune ? 1 : 0) * (1 - Math.max(.30 * (bus.duck || 0), .56 * (typeof COMM === 'object' && COMM.S.duck || 0))) * (bus.firing ? .76 : 1), t, .08);
   if (S.cur && !S.next && S.on.length) { const end = S.t0 + S.T, c = CUT[S.cur]; if (t > end - .35) { S.next = 1; if (c[3] >= 0) go(S.cur, end, { bar: c[3], old: null }); else if (c[4]) go(c[4], end, { old: null }); } } void P;
 }
 /* 一時停止。曲の時計ごと止める */

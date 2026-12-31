@@ -13,11 +13,14 @@ def squash(y, th, ratio, rel=.09):      # 큰 데만 누른다
     n = int(R * .004); e = np.abs(y); g = np.zeros_like(y); s = 0; a, b = np.exp(-1 / (R * .003)), np.exp(-1 / (R * rel))
     for i in range(len(y)): v = e[i]; s = a * s + (1 - a) * v if v > s else b * s + (1 - b) * v; g[i] = s
     db = 20 * np.log10(g + 1e-6); return y * 10 ** (-np.maximum(0, db - th) * (1 - 1 / ratio) / 20)
+def limit(y, c):      # 뾰족한 데를 c 아래로. 앞을 조금 내다보고 미리 줄여서 찌그러지지 않게
+    from scipy.ndimage import maximum_filter1d, uniform_filter1d
+    e = maximum_filter1d(np.abs(y), int(R * .006)); g = uniform_filter1d(np.minimum(1, c / np.maximum(e, 1e-6)), int(R * .004)); return np.clip(y * g, -c, c)
 def talk(y):
-    y = sosfiltfilt(butter(2, 75, 'hp', fs=R, output='sos'), y); y = y * 10 ** ((-21 - loud(y)) / 20); y = squash(y, -20, 2.2); y = y * 10 ** ((-18.5 - loud(y)) / 20); return y
+    y = sosfiltfilt(butter(2, 75, 'hp', fs=R, output='sos'), y); y = y * 10 ** ((-21 - loud(y)) / 20); y = squash(y, -25, 3.0); y = y * 10 ** ((-16.5 - loud(y)) / 20); return limit(y, .52)
 def radio(y):
     y = sosfilt(butter(4, [330, 3300], 'bp', fs=R, output='sos'), y); b, a = iirpeak(1550, 1.1, fs=R); y = y + .55 * lfilter(b, a, y); y = y * 10 ** ((-20 - loud(y)) / 20); y = squash(y, -24, 4, .07); y = y * 10 ** ((-15 - loud(y)) / 20); y = np.tanh(y * 2.2) / 2.2 * 1.12
-    n = sosfilt(butter(2, [420, 3600], 'bp', fs=R, output='sos'), rng.normal(size=len(y))); e = np.abs(y); k = np.convolve(e, np.ones(1200) / 1200, 'same'); n = n / np.sqrt((n ** 2).mean()) * (.0045 + .05 * k); y = sosfilt(butter(4, 3500, 'lp', fs=R, output='sos'), y + n); return y * 10 ** ((-17.2 - loud(y)) / 20)
+    n = sosfilt(butter(2, [420, 3600], 'bp', fs=R, output='sos'), rng.normal(size=len(y))); e = np.abs(y); k = np.convolve(e, np.ones(1200) / 1200, 'same'); n = n / np.sqrt((n ** 2).mean()) * (.0045 + .05 * k); y = sosfilt(butter(4, 3500, 'lp', fs=R, output='sos'), y + n); return limit(y * 10 ** ((-15.8 - loud(y)) / 20), .52)
 P = {}; TAB = {}
 for k in T:
     f = f'{SRC}/{k}.wav'

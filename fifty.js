@@ -312,7 +312,7 @@ function nose(w, o_ = w.foe) {
 /* 일대일 의 무전과 할 일。단계가 바뀔 때 한 번씩만 말한다 */
 const CALL = { in: [[.6, 'r510'], [3.6, 'r511']], gorge: [[.8, 'r512'], [12, 'r513']], last: [[1.6, 'r514']] }, AIM_ = { in: '빨간 코를 상대한다' };
 function call_(P) { const b = P.beat, K = S.told; if (P.said_ !== b) { P.said_ = b; if (AIM_[b] && !K['g' + b]) { K['g' + b] = 1; COMM.goal(AIM_[b], { head: '임무 변경' }); COMM.S.goal = null; } } for (const [t, id] of CALL[b] || []) if (P.t > t && !K[id]) { K[id] = 1; COMM.say(id, { keep: 4 }); } }
-function after(dt) { SCORE.frame(dt); if (!paused) { COMM.step(dt); if (S.state === 'fly' && fight?.play) { SAGA.log(fight, S.dt || 0); if (!CODA.S.on && !S.dark) call_(fight.play); } } if (fight?.play && !CODA.S.on) CODA.tape(fight); }
+function after(dt) { COMM.duck(dt); SCORE.frame(dt); if (!paused) { COMM.step(dt); if (S.state === 'fly' && fight?.play) { SAGA.log(fight, S.dt || 0); if (!CODA.S.on && !S.dark) call_(fight.play); } } if (fight?.play && !CODA.S.on) CODA.tape(fight); }
 /* 自機の機首は青。赤い機首は、相手の1機だけの印にする。機首の三角形にあたる所の、赤い点だけを塗り替える */
 let sky_ = null;
 function blueOf(c) {

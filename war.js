@@ -233,7 +233,7 @@ function plumes(dt) {
     let b = null; for (const q of H.T) { q.t += dt; q.p = add(q.p, mul(add(mul(q.d, .5 + .10 * q.t), [2.4, .5, 1.2]), dt)); const z = len(sub(q.p, view.pos)), th = lerp(1, 1.7, smooth(q.t / 10)), al = Math.min(1, q.t * 7 + .2) * (1 - smooth((q.t - H.life * .4) / (H.life * .6))) * H.a, rr = Math.max((.8 + 2.3 * Math.pow(q.t, .62)) * H.r, z * .0022 * smooth((q.t + .3) / 1.4)), C = lit.map((v, i) => v * H.col[i] * th); if (b) { const n = len(sub(q.p, b.p)); if (n < 260) { fx.streak(q.p, b.p, rr * 1.0, 2, C, Math.min(al, b.a) * .74); fx.puff(add(mul(q.p, .5), mul(b.p, .5)), rr * 1.55 * q.j, q.k, q.r + q.t * .05, C, al * .52, 0, 0); } } b = { p: q.p, a: al }; }
   }
 }
-function after(dt) { SCORE.frame(dt); if (!paused) { COMM.step(dt); if (S.state === 'fly' && !S.dead && S.w) SAGA.log(S.w, S.dt || 0); } tape(); if (cut_ && S.w && (S.w.t > cut_.t || S.w !== cut_.w)) { if (S.w === cut_.w) { const F = cutFilm(7.4, cut_.o, S.D.reel[0], cut_.k); if (F && (!WAR.reel || !WAR.reel.good || F.good > WAR.reel.good)) WAR.reel = F; } cut_ = null; } }
+function after(dt) { COMM.duck(dt); SCORE.frame(dt); if (!paused) { COMM.step(dt); if (S.state === 'fly' && !S.dead && S.w) SAGA.log(S.w, S.dt || 0); } tape(); if (cut_ && S.w && (S.w.t > cut_.t || S.w !== cut_.w)) { if (S.w === cut_.w) { const F = cutFilm(7.4, cut_.o, S.D.reel[0], cut_.k); if (F && (!WAR.reel || !WAR.reel.good || F.good > WAR.reel.good)) WAR.reel = F; } cut_ = null; } }
 /* ---------- 写真銃の記録。いつも直前の 12 秒を持っておき、keepFilm で切り出す ---------- */
 const TAPE_ = []; let film = null;
 const poseOf = o => [o.pos, o.nose, o.u, o.f, o.V, o.smoke_ ?? clamp((62 - o.hp) / 46, 0, 1)];
