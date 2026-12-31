@@ -45,5 +45,5 @@ def main():
         for k,c in q['clips'].items(): I+=[{'type':'text','text':f'[{k}]'},{'type':'audio','data':cut(c),'mime_type':'audio/wav'}]
         try: m,t,why=ask([m for m in q.get('models',J['models']) if BUSY.get(m,0)<3],I,q.get('shape')); json.dump({'model':m,'clips':q['clips'],'said':t,'why':why},open(f,'w'),ensure_ascii=False,indent=1); print(q['name'],m,len(t),flush=True)
         except Exception as e: print(q['name'],'ERR',str(e)[:900],flush=True); open(os.path.join(OUT,'err_'+q['name']+'.txt'),'w').write(str(e)[:3000])
-    with ThreadPoolExecutor(3) as x: list(x.map(one,J['asks']))
+    with ThreadPoolExecutor(int(J.get("together",3))) as x: list(x.map(one,J['asks']))
 main()
