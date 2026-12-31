@@ -18,7 +18,7 @@ class Lab:
         return g
     def open(s, ready=True, hash=''):
         s.page(); s.g.goto(s.url + hash, wait_until='domcontentloaded', timeout=120000)
-        if ready: s.g.wait_for_function("document.body.classList.contains('ready')", timeout=180000)
+        if ready: s.g.wait_for_function("document.body.classList.contains('ready')", timeout=180000); s.g.evaluate("SLIM || crew()")      # 選んである2機は、表紙が見えた後に組み立てる
         return s
     def ev(s, js): return s.g.evaluate(js)
     def wait(s, ms): s.g.wait_for_timeout(ms)

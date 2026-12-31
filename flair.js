@@ -43,10 +43,10 @@ const SHOT = {
     const k = ramp(c.t, .7, 2); return [from(v3([.16, c.n], [-c.sd * .90, c.R], [.30, UP]), both(c.E, -c.sd, .30, .85), k), lerp(1.45, 1.7, k), lerp(58, 54, k), .40 * k, 0, 0]; },      // もう上にいて、押してすぐ突っ込む時は、機首が落ちるのを横から見せてから背中へ回る
   /* 하이 요요: 旋回の外、低い所から持ち上がるのを見て、頂上では高い所から、背中ごしに相手を見下ろす */
   hiyo: c => { const k = ramp(c.t, .9, 2.4) * (c.m.st ? 1 : .7); return [from(v3([-.74, c.n], [-c.sd * .62, c.R], [-.26, UP]), both(c.E, -c.sd, .50, .80), k), lerp(1.8, 2.2, k), lerp(60, 54, k), .42 * k, lerp(.10 * c.sd, 0, k), lerp(-.08, -.18, k)]; },
-  /* 로우 요요: 高い所から、相手の旋回の内側へ沈むのを見て、引き上げる時は下から見上げる */
-  loyo: c => c.m.st ? [both(c.E, -c.sd, .38, -.45), 1.8, 58, .42, 0, 0] : [both(c.E, c.sd, .50, .95), lerp(1.9, 2.4, ramp(c.t, 0, 2)), 58, .40, 0, -.20],
-  /* 배럴 롤: 進む向きの真後ろに据え付けて、機体だけに大きな円を描かせる。追い越していく相手が、横を抜けて前へ出る */
-  barrel: c => { const A = c.m.ax ? norm(c.m.ax) : c.H; return [v3([-1, A], [.10, UP], [-c.m.side * .10, c.R]), 2.7, 60, 0, 0, 0, c.m.st === 1 ? 1 : .35]; },
+  /* 로우 요요: 相手のいる側の横から、機体が相手の旋回の内側へ沈むのを見て、引き上げる時は下から見上げる。後ろの高い所からだと、深く傾いた機体が線にしか見えない */
+  loyo: c => c.m.st ? [both(c.E, -c.sd, .38, -.45), 1.8, 58, .42, 0, 0] : [both(c.E, c.sd, .85, .12), lerp(1.7, 2.1, ramp(c.t, 0, 2)), 58, .40, 0, -.12],
+  /* 배럴 롤: 日の当たる側の斜め後ろに据え付けて、機体だけに大きな円を描かせる。回るにつれて背と腹がかわるがわる見え、追い越していく相手が横を抜けて前へ出る。真後ろからだと、どう回っても翼が1本の線にしか見えない */
+  barrel: c => { const A = c.m.ax ? norm(c.m.ax) : c.H; return [v3([-.75, A], [.32, UP], [.58 * S.side, c.R]), 2.1, 60, 0, 0, 0, c.m.st === 1 ? 1 : .35]; },
   /* 임멜만: 横に据えて、半分の宙返りを横顔で見せる。頂上では、描いてきた形を見下ろす */
   immel: c => { const k = clamp(1 - (dot(c.n, c.H) + 1) / 2, 0, 1); return [from(v3([.92 * S.side, c.R], [-.34, c.H], [-.20, UP]), v3([.86 * S.side, c.R], [.30, c.H], [.34, UP]), k), lerp(2.0, 2.4, k), 52, 0, 0, lerp(-.10, .10, k)]; },
   /* 스플릿 S: 裏返るのを少し上から見て、そのまま一緒に落ちる。地面が画面いっぱいに広がる */
@@ -154,12 +154,15 @@ function damp(x, v, to, T, top, dt) { if (dt <= 0) return [x, v]; const o = 2 / 
 /* 点 q が、視線 f のどこに見えるか。地平に水平な枠で測った傾き(正接)。右と上が正 */
 const spotIn = (q, f) => { const r = norm(cross(f, UP)), u = cross(r, f), z = Math.max(.05, dot(q, f)); return [dot(q, r) / z, dot(q, u) / z]; };
 const aimFor = (q, x, y) => { const r = norm(cross(q, UP)), u = cross(r, q); return norm(mad(mad(q, r, -x), u, -y)); };
-/* 真下や真上を見ている時は、地平に水平な枠が定まらず、移り始めの1コマで絵がくるりと回ることがある。そこで、任せる割合が 0 の時にはいつもの視点とぴったり同じ向きになるよう、ずれ(F0 u0 と f1 u1 の差)を割合に応じて足し、さらに1コマで回る角(top)に上限を置く */
-const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), qi = new THREE.Quaternion(), qo = new THREE.Quaternion(), qm = new THREE.Matrix4(), [vx, vy, vz] = [0, 1, 2].map(() => new THREE.Vector3());
+/* カメラの傾きと向き。A カメラから機体への向き  z 機体を画面のどこに置くか(正接。右と上が正)  f1 u1 いつもの視点  e 任せる割合
+   いつもの視点の傾きのままの向きから、地平を水平にした向きへ、e だけ移る。どちらも、機体が画面の同じ所(z)に来るようにしてから混ぜるので、途中でどう傾いても、どれだけ速く回り込んでも、機体は決めた所から動かない。e が 0 なら、いつもの視点とぴったり同じ
+   真下や真上を見ている時は水平が定まらず、1コマで絵がくるりと回ることがあるので、1コマに傾く角(top)には上限を置く */
+const [qa, qb, qc, qo] = Array.from({ length: 4 }, () => new THREE.Quaternion()), qm = new THREE.Matrix4(), [vx, vy, vz, vk] = Array.from({ length: 4 }, () => new THREE.Vector3());
 const quat = (f, u, q) => { const r = norm(cross(f, u)), v = cross(r, f); return q.setFromRotationMatrix(qm.makeBasis(vx.set(...r), vy.set(...v), vz.set(-f[0], -f[1], -f[2]))); };
-function ease_(F, U, F0, U0, f1, u1, e, top) {
-  quat(f1, u1, qa); if (!S.turned) { S.turned = true; qo.copy(qa); } qa.multiply(quat(F0, U0, qb).invert()); if (qa.w < 0) qa.set(-qa.x, -qa.y, -qa.z, -qa.w); quat(F, U, qc).premultiply(qi.identity().slerp(qa, 1 - e));
-  const a = qo.angleTo(qc); if (top > 0 && a > top) qo.slerp(qc, top / a); else qo.copy(qc); const E = qm.makeRotationFromQuaternion(qo).elements; return { f: [-E[8], -E[9], -E[10]], u: [E[4], E[5], E[6]] };
+const pin = (q, A) => q.premultiply(qb.setFromUnitVectors(vy.copy(vk).applyQuaternion(q).normalize(), vx.set(...A)));      // いまの傾きを保ったまま、画面の z の所に機体が来るように向け直す
+function pose_(A, z, f1, u1, e, top) {
+  vk.set(z[0], z[1], -1).normalize(); quat(f1, u1, qa); if (!S.turned) { S.turned = true; qo.copy(qa); } pin(qa, A); const F = aimFor(A, z[0], z[1]); pin(quat(F, flat(UP, F), qc), A); qa.slerp(qc, e);
+  pin(qo, A); const a = qo.angleTo(qa); if (top > 0 && a > top) qo.slerp(qa, top / a); else qo.copy(qa); const E = qm.makeRotationFromQuaternion(qo).elements; return { f: [-E[8], -E[9], -E[10]], u: [E[4], E[5], E[6]] };
 }
 /* moveCamera() の最後に呼ぶ。p と view.f view.u view.fov がいつもの視点。任せる分だけ移した物を返す。任せていなければ null
    機体の周りの位置(方位、仰角、隔たり)と、機体を画面のどこに置くかの2つを、いつもの視点から移していく。だから、回り込む間も機体は画面から出ない */
@@ -176,8 +179,10 @@ function cam_(p, dt, snap) {
     f = dirOf(yawOf(f), clamp(pitOf(f), -1.22, 1.0)); const g = spotIn(a0, f), a = Math.tan(hv), to = [clamp(g[0] + px * a * W / H, -a * W / H * .72, a * W / H * .72), clamp(g[1] + py * a, -a * (tall ? .56 : .46), a * (tall ? .50 : .34))]; S.put = S.put ? mix(S.put, to, soft(dt, 4.5)) : to;
   }
   if (!S.on || !S.put) { cut(); return null; }
-  const e = smooth(S.w), dy = S.dy = near(S.yaw - y1, S.dy || S.yaw - y1), C = mad(at, S.off, -e), P = mad(C, dirOf(y1 + dy * e, lerp(p1, S.pit, e)), lerp(D, S.r, e)), floor = Math.max(groundAt(P[0], P[2]), 0) + 4; if (P[1] < floor) P[1] = floor;
-  const f1 = view.f, h1 = flat(UP, f1), roll = Math.atan2(dot(cross(h1, view.u), f1), dot(h1, view.u)), z0 = spotIn(mul(d1, -1), f1), z = mix(z0, S.put, e), F = aimFor(norm(sub(C, P)), z[0], z[1]), F0 = aimFor(mul(d1, -1), z0[0], z0[1]); return { p: P, ...ease_(F, spin(flat(UP, F), F, roll * (1 - e)), F0, spin(flat(UP, F0), F0, roll), f1, view.u, e, (quick > 1 ? 14 : quick ? 9 : 7) * dt), fov: lerp(view.fov, wideFov(S.fov), e) };
+  /* 回り込む角。途中では前のコマの続きとして数えるが、任せきっている間と、戻りきる間際は、何周めかを数えない。数えたままだと、機動を続けて使った後に、機体のまわりを1周も2周も余計に回る */
+  const e = smooth(S.w), dy = S.dy = near(S.yaw - y1, S.w > .995 || S.w < .02 ? 0 : S.dy), C = mad(at, S.off, -e), P = mad(C, dirOf(y1 + dy * e, lerp(p1, S.pit, e)), lerp(D, S.r, e)), floor = Math.max(groundAt(P[0], P[2]), 0) + 4; if (P[1] < floor) P[1] = floor;
+  /* いつもの視点の画面で機体が見える所(z0)から、決めた所(S.put)へ */
+  const f1 = view.f, u1 = view.u, z1 = Math.max(.05, -dot(d1, f1)), z0 = [-dot(d1, cross(f1, u1)) / z1, -dot(d1, u1) / z1]; return { p: P, ...pose_(norm(sub(C, P)), mix(z0, S.put, e), f1, u1, e, (quick > 1 ? 14 : quick ? 9 : 7) * dt), fov: lerp(view.fov, wideFov(S.fov), e) };
 }
 /* 배럴 롤 のように、らせんの芯の上に据え付けて、機体だけを動かして見せる時の、芯からのずれ */
 function rail(on, me, v, dt) { S.off = on ? mix(S.off, mul(v.u, -on * Math.min(clamp(me.n, 0, 6) * G0 / 1.87, S.r * .25)), soft(dt, 6)) : mul(S.off, 1 - soft(dt, 4)); }      // 揚力の向きの先に、らせんの芯がある

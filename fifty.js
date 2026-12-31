@@ -49,9 +49,11 @@ function keys_() { const w = fight, b = w.play.beat, k = keys(); if (b === 'wait
 
 /* ---------- カメラ ---------- */
 let skip = false;
-/* ふだんの追う視点。計算は game.js に任せ、結果だけ受け取る */
-const follow = (dt, snap) => { skip = true; moveCamera(dt, snap); skip = false; if (FLAIR.S.w > .001 && !snap) return { p: view.pos, f: view.fwd, u: view.up, fov: camera.fov, air: 1 }; return { p: view.pos, f: view.f, u: view.u, fov: view.fov }; };      // air: 기동 카메라(flair.js)が撮っている。決まった絵を、そのまま使う
-const put = q => { q.p[1] = Math.max(q.p[1], groundAt(q.p[0], q.p[2]) + 2.4); view.f = q.f; view.u = q.u; aimCamera(q.p, q.f, q.u, q.fov, true); };
+/* ふだんの追う視点。計算は game.js に任せ、置いたカメラをそのまま受け取る。機動の間は、機体のまわりへ回り込んだカメラ(flair.js)が返るので、向きも必ずその物を使う(位置だけ使うと、機体が画面の外へ出る)。own は、機動の後に戻る先の、追う視点の向き */
+const follow = (dt, snap) => { skip = true; moveCamera(dt, snap); skip = false; const q = { ...view.aim }; if (q.f !== view.f) q.own = { f: view.f, u: view.u }; return q; };
+/* 絵を k だけ水平に近づける */
+const level = (q, k) => { for (const e of [q, q.own]) if (e) e.u = flat(add(mul(e.u, 1 - k), mul(UP, k)), e.f); return q; };
+const put = q => { const e = q.own || q; q.p[1] = Math.max(q.p[1], groundAt(q.p[0], q.p[2]) + 2.4); view.f = e.f; view.u = e.u; aimCamera(q.p, q.f, q.u, q.fov, true); };
 /* 始まりの絵。太陽を斜め前に見る、少し後ろの低い所から、ゆっくり回る */
 function orbit(dt) { const v = vis(fight.me); S.a += dt; const a = 148 + 9 * Math.sin(S.a * .11), D = MIG52.dirOf(a, 3.5 + 1.2 * Math.sin(S.a * .17)), at = v.pos || fight.me.pos, p = add(mad(at, D, -15.5), [0, .2, 0]); return { p, f: norm(add(D, mul(cross(D, UP), .13))), u: UP, fov: wideFov(46) }; }
 function cam_(dt, snap) {
@@ -59,14 +61,14 @@ function cam_(dt, snap) {
   if (CODA.S.on && CODA.cam(dt)) return true; if (S.shot && S.shot.cam(dt)) return true;
   if (S.state === 'cover') { put(orbit(dt)); view.shake = 0; return true; }
   if (S.dead) return fallen(dt);
-  const q = follow(dt, snap); if (q.air) return true; const low = P.beat === 'gorge' ? 1 : 0; S.wide += ((low ? 6.5 : 0) - S.wide) * (1 - Math.exp(-dt * 1.1)); q.fov = Math.min(84, q.fov + S.wide);
+  const q = follow(dt, snap); const low = P.beat === 'gorge' ? 1 : 0; S.wide += ((low ? 6.5 : 0) - S.wide) * (1 - Math.exp(-dt * 1.1)); q.fov = Math.min(84, q.fov + S.wide);
   if (S.glide > 0) { const o = orbit(dt); if (S.state === 'fly') S.glide = Math.max(0, S.glide - dt / 2.3); const k = smooth(S.glide), at = vis(w.me).pos; q.p = add(at, add(mul(sub(q.p, at), 1 - k), mul(sub(o.p, at), k))); q.f = swing(q.f, o.f, k); q.u = flat(add(mul(q.u, 1 - k), mul(o.u, k)), q.f); q.fov = lerp(q.fov, o.fov, k); }
-  { const k = low ? .42 : P.beat === 'part' ? lerp(.22, .84, smooth(P.t / .5)) : .22; q.u = flat(add(mul(q.u, 1 - k), mul(UP, k)), q.f); }
+  level(q, low ? .42 : P.beat === 'part' ? lerp(.22, .84, smooth(P.t / .5)) : .22);
   if (low) { const h = w.me.pos[1] - w.me.ground, k = clamp(1 - h / 90, 0, 1); if (k > 0) view.shake = Math.max(view.shake, .10 + .16 * k); const A = S.fall; if (A && A.t > .7 && A.t < 8) { const d = Math.abs(P.sp - MIG52.SLIDE.s); view.shake = Math.max(view.shake, clamp(1 - d / 700, 0, 1) * .55); } }
   put(q); return true;
 }
 /* 落とされた時。その場に残って、落ちていく機体を目で追う */
-function fallen(dt) { if (S.dark || CODA.S.on) { S.dead = 0; return true; } const at = vis(fight.me).pos; S.dead += dt; if (!S.eye) { S.eye = add(view.pos, add(mul(view.f, -20), [0, 4, 0])); if (fight.me.why === 'crash') { const F = horiz(fight.me.f), R = cross(F, UP); S.eye = add(at, add(mul(F, -58), add(mul(R, 20), [0, 21, 0]))); S.eye[1] = Math.max(S.eye[1], groundAt(S.eye[0], S.eye[2]) + 12); view.f = norm(sub(at, S.eye)); post.cut(); } } if (fight.me.why !== 'crash') S.eye = add(S.eye, mul(fight.me.f, fight.me.V * dt * S.rate * .55)); put({ p: S.eye, f: swing(view.f, norm(sub(at, S.eye)), 1 - Math.exp(-dt * 5)), u: UP, fov: view.fov }); if (S.dead > 1.35) { S.dead = 0; S.eye = null; again(fight.play.from); } return true; }
+function fallen(dt) { if (S.dark || CODA.S.on) { S.dead = 0; return true; } const at = vis(fight.me).pos; S.dead += dt; if (!S.eye) { view.f = view.fwd; S.eye = add(view.pos, add(mul(view.f, -20), [0, 4, 0])); if (fight.me.why === 'crash') { const F = horiz(fight.me.f), R = cross(F, UP); S.eye = add(at, add(mul(F, -58), add(mul(R, 20), [0, 21, 0]))); S.eye[1] = Math.max(S.eye[1], groundAt(S.eye[0], S.eye[2]) + 12); view.f = norm(sub(at, S.eye)); post.cut(); } } if (fight.me.why !== 'crash') S.eye = add(S.eye, mul(fight.me.f, fight.me.V * dt * S.rate * .55)); put({ p: S.eye, f: swing(view.f, norm(sub(at, S.eye)), 1 - Math.exp(-dt * 5)), u: UP, fov: view.fov }); if (S.dead > 1.35) { S.dead = 0; S.eye = null; again(fight.play.from); } return true; }
 
 /* 最後の爆発をくぐる絵。火の中を抜けてくる所を、太陽の側で待つ。通り過ぎたら、後ろ姿を見送る */
 function killShot(w) {
@@ -83,7 +85,7 @@ function killShot(w) {
 }
 /* 煙を引いて下りていく相手を見送る絵。追う視点から、自機の左の後ろへゆっくり下がり、능선 と自機と相手を1つの枠に入れて、相手が見えなくなった後もそのまま待つ */
 function sinkShot(w) {
-  const me = w.me, o = w.foe, K = { t: 0, p: sub(view.pos, vis(me).pos || me.pos), f: view.f, fov: view.fov, look: null };
+  const me = w.me, o = w.foe, K = { t: 0, p: sub(view.pos, vis(me).pos || me.pos), f: view.fwd, fov: camera.fov, look: null };
   K.cam = dt => {
     K.t += dt; const at = vis(me).pos || me.pos, k = smooth((K.t - .5) / 3.2), F = horiz(me.f), R = cross(F, UP), side = add(add(mul(F, -25.5), mul(R, -9.5)), [0, 5.2, 0]), q = add(mul(K.p, 1 - k), mul(side, k)), far = o.sunk ? K.last : vis(o).pos || o.pos; K.last = far;
     const a = norm(sub(add(at, mul(F, 60)), add(at, q))), b = norm(sub(far, add(at, q))), want = norm(add(mul(a, .52), mul(b, .48))); K.look = K.look ? swing(K.look, want, 1 - Math.exp(-dt * (o.sunk ? .25 : 1.5))) : want; view.shake = Math.max(0, view.shake - dt * 1.2); put({ p: add(at, q), f: swing(K.f, K.look, smooth(K.t / 2.6)), u: UP, fov: lerp(K.fov, wideFov(45), smooth(K.t / 4)) }); return true;
@@ -254,9 +256,9 @@ function hud() {
 function ask_(P) { const R = MIG52.ROCK, on = P.spare && S.state === 'fly' && P.beat === 'sign' && fight.foe.rail?.k !== 'soar' && P.t > R.from + R.one * R.n + .3; if (P.beat === 'sign' && P.t < .3) S.hits0 = P.hits; if (on && P.hits === S.hits0) { if (!S.ask) { S.ask = 1; WAR.btn('rock', '날개 흔들기', { icon: 'rock', at: 'mid', key: 'KeyR', go() { if (MIG52.answer(fight)) WAR.hide('rock'); } }); } } else if (S.ask) { S.ask = 0; WAR.hide('rock'); } }
 addEventListener('keydown', e => { if (S.ask && e.code === 'KeyR' && !e.repeat) WAR.press('rock'); });
 const arrow = (x, y) => { for (const [k, c] of [[8, 'rgba(4,14,32,.45)'], [4.4, '#fff']]) { g.strokeStyle = c; g.lineWidth = k; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x - 8, y - 17); g.lineTo(x + 8, y); g.lineTo(x - 8, y + 17); g.stroke(); } };
-/* 照準の輪。相手に重ねて撃つ。当たる所に来ると金色 */
+/* 照準の輪。相手に重ねて撃つ。当たる所に来ると金色。機動のカメラが横や前に回っている間は出さない */
 function sight(me, foe) {
-  const s = foe && foe.alive ? aimAt(me, foe, 0) : null, near = s && s.r < 1200 && s.off < .8, p = near ? spot(add(vis(foe).pos, mul(sub(me.nose, s.a), s.r))) : spot(mad(vis(me).pos, vis(me).n, 900)); if (!p.on) return; const ok = near && s.err < me.p.sight.gate / s.r + .003 && s.r < me.p.sight.v * 1.02, R = near ? clamp(wingOf(foe) * .55 * focal() / p.z, 17, 74) + 5 : 22, col = ok ? '#ffc61a' : 'rgba(255,248,232,.92)';
+  if (FLAIR.aside) return; const s = foe && foe.alive ? aimAt(me, foe, 0) : null, near = s && s.r < 1200 && s.off < .8, p = near ? spot(add(vis(foe).pos, mul(sub(me.nose, s.a), s.r))) : spot(mad(vis(me).pos, vis(me).n, 900)); if (!p.on) return; const ok = near && s.err < me.p.sight.gate / s.r + .003 && s.r < me.p.sight.v * 1.02, R = near ? clamp(wingOf(foe) * .55 * focal() / p.z, 17, 74) + 5 : 22, col = ok ? '#ffc61a' : 'rgba(255,248,232,.92)';
   S.R = S.R ? S.R + (R - S.R) * .2 : R; arcAt(p.x, p.y, S.R, 0, 6.3, ok ? 5 : 4, 'rgba(4,14,32,.34)'); arcAt(p.x, p.y, S.R, 0, 6.3, hitMark > 0 ? 3.4 : ok ? 2.5 : 1.6, col); g.fillStyle = col; g.beginPath(); g.arc(p.x, p.y, 1.9, 0, 7); g.fill(); if (ok) GRIP.cueShoot(); if (HITFX.S.kind < 2 && fight.play.beat !== 'sign') HITFX.mark?.(p.x, p.y);
 }
 /* 相手が画面の外にいる時の矢印。撃ってくる間は赤い。画面の中でも、遠くて見えにくい時は四隅の印で囲む */
@@ -327,7 +329,7 @@ function blue(w, o_ = w.me) {
 }
 /* 物語の1区切りが終わった。黒い画面に、もう1度の釦だけ */
 function finish(all) { S.state = 'end'; S.dark = 1; $('ffTail').hidden = !!all; setTimeout(() => { if (S.state === 'end') $('ffEnd').hidden = false; }, all ? 1200 : 2400); }
-return { S, SAY, first, open, start, again, finish, fresh, struck, put, follow, duel, passBy, nose, blue, get skip() { return skip; }, ui: { sight, point, ring, line: line_, arrow }, hud, cam: cam_, keys: keys_, pace, event, after, pause: pause_, mood: () => 'off', mayChase: () => S.state === 'fly' && !!fight.play.chase?.(), tap: (x, y) => WAR.S.on ? WAR.tap(x, y) : undefined, hurt, smash, red: () => red, redMap: () => kitNow.mig15?.skin.map?.image ? redOf(kitNow.mig15, AIRCRAFT.mig15.hull).map : null, blueMap: () => { const k = kitNow.p51; return k?.skin.map?.image ? blueOf(sky_?.kit === k ? { kit: k } : { ...makeAircraft(k), kit: k }).map : null; } };
+return { S, SAY, first, open, start, again, finish, fresh, struck, put, follow, level, duel, passBy, nose, blue, get skip() { return skip; }, ui: { sight, point, ring, line: line_, arrow }, hud, cam: cam_, keys: keys_, pace, event, after, pause: pause_, mood: () => 'off', mayChase: () => S.state === 'fly' && !!fight.play.chase?.(), tap: (x, y) => WAR.S.on ? WAR.tap(x, y) : undefined, hurt, smash, red: () => red, redMap: () => kitNow.mig15?.skin.map?.image ? redOf(kitNow.mig15, AIRCRAFT.mig15.hull).map : null, blueMap: () => { const k = kitNow.p51; return k?.skin.map?.image ? blueOf(sky_?.kit === k ? { kit: k } : { ...makeAircraft(k), kit: k }).map : null; } };
 })();
 /* 任務(war.js)の間は、同じ呼び口を war.js が受ける */
 if (typeof WAR !== 'undefined') { const D = { ...SCENE }; for (const k of ['hud', 'keys', 'pace', 'event', 'after']) SCENE[k] = (...a) => WAR.S.on ? WAR[k](...a) : D[k](...a); SCENE.cam = (...a) => WAR.S.on && !SCENE.skip ? WAR.cam(...a) : D.cam(...a); SCENE.mayChase = () => WAR.S.on ? WAR.S.state === 'fly' && !!fight.play.chase?.() : D.mayChase(); }

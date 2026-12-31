@@ -24,18 +24,18 @@ if (!paintNo(prefs.paint)) prefs.paint = 'stock';      // 無くなった塗装
 /* 連続出撃や任務の間は、機体や時刻の設定を借りて書き換え、離れる時に元へ戻す。LOAN.own が借りる前の値 */
 const LOAN = { own: null, keys: ['me', 'foe', 'skill', 'start', 'alt', 'arms', 'size', 'hour'] };
 function lend(d) {
-  if (!LOAN.own) LOAN.own = Object.fromEntries(LOAN.keys.map(k => [k, prefs[k]])); const h = prefs.hour; Object.assign(prefs, { me: d.me, foe: d.foe, skill: d.skill, start: d.start || 'front', alt: d.alt, arms: d.arms, hour: d.hour }); if (h !== prefs.hour) setHour(prefs.hour);
+  if (!LOAN.own) { LOAN.own = Object.fromEntries(LOAN.keys.map(k => [k, prefs[k]])); LOAN.at = performance.now(); } const h = prefs.hour; Object.assign(prefs, { me: d.me, foe: d.foe, skill: d.skill, start: d.start || 'front', alt: d.alt, arms: d.arms, hour: d.hour }); if (h !== prefs.hour && !coverOn) setHour(prefs.hour);
 }
-function handBack() { if (!LOAN.own) return; const h = prefs.hour; Object.assign(prefs, LOAN.own); LOAN.own = null; if (h !== prefs.hour) setHour(prefs.hour); convoy([]); showPrefs(); Promise.all([board('me', prefs.me), board('foe', prefs.foe)]).then(ready).catch(e => console.error(e)); ready(); }
+function handBack() { if (!LOAN.own) return; const h = prefs.hour; Object.assign(prefs, LOAN.own); LOAN.own = null; if (h !== prefs.hour && !coverOn && !coverDue()) setHour(prefs.hour); convoy([]); showPrefs(); Promise.all([board('me', prefs.me), board('foe', prefs.foe)]).then(ready).catch(e => console.error(e)); ready(); }
 const own_ = () => ({ ...prefs, ...(typeof PAINTS !== 'undefined' && PAINTS.night ? { hour: 'night' } : null), ...LOAN.own, ...(typeof TR !== 'undefined' && TR.foe0 ? { foe: TR.foe0 } : null) });      // 任務や訓練の間に借りている設定は保存しない
 const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(own_())); } catch {} };
-const setPref = (k, v) => { prefs[k] = v; if (k === 'ctl') prefs.flip = false; savePrefs(); showPrefs(); dirty = true; if (/^(size|goal|pack)$/.test(k) && mode === 'menu') fleet(crewNow()); if (post && k === 'hour' && !(mode === 'menu' && page === 'free' && prefs.goal === 'air')) setTimeout(() => setHour(prefs.hour), 30); if (k === 'full') FULL.set(v); if (post && k === 'gfx') setGfx(); if (mode === 'drill') showCase(TR.id); };
+const setPref = (k, v) => { prefs[k] = v; if (k === 'ctl') prefs.flip = false; savePrefs(); showPrefs(); dirty = true; if (/^(size|goal|pack)$/.test(k) && mode === 'menu') fleet(crewNow()); if (post && k === 'hour' && !(mode === 'menu' && page === 'free' && prefs.goal === 'air')) setTimeout(() => setHour(skyHour()), 30); if (k === 'full') FULL.set(v); if (post && k === 'gfx') setGfx(); if (mode === 'drill') showCase(TR.id); };
 /* 画質の始めの段と、非力な電話のために絵を小さくし、粒を減らすかどうか */
 const LEVEL0 = prefs.gfx === 'auto' ? POWER.start($('gl')) : 2, few = phone && (prefs.gfx === 'auto' ? LEVEL0 : +prefs.gfx) < 2;
 
 /* ---------- 読み込み ---------- */
 const SIZE_KB = { 'far.webp': 419, 'near.webp': 603, 'relief.webp': 441, 'puff.webp': 42, 'cloud.webp': 120, 'billow.webp': 114, 'boom_a.webp': 251, 'boom_b.webp': 196 };
-let got = 0, whole = FIFTY ? 5170 : Object.values(SIZE_KB).reduce((a, b) => a + b) + (window.PACKED ? 800 : 1250);
+let got = 0, whole = FIFTY ? 5170 : Object.values(SIZE_KB).reduce((a, b) => a + b) + (window.PACKED ? 800 : SLIM ? 1250 : 580);
 /* 途中で切れたら、少し待って2度まで取り直す */
 async function fetchFile(name, left = 2) {
   const was = got; try {
@@ -65,7 +65,7 @@ async function board(side, id) {              // side の機体を id に替え�
 const onStage = id => Object.values(craft).some(c => c && (c.id === id || c.kit.id === id)) || FIFTY && typeof DESK === 'object' && DESK.uses(id);
 function restKits() {
   const idle = Object.keys(kits).filter(id => !onStage(id)).sort((a, b) => kitAt[a] - kitAt[b]), n = idle.length - (few ? 4 : 6);
-  idle.forEach((id, i) => { const p = kits[id], out = i < n; if (out) delete kits[id]; p.then(k => { if (onStage(id)) { if (out && !kits[id]) kits[id] = p; return; } const T = [k.skin.map, k.skin.roughnessMap, k.skin.bumpMap]; for (const t of T) t?.dispose(); for (const g of Object.values(k.geo)) g.dispose(); WRECK.rest(k); if (out) { WRECK.forget(k); if (kitNow[id] === k) delete kitNow[id]; for (const t of T) t?.image?.close?.(); } }).catch(() => {}); });
+  idle.forEach((id, i) => { const p = kits[id], out = i < n && (SLIM || id !== FRONT.STAR); if (out) delete kits[id]; p.then(k => { if (onStage(id)) { if (out && !kits[id]) kits[id] = p; return; } const T = [k.skin.map, k.skin.roughnessMap, k.skin.bumpMap]; for (const t of T) t?.dispose(); for (const g of Object.values(k.geo)) g.dispose(); WRECK.rest(k); if (out) { WRECK.forget(k); if (kitNow[id] === k) delete kitNow[id]; for (const t of T) t?.image?.close?.(); } }).catch(() => {}); });
 }
 function build(kit, id) { const c = makeAircraft(kit), L = LOOK[id]; c.id = id; c.kit = kit; c.look = L; if (L.prop) c.disc = propDisc(L.prop, c.root); if (c.pane) c.glass = c.pane.material; c.arms = hang(id, c.root); kit.dress?.(c); scene.add(c.root); return c; }
 const scrap = s => { const c = craft[s]; if (!c) return; c.root.removeFromParent(); c.pit?.tex.dispose(); for (const m of c.root.userData.discs || []) m.material.dispose(); c.marks?.geometry.dispose(); craft[s] = null; };
@@ -99,21 +99,24 @@ function propDisc([x, y, r, n], root) {       // 回っているプロペラ
   })); m.position.set(x, y, 0); m.rotation.y = Math.PI / 2; m.renderOrder = 3; m.castShadow = false; root.add(m); (root.userData.discs ||= []).push(m); root.traverse(o => { if (o.isMesh && o.userData.node === 'blades') o.visible = false; }); return u;
 }
 async function boot() {
-  const first = TALE || FIFTY ? SCENE.first() : [prefs.me, prefs.foe];
+  const first = TALE || FIFTY ? SCENE.first() : [prefs.me, prefs.foe], solo = !SLIM && !P2P.code; if (!SLIM) { coverOn = true; if (!solo) FRONT.S.asked = 1; }      // solo: 表紙から始める時。表紙に出る機体だけを先に読む。招かれて来た人は、すぐ待合室へ入る
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, alpha: false, stencil: false, depth: false, powerPreference: 'high-performance' });
   if (!renderer.capabilities.isWebGL2 || !(renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'))) throw new Error('WebGL2'); renderer.shadowMap.enabled = !few; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
-  $('gl').addEventListener('webglcontextlost', () => { if (mode === 'fight' && fight && !fight.over) pause(true); }); $('gl').addEventListener('webglcontextrestored', () => setTimeout(() => setHour(prefs.hour), 60));      // 携帯で別のアプリへ移ると、3D の描画の場が失われることがある。その間は止め、戻ったら機体に映り込む空を作り直す
+  $('gl').addEventListener('webglcontextlost', () => { if (mode === 'fight' && fight && !fight.over) pause(true); }); $('gl').addEventListener('webglcontextrestored', () => setTimeout(() => setHour(skyHour()), 60));      // 携帯で別のアプリへ移ると、3D の描画の場が失われることがある。その間は止め、戻ったら機体に映り込む空を作り直す
   scene = new THREE.Scene(); inner = new THREE.Scene(); fxScene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(58, 1, 1.2, 130000);
-  const none = FIFTY && new THREE.Texture(), [far, near, relief, puff, cloud, billow, boomA, boomB] = await Promise.all([none || texture('far.webp'), none || texture('near.webp', few ? 2048 : 0), none || texture('relief.webp'), texture(FIFTY ? 'war/powder.webp' : 'puff.webp'), texture('cloud.webp'), texture('billow.webp'), texture(FIFTY ? 'war/blaze_a.webp' : 'boom_a.webp', few ? 1024 : 0), texture(FIFTY ? 'war/blaze_b.webp' : 'boom_b.webp', few ? 1024 : 0), board('me', first[0]), board('foe', first[1]), FIFTY && PEAKS.load()]);
+  const none = FIFTY && new THREE.Texture(), [far, near, relief, puff, cloud, billow, boomA, boomB] = await Promise.all([none || texture('far.webp'), none || texture('near.webp', few ? 2048 : 0), none || texture('relief.webp'), texture(FIFTY ? 'war/powder.webp' : 'puff.webp'), texture('cloud.webp'), texture('billow.webp'), texture(FIFTY ? 'war/blaze_a.webp' : 'boom_a.webp', few ? 1024 : 0), texture(FIFTY ? 'war/blaze_b.webp' : 'boom_b.webp', few ? 1024 : 0), ...(solo ? [FRONT.load()] : [board('me', first[0]), board('foe', first[1])]), FIFTY && PEAKS.load()]);
   if (TALE) await LOGBOOK.calm; loading(.93); await new Promise(r => setTimeout(r, 30));      // 비행 일지 では、空が見えるまで重い用意を待つ
-  aimSun(hourNow = prefs.hour); clouds = makeClouds({ cloud, billow }); loading(.95); await new Promise(r => setTimeout(r, 20)); tuneAir();
+  aimSun(hourNow = skyHour()); clouds = makeClouds({ cloud, billow }); loading(.95); await new Promise(r => setTimeout(r, 20)); tuneAir();
   const lamp = (to, box, size, bias) => { const l = new THREE.DirectionalLight(0xffffff, 1); l.layers.enable(CRAFT); to.add(l, l.target); { const s = l.shadow; s.mapSize.set(size, size); Object.assign(s.camera, { left: -box, right: box, top: box, bottom: -box, near: 2, far: 80 }); s.normalBias = bias; s.bias = -.0012; } return l; };
   sunLight = lamp(scene, 9.6, 2048, .06); sunIn = lamp(inner, 1.7, 1024, .012);
   world = FIFTY ? PEAKS.world(few, clouds) : makeWorld({ far, near, relief }, few, clouds); scene.add(world.group); puff.flipY = false; puff.colorSpace = THREE.NoColorSpace;
   fx = makeFx(puff, { uSun: airU.uSun }, boomA, boomB, world.noise, LEVEL0 > 0); fxScene.add(fx.puffs, fx.streaks); burn = makeBurn(world.noise); { const a = fx.begin, b = fx.end; fx.begin = () => { a(); GLIM.frame(); burn.begin(); for (const k in heatU) heatU[k].uHeat.value = 0; }; fx.end = () => { b(); burn.end(); }; } post = makePost(renderer); post.bind(clouds); setGfx(); loading(.97); await new Promise(r => setTimeout(r, 30));
-  mode = 'menu'; clock = COVER_T; fleet([1, 1]); stageScene(0); post.warm(scene, fxScene, burn.warp, camera); await POWER.tryOut(); stageScene(0); paint();
-  loading(1); if (TALE) { document.body.classList.add('ready'); PORT.loaded(); return LOGBOOK.ready(); } document.body.classList.add('ready'); if (FIFTY) { PORT.loaded(); return SCENE.open(); } ready(); STAT('ready'); PORT.loaded();
+  mode = 'menu'; clock = COVER_T; fleet([1, 1]); if (!SLIM) FRONT.warm(); stageScene(0); post.warm(scene, fxScene, burn.warp, camera); await POWER.tryOut(); stageScene(0); paint();
+  loading(1); if (TALE) { document.body.classList.add('ready'); PORT.loaded(); return LOGBOOK.ready(); } document.body.classList.add('ready'); if (FIFTY) { PORT.loaded(); return SCENE.open(); } ready(); STAT('ready'); PORT.loaded(); if (solo) for (const id of new Set([prefs.me, prefs.foe])) for (const k of ['.' + KIT_AS, '.webp', '_m.webp', '_h.webp']) pull(`planes/${id}${k}`).then(r => r.blob()).catch(() => {}); else if (!SLIM) FRONT.S.asked = 0;      // 届けておくだけ。組み立てるのは crew
 }
+/* 選んである2機。表紙には出ないので、KF-21 が飛び終わるころに裏で組み立てる(front.js)。飛んでいる間にすると、その重さで引っ掛かって見える。先に何か押された時はすぐ始め、そろうまで待つ(cover.js の swipe) */
+let crewOn = null, crewAt = 0; const crew = () => crewOn ||= Promise.all([board('me', prefs.me), board('foe', prefs.foe)]).then(ready).finally(() => { crewOn = null; });
+const crewSoon = () => { if (crewOn || craft.me && craft.foe || performance.now() < crewAt) return; crewAt = performance.now() + 8000; crew().catch(e => console.warn(e)); };
 
 /* 時刻に合わせて空・日差し・映り込みを作り直す */
 const airs = new Map();      // 作った空は5つまで取っておく。맵を行き来するたびに作り直すと、そのたびに止まって見える
@@ -122,8 +125,11 @@ function tuneAir() {
 }
 let hourNow = '';      // いまの空に入っている時刻
 function setHour(h) { hourNow = h; aimSun(h); clouds.relight(); tuneAir(); post.cut(); dirty = true; }
-/* 時刻を選んですぐ、空が替わる前に画面を離れることがある。設定と空が食い違っていたら合わせる */
-const sameHour = () => { if (post && hourNow !== prefs.hour) setHour(prefs.hour); };
+/* 表紙の空は、選んである時刻によらず夕方の晴れ(front.js)。表紙が見えている間だけその空にし、よその画面や戦いへ移ったら返す。出撃の幕が閉じ切るまでは、まだ表紙が見えているので待つ */
+let coverOn = false; const skyHour = () => coverOn ? 'dusk' : prefs.hour, coverDue = () => !SLIM && mode === 'menu' && page === 'cover' && !PICK.S.on && (!LOAN.own || performance.now() - LOAN.at < 430);
+function tendCover() { const on = coverDue(); if (on === coverOn) return; coverOn = on; if (!on) FRONT.leave(); else if (WX.S.name !== 'clear') WX.set('clear'); if (hourNow !== skyHour()) setHour(skyHour()); }
+/* 時刻を選んですぐ、空が替わる前に画面を離れることがある。画面と空が食い違っていたら合わせる */
+const sameHour = () => { if (!post) return; tendCover(); if (hourNow !== skyHour()) setHour(skyHour()); };
 /* 天気を、これからの戦いに合わせる。자유 대전 は選んだ맵の物(w.map)、ほかは晴れ。人どうしの戦いは、約束した맵の物のまま(meet.js) */
 const skyFor = w => { if (w?.net) return; const q = w?.map >= 0 ? MAPS[w.map].wx : 'clear'; if (WX.S.name !== (typeof q === 'string' ? q : 'own')) WX.set(q); };
 /* 画質。auto は端末の速さを測って決める(power.js) */
@@ -147,8 +153,8 @@ function fit() {
 const swing = (a, b, t) => {                  // 向き a を b へ割合 t だけ回す
   const ang = between(a, b); if (ang < 1e-4) return b; const k = ang > 3.05 ? cross(a, Math.abs(a[1]) < .9 ? UP : [1, 0, 0]) : cross(a, b); return norm(spin(a, norm(k), ang * t));
 };
-function aimCamera(pos, f, u, fov, shift) {
-  const r = norm(cross(f, u)), up = cross(r, f), n = calm.matches ? 0 : view.shake * view.shake, j = () => (Math.random() - .5) * n * .03;
+function aimCamera(pos, f, u, fov, shift) {      // view.aim: 最後に置いたカメラ。機動の間は、追う視点(view.f view.u)とは別の向きになる
+  view.aim = { p: pos, f, u, fov }; const r = norm(cross(f, u)), up = cross(r, f), n = calm.matches ? 0 : view.shake * view.shake, j = () => (Math.random() - .5) * n * .03;
   const F = norm(add(f, add(mul(r, j()), mul(up, j())))), R = norm(cross(F, up)), Q = cross(R, F); view.pos = pos; view.r = R; view.up = Q; view.fwd = F;
   camera.position.fromArray(pos); orient(camera, R, Q, [-F[0], -F[1], -F[2]]);
   camera.aspect = W / H; camera.fov = fov; if (shift) camera.setViewOffset(W, H, W / 2 - CX, H / 2 - CY, W, H); else camera.clearViewOffset();
@@ -313,7 +319,7 @@ const EXPO = { noon: 1.0, late: 1.25, dusk: 2.3, night: 2.2, morn52: 1.28 };
 function paint() { if (!FIFTY || !CODA.plate()) skyPaint(); }      // 1950年代の編の、室内の絵(plate.js)の間は、景色を描かない
 function skyPaint() {                         // 景色・雲・効果・操縦席の順に重ねる
   camera.near = 1.2; camera.far = 130000; camera.updateProjectionMatrix();
-  post.draw(scene, camera, fxScene, cam.pit ? inner : null, { sun: SUN, sunE: mul(air.sunAt(view.pos[1]), prefs.hour === 'night' ? .34 : 1), exp: EXPO[prefs.hour] * (FIFTY && SCENE.S.expo || 1), blur: (mode === 'fight' || mode === 'reel') && !few && !paused && !calm.matches && !KC.far ? .40 : 0, wet, rays: FIFTY ? (APRON.S.on ? .14 : .3) : 1, warp: burn.hot && !calm.matches ? burn.warp : null, rush: rushNow(), deep: fx.deep, glare: FIFTY ? SCENE.S.glare : 1, ghost: FIFTY ? (CODA.S.on ? 0 : .40) : 1, star: FIFTY ? 1 : 0, to: FIFTY ? SCENE.S.to : null });
+  post.draw(scene, camera, fxScene, cam.pit ? inner : null, { sun: SUN, sunE: mul(air.sunAt(view.pos[1]), coverOn ? FRONT.S.sun : prefs.hour === 'night' ? .34 : 1), exp: coverOn ? FRONT.EXP : EXPO[prefs.hour] * (FIFTY && SCENE.S.expo || 1), dazzle: coverOn ? FRONT.S.haze : null, blur: (mode === 'fight' || mode === 'reel') && !few && !paused && !calm.matches && !KC.far ? .40 : 0, wet, rays: FIFTY ? (APRON.S.on ? .14 : .3) : 1, warp: burn.hot && !calm.matches ? burn.warp : null, rush: rushNow(), deep: fx.deep, glare: FIFTY ? SCENE.S.glare : 1, ghost: FIFTY ? (CODA.S.on ? 0 : .40) : 1, star: FIFTY ? 1 : 0, to: FIFTY ? SCENE.S.to : null });
 }
 /* 景色の流れ(post.js)。[進む先の画面の位置, 強さ]。速いほど、低いほど、後燃器を入れた瞬間ほど強い */
 function rushNow() {
@@ -335,15 +341,15 @@ function start() {
   if (fight?.run) return fight.run.daily ? DAILY.start() : startRun(fight.run.from);
   if (page === 'duty') return launchDuty(); if (prefs.goal !== 'air') return FREE.launch();
   if (!world || !craft.me || !craft.foe || craft.me.id !== prefs.me || craft.foe.id !== prefs.foe) return;
-  const [us, them] = SIZES[prefs.size], w = newFight({ us, them, me: prefs.me, foe: prefs.foe, skill: prefs.skill, start: prefs.start, alt: prefs.alt, arms: prefs.arms, assist: prefs.aim > 0, seed: (Math.random() * 1e9) | 0, at: oneOf(...MAPS[prefs.map].spots) }); w.alt = prefs.alt; w.map = prefs.map; begin(w);
+  const [us, them] = SIZES[prefs.size], w = newFight({ us, them, me: prefs.me, foe: prefs.foe, skill: prefs.skill, start: prefs.start, alt: prefs.alt, arms: prefs.arms, assist: prefs.aim > 0, seed: (Math.random() * 1e9) | 0, at: oneOf(...MAPS[prefs.map].spots), apart: DUEL.MEET }); w.alt = prefs.alt; w.map = prefs.map; begin(w);
 }
-/* 雲の中で始まらないよう、最初の8秒の道が晴れている所まで、全機をまとめてずらす。守る相手や訓練のある時は、決めた場所のまま */
+/* 雲の中で始まらないよう、最初の8秒の道が晴れている所まで、全機をまとめてずらす。遠くから始める時は、相手が来る道に山がかからないことも見る。守る相手や訓練のある時は、決めた場所のまま */
 function clearStart(w) {
-  if (!world || w.play || w.drill || w.wards?.length || w.op || w.net && !(w.net.duo && !w.net.mine)) return; const me = w.me, f = horiz(me.f), r = cross(f, UP), T = [0, .8, 1.6, 2.4, 3.2, 4.2, 5.4, 6.8, 8], O = [[0, 0], [75, 10], [-75, 10], [160, 40], [-160, 40], [0, 90], [0, -50]], S = [], cost = D => { let c = 0; for (const t of T) { const p = add(mad(me.pos, me.f, me.V * t), D), k = t < 4 ? 1 : .5; for (const [x, y] of O) c += k * clouds.inside(add(p, add(mul(r, x), [0, y, 0]))); if (p[1] - Math.max(0, groundAt(p[0], p[2])) < 420) c += 9; } return c; };
+  if (!world || w.play || w.drill || w.wards?.length || w.op || w.net && !(w.net.duo && !w.net.mine)) return; const me = w.me, f = horiz(me.f), r = cross(f, UP), T = [0, .8, 1.6, 2.4, 3.2, 4.2, 5.4, 6.8, 8], O = [[0, 0], [75, 10], [-75, 10], [160, 40], [-160, 40], [0, 90], [0, -50]], S = [], cost = D => { let c = 0; for (const t of T) { const p = add(mad(me.pos, me.f, me.V * t), D), k = t < 4 ? 1 : .5; for (const [x, y] of O) c += k * clouds.inside(add(p, add(mul(r, x), [0, y, 0]))); if (p[1] - Math.max(0, groundAt(p[0], p[2])) < 420) c += 9; } if (w.meet > 7) for (const o of w.them) for (const t of [0, 2, 4, 6, 8, 10, 12]) { const p = add(mad(o.pos, o.f, o.V * t), D); if (p[1] - Math.max(0, groundAt(p[0], p[2])) < 300) c += 9; } return c; };
   for (const y of [0, -140, -280]) for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) S.push([i * 700, y, j * 700]); S.sort((a, b) => len(a) - len(b)); let best = S[0], top = 1e9; for (const q of S) { const c = cost(q); if (c < top) { top = c; best = q; } if (c < .05) break; } if (len(best)) for (const o of w.all) { o.pos = add(o.pos, best); o.trace = []; }
 }
 function begin(w) {                           // 用意した場面から戦闘を始める。訓練もここを通る
-  hideTitle(); GUIDE.hide(); SETUP.close(); MANUAL.close(); for (const id of ['medals', 'sources', 'pass', 'specs']) if ($(id)) $(id).hidden = true;      // 形を読み込む間に開いた画面が、戦いの上に残らないように
+  hideTitle(); if (!SLIM) FRONT.drop(); GUIDE.hide(); SETUP.close(); MANUAL.close(); for (const id of ['medals', 'sources', 'pass', 'specs']) if ($(id)) $(id).hidden = true;      // 形を読み込む間に開いた画面が、戦いの上に残らないように
   post.hole.w = 0; if (!SLIM) skyFor(w); clearStart(w); CLIP.reset(); REEL.begin(w); if (!w.run) SNAP.reset(); if (!SLIM) $('share').hidden = $('homeTip').hidden = true; fight = w; know = w.know; RUSH.begin(w); STAT(w.net ? 'meet' : w.run ? w.run.daily ? 'daily' : 'run' : w.op ? 'duty' : w.drill ? 'drill' : 'free');
   for (const o of w.all) o.p.sight.gate = 1.3; fleet([w.us.length, w.them.length]); for (const s of WARDS) if (craft[s]?.surf) scrap(s); convoy(w.wards || []); STANCE.ready(); HALO.warm(1e9); if (craft.me) markSpots(craft.me.kit); world.low.ready(); GROUND.begin(w); mode = 'fight'; overT = lag = flash = hitMark = downT = newT = markT = 0; RU.pops = []; note = null; feed = []; bits = []; trails = {}; soot = {}; paths = {}; fitWas = { ...fight.me.fit }; ammoShown = -1; armShown = ''; duo = duoWas = ''; duoT = 1; band = bandHome(); showDuo(); cue = { ok: 0, why: '', t: 0 }; hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; Object.assign(once, { msl: 0, flare: 0 }); openMoves(false); openOrders(false); sweepBirds(); for (const o of w.all) stores(o.slot, o.msl ? o.msl.n : -1); showOrder();
   leaveReview(); shrink(); held.clear(); letGo({ pointerId: stick.id }); release(); GRIP.fresh(); wake(); stingReady(); tuneSound(prefs.me, prefs.foe);
@@ -452,7 +458,7 @@ function stumble(e) {
 function tick(now) { requestAnimationFrame(tick); try { beat(now); fails = 0; } catch (e) { stumble(e); } }
 function beat(now) {
   const dt = clamp((now - lastT) / 1000 || 0, 0, .1); lastT = now; if (mode === 'load') return;
-  if (!SLIM) { MEET.frame(); FINALE.frame(); } PORT.tick();
+  if (!SLIM) { tendCover(); MEET.frame(); FINALE.frame(); } PORT.tick();
   if (mode !== 'fight') { WRECK.idle(2.5); if (FLAIR.S.of) FLAIR.reset(); }
   if (mode === 'review') { if (!RV.play && !dirty && (RV.rest -= dt) < 0) return; clock += dt; dirty = false; reviewScene(dt); paint(); drawHud(); veils(); return; }
   if (mode === 'drill') { if (!TR.play && !dirty && (TR.rest -= dt) < 0) return; clock += dt; dirty = false; drillScene(dt); paint(); drawHud(); veils(); return; }
@@ -463,5 +469,5 @@ function beat(now) {
   if (paused && !dirty) return; if (mode === 'menu' && page !== 'meet' && !dirty && UI.covered()) return mixSound();      // 설정などが全体を覆っている間は、下の景色を描かない。멀티플레이の間は、相手の都合で場面が進むので止めない
   if (mode === 'menu') { clock += dt; stageScene(dt); POWER.pace(dt); } else { if (!paused) { clock += dt; advance(dt); POWER.pace(dt); } else { moveCamera(0); HALT.cam(dt); } }
   showMarks();
-  dirty = HALT.busy(); mixSound(); if (craft.me && craft.foe) POWER.draw(); if (TALE || FIFTY) SCENE.after(dt); SNAP.after(); UI.pane(); PIP.draw(dt); if (TALE && typeof SLIP === 'object') SLIP.draw(); drawHud(); if (!SLIM) MEET.draw(); veils();
+  dirty = HALT.busy(); mixSound(); if (coverOn || craft.me && craft.foe) POWER.draw(); if (TALE || FIFTY) SCENE.after(dt); SNAP.after(); UI.pane(); PIP.draw(dt); if (TALE && typeof SLIP === 'object') SLIP.draw(); drawHud(); if (!SLIM) MEET.draw(); veils();
 }
