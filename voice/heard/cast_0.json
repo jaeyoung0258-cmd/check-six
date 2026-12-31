@@ -1,0 +1,33 @@
+{
+ "model": "gemini-4-helium",
+ "clips": {
+  "A": {
+   "src": "cast_commercial-8"
+  },
+  "B": {
+   "src": "cast_tutor-9"
+  },
+  "C": {
+   "src": "cast_techagent-9"
+  },
+  "D": {
+   "src": "cast_podcaster-8"
+  },
+  "E": {
+   "src": "cast_assistant-10"
+  },
+  "F": {
+   "src": "cast_concierge-9"
+  },
+  "G": {
+   "src": "cast_csagent-11"
+  },
+  "H": {
+   "src": "cast_commercial-5"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 33,\n    \"timbre\": \"건조하고 딱딱한 중저음\",\n    \"quiet\": 29,\n    \"order\": 61,\n    \"shout\": 41,\n    \"reading\": 83,\n    \"synthetic\": 79,\n    \"accent\": \"없음\",\n    \"fit\": \"관제사\",\n    \"flaw\": \"어절 사이마다 기계적으로 끊어 읽는 아나운서식 쉼표가 거슬리고, 고함조차 부스 안에서 감정을 빼고 목만 쓴 티가 난다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 31,\n    \"timbre\": \"매끈하고 단정한 중음\",\n    \"quiet\": 43,\n    \"order\": 46,\n    \"shout\": 52,\n    \"reading\": 76,\n    \"synthetic\": 57,\n    \"accent\": \"없음\",\n    \"fit\": \"담담한 주인공 대위\",\n    \"flaw\": \"발음과 호흡이 너무 매끈한 오디오북 성우 톤이라 절박함이 깎이고, 셋째 대사의 고함도 안전하게 다듬어져 들린다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 28,\n    \"timbre\": \"여리고 숨 섞인 미성\",\n    \"quiet\": 68,\n    \"order\": 16,\n    \"shout\": 24,\n    \"reading\": 42,\n    \"synthetic\": 49,\n    \"accent\": \"없음\",\n    \"fit\": \"어린 신참\",\n    \"flaw\": \"둘째 대사가 출격 명령이 아니라 속삭이는 위로처럼 힘이 빠지고, 셋째 대사는 호흡만 새어 나와 '뒤에'가 '티에'처럼 뭉개진다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 39,\n    \"timbre\": \"묵직하고 거친 흉성 저음\",\n    \"quiet\": 76,\n    \"order\": 86,\n    \"shout\": 82,\n    \"reading\": 28,\n    \"synthetic\": 22,\n    \"accent\": \"없음\",\n    \"fit\": \"묵직한 소령\",\n    \"flaw\": \"전체 중 가장 사람 같고 묵직하지만, 녹음실 특유의 지나치게 깨끗한 무소음 질감과 정돈된 호흡이 미세하게 남아 있다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 41,\n    \"timbre\": \"둥글고 울림 큰 중저음\",\n    \"quiet\": 35,\n    \"order\": 74,\n    \"shout\": 63,\n    \"reading\": 55,\n    \"synthetic\": 41,\n    \"accent\": \"없음\",\n    \"fit\": \"엄하고 따뜻한 형\",\n    \"flaw\": \"목소리가 너무 둥글고 연극적이라 첫 대사의 쓸쓸함이 다큐멘터리 내레이션처럼 들리고, 고함도 공중전의 공포보다 더빙 연기에 가깝다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 24,\n    \"timbre\": \"밝고 얇은 청년 톤\",\n    \"quiet\": 52,\n    \"order\": 38,\n    \"shout\": 71,\n    \"reading\": 48,\n    \"synthetic\": 34,\n    \"accent\": \"없음\",\n    \"fit\": \"장난기 있는 친구\",\n    \"flaw\": \"목소리가 가볍고 어려 둘째 대사에 지휘관의 무게가 전혀 실리지 않으며, 고함도 거친 절박함보다 얇고 깔끔한 톤으로 치솟는다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 36,\n    \"timbre\": \"과하게 쉰 허스키 저음\",\n    \"quiet\": 19,\n    \"order\": 27,\n    \"shout\": 9,\n    \"reading\": 69,\n    \"synthetic\": 72,\n    \"accent\": \"없음\",\n    \"fit\": \"거친 폭격기 조종사\",\n    \"flaw\": \"세 대사 내내 과장된 한숨을 끌어다 쓰는 예고편 성우 흉내에 갇혀, 정작 급박한 고함조차 중얼거림으로 주저앉는다.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 35,\n    \"timbre\": \"메마르고 납작한 저음\",\n    \"quiet\": 58,\n    \"order\": 53,\n    \"shout\": 15,\n    \"reading\": 64,\n    \"synthetic\": 65,\n    \"accent\": \"없음\",\n    \"fit\": \"관제사\",\n    \"flaw\": \"음높이와 에너지가 거의 움직이지 않아 납작하고 무덤덤하며, 특히 셋째 대사는 위기감이 전혀 없는 평서문처럼 들린다.\"\n  }\n]",
+ "why": [
+  "gemini-helium TimeoutError"
+ ]
+}

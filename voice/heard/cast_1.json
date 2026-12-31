@@ -1,0 +1,31 @@
+{
+ "model": "gemini-helium",
+ "clips": {
+  "A": {
+   "src": "cast_techagent-11"
+  },
+  "B": {
+   "src": "cast_techagent-5"
+  },
+  "C": {
+   "src": "cast_csagent-8"
+  },
+  "D": {
+   "src": "cast_csagent-4"
+  },
+  "E": {
+   "src": "cast_training-11"
+  },
+  "F": {
+   "src": "cast_podcaster-9"
+  },
+  "G": {
+   "src": "cast_training-4"
+  },
+  "H": {
+   "src": "cast_podcaster-11"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 41,\n    \"timbre\": \"거칠고 숨기 섞인 중저음\",\n    \"quiet\": 78,\n    \"order\": 67,\n    \"shout\": 31,\n    \"reading\": 37,\n    \"synthetic\": 56,\n    \"accent\": \"없음\",\n    \"fit\": \"엄하고 따뜻한 형\",\n    \"flaw\": \"셋째 고함에서 성대를 열지 못하고 숨만 새듯 내뱉어 공중전 무전 경고의 긴박감이 전혀 살지 않는다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 28,\n    \"timbre\": \"부드럽고 힘없는 평탄한 미성\",\n    \"quiet\": 18,\n    \"order\": 11,\n    \"shout\": 9,\n    \"reading\": 92,\n    \"synthetic\": 89,\n    \"accent\": \"없음\",\n    \"fit\": \"관제사\",\n    \"flaw\": \"세 대사 내내 감정과 리듬 변화 없이 문장마다 어색하게 끊어 읽어 출격 명령과 고함 모두 수면 유도 방송처럼 들린다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 45,\n    \"timbre\": \"두껍고 울림 큰 흉성 바리톤\",\n    \"quiet\": 51,\n    \"order\": 88,\n    \"shout\": 76,\n    \"reading\": 64,\n    \"synthetic\": 47,\n    \"accent\": \"없음\",\n    \"fit\": \"묵직한 소령\",\n    \"flaw\": \"첫 대사에서 과하게 무게를 잡고 인위적인 한숨을 끼워 넣어 어두운 방 독백이 아니라 예고편 내레이션처럼 들린다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 31,\n    \"timbre\": \"공기 반 거친 허스키 저음\",\n    \"quiet\": 64,\n    \"order\": 22,\n    \"shout\": 68,\n    \"reading\": 44,\n    \"synthetic\": 67,\n    \"accent\": \"없음\",\n    \"fit\": \"거친 폭격기 조종사\",\n    \"flaw\": \"과장된 한숨과 속삭임이 지나치게 인위적인 데다 출격 명령까지 기운 없이 읊조려 지휘관의 통솔력이 전혀 없다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 35,\n    \"timbre\": \"또렷하고 건조한 아나운서풍 바리톤\",\n    \"quiet\": 29,\n    \"order\": 58,\n    \"shout\": 43,\n    \"reading\": 81,\n    \"synthetic\": 78,\n    \"accent\": \"없음\",\n    \"fit\": \"관제사\",\n    \"flaw\": \"지나치게 정돈된 딕션과 공허한 감정 처리 때문에 '원호야'에서 어색한 음정 굴곡이 튀며 연기가 아닌 낭독으로 들린다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 38,\n    \"timbre\": \"따뜻하고 마른 담백한 중저음\",\n    \"quiet\": 84,\n    \"order\": 46,\n    \"shout\": 21,\n    \"reading\": 17,\n    \"synthetic\": 19,\n    \"accent\": \"없음\",\n    \"fit\": \"엄하고 따뜻한 형\",\n    \"flaw\": \"셋째 대사가 고함이라기보다 지친 한숨 뒤에 내뱉는 약한 외침에 그쳐 공중전 위기 상황을 전혀 전달하지 못한다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 24,\n    \"timbre\": \"얇고 날카로운 비음기 섞인 미성\",\n    \"quiet\": 40,\n    \"order\": 33,\n    \"shout\": 86,\n    \"reading\": 53,\n    \"synthetic\": 38,\n    \"accent\": \"없음\",\n    \"fit\": \"어린 신참\",\n    \"flaw\": \"첫 대사의 '오월에'를 늘어지게 끄는 과잉 톤이 거슬리고 목소리가 가벼워 출격 직전 명령의 무게감이 크게 떨어진다.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 33,\n    \"timbre\": \"단정하고 안정적인 중음 바리톤\",\n    \"quiet\": 73,\n    \"order\": 79,\n    \"shout\": 55,\n    \"reading\": 26,\n    \"synthetic\": 29,\n    \"accent\": \"없음\",\n    \"fit\": \"담담한 주인공 대위\",\n    \"flaw\": \"전반적으로 가장 균형 잡혔으나 스튜디오에서 안전하게 다듬은 티가 남아 셋째 고함에 조종석 소음을 뚫는 거친 야생미가 부족하다.\"\n  }\n]",
+ "why": []
+}

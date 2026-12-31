@@ -1,0 +1,34 @@
+{
+ "model": "gemini-4-helium",
+ "clips": {
+  "A": {
+   "src": "cast_training-5"
+  },
+  "B": {
+   "src": "cast_concierge-3"
+  },
+  "C": {
+   "src": "cast_training-2"
+  },
+  "D": {
+   "src": "cast_podcaster-10"
+  },
+  "E": {
+   "src": "cast_csagent-6"
+  },
+  "F": {
+   "src": "cast_advisor-8"
+  },
+  "G": {
+   "src": "cast_csagent-2"
+  },
+  "H": {
+   "src": "cast_training-10"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 26,\n    \"timbre\": \"얇고 맑으며 약간 가벼운 미성\",\n    \"quiet\": 35,\n    \"order\": 31,\n    \"shout\": 32,\n    \"reading\": 67,\n    \"synthetic\": 71,\n    \"accent\": \"없음\",\n    \"fit\": \"장난기 있는 친구\",\n    \"flaw\": \"첫 대사와 둘째 대사에 억지로 끼워 넣은 한숨 소리가 너무 작위적이고, 마지막 고함도 절규가 아니라 방 건너편을 부르는 수준에 그쳐 긴박감이 없다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 33,\n    \"timbre\": \"중저음의 따뜻하고 부드러운 바리톤\",\n    \"quiet\": 71,\n    \"order\": 68,\n    \"shout\": 74,\n    \"reading\": 33,\n    \"synthetic\": 43,\n    \"accent\": \"없음\",\n    \"fit\": \"담담한 주인공 대위\",\n    \"flaw\": \"목소리에 호흡을 과하게 깔아 첫 대사가 연극적으로 속삭이는 내레이션처럼 들리고, 매끈하게 정돈된 음색 때문에 현장의 거친 맛이 부족하다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 39,\n    \"timbre\": \"거칠고 낮게 긁히는 허스키 중저음\",\n    \"quiet\": 78,\n    \"order\": 79,\n    \"shout\": 63,\n    \"reading\": 21,\n    \"synthetic\": 26,\n    \"accent\": \"없음\",\n    \"fit\": \"엄하고 따뜻한 형\",\n    \"flaw\": \"전체적으로 가장 사람 같지만 마지막 무전 고함이 짧고 정돈되게 끊어져 공중전 특유의 찢어질 듯한 절박함이 덜 터진다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 36,\n    \"timbre\": \"힘 빠지고 눅눅하게 처진 중저음\",\n    \"quiet\": 41,\n    \"order\": 4,\n    \"shout\": 6,\n    \"reading\": 58,\n    \"synthetic\": 85,\n    \"accent\": \"없음\",\n    \"fit\": \"거친 폭격기 조종사\",\n    \"flaw\": \"둘째 대사가 '속도를'에서 통째로 잘려 나갔고, 셋째 대사는 고함이 아니라 힘 빠진 속삭임으로 처리돼 오디션 녹음으로서 실격이다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 24,\n    \"timbre\": \"밝고 또렷하지만 얇은 청년 톤\",\n    \"quiet\": 28,\n    \"order\": 52,\n    \"shout\": 49,\n    \"reading\": 76,\n    \"synthetic\": 54,\n    \"accent\": \"없음\",\n    \"fit\": \"어린 신참\",\n    \"flaw\": \"전 대사가 너무 깔끔하고 또박또박하게 다듬어져 있어 전장의 감정선보다 오디오북이나 더빙 대본을 읽는 티가 심하게 난다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 30,\n    \"timbre\": \"부드럽고 숨이 많이 섞인 약한 미성\",\n    \"quiet\": 61,\n    \"order\": 40,\n    \"shout\": 21,\n    \"reading\": 52,\n    \"synthetic\": 62,\n    \"accent\": \"없음\",\n    \"fit\": \"관제사\",\n    \"flaw\": \"힘없는 발성에 한숨만 지나치게 많아 출격 명령에 무게가 실리지 않고, 마지막 무전 고함조차 목에 힘을 못 준 채 흘려버린다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 46,\n    \"timbre\": \"굵고 투박한 초저음 베이스\",\n    \"quiet\": 54,\n    \"order\": 87,\n    \"shout\": 84,\n    \"reading\": 44,\n    \"synthetic\": 37,\n    \"accent\": \"없음\",\n    \"fit\": \"묵직한 소령\",\n    \"flaw\": \"첫 대사가 어두운 방의 낮은 고백이 아니라 영화 예고편 성우의 과장된 낭독처럼 무겁게 울려 담담한 진정성이 떨어진다.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 27,\n    \"timbre\": \"또렷하고 맑은 여성 아나운서 톤\",\n    \"quiet\": 14,\n    \"order\": 22,\n    \"shout\": 13,\n    \"reading\": 91,\n    \"synthetic\": 92,\n    \"accent\": \"없음\",\n    \"fit\": \"관제사\",\n    \"flaw\": \"남자 배우 오디션인데 여성 목소리가 녹음돼 배역 자체가 어긋난 데다, 전형적인 TTS 안내 음성 톤으로 감정과 고함이 전무하다.\"\n  }\n]",
+ "why": [
+  "gemini-helium 503 {\"error\":{\"message\":\"gemini-helium is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-helium TimeoutError"
+ ]
+}
