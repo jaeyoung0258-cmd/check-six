@@ -55,5 +55,6 @@ function top(dt, k = 1) {
   if (!G) return 0; const a = clamp((G.t - 3.1) / .4, 0, 1) * k; if (a <= 0) return 0; const z = low ? 14 : 16, y = low ? 21 : 26; g.save(); g.globalAlpha = a; g.textBaseline = 'middle'; g.font = `600 ${z}px ${KR}`; const n = G.of ? `${G.n || 0}/${G.of}` : '', t = G.left !== undefined ? `${Math.max(0, G.left) / 60 | 0}:${String(Math.ceil(Math.max(0, G.left)) % 60).padStart(2, '0')}` : '', w = g.measureText(G.s).width, wn = n ? g.measureText(n).width + 10 : 0, wt = t ? g.measureText(t).width + 12 : 0, x = W / 2 - (w + wn + wt) / 2; g.textAlign = 'left'; g.fillStyle = '#fff'; shade(G.s, x, y); if (n) { g.fillStyle = GOLD; shade(n, x + w + 10, y); } if (t) { g.fillStyle = G.left < 20 ? '#ff8a90' : GOLD; shade(t, x + w + wn + 12, y); }
   if (G.bar !== undefined) { const bw = 150, by = y + z * .82, k_ = clamp(G.bar, 0, 1); g.fillStyle = 'rgba(4,14,32,.45)'; g.fillRect(W / 2 - bw / 2 - 1, by - 1, bw + 2, 5); g.fillStyle = k_ < .25 ? '#ff6a70' : '#fff'; g.fillRect(W / 2 - bw / 2, by, bw * k_, 3); } g.restore(); return y + z;
 }
-return { S, say, all, step, subtitle, top, goal, done, fail, clear, reset, busy, hold, load, guess, lenOf, get cur() { return S.cur; } };
+const has = k => Object.values(TAB).some(q => q[0] === k);
+return { S, has, say, all, step, subtitle, top, goal, done, fail, clear, reset, busy, hold, load, guess, lenOf, get cur() { return S.cur; } };
 })();

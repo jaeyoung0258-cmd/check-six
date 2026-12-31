@@ -28,8 +28,8 @@ function gangneung() {
 }
 function andong() {
   const b = slate(BW, BH, { base: [26, 28, 28], seed: 150, haze: 34 }), K = 'Nanum Pen Script', o = { press: .64, scale: 1.3, bold: 3 }; wipe(b, 11, .15, 71);
-  write(b, '12월 9일', 620, 350, 250, K, { ...o, seed: 3 }); write(b, '요격', 1600, 354, 250, K, { ...o, seed: 4 }); row(b, 500, 560, 3560, 1);
-  const Y = [660, 910, 1160, 1410]; [['1', '함원섭'], ['2', '리길남'], ['3', '박춘일'], ['4', '최만복']].forEach(([n, a], i) => { write(b, n, 690, Y[i], 260, K, { ...o, seed: 20 + i }); write(b, a, 1040, Y[i], 270, K, { ...o, seed: 60 + i, gap: 10 }); write(b, '08:10', 2900, Y[i], 230, K, { ...o, seed: 70 + i }); });
+  write(b, '12월 20일', 620, 350, 250, K, { ...o, seed: 3 }); write(b, '요격', 1600, 354, 250, K, { ...o, seed: 4 }); row(b, 500, 560, 3560, 1);
+  const Y = [660, 910, 1160, 1410]; [['1', '함원섭'], ['2', '리길남'], ['3', '박춘일'], ['4', '최만복']].forEach(([n, a], i) => { write(b, n, 690, Y[i], 260, K, { ...o, seed: 20 + i }); write(b, a, 1040, Y[i], 270, K, { ...o, seed: 60 + i, gap: 10 }); write(b, '09:10', 2900, Y[i], 230, K, { ...o, seed: 70 + i }); });
   write(b, '속도를 버리지 마라', 2010, 1690, 330, BRO.kr, { press: .80, scale: 1.3, seed: 9, gap: 6, bold: 9 }); flick(b, 2040, 3640, 1836); return b;
 }
 function hands() { const b = slate(BW, 1500, { base: [26, 29, 28], seed: 12, haze: 30 }); ['Song Myung', 'East Sea Dokdo', 'Nanum Brush Script', 'Gowun Batang', 'Nanum Myeongjo'].forEach((f, i) => write(b, '속도를 버리지 마라', 300, 180 + i * 210, [226, 330, 300, 210, 220][i], f, { press: .80, scale: 1.3, seed: 9, bold: 3 })); ['Yuji Boku', 'Klee One', 'Zen Kurenaido'].forEach((f, i) => write(b, '速度ヲ捨テルナ', 2300, 180 + i * 260, 220, f, { press: .80, scale: 1.3, seed: 9, bold: 3 })); return b; }
