@@ -1,0 +1,15 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "nw_yun_A"
+  },
+  "B": {
+   "src": "nw_yun_B"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"id\": \"A\",\n    \"age\": 34,\n    \"timbre\": \"굵고 중후한 중저음\",\n    \"fit\": 35,\n    \"acting\": 62,\n    \"reading\": 45,\n    \"synthetic\": 15,\n    \"best\": 1,\n    \"worst\": 3,\n    \"flaw\": \"19살 막내 조종사라기엔 목소리가 너무 늙었고, 공중전의 긴박함 대신 대본 읽는 여유만 느껴진다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 23,\n    \"timbre\": \"톤이 높고 날카로움\",\n    \"fit\": 78,\n    \"acting\": 81,\n    \"reading\": 25,\n    \"synthetic\": 20,\n    \"best\": 3,\n    \"worst\": 5,\n    \"flaw\": \"앳된 설정에는 근접했으나 고함칠 때 감정 과잉으로 톤이 뒤집히며 기계적인 노이즈가 섞여 들린다.\"\n  }\n]\n```",
+ "why": [
+  "gemini-3.5-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 16h38m41s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

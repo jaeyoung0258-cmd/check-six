@@ -1,0 +1,15 @@
+{
+ "model": "gemini-3.5-flash",
+ "clips": {
+  "A": {
+   "src": "nw_kang_A"
+  },
+  "B": {
+   "src": "nw_kang_B"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 25,\n    \"timbre\": \"평탄하고 국어책을 읽듯 밋밋하며 인공적인 목소리\",\n    \"fit\": 22,\n    \"acting\": 18,\n    \"reading\": 85,\n    \"synthetic\": 78,\n    \"best\": 5,\n    \"worst\": 2,\n    \"flaw\": \"죽음이 오가는 공중전 무전인데 긴장감이 전혀 없고 음성 합성 가이드를 듣는 것처럼 어색함.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 21,\n    \"timbre\": \"목청을 세워 긴박하게 질러대는 또렷하고 핏대 선 목소리\",\n    \"fit\": 82,\n    \"acting\": 76,\n    \"reading\": 24,\n    \"synthetic\": 10,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"고함칠 때 소리만 마구 질러대어 긴급한 상황의 감정 표현이 일차원적으로 들림.\"\n  }\n]",
+ "why": [
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 16h40m56s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

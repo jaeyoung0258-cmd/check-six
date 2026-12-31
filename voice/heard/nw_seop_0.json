@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "nw_seop_A"
+  },
+  "B": {
+   "src": "nw_seop_B"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"id\": \"A\",\n    \"age\": 36,\n    \"timbre\": \"단정하고 묵직하나 또박또박 짚어 부르는 성우조\",\n    \"fit\": 52,\n    \"acting\": 45,\n    \"reading\": 75,\n    \"synthetic\": 65,\n    \"best\": 1,\n    \"worst\": 7,\n    \"flaw\": \"공중전 조종석의 긴박함은 없고 녹음실 부스 안에서 정직하게 대본을 읽으며 소리만 지르는 티가 팍 난다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 32,\n    \"timbre\": \"호흡이 섞인 낮고 덤덤한 묵직함\",\n    \"fit\": 88,\n    \"acting\": 82,\n    \"reading\": 22,\n    \"synthetic\": 12,\n    \"best\": 5,\n    \"worst\": 8,\n    \"flaw\": \"마지막 고함 처리에서 목소리 톤이 약간 흩어지지만 서른세 살 형의 속정 깊은 어조와 현장 호흡은 훨씬 진짜 같다.\"\n  }\n]\n```",
+ "why": [
+  "gemini-4-hydrogen 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-4-hydrogen (limit: 20 requests per day on Free Tier). Please retry in 16h58m27s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-helium 503 {\"error\":{\"message\":\"gemini-helium is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-helium 503 {\"error\":{\"message\":\"gemini-helium is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-4-helium TimeoutError",
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "nw_kang_B"
+  },
+  "B": {
+   "src": "nw_kang_A"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 20,\n    \"timbre\": \"얇고 앙칼지게 지르는 고음\",\n    \"fit\": 68,\n    \"acting\": 64,\n    \"reading\": 34,\n    \"synthetic\": 12,\n    \"best\": 4,\n    \"worst\": 5,\n    \"flaw\": \"단단한 기개는 없고 비명만 내질러 공중전 무전이 아니라 만화 성우처럼 들림.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 24,\n    \"timbre\": \"조용하고 힘없는 속삭임\",\n    \"fit\": 22,\n    \"acting\": 18,\n    \"reading\": 86,\n    \"synthetic\": 8,\n    \"best\": 5,\n    \"worst\": 2,\n    \"flaw\": \"포탄이 날아다니는 공중전인데 무전기에 대고 방 안에서 책 읽듯 소곤거리고 있음.\"\n  }\n]",
+ "why": []
+}
