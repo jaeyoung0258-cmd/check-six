@@ -87,8 +87,9 @@ function push() {
 /* その場所の雨の強さ */
 const rainAt = (p, i) => { const s = showers[i], k = (S.now.nimb[0] - p[1]) / 26, dx = s.x + S.now.wind[0] * k - p[0], dz = s.z + S.now.wind[1] * k - p[2]; return p[1] > S.now.nimb[0] + 60 ? 0 : Math.exp(-(dx * dx + dz * dz) / (s.R * s.R)) * s.k; };
 const rain = p => { let k = p[1] < S.now.base ? S.now.rain : 0; for (let i = 0; i < showers.length; i++) k = Math.max(k, rainAt(p, i)); return k; };
-/* 雨雲や雲の蓋や霧の中にいる深さ(0〜1) */
-function inside(p) { const W = S.now; let k = 0; if (W.cover > .5 && !W.low && p[1] > W.base && p[1] < W.top) k = 1; for (const s of showers) { const d = Math.hypot(p[0] - s.x, p[2] - s.z); if (p[1] > W.nimb[0] && p[1] < W.nimb[1] - 150) k = Math.max(k, clamp((s.R * 1.15 - d) / 200, 0, 1)); } if (W.fog && p[1] < W.fogTop) k = Math.max(k, clamp((W.fogTop - p[1]) / 40, 0, 1)); return k; }
+/* 雨雲や雲の蓋(thick)、それに霧も含めた中(inside)にいる深さ(0〜1) */
+function thick(p) { const W = S.now; let k = 0; if (W.cover > .5 && !W.low && p[1] > W.base && p[1] < W.top) k = 1; for (const s of showers) { const d = Math.hypot(p[0] - s.x, p[2] - s.z); if (p[1] > W.nimb[0] && p[1] < W.nimb[1] - 150) k = Math.max(k, clamp((s.R * 1.15 - d) / 200, 0, 1)); } return k; }
+function inside(p) { const W = S.now, k = thick(p); return W.fog && p[1] < W.fogTop ? Math.max(k, clamp((W.fogTop - p[1]) / 40, 0, 1)) : k; }
 /* a から b が見えるか。雲、霧、雨の厚みから */
 function sight(a, b) {
   const W = S.now, d = sub(b, a), L = len(d); let s = 0; const N = 10; for (let i = 0; i < N; i++) { const p = mad(a, d, (i + .5) / N); let k = 0; if (p[1] < W.base) k += inv(W.haze) * 1.1; if (W.fog && p[1] < W.fogTop) k += inv(W.fog); if (W.cover > .5 && !W.low && p[1] > W.base && p[1] < W.top) k += .02; for (let j = 0; j < showers.length; j++) k += .00135 * rainAt(p, j) * 1.6; if (inside(p) > .5 && !(W.fog && p[1] < W.fogTop)) k += .02; k += .02 * (clouds ? clouds.inside(p) : 0); s += k * L / N; } return Math.exp(-s);
@@ -137,5 +138,5 @@ function step(dt) {
   if (S.to) { S.t = Math.min(1, S.t + dt / S.T); const k = smooth(S.t), A = S.from, B = S.to, W = S.now = { ...B }; for (const n of NUM) W[n] = lerp(A[n], B[n], k); W.haze = A.haze || B.haze ? 1 / Math.max(1e-7, lerp(inv(A.haze), inv(B.haze), k)) : 0; W.fog = A.fog || B.fog ? 1 / Math.max(1e-7, lerp(inv(A.fog), inv(B.fog), k)) : 0; W.tone = A.tone.map((v, i) => lerp(v, B.tone[i], k)); if (S.t >= 1) { S.now = B; S.from = S.to = null; } tint(S.t >= 1); }
   const on = S.now !== CLEAR && S.name !== 'clear' || showers.length; if (!on && !S.was) return; S.was = on; wxU.uWs.value.w += dt; push(); flash(dt); fall(dt); hear();
 }
-return { S, set, tint, step, rain, inside, sight, sun, herd, showers, draw, strike, open: open_, PRESET, CLEAR, get BASE() { return S.now.nimb[0]; }, get flash() { return bolt.k; } };
+return { S, set, tint, step, rain, thick, inside, sight, sun, herd, showers, draw, strike, open: open_, PRESET, CLEAR, get BASE() { return S.now.nimb[0]; }, get flash() { return bolt.k; } };
 })();

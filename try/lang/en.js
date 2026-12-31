@@ -815,7 +815,7 @@ hud_often_4: '!,.:-0123456789CDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
 sound_1: 'Could not load the sound file',
 /* input.js */
 input_1: 'Attack',
-input_2: 'you are above',
+input_2: 'beside or behind',
 input_3: 'too fast',
 input_4: 'can’t get the angle',
 input_5: 'Defend',
@@ -2000,6 +2000,8 @@ halt_1: 'Score',
 halt_2: 'Hull',
 halt_3: 'Time left',
 halt_4: '{0}, {1} fight, against {2}',
+/* parade.js */
+parade_1: 'One aircraft from each of the five eras',
 /* book.js */
 book_1: 'Ace',
 book_2: 'Double ace',

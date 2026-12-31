@@ -199,7 +199,7 @@ function repaint(c, n) {
 /* だれも着ていない塗装の絵を捨てる */
 function spareCoats(kit) { for (const q of Object.values(kit.coats || {})) if (!Object.values(craft).some(c => c?.coat === q)) q.free(); }
 /* slot の機体が着る塗装。機体(o)に paint があればそれ、なければ自分の組だけが自分の塗装。僚機も同じ物を着て、1つの組に見えるようにする */
-const wantOf = s => { const o = fight?.all.find(o => o.slot === s), q = !fight && page === 'meet' ? MEET.coat(s) : undefined; return o && o.paint !== undefined ? paintNo(o.paint) : q !== undefined ? paintNo(q) : s === 'me' || /^m\d$/.test(s) ? paintNo(prefs.paint) : 0; };
+const wantOf = s => { const o = fight?.all.find(o => o.slot === s), q = !fight && page === 'meet' ? MEET.coat(s) : undefined; return o && o.paint !== undefined ? paintNo(o.paint) : q !== undefined ? paintNo(q) : s === 'me' || /^m\d$/.test(s) || s === 'f2' && !SLIM && PARADE.S.on ? paintNo(prefs.paint) : 0; };      // 全部の時代を抜けた時は、f2 にも自分の機体が並ぶ(parade.js)
 /* 並んでいる全機に着せる。もう着ていれば何もしない。戦いの前なら、破片の色も用意しておく */
 function dressAll() {
   for (const s in craft) if (craft[s]) repaint(craft[s], wantOf(s)); for (const id in kitNow) { spareCoats(kitNow[id]); if (fight || !onStage(id)) kitNow[id].stampT?.dispose(); } if (fight) for (const s in craft) { const q = craft[s]?.coat; if (q && !q.tint) q.tint = COATER.tint(q.map); }

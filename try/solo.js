@@ -25,7 +25,7 @@ function turn(side) { if (S.busy || land_() || S.side === side && !S.where) retu
 /* いまの맵。釦の小さな絵と名前、맵を選んでいる間は、下の列と、その場所の一言 */
 let place_ = ''; function spot_(q) {
   const i = prefs.map, on = S.where, t = $('hgTell'); $('hgMap').setAttribute('aria-expanded', on); $('hgMap').firstElementChild.style.backgroundPosition = PICKUI.photo(i); set($('hgMap').querySelector('b'), $t('pick_m' + i)); for (const b of $('hgMaps').children) b.setAttribute('aria-pressed', +b.dataset.v === i);
-  if (!on) { place_ = ''; return set(t, q.how); } if (place_ !== 'm' + i) { const L = $('hgMaps'), b = L.children[i]; L.scrollTo({ left: b.offsetLeft - (L.clientWidth - b.offsetWidth) / 2, behavior: place_ && !calm.matches ? 'smooth' : 'instant' }); place_ = 'm' + i; }
+  if (!on) { place_ = ''; return q.land ? t.replaceChildren(el('b', '', SORTIES[prefs.goal]), el('em', '', q.how)) : set(t, q.how); } if (place_ !== 'm' + i) { const L = $('hgMaps'), b = L.children[i]; L.scrollTo({ left: b.offsetLeft - (L.clientWidth - b.offsetWidth) / 2, behavior: place_ && !calm.matches ? 'smooth' : 'instant' }); place_ = 'm' + i; }
   /* 時刻や高度を替えて、その場所の一言が合わなくなった時は出さない。雲のある맵は、雲の上か下かを書く */
   const own = prefs.hour === MAPS[i].hour, over = overDeck(i, prefs.alt), same = over === overDeck(i, MAP_ALT[i]); t.replaceChildren(el('b', '', $t('pick_m' + i)), el('span', '', !own ? HOURS[prefs.hour][2] : deckOf(i) ? $t(over ? 'pick_h3' : 'pick_h5') : $t('pick_h' + i)), el('em', '', own && same ? $t('pick_l' + i) : ''));
 }

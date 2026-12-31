@@ -42,22 +42,22 @@ function makePost(renderer) {
   let Q = LEVELS[2], w = 0, h = 0, ow = 0, oh = 0, T = {}, frame = 0, hist = 0, fresh = true;      // w, h: 景色の点の数  ow, oh: 画面の点の数
   const ray = { uIP: { value: new THREE.Matrix4() }, uCW: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() }, uFwd: { value: new THREE.Vector3() }, uNF: { value: new THREE.Vector2() }, uDepth: { value: null } }, last = new THREE.Matrix4(), now = new THREE.Matrix4(), eye0 = new THREE.Vector3();
   const vol = { uVol: { value: null }, uLit: { value: null }, uDet: { value: null } };
-  const cU = { ...airU, ...ray, ...vol, uRes: { value: new THREE.Vector2() }, uJit: { value: new THREE.Vector3() }, uHole: { value: new THREE.Vector4() }, uPix: { value: .0015 } };      // uHole: 訓練の図で、2機の手前と奥にかかる雲を取り除く範囲(中心と半径)
+  const cU = { ...airU, ...ray, ...vol, uRes: { value: new THREE.Vector2() }, uJit: { value: new THREE.Vector3() }, uHole: { value: new THREE.Vector4() }, uIn: { value: new THREE.Vector3() }, uPix: { value: .0015 } };      // uHole: 訓練の図で、2機の手前と奥にかかる雲を取り除く範囲(中心と半径)
   const cloudFs = q => `precision highp float; ${RAY_GLSL} ${SKY_GLSL} ${CLOUD_GLSL}
-    uniform vec2 uRes; uniform vec3 uJit; uniform vec4 uHole; uniform float uPix; varying vec2 vU;
-    float cR=0.; float hole(vec3 p){ if(cR>1.) return smoothstep(cR*.50,cR,distance(p,uEye)); if(uHole.w<1.) return 1.; vec3 c=uHole.xyz-uEye; float h=max(dot(p-uEye,c)/dot(c,c),0.),R=uHole.w*max(.35,h); return smoothstep(R,R*1.5,distance(p,uEye+c*h)); }
+    uniform vec2 uRes; uniform vec3 uJit; uniform vec4 uHole; uniform float uPix; uniform vec3 uIn; varying vec2 vU;
+    float cR=0.; float hole(vec3 p){ float k=cR>1.?smoothstep(cR*.50,cR,distance(p,uEye)):1.; if(uHole.w<1.) return k; vec3 c=uHole.xyz-uEye; float h=max(dot(p-uEye,c)/dot(c,c),0.),R=uHole.w*max(.35,h)*(1.+1.4*textureLod(uDet,normalize(p-uEye)*.55+.31,0.).r); return min(k,smoothstep(R,R*1.5,distance(p,uEye+c*h))); }
     float hg(float c,float g){ return .0795775*(1.-g*g)/pow(1.+g*g-2.*g*c,1.5); }
     void main(){
       vec2 uv=(gl_FragCoord.xy+uJit.xy)/uRes; vec3 rd=rayDir(uv),ro=uEye; vec2 e=.27/uRes; cR=uCl.z; if(uCl.w<1.&&uWx.x>0.) cR=max(cR,440.*smoothstep(45.,-15.,wxDeck(ro)));
       float z=max(max(texture2D(uDepth,vU+e).r,texture2D(uDepth,vU-e).r),max(texture2D(uDepth,vU+vec2(e.x,-e.y)).r,texture2D(uDepth,vU+vec2(-e.x,e.y)).r));
-      float far=min(farOf(z,rd),52000.),y0=uWx.x>0.?min(YB+90.,uWx.y-260.):YB+90.,y1=YT-60.,a=(y0-ro.y)/rd.y,b=(y1-ro.y)/rd.y; if(abs(rd.y)<1e-4){ a=ro.y<y1&&ro.y>y0?-1.:9e5; b=9e5; }
+      float fz=farOf(z,rd),far=min(fz,52000.),y0=uWx.x>0.?min(YB+90.,uWx.y-260.):YB+90.,y1=YT-60.,a=(y0-ro.y)/rd.y,b=(y1-ro.y)/rd.y; if(abs(rd.y)<1e-4){ a=ro.y<y1&&ro.y>y0?-1.:9e5; b=9e5; }
       float t=max(cR*.5,min(a,b)),t1=min(far,max(a,b)); gl_FragColor=vec4(0.,0.,1.,6e4); if(t>=t1) return;
       float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uJit.z*5.588238,vec2(.06711056,.00583715))));
       float mu=dot(rd,uSun),T=1.,S=0.,A=0.,dm=0.,dw=0.,ph1=hg(mu,.72)*1.0+hg(mu,-.20)*.35,ph2=hg(mu,.35)*.8+.022,first=1.,lift=mix(2.1,1.,smoothstep(.34,.64,uSun.y)); t+=j*min(60.,t*.012+10.);      // lift: 日が低いと、照り返しと空の明るさが影の側へ回りこむ
 
       for(int i=0;i<${q.steps};i++){
-        if(t>=t1||T<.025) break; vec3 p=ro+rd*t; p.y+=dot(p.xz-ro.xz,p.xz-ro.xz)/12742000.; float st=max(14.,t*.0115),s=shell(p),wd=1e4; if(uWx.x>0.) wd=wxDeck(p); if(uRh.w>0.) wd=min(wd,wxNimb(p)); bool wx=wd<s; s=min(s,wd);      // wx: 天気の雲(蓋と雨雲)
-        if(s>150.){ t+=max(s-134.,st); continue; }
+        if(t>=t1||T<.025) break; vec3 p=ro+rd*t; p.y+=dot(p.xz-ro.xz,p.xz-ro.xz)/12742000.; float st=max(14.,t*.0115),s=shell(p),wd=1e4,go=s-134.; if(uRh.w>0.){ wd=wxNimb(p); go=min(go,wd-134.); } if(uWx.x>0.){ float k=wxDeck(p),q=p.y-uWx.z-470.*uCl.w; wd=min(wd,k); go=min(go,max(k-134.,q/max(-rd.y,.004))); } bool wx=wd<s; s=min(s,wd);      // wx: 天気の雲(蓋と雨雲)
+        if(s>150.){ t+=max(go,st); continue; }      // go: 蓋の上を飛ぶ時は、視線が蓋に届く所まで一度に進む
         float m=t*uPix; s=wx?wxBump(p,s,m):bumpy(p,s,m); if(m<4.8&&abs(s)<46.){ vec2 c=textureLod(uDet,p/83.+.17,log2(max(1.,m/1.3))).rg; c.r=1.-c.r; s+=((c.r*c.r-.32)*42.+(.52-c.g)*14.)*(1.-smoothstep(1.4,4.8,m)); } float soft=(9.+t*.0036)*(wx?mix(2.6,1.,uCl.w):1.);
         if(s<soft){
           st=max(7.,t*.0062)*(T<.45?1.7:1.); if(first>.5){ first=0.; t-=st*.6*j; }
@@ -65,10 +65,17 @@ function makePost(renderer) {
           float tau=-log(max(l.r,.004))/.15;
           ${q.near ? 'vec3 q=p+uSun*58.; float sl=bumpy(q,shell(q),m*1.23),rim=clamp((sl-s)/58.*.62+.42,0.,1.); tau+=(1.-rim)*3.4;' : 'tau+=.9*smoothstep(0.,-80.,s);'}
           if(wx){ bool dk=uWx.x>0.&&p.y<uWx.z+500.; float hi=dk?uWx.z:uWs.z,lo=dk?uWx.y:uRh.x,h=clamp((p.y-lo)/(hi-lo),0.,1.); tau=dk?max(0.,(hi-p.y)/uCl.w+60.)/max(uSun.y,.30)*.020+(1.-smoothstep(-40.,40.,wxDeck(p+uSun*150.)))*1.2:clamp(-wxNimb(p+uSun*330.)/70.,0.,7.)+clamp(-wxNimb(p+uSun*110.)/60.,0.,3.)+(1.-h)*2.2; ${q.near ? 'vec3 q=p+uSun*58.; tau+=(1.-clamp((wxBump(q,dk?wxDeck(q):wxNimb(q),m*1.23)-s)/58.*.62+.42,0.,1.))*2.6;' : ''} l.g=dk?mix(.62*wxThin(p),1.2,h*h)/mix(.42,1.,smoothstep(1300.,2500.,p.y-uCl.x)):mix(.20,1.05,smoothstep(.02,.95,h)); }
-          float lit=(wx&&uCl.w<1.?mix(1.,.66,smoothstep(.22,.50,uSun.y)):1.)*(exp(-tau)*ph1*1.55+exp(-tau*.34)*ph2*1.75+exp(-tau*.085)*.018),w=(1.-tr)*T;
-          S+=w*lit; A+=w*max(l.g*mix(wx&&uWx.x<=0.?1.:.42,1.,smoothstep(1300.,2500.,p.y-uCl.x))*mix(1.,.50,smoothstep(12.,-60.,s)),wx?.05:.20)*lift; dm+=w*t; dw+=w; T*=tr; t+=st;
+          float low=wx?0.:smoothstep(-.02,.20,rd.y)*(1.-smoothstep(1500.,2400.,p.y-uCl.x)); if(low>.01) low*=(.62+.95*textureLod(uDet,p/780.+.6,1.).r)*(1.-.55*uNight);      // low: 下から見上げた時の底。海と地面の照り返しと、雲を抜けてきた光で、黒く沈まない
+          float lit=(wx&&uCl.w<1.?mix(1.,.66,smoothstep(.22,.50,uSun.y)):1.)*(exp(-tau)*ph1*1.55+exp(-tau*.34)*ph2*1.75+exp(-tau*.085)*.018+low*.0095),w=(1.-tr)*T;
+          S+=w*lit; A+=w*max(l.g*mix(wx&&uWx.x<=0.?1.:.42,1.,smoothstep(1300.,2500.,p.y-uCl.x))*mix(1.,.50,smoothstep(12.,-60.,s)),wx?.05:.20+.22*low)*lift; dm+=w*t; dw+=w; T*=tr; t+=st;
         } else t+=max(s*(wx?.62/max(uCl.w,.30):.62),st*.8);
       }
+      if(uWx.x>0.&&uCl.w>.99&&T>.03&&rd.y<0.&&ro.y>uWx.z+60.&&(t<t1||fz>51900.)){      // 歩幅が尽きて届かなかった遠くの蓋。面として足し、水平線まで雲海を続ける
+        float h=ro.y-uWx.z,D=rd.y*rd.y-h/3185500.; if(D>0.){ float g=2.*h/(sqrt(D)-rd.y); vec2 q=wxFold(ro.xz+rd.xz*g); float h2=h-q.x*640.-q.y*300.,D2=rd.y*rd.y-h2/3185500.; if(h2>0.&&D2>0.) g=2.*h2/(sqrt(D2)-rd.y);
+          if(g>t+400./min(rd.y,-.004)&&g<fz){ vec3 p=ro+rd*g; p.y+=dot(p.xz-ro.xz,p.xz-ro.xz)/12742000.; float m=g*uPix; p.y-=wxBump(p,wxDeck(p),m); float k=smoothstep(10.,-50.,wxDeck(p-vec3(0.,120.,0.)))*hole(p)*T,y=clamp((p.y-uWx.y)/(uWx.z-uWx.y),0.,1.); vec3 e=p+uSun*58.;
+            float tau=max(0.,uWx.z-p.y+60.)/max(uSun.y,.30)*.020+(1.-smoothstep(-40.,40.,wxDeck(p+uSun*150.)))*1.2+(1.-clamp(wxBump(e,wxDeck(e),m*1.23)/58.*.62+.42,0.,1.))*2.6;
+            S+=k*(exp(-tau)*ph1*1.55+exp(-tau*.34)*ph2*1.75+exp(-tau*.085)*.018); A+=k*mix(.62*wxThin(p),1.2,y*y)*.88*lift; dm+=k*max(g,t); dw+=k; T-=k; } } }
+      if(uIn.x+uIn.y>.01){ float q=uIn.y*(1.-T),f=0.,r=70.; S=mix(S,max(S,.052),q); A=mix(A,max(A,.50),q); q=uIn.z*(1.-T); S=mix(S,max(S,.034),q); A=mix(A,min(A,.55),q); for(int i=0;i<4;i++){ float u=r*(.86+.28*j); if(u>far) break; vec3 p=ro+rd*u; vec2 c=textureLod(uDet,p/(r*1.7+90.)+float(i)*.37,0.).rg; f+=((c.r-.45)+(c.g-.5)*.5)*(i==0?.7:1.); r*=1.75; } f=clamp(f*uIn.x,-.6,.8); S*=1.+f*.85; A*=1.+f*.55; }      // uIn: 雲の中を飛んでいる(x)。そばを流れていく切れ端のむら。浮かぶ雲の中(y)は、日の光が回りこんで明るい。雨雲や蓋の上のほう(z)は、青みを抜いて灰色に寄せる
       T=T<.03?0.:T; gl_FragColor=vec4(S,A,T,dw>.002?dm/dw:6e4);
     }`;
   let cloudM = null;
@@ -145,7 +152,7 @@ function makePost(renderer) {
         c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); return mix(c,c*c*(3.-2.*c),.20); }
       float zOf(vec2 u){ return uNF.x*uNF.y/((uNF.y-uNF.x)*(1.-texture2D(uCraftZ,u).r)+uNF.x); }
       void main(){
-        vec2 u=vU; if(uWk>0.) u+=texture2D(uWarp,vU).xy*uWk; float glint=0.; if(uWet>.01){ vec3 d=drops(u,uWet); u-=d.xy; glint=d.z*uWet; }
+        vec2 u=vU; if(uWk>0.) u+=texture2D(uWarp,vU).xy*uWk; float glint=0.; if(uWet>.01){ vec3 d=drops(u,uWet); if(uPk>.5) d*=1.-smoothstep(.30,.70,max(texture2D(uPit,vU).a,texture2D(uPit,u-d.xy).a)); u-=d.xy; glint=d.z*uWet; }
         vec3 b=texture2D(uBloom,u).rgb*uLook.y,glow=max(b-1.2,0.)*.10+glint*b*.9,beam=vec3(0.),lens=vec3(0.); { float r=texture2D(uRays,vU).r; beam=uSunK.rgb*r*(.35+1.1*r)*uSunK.w*.062; }      // 筋は、明るい所だけを残す。薄い所まで足すと、画面の半分が白く曇る
         if(vSun>.004){                             // 太陽を直接見た時のレンズの光
           vec2 p=(vU-uS.xy)*uA,q=(vU-.5)*uA,s=(uS.xy-.5)*uA; float r=length(p),a=atan(p.y,p.x); vec3 f=uSunK.rgb*(.075*exp(-r*9.)+.026/(1.+r*r*90.))*1.4;
@@ -196,7 +203,7 @@ function makePost(renderer) {
       // 景色。機体の影の地図は、機体を描く時にだけ作る
       renderer.shadowMap.autoUpdate = false; camera.layers.set(0); renderer.autoClear = true; renderer.setRenderTarget(T.main); renderer.render(scene, camera);
       // 雲
-      const i = frame % 16, hal = (n, b) => { let f = 1, r = 0; for (n++; n > 0; n = Math.floor(n / b)) { f /= b; r += f * (n % b); } return r; }; cU.uRes.value.set(T.cloud.width, T.cloud.height); cU.uPix.value=2*Math.tan(camera.fov*Math.PI/360)/T.cloud.height; cU.uJit.value.set(hal(i, 2) - .5, hal(i, 3) - .5, frame % 64); pass(cloudM, T.cloud);
+      const i = frame % 16, hal = (n, b) => { let f = 1, r = 0; for (n++; n > 0; n = Math.floor(n / b)) { f /= b; r += f * (n % b); } return r; }; cU.uRes.value.set(T.cloud.width, T.cloud.height); cU.uPix.value=2*Math.tan(camera.fov*Math.PI/360)/T.cloud.height; cU.uJit.value.set(hal(i, 2) - .5, hal(i, 3) - .5, frame % 64); { const q = cU.uIn.value, p = view.pos, a = clouds.inside(p), b = WX.thick(p), W = WX.S.now, c = W.cover > .5 && !W.low && p[1] < W.top ? b * smooth((p[1] - W.base) / (W.top - W.base)) : b; q.x += ((calm.matches ? 0 : Math.max(a, b)) - q.x) * .14; q.y += (a * (1 - c) - q.y) * .14; q.z += (c - q.z) * .14; } pass(cloudM, T.cloud);
       tU.uNew.value = T.cloud.texture; tU.uOld.value = T.hist[hist].texture; tU.uKeep.value = fresh ? 0 : 1; hist ^= 1; pass(tempM, T.hist[hist]); const K = T.hist[hist].texture; nU.uCloud.value = mU.uCloud.value = K; pass(tintM, T.tint); pass(mistM, T.mist); oU.uCloud.value = D.uCloud.value = T.mist.texture; oU.uTint.value = T.tint.texture; oU.uScene.value = T.main.texture; pass(overM, T.b);
       // 効果(奥行きはシェーダーの中で比べる)。機体に隠れる分は、上に機体が重なるので気にしない
       D.uDepth.value = T.main.depthTexture; D.uInv.value.set(1 / w, 1 / h); renderer.setRenderTarget(T.b); renderer.autoClear = false; if (o.fx !== false) renderer.render(fxScene, camera);

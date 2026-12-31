@@ -775,7 +775,7 @@ hud_often_4: '-.0123456789ABCDEFGIKLMRSTacefhikmpt×、。あいうえおかが�
 sound_1: '音声ファイルを受け取れませんでした',
 /* input.js */
 input_1: '攻撃',
-input_2: '自分が高い時',
+input_2: '敵が横か後ろの時',
 input_3: '速すぎる時',
 input_4: '角度が縮まらない時',
 input_5: '防御',
@@ -1790,6 +1790,8 @@ halt_1: 'スコア',
 halt_2: '耐久',
 halt_3: '残り時間',
 halt_4: '{0}、{1}、相手は{2}',
+/* parade.js */
+parade_1: '5つの時代の機体がそろいました',
 /* book.js */
 book_1: 'エース',
 book_2: 'ダブルエース',
