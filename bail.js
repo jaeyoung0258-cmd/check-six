@@ -109,7 +109,7 @@ function fly_(m, dt) {
 const drop = m => { const i = men.indexOf(m); if (i >= 0) men.splice(i, 1); m.g.removeFromParent(); };
 const time_ = o => { const W = o.wreck; if (W && W.jumpAt && W.t >= W.jumpAt && !of(o)) { W.jumpAt = 0; go(o); } };
 /* 表示の位置。記録を遠くから見る時は、機体と同じ倍率で描く */
-function place(m) { const c = craft[m.o.slot], k = WRECK.big(c); m.g.position.fromArray(WRECK.grown(c, m.p)); m.g.scale.setScalar(k); m.g.visible = m.stage !== 'wait' && len(sub(m.p, view.pos)) < 9000 * k; }
+function place(m) { const c = craft[m.o.slot], k = WRECK.big(c); m.g.position.fromArray(WRECK.grown(c, m.p)); m.g.scale.setScalar(k); m.g.visible = m.stage !== 'wait' && len(sub(m.p, view.pos)) < 9000 * k && !(FIFTY && WAR.S.on && WAR.S.shot); }      // 이야기의 화면에는 남의 낙하산을 넣지 않는다(누가 뛰어내렸는지 헷갈린다)
 function step(dt) { if (fight) for (const o of fight.all) time_(o); for (const m of men.slice()) { fly_(m, dt); place(m); } }
 /* 1機ぶんだけを進める。記録の再生(relive.js)で使う */
 function stepOne(o, dt) { time_(o); for (const m of men.slice()) if (m.o === o) fly_(m, dt); }

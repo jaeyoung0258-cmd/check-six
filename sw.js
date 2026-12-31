@@ -18,12 +18,12 @@ self.addEventListener('fetch', e => {
   if (r.mode === 'navigate') { if (u.pathname === new URL(HOME).pathname || u.pathname.endsWith('/index.html')) e.respondWith(page(r)); return; }
   if (/^\?v=\w+$/.test(u.search)) e.respondWith(part(r));
 });
-/* 頁から { ver: 今の版の印, have: もう読んだ番地, all: 全部置くか }。古い版の物を捨て、初めての時に読み終えていた物も手元に置く */
+/* 頁から { ver: 今の版の印, war: 1950年代の編の物の印(大きいので、読んだ分だけ残し、まとめては取らない), have: もう読んだ番地, all: 全部置くか }。古い版の物を捨て、初めての時に読み終えていた物も手元に置く */
 self.addEventListener('message', e => {
   const d = e.data; if (!d || !d.ver) return;
   e.waitUntil((async () => {
-    const c = await caches.open(BOX), now = new Set(Object.entries(d.ver).map(([f, v]) => `${HOME}${f}?v=${v}`)); for (const q of await c.keys()) if (q.url !== HOME && !now.has(q.url)) await c.delete(q);
+    const c = await caches.open(BOX), list = L => Object.entries(L || {}).map(([f, v]) => `${HOME}${f}?v=${v}`), base = list(d.ver), now = new Set([...base, ...list(d.war)]); for (const q of await c.keys()) if (q.url !== HOME && !now.has(q.url)) await c.delete(q);
     if (!(await c.match(HOME))) try { const r = await fetch(HOME); if (r.status === 200) await put(HOME, r); } catch {}
-    for (const u of d.all ? [...now].filter(u => !u.includes('/plain/')) : d.have || []) if (now.has(u) && !(await c.match(u))) try { const r = await fetch(u); if (r.status === 200) await put(u, r); } catch {}
+    for (const u of d.all ? [...new Set([...base.filter(u => !u.includes('/plain/')), ...(d.have || [])])] : d.have || []) if (now.has(u) && !(await c.match(u))) try { const r = await fetch(u); if (r.status === 200) await put(u, r); } catch {}
   })());
 });

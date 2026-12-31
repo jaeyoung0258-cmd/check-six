@@ -232,7 +232,7 @@ const big = c => c?.grow > 1 ? c.grow : 1, grown = (c, p) => { const k = big(c);
 /* ---------- 飛び散る板 ---------- */
 let shards = null; const chips = [];
 function shardMesh() {
-  if (shards) return shards; const g = new THREE.BufferGeometry(), O = [[-.5, -.22], [-.28, -.5], [.18, -.40], [.52, -.16], [.36, .30], [.02, .50], [-.44, .26]], P = [], N = [], I = [], y = (x, z) => .20 * x * x - .10 * z * z + .06 * x; P.push(0, y(0, 0), 0); N.push(0, 1, 0); for (const [x, z] of O) { P.push(x, y(x, z), z); N.push(...norm([-.4 * x - .06, 1, .2 * z])); } for (let i = 0; i < 7; i++) I.push(0, 1 + (i + 1) % 7, 1 + i);
+  if (shards) return shards; const g = new THREE.BufferGeometry(), O = FIFTY ? [[-.55, -.10], [-.36, -.34], [-.20, -.20], [.04, -.42], [.22, -.24], [.50, -.30], [.40, -.04], [.58, .16], [.22, .20], [.10, .44], [-.10, .22], [-.40, .36], [-.34, .10]] : [[-.5, -.22], [-.28, -.5], [.18, -.40], [.52, -.16], [.36, .30], [.02, .50], [-.44, .26]], n = O.length, P = [], N = [], I = [], y = (x, z) => .20 * x * x - .10 * z * z + .06 * x; P.push(0, y(0, 0), 0); N.push(0, 1, 0); for (const [x, z] of O) { P.push(x, y(x, z), z); N.push(...norm([-.4 * x - .06, 1, .2 * z])); } for (let i = 0; i < n; i++) I.push(0, 1 + (i + 1) % n, 1 + i);
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I);
   const m = airy(new THREE.MeshStandardMaterial({ roughness: .42, metalness: .45, side: THREE.DoubleSide }), { key: 'shard', edit: s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif(!gl_FrontFacing) diffuseColor.rgb=vec3(.10,.105,.075);'); } });
   shards = new THREE.InstancedMesh(g, m, NSHARD); shards.instanceMatrix.setUsage(THREE.DynamicDrawUsage); shards.setColorAt(0, new THREE.Color(1, 1, 1)); shards.instanceColor.setUsage(THREE.DynamicDrawUsage); shards.frustumCulled = false; shards.castShadow = shards.receiveShadow = false; shards.count = 0; scene.add(shards); return shards;
@@ -414,7 +414,7 @@ function impact(o) {
     for (let i = 0; i < 26 * n; i++) { const a = i / 26 / n * 6.28 + rand(-.1, .1), s = rand(13, 26) * Math.sqrt(k); bit({ p, v: [Math.cos(a) * s + H[0], rand(9, 19) * Math.sqrt(k), Math.sin(a) * s + H[2]], r: rand(1, 2) * k, grow: rand(4, 7) * k, life: rand(1.3, 2.2), col: [.66, .71, .74], a: .72, fall: 13, drag: .4 }); }
     for (let i = 0; i < 20 * n; i++) { const a = rand(0, 6.28), s = rand(10, 34); bit({ p: add(p, [0, .4, 0]), v: [Math.cos(a) * s, .2, Math.sin(a) * s], r: 2 * k, grow: 9 * k, life: rand(2.6, 4.2), col: [.70, .75, .77], a: .42, drag: 1.5 }); }
     for (let i = 0; i < 6 * n; i++) boom(add(p, mul(anyDir(), 3)), [rand(-3, 3), rand(8, 18), rand(-3, 3)], 5 * k, { grow: 16 * k, life: rand(3, 4.6), f0: rand(18, 25), fire: 0, wait: rand(.2, .7), col: [.16, .155, .15], a: .7, drag: .8 });
-  } else {
+  } else if (FIFTY) SCENE.smash(p, H); else {
     blast(p, [H[0], 7, H[2]], 1.25 * k); for (let i = 0; i < 22 * n; i++) { const a = rand(0, 6.28), s = rand(4, 24); bit({ p, v: [Math.cos(a) * s + H[0], rand(8, 30), Math.sin(a) * s + H[2]], r: rand(1, 2.4) * k, grow: rand(4, 9) * k, life: rand(1.6, 3), col: [.42, .34, .24], a: .85, fall: 10, drag: .6 }); }
     for (let i = 0; i < 12 * n; i++) boom(add(p, [rand(-3, 3), 1, rand(-3, 3)]), [rand(-2, 2) + H[0] * .3, rand(7, 20), rand(-2, 2) + H[2] * .3], 6 * k, { grow: 20 * k, life: rand(3.2, 5), f0: rand(16, 25), fire: rand(0, .3), wait: rand(.1, 1.3), col: [.05, .048, .046], a: .92, drag: .6 });
   }
