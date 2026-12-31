@@ -1,0 +1,152 @@
+{
+ "models": [
+  "gemini-4-live"
+ ],
+ "together": 4,
+ "asks": [
+  {
+   "name": "cal_content_cast_0",
+   "how": "content",
+   "clips": {
+    "A": "clip/cast_commercial-8.flac",
+    "B": "clip/cast_tutor-9.flac",
+    "C": "clip/cast_techagent-9.flac",
+    "D": "clip/cast_podcaster-8.flac",
+    "E": "clip/cast_assistant-10.flac",
+    "F": "clip/cast_concierge-9.flac",
+    "G": "clip/cast_csagent-11.flac",
+    "H": "clip/cast_commercial-5.flac"
+   },
+   "ask": "한국 전쟁영화 배우 오디션 녹음 8개를 차례로 들려준다. 모두 같은 대사를 연기한다. 이름은 A, B, C, D, E, F, G, H.",
+   "end": "이제 가장 사람답고 배역에 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매겨라. 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말해라.",
+   "system": "너는 까다로운 한국 영화 음향감독이다. 배우 오디션 녹음 8개를 차례로 듣는다. 들려주는 차례대로 이름이 A, B, C, D, E, F, G, H 이다. 다 들은 뒤에, 가장 사람답고 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매긴다. 먼저 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말한다."
+  },
+  {
+   "name": "cal_content_cast_1",
+   "how": "content",
+   "clips": {
+    "A": "clip/cast_techagent-11.flac",
+    "B": "clip/cast_techagent-5.flac",
+    "C": "clip/cast_csagent-8.flac",
+    "D": "clip/cast_csagent-4.flac",
+    "E": "clip/cast_training-11.flac",
+    "F": "clip/cast_podcaster-9.flac",
+    "G": "clip/cast_training-4.flac",
+    "H": "clip/cast_podcaster-11.flac"
+   },
+   "ask": "한국 전쟁영화 배우 오디션 녹음 8개를 차례로 들려준다. 모두 같은 대사를 연기한다. 이름은 A, B, C, D, E, F, G, H.",
+   "end": "이제 가장 사람답고 배역에 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매겨라. 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말해라.",
+   "system": "너는 까다로운 한국 영화 음향감독이다. 배우 오디션 녹음 8개를 차례로 듣는다. 들려주는 차례대로 이름이 A, B, C, D, E, F, G, H 이다. 다 들은 뒤에, 가장 사람답고 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매긴다. 먼저 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말한다."
+  },
+  {
+   "name": "cal_mic_cast_1",
+   "how": "mic",
+   "clips": {
+    "A": "clip/cast_techagent-11.flac",
+    "B": "clip/cast_techagent-5.flac",
+    "C": "clip/cast_csagent-8.flac",
+    "D": "clip/cast_csagent-4.flac",
+    "E": "clip/cast_training-11.flac",
+    "F": "clip/cast_podcaster-9.flac",
+    "G": "clip/cast_training-4.flac",
+    "H": "clip/cast_podcaster-11.flac"
+   },
+   "ask": "한국 전쟁영화 배우 오디션 녹음 8개를 차례로 들려준다. 모두 같은 대사를 연기한다. 이름은 A, B, C, D, E, F, G, H.",
+   "end": "이제 가장 사람답고 배역에 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매겨라. 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말해라.",
+   "system": "너는 까다로운 한국 영화 음향감독이다. 배우 오디션 녹음 8개를 차례로 듣는다. 들려주는 차례대로 이름이 A, B, C, D, E, F, G, H 이다. 다 들은 뒤에, 가장 사람답고 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매긴다. 먼저 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말한다."
+  },
+  {
+   "name": "cal_content_cast_2",
+   "how": "content",
+   "clips": {
+    "A": "clip/cast_concierge-6.flac",
+    "B": "clip/cast_tutor-6.flac",
+    "C": "clip/cast_storyteller-5.flac",
+    "D": "clip/cast_storyteller-8.flac",
+    "E": "clip/cast_storyteller-3.flac",
+    "F": "clip/cast_podcaster-2.flac",
+    "G": "clip/cast_concierge-10.flac",
+    "H": "clip/cast_commercial-10.flac"
+   },
+   "ask": "한국 전쟁영화 배우 오디션 녹음 8개를 차례로 들려준다. 모두 같은 대사를 연기한다. 이름은 A, B, C, D, E, F, G, H.",
+   "end": "이제 가장 사람답고 배역에 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매겨라. 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말해라.",
+   "system": "너는 까다로운 한국 영화 음향감독이다. 배우 오디션 녹음 8개를 차례로 듣는다. 들려주는 차례대로 이름이 A, B, C, D, E, F, G, H 이다. 다 들은 뒤에, 가장 사람답고 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매긴다. 먼저 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말한다."
+  },
+  {
+   "name": "cal_content_cast_3",
+   "how": "content",
+   "clips": {
+    "A": "clip/cast_training-5.flac",
+    "B": "clip/cast_concierge-3.flac",
+    "C": "clip/cast_training-2.flac",
+    "D": "clip/cast_podcaster-10.flac",
+    "E": "clip/cast_csagent-6.flac",
+    "F": "clip/cast_advisor-8.flac",
+    "G": "clip/cast_csagent-2.flac",
+    "H": "clip/cast_training-10.flac"
+   },
+   "ask": "한국 전쟁영화 배우 오디션 녹음 8개를 차례로 들려준다. 모두 같은 대사를 연기한다. 이름은 A, B, C, D, E, F, G, H.",
+   "end": "이제 가장 사람답고 배역에 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매겨라. 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말해라.",
+   "system": "너는 까다로운 한국 영화 음향감독이다. 배우 오디션 녹음 8개를 차례로 듣는다. 들려주는 차례대로 이름이 A, B, C, D, E, F, G, H 이다. 다 들은 뒤에, 가장 사람답고 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매긴다. 먼저 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말한다."
+  },
+  {
+   "name": "cal_content_cb_won",
+   "how": "content",
+   "clips": {
+    "A": "clip/cb_won_tutor-9.flac",
+    "B": "clip/cb_won_concierge-6.flac",
+    "C": "clip/cb_won_now.flac",
+    "D": "clip/cb_won_concierge-3.flac",
+    "E": "clip/cb_won_podcaster-11.flac",
+    "F": "clip/cb_won_podcaster-9.flac"
+   },
+   "ask": "한국 전쟁영화 배우 오디션 녹음 6개를 차례로 들려준다. 모두 같은 대사를 연기한다. 이름은 A, B, C, D, E, F.",
+   "end": "이제 가장 사람답고 배역에 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매겨라. 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말해라.",
+   "system": "너는 까다로운 한국 영화 음향감독이다. 배우 오디션 녹음 6개를 차례로 듣는다. 들려주는 차례대로 이름이 A, B, C, D, E, F 이다. 다 들은 뒤에, 가장 사람답고 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매긴다. 먼저 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말한다."
+  },
+  {
+   "name": "cal_mic_cb_won",
+   "how": "mic",
+   "clips": {
+    "A": "clip/cb_won_tutor-9.flac",
+    "B": "clip/cb_won_concierge-6.flac",
+    "C": "clip/cb_won_now.flac",
+    "D": "clip/cb_won_concierge-3.flac",
+    "E": "clip/cb_won_podcaster-11.flac",
+    "F": "clip/cb_won_podcaster-9.flac"
+   },
+   "ask": "한국 전쟁영화 배우 오디션 녹음 6개를 차례로 들려준다. 모두 같은 대사를 연기한다. 이름은 A, B, C, D, E, F.",
+   "end": "이제 가장 사람답고 배역에 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매겨라. 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말해라.",
+   "system": "너는 까다로운 한국 영화 음향감독이다. 배우 오디션 녹음 6개를 차례로 듣는다. 들려주는 차례대로 이름이 A, B, C, D, E, F 이다. 다 들은 뒤에, 가장 사람답고 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매긴다. 먼저 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말한다."
+  },
+  {
+   "name": "cal_content_cb_deok",
+   "how": "content",
+   "clips": {
+    "A": "clip/cb_deok_commercial-8.flac",
+    "B": "clip/cb_deok_now.flac",
+    "C": "clip/cb_deok_storyteller-8.flac",
+    "D": "clip/cb_deok_concierge-9.flac",
+    "E": "clip/cb_deok_tutor-6.flac",
+    "F": "clip/cb_deok_podcaster-2.flac"
+   },
+   "ask": "한국 전쟁영화 배우 오디션 녹음 6개를 차례로 들려준다. 모두 같은 대사를 연기한다. 이름은 A, B, C, D, E, F.",
+   "end": "이제 가장 사람답고 배역에 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매겨라. 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말해라.",
+   "system": "너는 까다로운 한국 영화 음향감독이다. 배우 오디션 녹음 6개를 차례로 듣는다. 들려주는 차례대로 이름이 A, B, C, D, E, F 이다. 다 들은 뒤에, 가장 사람답고 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매긴다. 먼저 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말한다."
+  },
+  {
+   "name": "cal_content_cb_choi",
+   "how": "content",
+   "clips": {
+    "A": "clip/cb_choi_csagent-2.flac",
+    "B": "clip/cb_choi_csagent-8.flac",
+    "C": "clip/cb_choi_now.flac",
+    "D": "clip/cb_choi_podcaster-8.flac",
+    "E": "clip/cb_choi_training-2.flac"
+   },
+   "ask": "한국 전쟁영화 배우 오디션 녹음 5개를 차례로 들려준다. 모두 같은 대사를 연기한다. 이름은 A, B, C, D, E.",
+   "end": "이제 가장 사람답고 배역에 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매겨라. 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말해라.",
+   "system": "너는 까다로운 한국 영화 음향감독이다. 배우 오디션 녹음 5개를 차례로 듣는다. 들려주는 차례대로 이름이 A, B, C, D, E 이다. 다 들은 뒤에, 가장 사람답고 몰입한 연기부터 가장 기계 같고 책 읽는 것 같은 연기까지 순서를 매긴다. 먼저 글자만 순서대로 말하고, 그다음 1등과 꼴찌의 까닭을 한 문장씩 말한다."
+  }
+ ]
+}
