@@ -31,7 +31,7 @@ function makeDome(noise) {
     uniforms: { ...airU, uNoise: { value: noise } }, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth,
     vertexShader: `varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position*100.,1.); gl_Position=p.xyww; }`,
     fragmentShader: `varying vec3 vD; uniform sampler2D uNoise; uniform float uTime; ${SKY_GLSL} ${NIGHT_SKY}
-      void main(){ vec3 d=normalize(vD); vec3 h=hazeColor(d),c=d.y<0.?h:mix(h,skyColor(d),smoothstep(0.,.03,d.y)); float s=dot(d,uSun); if(uNight>.5&&d.y>-.005) c+=stars(d);
+      void main(){ vec3 d=normalize(vD); vec3 h=hazeColor(d),c=d.y<0.?h:mix(h,skyColor(d),smoothstep(0.,.03,d.y)); ${FIFTY ? '{ float w=.55*exp(-abs(d.y)*20.)*smoothstep(4500.,8000.,cameraPosition.y); c=mix(c,vec3(dot(c,vec3(.32,.57,.11)))*vec3(1.05,1.,.97),w); }      /* 高い空の地平線は、下の層の霞で白っぽい */' : ''} float s=dot(d,uSun); if(uNight>.5&&d.y>-.005) c+=stars(d);
         float up=9400.-cameraPosition.y; if(d.y>.012&&up>300.){          // 高い所の巻雲
           float R=6371000.,b=R*d.y,t=-b+sqrt(b*b+2.*R*up); vec2 p=(cameraPosition.xz+d.xz*t)+uTime*14.; vec2 q=vec2(dot(p,vec2(.86,.51)),dot(p,vec2(-.51,.86)));
           float lo=clamp(log2(t/16000.),0.,5.); vec4 a=textureLod(uNoise,q/vec2(74000.,31000.),lo); vec2 w=(a.rg-.5)*.16+(a.a-.5)*.22; float f=${FIFTY ? 'textureLod(uNoise,q/vec2(33000.,7600.)+w,lo+1.5).a*.66+textureLod(uNoise,q/vec2(13500.,3300.)+w*1.9,lo+2.6).a*.34' : 'textureLod(uNoise,q/vec2(33000.,6100.)+w,lo).a*.62+textureLod(uNoise,q/vec2(12500.,1900.)+w*1.9,lo+.6).a*.38'};

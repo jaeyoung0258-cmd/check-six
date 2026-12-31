@@ -20,9 +20,9 @@ const WHERE = {
   july50: { land: 'dae', sea: 'dae_jul', lit: 'jul50', sun: [95, 24], snow: 0, exp: 1.0, wx: 'clear', cloud: { base: 1900, amp: 900, deep: -480, thick: .045, gap: [0, -60000, 0, -60000, 100] }, unit: .05 },
   dark12: { land: 'east', sea: 'east_win', lit: 'home52', sun: [113, -3.2], snow: 1, exp: 15, hue: [.78, 1.14, 1.12], wx: 'clear', cloud: { base: 1900, amp: 620, deep: -300, thick: .034, gap: [-9000, -14000, -12000, 20000, 11500] }, unit: .05 },
   dawn52: { land: 'sun', sea: 'sun_win', lit: 'jan12', sun: [121, 4], snow: 1, exp: 1.12, wx: 'clear', cloud: { base: 1700, amp: 620, deep: -300, thick: .040, gap: [0, -60000, 0, -60000, 100] }, unit: .05 },
-  high51: { land: 'sun', sea: 'sun_win', lit: 'jan15', sun: [132, 16], snow: 1, exp: 1.0, wx: 'clear', cloud: { base: 2300, amp: 760, deep: -330, thick: .040, gap: [0, -60000, 0, -60000, 100] }, unit: .05 },
+  high51: { land: 'sun', sea: 'sun_win', lit: 'jan15', sun: [132, 16], snow: 1, exp: 1.0, wx: 'clear', cloud: { base: 2300, amp: 760, deep: -330, thick: .040, gap: [0, -60000, 0, -60000, 100], wide: [5200, 1100, 0, .30] }, unit: .05 },
   morn52: { land: 'sun', sea: 'sun_win', lit: 'jan15', sun: [132, 13], snow: 1, exp: 1.0, wx: 'clear', cloud: { base: 1700, amp: 620, deep: -270, thick: .040, gap: [0, -60000, 0, -60000, 100] }, unit: .05 },
-  autumn55: { land: 'east', sea: 'east_oct', lit: 'oct55', sun: [236, 26], snow: 0, exp: 1.0, wx: 'clear', cloud: { base: 1500, amp: 620, deep: -330, thick: .040, gap: [-9000, -14000, -12000, 20000, 11500] }, unit: .05 },
+  autumn55: { land: 'east', sea: 'east_oct', lit: 'oct55', sun: [236, 26], snow: 0, exp: 1.0, veil: 1, wx: 'clear', cloud: { base: 1500, amp: 620, deep: -330, thick: .040, gap: [-9000, -14000, -12000, 20000, 9500], wide: [4300, 9000, 9000, .45] }, unit: .05 },
 };
 const S = { on: '', kit: {}, now: null, was: null };
 
@@ -47,10 +47,11 @@ const SEA_GLSL = `
       /* f: 물마루의 바로 앞이 0。마루에서 가장 희고、뒤로 거품을 끈다 */ float c=lee*(env*seg*(exp(-f*mix(7.5,2.6,b0))*1.10+.10*(1.-f))+smoothstep(15.+9.*b0,1.,sd)*(.34+.50*b0+.16*sin(t*.55+n2.a*19.)));
       float w=mix(.13,.50,soft),fo=smoothstep(.92-c-w*.5,.92-c+w,lace+.10)*mix(1.,.74,soft); S=mix(S,vec3(.74,.78,.80)*.3183*(sunH+uSkyE),clamp(fo,0.,.92)*exp(-D/9000.)*(1.-inl)); }
     return S; }`;
-const FS = o => `uniform sampler2D uNm,uMk,uLm,uAl,uDt,uNoise; uniform vec4 uOrg; uniform vec3 uGnd; uniform float uTime; varying vec3 vW,vT,vH; ${SKY_GLSL} ${SEA_GLSL}
+const FS = o => `uniform sampler2D uNm,uMk,uLm,uAl,uDt,uNoise; uniform vec4 uOrg; uniform vec3 uGnd; uniform float uTime,uVeil; varying vec3 vW,vT,vH; ${SKY_GLSL} ${SEA_GLSL}
   vec4 cub(sampler2D t,vec2 u,float n){ vec2 p=u*n+.5,i=floor(p),f=p-i,q=1.-f,w0=q*q*q/6.,w1=(4.-6.*f*f+3.*f*f*f)/6.,w3=f*f*f/6.,g=w0+w1,h=1.-g,a=(i-1.5+w1/g)/n,b=(i+.5+w3/h)/n; return g.y*(g.x*textureLod(t,a,0.)+h.x*textureLod(t,vec2(b.x,a.y),0.))+h.y*(g.x*textureLod(t,vec2(a.x,b.y),0.)+h.x*textureLod(t,b,0.)); }
-  void main(){
-    vec3 V=vW-cameraPosition; float D=length(V); V/=D; vec2 uv=(vW.xz-uOrg.xy)/uOrg.z+.5,ed=abs(uv-.5); float out_=smoothstep(.490,.4995,max(ed.x,ed.y)); vec3 mk=texture2D(uMk,uv).rgb; vec4 n1=texture2D(uNoise,vW.xz/1900.),n2=texture2D(uNoise,vW.xz/470.+.37),n3=texture2D(uNoise,vec2(vW.z,-vW.x)/61.+.13); mk.g=mix(mk.g,1.,out_*step(.45,mk.g));
+  void main(){${o.near ? '' : ' if(max(abs(vW.x),abs(vW.z))<(vW.y<.8?' + (HALF - C / 2 - 4) + '.:' + (HALF - C / 2 - 150) + '.)) discard;      /* 近い絵のある所は、近い方だけを描く。同じ高さの面が2枚重なると、奥行きの取り合いで縞が出る。陸は、継ぎ目の隙間を隠す分だけ重ねておく */'}
+    vec3 V=vW-cameraPosition; float D=length(V); V/=D; vec2 uv=(vW.xz-uOrg.xy)/uOrg.z+.5,ed=abs(uv-.5); float out_=smoothstep(.490,.4995,max(ed.x,ed.y)); vec3 mk=texture2D(uMk,uv).rgb; vec4 n1=texture2D(uNoise,vW.xz/1900.),n2=texture2D(uNoise,vW.xz/470.+.37),n3=texture2D(uNoise,vec2(vW.z,-vW.x)/61.+.13); mk.g=mix(mk.g,1.,out_*step(.45,mk.g)); float open_=smoothstep(.80,.98,mk.g)*${o.near ? 'smoothstep(.36,.486,max(ed.x,ed.y))' : 'smoothstep(.17,.088,max(ed.x,ed.y))'};      // open_: 2枚の絵の境に近い沖。どちらの絵で描いても同じ海になるようにする
+   
     float px=uOrg.w,sd=(mk.g-.5)*px+(n3.a-.5)*px*.012*exp(-D/2200.),wat=smoothstep(-px*.0045,px*.0045,sd); vec3 lm=texture2D(uLm,uv).rgb,al=texture2D(uAl,uv).rgb; al=pow(al,vec3(2.2)); vec3 c=vec3(0.);
     if(wat<1.){
       float k1=exp(-D/7000.),k2=exp(-D/1900.),k3=exp(-D/430.),kn=smoothstep(2600.,1700.,D); vec4 nm=texture2D(uNm,uv); ${o.near ? `if(kn>0.){ nm=mix(nm,cub(uNm,uv,${N}.),kn); lm=mix(lm,cub(uLm,uv+(n3.ag-.5)*vec2(.0010,.0006),${N}.).rgb,kn); if(D<1500.) al=mix(al,pow(cub(uAl,uv+(n3.rg-.5)*.0004,2048.).rgb,vec3(2.2)),smoothstep(1500.,900.,D)); }` : ''}
@@ -63,8 +64,9 @@ const FS = o => `uniform sampler2D uNm,uMk,uLm,uAl,uDt,uNoise; uniform vec4 uOrg
       float sn=uGnd.x*smoothstep(.22,.55,dot(A,vec3(.3,.59,.11))); N=normalize(N+B*mix(.55,1.3,1.-sn)); float nl=dot(N,uSun),sun=lm.r*mix(max(nl,0.),max((nl+.16)/1.16,0.),sn*.5); vec3 E=uSunE*sun,K=uSkyE*lm.g*(.60+.40*N.y),R=uSunE*vec3(1.,.90,.74)*lm.b*lm.b*uGnd.y; c=A*.3183*(E+K+R);
       if(sn>0.) c+=uSunE*lm.r*sn*(.026*pow(max(dot(V,uSun),0.),5.)*(1.-abs(dot(N,V)))+.10*smoothstep(.70,.96,n3.a)*k3*pow(max(dot(reflect(V,N),uSun),0.),8.));
       c=mix(c,c*vec3(.62,.66,.72),smoothstep(-px*.03,0.,sd)*(1.-wat)*(1.-uGnd.x*.4)); }
-    if(wat>0.) c=mix(c,waters(vW.xz,V,D,max(sd,0.),mk.b,mix(1.,lm.r,.8*(1.-out_)),al),wat);
-    vec4 x=wxTo(vW); vec3 z=(c*vT+vH)*x.a+x.rgb; gl_FragColor=vec4(mix(z,hazeColor(V),${o.near ? '0.' : 'smoothstep(.470,.4990,max(ed.x,ed.y))*step(mk.g,.5)'}),1.);
+    if(wat>0.) c=mix(c,waters(vW.xz,V,D,max(sd,0.),mk.b*(1.-open_),mix(1.,lm.r,.8*(1.-out_)*(1.-open_)),al),wat);
+    vec4 x=wxTo(vW); vec3 z=(c*vT+vH)*x.a+x.rgb;
+    /* 高い空から見下ろす時は、低い所に溜まった霞の層を1枚重ねる。澄んだ空気の青だけでは、影が紺に、山肌が紫に寄る */ if(uVeil>0.){ float q=uVeil*smoothstep(2600.,7600.,cameraPosition.y)*(1.-exp(-.135*max(0.,1.-vW.y/2600.)/max(.10,-V.y))); z=mix(z,uSunE*vec3(.043,.053,.060)*uSun.y*2.1+uSkyE*vec3(.130,.165,.165),q); } gl_FragColor=vec4(mix(z,hazeColor(V),${o.near ? '0.' : 'smoothstep(.470,.4990,max(ed.x,ed.y))*step(mk.g,.5)'}),1.);
   }`;
 
 /* ---------- 組み立て ---------- */
@@ -77,7 +79,7 @@ function build(K) {
   const { Q, H, F, t } = K, group = new THREE.Group(); group.userData.land = 1; const base = world_(), shared = { ...airU, uEye: { value: new THREE.Vector3() }, uNoise: { value: base.noise }, uDt: { value: PEAKS.dt }, uGnd: { value: new THREE.Vector3(Q.snow, Q.bounce ?? .62, 0) } }, few_ = few ? 1.8 : 1;
   const stuff = (nm, mk, lm, al, size, sdf, near) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS({ near }), uniforms: { ...shared, uNm: { value: nm }, uMk: { value: mk }, uLm: { value: lm }, uAl: { value: al }, uOrg: { value: new THREE.Vector4(0, 0, size, sdf) } } });
   const ma = stuff(PEAKS.slopes(H, C), t.m, t.l, t.a, HALF * 2, 500, 1), mb = stuff(PEAKS.slopes(F, FC), t.n, t.k, t.b, FHALF * 2, 3000, 0), in_ = HALF / FC - 1.5, c = N / 2 - .5, inside = (x, y) => Math.abs(x - c) < in_ && Math.abs(y - c) < in_;
-  const a = PEAKS.net((j, i) => H[i * N + j], (x, y) => few_ * clamp(2.2 + Math.hypot(x - c, y - c) * C / 2600, 2.2, 7)), b = PEAKS.net((j, i) => F[i * N + j], (x, y) => few_ * clamp(12 + (Math.hypot(x - c, y - c) * FC - 9000) * .0016, 12, 70), (ax, ay, bx, by, cx, cy) => !(inside(ax, ay) && inside(bx, by) && inside(cx, cy)));
+  const a = PEAKS.net((j, i) => H[i * N + j], (x, y) => few_ * clamp(2.2 + Math.hypot(x - c, y - c) * C / 2600, 2.2, 7), null, () => 64), b = PEAKS.net((j, i) => F[i * N + j], (x, y) => few_ * clamp(12 + (Math.hypot(x - c, y - c) * FC - 9000) * .0016, 12, 70), (ax, ay, bx, by, cx, cy) => !(inside(ax, ay) && inside(bx, by) && inside(cx, cy)), (x, y) => clamp(10 + (Math.max(Math.abs(x - c), Math.abs(y - c)) * FC - 12000) / 700, 10, 128));
   const tris = [PEAKS.meshes(a, C, HALF, ma, group, null, 0, 0), PEAKS.meshes(b, FC, FHALF, mb, group, null, 0, 0)];
   { const n = 96, m = 10, P = [], I = []; for (let i = 0; i <= n; i++) { const w = i / n * 2 * PI, s = Math.max(Math.abs(Math.cos(w)), Math.abs(Math.sin(w))), r0 = FHALF * .985 / s; for (let j = 0; j <= m; j++) { const r = r0 + (128000 - r0) * (j / m) ** 1.3; P.push(Math.cos(w) * r, 0, Math.sin(w) * r); } if (i < n) for (let j = 0; j < m; j++) { const k = i * (m + 1) + j, l = k + m + 1; I.push(k, k + 1, l, l, k + 1, l + 1); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setIndex(I); const o = new THREE.Mesh(g, mb); o.material = mb; o.frustumCulled = false; o.renderOrder = 1; mb.side = THREE.DoubleSide; group.add(o); }      // 絵の外の海
   group.add(base.dome.clone ? new THREE.Mesh(base.dome.geometry, base.dome.material) : base.dome); { const d = group.children[group.children.length - 1]; d.frustumCulled = false; d.renderOrder = base.dome.renderOrder; }
@@ -91,8 +93,8 @@ async function on(id) { await load(id); return show(id); }
 function show(id) {
   const K = S.kit[id], Q = K.Q; world_(); if (!S.was) S.was = { ground: groundAt, hour: prefs.hour, sea: airU.uSeaK.value.clone(), gap: airU.uGap.value.clone(), gapR: airU.uGapR.value.clone(), amp: airU.uSeaA?.value }; if (S.now && S.now !== K) scene.remove(S.now.world.group); if (!K.world) K.world = build(K); scene.remove(home.group); scene.add(K.world.group); world = K.world; S.now = K; S.on = id; groundAt = K.ground; light_(Q); return K;
 }
-function light_(Q) { const h = 'r_' + Q.lit; HOURS[h] = [...Q.sun, '']; EXPO[h] = Q.exp; prefs.hour = h; aimSun(h); tuneAir(); const c = Q.cloud; if (c) { airU.uSeaK.value.set(c.base, c.amp, 0, c.thick); airU.uGap.value.set(...c.gap.slice(0, 4)); airU.uGapR.value.set(c.gap[4], c.deep, 0, 0); } else airU.uSeaK.value.x = -9000; WX.set(Q.wx || 'clear'); post.hue?.(Q.hue); post.cut(); }
-function off() { if (!S.was) return; scene.remove(S.now.world.group); scene.add(home.group); world = home; groundAt = S.was.ground; airU.uSeaK.value.copy(S.was.sea); airU.uGap.value.copy(S.was.gap); airU.uGapR.value.copy(S.was.gapR); prefs.hour = S.was.hour; aimSun(prefs.hour); tuneAir(); WX.set('clear'); post.hue?.(); S.was = null; S.on = ''; S.now = null; post.cut(); }
+function light_(Q) { const h = 'r_' + Q.lit; HOURS[h] = [...Q.sun, '']; EXPO[h] = Q.exp; airU.uVeil.value = Q.veil || 0; prefs.hour = h; aimSun(h); tuneAir(); const c = Q.cloud; if (c) { airU.uSeaK.value.set(c.base, c.amp, 0, c.thick); airU.uGap.value.set(...c.gap.slice(0, 4)); airU.uGapR.value.set(c.gap[4], c.deep, 0, 0); airU.uSeaW.value.set(...(c.wide || [0, 1100, 0, 0])); } else airU.uSeaK.value.x = -9000; WX.set(Q.wx || 'clear'); post.hue?.(Q.hue); post.cut(); }
+function off() { if (!S.was) return; scene.remove(S.now.world.group); scene.add(home.group); world = home; groundAt = S.was.ground; airU.uSeaK.value.copy(S.was.sea); airU.uGap.value.copy(S.was.gap); airU.uGapR.value.copy(S.was.gapR); airU.uSeaW.value.set(0, 1100, 0, 0); airU.uVeil.value = 0; prefs.hour = S.was.hour; aimSun(prefs.hour); tuneAir(); WX.set('clear'); post.hue?.(); S.was = null; S.on = ''; S.now = null; post.cut(); }
 /* 使い終えた土地を、GPU と控えから下ろす。電話の記憶は少ない */
 function trim(keep = []) { for (const id in S.kit) { if (keep.includes(id) || S.now === S.kit[id]) continue; const K = S.kit[id]; delete S.kit[id]; for (const k in K.t) K.t[k]?.dispose?.(); if (K.world) { for (const m of [K.world.parts.ma, K.world.parts.mb]) { m.uniforms.uNm.value?.dispose?.(); m.dispose(); } K.world.group.traverse(o => { if (o.geometry && o.geometry !== K.world.dome.geometry) o.geometry.dispose(); }); } } }
 const files = id => { const Q = WHERE[id]; return S.kit[id] ? [] : [`war/${Q.land}_h.png`, `war/${Q.land}_f.png`, ...['a', 'b', 'm', 'n'].map(k => `war/${Q.sea}_${k}.webp`), `war/${Q.lit}_l.webp`, `war/${Q.lit}_k.webp`]; };

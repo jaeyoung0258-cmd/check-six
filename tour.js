@@ -73,7 +73,7 @@ const M3 = {
 
 /* ---------- 8번。1955년 10월, 동해 ---------- */
 const M8 = {
-  me: 'f86', foe: 'mig15', types: [], realm: 'autumn55', reel: ['ld55'], reins: 6.5, order: ['far', 'fast', 'near'],
+  me: 'f86', foe: 'mig15', types: [], realm: 'autumn55', thin: 6200, reel: ['ld55'], reins: 6.5, order: ['far', 'fast', 'near'],
   cast(w) { w.m = [0, 1, 2].map(i => WAR.join(w, 'f86', 0, { guard: .15, punch: .5 })); w.e = [w.foe, ...[0, 1, 2].map(() => WAR.join(w, 'mig15', 1))]; CON.L = {}; },
   parts: [
     /* 비행운. 네 대가 동해로 나가고, 북쪽에서 네 줄이 내려온다 */
@@ -101,7 +101,6 @@ const M8 = {
 };
 
 /* ---------- 追われる味方と、その後ろの敵。6번 と 7번 ---------- */
-/* 追われる機体。こちらの前を、切り返しながら逃げる。遠ければこちらの前へ寄ってくるので、どこまでも離れていくことはない。top この高さでの速さ、y 高さ */
 /* 自機から見た道すじ K [[秒, [前, 上, 右]] …] をたどる。姿勢は flyer.js が作り、ずれは少しずつ寄せる */
 const dance_ = (me, K, { g = 6, pull = 2.4 } = {}) => { let s = 0; const T_ = K[K.length - 1][0]; return { k: 'dance', fly(o, w, dt) { s += dt; const q = curve_(K, Math.min(T_, s)), n = curve_(K, Math.min(T_, s + .3)), T = from(me, q), v = add(mul(sub(from(me, n), T), 1 / .3), mul(me.f, me.V)); if (!o.air) FLYER.take(o); FLYER.pilot(o, norm(add(sub(T, o.pos), mul(v, 1.1))), len(v) + clamp(dot(sub(T, o.pos), o.f) * .8, -14, 30), dt, { g, p: 2.8, k: 2.4, up: 26, down: -24 }); o.pos = add(o.pos, mul(sub(T, o.pos), 1 - Math.exp(-dt * pull))); } }; };
 /* 自機のまわりを、離れて回っている */
@@ -109,7 +108,14 @@ const orbit_ = (me, R, up, V, side = 1) => head(o => { const d = sub(me.pos, o.p
 /* 決めた向きの左右へ、鋭く切り返しては、少しの間まっすぐ飛ぶ。まっすぐの間が狙い目。自機の向きを追って回り続けないように、向きは始めに決める
    amp 切り返しの角の半分  turn 切り返しにかける秒  hold まっすぐの秒  gap 自機との間合い  V 速さ  y 高さ  side 初めの側  burst 初めのまっすぐ */
 const jink_ = (me, { amp = .30, turn = 1.9, hold = 3.1, gap = 200, V = 140, y = null, side = 1, burst = 0, g = 5.2, az = null } = {}) => { const b = az ? horiz(az) : horiz(me.f), y0 = y ?? me.pos[1] + 12; let t = -burst, u = 0, n = 0, h0 = 0, h1 = side * amp; return { k: 'jink', fly(o, w, dt) { t += dt; if (t > 0) { u += dt; if (u > turn + hold * (n % 3 === 1 ? .7 : 1)) { u = 0; n++; h0 = h1; h1 = -h1 * (n % 2 ? .85 : 1.15); } } const x = dot(sub(o.pos, me.pos), horiz(me.f)), R_ = far(o, me), H = t > 0 ? lerp(h0, h1, smooth(u / turn)) : 0, D = spin(b, UP, H), yy = y0 + 34 * Math.sin(t * .47); if (!o.air) FLYER.take(o); FLYER.pilot(o, norm([D[0], clamp((yy - o.pos[1]) / 260, -.22, .16), D[2]]), x < 30 && R_ < 260 ? me.V + 70 : clamp(lerp(V, me.V, .6) + (gap - R_) * .20, V * .74, V * 1.26), dt, { g, p: 2.9, k: 2.2, up: 18, down: -16 }); } }; };
-const flee_ = (me, sg, top, y) => { let t = 0; const lead_ = 520; return { k: 'flee', fly(o, w, dt) { t += dt; const [x, , z] = rel(me, o), [f, r] = WAR.axes(me), big = smooth((x - 1500) / 900) + smooth((-x + 60) / 200), P = add(me.pos, add(mul(f, lead_ + 160 * Math.sin(t * .37)), mul(r, sg * (90 + top * .55 * Math.sin(t * .42 + .4)) + top * .07 * Math.sin(t * 1.2)))); P[1] = y + 55 * Math.sin(t * .46) + clamp(me.pos[1] - y, -220, 220) * .6; const d = sub(P, o.pos), look = lerp(330, 60, clamp(big, 0, 1)), D = norm(add(d, mul(f, look + Math.max(0, x - lead_) * 1.15))); if (!o.air) FLYER.take(o); void z; FLYER.pilot(o, [D[0], clamp(D[1], -.26, .26), D[2]], x < 90 ? me.V + 68 : clamp(clamp(me.V * .91, top * .66, top * .90) + (lead_ + 80 - x) * .055, top * .60, top * 1.06), dt, { g: lerp(4.6, 5.6, clamp(big, 0, 1)), p: 2.4, k: 1.3 }); } }; };
+/* 追われる機体。広い輪をゆっくり描きながら、左右へ切り返して逃げる。向きの基準は世界に固定してあって、戦いの場所の端へ寄った時と、こちらから遠く離れた時だけ、ゆっくり回す
+   (こちらの機首の先を目指して飛ばすと、こちらが追って曲がるほど相手も回り込んで、いつまでも互いに回り続ける)。top この高さでの速さ  y 高さ */
+const flee_ = (me, sg, top, y) => { const jet = top > 200, amp = jet ? .25 : .34, turn = jet ? 2.7 : 2.2, hold = jet ? 2.8 : 2.6, lead_ = jet ? 470 : 380; let t = 0, u = 0, n = 0, h0 = 0, h1 = sg * amp, b = null, C0 = null; return { k: 'flee', fly(o, w, dt) {
+  t += dt; b ||= horiz(add(mul(horiz(me.f), 1.2), horiz(o.f))); C0 ||= [me.pos[0], 0, me.pos[2], 4200]; u += dt; if (u > turn + hold * (n % 3 === 1 ? .75 : 1)) { u = 0; n++; h0 = h1; h1 = -h1 * (n % 2 ? .88 : 1.12); }
+  const A = w.play.arena || C0, d = sub(o.pos, me.pos), s = dot(d, b), R_ = Math.hypot(d[0], d[2]), c = [A[0] - o.pos[0], 0, A[2] - o.pos[2]], out = Math.hypot(c[0], c[2]), R0 = A[3] || 3600, to = (v, k) => { const e = Math.atan2(dot(cross(b, v), UP), dot(b, v)); b = horiz(spin(b, UP, clamp(e, -1, 1) * k * dt)); };
+  if (out > R0 * .3) to(norm(c), .095 * smooth((out - R0 * .3) / (R0 * .45))); if (R_ > 1700) to(horiz(sub(add(me.pos, mul(horiz(me.f), 900)), o.pos)), .16 * smooth((R_ - 1700) / 900));
+  const D = spin(b, UP, lerp(h0, h1, smooth(u / turn)) + .05 * Math.sin(t * 1.3)), yy = y + 50 * Math.sin(t * .46) + clamp(me.pos[1] - y, -220, 220) * .6; if (!o.air) FLYER.take(o);
+  FLYER.pilot(o, norm([D[0], clamp((yy - o.pos[1]) / 330, -.24, .22), D[2]]), s < 110 && R_ < 900 ? me.V + 60 : clamp(clamp(me.V * .92, top * .66, top * .92) + (lead_ + 60 - s) * .055, top * .60, top * 1.06), dt, { g: 5, p: 2.6, k: 1.7 }); } }; };
 /* 追う機体。r の後ろ gap m に付いて、間を置いて撃つ */
 const six_ = (r, gap = 240) => { let u = 1.4; return { k: 'six', fly(o, w, dt) { const s = aimAt(o, r, 0), x = far(o, r); if (!o.air) FLYER.take(o); FLYER.pilot(o, norm(add(s.a, [0, .006, 0])), r.V + clamp((x - gap) * .35, -30, 60), dt, { g: 6.6, p: 2.8, k: 2.1 }); u -= dt; if (u < 0) { o.trigger = u > -.45 && s.err < .16; if (u < -.45) u = 1.5 + w.rnd() * 1.5; } } }; };
 /* 組を、こちらの前に出す。見えている所からは動かさない */
@@ -333,7 +339,7 @@ const M7 = {
 /* 1951년 12월 9일, 청천강。세이버 여덟 대가 신참 셋을 덮친다。한 대씩 끼어들어 떼어 낸다。맞은 세이버는 연기를 끌고 물러난다 */
 const LEAVE = o => { o.meek = 1; o.trigger = false; o.guard = 0; o.smoke_ = .55; o.air = null; o.rail = head(() => norm(add(dirOf(205), [0, o.pos[1] > 5200 ? -.34 : .02, 0])), 285, { g: 4, up: 12 }); };
 const M6A = {
-  me: 'mig15', foe: 'f86', types: ['f86', 'mig15'], realm: 'high51', reins: 6.2, order: ['fast', 'far', 'near'], toll: .9,
+  me: 'mig15', foe: 'f86', types: ['f86', 'mig15'], realm: 'high51', thin: 5200, reins: 6.2, order: ['fast', 'far', 'near'], toll: .9,
   cast(w) { w.r = [0, 1, 2].map(() => WAR.join(w, 'mig15', 0, { guard: 0, punch: 0, peace: 1 })); w.s = [w.foe, ...Array.from({ length: 7 }, () => WAR.join(w, 'f86', 1))]; CON.L = {}; },
   dress(w) { SCENE.nose(w, w.me); },
   parts: [

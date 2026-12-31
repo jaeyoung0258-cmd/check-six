@@ -57,11 +57,12 @@ function at_(s) { const u = clamp(s / GAP, 0, road.length - 1.001), i = u | 0, k
 function near_(p, from = 0) { let b = 1e18, k = 0; const i0 = Math.max(0, (from / GAP | 0) - 12), i1 = from ? Math.min(road.length, i0 + 48) : road.length; for (let i = i0; i < i1; i++) { const q = road[i].p, d = (q[0] - p[0]) ** 2 + (q[2] - p[2]) ** 2; if (d < b) { b = d; k = i; } } const q = road[k], d = [p[0] - q.p[0], 0, p[2] - q.p[2]]; return { s: q.s + dot(d, q.f), d: dot(d, q.r), y: q.p[1] }; }
 
 /* ---------- 面を張る。平らな所は大きく、起伏のある所は細かい三角形で(RTIN)。動かさない1枚なので、稜線が揺れない ---------- */
-function net(get, tol, keep) {
+/* big: 平らな所でも、これより長い辺(マス)は割る。霞を頂点で計算しているので、大きすぎる三角形では海の明るさがずれる */
+function net(get, tol, keep, big) {
   const s = N, n = N + 1, E = new Float32Array(n * n), Z = new Float32Array(n * n); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) Z[i * n + j] = get(j < N ? j : N - 1, i < N ? i : N - 1);
   const T = s * s * 2 - 2, P = T - s * s; for (let i = T - 1; i >= 0; i--) {
     let id = i + 2, ax = 0, ay = 0, bx = 0, by = 0, cx = 0, cy = 0; if (id & 1) bx = by = cx = s; else ax = ay = cy = s; while ((id >>= 1) > 1) { const mx = ax + bx >> 1, my = ay + by >> 1; if (id & 1) { bx = ax; by = ay; ax = cx; ay = cy; } else { ax = bx; ay = by; bx = cx; by = cy; } cx = mx; cy = my; }
-    const m = (ay + by >> 1) * n + (ax + bx >> 1); let e = Math.abs((Z[ay * n + ax] + Z[by * n + bx]) / 2 - Z[m]) / tol(ax + bx >> 1, ay + by >> 1); if (i < P) { const l = E[(ay + cy >> 1) * n + (ax + cx >> 1)], r = E[(by + cy >> 1) * n + (bx + cx >> 1)]; if (l > e) e = l; if (r > e) e = r; } if (e > E[m]) E[m] = e;
+    const m = (ay + by >> 1) * n + (ax + bx >> 1); let e = Math.abs((Z[ay * n + ax] + Z[by * n + bx]) / 2 - Z[m]) / tol(ax + bx >> 1, ay + by >> 1); if (i < P) { const l = E[(ay + cy >> 1) * n + (ax + cx >> 1)], r = E[(by + cy >> 1) * n + (bx + cx >> 1)]; if (l > e) e = l; if (r > e) e = r; } if (big && e <= 1 && Math.abs(ax - bx) + Math.abs(ay - by) > big(ax + bx >> 1, ay + by >> 1)) e = 1.01; if (e > E[m]) E[m] = e;
   }
   const id = new Int32Array(n * n).fill(-1), V = [], G = 8, B = Array.from({ length: G * G }, () => []), v = (x, y) => { const q = y * n + x; if (id[q] < 0) { id[q] = V.length / 3; V.push(x, Z[q], y); } return id[q]; };
   const cut = (ax, ay, bx, by, cx, cy) => { const mx = ax + bx >> 1, my = ay + by >> 1; if (Math.abs(ax - cx) + Math.abs(ay - cy) > 1 && E[my * n + mx] > 1) { cut(cx, cy, ax, ay, mx, my); cut(bx, by, cx, cy, mx, my); return; } if (keep && !keep(ax, ay, bx, by, cx, cy)) return; const g = Math.min(G - 1, (ay + by + cy) / 3 / s * G | 0) * G + Math.min(G - 1, (ax + bx + cx) / 3 / s * G | 0); B[g].push(v(ax, ay), v(bx, by), v(cx, cy)); };
@@ -125,12 +126,13 @@ function woods(shared, few) {
 }
 
 /* ---------- 雲海(post.js の雲の絵の代わり) ---------- */
-/* uSeaT: 高さ、日の光、空の光(tools/land/make_sea.py)  uSeaK: 底の高さ、盛り上がり、流れた時間、濃さ  uGap: 切れ目の端から端(x z x z)  uGapR: 切れ目の半分の幅、雲の底の下の厚み */
-Object.assign(airU, { uSeaT: { value: null }, uSeaK: { value: new THREE.Vector4(SEA.base, SEA.amp, 0, .055) }, uGap: { value: new THREE.Vector4(-1545, -1420, 2390, 620) }, uGapR: { value: new THREE.Vector4(820, SEA.deep, 0, 0) } });
+/* uSeaT: 高さ、日の光、空の光(tools/land/make_sea.py)  uSeaK: 底の高さ、盛り上がり、流れた時間、濃さ  uGap: 切れ目の端から端(x z x z)  uGapR: 切れ目の半分の幅、雲の底の下の厚み
+   uSeaW: 高い空から広く見下ろす任務だけが使う。[6km ごとの繰り返しを崩すゆがみ(m), 切れ目の縁で雲がまばらになっていく幅(m), 縁の入り組み(m), 大きなむら] */
+Object.assign(airU, { uSeaT: { value: null }, uSeaK: { value: new THREE.Vector4(SEA.base, SEA.amp, 0, .055) }, uGap: { value: new THREE.Vector4(-1545, -1420, 2390, 620) }, uGapR: { value: new THREE.Vector4(820, SEA.deep, 0, 0) }, uSeaW: { value: new THREE.Vector4(0, 1100, 0, 0) } });
 const SEA_GLSL = `
-  uniform sampler2D uSeaT; uniform vec4 uSeaK,uGap,uGapR; uniform sampler3D uDet;
-  float seaGap(vec2 p){ vec2 a=uGap.xy,b=uGap.zw-a; return length(p-a-b*clamp(dot(p-a,b)/dot(b,b),0.,1.)); }
-  vec3 seaAt(vec2 p,float L){ vec2 q=p+uSeaK.z*vec2(5.,2.); float l=max(0.,log2(L/5.86)),w=smoothstep(.40,.62,textureLod(uSeaT,q/47000.+.3,2.).r); vec3 a=mix(textureLod(uSeaT,q/6000.,l).rgb,textureLod(uSeaT,q/6000.+vec2(.37,.61),l).rgb,w),c=textureLod(uSeaT,q/21000.+.17,max(0.,l-1.8)).rgb; a.r=a.r*.80+(c.r-.45)*.40+.05; a.g*=mix(.70,1.12,c.g); return a; }`;
+  uniform sampler2D uSeaT; uniform vec4 uSeaK,uGap,uGapR,uSeaW; uniform sampler3D uDet;
+  float seaGap(vec2 p){ vec2 a=uGap.xy,b=uGap.zw-a; float g=length(p-a-b*clamp(dot(p-a,b)/dot(b,b),0.,1.)); if(uSeaW.z>0.) g+=((textureLod(uSeaT,p/43000.+.11,4.).r-.42)+(textureLod(uSeaT,p/13000.+.57,3.).r-.42)*.45)*uSeaW.z; return g; }
+  vec3 seaAt(vec2 p,float L){ vec2 q=p+uSeaK.z*vec2(5.,2.); if(uSeaW.x>0.) q+=(vec2(textureLod(uSeaT,q/29000.+.23,6.).r,textureLod(uSeaT,q.yx/31000.+.71,6.).r)-.42)*uSeaW.x; float l=max(0.,log2(L/5.86)),w=smoothstep(.40,.62,textureLod(uSeaT,q/47000.+.3,2.).r); vec3 a=mix(textureLod(uSeaT,q/6000.,l).rgb,textureLod(uSeaT,q/6000.+vec2(.37,.61),l).rgb,w),c=textureLod(uSeaT,q/21000.+.17,max(0.,l-1.8)).rgb; a.r=a.r*.80+(c.r-.45)*(.40+uSeaW.w)+.05; a.g*=mix(.70,1.12,c.g); return a; }`;
 const seaFs = q => `precision highp float; ${RAY_GLSL} ${SKY_GLSL} ${SEA_GLSL}
   uniform vec2 uRes; uniform vec3 uJit; uniform float uPix; varying vec2 vU;
   float hg(float c,float g){ return .0795775*(1.-g*g)/pow(1.+g*g-2.*g*c,1.5); }
@@ -139,21 +141,21 @@ const seaFs = q => `precision highp float; ${RAY_GLSL} ${SKY_GLSL} ${SEA_GLSL}
     float far=min(farOf(z,rd),90000.),Y1=uSeaK.x+uSeaK.y*1.02,Y0=uSeaK.x-uGapR.y-60.,a=(Y1-ro.y)/rd.y,b=(Y0-ro.y)/rd.y; if(abs(rd.y)<1e-4){ a=ro.y<Y1&&ro.y>Y0?-1.:9e5; b=9e5; } float t=max(0.,min(a,b)),t1=min(far,max(a,b)+(rd.y<0.?t*.25:0.)); gl_FragColor=vec4(0.,0.,1.,6e4); if(t>=t1&&!(rd.y<-.0012&&ro.y>9e2+uSeaK.x&&farOf(z,rd)>9e4)) return;
     float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uJit.z*5.588238,vec2(.06711056,.00583715)))),mu=dot(rd,uSun),T=1.,S=0.,A=0.,dm=0.,dw=0.,ph=.135+.66*hg(mu,.52)+.07*hg(mu,.86),in_=1.; t+=j*min(70.,t*.016+5.);
     for(int i=0;i<${q.steps + 14};i++){
-      if(t>=t1||T<.02) break; vec3 p=ro+rd*t; vec2 o=p.xz-ro.xz; p.y+=dot(o,o)/12742000.; float L=max(1.,t*uPix); vec3 m=seaAt(p.xz,L); float g=seaGap(p.xz),fall=smoothstep(uGapR.x+1100.,uGapR.x,g),top=uSeaK.x+uSeaK.y*m.r-fall*560.,s=max(p.y-top,uSeaK.x-uGapR.y+50.*(m.r-.5)-p.y); s=max(s,(uGapR.x-g)*.8);
+      if(t>=t1||T<.02) break; vec3 p=ro+rd*t; vec2 o=p.xz-ro.xz; p.y+=dot(o,o)/12742000.; float L=max(1.,t*uPix); vec3 m=seaAt(p.xz,L); float g=seaGap(p.xz),fall=smoothstep(uGapR.x+uSeaW.y,uGapR.x,g),top=uSeaK.x+uSeaK.y*m.r-fall*560.,s=max(p.y-top,uSeaK.x-uGapR.y+50.*(m.r-.5)-p.y); s=max(s,(uGapR.x-g)*.8);
       float soft=9.+t*.0045,st=max(8.,t*.0125);
       if(s<soft+26.&&L<9.){ vec2 n=textureLod(uDet,p/310.+vec3(uSeaK.z*.004,0.,0.),log2(max(1.,L/4.))).rg; s+=((.52-n.r)*58.+(.5-n.g)*20.)*(1.-smoothstep(4.,9.,L)); if(L<2.6){ float h=textureLod(uDet,p/74.+.31,log2(max(1.,L/1.1))).r; s+=(.5-h)*17.*(1.-smoothstep(1.2,2.6,L)); } }
       if(s<soft){ if(in_>.5){ in_=0.; t-=st*.5*j; } st=max(7.,t*.0075); float d=smoothstep(soft,-soft,s),tr=exp(-d*uSeaK.w*st),dep=max(0.,top-p.y),w=(1.-tr)*T,lit=m.g*(.42*exp(-dep/34.)+.58*exp(-dep/150.)); S+=w*lit*ph*mix(1.,.45,fall*.5); A+=w*mix(.26,.86,m.b*m.b)*(.45+.55*exp(-dep/120.)); dm+=w*t; dw+=w; T*=tr; t+=st; }
       else t+=max(st,s/(max(-rd.y,0.)+.92));
     }
-    if(T>.03&&rd.y<-.0012&&(t<t1||t1>=89000.)&&ro.y>uSeaK.x+uSeaK.y*.42){ float v_=-rd.y,q2=v_*v_-(ro.y-uSeaK.x-uSeaK.y*.42)/3185500.,k=q2>0.?6371000.*(v_-sqrt(q2)):9e9; if(k<min(farOf(z,rd),3.2e5)){      /* 地球の丸みに沿った雲の面 */ vec3 m=seaAt(ro.xz+rd.xz*k,k*uPix*2.); float q=T; if(uGapR.y<0.){ vec2 e=ro.xz+rd.xz*k; q*=smoothstep(-40.,60.,uSeaK.y*m.r+uGapR.y)*smoothstep(uGapR.x,uGapR.x+900.,seaGap(e)); } S+=q*m.g*ph; A+=q*mix(.26,.86,m.b*m.b); dm+=q*k; dw+=q; T-=q; } }      // 歩数が尽きた遠くは、平らな雲海として塗る
+    if(T>.03&&rd.y<-.0012&&(t<t1||t1>=89000.)&&ro.y>uSeaK.x+uSeaK.y*.42){ float v_=-rd.y,q2=v_*v_-(ro.y-uSeaK.x-uSeaK.y*.42)/3185500.,k=q2>0.?6371000.*(v_-sqrt(q2)):9e9; if(k<min(farOf(z,rd),3.2e5)){      /* 地球の丸みに沿った雲の面 */ vec3 m=seaAt(ro.xz+rd.xz*k,k*uPix*2.); float q=T; if(uGapR.y<0.){ vec2 e=ro.xz+rd.xz*k; float g_=seaGap(e); q*=smoothstep(-40.,60.,uSeaK.y*m.r+uGapR.y-(uSeaW.z>0.?smoothstep(uGapR.x+uSeaW.y,uGapR.x,g_)*560.:0.))*smoothstep(uGapR.x,uGapR.x+900.,g_); } S+=q*m.g*ph; A+=q*mix(.26,.86,m.b*m.b); dm+=q*k; dw+=q; T-=q; } }      // 歩数が尽きた遠くは、平らな雲海として塗る
     T=T<.03?0.:T; gl_FragColor=vec4(S,A,T,dw>.002?dm/dw:6e4);
   }`;
 /* 雲の面の高さ。画面の側(seaAt)と同じ式を、粗い絵で。潜る所、突き抜ける所、煙や音をここに合わせる */
 let CO = null; const CN = 256;
 function coarse(im) { try { const c = document.createElement('canvas'); c.width = c.height = CN; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, CN, CN); const d = x.getImageData(0, 0, CN, CN).data; CO = new Float32Array(CN * CN); for (let i = 0; i < CN * CN; i++) CO[i] = d[i * 4] / 255; } catch { CO = null; } }
 const co = (u, v) => { u = (u - Math.floor(u)) * CN - .5; v = (v - Math.floor(v)) * CN - .5; const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, q = (y, x) => CO[((y + CN) % CN) * CN + (x + CN) % CN]; return (q(j, i) * (1 - a) + q(j, i + 1) * a) * (1 - b) + (q(j + 1, i) * (1 - a) + q(j + 1, i + 1) * a) * b; };
-const gapAt = (x, z) => { const g = airU.uGap.value, a = [g.x, g.y], b = [g.z - g.x, g.w - g.y], t = clamp(((x - a[0]) * b[0] + (z - a[1]) * b[1]) / (b[0] * b[0] + b[1] * b[1]), 0, 1); return Math.hypot(x - a[0] - b[0] * t, z - a[1] - b[1] * t); };
-const topAt = (x, z) => { const k = airU.uSeaK.value, R = airU.uGapR.value.x, fall = smooth((R + 1100 - gapAt(x, z)) / 1100) * 560; if (!CO) return k.x + k.y * .42 - fall; const X = x + k.z * 5, Z = z + k.z * 2, w = smooth((co(X / 47000 + .3, Z / 47000 + .3) - .40) / .22), r = lerp(co(X / 6000, Z / 6000), co(X / 6000 + .37, Z / 6000 + .61), w) * .80 + (co(X / 21000 + .17, Z / 21000 + .17) - .45) * .40 + .05; return k.x + k.y * r - fall; };
+const gapAt = (x, z) => { const g = airU.uGap.value, a = [g.x, g.y], b = [g.z - g.x, g.w - g.y], t = clamp(((x - a[0]) * b[0] + (z - a[1]) * b[1]) / (b[0] * b[0] + b[1] * b[1]), 0, 1); const d = Math.hypot(x - a[0] - b[0] * t, z - a[1] - b[1] * t), W = airU.uSeaW.value; return W.z > 0 && CO ? d + (co(x / 43000 + .11, z / 43000 + .11) - .42 + (co(x / 13000 + .57, z / 13000 + .57) - .42) * .45) * W.z : d; };
+const topAt = (x, z) => { const k = airU.uSeaK.value, R = airU.uGapR.value.x, W = airU.uSeaW.value, fall = smooth((R + W.y - gapAt(x, z)) / W.y) * 560; if (!CO) return k.x + k.y * .42 - fall; let X = x + k.z * 5, Z = z + k.z * 2; if (W.x > 0) { const a = co(X / 29000 + .23, Z / 29000 + .23) - .42, b = co(Z / 31000 + .71, X / 31000 + .71) - .42; X += a * W.x; Z += b * W.x; } const w = smooth((co(X / 47000 + .3, Z / 47000 + .3) - .40) / .22), r = lerp(co(X / 6000, Z / 6000), co(X / 6000 + .37, Z / 6000 + .61), w) * .80 + (co(X / 21000 + .17, Z / 21000 + .17) - .45) * (.40 + W.w) + .05; return k.x + k.y * r - fall; };
 /* 雲海の中にいる深さ(0〜1) */
 const inSea = p => { const k = airU.uSeaK.value; return clamp(Math.min(topAt(p[0], p[2]) - p[1], p[1] - (k.x - SEA.deep), (gapAt(p[0], p[2]) - airU.uGapR.value.x) * .8) / 45, 0, 1); };
 
