@@ -122,7 +122,7 @@ function rush(o) { if (!of(o) && !go(o)) return null; for (const m of men.slice(
 const waiting = o => men.some(m => m.o === o && m.stage === 'wait'), seatAt = o => { if (!o.wreck) return null; const L = [0, 1].slice(0, craft[o.slot].look.eye2 ? 2 : 1).map(k => seatOf(o, null, k)?.p).filter(Boolean); return L.length ? mul(L.reduce(add), 1 / L.length) : null; };
 function reset() { while (men.length) drop(men[0]); }
 /* 使う前の用意。呼ぶたびに形を1つだけ作り、GPU へ送る物の一覧に入れて返す。全部できていれば空 */
-function stock() { for (const s in craft) { const p = craft[s] && AIRCRAFT[craft[s].id]; if (p) for (const n of NEED) if (!KIT[kindOf(p)]?.[n]) return [[shapeOf(kindOf(p), n), n === 'cloth' ? stuff() : armPaint()]]; } return []; }
+function stock() { for (const s in craft) { const p = s !== 'star' && craft[s] && AIRCRAFT[craft[s].id]; if (p) for (const n of NEED) if (!KIT[kindOf(p)]?.[n]) return [[shapeOf(kindOf(p), n), n === 'cloth' ? stuff() : armPaint()]]; } return []; }
 
 return { stuff, men, may, seated, plan, of, waiting, seatAt, go, crew, step, stepOne, leap, forget, place, rush, reset, stock };
 })();
