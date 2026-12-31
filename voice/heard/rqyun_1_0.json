@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqyun_ko-tutor-4"
+  },
+  "B": {
+   "src": "rqyun_ko-Puck"
+  },
+  "C": {
+   "src": "rqyun_ko-podcaster-2"
+  },
+  "D": {
+   "src": "rqyun_en-podcaster-2"
+  },
+  "E": {
+   "src": "rqyun_now"
+  },
+  "F": {
+   "src": "rqyun_ko-tutor-6"
+  },
+  "G": {
+   "src": "rqyun_ko-commercial-4"
+  },
+  "H": {
+   "src": "rqyun_ko-training-4"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 20,\n    \"timbre\": \"건조하고 밋밋한\",\n    \"fit\": 50,\n    \"acting\": 30,\n    \"reading\": 80,\n    \"synthetic\": 10,\n    \"best\": 2,\n    \"worst\": 6,\n    \"flaw\": \"감정의 결이 전혀 느껴지지 않는 기계적인 낭독입니다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 19,\n    \"timbre\": \"활기차고 맑은\",\n    \"fit\": 85,\n    \"acting\": 80,\n    \"reading\": 20,\n    \"synthetic\": 0,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"긴박한 상황에서의 호흡 조절이 다소 평이합니다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 22,\n    \"timbre\": \"약간 허스키한\",\n    \"fit\": 60,\n    \"acting\": 50,\n    \"reading\": 40,\n    \"synthetic\": 5,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"배역이 요구하는 앳된 느낌보다는 성인 남성 같은 무게감이 느껴집니다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 18,\n    \"timbre\": \"어리고 높은\",\n    \"fit\": 75,\n    \"acting\": 65,\n    \"reading\": 30,\n    \"synthetic\": 0,\n    \"best\": 2,\n    \"worst\": 5,\n    \"flaw\": \"목소리 톤은 좋으나 문장 끝의 처리가 다소 반복적입니다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 19,\n    \"timbre\": \"떨리고 거친\",\n    \"fit\": 95,\n    \"acting\": 95,\n    \"reading\": 0,\n    \"synthetic\": 0,\n    \"best\": 2,\n    \"worst\": 6,\n    \"flaw\": \"지나치게 호흡을 많이 섞어 후반부로 갈수록 대사 전달력이 떨어집니다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 21,\n    \"timbre\": \"명료하고 정직한\",\n    \"fit\": 70,\n    \"acting\": 60,\n    \"reading\": 50,\n    \"synthetic\": 0,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"군인으로서의 절도 있는 어투는 좋으나 인물의 내면적 두려움이 보이지 않습니다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 19,\n    \"timbre\": \"밝고 에너제틱한\",\n    \"fit\": 90,\n    \"acting\": 85,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 2,\n    \"worst\": 5,\n    \"flaw\": \"자신감 넘치는 톤은 좋으나 긴급 상황임을 더 처절하게 표현할 필요가 있습니다.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 20,\n    \"timbre\": \"차분하고 담백한\",\n    \"fit\": 55,\n    \"acting\": 40,\n    \"reading\": 70,\n    \"synthetic\": 0,\n    \"best\": 4,\n    \"worst\": 6,\n    \"flaw\": \"전투 상황의 다급함보다는 상황을 설명하는 나레이션처럼 들립니다.\"\n  }\n]",
+ "why": []
+}

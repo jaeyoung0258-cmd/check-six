@@ -1,0 +1,36 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "rqchoi_ko-csagent-8"
+  },
+  "B": {
+   "src": "rqchoi_ko-csagent-2"
+  },
+  "C": {
+   "src": "rqchoi_now"
+  },
+  "D": {
+   "src": "rqchoi_en-concierge-3"
+  },
+  "E": {
+   "src": "rqchoi_ko-podcaster-8"
+  },
+  "F": {
+   "src": "rqchoi_ko-concierge-3"
+  },
+  "G": {
+   "src": "rqchoi_en-training-2"
+  },
+  "H": {
+   "src": "rqchoi_en-Algenib"
+  },
+  "I": {
+   "src": "rqchoi_ko-Algenib"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 43,\n    \"timbre\": \"거칠고 메마른 저음\",\n    \"fit\": 98,\n    \"acting\": 98,\n    \"reading\": 5,\n    \"synthetic\": 2,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"첫 문장에서 호흡이 조금 일찍 끊겨 긴장감이 덜 풀린 느낌이다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 42,\n    \"timbre\": \"밀도 있고 묵직함\",\n    \"fit\": 94,\n    \"acting\": 92,\n    \"reading\": 8,\n    \"synthetic\": 3,\n    \"best\": 5,\n    \"worst\": 6,\n    \"flaw\": \"발음이 너무 정확해서 잠을 못 잔 사람 특유의 혀가 꼬이는 느낌이 없다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 40,\n    \"timbre\": \"건조하고 담백함\",\n    \"fit\": 85,\n    \"acting\": 82,\n    \"reading\": 15,\n    \"synthetic\": 5,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"군인답긴 하나 감정을 너무 죽여서 긴박한 작전 회의보다 서류 보고에 가깝다.\"\n  },\n  {\n    \"id\": \"I\",\n    \"age\": 45,\n    \"timbre\": \"깊게 가라앉은 저음\",\n    \"fit\": 80,\n    \"acting\": 75,\n    \"reading\": 20,\n    \"synthetic\": 5,\n    \"best\": 2,\n    \"worst\": 3,\n    \"flaw\": \"말의 속도가 너무 느려 전쟁 중인 장교의 단호함이 희석된다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 50,\n    \"timbre\": \"인위적인 쇳소리\",\n    \"fit\": 65,\n    \"acting\": 60,\n    \"reading\": 30,\n    \"synthetic\": 20,\n    \"best\": 6,\n    \"worst\": 3,\n    \"flaw\": \"쉰 목소리를 내려고 목을 과하게 긁는 바람에 연기하는 티가 너무 많이 난다.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 48,\n    \"timbre\": \"울림이 강한 성우톤\",\n    \"fit\": 55,\n    \"acting\": 50,\n    \"reading\": 45,\n    \"synthetic\": 8,\n    \"best\": 3,\n    \"worst\": 4,\n    \"flaw\": \"영화 캐릭터가 아니라 다큐멘터리 나레이션을 하는 것처럼 들린다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 36,\n    \"timbre\": \"공명감 있는 미성\",\n    \"fit\": 45,\n    \"acting\": 55,\n    \"reading\": 40,\n    \"synthetic\": 10,\n    \"best\": 3,\n    \"worst\": 5,\n    \"flaw\": \"에너지가 너무 넘쳐서 사흘 밤을 샌 사람의 피로도가 전혀 느껴지지 않는다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 32,\n    \"timbre\": \"부드럽고 가벼움\",\n    \"fit\": 35,\n    \"acting\": 30,\n    \"reading\": 55,\n    \"synthetic\": 12,\n    \"best\": 1,\n    \"worst\": 5,\n    \"flaw\": \"명령을 내리는 상관의 권위보다는 친절한 조종사 동료의 말투다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 28,\n    \"timbre\": \"얇고 매끄러움\",\n    \"fit\": 20,\n    \"acting\": 35,\n    \"reading\": 65,\n    \"synthetic\": 15,\n    \"best\": 4,\n    \"worst\": 2,\n    \"flaw\": \"배역의 설정 나이와 목소리 나이의 괴리가 너무 커서 몰입이 안 된다.\"\n  }\n]",
+ "why": [
+  "gemini-4-hydrogen 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-4-hydrogen (limit: 20 requests per day on Free Tier). Please retry in 18h41m30s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqoh_ko-tutor-6"
+  },
+  "B": {
+   "src": "rqoh_now"
+  },
+  "C": {
+   "src": "rqoh_en-storyteller-3"
+  },
+  "D": {
+   "src": "rqoh_ko-Achird"
+  },
+  "E": {
+   "src": "rqoh_ko-concierge-9"
+  },
+  "F": {
+   "src": "rqoh_ko-podcaster-2"
+  },
+  "G": {
+   "src": "rqoh_en-concierge-9"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 24, \"timbre\": \"평이함\", \"fit\": 60, \"acting\": 50, \"reading\": 40, \"synthetic\": 10, \"best\": 8, \"worst\": 1, \"flaw\": \"긴장한 조종사의 다급함이 느껴지지 않고 국어책을 읽는 듯하다.\"},\n  {\"id\": \"B\", \"age\": 24, \"timbre\": \"얇음\", \"fit\": 80, \"acting\": 70, \"reading\": 30, \"synthetic\": 10, \"best\": 7, \"worst\": 1, \"flaw\": \"감정 표현은 나쁘지 않으나 발음이 뭉개지는 구간이 있다.\"},\n  {\"id\": \"C\", \"age\": 24, \"timbre\": \"굵음\", \"fit\": 70, \"acting\": 60, \"reading\": 30, \"synthetic\": 10, \"best\": 8, \"worst\": 1, \"flaw\": \"연기는 자연스러우나 24살의 젊은 조종사 느낌에는 목소리가 너무 무겁다.\"},\n  {\"id\": \"D\", \"age\": 24, \"timbre\": \"중저음\", \"fit\": 50, \"acting\": 50, \"reading\": 60, \"synthetic\": 10, \"best\": 8, \"worst\": 1, \"flaw\": \"호흡이 일정하고 절박함이 전혀 전달되지 않는다.\"},\n  {\"id\": \"E\", \"age\": 24, \"timbre\": \"가벼움\", \"fit\": 90, \"acting\": 85, \"reading\": 10, \"synthetic\": 10, \"best\": 7, \"worst\": 1, \"flaw\": \"전반적으로 훌륭하지만 '함 대위님'이라고 부를 때의 감정 연결이 조금 부족하다.\"},\n  {\"id\": \"F\", \"age\": 24, \"timbre\": \"중음\", \"fit\": 40, \"acting\": 30, \"reading\": 70, \"synthetic\": 10, \"best\": 8, \"worst\": 1, \"flaw\": \"감정이 실리지 않은 완벽한 낭독이다.\"},\n  {\"id\": \"G\", \"age\": 24, \"timbre\": \"밝음\", \"fit\": 95, \"acting\": 90, \"reading\": 10, \"synthetic\": 10, \"best\": 7, \"worst\": 1, \"flaw\": \"함 대위님 뒤에 빨간 코입니다! 부분에서 약간의 발음 꼬임이 있으나 전체적으로 가장 배역에 근접하다.\"}\n]",
+ "why": []
+}

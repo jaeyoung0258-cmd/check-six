@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqtower_en-Rasalgethi"
+  },
+  "B": {
+   "src": "rqtower_ko-storyteller-8"
+  },
+  "C": {
+   "src": "rqtower_en-techagent-9"
+  },
+  "D": {
+   "src": "rqtower_en-techagent-6"
+  },
+  "E": {
+   "src": "rqtower_now"
+  },
+  "F": {
+   "src": "rqtower_ko-advisor-5"
+  },
+  "G": {
+   "src": "rqtower_en-storyteller-8"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 35, \"timbre\": \"저음, 굵직한, 안정적인\", \"fit\": 70, \"acting\": 65, \"reading\": 50, \"synthetic\": 10, \"best\": 5, \"worst\": 6, \"flaw\": \"긴박한 상황인데 전달하는 템포가 너무 느릿하여 긴장감이 전혀 느껴지지 않습니다.\"},\n  {\"id\": \"B\", \"age\": 30, \"timbre\": \"중저음, 건조한, 날카로운\", \"fit\": 92, \"acting\": 88, \"reading\": 15, \"synthetic\": 5, \"best\": 3, \"worst\": 1, \"flaw\": \"특정 대사에서 감정의 과잉으로 인해 호흡이 다소 거칠게 들립니다.\"},\n  {\"id\": \"C\", \"age\": 40, \"timbre\": \"중음, 약간 쉰 목소리, 침착한\", \"fit\": 60, \"acting\": 55, \"reading\": 60, \"synthetic\": 5, \"best\": 1, \"worst\": 6, \"flaw\": \"상황에 대한 급박함이 대사 처리에서 전혀 묻어나지 않고 나레이션처럼 들립니다.\"},\n  {\"id\": \"D\", \"age\": 35, \"timbre\": \"중고음, 얇은, 팽팽한\", \"fit\": 95, \"acting\": 90, \"reading\": 10, \"synthetic\": 5, \"best\": 3, \"worst\": 5, \"flaw\": \"긴박함은 훌륭하지만 '남쪽으로 빠져라'에서 발음이 다소 뭉개지는 구간이 있습니다.\"},\n  {\"id\": \"E\", \"age\": 30, \"timbre\": \"고음, 가벼운, 기계적인\", \"fit\": 50, \"acting\": 40, \"reading\": 70, \"synthetic\": 40, \"best\": 3, \"worst\": 6, \"flaw\": \"배우의 목소리 톤이 너무 평이하고, 상황극에 필요한 긴박한 호흡 조절이 전혀 되지 않고 있습니다.\"},\n  {\"id\": \"F\", \"age\": 35, \"timbre\": \"중음, 단단한, 빠른\", \"fit\": 85, \"acting\": 80, \"reading\": 20, \"synthetic\": 5, \"best\": 4, \"worst\": 6, \"flaw\": \"전반적으로 깔끔하지만, 극적 긴장감을 더 끌어올릴 수 있는 뉘앙스가 아쉽습니다.\"},\n  {\"id\": \"G\", \"age\": 30, \"timbre\": \"중저음, 울림 있는, 안정적인\", \"fit\": 75, \"acting\": 70, \"reading\": 30, \"synthetic\": 10, \"best\": 2, \"worst\": 6, \"flaw\": \"문장 끝맺음이 불분명하여 관제사 특유의 단호한 말투가 잘 살지 않습니다.\"}\n]",
+ "why": []
+}

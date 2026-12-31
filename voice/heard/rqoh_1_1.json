@@ -1,0 +1,25 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqoh_now"
+  },
+  "B": {
+   "src": "rqoh_en-storyteller-8"
+  },
+  "C": {
+   "src": "rqoh_ko-training-4"
+  },
+  "D": {
+   "src": "rqoh_en-Achird"
+  },
+  "E": {
+   "src": "rqoh_en-storyteller-3"
+  },
+  "F": {
+   "src": "rqoh_ko-podcaster-2"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 24,\n    \"timbre\": \"맑고 얇은 음색\",\n    \"fit\": 85,\n    \"acting\": 90,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 7,\n    \"worst\": 1,\n    \"flaw\": \"긴장감을 표현하려 애쓰는 게 너무 티가 나서 오히려 작위적이다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 26,\n    \"timbre\": \"건조한 미성\",\n    \"fit\": 60,\n    \"acting\": 50,\n    \"reading\": 50,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 4,\n    \"flaw\": \"감정은 흉내 내는데 대사 사이 호흡이 기계적으로 끊겨 긴박함이 전혀 전달되지 않는다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 25,\n    \"timbre\": \"비음이 섞인 중저음\",\n    \"fit\": 40,\n    \"acting\": 30,\n    \"reading\": 70,\n    \"synthetic\": 0,\n    \"best\": 7,\n    \"worst\": 1,\n    \"flaw\": \"군인 특유의 긴박한 말투와 낭독하는 말투의 경계가 모호하다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 28,\n    \"timbre\": \"탁하고 무거운 음색\",\n    \"fit\": 50,\n    \"acting\": 45,\n    \"reading\": 40,\n    \"synthetic\": 0,\n    \"best\": 6,\n    \"worst\": 1,\n    \"flaw\": \"배역에 비해 나이가 너무 들어 보이고, 연기의 톤이 낡았다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 23,\n    \"timbre\": \"날카롭고 얇은 음색\",\n    \"fit\": 95,\n    \"acting\": 98,\n    \"reading\": 5,\n    \"synthetic\": 0,\n    \"best\": 7,\n    \"worst\": 1,\n    \"flaw\": \"너무 잘해서 오히려 이 영화의 주인공급 배우보다 튀어 보일 위험이 있다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 25,\n    \"timbre\": \"평범한 중음\",\n    \"fit\": 65,\n    \"acting\": 60,\n    \"reading\": 30,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 4,\n    \"flaw\": \"전반적으로 감정 연기가 심심하고 대사를 툭툭 던지는 느낌이 강하다.\"\n  }\n]",
+ "why": []
+}

@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqtower_ko-podcaster-11"
+  },
+  "B": {
+   "src": "rqtower_now"
+  },
+  "C": {
+   "src": "rqtower_en-podcaster-11"
+  },
+  "D": {
+   "src": "rqtower_en-storyteller-8"
+  },
+  "E": {
+   "src": "rqtower_ko-techagent-9"
+  },
+  "F": {
+   "src": "rqtower_ko-Rasalgethi"
+  },
+  "G": {
+   "src": "rqtower_ko-techagent-6"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 35,\n    \"timbre\": \"건조하고 차가운 금속성\",\n    \"fit\": 95,\n    \"acting\": 90,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"긴박함이 넘쳐 6번에서 급하게 끝맺는 호흡이 살짝 아쉽다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 35,\n    \"timbre\": \"낮고 안정적인 중저음\",\n    \"fit\": 85,\n    \"acting\": 80,\n    \"reading\": 20,\n    \"synthetic\": 0,\n    \"best\": 1,\n    \"worst\": 5,\n    \"flaw\": \"전체적으로 상황에 너무 차분하게 반응하여 긴장감이 덜하다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 45,\n    \"timbre\": \"두껍고 울림이 많은 소리\",\n    \"fit\": 60,\n    \"acting\": 60,\n    \"reading\": 40,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 4,\n    \"flaw\": \"배역에 비해 목소리가 너무 무겁고 나이가 들어 보인다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 35,\n    \"timbre\": \"평범하고 깔끔한 톤\",\n    \"fit\": 75,\n    \"acting\": 70,\n    \"reading\": 30,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 5,\n    \"flaw\": \"감정의 폭이 단조로워 상황의 긴박함이 충분히 전달되지 않는다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 40,\n    \"timbre\": \"약간 허스키하고 거친\",\n    \"fit\": 70,\n    \"acting\": 65,\n    \"reading\": 35,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"숨소리가 과하고 문장 사이의 쉼표가 자연스럽지 않다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 30,\n    \"timbre\": \"밝고 빠른 톤\",\n    \"fit\": 50,\n    \"acting\": 50,\n    \"reading\": 50,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 4,\n    \"flaw\": \"전쟁터의 관제사보다는 안내 방송을 하는 듯한 느낌이 강하다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 35,\n    \"timbre\": \"적당한 울림과 톤\",\n    \"fit\": 80,\n    \"acting\": 75,\n    \"reading\": 25,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 1,\n    \"flaw\": \"무미건조한 톤 유지에는 성공했으나, 급박함을 나타내는 속도감이 부족하다.\"\n  }\n]",
+ "why": []
+}

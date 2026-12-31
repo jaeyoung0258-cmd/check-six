@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqtower_ko-podcaster-11"
+  },
+  "B": {
+   "src": "rqtower_ko-Rasalgethi"
+  },
+  "C": {
+   "src": "rqtower_en-storyteller-8"
+  },
+  "D": {
+   "src": "rqtower_en-Rasalgethi"
+  },
+  "E": {
+   "src": "rqtower_now"
+  },
+  "F": {
+   "src": "rqtower_en-techagent-6"
+  },
+  "G": {
+   "src": "rqtower_en-techagent-9"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 35, \"timbre\": \"건조하고 단단함\", \"fit\": 75, \"acting\": 80, \"reading\": 20, \"synthetic\": 10, \"best\": 5, \"worst\": 6, \"flaw\": \"문장 간 호흡이 다소 부자연스러워 긴박함이 유지되지 못함.\"},\n  {\"id\": \"B\", \"age\": 40, \"timbre\": \"굵고 중저음\", \"fit\": 85, \"acting\": 88, \"reading\": 10, \"synthetic\": 0, \"best\": 3, \"worst\": 1, \"flaw\": \"배역 나이보다 성숙한 목소리라 현장 지휘관보다는 베테랑 관제사의 느낌이 강함.\"},\n  {\"id\": \"C\", \"age\": 30, \"timbre\": \"가늘고 날카로움\", \"fit\": 95, \"acting\": 95, \"reading\": 5, \"synthetic\": 0, \"best\": 4, \"worst\": 1, \"flaw\": \"긴박한 상황 묘사는 뛰어나나, '배가 맞고 있다'의 호흡에서 약간의 경직이 보임.\"},\n  {\"id\": \"D\", \"age\": 35, \"timbre\": \"중립적인 명료함\", \"fit\": 98, \"acting\": 99, \"reading\": 0, \"synthetic\": 0, \"best\": 6, \"worst\": 5, \"flaw\": \"완벽에 가까우나, 마지막 '늦었다'에서 감정의 굴곡을 조금 더 억눌렀으면 함.\"},\n  {\"id\": \"E\", \"age\": 35, \"timbre\": \"답답하고 평범함\", \"fit\": 60, \"acting\": 50, \"reading\": 50, \"synthetic\": 0, \"best\": 2, \"worst\": 6, \"flaw\": \"상황에 대한 리액션이 부족하고 전체적으로 대사 톤이 일정한 단조로움이 치명적임.\"},\n  {\"id\": \"F\", \"age\": 38, \"timbre\": \"신뢰감 있는 저음\", \"fit\": 90, \"acting\": 92, \"reading\": 5, \"synthetic\": 0, \"best\": 3, \"worst\": 4, \"flaw\": \"안정감은 있으나, 다급한 교신 상황에서의 긴박감을 나타내는 호흡의 속도가 부족함.\"},\n  {\"id\": \"G\", \"age\": 35, \"timbre\": \"안정적인 톤\", \"fit\": 80, \"acting\": 85, \"reading\": 10, \"synthetic\": 0, \"best\": 1, \"worst\": 3, \"flaw\": \"발음은 정확하나 연기의 속도감이 영화적 긴장감을 충분히 살리지 못함.\"}\n]",
+ "why": []
+}

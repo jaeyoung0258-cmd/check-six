@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqseop_ko-techagent-11"
+  },
+  "B": {
+   "src": "rqseop_now"
+  },
+  "C": {
+   "src": "rqseop_ko-podcaster-9"
+  },
+  "D": {
+   "src": "rqseop_ko-Iapetus"
+  },
+  "E": {
+   "src": "rqseop_en-podcaster-8"
+  },
+  "F": {
+   "src": "rqseop_ko-Umbriel"
+  },
+  "G": {
+   "src": "rqseop_ko-training-2"
+  },
+  "H": {
+   "src": "rqseop_en-Umbriel"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 33, \"timbre\": \"낮고 굵음\", \"fit\": 95, \"acting\": 90, \"reading\": 10, \"synthetic\": 0, \"best\": 5, \"worst\": 1, \"flaw\": \"문장 간의 연결 호흡이 다소 단절적임.\"},\n  {\"id\": \"B\", \"age\": 30, \"timbre\": \"약간 긁히는 소리\", \"fit\": 70, \"acting\": 60, \"reading\": 40, \"synthetic\": 0, \"best\": 1, \"worst\": 5, \"flaw\": \"감정이 과하게 들어가 대사 전달력이 떨어짐.\"},\n  {\"id\": \"C\", \"age\": 35, \"timbre\": \"거칠고 낮음\", \"fit\": 85, \"acting\": 80, \"reading\": 20, \"synthetic\": 0, \"best\": 2, \"worst\": 1, \"flaw\": \"말투가 너무 느릿하여 긴장감이 줄어듦.\"},\n  {\"id\": \"D\", \"age\": 33, \"timbre\": \"낮고 무게감 있음\", \"fit\": 98, \"acting\": 95, \"reading\": 5, \"synthetic\": 0, \"best\": 5, \"worst\": 2, \"flaw\": \"없음. 배역 그 자체.\"},\n  {\"id\": \"E\", \"age\": 32, \"timbre\": \"약간 건조함\", \"fit\": 75, \"acting\": 70, \"reading\": 30, \"synthetic\": 0, \"best\": 1, \"worst\": 5, \"flaw\": \"감정의 폭이 단조로워 대사의 의미가 잘 안 살음.\"},\n  {\"id\": \"F\", \"age\": 33, \"timbre\": \"중저음\", \"fit\": 90, \"acting\": 85, \"reading\": 15, \"synthetic\": 0, \"best\": 3, \"worst\": 5, \"flaw\": \"강약 조절이 부족하여 대사가 평이하게 들림.\"},\n  {\"id\": \"G\", \"age\": 34, \"timbre\": \"매우 낮고 거침\", \"fit\": 88, \"acting\": 85, \"reading\": 15, \"synthetic\": 0, \"best\": 1, \"worst\": 5, \"flaw\": \"특유의 거친 음색이 강조되느라 문장의 매끄러움이 희생됨.\"},\n  {\"id\": \"H\", \"age\": 33, \"timbre\": \"단단한 중저음\", \"fit\": 92, \"acting\": 90, \"reading\": 10, \"synthetic\": 0, \"best\": 5, \"worst\": 1, \"flaw\": \"전체적인 톤이 너무 일관적임.\"}\n]",
+ "why": []
+}

@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "rqtower_ko-podcaster-11"
+  },
+  "B": {
+   "src": "rqtower_en-Rasalgethi"
+  },
+  "C": {
+   "src": "rqtower_ko-techagent-9"
+  },
+  "D": {
+   "src": "rqtower_en-techagent-6"
+  },
+  "E": {
+   "src": "rqtower_ko-advisor-5"
+  },
+  "F": {
+   "src": "rqtower_en-techagent-9"
+  },
+  "G": {
+   "src": "rqtower_now"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"id\": \"A\",\n    \"age\": 39,\n    \"timbre\": \"무미건조하고 평범함\",\n    \"fit\": 45,\n    \"acting\": 40,\n    \"reading\": 75,\n    \"synthetic\": 15,\n    \"best\": 1,\n    \"worst\": 3,\n    \"flaw\": \"대본을 눈으로 쫓으며 읽는 티가 너무 많이 나서 현장감이 전혀 살지 않는다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 29,\n    \"timbre\": \"에너지가 넘치나 앳됨\",\n    \"fit\": 72,\n    \"acting\": 78,\n    \"reading\": 25,\n    \"synthetic\": 10,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"발성은 좋으나 군인이라기보다 애니메이션 성우가 연기하는 듯한 과함이 섞여 있다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 36,\n    \"timbre\": \"감정이 메마른 저음\",\n    \"fit\": 35,\n    \"acting\": 30,\n    \"reading\": 90,\n    \"synthetic\": 20,\n    \"best\": 2,\n    \"worst\": 6,\n    \"flaw\": \"로봇이 기계적으로 읊는 수준이라 긴박한 교전 상황이라는 게 믿기지 않는다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 38,\n    \"timbre\": \"묵직하고 안정적임\",\n    \"fit\": 88,\n    \"acting\": 85,\n    \"reading\": 15,\n    \"synthetic\": 8,\n    \"best\": 6,\n    \"worst\": 4,\n    \"flaw\": \"전반적으로 우수하지만 긴박한 상황에서 호흡이 좀 더 거칠게 터져 나와야 한다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 32,\n    \"timbre\": \"차분하고 부드러움\",\n    \"fit\": 60,\n    \"acting\": 55,\n    \"reading\": 45,\n    \"synthetic\": 12,\n    \"best\": 2,\n    \"worst\": 3,\n    \"flaw\": \"목소리 톤이 너무 고와서 생사가 오가는 전쟁터의 관제사로는 어울리지 않는다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 42,\n    \"timbre\": \"느릿하고 굵은 저음\",\n    \"fit\": 30,\n    \"acting\": 35,\n    \"reading\": 80,\n    \"synthetic\": 18,\n    \"best\": 1,\n    \"worst\": 3,\n    \"flaw\": \"말의 속도가 너무 느려 급박한 공중전 상황에서 조종사들을 다 죽일 셈인가.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 35,\n    \"timbre\": \"단호하고 날카로움\",\n    \"fit\": 96,\n    \"acting\": 93,\n    \"reading\": 8,\n    \"synthetic\": 5,\n    \"best\": 3,\n    \"worst\": 1,\n    \"flaw\": \"요구한 캐릭터에 가장 근접하나 마지막 대사에서 감정이 조금 더 묻어나면 좋겠다.\"\n  }\n]\n```",
+ "why": []
+}

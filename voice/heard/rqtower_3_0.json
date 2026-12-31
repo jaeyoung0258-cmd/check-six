@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqtower_now"
+  },
+  "B": {
+   "src": "rqtower_ko-techagent-9"
+  },
+  "C": {
+   "src": "rqtower_en-podcaster-11"
+  },
+  "D": {
+   "src": "rqtower_en-advisor-5"
+  },
+  "E": {
+   "src": "rqtower_ko-techagent-6"
+  },
+  "F": {
+   "src": "rqtower_ko-storyteller-8"
+  },
+  "G": {
+   "src": "rqtower_ko-advisor-5"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 35,\n    \"timbre\": \"건조하고 낮은 저음\",\n    \"fit\": 85,\n    \"acting\": 90,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 6,\n    \"worst\": 1,\n    \"flaw\": \"긴박함이 넘쳐 문장 끝맺음이 다소 뭉개짐.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 32,\n    \"timbre\": \"약간 높은 톤의 깔끔한 음성\",\n    \"fit\": 60,\n    \"acting\": 40,\n    \"reading\": 50,\n    \"synthetic\": 10,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"전투 상황의 압박감이 전혀 느껴지지 않는 차분함.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 38,\n    \"timbre\": \"거칠고 울림 있는 중저음\",\n    \"fit\": 75,\n    \"acting\": 70,\n    \"reading\": 30,\n    \"synthetic\": 0,\n    \"best\": 6,\n    \"worst\": 1,\n    \"flaw\": \"대사 사이의 호흡이 너무 길어 긴장감이 끊김.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 35,\n    \"timbre\": \"명료하고 빠른 표준 발음\",\n    \"fit\": 95,\n    \"acting\": 95,\n    \"reading\": 5,\n    \"synthetic\": 0,\n    \"best\": 6,\n    \"worst\": 1,\n    \"flaw\": \"너무 완벽해서 오히려 실제 전시 상황보다는 훈련 녹음 같음.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 30,\n    \"timbre\": \"가늘고 날카로운 고음\",\n    \"fit\": 50,\n    \"acting\": 30,\n    \"reading\": 70,\n    \"synthetic\": 20,\n    \"best\": 3,\n    \"worst\": 5,\n    \"flaw\": \"감정이 실리지 않은 국어책 읽기 수준.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 35,\n    \"timbre\": \"허스키하고 굵은 저음\",\n    \"fit\": 90,\n    \"acting\": 85,\n    \"reading\": 15,\n    \"synthetic\": 0,\n    \"best\": 6,\n    \"worst\": 2,\n    \"flaw\": \"비장미를 의식한 과도한 연기가 몰입을 방해함.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 40,\n    \"timbre\": \"중후하고 안정적인 보이스\",\n    \"fit\": 65,\n    \"acting\": 50,\n    \"reading\": 40,\n    \"synthetic\": 5,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"관제사보다는 뉴스를 읽는 아나운서에 가까움.\"\n  }\n]",
+ "why": []
+}

@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqbomb_en-Iapetus"
+  },
+  "B": {
+   "src": "rqbomb_ko-storyteller-5"
+  },
+  "C": {
+   "src": "rqbomb_en-storyteller-5"
+  },
+  "D": {
+   "src": "rqbomb_ko-csagent-4"
+  },
+  "E": {
+   "src": "rqbomb_en-csagent-2"
+  },
+  "F": {
+   "src": "rqbomb_now"
+  },
+  "G": {
+   "src": "rqbomb_en-training-12"
+  },
+  "H": {
+   "src": "rqbomb_ko-Iapetus"
+  },
+  "I": {
+   "src": "rqbomb_ko-Algenib"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 35, \"timbre\": \"굵고 낮음\", \"fit\": 75, \"acting\": 60, \"reading\": 40, \"synthetic\": 10, \"best\": 4, \"worst\": 6, \"flaw\": \"긴박함이 부족하고 대사 사이의 간격이 일정해서 기계적입니다.\"},\n  {\"id\": \"B\", \"age\": 33, \"timbre\": \"갈라지고 힘 있음\", \"fit\": 95, \"acting\": 90, \"reading\": 10, \"synthetic\": 5, \"best\": 5, \"worst\": 1, \"flaw\": \"감정 표현은 훌륭하나 중간중간 발음이 뭉개지는 구간이 있습니다.\"},\n  {\"id\": \"C\", \"age\": 38, \"timbre\": \"중후하고 무거움\", \"fit\": 80, \"acting\": 70, \"reading\": 20, \"synthetic\": 5, \"best\": 6, \"worst\": 2, \"flaw\": \"연기가 다소 과장되어 실전 조종사라기보다 연극적인 느낌이 강합니다.\"},\n  {\"id\": \"D\", \"age\": 30, \"timbre\": \"깔끔하고 고음\", \"fit\": 60, \"acting\": 50, \"reading\": 30, \"synthetic\": 20, \"best\": 3, \"worst\": 6, \"flaw\": \"전장의 긴박함보다는 차분하게 지시사항을 보고하는 듯한 어조가 어색합니다.\"},\n  {\"id\": \"E\", \"age\": 33, \"timbre\": \"거칠고 호흡 섞임\", \"fit\": 90, \"acting\": 85, \"reading\": 15, \"synthetic\": 5, \"best\": 2, \"worst\": 4, \"flaw\": \"전반적으로 우수하나 '떨어졌다' 이후의 감정 전이가 매끄럽지 않습니다.\"},\n  {\"id\": \"F\", \"age\": 40, \"timbre\": \"매우 굵고 짧음\", \"fit\": 70, \"acting\": 65, \"reading\": 20, \"synthetic\": 10, \"best\": 1, \"worst\": 5, \"flaw\": \"지나치게 짧게 끊어 읽어 문장의 연결성이 떨어지고 대사가 딱딱하게 들립니다.\"},\n  {\"id\": \"G\", \"age\": 34, \"timbre\": \"허스키하고 낮음\", \"fit\": 85, \"acting\": 80, \"reading\": 10, \"synthetic\": 5, \"best\": 6, \"worst\": 1, \"flaw\": \"호흡을 뱉는 연기는 좋으나 문장 끝의 어미 처리가 힘없이 늘어집니다.\"},\n  {\"id\": \"H\", \"age\": 32, \"timbre\": \"울림 있고 강함\", \"fit\": 98, \"acting\": 95, \"reading\": 5, \"synthetic\": 0, \"best\": 2, \"worst\": 5, \"flaw\": \"거의 완벽하지만, 대사 3에서 약간의 긴장감 이탈이 감지됩니다.\"},\n  {\"id\": \"I\", \"age\": 33, \"timbre\": \"건조하고 단단함\", \"fit\": 88, \"acting\": 82, \"reading\": 10, \"synthetic\": 5, \"best\": 3, \"worst\": 1, \"flaw\": \"전체적인 톤은 좋으나 문맥에 따른 감정 고조가 뒷부분에서 정체됩니다.\"}\n]",
+ "why": []
+}

@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqchoi_en-Enceladus"
+  },
+  "B": {
+   "src": "rqchoi_now"
+  },
+  "C": {
+   "src": "rqchoi_en-training-2"
+  },
+  "D": {
+   "src": "rqchoi_en-csagent-8"
+  },
+  "E": {
+   "src": "rqchoi_ko-training-5"
+  },
+  "F": {
+   "src": "rqchoi_en-training-5"
+  },
+  "G": {
+   "src": "rqchoi_ko-podcaster-8"
+  },
+  "H": {
+   "src": "rqchoi_ko-training-2"
+  },
+  "I": {
+   "src": "rqchoi_en-Algenib"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 42,\n    \"timbre\": \"낮고 묵직한\",\n    \"fit\": 85,\n    \"acting\": 80,\n    \"reading\": 20,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"긴장감을 주려 한 것 같으나 호흡이 너무 끊겨 자연스럽지 않음.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 40,\n    \"timbre\": \"다소 거친\",\n    \"fit\": 70,\n    \"acting\": 60,\n    \"reading\": 40,\n    \"synthetic\": 0,\n    \"best\": 1,\n    \"worst\": 5,\n    \"flaw\": \"상황에 대한 이해보다는 글자를 읽는 데 급급해 보임.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 55,\n    \"timbre\": \"잠긴 듯한\",\n    \"fit\": 90,\n    \"acting\": 95,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"전체적으로 우수하나 너무 연극적인 톤이 섞여 있음.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 45,\n    \"timbre\": \"낮고 건조한\",\n    \"fit\": 95,\n    \"acting\": 90,\n    \"reading\": 15,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"감정을 절제한 것은 좋으나 대사 간의 연결이 다소 뚝뚝 끊김.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 42,\n    \"timbre\": \"무게감 있는\",\n    \"fit\": 88,\n    \"acting\": 85,\n    \"reading\": 20,\n    \"synthetic\": 0,\n    \"best\": 1,\n    \"worst\": 4,\n    \"flaw\": \"목소리 톤은 훌륭하나 중간중간 어색한 호흡이 들림.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 40,\n    \"timbre\": \"담담한\",\n    \"fit\": 80,\n    \"acting\": 75,\n    \"reading\": 30,\n    \"synthetic\": 0,\n    \"best\": 2,\n    \"worst\": 6,\n    \"flaw\": \"지시문에 따른 담담함은 있으나 너무 평이함.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 42,\n    \"timbre\": \"갈라진 듯한\",\n    \"fit\": 92,\n    \"acting\": 88,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 1,\n    \"worst\": 5,\n    \"flaw\": \"가장 피로해 보이는 목소리지만, 그만큼 가독성이 조금 떨어짐.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 35,\n    \"timbre\": \"낮고 안정적인\",\n    \"fit\": 75,\n    \"acting\": 70,\n    \"reading\": 30,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"연기가 안정적이나 42살 작전장교 특유의 무게감이 부족함.\"\n  },\n  {\n    \"id\": \"I\",\n    \"age\": 48,\n    \"timbre\": \"낮고 굵은\",\n    \"fit\": 85,\n    \"acting\": 82,\n    \"reading\": 20,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 5,\n    \"flaw\": \"전반적으로 차분하지만, 감정적 고저가 거의 없어 단조로움.\"\n  }\n]",
+ "why": []
+}

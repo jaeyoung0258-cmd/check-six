@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqtower_now"
+  },
+  "B": {
+   "src": "rqtower_en-storyteller-8"
+  },
+  "C": {
+   "src": "rqtower_ko-storyteller-8"
+  },
+  "D": {
+   "src": "rqtower_en-Rasalgethi"
+  },
+  "E": {
+   "src": "rqtower_ko-podcaster-11"
+  },
+  "F": {
+   "src": "rqtower_ko-techagent-9"
+  },
+  "G": {
+   "src": "rqtower_en-techagent-6"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 35,\n    \"timbre\": \"건조하고 차분함\",\n    \"fit\": 85,\n    \"acting\": 90,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"긴박함이 조금 덜해서 지상의 관제사라기보다는 차분한 뉴스 앵커 같다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 35,\n    \"timbre\": \"긴장감 넘치고 날카로움\",\n    \"fit\": 95,\n    \"acting\": 95,\n    \"reading\": 5,\n    \"synthetic\": 0,\n    \"best\": 6,\n    \"worst\": 1,\n    \"flaw\": \"연기는 훌륭하나 '배가 맞고 있다'에서 상황을 너무 감정적으로 받아들이는 느낌이다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 30,\n    \"timbre\": \"단조롭고 힘없음\",\n    \"fit\": 60,\n    \"acting\": 60,\n    \"reading\": 40,\n    \"synthetic\": 0,\n    \"best\": 5,\n    \"worst\": 2,\n    \"flaw\": \"전체적으로 어조가 일정해서 긴박한 상황 전달이 되지 않는다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 40,\n    \"timbre\": \"중후하고 여유로움\",\n    \"fit\": 70,\n    \"acting\": 75,\n    \"reading\": 20,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"35세 배역 치고는 너무 연륜이 느껴져서 조급한 지상 관제사와 괴리감이 있다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 35,\n    \"timbre\": \"빠르고 명확함\",\n    \"fit\": 80,\n    \"acting\": 80,\n    \"reading\": 20,\n    \"synthetic\": 10,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"딕션은 좋으나 어조가 반복적이라 기계적으로 들리는 부분이 있다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 35,\n    \"timbre\": \"감정이 억눌린 느낌\",\n    \"fit\": 75,\n    \"acting\": 70,\n    \"reading\": 25,\n    \"synthetic\": 5,\n    \"best\": 4,\n    \"worst\": 3,\n    \"flaw\": \"대사 사이의 호흡이 너무 길어서 긴박한 교전 상황이라는 느낌을 주지 못한다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 35,\n    \"timbre\": \"평이하고 지루함\",\n    \"fit\": 65,\n    \"acting\": 65,\n    \"reading\": 35,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 1,\n    \"flaw\": \"연기에 생동감이 없어서 상황을 지켜보는 사람이 아니라 보고서를 읽는 사람처럼 들린다.\"\n  }\n]",
+ "why": []
+}

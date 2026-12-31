@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqchoi_en-training-2"
+  },
+  "B": {
+   "src": "rqchoi_ko-training-5"
+  },
+  "C": {
+   "src": "rqchoi_en-Algenib"
+  },
+  "D": {
+   "src": "rqchoi_ko-Enceladus"
+  },
+  "E": {
+   "src": "rqchoi_now"
+  },
+  "F": {
+   "src": "rqchoi_en-training-5"
+  },
+  "G": {
+   "src": "rqchoi_en-csagent-2"
+  },
+  "H": {
+   "src": "rqchoi_ko-csagent-8"
+  },
+  "I": {
+   "src": "rqchoi_en-concierge-3"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 45,\n    \"timbre\": \"약간 거친\",\n    \"fit\": 60,\n    \"acting\": 50,\n    \"reading\": 40,\n    \"synthetic\": 10,\n    \"best\": 1,\n    \"worst\": 6,\n    \"flaw\": \"지나치게 의도적인 호흡이 연기를 작위적으로 만듭니다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 40,\n    \"timbre\": \"차분하고 건조한\",\n    \"fit\": 80,\n    \"acting\": 85,\n    \"reading\": 20,\n    \"synthetic\": 5,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"중반부 이후 긴장감이 약간 떨어지는 구간이 있습니다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 50,\n    \"timbre\": \"거칠고 낮은\",\n    \"fit\": 75,\n    \"acting\": 70,\n    \"reading\": 30,\n    \"synthetic\": 5,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"목이 쉰 설정은 좋으나, 지나치게 억지로 쥐어짜는 소리가 들립니다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 42,\n    \"timbre\": \"단단하고 묵직한\",\n    \"fit\": 95,\n    \"acting\": 95,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 2,\n    \"worst\": 6,\n    \"flaw\": \"거의 완벽하지만, 대사 6번에서만 약간의 긴장이 풀린 게 느껴집니다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 35,\n    \"timbre\": \"건조하고 얇은\",\n    \"fit\": 50,\n    \"acting\": 40,\n    \"reading\": 60,\n    \"synthetic\": 20,\n    \"best\": 1,\n    \"worst\": 6,\n    \"flaw\": \"목소리 톤이 너무 젊어서 배역의 무게감이 느껴지지 않습니다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 40,\n    \"timbre\": \"안정적인 낮은\",\n    \"fit\": 70,\n    \"acting\": 70,\n    \"reading\": 30,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"감정 전달이 평이하여 인물의 절박함이 크게 와닿지 않습니다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 48,\n    \"timbre\": \"굵고 피로한\",\n    \"fit\": 85,\n    \"acting\": 80,\n    \"reading\": 20,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"지친 톤은 좋으나 문장 간의 호흡 연결이 매끄럽지 못합니다.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 42,\n    \"timbre\": \"깔끔한 저음\",\n    \"fit\": 65,\n    \"acting\": 60,\n    \"reading\": 40,\n    \"synthetic\": 10,\n    \"best\": 2,\n    \"worst\": 6,\n    \"flaw\": \"연기가 다소 정직해서 현장감보다는 낭독회 느낌이 납니다.\"\n  },\n  {\n    \"id\": \"I\",\n    \"age\": 40,\n    \"timbre\": \"낮고 힘 있는\",\n    \"fit\": 75,\n    \"acting\": 75,\n    \"reading\": 20,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"전체적으로 나쁘지 않으나 캐릭터의 개성이 두드러지지 않습니다.\"\n  }\n]",
+ "why": []
+}

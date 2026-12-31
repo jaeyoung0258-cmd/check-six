@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqseop_ko-podcaster-9"
+  },
+  "B": {
+   "src": "rqseop_en-podcaster-8"
+  },
+  "C": {
+   "src": "rqseop_en-training-2"
+  },
+  "D": {
+   "src": "rqseop_ko-Charon"
+  },
+  "E": {
+   "src": "rqseop_ko-training-2"
+  },
+  "F": {
+   "src": "rqseop_ko-Iapetus"
+  },
+  "G": {
+   "src": "rqseop_now"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 33, \"timbre\": \"낮고 굵은 허스키\", \"fit\": 75, \"acting\": 60, \"reading\": 50, \"synthetic\": 30, \"best\": 1, \"worst\": 5, \"flaw\": \"문장마다 숨을 끊어 마시는 것이 부자연스러워 실제 대화보다는 낭독처럼 들립니다.\"},\n  {\"id\": \"B\", \"age\": 20, \"timbre\": \"가볍고 날카로운\", \"fit\": 40, \"acting\": 30, \"reading\": 80, \"synthetic\": 60, \"best\": 1, \"worst\": 5, \"flaw\": \"캐릭터 설정에 비해 목소리가 너무 가볍고 연기가 평면적입니다.\"},\n  {\"id\": \"C\", \"age\": 35, \"timbre\": \"묵직하고 거친\", \"fit\": 90, \"acting\": 85, \"reading\": 20, \"synthetic\": 10, \"best\": 5, \"worst\": 3, \"flaw\": \"전반적으로 훌륭하나 감정이 더 실렸으면 합니다.\"},\n  {\"id\": \"D\", \"age\": 33, \"timbre\": \"안정적인 중저음\", \"fit\": 85, \"acting\": 75, \"reading\": 30, \"synthetic\": 20, \"best\": 1, \"worst\": 4, \"flaw\": \"일정한 톤을 유지하는 것은 좋으나 인물의 감정선이 잘 드러나지 않습니다.\"},\n  {\"id\": \"E\", \"age\": 30, \"timbre\": \"건조하고 차분한\", \"fit\": 70, \"acting\": 65, \"reading\": 40, \"synthetic\": 25, \"best\": 1, \"worst\": 3, \"flaw\": \"대사의 의미 전달은 좋으나 함원섭 특유의 엄함이 부족합니다.\"},\n  {\"id\": \"F\", \"age\": 40, \"timbre\": \"진중하고 깊은\", \"fit\": 80, \"acting\": 70, \"reading\": 35, \"synthetic\": 15, \"best\": 5, \"worst\": 3, \"flaw\": \"연기의 깊이는 좋으나 목소리가 배역의 연령대보다 다소 높게 들립니다.\"},\n  {\"id\": \"G\", \"age\": 32, \"timbre\": \"갈라지는 듯한\", \"fit\": 95, \"acting\": 95, \"reading\": 10, \"synthetic\": 5, \"best\": 5, \"worst\": 2, \"flaw\": \"거의 완벽하지만, 첫 문장에서 너무 힘을 빼서 대사의 임팩트가 약해졌습니다.\"}\n]",
+ "why": []
+}

@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqchoi_ko-training-5"
+  },
+  "B": {
+   "src": "rqchoi_en-csagent-8"
+  },
+  "C": {
+   "src": "rqchoi_en-Enceladus"
+  },
+  "D": {
+   "src": "rqchoi_ko-csagent-2"
+  },
+  "E": {
+   "src": "rqchoi_ko-concierge-3"
+  },
+  "F": {
+   "src": "rqchoi_ko-training-2"
+  },
+  "G": {
+   "src": "rqchoi_now"
+  },
+  "H": {
+   "src": "rqchoi_en-csagent-2"
+  },
+  "I": {
+   "src": "rqchoi_ko-csagent-8"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 35,\n    \"timbre\": \"약간 허스키하고 차분함\",\n    \"fit\": 75,\n    \"acting\": 60,\n    \"reading\": 40,\n    \"synthetic\": 10,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"긴장감이 부족하여 작전 브리핑보다는 상황 설명으로 들림.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 42,\n    \"timbre\": \"중저음의 갈라진 소리\",\n    \"fit\": 95,\n    \"acting\": 90,\n    \"reading\": 10,\n    \"synthetic\": 5,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"문장 끝맺음이 다소 딱딱하게 끊김.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 55,\n    \"timbre\": \"거칠고 무게감 있는 톤\",\n    \"fit\": 80,\n    \"acting\": 85,\n    \"reading\": 20,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"지나치게 과장된 연기가 오히려 배역의 담담함과는 거리가 있음.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 40,\n    \"timbre\": \"깔끔하고 정돈된 보이스\",\n    \"fit\": 70,\n    \"acting\": 50,\n    \"reading\": 50,\n    \"synthetic\": 10,\n    \"best\": 2,\n    \"worst\": 6,\n    \"flaw\": \"감정 표현이 거의 느껴지지 않아 다소 기계적으로 들림.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 38,\n    \"timbre\": \"낮고 부드러운 중저음\",\n    \"fit\": 85,\n    \"acting\": 75,\n    \"reading\": 25,\n    \"synthetic\": 5,\n    \"best\": 6,\n    \"worst\": 1,\n    \"flaw\": \"긴박한 상황 설정에 비해 대사가 다소 차분하게 들림.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 45,\n    \"timbre\": \"허스키하고 굵직한 음색\",\n    \"fit\": 88,\n    \"acting\": 82,\n    \"reading\": 15,\n    \"synthetic\": 5,\n    \"best\": 3,\n    \"worst\": 2,\n    \"flaw\": \"호흡이 너무 자주 끊겨 대사 전달력이 떨어짐.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 42,\n    \"timbre\": \"낮고 묵직한 허스키함\",\n    \"fit\": 98,\n    \"acting\": 95,\n    \"reading\": 5,\n    \"synthetic\": 0,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"완벽에 가까우나 아주 미세하게 연기톤이 반복되는 느낌이 있음.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 48,\n    \"timbre\": \"긁는 듯한 낮은 톤\",\n    \"fit\": 82,\n    \"acting\": 80,\n    \"reading\": 20,\n    \"synthetic\": 5,\n    \"best\": 6,\n    \"worst\": 4,\n    \"flaw\": \"억양이 단조로워 특정 대사가 강조되지 않음.\"\n  },\n  {\n    \"id\": \"I\",\n    \"age\": 40,\n    \"timbre\": \"차분하고 안정적인 소리\",\n    \"fit\": 78,\n    \"acting\": 70,\n    \"reading\": 30,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 6,\n    \"flaw\": \"배역의 피로감이 잘 느껴지지 않아 다소 힘이 없어 보임.\"\n  }\n]",
+ "why": []
+}

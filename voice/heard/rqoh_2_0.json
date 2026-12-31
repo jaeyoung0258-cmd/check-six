@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqoh_en-concierge-9"
+  },
+  "B": {
+   "src": "rqoh_now"
+  },
+  "C": {
+   "src": "rqoh_ko-tutor-6"
+  },
+  "D": {
+   "src": "rqoh_ko-Achird"
+  },
+  "E": {
+   "src": "rqoh_ko-storyteller-8"
+  },
+  "F": {
+   "src": "rqoh_en-storyteller-8"
+  },
+  "G": {
+   "src": "rqoh_en-Achird"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 20,\n    \"timbre\": \"맑고 얇음\",\n    \"fit\": 50,\n    \"acting\": 30,\n    \"reading\": 80,\n    \"synthetic\": 20,\n    \"best\": 8,\n    \"worst\": 1,\n    \"flaw\": \"긴장감을 표현하려 애쓰지만 대사 끝처리가 작위적이라 극의 흐름을 깸.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 24,\n    \"timbre\": \"낮고 차분함\",\n    \"fit\": 40,\n    \"acting\": 40,\n    \"reading\": 60,\n    \"synthetic\": 10,\n    \"best\": 2,\n    \"worst\": 7,\n    \"flaw\": \"지나치게 평온해서 전장의 긴박함이 전혀 느껴지지 않음.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 26,\n    \"timbre\": \"굵고 힘있음\",\n    \"fit\": 30,\n    \"acting\": 20,\n    \"reading\": 90,\n    \"synthetic\": 10,\n    \"best\": 5,\n    \"worst\": 8,\n    \"flaw\": \"연기 톤이 너무 무거워 젊은 조종사의 패기가 안 보임.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 24,\n    \"timbre\": \"중저음\",\n    \"fit\": 70,\n    \"acting\": 60,\n    \"reading\": 50,\n    \"synthetic\": 10,\n    \"best\": 7,\n    \"worst\": 1,\n    \"flaw\": \"말의 속도 조절이 매끄럽지 못해 급박한 상황 연기가 작위적임.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 22,\n    \"timbre\": \"가늘고 떨림\",\n    \"fit\": 90,\n    \"acting\": 85,\n    \"reading\": 30,\n    \"synthetic\": 10,\n    \"best\": 7,\n    \"worst\": 1,\n    \"flaw\": \"초반부의 띄어 읽기가 불안정함.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 25,\n    \"timbre\": \"다소 높음\",\n    \"fit\": 60,\n    \"acting\": 70,\n    \"reading\": 40,\n    \"synthetic\": 20,\n    \"best\": 3,\n    \"worst\": 5,\n    \"flaw\": \"감정의 고저가 너무 급격해서 듣는 이가 몰입하기 힘듦.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 23,\n    \"timbre\": \"명료함\",\n    \"fit\": 80,\n    \"acting\": 75,\n    \"reading\": 50,\n    \"synthetic\": 10,\n    \"best\": 6,\n    \"worst\": 1,\n    \"flaw\": \"전반적인 발성은 좋으나 다급한 상황에서의 감정 변화가 부족함.\"\n  }\n]",
+ "why": []
+}

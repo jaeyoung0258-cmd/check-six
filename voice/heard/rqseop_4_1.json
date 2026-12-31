@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqseop_ko-podcaster-8"
+  },
+  "B": {
+   "src": "rqseop_now"
+  },
+  "C": {
+   "src": "rqseop_ko-Charon"
+  },
+  "D": {
+   "src": "rqseop_en-techagent-11"
+  },
+  "E": {
+   "src": "rqseop_en-Umbriel"
+  },
+  "F": {
+   "src": "rqseop_ko-Iapetus"
+  },
+  "G": {
+   "src": "rqseop_ko-training-2"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 33, \"timbre\": \"낮고 힘 있는 목소리\", \"fit\": 95, \"acting\": 90, \"reading\": 10, \"synthetic\": 0, \"best\": 5, \"worst\": 1, \"flaw\": \"약간의 과장된 연기가 섞여 있어 자연스러움을 해친다.\"},\n  {\"id\": \"B\", \"age\": 30, \"timbre\": \"가볍고 부드러운 목소리\", \"fit\": 70, \"acting\": 60, \"reading\": 30, \"synthetic\": 0, \"best\": 4, \"worst\": 1, \"flaw\": \"캐릭터의 엄격함이 전혀 느껴지지 않는다.\"},\n  {\"id\": \"C\", \"age\": 35, \"timbre\": \"거칠고 낮은 목소리\", \"fit\": 80, \"acting\": 75, \"reading\": 20, \"synthetic\": 0, \"best\": 5, \"worst\": 2, \"flaw\": \"발음이 너무 뭉개져서 대사 전달력이 떨어진다.\"},\n  {\"id\": \"D\", \"age\": 33, \"timbre\": \"진중하고 낮은 목소리\", \"fit\": 100, \"acting\": 95, \"reading\": 5, \"synthetic\": 0, \"best\": 5, \"worst\": 1, \"flaw\": \"전반적으로 완벽에 가깝다. 조금 더 거친 맛을 내면 좋겠다.\"},\n  {\"id\": \"E\", \"age\": 38, \"timbre\": \"중후하고 낮은 목소리\", \"fit\": 85, \"acting\": 80, \"reading\": 15, \"synthetic\": 0, \"best\": 5, \"worst\": 1, \"flaw\": \"말투가 너무 느릿해서 긴박감이 안 산다.\"},\n  {\"id\": \"F\", \"age\": 33, \"timbre\": \"거칠고 딱딱한 목소리\", \"fit\": 90, \"acting\": 85, \"reading\": 10, \"synthetic\": 0, \"best\": 5, \"worst\": 2, \"flaw\": \"감정 표현이 단조롭다.\"},\n  {\"id\": \"G\", \"age\": 35, \"timbre\": \"낮고 굵은 목소리\", \"fit\": 80, \"acting\": 70, \"reading\": 25, \"synthetic\": 0, \"best\": 5, \"worst\": 2, \"flaw\": \"끊어 읽기가 부자연스럽다.\"}\n]",
+ "why": []
+}

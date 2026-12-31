@@ -1,0 +1,35 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqseop_now"
+  },
+  "B": {
+   "src": "rqseop_en-csagent-8"
+  },
+  "C": {
+   "src": "rqseop_en-Umbriel"
+  },
+  "D": {
+   "src": "rqseop_ko-Charon"
+  },
+  "E": {
+   "src": "rqseop_ko-podcaster-8"
+  },
+  "F": {
+   "src": "rqseop_en-techagent-11"
+  },
+  "G": {
+   "src": "rqseop_en-training-2"
+  },
+  "H": {
+   "src": "rqseop_ko-Umbriel"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 30,\n    \"timbre\": \"약간 비음 섞인 저음\",\n    \"fit\": 65,\n    \"acting\": 60,\n    \"reading\": 45,\n    \"synthetic\": 10,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"긴장감이 부족하고 대사마다 끊어 읽는 습관이 너무 눈에 띔.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 33,\n    \"timbre\": \"낮고 안정적인 중저음\",\n    \"fit\": 92,\n    \"acting\": 88,\n    \"reading\": 15,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 2,\n    \"flaw\": \"문장 간 연결이 자연스럽지만, 감정의 깊이가 조금 더 필요함.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 35,\n    \"timbre\": \"거칠고 남성적인 저음\",\n    \"fit\": 85,\n    \"acting\": 80,\n    \"reading\": 20,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"호흡이 너무 짧아서 극적인 긴박감을 전달하기엔 역부족임.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 32,\n    \"timbre\": \"차분하고 건조한 음색\",\n    \"fit\": 75,\n    \"acting\": 70,\n    \"reading\": 30,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"발음은 명확하나 함원섭 특유의 위엄이 느껴지지 않음.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 30,\n    \"timbre\": \"깔끔하지만 다소 얇은 톤\",\n    \"fit\": 60,\n    \"acting\": 55,\n    \"reading\": 40,\n    \"synthetic\": 15,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"연기가 다소 기계적이며 배역의 연륜이 느껴지지 않음.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 34,\n    \"timbre\": \"매끄럽고 낮은 울림\",\n    \"fit\": 88,\n    \"acting\": 85,\n    \"reading\": 20,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"대사 전달력은 좋으나 전반적인 연기 톤이 너무 단조로움.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 33,\n    \"timbre\": \"힘 있는 중저음\",\n    \"fit\": 95,\n    \"acting\": 95,\n    \"reading\": 5,\n    \"synthetic\": 0,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"현재 가장 함원섭에 근접한 연기임, 조금 더 무심한 듯 툭 내뱉는 느낌이 강화되면 완벽함.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 32,\n    \"timbre\": \"거칠고 힘 있는 톤\",\n    \"fit\": 80,\n    \"acting\": 78,\n    \"reading\": 25,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"톤은 좋지만 중간중간 문맥을 너무 강조해서 읽는 티가 남.\"\n  }\n]",
+ "why": [
+  "gemini-4-hydrogen 503 {\"error\":{\"message\":\"gemini-4-hydrogen is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-4-hydrogen 503 {\"error\":{\"message\":\"gemini-4-hydrogen is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3-flash-preview 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3-flash (limit: 20 requests per day on Free Tier). Please retry in 18h39m3s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

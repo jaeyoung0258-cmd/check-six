@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "rqoh_en-storyteller-8"
+  },
+  "B": {
+   "src": "rqoh_ko-concierge-9"
+  },
+  "C": {
+   "src": "rqoh_ko-storyteller-8"
+  },
+  "D": {
+   "src": "rqoh_ko-podcaster-2"
+  },
+  "E": {
+   "src": "rqoh_now"
+  },
+  "F": {
+   "src": "rqoh_en-storyteller-3"
+  },
+  "G": {
+   "src": "rqoh_ko-tutor-6"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"id\": \"A\",\n    \"age\": 24,\n    \"timbre\": \"청량하고 정석적인 청년\",\n    \"fit\": 82,\n    \"acting\": 78,\n    \"reading\": 20,\n    \"synthetic\": 10,\n    \"best\": 2,\n    \"worst\": 8,\n    \"flaw\": \"긴박함은 있으나 교전 중인 조종사라기보다 연습생이 모의비행을 하는 듯한 정직함이 발목을 잡는다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 28,\n    \"timbre\": \"건조하고 딱딱한 무채색\",\n    \"fit\": 35,\n    \"acting\": 30,\n    \"reading\": 85,\n    \"synthetic\": 40,\n    \"best\": 1,\n    \"worst\": 7,\n    \"flaw\": \"감정의 고저가 전혀 느껴지지 않아 조종석이 아니라 낭독실에 앉아 있는 느낌이다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 25,\n    \"timbre\": \"부드럽지만 힘이 없는 미성\",\n    \"fit\": 55,\n    \"acting\": 52,\n    \"reading\": 30,\n    \"synthetic\": 15,\n    \"best\": 1,\n    \"worst\": 2,\n    \"flaw\": \"엔진 소음과 무전 노이즈를 뚫고 나올 전달력이 부족하고 지나치게 속삭이는 듯한 비현실적 호흡이다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 34,\n    \"timbre\": \"묵직하고 신뢰감 있는 중저음\",\n    \"fit\": 60,\n    \"acting\": 72,\n    \"reading\": 15,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"목소리 자체는 훌륭하나 24살 막내 조종사라고 하기엔 너무 노련해서 배역의 긴장감이 살지 않는다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 24,\n    \"timbre\": \"날카롭고 예민한 미성\",\n    \"fit\": 96,\n    \"acting\": 94,\n    \"reading\": 5,\n    \"synthetic\": 2,\n    \"best\": 7,\n    \"worst\": 1,\n    \"flaw\": \"상황에 따른 호흡 변화가 가장 사실적이며 다급할 때 터져 나오는 비명이 실제 교전 중인 것처럼 들린다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 26,\n    \"timbre\": \"호소력 짙고 연극적인 톤\",\n    \"fit\": 78,\n    \"acting\": 80,\n    \"reading\": 25,\n    \"synthetic\": 8,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"에너지는 좋으나 문장 끝처리에 '연기하는 티'가 묻어나서 영화적 리얼리티가 살짝 깨진다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 38,\n    \"timbre\": \"굵고 권위적인 베이스\",\n    \"fit\": 42,\n    \"acting\": 68,\n    \"reading\": 18,\n    \"synthetic\": 5,\n    \"best\": 8,\n    \"worst\": 4,\n    \"flaw\": \"오기택 중위가 아니라 함 대위나 연대장급 목소리라 배역의 '막내성'과 '성실함'이 전혀 매칭되지 않는다.\"\n  }\n]\n```",
+ "why": []
+}

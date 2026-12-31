@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqoh_ko-storyteller-8"
+  },
+  "B": {
+   "src": "rqoh_en-tutor-6"
+  },
+  "C": {
+   "src": "rqoh_now"
+  },
+  "D": {
+   "src": "rqoh_en-concierge-9"
+  },
+  "E": {
+   "src": "rqoh_ko-tutor-6"
+  },
+  "F": {
+   "src": "rqoh_ko-Achird"
+  },
+  "G": {
+   "src": "rqoh_ko-concierge-9"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 24, \"timbre\": \"밝고 톤이 높음\", \"fit\": 75, \"acting\": 60, \"reading\": 40, \"synthetic\": 10, \"best\": 7, \"worst\": 1, \"flaw\": \"감정 표현이 작위적이고 전형적인 연기 톤임\"},\n  {\"id\": \"B\", \"age\": 25, \"timbre\": \"안정적이고 중저음\", \"fit\": 80, \"acting\": 85, \"reading\": 20, \"synthetic\": 0, \"best\": 7, \"worst\": 2, \"flaw\": \"긴장감을 표현할 때의 호흡이 다소 인위적임\"},\n  {\"id\": \"C\", \"age\": 26, \"timbre\": \"건조하고 얇음\", \"fit\": 50, \"acting\": 40, \"reading\": 60, \"synthetic\": 20, \"best\": 2, \"worst\": 8, \"flaw\": \"감정이 대사 밖으로 겉돌고 상황과 호흡이 맞지 않음\"},\n  {\"id\": \"D\", \"age\": 24, \"timbre\": \"차분하고 맑음\", \"fit\": 90, \"acting\": 90, \"reading\": 10, \"synthetic\": 0, \"best\": 7, \"worst\": 3, \"flaw\": \"다급함이 최고조에 달했을 때 목소리 톤 변화가 더 필요함\"},\n  {\"id\": \"E\", \"age\": 25, \"timbre\": \"힘 있는 중저음\", \"fit\": 85, \"acting\": 80, \"reading\": 20, \"synthetic\": 0, \"best\": 7, \"worst\": 2, \"flaw\": \"감정선이 너무 일정한 톤으로 흐르는 경향이 있음\"},\n  {\"id\": \"F\", \"age\": 24, \"timbre\": \"갈라지고 불안정함\", \"fit\": 70, \"acting\": 70, \"reading\": 30, \"synthetic\": 10, \"best\": 6, \"worst\": 4, \"flaw\": \"발음이 뭉개지는 구간이 있어 긴박한 상황 전달력이 떨어짐\"},\n  {\"id\": \"G\", \"age\": 25, \"timbre\": \"부드럽고 평이함\", \"fit\": 60, \"acting\": 50, \"reading\": 50, \"synthetic\": 10, \"best\": 7, \"worst\": 3, \"flaw\": \"전체적으로 연기가 밋밋하여 캐릭터의 긴장감이 느껴지지 않음\"}\n]",
+ "why": []
+}

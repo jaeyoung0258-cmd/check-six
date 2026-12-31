@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqtower_ko-storyteller-8"
+  },
+  "B": {
+   "src": "rqtower_en-techagent-6"
+  },
+  "C": {
+   "src": "rqtower_en-advisor-5"
+  },
+  "D": {
+   "src": "rqtower_en-techagent-9"
+  },
+  "E": {
+   "src": "rqtower_en-Rasalgethi"
+  },
+  "F": {
+   "src": "rqtower_now"
+  },
+  "G": {
+   "src": "rqtower_ko-advisor-5"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 35,\n    \"timbre\": \"건조하고 얇음\",\n    \"fit\": 75,\n    \"acting\": 70,\n    \"reading\": 30,\n    \"synthetic\": 0,\n    \"best\": 5,\n    \"worst\": 6,\n    \"flaw\": \"감정 표현이 지나치게 작위적이고 숨소리가 상황보다 과하게 섞임.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 30,\n    \"timbre\": \"낮고 깔끔함\",\n    \"fit\": 95,\n    \"acting\": 95,\n    \"reading\": 5,\n    \"synthetic\": 0,\n    \"best\": 6,\n    \"worst\": 2,\n    \"flaw\": \"너무 정직하게 발음해서 관제사 특유의 급박한 날카로움이 2% 부족함.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 40,\n    \"timbre\": \"갈라진 중저음\",\n    \"fit\": 60,\n    \"acting\": 50,\n    \"reading\": 50,\n    \"synthetic\": 0,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"문장 사이의 호흡이 너무 길어서 실제 긴박한 교전 상황과는 거리가 멂.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 35,\n    \"timbre\": \"비음 섞인 미성\",\n    \"fit\": 85,\n    \"acting\": 80,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 1,\n    \"flaw\": \"긴장감은 좋으나 고음에서 목소리가 튀어 균형이 살짝 어긋남.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 32,\n    \"timbre\": \"허스키함\",\n    \"fit\": 90,\n    \"acting\": 85,\n    \"reading\": 15,\n    \"synthetic\": 0,\n    \"best\": 6,\n    \"worst\": 1,\n    \"flaw\": \"단어마다 끊어 읽는 습관이 있어 전체 흐름을 깨뜨림.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 28,\n    \"timbre\": \"맑고 높은 톤\",\n    \"fit\": 70,\n    \"acting\": 60,\n    \"reading\": 40,\n    \"synthetic\": 0,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"목소리 톤이 너무 젊고 가벼워 지상 관제사의 무게감이 안 느껴짐.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 35,\n    \"timbre\": \"단단하고 안정적\",\n    \"fit\": 100,\n    \"acting\": 100,\n    \"reading\": 0,\n    \"synthetic\": 0,\n    \"best\": 6,\n    \"worst\": 2,\n    \"flaw\": \"없음, 이 정도 톤과 속도라면 바로 카메라 돌아가도 됨.\"\n  }\n]",
+ "why": []
+}

@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqchoi_en-podcaster-8"
+  },
+  "B": {
+   "src": "rqchoi_ko-csagent-8"
+  },
+  "C": {
+   "src": "rqchoi_ko-Algenib"
+  },
+  "D": {
+   "src": "rqchoi_now"
+  },
+  "E": {
+   "src": "rqchoi_ko-csagent-2"
+  },
+  "F": {
+   "src": "rqchoi_ko-Enceladus"
+  },
+  "G": {
+   "src": "rqchoi_ko-concierge-3"
+  },
+  "H": {
+   "src": "rqchoi_en-concierge-3"
+  },
+  "I": {
+   "src": "rqchoi_en-csagent-2"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 45,\n    \"timbre\": \"갈라진, 피곤한\",\n    \"fit\": 85,\n    \"acting\": 90,\n    \"reading\": 10,\n    \"synthetic\": 5,\n    \"best\": 1,\n    \"worst\": 6,\n    \"flaw\": \"말끝마다 과도한 감정이 섞여 있어 '사실만 담담하게 말한다'는 지시와 어긋남.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 42,\n    \"timbre\": \"낮고 묵직한\",\n    \"fit\": 98,\n    \"acting\": 95,\n    \"reading\": 5,\n    \"synthetic\": 5,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"조금 더 쉰 목소리였으면 완벽했을 텐데, 발성이 너무 깨끗함.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 48,\n    \"timbre\": \"굵고 낮음\",\n    \"fit\": 90,\n    \"acting\": 85,\n    \"reading\": 10,\n    \"synthetic\": 5,\n    \"best\": 6,\n    \"worst\": 2,\n    \"flaw\": \"군더더기 없는 담담함은 좋으나, 문장 끝을 너무 인위적으로 끊어냄.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 40,\n    \"timbre\": \"건조함\",\n    \"fit\": 75,\n    \"acting\": 70,\n    \"reading\": 30,\n    \"synthetic\": 15,\n    \"best\": 3,\n    \"worst\": 5,\n    \"flaw\": \"전체적으로 호흡이 일정하고 빨라 긴박한 상황 전달력이 떨어짐.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 44,\n    \"timbre\": \"거친\",\n    \"fit\": 92,\n    \"acting\": 88,\n    \"reading\": 10,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 3,\n    \"flaw\": \"문장 사이의 쉼표가 작위적이라 연기의 호흡이 뚝뚝 끊김.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 46,\n    \"timbre\": \"중후한\",\n    \"fit\": 80,\n    \"acting\": 75,\n    \"reading\": 20,\n    \"synthetic\": 10,\n    \"best\": 2,\n    \"worst\": 6,\n    \"flaw\": \"지나치게 연극적인 발성으로, 영화 현장의 톤과는 동떨어져 있음.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 43,\n    \"timbre\": \"나직함\",\n    \"fit\": 88,\n    \"acting\": 82,\n    \"reading\": 15,\n    \"synthetic\": 5,\n    \"best\": 3,\n    \"worst\": 1,\n    \"flaw\": \"감정 조절은 좋으나 문장 도입부의 강세가 일관되어 지루함.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 47,\n    \"timbre\": \"잠긴\",\n    \"fit\": 95,\n    \"acting\": 92,\n    \"reading\": 5,\n    \"synthetic\": 5,\n    \"best\": 6,\n    \"worst\": 1,\n    \"flaw\": \"훌륭하지만 B와 비교했을 때, 특정 어절의 발음이 뭉개지는 경향이 있음.\"\n  },\n  {\n    \"id\": \"I\",\n    \"age\": 45,\n    \"timbre\": \"탁한\",\n    \"fit\": 90,\n    \"acting\": 88,\n    \"reading\": 10,\n    \"synthetic\": 10,\n    \"best\": 4,\n    \"worst\": 5,\n    \"flaw\": \"중간에 들이마시는 숨소리가 너무 커서 극의 집중력을 해침.\"\n  }\n]",
+ "why": []
+}

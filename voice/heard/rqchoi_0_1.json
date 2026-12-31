@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqchoi_en-podcaster-8"
+  },
+  "B": {
+   "src": "rqchoi_ko-Algenib"
+  },
+  "C": {
+   "src": "rqchoi_now"
+  },
+  "D": {
+   "src": "rqchoi_ko-csagent-2"
+  },
+  "E": {
+   "src": "rqchoi_en-csagent-8"
+  },
+  "F": {
+   "src": "rqchoi_ko-podcaster-8"
+  },
+  "G": {
+   "src": "rqchoi_ko-concierge-3"
+  },
+  "H": {
+   "src": "rqchoi_en-Enceladus"
+  },
+  "I": {
+   "src": "rqchoi_ko-training-2"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 42, \"timbre\": \"허스키하고 쉰 소리\", \"fit\": 75, \"acting\": 60, \"reading\": 40, \"synthetic\": 0, \"best\": 4, \"worst\": 1, \"flaw\": \"지나치게 감정을 배제하려다 보니 대사 전달력이 떨어지고 단조롭다.\"},\n  {\"id\": \"B\", \"age\": 45, \"timbre\": \"굵고 낮음\", \"fit\": 85, \"acting\": 70, \"reading\": 20, \"synthetic\": 0, \"best\": 3, \"worst\": 6, \"flaw\": \"특정 구간에서 발음이 뭉개지며 문장의 연결이 매끄럽지 않다.\"},\n  {\"id\": \"C\", \"age\": 40, \"timbre\": \"평범함\", \"fit\": 60, \"acting\": 50, \"reading\": 60, \"synthetic\": 0, \"best\": 2, \"worst\": 5, \"flaw\": \"전체적으로 연기가 평이하고 긴장감이 부족해 작전 장교 특유의 무게감이 없다.\"},\n  {\"id\": \"D\", \"age\": 42, \"timbre\": \"중저음\", \"fit\": 95, \"acting\": 90, \"reading\": 0, \"synthetic\": 0, \"best\": 3, \"worst\": 6, \"flaw\": \"호흡의 끊김이 조금 부자연스러워 다음 대사와의 연결이 다소 튀는 느낌이 있다.\"},\n  {\"id\": \"E\", \"age\": 43, \"timbre\": \"가늘고 낮음\", \"fit\": 65, \"acting\": 55, \"reading\": 30, \"synthetic\": 0, \"best\": 1, \"worst\": 5, \"flaw\": \"발성이 빈약하고 극적인 상황의 절박함이 목소리에 충분히 묻어나지 않는다.\"},\n  {\"id\": \"F\", \"age\": 44, \"timbre\": \"굵고 거친 소리\", \"fit\": 90, \"acting\": 85, \"reading\": 10, \"synthetic\": 0, \"best\": 4, \"worst\": 2, \"flaw\": \"중간중간 호흡을 너무 과하게 섞어 실제 대화보다는 연극적인 톤이 강해진다.\"},\n  {\"id\": \"G\", \"age\": 41, \"timbre\": \"중후함\", \"fit\": 70, \"acting\": 65, \"reading\": 40, \"synthetic\": 0, \"best\": 3, \"worst\": 1, \"flaw\": \"대사 간의 속도 조절이 일정하지 않아 전체적인 리듬감이 깨진다.\"},\n  {\"id\": \"H\", \"age\": 45, \"timbre\": \"낮고 묵직함\", \"fit\": 98, \"acting\": 95, \"reading\": 0, \"synthetic\": 0, \"best\": 3, \"worst\": 6, \"flaw\": \"마지막 대사의 연결이 약간 빨라 전달 속도가 미세하게 아쉽다.\"},\n  {\"id\": \"I\", \"age\": 42, \"timbre\": \"깔끔한 중저음\", \"fit\": 80, \"acting\": 75, \"reading\": 20, \"synthetic\": 0, \"best\": 4, \"worst\": 2, \"flaw\": \"감정 표현은 좋으나 작전 장교로서의 건조하고 차가운 느낌이 덜하다.\"}\n]",
+ "why": []
+}

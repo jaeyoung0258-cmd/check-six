@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqchoi_en-csagent-8"
+  },
+  "B": {
+   "src": "rqchoi_ko-Enceladus"
+  },
+  "C": {
+   "src": "rqchoi_ko-podcaster-8"
+  },
+  "D": {
+   "src": "rqchoi_ko-concierge-3"
+  },
+  "E": {
+   "src": "rqchoi_ko-csagent-2"
+  },
+  "F": {
+   "src": "rqchoi_ko-training-2"
+  },
+  "G": {
+   "src": "rqchoi_ko-training-5"
+  },
+  "H": {
+   "src": "rqchoi_en-concierge-3"
+  },
+  "I": {
+   "src": "rqchoi_now"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 42,\n    \"timbre\": \"낮고 굵은 톤\",\n    \"fit\": 85,\n    \"acting\": 80,\n    \"reading\": 20,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"말줄임표 이후 숨소리가 다소 인위적이다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 55,\n    \"timbre\": \"걸걸하고 쉰 목소리\",\n    \"fit\": 75,\n    \"acting\": 60,\n    \"reading\": 50,\n    \"synthetic\": 0,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"지나치게 쥐어짜는 듯한 발성이 몰입을 방해한다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 35,\n    \"timbre\": \"낮고 담백한 톤\",\n    \"fit\": 90,\n    \"acting\": 95,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 6,\n    \"worst\": 1,\n    \"flaw\": \"문장 끝맺음의 힘이 약간 아쉽다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 40,\n    \"timbre\": \"낮고 무거운 톤\",\n    \"fit\": 95,\n    \"acting\": 90,\n    \"reading\": 15,\n    \"synthetic\": 0,\n    \"best\": 2,\n    \"worst\": 6,\n    \"flaw\": \"조금 더 피로한 느낌을 실었으면 좋았을 것이다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 45,\n    \"timbre\": \"중저음의 허스키한 보이스\",\n    \"fit\": 88,\n    \"acting\": 85,\n    \"reading\": 20,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"강세가 불규칙하여 대사가 다소 튄다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 50,\n    \"timbre\": \"낮고 묵직한 톤\",\n    \"fit\": 80,\n    \"acting\": 70,\n    \"reading\": 30,\n    \"synthetic\": 0,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"너무 정직하게 읽으려 한다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 40,\n    \"timbre\": \"낮고 차분한 톤\",\n    \"fit\": 92,\n    \"acting\": 90,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 1,\n    \"worst\": 6,\n    \"flaw\": \"호흡의 리듬감이 일정하지 않아 아쉽다.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 45,\n    \"timbre\": \"낮고 쉰 듯한 목소리\",\n    \"fit\": 85,\n    \"acting\": 80,\n    \"reading\": 20,\n    \"synthetic\": 0,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"특정 구간에서 딕션이 다소 뭉개진다.\"\n  },\n  {\n    \"id\": \"I\",\n    \"age\": 40,\n    \"timbre\": \"담담하고 무게감 있는 톤\",\n    \"fit\": 98,\n    \"acting\": 98,\n    \"reading\": 5,\n    \"synthetic\": 0,\n    \"best\": 6,\n    \"worst\": 2,\n    \"flaw\": \"거의 완벽하나 미세한 노이즈가 섞여 있다.\"\n  }\n]",
+ "why": []
+}

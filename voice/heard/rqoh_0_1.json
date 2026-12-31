@@ -1,0 +1,25 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqoh_now"
+  },
+  "B": {
+   "src": "rqoh_ko-podcaster-2"
+  },
+  "C": {
+   "src": "rqoh_en-storyteller-8"
+  },
+  "D": {
+   "src": "rqoh_ko-storyteller-8"
+  },
+  "E": {
+   "src": "rqoh_ko-training-4"
+  },
+  "F": {
+   "src": "rqoh_en-tutor-6"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 25, \"timbre\": \"가늘고 다소 얇은 톤\", \"fit\": 75, \"acting\": 80, \"reading\": 5, \"synthetic\": 0, \"best\": 6, \"worst\": 1, \"flaw\": \"긴장감을 표현하려는 의도는 좋으나, 호흡이 다소 부자연스러워 급박함이 과하게 들림.\"},\n  {\"id\": \"B\", \"age\": 30, \"timbre\": \"차분하고 무게감 있는 톤\", \"fit\": 50, \"acting\": 40, \"reading\": 40, \"synthetic\": 0, \"best\": 3, \"worst\": 8, \"flaw\": \"배역의 나이대보다 성숙하게 들리고, 긴장감이 전혀 느껴지지 않아 평이한 낭독 수준임.\"},\n  {\"id\": \"C\", \"age\": 24, \"timbre\": \"명확하고 밝은 발성\", \"fit\": 95, \"acting\": 95, \"reading\": 5, \"synthetic\": 0, \"best\": 7, \"worst\": 1, \"flaw\": \"전반적으로 훌륭하나, 감정이 고조되는 부분에서 약간의 과잉 연기가 섞여 있음.\"},\n  {\"id\": \"D\", \"age\": 26, \"timbre\": \"안정적이고 깔끔함\", \"fit\": 60, \"acting\": 50, \"reading\": 30, \"synthetic\": 0, \"best\": 5, \"worst\": 8, \"flaw\": \"연기가 다소 정형화되어 있고, 급박한 상황 속에서도 너무 평온하게 들림.\"},\n  {\"id\": \"E\", \"age\": 28, \"timbre\": \"약간 허스키한 저음\", \"fit\": 55, \"acting\": 45, \"reading\": 45, \"synthetic\": 0, \"best\": 6, \"worst\": 1, \"flaw\": \"배역이 가진 젊고 성실한 느낌보다는 다소 피로하고 지친 목소리로 들림.\"},\n  {\"id\": \"F\", \"age\": 24, \"timbre\": \"맑고 울림 있는 톤\", \"fit\": 90, \"acting\": 90, \"reading\": 10, \"synthetic\": 0, \"best\": 7, \"worst\": 1, \"flaw\": \"훌륭한 호흡이지만, 중간중간 억양이 다소 단조롭게 변하는 구간이 있음.\"}\n]",
+ "why": []
+}

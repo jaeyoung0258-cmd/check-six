@@ -1,0 +1,25 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqoh_en-tutor-6"
+  },
+  "B": {
+   "src": "rqoh_ko-storyteller-8"
+  },
+  "C": {
+   "src": "rqoh_en-storyteller-8"
+  },
+  "D": {
+   "src": "rqoh_ko-training-4"
+  },
+  "E": {
+   "src": "rqoh_en-Achird"
+  },
+  "F": {
+   "src": "rqoh_now"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 24, \"timbre\": \"평이한 톤\", \"fit\": 75, \"acting\": 70, \"reading\": 40, \"synthetic\": 10, \"best\": 7, \"worst\": 1, \"flaw\": \"대사가 긴박해질수록 감정 과잉이 두드러져 대사의 전달력이 떨어집니다.\"},\n  {\"id\": \"B\", \"age\": 24, \"timbre\": \"안정적인 톤\", \"fit\": 80, \"acting\": 75, \"reading\": 30, \"synthetic\": 10, \"best\": 6, \"worst\": 3, \"flaw\": \"전체적으로 나쁘지 않으나 긴박한 상황에서 호흡이 조금 불안정합니다.\"},\n  {\"id\": \"C\", \"age\": 24, \"timbre\": \"약간 얇은 톤\", \"fit\": 85, \"acting\": 80, \"reading\": 20, \"synthetic\": 0, \"best\": 8, \"worst\": 2, \"flaw\": \"중간중간 호흡이 과하게 들려 마이크 소음이 우려됩니다.\"},\n  {\"id\": \"D\", \"age\": 28, \"timbre\": \"굵고 낮은 톤\", \"fit\": 60, \"acting\": 60, \"reading\": 50, \"synthetic\": 20, \"best\": 4, \"worst\": 5, \"flaw\": \"배역에 비해 목소리가 너무 무거워 성실하고 긴장하는 젊은 조종사 느낌이 적습니다.\"},\n  {\"id\": \"E\", \"age\": 22, \"timbre\": \"가벼운 톤\", \"fit\": 70, \"acting\": 65, \"reading\": 40, \"synthetic\": 10, \"best\": 7, \"worst\": 1, \"flaw\": \"연기가 다소 작위적이고, 대사 사이의 연결이 매끄럽지 못합니다.\"},\n  {\"id\": \"F\", \"age\": 24, \"timbre\": \"명료한 톤\", \"fit\": 95, \"acting\": 90, \"reading\": 10, \"synthetic\": 0, \"best\": 6, \"worst\": 5, \"flaw\": \"중간에 헛기침 소리가 들어가 녹음의 집중도를 떨어뜨립니다.\"}\n]",
+ "why": []
+}

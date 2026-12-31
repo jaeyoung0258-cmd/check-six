@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqseop_en-training-2"
+  },
+  "B": {
+   "src": "rqseop_ko-Charon"
+  },
+  "C": {
+   "src": "rqseop_now"
+  },
+  "D": {
+   "src": "rqseop_ko-podcaster-8"
+  },
+  "E": {
+   "src": "rqseop_ko-csagent-8"
+  },
+  "F": {
+   "src": "rqseop_en-csagent-8"
+  },
+  "G": {
+   "src": "rqseop_en-techagent-11"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 30,\n    \"timbre\": \"낮고 거친 울림이 있음\",\n    \"fit\": 85,\n    \"acting\": 80,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 5,\n    \"worst\": 2,\n    \"flaw\": \"긴장감이 떨어지는 구간이 있고 발음이 너무 정직함.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 33,\n    \"timbre\": \"낮고 짧은 톤, 무게감 있음\",\n    \"fit\": 95,\n    \"acting\": 90,\n    \"reading\": 0,\n    \"synthetic\": 0,\n    \"best\": 5,\n    \"worst\": 3,\n    \"flaw\": \"일부 조사의 강조가 다소 과해 작위적으로 들릴 때가 있음.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 45,\n    \"timbre\": \"허스키하지만 힘이 없음\",\n    \"fit\": 50,\n    \"acting\": 40,\n    \"reading\": 30,\n    \"synthetic\": 0,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"대사의 흐름이 지나치게 느리고 배역의 나이보다 노쇠해 보임.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 35,\n    \"timbre\": \"평범하고 건조함\",\n    \"fit\": 70,\n    \"acting\": 60,\n    \"reading\": 20,\n    \"synthetic\": 0,\n    \"best\": 5,\n    \"worst\": 3,\n    \"flaw\": \"감정의 결이 밋밋하여 함원섭이라는 인물의 특색이 잘 드러나지 않음.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 32,\n    \"timbre\": \"낮고 약간의 거친 질감\",\n    \"fit\": 90,\n    \"acting\": 85,\n    \"reading\": 5,\n    \"synthetic\": 0,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"가끔 호흡이 끊기는 타이밍이 어색함.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 33,\n    \"timbre\": \"무뚝뚝하고 딱딱함\",\n    \"fit\": 80,\n    \"acting\": 75,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 5,\n    \"worst\": 3,\n    \"flaw\": \"감정을 절제하는 것과 무미건조하게 읽는 것 사이에서 길을 잃음.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 28,\n    \"timbre\": \"가늘고 공허함\",\n    \"fit\": 40,\n    \"acting\": 30,\n    \"reading\": 50,\n    \"synthetic\": 20,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"목소리에 배역이 요구하는 무게감이 전혀 없고 연기가 매우 어설픔.\"\n  }\n]",
+ "why": []
+}

@@ -1,0 +1,28 @@
+{
+ "model": "gemini-4-hydrogen",
+ "clips": {
+  "A": {
+   "src": "rqseop_ko-podcaster-9"
+  },
+  "B": {
+   "src": "rqseop_ko-training-2"
+  },
+  "C": {
+   "src": "rqseop_en-podcaster-8"
+  },
+  "D": {
+   "src": "rqseop_ko-techagent-11"
+  },
+  "E": {
+   "src": "rqseop_ko-Iapetus"
+  },
+  "F": {
+   "src": "rqseop_now"
+  },
+  "G": {
+   "src": "rqseop_ko-csagent-8"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 35,\n    \"timbre\": \"낮고 거칠지만 힘이 빠진 속삭임\",\n    \"fit\": 58,\n    \"acting\": 46,\n    \"reading\": 42,\n    \"synthetic\": 52,\n    \"best\": 5,\n    \"worst\": 4,\n    \"flaw\": \"네 번째 대사에서 '은 날개를'을 통째로 빼먹은 데다, 명령조여야 할 목소리가 잠꼬대처럼 기어들어 간다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 31,\n    \"timbre\": \"말끔하고 매끈한 중저음\",\n    \"fit\": 44,\n    \"acting\": 35,\n    \"reading\": 76,\n    \"synthetic\": 38,\n    \"best\": 3,\n    \"worst\": 5,\n    \"flaw\": \"교관의 위엄이나 형의 속정 없이 깔끔하게 원고만 낭독하는 다큐멘터리 성우처럼 들린다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 27,\n    \"timbre\": \"가볍고 얇은 청년 미성\",\n    \"fit\": 18,\n    \"acting\": 29,\n    \"reading\": 61,\n    \"synthetic\": 14,\n    \"best\": 1,\n    \"worst\": 2,\n    \"flaw\": \"두 번째 대사를 '유상대는 나다'로 씹고 허둥지둥 내달려, 묵직한 형은커녕 긴장한 신병처럼 들린다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 32,\n    \"timbre\": \"군더더기 없이 정제된 평평한 중음\",\n    \"fit\": 33,\n    \"acting\": 22,\n    \"reading\": 85,\n    \"synthetic\": 74,\n    \"best\": 3,\n    \"worst\": 5,\n    \"flaw\": \"모든 문장 끝을 똑같은 기계적 억양으로 찍어 내려, 감정이 실려야 할 마지막 대사마저 안내 방송처럼 들린다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 36,\n    \"timbre\": \"굵고 거친 쇳소리가 섞인 저음\",\n    \"fit\": 74,\n    \"acting\": 54,\n    \"reading\": 55,\n    \"synthetic\": 46,\n    \"best\": 1,\n    \"worst\": 4,\n    \"flaw\": \"목소리 결은 배역에 가장 근접하지만 숨소리 하나 없이 균질하게 뽑아낸 발성 탓에 마주 서서 말하는 생동감과 속정이 빠져 있다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 33,\n    \"timbre\": \"숨이 많이 섞인 텁텁하고 부드러운 중저음\",\n    \"fit\": 51,\n    \"acting\": 72,\n    \"reading\": 18,\n    \"synthetic\": 7,\n    \"best\": 5,\n    \"worst\": 2,\n    \"flaw\": \"대사마다 한숨을 푹푹 쉬고 말끝을 흐려서, 흔들림 없는 비행교관이자 중대장이 아니라 지쳐서 투덜대는 선배처럼 들린다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 29,\n    \"timbre\": \"윤기 없이 건조하고 밋밋한 중음\",\n    \"fit\": 26,\n    \"acting\": 15,\n    \"reading\": 92,\n    \"synthetic\": 83,\n    \"best\": 3,\n    \"worst\": 4,\n    \"flaw\": \"감정과 호흡이 거세된 듯 건조하게 글줄만 따라 읽어, 극장 스크린은커녕 교육용 내레이션으로도 쓰기 어렵다.\"\n  }\n]",
+ "why": []
+}

@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqtower_en-podcaster-11"
+  },
+  "B": {
+   "src": "rqtower_en-advisor-5"
+  },
+  "C": {
+   "src": "rqtower_en-techagent-9"
+  },
+  "D": {
+   "src": "rqtower_ko-advisor-5"
+  },
+  "E": {
+   "src": "rqtower_ko-Rasalgethi"
+  },
+  "F": {
+   "src": "rqtower_ko-techagent-6"
+  },
+  "G": {
+   "src": "rqtower_now"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 35, \"timbre\": \"낮고 묵직한 중저음\", \"fit\": 75, \"acting\": 70, \"reading\": 20, \"synthetic\": 10, \"best\": 3, \"worst\": 1, \"flaw\": \"문장 끝마다 억양 처리가 너무 정직해서 군인 특유의 긴박함이 부족함.\"},\n  {\"id\": \"B\", \"age\": 35, \"timbre\": \"깔끔하고 단정한 톤\", \"fit\": 60, \"acting\": 50, \"reading\": 40, \"synthetic\": 0, \"best\": 3, \"worst\": 6, \"flaw\": \"지상 관제사의 다급함이 전혀 느껴지지 않고 매뉴얼을 읽는 듯한 건조함이 치명적임.\"},\n  {\"id\": \"C\", \"age\": 35, \"timbre\": \"갈라지고 거친 톤\", \"fit\": 85, \"acting\": 80, \"reading\": 10, \"synthetic\": 0, \"best\": 3, \"worst\": 6, \"flaw\": \"감정 표현은 좋으나 '배가 맞고 있다'는 대사에서 상황의 심각성이 전달되지 않음.\"},\n  {\"id\": \"D\", \"age\": 35, \"timbre\": \"비음 섞인 날카로운 톤\", \"fit\": 95, \"acting\": 90, \"reading\": 5, \"synthetic\": 0, \"best\": 3, \"worst\": 1, \"flaw\": \"호흡이 너무 짧아 간혹 대사가 끊기는 느낌이 들지만 연기력은 가장 안정적임.\"},\n  {\"id\": \"E\", \"age\": 35, \"timbre\": \"굵고 힘 있는 톤\", \"fit\": 70, \"acting\": 60, \"reading\": 30, \"synthetic\": 0, \"best\": 3, \"worst\": 1, \"flaw\": \"연기에 과도한 힘이 들어가서 오히려 대사의 전달력을 떨어뜨림.\"},\n  {\"id\": \"F\", \"age\": 35, \"timbre\": \"정석적인 발음의 톤\", \"fit\": 65, \"acting\": 55, \"reading\": 45, \"synthetic\": 5, \"best\": 3, \"worst\": 6, \"flaw\": \"안정적이지만 개성이 없고, 실제 현장의 긴장감이 전혀 묻어나지 않음.\"},\n  {\"id\": \"G\", \"age\": 35, \"timbre\": \"가늘고 떨리는 톤\", \"fit\": 80, \"acting\": 75, \"reading\": 15, \"synthetic\": 0, \"best\": 3, \"worst\": 6, \"flaw\": \"상황에 대한 반응은 빠르나, 다급한 상황에서의 발음 뭉개짐이 의도적인 것인지 실수인지 불분명함.\"}\n]",
+ "why": []
+}

@@ -1,0 +1,25 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqoh_en-storyteller-3"
+  },
+  "B": {
+   "src": "rqoh_ko-training-4"
+  },
+  "C": {
+   "src": "rqoh_en-tutor-6"
+  },
+  "D": {
+   "src": "rqoh_ko-concierge-9"
+  },
+  "E": {
+   "src": "rqoh_now"
+  },
+  "F": {
+   "src": "rqoh_ko-podcaster-2"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 24,\n    \"timbre\": \"밝고 가벼운 미성\",\n    \"fit\": 85,\n    \"acting\": 80,\n    \"reading\": 15,\n    \"synthetic\": 5,\n    \"best\": 7,\n    \"worst\": 4,\n    \"flaw\": \"긴장감을 표현하려 애쓰지만 과해서 오히려 안정감이 떨어집니다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 28,\n    \"timbre\": \"차분하고 울림 있는 저음\",\n    \"fit\": 60,\n    \"acting\": 50,\n    \"reading\": 40,\n    \"synthetic\": 10,\n    \"best\": 6,\n    \"worst\": 1,\n    \"flaw\": \"중위라는 계급이나 스물네 살의 다급함과는 거리가 먼 침착함입니다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 25,\n    \"timbre\": \"명료하고 힘 있는 목소리\",\n    \"fit\": 95,\n    \"acting\": 90,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 7,\n    \"worst\": 5,\n    \"flaw\": \"조금 더 거칠게 몰아붙여도 좋았을 것입니다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 23,\n    \"timbre\": \"평범하고 무난한 톤\",\n    \"fit\": 70,\n    \"acting\": 60,\n    \"reading\": 30,\n    \"synthetic\": 5,\n    \"best\": 2,\n    \"worst\": 8,\n    \"flaw\": \"전쟁터의 긴박함보다는 일상적인 대화처럼 들립니다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 24,\n    \"timbre\": \"허스키하고 잦아드는 톤\",\n    \"fit\": 50,\n    \"acting\": 40,\n    \"reading\": 40,\n    \"synthetic\": 20,\n    \"best\": 6,\n    \"worst\": 4,\n    \"flaw\": \"호흡 조절이 불안정하여 대사의 전달력이 낮습니다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 26,\n    \"timbre\": \"안정적이고 담백한 톤\",\n    \"fit\": 75,\n    \"acting\": 70,\n    \"reading\": 20,\n    \"synthetic\": 0,\n    \"best\": 7,\n    \"worst\": 1,\n    \"flaw\": \"인물의 감정선이 단조로워 다급한 상황의 긴박함이 충분히 느껴지지 않습니다.\"\n  }\n]",
+ "why": []
+}

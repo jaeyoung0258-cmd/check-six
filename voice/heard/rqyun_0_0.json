@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqyun_ko-tutor-4"
+  },
+  "B": {
+   "src": "rqyun_en-podcaster-2"
+  },
+  "C": {
+   "src": "rqyun_ko-podcaster-2"
+  },
+  "D": {
+   "src": "rqyun_ko-tutor-6"
+  },
+  "E": {
+   "src": "rqyun_ko-Puck"
+  },
+  "F": {
+   "src": "rqyun_ko-training-4"
+  },
+  "G": {
+   "src": "rqyun_ko-commercial-4"
+  },
+  "H": {
+   "src": "rqyun_now"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 19, \"timbre\": \"맑고 높은 톤\", \"fit\": 75, \"acting\": 70, \"reading\": 15, \"synthetic\": 10, \"best\": 4, \"worst\": 1, \"flaw\": \"문장 끝맺음의 억양 처리가 너무 작위적입니다.\"},\n  {\"id\": \"B\", \"age\": 20, \"timbre\": \"단단하고 안정적\", \"fit\": 85, \"acting\": 80, \"reading\": 10, \"synthetic\": 5, \"best\": 6, \"worst\": 1, \"flaw\": \"열아홉 살 막내의 급박함보다는 여유가 더 느껴집니다.\"},\n  {\"id\": \"C\", \"age\": 18, \"timbre\": \"가볍고 경쾌한\", \"fit\": 95, \"acting\": 90, \"reading\": 5, \"synthetic\": 0, \"best\": 2, \"worst\": 1, \"flaw\": \"너무 무난하여 캐릭터만의 뚜렷한 개성이 부족합니다.\"},\n  {\"id\": \"D\", \"age\": 20, \"timbre\": \"밝고 힘 있는\", \"fit\": 80, \"acting\": 75, \"reading\": 10, \"synthetic\": 5, \"best\": 5, \"worst\": 6, \"flaw\": \"단어마다 끊어 읽는 습관이 감정선을 해칩니다.\"},\n  {\"id\": \"E\", \"age\": 19, \"timbre\": \"다소 딱딱한\", \"fit\": 70, \"acting\": 60, \"reading\": 20, \"synthetic\": 10, \"best\": 3, \"worst\": 1, \"flaw\": \"대사 간의 연결이 매끄럽지 않고 낭독하는 느낌이 강합니다.\"},\n  {\"id\": \"F\", \"age\": 19, \"timbre\": \"날카롭고 또렷한\", \"fit\": 90, \"acting\": 85, \"reading\": 5, \"synthetic\": 0, \"best\": 4, \"worst\": 2, \"flaw\": \"감정이 실려 있으나 호흡이 다소 긴박함이 부족합니다.\"},\n  {\"id\": \"G\", \"age\": 19, \"timbre\": \"부드럽지만 힘 있는\", \"fit\": 88, \"acting\": 82, \"reading\": 5, \"synthetic\": 5, \"best\": 5, \"worst\": 1, \"flaw\": \"일부 발음이 뭉개져서 대사 전달력이 약간 떨어집니다.\"},\n  {\"id\": \"H\", \"age\": 18, \"timbre\": \"불안하고 떨리는\", \"fit\": 98, \"acting\": 95, \"reading\": 0, \"synthetic\": 0, \"best\": 5, \"worst\": 1, \"flaw\": \"호흡이 너무 잦아 중간중간 연기가 끊어지는 느낌을 줍니다.\"}\n]",
+ "why": []
+}

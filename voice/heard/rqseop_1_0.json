@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqseop_en-csagent-8"
+  },
+  "B": {
+   "src": "rqseop_ko-csagent-8"
+  },
+  "C": {
+   "src": "rqseop_ko-Umbriel"
+  },
+  "D": {
+   "src": "rqseop_ko-techagent-11"
+  },
+  "E": {
+   "src": "rqseop_en-Umbriel"
+  },
+  "F": {
+   "src": "rqseop_ko-podcaster-8"
+  },
+  "G": {
+   "src": "rqseop_en-techagent-11"
+  },
+  "H": {
+   "src": "rqseop_now"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 30,\n    \"timbre\": \"낮고 거친 음성\",\n    \"fit\": 95,\n    \"acting\": 95,\n    \"reading\": 5,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 3,\n    \"flaw\": \"5번 대사에서 감정 조절이 살짝 불안정함.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 33,\n    \"timbre\": \"낮고 굵은 베이스\",\n    \"fit\": 90,\n    \"acting\": 90,\n    \"reading\": 10,\n    \"synthetic\": 5,\n    \"best\": 1,\n    \"worst\": 4,\n    \"flaw\": \"전반적으로 훌륭하나 4번 대사 호흡이 너무 짧음.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 35,\n    \"timbre\": \"칼칼한 군인 목소리\",\n    \"fit\": 85,\n    \"acting\": 80,\n    \"reading\": 15,\n    \"synthetic\": 5,\n    \"best\": 2,\n    \"worst\": 5,\n    \"flaw\": \"톤이 너무 경직되어 있어 자연스러움이 떨어짐.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 30,\n    \"timbre\": \"차분하고 담담함\",\n    \"fit\": 75,\n    \"acting\": 70,\n    \"reading\": 20,\n    \"synthetic\": 10,\n    \"best\": 1,\n    \"worst\": 3,\n    \"flaw\": \"감정의 결이 단조로워 함원섭 캐릭터 특유의 무게감이 부족함.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 32,\n    \"timbre\": \"묵직한 바리톤\",\n    \"fit\": 60,\n    \"acting\": 60,\n    \"reading\": 30,\n    \"synthetic\": 10,\n    \"best\": 3,\n    \"worst\": 2,\n    \"flaw\": \"문장 끝맺음마다 지나치게 힘을 주어 작위적임.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 28,\n    \"timbre\": \"가늘고 높은 톤\",\n    \"fit\": 40,\n    \"acting\": 40,\n    \"reading\": 40,\n    \"synthetic\": 20,\n    \"best\": 1,\n    \"worst\": 5,\n    \"flaw\": \"함원섭의 서른셋다운 연륜이 전혀 느껴지지 않음.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 31,\n    \"timbre\": \"건조하고 차가움\",\n    \"fit\": 65,\n    \"acting\": 65,\n    \"reading\": 25,\n    \"synthetic\": 10,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"연기가 다소 기계적이고 인물에 대한 이해도가 낮아 보임.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 34,\n    \"timbre\": \"허스키하고 잦은 호흡\",\n    \"fit\": 50,\n    \"acting\": 50,\n    \"reading\": 35,\n    \"synthetic\": 15,\n    \"best\": 2,\n    \"worst\": 5,\n    \"flaw\": \"불필요한 한숨 소리가 대사 집중도를 크게 저해함.\"\n  }\n]",
+ "why": []
+}

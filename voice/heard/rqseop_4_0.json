@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqseop_ko-Umbriel"
+  },
+  "B": {
+   "src": "rqseop_ko-csagent-8"
+  },
+  "C": {
+   "src": "rqseop_ko-techagent-11"
+  },
+  "D": {
+   "src": "rqseop_en-csagent-8"
+  },
+  "E": {
+   "src": "rqseop_ko-podcaster-9"
+  },
+  "F": {
+   "src": "rqseop_en-training-2"
+  },
+  "G": {
+   "src": "rqseop_now"
+  },
+  "H": {
+   "src": "rqseop_en-podcaster-8"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 33, \"timbre\": \"굵고 힘 있는 저음\", \"fit\": 85, \"acting\": 80, \"reading\": 20, \"synthetic\": 10, \"best\": 5, \"worst\": 1, \"flaw\": \"문장 끝맺음이 다소 딱딱하여 연극적인 느낌이 강하다.\"},\n  {\"id\": \"B\", \"age\": 35, \"timbre\": \"안정적인 중저음\", \"fit\": 95, \"acting\": 90, \"reading\": 10, \"synthetic\": 5, \"best\": 5, \"worst\": 1, \"flaw\": \"감정의 굴곡이 다소 절제되어 있어 차가운 느낌을 준다.\"},\n  {\"id\": \"C\", \"age\": 33, \"timbre\": \"낮고 거친 울림\", \"fit\": 98, \"acting\": 95, \"reading\": 5, \"synthetic\": 5, \"best\": 5, \"worst\": 1, \"flaw\": \"호흡이 조금 급해져 끝 문장에서 미세한 떨림이 발생함.\"},\n  {\"id\": \"D\", \"age\": 30, \"timbre\": \"다소 얇은 톤\", \"fit\": 70, \"acting\": 65, \"reading\": 30, \"synthetic\": 15, \"best\": 5, \"worst\": 2, \"flaw\": \"배역의 엄한 분위기를 살리기엔 목소리가 너무 가볍다.\"},\n  {\"id\": \"E\", \"age\": 40, \"timbre\": \"무겁고 중후한 저음\", \"fit\": 80, \"acting\": 75, \"reading\": 25, \"synthetic\": 10, \"best\": 1, \"worst\": 5, \"flaw\": \"말투가 너무 느리고 처져서 군인 특유의 긴장감이 느껴지지 않는다.\"},\n  {\"id\": \"F\", \"age\": 33, \"timbre\": \"적당한 톤의 거친 소리\", \"fit\": 90, \"acting\": 85, \"reading\": 15, \"synthetic\": 5, \"best\": 5, \"worst\": 3, \"flaw\": \"일부 발음이 뭉개져서 대사 전달력이 약간 떨어진다.\"},\n  {\"id\": \"G\", \"age\": 38, \"timbre\": \"숨소리가 섞인 낮은 톤\", \"fit\": 75, \"acting\": 70, \"reading\": 20, \"synthetic\": 20, \"best\": 5, \"worst\": 1, \"flaw\": \"너무 연약하게 들려 함원섭이라는 배역의 카리스마가 부족하다.\"},\n  {\"id\": \"H\", \"age\": 33, \"timbre\": \"선명하고 묵직한 저음\", \"fit\": 92, \"acting\": 88, \"reading\": 10, \"synthetic\": 5, \"best\": 5, \"worst\": 1, \"flaw\": \"감정 표현이 정직하지만, 인물의 입체적인 면모를 드러내기엔 부족하다.\"}\n]",
+ "why": []
+}

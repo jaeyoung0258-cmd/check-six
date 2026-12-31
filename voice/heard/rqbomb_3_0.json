@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqbomb_now"
+  },
+  "B": {
+   "src": "rqbomb_ko-csagent-4"
+  },
+  "C": {
+   "src": "rqbomb_en-csagent-2"
+  },
+  "D": {
+   "src": "rqbomb_en-storyteller-5"
+  },
+  "E": {
+   "src": "rqbomb_ko-Algenib"
+  },
+  "F": {
+   "src": "rqbomb_ko-storyteller-5"
+  },
+  "G": {
+   "src": "rqbomb_en-training-12"
+  },
+  "H": {
+   "src": "rqbomb_ko-Iapetus"
+  },
+  "I": {
+   "src": "rqbomb_en-Iapetus"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 35,\n    \"timbre\": \"건조하고 단조로움\",\n    \"fit\": 50,\n    \"acting\": 30,\n    \"reading\": 80,\n    \"synthetic\": 60,\n    \"best\": 1,\n    \"worst\": 6,\n    \"flaw\": \"긴박함이 전혀 느껴지지 않고 대본을 읽는 듯한 어색한 억양입니다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 33,\n    \"timbre\": \"차분하고 절제된\",\n    \"fit\": 60,\n    \"acting\": 40,\n    \"reading\": 70,\n    \"synthetic\": 40,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"목소리 톤은 배역에 어울리나 호흡이 지나치게 규칙적이라 현장감이 부족합니다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 32,\n    \"timbre\": \"거칠고 호흡이 섞임\",\n    \"fit\": 85,\n    \"acting\": 80,\n    \"reading\": 20,\n    \"synthetic\": 10,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"감정 표현은 좋으나 문장 사이의 호흡이 다소 과장되어 들립니다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 34,\n    \"timbre\": \"낮고 굵은 베이스\",\n    \"fit\": 95,\n    \"acting\": 95,\n    \"reading\": 5,\n    \"synthetic\": 5,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"연기는 훌륭하나 마지막 문장에서 숨이 부족해 목소리가 살짝 풀립니다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 36,\n    \"timbre\": \"탁하고 무거운\",\n    \"fit\": 75,\n    \"acting\": 70,\n    \"reading\": 30,\n    \"synthetic\": 20,\n    \"best\": 2,\n    \"worst\": 5,\n    \"flaw\": \"전체적으로 나쁘지 않으나 음절마다 끊어 읽는 습관이 극의 흐름을 방해합니다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 33,\n    \"timbre\": \"갈라진 듯한\",\n    \"fit\": 90,\n    \"acting\": 85,\n    \"reading\": 10,\n    \"synthetic\": 10,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"비명에 가까운 호흡은 인상적이나 '다리는 그대로야'의 감정처리가 어설픕니다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 38,\n    \"timbre\": \"낮고 쉰 소리\",\n    \"fit\": 70,\n    \"acting\": 60,\n    \"reading\": 40,\n    \"synthetic\": 30,\n    \"best\": 1,\n    \"worst\": 4,\n    \"flaw\": \"목소리 캐릭터는 좋으나 감정이 메마른 전달방식이 아쉽습니다.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 30,\n    \"timbre\": \"날카롭고 얇음\",\n    \"fit\": 40,\n    \"acting\": 30,\n    \"reading\": 80,\n    \"synthetic\": 50,\n    \"best\": 2,\n    \"worst\": 6,\n    \"flaw\": \"목소리가 너무 젊고 가벼워 전투기 조종사의 무게감이 전혀 느껴지지 않습니다.\"\n  },\n  {\n    \"id\": \"I\",\n    \"age\": 33,\n    \"timbre\": \"거칠고 힘 있는\",\n    \"fit\": 80,\n    \"acting\": 75,\n    \"reading\": 20,\n    \"synthetic\": 20,\n    \"best\": 4,\n    \"worst\": 2,\n    \"flaw\": \"발음이 너무 정직해서 전장의 긴박한 상황보다는 연극 대사를 하는 것처럼 들립니다.\"\n  }\n]",
+ "why": []
+}

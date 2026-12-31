@@ -1,0 +1,25 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "rqoh_ko-training-4"
+  },
+  "B": {
+   "src": "rqoh_en-Achird"
+  },
+  "C": {
+   "src": "rqoh_now"
+  },
+  "D": {
+   "src": "rqoh_en-tutor-6"
+  },
+  "E": {
+   "src": "rqoh_ko-Achird"
+  },
+  "F": {
+   "src": "rqoh_en-concierge-9"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"id\": \"A\",\n    \"age\": 35,\n    \"timbre\": \"건조하고 딱딱한 기계음\",\n    \"fit\": 5,\n    \"acting\": 2,\n    \"reading\": 98,\n    \"synthetic\": 95,\n    \"best\": 1,\n    \"worst\": 7,\n    \"flaw\": \"사람이 아니라 내비게이션 안내 음성을 듣는 것 같아 전율이 전혀 없다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 28,\n    \"timbre\": \"울림이 있는 연극조\",\n    \"fit\": 72,\n    \"acting\": 78,\n    \"reading\": 25,\n    \"synthetic\": 5,\n    \"best\": 7,\n    \"worst\": 1,\n    \"flaw\": \"발성은 좋으나 스물네 살 신참이라기엔 목소리에 노련함이 너무 묻어난다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 24,\n    \"timbre\": \"날카롭고 숨 가쁜 미성\",\n    \"fit\": 96,\n    \"acting\": 94,\n    \"reading\": 12,\n    \"synthetic\": 0,\n    \"best\": 7,\n    \"worst\": 1,\n    \"flaw\": \"호흡이 너무 몰아쳐서 긴박감은 좋으나 일부 단어의 전달력이 떨어진다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 26,\n    \"timbre\": \"차분하고 정갈한 톤\",\n    \"fit\": 58,\n    \"acting\": 62,\n    \"reading\": 45,\n    \"synthetic\": 12,\n    \"best\": 3,\n    \"worst\": 7,\n    \"flaw\": \"전쟁터가 아니라 교실에서 국어 책을 정성껏 낭독하는 모범생 같다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 32,\n    \"timbre\": \"묵직하고 거친 저음\",\n    \"fit\": 42,\n    \"acting\": 70,\n    \"reading\": 30,\n    \"synthetic\": 8,\n    \"best\": 8,\n    \"worst\": 2,\n    \"flaw\": \"목소리만 들으면 이미 대령급인데, 후배 조종사 역할에는 전혀 맞지 않는다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 22,\n    \"timbre\": \"톤이 높고 과장된 하이톤\",\n    \"fit\": 84,\n    \"acting\": 86,\n    \"reading\": 18,\n    \"synthetic\": 3,\n    \"best\": 6,\n    \"worst\": 8,\n    \"flaw\": \"전투기 조종사가 아니라 열혈 소년 만화의 주인공을 보는 듯한 과잉 연기가 거슬린다.\"\n  }\n]\n```",
+ "why": []
+}

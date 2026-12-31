@@ -1,0 +1,36 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "rqchoi_ko-training-2"
+  },
+  "B": {
+   "src": "rqchoi_en-csagent-8"
+  },
+  "C": {
+   "src": "rqchoi_ko-Enceladus"
+  },
+  "D": {
+   "src": "rqchoi_en-podcaster-8"
+  },
+  "E": {
+   "src": "rqchoi_ko-training-5"
+  },
+  "F": {
+   "src": "rqchoi_en-training-5"
+  },
+  "G": {
+   "src": "rqchoi_now"
+  },
+  "H": {
+   "src": "rqchoi_en-csagent-2"
+  },
+  "I": {
+   "src": "rqchoi_en-Enceladus"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"id\": \"A\",\n    \"age\": 30,\n    \"timbre\": \"호흡이 너무 섞인 가느다란 중저음\",\n    \"fit\": 58,\n    \"acting\": 55,\n    \"reading\": 65,\n    \"synthetic\": 15,\n    \"best\": 1,\n    \"worst\": 6,\n    \"flaw\": \"멋있어 보이려고 속삭이는데 여긴 카페가 아니라 전쟁터다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 26,\n    \"timbre\": \"특징 없는 평범한 남성 목소리\",\n    \"fit\": 42,\n    \"acting\": 30,\n    \"reading\": 92,\n    \"synthetic\": 5,\n    \"best\": 3,\n    \"worst\": 2,\n    \"flaw\": \"대본 읽기 숙제를 하는 건지 전쟁 영화를 찍는 건지 구분이 안 간다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 55,\n    \"timbre\": \"인위적으로 과하게 깔아버린 동굴 소리\",\n    \"fit\": 51,\n    \"acting\": 48,\n    \"reading\": 55,\n    \"synthetic\": 25,\n    \"best\": 1,\n    \"worst\": 4,\n    \"flaw\": \"70년대 반공 영화 찍나, 연기가 너무 낡아서 듣기 거북하다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 38,\n    \"timbre\": \"거칠고 탁한 쇳소리\",\n    \"fit\": 76,\n    \"acting\": 72,\n    \"reading\": 38,\n    \"synthetic\": 10,\n    \"best\": 5,\n    \"worst\": 3,\n    \"flaw\": \"목이 쉰 설정은 잘 잡았는데 발음이 뭉개져서 대사가 잘 안 들린다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 40,\n    \"timbre\": \"느릿하고 무거운 톤\",\n    \"fit\": 64,\n    \"acting\": 61,\n    \"reading\": 52,\n    \"synthetic\": 18,\n    \"best\": 2,\n    \"worst\": 6,\n    \"flaw\": \"말이 너무 늘어져서 긴장감이 하나도 없고 졸음만 온다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 32,\n    \"timbre\": \"비교적 매끄럽고 맑은 미성\",\n    \"fit\": 55,\n    \"acting\": 52,\n    \"reading\": 68,\n    \"synthetic\": 8,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"잠 못 잔 장교라더니 방금 세수하고 나온 것처럼 목소리가 너무 깨끗하다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 45,\n    \"timbre\": \"건조하고 단단하며 무게감 있는 음색\",\n    \"fit\": 92,\n    \"acting\": 88,\n    \"reading\": 18,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 2,\n    \"flaw\": \"현장감은 제일 낫지만 감정을 조금만 더 걷어내면 진짜 군인 같다.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 35,\n    \"timbre\": \"울림통이 큰 성우 스타일\",\n    \"fit\": 47,\n    \"acting\": 42,\n    \"reading\": 78,\n    \"synthetic\": 12,\n    \"best\": 3,\n    \"worst\": 6,\n    \"flaw\": \"연기를 하는 게 아니라 영화 예고편 내레이션을 하고 있다.\"\n  },\n  {\n    \"id\": \"I\",\n    \"age\": 42,\n    \"timbre\": \"깊고 피로에 찌든 묵직한 베이스\",\n    \"fit\": 84,\n    \"acting\": 81,\n    \"reading\": 22,\n    \"synthetic\": 12,\n    \"best\": 6,\n    \"worst\": 4,\n    \"flaw\": \"호흡을 너무 크게 써서 중요한 단어들이 한숨에 묻혀버린다.\"\n  }\n]\n```",
+ "why": [
+  "gemini-4-hydrogen 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-4-hydrogen (limit: 20 requests per day on Free Tier). Please retry in 18h41m34s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

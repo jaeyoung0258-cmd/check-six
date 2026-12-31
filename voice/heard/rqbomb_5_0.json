@@ -1,0 +1,36 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqbomb_en-storyteller-5"
+  },
+  "B": {
+   "src": "rqbomb_en-csagent-2"
+  },
+  "C": {
+   "src": "rqbomb_ko-Algenib"
+  },
+  "D": {
+   "src": "rqbomb_ko-Iapetus"
+  },
+  "E": {
+   "src": "rqbomb_en-Iapetus"
+  },
+  "F": {
+   "src": "rqbomb_ko-storyteller-5"
+  },
+  "G": {
+   "src": "rqbomb_now"
+  },
+  "H": {
+   "src": "rqbomb_ko-csagent-4"
+  },
+  "I": {
+   "src": "rqbomb_en-training-12"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 35,\n    \"timbre\": \"건조하고 단단함\",\n    \"fit\": 85,\n    \"acting\": 90,\n    \"reading\": 10,\n    \"synthetic\": 5,\n    \"best\": 6,\n    \"worst\": 1,\n    \"flaw\": \"긴장감을 주려 한 의도는 좋으나 호흡의 배분이 다소 부자연스럽다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 30,\n    \"timbre\": \"맑고 울림이 있음\",\n    \"fit\": 50,\n    \"acting\": 60,\n    \"reading\": 30,\n    \"synthetic\": 10,\n    \"best\": 3,\n    \"worst\": 5,\n    \"flaw\": \"긴박한 상황에서 너무 차분하게 대사를 던져 캐릭터의 절박함이 살지 않는다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 40,\n    \"timbre\": \"중저음의 허스키\",\n    \"fit\": 95,\n    \"acting\": 92,\n    \"reading\": 5,\n    \"synthetic\": 5,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"연기력은 훌륭하나 목소리 톤이 배역인 33세 조종사치고는 다소 노숙하게 들린다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 33,\n    \"timbre\": \"굵고 힘 있는 바리톤\",\n    \"fit\": 98,\n    \"acting\": 95,\n    \"reading\": 0,\n    \"synthetic\": 0,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"대체로 완벽하나, 4번 대사에서 '빗나갔다'의 뒷부분이 살짝 늘어지는 경향이 있다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 38,\n    \"timbre\": \"거칠고 갈라진 톤\",\n    \"fit\": 88,\n    \"acting\": 85,\n    \"reading\": 10,\n    \"synthetic\": 5,\n    \"best\": 1,\n    \"worst\": 5,\n    \"flaw\": \"숨 차는 연기를 의도적으로 과하게 넣으려다 보니 발음이 뭉개지는 구간이 있다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 32,\n    \"timbre\": \"낮고 거친 소리\",\n    \"fit\": 92,\n    \"acting\": 90,\n    \"reading\": 5,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 2,\n    \"flaw\": \"전반적으로 훌륭하지만 후반부로 갈수록 힘이 조금 빠지며 호흡이 흐트러진다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 30,\n    \"timbre\": \"얇고 톤이 높음\",\n    \"fit\": 40,\n    \"acting\": 50,\n    \"reading\": 50,\n    \"synthetic\": 20,\n    \"best\": 6,\n    \"worst\": 1,\n    \"flaw\": \"전쟁터의 거친 조종사라기보다 교본을 읽는 듯한 평이한 어조가 가장 큰 문제다.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 35,\n    \"timbre\": \"낮고 무거운 톤\",\n    \"fit\": 80,\n    \"acting\": 75,\n    \"reading\": 20,\n    \"synthetic\": 10,\n    \"best\": 6,\n    \"worst\": 3,\n    \"flaw\": \"말끝을 흐리는 습관이 대사의 명확성을 떨어뜨린다.\"\n  },\n  {\n    \"id\": \"I\",\n    \"age\": 33,\n    \"timbre\": \"안정적인 중저음\",\n    \"fit\": 75,\n    \"acting\": 70,\n    \"reading\": 25,\n    \"synthetic\": 15,\n    \"best\": 1,\n    \"worst\": 5,\n    \"flaw\": \"감정 표현이 너무 정형화되어 있어 기계적으로 들리는 느낌이 강하다.\"\n  }\n]",
+ "why": [
+  "gemini-3-flash-preview 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3-flash (limit: 20 requests per day on Free Tier). Please retry in 18h39m39s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

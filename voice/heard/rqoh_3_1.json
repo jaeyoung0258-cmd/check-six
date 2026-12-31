@@ -1,0 +1,25 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqoh_now"
+  },
+  "B": {
+   "src": "rqoh_en-Achird"
+  },
+  "C": {
+   "src": "rqoh_en-storyteller-3"
+  },
+  "D": {
+   "src": "rqoh_en-concierge-9"
+  },
+  "E": {
+   "src": "rqoh_ko-training-4"
+  },
+  "F": {
+   "src": "rqoh_ko-tutor-6"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 25, \"timbre\": \"약간 비음 섞인 미성\", \"fit\": 75, \"acting\": 80, \"reading\": 20, \"synthetic\": 0, \"best\": 7, \"worst\": 1, \"flaw\": \"긴장감을 표현하려는 건지 호흡이 지나치게 거칠고 툭툭 끊기는 느낌입니다.\"},\n  {\"id\": \"B\", \"age\": 30, \"timbre\": \"저음의 중후한 목소리\", \"fit\": 40, \"acting\": 50, \"reading\": 40, \"synthetic\": 10, \"best\": 7, \"worst\": 1, \"flaw\": \"목소리 톤이 너무 낮아 20대 초반의 다급한 조종사 느낌이 전혀 나지 않습니다.\"},\n  {\"id\": \"C\", \"age\": 24, \"timbre\": \"맑고 높은 톤의 미성\", \"fit\": 90, \"acting\": 85, \"reading\": 10, \"synthetic\": 0, \"best\": 7, \"worst\": 1, \"flaw\": \"전체적으로 나쁘지 않으나 감정 변화가 더 다급하게 나타나야 합니다.\"},\n  {\"id\": \"D\", \"age\": 26, \"timbre\": \"평범하고 건조한 톤\", \"fit\": 50, \"acting\": 40, \"reading\": 60, \"synthetic\": 20, \"best\": 7, \"worst\": 2, \"flaw\": \"전형적인 국어책 읽기 톤이라 긴박함이 느껴지지 않습니다.\"},\n  {\"id\": \"E\", \"age\": 28, \"timbre\": \"약간 허스키한 톤\", \"fit\": 65, \"acting\": 60, \"reading\": 30, \"synthetic\": 5, \"best\": 7, \"worst\": 2, \"flaw\": \"말줄임이 잦고 감정 전달이 단조로워 듣는 사람을 몰입하게 하지 못합니다.\"},\n  {\"id\": \"F\", \"age\": 24, \"timbre\": \"청량하고 호소력 있는 목소리\", \"fit\": 95, \"acting\": 95, \"reading\": 5, \"synthetic\": 0, \"best\": 7, \"worst\": 1, \"flaw\": \"전체적인 연기가 훌륭하지만 '끊었습니다!' 대사에서 호흡이 살짝 아쉽습니다.\"}\n]",
+ "why": []
+}

@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqtower_now"
+  },
+  "B": {
+   "src": "rqtower_ko-techagent-6"
+  },
+  "C": {
+   "src": "rqtower_ko-storyteller-8"
+  },
+  "D": {
+   "src": "rqtower_en-techagent-6"
+  },
+  "E": {
+   "src": "rqtower_ko-Rasalgethi"
+  },
+  "F": {
+   "src": "rqtower_en-storyteller-8"
+  },
+  "G": {
+   "src": "rqtower_en-podcaster-11"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 35, \"timbre\": \"건조하고 단조로운\", \"fit\": 65, \"acting\": 60, \"reading\": 70, \"synthetic\": 40, \"best\": 5, \"worst\": 6, \"flaw\": \"감정의 고조가 전혀 없이 기계적으로 문장을 나열하고 있습니다.\"},\n  {\"id\": \"B\", \"age\": 38, \"timbre\": \"중저음의 안정적인\", \"fit\": 80, \"acting\": 75, \"reading\": 40, \"synthetic\": 20, \"best\": 4, \"worst\": 6, \"flaw\": \"상황의 급박함이 목소리에 덜 묻어납니다.\"},\n  {\"id\": \"C\", \"age\": 30, \"timbre\": \"약간 들뜬 톤의\", \"fit\": 85, \"acting\": 80, \"reading\": 30, \"synthetic\": 10, \"best\": 3, \"worst\": 6, \"flaw\": \"일부 발음이 과하게 튀어 귀에 거슬립니다.\"},\n  {\"id\": \"D\", \"age\": 32, \"timbre\": \"깔끔하고 정돈된\", \"fit\": 92, \"acting\": 90, \"reading\": 20, \"synthetic\": 10, \"best\": 3, \"worst\": 6, \"flaw\": \"지상 관제사로서의 긴박감과 절제미가 균형을 잘 이룹니다.\"},\n  {\"id\": \"E\", \"age\": 45, \"timbre\": \"거칠고 중후한\", \"fit\": 70, \"acting\": 65, \"reading\": 50, \"synthetic\": 30, \"best\": 5, \"worst\": 6, \"flaw\": \"연령대가 배역보다 다소 높게 들려 긴박함이 덜합니다.\"},\n  {\"id\": \"F\", \"age\": 35, \"timbre\": \"금속성 섞인\", \"fit\": 95, \"acting\": 95, \"reading\": 10, \"synthetic\": 10, \"best\": 3, \"worst\": 6, \"flaw\": \"관제 센터 특유의 긴장감이 가장 생생하게 전달됩니다.\"},\n  {\"id\": \"G\", \"age\": 33, \"timbre\": \"명료하고 날카로운\", \"fit\": 88, \"acting\": 85, \"reading\": 20, \"synthetic\": 15, \"best\": 3, \"worst\": 6, \"flaw\": \"속도는 좋으나 어미 처리가 조금 단조롭습니다.\"}\n]",
+ "why": []
+}

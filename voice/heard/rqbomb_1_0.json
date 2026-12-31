@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqbomb_en-storyteller-5"
+  },
+  "B": {
+   "src": "rqbomb_en-csagent-2"
+  },
+  "C": {
+   "src": "rqbomb_now"
+  },
+  "D": {
+   "src": "rqbomb_ko-Iapetus"
+  },
+  "E": {
+   "src": "rqbomb_ko-Algenib"
+  },
+  "F": {
+   "src": "rqbomb_ko-storyteller-5"
+  },
+  "G": {
+   "src": "rqbomb_ko-csagent-4"
+  },
+  "H": {
+   "src": "rqbomb_en-training-12"
+  },
+  "I": {
+   "src": "rqbomb_en-Iapetus"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 33, \"timbre\": \"굵고 쉰 소리\", \"fit\": 75, \"acting\": 80, \"reading\": 10, \"synthetic\": 0, \"best\": 3, \"worst\": 6, \"flaw\": \"문장 끝맺음이 너무 평이하고 단조롭다.\"},\n  {\"id\": \"B\", \"age\": 35, \"timbre\": \"거칠고 갈라진 소리\", \"fit\": 85, \"acting\": 88, \"reading\": 5, \"synthetic\": 0, \"best\": 1, \"worst\": 6, \"flaw\": \"절박한 상황인데 호흡이 지나치게 규칙적이다.\"},\n  {\"id\": \"C\", \"age\": 32, \"timbre\": \"낮고 묵직한 소리\", \"fit\": 60, \"acting\": 65, \"reading\": 20, \"synthetic\": 0, \"best\": 2, \"worst\": 5, \"flaw\": \"감정의 고조가 전혀 느껴지지 않는 딱딱한 톤이다.\"},\n  {\"id\": \"D\", \"age\": 34, \"timbre\": \"굵고 거친 소리\", \"fit\": 95, \"acting\": 95, \"reading\": 0, \"synthetic\": 0, \"best\": 6, \"worst\": 4, \"flaw\": \"약간의 과장이 섞여 있으나 가장 생생하게 들린다.\"},\n  {\"id\": \"E\", \"age\": 33, \"timbre\": \"중저음의 거친 소리\", \"fit\": 80, \"acting\": 82, \"reading\": 5, \"synthetic\": 0, \"best\": 2, \"worst\": 5, \"flaw\": \"말줄임에서 긴장감이 다소 떨어진다.\"},\n  {\"id\": \"F\", \"age\": 36, \"timbre\": \"탁하고 긁히는 소리\", \"fit\": 70, \"acting\": 75, \"reading\": 15, \"synthetic\": 0, \"best\": 1, \"worst\": 6, \"flaw\": \"어미 처리에서 연기자의 습관이 너무 강하게 드러난다.\"},\n  {\"id\": \"G\", \"age\": 32, \"timbre\": \"깔끔하지만 굵은 소리\", \"fit\": 65, \"acting\": 70, \"reading\": 25, \"synthetic\": 0, \"best\": 6, \"worst\": 1, \"flaw\": \"대사를 읊조리는 느낌이 강해 실제 상황 같지 않다.\"},\n  {\"id\": \"H\", \"age\": 33, \"timbre\": \"갈라진 중저음\", \"fit\": 88, \"acting\": 90, \"reading\": 0, \"synthetic\": 0, \"best\": 6, \"worst\": 1, \"flaw\": \"중간 휴지기가 길어 긴박감이 살짝 꺾인다.\"},\n  {\"id\": \"I\", \"age\": 35, \"timbre\": \"매우 굵고 거친 소리\", \"fit\": 90, \"acting\": 92, \"reading\": 0, \"synthetic\": 0, \"best\": 1, \"worst\": 5, \"flaw\": \"너무 억지로 힘을 준 듯한 발성이 약간 거슬린다.\"}\n]",
+ "why": []
+}

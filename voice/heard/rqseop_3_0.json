@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqseop_en-podcaster-8"
+  },
+  "B": {
+   "src": "rqseop_en-training-2"
+  },
+  "C": {
+   "src": "rqseop_ko-techagent-11"
+  },
+  "D": {
+   "src": "rqseop_ko-podcaster-9"
+  },
+  "E": {
+   "src": "rqseop_en-Umbriel"
+  },
+  "F": {
+   "src": "rqseop_en-csagent-8"
+  },
+  "G": {
+   "src": "rqseop_ko-Charon"
+  },
+  "H": {
+   "src": "rqseop_now"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 33, \"timbre\": \"굵고 힘 있는 저음\", \"fit\": 70, \"acting\": 60, \"reading\": 40, \"synthetic\": 0, \"best\": 5, \"worst\": 1, \"flaw\": \"감정의 흐름이 끊기며 낭독조가 강하게 남아있음\"},\n  {\"id\": \"B\", \"age\": 40, \"timbre\": \"낮고 굵은 허스키\", \"fit\": 85, \"acting\": 80, \"reading\": 20, \"synthetic\": 0, \"best\": 5, \"worst\": 1, \"flaw\": \"배역의 함원섭보다는 조금 더 나이 들어 보임\"},\n  {\"id\": \"C\", \"age\": 35, \"timbre\": \"낮고 건조한 목소리\", \"fit\": 75, \"acting\": 70, \"reading\": 30, \"synthetic\": 0, \"best\": 1, \"worst\": 5, \"flaw\": \"지시문에 있는 '느긋함'보다는 급하게 읽는 느낌이 강함\"},\n  {\"id\": \"D\", \"age\": 33, \"timbre\": \"낮고 거친 음성\", \"fit\": 95, \"acting\": 90, \"reading\": 10, \"synthetic\": 0, \"best\": 5, \"worst\": 1, \"flaw\": \"호흡이 너무 짧아 대사 중간에 말이 끊기는 느낌이 듦\"},\n  {\"id\": \"E\", \"age\": 32, \"timbre\": \"낮고 갈라지는 목소리\", \"fit\": 80, \"acting\": 75, \"reading\": 25, \"synthetic\": 0, \"best\": 1, \"worst\": 5, \"flaw\": \"말투가 너무 단정하여 '거친' 느낌이 부족함\"},\n  {\"id\": \"F\", \"age\": 33, \"timbre\": \"낮고 묵직함\", \"fit\": 88, \"acting\": 85, \"reading\": 15, \"synthetic\": 0, \"best\": 5, \"worst\": 1, \"flaw\": \"문장 끝맺음의 억양이 반복되는 패턴이 보임\"},\n  {\"id\": \"G\", \"age\": 35, \"timbre\": \"낮고 차분함\", \"fit\": 78, \"acting\": 65, \"reading\": 35, \"synthetic\": 0, \"best\": 5, \"worst\": 1, \"flaw\": \"감정 전달이 지나치게 절제되어 있어 로봇처럼 들림\"},\n  {\"id\": \"H\", \"age\": 38, \"timbre\": \"낮고 허스키함\", \"fit\": 82, \"acting\": 78, \"reading\": 22, \"synthetic\": 0, \"best\": 5, \"worst\": 1, \"flaw\": \"말줄임표 처리가 너무 작위적으로 들림\"}\n]",
+ "why": []
+}

@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rqtower_ko-advisor-5"
+  },
+  "B": {
+   "src": "rqtower_en-techagent-9"
+  },
+  "C": {
+   "src": "rqtower_ko-techagent-9"
+  },
+  "D": {
+   "src": "rqtower_now"
+  },
+  "E": {
+   "src": "rqtower_ko-podcaster-11"
+  },
+  "F": {
+   "src": "rqtower_en-Rasalgethi"
+  },
+  "G": {
+   "src": "rqtower_en-advisor-5"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 35, \"timbre\": \"저음의 단단한 목소리\", \"fit\": 88, \"acting\": 90, \"reading\": 5, \"synthetic\": 0, \"best\": 4, \"worst\": 6, \"flaw\": \"긴박한 상황인데 너무 차분하게 들림.\"},\n  {\"id\": \"B\", \"age\": 40, \"timbre\": \"탁하고 낮은 목소리\", \"fit\": 70, \"acting\": 60, \"reading\": 20, \"synthetic\": 10, \"best\": 5, \"worst\": 1, \"flaw\": \"호흡이 일정하지 않고 감정이 뚝뚝 끊김.\"},\n  {\"id\": \"C\", \"age\": 35, \"timbre\": \"깔끔하고 또렷한 발성\", \"fit\": 95, \"acting\": 98, \"reading\": 0, \"synthetic\": 0, \"best\": 3, \"worst\": 1, \"flaw\": \"약간의 긴장감이 더해지면 완벽할 듯.\"},\n  {\"id\": \"D\", \"age\": 30, \"timbre\": \"가늘고 높은 목소리\", \"fit\": 60, \"acting\": 50, \"reading\": 40, \"synthetic\": 30, \"best\": 2, \"worst\": 6, \"flaw\": \"대사 사이의 간격이 너무 길어 긴장감이 전혀 느껴지지 않음.\"},\n  {\"id\": \"E\", \"age\": 35, \"timbre\": \"굵직하고 울림 있는 목소리\", \"fit\": 80, \"acting\": 75, \"reading\": 10, \"synthetic\": 0, \"best\": 3, \"worst\": 5, \"flaw\": \"관제사가 아닌 방송 진행자처럼 들림.\"},\n  {\"id\": \"F\", \"age\": 45, \"timbre\": \"거칠고 갈라진 소리\", \"fit\": 65, \"acting\": 55, \"reading\": 35, \"synthetic\": 20, \"best\": 4, \"worst\": 1, \"flaw\": \"목소리 톤이 일정해서 상황 변화가 들리지 않음.\"},\n  {\"id\": \"G\", \"age\": 35, \"timbre\": \"중저음의 안정된 톤\", \"fit\": 85, \"acting\": 82, \"reading\": 5, \"synthetic\": 0, \"best\": 3, \"worst\": 6, \"flaw\": \"긴박함이 말끝에만 묻어 있어 전체적인 텐션이 떨어짐.\"}\n]",
+ "why": []
+}
