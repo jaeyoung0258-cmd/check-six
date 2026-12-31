@@ -39,10 +39,10 @@ function shut() {
   const keep = async b => { if (!b) return; S.got[card] = { b, n }; DB.put(card, { n, type: b.type, data: await b.arrayBuffer() }); }; c.toBlob(b => { if (b && b.type === 'image/webp') return keep(b); c.toBlob(keep, 'image/jpeg', .74); }, 'image/webp', .70);
 }
 /* 暗い画面のうちに撮る。1つの画で1コマずつ進める */
-const G = SHOTS.gun; SHOTS.snap = { sky: 1, hidden: 1, lead: G.lead, tail: 0, in() { G.set(WAR.reel); WAR.reel = null; Q.t = G.lead; open(Q.film); }, pose: G.pose, step(dt) { Q.t += 1 / 16 - dt; G.step(); }, rate: dt => 1 / 16 / Math.max(dt, .001), fire: () => G.fire(), cam: () => SHOTS.film.lens(Q.film.fov), T: () => G.lead + Math.min(Q.film.T, MAX / 16), look: () => ({ film: 1 }), out: () => G.out() };
+const G = SHOTS.gun; SHOTS.snap = { sky: 1, hidden: 1, lead: G.lead, tail: 0, in() { G.set(WAR.reel); WAR.reel = null; Q.t = G.lead; open(Q.film); }, pose: G.pose, step(dt) { Q.t += 1 / 16 - dt; G.step(); }, rate: dt => 1 / 16 / Math.max(dt, .001), fire: () => G.fire(), cam: dt => SHOTS.film.lens(Q.film.fov, G.lean(dt)), T: () => G.lead + Math.min(Q.film.T, MAX / 16), look: () => ({ film: 1 }), out: () => G.out() };
 
 /* ---------- 名前 ---------- */
-const NAMES = [['만든 사람', 'JAEYOUNG', 'CLAUDE'], ['나온 사람', '함원호', '함원섭', '심덕수', '양양의 어머니'], ['땅과 하늘', 'Copernicus DEM', 'Copernicus Sentinel-2', 'Natural Earth'], ['악기', 'Sonatina Symphonic Orchestra', 'Mattias Westlund', 'Peter Eastman'], ['엔진과 기총 소리', 'Fight2FlyPhoto', 'Craig Smith, USC', 'qubodup', 'ajhartman42295'], ['글씨', 'Nanum Pen Script', 'Nanum Brush Script', 'Nanum Myeongjo', 'Gowun Batang', 'Song Myung', 'Wanted Sans']], END_ = 'CHECK SIX';
+const NAMES = [['만든 사람', 'JAEYOUNG', 'CLAUDE'], ['나온 사람', '함원호', '함원섭', '심덕수', '양양의 어머니'], ['땅과 하늘', 'Copernicus DEM', 'Copernicus Sentinel-2', 'Natural Earth'], ['악기', 'Sonatina Symphonic Orchestra', 'Mattias Westlund', 'Peter Eastman'], ['엔진과 기총 소리', 'Fight2FlyPhoto', 'Craig Smith, USC', 'qubodup', 'ajhartman42295'], ['글씨', 'Nanum Pen Script', 'Nanum Brush Script', 'Nanum Myeongjo', 'Yomogi', 'Yuji Boku', 'Wanted Sans']], END_ = 'CHECK SIX';
 /* 曲の何小節目から、何本目を映すか */
 const AT = [1, 4, 7, 10, 13, 16], LEAD_ = .95, IN = 1.3, BAR = () => SCORE.ROLL.bar, startOf = k => IN + AT[k] * BAR() - LEAD_, OUT = () => IN + 21.4 * BAR(), STOP = () => IN + 25.4 * BAR();
 /* 1本を開く。飛んで撮った物、しまってあった物、撮っておいた物の順に */

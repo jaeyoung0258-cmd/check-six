@@ -24,7 +24,7 @@ CHECK SIX / war
   自作 (tools/plate/blend)。Blender で光まで計算して焼いた。
 
 칠판、서류、편지、필름 の札 p_*.webp p_*.png
-  自作 (tools/plate)。字の元の書体は Nanum Pen Script、Nanum Brush Script、Nanum Myeongjo (NAVER)、Gowun Batang (Yang Heeryun)、Song Myung (JIKJI)、Klee One (Fontworks)。どれも SIL Open Font License 1.1。
+  自作 (tools/plate)。字の元の書体は Nanum Pen Script、Nanum Brush Script、Nanum Myeongjo (NAVER)、Yomogi (Satsuyako)、Yuji Boku (Kinuta Font Factory)、地図の地名は Liberation Serif (Red Hat)。どれも SIL Open Font License 1.1。
 
 필름 f_*.webp
   ゲームの中で撮った画。
