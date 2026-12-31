@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "clips": {
+  "A": {
+   "src": "cast_techagent-11"
+  },
+  "B": {
+   "src": "cast_techagent-5"
+  },
+  "C": {
+   "src": "cast_csagent-8"
+  },
+  "D": {
+   "src": "cast_csagent-4"
+  },
+  "E": {
+   "src": "cast_training-11"
+  },
+  "F": {
+   "src": "cast_podcaster-9"
+  },
+  "G": {
+   "src": "cast_training-4"
+  },
+  "H": {
+   "src": "cast_podcaster-11"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 42,\n    \"timbre\": \"약간 긁히는 듯하면서도 무게감 있는 중저음\",\n    \"quiet\": 85,\n    \"order\": 90,\n    \"shout\": 80,\n    \"reading\": 10,\n    \"synthetic\": 5,\n    \"accent\": \"\",\n    \"fit\": \"담담한 주인공 대위\",\n    \"flaw\": \"세 번째 대사에서 고함의 강도가 살짝 아쉽다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 38,\n    \"timbre\": \"맑고 곧은 목소리\",\n    \"quiet\": 70,\n    \"order\": 75,\n    \"shout\": 85,\n    \"reading\": 20,\n    \"synthetic\": 10,\n    \"accent\": \"\",\n    \"fit\": \"어린 신참\",\n    \"flaw\": \"첫 대사에서 감정선이 다소 평이하게 흘러간다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 45,\n    \"timbre\": \"거칠고 갈라지는 허스키 보이스\",\n    \"quiet\": 90,\n    \"order\": 85,\n    \"shout\": 95,\n    \"reading\": 5,\n    \"synthetic\": 5,\n    \"accent\": \"\",\n    \"fit\": \"거친 폭격기 조종사\",\n    \"flaw\": \"두 번째 대사의 전달력이 주변 소음처럼 살짝 뭉개진다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 50,\n    \"timbre\": \"묵직하고 낮게 깔리는 베이스 톤\",\n    \"quiet\": 95,\n    \"order\": 95,\n    \"shout\": 75,\n    \"reading\": 15,\n    \"synthetic\": 10,\n    \"accent\": \"\",\n    \"fit\": \"묵직한 소령\",\n    \"flaw\": \"세 번째 고함에서 연륜에 비해 폭발력이 부족하다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 35,\n    \"timbre\": \"밝고 장난기 섞인 가벼운 톤\",\n    \"quiet\": 60,\n    \"order\": 65,\n    \"shout\": 70,\n    \"reading\": 30,\n    \"synthetic\": 20,\n    \"accent\": \"\",\n    \"fit\": \"장난기 있는 친구\",\n    \"flaw\": \"첫 대사에서 전쟁의 비극성이 전혀 느껴지지 않고 너무 가볍다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 40,\n    \"timbre\": \"따뜻하고 안정적인 중음\",\n    \"quiet\": 80,\n    \"order\": 80,\n    \"shout\": 65,\n    \"reading\": 25,\n    \"synthetic\": 15,\n    \"accent\": \"\",\n    \"fit\": \"엄하고 따뜻한 형\",\n    \"flaw\": \"급박한 공중전 상황에서의 고함이 너무 정중하다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 43,\n    \"timbre\": \"날카롭고 건조한 목소리\",\n    \"quiet\": 50,\n    \"order\": 70,\n    \"shout\": 90,\n    \"reading\": 40,\n    \"synthetic\": 30,\n    \"accent\": \"\",\n    \"fit\": \"관제사\",\n    \"flaw\": \"전체적으로 대사를 읊는 듯한 책 읽는 티가 가장 많이 난다.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 47,\n    \"timbre\": \"연륜이 묻어나는 굵직한 음색\",\n    \"quiet\": 75,\n    \"order\": 60,\n    \"shout\": 60,\n    \"reading\": 50,\n    \"synthetic\": 40,\n    \"accent\": \"\",\n    \"fit\": \"관제사\",\n    \"flaw\": \"후반부로 갈수록 감정이 메말라 기계적인 느낌이 강해진다.\"\n  }\n]",
+ "why": []
+}

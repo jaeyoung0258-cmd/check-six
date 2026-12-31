@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "cast_concierge-6"
+  },
+  "B": {
+   "src": "cast_tutor-6"
+  },
+  "C": {
+   "src": "cast_storyteller-5"
+  },
+  "D": {
+   "src": "cast_storyteller-8"
+  },
+  "E": {
+   "src": "cast_storyteller-3"
+  },
+  "F": {
+   "src": "cast_podcaster-2"
+  },
+  "G": {
+   "src": "cast_concierge-10"
+  },
+  "H": {
+   "src": "cast_commercial-10"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 30, \"timbre\": \"건조하고 밋밋함\", \"quiet\": 20, \"order\": 30, \"shout\": 40, \"reading\": 90, \"synthetic\": 0, \"accent\": \"\", \"fit\": \"관제사\", \"flaw\": \"감정이 전혀 실리지 않은 책 읽기 톤이다.\"},\n  {\"id\": \"B\", \"age\": 35, \"timbre\": \"평범한 저음\", \"quiet\": 40, \"order\": 60, \"shout\": 60, \"reading\": 70, \"synthetic\": 0, \"accent\": \"\", \"fit\": \"장난기 있는 친구\", \"flaw\": \"전쟁터의 절박함이 느껴지지 않는다.\"},\n  {\"id\": \"C\", \"age\": 40, \"timbre\": \"허스키하고 굵음\", \"quiet\": 90, \"order\": 90, \"shout\": 90, \"reading\": 10, \"synthetic\": 0, \"accent\": \"\", \"fit\": \"거친 폭격기 조종사\", \"flaw\": \"호흡이 너무 거칠어 듣기 불편하다.\"},\n  {\"id\": \"D\", \"age\": 32, \"timbre\": \"명확하고 밝음\", \"quiet\": 50, \"order\": 70, \"shout\": 65, \"reading\": 50, \"synthetic\": 0, \"accent\": \"\", \"fit\": \"엄하고 따뜻한 형\", \"flaw\": \"연기가 다소 작위적이고 전형적이다.\"},\n  {\"id\": \"E\", \"age\": 25, \"timbre\": \"미성\", \"quiet\": 60, \"order\": 40, \"shout\": 50, \"reading\": 60, \"synthetic\": 0, \"accent\": \"\", \"fit\": \"어린 신참\", \"flaw\": \"전투기의 긴박함이 부족하고 너무 차분하다.\"},\n  {\"id\": \"F\", \"age\": 38, \"timbre\": \"안정적인 중저음\", \"quiet\": 80, \"order\": 80, \"shout\": 70, \"reading\": 30, \"synthetic\": 0, \"accent\": \"\", \"fit\": \"담담한 주인공 대위\", \"flaw\": \"감정의 고조가 평탄하여 영화적 긴장감이 떨어진다.\"},\n  {\"id\": \"G\", \"age\": 45, \"timbre\": \"낮고 울림 있는 소리\", \"quiet\": 70, \"order\": 85, \"shout\": 55, \"reading\": 40, \"synthetic\": 0, \"accent\": \"\", \"fit\": \"묵직한 소령\", \"flaw\": \"대사가 너무 늘어지고 힘이 빠져 있다.\"},\n  {\"id\": \"H\", \"age\": 28, \"timbre\": \"부드럽고 얇은 소리\", \"quiet\": 65, \"order\": 65, \"shout\": 60, \"reading\": 45, \"synthetic\": 0, \"accent\": \"\", \"fit\": \"어린 신참\", \"flaw\": \"전체적으로 임팩트가 없고 평이하다.\"}\n]",
+ "why": []
+}

@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "clips": {
+  "A": {
+   "src": "cb_bomb_training-12"
+  },
+  "B": {
+   "src": "cb_bomb_storyteller-5"
+  },
+  "C": {
+   "src": "cb_bomb_now"
+  },
+  "D": {
+   "src": "cb_bomb_csagent-4"
+  },
+  "E": {
+   "src": "cb_bomb_csagent-2"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 35,\n    \"timbre\": \"허스키하고 갈라진 굵은 톤\",\n    \"fit\": 90,\n    \"acting\": 92,\n    \"reading\": 12,\n    \"synthetic\": 5,\n    \"best\": 3,\n    \"worst\": 4,\n    \"flaw\": \"마지막 대사에서 숨을 너무 빨리 빼서 여운이 급하게 끊긴다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 36,\n    \"timbre\": \"낮고 웅장한 쇳소리 섞인 목소리\",\n    \"fit\": 84,\n    \"acting\": 83,\n    \"reading\": 20,\n    \"synthetic\": 8,\n    \"best\": 1,\n    \"worst\": 3,\n    \"flaw\": \"세 번째 대사에서 힘이 갑자기 빠져서 혼잣말처럼 들린다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 34,\n    \"timbre\": \"거칠고 약간 건조한 중저음\",\n    \"fit\": 72,\n    \"acting\": 70,\n    \"reading\": 30,\n    \"synthetic\": 12,\n    \"best\": 2,\n    \"worst\": 1,\n    \"flaw\": \"첫 번째 대사에서 전투기 조종사의 다급함이 아니라 보고하는 듯한 톤이 난다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 33,\n    \"timbre\": \"두껍고 힘이 실린 바리톤\",\n    \"fit\": 95,\n    \"acting\": 96,\n    \"reading\": 5,\n    \"synthetic\": 2,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"첫 대사의 '들어간다'에서 발음이 살짝 먹혀서 뭉개진다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 37,\n    \"timbre\": \"묵직하고 울림이 큰 저음\",\n    \"fit\": 78,\n    \"acting\": 75,\n    \"reading\": 25,\n    \"synthetic\": 10,\n    \"best\": 3,\n    \"worst\": 2,\n    \"flaw\": \"두 번째 대사에서 긴박한 상황인데 어조가 너무 정돈되어 있다.\"\n  }\n]",
+ "why": []
+}

@@ -1,0 +1,25 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "cb_won_tutor-9"
+  },
+  "B": {
+   "src": "cb_won_concierge-6"
+  },
+  "C": {
+   "src": "cb_won_now"
+  },
+  "D": {
+   "src": "cb_won_concierge-3"
+  },
+  "E": {
+   "src": "cb_won_podcaster-11"
+  },
+  "F": {
+   "src": "cb_won_podcaster-9"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 28,\n    \"timbre\": \"담담하고 건조한 음색\",\n    \"fit\": 85,\n    \"acting\": 90,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 1,\n    \"worst\": 4,\n    \"flaw\": \"긴박한 상황에서의 절규가 지나치게 정제되어 있어 자연스럽지 않음.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 32,\n    \"timbre\": \"굵고 묵직한 중저음\",\n    \"fit\": 75,\n    \"acting\": 70,\n    \"reading\": 20,\n    \"synthetic\": 0,\n    \"best\": 2,\n    \"worst\": 5,\n    \"flaw\": \"목소리 톤이 너무 낮고 느려 군인보다는 중후한 배역에 더 어울림.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 26,\n    \"timbre\": \"약간 비음 섞인 얇은 음색\",\n    \"fit\": 95,\n    \"acting\": 95,\n    \"reading\": 0,\n    \"synthetic\": 0,\n    \"best\": 1,\n    \"worst\": 3,\n    \"flaw\": \"감정을 절제하는 대사에서는 훌륭하나 긴박한 대사에서 약간 힘이 달림.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 28,\n    \"timbre\": \"평이하고 깔끔한 음색\",\n    \"fit\": 60,\n    \"acting\": 50,\n    \"reading\": 40,\n    \"synthetic\": 10,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"전반적으로 감정 전달이 부족하고 대사를 읊는 듯한 느낌이 강함.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 30,\n    \"timbre\": \"거칠고 힘 있는 음색\",\n    \"fit\": 80,\n    \"acting\": 80,\n    \"reading\": 10,\n    \"synthetic\": 5,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"긴박한 연기는 좋으나 평상시 대사에서 인물의 성격이 충분히 드러나지 않음.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 27,\n    \"timbre\": \"낮고 차분한 울림\",\n    \"fit\": 90,\n    \"acting\": 85,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 1,\n    \"worst\": 5,\n    \"flaw\": \"호흡이 너무 짧아 대사 사이의 연결이 인위적으로 느껴짐.\"\n  }\n]",
+ "why": []
+}

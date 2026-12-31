@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "cb_bomb_training-12"
+  },
+  "B": {
+   "src": "cb_bomb_storyteller-5"
+  },
+  "C": {
+   "src": "cb_bomb_now"
+  },
+  "D": {
+   "src": "cb_bomb_csagent-4"
+  },
+  "E": {
+   "src": "cb_bomb_csagent-2"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 35,\n    \"timbre\": \"건조하고 거친 음색\",\n    \"fit\": 75,\n    \"acting\": 80,\n    \"reading\": 20,\n    \"synthetic\": 10,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"긴박한 상황인데 호흡이 너무 안정적이라 긴장감이 떨어집니다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 33,\n    \"timbre\": \"낮고 굵은 허스키\",\n    \"fit\": 90,\n    \"acting\": 85,\n    \"reading\": 10,\n    \"synthetic\": 5,\n    \"best\": 1,\n    \"worst\": 3,\n    \"flaw\": \"전반적으로 훌륭하나 '첫 발' 대사의 전달력이 다소 뭉개집니다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 28,\n    \"timbre\": \"깔끔하지만 다소 얇은 톤\",\n    \"fit\": 50,\n    \"acting\": 40,\n    \"reading\": 60,\n    \"synthetic\": 40,\n    \"best\": 3,\n    \"worst\": 1,\n    \"flaw\": \"배역에 대한 이해도가 낮고 대본을 단순히 읽는 느낌이 강합니다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 38,\n    \"timbre\": \"중후하고 울림 있는 저음\",\n    \"fit\": 85,\n    \"acting\": 90,\n    \"reading\": 15,\n    \"synthetic\": 10,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"연기는 좋으나 목소리가 지나치게 무거워 전장의 긴박감보다 무게감이 앞섭니다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 33,\n    \"timbre\": \"거칠게 갈라지는 굵은 음색\",\n    \"fit\": 95,\n    \"acting\": 95,\n    \"reading\": 5,\n    \"synthetic\": 0,\n    \"best\": 1,\n    \"worst\": 4,\n    \"flaw\": \"기술적으로 나무랄 데 없으나 마지막 문장에서 감정이 살짝 과잉되었습니다.\"\n  }\n]",
+ "why": []
+}

@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "cb_choi_csagent-2"
+  },
+  "B": {
+   "src": "cb_choi_csagent-8"
+  },
+  "C": {
+   "src": "cb_choi_now"
+  },
+  "D": {
+   "src": "cb_choi_podcaster-8"
+  },
+  "E": {
+   "src": "cb_choi_training-2"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 42, \"timbre\": \"허스키하고 거친\", \"fit\": 75, \"acting\": 65, \"reading\": 40, \"synthetic\": 10, \"best\": 4, \"worst\": 3, \"flaw\": \"지나치게 감정을 실으려다 보니 대사의 담담함이 사라짐.\"},\n  {\"id\": \"B\", \"age\": 40, \"timbre\": \"낮고 깔끔한\", \"fit\": 80, \"acting\": 70, \"reading\": 30, \"synthetic\": 5, \"best\": 4, \"worst\": 1, \"flaw\": \"군인 특유의 절제미는 있으나 상황의 긴박함이 부족함.\"},\n  {\"id\": \"C\", \"age\": 45, \"timbre\": \"잠긴 목소리의\", \"fit\": 95, \"acting\": 90, \"reading\": 10, \"synthetic\": 5, \"best\": 1, \"worst\": 3, \"flaw\": \"말의 꼬리를 너무 흐려 정확한 전달력이 떨어질 때가 있음.\"},\n  {\"id\": \"D\", \"age\": 42, \"timbre\": \"차분하고 굵은\", \"fit\": 88, \"acting\": 80, \"reading\": 20, \"synthetic\": 5, \"best\": 4, \"worst\": 2, \"flaw\": \"대사를 읊조리는 느낌이 다소 강해 지시사항의 긴박함이 묻힘.\"},\n  {\"id\": \"E\", \"age\": 43, \"timbre\": \"쉰 목소리의\", \"fit\": 92, \"acting\": 85, \"reading\": 15, \"synthetic\": 5, \"best\": 4, \"worst\": 1, \"flaw\": \"전반적인 연기는 좋으나 특정 부분에서 발음이 뭉개짐.\"}\n]",
+ "why": []
+}

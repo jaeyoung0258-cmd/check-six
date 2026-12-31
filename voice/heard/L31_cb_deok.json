@@ -1,0 +1,25 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "cb_deok_commercial-8"
+  },
+  "B": {
+   "src": "cb_deok_now"
+  },
+  "C": {
+   "src": "cb_deok_storyteller-8"
+  },
+  "D": {
+   "src": "cb_deok_concierge-9"
+  },
+  "E": {
+   "src": "cb_deok_tutor-6"
+  },
+  "F": {
+   "src": "cb_deok_podcaster-2"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 27, \"timbre\": \"경쾌하고 명랑한 미성\", \"fit\": 70, \"acting\": 65, \"reading\": 50, \"synthetic\": 10, \"best\": 4, \"worst\": 1, \"flaw\": \"긴박한 상황에서의 다급함이 너무 평이하고 밋밋하게 들립니다.\"},\n  {\"id\": \"B\", \"age\": 35, \"timbre\": \"낮고 차분한 중저음\", \"fit\": 40, \"acting\": 40, \"reading\": 40, \"synthetic\": 20, \"best\": 4, \"worst\": 2, \"flaw\": \"배역의 나이대보다 너무 나이 들어 보이고 활기가 없습니다.\"},\n  {\"id\": \"C\", \"age\": 25, \"timbre\": \"비음 섞인 가벼운 미성\", \"fit\": 90, \"acting\": 85, \"reading\": 10, \"synthetic\": 5, \"best\": 4, \"worst\": 2, \"flaw\": \"일부 문장에서 발음이 뭉개지는 현상이 발생합니다.\"},\n  {\"id\": \"D\", \"age\": 28, \"timbre\": \"깨끗하고 밝은 중고음\", \"fit\": 80, \"acting\": 75, \"reading\": 20, \"synthetic\": 5, \"best\": 4, \"worst\": 2, \"flaw\": \"감정 표현이 정형화되어 있어 연극적인 느낌이 강합니다.\"},\n  {\"id\": \"E\", \"age\": 26, \"timbre\": \"생기 넘치는 청년의 목소리\", \"fit\": 85, \"acting\": 80, \"reading\": 15, \"synthetic\": 5, \"best\": 4, \"worst\": 2, \"flaw\": \"위급 상황에서의 속도감이 다소 아쉽습니다.\"},\n  {\"id\": \"F\", \"age\": 29, \"timbre\": \"부드럽고 힘 있는 바리톤\", \"fit\": 60, \"acting\": 55, \"reading\": 30, \"synthetic\": 5, \"best\": 4, \"worst\": 2, \"flaw\": \"캐릭터의 장난기보다는 진지함이 앞서 배역과 다소 거리가 있습니다.\"}\n]",
+ "why": []
+}

@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "clips": {
+  "A": {
+   "src": "cb_choi_csagent-2"
+  },
+  "B": {
+   "src": "cb_choi_csagent-8"
+  },
+  "C": {
+   "src": "cb_choi_now"
+  },
+  "D": {
+   "src": "cb_choi_podcaster-8"
+  },
+  "E": {
+   "src": "cb_choi_training-2"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"id\": \"A\",\n    \"age\": 42,\n    \"timbre\": \"낮고 허스키함\",\n    \"fit\": 78,\n    \"acting\": 76,\n    \"reading\": 18,\n    \"synthetic\": 5,\n    \"best\": 3,\n    \"worst\": 1,\n    \"flaw\": \"말끝에 힘이 풀려 전투 지휘관의 묵직함이 살짝 떨어진다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 44,\n    \"timbre\": \"약간 거친 중저음\",\n    \"fit\": 92,\n    \"acting\": 90,\n    \"reading\": 8,\n    \"synthetic\": 2,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"간간이 호흡을 들이마시는 소리가 너무 가깝게 들린다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 40,\n    \"timbre\": \"묵직하고 피곤한 목소리\",\n    \"fit\": 84,\n    \"acting\": 82,\n    \"reading\": 14,\n    \"synthetic\": 4,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"문장 사이의 쉼이 다소 인위적이다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 43,\n    \"timbre\": \"단단하고 건조한 음색\",\n    \"fit\": 96,\n    \"acting\": 95,\n    \"reading\": 3,\n    \"synthetic\": 1,\n    \"best\": 4,\n    \"worst\": 2,\n    \"flaw\": \"특정 음절에서 마이크가 살짝 튀는 현상이 있다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 41,\n    \"timbre\": \"차분하고 굵은 톤\",\n    \"fit\": 88,\n    \"acting\": 87,\n    \"reading\": 10,\n    \"synthetic\": 3,\n    \"best\": 3,\n    \"worst\": 1,\n    \"flaw\": \"감정이 너무 절제되어 가끔 기계적으로 들린다.\"\n  }\n]\n```",
+ "why": []
+}

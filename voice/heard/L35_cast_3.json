@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "clips": {
+  "A": {
+   "src": "cast_training-5"
+  },
+  "B": {
+   "src": "cast_concierge-3"
+  },
+  "C": {
+   "src": "cast_training-2"
+  },
+  "D": {
+   "src": "cast_podcaster-10"
+  },
+  "E": {
+   "src": "cast_csagent-6"
+  },
+  "F": {
+   "src": "cast_advisor-8"
+  },
+  "G": {
+   "src": "cast_csagent-2"
+  },
+  "H": {
+   "src": "cast_training-10"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 42,\n    \"timbre\": \"맑고 곧은 중저음\",\n    \"quiet\": 50,\n    \"order\": 65,\n    \"shout\": 60,\n    \"reading\": 30,\n    \"synthetic\": 0,\n    \"accent\": \"\",\n    \"fit\": \"담담한 주인공 대위\",\n    \"flaw\": \"첫 대사에서 감정을 누르려다 보니 호흡이 다소 작위적으로 끊긴다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 50,\n    \"timbre\": \"낮고 거친 저음\",\n    \"quiet\": 90,\n    \"order\": 85,\n    \"shout\": 85,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"accent\": \"\",\n    \"fit\": \"묵직한 소령\",\n    \"flaw\": \"첫 대사의 톤이 너무 무거워 오디션 대사라기엔 장례식 독백처럼 들린다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 38,\n    \"timbre\": \"부드럽고 힘 빠진 음색\",\n    \"quiet\": 70,\n    \"order\": 40,\n    \"shout\": 40,\n    \"reading\": 40,\n    \"synthetic\": 0,\n    \"accent\": \"\",\n    \"fit\": \"장난기 있는 친구\",\n    \"flaw\": \"고함치는 세 번째 대사에서 분노나 급박함이 전혀 실리지 않고 소리만 지른다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 28,\n    \"timbre\": \"얇고 가벼운 미성\",\n    \"quiet\": 20,\n    \"order\": 30,\n    \"shout\": 15,\n    \"reading\": 80,\n    \"synthetic\": 0,\n    \"accent\": \"\",\n    \"fit\": \"어린 신참\",\n    \"flaw\": \"국어책을 읽는 듯한 억톤과 얇은 목소리 때문에 전쟁의 참혹함이 전혀 느껴지지 않는다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 45,\n    \"timbre\": \"갈라지고 허스키한 중년\",\n    \"quiet\": 80,\n    \"order\": 75,\n    \"shout\": 70,\n    \"reading\": 20,\n    \"synthetic\": 0,\n    \"accent\": \"\",\n    \"fit\": \"엄하고 따뜻한 형\",\n    \"flaw\": \"두 번째 대사에서 힘주어 말하다가 호흡이 살짝 풀려 카리스마가 떨어진다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 35,\n    \"timbre\": \"단단하고 평이한 목소리\",\n    \"quiet\": 40,\n    \"order\": 50,\n    \"shout\": 50,\n    \"reading\": 60,\n    \"synthetic\": 0,\n    \"accent\": \"\",\n    \"fit\": \"관제사\",\n    \"flaw\": \"모든 대사의 감정선이 비슷하여 배우의 연기 스펙트럼이 좁아 보인다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 48,\n    \"timbre\": \"우렁차고 굵은 바리톤\",\n    \"quiet\": 60,\n    \"order\": 90,\n    \"shout\": 95,\n    \"reading\": 15,\n    \"synthetic\": 0,\n    \"accent\": \"\",\n    \"fit\": \"거친 폭격기 조종사\",\n    \"flaw\": \"첫 대사의 아픔을 털어놓는 순간조차 목소리가 너무 커서 캐릭터의 입체감이 죽는다.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 32,\n    \"timbre\": \"약간 높고 선명한 음색\",\n    \"quiet\": 30,\n    \"order\": 20,\n    \"shout\": 30,\n    \"reading\": 70,\n    \"synthetic\": 0,\n    \"accent\": \"\",\n    \"fit\": \"어린 신참\",\n    \"flaw\": \"전반적으로 대사를 읊조리기만 할 뿐 상황에 대한 몰입도가 가장 떨어진다.\"\n  }\n]",
+ "why": []
+}

@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "cast_commercial-8"
+  },
+  "B": {
+   "src": "cast_tutor-9"
+  },
+  "C": {
+   "src": "cast_techagent-9"
+  },
+  "D": {
+   "src": "cast_podcaster-8"
+  },
+  "E": {
+   "src": "cast_assistant-10"
+  },
+  "F": {
+   "src": "cast_concierge-9"
+  },
+  "G": {
+   "src": "cast_csagent-11"
+  },
+  "H": {
+   "src": "cast_commercial-5"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 30,\n    \"timbre\": \"건조하고 얇음\",\n    \"quiet\": 70,\n    \"order\": 60,\n    \"shout\": 60,\n    \"reading\": 30,\n    \"synthetic\": 10,\n    \"accent\": \"\",\n    \"fit\": \"담담한 주인공 대위\",\n    \"flaw\": \"긴장감이 다소 부족합니다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 40,\n    \"timbre\": \"중저음의 안정적인 목소리\",\n    \"quiet\": 85,\n    \"order\": 80,\n    \"shout\": 70,\n    \"reading\": 20,\n    \"synthetic\": 5,\n    \"accent\": \"\",\n    \"fit\": \"묵직한 소령\",\n    \"flaw\": \"호흡이 너무 일정해서 기계적입니다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 25,\n    \"timbre\": \"미성에 가까운 깨끗한 소리\",\n    \"quiet\": 50,\n    \"order\": 40,\n    \"shout\": 40,\n    \"reading\": 60,\n    \"synthetic\": 30,\n    \"accent\": \"\",\n    \"fit\": \"어린 신참\",\n    \"flaw\": \"전쟁터의 처절함이 느껴지지 않습니다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 35,\n    \"timbre\": \"낮고 거친 울림\",\n    \"quiet\": 90,\n    \"order\": 90,\n    \"shout\": 85,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"accent\": \"\",\n    \"fit\": \"거친 폭격기 조종사\",\n    \"flaw\": \"감정 표현이 지나쳐 대사가 뭉개집니다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 45,\n    \"timbre\": \"부드럽고 깊음\",\n    \"quiet\": 95,\n    \"order\": 70,\n    \"shout\": 50,\n    \"reading\": 15,\n    \"synthetic\": 5,\n    \"accent\": \"\",\n    \"fit\": \"엄하고 따뜻한 형\",\n    \"flaw\": \"전쟁 상황과 맞지 않게 지나치게 차분합니다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 28,\n    \"timbre\": \"약간의 비음\",\n    \"quiet\": 60,\n    \"order\": 50,\n    \"shout\": 90,\n    \"reading\": 20,\n    \"synthetic\": 10,\n    \"accent\": \"\",\n    \"fit\": \"장난기 있는 친구\",\n    \"flaw\": \"발음이 너무 흘려 들립니다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 32,\n    \"timbre\": \"명확하고 힘 있는 목소리\",\n    \"quiet\": 75,\n    \"order\": 85,\n    \"shout\": 95,\n    \"reading\": 5,\n    \"synthetic\": 0,\n    \"accent\": \"\",\n    \"fit\": \"담담한 주인공 대위\",\n    \"flaw\": \"고함 지를 때의 톤 변화가 부자연스럽습니다.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 38,\n    \"timbre\": \"울림이 적은 건조함\",\n    \"quiet\": 65,\n    \"order\": 65,\n    \"shout\": 65,\n    \"reading\": 40,\n    \"synthetic\": 20,\n    \"accent\": \"\",\n    \"fit\": \"관제사\",\n    \"flaw\": \"전체적으로 로봇처럼 대사를 칩니다.\"\n  }\n]",
+ "why": []
+}

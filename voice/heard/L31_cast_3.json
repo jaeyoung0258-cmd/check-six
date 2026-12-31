@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "cast_training-5"
+  },
+  "B": {
+   "src": "cast_concierge-3"
+  },
+  "C": {
+   "src": "cast_training-2"
+  },
+  "D": {
+   "src": "cast_podcaster-10"
+  },
+  "E": {
+   "src": "cast_csagent-6"
+  },
+  "F": {
+   "src": "cast_advisor-8"
+  },
+  "G": {
+   "src": "cast_csagent-2"
+  },
+  "H": {
+   "src": "cast_training-10"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 28, \"timbre\": \"건조하고 얇음\", \"quiet\": 40, \"order\": 50, \"shout\": 40, \"reading\": 60, \"synthetic\": 40, \"accent\": \"\", \"fit\": \"어린 신참\", \"flaw\": \"긴장감이 없어 대사의 무게가 느껴지지 않음.\"},\n  {\"id\": \"B\", \"age\": 35, \"timbre\": \"낮고 중후함\", \"quiet\": 80, \"order\": 90, \"shout\": 70, \"reading\": 20, \"synthetic\": 10, \"accent\": \"\", \"fit\": \"묵직한 소령\", \"flaw\": \"감정 과잉으로 대사가 다소 늘어짐.\"},\n  {\"id\": \"C\", \"age\": 32, \"timbre\": \"거칠고 갈라짐\", \"quiet\": 70, \"order\": 80, \"shout\": 85, \"reading\": 30, \"synthetic\": 15, \"accent\": \"\", \"fit\": \"거친 폭격기 조종사\", \"flaw\": \"발음이 뭉개지는 구간이 있음.\"},\n  {\"id\": \"D\", \"age\": 30, \"timbre\": \"차분하고 맑음\", \"quiet\": 85, \"order\": 75, \"shout\": 60, \"reading\": 40, \"synthetic\": 20, \"accent\": \"\", \"fit\": \"담담한 주인공 대위\", \"flaw\": \"소리를 지르는 대사에서 기세가 꺾임.\"},\n  {\"id\": \"E\", \"age\": 40, \"timbre\": \"따뜻하고 굵음\", \"quiet\": 75, \"order\": 95, \"shout\": 65, \"reading\": 25, \"synthetic\": 15, \"accent\": \"\", \"fit\": \"엄하고 따뜻한 형\", \"flaw\": \"속도감이 다소 느려 긴박한 공중전과 어울리지 않음.\"},\n  {\"id\": \"F\", \"age\": 25, \"timbre\": \"가볍고 경쾌함\", \"quiet\": 50, \"order\": 60, \"shout\": 50, \"reading\": 50, \"synthetic\": 30, \"accent\": \"\", \"fit\": \"장난기 있는 친구\", \"flaw\": \"진지함이 필요한 장면에서 몰입을 방해함.\"},\n  {\"id\": \"G\", \"age\": 38, \"timbre\": \"울림이 많고 무거움\", \"quiet\": 90, \"order\": 85, \"shout\": 95, \"reading\": 10, \"synthetic\": 5, \"accent\": \"\", \"fit\": \"묵직한 소령\", \"flaw\": \"과도한 연기 톤이 때로 작위적으로 들림.\"},\n  {\"id\": \"H\", \"age\": 26, \"timbre\": \"평이하고 깔끔함\", \"quiet\": 60, \"order\": 70, \"shout\": 55, \"reading\": 80, \"synthetic\": 50, \"accent\": \"\", \"fit\": \"관제사\", \"flaw\": \"감정의 폭이 좁아 연기가 딱딱하게 들림.\"}\n]",
+ "why": []
+}

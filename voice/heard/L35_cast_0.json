@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "clips": {
+  "A": {
+   "src": "cast_commercial-8"
+  },
+  "B": {
+   "src": "cast_tutor-9"
+  },
+  "C": {
+   "src": "cast_techagent-9"
+  },
+  "D": {
+   "src": "cast_podcaster-8"
+  },
+  "E": {
+   "src": "cast_assistant-10"
+  },
+  "F": {
+   "src": "cast_concierge-9"
+  },
+  "G": {
+   "src": "cast_csagent-11"
+  },
+  "H": {
+   "src": "cast_commercial-5"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"id\": \"A\",\n    \"age\": 34,\n    \"timbre\": \"약간 허스키하고 묵직함\",\n    \"quiet\": 75,\n    \"order\": 70,\n    \"shout\": 65,\n    \"reading\": 20,\n    \"synthetic\": 10,\n    \"accent\": \"\",\n    \"fit\": \"묵직한 소령\",\n    \"flaw\": \"고함칠 때 목에 힘이 너무 들어가서 쇳소리가 섞인다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 28,\n    \"timbre\": \"맑고 곧은 목소리\",\n    \"quiet\": 85,\n    \"order\": 80,\n    \"shout\": 85,\n    \"reading\": 10,\n    \"synthetic\": 5,\n    \"accent\": \"\",\n    \"fit\": \"담담한 주인공 대위\",\n    \"flaw\": \"첫 대사에서 감정이 너무 절제되어 있어 AI 합성음 같은 느낌이 살짝 스친다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 42,\n    \"timbre\": \"거칠고 갈라지는 목소리\",\n    \"quiet\": 60,\n    \"order\": 65,\n    \"shout\": 50,\n    \"reading\": 40,\n    \"synthetic\": 25,\n    \"accent\": \"\",\n    \"fit\": \"거친 폭격기 조종사\",\n    \"flaw\": \"대사를 읽는 동안 톤이 일정해서 진짜 털어놓는 사람이 아니라 대본을 읽는 연기자처럼 들린다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 31,\n    \"timbre\": \"단단하고 힘 있는 음색\",\n    \"quiet\": 80,\n    \"order\": 90,\n    \"shout\": 90,\n    \"reading\": 15,\n    \"synthetic\": 5,\n    \"accent\": \"\",\n    \"fit\": \"엄하고 따뜻한 형\",\n    \"flaw\": \"셋째 대사의 고함이 너무 정형화되어 있어 실제 급박한 상황의 목소리라기엔 다소 세련됐다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 24,\n    \"timbre\": \"약간 가늘고 떨리는 목소리\",\n    \"quiet\": 90,\n    \"order\": 50,\n    \"shout\": 40,\n    \"reading\": 30,\n    \"synthetic\": 15,\n    \"accent\": \"\",\n    \"fit\": \"어린 신참\",\n    \"flaw\": \"둘째와 셋째 대사에서 무게감과 박진감이 턱없이 부족해 전투기 조종사로는 전혀 안 어울린다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 37,\n    \"timbre\": \"낮고 굵은 바리톤\",\n    \"quiet\": 70,\n    \"order\": 85,\n    \"shout\": 75,\n    \"reading\": 25,\n    \"synthetic\": 10,\n    \"accent\": \"\",\n    \"fit\": \"장난기 있는 친구\",\n    \"flaw\": \"첫 대사의 슬픔이 목소리에 제대로 묻어나지 않고 그냥 목소리 깔고 읊조리는 것에 그친다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 29,\n    \"timbre\": \"평범하고 건조한 음색\",\n    \"quiet\": 40,\n    \"order\": 45,\n    \"shout\": 35,\n    \"reading\": 70,\n    \"synthetic\": 50,\n    \"accent\": \"\",\n    \"fit\": \"관제사\",\n    \"flaw\": \"전체적으로 감정이 전혀 실리지 않고 국어책을 읽는 수준이라 오디션 탈락 확정이다.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 35,\n    \"timbre\": \"허스키하며 날카로운 고음\",\n    \"quiet\": 65,\n    \"order\": 75,\n    \"shout\": 95,\n    \"reading\": 20,\n    \"synthetic\": 15,\n    \"accent\": \"\",\n    \"fit\": \"담담한 주인공 대위\",\n    \"flaw\": \"셋째 대사에서 고함지르다 목이 완전히 뒤집어져서 무슨 말인지 알아듣기 힘들다.\"\n  }\n]\n```",
+ "why": []
+}

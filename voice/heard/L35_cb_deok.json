@@ -1,0 +1,25 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "clips": {
+  "A": {
+   "src": "cb_deok_commercial-8"
+  },
+  "B": {
+   "src": "cb_deok_now"
+  },
+  "C": {
+   "src": "cb_deok_storyteller-8"
+  },
+  "D": {
+   "src": "cb_deok_concierge-9"
+  },
+  "E": {
+   "src": "cb_deok_tutor-6"
+  },
+  "F": {
+   "src": "cb_deok_podcaster-2"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"id\": \"A\",\n    \"age\": 27,\n    \"timbre\": \"약간 허스키하고 넉살 좋은 청년 목소리\",\n    \"fit\": 90,\n    \"acting\": 92,\n    \"reading\": 10,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 3,\n    \"flaw\": \"5번 대사의 위협적인 뉘앙스가 가장 자연스럽고 캐릭터 성격이 잘 산다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 28,\n    \"timbre\": \"피곤하고 가라앉은 목소리\",\n    \"fit\": 70,\n    \"acting\": 75,\n    \"reading\": 20,\n    \"synthetic\": 10,\n    \"best\": 1,\n    \"worst\": 2,\n    \"flaw\": \"전체적으로 기운이 빠져 있어 장난기 많은 조종사 배역과는 거리가 멀다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 26,\n    \"timbre\": \"밝고 명랑하지만 다소 평이한 톤\",\n    \"fit\": 80,\n    \"acting\": 82,\n    \"reading\": 15,\n    \"synthetic\": 5,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"4번 경고 대사에서 긴박함이 살짝 아쉽고 안정적이지만 개성이 덜하다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 27,\n    \"timbre\": \"경쾌하고 장난기 넘치는 음색\",\n    \"fit\": 95,\n    \"acting\": 96,\n    \"reading\": 5,\n    \"synthetic\": 0,\n    \"best\": 4,\n    \"worst\": 3,\n    \"flaw\": \"3번 대사에서 어머니를 부르는 감정선이 약간 급하게 넘어간다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 27,\n    \"timbre\": \"가볍고 능청스러운 톤\",\n    \"fit\": 85,\n    \"acting\": 88,\n    \"reading\": 12,\n    \"synthetic\": 5,\n    \"best\": 2,\n    \"worst\": 5,\n    \"flaw\": \"5번 대사에서 위협을 주는 뉘앙스가 장난스럽기만 하고 무게감이 부족하다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 28,\n    \"timbre\": \"부드럽고 안정된 목소리\",\n    \"fit\": 75,\n    \"acting\": 78,\n    \"reading\": 25,\n    \"synthetic\": 10,\n    \"best\": 3,\n    \"worst\": 4,\n    \"flaw\": \"전반적으로 대사를 읽는 듯한 느낌이 강하고 긴장감이 떨어진다.\"\n  }\n]\n```",
+ "why": []
+}
