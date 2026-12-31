@@ -1,0 +1,14 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "deok_r0"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"n\": 1,\n    \"heard\": \"원호야, 축하한다. 다음은 나다.\",\n    \"a\": 0.0,\n    \"b\": 2.7,\n    \"real\": 4,\n    \"bad\": \"전투 상황치고 톤이 너무 침착하고 연극조로 들림\"\n  },\n  {\n    \"n\": 2,\n    \"heard\": \"꼬리가 안 떨어집니다!\",\n    \"a\": 3.1,\n    \"b\": 4.5,\n    \"real\": 5,\n    \"bad\": \"급박함은 있으나 목소리를 과하게 쥐어짜내는 듯한 연기 느낌이 남\"\n  },\n  {\n    \"n\": 3,\n    \"heard\": \"그럼 이렇게 합니다.\",\n    \"a\": 5.1,\n    \"b\": 6.2,\n    \"real\": 3,\n    \"bad\": \"어조와 어휘가 실전 비행 교신이라기보다 대본을 읽는 듯 어색함\"\n  },\n  {\n    \"n\": 4,\n    \"heard\": \"제가 뒤입니다. 찍습니다!\",\n    \"a\": 6.8,\n    \"b\": 8.3,\n    \"real\": 5,\n    \"bad\": \"호흡을 너무 강하게 넣어서 연기톤이 짙음\"\n  },\n  {\n    \"n\": 5,\n    \"heard\": \"이겼는데요?\",\n    \"a\": 8.9,\n    \"b\": 10.0,\n    \"real\": 3,\n    \"bad\": \"끝을 올리는 억양이 긴박한 공중전 상황과 어울리지 않음\"\n  },\n  {\n    \"n\": 6,\n    \"heard\": \"원호야, 왼쪽에 붙었다.\",\n    \"a\": 10.6,\n    \"b\": 12.1,\n    \"real\": 5,\n    \"bad\": \"낮게 읊조리는 톤이 다소 국어책 읽듯 들림\"\n  },\n  {\n    \"n\": 7,\n    \"heard\": \"저기 먼지 봐라. 길이 온통 먼지다.\",\n    \"a\": 12.8,\n    \"b\": 15.6,\n    \"real\": 4,\n    \"bad\": \"말투가 너무 한가롭고 만화 성우 같은 억양\"\n  },\n  {\n    \"n\": 0,\n    \"age\": 23,\n    \"tone\": \"과장되고 연극적인 성우 스타일의 톤이며 실제 긴박한 전투기 조종사 느낌보다는 국어책 연기 느낌이 강함\",\n    \"synthetic\": 0\n  }\n]\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

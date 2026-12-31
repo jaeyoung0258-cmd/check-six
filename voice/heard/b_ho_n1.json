@@ -1,0 +1,13 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "ho_n1"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"n\": 1,\n    \"heard\": \"형은 그 말을 칠판에 적어 놓았다.\",\n    \"a\": 0.0,\n    \"b\": 2.3,\n    \"real\": 2,\n    \"bad\": \"전쟁 상황이나 회상하는 인물의 감정이 전혀 없이 국어책을 무미건조하게 읽는 느낌임.\"\n  },\n  {\n    \"n\": 2,\n    \"heard\": \"이듬해 3월, 형은 만주로 갔다.\",\n    \"a\": 3.0,\n    \"b\": 5.5,\n    \"real\": 2,\n    \"bad\": \"조용한 방에서 다큐멘터리 원고를 밋밋하게 읽는 듯하여 게임의 몰입감이 떨어짐.\"\n  },\n  {\n    \"n\": 3,\n    \"heard\": \"8월에 전쟁이 끝났다. 형한테서는 소식이 없었다.\",\n    \"a\": 6.8,\n    \"b\": 11.7,\n    \"real\": 3,\n    \"bad\": \"형이 안 돌아왔다는 침통함이나 씁쓸함이 없고 문장 낭독에만 치중함.\"\n  },\n  {\n    \"n\": 4,\n    \"heard\": \"미군과 소련군이 38도선에서 나라를 둘로 나눴다. 우리 집은 선에서 북쪽으로 3킬로미터였다.\",\n    \"a\": 13.2,\n    \"b\": 21.0,\n    \"real\": 2,\n    \"bad\": \"호흡이 너무 일정하고 억양이 평탄하여 긴장감이 전혀 없음.\"\n  },\n  {\n    \"n\": 5,\n    \"heard\": \"1949년 가을, 덕수와 나는 공군에 들어갔다.\",\n    \"a\": 22.5,\n    \"b\": 26.5,\n    \"real\": 3,\n    \"bad\": \"전투기 게임 주인공이라기엔 목소리에 결의나 생동감이 부족함.\"\n  },\n  {\n    \"n\": 0,\n    \"age\": \"20대 후반 ~ 30대 초반\",\n    \"tone\": \"차분하고 건조한 낭독조, 감정 표현이 억제된 차분한 목소리\",\n    \"synthetic\": 3\n  }\n]\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}
