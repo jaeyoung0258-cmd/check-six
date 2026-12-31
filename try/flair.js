@@ -39,7 +39,8 @@ const SHOT = {
   boom: c => { const over = both(c.E, -c.sd, .52, .55);
     if (c.m.st === 0) { const k = ramp(c.t, .55, 2.1); return [from(v3([-.78, c.n], [-c.sd * .55, c.R], [-.36, UP]), over, k), lerp(1.65, 2.15, k), lerp(62, 54, k), .46 * k, lerp(.12 * c.sd, 0, k), lerp(-.10, -.12, k)]; }
     if (c.m.st === 4) return [both(c.E, -c.sd, .40, .60), lerp(1.9, 1.6, ramp(c.u, 0, 1.2)), 48, .44, 0, -.10];
-    if (c.m.st === 2) return [both(c.E, c.sd, .46, -.12), 1.9, 56, .42, 0, -.05]; return [both(c.E, -c.sd, .30, .85), 1.7, 54, .40, 0, 0]; },
+    if (c.m.st === 2) return [both(c.E, c.sd, .46, -.12), 1.9, 56, .42, 0, -.05];
+    const k = ramp(c.t, .7, 2); return [from(v3([.16, c.n], [-c.sd * .90, c.R], [.30, UP]), both(c.E, -c.sd, .30, .85), k), lerp(1.45, 1.7, k), lerp(58, 54, k), .40 * k, 0, 0]; },      // もう上にいて、押してすぐ突っ込む時は、機首が落ちるのを横から見せてから背中へ回る
   /* 하이 요요: 旋回の外、低い所から持ち上がるのを見て、頂上では高い所から、背中ごしに相手を見下ろす */
   hiyo: c => { const k = ramp(c.t, .9, 2.4) * (c.m.st ? 1 : .7); return [from(v3([-.74, c.n], [-c.sd * .62, c.R], [-.26, UP]), both(c.E, -c.sd, .50, .80), k), lerp(1.8, 2.2, k), lerp(60, 54, k), .42 * k, lerp(.10 * c.sd, 0, k), lerp(-.08, -.18, k)]; },
   /* 로우 요요: 高い所から、相手の旋回の内側へ沈むのを見て、引き上げる時は下から見上げる */
@@ -62,7 +63,7 @@ const SHOT = {
 };
 /* どれだけ機動のカメラに任せるか(0〜1)。狙う段階では、相手が正面に来るほど、いつもの視点へ返す */
 const WEIGHT = {
-  boom: c => c.m.st === 3 ? 0 : c.m.st === 1 ? ramp(c.s.off, .40, .95) : c.m.st === 2 ? 1 - ramp(c.u, 2.5, 3.3) : 1, hiyo: c => c.m.st > 1 ? 0 : c.m.st ? ramp(c.s.off, .32, .75) : 1, loyo: c => c.m.st ? ramp(c.s.off, .30, .70) : 1,
+  boom: c => c.m.st === 3 ? 0 : c.m.st === 1 ? Math.max(ramp(c.s.off, .40, .95), c.s.r > 450 ? 1 - ramp(c.t, 1.5, 2.3) : 0) : c.m.st === 2 ? 1 - ramp(c.u, 2.5, 3.3) : 1, hiyo: c => c.m.st > 1 ? 0 : c.m.st ? ramp(c.s.off, .32, .75) : 1, loyo: c => c.m.st ? ramp(c.s.off, .30, .70) : 1,
   barrel: c => c.m.st > 1 ? 1 - ramp(c.u, 0, .7) : 1, immel: c => c.m.st ? 1 - ramp(c.u, .5, 1.3) : 1, splits: c => c.m.st && dot(c.n, c.H) < 0 ? 1 - ramp(c.n[1], -.22, .02) : 1,
   scissors: c => c.m.ahead ? 1 : ramp(c.s.off, .5, 1), spiral: c => c.m.st ? 1 - ramp(c.n[1], -.45, -.12) : 1, break: c => c.m.ahead ? 1 : ramp(c.s.off, .5, 1.05), extend: c => 1 - ramp(c.t, 3.4, 4.6), pair: c => ramp(c.s.off, .45, .95)
 };
@@ -158,7 +159,7 @@ const aimFor = (q, x, y) => { const r = norm(cross(q, UP)), u = cross(r, q); ret
 function cam_(p, dt, snap) {
   const w = fight, me = w.me, v = vis(me); if (snap || !v.pos) cut(); const kk = keys(), A = w.rush?.atk; S.hand = Math.hypot(kk.x || 0, kk.y || 0) > .14 ? .55 : Math.max(0, S.hand - dt);
   let L = null, want = 0, quick = false; if (S.m && !snap) { L = look(dt); want = L.k; if (still() || cam.pit || KC.on || w.over || view.look > .02 || S.t < .02 || shadowOn()) want = 0; if (S.hand > 0 || kk.fire && L.c.s.off < 1 || A && A.st !== 'come' && !GUARD[S.id] || inbound(w, me) && S.id !== 'break') { want = 0; quick = true; } }
-  const turn = Math.abs(S.dy) / PI; S.w += clamp(want - S.w, -dt / (quick ? .20 + .16 * turn : .42 + .50 * turn), dt / (.42 + .42 * turn)); if (S.w <= .001) { cut(); return null; }
+  const turn = Math.abs(S.dy) / PI; S.w += clamp(want - S.w, -dt / (quick ? .20 + .16 * turn : .46 + .66 * turn), dt / (.42 + .42 * turn)); if (S.w <= .001) { cut(); return null; }
   const at = v.pos, O = sub(p, at), D = len(O), d1 = mul(O, 1 / D), y1 = yawOf(d1), p1 = pitOf(d1), Ln = me.p.len, tall = H > W;
   if (L) {
     const [d, r, fov, q, px = 0, py = 0, hold = 0] = L.shot; if (!S.on) Object.assign(S, { on: true, yaw: y1, pit: p1, yv: 0, pv: 0, r: D, fov: view.fov, q: 0, off: [0, 0, 0], born: 0, put: null }); S.born += dt; const T = lerp(.42, .24, ramp(S.born, .2, 1.2));
