@@ -1,0 +1,12 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "l_s1"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"n\": 1,\n    \"heard\": \"봤다. 떨어지지 말고, 붙어 있어라.\",\n    \"loud\": 2,\n    \"real\": 2,\n    \"bad\": \"공중전 급박한 상황인데 고함치지 않고 목소리가 너무 작고 낮음\"\n  },\n  {\n    \"n\": 2,\n    \"heard\": \"간다. 속도 줄이지 마라.\",\n    \"loud\": 2,\n    \"real\": 2,\n    \"bad\": \"소리가 작고 긴박감이 전혀 느껴지지 않음\"\n  },\n  {\n    \"n\": 3,\n    \"heard\": \"왼쪽으로 꺾어라. 내가 뒤로 간다.\",\n    \"loud\": 2,\n    \"real\": 2,\n    \"bad\": \"전투 조종사 무전이라기엔 너무 조용하고 침착하게 읊조림\"\n  },\n  {\n    \"n\": 4,\n    \"heard\": \"거의 왔다. 조금만 버텨라.\",\n    \"loud\": 2,\n    \"real\": 2,\n    \"bad\": \"소리가 작고 긴장감이 없음\"\n  },\n  {\n    \"n\": 5,\n    \"heard\": \"이번에는 나한테 붙었다.\",\n    \"loud\": 2,\n    \"real\": 2,\n    \"bad\": \"적기가 붙은 위기 상황인데 속삭이듯 말해서 현실감이 떨어짐\"\n  },\n  {\n    \"n\": 0,\n    \"synthetic\": 3\n  }\n]\n```",
+ "why": [
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

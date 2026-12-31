@@ -1,1 +1,31 @@
-[]
+[
+ {
+  "job": "l_w1",
+  "ok": true,
+  "model": "gemini-3.8-flash-tts",
+  "lines": 5
+ },
+ {
+  "job": "l_w2",
+  "ok": true,
+  "model": "gemini-3.8-flash-tts",
+  "lines": 6
+ },
+ {
+  "job": "l_s1",
+  "model": "gemini-3.8-flash-tts",
+  "error": "429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 23h40m8s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ },
+ {
+  "job": "l_s1",
+  "ok": true,
+  "model": "gemini-3.8-flash-lite-tts",
+  "lines": 5
+ },
+ {
+  "job": "l_s2",
+  "ok": true,
+  "model": "gemini-3.8-flash-lite-tts",
+  "lines": 4
+ }
+]

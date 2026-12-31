@@ -1,0 +1,12 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "l_w2"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"n\": 1,\n    \"heard\": \"조금만 더.\",\n    \"loud\": 2,\n    \"real\": 3,\n    \"bad\": \"전투 중이라 급하고 커야 하는데 소리가 작고 맥없이 조용함\"\n  },\n  {\n    \"n\": 2,\n    \"heard\": \"끊었다. 전원 구름 속으로 빠져라.\",\n    \"loud\": 3,\n    \"real\": 2,\n    \"bad\": \"긴박한 교전 상황 무전이라기엔 소리가 너무 작고 밋밋함\"\n  },\n  {\n    \"n\": 3,\n    \"heard\": \"너희는 먼저 가라.\",\n    \"loud\": 3,\n    \"real\": 2,\n    \"bad\": \"고함치는 느낌이 전혀 없고 긴장감이 부족함\"\n  },\n  {\n    \"n\": 4,\n    \"heard\": \"골짜기로 들어간다.\",\n    \"loud\": 3,\n    \"real\": 2,\n    \"bad\": \"전투 조종사의 급박함이 전혀 살지 않고 평조로 읽음\"\n  },\n  {\n    \"n\": 5,\n    \"heard\": \"꺾는 쪽마다 와 있다.\",\n    \"loud\": 3,\n    \"real\": 2,\n    \"bad\": \"첫 글자 '꺾' 발음 끊김이 어색하고 목소리가 큼직하지 않음\"\n  },\n  {\n    \"n\": 6,\n    \"heard\": \"덕수가 하던 대로 한다.\",\n    \"loud\": 3,\n    \"real\": 2,\n    \"bad\": \"외치는 소리가 아니라 국어책 읽듯 조용하게 말함\"\n  },\n  {\n    \"n\": 0,\n    \"synthetic\": 5\n  }\n]\n```",
+ "why": [
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}
