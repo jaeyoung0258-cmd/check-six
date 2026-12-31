@@ -10,7 +10,7 @@ const fromWhere = a => a < .7 ? $t('debrief_15') : a < 1.3 ? $t('debrief_16') : 
 /* 미사일 m 이 나는 동안 표적 쪽이 한 일 */
 function dodged(w, m) {
   const side = m.by === w.me ? 'foe' : 'me', t1 = m.end ?? w.t, L = w.log.filter(l => l.t >= m.at && l.t <= t1), g = L.reduce((x, l) => Math.max(x, side === 'me' ? l.n : l.en), 0);
-  return { flares: w.events.filter(e => e.k === 'flare' && e.by === side && e.t >= m.at - .3 && e.t <= t1).length, g };
+  const F = w.events.filter(e => e.k === 'flare' && e.by === side && e.t >= m.at - .3 && e.t <= t1); return { flares: F.length, early: side === 'me' && F.length > 0 && !F.some(e => e.key), g };      // early: まき時を待たずにまいた
 }
 
 function explain(w, U) {
@@ -34,7 +34,7 @@ function explain(w, U) {
     const m = foe.blown.m, d = dodged(w, m); return [$t('debrief_25'), $t('debrief_31', U.dist(m.r0), fromWhere(m.tail0), m.K.name, after[foe.why] || $t('debrief_28'), d.flares ? $t('debrief_29', B, d.flares) : foe.p && LOADOUT[foe.type] ? $t('debrief_30', B) : '').trim()];
   }
   if (w.over.lose && rocket(me)) {
-    const m = me.blown.m, d = dodged(w, m), n = me.flares > 0 || d.flares; return [$t('debrief_32'), $t('debrief_38', B, U.dist(m.r0), fromWhere(m.tail0), m.K.name, d.flares ? d.g > me.p.tol * .8 ? $t('debrief_33') : $t('debrief_34') : d.g > me.p.tol * .8 ? n ? $t('debrief_35') : $t('debrief_36') : $t('debrief_37'))];
+    const m = me.blown.m, d = dodged(w, m), n = me.flares > 0 || d.flares; return [$t('debrief_32'), $t('debrief_38', B, U.dist(m.r0), fromWhere(m.tail0), m.K.name, d.early ? $t('debrief_70') : d.flares ? d.g > me.p.tol * .8 ? $t('debrief_33') : $t('debrief_34') : d.g > me.p.tol * .8 ? n ? $t('debrief_35') : $t('debrief_36') : $t('debrief_37'))];
   }
   if (w.over.win) {
     if (foe.crashed && !foe.why) return [$t('debrief_25'), foe.stalls ? $t('debrief_39', B) : $t('debrief_40', B)];

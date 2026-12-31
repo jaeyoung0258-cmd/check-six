@@ -101,6 +101,24 @@ function drawMissiles(dt) {                   // 戦闘中の描画
 }
 
 /* ---------- 画面の印 ---------- */
+/* ---------- ミサイルに狙われている知らせ ----------
+   락온 → 발사 → まき時 の順に進む。上の字(hud.js)、플레어 の釦(input.js)、自分の機体のまわりの輪(rush.js)、警報(sound.js)が、みなこの段を見る
+   st: '' なし  'lock' 捉えられた。用意する  'come' 飛んでくる。曲がりながら待つ  'now' いままく
+   dir 相手やミサイルのいる向き  k まき時までの進み(0〜1、釦の縁の輪)  flare まいて効くか(持っていて、相手が騙されるミサイルか)  done まき時にまいたばかりか、もう間に合わない */
+const ALERT = { of: null, st: '', dir: null, k: 0, flare: false, done: false, hold: 0, id: null, at: 0, rang: -9 };
+/* まき時まであと何秒か。撃たれてすぐは遅いので、推力で速くなる分も入れて、先へ少しずつ進めて数える */
+function ripeIn(m, o) {
+  const P = sub(o.pos, m.pos), n = norm(P), away = dot(mul(o.f, o.V), n), q = { pos: m.pos, v: mul(n, len(m.v)), t: m.t, a: [0, 0, 0] }; let r = len(P), t = 0;
+  for (; t < 9; t += .1) { const c = Math.max(40, len(q.v) - away); if (r / c <= FLARE.open) break; boost(q, m.K, null, .1); r -= c * .1; } return t;
+}
+function cueAlert(dt) {
+  const w = fight, me = w.me, A = ALERT; if (A.of !== w) Object.assign(A, { of: w, st: '', hold: 0, id: null, rang: -9 }); const was = A.st, on = me.alive && !w.over && !w.play, q = on ? inbound(w, me) : null; let st = ''; A.flare = me.flares > 0 && !(q && q.m.tried > 20);
+  A.done = !!q && (w.t - (q.m.keyT ?? -9) < .7 || q.m.ripe && q.eta < FLARE.late * .5);
+  if (q) { A.dir = q.dir; if (A.id !== q.m.id) { A.id = q.m.id; A.at = w.t; A.k = 0; } const g = w.t - A.at + .15; if (dt > 0) A.k = q.m.ripe ? 1 : Math.max(A.k, Math.min(.96, g / (g + ripeIn(q.m, me)))); st = A.flare && q.m.ripe && !A.done ? 'now' : 'come'; A.hold = 0; }
+  else { A.id = null; A.k = 0; const e = on ? locked(w, me) : null; if (e) { A.dir = e.dir; A.hold = .7; } else A.hold = on ? Math.max(0, A.hold - dt) : 0; if (A.hold > 0) st = 'lock'; }      // 機首の端で付いたり離れたりする間も、字がちらつかないように少し残す
+  A.st = st; if (st === was) return; if (st === 'now') { snd('tink2', { v: .8, rate: 1.45 }) || shot(2600, .07, .5); vibe_(55); } else if (st === 'lock' && !was && w.now - A.rang > 3) { A.rang = w.now; vibe_([22, 60, 22]); }      // 撃たれた時の震えは tellArms
+}
+const vibe_ = q => { try { navigator.vibrate?.(q); } catch {} };
 const WHY_MISS = { flare: $t('arms_1'), gimbal: $t('arms_2'), rate: $t('arms_3'), cold: $t('arms_4'), ground: $t('arms_5'), slow: $t('arms_6'), turn: $t('arms_7'), past: $t('arms_8') };
 let cue = { ok: 0, why: '', t: 0 };
 function aimCue(dt) {                         // 今撃てば当たるかを、毎秒5回だけ見込む。すれ違って撃ってよくなるまでは、釦を黄色くしない
@@ -145,9 +163,11 @@ function tellArms(e) {
   if (e.k === 'flare') { if (e.of === me && !snd('flare', { v: .8, rate: rand(.94, 1.08) })) { shot(2400, .10, .8); shot(500, .16, .5); } return; }
   const near = clamp(260 / len(sub(e.pos, view.pos)), .08, 1); blast(e.pos, mul(e.on.f, e.on.V * .3), .30); shot(300, .9, 3 * near, 'lowpass'); shot(110, 1.3, 3.6 * near, 'lowpass');
 }
-/* 外れたミサイルの結果。1発につき1回 */
+/* もう当たらない道に入ったか。このまま進んだ時に、いちばん近づく所で見る */
+const offPath = (m, o) => { const P = sub(m.pos, o.pos), V = sub(m.v, mul(o.f, o.V)), t = -dot(P, V) / Math.max(1, dot(V, V)); return t < 0 || len(mad(P, V, t)) > 25; };
+/* 外れたミサイルの結果。1発につき1回。自分を狙っていた物は、追うのをやめて当たらない道に入ったら、落ちるのを待たずに知らせる */
 function tellMiss() {
-  for (const m of fight.tape.missiles) if (!m.live && !m.told) { m.told = 1; if (!fight.over && m.by_ === 'me' && !m.dmg) say($t('arms_25', m.K.name, WHY_MISS[m.why] || WHY_MISS.past), INK, 3.2); else if (!fight.over && m.by_ === 'me') say($t('arms_26', m.K.name), GOLD, 2.4); else if (!fight.over && m.by.team && m.prey === fight.me && !m.dmg) say(m.why === 'flare' ? $t('arms_27') : $t('arms_28'), INK, 2.2); }
+  for (const m of fight.tape.missiles) if (!m.told && (!m.live || m.by.team && m.prey === fight.me && m.tgt !== m.prey && m.t > .5 && offPath(m, m.prey))) { m.told = 1; if (!fight.over && m.by_ === 'me' && !m.dmg) say($t('arms_25', m.K.name, WHY_MISS[m.why] || WHY_MISS.past), INK, 3.2); else if (!fight.over && m.by_ === 'me') say($t('arms_26', m.K.name), GOLD, 2.4); else if (!fight.over && m.by.team && m.prey === fight.me && !m.dmg) { say(m.why === 'flare' ? $t('arms_27') : $t('arms_28'), GOLD, 2.2); note.safe = 1; } }
 }
 
 /* ---------- 戦闘機動の案内 ---------- */

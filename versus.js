@@ -181,7 +181,7 @@ function settle(w, D) {                        // 狙われた側から返って
 /* ---------- 送る・受ける ---------- */
 /* 自分の今の姿と、まだ伝わっていないかもしれない出来事 */
 /* 機体の姿を数の並びにする。state と posed は対になっている */
-const state = (o, now) => [ms(now), ...vec(o.pos, r2), ...vec(o.f, r4), ...vec(o.u, r3), r2(o.V), r2(o.n), r2(o.w), r1(clamp(o.ps ? (o.ps / o.V - o.f[1]) * G0 : 0, -60, 60)), r3(o.aoa), r2(o.thr), r2(o.brk), (o.firing ? 1 : 0) | (o.stall ? 2 : 0) | (o.fire ? 4 : 0) | (o.flung ? 8 : 0) | (o.alive ? 16 : 0) | (o.refit_ ? 32 : 0), r1(Math.max(0, o.hp)), o.tk > 1 ? o.tk : 1, ...FITS.map(k => Math.round(o.fit[k] * 100))], FITS = ['engine', 'wingL', 'wingR', 'tail'];
+const state = (o, now) => [ms(now), ...vec(o.pos, r2), ...vec(o.f, r4), ...vec(o.u, r3), r2(o.V), r2(o.n), r2(o.w), r1(clamp(o.ps ? (o.ps / o.V - o.f[1]) * G0 : 0, -60, 60)), r3(o.aoa), r2(o.thr), r2(o.brk), (o.firing ? 1 : 0) | (o.stall ? 2 : 0) | (o.fire ? 4 : 0) | (o.flung ? 8 : 0) | (o.alive ? 16 : 0) | (o.refit_ ? 32 : 0) | (o.msl && o.msl.on && o.msl.n > 0 ? 64 : 0), r1(Math.max(0, o.hp)), o.tk > 1 ? o.tk : 1, ...FITS.map(k => Math.round(o.fit[k] * 100))], FITS = ['engine', 'wingL', 'wingR', 'tail'];
 function posed(s) {
   if (!Array.isArray(s) || s.length < 24 || !s.every(v => isFinite(v))) return null; const R = { pos: s.slice(1, 4), f: norm(s.slice(4, 7)), u: s.slice(7, 10), V: clamp(s[10], 10, 1500), n: clamp(s[11], -5, 14), w: clamp(s[12], -20, 20), acc: clamp(s[13], -60, 60), aoa: clamp(s[14], -.5, .8), thr: s[15], brk: s[16], bits: s[17], hp: s[18], tk: clamp(s[19], .02, 2) }; R.u = flat(R.u, R.f); return isFinite(R.u[0] + R.f[0]) ? R : null;
 }
