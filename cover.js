@@ -54,7 +54,7 @@ let swiping = 0, queued = 0; function swipe(f) {
 const DECKS = { main: 'cvMain', solo: 'cvSoloList', multi: 'cvMultiList' }; let deck = 'main';
 const firstOf = () => $(DECKS[deck])?.querySelector('button') || $('cvRun');
 function openDeck(k) {
-  const e = $(DECKS[k]), back = k === 'main', was = deck; deck = k; for (const q in DECKS) $(DECKS[q]).hidden = q !== k; e.classList.remove('in', 'out'); void e.offsetWidth; e.classList.add(back ? 'out' : 'in'); $('cvBack').hidden = back; $('cvBackName').textContent = back ? '' : $t(k === 'solo' ? 'html_125' : 'html_39'); coverRun();
+  if (!SLIM) crewSoon(); const e = $(DECKS[k]), back = k === 'main', was = deck; deck = k; for (const q in DECKS) $(DECKS[q]).hidden = q !== k; e.classList.remove('in', 'out'); void e.offsetWidth; e.classList.add(back ? 'out' : 'in'); $('cvBack').hidden = back; $('cvBackName').textContent = back ? '' : $t(k === 'solo' ? 'html_125' : 'html_39'); coverRun();
   if (!touch) (back ? $(was === 'multi' ? 'cvMulti' : 'cvSolo') : firstOf()).focus({ preventScroll: true });
 }
 if (!SLIM) {

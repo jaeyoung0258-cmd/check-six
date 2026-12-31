@@ -19,7 +19,7 @@ def poster(w, h, dpr, name, lay=''):
     L.ev("(() => { const s = document.createElement('style'); s.textContent = '#cover,#top,#hud,#poster,.veil{visibility:hidden!important}'; document.head.append(s); " + lay + " dirty = true; window.drawn_ = 0; const f = () => { window.drawn_++; requestAnimationFrame(f); }; requestAnimationFrame(f); })()"); g.wait_for_function('window.drawn_ > 14', timeout=600000); L.wait(300); b = g.screenshot(type='png'); im = cv2.imdecode(np.frombuffer(b, np.uint8), 1); L.close()
     cv2.imwrite(OUT_ + name, im, [cv2.IMWRITE_JPEG_QUALITY, 88] if name.endswith('jpg') else [cv2.IMWRITE_WEBP_QUALITY, 72]); print(name, im.shape, os.path.getsize(OUT_ + name) // 1024, 'KB')
 def scene(w, h, dpr, name, hi, cx, cy, t=-9):
-    """表紙の場面を、その割りと時刻で撮る。hi: 場面の高さの px  cx, cy: カメラの向いている先(front.js の frame と同じ)  t: -9 は飛び込む前、9.6 は止まった後"""
+    """表紙の場面を、その割りと時刻で撮る。hi: 場面の高さの px  cx, cy: カメラの向いている先(front.js の frame と同じ)  t: -9 は飛び込む前、99 は止まった後"""
     poster(w, h, dpr, name, f"Object.assign(FRONT.S, {{ hold: {t}, fix: {{ hi: {hi}, cx: {cx:.2f}, cy: {cy:.2f} }} }}); post.cut();")
 def haze():
     """絵が届くまでの下地。絵をうんと小さくして、index.html の CSS に直に書く"""
@@ -29,7 +29,7 @@ def haze():
     open(p, 'w', encoding='utf8').write(s)
 def card():
     """リンクの絵。題を真ん中に置く。上下や左右を切って見せる所でも、題が欠けないように周りを空ける"""
-    scene(1200, 630, 1, 'og.jpg', 560, 600 - .1435 * 560, 315 + .08 * 560, 9.6)
+    scene(1200, 630, 1, 'og.jpg', 560, 600 - .1435 * 560, 315 + .08 * 560, 99)
     sub = re.search(r"^const SUBTITLE = '([^']+)';", open(ROOT + '/cover.js', encoding='utf8').read(), re.M)[1]; p = ROOT + '/index.html'; s = open(p, encoding='utf8').read(); s, n = re.subn(r'(<meta property="og:image:alt" content=")[^"]*(">)', lambda m: f'{m[1]}CHECK SIX: {sub}{m[2]}', s); assert n == 1; open(p, 'w', encoding='utf8').write(s)
 def icons():
     """ホーム画面の絵。真上から見た題(cover.js の topScene)から SIX だけを、機体を I にしたまま、島のない海の上で正方形に撮る。512m は Android が丸や角丸に切る物で、まわりを広めに空ける。32 はこの大きさでは字が潰れるので、前からの機体の形の絵のまま"""

@@ -7,7 +7,7 @@
    S.t: 場面の時計(秒)。0 に飛び始め、END で止まる。よその画面から戻った時と、動きを減らす設定の時は、止まった姿から見せる
    ================================================================== */
 const FRONT = (() => {
-const STAR = 'kf21', EXP = 1.45, G0 = 9.81, END = 9.6, LEAD = .45, S = { t: -9, n: 0, slow: 0, asked: 0, sun: 1, haze: [0, 0, 1, 1], hold: null, fix: null };      // EXP: この場面だけの明るさ。日を画面に入れるので、ふだんの夕方より絞る  LEAD: 飛び始めるまでの間  sun: 日の眩しさ  haze: 機体にかぶる眩しさ [横, 縦, 半径, 強さ](どちらも game.js の paint)  hold, fix: 決めた時刻と割りで止める(tools/pics.py)
+const STAR = 'kf21', EXP = 1.45, G0 = 9.81, END = 9.9, LEAD = .45, S = { t: -9, n: 0, slow: 0, asked: 0, sun: 1, haze: [0, 0, 1, 1], hold: null, fix: null };      // EXP: この場面だけの明るさ。日を画面に入れるので、ふだんの夕方より絞る  LEAD: 飛び始めるまでの間  sun: 日の眩しさ  haze: 機体にかぶる眩しさ [横, 縦, 半径, 強さ](どちらも game.js の paint)  hold, fix: 決めた時刻と割りで止める(tools/pics.py)
 const EYE = { at: [-9603, 2900, 7257], az: 228, el: -17, roll: -.12 }, LENS = .86603, rad = PI / 180, bump = (t, a, b, c, d) => smooth((t - a) / (b - a)) * (1 - smooth((t - c) / (d - c)));      // LENS: 場面の高さを1とした焦点距離(縦の画角60度)
 
 /* ---------- 画面の割り ---------- */
@@ -40,7 +40,7 @@ function stand(t) {
   const x = view.r, s = t - .40, ring = s < 0 ? 0 : .26 * Math.exp(-s * 2.7) * Math.sin(s * 10.5), push = s < 0 ? 0 : 1.28 * Math.exp(-s * 3.4) * Math.sin(Math.min(s * 7, PI)), hop = s < .06 ? 0 : Math.exp(-(s - .06) * 3) * Math.sin((s - .06) * 9) * .096;
   for (const k in LAY) { const q = LAY[k], m = words[k], e = k === 'S' ? -1 : k === 'X' ? 1 : 0, y = norm(spin(view.up, x, q.lean - (e ? 0 : hop))), a = e ? norm(spin(x, y, e * ring)) : x; m.visible = true; m.position.fromArray(mad(out([q.p[0] + e * push, q.p[1], q.p[2]], view), y, q.rise)); orient(m, a, y, cross(a, y)); m.scale.set(q.h, q.h * q.up, q.h); }
   const hot = bump(t, .24, .34, .50, .74), side = words.sun[1]; side.emissive.setRGB(1, 1 - .42 * hot, 1 - .74 * hot); side.emissiveIntensity = .03 + .22 * hot;      // 噴き出す炎が、字の側面を照らす
-  shade = 1 - .88 * bump(t, 3.1, 3.7, 5.2, 6.7); for (const m of words.sun) { m.color.copy(m.base).multiplyScalar(1 / shade); m.envMapIntensity = m.env * shade; }      // 機体に当てる光を落としても、同じ光に照らされている字の明るさは変えない
+  shade = 1 - .88 * bump(t, 3.4, 4, 5.5, 7); for (const m of words.sun) { m.color.copy(m.base).multiplyScalar(1 / shade); m.envMapIntensity = m.env * shade; }      // 機体に当てる光を落としても、同じ光に照らされている字の明るさは変えない
 }
 
 /* ---------- 飛ぶ道 ---------- */
@@ -48,7 +48,7 @@ function stand(t) {
    姿勢は、その線を飛ぶのに要る揚力の向きから決める。題を越える所では背面になって下へ引き、右へ回る所では内へ深く傾く。引きは最大で 13G ほど
    回り終える所(OUT)からは、機首も傾きも、止まる時の姿へ一方向にだけ寄せる。直線に入った後は姿勢が変わらない。行き過ぎて戻る動きが少しでもあると、揺れて見える */
 const RUN = { p: [-1.75, -20.07, -45], d: norm([-.0035, .766, -.6428]), t: .30, v: 118, ink: [-1.1, 40] }, REST = { p: [5.93, 6.23, -16.6], n: norm([-.62, -.15, .77]), way: norm([-.55, -.13, .825]), bank: .38 }, AOA = .05;      // ink: 煙を出している間(m)。23 から先は E の後ろに入る  way: 近付いてくる向き。機首はそれより少し横を向く  AOA: 1G あたりの迎え角
-const T0 = .28, GAP = .32, OUT = 3.7, JOIN = 5.08, EASE = 2.1, NODE = [-15.48, 57.1, -102.55, -33.48, 67.79, -125.37, -37.66, 76.41, -148.56, -28.52, 84.76, -171.98, -7.71, 89.73, -187.43, 18.67, 88.92, -192.17, 43.69, 81.17, -185.23, 61.95, 68.25, -170.39, 72.56, 52.45, -151.51, 74.71, 35.08, -131.09, 67.45, 20.77, -108.88, 56.62, 18.21, -92.64, 46.53, 15.83, -77.51, 36.47, 13.45, -62.42, 27.41, 11.31, -48.81];
+const T0 = .28, GAP = .32, OUT = 4, JOIN = 5.4, EASE = 2.1, NODE = [-18.97, 55.03, -99.58, -42.84, 62.11, -110.89, -62.78, 64.99, -126.98, -71.64, 68.88, -152.78, -63.82, 72.66, -179.08, -42.31, 75, -197.52, -13.55, 73.64, -202.23, 13.75, 68.17, -194.14, 37.5, 59.9, -179.74, 57.83, 49.37, -161.43, 70.54, 35.93, -137.34, 69.01, 21.14, -111.22, 57.18, 18.34, -93.48, 45.89, 15.67, -76.54, 35.87, 13.31, -61.51, 26.92, 11.19, -48.08];
 const basis = a => { const b = a * a, c = b * a, d = c * a, e = d * a; return [(1 - a) ** 5, 26 - 50 * a + 20 * b + 20 * c - 20 * d + 5 * e, 66 - 60 * b + 30 * d - 10 * e, 26 + 50 * a + 20 * b - 20 * c - 20 * d + 10 * e, 1 + 5 * a + 10 * b + 10 * c + 5 * d - 5 * e, e].map(v => v / 120); }; let way = null;
 function plot() {
   const h = .025, n = Math.round((END - T0) / h), up = [Math.cos(EYE.el * rad) * Math.sin(-EYE.roll), Math.cos(EYE.el * rad) * Math.cos(EYE.roll), -Math.sin(EYE.el * rad)], line = t => mad(RUN.p, RUN.d, (t - RUN.t) * RUN.v), node = i => i < 5 ? line(T0 + (i - 2) * GAP) : NODE.slice(i * 3 - 15, i * 3 - 12);
@@ -82,7 +82,7 @@ function ink(t, k) {
 /* 機体と字に当てる光。日はほとんど正面にあるので、手前の右上からの照り返しを足した、撮影の照明にする
    機体が日の近くを回る間は、眩しさを抑え、機体は逆光の影にする。明るい空に紛れて見えなくなるのを防ぐため。近付いて止まる頃には照らされて、日を半分隠す */
 let shade = 1; const dim = k => { if (craft.star) craft.star.main.material.color.setScalar(k); };
-function shine(P, t) { light(P); S.sun = lerp(.42, .9, smooth((t - 6.2) / 1.4)); { const k = (shade - .12) / .88, q = pose(clamp(t, 0, END)).p, z = LENS * look.hi / -q[2]; S.haze = [(look.cx + q[0] * z) / W, 1 - (look.cy - q[1] * z) / H, 11 * z / H, lerp(.22, 1, k)]; dim(lerp(.35, 1, k)); } const E = air.sunAt(P[1]), d = norm(add(mul(view.r, .7), add(mul(view.up, .6), mul(view.fwd, -.7)))); sunLight.color.setRGB(E[0] * .736 * shade, E[1] * .944 * shade, E[2] * 1.48 * shade); sunLight.target.position.fromArray(P); sunLight.position.set(P[0] + d[0] * 40, P[1] + d[1] * 40, P[2] + d[2] * 40); }
+function shine(P, t) { light(P); S.sun = lerp(.42, .9, smooth((t - 6.5) / 1.4)); { const k = (shade - .12) / .88, q = pose(clamp(t, 0, END)).p, z = LENS * look.hi / -q[2]; S.haze = [(look.cx + q[0] * z) / W, 1 - (look.cy - q[1] * z) / H, 11 * z / H, lerp(.22, 1, k)]; dim(lerp(.35, 1, k)); } const E = air.sunAt(P[1]), d = norm(add(mul(view.r, .7), add(mul(view.up, .6), mul(view.fwd, -.7)))); sunLight.color.setRGB(E[0] * .736 * shade, E[1] * .944 * shade, E[2] * 1.48 * shade); sunLight.target.position.fromArray(P); sunLight.position.set(P[0] + d[0] * 40, P[1] + d[1] * 40, P[2] + d[2] * 40); }
 /* 翼の先の筋。強く引いた所にだけ残り、薄れて消える */
 function lines(m, t) {
   if (m.i < 4 || t > OUT + 3.4) return; const L = way.L, LIFE = 1.7, px = pxSize() * 1.7, tip = LOOK[STAR].tip, r = cross(m.n, m.u);
@@ -93,8 +93,8 @@ function tick(dt) {
   if (S.hold !== null) return S.hold; if (calm.matches) return S.t = END; if (S.t >= -LEAD) return S.t += dt; if (!document.body.classList.contains('ready') || !craft.star) return S.t; S.n++; S.slow = Math.max(S.slow * .8, dt); if (S.n > 6 && S.slow < .05 || S.n > 24) S.t = S.slow > .085 ? END : -LEAD; return S.t;
 }
 function draw(dt) {
-  if (!world) return; if (!words) build(); way ||= plot(); if (!craft.star) load(); const t = tick(dt), F = frame(), c = craft.star; for (const s in craft) if (s !== 'star' && craft[s]) craft[s].root.visible = false; eye(F); stand(t); ink(t, t < 0 ? smooth((t + LEAD) / .38) : 0);
-  const m = pose(clamp(t, 0, END)), v = seen.star, on = !!c && t > 0, P = on ? out(m.p, base) : out(LAY.S.p, view), thr = lerp(1, .82, smooth((t - 4.2) / .6));
+  if (!world) return; if (!words) build(); way ||= plot(); if (!craft.star) load(); const t = tick(dt), F = frame(), c = craft.star; if (t > END - 2) crewSoon(); for (const s in craft) if (s !== 'star' && craft[s]) craft[s].root.visible = false; eye(F); stand(t); ink(t, t < 0 ? smooth((t + LEAD) / .38) : 0);
+  const m = pose(clamp(t, 0, END)), v = seen.star, on = !!c && t > 0, P = on ? out(m.p, base) : out(LAY.S.p, view), thr = lerp(1, .82, smooth((t - 4.5) / .6));
   if (c) { c.root.visible = on; stores('star', LOADOUT[STAR]?.n); Object.assign(v, { pos: P, n: turn(m.n, base), u: turn(m.u, base), k: 1 }); v.r = cross(v.n, v.u); if (on) { c.root.position.fromArray(P); orient(c.root, v.n, v.u, v.r); c.surfaces(clamp(m.g / 12, 0, 1) * .6, clamp(m.w / 3.4, -1, 1) * .7, 0, dt || .1); } }
   world.update(camera, dt); shine(P, t); post.hole.w = 0; fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd; WX.draw();
   if (on) { const o = { type: STAR, p: AIRCRAFT[STAR] }, mist = clamp((m.g - 3) / 6, 0, 1), wall = bump(t, .32, .40, .56, .80); jets(o, v, thr); if (mist > .03) burn.mist(o, v, mist); if (wall > .02) burn.cone(o, v, wall); if (t > .30 && t < .80) burn.ring(out(mad(RUN.p, RUN.d, 14), view), 4 + 70 * (t - .30), 1 - (t - .30) / .5); lines(m, t); }

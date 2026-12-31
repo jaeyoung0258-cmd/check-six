@@ -27,7 +27,7 @@ function lend(d) {
 function handBack() { if (!LOAN.own) return; const h = prefs.hour; Object.assign(prefs, LOAN.own); LOAN.own = null; if (h !== prefs.hour && !coverOn && !coverDue()) setHour(prefs.hour); convoy([]); showPrefs(); Promise.all([board('me', prefs.me), board('foe', prefs.foe)]).then(ready).catch(e => console.error(e)); ready(); }
 const own_ = () => ({ ...prefs, ...(typeof PAINTS !== 'undefined' && PAINTS.night ? { hour: 'night' } : null), ...LOAN.own, ...(typeof TR !== 'undefined' && TR.foe0 ? { foe: TR.foe0 } : null) });      // 任務や訓練の間に借りている設定は保存しない
 const savePrefs = () => { try { localStorage.setItem('dogfight-prefs', JSON.stringify(own_())); } catch {} };
-const setPref = (k, v) => { prefs[k] = v; if (k === 'ctl') prefs.flip = false; savePrefs(); showPrefs(); dirty = true; if (/^(size|goal|pack)$/.test(k) && mode === 'menu') fleet(crewNow()); if (post && k === 'hour' && !(mode === 'menu' && page === 'free' && prefs.goal === 'air')) setTimeout(() => setHour(prefs.hour), 30); if (k === 'full') FULL.set(v); if (post && k === 'gfx') setGfx(); if (mode === 'drill') showCase(TR.id); };
+const setPref = (k, v) => { prefs[k] = v; if (k === 'ctl') prefs.flip = false; savePrefs(); showPrefs(); dirty = true; if (/^(size|goal|pack)$/.test(k) && mode === 'menu') fleet(crewNow()); if (post && k === 'hour' && !(mode === 'menu' && page === 'free' && prefs.goal === 'air')) setTimeout(() => setHour(skyHour()), 30); if (k === 'full') FULL.set(v); if (post && k === 'gfx') setGfx(); if (mode === 'drill') showCase(TR.id); };
 /* 画質の始めの段と、非力な電話のために絵を小さくし、粒を減らすかどうか */
 const LEVEL0 = prefs.gfx === 'auto' ? POWER.start($('gl')) : 2, few = phone && (prefs.gfx === 'auto' ? LEVEL0 : +prefs.gfx) < 2;
 
@@ -110,10 +110,11 @@ async function boot() {
   world = makeWorld({ far, near, relief }, few, clouds); scene.add(world.group); puff.flipY = false; puff.colorSpace = THREE.NoColorSpace;
   fx = makeFx(puff, { uSun: airU.uSun }, boomA, boomB, world.noise, LEVEL0 > 0); fxScene.add(fx.puffs, fx.streaks); burn = makeBurn(world.noise); { const a = fx.begin, b = fx.end; fx.begin = () => { a(); GLIM.frame(); burn.begin(); for (const k in heatU) heatU[k].uHeat.value = 0; }; fx.end = () => { b(); burn.end(); }; } post = makePost(renderer); post.bind(clouds); setGfx(); loading(.97); await new Promise(r => setTimeout(r, 30));
   mode = 'menu'; clock = COVER_T; fleet([1, 1]); if (!SLIM) FRONT.warm(); stageScene(0); post.warm(scene, fxScene, burn.warp, camera); await POWER.tryOut(); stageScene(0); paint();
-  loading(1); if (TALE) { document.body.classList.add('ready'); PORT.loaded(); return LOGBOOK.ready(); } document.body.classList.add('ready'); ready(); STAT('ready'); PORT.loaded(); if (solo) crew().catch(e => console.warn(e)); else if (!SLIM) FRONT.S.asked = 0;
+  loading(1); if (TALE) { document.body.classList.add('ready'); PORT.loaded(); return LOGBOOK.ready(); } document.body.classList.add('ready'); ready(); STAT('ready'); PORT.loaded(); if (solo) for (const id of new Set([prefs.me, prefs.foe])) for (const k of ['.' + KIT_AS, '.webp', '_m.webp', '_h.webp']) pull(`planes/${id}${k}`).then(r => r.blob()).catch(() => {}); else if (!SLIM) FRONT.S.asked = 0;      // 届けておくだけ。組み立てるのは crew
 }
-/* 選んである2機。表紙には出ないので、表紙が見えてから裏で読む。その前に押された時は、そろうまで待つ(cover.js の swipe) */
-let crewOn = null; const crew = () => crewOn ||= Promise.all([board('me', prefs.me), board('foe', prefs.foe)]).then(ready).finally(() => { crewOn = null; });
+/* 選んである2機。表紙には出ないので、KF-21 が飛び終わるころに裏で組み立てる(front.js)。飛んでいる間にすると、その重さで引っ掛かって見える。先に何か押された時はすぐ始め、そろうまで待つ(cover.js の swipe) */
+let crewOn = null, crewAt = 0; const crew = () => crewOn ||= Promise.all([board('me', prefs.me), board('foe', prefs.foe)]).then(ready).finally(() => { crewOn = null; });
+const crewSoon = () => { if (crewOn || craft.me && craft.foe || performance.now() < crewAt) return; crewAt = performance.now() + 8000; crew().catch(e => console.warn(e)); };
 
 /* 時刻に合わせて空・日差し・映り込みを作り直す */
 const airs = new Map();      // 作った空は5つまで取っておく。맵を行き来するたびに作り直すと、そのたびに止まって見える
