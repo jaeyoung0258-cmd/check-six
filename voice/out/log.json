@@ -1,0 +1,647 @@
+[
+ {
+  "voice": "won",
+  "ok": true
+ },
+ {
+  "voice": "ho",
+  "ok": true
+ },
+ {
+  "voice": "deok",
+  "ok": true
+ },
+ {
+  "voice": "choi",
+  "ok": true
+ },
+ {
+  "voice": "tower",
+  "ok": true
+ },
+ {
+  "voice": "oh",
+  "ok": true
+ },
+ {
+  "voice": "bomb",
+  "ok": true
+ },
+ {
+  "voice": "new1",
+  "ok": true
+ },
+ {
+  "voice": "new2",
+  "ok": true
+ },
+ {
+  "voice": "new3",
+  "ok": true
+ },
+ {
+  "job": "oh_r0",
+  "ok": true,
+  "lines": 7,
+  "sent": {
+   "model": "gemini-3.8-flash-tts",
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "<short pause> 함 대위님, 뒤에 빨간 코입니다! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, urgent warning"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "오른쪽으로 꺾으십시오! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, urgent"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "앞에 일곱 대입니다. 아래가 일류신입니다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense but disciplined"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "한 대 잡았습니다! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense but disciplined"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "미그입니다! 위에서 내려옵니다! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, shouting"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "함 대위님, 돌아가셔야 합니다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quiet, choked"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "폭격조가 너무 많이 떨어졌습니다. 더는 못 합니다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense but disciplined"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "response_format": {
+    "type": "audio"
+   },
+   "generation_config": {
+    "speech_config": [
+     {
+      "voice": "voice_r49810enq7mv"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "job": "ho_n0",
+  "ok": true,
+  "lines": 5,
+  "sent": {
+   "model": "gemini-3.8-flash-tts",
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "<short pause> 오른쪽으로 꺾으면 먼저 오른쪽에 와 있었다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "왼쪽으로 꺾어도 그랬다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "내가 어디로 꺾을지 다 아는 놈이었다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "1944년, 대구에 일본군 비행학교가 있었다. 나는 거기 학생이었다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "비행을 가르친 조교는 우리 형이었다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "response_format": {
+    "type": "audio"
+   },
+   "generation_config": {
+    "speech_config": [
+     {
+      "voice": "voice_elhy4vn8pvw4"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "job": "won_b0",
+  "ok": true,
+  "lines": 5,
+  "sent": {
+   "model": "gemini-3.8-flash-tts",
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "<short pause> 오늘이 마지막 시험이다. 떨어지면 정비병으로 간다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "to two students in a small classroom, strict, calm, close"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "상대는 나다. 공중전 세 판을 해서, 두 판을 먼저 이기면 합격이다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "to two students in a small classroom, strict, calm, close"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "총알은 없다. 총 자리에 사진기를 달았다. 상대를 원 안에 넣고 3초를 찍으면 한 판이다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "to two students in a small classroom, strict, calm, close"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "찍힌 쪽은 날개를 두 번 흔든다. 졌다는 신호다. 그러면 그 판은 끝난다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "to two students in a small classroom, strict, calm, close"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "원호야. 동생이라고 봐주지 않는다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "lower, to his younger brother, firm"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "response_format": {
+    "type": "audio"
+   },
+   "generation_config": {
+    "speech_config": [
+     {
+      "voice": "voice_q1jkxvrhy1jw"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "job": "deok_r1",
+  "ok": true,
+  "lines": 7,
+  "sent": {
+   "model": "gemini-3.8-flash-tts",
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "<short pause> 저게 다 어디로 가는 거냐. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "바로 앞이 38선이다. 여기서 돌아라. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "넘으면 안 된다. 나 따라와라. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "아래, 강을 따라 세 대. 일류신이다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "한 대 떨어졌다! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, excited"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "두 대째다. 하나 남았다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "야크다. 원호야, 네 뒤다! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, sharp warning"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "response_format": {
+    "type": "audio"
+   },
+   "generation_config": {
+    "speech_config": [
+     {
+      "voice": "voice_qwkeluf4bsx7"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "job": "choi_b0",
+  "ok": true,
+  "lines": 5,
+  "sent": {
+   "model": "gemini-3.8-flash-tts",
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "<short pause> 북쪽이 38선 앞으로 병력을 모은다는 보고가 들어왔다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "briefing pilots around a map table, low and steady, plain, serious"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "강릉에서 해안을 따라 올라가라. 정말로 모이고 있는지 눈으로 보고 와라. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "briefing pilots around a map table, low and steady, plain, serious"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "우리 비행기에는 총이 없다. 무슨 일이 있어도 38선은 넘지 마라. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "briefing pilots around a map table, low and steady, plain, serious"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "우리 조종사 열 명이 일본에 가서 무스탕 열 대를 받아 왔다. 우리 공군의 첫 전투기다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "briefing pilots around a map table, low and steady, plain, serious"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "연습할 날은 없다. 오늘 바로 나간다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "briefing pilots around a map table, low and steady, plain, serious"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "response_format": {
+    "type": "audio"
+   },
+   "generation_config": {
+    "speech_config": [
+     {
+      "voice": "voice_7xhmyj3thcyk"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "job": "tower_r0",
+  "ok": true,
+  "lines": 7,
+  "sent": {
+   "model": "gemini-3.8-flash-tts",
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "<short pause> 나루까지 얼마 안 남았다. 서둘러라. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "일류신은 다 막았다. 나루는 무사하다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "적기가 다 물러갔다. 전원 귀환해라. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "나루가 맞았다. 늦었다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "일류신은 다 막았다. 배는 무사하다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "적기가 다 물러갔다. 잘했다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "잠깐. 북쪽에서 한 대가 더 내려온다. 빠르다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "response_format": {
+    "type": "audio"
+   },
+   "generation_config": {
+    "speech_config": [
+     {
+      "voice": "voice_0mjx55j1qaz5"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "job": "new1_r0",
+  "ok": true,
+  "lines": 7,
+  "sent": {
+   "model": "gemini-3.8-flash-tts",
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "<short pause> 뒤에 붙었습니다! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, frightened"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "떨어졌습니다. 살았습니다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, gasping with relief"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "중대장 동지는 안 가십니까? <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "저 집이 대위님 댁입니까? <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "뒤에 붙었습니다! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, frightened"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "떨어졌습니다. 고맙습니다. <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, relieved"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "text": "있습니다! <long pause>",
+       "annotations": [
+        {
+         "type": "speech_metadata",
+         "style": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "response_format": {
+    "type": "audio"
+   },
+   "generation_config": {
+    "speech_config": [
+     {
+      "voice": "voice_88zt73hrssbd"
+     }
+    ]
+   }
+  }
+ }
+]
