@@ -10,7 +10,7 @@
 const COMM = (() => {
 const S = { q: [], cur: null, rest: 0, goal: null, ban: null, node: null, buf: {}, pack: {}, on: true, a: 0, y: 0 };
 const TAB = typeof VOXTAB === 'object' ? VOXTAB : {};
-const guess = s => clamp(1.0 + s.replace(/\s/g, '').length * .118 + (s.match(/[.?!]/g) || []).length * .16, 1.7, 9), lenOf = id => TAB[id] ? TAB[id][2] : guess(LINES.get(id)?.s || '');
+const guess = s => clamp(.85 + s.replace(/\s/g, '').length * .108 + (s.match(/[.?!]/g) || []).length * .15, 1.5, 9), lenOf = id => TAB[id] ? TAB[id][2] : guess(LINES.get(id)?.s || '');
 const can = () => ac && ac.state === 'running' && prefs.loud && prefs.talk !== false && !(prefs.vt === 0);
 
 /* ---------- 声。任務ごとに1つのファイルを、要る時に取り寄せて開く ---------- */
@@ -34,6 +34,7 @@ const busy = () => !!S.cur || S.q.length > 0, hold = on => { S.held = on; if (on
 
 /* ---------- 今やること ---------- */
 function goal(s, o = {}) { if (!s) { S.goal = null; return; } if (S.goal && S.goal.s === s) { Object.assign(S.goal, o); return; } const first = !S.goal; S.goal = { s, t: 0, ...o }; S.ban = { h: o.head || (first ? '목표' : '임무 변경'), s, t: 0, T: 3.6 }; if (!first && ac) { snd('tink2', { v: .55, rate: .72 }); snd('tink2', { v: .4, rate: .96, wait: .13 }); } }
+const fail = s => { S.goal = null; S.ban = { big: 1, bad: 1, s: '임무 실패', more: s, t: 0, T: 3.9 }; };
 const done = (s = '임무 완료', T = 4.2) => { S.goal = null; S.ban = { big: 1, s, t: 0, T }; };
 
 /* ---------- 字 ---------- */
@@ -50,9 +51,9 @@ function subtitle(y, o = {}) {
 }
 /* 上の真ん中。替わった時は大きく */
 function top(dt, k = 1) {
-  const G = S.goal, B = S.ban, low = H < 480; if (B) { const a = clamp(B.t / .22, 0, 1) * clamp((B.T - B.t) / .4, 0, 1) * k; if (a > 0) { g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; if (B.big) { const z = low ? 40 : 54, y = H * .40; g.font = `800 ${z}px ${KR}`; g.fillStyle = '#fff'; shade(B.s, W / 2, y); const w = g.measureText(B.s).width * smooth(clamp((B.t - .1) / .5, 0, 1)); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(W / 2 - w / 2, y + z * .36, w, 2); } else { const z = low ? 22 : 28, y = H * .285; g.font = `700 ${low ? 13 : 15}px ${KR}`; g.fillStyle = GOLD; shade(B.h, W / 2, y - z * 1.15); g.font = `700 ${z}px ${KR}`; g.fillStyle = '#fff'; shade(B.s, W / 2, y); } g.restore(); } }
+  const G = S.goal, B = S.ban, low = H < 480; if (B) { const a = clamp(B.t / .22, 0, 1) * clamp((B.T - B.t) / .4, 0, 1) * k; if (a > 0) { g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; if (B.big) { const z = low ? 40 : 54, y = H * .40; g.font = `800 ${z}px ${KR}`; g.fillStyle = '#fff'; shade(B.s, W / 2, y); const w = g.measureText(B.s).width * smooth(clamp((B.t - .1) / .5, 0, 1)); g.fillStyle = B.bad ? '#ff8a80' : 'rgba(255,255,255,.85)'; g.fillRect(W / 2 - w / 2, y + z * .36, w, 2); if (B.more) { g.font = `600 ${low ? 17 : 21}px ${KR}`; g.fillStyle = '#fff'; g.globalAlpha = a * smooth(clamp((B.t - .35) / .4, 0, 1)); shade(B.more, W / 2, y + z * .36 + (low ? 30 : 38)); } } else { const z = low ? 22 : 28, y = H * .285; g.font = `700 ${low ? 13 : 15}px ${KR}`; g.fillStyle = GOLD; shade(B.h, W / 2, y - z * 1.15); g.font = `700 ${z}px ${KR}`; g.fillStyle = '#fff'; shade(B.s, W / 2, y); } g.restore(); } }
   if (!G) return 0; const a = clamp((G.t - 3.1) / .4, 0, 1) * k; if (a <= 0) return 0; const z = low ? 14 : 16, y = low ? 21 : 26; g.save(); g.globalAlpha = a; g.textBaseline = 'middle'; g.font = `600 ${z}px ${KR}`; const n = G.of ? `${G.n || 0}/${G.of}` : '', t = G.left !== undefined ? `${Math.max(0, G.left) / 60 | 0}:${String(Math.ceil(Math.max(0, G.left)) % 60).padStart(2, '0')}` : '', w = g.measureText(G.s).width, wn = n ? g.measureText(n).width + 10 : 0, wt = t ? g.measureText(t).width + 12 : 0, x = W / 2 - (w + wn + wt) / 2; g.textAlign = 'left'; g.fillStyle = '#fff'; shade(G.s, x, y); if (n) { g.fillStyle = GOLD; shade(n, x + w + 10, y); } if (t) { g.fillStyle = G.left < 20 ? '#ff8a90' : GOLD; shade(t, x + w + wn + 12, y); }
   if (G.bar !== undefined) { const bw = 150, by = y + z * .82, k_ = clamp(G.bar, 0, 1); g.fillStyle = 'rgba(4,14,32,.45)'; g.fillRect(W / 2 - bw / 2 - 1, by - 1, bw + 2, 5); g.fillStyle = k_ < .25 ? '#ff6a70' : '#fff'; g.fillRect(W / 2 - bw / 2, by, bw * k_, 3); } g.restore(); return y + z;
 }
-return { S, say, all, step, subtitle, top, goal, done, clear, reset, busy, hold, load, guess, lenOf, get cur() { return S.cur; } };
+return { S, say, all, step, subtitle, top, goal, done, fail, clear, reset, busy, hold, load, guess, lenOf, get cur() { return S.cur; } };
 })();

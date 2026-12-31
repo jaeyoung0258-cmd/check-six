@@ -87,4 +87,5 @@ B[8] = { map: 'east', types: ['f86', 'mig15'], vox: 'm8', amb: .20, steps: [
   { say: ['b84', 'b85'], at: [128.72, 38.05], d: 3.8, az: 8, el: 32, do: D => { D.line('h', [[129.02, 38.30], [128.86, 38.16], [128.655, 38.035], [128.80, 37.88]], { col: BLUE, arrow: .16, T: 1.8, dash: .16 }); D.after(.7, () => D.pin('hm', ...HOME_, '집', { big: 1 })); } }
 ], end: { at: [128.86, 38.36], d: 7.4, az: 0, el: 42 }, card: { when: '1955년 10월, 강릉', name: '동해', rows: [['목표', '미그 4대를 막는다'], ['적', 'MiG-15 4대'], ['돌아오는 길', '집 위로 지나간다']] } };
 for (const k in B) CODA.SHOTS['br' + k] = DESK.shot(k);
+CODA.SHOTS.brr = DESK.shot('r');
 }
