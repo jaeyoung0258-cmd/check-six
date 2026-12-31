@@ -128,7 +128,7 @@ const need = async D => { await Promise.all([...new Set([D.me, D.foe, ...(D.type
 /* 並んだ全機に、型に合う形を用意する */
 function crew(w) { for (const o of w.all) { const s = o.slot; if (craft[s] && craft[s].id !== o.type) scrap(s); if (!craft[s]) { craft[s] = build(kitNow[o.type], o.type); seen[s] = {}; } craft[s].root.visible = false; } for (const s in craft) if (craft[s] && !w.all.some(o => o.slot === s)) craft[s].root.visible = false; dressAll(); }
 async function enter(D, n = 0) {
-  await need(D); if (S.D !== D) S.same = 0; S.D = D; S.n = n; S.on = true; if (D.realm) { if (REALM.S.on !== D.realm) REALM.show(D.realm); } else if (REALM.S.on) REALM.off(); const w = S.w = make(D); prefs.me = D.me; prefs.foe = D.foe; D.cast?.(w); veilU.value = 1; wingsUp(w); crew(w); begin(w); crew(w); Object.assign(S, { state: 'fly', tip: null, shown: 0, white: S.white || 0, slow: null, dead: 0, eye: null, shot: null, rate: 1, R: 0, warn: 0, pop: null, calm: 0, tags: [], cap: null, told: S.same ? S.told : {} }); PLUME.length = 0; clearBtn(); overT = 0; view.open = 0; paused = false; for (const o of w.all) if (o !== w.me) showPlane(o.slot, o, 0, true); root.classList.remove('quiet'); BRIDGE.off(); D.dress?.(w); S.lift = S.black > .5; S.lens = S.note = null; w.play.run = D.parts[n](w, w.play, true); w.play.run.next(0); showPlane('me', w.me, 0, true); moveCamera(0, true); post.cut(); D.music && SCORE.play(D.music);
+  await need(D); if (S.D !== D) { S.same = 0; cut_ = WAR.reel = null; } S.D = D; S.n = n; S.on = true; if (D.realm) { if (REALM.S.on !== D.realm) REALM.show(D.realm); } else if (REALM.S.on) REALM.off(); const w = S.w = make(D); prefs.me = D.me; prefs.foe = D.foe; D.cast?.(w); veilU.value = 1; wingsUp(w); crew(w); begin(w); crew(w); Object.assign(S, { state: 'fly', tip: null, shown: 0, white: S.white || 0, slow: null, dead: 0, eye: null, shot: null, rate: 1, R: 0, warn: 0, pop: null, calm: 0, tags: [], cap: null, told: S.same ? S.told : {} }); PLUME.length = 0; clearBtn(); overT = 0; view.open = 0; paused = false; for (const o of w.all) if (o !== w.me) showPlane(o.slot, o, 0, true); root.classList.remove('quiet'); BRIDGE.off(); D.dress?.(w); S.lift = S.black > .5; S.lens = S.note = null; w.play.run = D.parts[n](w, w.play, true); w.play.run.next(0); showPlane('me', w.me, 0, true); moveCamera(0, true); post.cut(); D.music && SCORE.play(D.music);
 }
 const wingsUp = w => { for (const o of w.all) o.p.sight.gate = 1.3; };
 /* 区切りが終わった。次の区切りへ。最後まで来たら tour.js へ返す */
@@ -161,7 +161,7 @@ function event(e) {
   else if (e.what === 'ring') { S.ringT = 0; SCENE.S.ringT = 0; if (!S.told.dodge) { S.told.dodge = 1; tip(SAY.dodge, 2.4); } else if (!S.used && !S.told.move) { S.told.move = 1; tip(SAY.move); } }
   else if (e.what === 'shot') { SCENE.S.pop = { t: 0, ok: e.lv > 1, r: 0 }; SCENE.S.warn = .5; if (e.id) S.used = 1; if (e.lv > 1) { view.shake = Math.max(view.shake, .5); shot(1200, .14, .5); try { navigator.vibrate?.(14); } catch {} } }
   else if (e.what === 'read') tip(SAY.read, 1.9);
-  else if (e.what === 'down') { P.onDown?.(e.o, e.mine); }
+  else if (e.what === 'down') { P.onDown?.(e.o, e.mine); if (e.mine) spot_(e.o); }
   else if (e.what === 'lost') { S.dead = .01; S.eye = null; slowTo(.4, 1.2, .3); clearBtn(); SCORE.play('dead'); }
   else if (e.what === 'cut') { moveCamera(0, true); post.cut(); }
   return true;
@@ -219,15 +219,18 @@ function plumes(dt) {
     let b = null; for (const q of H.T) { q.t += dt; q.p = add(q.p, mul(add(mul(q.d, .5 + .10 * q.t), [2.4, .5, 1.2]), dt)); const z = len(sub(q.p, view.pos)), th = lerp(1, 1.7, smooth(q.t / 10)), al = Math.min(1, q.t * 7 + .2) * (1 - smooth((q.t - H.life * .4) / (H.life * .6))) * H.a, rr = Math.max((.8 + 2.3 * Math.pow(q.t, .62)) * H.r, z * .0022 * smooth((q.t + .3) / 1.4)), C = lit.map((v, i) => v * H.col[i] * th); if (b) { const n = len(sub(q.p, b.p)); if (n < 260) { fx.streak(q.p, b.p, rr * 1.0, 2, C, Math.min(al, b.a) * .74); fx.puff(add(mul(q.p, .5), mul(b.p, .5)), rr * 1.55 * q.j, q.k, q.r + q.t * .05, C, al * .52, 0, 0); } } b = { p: q.p, a: al }; }
   }
 }
-function after(dt) { SCORE.frame(dt); tape(); }
+function after(dt) { SCORE.frame(dt); tape(); if (cut_ && S.w && (S.w.t > cut_.t || S.w !== cut_.w)) { if (S.w === cut_.w) WAR.reel = cutFilm(6.2, cut_.o, S.D.reel[0]) || WAR.reel; cut_ = null; } }
 /* ---------- 写真銃の記録。いつも直前の 12 秒を持っておき、keepFilm で切り出す ---------- */
 const TAPE_ = []; let film = null;
 const poseOf = o => [o.pos, o.nose, o.u, o.f, o.V, o.smoke_ ?? clamp((62 - o.hp) / 46, 0, 1)];
 function tape() { const w = S.w; if (!w || CODA.S.on || paused || S.state !== 'fly') return; const l = TAPE_[TAPE_.length - 1]; if (l && (l.w !== w || w.t < l.t)) TAPE_.length = 0; if (l && w.t - l.t < 1 / 40) return; const P = {}; for (const o of w.all) if (!o.sunk && !o.crashed) P[o.slot] = poseOf(o); TAPE_.push({ w, t: w.t, P, fire: !!w.me.firing }); while (TAPE_.length && TAPE_[0].t < w.t - 12) TAPE_.shift(); }
 /* 今から before 秒前から、今までを、フィルムにする */
 /* on 写した相手(遠ければ、長いレンズにする)  card 始まりの日付の札 */
-function keepFilm(before, on, card) { const w = S.w, L = TAPE_.filter(q => q.w === w && q.t >= w.t - before); if (L.length < 8) return; const r = on ? Math.max(60, len(sub(on.pos, w.me.pos))) : 0; WAR.film = { L, T: L[L.length - 1].t - L[0].t, card, fov: r ? clamp(2 * Math.atan(on.p.b / .30 / 2 / r) * 180 / PI, 5.5, 15.2) : 0 }; }
+/* 終わりの名前の横で回す1本(roll.js)。任務の区切りに reel: [札, 最後の1機なら 1] と書いておけば、落とした所の前後を取っておく */
+let cut_ = null; const spot_ = o => { const R = S.D?.reel; if (!R || !o || cut_ || WAR.reel && !R[1]) return; cut_ = { o, w: S.w, t: S.w.t + 1.6 }; };
+const keepFilm = (...a) => { WAR.film = cutFilm(...a) || WAR.film; };
+function cutFilm(before, on, card) { const w = S.w, L = TAPE_.filter(q => q.w === w && q.t >= w.t - before); if (L.length < 8) return null; const r = on ? Math.max(60, len(sub(on.pos, w.me.pos))) : 0; return { L, T: L[L.length - 1].t - L[0].t, card, fov: r ? clamp(2 * Math.atan(on.p.b / .30 / 2 / r) * 180 / PI, 5.5, 15.2) : 0 }; }
 /* 画の間は、全機を止めておく */
 function hold_(w) { const P = w.play; P.run = null; P.h = P.ring = P.sting = null; P.prowl = 0; for (const o of w.all) { o.rail = { k: 'still', fly() {} }; o.trigger = false; if (!o.alive) { o.alive = true; o.popped = 0; o.crashed = false; o.counted = 0; o.hp = 100; o.wreck = null; } } clearBtn(); }
-return { S, wait, till, make, join: join_, put, park, from, rel, axes, far, dirOf, form, route, head, lead, rockOf, charge, drop, warn, slowTo, shot: shot_, tip, btn, hide, press, clearBtn, click: click_, hiss, caption: caption_, tell, need, enter, next, again, leave, pace, keys: keys_, cam: cam_, event, hud, after, knowOf, steer, aimPoint, tag, VIEW, ahead, apart, keepFilm, hold_, plume, film };
+return { S, wait, till, make, join: join_, put, park, from, rel, axes, far, dirOf, form, route, head, lead, rockOf, charge, drop, warn, slowTo, shot: shot_, tip, btn, hide, press, clearBtn, click: click_, hiss, caption: caption_, tell, need, enter, next, again, leave, pace, keys: keys_, cam: cam_, event, hud, after, knowOf, steer, aimPoint, tag, VIEW, ahead, apart, keepFilm, cutFilm, hold_, plume, film, reel: null };
 })();

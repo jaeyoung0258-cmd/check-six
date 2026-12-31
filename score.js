@@ -13,6 +13,11 @@ async function load() {
   for (let n = 3; ;) try { const r = await pull('war/score.mp3'); if (!r.ok) throw new Error('score ' + r.status); S.raw = await r.arrayBuffer(); break; } catch (e) { if (!--n) throw e; await new Promise(ok => setTimeout(ok, 1200)); } const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new O(2, 1, 44100);
   for (const k of ['in', 'one', 'kill', 'dive', 'gorge', 'rise', 'joust', 'out']) { const q = CUT[k]; if (q) S.buf[k] = await new Promise((ok, no) => { const p = oc.decodeAudioData(S.raw.slice(q[0], q[0] + q[1]), ok, no); p?.catch?.(no); }); } S.raw = null;
 }
+/* 終わりの名前の曲(war/roll.mp3。tools/snd/song_end.py)。at 最初の拍の秒  T 長さ  bar 1小節 */
+const ROLL = { at: 0.3251, T: 82.286, bar: 3.42857 };
+async function loadRoll() { if (S.buf.roll) return; try { const raw = await (await pull('war/roll.mp3')).arrayBuffer(), O = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new O(2, 1, 44100); S.buf.roll = await new Promise((ok, no) => { const p = oc.decodeAudioData(raw, ok, no); p?.catch?.(no); }); } catch (e) { console.warn('roll', e.message); } }
+/* wait 秒後に、最初の拍 */
+function roll(wait = .4) { if (!ac || !S.buf.roll || !prefs.tune || !prefs.loud) return; hush(.4); const s = ac.createBufferSource(), g = gain(1, room()), t = ac.currentTime + Math.max(.02, wait), a = Math.min(ROLL.at, t - ac.currentTime); S.veil.frequency.setTargetAtTime(20000, ac.currentTime, .05); s.buffer = S.buf.roll; s.connect(g); s.start(t - a, ROLL.at - a); const n = { s, g, k: 'roll' }; S.on.push(n); s.onended = () => { g.disconnect(); S.on = S.on.filter(q => q !== n); }; S.cur = ''; }
 const ready = load().catch(e => console.warn('score', e.message));
 const room = () => S.bus || (S.bus = gain(volOf('vm'), S.veil = filt('lowpass', 20000, .3, bus.all)));
 /* k を at から鳴らす。bar: 途中の小節から  old: それまでの音を消すまでの秒 */
@@ -40,5 +45,5 @@ function frame() {
 function hold(on) { if (!ac) return; on ? ac.suspend().catch(() => {}) : ac.resume().catch(() => {}); }
 /* 低い所だけを残して、こもらせる。拍だけが聞こえる */
 function muffle(hz) { if (!ac || !S.bus) return; S.veil.frequency.cancelScheduledValues(ac.currentTime); S.veil.frequency.setTargetAtTime(hz, ac.currentTime + .06, .03); }
-return { muffle, play, hold, frame, stop: hush, cut, ready, S, CUT };
+return { muffle, play, hold, frame, stop: hush, cut, ready, S, CUT, ROLL, loadRoll, roll };
 })();

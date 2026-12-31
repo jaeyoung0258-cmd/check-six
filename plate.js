@@ -8,11 +8,11 @@
      PLATE.film(tex, o)    景色の絵 tex を、白黒のフィルムとして4:3の枠に写す。o: n コマの番号  on 灯り  burn 端の白  lead 始まりの札
    ================================================================== */
 const PLATE = (() => {
-const SRC = { g15a: 'p_g15a.webp', g15b: 'p_g15b.webp', g15t: 'p_g15t.png', an: 'p_an.webp', pa: 'p_pa.webp', pb: 'p_pb.webp', pt: 'p_pt.png', desk: 'p_desk.webp', lead: 'p_lead.png', ld73: 'p_ld73.png', ld1220: 'p_ld1220.png', ld112: 'p_ld112.png', ld44: 'p_ld44.png' }, BASE = ['g15a', 'g15b', 'g15t', 'an', 'pa', 'pb', 'pt', 'desk', 'lead'], T = {}, S = { ready: false, clock: 0 };
+const SRC = { g15a: 'p_g15a.webp', g15b: 'p_g15b.webp', g15t: 'p_g15t.png', an: 'p_an.webp', pa: 'p_pa.webp', pb: 'p_pb.webp', pt: 'p_pt.png', desk: 'p_desk.webp', lead: 'p_lead.png', ld73: 'p_ld73.png', ld1220: 'p_ld1220.png', ld112: 'p_ld112.png', ld44: 'p_ld44.png', ld727: 'p_ld727.png', ld55: 'p_ld55.png' }, BASE = ['g15a', 'g15b', 'g15t', 'an', 'pa', 'pb', 'pt', 'desk', 'lead'], T = {}, S = { ready: false, clock: 0 };
 /* 1장 のほかの絵(tools/plate/more.js)。_t は、書かれる時刻の絵 */
 for (const k of 'd1a d1b d1c d1_t l50 l52 pwa pwb pw_t mapa mapb map_t leda ledb led_t g20a g20b g20_t g12a g12b g12_t g27a g27b g27c g27d g27_t g27b_t j25a j25b j25c j25_t j25b_t spot sta stb star_t rooma roomb'.split(' ')) SRC[k] = `p_${k}.${k.endsWith('_t') ? 'png' : 'webp'}`;
 /* 短いフィルム。1コマ 288×216、横に12コマ。1秒に16コマ(tools/test/fifty/filmbake.py) */
-Object.assign(SRC, { f112: 'f_112.webp', f115: 'f_115.webp', f418: 'f_418.webp' });
+Object.assign(SRC, { f112: 'f_112.webp', f115: 'f_115.webp', f418: 'f_418.webp', f73: 'f_73.webp', f1220: 'f_1220.webp', f727: 'f_727.webp', f55: 'f_55.webp' });
 let quad = null, box = null, cam_ = null, M = {}, fit_ = [1, 1, 0, 0];
 const GRAIN = `float h21(vec2 p){ p=fract(p*vec2(443.897,441.423)); p+=dot(p,p.yx+19.19); return fract((p.x+p.y)*p.x); }
   vec3 finish(vec3 c,vec2 u,float vig,float gr,float t){ vec2 q=(u-.5)*vec2(1.,.86); c*=mix(1.,smoothstep(.80,.16,length(q)),vig); c=mix(12.92*c,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)); float l=dot(c,vec3(.3,.6,.1)),n=h21(gl_FragCoord.xy+fract(t*7.13)*517.)+h21(gl_FragCoord.xy*1.31+fract(t*3.7)*311.)-1.; return c+n*gr*(1.15-l*.7); }`;
@@ -32,11 +32,11 @@ function make() {
       gl_FragColor=vec4(finish(a*uDk.w/uDk.w*uLit_,vU,.50,.028,uT),1.); }`.replace('uniform float uT;', 'uniform float uT,uLit_;'),
     { uA: V(null), uB: V(null), uTm: V(null), uD: V(null), uC: V(new THREE.Vector4(.004, .222, .1, .82)), uP: V(new THREE.Vector4(0, .006, .234, .318)), uDk: V(new THREE.Vector4(0, 0, .9, .9)), uK: V(new THREE.Vector3(0, .5, .24)), uT: V(0), uLit_: V(1) });
   /* 필름。1秒に16コマ。コマごとに、わずかに揺れ、明るさが変わり、傷と塵が替わる */
-  M.film = mat(`uniform sampler2D uF,uL; uniform vec4 uG; uniform vec4 uN,uCell; uniform vec3 uX; ${GRAIN}
+  M.film = mat(`uniform sampler2D uF,uL; uniform vec4 uG; uniform vec4 uN,uCell; uniform vec3 uX; uniform vec2 uOff; ${GRAIN}
     float n1(float x){ float i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(h21(vec2(i,3.7)),h21(vec2(i+1.,3.7)),f); }
     float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y); }
     float lum(vec2 u){ return dot(texture2D(uF,u).rgb,vec3(.42,.50,.08)); }
-    void main(){ vec2 q=(vU-.5)*uG.xy; float n=uN.x,wd=uX.z; vec2 wv=vec2(h21(vec2(n,1.))-.5,h21(vec2(n,2.))-.5)*vec2(.0035,.0060)+vec2(0.,uN.w); q+=wv*(1.-wd); vec2 a=abs(q)-mix(vec2(.6667,.5),uG.xy*.5+.09,wd)+.045; float e=length(max(a,0.))+min(max(a.x,a.y),0.)-.045,in_=smoothstep(.0035,-.0035,e+.0022*(vn(q*46.+n)-.5));
+    void main(){ vec2 q=(vU-.5)*uG.xy+uOff; float n=uN.x,wd=uX.z; vec2 wv=vec2(h21(vec2(n,1.))-.5,h21(vec2(n,2.))-.5)*vec2(.0035,.0060)+vec2(0.,uN.w); q+=wv*(1.-wd); vec2 a=abs(q)-mix(vec2(.6667,.5),uG.xy*.5+.09,wd)+.045; float e=length(max(a,0.))+min(max(a.x,a.y),0.)-.045,in_=smoothstep(.0035,-.0035,e+.0022*(vn(q*46.+n)-.5));
       float hal=exp(-max(e,0.)*26.)*.050; if(in_<=0.){ gl_FragColor=vec4(vec3(hal)*uN.y*vec3(1.,.97,.90)*(.3+uX.y),1.); return; }
       vec2 u=.5+q/uG.xy*uG.zw; vec2 d=vec2(.0011,.0011*uG.x/uG.y); if(uCell.z>0.){ u=uCell.xy+clamp(vec2(q.x/1.3334+.5,.5-q.y),.008,.992)*uCell.zw; d=uCell.zw*vec2(.0024,.0032); } float c=(lum(u)*2.+lum(u+vec2(d.x,0.))+lum(u-vec2(d.x,0.))+lum(u+vec2(0.,d.y))+lum(u-vec2(0.,d.y)))/6.; c=pow(c,2.2); c=c*1.35/(1.+c*.62); c=smoothstep(-.02,.92,pow(c,.62)); c=c*c*(3.-2.*c)*.55+c*.45;
       if(uX.x>.5){ vec4 L=texture2D(uL,vec2(q.x/1.3334+.5,.5-q.y)); c=mix(.82,.07,L.r)*(.92+.16*vn(q*5.+n)); }
@@ -45,7 +45,7 @@ function make() {
       for(int i=0;i<3;i++){ float f=float(i),x=(n1(n*.031+f*13.)-.5)*1.33+(h21(vec2(n,f))-.5)*.002,on=step(.52,n1(n*.07+f*31.)); c+=on*(i==1?-.30:.22)*smoothstep(.0011,.0002,abs(q.x-x))*(.4+.6*vn(vec2(q.y*9.,n+f))); }
       for(int i=0;i<5;i++){ float f=float(i)*7.+n; if(h21(vec2(f,8.))>.42) continue; vec2 o=vec2(h21(vec2(f,9.))-.5,h21(vec2(f,10.))-.5)*vec2(1.33,1.); float r=.0015+.0065*pow(h21(vec2(f,11.)),4.); c=mix(c,h21(vec2(f,12.))>.35?.05:.95,smoothstep(r,r*.55,length((q-o)*vec2(1.,.6+.8*h21(vec2(f,13.)))))); }
       c=mix(c,1.03-.10*vn(q*3.+n)*(1.-uN.z),uN.z); vec3 o=vec3(1.,.985,.93)*clamp(c,0.,1.)*uN.y; o+=hal*.3; if(wd>0.) o=mix(o,texture2D(uF,u).rgb,smoothstep(.12,.92,wd)); gl_FragColor=vec4(o*in_,1.); }`,
-    { uF: V(null), uL: V(null), uG: V(new THREE.Vector4(1, 1, 1, 1)), uN: V(new THREE.Vector4(0, 1, 0, 0)), uX: V(new THREE.Vector3(0, 0, 0)), uCell: V(new THREE.Vector4(0, 0, 0, 0)) });
+    { uF: V(null), uL: V(null), uG: V(new THREE.Vector4(1, 1, 1, 1)), uN: V(new THREE.Vector4(0, 1, 0, 0)), uX: V(new THREE.Vector3(0, 0, 0)), uCell: V(new THREE.Vector4(0, 0, 0, 0)), uOff: V(new THREE.Vector2()) });
   /* 영사실。막 の消えている絵 uA と、白く光っている絵 uB の間に、フィルムの明るさを挟む。uQ は絵の座標から막 の座標へ */
   M.room = mat(`uniform sampler2D uA,uB,uF,uL; uniform vec4 uFit,uCell,uN; uniform mat3 uQ; uniform vec2 uX; uniform float uT; ${GRAIN}
     float n1(float x){ float i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(h21(vec2(i,3.7)),h21(vec2(i+1.,3.7)),f); }
@@ -78,13 +78,13 @@ const AR = 2;      // 칠판 の絵の横:縦
 function fitOf(z, x, y) { const a = W / H, w = a > AR ? 1 : Math.max(a / AR, .94); return [w / z, w * AR / a / z, x, y]; }      // 細い画面では、左右の字が切れないように、上下に黒い帯を残す
 function board(o) { make(); const u = M.board.uniforms; u.uA.value = T[o.a]; u.uB.value = T[o.b || o.a]; u.uTm.value = T[o.tm || 'g15t']; u.uFit.value.set(...(fit_ = fitOf(o.z || 1.02, o.x || 0, o.y || 0))); u.uFit.value.y *= -1; u.uK.value.set(o.k ?? -1, o.b ? 1 : 0, o.lit ?? 1); u.uT.value = S.clock; show(M.board); }
 function paper(o) { make(); const u = M.paper.uniforms, fov = o.fov || 27, t = Math.tan(fov * Math.PI / 360), tilt = .818, h = .222; u.uA.value = T[o.a || 'pa']; u.uB.value = T[o.b || 'pb']; u.uTm.value = T[o.tm || 'pt']; u.uD.value = T.desk; u.uC.value.set(o.x || .004, h, o.z + h / Math.tan(tilt), tilt); const wide = Math.max(W / H, 1.5); u.uK.value.set(o.k ?? 0, t * wide, t * wide / (W / H)); u.uLit_.value = o.lit ?? 1; u.uT.value = S.clock; show(M.paper); }
-/* o.n コマ  on 明るさ  white 白飛び(0〜1)  slip コマのずれ  lead 札 */
-function film(tex, o) { make(); const u = M.film.uniforms, a = W / H; u.uF.value = tex; const k = Math.max(1.10, 1.3334 * 1.06 / a); u.uG.value.set(a * k, k, 1, 1); u.uG.value.z = 1; u.uG.value.w = 1; u.uN.value.set(o.n, o.on ?? 1, o.white || 0, o.slip || 0); u.uX.value.set(o.lead ? 1 : 0, 1, o.wide || 0); u.uL.value = o.lead || null; if (o.cell) cellOf(tex, o.cell, u.uCell.value); else u.uCell.value.set(0, 0, 0, 0); show(M.film); }
+/* o.n コマ  on 明るさ  white 白飛び(0〜1)  slip コマのずれ  lead 札  k 枠の大きさ  x y 枠をずらす量(枠の高さが 1) */
+function film(tex, o) { make(); const u = M.film.uniforms, a = W / H; u.uF.value = tex; const k = Math.max(1.10, 1.3334 * 1.06 / a) / (o.k || 1); u.uOff.value.set(o.x || 0, o.y || 0); u.uG.value.set(a * k, k, 1, 1); u.uG.value.z = 1; u.uG.value.w = 1; u.uN.value.set(o.n, o.on ?? 1, o.white || 0, o.slip || 0); u.uX.value.set(o.lead ? 1 : 0, 1, o.wide || 0); u.uL.value = o.lead || null; if (o.cell) cellOf(tex, o.cell, u.uCell.value); else u.uCell.value.set(0, 0, 0, 0); show(M.film); }
 /* i 番目のコマの場所 */
 const cellOf = (t, i, v) => { const c = 12, r = Math.round(t.size[1] / 216); return v.set(i % c / c, Math.floor(i / c) / r, 1 / c, 1 / r); };
 /* o.film 絵の名  i コマ  n 揺れの番号  on 灯り(0〜1)  white 流れ終わった白  lum その時の明るさの平均  lead 札 */
 function room(o) { make(); const u = M.room.uniforms; u.uA.value = T.rooma; u.uB.value = T.roomb; u.uF.value = T[o.film]; cellOf(T[o.film], o.i, u.uCell.value); u.uL.value = o.lead ? T[o.lead] : null; u.uFit.value.set(...(fit_ = fitOf(o.z || 1.02, o.x || 0, o.y || 0))); u.uFit.value.y *= -1; u.uN.value.set(o.n, o.on, o.white || 0, o.lum ?? .4); u.uX.value.set(o.lead ? 1 : 0, 0); u.uT.value = S.clock; show(M.room); }
 /* 絵の中の点(左上から 0〜1)が、画面のどこに来ているか */
 const at = (u, v) => [(.5 + (u - .5 - fit_[2]) / fit_[0]) * W, (.5 + (v - .5 - fit_[3]) / fit_[1]) * H];
-return { S, T, M, SRC, at, load, fill, free, lift, make, board, paper, film, room, tick(dt) { S.clock += dt; } };
+return { S, T, M, SRC, B, at, load, fill, free, lift, make, board, paper, film, room, tick(dt) { S.clock += dt; } };
 })();

@@ -20,17 +20,17 @@ let made = {}, quad = null, ma = null, birds = null, yard = null, group = null;
 const V_ = v => ({ value: v });
 function board() {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
-  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: true, depthTest: true, depthFunc: THREE.AlwaysDepth, uniforms: { ...airU, uC: V_(null), uD: V_(null), uSh: V_(null), uTan: V_(new THREE.Vector2()), uInv: V_(new THREE.Matrix4()), uRot: V_(new THREE.Matrix3()), uPl: V_(new THREE.Matrix3()), uFwd: V_(new THREE.Vector3()), uPj: V_(new THREE.Vector2()), uM: V_(1.7), uLift: V_(1), uFoot: V_(new THREE.Vector4()), uCell: V_(new THREE.Vector4()), uSide: V_(new THREE.Vector3()), uTop: V_(new THREE.Vector3()) },
-    vertexShader: 'varying vec2 vN; void main(){ vN=position.xy; gl_Position=vec4(position.xy,.5,1.); }',
+  const U = { ...airU, uC: V_(null), uD: V_(null), uSh: V_(null), uTan: V_(new THREE.Vector2()), uInv: V_(new THREE.Matrix4()), uRot: V_(new THREE.Matrix3()), uPl: V_(new THREE.Matrix3()), uFwd: V_(new THREE.Vector3()), uPj: V_(new THREE.Vector2()), uM: V_(1.7), uLift: V_(1), uFoot: V_(new THREE.Vector4()), uCell: V_(new THREE.Vector4()), uSide: V_(new THREE.Vector3()), uTop: V_(new THREE.Vector3()) }, two = [0, 1].map(edge => {      /* 半分より薄い縁は、色だけを重ねる。奥行きを書くと、そこだけ空の扱いになって、雲の白が点々と出る */
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: !edge, depthTest: true, depthFunc: THREE.AlwaysDepth, uniforms: U, vertexShader: 'varying vec2 vN; void main(){ vN=position.xy; gl_Position=vec4(position.xy,.5,1.); }',
     fragmentShader: `uniform sampler2D uC,uD,uSh; uniform vec2 uTan,uPj; uniform mat4 uInv; uniform mat3 uRot,uPl; uniform vec3 uFwd,uSide,uTop; uniform float uM,uLift; uniform vec4 uFoot,uCell; varying vec2 vN; ${SKY_GLSL}
       void main(){ vec4 q=uInv*vec4(vN,1.,1.); vec3 d=uRot*(q.xyz/q.w); d=normalize(d); vec3 p=uPl*d; if(p.z<=0.) discard; vec2 u=p.xy/p.z/uTan*vec2(.5,-.5)+.5; if(u.x<0.||u.y<0.||u.x>1.||u.y>1.) discard;
-        vec3 D=texture2D(uD,u).rgb; if(D.b<.012) discard; float z=D.r<.992?10.*pow(16.,D.r):10.*pow(400.,D.g); vec3 W=cameraPosition+d*(z/p.z); vec3 c=pow(texture2D(uC,u).rgb,vec3(2.2))*uM;
+        vec3 D=texture2D(uD,u).rgb; if(${edge ? 'D.b<.012||D.b>.5' : 'D.b<=.5'}) discard; float z=D.r<.992?10.*pow(16.,D.r):10.*pow(400.,D.g); vec3 W=cameraPosition+d*(z/p.z); vec3 c=pow(texture2D(uC,u).rgb,vec3(2.2))*uM;
         /* 地面に近い所は、影が段にならないよう、平らな地面との交わりで位置を取り直す */
         vec3 G=W; float gy=uFoot.w>-900.?uFoot.w:${(LEVEL + .05).toFixed(2)}; if(d.y<-.02&&abs(W.y-gy)<.9&&z<150.) G=cameraPosition+d*((gy-cameraPosition.y)/d.y);
         vec3 es=uSunE*max(uSun.y,.02),fr=es/(es+uSkyE); float warm=smoothstep(2.0,1.05,c.b/max(c.r,.004)*(uSunE.b/uSunE.r)*2.2),sh=1.-overShade(G);
         if(uFoot.w>-900.){ vec3 r=G-uFoot.xyw.xzy; r.y=G.y-uFoot.w; float s=dot(r,uSide)/uCell.z,t=dot(r-vec3(0.,.86,0.),uTop)/1.95+.5; s+=.5; if(s>0.&&s<1.&&t>0.&&t<1.&&dot(r,uSun)<.3){ vec2 v=uCell.xy+vec2(s,1.-t)*vec2(${(1 / 16).toFixed(5)},uCell.w); sh=max(sh,texture2D(uSh,v).g*.94); } }
-        c*=1.-fr*sh*warm; vec3 T,H; airTo(W,T,H); gl_FragColor=vec4(c*uLift*T+H,D.b); gl_FragDepth=D.b>.5?(uPj.x+uPj.y/dot(W-cameraPosition,uFwd))*.5+.5:.99999; }` });
-  const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = -5; o.onBeforeRender = (r, s, c) => { const U = m.uniforms, P = c.projectionMatrix.elements; U.uInv.value.copy(c.projectionMatrixInverse); U.uRot.value.setFromMatrix4(c.matrixWorld); const e = c.matrixWorld.elements; U.uFwd.value.set(-e[8], -e[9], -e[10]); U.uPj.value.set(-P[10], P[14]); }; return o;
+        c*=1.-fr*sh*warm; vec3 T,H; airTo(W,T,H); gl_FragColor=vec4(c*uLift*T+H,D.b); gl_FragDepth=(uPj.x+uPj.y/dot(W-cameraPosition,uFwd))*.5+.5; }` });
+    const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = -5 + edge * .1; o.onBeforeRender = (r, s, c) => { const P = c.projectionMatrix.elements; U.uInv.value.copy(c.projectionMatrixInverse); U.uRot.value.setFromMatrix4(c.matrixWorld); const e = c.matrixWorld.elements; U.uFwd.value.set(-e[8], -e[9], -e[10]); U.uPj.value.set(-P[10], P[14]); }; return o; }); two[0].add(two[1]); return two[0];
 }
 /* ---------- 어머니 の板 ---------- */
 const CELL = [104, 176], TALL = 1.95, HEAD = [40, 20, 4].map(v => v * PI / 180), STEP_ = .56, CYC = 26, PACE = 1.08;

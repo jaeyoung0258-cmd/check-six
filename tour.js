@@ -29,7 +29,7 @@ const layTrail = (o, T = 14) => { const L = CON.L[o.slot] = []; for (let t = T; 
 
 /* ---------- 3番。1951년 12월, 속초 앞 ---------- */
 const M3 = {
-  me: 'p51', foe: 'yak9p', types: ['il10', 'mig15'], realm: 'home52', order: ['fast', 'near', 'far'],
+  me: 'p51', foe: 'yak9p', types: ['il10', 'mig15'], realm: 'home52', reel: ['ld1220'], order: ['fast', 'near', 'far'],
   cast(w) { w.ds = WAR.join(w, 'p51', 0, { guard: 0, punch: .45, seat: [-78, 6, 46] }); w.a = WAR.join(w, 'p51', 0, { guard: .2, punch: .4 }); w.b = WAR.join(w, 'p51', 0, { guard: .2, punch: .4 }); w.yaks = [w.foe, ...[0, 1, 2].map(() => WAR.join(w, 'yak9p', 1))]; w.ils = [0, 1, 2].map(() => WAR.join(w, 'il10', 1, { surf_: 1 })); w.mig = WAR.join(w, 'mig15', 1, { guard: 0, hide: 0 }); },
   dress(w) { SCENE.blue(w, w.me); SCENE.blue(w, w.ds); SCENE.nose(w, w.mig); },
   parts: [
@@ -71,7 +71,7 @@ const M3 = {
 
 /* ---------- 8번。1955년 10월, 동해 ---------- */
 const M8 = {
-  me: 'f86', foe: 'mig15', types: [], realm: 'autumn55', reins: 6.5, order: ['far', 'fast', 'near'],
+  me: 'f86', foe: 'mig15', types: [], realm: 'autumn55', reel: ['ld55', 1], reins: 6.5, order: ['far', 'fast', 'near'],
   cast(w) { w.m = [0, 1, 2].map(i => WAR.join(w, 'f86', 0, { guard: .15, punch: .5 })); w.e = [w.foe, ...[0, 1, 2].map(() => WAR.join(w, 'mig15', 1))]; CON.L = {}; },
   parts: [
     /* 비행운. 네 대가 동해로 나가고, 북쪽에서 네 줄이 내려온다 */
@@ -129,7 +129,7 @@ const M1 = {
         q = 0; while (q < 6.5) { const dt = yield; q += dt; L.k = clamp((q - 3.2) / 2.8, 0, 1); WAR.lead(w, norm(sub(add(H.pos, [0, -2, 0]), me.pos)), .35, dt, 1); pace_(me, 54, dt); if (q > 3.2 && !w.q1) { w.q1 = 1; CODA.quiet(1, 1.1); } } WAR.S.lens = null; H.rail = tutor_(me, 53, 132, y_, 1); }
       WAR.caption('1944년 4월, 대구'); WAR.S.tags = [{ o: H, s: '형', a: .95 }]; P.hold = null; P.mute = 0; P.cam = { need: 3.0, far: 330, wide: .10, t: 0 }; WAR.tip('형을 원 안에 넣고 누르고 있기', 4.2); SCORE.play('wait'); let nag = 14;
       while (!P.cam.done && t < 90) { const dt = yield; t += dt; pace_(me, 57, dt, .12); if ((nag -= dt) < 0) { nag = 16; WAR.tip('형을 원 안에 넣고 누르고 있기', 3.4); } const g_ = me.pos[1] - me.ground; if (g_ < 220) WAR.lead(w, norm(add(horiz(me.f), [0, .16, 0])), .3, dt, 1); if (Math.hypot(me.pos[0], me.pos[2]) > 9000) guide_(w, [0, 0, 0], 700, dt, .2); }
-      P.cam.t = P.cam.need; WAR.S.same = 0; snd('tink2', { v: .8, rate: .8 }); P.mute = 1; rockBy(w, H, { d: () => norm(add(horiz(me.f), [0, .02, 0])), v: () => me.V + 4 }); yield* wait(3.4);
+      P.cam.t = P.cam.need; WAR.S.same = 0; snd('tink2', { v: .8, rate: .8 }); P.mute = 1; rockBy(w, H, { d: () => norm(add(horiz(me.f), [0, .02, 0])), v: () => me.V + 4 }); yield* wait(3.4); WAR.reel = WAR.cutFilm(5.2, H, 'ld44');
     },
     /* 이번에는 형이 뒤에 붙는다. 잡히면 날개를 흔들어 끝낸다 */
     function* (w, P, fresh) {
@@ -287,7 +287,7 @@ const M5A = {
 
 /* ---------- 7번。1953년 7월 27일, 강릉 ---------- */
 const M7 = {
-  me: 'p51', foe: 'yak9p', types: ['mig15'], realm: 'july53', order: ['fast', 'near', 'far'],
+  me: 'p51', foe: 'yak9p', types: ['mig15'], realm: 'july53', reel: ['ld727'], order: ['fast', 'near', 'far'],
   cast(w) { w.r = [0, 1, 2].map(() => WAR.join(w, 'p51', 0, { guard: 0, punch: .45 })); w.y = [w.foe, ...[0, 1, 2].map(() => WAR.join(w, 'yak9p', 1))]; w.m = [0, 1, 2, 3].map(() => WAR.join(w, 'mig15', 1)); },
   dress(w) { for (const o of w.us) SCENE.blue(w, o); },
   parts: [
@@ -405,7 +405,10 @@ const M6C = {
 };
 
 /* ---------- 任務の並び ---------- */
-const M = { 1: { when: '1944년 4월', where: '대구', line: [{ fly: M1 }, { shots: ['d44', 'd45', 'map'] }] }, 2: { when: '1950년 6월, 7월', where: '낙동강', line: [{ shots: ['file', 'let50'] }, { fly: M2A }, { shots: ['j25'] }, { fly: M2B }, { shots: ['gun'], load: async () => { FOLEY.load(); await PLATE.fill(['ld73']); } }] }, 3: { when: '1951년 12월', where: '동해안', line: [{ fly: M3 }, { shots: ['yard3', 'g20'] }] }, 4: { when: '1952년 1월 12일', where: '승호리', line: [{ fly: M4A }, { fly: M4B }, { shots: ['spot', 'led', 'g12'] }] }, 5: { when: '1952년 1월 15일', where: '승호리', line: [{ fly: M5A }, { duel: ['home', 'film', 'board'], load: () => CODA.prep() }] }, 6: { when: '1951년 12월 9일', where: '청천강', line: [{ shots: ['form', 'andong', 'strip'], load: () => CODA.prep() }, { fly: M6A }, { fly: M6B }, { shots: ['yardmig'], load: () => YANG.ready() }, { shots: ['f112', 'star'] }, { fly: M6C }] }, 7: { when: '1953년 7월 27일', where: '강릉', line: [{ shots: ['let52', 'proj'] }, { shots: ['g27'] }, { fly: M7 }, { shots: ['g27b'] }] }, 8: { when: '1955년 10월', where: '동해', line: [{ fly: M8 }] } };
+const M = { 1: { when: '1944년 4월', where: '대구', line: [{ fly: M1 }, { shots: ['snap', 'd44', 'd45', 'map'] }] }, 2: { when: '1950년 6월, 7월', where: '낙동강', line: [{ shots: ['file', 'let50'] }, { fly: M2A }, { shots: ['j25'] }, { fly: M2B }, { shots: ['gun'], load: async () => { FOLEY.load(); await PLATE.fill(['ld73']); } }] }, 3: { when: '1951년 12월', where: '동해안', line: [{ fly: M3 }, { shots: ['snap', 'yard3', 'g20'] }] }, 4: { when: '1952년 1월 12일', where: '승호리', line: [{ fly: M4A }, { fly: M4B }, { shots: ['spot', 'led', 'g12'] }] }, 5: { when: '1952년 1월 15일', where: '승호리', line: [{ fly: M5A }, { duel: ['home', 'film', 'board'], load: () => CODA.prep() }] }, 6: { when: '1951년 12월 9일', where: '청천강', line: [{ shots: ['form', 'andong', 'strip'], load: () => CODA.prep() }, { fly: M6A }, { fly: M6B }, { shots: ['yardmig'], load: () => YANG.ready() }, { shots: ['f112', 'star'] }, { fly: M6C }] }, 7: { when: '1953년 7월 27일', where: '강릉', line: [{ shots: ['let52', 'proj'] }, { shots: ['g27'] }, { fly: M7 }, { shots: ['snap', 'g27b'] }] }, 8: { when: '1955년 10월', where: '동해', line: [{ fly: M8 }, { shots: ['snap', 'gam', 'roll'] }] } };
+/* 任務の元になった、実際の出来事。任務が終わるたびに、暗い画面に1つ */
+const FACT = { 1: '1944년 대구에는 일본 다치아라이 육군비행학교의 분교가 있었다.', 2: '남과 북은 1950년 6월 22일까지 편지를 주고받았다. 7월 2일, 한국 공군 조종사 열 명이 F-51 열 대를 몰고 대구에 왔다.', 3: '1951년 10월 11일, 한국 공군이 강릉에서 첫 단독 출격을 했다.', 4: '1952년 1월 12일, 승호리 철교 공격은 아침과 오후 모두 실패했다.', 5: '1952년 1월 15일, 승호리 철교가 끊겼다. 그해 9월 10일에는 미 해병대의 콜세어가 미그-15를 격추했다.', 6: '1948년 12월 말, 소련에 포로로 있던 조선 청년 2,200여 명이 흥남항에 내렸다.', 7: '1953년 7월 27일 밤 10시, 휴전협정이 효력을 냈다.', 8: '1955년 6월 20일, 한국 공군이 F-86F를 처음 받았다.' };
+function fact(id) { const e = $('ffFact'), s = FACT[id]; if (!s) return null; e.innerHTML = `<b>있었던 일</b><p>${s}</p>`; e.hidden = false; e.classList.remove('off'); return new Promise(ok => { let on = 1; const t0 = performance.now(), end = () => { if (!on) return; on = 0; clearTimeout(t); removeEventListener('pointerdown', tap); e.classList.add('off'); setTimeout(() => { e.hidden = true; ok(); }, 420); }, tap = () => { if (performance.now() - t0 > 900) end(); }, t = setTimeout(end, 2600 + s.length * 85); addEventListener('pointerdown', tap); fact.end = end; }); }
 /* 次の区切りの物を、先に取り寄せる */
 async function prep(q) { if (!q) return; if (q.fly) await WAR.need(q.fly); else if (q.duel) { await Promise.all(['p51', 'mig15'].map(needKit)); } else if (q.load) await q.load(); else if (q.shots) await CODA.ready(q.shots); }
 const root_ = document.documentElement, NOS = () => Object.keys(M).map(Number).sort((a, b) => a - b);
@@ -414,15 +417,15 @@ async function start(id, i = 0, part = 0) { Object.assign(S, { id, i, on: true, 
 /* 次の区切りを取り寄せる間は、暗い画面。長引く時だけ、そう書く */
 function busy(on) { clearTimeout(busy.t); const e = $('ffWait'); if (on) busy.t = setTimeout(() => { e.hidden = false; }, 900); else e.hidden = true; }
 async function run(part = 0) {
-  const q = M[S.id].line[S.i]; if (!q) return done(); const key = S.key = {}; SCENE.S.dark = 1; root_.classList.add('dark'); if (WAR.S.on) { WAR.S.state = 'hold'; CODA.quiet(0, .08); } busy(true); if (q.fly || q.duel) REALM.trim([q.fly?.realm, 'home52']); for (;;) { try { await prep(q); break; } catch (e) { console.warn('tour', e.message); if (S.key !== key) return; await new Promise(r => setTimeout(r, 2500)); } } if (S.key !== key || !S.on) return; busy(false);
+  const q = M[S.id].line[S.i]; if (!q) return done(); const key = S.key = {}; SCENE.S.dark = 1; root_.classList.add('dark'); if (WAR.S.on) { WAR.S.state = 'hold'; CODA.quiet(0, .08); } const card = S.fact; S.fact = null; if (!card) busy(true); if (q.fly || q.duel) REALM.trim([q.fly?.realm, 'home52']); const got = (async () => { for (;;) { try { await prep(q); return; } catch (e) { console.warn('tour', e.message); if (S.key !== key) return; await new Promise(r => setTimeout(r, 2500)); } } })(); if (card) { await card; if (S.key === key) busy(true); } await got; if (S.key !== key || !S.on) return; busy(false);
   root_.classList.add('dark'); root_.classList.remove('quiet'); if (q.fly) { WAR.S.then = advance; await WAR.enter(q.fly, part); if (S.key !== key) return; SCENE.S.state = 'tour'; SCENE.S.dark = 0; CODA.quiet(1, .25); } else if (q.duel) { WAR.leave(); REALM.off(); await board('me', 'p51'); await board('foe', 'mig15'); if (S.key !== key) return; CODA.quiet(1, .2); SCENE.duel(q.duel, advance, q.at); } else { SCENE.S.dark = 0; CODA.begin(q.shots, advance); } setTimeout(() => { if (S.key === key) ahead(); }, 9000);
 }
 function advance() { S.i++; run(); }
-function done() { const L = NOS(), k = L.indexOf(S.id); if (k >= 0 && k < L.length - 1) return start(L[k + 1]); S.on = false; S.key = null; WAR.leave(); REALM.off(); SCENE.finish(1); }
+function done() { const L = NOS(), k = L.indexOf(S.id); SCENE.S.dark = 1; S.fact = fact(S.id); if (k >= 0 && k < L.length - 1) return start(L[k + 1]); S.key = null; const c = S.fact; S.fact = null; root_.classList.add('quiet'); WAR.leave(); REALM.off(); root_.classList.add('quiet'); SCENE.S.dark = 1; Promise.resolve(c).then(() => { if (S.on) SCENE.open(); }); }
 /* 飛んでいる間に、次に要る物を1つずつ取り寄せておく(電話の控えに置くだけで、開くのは番が来てから) */
 const got_ = new Set(), listOf = q => !q ? [] : q.fly ? [...[q.fly.me, q.fly.foe, ...(q.fly.types || [])].flatMap(id => [`planes/${id}.${KIT_AS}`, `planes/${id}.webp`, `planes/${id}_m.webp`, `planes/${id}_h.webp`]), ...(q.fly.realm ? REALM.files(q.fly.realm) : [])] : [];
 async function ahead() { if (few) return; const L = M[S.id].line, n = NOS(), nx = L[S.i + 1] || M[n[n.indexOf(S.id) + 1]]?.line[0]; for (const f of listOf(nx)) { if (got_.has(f)) continue; got_.add(f); try { const r = await fetch(f); await r.arrayBuffer(); } catch { got_.delete(f); return; } await new Promise(r => setTimeout(r, 400)); } }
 /* 表紙へ戻る時に、任務の物を片付ける */
-function quit() { S.on = false; S.key = null; busy(false); WAR.leave(); REALM.off(); if (craft.me?.id !== 'p51' && kitNow.p51) { scrap('me'); craft.me = build(kitNow.p51, 'p51'); } if (craft.foe?.id !== 'mig15' && kitNow.mig15) { scrap('foe'); craft.foe = build(kitNow.mig15, 'mig15'); } prefs.me = 'p51'; prefs.foe = 'mig15'; }
+function quit() { S.on = false; S.key = null; S.fact = null; $('ffFact').hidden = true; busy(false); WAR.leave(); REALM.off(); if (craft.me?.id !== 'p51' && kitNow.p51) { scrap('me'); craft.me = build(kitNow.p51, 'p51'); } if (craft.foe?.id !== 'mig15' && kitNow.mig15) { scrap('foe'); craft.foe = build(kitNow.mig15, 'mig15'); } prefs.me = 'p51'; prefs.foe = 'mig15'; }
 return { S, M, prep, quit, start, run, get first() { return NOS()[0]; }, advance, done, fade, contrails, layTrail, HOME, M1, M2A, M2B, M3, M4A, M4B, M5A, M7, M6A, M6B, M6C, M8 };
 })();
