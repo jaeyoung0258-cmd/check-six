@@ -30,9 +30,9 @@ const SHAPELY = { boom: 1.2, immel: 1.1, hiyo: 1, splits: 1, barrel: 1.1, spiral
 const worth = q => q.kill * 5 + Math.min(3, q.hits * .35) + Math.max(0, q.gain) * 2.4 + (SHAPELY[q.id] ?? .6) + Math.min(1.2, (q.hi - q.lo) / 700) + q.gmax / 14 - (q.e.end === 'hand' ? .8 : 0) - (q.e.end === 'stall' ? .5 : 0);
 /* その戦いで使った物を全部調べる */
 const find = w => !w?.tape?.me?.length || w.drill || w.play || !w.events ? [] : w.events.filter(e => e.k === 'move' && e.by === 'me' && e.t1 - e.t > 1.1).map(e => study(w, e)).filter(Boolean);
-/* 見せる5つ。先に機動ごとの一番良い物を並べ、空きがあれば同じ機動の2番目、3番目を続ける。短く切れた物と、一番良い物に遠く及ばない物は続けない */
+/* 見せる5つ。先に機動ごとの一番良い物を並べ、空きがあれば同じ機動の2番目、3番目を続ける。短く切れた物と、一番良い物に遠く及ばない物は続けない。初めてでも見どころの無い物は、後ろへ回す */
 function top5(L) {
-  const n = {}, r = []; for (const q of [...L].sort((a, b) => b.v - a.v)) { const m = n[q.id] ||= { k: 0, v: q.v }; if (m.k && (m.k > 2 || q.t1 - q.t0 < 3 || q.v < m.v * .45)) continue; r.push([m.k++, q]); }
+  const n = {}, r = []; for (const q of [...L].sort((a, b) => b.v - a.v)) { const m = n[q.id] ||= { k: 0, v: q.v }; if (m.k && (m.k > 2 || q.t1 - q.t0 < 3 || q.v < m.v * .45)) continue; r.push([m.k + (q.v < 1.2 ? 1.5 : 0), q]); m.k++; }
   return r.sort((a, b) => a[0] - b[0] || b[1].v - a[1].v).slice(0, 5).map(a => a[1]);
 }
 /* 組や判が替わる直前に呼ぶ。続けて遊ぶ間は、良い物を5つまで持ち越す */
