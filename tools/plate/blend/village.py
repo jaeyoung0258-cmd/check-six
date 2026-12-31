@@ -98,7 +98,7 @@ def walkmap():      # 마당과 어머니가 걷는 길의 높이, 그 길에서
         for h in (.25, .6, .95, 1.35):
             for e in (-.12, .12): n += not S.ray_cast(dg, Vector((x + e, -z, y + h)) + d * .05, d)[0]
         V.append(round(n / 8, 2))
-    json.dump({'x0': -14, 'z0': -8, 'd': .5, 'nx': len(xs), 'nz': len(zs), 'h': [int(round(v * 100)) for v in H.ravel()], 'lit': V, 'ds': .25}, open('/home/claude/check-six/war/yard.json', 'w'), separators=(',', ':')); print('길', V, flush=True)
+    json.dump({'x0': -14, 'z0': -8, 'd': .5, 'nx': len(xs), 'nz': len(zs), 'h': [int(round(v * 100)) for v in H.ravel()], 'lit': V, 'ds': .25}, open('/home/claude/check-six/war/yard.json' if WIN else '/home/claude/work/out/yard_oct.json', 'w'), separators=(',', ':')); print('길', V, flush=True)
 CAMS = {'yard': ((6, 9, -34.4), -.02, -.105, 34.)}
 if __name__ == '__main__':
     q = (sys.argv[1:] or ['low'])[0]; sk = sys.argv[2] if len(sys.argv) > 2 else 'home52'; bpy.context.scene and None; fresh(); t = time.time(); M, O = build(fine=.07 if q == 'low' else .062); village(M, pines=3600 if q != 'low' else 2200); print('마을', round(time.time() - t), flush=True)
