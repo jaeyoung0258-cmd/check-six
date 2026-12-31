@@ -76,13 +76,13 @@ function begin(m) {
   const w = fight, me = w.me, t = other(m), R0 = cross(m.h0 || horiz(me.f), UP); Object.assign(S, { id: m.id, t: 0, u: 0, st: 0, head: null, y0: me.pos[1], hi: me.pos[1], lo: me.pos[1], V0: me.V, vmin: me.V, vmax: me.V, gmax: 0, turn: 0, was: me.f, a: frameOf(me, t), beat: '', next: 0 });
   S.side = dot(R0, [SUN.x, 0, SUN.z]) >= 0 ? 1 : -1; const pair = !!m.pair, name = MOVE[m.id]?.name || ''; S.kind = pair ? 'pair' : m.id;      // S.side: 日の当たる側から撮る
   S.show = { id: m.id, name, sky: LANG === 'en' ? '' : (SKYNAME[m.id] || []).join(m.id === 'boom' ? ' & ' : ' '), n: pair ? 0 : LANE[m.id] || MOVE[m.id].steps.length, t: 0, say: '', sayAt: 0, out: null, gone: 0 };
-  if (!w.play) layBand(); if (!w.play && !cam.pit) { view.push = still() ? 0 : 1; view.shake = Math.max(view.shake, still() ? 0 : .5); } snd('boom3', { v: .42, rate: .56, cut: 520 }); snd('rip', { v: .24, rate: .82, wait: .05 }); buzz([16, 40, 26]);
+  const plain = !w.play || w.play.flair; if (plain) layBand(); if (plain && !cam.pit) { view.push = still() ? 0 : 1; view.shake = Math.max(view.shake, still() ? 0 : .5); } snd('boom3', { v: .42, rate: .56, cut: 520 }); snd('rip', { v: .24, rate: .82, wait: .05 }); buzz([16, 40, 26]);
 }
 const buzz = q => { if (prefs.buzz) try { navigator.vibrate?.(q); } catch {} };
 const LANE = { boom: 3 };                     // 段階の数。急降下の 3(追い直し) と 4(頂上で返す) は、並びの外
 const laneOf = (id, st) => id === 'boom' ? st === 4 ? 0 : st === 3 ? 0 : st : st;
 /* 頂上や背面。ひと息だけ遅くして、音を消す。1つの機動で1度だけ */
-function beat(k, deep, span) { if (S.beat) return; S.beat = k; if (fight.net || still() || fight.play || KC.on || S.w < .5) return; S.slow = { t: 0, deep, span }; stinger('slow', .34); }
+function beat(k, deep, span) { if (S.beat) return; S.beat = k; if (fight.net || still() || fight.play && !fight.play.flair || KC.on || S.w < .5) return; S.slow = { t: 0, deep, span }; stinger('slow', .34); }
 function watch(me, m, c) {
   if (m.id === 'boom') { if (m.st === 4) beat('top', .42, 1.05); else if (m.st === 1 && S.st !== 1 && S.w > .7) beat('top', .5, .7); }
   else if (m.id === 'hiyo') { if (m.st === 1 && c.u > .15) beat('top', .5, .8); } else if (m.id === 'barrel') { if (m.st === 1 && me.u[1] < -.35) beat('back', .5, .8); }
