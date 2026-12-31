@@ -31,6 +31,7 @@ fonts/num.woff2
 fonts/text-ko.woff2
 fonts/title-ko.woff2
 fx.js
+gam.js
 game.js
 grip.js
 ground.js
@@ -111,6 +112,7 @@ portal.js
 post.js
 power.js
 realm.js
+roll.js
 run.js
 runui.js
 rush.js
@@ -179,7 +181,12 @@ war/east_win_m.webp
 war/east_win_n.webp
 war/f_112.webp
 war/f_115.webp
+war/f_1220.webp
 war/f_418.webp
+war/f_55.webp
+war/f_727.webp
+war/f_73.webp
+war/fly.mp3
 war/foley.mp3
 war/foley2.mp3
 war/hill.png
@@ -233,6 +240,8 @@ war/p_l52.webp
 war/p_ld112.png
 war/p_ld1220.png
 war/p_ld44.png
+war/p_ld55.png
+war/p_ld727.png
 war/p_ld73.png
 war/p_lead.png
 war/p_led_t.png
@@ -254,12 +263,17 @@ war/p_sta.webp
 war/p_star_t.png
 war/p_stb.webp
 war/path.json
+war/pl_gam55_c.webp
+war/pl_gam55_d.webp
 war/pl_yard52_c.webp
 war/pl_yard52_d.webp
+war/pl_yard55_c.webp
+war/pl_yard55_d.webp
 war/powder.webp
 war/range.png
 war/range_l.webp
 war/rock.webp
+war/roll.mp3
 war/score.mp3
 war/sea.webp
 war/sun_f.png
