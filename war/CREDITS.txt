@@ -39,7 +39,7 @@ CHECK SIX / war
   score.mp3 と同じ作り方。CC BY-SA 3.0。
 
 声 vox/*.mp3
-  Gemini の音声合成で作った。台本は lines.js。実在の人の声をまねた物ではない。
+  Gemini Live の見本の声で録った合成の声。台本は lines.js、演技の指示は tools/voice/book.py。実在の人の声をまねた物ではない。
 
 始動の音 start.mp3
   録音は使わず、計算で作った (tools/snd/mk_start.py)。

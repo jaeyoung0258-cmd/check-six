@@ -43,7 +43,7 @@ const allow = (w, id) => { const T = { barrel: 2.2, scissors: 3.0 }[id]; if (!T 
 
 /* ---------- 毎ステップ ---------- */
 function step(w, dt) {
-  const P = w.play, me = w.me; P.t += dt; P.T += dt; for (const o of w.all) { if (o.offT > 0 && (o.offT -= dt) <= 0) o.trigger = false; if (o !== me) for (const G of o.guns) G.ammo = G.g.rounds; if (o !== me && o.alive && !o.sunk && !o.pin && o.pos[1] < o.ground + 46 && !(o.rail && o.rail.k === 'sink')) { o.pos[1] += (o.ground + 46 - o.pos[1]) * Math.min(1, dt * 5); if (o.f[1] < .06) { o.f = norm([o.f[0], .06, o.f[2]]); o.u = flat(o.u, o.f); } } if (o.tough && o.alive) { o.fire = 0; o.hp = Math.max(o.hp, o.tough); for (const k in o.fit) o.fit[k] = 1; } }
+  const P = w.play, me = w.me; P.t += dt; P.T += dt; P.look?.(dt); for (const o of w.all) { if (o.offT > 0 && (o.offT -= dt) <= 0) o.trigger = false; if (o !== me) for (const G of o.guns) G.ammo = G.g.rounds; if (o !== me && o.alive && !o.sunk && !o.pin && o.pos[1] < o.ground + 46 && !(o.rail && o.rail.k === 'sink')) { o.pos[1] += (o.ground + 46 - o.pos[1]) * Math.min(1, dt * 5); if (o.f[1] < .06) { o.f = norm([o.f[0], .06, o.f[2]]); o.u = flat(o.u, o.f); } } if (o.tough && o.alive) { o.fire = 0; o.hp = Math.max(o.hp, o.tough); for (const k in o.fit) o.fit[k] = 1; } }
   if (me.alive && !me.sunk) { for (const k in me.fit) me.fit[k] = 1; me.fire = 0; if (P.D.free !== false) for (const G of me.guns) if (G.ammo < 12) G.ammo = G.g.rounds; skim(w, dt); aimed(w, dt); stings(w, dt); if (!P.ring && !P.sting) me.hp = Math.min(100, me.hp + dt * 1.1); }
   if (S.failed && (S.failed.t += dt) > S.failed.T) { S.failed = null; return again(); }
   if (!!P.mute !== !!P.mute_) { P.mute_ = P.mute; if (P.mute) GRIP.drop(); } if (P.cam) snap_(w, dt); command_(w, dt); if (P.run && !S.failed) { const q = P.run.next(dt); if (q.done) { P.run = null; next(w); } } hunt(w, dt);
@@ -86,7 +86,7 @@ function aimed(w, dt) {
   if (lv <= 1 && !R.mute) P.sting = { o, left: 4, wait: clamp(far(o, me) / 900, .12, .6), d: R.toll * Math.max(.5, 1 - .13 * Math.max(0, P.same - 2)) * (lv ? .5 : 1) / 4 }; const h = P.h; if (h) { h.res = { lv, id, book }; if (book || lv > 1 && P.shape === 'near') h.grip -= book ? .5 : .2; } tell(w, 'shot', { o, lv, id, book, mute: R.mute });
 }
 function stings(w, dt) {
-  const P = w.play, Q = P.sting, me = w.me; if (!Q) return; if ((Q.wait -= dt) > 0) return; Q.wait = .11; Q.left--; const h = me.p.hull.body, r = cross(me.nose, me.u), z = ['wingL', 'body', 'wingR', 'tail'][w.rnd() * 4 | 0], s = z === 'wingL' ? -1 : z === 'wingR' ? 1 : 0, at = [z === 'tail' ? h[0] + 1 : lerp(h[0], h[1], .30 + .3 * w.rnd()), h[2] + (w.rnd() - .3) * h[3], s ? s * (1.4 + 3.2 * w.rnd()) : (w.rnd() - .5) * h[4]];
+  const P = w.play, Q = P.sting, me = w.me; if (!Q) return; if ((Q.wait -= dt) > 0) return; if (Q.left === 4) tell(w, 'hurt', { o: Q.o }); Q.wait = .11; Q.left--; const h = me.p.hull.body, r = cross(me.nose, me.u), z = ['wingL', 'body', 'wingR', 'tail'][w.rnd() * 4 | 0], s = z === 'wingL' ? -1 : z === 'wingR' ? 1 : 0, at = [z === 'tail' ? h[0] + 1 : lerp(h[0], h[1], .30 + .3 * w.rnd()), h[2] + (w.rnd() - .3) * h[3], s ? s * (1.4 + 3.2 * w.rnd()) : (w.rnd() - .5) * h[4]];
   me.took[z] = (me.took[z] || 0) + 1; me.hitBy = { by: Q.o, how: 'gun', t: w.t }; harm(w, Q.d); w.fx.push({ k: 'hit', pos: add(me.pos, add(mul(me.nose, at[0]), add(mul(me.u, at[1]), mul(r, at[2])))), on: me, by: Q.o, he: Q.o.guns[0].g.kind === 'm2' ? .2 : 1.1, zone: z, at }); if (Q.left <= 0) P.sting = null;
 }
 /* 相手の機首を向ける先。外れると決まった弾は、避けずに飛んでいた時に居たはずの所へ */
