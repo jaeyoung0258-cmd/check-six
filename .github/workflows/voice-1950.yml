@@ -3,7 +3,7 @@ name: voice-1950
 on:
   push:
     branches: [voice-1950]
-    paths: ['voice/plan.json', 'voice/listen.json', 'voice/live.json', 'voice/quota.json', 'voice/pick.json']
+    paths: ['voice/plan.json', 'voice/listen.json', 'voice/live.json', 'voice/quota.json', 'voice/pick.json', 'voice/tts.json']
 permissions:
   contents: write
 concurrency: voice-1950
@@ -22,6 +22,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - if: ${{ !cancelled() }}
         run: if grep -q '^voice/pick.json$' /tmp/changed; then sudo apt-get install -y -qq ffmpeg && pip install -q google-genai && python3 voice/ear_live.py; fi
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - if: ${{ !cancelled() }}
+        run: if grep -q '^voice/tts.json$' /tmp/changed; then python3 voice/tts.py; fi
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - if: ${{ !cancelled() }}

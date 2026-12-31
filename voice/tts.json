@@ -1,0 +1,30 @@
+{
+ "jobs": [
+  {
+   "name": "t31_w6_Algenib",
+   "model": "gemini-3.1-flash-tts-preview",
+   "voice": "Algenib",
+   "text": "# AUDIO PROFILE\nHam Won-ho, a Korean fighter pilot, late twenties. Low, slightly tired male voice. A man of few words.\n## THE SCENE\nYears after the war, at night in a dim room, he finally tells one person sitting across from him what happened. He has never said this out loud.\n### DIRECTOR'S NOTES\nFilm voice over, close microphone. He is talking to a person, not reading. Plain and restrained, no crying, no sighing, no announcer tone. Unhurried, with real silences between sentences. The last sentence is the quietest.\n#### TRANSCRIPT\n오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.\n\n올 때마다, 지붕 위에서 날개를 까딱이고 갔다고 하셨다.\n\n일월 십오일 필름을, 다시 걸었다.\n\n형이 졌을 때 하던 것과, 똑같았다.\n\n그 미그에, 형이 타고 있었다."
+  },
+  {
+   "name": "t25_w6_Algenib",
+   "model": "gemini-2.5-flash-preview-tts",
+   "voice": "Algenib",
+   "text": "# AUDIO PROFILE\nHam Won-ho, a Korean fighter pilot, late twenties. Low, slightly tired male voice. A man of few words.\n## THE SCENE\nYears after the war, at night in a dim room, he finally tells one person sitting across from him what happened. He has never said this out loud.\n### DIRECTOR'S NOTES\nFilm voice over, close microphone. He is talking to a person, not reading. Plain and restrained, no crying, no sighing, no announcer tone. Unhurried, with real silences between sentences. The last sentence is the quietest.\n#### TRANSCRIPT\n오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.\n\n올 때마다, 지붕 위에서 날개를 까딱이고 갔다고 하셨다.\n\n일월 십오일 필름을, 다시 걸었다.\n\n형이 졌을 때 하던 것과, 똑같았다.\n\n그 미그에, 형이 타고 있었다."
+  },
+  {
+   "name": "t25p_w6_Algenib",
+   "model": "gemini-2.5-pro-preview-tts",
+   "voice": "Algenib",
+   "text": "# AUDIO PROFILE\nHam Won-ho, a Korean fighter pilot, late twenties. Low, slightly tired male voice. A man of few words.\n## THE SCENE\nYears after the war, at night in a dim room, he finally tells one person sitting across from him what happened. He has never said this out loud.\n### DIRECTOR'S NOTES\nFilm voice over, close microphone. He is talking to a person, not reading. Plain and restrained, no crying, no sighing, no announcer tone. Unhurried, with real silences between sentences. The last sentence is the quietest.\n#### TRANSCRIPT\n오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.\n\n올 때마다, 지붕 위에서 날개를 까딱이고 갔다고 하셨다.\n\n일월 십오일 필름을, 다시 걸었다.\n\n형이 졌을 때 하던 것과, 똑같았다.\n\n그 미그에, 형이 타고 있었다."
+  },
+  {
+   "name": "t38l_w6_Algenib",
+   "model": "gemini-3.8-flash-lite-tts",
+   "voice": "Algenib",
+   "text": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다. <long pause> 올 때마다, 지붕 위에서 날개를 까딱이고 갔다고 하셨다. <long pause> 일월 십오일 필름을, 다시 걸었다. <long pause> 형이 졌을 때 하던 것과, 똑같았다. <long pause> 그 미그에, 형이 타고 있었다.",
+   "style": "low, plain, restrained, unhurried, talking to one person",
+   "new": 1
+  }
+ ]
+}
