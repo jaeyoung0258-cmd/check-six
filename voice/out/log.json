@@ -1,34 +1,62 @@
 [
  {
-  "voice": "won2",
-  "ok": true
- },
- {
-  "voice": "tower2",
-  "ok": true
- },
- {
-  "job": "ho_n1",
+  "job": "d_h",
   "ok": true,
-  "model": "gemini-3.8-flash-lite-tts",
-  "lines": 5
+  "model": "gemini-3.8-flash-tts",
+  "lines": 25
  },
  {
-  "job": "won2_b0",
+  "job": "d_s",
   "ok": true,
-  "model": "gemini-3.8-flash-lite-tts",
-  "lines": 5
+  "model": "gemini-3.8-flash-tts",
+  "lines": 26
  },
  {
-  "job": "deok_r0",
+  "job": "d_wn",
   "ok": true,
-  "model": "gemini-3.8-flash-lite-tts",
-  "lines": 7
+  "model": "gemini-3.8-flash-tts",
+  "lines": 25
  },
  {
-  "job": "tower2_r0",
+  "job": "d_w1",
   "ok": true,
-  "model": "gemini-3.8-flash-lite-tts",
-  "lines": 7
+  "model": "gemini-3.8-flash-tts",
+  "lines": 21
+ },
+ {
+  "job": "d_w2",
+  "ok": true,
+  "model": "gemini-3.8-flash-tts",
+  "lines": 20
+ },
+ {
+  "job": "d_d1",
+  "ok": true,
+  "model": "gemini-3.8-flash-tts",
+  "lines": 18
+ },
+ {
+  "job": "d_d2",
+  "ok": true,
+  "model": "gemini-3.8-flash-tts",
+  "lines": 25
+ },
+ {
+  "job": "d_c",
+  "ok": true,
+  "model": "gemini-3.8-flash-tts",
+  "lines": 19
+ },
+ {
+  "job": "d_n",
+  "ok": true,
+  "model": "gemini-3.8-flash-tts",
+  "lines": 14
+ },
+ {
+  "job": "d_t",
+  "ok": true,
+  "model": "gemini-3.8-flash-tts",
+  "lines": 16
  }
 ]
