@@ -16,16 +16,16 @@
    本物の時刻と天気(맵)をそのまま舞台にするので、入る時に借りて(lend)、出る時に返す
    ================================================================== */
 const PICK = (() => {
-const S = { on: false, over: false, stage: 'mtStage', hero: 'me', keep: false, step: '', map: -1, era: -1, pair: ['', ''], ride: '', mate: '', duo: false, hot: 0, hotTo: 0, arms: true, vs: null }, FAR = 260;
+const S = { on: false, over: false, stage: 'mtStage', hero: 'me', keep: false, step: '', map: -1, era: -1, pair: ['', ''], ride: '', mate: '', duo: false, face: 0, back: 0, hit: 9, hot: 0, hotTo: 0, arms: true, vs: null }, FAR = 260;      // face: 始めの構えの番号(back: その前の番号)  hit: 機体が字の並びをくぐる時刻
 const T = { map: 9, ride: 9, mate: 9, pair: 9, step: 9 };      // それぞれが替わってからの秒数
 const TINT_ = { noon: '#e9eff0', late: '#eef0ec', dusk: '#f2dcbd', night: '#1b2740' }, tintOf = i => SKIES[i]?.id === 'storm' && SKIES[i].hour !== 'night' ? '#8b949b' : TINT_[SKIES[i]?.hour] || '#e9eff0';
-const out = k => 1 - (1 - clamp(k, 0, 1)) ** 3, both = k => { k = clamp(k, 0, 1); return k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; }, spring = k => { k = clamp(k, 0, 1); return 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; }, still = () => calm.matches;
+const out = k => 1 - (1 - clamp(k, 0, 1)) ** 3, both = k => { k = clamp(k, 0, 1); return k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; }, spring = k => { k = clamp(k, 0, 1); return 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; }, still = () => calm.matches, bump = (t, a, b, c, d) => smooth((t - a) / (b - a)) * (1 - smooth((t - c) / (d - c)));
 
 /* ---------- 入る、出る、場所を替える ---------- */
 let cut = null, own = null, turn = { a: 0, e: 0, rest: 0 }, hold = null;
 function enter(stage = 'mtStage', keep = false) { S.stage = stage; S.keep = keep; if (S.on) return; S.on = true; S.hero = 'me'; S.step = ''; S.map = S.era = -1; S.pair = ['', '']; S.ride = S.mate = ''; S.vs = null; cut = null; S.hot = S.hotTo = 0; for (const k in T) T[k] = 9; }
 /* 戦いが始まる時。字を片付けるだけで、맵の時刻と天気はそのまま残す。戻って来れば、また立つ */
-function rest() { S.step = ''; if (score) score.g.visible = false; S.vs = S.dash = null; cut = null; hush(); $('mist').style.opacity = 0; if (year) year.g.visible = false; for (const k in names) names[k].visible = false; S.era = -1; S.ride = S.mate = ''; S.pair = ['', '']; }
+function rest() { S.step = ''; for (const q of plates) q.g.visible = false; if (score) score.g.visible = false; S.vs = S.dash = null; cut = null; hush(); $('mist').style.opacity = 0; if (year) year.g.visible = false; for (const k in names) names[k].visible = false; S.era = -1; S.ride = S.mate = ''; S.pair = ['', '']; }
 /* stay: 天気はそのまま残す(その空でそのまま戦う時) */
 function leave(stay) { if (!S.on) return; rest(); S.on = S.over = false; $('mist').style.background = ''; if (!stay && WX.S.name !== 'clear') WX.set('clear'); view.shake = wet = 0; S.map = -1; }
 /* 맵の時刻と天気にする。S.keep なら、借りずに自分の設定のまま(자유 대전)。いちばん重い仕事なので、雲の中(cut)で行う */
@@ -44,17 +44,19 @@ function pair_(era) { const E = ERAS[era] || ERAS[2], L = [E.me === 'f16c' ? 'f1
 const gone = { me: 9, foe: 9 }, want = { me: '', foe: '' }, clockOf = side => S.step === 'where' ? 'pair' : side === S.hero ? 'ride' : 'mate';
 async function bring(side, id, leaving) {
   want[side] = id; const ok = () => S.on && want[side] === id; if (craft[side]?.id === id) { wanted[side] = id; gone[side] = 9; T[clockOf(side)] = still() ? 9 : 0; if (S.step === 'ride' && side === S.hero) pass(id); return; }
-  if (leaving && !still()) { if (gone[side] >= 9) gone[side] = 0; } else gone[side] = 9; const kit = needKit(id).then(() => 1, () => 0); if (leaving && !still()) await nap(300); const got = await kit; if (!ok()) return;
+  if (leaving && !still()) { if (gone[side] >= 9) gone[side] = 0; } else gone[side] = 9; const kit = needKit(id).then(() => 1, () => 0); if (leaving && !still()) await nap(S.step === 'ride' && side === S.hero ? 220 : 300); const got = await kit; if (!ok()) return;
   if (got) try { await board(side, id); } catch { } if (!ok()) return; if (craft[side]?.id !== id) return UI.notice(NO_KIT); gone[side] = 9; T[clockOf(side)] = still() ? 9 : 0; if (S.step === 'ride' && side === S.hero) pass(id); dirty = true; ready();
 }
 function ride(id, mate, duo, arms, hero = 'me') {
   S.arms = arms; S.duo = !!duo; const first = S.step !== 'ride', turned = !first && hero !== S.hero; if (first) { S.step = 'ride'; T.step = 0; S.hot = S.hotTo = 0; S.vs = null; S.pair = ['', '']; S.hero = hero; turn = { a: 0, e: 0, rest: 0 }; if (year) year.g.visible = false; }
   const far = hero === 'me' ? 'foe' : 'me'; mate = mate || ''; if (turned) return flip(id, mate, hero, far);
-  if (S.ride !== id) { S.last = S.ride; S.ride = id; T.name = 0; hot(false); bring(hero, id, first ? '' : 'me'); } if (S.mate !== mate) { const was = S.mate; S.mate = mate; if (mate) bring(far, mate, was ? 'foe' : ''); else gone[far] = 0; }
+  if (S.ride !== id) { if (first) S.face = S.back = 0; else turnFace(hero); S.last = S.ride; S.ride = id; T.name = 0; hot(false); bring(hero, id, first ? '' : 'me'); } if (S.mate !== mate) { const was = S.mate; S.mate = mate; if (mate) bring(far, mate, was ? 'foe' : ''); else gone[far] = 0; }
 }
+/* 選ぶたびに、上から見る構えと、腹の武装が見える構えを替わるがわる使う。立て続けに選んでいる間は替えない(後ろの空が瞬いて見える) */
+function turnFace(side) { S.back = S.face; if (gone[side] >= 9) S.face = 1 - S.face; }
 /* 手前と奥を入れ替える。どちらも抜けて行き、入れ替わって入ってくる */
 let flips = 0; function flip(id, mate, hero, far) {
-  const n = ++flips, go = () => { if (n !== flips || S.step !== 'ride') return; S.hero = hero; turn = { a: 0, e: 0, rest: 0 }; bring(hero, id, ''); if (mate) bring(far, mate, ''); }; S.last = S.ride; S.ride = id; S.mate = mate; T.name = 0; hot(false); want[hero] = id; want[far] = mate; if (still()) return go(); gone.me = gone.foe = 0; setTimeout(go, 290);
+  const n = ++flips, go = () => { if (n !== flips || S.step !== 'ride') return; S.hero = hero; turn = { a: 0, e: 0, rest: 0 }; bring(hero, id, ''); if (mate) bring(far, mate, ''); }; turnFace(hero); S.last = S.ride; S.ride = id; S.mate = mate; T.name = 0; hot(false); want[hero] = id; want[far] = mate; if (still()) return go(); gone.me = gone.foe = 0; setTimeout(go, 290);
 }
 function hot(on) { if (S.hotTo === (on ? 1 : 0)) return; S.hotTo = on ? 1 : 0; if (on && !still()) { view.shake = .5; if (AIRCRAFT[S.ride]?.engine === 'ab') snd('boom3', { v: .5, rate: .52, cut: 460 }); } }
 
@@ -95,7 +97,6 @@ function drawYear(dt, at, size, X, Y, Z) {      // at: 字の並びの真ん中 
 /* ---------- 機体の後ろに立てる型番 ---------- */
 const SHORT = { p51: 'F-51', f86: 'F-86', yak9p: 'YAK-9', il10: 'IL-10', mig15: 'MIG-15', mig17: 'MIG-17', mig19s: 'MIG-19', mig21: 'MIG-21', mig23: 'MIG-23', su7: 'SU-7', su25: 'SU-25', a37: 'A-37', f16c: 'KF-16', f35a: 'F-35' }, names = {};
 const nameOf = id => SHORT[id] || AIRCRAFT[id].name.toUpperCase();
-const nameMesh = id => wordMesh(nameOf(id));
 function wordMesh(s) {
   if (names[s]) return names[s]; if ([...s].some(c => !LATIN[c])) return null; const g = solid(wordShapes(s, LATIN, .03), .06); g.computeBoundingBox(); const b = g.boundingBox; g.translate(-(b.min.x + b.max.x) / 2, -.5, 0);
   const m = new THREE.Mesh(g, inkOf_()); m.frustumCulled = false; m.w = b.max.x - b.min.x; m.visible = false; scene.add(m); return names[s] = m;
@@ -150,20 +151,51 @@ function whereScene(dt, t) {
 const POSES = [{ nose: 158, el: 13, bank: .74, fov: 46 }, { nose: 150, el: -15, bank: -.52, fov: 50 }, { nose: 116, el: 9, bank: .92, fov: 42 }, { nose: 142, el: -9, bank: -.95, fov: 46 }], HOT = { nose: 34, el: -7, bank: .30, fov: 54 }, KEEP_ = 5.4, MOVE = 1.7;
 const blend = (a, b, k) => { const o = {}; for (const q in a) o[q] = lerp(a[q], b[q], k); return o; };
 function poseAt(t) { const n = POSES.length, u = t / KEEP_, i = Math.floor(u), k = both(((u - i) * KEEP_ - (KEEP_ - MOVE)) / MOVE), a = POSES[i % n], b = POSES[(i + 1) % n], q = blend(a, b, k); q.nose += 5 * Math.sin(t * .37); q.bank += .05 * Math.sin(t * .83); return q; }
+/* 入ってくる道。遠くの低い所(画面の左下の点)から弧を描いて近付き、最後は決めの構えの機首の線に乗って、だんだんゆっくりになって止まる。機首はいつも進む向きなので、横滑りしない。傾きは一回転しながら決めの傾きへほどけ、行き過ぎて戻ることはない
+   長さは機体の大きさ(sizeOf)を1とする。far: 始めの遠さ  run: 最後に機首の線に乗る長さ  k: 寄る速さ  turn: 一回転にかける秒数  life: 筋が残る秒数  air: 1秒に後ろへ流れる空気 */
+const COME = { far: 32, run: 2.8, k: 4.2, turn: 1.05, life: 1.2, air: 13 };
+function come(u, P, n, from, s) { const e = Math.exp(-COME.k * Math.max(0, u)), a = mad(P, n, -COME.run * s), x = clamp(u / COME.turn, 0, 1); return { e, p: add(add(mul(from, e * e), mul(a, 2 * e * (1 - e))), mul(P, (1 - e) * (1 - e))), n: norm(add(mul(sub(a, from), e), mul(sub(P, a), 1 - e))), roll: (1 - x * x * x * (x * (6 * x - 15) + 10)) * PI * 2 }; }
+/* 道の始まり。画面の左下の、遠い点 */
+const afar = (r, s, F) => { const d = COME.far * s; return add(mad(view.pos, view.fwd, d), add(mul(view.r, (r.left + r.width * .07 - CX) * d / F), mul(view.up, (CY - r.top - r.height * .84) * d / F))); };
+/* 翼の先から引く筋。引き起こしている間だけ出て、機体が進む分だけ後ろへ流れ、太くなりながら消える。夜や曇りの空では黒い糸に見えるので、明るさを足す(lamp) */
+function wake(at_, id, bank, n, s) {
+  const N = few ? 24 : 48, tip = LOOK[id].tip, hour = SKIES[S.map].hour, lit = i => .27 * (airU.uSunC.value.getComponent(i) * .7 + airU.uSkyE.value.getComponent(i)), lamp = Math.max(1, (hour === 'night' ? .20 : .60) / lit(1)), c = (hour === 'dusk' ? [1, .90, .78] : [1, 1, 1]).map(v => v * lamp), air = COME.air * (AIRCRAFT[id].engine === 'prop' ? .7 : 1) * s, prev = [null, null];
+  for (let i = 0; i <= N; i++) { const old = i / N * COME.life, u = T.ride - old; if (u < 0) break; const q = at_(u), up = spin(flat(UP, q.n), q.n, bank + q.roll), r = cross(q.n, up), k = (1 - i / N) * smooth(u / .20) * (1 - smooth((u - .70) / .55)) * .70; for (const j of [0, 1]) { const b = mad(add(q.p, add(mul(q.n, tip[0]), add(mul(up, tip[1]), mul(r, (j ? 1 : -1) * tip[2])))), n, -old * air); if (prev[j] && k > .01) fx.streak(prev[j], b, (.08 + old * .85) * s / 13, 2, c, k); prev[j] = b; } }
+}
+/* 入ってくる時の筋と、字をくぐる所での雲の輪と、空気のゆがみ。hit: くぐる時刻  sit: いまの姿勢 */
+function burst(at_, id, bank, n, s, hit, sit) {
+  if (still() || T.ride > COME.life + 1.2) return; wake(at_, id, bank, n, s); const u = T.ride - hit;
+  if (AIRCRAFT[id].engine !== 'prop') { const k = lerp(.3, .85, smooth((airU.uSunC.value.y - .5) / 2)) * bump(u, -.16, -.04, .04, .22); if (k > .02) burn.cone({ p: AIRCRAFT[id], type: id }, sit, k); } if (u > -.06 && u < .45) burn.ring(at_(hit).p, s * (.94 + 9 * u), .36 * (.88 - u / .51));
+}
+/* 型番の字の板。1字ずつ上の縁で吊ってあり、振り下ろされて並ぶ。機体が足元をくぐると、その風で揺れる */
+const plates = [], glyphs = {}, glyph = c => glyphs[c] ||= (() => { const q = wordShapes(c, LATIN), g = solid(q, .06); g.translate(-q.w / 2, -.5, 0); return { g, w: q.w }; })();
+function board_(i, id, at, cap, swing) {
+  const p = plates[i] ||= { g: new THREE.Group(), L: [], id: '' }; if (!p.g.parent) scene.add(p.g); if (p.id !== id) { p.id = id; const A = [...nameOf(id)].map(glyph), w = A.reduce((a, q) => a + q.w + .03, -.03); let x = -w / 2; p.w = w; while (p.L.length < A.length) { const m = new THREE.Mesh(A[0].g, inkOf_()); m.frustumCulled = false; p.g.add(m); p.L.push(m); } p.x = A.map(q => { const c = x + q.w / 2; x += q.w + .03; return c; }); p.L.forEach((m, j) => { m.on = j < A.length; if (m.on) m.geometry = A[j].g; }); }
+  p.g.visible = true; p.g.scale.setScalar(cap); p.g.position.fromArray(at); orient(p.g, view.r, view.up, mul(view.fwd, -1)); p.L.forEach((m, j) => { const a = m.on ? swing(j, p.x[j]) : null; m.visible = a !== null; if (a === null) return; m.rotation.x = a; m.position.set(p.x[j], .5 - .5 * Math.cos(a), -.5 * Math.sin(a)); }); return p;
+}
 const unturn = dt => { if (hold) return; turn.rest = Math.max(0, turn.rest - dt); if (!turn.rest) { const k = Math.exp(-dt * 1.4); turn.a *= k; turn.e *= k; } };
 function rideScene(dt, t) {
   const M = SKIES[S.map], r = box(), A_ = S.hero, B_ = A_ === 'me' ? 'foe' : 'me', id = craft[A_]?.id === want[A_] ? craft[A_].id : S.ride, me = craft[A_] && craft[A_].id === want[A_] || gone[A_] < 1; T.name = (T.name ?? 9) + dt; S.hot += (S.hotTo - S.hot) * (1 - Math.exp(-dt * 3.2)); if (still()) S.hot = S.hotTo;
   unturn(dt);
-  const go = still() ? 1 : spring((T.ride - .02) / .95), g = gone[A_] < 9 ? clamp((gone[A_] += dt) / .30, 0, 1) : 0, o = blend(poseAt(still() ? 0 : Math.max(0, T.ride)), HOT, both(S.hot)), e = still() ? 1 : out(T.step / 1.2); steer(M, 5200, 80, T.map, dt); const { p, h, a } = road(M, 5200, 80, T.map); p[1] = Math.max(p[1] + lift.now, groundAt(p[0], p[2]) + 260);
-  const look = a, L = [Math.sin(look), 0, -Math.cos(look)], R = cross(L, UP), el = clamp(o.el + turn.e, -52, 74) * PI / 180, na = (o.nose + turn.a) * PI / 180, fov = o.fov + 16 * (1 - e) + 3 * S.hot, F = H / 2 / Math.tan(fov * PI / 360), f = norm(add(mul(L, Math.cos(el)), [0, -Math.sin(el), 0])), s = sizeOf(id), fit_ = Math.min(r.height * 1.40, r.width * .70), D = s * F / fit_, n = norm(add(add(mul(L, Math.cos(na)), mul(R, Math.sin(na))), [0, .05, 0]));
+  /* 構え。前の機体が目の前を通り過ぎた瞬間に、次の構えへ切り替わる。run: 新しい機体が入り始めてからの秒数 */
+  const g = gone[A_] < 9 ? clamp((gone[A_] += dt) / .30, 0, 1) : 0, was = gone[A_] < .15, run = still() || was ? 9 : craft[A_]?.id === want[A_] && gone[A_] >= 9 ? Math.max(0, T.ride) : 0, o = blend(poseAt(still() ? 0 : was ? T.ride + S.back * KEEP_ : run + S.face * KEEP_), HOT, both(S.hot)), e = still() ? 1 : out(T.step / 1.2); steer(M, 5200, 80, T.map, dt); const { p, h, a } = road(M, 5200, 80, T.map); p[1] = Math.max(p[1] + lift.now, groundAt(p[0], p[2]) + 260);
+  if (S.seeing !== was) { S.seeing = was; if (!was && !hold) turn = { a: 0, e: 0, rest: 0 }; }      // 指で回した向きは、次の機体へは持ち越さない
+  const look = a, L = [Math.sin(look), 0, -Math.cos(look)], R = cross(L, UP), el = clamp(o.el + turn.e, -52, 74) * PI / 180, na = (o.nose + turn.a) * PI / 180, fov = o.fov + 16 * (1 - e) + 3 * S.hot + 8 * (1 - smooth(run / .95)), F = H / 2 / Math.tan(fov * PI / 360), f = norm(add(mul(L, Math.cos(el)), [0, -Math.sin(el), 0])), s = sizeOf(id), fit_ = Math.min(r.height * 1.40, r.width * .70), D = s * F / fit_, n = norm(add(add(mul(L, Math.cos(na)), mul(R, Math.sin(na))), [0, .05, 0]));
   CX = r.left + r.width * .52; CY = r.top + r.height * .60; view.f = f; view.u = UP; view.fov = fov; cam.pit = 0; view.shake = Math.max(view.shake - dt * 1.4, S.hot * .16); const P = add(p, [0, Math.sin(t * .6) * .22, 0]); aimCamera(mad(P, f, -D), f, UP, fov, true);
-  /* 型番。機体の後ろに立ち、上の3分の2は隠れないように置く。替わる時は横へ滑って入れ替わる */
-  for (const k in names) names[k].visible = false; if (year) year.g.visible = false; const word = (id, k, dir) => { const m = id && nameMesh(id); if (!m || Math.abs(k) >= 1) return; const d = D + s * 1.05, px = d / F, cap = Math.min(r.height * .66, r.width * .92 / m.w) * px, x = (r.left + r.width / 2 - CX + dir * k * (r.width + 120)) * px, y = (CY - (r.top + r.height * .035)) * px - cap / 2; m.visible = true; m.scale.setScalar(cap); m.position.fromArray(add(mad(view.pos, view.fwd, d), add(mul(view.r, x), mul(view.up, y)))); orient(m, view.r, view.up, mul(view.fwd, -1)); if (!dir || dir < 0) gleam([m.position.x, m.position.y, m.position.z], view.r, m.w * cap / 2, T.name); };
-  if (still()) word(S.ride, 0, 1); else { if (S.last && T.name < .26) word(S.last, both(T.name / .26), 1); word(S.ride, 1 - out((T.name - .10) / .42), -1); }
-  const shown = []; if (me && craft[A_]) { const roll = o.bank + (1 - Math.min(1, go)) * 4.4 + g * 2.4, off = add(mul(n, g * g * 90 + (S.vs ? 0 : 0)), add(mul(view.r, -(1 - go) * D * 1.5), mul(view.up, -(1 - go) * D * .55))); if (g < 1) { put(A_, add(P, off), n, spin(flat(UP, n), n, roll), t, lerp(.84, 1, S.hot)); shown.push(A_); } }
+  /* 型番。機体の後ろに吊ってあり、上の3分の2は隠れないように置く。替わる時は、前の字が跳ね上がり、次の字が振り下ろされる */
+  for (const k in names) names[k].visible = false; if (year) year.g.visible = false;
+  const live = !still(), from = afar(r, s, F), path = u => come(u, P, n, from, s), deep = D + s * 1.05, pxw = deep / F;
+  if (live && !(T.ride >= S.hit)) { let a = .1, b = 1.4; for (let i = 0; i < 12; i++) { const m = (a + b) / 2; if (dot(sub(path(m).p, view.pos), view.fwd) > deep) a = m; else b = m; } S.hit = a; }      // 字の並ぶ所をくぐる時刻
+  const word = (i, id, swing) => { if (!id || [...nameOf(id)].some(c => !LATIN[c])) return; const w = [...nameOf(id)].reduce((a, c) => a + glyph(c).w + .03, -.03), cap = Math.min(r.height * .66, r.width * .92 / w) * pxw, x = (r.left + r.width / 2 - CX) * pxw, y = (CY - (r.top + r.height * .035)) * pxw - cap / 2, at = add(mad(view.pos, view.fwd, deep), add(mul(view.r, x), mul(view.up, y))); board_(i, id, at, cap, swing(x, cap)); if (!i) gleam(at, view.r, w * cap / 2, T.name); };
+  if (live && S.last && T.name < .24) word(1, S.last, () => j => { const k = clamp((T.name - j * .018) / .15, 0, 1); return k < 1 ? -1.75 * k * k : null; });
+  word(0, S.ride, (x0, cap) => { const q = me && live ? path(S.hit) : null, hx = q ? (dot(sub(q.p, view.pos), view.r) - x0) / cap : 0; return (j, x) => { if (!live) return 0; const v = T.name - .10 - j * .04; if (v < 0) return null; const far = Math.abs(x - hx), b = q ? T.ride - S.hit - far * .05 : -1; return -1.75 * Math.exp(-6 * v) * Math.cos(9.5 * v) - (b > 0 ? .85 * Math.exp(-.8 * far * far - 3.2 * b) * Math.sin(10 * b) : 0); }; });
+  if (live && me && T.ride >= S.hit && T.ride - dt < S.hit) { view.shake = Math.max(view.shake, .5); shot(95, .22, .45, 'lowpass'); }
+  const shown = [], q = live ? path(T.ride) : { e: 0, p: P, n, roll: 0 }; if (me && craft[A_]) { const roll = o.bank + q.roll + g * 2.4; if (g < 1) { put(A_, mad(q.p, q.n, g * g * 90), q.n, spin(flat(UP, q.n), q.n, roll), t, live ? Math.max(lerp(.84, 1, S.hot), lerp(1, .84, smooth((T.ride - .85) / .35))) : lerp(.84, 1, S.hot)); shown.push(A_); } }
   /* 相手の機体。奥を小さく飛び、選び直せば入れ替わる。함께 출격なら、すぐ後ろの僚機 */
   if (S.mate && craft[B_] && (craft[B_].id === want[B_] || gone[B_] < 1)) { const g2 = gone[B_] < 9 ? clamp((gone[B_] += dt) / .30, 0, 1) : 0, k2 = still() ? 1 : spring(T.mate / 1.1), d = D * (S.duo ? 1.9 : 2.6) * sizeOf(craft[B_].id) / s, at = add(mad(view.pos, view.fwd, d), add(mul(view.r, (r.left + r.width * (S.duo ? .12 : .90) - CX) * d / F), mul(view.up, (CY - r.top - r.height * (S.duo ? .86 : .16)) * d / F))), na2 = S.duo ? na : -na * .92, n2 = norm(add(add(mul(L, Math.cos(na2)), mul(R, Math.sin(na2))), [0, .03, 0])); if (g2 < 1) { put(B_, add(at, mul(n2, -(1 - k2) * 80 + g2 * g2 * 90)), n2, spin(flat(UP, n2), n2, (S.duo ? o.bank : -o.bank) * .8 + (1 - Math.min(1, k2)) * 2 + .06 * Math.sin(t * .9)), t + 3, .9); shown.push(B_); } }
-  hideRest(shown); world.update(camera, dt); shine(P, M.key, id); post.hole.w = 0; begin_(); for (const q of shown) jets({ type: craft[q].id }, seen[q], seen[q].thr); if (shown[0] === A_) mist_(A_, Math.max(.9 * (1 - T.ride / 1.5), S.hot * .35)); rush_(P, n, t, .25 + .9 * S.hot + .8 * (1 - Math.min(1, go))); moveBits(dt, fx); fx.end();
+  /* 字をくぐって出てくる時に、光が機体をひと撫でする。夜に腹を見せる構えでは、明かりも下から当てる */
+  const K = [...M.key]; if (live) K[4] *= 1 + .9 * bump(T.ride, S.hit, S.hit + .14, S.hit + .18, S.hit + .62); if (M.hour === 'night') K[1] = lerp(K[1], -K[1] * .6, smooth((-el - .04) / .16));
+  hideRest(shown); world.update(camera, dt); shine(P, K, id); post.hole.w = 0; begin_(); for (const q of shown) jets({ type: craft[q].id }, seen[q], seen[q].thr); if (shown[0] === A_) { mist_(A_, Math.max(.9 * smooth((T.ride - .20) / .15) * (1 - T.ride / 1.7), S.hot * .35)); if (gone[A_] >= 9) burst(path, id, o.bank, n, s, S.hit, seen[A_]); } rush_(P, n, t, .25 + .9 * S.hot + .9 * q.e); moveBits(dt, fx); fx.end();
 }
 
 /* ---------- 対面 ---------- */
@@ -239,15 +271,15 @@ function coat(q) {
   if (first || S.skin.word !== q.word) { S.old = S.skin; S.skin = q; T.name = first || late ? 9 : 0; S.inked = 0; } S.mid = null; if (q.mid) if (late) q.mid(); else { S.mid = q.mid; T.roll = 0; snd('wind', { v: .34, rate: 1.7 }); } dirty = true;
 }
 function coatScene(dt, t) {
-  const M = SKIES[S.map], r = box(), c = craft.me, s = sizeOf(c.id), e = still() ? 1 : out(T.step / 1.2), go = still() ? 1 : spring((T.ride - .02) / .95), u = clamp(T.roll / ROLL, 0, 1); T.name += dt; T.roll += dt; if (S.mid && u > .40) { const f_ = S.mid; S.mid = null; f_(); }
+  const M = SKIES[S.map], r = box(), c = craft.me, s = sizeOf(c.id), e = still() ? 1 : out(T.step / 1.2), u = clamp(T.roll / ROLL, 0, 1); T.name += dt; T.roll += dt; if (S.mid && u > .40) { const f_ = S.mid; S.mid = null; f_(); }
   if (!hold) { turn.rest = Math.max(0, turn.rest - dt); if (!turn.rest && !still()) { turn.a += 10 * dt; turn.e *= Math.exp(-dt * 1.2); } } steer(M, 5200, 80, T.map, dt); const { p, a } = road(M, 5200, 80, T.map); p[1] = Math.max(p[1] + lift.now, groundAt(p[0], p[2]) + 260);
   const L = [Math.sin(a), 0, -Math.cos(a)], R = cross(L, UP), el = clamp(20 + 7 * Math.sin(t * .21) + turn.e, -58, 80) * PI / 180, na = (148 + turn.a) * PI / 180, fov = 44 + 16 * (1 - e), F = H / 2 / Math.tan(fov * PI / 360), f = norm(add(mul(L, Math.cos(el)), [0, -Math.sin(el), 0])), D = s * F / Math.min(r.height * 1.34, r.width * .56), n = norm(add(add(mul(L, Math.cos(na)), mul(R, Math.sin(na))), [0, .05, 0]));
   CX = r.left + r.width * .57; CY = r.top + r.height * .62; view.f = f; view.u = UP; view.fov = fov; cam.pit = 0; const P = add(p, [0, Math.sin(t * .6) * .22, 0]); aimCamera(mad(P, f, -D), f, UP, fov, true);
   /* 字。真横を向いて見えなくなった所で、次の字と色に替える */
   for (const k in names) names[k].visible = false; if (year) year.g.visible = false; const k = clamp(T.name / .56, 0, 1), q = k < .5 && S.old ? S.old : S.skin, m = wordMesh(q.word); if (S.inked !== q) { S.inked = q; dye(q.ink ? { ...M, ink: q.ink } : M); }
-  if (m) { const d = D + s * 1.15, px = d / F, cap = Math.min(r.height * .62, r.width * .66 / m.w) * px, at = add(mad(view.pos, view.fwd, d), add(mul(view.r, (r.left + r.width * .505 - CX) * px), mul(view.up, (CY - (r.top + r.height * .055)) * px - cap / 2))), w = (k < .5 ? out(k * 2) : out(k * 2 - 1) - 1) * PI / 2, y = spin(view.up, view.r, w); m.visible = true; m.scale.setScalar(cap); m.position.fromArray(at); orient(m, view.r, y, cross(view.r, y)); gleam(at, view.r, m.w * cap / 2, T.name); }
-  put('me', add(P, add(mul(view.r, -(1 - go) * D * 1.5), mul(view.up, -(1 - go) * D * .55))), n, spin(flat(UP, n), n, .70 * Math.sin(na) + .07 * Math.sin(t * .47) + (1 - Math.min(1, go)) * 4.4 + both(u) * 2 * PI), t, .86);      // どちらを向いても、背中がカメラの側へ傾く
-  hideRest(['me']); world.update(camera, dt); shine(P, M.key, c.id); post.hole.w = 0; begin_(); jets({ type: c.id }, seen.me, seen.me.thr); mist_('me', Math.max(.9 * (1 - T.ride / 1.5), u < 1 ? .85 * Math.sin(PI * u) : 0)); rush_(P, n, t, .25 + .8 * (1 - Math.min(1, go)) + (u < 1 ? .7 * Math.sin(PI * u) : 0)); moveBits(dt, fx); fx.end();
+  if (m) { const d = D + s * 1.15, px = d / F, cap = Math.min(r.height * .62, r.width * .66 / m.w) * px, at = add(mad(view.pos, view.fwd, d), add(mul(view.r, (r.left + r.width * .505 - CX) * px), mul(view.up, (CY - (r.top + r.height * .055)) * px - cap / 2))), b = T.ride - .5, w = (k < .5 ? out(k * 2) : out(k * 2 - 1) - 1) * PI / 2 - (b > 0 && !still() ? .5 * Math.exp(-3.2 * b) * Math.sin(10 * b) : 0), y = spin(view.up, view.r, w); m.visible = true; m.scale.setScalar(cap); m.position.fromArray(at); orient(m, view.r, y, cross(view.r, y)); gleam(at, view.r, m.w * cap / 2, T.name); }
+  const from = afar(r, s, F), path = u => come(u, P, n, from, s), j = still() ? { e: 0, p: P, n, roll: 0 } : path(T.ride), bank = .70 * Math.sin(na) + .07 * Math.sin(t * .47); put('me', j.p, j.n, spin(flat(UP, j.n), j.n, bank + j.roll + both(u) * 2 * PI), t, still() ? .86 : lerp(1, .86, smooth((T.ride - .85) / .35)));      // どちらを向いても、背中がカメラの側へ傾く
+  hideRest(['me']); world.update(camera, dt); shine(P, M.key, c.id); post.hole.w = 0; begin_(); jets({ type: c.id }, seen.me, seen.me.thr); mist_('me', Math.max(.9 * smooth((T.ride - .20) / .15) * (1 - T.ride / 1.7), u < 1 ? .85 * Math.sin(PI * u) : 0)); burst(path, c.id, bank, n, s, .5, seen.me); rush_(P, n, t, .25 + .9 * j.e + (u < 1 ? .7 * Math.sin(PI * u) : 0)); moveBits(dt, fx); fx.end();
 }
 
 /* ---------- 編隊 ---------- */
@@ -283,7 +315,7 @@ function propScene(dt, t) {
 /* ---------- 毎フレーム ---------- */
 function dash(f) { if (still() || S.step !== 'where') return f(); S.dash = { t: 0, k: 0, f }; stinger('title', .5); snd('boom3', { v: .4, rate: .5, cut: 420 }); }
 function scene_(dt) {
-  if (!S.on || S.map < 0 || !craft.me || !craft.foe) return false; const t = still() ? 2 : clock; for (const k of ['map', 'ride', 'mate', 'pair', 'step']) T[k] += dt; if (still()) { T.map = Math.min(T.map, 9); }
+  if (!S.on || S.map < 0 || !craft.me || !craft.foe) return false; const t = still() ? 2 : clock; for (const q of plates) q.g.visible = false; for (const k of ['map', 'ride', 'mate', 'pair', 'step']) T[k] += dt; if (still()) { T.map = Math.min(T.map, 9); }
   let fog = 0; if (cut) { cut.t += dt; if (!cut.done) { fog = smooth(cut.t / .22); if (cut.t > .25) { cut.done = true; cut.t = 0; fog = 1; const f = cut.f; f(); } } else { fog = 1 - smooth((cut.t - .04) / .62); if (cut.t > .7) cut = null; } }
   if (S.dash) { const D = S.dash; D.t += dt; D.k = clamp(D.t / .62, 0, 1) ** 2.4; fog = Math.max(fog, smooth((D.t - .40) / .22)); if (D.t > .64) { S.dash = null; $('mist').style.background = tintOf(S.map); cut = { t: 0, done: true }; fog = 1; D.f(); } } $('mist').style.opacity = fog.toFixed(3); hum();
   if (S.vs) versusScene(dt, t); else if (S.step === 'end') endScene(dt, t); else if (S.step === 'coat') coatScene(dt, t); else if (S.step === 'parade') paradeScene(dt, t); else if (S.step === 'prop') propScene(dt, t); else if (S.step === 'ride') rideScene(dt, t); else if (S.step === 'where') whereScene(dt, t); else return false; return true;

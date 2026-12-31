@@ -97,7 +97,7 @@ function scene_(dt) {
   shoot();
 }
 /* 一覧の絵を、数コマに1つずつ撮る。舞台では、機体が入ってくる間と回っている間は撮らない */
-function shoot() { if (!job || (clock * 30 | 0) % 2 || ROOM && (PICK.T.ride < 1 || PICK.T.roll < 1)) return; const s = job.next(); if (s.done) job = null; }
+function shoot() { if (!job || (clock * 30 | 0) % 2 || ROOM && (PICK.T.ride < 1.4 || PICK.T.roll < 1)) return; const s = job.next(); if (s.done) job = null; }
 /* 指やマウスで回す */
 if (!ROOM) { const v = $('ptView'), up = e => { if (hold?.id !== e.pointerId) return; hold = null; turn.rest = 2.4; }; v.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; hold = { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e), a: turn.a, e: turn.e }; try { v.setPointerCapture(e.pointerId); } catch {} }); v.addEventListener('pointermove', e => { if (hold?.id !== e.pointerId) return; turn.a = hold.a + (PAGE.x(e) - hold.x) * .0085; turn.e = clamp(hold.e + (PAGE.y(e) - hold.y) * .0070, -1.0, 1.35); turn.v = 0; dirty = true; }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) v.addEventListener(t, up); }
 
