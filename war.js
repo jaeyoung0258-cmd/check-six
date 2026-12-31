@@ -156,7 +156,7 @@ function cam_(dt, snap) {
 }
 function fallen(dt) { const me = fight.me, at = vis(me).pos; S.dead += dt; if (!S.eye) { view.f = view.fwd; S.eye = add(view.pos, add(mul(view.f, -14), [0, 5, 0])); } if (me.why !== 'crash') S.eye = add(S.eye, mul(me.f, me.V * dt * S.rate * .55)); SCENE.put({ p: S.eye, f: swing(view.f, norm(sub(at, S.eye)), 1 - Math.exp(-dt * 5)), u: UP, fov: view.fov }); if (S.dead > 2.7) { S.dead = 0; S.eye = null; S.on && again(); } return true; }
 /* 外から見る画。f(t) → { p, f か at, u, fov } を T 秒。終われば、追う視点へ戻る */
-function shot_(f, T, { hold = true, back } = {}) { const P = fight.play, K = { t: 0, cam(dt, t) { if (t > T) { S.shot = null; if (hold) P.hold = null; back?.(); post.cut(); moveCamera(0, true); return null; } const q = f(t, dt); return { p: q.p, f: q.at ? norm(sub(q.at, q.p)) : q.f, u: q.u || UP, fov: q.fov || wideFov(40) }; } }; S.shot = K; FLAIR.cut(); if (hold) P.hold = { thr: .8 }; post.cut(); return K; }
+function shot_(f, T, { hold = true, back } = {}) { const P = fight.play, K = { t: 0, cam(dt, t) { if (t > T) { S.shot = null; if (hold) P.hold = null; back?.(); post.cut(); moveCamera(0, true); return null; } const q = f(t, dt); return { p: q.p, f: q.at ? norm(sub(q.at, q.p)) : q.f, u: q.u || UP, fov: q.fov || wideFov(40), lo: q.lo }; } }; S.shot = K; FLAIR.cut(); if (hold) P.hold = { thr: .8 }; post.cut(); return K; }
 
 /* ---------- 出来事 ---------- */
 const SAY = { dodge: '고리가 닫힐 때 꺾기', move: '기동 버튼으로 피하기', read: '다른 기동으로 피하기' };

@@ -25,6 +25,7 @@ if __name__ == "__main__":
         if every and t >= nxt: L.ev("() => draw_(true)"); L.step(3, 120); P.append(L.shot(f'{name}_{len(P):02d}', 86)) if t >= float(os.environ.get('FROM', 0)) else None; L.ev("() => draw_(false)"); nxt = t + every
         if s['st'] == 'end' or not s['on'] and not s['coda'] and s['st'] == 'tour' and t > 3: break
         if L.errs: print('ERR', L.errs[:3], flush=True); break
+        if s['coda'] == 'brr' and not os.environ.get('ALL'): cap = min(cap, t + 5)      # 결과가 나오면 거기까지
     print('끝', t, L.ev("() => [BOT.moves, BOT.flicks, BOT.pressed]"), L.errs[:4], [l for l in L.logs if 'rror' in l or 'warn' in l][:4]); 
     if P: sheet(P, L.out + f'{name}.jpg', cols=3, w=600); print(len(P), '장')
     L.close()

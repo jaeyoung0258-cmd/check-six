@@ -53,7 +53,7 @@ let skip = false;
 const follow = (dt, snap) => { skip = true; moveCamera(dt, snap); skip = false; const q = { ...view.aim }; if (q.f !== view.f) q.own = { f: view.f, u: view.u }; return q; };
 /* 絵を k だけ水平に近づける */
 const level = (q, k) => { for (const e of [q, q.own]) if (e) e.u = flat(add(mul(e.u, 1 - k), mul(UP, k)), e.f); return q; };
-const put = q => { const e = q.own || q; q.p[1] = Math.max(q.p[1], groundAt(q.p[0], q.p[2]) + 2.4); view.f = e.f; view.u = e.u; aimCamera(q.p, q.f, q.u, q.fov, true); };
+const put = q => { const e = q.own || q; q.p[1] = Math.max(q.p[1], groundAt(q.p[0], q.p[2]) + (q.lo ?? 2.4)); view.f = e.f; view.u = e.u; aimCamera(q.p, q.f, q.u, q.fov, true); };
 /* 始まりの絵。太陽を斜め前に見る、少し後ろの低い所から、ゆっくり回る */
 function orbit(dt) { const v = vis(fight.me); S.a += dt; const a = 148 + 9 * Math.sin(S.a * .11), D = MIG52.dirOf(a, 3.5 + 1.2 * Math.sin(S.a * .17)), at = v.pos || fight.me.pos, p = add(mad(at, D, -15.5), [0, .2, 0]); return { p, f: norm(add(D, mul(cross(D, UP), .13))), u: UP, fov: wideFov(46) }; }
 function cam_(dt, snap) {
