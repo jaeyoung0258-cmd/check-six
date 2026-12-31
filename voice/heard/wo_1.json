@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "wo_st31-Algenib"
+  },
+  "B": {
+   "src": "wo_st4-Schedar"
+  },
+  "C": {
+   "src": "wo_now"
+  },
+  "D": {
+   "src": "wo_st4-Enceladus"
+  },
+  "E": {
+   "src": "wo_st4-Rasalgethi"
+  },
+  "F": {
+   "src": "wo_st4-Algenib"
+  },
+  "G": {
+   "src": "wo_st4-Sadaltager"
+  },
+  "H": {
+   "src": "wo_st4-Alnilam"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"id\": \"A\",\n    \"age\": 29,\n    \"timbre\": \"밀도 있고 차분하게 가라앉은 중저음\",\n    \"fit\": 96,\n    \"acting\": 95,\n    \"reading\": 5,\n    \"synthetic\": 2,\n    \"best\": 1,\n    \"worst\": 4,\n    \"flaw\": \"긴박한 상황에서 호흡이 조금 더 거칠었으면 완벽했을 것.\",\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 34,\n    \"timbre\": \"울림이 깊고 무게감이 느껴지는 베이스\",\n    \"fit\": 88,\n    \"acting\": 90,\n    \"reading\": 12,\n    \"synthetic\": 4,\n    \"best\": 2,\n    \"worst\": 1,\n    \"flaw\": \"대위라기엔 목소리에서 느껴지는 연륜이 지나치게 높음.\",\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 31,\n    \"timbre\": \"발성이 선명하고 공명이 큰 연극 톤\",\n    \"fit\": 78,\n    \"acting\": 82,\n    \"reading\": 20,\n    \"synthetic\": 6,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"영화보다는 무대 연기 같아서 소리 지를 때 비브라토가 거슬림.\",\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 25,\n    \"timbre\": \"공기 반 소리 반의 가늘고 건조한 미성\",\n    \"fit\": 68,\n    \"acting\": 74,\n    \"reading\": 25,\n    \"synthetic\": 8,\n    \"best\": 1,\n    \"worst\": 5,\n    \"flaw\": \"말수가 적은 게 아니라 기운이 없어 보여서 지휘관의 권위가 부족함.\",\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 26,\n    \"timbre\": \"매끄럽고 정돈된 전형적인 청년 목소리\",\n    \"fit\": 62,\n    \"acting\": 65,\n    \"reading\": 40,\n    \"synthetic\": 15,\n    \"best\": 3,\n    \"worst\": 5,\n    \"flaw\": \"전쟁터의 피로감은커녕 방금 세수한 것 같은 상쾌함이 느껴짐.\",\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 27,\n    \"timbre\": \"톤이 높고 날카롭게 쏘는 스타일\",\n    \"fit\": 59,\n    \"acting\": 51,\n    \"reading\": 45,\n    \"synthetic\": 12,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"감정의 깊이가 얕고 대사를 뱉기에 급급해서 속이 전혀 안 보임.\",\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 28,\n    \"timbre\": \"변화가 없고 딱딱하게 굳은 목소리\",\n    \"fit\": 55,\n    \"acting\": 42,\n    \"reading\": 70,\n    \"synthetic\": 30,\n    \"best\": 3,\n    \"worst\": 5,\n    \"flaw\": \"평평하게 하라는 디렉팅을 잘못 이해해서 국어책을 읽고 있음.\",\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 45,\n    \"timbre\": \"거칠고 쇳소리가 섞인 노련한 육성\",\n    \"fit\": 45,\n    \"acting\": 58,\n    \"reading\": 15,\n    \"synthetic\": 5,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"스물여덟이 아니라 은퇴를 앞둔 주임원사 목소리가 나옴.\",\n  }\n]\n```",
+ "why": [
+  "gemini-4-hydrogen 503 {\"error\":{\"message\":\"gemini-4-hydrogen is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-4-hydrogen TimeoutError"
+ ]
+}
