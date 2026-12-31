@@ -21,7 +21,7 @@ def ask(models,I,shape):
         for i in range(2):
             r=urllib.request.Request(make.BASE+'/interactions',data=json.dumps({'model':m,'input':I,**({'response_format':shape} if shape else {})}).encode(),headers={'x-goog-api-key':make.KEY,'Content-Type':'application/json'},method='POST')
             try:
-                with urllib.request.urlopen(r,timeout=110) as f: t=text(json.load(f))
+                with urllib.request.urlopen(r,timeout=240) as f: t=text(json.load(f))
                 if t: return m,t,why
                 why.append(m+' 빈 답')
             except urllib.error.HTTPError as e:
