@@ -47,7 +47,7 @@ function stand(t) {
 /* I を書く所はまっすぐな上昇(RUN)。その先は、節(NODE)を5次の B スプラインでつないだなめらかな線。JOIN からは REST へ向かう一本の直線で、近付くほどゆっくりになって止まる
    姿勢は、その線を飛ぶのに要る揚力の向きから決める。題を越える所では背面になって下へ引き、右へ回る所では内へ深く傾く。引きは最大で 13G ほど
    回り終える所(OUT)からは、機首も傾きも、止まる時の姿へ一方向にだけ寄せる。直線に入った後は姿勢が変わらない。行き過ぎて戻る動きが少しでもあると、揺れて見える */
-const RUN = { p: [-1.75, -20.07, -45], d: norm([-.0035, .766, -.6428]), t: .30, v: 118, ink: [-1.1, 40] }, REST = { p: [5.93, 6.23, -16.6], n: norm([-.62, -.15, .77]), way: norm([-.55, -.13, .825]), bank: .38 }, AOA = .05;      // ink: 煙を出している間(m)。23 から先は E の後ろに入る  way: 近付いてくる向き。機首はそれより少し横を向く  AOA: 1G あたりの迎え角
+const RUN = { p: [-1.75, -20.07, -45], d: norm([-.0035, .766, -.6428]), t: .30, v: 118, ink: [-24, 40] }, REST = { p: [5.93, 6.23, -16.6], n: norm([-.62, -.15, .77]), way: norm([-.55, -.13, .825]), bank: .38 }, AOA = .05;      // ink: 煙を出している間(m)。0 が S と X の足元で、それより下は画面の外から上がって来る分。23 から先は E の後ろに入る  way: 近付いてくる向き。機首はそれより少し横を向く  AOA: 1G あたりの迎え角
 const T0 = .28, GAP = .32, OUT = 4, JOIN = 5.4, EASE = 2.1, NODE = [-18.97, 55.03, -99.58, -42.84, 62.11, -110.89, -62.78, 64.99, -126.98, -71.64, 68.88, -152.78, -63.82, 72.66, -179.08, -42.31, 75, -197.52, -13.55, 73.64, -202.23, 13.75, 68.17, -194.14, 37.5, 59.9, -179.74, 57.83, 49.37, -161.43, 70.54, 35.93, -137.34, 69.01, 21.14, -111.22, 57.18, 18.34, -93.48, 45.89, 15.67, -76.54, 35.87, 13.31, -61.51, 26.92, 11.19, -48.08];
 const basis = a => { const b = a * a, c = b * a, d = c * a, e = d * a; return [(1 - a) ** 5, 26 - 50 * a + 20 * b + 20 * c - 20 * d + 5 * e, 66 - 60 * b + 30 * d - 10 * e, 26 + 50 * a + 20 * b - 20 * c - 20 * d + 10 * e, 1 + 5 * a + 10 * b + 10 * c + 5 * d - 5 * e, e].map(v => v / 120); }; let way = null;
 function plot() {
@@ -73,11 +73,11 @@ const base = { pos: null, r: null, up: null, fwd: null }, out = (p, B) => add(B.
 function eye(F) {
   const a = EYE.az * rad, e = EYE.el * rad, f = [Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)], u = spin(flat(UP, f), f, EYE.roll); Object.assign(base, { pos: EYE.at, r: cross(f, u), up: u, fwd: f }); CX = F.cx; CY = F.cy; view.f = f; view.u = u; view.fov = 2 * Math.atan(H / 2 / (LENS * F.hi)) / rad; view.shake = 0; cam.pit = 0; aimCamera(EYE.at, f, u, view.fov, true);
 }
-/* I の煙。書いた所から順に太り、ほどけていく。上の端は E の後ろで薄れるので、切れ目は見えない。k: 書き直す前に、前の物が薄れて消えた割合 */
+/* I の煙。書いた所から順に太り、ほどけていく。上の端は E の後ろで薄れるので、切れ目は見えない。字の足元より下(low)は、下へ行くほどほどけて薄れ、画面の外から続いて来たように見せる。k: 書き直す前に、前の物が薄れて消えた割合 */
 function ink(t, k) {
   const I = RUN.ink, tail = (t - RUN.t) * RUN.v - AIRCRAFT[STAR].len * .47, fresh = t >= 0 && !k, end = fresh ? tail - I[0] : 1e9; if (k >= 1 || end <= .3) return SMOKE.hide(); const L = [];
-  for (let i = 0; i <= 44; i++) { const s = lerp(I[0], I[1], i / 44), age = fresh ? clamp(t - RUN.t - (s + AIRCRAFT[STAR].len * .47) / RUN.v, 0, 6) : 6, r = lerp(3.22, 2.97, clamp(s / 23.6, 0, 1)) * (.42 + .58 * (1 - Math.exp(-age * 3.6))) * (1 + .014 * age) * (1 + .5 * k); L.push({ p: out(add(mad(RUN.p, RUN.d, s), [.1 * Math.min(1, age * .3) * Math.sin(s * .35 + clock * .5), 0, 0]), view), r, a: lerp(.05, .27, 1 - Math.exp(-age * .30)) + .5 * k, d: smooth((s - I[0]) / 2.8) * smooth((I[1] - s) / 11) * (1 - k) }); }
-  SMOKE.show(L, turn(way.top, view), { R: 3.0, flow: clock * .57, end, light: .185, sky: .15, tint: [.98, 1.14, 1.50] });
+  for (let i = 0; i <= 44; i++) { const s = lerp(I[0], I[1], i / 44), age = fresh ? clamp(t - RUN.t - (s + AIRCRAFT[STAR].len * .47) / RUN.v, 0, 6) : 6, low = smooth(-s / 22), r = lerp(3.22, 2.97, clamp(s / 23.6, 0, 1)) * (.42 + .58 * (1 - Math.exp(-age * 3.6))) * (1 + .014 * age) * (1 + .5 * k + .5 * low); L.push({ p: out(add(mad(RUN.p, RUN.d, s), [.1 * Math.min(1, age * .3) * Math.sin(s * .35 + clock * .5), 0, 0]), view), r, a: lerp(.05, .27, 1 - Math.exp(-age * .30)) + .5 * k + .24 * low, d: (1 - low) * smooth((I[1] - s) / 11) * (1 - k) }); }
+  SMOKE.show(L, turn(way.top, view), { R: 3.0, flow: clock * .57, end, knee: -I[0], light: .185, sky: .15, tint: [.98, 1.14, 1.50] });
 }
 /* 機体と字に当てる光。日はほとんど正面にあるので、手前の右上からの照り返しを足した、撮影の照明にする
    機体が日の近くを回る間は、眩しさを抑え、機体は逆光の影にする。明るい空に紛れて見えなくなるのを防ぐため。近付いて止まる頃には照らされて、日を半分隠す */
