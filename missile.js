@@ -54,7 +54,7 @@ function seek(w, o, t, dt) {
   const see = t.alive && !t.p.surf && o.alive && A.n > 0 && !(w.quiet > w.t) && r < A.reach && off < (A.lock >= 1 ? K.gim * .9 : K.cone) * DEG && !groundBetween(o.pos, t.pos);
   A.why = !t.alive || !A.n || t.p.surf ? '' : r >= A.reach ? (K.front ? 'far' : 'aspect') : off >= K.cone * DEG ? 'off' : '';
   if (see) A.lock = Math.min(1, A.lock + dt / K.lock); else A.lock = A.lock >= 1 ? 0 : Math.max(0, A.lock - dt * 3);
-  if (see) for (const f of w.flares) if (f.by === t && f.t < .9 && !(f.seen || (f.seen = {}))[o.slot]) { f.seen[o.slot] = 1; if (apart(o.pos, t.pos, f.pos) < K.fov * .6 * DEG && w.rnd() < K.fool * .5) { A.lock = 0; A.rest = Math.max(A.rest, .3); } }      // 発射前でもフレアに気を取られる
+  if (see) for (const f of w.flares) if (f.by === t && f.t < .9 && !(f.seen || (f.seen = {}))[o.slot]) { f.seen[o.slot] = 1; if (apart(o.pos, t.pos, f.pos) < K.fov * .6 * DEG && w.rnd() < K.fool * .5) { A.lock = 0; A.rest = Math.max(A.rest, .3); A.dazed = w.t; } }      // 発射前でもフレアに気を取られる
   A.on = A.lock >= 1;
 }
 const apart = (o, a, b) => between(norm(sub(a, o)), norm(sub(b, o)));

@@ -6,7 +6,7 @@ const fs = require('fs'), D = require('path').join(__dirname, '../../'), FILES =
 const src = FILES.map(f => fs.readFileSync(D + f + '.js', 'utf8').replace(/^'use strict';/, '')).join('\n;').replace(/const \$t =/g, 'const $t_ =');
 function world() {      // 1人分の世界。ファイルは1つの場を分け合うので、まとめて1つの関数に入れる
   const no = () => {}, doc = { addEventListener: no, body: { classList: { contains: () => false, toggle: no, add: no, remove: no } }, getElementById: () => null };
-  return new Function('window', 'document', 'localStorage', 'addEventListener', 'matchMedia', 'navigator', 'location', '$t', 'LANG', 'TALE', 'LITE', 'SLIM', 'MutationObserver', `'use strict';${src}\n;return { DUEL, JUKE, stepFight, aimAt, startMove, pilot, STEP };`)({ WORDS: {}, addEventListener: no }, doc, { getItem: () => null, setItem: no }, no, () => ({ matches: false }), {}, { search: '', hash: '', hostname: '' }, k => k, 'ko', false, false, false, class { observe() {} });
+  return new Function('window', 'document', 'localStorage', 'addEventListener', 'matchMedia', 'navigator', 'location', '$t', 'LANG', 'TALE', 'LITE', 'SLIM', 'FIFTY', 'MutationObserver', `'use strict';${src}\n;return { DUEL, JUKE, stepFight, aimAt, startMove, pilot, STEP };`)({ WORDS: {}, addEventListener: no }, doc, { getItem: () => null, setItem: no }, no, () => ({ matches: false }), {}, { search: '', hash: '', hostname: '' }, k => k, 'ko', false, false, false, false, class { observe() {} });
 }
 const seeded = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }, W = [world(), world()];
 function fly(A, w, m, q, boom) {
