@@ -33,7 +33,7 @@ function makeFx(tex, uni, boomA, boomB, noise, fine) {      // fine: 爆発と�
     ...over, depthTest: false, uniforms: { uPuff: { value: tex }, uBA: { value: boomA }, uBB: { value: boomB }, uNoise: { value: noise }, ...uni, ...deep },
     vertexShader: `attribute vec4 aA,aB,aC; varying vec2 vUv,vP; varying vec4 vC; varying vec4 vS; varying float vZ,vR,vFr;
       void main(){ vec4 mv=viewMatrix*vec4(aA.xyz,1.); float s=sin(aB.y),k=cos(aB.y); vec2 p=position.xy; mv.xy+=vec2(p.x*k-p.y*s,p.x*s+p.y*k)*aA.w; mv.z+=min(aA.w*.4,3.);
-        float q=mod(aB.x,2.),w=floor(aB.x/2.); vUv=(vec2(q,w)+vec2(p.x*.5+.5,.5-p.y*.5)*.99+.005)*.5; vP=p; vC=aC; if(aB.z<.5) vC.a*=smoothstep(4.,24.,-mv.z);               // カメラの目の前の煙は薄くする
+        float q=mod(aB.x,2.),w=floor(aB.x/2.); vUv=(vec2(q,w)+vec2(p.x*.5+.5,.5-p.y*.5)*.99+.005)*.5; vP=p; vC=aC; if(aB.z<.5) vC.a*=smoothstep(4.,24.,-mv.z);${FIFTY ? ' if(aB.w>1.5) vC.a*=smoothstep(.35,1.30,-mv.z/aA.w);' : ''}               // カメラの目の前の煙は薄くする
         vS=vec4(aB.z,aB.w,k,s); vZ=-mv.z; vR=aA.w; vFr=aB.x; gl_Position=projectionMatrix*mv; }`,
     fragmentShader: `uniform sampler2D uPuff; uniform vec3 uSun; varying vec2 vUv,vP; varying vec4 vC,vS; varying float vR,vFr; uniform sampler2D uBA,uBB,uNoise; ${ROOM}
       vec2 cell(float f,vec2 q){ return (vec2(mod(f,6.),floor(f/6.))+q)/6.; }
