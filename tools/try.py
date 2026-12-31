@@ -11,6 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROO
 run = lambda *a, **k: subprocess.run(a, check=True, capture_output=True, text=True, **k).stdout.strip()
 GO = '<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="robots" content="noindex"><title>CHECK SIX</title><script>location.replace("../" + location.search + location.hash)</script><a href="../">CHECK SIX</a></html>\n'
 SKIP = ('tools/', '.github/', 'dist/', 'README.md', 'sw.js', '.gitignore', '.nojekyll')
+if 'off' not in sys.argv and subprocess.run([sys.executable, 'tools/check.py']).returncode: sys.exit('고칠 곳이 있어 올리지 않았다')
 run('git', 'fetch', '-q', 'origin', '+refs/heads/gh-pages:refs/remotes/origin/gh-pages'); tmp = tempfile.mkdtemp(); run('git', 'worktree', 'add', '-q', '--detach', tmp, 'origin/gh-pages')
 try:
     shutil.rmtree(tmp + '/try', ignore_errors=True)
