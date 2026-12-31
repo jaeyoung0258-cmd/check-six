@@ -29,5 +29,20 @@ CHECK SIX / war
 필름 f_*.webp
   ゲームの中で撮った画。
 
+브리핑 の地図 mt_*.webp mh_*.webp
+  Copernicus DEM GLO-90 を加工(表示は上の GLO-30 と同じ)。鉄道と道は Natural Earth (public domain)。地名の書体は Noto Serif CJK、Noto Sans CJK (SIL Open Font License 1.1)。
+
+브리핑 の写真 ph_*.webp
+  ゲームの中で撮った画に、帯の字を入れた。実際の写真ではない。
+
+브리핑 と出撃の音楽 brief.mp3
+  score.mp3 と同じ作り方。CC BY-SA 3.0。
+
+声 vox/*.mp3
+  Gemini の音声合成で作った。台本は lines.js。実在の人の声をまねた物ではない。
+
+始動の音 start.mp3
+  録音は使わず、計算で作った (tools/snd/mk_start.py)。
+
 영사기、분필、펜 の音 foley.mp3 foley2.mp3、마당 の音 fly.mp3
   録音は使わず、計算で作った (tools/snd)。
