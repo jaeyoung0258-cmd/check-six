@@ -1,0 +1,16 @@
+{
+ "model": "gemini-4-live",
+ "clips": {
+  "A": "clip/cast_concierge-6.flac",
+  "B": "clip/cast_tutor-6.flac",
+  "C": "clip/cast_storyteller-5.flac",
+  "D": "clip/cast_storyteller-8.flac",
+  "E": "clip/cast_storyteller-3.flac",
+  "F": "clip/cast_podcaster-2.flac",
+  "G": "clip/cast_concierge-10.flac",
+  "H": "clip/cast_commercial-10.flac"
+ },
+ "said": "G, D, A, E, B, F, H, C. 1등인 G는 전쟁의 비극과 절박함을 자연스러운 호흡과 떨림으로 완벽하게 표현해 몰입감을 극대화했습니다. 반면 꼴찌인 C는 감정이",
+ "tokens": 9750,
+ "took": 28.7
+}

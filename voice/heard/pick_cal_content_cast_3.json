@@ -1,0 +1,16 @@
+{
+ "model": "gemini-4-live",
+ "clips": {
+  "A": "clip/cast_training-5.flac",
+  "B": "clip/cast_concierge-3.flac",
+  "C": "clip/cast_training-2.flac",
+  "D": "clip/cast_podcaster-10.flac",
+  "E": "clip/cast_csagent-6.flac",
+  "F": "clip/cast_advisor-8.flac",
+  "G": "clip/cast_csagent-2.flac",
+  "H": "clip/cast_training-10.flac"
+ },
+ "said": "E, F, B, D, C, A, H, G.\n\n가장 뛰어난 E는 감정을 극도로 절제하면서도 절박한 모성애를 완벽하게 표현해 영화적 몰입감을 극대화했고, 가장 뒤처진 G는 대사를 단순히 읊조리는 데 그쳐 인물의 생명력을 전혀 전달하지 못했습니다.",
+ "tokens": 9545,
+ "took": 21.9
+}

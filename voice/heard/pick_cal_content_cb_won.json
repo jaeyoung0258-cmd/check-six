@@ -1,0 +1,14 @@
+{
+ "model": "gemini-4-live",
+ "clips": {
+  "A": "clip/cb_won_tutor-9.flac",
+  "B": "clip/cb_won_concierge-6.flac",
+  "C": "clip/cb_won_now.flac",
+  "D": "clip/cb_won_concierge-3.flac",
+  "E": "clip/cb_won_podcaster-11.flac",
+  "F": "clip/cb_won_podcaster-9.flac"
+ },
+ "said": "B, D, C, A, E, F. 1등인 B는 절박한 상황에 맞는 생생한 호흡과 감정선으로 완벽하게 몰입감을 주었습니다. 반면 꼴찌인 E는 감정이 전혀 느껴지지 않는 단조로운 어조로 마치 글자를 읽는 듯했습니다.",
+ "tokens": 7912,
+ "took": 20.9
+}

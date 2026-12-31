@@ -1,0 +1,14 @@
+{
+ "model": "gemini-4-live",
+ "clips": {
+  "A": "clip/cb_deok_commercial-8.flac",
+  "B": "clip/cb_deok_now.flac",
+  "C": "clip/cb_deok_storyteller-8.flac",
+  "D": "clip/cb_deok_concierge-9.flac",
+  "E": "clip/cb_deok_tutor-6.flac",
+  "F": "clip/cb_deok_podcaster-2.flac"
+ },
+ "said": "C, A, B, D, F, E.\n\n1등인 C는 절박한 감정과 인물 간의 호흡이 완벽히 살아있어 극의 몰입감을 극대화했고, 꼴찌인 E는 감정이 배제된 채 대사만 건조하게 읊조려 몰입을 완전히 깨뜨렸습니다.",
+ "tokens": 7062,
+ "took": 19.0
+}

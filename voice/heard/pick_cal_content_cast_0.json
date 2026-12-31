@@ -1,0 +1,16 @@
+{
+ "model": "gemini-4-live",
+ "clips": {
+  "A": "clip/cast_commercial-8.flac",
+  "B": "clip/cast_tutor-9.flac",
+  "C": "clip/cast_techagent-9.flac",
+  "D": "clip/cast_podcaster-8.flac",
+  "E": "clip/cast_assistant-10.flac",
+  "F": "clip/cast_concierge-9.flac",
+  "G": "clip/cast_csagent-11.flac",
+  "H": "clip/cast_commercial-5.flac"
+ },
+ "said": "B, E, D, C, A, G, F, H.\n\nB는 절박한 인물의 감정을 목소리에 완벽히 담아내어 깊은 몰입감을 주었고, H는 감정 없이 대사를 단순히 읊조려 전혀 배역에 몰입되지 않았습니다.",
+ "tokens": 9613,
+ "took": 21.3
+}

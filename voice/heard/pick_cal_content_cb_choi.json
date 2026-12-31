@@ -1,0 +1,13 @@
+{
+ "model": "gemini-4-live",
+ "clips": {
+  "A": "clip/cb_choi_csagent-2.flac",
+  "B": "clip/cb_choi_csagent-8.flac",
+  "C": "clip/cb_choi_now.flac",
+  "D": "clip/cb_choi_podcaster-8.flac",
+  "E": "clip/cb_choi_training-2.flac"
+ },
+ "said": "C, A, B, E, D.\n\n1등인 C는 실제 전장 한가운데서 외치는 듯한 절박한 호흡과 감정선이 완벽하게 살아있습니다. 반면 꼴찌인 D는 감정이 완전히 배제된 채 국어책을 읽는 듯 평이하고 기계적인 톤으로 일관했습니다.",
+ "tokens": 9224,
+ "took": 21.0
+}

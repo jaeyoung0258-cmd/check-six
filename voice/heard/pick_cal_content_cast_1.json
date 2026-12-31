@@ -1,0 +1,16 @@
+{
+ "model": "gemini-4-live",
+ "clips": {
+  "A": "clip/cast_techagent-11.flac",
+  "B": "clip/cast_techagent-5.flac",
+  "C": "clip/cast_csagent-8.flac",
+  "D": "clip/cast_csagent-4.flac",
+  "E": "clip/cast_training-11.flac",
+  "F": "clip/cast_podcaster-9.flac",
+  "G": "clip/cast_training-4.flac",
+  "H": "clip/cast_podcaster-11.flac"
+ },
+ "said": "DGABFHCE 이며 1등은 대사의 감정을 가장 절절하고 자연스럽게 표현했고, 꼴찌는 감정 없이 글자만 읽어 몰입을 깨뜨렸기 때문입니다.",
+ "tokens": 9945,
+ "took": 15.8
+}
