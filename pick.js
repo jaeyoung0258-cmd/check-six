@@ -29,7 +29,7 @@ function rest() { S.step = ''; if (score) score.g.visible = false; S.vs = S.dash
 /* stay: 天気はそのまま残す(その空でそのまま戦う時) */
 function leave(stay) { if (!S.on) return; rest(); S.on = S.over = false; $('mist').style.background = ''; if (!stay && WX.S.name !== 'clear') WX.set('clear'); view.shake = wet = 0; S.map = -1; }
 /* 맵の時刻と天気にする。S.keep なら、借りずに自分の設定のまま(자유 대전)。いちばん重い仕事なので、雲の中(cut)で行う */
-function world_(i) { const M = SKIES[i]; S.map = i; T.map = 0; lift.now = lift.to = 0; if (!S.keep) lend({ ...prefs, me: prefs.me, foe: prefs.foe, hour: M.hour }); else { prefs.hour = M.hour; sameHour(); } if (WX.S.name !== (typeof M.wx === 'string' ? M.wx : 'own') || typeof M.wx !== 'string') WX.set(M.wx); $('mist').style.background = tintOf(i); dye(M); if (M.id !== 'storm') wet = 0; post.cut(); dirty = true; }
+function world_(i) { const M = SKIES[i]; S.map = i; T.map = 0; lift.now = lift.to = 0; if (!S.keep) lend({ ...prefs, me: prefs.me, foe: prefs.foe, hour: M.hour }); else prefs.hour = M.hour; sameHour(); if (WX.S.name !== (typeof M.wx === 'string' ? M.wx : 'own') || typeof M.wx !== 'string') WX.set(M.wx); $('mist').style.background = tintOf(i); dye(M); if (M.id !== 'storm') wet = 0; post.cut(); dirty = true; }
 /* 雲をくぐる。真っ白になった瞬間に f を呼ぶ */
 function through(f) { if (still() || document.hidden) return f(); if (cut && !cut.done) { cut.f = f; return; } if (S.map >= 0) $('mist').style.background = tintOf(S.map); cut = { t: 0, f, done: false }; snd('wind', { v: .5, rate: 1.5 }) || shot(300, .4, .5, 'lowpass'); }
 /* 白い所から始めて、晴れていく */
