@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "cb_kang_tutor-4"
+  },
+  "B": {
+   "src": "cb_kang_commercial-10"
+  },
+  "C": {
+   "src": "cb_kang_techagent-9"
+  },
+  "D": {
+   "src": "cb_kang_storyteller-3"
+  },
+  "E": {
+   "src": "cb_kang_now"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"id\": \"A\",\n    \"age\": 19,\n    \"timbre\": \"톤이 높고 날카로우나 가벼움\",\n    \"fit\": 55,\n    \"acting\": 50,\n    \"reading\": 75,\n    \"synthetic\": 30,\n    \"best\": 1,\n    \"worst\": 4,\n    \"flaw\": \"전투기 조종사가 아니라 만화 주인공을 흉내 내는 어린애 같다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 26,\n    \"timbre\": \"차분하고 일정한 중저음\",\n    \"fit\": 30,\n    \"acting\": 35,\n    \"reading\": 90,\n    \"synthetic\": 40,\n    \"best\": 4,\n    \"worst\": 2,\n    \"flaw\": \"사선에 선 군인이 아니라 교과서를 낭독하는 국어 선생님 같다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 23,\n    \"timbre\": \"부드럽지만 끝음 처리가 인위적임\",\n    \"fit\": 65,\n    \"acting\": 60,\n    \"reading\": 60,\n    \"synthetic\": 25,\n    \"best\": 3,\n    \"worst\": 1,\n    \"flaw\": \"목소리 좋은 척에만 신경 쓰느라 급박한 현장감이 전혀 느껴지지 않는다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 22,\n    \"timbre\": \"울림이 있고 단단한 느낌\",\n    \"fit\": 82,\n    \"acting\": 78,\n    \"reading\": 40,\n    \"synthetic\": 15,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"소리는 좋은데 감정의 끝이 다소 무뎌서 관객의 긴장감을 끌어내기 부족하다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 21,\n    \"timbre\": \"거칠고 호흡 섞인 생동감 있는 톤\",\n    \"fit\": 96,\n    \"acting\": 94,\n    \"reading\": 10,\n    \"synthetic\": 5,\n    \"best\": 1,\n    \"worst\": 4,\n    \"flaw\": \"마지막 대사에서 발음이 살짝 뭉개졌으나 신참의 절박함은 가장 잘 살렸다.\"\n  }\n]\n```",
+ "why": []
+}

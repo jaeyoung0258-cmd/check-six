@@ -1,0 +1,22 @@
+{
+ "model": "gemini-4-hydrogen",
+ "clips": {
+  "A": {
+   "src": "cb_bomb_training-12"
+  },
+  "B": {
+   "src": "cb_bomb_storyteller-5"
+  },
+  "C": {
+   "src": "cb_bomb_now"
+  },
+  "D": {
+   "src": "cb_bomb_csagent-4"
+  },
+  "E": {
+   "src": "cb_bomb_csagent-2"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 29,\n    \"timbre\": \"바람이 많이 빠지는 얇고 가벼운 중저음\",\n    \"fit\": 54,\n    \"acting\": 61,\n    \"reading\": 32,\n    \"synthetic\": 24,\n    \"best\": 3,\n    \"worst\": 4,\n    \"flaw\": \"목소리에 굵고 거친 심지가 없고 힘없이 바람 빠지는 소리로만 연기해 폭격조 조장다운 묵직함이 떨어진다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 33,\n    \"timbre\": \"거칠고 굵직하며 쇳소리가 섞인 저음\",\n    \"fit\": 84,\n    \"acting\": 79,\n    \"reading\": 18,\n    \"synthetic\": 12,\n    \"best\": 2,\n    \"worst\": 1,\n    \"flaw\": \"첫 대사에서 숨을 몰아쉬는 호흡이 실제 공중전의 긴박함보다 다소 작위적으로 들린다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 26,\n    \"timbre\": \"가볍고 매끈하며 힘이 전혀 안 실린 맑은 톤\",\n    \"fit\": 15,\n    \"acting\": 14,\n    \"reading\": 92,\n    \"synthetic\": 73,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"전투기 조종은커녕 방음 부스에서 대본을 건조하게 낭독하는 수준이라 극장용 영화에 도저히 쓸 수 없다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 35,\n    \"timbre\": \"약간 비음이 섞이고 목에 힘을 준 중음\",\n    \"fit\": 36,\n    \"acting\": 31,\n    \"reading\": 71,\n    \"synthetic\": 58,\n    \"best\": 1,\n    \"worst\": 2,\n    \"flaw\": \"상황에 몰입해 내뱉는 말이 아니라 과장된 성우 더빙 톤으로 목만 조이며 연기해 이질감이 크다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 41,\n    \"timbre\": \"묵직하고 둔탁하게 울리는 굵은 저음\",\n    \"fit\": 47,\n    \"acting\": 38,\n    \"reading\": 64,\n    \"synthetic\": 45,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"서른셋 조종사가 아니라 중년 내레이터처럼 말끝을 무겁게 끊어 읽어 다급함과 숨찬 기색이 전혀 안 느껴진다.\"\n  }\n]",
+ "why": []
+}

@@ -1,0 +1,24 @@
+{
+ "model": "gemini-helium",
+ "clips": {
+  "A": {
+   "src": "cb_choi_csagent-2"
+  },
+  "B": {
+   "src": "cb_choi_csagent-8"
+  },
+  "C": {
+   "src": "cb_choi_now"
+  },
+  "D": {
+   "src": "cb_choi_podcaster-8"
+  },
+  "E": {
+   "src": "cb_choi_training-2"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 49,\n    \"timbre\": \"굵고 거칠게 긁히는 무거운 저음\",\n    \"fit\": 58,\n    \"acting\": 52,\n    \"reading\": 47,\n    \"synthetic\": 39,\n    \"best\": 3,\n    \"worst\": 2,\n    \"flaw\": \"매 문장 사이에 억지로 끼워 넣은 듯한 무거운 한숨과 과하게 긁어대는 저음이 담담한 작전 브리핑이 아니라 영화 예고편 내레이션처럼 들린다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 32,\n    \"timbre\": \"부드럽고 얇게 힘 빠진 미성의 중저음\",\n    \"fit\": 27,\n    \"acting\": 25,\n    \"reading\": 71,\n    \"synthetic\": 66,\n    \"best\": 3,\n    \"worst\": 4,\n    \"flaw\": \"목소리가 너무 젊고 유약해 며칠 밤을 새운 마흔두 살 장교의 무게감이 전혀 없고, 절박한 출격 명령마저 힘 빠진 오디오북 낭독처럼 흘려보낸다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 43,\n    \"timbre\": \"낮고 건조하며 담담하게 잠긴 중저음\",\n    \"fit\": 76,\n    \"acting\": 68,\n    \"reading\": 29,\n    \"synthetic\": 24,\n    \"best\": 3,\n    \"worst\": 1,\n    \"flaw\": \"다섯 가운데 배역에 가장 가깝지만 문장 앞마다 습관처럼 붙는 비슷한 결의 한숨이 인위적으로 들리고, 현장 공기감 없이 매끈하게 눌러 뽑은 듯 건조하다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 36,\n    \"timbre\": \"맑고 또렷한 쉰 기 없는 중음 아나운서 톤\",\n    \"fit\": 41,\n    \"acting\": 39,\n    \"reading\": 78,\n    \"synthetic\": 53,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"피로감이나 쉰 기운 없이 정돈된 톤으로 또박또박 끊어 말해 전장의 무게 대신 뉴스 원고나 다큐멘터리 대본을 읽는 티가 심하게 난다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 39,\n    \"timbre\": \"바람이 과하게 섞여 속삭이는 허스키한 중저음\",\n    \"fit\": 19,\n    \"acting\": 17,\n    \"reading\": 63,\n    \"synthetic\": 82,\n    \"best\": 4,\n    \"worst\": 2,\n    \"flaw\": \"작전실 브리핑이 아니라 귀에 대고 속삭이는 최루성 독백처럼 지나치게 느리고 숨소리가 과해 부자연스러운 끊어 읽기와 호흡 질감에서 기계 티가 노골적으로 난다.\"\n  }\n]",
+ "why": [
+  "gemini-helium 503 {\"error\":{\"message\":\"gemini-helium is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

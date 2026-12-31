@@ -1,0 +1,25 @@
+{
+ "model": "gemini-helium",
+ "clips": {
+  "A": {
+   "src": "cb_deok_commercial-8"
+  },
+  "B": {
+   "src": "cb_deok_now"
+  },
+  "C": {
+   "src": "cb_deok_storyteller-8"
+  },
+  "D": {
+   "src": "cb_deok_concierge-9"
+  },
+  "E": {
+   "src": "cb_deok_tutor-6"
+  },
+  "F": {
+   "src": "cb_deok_podcaster-2"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 32,\n    \"timbre\": \"건조하고 낮은 중저음\",\n    \"fit\": 19,\n    \"acting\": 18,\n    \"reading\": 86,\n    \"synthetic\": 78,\n    \"best\": 3,\n    \"worst\": 4,\n    \"flaw\": \"처음부터 끝까지 웃음기와 감정이 빠진 기계적인 낭독 톤이라 공중전의 위급한 상황에서도 긴장감이 전혀 전달되지 않는다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 30,\n    \"timbre\": \"바람 빠진 거친 중음\",\n    \"fit\": 38,\n    \"acting\": 52,\n    \"reading\": 48,\n    \"synthetic\": 31,\n    \"best\": 4,\n    \"worst\": 3,\n    \"flaw\": \"4~5번의 위급한 템포 전환은 좋지만 1~3번 대사마다 짙은 한숨과 무거운 호흡을 깔아 밝고 넉살 좋은 조종사가 아니라 지친 누아르 주인공처럼 들린다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 25,\n    \"timbre\": \"맑고 가벼운 미성\",\n    \"fit\": 78,\n    \"acting\": 61,\n    \"reading\": 36,\n    \"synthetic\": 43,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"1~3번의 가벼운 장난기는 배역에 가장 가깝지만 4번의 비명이 지나치게 과장된 만화 더빙 톤이라 전쟁영화의 리얼리티를 깬다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 29,\n    \"timbre\": \"매끈하고 단정한 중음\",\n    \"fit\": 54,\n    \"acting\": 43,\n    \"reading\": 66,\n    \"synthetic\": 61,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"지나치게 깔끔하고 안전한 아나운서 톤에 머물러 적기가 꼬리에 붙은 위급함조차 전혀 절박하거나 빠르게 들리지 않는다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 34,\n    \"timbre\": \"묵직하고 차분한 저음\",\n    \"fit\": 25,\n    \"acting\": 28,\n    \"reading\": 74,\n    \"synthetic\": 52,\n    \"best\": 5,\n    \"worst\": 2,\n    \"flaw\": \"나이가 들어 보이는 무겁고 진지한 저음이라 넉살 좋고 가벼운 스물일곱 살 동료의 장난기와 웃음기가 전혀 살아나지 않는다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 27,\n    \"timbre\": \"부드럽고 얇은 미중음\",\n    \"fit\": 46,\n    \"acting\": 35,\n    \"reading\": 55,\n    \"synthetic\": 69,\n    \"best\": 2,\n    \"worst\": 5,\n    \"flaw\": \"전반적으로 기운 빠진 나른한 톤인 데다 5번의 '안 줄인다'가 부정확하게 뭉개지며('안 줄인나') 대사 전달력까지 무너진다.\"\n  }\n]",
+ "why": []
+}

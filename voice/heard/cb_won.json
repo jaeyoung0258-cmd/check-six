@@ -1,0 +1,25 @@
+{
+ "model": "gemini-helium",
+ "clips": {
+  "A": {
+   "src": "cb_won_tutor-9"
+  },
+  "B": {
+   "src": "cb_won_concierge-6"
+  },
+  "C": {
+   "src": "cb_won_now"
+  },
+  "D": {
+   "src": "cb_won_concierge-3"
+  },
+  "E": {
+   "src": "cb_won_podcaster-11"
+  },
+  "F": {
+   "src": "cb_won_podcaster-9"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 32,\n    \"timbre\": \"차분하고 매끈한 중저음, 약간 건조함\",\n    \"fit\": 61,\n    \"acting\": 56,\n    \"reading\": 44,\n    \"synthetic\": 49,\n    \"best\": 2,\n    \"worst\": 5,\n    \"flaw\": \"위급한 대사에서도 발성과 호흡이 지나치게 정리돼 있어 목이 터지는 절박함이 전혀 안 살고 잘 다듬은 녹음처럼 들린다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 37,\n    \"timbre\": \"숨이 많고 무거운 중음, 굵은 울림\",\n    \"fit\": 23,\n    \"acting\": 29,\n    \"reading\": 71,\n    \"synthetic\": 68,\n    \"best\": 4,\n    \"worst\": 5,\n    \"flaw\": \"한숨과 억양을 과하게 실은 연극조 낭독이라 슬플수록 평평해지는 인물과 정반대로 가고, 마지막 들숨과 외침도 작위적이다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 27,\n    \"timbre\": \"거칠고 지친 젊은 중음, 닫힌 호흡\",\n    \"fit\": 74,\n    \"acting\": 79,\n    \"reading\": 22,\n    \"synthetic\": 24,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"앞 세 대사를 마이크에 붙어 쫓기듯 중얼거려 공군 대위의 무게감과 전달력이 깎이고 발음이 뭉개진다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 35,\n    \"timbre\": \"둥글고 매끈한 라디오형 저음, 윤기 있음\",\n    \"fit\": 34,\n    \"acting\": 22,\n    \"reading\": 90,\n    \"synthetic\": 84,\n    \"best\": 1,\n    \"worst\": 5,\n    \"flaw\": \"처음부터 끝까지 교양 내레이션을 읽듯 평온해서 뛰어내리라는 절체절명의 외침조차 힘없이 지나간다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 29,\n    \"timbre\": \"가볍고 얇은 미성 계열 중음, 맑은 편\",\n    \"fit\": 46,\n    \"acting\": 41,\n    \"reading\": 63,\n    \"synthetic\": 76,\n    \"best\": 4,\n    \"worst\": 2,\n    \"flaw\": \"목소리에 피로감과 묵직한 바닥이 없어 대본을 건조하게 따라 읽는 티가 강하고, 외침도 소리만 키웠지 급박하지 않다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 40,\n    \"timbre\": \"성대를 긁는 낮고 탁한 저음, 잦은 프라이\",\n    \"fit\": 15,\n    \"acting\": 14,\n    \"reading\": 83,\n    \"synthetic\": 62,\n    \"best\": 4,\n    \"worst\": 2,\n    \"flaw\": \"스물여덟 공군 대위가 아니라 중년 예고편 성우처럼 과장되게 쥐어짠 저음과 느린 호흡이 내내 거슬린다.\"\n  }\n]",
+ "why": []
+}

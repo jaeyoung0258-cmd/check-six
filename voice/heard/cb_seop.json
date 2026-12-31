@@ -1,0 +1,40 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "cb_seop_concierge-6"
+  },
+  "B": {
+   "src": "cb_seop_techagent-11"
+  },
+  "C": {
+   "src": "cb_seop_podcaster-9"
+  },
+  "D": {
+   "src": "cb_seop_now"
+  },
+  "E": {
+   "src": "cb_seop_csagent-8"
+  },
+  "F": {
+   "src": "cb_seop_training-2"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"E\",\n    \"age\": 34,\n    \"timbre\": \"묵직하고 메마른 저음, 거친 질감\",\n    \"fit\": 94,\n    \"acting\": 92,\n    \"reading\": 12,\n    \"synthetic\": 15,\n    \"best\": 4,\n    \"worst\": 5,\n    \"flaw\": \"캐릭터 해석은 가장 탁월하나, 마지막 대사의 끝맺음에서 기계적인 잔향이 남아 몰입을 해친다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 36,\n    \"timbre\": \"울림이 깊고 안정적인 동굴 저음\",\n    \"fit\": 87,\n    \"acting\": 84,\n    \"reading\": 25,\n    \"synthetic\": 18,\n    \"best\": 1,\n    \"worst\": 3,\n    \"flaw\": \"목소리는 좋으나 너무 멋을 부린 탓에 조교 특유의 날 선 긴장감이 느껴지지 않는다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 31,\n    \"timbre\": \"단단하고 허스키한 무채색 톤\",\n    \"fit\": 78,\n    \"acting\": 76,\n    \"reading\": 30,\n    \"synthetic\": 12,\n    \"best\": 2,\n    \"worst\": 5,\n    \"flaw\": \"말투가 지나치게 정직해서 입체적인 인물이라기보다 군대 교육용 나레이션 같다.\"\n  },\n  {\n    \"id\": \"A\",\n    \"age\": 28,\n    \"timbre\": \"매끄럽고 정돈된 아나운서형 미성\",\n    \"fit\": 61,\n    \"acting\": 55,\n    \"reading\": 72,\n    \"synthetic\": 78,\n    \"best\": 1,\n    \"worst\": 4,\n    \"flaw\": \"전쟁터의 중대장이 아니라 스튜디오에서 대본을 읽는 성우 지망생 수준에 머물러 있다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 30,\n    \"timbre\": \"금속성이 섞인 거친 탁성\",\n    \"fit\": 53,\n    \"acting\": 42,\n    \"reading\": 58,\n    \"synthetic\": 85,\n    \"best\": 3,\n    \"worst\": 2,\n    \"flaw\": \"문장 사이의 호흡이 부자연스럽고 기계적인 끊김이 심해 대사의 감정이 뚝뚝 끊긴다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 25,\n    \"timbre\": \"비음이 섞인 가늘고 여린 음색\",\n    \"fit\": 35,\n    \"acting\": 38,\n    \"reading\": 45,\n    \"synthetic\": 82,\n    \"best\": 1,\n    \"worst\": 5,\n    \"flaw\": \"배역에 비해 목소리가 너무 가볍고 어려서 엄한 형이 아니라 겁먹은 동생처럼 들린다.\"\n  }\n]",
+ "why": [
+  "gemini-helium 503 {\"error\":{\"message\":\"gemini-helium is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-helium 503 {\"error\":{\"message\":\"gemini-helium is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-4-helium 503 {\"error\":{\"message\":\"gemini-4-helium is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 19h58m or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-4-hydrogen 503 {\"error\":{\"message\":\"gemini-4-hydrogen is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-4-hydrogen 503 {\"error\":{\"message\":\"gemini-4-hydrogen is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.5-flash 503 {\"error\":{\"message\":\"gemini-3.5-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.5-flash 503 {\"error\":{\"message\":\"gemini-3.5-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "cb_yun_training-4"
+  },
+  "B": {
+   "src": "cb_yun_podcaster-2"
+  },
+  "C": {
+   "src": "cb_yun_now"
+  },
+  "D": {
+   "src": "cb_yun_tutor-4"
+  },
+  "E": {
+   "src": "cb_yun_tutor-6"
+  },
+  "F": {
+   "src": "cb_yun_commercial-4"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"id\": \"C\",\n    \"age\": 19,\n    \"timbre\": \"앳되고 떨리는 미성\",\n    \"fit\": 92,\n    \"acting\": 88,\n    \"reading\": 10,\n    \"synthetic\": 5,\n    \"best\": 2,\n    \"worst\": 1,\n    \"flaw\": \"과호흡 섞인 연기가 가끔 과하지만, 죽음의 공포를 숨기려는 막내 조종사의 절박함이 유일하게 느껴진다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 22,\n    \"timbre\": \"조금 굵은 청년조\",\n    \"fit\": 74,\n    \"acting\": 65,\n    \"reading\": 30,\n    \"synthetic\": 15,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"전장에서의 긴박함은 어느 정도 있으나 발음이 너무 정직해서 현장감보다 성우 연기 같은 이질감이 든다.\"\n  },\n  {\n    \"id\": \"A\",\n    \"age\": 24,\n    \"timbre\": \"평범하고 가벼운 톤\",\n    \"fit\": 58,\n    \"acting\": 40,\n    \"reading\": 75,\n    \"synthetic\": 20,\n    \"best\": 1,\n    \"worst\": 4,\n    \"flaw\": \"문장마다 뚝뚝 끊어 읽는 습관 때문에 대사가 아니라 단어를 나열하는 것처럼 들려 감정 전달이 전혀 안 된다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 29,\n    \"timbre\": \"단단하고 굵직한 저음\",\n    \"fit\": 35,\n    \"acting\": 50,\n    \"reading\": 45,\n    \"synthetic\": 10,\n    \"best\": 2,\n    \"worst\": 1,\n    \"flaw\": \"목소리 자체는 좋으나 열아홉 막내가 아니라 이미 전쟁 수십 번은 치른 베테랑 대대장 같은 노련함이 묻어 나온다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 31,\n    \"timbre\": \"차분하고 안정적인 톤\",\n    \"fit\": 22,\n    \"acting\": 25,\n    \"reading\": 60,\n    \"synthetic\": 30,\n    \"best\": 3,\n    \"worst\": 2,\n    \"flaw\": \"뒤에 적기가 붙었는데도 뉴스 원고 읽듯 평온한 목소리는 관객의 몰입을 방해하기 딱 좋다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 25,\n    \"timbre\": \"인공적이고 매끄러운 톤\",\n    \"fit\": 12,\n    \"acting\": 5,\n    \"reading\": 95,\n    \"synthetic\": 90,\n    \"best\": 1,\n    \"worst\": 4,\n    \"flaw\": \"감정의 고저가 아예 없는 기계적인 낭독이라 배우의 연기라고 부르기 민망한 수준이다.\"\n  }\n]\n```",
+ "why": [
+  "gemini-3.5-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 19h51m46s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

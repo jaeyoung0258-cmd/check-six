@@ -1,0 +1,22 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "cb_cho_commercial-4"
+  },
+  "B": {
+   "src": "cb_cho_now"
+  },
+  "C": {
+   "src": "cb_cho_tutor-6"
+  },
+  "D": {
+   "src": "cb_cho_podcaster-2"
+  },
+  "E": {
+   "src": "cb_cho_concierge-10"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 24,\n    \"timbre\": \"평이하고 개성 없는 청년\",\n    \"fit\": 52,\n    \"acting\": 48,\n    \"reading\": 45,\n    \"synthetic\": 12,\n    \"best\": 1,\n    \"worst\": 4,\n    \"flaw\": \"캐릭터에 대한 해석 없이 그저 대본에 적힌 문장을 소리 내어 읽는 데만 급급하다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 27,\n    \"timbre\": \"날카롭고 건조한 사무적 톤\",\n    \"fit\": 28,\n    \"acting\": 42,\n    \"reading\": 65,\n    \"synthetic\": 8,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"겁 많은 신참이 아니라 보고서 읽는 장교 같아서 전장의 긴박감이 전혀 느껴지지 않는다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 19,\n    \"timbre\": \"얇고 작위적인 비성\",\n    \"fit\": 35,\n    \"acting\": 22,\n    \"reading\": 88,\n    \"synthetic\": 5,\n    \"best\": 3,\n    \"worst\": 1,\n    \"flaw\": \"슬픈 감정을 쥐어짜는 삼류 신파극 연기처럼 들려 듣는 내내 귀가 피로하고 거부감이 든다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 21,\n    \"timbre\": \"차분하고 밀도 있는 저음\",\n    \"fit\": 94,\n    \"acting\": 89,\n    \"reading\": 12,\n    \"synthetic\": 3,\n    \"best\": 4,\n    \"worst\": 2,\n    \"flaw\": \"조병길의 내성적인 성격은 잘 살렸으나 전투 중인 조종석치고는 호흡의 긴박함이 살짝 부족하다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 32,\n    \"timbre\": \"단단하고 울림이 큰 미성\",\n    \"fit\": 46,\n    \"acting\": 68,\n    \"reading\": 25,\n    \"synthetic\": 10,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"발성은 안정적이나 목소리에서 이미 베테랑의 여유가 느껴져 겁쟁이 신참 배역엔 맞지 않는다.\"\n  }\n]",
+ "why": []
+}

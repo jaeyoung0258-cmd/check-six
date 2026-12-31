@@ -1,0 +1,36 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "cb_tower_techagent-6"
+  },
+  "B": {
+   "src": "cb_tower_techagent-9"
+  },
+  "C": {
+   "src": "cb_tower_podcaster-11"
+  },
+  "D": {
+   "src": "cb_tower_advisor-5"
+  },
+  "E": {
+   "src": "cb_tower_now"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"id\": \"A\",\n    \"age\": 32,\n    \"timbre\": \"건조하고 평면적인 음색\",\n    \"fit\": 55,\n    \"acting\": 48,\n    \"reading\": 88,\n    \"synthetic\": 35,\n    \"best\": 4,\n    \"worst\": 2,\n    \"flaw\": \"전쟁 중인 관제사가 아니라 도서관에서 책 읽어주는 자원봉사자 같다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 30,\n    \"timbre\": \"다소 비음이 섞인 평범한 톤\",\n    \"fit\": 72,\n    \"acting\": 70,\n    \"reading\": 55,\n    \"synthetic\": 15,\n    \"best\": 2,\n    \"worst\": 3,\n    \"flaw\": \"감정은 실으려 애쓰지만 긴박한 상황에서의 단단한 발성이 부족하다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 36,\n    \"timbre\": \"날카롭고 밀도 높은 고음역대\",\n    \"fit\": 96,\n    \"acting\": 94,\n    \"reading\": 12,\n    \"synthetic\": 5,\n    \"best\": 3,\n    \"worst\": 4,\n    \"flaw\": \"현장감은 압도적이나 마지막 문장에서 안도감이 너무 급격히 풀려 맥이 빠진다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 38,\n    \"timbre\": \"울림이 깊고 안정적인 중저음\",\n    \"fit\": 64,\n    \"acting\": 62,\n    \"reading\": 78,\n    \"synthetic\": 20,\n    \"best\": 1,\n    \"worst\": 3,\n    \"flaw\": \"발음은 정확하나 아나운서처럼 들려 조종사 목숨이 왔다 갔다 하는 상황 같지 않다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 35,\n    \"timbre\": \"거칠고 속도감 있는 금속성 음색\",\n    \"fit\": 88,\n    \"acting\": 86,\n    \"reading\": 30,\n    \"synthetic\": 10,\n    \"best\": 2,\n    \"worst\": 1,\n    \"flaw\": \"빠른 속도는 좋으나 모든 문장의 끝맺음이 비슷해서 단조롭게 들린다.\"\n  }\n]\n```",
+ "why": [
+  "gemini-helium 503 {\"error\":{\"message\":\"gemini-helium is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-helium 503 {\"error\":{\"message\":\"gemini-helium is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 19h54m21s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-4-hydrogen 503 {\"error\":{\"message\":\"gemini-4-hydrogen is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-4-hydrogen 503 {\"error\":{\"message\":\"gemini-4-hydrogen is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 19h52m13s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.5-flash 503 {\"error\":{\"message\":\"gemini-3.5-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.5-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 19h51m25s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}
