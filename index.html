@@ -731,7 +731,7 @@ const TALE_LATE = ['store', 'tale', 'slip', 'prac', 'pocket', 'book1', 'fox', 'l
 /* 公開の番地で開いた비행 일지 だけの物。全体の画面、戻る、置き場 */
 const TALE_SITE = ['site'];
 /* 1950年代の編だけの物。山と雲海(peaks)、相手のエース(ace)、音楽(score)、室内の絵(plate)、その場の音(foley)、양양 の家(yang)、끝 の 마당(gam)、終わりの名前(roll)、안둥 の滑走路(strip)、戦いの後の順番(coda)、流れとカメラ(fifty)、任務の順番(tour) */
-const FIFTY_ONLY = ['peaks', 'realm', 'flyer', 'ace', 'score', 'plate', 'foley', 'yang', 'gam', 'apron', 'strip', 'coda', 'roll', 'bridge', 'war', 'lines', 'comm', 'rise', 'fifty', 'desk', 'orders', 'saga', 'tour'];
+const FIFTY_ONLY = ['peaks', 'realm', 'base', 'flyer', 'ace', 'score', 'plate', 'foley', 'yang', 'gam', 'apron', 'strip', 'coda', 'roll', 'bridge', 'war', 'lines', 'voxtab', 'comm', 'rise', 'fifty', 'desk', 'orders', 'saga', 'tour'];
 /* ポータル版では読まない物。2권 から後の장、年月の場面、옮기기 の印、주머니、1권 に出ない機体の訓練の表。出どころの画面は、名前と外への道の無い thanks に替える */
 const LITE_NOT = ['credits', 'newtab', 'pocket', 'jet', 'blank', 'last', 'years', 'qr'];
 if (LITE) { CODE[CODE.indexOf('credits')] = 'thanks'; CODE.splice(CODE.indexOf('newtab'), 1); } if (SLIM) { for (const f of FULL_ONLY) if (!TALE_TOO.includes(f)) CODE.splice(CODE.indexOf(f), 1); CODE.splice(CODE.indexOf('save') + 1, 0, 'lite'); }

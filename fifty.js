@@ -271,7 +271,7 @@ function ring(P, me, dt) {
     for (const [w2, c] of [[w1 + 4, shade], [w1, col]]) for (let i = 0; i < 4; i++) { const m = PI / 4 + i * PI / 2 + turn; arcAt(p.x, p.y, r, m - .6, m + .6, w2, c); }
     for (let i = 0; i < 4; i++) { const m = PI / 4 + i * PI / 2 + turn; g.save(); g.translate(p.x + Math.cos(m) * (r - w1 / 2), p.y + Math.sin(m) * (r - w1 / 2)); g.rotate(m); g.fillStyle = col; g.beginPath(); g.moveTo(1, -5); g.lineTo(-8, 0); g.lineTo(1, 5); g.closePath(); g.fill(); g.restore(); } g.globalAlpha = a0;
   }
-  const back = (P.beat === 'one' || P.beat === 'war') && SHAPE[P.mode] ? P.mode : P.beat === 'gorge' && P.rev?.st === 1 ? 'near' : ''; S.back = back ? Math.min(1, (S.back || 0) + dt * 6) : 0; if (!back) return;      // 後ろに付かれている間は、どんな付かれ方かと距離を、相手の残りのすぐ下に
+  const back = (P.beat === 'one' || P.beat === 'war') && SHAPE[P.mode] ? P.mode : P.beat === 'gorge' && P.rev?.st === 1 ? 'near' : ''; S.back = back && !FLAIR.busy() ? Math.min(1, (S.back || 0) + dt * 6) : 0; if (!S.back) return;      // 後ろに付かれている間は、どんな付かれ方かと距離を、相手の残りのすぐ下に
   const x = W / 2, y = 47, z = 15, s = `${SHAPE[back]}  ${U.dist(len(sub((P.h?.o || fight.foe).pos, me.pos)))}`; g.globalAlpha = a0 * S.back; g.font = `700 ${z}px ${KR}`; const hw = g.measureText(s).width / 2 + 12; board_(x - hw, x + hw, y, 25, 'rgba(150,18,30,.62)'); text(s, x, y + .5, z, { f: KR, w: 700, c: '#fff', h: 0 });
   if (back === 'near') { const bw = hw * 2, k = clamp(P.grip, 0, 1); board_(x - hw, x + hw, y + 15, 3, DIM); board_(x - bw * k / 2, x + bw * k / 2, y + 15, 3, '#ff8a90'); } g.globalAlpha = a0;
 }
@@ -307,7 +307,10 @@ function nose(w, o_ = w.foe) {
   const was = c.coat ? c.coat.mat : c.kit.skin; if (was === red.mat) return; c.coat = red; c.root.traverse(o => { if (o.isMesh && o.material === was) o.material = red.mat; });
 }
 
-function after(dt) { SCORE.frame(dt); if (!paused) { COMM.step(dt); if (S.state === 'fly' && fight?.play) SAGA.log(fight, S.dt || 0); } if (fight?.play && !CODA.S.on) CODA.tape(fight); }
+/* 일대일 의 무전과 할 일。단계가 바뀔 때 한 번씩만 말한다 */
+const CALL = { in: [[.6, 'r510'], [3.6, 'r511']], gorge: [[.8, 'r512'], [12, 'r513']], last: [[1.6, 'r514']] }, AIM_ = { in: '빨간 코를 상대한다' };
+function call_(P) { const b = P.beat, K = S.told; if (P.said_ !== b) { P.said_ = b; if (AIM_[b] && !K['g' + b]) { K['g' + b] = 1; COMM.goal(AIM_[b], { head: '임무 변경' }); COMM.S.goal = null; } } for (const [t, id] of CALL[b] || []) if (P.t > t && !K[id]) { K[id] = 1; COMM.say(id, { keep: 4 }); } }
+function after(dt) { SCORE.frame(dt); if (!paused) { COMM.step(dt); if (S.state === 'fly' && fight?.play) { SAGA.log(fight, S.dt || 0); if (!CODA.S.on && !S.dark) call_(fight.play); } } if (fight?.play && !CODA.S.on) CODA.tape(fight); }
 /* 自機の機首は青。赤い機首は、相手の1機だけの印にする。機首の三角形にあたる所の、赤い点だけを塗り替える */
 let sky_ = null;
 function blueOf(c) {

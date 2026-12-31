@@ -30,9 +30,9 @@ function go(k, at, { bar = 0, old = .07, v = 1 } = {}) {
 }
 /* 今の曲の、次の拍 */
 const beat = (q = 1) => { const t = ac.currentTime + LEAD * .6, d = BAR / 4 * q; return S.on.length ? S.t0 + Math.ceil((t - S.t0) / d) * d : t; };
-function play(k, late) {
+function play(k, late, bar = 0) {
   if (!ac) return; if (S.bus) { S.veil.frequency.cancelScheduledValues(ac.currentTime); S.veil.frequency.setTargetAtTime(20000, ac.currentTime, .05); } const now = ac.currentTime + .02;
-  S.want = CUT2[k] ? k : null; if (CUT2[k]) { if (k === S.cur && S.on.length) return; return S.buf[k] ? go(k, now + (k === 'go' ? .1 : 0), { old: k === 'go' ? .12 : .4 }) : undefined; }
+  S.want = CUT2[k] ? k : null; if (CUT2[k]) { if (k === S.cur && S.on.length) return; return S.buf[k] ? go(k, now + (k === 'go' ? .1 : 0), { bar, old: k === 'go' ? .12 : .4 }) : undefined; }
   if (k === 'wait') return hush(.35); if (k === 'sign' || k === 'fall' || k === 'coda') return; if (k === 'dead') { if (S.bus) S.veil.frequency.setTargetAtTime(420, now, .12); return; } if (!S.buf[k === 'bend' ? 'gorge' : k]) { if (!late) ready.then(() => { if (fight?.play?.beat === k || k === 'in') play(k, 1); }); return; }
   if (k === 'in' || k === 'kill' || k === 'out') return go(k, now, { old: k === 'out' ? .25 : k === 'kill' ? .03 : .1 }); if (k === 'one' && (S.cur === 'in' || S.cur === 'one') && S.on.length) return; if (k === 'after' || k === S.cur && S.on.length && k !== 'gorge') return;
   if (k === 'bend') return go('gorge', now, { bar: 8, old: .1 }); go(k, beat(), {});
