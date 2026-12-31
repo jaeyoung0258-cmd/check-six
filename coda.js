@@ -140,8 +140,8 @@ const prep = () => busy || (busy = (async () => {
 })().catch(e => console.warn('coda', e.message)).finally(() => { busy = null; }));
 /* 室内の絵を下ろす。次に始めた時に、また開く */
 const clear = () => { S.ready = false; PLATE.free(); };
-/* 止まっても目立たない時。表紙、始まりの、まだ遠い間、落とされた直後、当たって見送っている間 */
-const calm_ = () => { const s = SCENE.S, P = fight?.play; return s.state === 'cover' || s.dead > 0 || s.state === 'coda' && P?.t > 3 || P?.beat === 'in' && P.t < 3.5; };
+/* 止まっても目立たない時。表紙、次を取り寄せている暗い画面、始まりの、まだ遠い間、落とされた直後、当たって見送っている間 */
+const calm_ = () => { const s = SCENE.S, P = fight?.play; return s.state === 'cover' || s.dark || s.dead > 0 || s.state === 'coda' && P?.t > 3 || P?.beat === 'in' && P.t < 3.5; };
 function probe(G) { if (S.on) return; const [a, b] = post.full, T = new THREE.WebGLRenderTarget(a, b, { depthBuffer: false }), land = world.group.visible; world.group.visible = false; G.peek(true); SCENE.S.to = T; try { skyPaint(); } finally { SCENE.S.to = null; G.peek(false); world.group.visible = land; T.dispose(); post.cut(); } }
 /* 左下の、時と所 */
 function hud() { if (S.on) { now()?.mark?.(); for (const [a, b, s, u, v] of now()?.sub || []) { const [x_, y_] = u ? PLATE.at(u, v) : [W / 2, H - 26], k = soft(a, a + .5, S.t) * (1 - soft(b - .5, b, S.t)); if (k > 0) { g.globalAlpha = k; g.font = `500 17px ${KR}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 8; g.fillStyle = 'rgba(255,255,255,.96)'; g.fillText(s, x_, y_); g.shadowBlur = 0; g.globalAlpha = 1; } } } const c = S.cap; if (!c || !S.on) return; const T = 4.2, a = clamp((c.t - .55) / .5, 0, 1) * clamp((T - c.t) / .6, 0, 1); if (a <= 0) return; g.globalAlpha = a; g.font = `500 15px ${KR}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const x = Math.max(26, SL + 18) + (now()?.capX || 0) * W, y = H - Math.max(24, 20); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 8; g.fillStyle = 'rgba(255,255,255,.94)'; g.fillText(c.s, x, y); g.shadowBlur = 0; g.globalAlpha = 1; }
