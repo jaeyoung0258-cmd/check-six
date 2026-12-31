@@ -178,3 +178,30 @@ addType('f35a', {
   look: { eye: [5.58, .76], tip: [-1.8, .01, 5.335], jets: [[-5.04, -.172, 0, .40]], flame: 5.2, smoke: .06, hum: 'ab', pit: {} },
   load: { kind: 'aim9x', n: 2, flares: 60, at: [-1.30, -.40, 4.28, .36], ink: 'ram' }, snap: { w: 2.5, a: -3.95, t: -3.7, n: 4.2, lim: .72, lx: 5.3, fin: [.25, -2.3, .95], eng: [-.17, 0, .52], lid: [[6.05]] }, sill: .62, back: .8, kin: 'kf21', when: $t('types_29'), rival: 'mig29'
 });
+/* 1950年代の編だけの練習機(tools/planes)。95식 1형 연습기 と T-6 */
+if (FIFTY) {
+addType('ki9', {
+  craft: {
+    name: '95식 연습기', full: '95식 1형 연습기', side: 'rok', era: 0, year: 1944, engine: 'prop', m: 1550, S: 24.5, b: 10.32, len: 7.53,
+    P: [[0, 262], [1500, 250], [3000, 205], [6000, 110]], eta: .74, Tstat: 5.6, jet: .1,
+    CD0: .040, K: .078, wave: [.45, .70, .080], CL: [[0, 1.52], [.2, 1.48], [.35, 1.20], [.5, .60]], buf: [.80, .9], aMax: 17,
+    nMax: 6.0, nMin: -2.5, gOn: 6.5, tol: 4.6, roll: [[80, 34], [130, 62], [190, 82], [240, 84], [320, 50]], rollT: .22, fuzz: 1.0, green: .92, brake: 0, snap: .8, vne: 330, style: 'rate', alt: 1200,
+    guns: [{ kind: 'm2', n: 1, rps: 13.3, rounds: 200, at: [1.0, .60, 0], conv: 200 }], hard: 1.2,
+    hull: { body: [-4.9, 1.9, 0, .55, .42], wing: [1.0, 0, -.40, 0, 5.16, 1.40], fin: [-5.6, -4.1, .1, 1.28, 0], stab: [-5.0, -4.0, 1.55, .245], eng: [.6, 1.9], pit: [-1.7, .2] }
+  },
+  look: { eye: [-1.45, .78], eye2: [-.40, .76], tip: [.40, 1.44, 5.10], jets: [], prop: [2.13, 0, 1.25, 2], stacks: [.95, 1.45, .06, -.50], smoke: 0, hum: 'klimov', pit: {} },
+  load: null, snap: { w: 2.3, a: -2.4, t: -2.6, n: .9, lim: .60, lid: [[-.30]] }, sill: .50, back: .45, kin: 'yak9p', when: '1944', rival: 'p51'
+});
+addType('t6', {
+  craft: {
+    name: 'T-6', full: 'T-6 건국기', side: 'rok', era: 0, year: 1950, engine: 'prop', m: 2400, S: 23.6, b: 12.8, len: 8.84,
+    P: [[0, 447], [1500, 440], [3000, 370], [6000, 235]], eta: .79, Tstat: 8.8, jet: .15,
+    CD0: .0265, K: .066, wave: [.50, .75, .080], CL: [[0, 1.52], [.25, 1.46], [.4, 1.18], [.55, .60]], buf: [.80, .9], aMax: 17,
+    nMax: 6.5, nMin: -2.8, gOn: 7.5, tol: 4.8, roll: [[110, 26], [180, 55], [260, 80], [330, 78], [420, 40]], rollT: .22, fuzz: .8, green: .92, brake: 0, snap: 1.4, vne: 420, style: 'rate', alt: 1800,
+    guns: [{ kind: 'm2', n: 1, rps: 13.3, rounds: 200, at: [1.0, .70, .25], conv: 200 }], hard: 1.1,
+    hull: { body: [-5.9, 2.3, 0, .66, .52], wing: [.65, -.19, -1.60, 0, 6.40, -.30], fin: [-6.3, -4.4, .2, 1.76, 0], stab: [-5.8, -4.7, 1.98, .30], eng: [.9, 2.2], pit: [-2.6, .2] }
+  },
+  look: { eye: [-.55, .86], eye2: [-1.90, .86], tip: [-.95, -.10, 6.35], jets: [], prop: [2.42, 0, 1.38, 2], stacks: [.45, 1.2, .30, -.42], smoke: 0, hum: 'merlin', pit: {} },
+  load: null, snap: { w: 2.4, a: -2.8, t: -2.9, n: .9, lim: .62, lid: [[-.60]] }, sill: .60, back: .45, kin: 'p51', when: '1950', rival: 'yak9p'
+});
+}

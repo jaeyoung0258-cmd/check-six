@@ -40,7 +40,7 @@ vec3 boatLights(vec2 p,float D,vec2 wv){        // 沖の漁船。強い白い�
 `;
 const GLIM = (() => {
 const L = airU.uLamp.value, C = airU.uLampC.value, hot = [], sky = []; let wink = 0, was = 0;      // sky: 照明弾(groundfx.js)
-const on = () => prefs.hour === 'night' || prefs.hour === 'dusk' || prefs.hour === 'sunset';
+const on = () => { const h = skyHour(); return h === 'night' || h === 'dusk' || h === 'sunset'; };
 const flash = (p, v, big) => { if (!on()) return; hot.push({ p, v: v || [0, 0, 0], t: 0, k: big }); if (hot.length > 12) hot.shift(); };
 /* 明るさ C は、距離 d(m)で C/(d²+w) */
 function frame() {
@@ -55,11 +55,11 @@ function frame() {
   }
   { const Q = sky.filter(q => q.s > 1).sort((a, b) => b.s / (len(sub(b.p, eye)) + 300) - a.s / (len(sub(a.p, eye)) + 300)); for (const q of Q) { if (!best) best = [q.p, q.s, q.c, q.w]; else if (!L[1].w) { L[1].set(...q.p, q.w); C[1].set(...q.c).multiplyScalar(q.s); } } }
   if (best) { L[0].set(...best[0], best[3]); C[0].set(...best[2]).multiplyScalar(best[1]); }
-  /* 灯台。白が多く、港の口は赤と緑。決まった間隔で光る */
-  const Z = world?.coast?.lamps; if (Z) for (let i = 0; i < Z.length; i++) { const d = len(sub(Z[i], eye)); if (d > 26000 || dot(sub(Z[i], eye), view.fwd) < 0) continue; const T = 3 + (i * 7 % 5), u = (wink + i * 1.7) % T, a = u < .55 ? Math.sin(u / .55 * PI) : 0, c = i % 5 === 1 ? [1, .16, .10] : i % 5 === 3 ? [.12, 1, .42] : [1, .97, .88]; fx.puff(Z[i], Math.max(.8, d * pxSize() * 3), 0, 0, c, .10 + .85 * a, 1, 1); if (a > .1 && d < 9000) fx.puff(Z[i], Math.max(6, d * pxSize() * 11), 0, 0, c, .10 * a, 1, 1); }
+  /* 灯台。白が多く、港の口は赤と緑。決まった間隔で光る。動かない表紙の景色では、隅でまたたく点が画面の汚れに見えるので出さない */
+  const Z = world?.coast?.lamps; if (Z && !coverOn) for (let i = 0; i < Z.length; i++) { const d = len(sub(Z[i], eye)); if (d > 26000 || dot(sub(Z[i], eye), view.fwd) < 0) continue; const T = 3 + (i * 7 % 5), u = (wink + i * 1.7) % T, a = u < .55 ? Math.sin(u / .55 * PI) : 0, c = i % 5 === 1 ? [1, .16, .10] : i % 5 === 3 ? [.12, 1, .42] : [1, .97, .88]; fx.puff(Z[i], Math.max(.8, d * pxSize() * 3), 0, 0, c, .10 + .85 * a, 1, 1); if (a > .1 && d < 9000) fx.puff(Z[i], Math.max(6, d * pxSize() * 11), 0, 0, c, .10 * a, 1, 1); }
 }
 function lamps(o, v) {
-  if (!on() || !v?.pos || o.sunk || o.alive === false || o.nolamp) return; const T = LOOK[o.type]?.tip; if (!T) return; const d = len(sub(v.pos, view.pos)), night = prefs.hour === 'night', r = Math.max(.13, d * pxSize() * 2.6), a = (night ? .50 : .30) * clamp(1.35 - d / 9000, .4, 1), k = v.k || 1, near = d < 260;
+  if (!on() || !v?.pos || o.sunk || o.alive === false || o.nolamp) return; const T = LOOK[o.type]?.tip; if (!T) return; const d = len(sub(v.pos, view.pos)), night = skyHour() === 'night', r = Math.max(.13, d * pxSize() * 2.6), a = (night ? .50 : .30) * clamp(1.35 - d / 9000, .4, 1), k = v.k || 1, near = d < 260;
   for (const [s, c] of [[-1, [1, .10, .06]], [1, [.08, 1, .30]]]) { const p = local(v, [T[0] + .5, T[1], s * T[2]]); fx.puff(p, r, 0, 0, c, a, 1, 1); if (near) fx.puff(p, r * 3.4, 0, 0, c, a * .09, 1, 1); }
   const H = o.p?.hull || AIRCRAFT[o.type]?.hull, x = H ? Math.min(H.fin[0], H.stab[0]) + .1 : -7, y = H ? H.fin[3] * .72 : 1, beat = (wink + (o.no || 0) * .37 + (o.team || 0) * .53) % 1.25; fx.puff(local(v, [x, y, 0]), r * .9, 0, 0, [1, .96, .86], a * .8, 1, 1);
   if (beat < .09) { const p = local(v, [0, (H ? H.body[2] + H.body[3] : .8) + .12, 0]); fx.puff(p, r * 2.1, 0, 0, [1, .12, .07], a * 1.3, 1, 1); fx.puff(p, r * 6, 0, 0, [1, .10, .05], a * .16, 1, 1); void k; }

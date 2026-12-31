@@ -105,7 +105,7 @@ function hear() {
 
 /* ---------- 選んだ2機に合わせる ---------- */
 /* 専用の録音を持たない型が借りるエンジン: [型, 高さ, 再燃焼だけ借りる型]。F-4 の録音は mig21、F/A-18(F404・F414)は mig29、F-15 の再燃焼は f16c のファイルにある */
-const SNDKIN = { f4e: ['mig21', 1], mig23: ['mig21', .93], mig19s: ['mig21', 1.07], su25: ['mig21', 1.03], mig17: ['mig15', .96, 'mig21'], f15k: ['f16c', .96], fa50: ['mig29', 1.03], kf21: ['mig29', .97], f4d: ['mig21', 1], f5a: ['f5e', 1.04], a37: ['f5e', 1.0], su7: ['mig21', .91], a5: ['mig21', 1.07], il10: ['yak9p', .93], f35a: ['f16c', .90] }, GUNKIN = { gau22: 'm61_50', mini: 'm3' };      // GUNKIN: 録音の無い砲が借りる砲
+const SNDKIN = { f4e: ['mig21', 1], mig23: ['mig21', .93], mig19s: ['mig21', 1.07], su25: ['mig21', 1.03], mig17: ['mig15', .96, 'mig21'], f15k: ['f16c', .96], fa50: ['mig29', 1.03], kf21: ['mig29', .97], f4d: ['mig21', 1], f5a: ['f5e', 1.04], a37: ['f5e', 1.0], su7: ['mig21', .91], a5: ['mig21', 1.07], il10: ['yak9p', .93], ki9: ['yak9p', .74], t6: ['p51', .80], f35a: ['f16c', .90] }, GUNKIN = { gau22: 'm61_50', mini: 'm3' };      // GUNKIN: 録音の無い砲が借りる砲
 const sndKin = id => SNDTAB['e_' + id] ? [id, 1] : SNDKIN[id] || [kinOf(id), 1], sndEng = id => 'e_' + sndKin(id)[0];
 /* エンジンの輪: { lo, hi, ab } それぞれのファイル。再燃焼の無い型は ab を使わない */
 const sndLoops = id => { const [k, , burn] = sndKin(id), f = 'e_' + k, L = {}; for (const q in SNDTAB[f]) if (q !== 'pass') L[q] = f; if (burn) L.ab = 'e_' + burn; if (AIRCRAFT[id].engine !== 'ab') delete L.ab; return L; };
@@ -201,7 +201,7 @@ function mixSound() {
   set(bus.fx.gain, TALK.now ? .7 : 1, .07); bus.firing = 0; const calmly = (1 - .62 * bus.duck) * (TALK.now ? .74 : 1) * (on && fight.run && RU.pick ? .35 : 1);                                             // 爆発・命中・自分の砲声の間は、エンジンを引っこめる
   if (on) {
     const d = Math.max(1, len(sub(foe.pos, view.pos))), rel = dot(sub(mul(foe.f, foe.V), mul(me.f, me.V)), mul(sub(foe.pos, view.pos), 1 / d)), R = rec(bus.me); runGuns(bus.me, me, .92 * away, true); const hush = calmly * (bus.firing ? .55 : 1);
-    if (bus.me.id === me.type) runEngine(bus.me, me, me.alive ? (R ? (pit ? .36 : .27) * (.75 + .25 * me.thr) : bus.me.osc ? .28 : .6) * hush * away : 0, 1);
+    if (bus.me.id === me.type) runEngine(bus.me, me, me.alive ? (R ? (pit ? .36 : .27) * (.75 + .25 * me.thr) : bus.me.osc ? .28 : .6) * hush * away : 0, me.dop || 1);
     if (bus.side.pan) set(bus.side.pan, clamp(dot(sub(foe.pos, view.pos), view.r || [1, 0, 0]) / d, -1, 1) * .8); set(bus.far.frequency, clamp(17000 * (170 / d) ** .75, 700, 17000), .1);
     if (fight.mixed && bus.foe.id !== foe.type && t > (bus.foeAt || 0)) { bus.foeAt = t + 2.5; tuneSound(me.type, foe.type); } const same = bus.foe.id === foe.type; if (same) runEngine(bus.foe, foe, foe.alive ? Math.min(1, (rec(bus.foe) ? 42 : 26) / d) * (rec(bus.foe) ? 1.1 : bus.foe.osc ? .6 : 1.2) * hush : 0, clamp(340 / (340 + rel), .55, 2)); else set(bus.foe.g.gain, 0, .1); runGuns(bus.foe, same ? foe : null, clamp(170 / d, .05, .8));
     const m = bus.mate && fight.team ? close(fight.us.filter(o => o !== me)) : null; if (bus.mate) { if (m && m.type === bus.mate.id) { const e = Math.max(1, len(sub(m.pos, view.pos))); if (bus.sideM.pan) set(bus.sideM.pan, clamp(dot(sub(m.pos, view.pos), view.r || [1, 0, 0]) / e, -1, 1) * .8); set(bus.farM.frequency, clamp(17000 * (170 / e) ** .75, 700, 17000), .1); runEngine(bus.mate, m, Math.min(1, (rec(bus.mate) ? 40 : 26) / e) * (rec(bus.mate) ? .8 : bus.mate.osc ? .6 : 1.2) * hush, 1); runGuns(bus.mate, m, clamp(130 / e, .03, .55)); } else { set(bus.mate.g.gain, 0, .1); runGuns(bus.mate, null, 0); } }

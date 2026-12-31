@@ -15,7 +15,7 @@ const TUNE_HEAT = { hush: 0, off: 0, after: 1, card: 1, menu: 1, calm: 1, fight:
 function music(state) { TUNE.ask = TUNE_MIX[state] ? state : ''; if (state === 'win' || state === 'lose') tuneEnd(state); tuneWatch(true); }
 /* いまの場面に合う状態 */
 function moodNow() {
-  if (!prefs.tune || !prefs.loud) return 'off'; if (TALE) return SCENE.mood(); if (TUNE.ask) return ac.currentTime < TUNE.rest ? 'hush' : TUNE.ask; if (mode === 'load' || mode === 'clip') return 'off'; if (mode === 'menu') return $('curtain')?.classList.contains('on') ? 'hush' : 'menu'; const w = fight; if (mode === 'end' && w && TUNE.sting !== w) { TUNE.sting = w; if (!w.drill) tuneEnd(w.run ? $('end').classList.contains('fresh') ? 'win' : 'lose' : w.over?.win || w.over && !w.net && resultOf(w) > 0 ? 'win' : 'lose'); } if (mode !== 'fight' || !w) return mode !== 'end' ? 'calm' : ac.currentTime < TUNE.rest ? 'hush' : 'after'; if (w.mood) return w.mood;
+  if (!prefs.tune || !prefs.loud || FIFTY) return 'off'; if (TALE) return SCENE.mood(); if (TUNE.ask) return ac.currentTime < TUNE.rest ? 'hush' : TUNE.ask; if (mode === 'load' || mode === 'clip') return 'off'; if (mode === 'menu') return $('curtain')?.classList.contains('on') ? 'hush' : 'menu'; const w = fight; if (mode === 'end' && w && TUNE.sting !== w) { TUNE.sting = w; if (!w.drill) tuneEnd(w.run ? $('end').classList.contains('fresh') ? 'win' : 'lose' : w.over?.win || w.over && !w.net && resultOf(w) > 0 ? 'win' : 'lose'); } if (mode !== 'fight' || !w) return mode !== 'end' ? 'calm' : ac.currentTime < TUNE.rest ? 'hush' : 'after'; if (w.mood) return w.mood;
   const t = ac.currentTime, me = w.me; if (TUNE.w !== w) { TUNE.w = w; TUNE.far = t; TUNE.tail = 0; } if ($('curtain')?.classList.contains('on')) return 'hush'; if (w.run && RU.pick) return 'card'; if (w.drill) return 'calm';
   if (w.over) return 'hush'; if (w.cleared) { if (KC.on || t < TUNE.rest) return 'hush'; if (w.spec?.ace && TUNE.sting !== w) { TUNE.sting = w; tuneEnd('win'); return 'hush'; } return 'calm'; }      // 最後の1機が落ちていく間は音楽を止め、場面が終わってから結ぶ
   if (!me.alive) return TUNE.now === 'off' ? 'fight' : TUNE.now || 'fight'; const foes = w.them.filter(o => o.alive), r = foes.reduce((m, o) => Math.min(m, len(sub(o.pos, me.pos))), 1e9); if (r < 3000 || w.hot && r < 4500) TUNE.far = t;
@@ -46,10 +46,10 @@ function tuneEnd(k) {
   if (!ac || !prefs.tune || !prefs.loud || !bus.tune) return; TUNE.rest = ac.currentTime + (k === 'win' ? 5.2 : 6); sndPull(['m_end'], true); const go = n => { const c = sndClip('m_end', k); if (!c) return n < 25 && setTimeout(() => go(n + 1), 80); const at = tuneAt(4), s = ac.createBufferSource(), g = gain(.62 * volOf('vm'), bus.all); s.buffer = c.buf; s.connect(g); s.start(at, c.a); s.onended = () => g.disconnect(); }; go(0);
 }
 /* 短い合図(m_st)。題字・撃墜・片づけ・段・여섯시・時間の落ちる時と戻る時。曲の拍は待たずに、その場で鳴らす */
-let stingOn = null; function stinger(k, v = .5) {
+let stingOn = null; function stinger(k, v = .5) { if (FIFTY) return;
   if (!ac || !prefs.tune || !prefs.loud || !bus.all || document.hidden) return; const c = sndClip('m_st', k); if (!c) return; const t = ac.currentTime; if (stingOn && t < stingOn.t + 1.2) { stingOn.g.gain.cancelScheduledValues(t); stingOn.g.gain.setTargetAtTime(stingOn.v * .3, t, .06); }      // 続けて鳴る時は、前の余韻を引く
   v *= volOf('vm'); const s = ac.createBufferSource(), g = gain(v, bus.all); s.buffer = c.buf; s.connect(g); s.start(t + .005, c.a); s.onended = () => g.disconnect(); stingOn = { t, g, v };
 }
 /* 最初の1音から鳴るように、先に読んで展開しておく */
-function stingReady(n = 0) { if (!ac || !prefs.tune || !prefs.loud || !SNDTAB.m_st) return; sndPull(['m_st'], true); const all_ = Object.keys(SNDTAB.m_st).map(k => sndClip('m_st', k)).every(Boolean); if (!all_ && n < 60) setTimeout(() => stingReady(n + 1), 150); }
+function stingReady(n = 0) { if (FIFTY || !ac || !prefs.tune || !prefs.loud || !SNDTAB.m_st) return; sndPull(['m_st'], true); const all_ = Object.keys(SNDTAB.m_st).map(k => sndClip('m_st', k)).every(Boolean); if (!all_ && n < 60) setTimeout(() => stingReady(n + 1), 150); }
 setInterval(() => { if (ac && ac.state === 'running') tuneWatch(); }, 120);

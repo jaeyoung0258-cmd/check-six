@@ -5,7 +5,7 @@
    明るさの単位:大気の外での太陽の照度を E0 とする
    ================================================================== */
 const SUN = new THREE.Vector3(.226, .682, .695).normalize(), E0 = 10;
-const HOURS = { noon: [162, 43, $t('air_1')], late: [232, 21, $t('air_2')], dusk: [256, 5.2, $t('air_3')], night: [232, 27, $t('air_4')] };          // 太陽の方位と高度。夜は月
+const HOURS = { noon: [162, 43, $t('air_1')], late: [232, 21, $t('air_2')], dusk: [256, 5.2, $t('air_3')], night: [232, 27, $t('air_4')], morn52: [125.5, 7.7, ''] };          // 太陽の方位と高度。夜は月
 let LUNAR = [1, 1, 1]; const MOON_ = [.030, .044, .074];      // 月の光の強さと色合い(太陽を1として)
 const aimSun = h => { LUNAR = h === 'night' ? MOON_ : [1, 1, 1]; airU.uNight.value = h === 'night' ? 1 : 0; const [a, e] = HOURS[h].map(v => v * Math.PI / 180); SUN.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)).normalize(); };
 
@@ -49,7 +49,7 @@ function makeAir() {
   return { tex: t, sunAt, skyAt };           // 高さ m での太陽の照度と、空全体からの照度
 }
 /* どのシェーダーからも使う空と霞 */
-const airU = { uTall: { value: 1 }, uClear: { value: new THREE.Vector3(0, 0, 0) }, uSun: { value: SUN }, uSky: { value: null }, uSunE: { value: new THREE.Vector3() }, uSkyE: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Vector3() }, uTime: { value: 0 }, uOver: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uNight: { value: 0 }, uOld: { value: 0 }, uLamp: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uLampC: { value: [new THREE.Vector3(), new THREE.Vector3()] }, ...wxU };      // uLamp: 暗い時に照らす明かり(night.js)
+const airU = { uVeil: { value: 0 }, uTall: { value: 1 }, uDusk: { value: 1 }, /* uDusk: 山の陰で、機体に映る空の明るさ(peaks.js) */ uClear: { value: new THREE.Vector3(0, 0, 0) }, uSun: { value: SUN }, uSky: { value: null }, uSunE: { value: new THREE.Vector3() }, uSkyE: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Vector3() }, uTime: { value: 0 }, uOver: { value: [0, 1, 2].map(() => new THREE.Vector4()) }, uNight: { value: 0 }, uOld: { value: 0 }, uLamp: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uLampC: { value: [new THREE.Vector3(), new THREE.Vector3()] }, ...wxU };      // uLamp: 暗い時に照らす明かり(night.js)
 const SKY_GLSL = `
 precision highp sampler3D;
 uniform sampler3D uSky; uniform vec3 uSun,uSunE,uSkyE; uniform float uNight; uniform vec4 uLamp[2]; uniform vec3 uLampC[2]; uniform vec4 uOver[3];      // uSunE:海面での太陽の照度  uSkyE:空からの照度

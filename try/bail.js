@@ -109,7 +109,7 @@ function fly_(m, dt) {
 const drop = m => { const i = men.indexOf(m); if (i >= 0) men.splice(i, 1); m.g.removeFromParent(); };
 const time_ = o => { const W = o.wreck; if (W && W.jumpAt && W.t >= W.jumpAt && !of(o)) { W.jumpAt = 0; go(o); } };
 /* 表示の位置。記録を遠くから見る時は、機体と同じ倍率で描く */
-function place(m) { const c = craft[m.o.slot], k = WRECK.big(c); m.g.position.fromArray(WRECK.grown(c, m.p)); m.g.scale.setScalar(k); m.g.visible = m.stage !== 'wait' && len(sub(m.p, view.pos)) < 9000 * k; }
+function place(m) { const c = craft[m.o.slot], k = WRECK.big(c); m.g.position.fromArray(WRECK.grown(c, m.p)); m.g.scale.setScalar(k); m.g.visible = m.stage !== 'wait' && len(sub(m.p, view.pos)) < 9000 * k && !(FIFTY && WAR.S.on && WAR.S.shot); }      // 이야기의 화면에는 남의 낙하산을 넣지 않는다(누가 뛰어내렸는지 헷갈린다)
 function step(dt) { if (fight) for (const o of fight.all) time_(o); for (const m of men.slice()) { fly_(m, dt); place(m); } }
 /* 1機ぶんだけを進める。記録の再生(relive.js)で使う */
 function stepOne(o, dt) { time_(o); for (const m of men.slice()) if (m.o === o) fly_(m, dt); }
@@ -122,7 +122,7 @@ function rush(o) { if (!of(o) && !go(o)) return null; for (const m of men.slice(
 const waiting = o => men.some(m => m.o === o && m.stage === 'wait'), seatAt = o => { if (!o.wreck) return null; const L = [0, 1].slice(0, craft[o.slot].look.eye2 ? 2 : 1).map(k => seatOf(o, null, k)?.p).filter(Boolean); return L.length ? mul(L.reduce(add), 1 / L.length) : null; };
 function reset() { while (men.length) drop(men[0]); }
 /* 使う前の用意。呼ぶたびに形を1つだけ作り、GPU へ送る物の一覧に入れて返す。全部できていれば空 */
-function stock() { for (const s in craft) { const p = craft[s] && AIRCRAFT[craft[s].id]; if (p) for (const n of NEED) if (!KIT[kindOf(p)]?.[n]) return [[shapeOf(kindOf(p), n), n === 'cloth' ? stuff() : armPaint()]]; } return []; }
+function stock() { for (const s in craft) { const p = s !== 'star' && craft[s] && AIRCRAFT[craft[s].id]; if (p) for (const n of NEED) if (!KIT[kindOf(p)]?.[n]) return [[shapeOf(kindOf(p), n), n === 'cloth' ? stuff() : armPaint()]]; } return []; }
 
 return { stuff, men, may, seated, plan, of, waiting, seatAt, go, crew, step, stepOne, leap, forget, place, rush, reset, stock };
 })();

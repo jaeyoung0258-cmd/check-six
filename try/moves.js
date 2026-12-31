@@ -39,7 +39,7 @@ function safeDive(o, room, D) {
 
 /* 1ステップぶんの操縦を返す。終わったら null。m = { id, t, st, s, side, h0, r0 } */
 function flyMove(o, t, m, w, dt) {
-  if (m.pair) return pairMine(w, o, m, dt);
+  if (m.pair) return pairMine(w, o, m, dt); if (m.tight) return w.play.tight(o, m, dt);      // tight: 狭い谷での短い形(ace.js)
   const s = aimAt(o, t, 0), f = o.f, r = cross(horiz(f), UP), room = o.pos[1] - o.ground, R = o.best, next = () => { m.st++; m.s = 0; }, tol = o.p.tol; m.t += dt; m.s += dt;
   const yp = mad(UP, f, -f[1]), chasing = s.r < 1300 ? s.a : s.dir, on = t.alive;
   switch (m.id) {

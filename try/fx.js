@@ -5,7 +5,7 @@
    ================================================================== */
 function makeFx(tex, uni, boomA, boomB, noise, fine) {      // fine: 爆発と煙に細かい模様を足す。力の弱い電話では省く
   for (const t of [boomA, boomB]) { t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; }
-  const SN = 4200, PN = 700, quad = (x0) => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([x0, -1, 0, 1, -1, 0, 1, 1, 0, x0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = 0; return g; };
+  const SN = 4200, PN = FIFTY ? 1040 : 700, quad = (x0) => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([x0, -1, 0, 1, -1, 0, 1, 1, 0, x0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = 0; return g; };
   const buf = (g, name, n, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * k), k); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(name, a); return a; };
   const over = { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
   const px = { value: .001 };
@@ -33,18 +33,18 @@ function makeFx(tex, uni, boomA, boomB, noise, fine) {      // fine: 爆発と�
     ...over, depthTest: false, uniforms: { uPuff: { value: tex }, uBA: { value: boomA }, uBB: { value: boomB }, uNoise: { value: noise }, ...uni, ...deep },
     vertexShader: `attribute vec4 aA,aB,aC; varying vec2 vUv,vP; varying vec4 vC; varying vec4 vS; varying float vZ,vR,vFr;
       void main(){ vec4 mv=viewMatrix*vec4(aA.xyz,1.); float s=sin(aB.y),k=cos(aB.y); vec2 p=position.xy; mv.xy+=vec2(p.x*k-p.y*s,p.x*s+p.y*k)*aA.w; mv.z+=min(aA.w*.4,3.);
-        float q=mod(aB.x,2.),w=floor(aB.x/2.); vUv=(vec2(q,w)+vec2(p.x*.5+.5,.5-p.y*.5)*.99+.005)*.5; vP=p; vC=aC; if(aB.z<.5) vC.a*=smoothstep(4.,24.,-mv.z);               // カメラの目の前の煙は薄くする
+        float q=mod(aB.x,2.),w=floor(aB.x/2.); vUv=(vec2(q,w)+vec2(p.x*.5+.5,.5-p.y*.5)*.99+.005)*.5; vP=p; vC=aC; if(aB.z<.5) vC.a*=smoothstep(4.,24.,-mv.z);${FIFTY ? ' if(aB.w>1.5) vC.a*=smoothstep(.35,1.30,-mv.z/aA.w);' : ''}               // カメラの目の前の煙は薄くする
         vS=vec4(aB.z,aB.w,k,s); vZ=-mv.z; vR=aA.w; vFr=aB.x; gl_Position=projectionMatrix*mv; }`,
     fragmentShader: `uniform sampler2D uPuff; uniform vec3 uSun; varying vec2 vUv,vP; varying vec4 vC,vS; varying float vR,vFr; uniform sampler2D uBA,uBB,uNoise; ${ROOM}
       vec2 cell(float f,vec2 q){ return (vec2(mod(f,6.),floor(f/6.))+q)/6.; }
       vec3 flame(float h){ return 18.*pow(h,2.3)*vec3(1.,mix(.13,.62,smoothstep(.15,1.3,h)),.22*smoothstep(.55,1.5,h)); }      // すすけた赤 → 橙 → 黄 → 白
       void main(){ float rm=room(vR*.45+.2); if(rm<=0.) discard;
-        if(vS.y>1.5){ float f0=floor(vFr),m=vFr-f0,f1=min(f0+1.,35.); vec2 q=vec2(vP.x*.5+.5,.5-vP.y*.5)*.99+.005; vec4 a=mix(texture2D(uBA,cell(f0,q)),texture2D(uBA,cell(f1,q)),m); if(a.a<.004) discard; vec4 b=mix(texture2D(uBB,cell(f0,q)),texture2D(uBB,cell(f1,q)),m);
+        if(vS.y>1.5){ float f0=floor(vFr),m=vFr-f0,f1=min(f0+1.,35.); vec2 q=vec2(vP.x*.5+.5,.5-vP.y*.5)*.99+.005; ${fine && FIFTY ? 'q=clamp(q+(vec2(texture2D(uNoise,vP*.22+vS.zw*1.7).a,texture2D(uNoise,vP.yx*.22-vS.wz*2.3).a)-.5)*.045,.004,.996); ' : ''}vec4 a=mix(texture2D(uBA,cell(f0,q)),texture2D(uBA,cell(f1,q)),m); if(a.a<.004) discard; vec4 b=mix(texture2D(uBB,cell(f0,q)),texture2D(uBB,cell(f1,q)),m);
           vec3 L=mat3(viewMatrix)*uSun; L.xy=vec2(L.x*vS.z+L.y*vS.w,L.y*vS.z-L.x*vS.w); vec3 P=max(L,0.),N=max(-L,0.); float lit=dot(a.rgb,P*P)+dot(b.rgb,N*N),amb=dot(a.rgb+b.rgb,vec3(.1667));
-          vec2 g=vP/mix(.34,1.,smoothstep(0.,20.,vFr)); float n=${fine ? 'texture2D(uNoise,g*.21+vS.zw*2.7).b' : '.57'},n2=${fine ? 'texture2D(uNoise,g.yx*.50-vS.zw*1.9).a' : '.46'},e=clamp(1.+(n2-.46)*3.4*(1.-a.a),0.,1.6),h=b.a*b.a*3.*mix(.60,1.20,smoothstep(.08,.40,amb))*(.52+.62*n)*(.40+1.30*n2);      // 近くで見た時の細かいこぶと、むら
+          vec2 g=vP/mix(.34,1.,smoothstep(0.,20.,vFr)); float n=${fine ? FIFTY ? 'mix(.57,texture2D(uNoise,g*.21+vS.zw*2.7).b,.35)' : 'texture2D(uNoise,g*.21+vS.zw*2.7).b' : '.57'},n2=${fine ? FIFTY ? 'mix(.46,texture2D(uNoise,g.yx*.50-vS.zw*1.9).a,.22)' : 'texture2D(uNoise,g.yx*.50-vS.zw*1.9).a' : '.46'},e=clamp(1.+(n2-.46)*3.4*(1.-a.a),0.,1.6),h=b.a*b.a*3.*mix(.60,1.20,smoothstep(.08,.40,amb))*(.52+.62*n)*(.40+1.30*n2);      // 近くで見た時の細かいこぶと、むら
           gl_FragColor=vec4((vC.rgb*(.62+.36*n+.38*n2)*(uSunC*.46*lit+uSkyE*.42*amb)*(1.-.75*smoothstep(0.,.35,h)*vS.x)+flame(h*max(1.,vS.x))*min(vS.x,1.)*mix(1.,.40,uNight))*vC.a*rm*e,a.a*vC.a*rm*e); return; } if(vS.x>.5){ float r=dot(vP,vP); float a=(exp(-r*3.6)+exp(-r*22.)*1.6)*(1.-r)*vC.a*rm; if(a<=0.) discard; gl_FragColor=vec4(mix(vC.rgb,vec3(1.,.97,.9),exp(-r*16.))*a*9.,0.); return; }
         vec4 t=texture2D(uPuff,vUv); float a=t.a*vC.a*rm; if(a<.004) discard; vec2 n=t.rg*2.-1.; n=vec2(n.x*vS.z+n.y*vS.w,n.x*vS.w-n.y*vS.z);
-        float l=clamp(dot(normalize(vec3(n,.7)),mat3(viewMatrix)*uSun)*.45+.62+(t.b-.5)*.5,.2,1.25); vec3 c=vC.rgb*(uSunC*.24*l*l+uSkyE*.27);
+        float l=clamp(dot(normalize(vec3(n,.7)),mat3(viewMatrix)*uSun)*${FIFTY ? '.24+.76+(t.b-.5)*.36' : '.45+.62+(t.b-.5)*.5'},.2,1.25); vec3 c=vC.rgb*(uSunC*.24*l*l+uSkyE*.27);
         if(vS.y>.5){ float h=clamp(vC.g*1.35-.12+(t.b-.5)*1.1-dot(vP,vP)*.35,0.,1.); c=mix(vec3(.16,.03,.01),vec3(.95,.25,.03),smoothstep(0.,.38,h)); c=mix(c,vec3(1.,.66,.18),smoothstep(.3,.62,h)); c=mix(c,vec3(1.,.95,.72),smoothstep(.58,.95,h)); c*=1.2+13.*h*h; a*=smoothstep(-.02,.12,h+t.a*.2); }
         gl_FragColor=vec4(c*a,a*(1.-vS.y*.22)); }` }));
   streaks.frustumCulled = puffs.frustumCulled = false; puffs.renderOrder = 6; streaks.renderOrder = 7;
@@ -69,13 +69,14 @@ function makeFx(tex, uni, boomA, boomB, noise, fine) {      // fine: 爆発と�
 let bits = [];
 const rand = (a, b) => a + (b - a) * Math.random();
 const anyDir = () => { const z = rand(-1, 1), a = rand(0, 6.283), r = Math.sqrt(1 - z * z); return [r * Math.cos(a), z, r * Math.sin(a)]; };
-const bit = o => {  if (bits.length < 640) bits.push({ t: 0, k: Math.random() * 4 | 0, rot: rand(0, 6.28), spin: rand(-.5, .5), drag: 1, fall: 0, grow: 1, hot: 0, glow: 0, ...o }); };
+const bit = o => {  if (bits.length < (FIFTY ? 980 : 640)) bits.push({ t: 0, k: Math.random() * 4 | 0, rot: rand(0, 6.28), spin: rand(-.5, .5), drag: 1, fall: 0, grow: 1, hot: 0, glow: 0, ...o }); };
 
 /* 遠くの火花や水柱も点としては見えるよう、見かけの大きさに下限を置く */
 const atLeast = (p, r, k) => Math.max(r, len(sub(p, view.pos)) * k);
 
 function smokeFrom(o, v, dt) {                // 傷んだ機体が引く煙と火
   if (o.wreck || o.ward && mode === 'fight') return;      // 壊れた機体は wreck.js、大きな機体は hitfx.js が出す
+  if (FIFTY) return SCENE.hurt(o, v, dt);
   const E = o.fit.engine, sick = Math.max(o.fire ? 1 : 0, (.62 - E) * 2, (50 - o.hp) / 50); if (sick <= 0 || o.sunk) return;
   o.smokeT = (o.smokeT || 0) - dt; if (o.smokeT > 0) return; const gap = .016 * (fight?.team && mode === 'fight' ? Math.max(1, .8 * fight.all.filter(q => !q.sunk && (q.fire || q.hp < 30)).length) : 1), late = -o.smokeT, n = Math.min(3, 1 + Math.floor(late / gap)); o.smokeT = Math.max(0, o.smokeT + n * gap);      // 1コマが長い時は、通ってきた間に分けて置く
   const [e0, e1] = o.p.hull.eng, J = o.ward || o.p.engine === 'prop' ? [] : LOOK[o.type].jets, T = o.took || {}, j = J[o.limp ?? (o.limp = J.length < 2 ? 0 : (T.wingL || 0) > (T.wingR || 0) ? 1 : (T.wingR || 0) > (T.wingL || 0) ? 0 : Math.random() * 2 | 0)], y = j ? j[1] : o.p.hull.body[2], p = local(v, [o.p.engine === 'prop' ? e0 : lerp(e0, e1, .35), y, (j ? j[2] : 0) + rand(-.2, .2)]),      // 双発は、傷んだ側の発動機から
@@ -90,11 +91,12 @@ function sparkAt(p, he, vel) {                // 命中:榴弾は閃光と小さ
 }
 function splashAt(p, wet, big = 1) { for (let i = 0; i < 2 + big; i++) bit({ p: [p[0] + rand(-.4, .4) * big, p[1] + .4, p[2] + rand(-.4, .4) * big], v: [rand(-1.5, 1.5) * big, rand(5, 13) * Math.sqrt(big), rand(-1.5, 1.5) * big], r: atLeast(p, .5 * big, .0012), grow: atLeast(p, 1.6 * big, .0022), life: rand(.7, 1.3), col: wet ? [.93, .96, .97] : [.60, .52, .40], a: .8, fall: 12, drag: .7 }); }
 function blast(p, v, big) {                   // 爆発。big=1 で機体1機ぶん
+  if (FIFTY && fight?.me.why === 'crash') return;      // 雪の上に落ちた時は、fifty.js の smash だけ
   GLIM.flash(p, v, big);
   const R = 38 * Math.pow(big, .85), far = len(sub(p, view.pos)); bit({ p, v: mul(v, .8), r: Math.max(8 * big, far * .016), grow: Math.max(24 * big, far * .045), life: .17, col: [1, .84, .58], a: clamp(far / (260 * big), .22, 1), glow: 1 });      // すぐそばでは、画面が真っ白にならないように弱める
   boom(p, mul(v, .62), R, { life: 2.9 }); boom(mad(p, anyDir(), R * .30), mad(mul(v, .52), anyDir(), 7 * big), R * .72, { life: 2.5, wait: .04, a: .95 });
   if (big > .5) { boom(mad(p, anyDir(), R * .45), mad(mul(v, .74), anyDir(), 12 * big), R * .60, { life: 2.3, wait: .13 }); bit({ ring: 1, p, v: [0, 0, 0], r: 6, grow: 190 * big, life: .55, a: 1, drag: 0 }); }
-  for (let i = 0; i < 5 * Math.min(1.4, big + .2); i++) boom(p, mad(mul(v, .80), anyDir(), rand(28, 75) * Math.sqrt(big)), rand(1.6, 3.0) * Math.sqrt(big), { life: rand(1.3, 2.4), f0: 8, trail: 1, fall: 9.8, drag: .5, grow: 2 });
+  if (!FIFTY) for (let i = 0; i < 5 * Math.min(1.4, big + .2); i++) boom(p, mad(mul(v, .80), anyDir(), rand(28, 75) * Math.sqrt(big)), rand(1.6, 3.0) * Math.sqrt(big), { life: rand(1.3, 2.4), f0: 8, trail: 1, fall: 9.8, drag: .5, grow: 2 });
   for (let i = 0; i < 26; i++) bit({ line: 1, p, v: mad(mul(v, .85), anyDir(), rand(30, 120) * Math.sqrt(big)), r: .14, life: rand(.6, 1.9), col: [1, .62, .25], a: 1, fall: 9.8, drag: .5 });
 }
 const boom = (p, v, r, o) => bit({ boom: 1, p, v, r, grow: r * .16, life: 2.9, f0: 0, f1: 35, fire: 1, rot: rand(0, 6.28), spin: rand(-.12, .12), col: [.062, .058, .055], a: 1, drag: 1.0, ...o });
@@ -104,6 +106,7 @@ function moveBits(dt, fx) {
     b.t += dt; if (b.t >= b.life) { bits.splice(i, 1); continue; }
     const u = b.t / b.life, q = Math.exp(-b.drag * dt); b.v = [b.v[0] * q, b.v[1] * q - b.fall * dt, b.v[2] * q]; b.p = mad(b.p, b.v, dt); b.rot += b.spin * dt;
     if (b.line) { fx.streak(mad(b.p, b.v, -.03), b.p, b.r, 0, b.col, b.a * (1 - u)); if (b.trail && Math.random() < .6) bit({ p: b.p, v: [0, 1, 0], r: .35, grow: 1.8, life: .9, col: [.17, .16, .15], a: .42 * (1 - u) }); continue; }
+    if (b.jet) { fx.streak(mad(b.p, b.v, -b.jet), b.p, b.r + b.grow * u, 2, b.col, b.a * (1 - u) ** 1.3 * Math.min(1, b.t * 14) * (b.jet > .06 ? smooth(Math.hypot(...b.v) / 24) : 1)); continue; }      // 水の筋。飛ぶ向きに長い
     if (b.ring) { burn.ring(b.p, b.r + b.grow * u, b.a * (1 - u) ** 1.5); continue; }
     if (b.boom) { const f = b.f0 + (b.f1 - b.f0) * Math.pow(u, .645); fx.puff(b.p, b.r + b.grow * (b.fire ? 1 - Math.exp(-u * 3.2) : Math.sqrt(u)), f, b.rot, b.col, b.a * (1 - smooth((u - .55) / .45)) * Math.min(1, u * 40), b.fire, 2); if (b.trail && b.t > (b.tt || 0)) { b.tt = b.t + .035; bit({ boom: 1, p: b.p, v: mul(b.v, .08), r: b.r * .7, grow: b.r * 1.3, life: rand(1.1, 1.9), f0: rand(22, 28), f1: 35, fire: 0, rot: rand(0, 6.28), spin: 0, col: b.col, a: .55 * (1 - u), drag: 1.2 }); } continue; }
     const r = b.r + b.grow * (1 - Math.exp(-u * 2.6)) * 1.08, a = b.a * (b.glow ? (1 - u) ** 1.5 : Math.min(1, u * 14) * (1 - u) ** (b.hot ? .8 : 1.3));
