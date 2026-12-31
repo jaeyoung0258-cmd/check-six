@@ -501,7 +501,7 @@ function fact(id) { const e = $('ffFact'), s = FACT[id]; if (!s) return null; e.
 async function prep(q) { if (!q) return; COMM.load('m' + S.id); COMM.load('g'); if (q.result) return CODA.ready(['brr']); if (q.fly) await WAR.need(q.fly); else if (q.duel) { await Promise.all(['p51', 'mig15'].map(needKit)); } else if (q.load) await q.load(); else if (q.shots) await CODA.ready(q.shots); }
 const root_ = document.documentElement, NOS = () => Object.keys(M).map(Number).sort((a, b) => a - b);
 /* 一覧で選んだ番号から始めて、終われば次の番号へ続く */
-async function start(id, i = 0, part = 0) { id = +id; SAGA.S.st = null; Object.assign(S, { id, i, on: true, part }); SCENE.S.state = 'tour'; SCENE.S.glide = 0; for (const k of ['ffGo', 'ffLast', 'ffMid', 'ffEnd', 'ffStop', 'ffList']) $(k).hidden = true; root_.classList.add('quiet'); if (!i) SCORE.play('wait'); await run(part); }
+async function start(id, i = 0, part = 0) { id = +id; RISE.stop(); SAGA.S.st = null; Object.assign(S, { id, i, on: true, part }); SCENE.S.state = 'tour'; SCENE.S.glide = 0; for (const k of ['ffGo', 'ffLast', 'ffMid', 'ffEnd', 'ffStop', 'ffList']) $(k).hidden = true; root_.classList.add('quiet'); if (!i) SCORE.play('wait'); await run(part); }
 /* 次の区切りを取り寄せる間は、暗い画面。長引く時だけ、そう書く */
 function busy(on) { clearTimeout(busy.t); const e = $('ffWait'); if (on) busy.t = setTimeout(() => { e.hidden = false; }, 900); else e.hidden = true; }
 async function run(part = 0) {
@@ -522,6 +522,6 @@ async function ahead() {
 }
 async function warm_(f) { got_.add(f); try { const r = await pull(f); if (!r.ok) throw 0; await r.arrayBuffer(); } catch { got_.delete(f); return false; } await new Promise(r => setTimeout(r, 250)); return true; }
 /* 表紙へ戻る時に、任務の物を片付ける */
-function quit() { S.on = false; S.key = null; S.fact = null; $('ffFact').hidden = true; busy(false); WAR.leave(); REALM.off(); if (craft.me?.id !== 'p51' && kitNow.p51) { scrap('me'); craft.me = build(kitNow.p51, 'p51'); } if (craft.foe?.id !== 'mig15' && kitNow.mig15) { scrap('foe'); craft.foe = build(kitNow.mig15, 'mig15'); } prefs.me = 'p51'; prefs.foe = 'mig15'; }
-return { S, M, prep, quit, start, run, get first() { return NOS()[0]; }, advance, done, fade, contrails, layTrail, HOME, M1, M2A, M2B, M3, M4A, M4B, M5A, M7, M6A, M6B, M6C, M8 };
+function quit() { RISE.stop(); S.on = false; S.key = null; S.fact = null; $('ffFact').hidden = true; busy(false); WAR.leave(); REALM.off(); if (craft.me?.id !== 'p51' && kitNow.p51) { scrap('me'); craft.me = build(kitNow.p51, 'p51'); } if (craft.foe?.id !== 'mig15' && kitNow.mig15) { scrap('foe'); craft.foe = build(kitNow.mig15, 'mig15'); } prefs.me = 'p51'; prefs.foe = 'mig15'; }
+return { S, M, safe, prep, quit, start, run, get first() { return NOS()[0]; }, advance, done, fade, contrails, layTrail, HOME, M1, M2A, M2B, M3, M4A, M4B, M5A, M7, M6A, M6B, M6C, M8 };
 })();
