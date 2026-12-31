@@ -21,7 +21,7 @@ const able = o => o.alive && !o.net && !gone(o) && !o.pup && !(o.daze > 0);
 
 /* ---------- 毎ステップ(juke.js の step から) ---------- */
 function step(w, dt) {
-  const X = w.rush, me = w.me, H = X.hunter; if (!me.alive || w.over) { X.hunter = null; return; } for (const o of w.them) if (o.turned > 0) o.turned -= dt; if (me.move && me.move.id === 'boom' && me.move.st > 0) me.stoop = w.t;
+  const X = w.rush, me = w.me, H = X.hunter; if (!me.alive || w.over) { X.hunter = null; return; } for (const o of w.them) if (o.turned > 0) o.turned -= dt; if (me.move && me.move.id === 'boom' && (me.move.st === 1 || me.move.st === 2)) me.stoop = w.t;
   const e = w.foe; if (e && e.alive && e.team) { const s = aimAt(me, e, 0); X.tail = s.off < .45 && s.tail > 1.8 && s.r < 900 * wide(me) ? (X.tail || 0) + dt : 0; if (X.tail > .6) JUKE.feat(w, 'tail', dt); me.tailT = X.tail; }      // 後ろに付けている間、기세が上がる
   if (H) watch(w, H, dt); else if (faceoff(w)) DUEL.stalked(w, dt); else if (X.dir && !X.atk && !w.cleared) scout(w, dt);
 }

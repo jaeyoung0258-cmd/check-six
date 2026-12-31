@@ -28,6 +28,7 @@ const TABS = {
     [$t('setup_37'), $t('setup_38'), pick('gfx', [['auto', $t('setup_5')], ...LEVELS.map((q, i) => [String(i), q.name])])],
     [$t('setup_39'), phone_ ? $t('setup_40') : $t('setup_41'), pick('view', [['out', $t('setup_42')], ['pit', $t('setup_43')]])],
     [$t('setup_44'), $t('setup_45'), sw('zoom')],
+    [$t('setup_90'), $t('setup_91'), sw('cine')],
     [$t('setup_46'), $t('setup_48', phone_ ? '' : $t('setup_47')), sw('hud')],
     [$t('setup_49'), '', pick('unit', [['km', 'km/h, m'], ['kt', 'kt, ft']])],
     [$t('setup_50'), $t('setup_51'), sw('full'), FULL.can],

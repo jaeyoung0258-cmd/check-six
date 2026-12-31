@@ -92,7 +92,7 @@ async function startRun(era = 0, spot = null, plan = null) {
 /* 画面と操縦はそのまま、戦いの中身だけを次の組に替える */
 function joinWave(w) {
   STAT(`wave-${w.run.no - w.run.from * 4 + 1}`); if (!w.run.wave) STAT(`era-${eraOf(w.run).year}`);
-  CLIP.keep(fight); WRECK.carry(w);
+  CLIP.keep(fight); REEL.keep(fight); WRECK.carry(w);
   RUSH.begin(w);
   fight = w; know = w.know; overT = hitMark = downT = newT = markT = 0; for (const o of w.all) o.p.sight.gate = 1.3; fleet([w.us.length, w.them.length]); convoy(w.wards); GROUND.begin(w); for (const s of ['foe', 'f2', 'f3', 'f4']) { trails[s] = []; soot[s] = []; } fitWas = { ...w.me.fit }; ammoShown = -1; armShown = ''; duo = duoWas = ''; duoT = 1; showDuo(); cue = { ok: 0, why: '', t: 0 };
   hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; showHint(); Object.assign(once, { msl: 0, flare: 0 }); for (const o of w.all) { stores(o.slot, o.msl ? o.msl.n : -1); showPlane(o.slot, o, 0, true); } showOrder(); tuneSound(prefs.me, prefs.foe); if (!w.net) hail(w); keepSpot(w); fetchAhead(w.run);
@@ -218,7 +218,7 @@ function runEnd() {
   const have = {}; for (const id of R.order) if (id !== 'fix' && id !== 'mate') have[id] = (have[id] || 0) + 1; $('extras').innerHTML = Object.entries(have).map(([id, n]) => `<li class="card">${picture(id)}${CARD_TEXT[id][0]}${n > 1 ? ` ${$t('runui_191', n)}` : ''}</li>`).join(''); $('extras').hidden = !R.order.length; $('again').textContent = $t('runui_192'); label($('back'), $t('runui_193'), 'home');
   const top = Math.min(ERAS.length - 1, RUNLOG.era), from = R.from === top ? 0 : top; $('next').hidden = !top || !!R.daily;      // 同じ時代からもう1度か、いちばん遠くまで進んだ時代(そこから出ていたなら初めの時代)から
   if (!SLIM) $('share').hidden = false; SNAP.ready(); KEEPER.tips(); STAT(`end-${done + 1}`); if (RUNLOG.runs > 1) STAT('again'); $('next').textContent = $t('runui_194', ERAS[from].year); $('next').onclick = () => startRun(from); $('end').classList.toggle('fresh', fresh); $('end').classList.remove('lost'); $('end').hidden = false; $('pad').hidden = $('hold').hidden = $('eye').hidden = true; drawTrack(); mixSound(); $('again').focus({ preventScroll: true }); radioVoice('ctl', fresh && was ? 'record' : 'home');
-  CLIP.offer(); dyeCheck();                    // 新しく開いた塗装
+  CLIP.offer(); REEL.offer(); dyeCheck();      // 新しく開いた塗装
 }
 function coverRun() { const s = readSpot(); $('cvRunName').textContent = s ? $t('runui_195') : $t('runui_196'); $('cvAnew').hidden = !s || !SLIM && deck !== 'solo'; $('cvRunSay').innerHTML = s ? `${s.era >= ERAS.length ? $t('runui_176', (s.era - ERAS.length) * 4 + s.wave + 1) : $t('runui_102', ERAS[s.era].year, s.wave === 3 ? $t('runui_197') : $t('runui_198', s.wave + 1))}<br>${$t('runui_199', num(s.score))}` : RUNLOG.best ? $t('runui_200', num(RUNLOG.best), ERAS[RUNLOG.era].year) : $t('runui_201', ERAS[ERAS.length - 1].year); }
 /* 秒を「1분 20초」の形に */
