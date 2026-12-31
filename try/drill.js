@@ -65,8 +65,8 @@ function judgeDrill(w) {
 }
 
 /* 模擬飛行の操縦者。人の手を真似て、遅れて気付き、方向キーを押したり離したりする。機動が終わった後の操縦に使う */
-const STAND_IN = { lag: .32, wob: .045, dead: .045, range: 800, step: .13, gate: .03, keep: .82, see: 1.0, gap: .6 };
-const EXPERT = { lag: .10, wob: .010, dead: .018, range: 780, step: .05, gate: .020, keep: .92, see: .30, gap: .35 };      // 見本の飛行。迷いなく操縦する
+const STAND_IN = { lag: .32, wob: .045, dead: .045, range: 800, step: .13, gate: .03, keep: .82, see: 1.0, pop: .35, gap: .6 };      // see ミサイルに気付くまで  pop フレアのまき時の知らせから、まくまで(秒)
+const EXPERT = { lag: .10, wob: .010, dead: .018, range: 780, step: .05, gate: .020, keep: .92, see: .30, pop: .10, gap: .35 };      // 見本の飛行。迷いなく操縦する
 function standIn(o, t, w, m, k = STAND_IN) {
   const s = aimAt(o, t, k.lag), r = cross(o.nose, o.cu), v = cross(r, o.nose), K = o.best, g1 = () => k.wob * .57 * gauss(w.rnd); m.a = (m.a || 0) * .82 + g1(); m.b = (m.b || 0) * .82 + g1();
   const A = s.r < 1100 ? s.a : s.dir, cx = dot(A, r) + m.a, cy = dot(A, v) + m.b, cz = dot(A, o.nose), room = o.pos[1] - o.ground, c = { x: 0, y: 0, easy: 0, brake: 0, flare: 0 };
@@ -77,7 +77,7 @@ function standIn(o, t, w, m, k = STAND_IN) {
     if (s.vc > 40 + Math.max(0, s.r - 300) * .15 && s.r < 700 && cz > .8) c.brake = 1;
   }
   c.fire = s.r < k.range && s.err + Math.hypot(m.a, m.b) * .15 < k.gate + 2.2 / s.r;
-  const q = inbound(w, o); if (!q) m.bx = 0; else { if (m.id !== q.m.id) { m.id = q.m.id; m.rt = w.t + k.see * (.7 + .6 * w.rnd()); m.fl = 0; } if (w.t > m.rt) { if (w.t > m.fl && o.flares > 0) { c.flare = 1; m.fl = w.t + k.gap; } m.bx = m.bx || Math.sign(dot(q.dir, r)) || 1; c.x = m.bx; c.y = c.easy = 0; c.fire = false; } }
+  const q = inbound(w, o); if (!q) m.bx = 0; else { if (m.id !== q.m.id) { m.id = q.m.id; m.rt = w.t + k.see * (.7 + .6 * w.rnd()); m.fl = 1e9; } if (q.m.ripe && o.flares > 0 && m.fl === 1e9) m.fl = w.t + k.pop * (.7 + .6 * w.rnd()); if (w.t > m.rt) { if (w.t > m.fl && o.flares > 0) { c.flare = 1; m.fl = w.t + k.gap; } m.bx = m.bx || Math.sign(dot(q.dir, r)) || 1; c.x = m.bx; c.y = c.easy = 0; c.fire = false; } }
   return c;
 }
 /* 状況 id で機動 move を使い、決めた秒数だけ飛ばす。move が空なら機動なし。返り値の no は始められなかった理由 */

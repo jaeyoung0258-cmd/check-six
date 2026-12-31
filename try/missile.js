@@ -27,6 +27,15 @@ if (typeof TYPES !== 'undefined') fromTypes(LOADOUT, t => t.load);
 const armed = id => !!LOADOUT[id];
 const CDM = [[0, .42], [.8, .42], [1.05, .82], [1.3, .76], [2, .58], [3, .44]];              // ミサイルの抗力係数(マッハ数)
 
+/* フレアのまき時。着くまでの残りが open 秒から late 秒の間。後ろから見た排気がいちばん熱いので、撃たれてすぐ、まっすぐ飛んだまままいても、半分も騙せない。急旋回で排気を隠しながら、近づくのを待ってまくのがよく効く
+   この間に自分の手でまいた物は、1発が key 発分の働きをする。知らせより slack 秒だけ早い指も、間に合ったと見る。早まってまいた分は、後の物を見破られやすくする(tried)
+   知らせは 락온(locked) → 발사(inbound) → まき時(m.ripe)の順。画面と音は arms.js の ALERT が受け持つ */
+const FLARE = { open: 1.9, late: .45, key: 2, slack: .3 };
+/* o をミサイルで捉えている相手。いちばん近い1機。まだ撃っていない。人の機体は、本人から届いた印(versus.js の state)で見る */
+function locked(w, o) {
+  let best = null; if (!w.hot || w.quiet > w.t) return null; for (const e of w.all) { const A = e.msl; if (e.team === o.team || !e.alive || !(e.net ? e.bits_ & 64 : A && A.n > 0 && A.on && A.of === o)) continue; const P = sub(e.pos, o.pos), r = len(P); if (!best || r < best.r) best = { by: e, r, dir: mul(P, 1 / r) }; } return best;
+}
+
 function arm(o, on) {                         // 試合の始めに積む
   const L = on && LOADOUT[o.type]; o.msl = L ? { K: MISSILES[L.kind], n: L.n, lock: 0, on: false, near: 0, rest: 0 } : null; o.flares = L ? L.flares : 0; o.flareT = 0;
 }
@@ -85,9 +94,9 @@ function fox(w, o, t) {                       // 発射
   w.missiles.push(m); w.tape.missiles.push(m); w.events.push({ t: w.t, k: 'fox', by: o.tag, m }); w.fx.push({ k: 'fox', of: o, m }); return m;
 }
 function popFlare(w, o) {                     // 左右に1発ずつ。下と外へ飛ばす
-  if (!(o.flares > 0) || o.flareT > 0 || !o.alive) return false; o.flareT = .22; const z = cross(o.nose, o.u);
-  for (const s of [-1, 1]) if (o.flares > 0) { o.flares--; w.flares.push({ by: o, pos: mad(mad(o.pos, o.nose, -o.p.len * .32), z, s * 1.1), v: add(mul(o.f, o.V), add(mul(z, s * (26 + 10 * w.rnd())), mul(o.u, -(20 + 8 * w.rnd())))), t: 0, life: 4.2, ask: {} }); w.tape.flares.push({ t: w.now, by: o.tag, p: w.flares[w.flares.length - 1].pos, v: w.flares[w.flares.length - 1].v }); }
-  w.events.push({ t: w.t, k: 'flare', by: o.tag, who: o }); w.fx.push({ k: 'flare', of: o }); if (w.net && o === w.me) w.net.on.popped(w); return true;
+  if (!(o.flares > 0) || o.flareT > 0 || !o.alive) return false; o.flareT = .22; const z = cross(o.nose, o.u), ripe = o === w.me ? w.missiles.find(m => m.tgt === o && (m.ripe || m.eta < FLARE.open + FLARE.slack)) : null, key = ripe ? 1 : 0; if (ripe) ripe.keyT = w.t;      // key: まき時にまいた物
+  for (const s of [-1, 1]) if (o.flares > 0) { o.flares--; w.flares.push({ by: o, pos: mad(mad(o.pos, o.nose, -o.p.len * .32), z, s * 1.1), v: add(mul(o.f, o.V), add(mul(z, s * (26 + 10 * w.rnd())), mul(o.u, -(20 + 8 * w.rnd())))), t: 0, life: 4.2, ask: {}, key }); w.tape.flares.push({ t: w.now, by: o.tag, p: w.flares[w.flares.length - 1].pos, v: w.flares[w.flares.length - 1].v }); }
+  w.events.push({ t: w.t, k: 'flare', by: o.tag, who: o, key }); w.fx.push({ k: 'flare', of: o }); if (w.net && o === w.me) w.net.on.popped(w); return true;
 }
 
 function lose(m, why) { if (m.tgt) { m.why = m.why || why; m.tgt = null; } }
@@ -109,13 +118,14 @@ function rocketry(w, dt) {
     const m = w.missiles[i], K = m.K, t = m.tgt, was = m.pos; let want = null;
     if (t) {
       const isPlane = !!t.p, tv = isPlane ? mul(t.f, t.V) : t.v, P = sub(t.pos, m.pos), r = len(P), off = between(norm(m.v), mul(P, 1 / r));
+      if (t === w.me) { const eta = r / Math.max(40, dot(sub(m.v, tv), mul(P, 1 / r))); m.eta = eta; if (eta <= FLARE.open) m.ripe = 1; else if (eta > FLARE.open + .8) m.ripe = 0; }
       if (m.t > .35) {
         const e = Math.min(1, dt / .35), j = K.jit * Math.sqrt(2 * e); m.jit = [0, 1, 2].map(i => m.jit[i] * (1 - e) + j * gauss(w.rnd));
         want = chase(m, K, add(P, m.jit), tv); m.cold = isPlane && r > K.range * Math.sqrt(heat(t, mul(P, -1 / r), K.front)) ? (m.cold || 0) + dt : 0; m.slip = m.rate > K.slew * DEG && r > 130 ? (m.slip || 0) + dt : 0;
         if (off > K.gim * DEG) lose(m, 'gimbal'); else if (m.slip > .15) lose(m, 'rate'); else if (m.cold > .25) lose(m, 'cold'); else if (!isPlane && t.t > t.life) lose(m, 'flare'); else if (isPlane && groundBetween(m.pos, t.pos)) lose(m, 'ground');
       }
       if (isPlane) for (const f of w.flares) if (f.by === t && f.t < 1.4 && !f.ask[m.id] && m.tgt === t && apart(m.pos, t.pos, f.pos) < K.fov * .55 * DEG && apart(m.pos, t.pos, f.pos) > .0004) {       // 視野の中にフレアが見えたら、明るさ次第でそちらへ向く
-        f.ask[m.id] = 1; const I = heat(t, norm(sub(m.pos, t.pos)), K.front); if (w.rnd() < K.fool * 6 / (6 + 1.6 * I) * Math.pow(.6, m.tried++)) { m.tgt = f; m.why = 'flare'; m.fooled = w.t; }
+        f.ask[m.id] = 1; const I = heat(t, norm(sub(m.pos, t.pos)), K.front); const p = K.fool * 6 / (6 + 1.6 * I) * Math.pow(.6, m.tried++); if (w.rnd() < (f.key ? 1 - Math.pow(1 - p, FLARE.key) : p)) { m.tgt = f; m.why = 'flare'; m.fooled = w.t; }
       }
     }
     boost(m, K, m.tgt ? want : null, dt); if (m.track.length < 2 || m.t - m.track[m.track.length - 1][3] > .045) m.track.push([m.pos[0], m.pos[1], m.pos[2], m.t]);

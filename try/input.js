@@ -135,8 +135,8 @@ $('boom').addEventListener('pointerdown', e => { grab($('boom'), e); doMove('boo
 /* 残りの数と、今押してよいかをボタンに出す。go もうすぐ、または撃てる  now いま  out 使えない。狙われている間の플레어も now にする */
 let armShown = ''; const stateOf = (b, on) => { for (const c of ['lock', 'go', 'now', 'out']) b.classList.toggle(c, c === on); };
 function showArms(me) {
-  const A = me.msl, G = GROUND.aiming() ? GROUND.button(me) : null, [word, n, on] = G ? [G[1], G[2], G[3]] : A ? [$t('input_23'), A.n, !A.n ? 'out' : A.on ? ['lock', 'go', 'now'][cue.ok] : ''] : [$t('input_23'), 0, 'out'], hot = me.flares > 0 && !!inbound(fight, me), s = [word, n, on, me.flares, hot].join(); if (s === armShown) return; armShown = s;
-  $('mslWord').textContent = word; $('mslN').textContent = n ? `×${n}` : $t('input_24'); stateOf($('msl'), on); $('flareN').textContent = me.flares || $t('input_24'); stateOf($('flare'), !me.flares ? 'out' : hot ? 'now' : ''); label($('flare'), hot ? $t('input_25') : $t('input_26'));
+  const A = me.msl, G = GROUND.aiming() ? GROUND.button(me) : null, [word, n, on] = G ? [G[1], G[2], G[3]] : A ? [$t('input_23'), A.n, !A.n ? 'out' : A.on ? ['lock', 'go', 'now'][cue.ok] : ''] : [$t('input_23'), 0, 'out'], F = !me.flares ? 'out' : ALERT.st === 'now' ? 'now' : ALERT.st && ALERT.flare && !ALERT.done ? 'go' : '', s = [word, n, on, me.flares, F].join(); if (s === armShown) return; armShown = s;
+  $('mslWord').textContent = word; $('mslN').textContent = n ? `×${n}` : $t('input_24'); stateOf($('msl'), on); $('flareN').textContent = me.flares || $t('input_24'); stateOf($('flare'), F); label($('flare'), F === 'now' ? $t('input_25') : F === 'go' ? $t('input_27') : $t('input_26'));      // 락온 で 준비、まき時に 지금
 }
 
 /* 続けて触っても、画面が拡大されないようにする。戦いの間は、触った瞬間にブラウザの仕事を止める(ポインターの知らせはその前に届いている)。
