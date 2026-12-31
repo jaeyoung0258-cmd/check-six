@@ -127,7 +127,7 @@ function drawThreat(me, foe) {
   if (e !== foe && (!s.on || Math.hypot(s.x - CX, s.y - CY) > R * .75)) { g.lineCap = 'round'; arcAt(CX, CY, Math.min(R - 15, CY - 113), a - wide, a + wide, 2 + hot * 2.5, `rgba(255,74,82,${.45 + hot * .55})`); g.lineCap = 'butt'; } }      // 正面に見えている時は出さない
 }
 /* 傷んだ所を上から見た形で示す */
-const hurtSpot = () => slimW() ? [96, CY + tapeH() + 27] : flat_() ? W < 620 ? [SL + 34, H - 50] : [SL + (fight.run ? 168 : Math.max(168, 67 + fight.all.length * 19)), fight.net?.duo ? 68 : 33] : H < 480 ? [34, H * .60] : [58, H - 92];
+const hurtSpot = () => FIFTY && flat_() ? [SL + 48, 46] : slimW() ? [96, CY + tapeH() + 27] : flat_() ? W < 620 ? [SL + 34, H - 50] : [SL + (fight.run ? 168 : Math.max(168, 67 + fight.all.length * 19)), fight.net?.duo ? 68 : 33] : H < 480 ? [34, H * .60] : [58, H - 92];
 function drawBody(me) {
   if (me.hp >= 99.5) return; const slim = slimW(), h = me.p.hull, k = (slim ? 28 : 42) / me.p.len, [x, y] = hurtSpot(), f = me.fit, P = (x0, z) => [x + z * k, y - x0 * k];
   const col = v => v > .75 ? 'rgba(242,255,244,.80)' : v > .35 ? GOLD : RED, poly = (pts, c) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.strokeStyle = 'rgba(4,14,32,.5)'; g.lineWidth = 2.4; g.stroke(); g.fillStyle = c; g.fill(); }, [l, ls, t, ts, b] = h.wing;
