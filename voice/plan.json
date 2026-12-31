@@ -54,1191 +54,150 @@
  },
  "jobs": [
   {
-   "name": "d_h",
-   "voice": "won2",
-   "ids": [
-    "b11",
-    "b12",
-    "b13",
-    "b14",
-    "b15",
-    "r101",
-    "r102",
-    "r103",
-    "r104",
-    "r105",
-    "r106",
-    "r107",
-    "r108",
-    "r109",
-    "r110",
-    "r111",
-    "r112",
-    "r113",
-    "r114",
-    "r115",
-    "r116",
-    "r118",
-    "r122",
-    "r124",
-    "r125"
-   ],
-   "lines": [
-    {
-     "text": "오늘이 마지막 시험이다. 떨어지면 정비병으로 간다.",
-     "how": "an older brother and instructor telling two students how the test works, strict, alive, natural speech, some emphasis"
-    },
-    {
-     "text": "상대는 나다. 공중전 세 판을 해서, 두 판을 먼저 이기면 합격이다.",
-     "how": "an older brother and instructor telling two students how the test works, strict, alive, natural speech, some emphasis"
-    },
-    {
-     "text": "총알은 없다. 총 자리에 사진기를 달았다. 상대를 원 안에 넣고 3초를 찍으면 한 판이다.",
-     "how": "an older brother and instructor telling two students how the test works, strict, alive, natural speech, some emphasis"
-    },
-    {
-     "text": "찍힌 쪽은 날개를 두 번 흔든다. 졌다는 신호다. 그러면 그 판은 끝난다.",
-     "how": "an older brother and instructor telling two students how the test works, strict, alive, natural speech, some emphasis"
-    },
-    {
-     "text": "원호야. 동생이라고 봐주지 않는다.",
-     "how": "lower, to his younger brother, firm"
-    },
-    {
-     "text": "첫째 판이다. 뒤를 잡아 봐라.",
-     "how": "talking on the radio while flying, an instructor challenging his younger brother, alive, a little playful, strict"
-    },
-    {
-     "text": "서두르지 마라. 먼저 내 뒤로 와라.",
-     "how": "talking on the radio while flying, an instructor challenging his younger brother, alive, a little playful, strict"
-    },
-    {
-     "text": "그래. 그대로 누르고 있어라.",
-     "how": "calm approval, low"
-    },
-    {
-     "text": "놓쳤다. 다시 해 봐라.",
-     "how": "talking on the radio while flying, an instructor challenging his younger brother, alive, a little playful, strict"
-    },
-    {
-     "text": "찍혔다. 이 판은 네가 이겼다.",
-     "how": "dry, admitting he lost"
-    },
-    {
-     "text": "늦다. 이 판은 내가 가져간다.",
-     "how": "talking on the radio while flying, an instructor challenging his younger brother, alive, a little playful, strict"
-    },
-    {
-     "text": "둘째 판. 이번에는 내가 뒤다.",
-     "how": "talking on the radio while flying, an instructor challenging his younger brother, alive, a little playful, strict"
-    },
-    {
-     "text": "내가 찍기 직전에 꺾어라. 먼저 꺾으면 따라간다.",
-     "how": "talking on the radio while flying, an instructor challenging his younger brother, alive, a little playful, strict"
-    },
-    {
-     "text": "좋다. 지금처럼 꺾어라.",
-     "how": "talking on the radio while flying, an instructor challenging his younger brother, alive, a little playful, strict"
-    },
-    {
-     "text": "빠르다. 내가 따라갔다.",
-     "how": "dry"
-    },
-    {
-     "text": "많이 늘었다.",
-     "how": "low, quiet approval"
-    },
-    {
-     "text": "지나쳤다. 지금 찍어라.",
-     "how": "talking on the radio while flying, an instructor challenging his younger brother, alive, a little playful, strict"
-    },
-    {
-     "text": "찍었다. 이 판은 내가 이겼다.",
-     "how": "talking on the radio while flying, an instructor challenging his younger brother, alive, a little playful, strict"
-    },
-    {
-     "text": "셋째 판이다. 이걸로 정한다.",
-     "how": "talking on the radio while flying, an instructor challenging his younger brother, alive, a little playful, strict"
-    },
-    {
-     "text": "두 판 이겼다. 합격이다.",
-     "how": "plain, holding back a smile"
-    },
-    {
-     "text": "두 판 졌다. 불합격이다.",
-     "how": "flat"
-    },
-    {
-     "text": "심덕수, 들어와라.",
-     "how": "talking on the radio while flying, an instructor challenging his younger brother, alive, a little playful, strict"
-    },
-    {
-     "text": "졌다. 그런데 방금 그건 하지 마라.",
-     "how": "plain, then stern"
-    },
-    {
-     "text": "속도를 버리면 앞에 있는 한 놈은 속는다. 뒤에 한 놈이 더 있으면 네가 죽는다.",
-     "how": "stern, slow, explaining something that matters"
-    },
-    {
-     "text": "속도를 버리지 마라. 둘 다 외워라.",
-     "how": "stern, each word clear"
-    }
-   ]
-  },
-  {
-   "name": "d_s",
-   "voice": "won2",
-   "ids": [
-    "n61",
-    "n62",
-    "n63",
-    "n64",
-    "b61",
-    "b62",
-    "b63",
-    "b64",
-    "b65",
-    "r602",
-    "r604",
-    "r607",
-    "r610",
-    "r612",
-    "r613",
-    "r615",
-    "r616",
-    "n65",
-    "r621",
-    "n66",
-    "n67",
-    "n68",
-    "n69",
-    "n70",
-    "n71",
-    "n72"
-   ],
-   "lines": [
-    {
-     "text": "나는 함원섭이다. 대구에서 동생 원호에게 비행을 가르쳤다.",
-     "how": "a man telling one person what happened, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "만주에서 소련군에게 잡혔다가, 1948년 겨울에 흥남으로 돌아왔다.",
-     "how": "a man telling one person what happened, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "집은 이북 땅이 되어 있었다. 할 줄 아는 게 비행이라, 여기서 다시 비행기를 탔다.",
-     "how": "a man telling one person what happened, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "동생이 무슨 일을 하는지는 몰랐다.",
-     "how": "a man telling one person what happened, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "세이버 여덟 대가 청천강 위로 온다. 우리는 넷이다.",
-     "how": "a flight leader telling three young pilots what to do, steady, sure, caring under it, natural speech"
-    },
-    {
-     "text": "너희는 미그를 탄 지 두 달 됐다. 이기려고 하지 마라.",
-     "how": "a flight leader telling three young pilots what to do, steady, sure, caring under it, natural speech"
-    },
-    {
-     "text": "뒤에 붙으면 바로 불러라. 내가 간다.",
-     "how": "a flight leader telling three young pilots what to do, steady, sure, caring under it, natural speech"
-    },
-    {
-     "text": "속도를 버리지 마라. 이것만 지켜라.",
-     "how": "a flight leader telling three young pilots what to do, steady, sure, caring under it, natural speech"
-    },
-    {
-     "text": "넷이 나가서 넷이 돌아온다.",
-     "how": "slow and plain, means every word"
-    },
-    {
-     "text": "봤다. 떨어지지 말고 붙어 있어라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm, steady, low"
-    },
-    {
-     "text": "간다. 속도 줄이지 마라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm, steady, low"
-    },
-    {
-     "text": "왼쪽으로 꺾어라. 내가 뒤로 간다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm, steady, low"
-    },
-    {
-     "text": "거의 왔다. 조금만 버텨라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm, steady, low"
-    },
-    {
-     "text": "이번에는 나한테 붙었다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm, steady, low"
-    },
-    {
-     "text": "탄이 다 떨어졌다. 너희는 먼저 돌아가라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, plain, tired"
-    },
-    {
-     "text": "들를 데가 있다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quiet"
-    },
-    {
-     "text": "늦었다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm, steady, low"
-    },
-    {
-     "text": "산을 넘으면 집이었다. 나올 때마다 들렀다 갔다.",
-     "how": "a man telling one person what happened, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "무스탕 네 대. 나는 쏠 탄이 없다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, low, flat"
-    },
-    {
-     "text": "맨 앞 무스탕이 꺾는 모양이 눈에 익었다. 대구에서 내가 가르치던 대로였다.",
-     "how": "a man telling one person what happened, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "어머니가 마당에 나와 계셨다.",
-     "how": "a man telling one person what happened, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "1월 12일, 승호리에서 그 무스탕들을 다시 만났다. 이번에는 탄이 있었다.",
-     "how": "a man telling one person what happened, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "한 대가 끼어들어 대신 맞았다.",
-     "how": "a man telling one person what happened, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "사흘 뒤, 그 무스탕을 다시 쫓았다.",
-     "how": "a man telling one person what happened, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "앞의 무스탕이 속도를 버렸다. 대구에서 덕수가 하던 수였다.",
-     "how": "a man telling one person what happened, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "덕수 아니면 원호였다.",
-     "how": "a man telling one person what happened, low, even, plain, unhurried, no sentiment"
-    }
-   ]
-  },
-  {
-   "name": "d_wn",
+   "name": "l_w1",
    "voice": "ho",
    "ids": [
-    "n13",
-    "n14",
-    "n15",
-    "n16",
-    "n21",
-    "n22",
-    "n23",
-    "n24",
-    "n25",
-    "n31",
-    "n32",
-    "n33",
-    "n34",
-    "n41",
-    "n42",
-    "n43",
-    "n51",
-    "n52",
-    "n53",
-    "n73",
-    "n74",
-    "n75",
-    "n76",
-    "n77",
-    "n78"
-   ],
-   "lines": [
-    {
-     "text": "형은 그 말을 칠판에 적어 놓았다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "이듬해 3월, 형은 만주로 갔다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "8월에 전쟁이 끝났다. 형한테서는 소식이 없었다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "미군과 소련군이 38도선에서 나라를 둘로 나눴다. 우리 집은 선에서 북쪽으로 3킬로미터였다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "1949년 가을, 덕수와 나는 공군에 들어갔다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "형 이름 옆에는 소식이 끊겼다고 적었다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "봄에 어머니 편지가 왔다. 정월에 반가운 사람이 다녀갔다고 하셨다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "누구인지는 편지에 못 쓴다고 하셨다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "본 대로 보고했다. 다음 날 새벽, 전쟁이 났다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "1951년 겨울, 우리는 강릉에 있었다. 집은 이제 선 남쪽이었다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "집 위를 지날 때 어머니는 벌써 마당에 나와 계셨다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "북쪽 하늘을 보고 계셨다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "덕수는 칠판에 그 미그를 그려 놓았다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "여덟 대가 나갔다. 덕수는 돌아오지 않았다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "필름 목록에 덕수 칸은 비어 있었다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "덕수 이름을 지웠다. 덕수가 그린 감은 남겨 두었다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "맞기 전에 미그가 날개를 두 번 흔들었다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "대구에서 졌을 때 하던 신호였다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "칠판에는 미그 한 대라고 적었다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "5월에 어머니 편지가 왔다. 코 빨간 비행기가 겨울부터 안 온다고 하셨다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "올 때마다 지붕 위에서 날개를 까딱이고 갔다고 하셨다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "1월 15일 필름을 다시 걸었다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "형이 졌을 때 하던 것과 똑같았다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "그 미그에 형이 타고 있었다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    },
-    {
-     "text": "넷이 나가서 넷이 돌아왔다.",
-     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
-    }
-   ]
-  },
-  {
-   "name": "d_w1",
-   "voice": "ho",
-   "ids": [
-    "b16",
-    "r313",
-    "r402",
-    "r404",
-    "r413",
     "r416",
     "r419",
     "r421",
-    "b56",
-    "r502",
-    "r503",
+    "r413",
+    "r313"
+   ],
+   "models": [
+    "gemini-3.8-flash-tts",
+    "gemini-3.8-flash-lite-tts"
+   ],
+   "lines": [
+    {
+     "text": "오늘은 쏜다!",
+     "how": "SHOUTING into the radio at the top of his voice over a roaring engine, shocked and alarmed"
+    },
+    {
+     "text": "덕수야, 비켜!",
+     "how": "SHOUTING into the radio at the top of his voice over a roaring engine, desperate, warning his best friend"
+    },
+    {
+     "text": "뛰어내려. 덕수야, 뛰어내려.",
+     "how": "SHOUTING into the radio at the top of his voice over a roaring engine, panicking, begging his friend to bail out, voice breaking on the last word"
+    },
+    {
+     "text": "전원 빠져라. 돌아간다.",
+     "how": "loud and firm radio order over a roaring engine"
+    },
+    {
+     "text": "꺾었는데 먼저 와 있다.",
+     "how": "strained by hard turning, loud, astonished, over a roaring engine"
+    }
+   ]
+  },
+  {
+   "name": "l_w2",
+   "voice": "ho",
+   "ids": [
     "r505",
     "r507",
     "r511",
     "r512",
     "r513",
-    "r514",
-    "b71",
-    "b72",
-    "b73",
-    "b74"
+    "r514"
+   ],
+   "models": [
+    "gemini-3.8-flash-tts",
+    "gemini-3.8-flash-lite-tts"
    ],
    "lines": [
     {
-     "text": "저도 안 봐드립니다.",
-     "how": "a young student answering his brother, a small dry joke, quiet"
-    },
-    {
-     "text": "꺾었는데 먼저 와 있다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, strained"
-    },
-    {
-     "text": "원래 일찍 일어나신다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, warm, quiet"
-    },
-    {
-     "text": "산을 넘었다. 이제부터 적 하늘이다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
-    },
-    {
-     "text": "전원 빠져라. 돌아간다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
-    },
-    {
-     "text": "오늘은 쏜다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, shouting, shocked"
-    },
-    {
-     "text": "덕수야, 비켜!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, shouting"
-    },
-    {
-     "text": "뛰어내려. 덕수야, 뛰어내려.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, shouting, then pleading"
-    },
-    {
-     "text": "다리부터 끊겠습니다. 그다음은 제가 상대합니다.",
-     "how": "quiet, already decided"
-    },
-    {
-     "text": "비워 둬라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quiet, final"
-    },
-    {
-     "text": "내려간다. 그대로 따라와라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
-    },
-    {
      "text": "조금만 더.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, through clenched teeth, steady"
+     "how": "loud, tense, teeth clenched, over a roaring engine"
     },
     {
      "text": "끊었다. 전원 구름 속으로 빠져라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
+     "how": "loud, exhilarated radio order over a roaring engine"
     },
     {
      "text": "너희는 먼저 가라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, flat"
+     "how": "loud, firm radio order over a roaring engine"
     },
     {
      "text": "골짜기로 들어간다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
+     "how": "loud, quick radio call over a roaring engine"
     },
     {
      "text": "꺾는 쪽마다 와 있다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
+     "how": "strained by hard turning, astonished, loud"
     },
     {
      "text": "덕수가 하던 대로 한다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, low, to himself"
-    },
-    {
-     "text": "오늘 밤 열 시에 전쟁이 끝난다.",
-     "how": "plain statement, then a breath"
-    },
-    {
-     "text": "그때까지는 싸움이다. 금강산 쪽으로 야크 네 대, 미그 네 대가 내려온다.",
-     "how": "to three young pilots around a map table, quiet and steady, serious"
-    },
-    {
-     "text": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-     "how": "to three young pilots around a map table, quiet and steady, serious"
-    },
-    {
-     "text": "속도를 버리지 마라. 버려야 하면 뒤부터 봐라.",
-     "how": "to three young pilots around a map table, quiet and steady, serious"
+     "how": "low, determined, to himself, tense"
     }
    ]
   },
   {
-   "name": "d_w2",
-   "voice": "ho",
+   "name": "l_s1",
+   "voice": "won2",
    "ids": [
-    "b75",
-    "r702",
-    "r704",
-    "r707",
-    "r710",
-    "r713",
-    "r716",
-    "r718",
-    "r722",
-    "r723",
-    "r727",
-    "b81",
-    "b82",
-    "b83",
-    "b84",
-    "r802",
-    "r804",
-    "r808",
-    "r809",
-    "r810"
+    "r602",
+    "r604",
+    "r607",
+    "r610",
+    "r612"
+   ],
+   "models": [
+    "gemini-3.8-flash-tts",
+    "gemini-3.8-flash-lite-tts"
    ],
    "lines": [
     {
-     "text": "넷이 나가서 넷이 돌아온다.",
-     "how": "slow and plain, means every word"
+     "text": "봤다. 떨어지지 말고 붙어 있어라.",
+     "how": "loud, firm radio order over a jet engine"
     },
     {
-     "text": "그래. 날개 한번 흔들고 가자.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
+     "text": "간다. 속도 줄이지 마라.",
+     "how": "loud, urgent, already diving to help, over a jet engine"
     },
     {
-     "text": "붙어라. 혼자 쫓아가지 마라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
+     "text": "왼쪽으로 꺾어라. 내가 뒤로 간다.",
+     "how": "loud, urgent, clear radio order over a jet engine"
     },
     {
-     "text": "간다. 그대로 버텨라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
+     "text": "거의 왔다. 조금만 버텨라.",
+     "how": "loud, urgent, encouraging a frightened young pilot"
     },
     {
-     "text": "속도 줄이지 마라. 내가 뒤로 간다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
+     "text": "이번에는 나한테 붙었다.",
+     "how": "quick, tense, strained by hard turning"
+    }
+   ]
+  },
+  {
+   "name": "l_s2",
+   "voice": "won2",
+   "ids": [
+    "r613",
+    "r615",
+    "r616",
+    "r621"
+   ],
+   "models": [
+    "gemini-3.8-flash-tts",
+    "gemini-3.8-flash-lite-tts"
+   ],
+   "lines": [
+    {
+     "text": "탄이 다 떨어졌다. 너희는 먼저 돌아가라.",
+     "how": "plain, a little out of breath after a fight, on the radio"
     },
     {
-     "text": "거의 왔다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
-    },
-    {
-     "text": "셋 다 내 뒤에 있나.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
-    },
-    {
-     "text": "속도를 버린다. 앞으로 나가면 셋이 같이 쏴라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
-    },
-    {
-     "text": "놔둬라. 돌아가게 둬라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quiet, tired"
-    },
-    {
-     "text": "돌아간다. 차례로 대답해라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, plain, relieved"
+     "text": "들를 데가 있다.",
+     "how": "quiet, gentle, on the radio"
     },
     {
      "text": "늦었다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
+     "how": "heavy, bitter"
     },
     {
-     "text": "북쪽에서 미그 네 대가 동해로 내려온다. 돌아가라는 신호에 답이 없다.",
-     "how": "to three young pilots around a map table, quiet and steady, serious"
-    },
-    {
-     "text": "세이버 네 대가 나가서 막는다. 먼저 쏘지는 마라. 쏘면 그때 싸운다.",
-     "how": "to three young pilots around a map table, quiet and steady, serious"
-    },
-    {
-     "text": "이제 우리도 제트기다. 높이도 속도도 안 진다.",
-     "how": "to three young pilots around a map table, quiet and steady, serious"
-    },
-    {
-     "text": "돌아오는 길에 우리 집 위로 지나간다. 감이 익었을 거다.",
-     "how": "lighter, almost smiling"
-    },
-    {
-     "text": "먼저 쏘지 마라. 지나가면서 본다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
-    },
-    {
-     "text": "붙는다. 높이를 버리지 마라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
-    },
-    {
-     "text": "내가 따라간다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
-    },
-    {
-     "text": "떨어졌다. 모여라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
-    },
-    {
-     "text": "집 쪽으로 간다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, controlled"
-    }
-   ]
-  },
-  {
-   "name": "d_d1",
-   "voice": "deok",
-   "ids": [
-    "r117",
-    "r119",
-    "r120",
-    "r121",
-    "r123",
-    "r201",
-    "r202",
-    "b29",
-    "r218",
-    "r219",
-    "r221",
-    "r223",
-    "r301",
-    "r302",
-    "r305",
-    "r308",
-    "r311",
-    "r314"
-   ],
-   "lines": [
-    {
-     "text": "원호야, 축하한다. 다음은 나다.",
-     "how": "cheerful"
-    },
-    {
-     "text": "꼬리가 안 떨어집니다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, strained, turning hard"
-    },
-    {
-     "text": "그럼 이렇게 합니다.",
-     "how": "quick, mischievous"
-    },
-    {
-     "text": "제가 뒤입니다. 찍습니다!",
-     "how": "excited, triumphant"
-    },
-    {
-     "text": "이겼는데요?",
-     "how": "puzzled, cheerful"
-    },
-    {
-     "text": "원호야, 왼쪽에 붙었다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
-    },
-    {
-     "text": "저기 먼지 봐라. 길이 온통 먼지다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
-    },
-    {
-     "text": "원호야, 뒤는 내가 본다.",
-     "how": "half joking, low, to a friend beside him"
-    },
-    {
-     "text": "꺾지 말고 그대로 가라. 내가 들어간다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, fast and sure"
-    },
-    {
-     "text": "속도 줄인다. 앞으로 지나간다. 쏴라!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, fast, then a shout on the last word"
-    },
-    {
-     "text": "살았으면 됐지.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, light, laughing under his breath"
-    },
-    {
-     "text": "첫 격추다. 필름 잘 챙겨라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
-    },
-    {
-     "text": "너희 집이다. 굴뚝에 연기 난다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
-    },
-    {
-     "text": "인사하고 가자. 날개 흔들어라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
-    },
-    {
-     "text": "배까지 얼마 안 남았다. 일류신 먼저다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
-    },
-    {
-     "text": "남은 건 야크다. 뒤를 조심해라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
-    },
-    {
-     "text": "빨간 코다. 원호야, 네 뒤다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, sharp warning"
-    },
-    {
-     "text": "또 붙었다. 꺾어!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, sharp"
-    }
-   ]
-  },
-  {
-   "name": "d_d2",
-   "speakers": {
-    "deok": "deok",
-    "new3": "new3"
-   },
-   "ids": [
-    "r315",
-    "r316",
-    "r317",
-    "b47",
-    "r401",
-    "r403",
-    "r405",
-    "r407",
-    "r415",
-    "r417",
-    "r418",
-    "r420",
-    "g01",
-    "g02",
-    "g03",
-    "g04",
-    "g05",
-    "g06",
-    "r609",
-    "r611",
-    "r712",
-    "r714",
-    "r720",
-    "r726",
-    "r805"
-   ],
-   "lines": [
-    {
-     "who": "deok",
-     "text": "왜 안 쏘지. 탄이 떨어졌나.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, puzzled, low"
-    },
-    {
-     "who": "deok",
-     "text": "앞으로 나간다. 옆을 봐라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
-    },
-    {
-     "who": "deok",
-     "text": "마을 위에서 날개를 흔든다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
-    },
-    {
-     "who": "deok",
-     "text": "오늘도 안 쏘면 좋겠는데.",
-     "how": "half joking, low, to a friend beside him"
-    },
-    {
-     "who": "deok",
-     "text": "창에 불 켜졌다. 어머니 벌써 일어나셨네.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, warm, quiet, before dawn"
-    },
-    {
-     "who": "deok",
-     "text": "가을에 감 달렸을 때는 여기서도 보이더라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, warm, quiet"
-    },
-    {
-     "who": "deok",
-     "text": "다리 보인다. 대공포도 보인다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
-    },
-    {
-     "who": "deok",
-     "text": "야크 네 대. 폭격조로 간다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
-    },
-    {
-     "who": "deok",
-     "text": "원호야, 뒤에 빨간 코다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, shouting a warning"
-    },
-    {
-     "who": "deok",
-     "text": "꺾어도 안 떨어진다. 내가 들어간다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm, decided"
-    },
-    {
-     "who": "deok",
-     "text": "이번에는 안 줄인다. 줄이면 네가 맞는다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm, sure"
-    },
-    {
-     "who": "deok",
-     "text": "맞았다. 조종이 안 된다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, strained, quiet, matter of fact"
-    },
-    {
-     "who": "deok",
-     "text": "좋다. 한 대!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
-    },
-    {
-     "who": "deok",
-     "text": "맞았다. 떨어진다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
-    },
-    {
-     "who": "deok",
-     "text": "네 뒤다. 꺾어!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
-    },
-    {
-     "who": "deok",
-     "text": "아직 붙어 있다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
-    },
-    {
-     "who": "deok",
-     "text": "떨어졌다. 앞으로 나갔다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
-    },
-    {
-     "who": "deok",
-     "text": "한 대 잡았다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
-    },
-    {
-     "who": "new3",
-     "text": "안 떨어집니다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, frightened, words still clear"
-    },
-    {
-     "who": "new3",
-     "text": "살았습니다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, relieved, one breath"
-    },
-    {
-     "who": "new3",
-     "text": "안 떨어집니다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, frightened, words still clear"
-    },
-    {
-     "who": "new3",
-     "text": "떨어졌습니다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
-    },
-    {
-     "who": "new3",
-     "text": "맞았습니다. 연기 납니다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, shouting"
-    },
-    {
-     "who": "new3",
-     "text": "조병길, 있습니다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, steady, soft"
-    },
-    {
-     "who": "new3",
-     "text": "한 대 떨어졌습니다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
-    }
-   ]
-  },
-  {
-   "name": "d_c",
-   "voice": "choi",
-   "ids": [
-    "b26",
-    "b27",
-    "b28",
-    "b31",
-    "b32",
-    "b33",
-    "b34",
-    "b35",
-    "b41",
-    "b42",
-    "b43",
-    "b44",
-    "b45",
-    "b46",
-    "b51",
-    "b52",
-    "b53",
-    "b54",
-    "b55"
-   ],
-   "lines": [
-    {
-     "text": "낙동강 나루다. 피란민이 배를 기다리고 있다.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "일류신 세 대가 이 나루를 치러 내려온다. 야크 두 대가 위에서 지킨다.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "일류신부터 떨어뜨려라. 나루에 닿으면 늦다.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "속초 앞바다에 고깃배 서른 척이 나가 있다.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "일류신 세 대가 그 배들을 치러 내려온다. 야크 네 대가 같이 온다.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "배에 닿기 전에 막아라.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "하나 더 있다. 코가 빨간 미그다. 지난달부터 이 해안에 혼자 내려온다.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "무스탕으로는 미그를 못 잡는다. 만나면 싸우지 말고 남쪽으로 빠져라.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "평양 동쪽 승호리다. 여기 강에 철교가 하나 있다.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "전선으로 가는 탄약이 전부 이 다리를 건넌다. 미군이 오백 번 넘게 출격했는데 아직 서 있다.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "이번에는 우리가 간다.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "폭격조 네 대가 다리를 친다. 너희 넷은 위에서 폭격조를 지켜라.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "폭격조가 떨어지면 다리도 못 끊는다. 따라붙는 놈부터 떼어 내라.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "근처에서 빨간 코를 봤다는 보고가 있다.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "사흘 전에는 높은 데서 떨어뜨렸다. 그래서 다 빗나갔다.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "오늘은 사천 피트에서 들어가서 천오백 피트에서 떨어뜨린다.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "대공포가 제일 잘 맞히는 높이다. 그래도 이 높이라야 다리가 맞는다.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "기회는 한 번이다. 함 대위가 맨 앞에 선다.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    },
-    {
-     "text": "빨간 코도 나올 거다.",
-     "how": "briefing pilots around a map table, low and steady, plain, serious"
-    }
-   ]
-  },
-  {
-   "name": "d_n",
-   "speakers": {
-    "new1": "new1",
-    "new2": "new2"
-   },
-   "ids": [
-    "r719",
-    "r724",
-    "b85",
-    "r801",
-    "r806",
-    "g21",
-    "g23",
-    "r601",
-    "r606",
-    "r608",
-    "r703",
-    "r705",
-    "r709",
-    "r711"
-   ],
-   "lines": [
-    {
-     "who": "new1",
-     "text": "쏩니다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, shouting"
-    },
-    {
-     "who": "new1",
-     "text": "윤재근, 있습니다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, steady, proud"
-    },
-    {
-     "who": "new1",
-     "text": "또 댁입니까.",
-     "how": "a small dry joke, low"
-    },
-    {
-     "who": "new1",
-     "text": "북쪽에 비행운 네 줄입니다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
-    },
-    {
-     "who": "new1",
-     "text": "두 대 남았습니다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
-    },
-    {
-     "who": "new1",
-     "text": "떨어집니다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
-    },
-    {
-     "who": "new1",
-     "text": "대위님, 뒤입니다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
-    },
-    {
-     "who": "new2",
-     "text": "오른쪽 위에 여덟 줄입니다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
-    },
-    {
-     "who": "new2",
-     "text": "중대장 동지, 저도 붙었습니다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, frightened, quick, words clear, no heavy breathing"
-    },
-    {
-     "who": "new2",
-     "text": "고맙습니다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, relieved"
-    },
-    {
-     "who": "new2",
-     "text": "야크 네 대, 정면입니다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
-    },
-    {
-     "who": "new2",
-     "text": "위에 미그입니다. 네 대입니다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
-    },
-    {
-     "who": "new2",
-     "text": "대위님, 여기도 붙었습니다!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, frightened, quick, words clear, no heavy breathing"
-    },
-    {
-     "who": "new2",
-     "text": "살았습니다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
-    }
-   ]
-  },
-  {
-   "name": "d_t",
-   "speakers": {
-    "tower2": "tower2",
-    "bomb": "bomb"
-   },
-   "ids": [
-    "r212",
-    "r215",
-    "r222",
-    "r224",
-    "r307",
-    "r309",
-    "r310",
-    "r312",
-    "r318",
-    "r319",
-    "r406",
-    "r408",
-    "r409",
-    "r410",
-    "r411",
-    "r412"
-   ],
-   "lines": [
-    {
-     "who": "tower2",
-     "text": "나루까지 얼마 안 남았다. 서둘러라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
-    },
-    {
-     "who": "tower2",
-     "text": "일류신은 다 막았다. 나루는 무사하다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
-    },
-    {
-     "who": "tower2",
-     "text": "적기가 다 물러갔다. 전원 귀환해라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
-    },
-    {
-     "who": "tower2",
-     "text": "나루가 맞았다. 늦었다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
-    },
-    {
-     "who": "tower2",
-     "text": "일류신은 다 막았다. 배는 무사하다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
-    },
-    {
-     "who": "tower2",
-     "text": "적기가 다 물러갔다. 잘했다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
-    },
-    {
-     "who": "tower2",
-     "text": "잠깐. 북쪽에서 한 대가 더 내려온다. 빠르다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
-    },
-    {
-     "who": "tower2",
-     "text": "싸우지 마라. 남쪽으로 빠져라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
-    },
-    {
-     "who": "tower2",
-     "text": "빨간 코가 북쪽으로 빠진다. 전원 귀환해라.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
-    },
-    {
-     "who": "tower2",
-     "text": "배가 맞고 있다. 늦었다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
-    },
-    {
-     "who": "bomb",
-     "text": "폭격조, 들어간다. 위를 부탁한다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
-    },
-    {
-     "who": "bomb",
-     "text": "꼬리에 붙었다. 떼어 줘!",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, desperate"
-    },
-    {
-     "who": "bomb",
-     "text": "떨어졌다. 고맙다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, relieved"
-    },
-    {
-     "who": "bomb",
-     "text": "첫 발, 빗나갔다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
-    },
-    {
-     "who": "bomb",
-     "text": "둘째도 빗나갔다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
-    },
-    {
-     "who": "bomb",
-     "text": "폭탄이 다 떨어졌다. 다리는 그대로다.",
-     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, defeated"
+     "text": "무스탕 네 대. 나는 쏠 탄이 없다.",
+     "how": "low, tense, to himself"
     }
    ]
   }
