@@ -24,7 +24,7 @@ function key(on) { if (!ac || !prefs.loud) return; WAR.click(1, 0, on ? .8 : .5)
 /* ---------- 順番 ---------- */
 /* 何度も出る言葉は、録った声をかわるがわる使う */
 const turn = {}, pickOf = id => { const n = TAB[id]?.[3]?.length; return n ? (turn[id] = ((turn[id] ?? -1) + 1) % (n + 1)) : 0; };
-function say(id, o = {}) { const L = typeof id === 'string' ? LINES.get(id) : id; if (!L) return 0; if (o.cut) { S.q.length = 0; end(S.cur && S.cur.T - S.cur.t < .45); if (TAB[L.id]?.[4]) S.rest = Math.min(S.rest, .05); } const n = L.id ? pickOf(L.id) : 0, T = n ? TAB[L.id][3][n - 1][1] : L.id ? lenOf(L.id) : guess(L.s), hot = !!TAB[L.id]?.[4], gap = o.gap ?? (hot ? .06 : .22); S.q.push({ ...L, T, n, left: o.keep ?? 6, gap, hot, lap: o.lap, room: !!o.room, then: o.then }); return T + gap; }
+function say(id, o = {}) { const L = typeof id === 'string' ? LINES.get(id) : id; if (!L) return 0; if (o.cut) { S.q.length = 0; const up = !!TAB[L.id]?.[4]; if (!(S.cur?.hot && !up && S.cur.T - S.cur.t < 2.6)) end(S.cur && S.cur.T - S.cur.t < .45); if (up) S.rest = Math.min(S.rest, .05); }      /* 외치는 말은、차분한 말로는 자르지 않는다 */ const n = L.id ? pickOf(L.id) : 0, T = n ? TAB[L.id][3][n - 1][1] : L.id ? lenOf(L.id) : guess(L.s), hot = !!TAB[L.id]?.[4], gap = o.gap ?? (hot ? .06 : .22); S.q.push({ ...L, T, n, left: o.keep ?? 6, gap, hot, lap: o.lap, room: !!o.room, then: o.then }); return T + gap; }
 /* 言い終わってから字幕が消えるまで。急ぐ無線は、すぐ次の言葉に譲る */
 const tail = c => c.room ? .30 : c.hot ? .05 : .14;
 const all = (L, o) => L.reduce((t, id) => t + say(id, { keep: 60, ...o }), 0);
@@ -32,7 +32,8 @@ const all = (L, o) => L.reduce((t, id) => t + say(id, { keep: 60, ...o }), 0);
 function end(ring) { const c = S.cur; if (!c) return; S.cur = null; S.rest = ring ? 0 : c.gap; if (ring) S.node = null; else { hushVoice(); if (!c.room) key(0); } c.then?.(); }
 function begin(c) { S.cur = c; c.t = 0; c.a = 0; if (!c.room) { key(1); if (ac) bus.duck = Math.max(bus.duck || 0, .8); } S.node = c.id ? voice(c.id, c.room, c.n) : null; }
 function step(dt) {
-  if (S.held) return; const c = S.cur; if (c) { c.t += dt; if (ac && !c.room) bus.duck = Math.max(bus.duck || 0, .7); const n = S.q[0], lap = n && c.hot && n.hot && n.who !== c.who ? n.lap ?? .14 : 0; if (c.t > c.T + (lap ? -lap : tail(c))) end(lap); } else { S.rest -= dt; for (const q of S.q) q.left -= dt; while (S.q.length && S.q[0].left < 0) S.q.shift(); if (S.q.length && S.rest <= 0) begin(S.q.shift()); }
+  if (S.held) return; const c = S.cur; for (const q of S.q) q.left -= dt; while (S.q.length && S.q[0].left < 0) S.q.shift();      // 前の人が話している間も、待ち時間は減る。遅れた「뒤에!」は言わない
+  if (c) { c.t += dt; if (ac && !c.room) bus.duck = Math.max(bus.duck || 0, .7); const n = S.q[0], lap = n && c.hot && n.hot && n.who !== c.who ? n.lap ?? .14 : 0; if (c.t > c.T + (lap ? -lap : tail(c))) end(lap); } else { S.rest -= dt; if (S.q.length && S.rest <= 0) begin(S.q.shift()); }
   if (S.ban) { S.ban.t += dt; if (S.ban.t > S.ban.T) S.ban = null; } if (S.goal) S.goal.t += dt;
 }
 const clear = () => { S.q.length = 0; if (S.cur) { S.cur.then = null; S.cur.room = true; end(); } S.rest = 0; }, reset = () => { clear(); S.goal = S.ban = null; };
