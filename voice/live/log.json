@@ -1,410 +1,572 @@
 [
  {
-  "job": "v2_gemini-4-live_ko-kr-techagent-11",
+  "job": "v3_B_ko-kr-commercial-8",
   "model": "gemini-4-live",
-  "id": "n75",
-  "sec": 2.94,
-  "said": "이월 십오 일 필름을 다시 걸었다.",
-  "tokens": 2663
+  "id": "r415",
+  "sec": 1.84,
+  "said": " 원호야, 뒤에 빨간 코다!",
+  "tokens": 4630
  },
  {
-  "job": "v2_gemini-3.8-live_ko-kr-commercial-8",
-  "model": "gemini-3.8-live",
-  "id": "n75",
-  "sec": 3.0,
-  "said": "1월 15일 필름을 다시 걸었다.",
-  "tokens": 2109
- },
- {
-  "job": "v2_gemini-4-live_ko-kr-commercial-8",
+  "job": "v3_D_ko-kr-commercial-8",
   "model": "gemini-4-live",
-  "id": "n75",
-  "sec": 3.23,
-  "said": "1월 15일 필름을 다시 걸었다.",
-  "tokens": 2382
+  "id": "r415",
+  "sec": 2.23,
+  "said": "원호야, 뒤에 빨간 코다아!!!",
+  "tokens": 4640
  },
  {
-  "job": "v2_gemini-3.8-live_ko-kr-techagent-11",
-  "model": "gemini-3.8-live",
-  "id": "n75",
-  "sec": 3.68,
-  "said": "1월 15일 필름을 다시 걸었다.",
-  "tokens": 2270
- },
- {
-  "job": "v2_gemini-4-live_ko-kr-techagent-11",
+  "job": "v3_A_ko-kr-commercial-8",
   "model": "gemini-4-live",
-  "id": "n77",
-  "sec": 2.64,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2885
+  "id": "r415",
+  "sec": 2.31,
+  "said": "원호야, 뒤에 빨간 코다!",
+  "tokens": 2283
  },
  {
-  "job": "v2_gemini-4-live_ko-kr-commercial-8",
+  "job": "v3_C_ko-kr-commercial-8",
   "model": "gemini-4-live",
-  "id": "n77",
-  "sec": 2.8,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2645
+  "id": "r415",
+  "sec": 2.7,
+  "said": "원호야, 뒤에 빨간 코다!",
+  "tokens": 2276
  },
  {
-  "job": "v2_gemini-3.8-live_ko-kr-commercial-8",
-  "model": "gemini-3.8-live",
-  "id": "n77",
-  "sec": 2.74,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2288
- },
- {
-  "job": "v2_gemini-3.8-live_ko-kr-techagent-11",
-  "model": "gemini-3.8-live",
-  "id": "n77",
-  "sec": 3.34,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2277
- },
- {
-  "job": "v2_gemini-4-live_ko-kr-techagent-11",
-  "model": "gemini-4-live",
-  "id": "r412",
-  "sec": 3.4,
-  "said": "폭탄이 다 떨어졌다.다리는 그대로다.",
-  "tokens": 3213
- },
- {
-  "job": "v2_gemini-4-live_ko-kr-commercial-8",
-  "model": "gemini-4-live",
-  "id": "r412",
-  "sec": 3.24,
-  "said": "폭탄이 다 떨어졌다.다리는 그대로다.",
-  "tokens": 3049
- },
- {
-  "job": "v2_gemini-3.8-live_ko-kr-commercial-8",
-  "model": "gemini-3.8-live",
-  "id": "r412",
-  "sec": 3.43,
-  "said": "폭탄이 다 떨어졌다. 다리는 그대로다.",
-  "tokens": 2633
- },
- {
-  "job": "v2_gemini-4-live_ko-kr-techagent-11",
+  "job": "v3_B_ko-kr-commercial-8",
   "model": "gemini-4-live",
   "id": "r416",
-  "sec": 1.21,
+  "sec": 1.28,
   "said": "오늘은 쏜다!",
-  "tokens": 3370
+  "tokens": 4802
  },
  {
-  "job": "v2_gemini-3.8-live_ko-kr-techagent-11",
-  "model": "gemini-3.8-live",
-  "id": "r412",
-  "sec": 3.55,
-  "said": "폭탄이 다 떨어졌다. 다리는 그대로다.",
-  "tokens": 2674
- },
- {
-  "job": "v2_gemini-4-live_ko-kr-commercial-8",
+  "job": "v3_D_ko-kr-commercial-8",
   "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 1.36,
-  "said": "오늘은쏜다!",
-  "tokens": 3247
- },
- {
-  "job": "v2_gemini-3.8-live_ko-kr-commercial-8",
-  "model": "gemini-3.8-live",
-  "id": "r416",
-  "sec": 1.31,
-  "said": "",
-  "tokens": 2806
- },
- {
-  "job": "v2_gemini-3.8-live_ko-kr-techagent-11",
-  "model": "gemini-3.8-live",
-  "id": "r416",
-  "sec": 1.49,
-  "said": "오늘 은 쏜다!",
-  "tokens": 2914
- },
- {
-  "job": "v2_gemini-4-live_ko-kr-techagent-11",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 1.86,
-  "said": "덕수야,비켜!",
-  "tokens": 3668
- },
- {
-  "job": "v2_gemini-4-live_ko-kr-commercial-8",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 1.99,
-  "said": "덕수야,비켜!",
-  "tokens": 3502
- },
- {
-  "job": "v2_gemini-3.8-live_ko-kr-commercial-8",
-  "model": "gemini-3.8-live",
-  "id": "r419",
-  "sec": 1.82,
-  "said": "덕수야, 비켜!",
-  "tokens": 3210
- },
- {
-  "job": "v2_gemini-3.8-live_ko-kr-techagent-11",
-  "model": "gemini-3.8-live",
-  "id": "r419",
-  "sec": 2.09,
-  "said": "덕수야, 비켜!",
-  "tokens": 3134
- },
- {
-  "job": "v2_gemini-4-live_ko-kr-techagent-11",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 2.98,
-  "said": "뛰어내려! 덕수야,뛰어내려!",
-  "tokens": 4014
- },
- {
-  "job": "v2_gemini-4-live_ko-kr-techagent-11",
-  "model": "gemini-4-live",
-  "done": 6,
-  "took": 20.4
- },
- {
-  "job": "v2_gemini-3.1-flash-live-preview_ko-kr-techagent-11",
-  "model": "gemini-3.1-flash-live-preview",
-  "done": 0,
-  "error": "APIError 1007 None. No matching speaker voice found for name: ko-kr-techagent-11 and language:"
- },
- {
-  "job": "v2_gemini-3.1-flash-live-preview_ko-kr-commercial-8",
-  "model": "gemini-3.1-flash-live-preview",
-  "done": 0,
-  "error": "APIError 1007 None. No matching speaker voice found for name: ko-kr-commercial-8 and language:"
- },
- {
-  "job": "v2_gemini-2.5-flash-native-audio-latest_ko-kr-techagent-11",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "done": 0,
-  "error": "APIError 1007 None. Requested voice api_name 'ko-kr-techagent-11' is not available for model models/gemini-2.5-flash-native-audio-latest"
- },
- {
-  "job": "v2_gemini-2.5-flash-native-audio-latest_ko-kr-commercial-8",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "done": 0,
-  "error": "APIError 1007 None. Requested voice api_name 'ko-kr-commercial-8' is not available for model models/gemini-2.5-flash-native-audio-latest"
- },
- {
-  "job": "v2_gemini-4-live_ko-kr-commercial-8",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 3.35,
-  "said": "뛰어내려!덕수야,뛰어내려!",
-  "tokens": 3805
- },
- {
-  "job": "v2_gemini-4-live_ko-kr-commercial-8",
-  "model": "gemini-4-live",
-  "done": 6,
-  "took": 21.3
- },
- {
-  "job": "v2_gemini-3.8-live_ko-kr-commercial-8",
-  "model": "gemini-3.8-live",
-  "id": "r421",
-  "sec": 2.98,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 3280
- },
- {
-  "job": "v2_gemini-3.8-live_ko-kr-commercial-8",
-  "model": "gemini-3.8-live",
-  "done": 6,
-  "took": 22.0
- },
- {
-  "job": "v2_gemini-3.8-live_ko-kr-techagent-11",
-  "model": "gemini-3.8-live",
-  "id": "r421",
-  "sec": 3.68,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 3476
- },
- {
-  "job": "v2_gemini-3.8-live_ko-kr-techagent-11",
-  "model": "gemini-3.8-live",
-  "done": 6,
-  "took": 24.3
- },
- {
-  "job": "v2c_gemini-3.1-flash-live-preview_ko-kr-tutor-9",
-  "model": "gemini-3.1-flash-live-preview",
-  "done": 0,
-  "error": "APIError 1007 None. No matching speaker voice found for name: ko-kr-tutor-9 and language:"
- },
- {
-  "job": "v2_gemini-live-1_ko-kr-commercial-8",
-  "model": "gemini-live-1",
-  "id": "n75",
-  "sec": 2.71,
-  "said": "일월 십오일 필름을 다시 걸었다.",
-  "tokens": 601
- },
- {
-  "job": "v2_gemini-live-1_ko-kr-commercial-8",
-  "model": "gemini-live-1",
-  "id": "n77",
-  "sec": 2.84,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 752
- },
- {
-  "job": "v2c_gemini-4-live_ko-kr-tutor-9",
-  "model": "gemini-4-live",
-  "id": "n75",
-  "sec": 3.91,
-  "said": "1월 15일 필름을 다시 걸었다.",
-  "tokens": 3232
- },
- {
-  "job": "v2_gemini-live-1_ko-kr-techagent-11",
-  "model": "gemini-live-1",
-  "id": "n75",
-  "sec": 4.39,
-  "said": "일월 십오일 필름을 다시 걸었다.",
-  "tokens": 627
- },
- {
-  "job": "v2_gemini-live-1_ko-kr-commercial-8",
-  "model": "gemini-live-1",
-  "id": "r412",
-  "sec": 3.54,
-  "said": "폭탄이 다 떨어졌다. 다리는 그대로다.",
-  "tokens": 1031
- },
- {
-  "job": "v2_gemini-live-1_ko-kr-commercial-8",
-  "model": "gemini-live-1",
-  "id": "r416",
-  "sec": 0.0,
-  "said": "오늘은 쏜다!\n",
-  "tokens": 826
- },
- {
-  "job": "v2c_gemini-4-live_ko-kr-tutor-9",
-  "model": "gemini-4-live",
-  "id": "n77",
-  "sec": 3.13,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 3511
- },
- {
-  "job": "v2_gemini-live-1_ko-kr-techagent-11",
-  "model": "gemini-live-1",
-  "id": "n77",
-  "sec": 3.2,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 789
- },
- {
-  "job": "v2_gemini-live-1_ko-kr-commercial-8",
-  "model": "gemini-live-1",
-  "id": "r419",
-  "sec": 2.39,
-  "said": "덕수야, 비켜!",
-  "tokens": 948
- },
- {
-  "job": "v2c_gemini-4-live_ko-kr-tutor-9",
-  "model": "gemini-4-live",
-  "id": "r412",
-  "sec": 3.76,
-  "said": "폭탄이 다 떨어졌다.다리는 그대로다.",
-  "tokens": 3887
- },
- {
-  "job": "v2_gemini-live-1_ko-kr-techagent-11",
-  "model": "gemini-live-1",
-  "id": "r412",
-  "sec": 3.38,
-  "said": "폭탄이 다 떨어졌다. 다리는 그대로다.",
-  "tokens": 964
- },
- {
-  "job": "v2c_gemini-4-live_ko-kr-tutor-9",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 0.55,
-  "said": "오늘은",
-  "tokens": 4049
- },
- {
-  "job": "v2_gemini-live-1_ko-kr-techagent-11",
-  "model": "gemini-live-1",
   "id": "r416",
   "sec": 1.06,
+  "said": "오늘은 쏜다아!!!",
+  "tokens": 4827
+ },
+ {
+  "job": "v3_A_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.33,
   "said": "오늘은 쏜다!",
-  "tokens": 896
+  "tokens": 2500
  },
  {
-  "job": "v2_gemini-live-1_ko-kr-commercial-8",
-  "model": "gemini-live-1",
-  "id": "r421",
-  "sec": 3.47,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 1300
+  "job": "v3_C_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.45,
+  "said": "오늘은 쏜다!",
+  "tokens": 2434
  },
  {
-  "job": "v2_gemini-live-1_ko-kr-commercial-8",
-  "model": "gemini-live-1",
-  "done": 5,
-  "took": 21.2
- },
- {
-  "job": "v2_gemini-live-1_ko-kr-techagent-11",
-  "model": "gemini-live-1",
-  "id": "r419",
-  "sec": 1.68,
-  "said": "덕수야, 비켜!",
-  "tokens": 1003
- },
- {
-  "job": "v2c_gemini-4-live_ko-kr-tutor-9",
+  "job": "v3_B_ko-kr-commercial-8",
   "model": "gemini-4-live",
   "id": "r419",
+  "sec": 1.49,
+  "said": "덕수야, 비켜!",
+  "tokens": 5110
+ },
+ {
+  "job": "v3_D_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 1.64,
+  "said": "덕수야, 비켜어!!!",
+  "tokens": 5148
+ },
+ {
+  "job": "v3_A_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 1.89,
+  "said": "덕수야,비켜!",
+  "tokens": 2766
+ },
+ {
+  "job": "v3_C_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 1.76,
+  "said": "덕수야, 비켜!",
+  "tokens": 2670
+ },
+ {
+  "job": "v3_B_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 2.39,
+  "said": "뛰어내려! 덕수야, 뛰어내려!",
+  "tokens": 5602
+ },
+ {
+  "job": "v3_B_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 10.9
+ },
+ {
+  "job": "v3_D_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 2.8,
+  "said": "뛰어내려어!!! 덕수야,뛰어내려어!!!",
+  "tokens": 5703
+ },
+ {
+  "job": "v3_D_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 11.4
+ },
+ {
+  "job": "v3_A_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 3.26,
+  "said": "뛰어내려! 덕수야, 뛰어내려!",
+  "tokens": 3110
+ },
+ {
+  "job": "v3_A_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 12.5
+ },
+ {
+  "job": "v3_C_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 3.4,
+  "said": "뛰어내려! 덕수야,뛰어내려!",
+  "tokens": 3109
+ },
+ {
+  "job": "v3_C_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 13.1
+ },
+ {
+  "job": "v3_F_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.04,
+  "said": "<shout>원호야, 뒤에 빨간 코다!</shout>",
+  "tokens": 4665
+ },
+ {
+  "job": "v3_A_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.09,
+  "said": "원호야, 뒤에 빨간 코다!",
+  "tokens": 3102
+ },
+ {
+  "job": "v3_B_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r415",
   "sec": 2.28,
+  "said": "원호야, 뒤에 빨간 코다!",
+  "tokens": 5454
+ },
+ {
+  "job": "v3_F_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.24,
+  "said": "<shout>오늘은 쏜다!</shout>",
+  "tokens": 4873
+ },
+ {
+  "job": "v3_C_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.35,
+  "said": "원호야, 뒤에 빨간 코다!",
+  "tokens": 3094
+ },
+ {
+  "job": "v3_A_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.23,
+  "said": "오늘은 쏜다!",
+  "tokens": 3276
+ },
+ {
+  "job": "v3_B_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.19,
+  "said": "오늘은 쏜다!",
+  "tokens": 5811
+ },
+ {
+  "job": "v3_F_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 1.74,
+  "said": "<shout>덕수야, 비켜!</shout>",
+  "tokens": 5307
+ },
+ {
+  "job": "v3_C_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.4,
+  "said": "오늘은 쏜다!",
+  "tokens": 3294
+ },
+ {
+  "job": "v3_A_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 1.4,
   "said": "덕수야, 비켜!",
-  "tokens": 4220
+  "tokens": 3414
  },
  {
-  "job": "v2_gemini-live-1_ko-kr-techagent-11",
-  "model": "gemini-live-1",
+  "job": "v3_B_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 1.78,
+  "said": "덕수야, 비켜!",
+  "tokens": 5932
+ },
+ {
+  "job": "v3_C_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 1.91,
+  "said": "덕수야, 비켜!",
+  "tokens": 3453
+ },
+ {
+  "job": "v3_A_ko-kr-tutor-9",
+  "model": "gemini-4-live",
   "id": "r421",
-  "sec": 3.14,
+  "sec": 2.35,
+  "said": "뛰어내려!덕수야, 뛰어내려!",
+  "tokens": 3835
+ },
+ {
+  "job": "v3_F_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 2.71,
+  "said": "<shout>뛰어내려! 덕수야, 뛰어내려!</shout>",
+  "tokens": 5715
+ },
+ {
+  "job": "v3_A_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 10.6
+ },
+ {
+  "job": "v3_F_ko-kr-commercial-8",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 11.4
+ },
+ {
+  "job": "v3_C_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 2.8,
   "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 1345
+  "tokens": 3890
  },
  {
-  "job": "v2c_gemini-4-live_ko-kr-tutor-9",
+  "job": "v3_B_ko-kr-tutor-9",
   "model": "gemini-4-live",
   "id": "r421",
-  "sec": 3.28,
-  "said": "뛰어내려!덕수야,뛰어내려!",
-  "tokens": 4627
+  "sec": 3.16,
+  "said": "뛰어내려! 덕수야,뛰어내려!",
+  "tokens": 6412
  },
  {
-  "job": "v2_gemini-live-1_ko-kr-techagent-11",
-  "model": "gemini-live-1",
-  "done": 6,
-  "took": 27.1
- },
- {
-  "job": "v2c_gemini-4-live_ko-kr-tutor-9",
+  "job": "v3_C_ko-kr-tutor-9",
   "model": "gemini-4-live",
-  "done": 6,
-  "took": 26.4
+  "done": 4,
+  "took": 12.0
+ },
+ {
+  "job": "v3_B_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 12.7
+ },
+ {
+  "job": "v3_F_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.18,
+  "said": " 뒤에 빨간 코다!",
+  "tokens": 5456
+ },
+ {
+  "job": "v3_D_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.65,
+  "said": " 뒤에 빨간 코다아!!!",
+  "tokens": 5774
+ },
+ {
+  "job": "v3_F_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.24,
+  "said": "<shout> 오늘은 쏜다!</shout>",
+  "tokens": 5635
+ },
+ {
+  "job": "v3_D_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.46,
+  "said": "오늘은 쏜다아!!!",
+  "tokens": 5787
+ },
+ {
+  "job": "v3_B_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.2,
+  "said": "",
+  "tokens": 4618
+ },
+ {
+  "job": "v3_A_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.32,
+  "said": "원호야, 뒤에 빨간 코다!",
+  "tokens": 2359
+ },
+ {
+  "job": "v3_F_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 0.69,
+  "said": "<shout> 덕수야, 비켜!</shout> I need to output ONLY the line \"덕수야, 비켜!\" with extreme emotion (screaming, desperate, throat tearing) as requested, matching the persona and avoiding any conversational filler.",
+  "tokens": 5975
+ },
+ {
+  "job": "v3_B_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.19,
+  "said": "오늘은 쏜다!",
+  "tokens": 4842
+ },
+ {
+  "job": "v3_A_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.26,
+  "said": "오늘은 쏜다!",
+  "tokens": 2479
+ },
+ {
+  "job": "v3_D_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 2.14,
+  "said": "덕수야, 비켜어!!!",
+  "tokens": 5996
+ },
+ {
+  "job": "v3_F_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 2.48,
+  "said": "<shout> 뛰어내려! 덕수야, 뛰어내려!</shout>",
+  "tokens": 6539
+ },
+ {
+  "job": "v3_F_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 10.4
+ },
+ {
+  "job": "v3_A_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 1.84,
+  "said": "덕수야,",
+  "tokens": 2710
+ },
+ {
+  "job": "v3_B_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 2.43,
+  "said": "덕수야, 비켜!",
+  "tokens": 5178
+ },
+ {
+  "job": "v3_D_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 3.4,
+  "said": "뛰어내려어!!! 덕수야,뛰어내려어!!!",
+  "tokens": 6508
+ },
+ {
+  "job": "v3_C_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.38,
+  "said": "원호야, 뒤에 빨간 코다!",
+  "tokens": 2345
+ },
+ {
+  "job": "v3_D_ko-kr-tutor-9",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 14.0
+ },
+ {
+  "job": "v3_A_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 2.96,
+  "said": "뛰어내려! 덕수야, 뛰어내려!",
+  "tokens": 3117
+ },
+ {
+  "job": "v3_A_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 12.1
+ },
+ {
+  "job": "v3_B_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 2.98,
+  "said": "뛰어내려! 덕수야, 뛰어내려!",
+  "tokens": 5676
+ },
+ {
+  "job": "v3_C_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.39,
+  "said": "오늘은 쏜다!",
+  "tokens": 2505
+ },
+ {
+  "job": "v3_B_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 13.0
+ },
+ {
+  "job": "v3_D_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.24,
+  "said": "원호야, 뒤에 빨간 코다아!!!",
+  "tokens": 4747
+ },
+ {
+  "job": "v3_F_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.19,
+  "said": "",
+  "tokens": 4632
+ },
+ {
+  "job": "v3_C_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 1.75,
+  "said": "덕수야, 비켜!",
+  "tokens": 2735
+ },
+ {
+  "job": "v3_D_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.54,
+  "said": "오늘은 쏜다아!!!",
+  "tokens": 4918
+ },
+ {
+  "job": "v3_F_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.12,
+  "said": "<shout>오늘은 쏜다!</shout>",
+  "tokens": 4875
+ },
+ {
+  "job": "v3_F_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 1.66,
+  "said": "<shout>덕수야, 비켜!</shout>",
+  "tokens": 5213
+ },
+ {
+  "job": "v3_C_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 3.41,
+  "said": "뛰어내려!덕수야,뛰어내려!",
+  "tokens": 3206
+ },
+ {
+  "job": "v3_C_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 12.7
+ },
+ {
+  "job": "v3_D_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 2.93,
+  "said": "덕수야,비켜어!!!",
+  "tokens": 5389
+ },
+ {
+  "job": "v3_F_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 1.76,
+  "said": "<shout>뛰어내려! 덕수야,뛰어내려!</shout>",
+  "tokens": 5684
+ },
+ {
+  "job": "v3_F_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 10.6
+ },
+ {
+  "job": "v3_D_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 3.36,
+  "said": "뛰어내려어!!! 덕수야,뛰어내려어!!!",
+  "tokens": 5837
+ },
+ {
+  "job": "v3_D_ko-kr-assistant-1",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 14.1
  }
 ]
