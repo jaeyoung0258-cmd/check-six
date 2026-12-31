@@ -43,7 +43,8 @@ const medalArt = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${M
 function award(id) { if (MED.got[id] || !MEDALS[id]) return; MED.got[id] = Date.now(); try { localStorage.setItem('dogfight-medals', JSON.stringify(MED)); } catch {} if (TALE) return; medalQ.push(id);      // 비행 일지 では知らせない。뒤표지 주머니 に増えているだけ
   footSay(); if (medalQ.length === 1 && !medalT) nextMedal(); }
 function nextMedal() {
-  if (!SLIM && PARADE.S.wait && medalQ.length) { $('medal').classList.remove('on'); medalT = setTimeout(nextMedal, 500); return; }
+  if ((!SLIM && PARADE.S.wait || mode === 'fight' && ALERT.st) && medalQ.length) {      // ミサイルに狙われている間は、その知らせに重ねない
+    $('medal').classList.remove('on'); medalT = setTimeout(nextMedal, 500); return; }
   const id = medalQ.shift(), b = $('medal'); if (!id) { medalT = 0; b.classList.remove('on'); return; } b.innerHTML = id.html || `${medalPic(id)}<span><small>${$t('medals_55')}</small><b>${MEDALS[id][0]}</b></span>`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); shot(1500, .14, .4); setTimeout(() => shot(2000, .22, .4), 110); medalT = setTimeout(nextMedal, 3400);
 }
 /* 自分が o を落とした時の様子 */

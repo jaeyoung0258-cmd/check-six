@@ -53,7 +53,7 @@ function analyze(w, U) {
     const m = e.m, hit = m.dmg >= 3, k = m.K, pos = `${U.dist(m.r0)}, ${e.by === 'me' ? $t('analyze_44') : $t('analyze_45')} ${m.tail0 < .7 ? $t('analyze_46') : m.tail0 < 1.3 ? $t('analyze_47') : m.tail0 < 2.2 ? $t('analyze_48') : $t('analyze_49')}`, d = dodged(w, m), over = m.live && w.over;
     if (e.by === 'me') add_(m.at, 'fox', $t('analyze_53', k.name, hit ? $t('analyze_50') : over ? $t('analyze_51') : $t('analyze_52')), $t('analyze_58', pos, hit ? m.dmg >= 60 ? $t('analyze_54') : $t('analyze_56', d.flares ? $t('analyze_55') : '', Math.round(m.dmg)) : over ? $t('analyze_57') : `${WHY_LOST[m.why] || WHY_LOST.past}.`), { w: 8, fix: hit || over ? '' : m.tail0 > 1.5 && !k.front ? $t('analyze_59') : FIX[m.why] || FIX.past, m });
     else { const q = cut(m.at, m.end ?? T1), g = q.find(l => l.n > me.p.tol * .7), f = w.events.find(x => x.k === 'flare' && x.by === 'me' && x.t >= m.at - .3 && x.t <= (m.end ?? T1)), act = [g && $t('analyze_60', Math.max(.1, g.t - m.at).toFixed(1)), f && $t('analyze_61', Math.max(.1, f.t - m.at).toFixed(1))].filter(Boolean).join(', ');
-      add_(m.at, 'fox', $t('analyze_65', k.name, hit ? $t('analyze_62') : over ? $t('analyze_63') : $t('analyze_64')), $t('analyze_70', pos, act ? act + '. ' : $t('analyze_66'), hit ? $t('analyze_67', Math.min(100, Math.round(m.dmg))) : over ? '' : m.why === 'flare' ? $t('analyze_68') : $t('analyze_69')).trim(), { side: 'foe', w: 8, fix: !hit ? '' : !f && me.p && LOADOUT[me.type] ? $t('analyze_71') : !g ? $t('analyze_72') : m.r0 < 900 ? $t('analyze_73') : '', m }); }
+      add_(m.at, 'fox', $t('analyze_65', k.name, hit ? $t('analyze_62') : over ? $t('analyze_63') : $t('analyze_64')), $t('analyze_70', pos, act ? act + '. ' : $t('analyze_66'), hit ? $t('analyze_67', Math.min(100, Math.round(m.dmg))) : over ? '' : m.why === 'flare' ? $t('analyze_68') : $t('analyze_69')).trim(), { side: 'foe', w: 8, fix: !hit ? '' : !f && me.p && LOADOUT[me.type] ? $t('analyze_71') : d.early ? $t('analyze_124') : !g ? $t('analyze_72') : m.r0 < 900 ? $t('analyze_73') : '', m }); }
   }
 
   // 機関砲。4秒以内に続けて撃った分は1つにまとめる
@@ -94,6 +94,7 @@ function analyze(w, U) {
   const tip = (v, s, good) => tips.push([v, s, !!good]);
   if (stalls) tip(9, $t('analyze_101', stalls));
   if (bare && LOADOUT[me.type]) tip(8.5, $t('analyze_102'));
+  if (fox('foe').some(e => e.m.dmg >= 3 && dodged(w, e.m).early)) tip(8.4, $t('analyze_124'));
   if (slow > .34 && !w.over?.win) tip(8, $t('analyze_103', Math.round(slow * 100), vs));
   if (rush) tip(7.5, $t('analyze_104', rush));
   if (miss.length > 1) tip(7, $t('analyze_105', miss.length));

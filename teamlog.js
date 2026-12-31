@@ -12,7 +12,7 @@ const tapeAt = (w, o, now) => { const R = w.tape[o.slot]; return R[clamp(Math.ro
 /* a から b を見た距離と角度。tail は b の真後ろから撃つと 0、正面からは π */
 function geoAt(w, a, b, now) { const p = tapeAt(w, a, now), q = tapeAt(w, b, now), P = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], r = len(P) || 1, d = mul(P, 1 / r); return { r, tail: between([q[3], q[4], q[5]], d), off: between([p[3], p[4], p[5]], d) }; }
 /* 表的が避けるためにしたこと */
-function coped(w, m) { const t1 = m.end ?? w.t, R = w.tape[m.prey.slot], i = q => clamp(Math.round(q / TAPE), 0, R.length - 1); let g = 0; for (let k = i(m.now); k <= i(m.now + t1 - m.at); k++) g = Math.max(g, R[k][10]); return { flares: w.events.filter(e => e.k === 'flare' && e.who === m.prey && e.t >= m.at - .3 && e.t <= t1).length, g }; }
+function coped(w, m) { const t1 = m.end ?? w.t, R = w.tape[m.prey.slot], i = q => clamp(Math.round(q / TAPE), 0, R.length - 1); let g = 0; for (let k = i(m.now); k <= i(m.now + t1 - m.at); k++) g = Math.max(g, R[k][10]); const F = w.events.filter(e => e.k === 'flare' && e.who === m.prey && e.t >= m.at - .3 && e.t <= t1); return { flares: F.length, early: m.prey === w.me && F.length > 0 && !F.some(e => e.key), g }; }
 const spanOf = s => { const m = Math.floor(s / 60), q = Math.round(s % 60); return `${m ? $t('teamlog_15', m) : ''}${m && q ? ' ' : ''}${q || !m ? $t('teamlog_16', q) : ''}`; };
 
 /* 自分の機体が落ちた理由を一文で */
@@ -142,7 +142,7 @@ function analyzeTeam(w, U) {
   // 助言。はっきりした物から3つまで
   const tips = [], tip = (v, s, good) => tips.push([v, s, !!good]), H = L.filter(l => l.t >= hot0 && !dead(l)), slow = H.filter(l => l.V < l.mvs * .78).length / Math.max(1, H.length), vs = U.spd(mean(H, l => l.mvs) * .78, mean(H, l => l.h)), back = held(-1), front = held(1), stalls = notes.filter(n => n.k === 'stall').length, gun = w.events.filter(e => e.k === 'gun' && e.by === 'me'), fired = gun.reduce((s, e) => s + e.n, 0), hits = gun.reduce((s, e) => s + e.hits, 0), far = fired ? gun.reduce((s, e) => s + at((e.t + e.t1) / 2).d * e.n, 0) / fired : 0, saves = K.filter(k => k.missed).length, mineK = K.filter(k => k.of.team && !k.ward && k.tag === 'me' && k.how !== 'crash').length, matesK = K.filter(k => k.of.team && k.tag === 'mate' && k.how !== 'crash').length, foxes = w.events.filter(e => e.k === 'fox' && e.by === 'me'), bare = K.some(k => k.me && k.how === 'msl' && k.m && LOADOUT[k.of.type] && !coped(w, k.m).flares), told = new Set(w.orders.map(q => q.k)), mateT = w.us.reduce((s, o) => s + (flown.has(o.slot) ? 0 : (o.down || T1) - hot0), 0);
   if (saves) tip(9, $t('teamlog_187', saves));
-  if (bare) tip(8.6, $t('teamlog_188'));
+  if (bare) tip(8.6, $t('teamlog_188')); if (K.some(k => k.me && k.how === 'msl' && k.m && coped(w, k.m).early)) tip(8.5, $t('analyze_124'));
   if (stalls) tip(8.4, $t('teamlog_189', stalls));
   if (back > 12 && !alone && !told.has('cover')) tip(8, $t('teamlog_190', Math.round(back)));
   else if (back > 15 && back > front) tip(7, $t('teamlog_191', Math.round(back), Math.round(front), U.dist(1000)));
