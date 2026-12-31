@@ -3,12 +3,12 @@
 import sys, os, io, re, base64, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); os.environ.setdefault('CS_OUT', '/home/claude/work/out/')
 import mis; from lab2 import *; from PIL import Image
-card = sys.argv[1]; kind = sys.argv[2] if len(sys.argv) > 2 else 'good'; lim = float(sys.argv[3]) if len(sys.argv) > 3 else 200; AT = {'ld44': (1, 0, 0, 'f418'), 'ld73': (2, 3, 0, 'f73'), 'ld1220': (3, 0, 1, 'f1220'), 'ld727': (7, 2, 1, 'f727'), 'ld55': (8, 0, 0, 'f55')}[card]
+card = sys.argv[1]; kind = sys.argv[2] if len(sys.argv) > 2 else 'good'; lim = float(sys.argv[3]) if len(sys.argv) > 3 else 200; AT = {'ld44': (1, 0, 0, 'f418'), 'ld73': (2, 3, 0, 'f73'), 'ld1220': (3, 0, 1, 'f1220'), 'ld727': (7, 2, 1, 'f727'), 'ld55': (8, 0, 1, 'f55')}[card]
 L = Lab(8130, '?1950', w=800, h=600, dpr=1, ios=True, ls={'check-six-1950': {'gfx': '1'}}); g = L.g; g.set_default_timeout(400000); L.ready(t=300000); L.hold(); L.ev("() => { window.R0 = renderer.render.bind(renderer); window.draw_ = on => { renderer.render = on ? R0 : () => {}; }; draw_(false); }"); L.ev(mis.BOT, mis.KIND[kind]); L.step(2); L.ev("([n, i, p]) => TOUR.start(n, i, p)", AT[:3]); t = 0
 while t < lim:
     L.step(15, 60); t += .25
     if t % 15 == 0: print(round(t), L.ev("() => [WAR.S.n, fight?.play?.t, !!WAR.reel, CODA.id]"), flush=True)
-    if L.ev("() => !!WAR.reel && WAR.reel.card") == card and (card != 'ld55' or L.ev("() => WAR.S.n") >= 1): break
+    if L.ev("() => !!WAR.reel && WAR.reel.card") == card and (card != 'ld55' or L.ev("() => WAR.S.n") >= 2): break
     if card == 'ld73' and L.ev("() => !!WAR.film"): L.ev("() => { WAR.reel = WAR.film; }"); break
 print('찍힘', t, L.ev("() => WAR.reel && [WAR.reel.L.length, WAR.reel.T, WAR.reel.fov]")); L.step(20, 60); L.ev("() => { for (const e of document.querySelectorAll('#hud, #ff, #pad')) e.style.opacity = 0; draw_(true); CODA.begin(['snap'], () => { window.OVER_ = 1; }); }")
 while not L.ev("() => !!window.OVER_"): L.step(1, 30)

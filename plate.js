@@ -44,7 +44,7 @@ function make() {
       c*=1.-.30*dot(q,q)*1.6; c*=.93+.11*h21(vec2(n,5.))+.05*sin(n*.9);
       for(int i=0;i<3;i++){ float f=float(i),x=(n1(n*.031+f*13.)-.5)*1.33+(h21(vec2(n,f))-.5)*.002,on=step(.52,n1(n*.07+f*31.)); c+=on*(i==1?-.30:.22)*smoothstep(.0011,.0002,abs(q.x-x))*(.4+.6*vn(vec2(q.y*9.,n+f))); }
       for(int i=0;i<5;i++){ float f=float(i)*7.+n; if(h21(vec2(f,8.))>.42) continue; vec2 o=vec2(h21(vec2(f,9.))-.5,h21(vec2(f,10.))-.5)*vec2(1.33,1.); float r=.0015+.0065*pow(h21(vec2(f,11.)),4.); c=mix(c,h21(vec2(f,12.))>.35?.05:.95,smoothstep(r,r*.55,length((q-o)*vec2(1.,.6+.8*h21(vec2(f,13.)))))); }
-      c=mix(c,1.03-.10*vn(q*3.+n)*(1.-uN.z),uN.z); vec3 o=vec3(1.,.985,.93)*clamp(c,0.,1.)*uN.y; o+=hal*.3; if(wd>0.) o=mix(o,texture2D(uF,u).rgb,smoothstep(.12,.92,wd)); gl_FragColor=vec4(o*in_,1.); }`,
+      c=mix(c,.985-.20*dot(q,q)-.07*vn(q*3.+n)+g*.075,uN.z); vec3 o=vec3(1.,.985,.93)*clamp(c,0.,1.)*uN.y; o+=hal*.3; if(wd>0.) o=mix(o,texture2D(uF,u).rgb,smoothstep(.12,.92,wd)); gl_FragColor=vec4(o*in_,1.); }`,
     { uF: V(null), uL: V(null), uG: V(new THREE.Vector4(1, 1, 1, 1)), uN: V(new THREE.Vector4(0, 1, 0, 0)), uX: V(new THREE.Vector3(0, 0, 0)), uCell: V(new THREE.Vector4(0, 0, 0, 0)), uOff: V(new THREE.Vector2()) });
   /* 영사실。막 の消えている絵 uA と、白く光っている絵 uB の間に、フィルムの明るさを挟む。uQ は絵の座標から막 の座標へ */
   M.room = mat(`uniform sampler2D uA,uB,uF,uL; uniform vec4 uFit,uCell,uN; uniform mat3 uQ; uniform vec2 uX; uniform float uT; ${GRAIN}

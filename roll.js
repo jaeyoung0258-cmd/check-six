@@ -10,7 +10,7 @@ const CW = 288, CH = 216, COLS = 12, MAX = 132, S = { got: {}, card: '', i: 0, c
 /* 札の名前、撮っておいた物、その中の [始まり, コマ数] */
 const FILMS = [['ld44', 'f418', 0, 74], ['ld73', 'f73', 0, 0], ['ld1220', 'f1220', 0, 0], ['lead', 'f115', 0, 96], ['ld727', 'f727', 0, 0], ['ld55', 'f55', 0, 0]];
 /* 撮っておいた物のコマ数(tools/test/fifty/rollbake.py が書く) */
-const BASE_N = { f73: 0, f1220: 0, f727: 0, f55: 0 };
+const BASE_N = { f73: 98, f1220: 117, f727: 117, f55: 117 };
 
 /* ---------- 端末にしまう ---------- */
 const DB = (() => {
@@ -50,9 +50,9 @@ async function fetch_(k) { const [card, base, from, n] = FILMS[k]; if (S.tex[k])
 const drop = k => { S.tex[k]?.t?.dispose(); delete S.tex[k]; };
 let total = 0;
 function names(t) {
-  const x = W * .735, s = clamp(H / 390, .8, 1.5), gap = 46 * s, L0 = 25 * s, y0 = H + 30 * s; if (!total) total = NAMES.reduce((a, q) => a + q.length * L0 + gap, 0); const t0 = 1.2 * BAR(), t1 = 20.6 * BAR(), go = total + y0 - H * .5 + 12 * s, u = clamp((t - t0) / (t1 - t0), 0, 1); let y = y0 - go * u; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  const put_ = (txt, yy, f, c) => { const a = smooth((yy - 26 * s) / (46 * s)) * smooth((H - 14 * s - yy) / (46 * s)); if (a <= 0) return; g.globalAlpha = a; g.font = f; g.fillStyle = c; g.fillText(txt, x, yy); }; for (const q of NAMES) { q.forEach((n, i) => { put_(n, y, i ? `500 ${17 * s}px ${KR}` : `500 ${12.5 * s}px ${KR}`, i ? '#f3efe6' : 'rgba(243,239,230,.56)'); y += i ? L0 : L0 * 1.06; }); y += gap; }
-  const a = 1 - smooth((t - 24.2 * BAR()) / 2.6); g.globalAlpha = a * smooth((H - 14 * s - y) / (46 * s)); g.font = `700 ${19 * s}px ${KR}`; g.fillStyle = '#f3efe6'; g.fillText(END_, x, Math.max(y, H * .5 + 6 * s)); g.globalAlpha = 1;
+  const x = W * .735, s = clamp(H / 390, .8, 1.5), gap = 46 * s, L0 = 25 * s, y0 = H + 30 * s; if (!total) total = NAMES.reduce((a, q) => a + q.length * L0 + gap, 0) + H * .5; const t0 = 1.2 * BAR(), t1 = 20.6 * BAR(), go = total + y0 - H * .5 + 12 * s, u = clamp((t - t0) / (t1 - t0), 0, 1); let y = y0 - go * u; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const end = 1 - smooth((t - 24.0 * BAR()) / 2.4), put_ = (txt, yy, f, c) => { const a = end * smooth((yy - 26 * s) / (46 * s)) * smooth((H - 14 * s - yy) / (46 * s)); if (a <= 0) return; g.globalAlpha = a; g.font = f; g.fillStyle = c; g.fillText(txt, x, yy); }; for (const q of NAMES) { q.forEach((n, i) => { put_(n, y, i ? `500 ${17 * s}px ${KR}` : `500 ${12.5 * s}px ${KR}`, i ? '#f3efe6' : 'rgba(243,239,230,.56)'); y += i ? L0 : L0 * 1.06; }); y += gap; }
+  y += H * .5; g.globalAlpha = end * smooth((H - 14 * s - y) / (46 * s)); g.font = `700 ${19 * s}px ${KR}`; g.fillStyle = '#f3efe6'; g.fillText(END_, x, Math.max(y, H * .5 + 6 * s)); g.globalAlpha = 1;
 }
 SHOTS.roll = { need: FILMS.map(q => q[0]), load: async () => { S.off = 0; await Promise.all([SCORE.loadRoll(), fetch_(0), fetch_(1)]); }, in() { Object.assign(S, { k: -1, off: 0, sang: 0 }); total = 0; FOLEY.hush(false); }, T: () => STOP(),
   step() { const t = Q.t; if (!S.sang && t > IN - .4) { S.sang = 1; SCORE.roll(IN - t); } let k = -1; for (let i = 0; i < AT.length; i++) if (t > startOf(i)) k = i; if (k !== S.k) { S.k = k; drop(k - 1); if (k >= 0) { fetch_(k); fetch_(Math.min(k + 1, AT.length - 1)); const q = S.tex[k]; if (q?.t) FOLEY.reel(LEAD_ + q.n / 16 + (k === AT.length - 1 ? OUT() - t - LEAD_ - q.n / 16 : .1), .20); } } },

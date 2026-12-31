@@ -90,10 +90,10 @@ const M8 = {
       while (o.alive && P.t < 90) { const dt = yield, d = far(o, me), back = rel(me, o)[0] > 0; if (st < 2 && back) { WAR.lead(w, norm(sub(add(o.pos, mul(o.f, 60)), me.pos)), .5, dt); me.V += (clamp(o.V + (d - 420) * .10, 230, 368) - me.V) * Math.min(1, dt * .9); view.shake = Math.max(view.shake, me.V > 318 ? .34 : 0); } else pace_(me, clamp(o.V + (d - 260) * .12, 190, 300), dt, .7); if (P.t > 46) o.soft = .9; }
       yield* wait(3.2); SCORE.play('out');
     },
-    /* 셋이 붙고, 해안선을 넘어 집 쪽으로 */
+    /* 셋이 붙고, 산을 등지고 집 쪽으로. 마당에서는 이 네 대가 산 쪽에서 온다 */
     function* (w, P, fresh) {
-      yield* fade(1, .7); const me = w.me, A = [9900, 1050, 1500], f = norm(sub([HOME[0], 1050, HOME[2]], A)); w.them.forEach(WAR.park); put(me, A, f, 205); [[-40, 3, -30], [52, 7, -52], [84, 12, -92]].forEach((q, i) => { const o = w.m[i]; put(o, from(me, [-120 - 130 * i, q[1] - 26, q[0] * 2.4]), f, 226); o.rail = form(me, q); }); P.paint = null; P.mute = 1; WAR.S.tags = [{ at: [HOME[0], groundAt(HOME[0], HOME[2]) + 14, HOME[2]], s: '집', a: () => .9 * smooth((P.t - 5) / 1.2) }]; setFoe(w, w.e[0]); void fresh; showPlane('me', me, 0, true); moveCamera(0, true); yield* fade(0, .9);
-      while (P.t < 60) { const dt = yield, d = Math.hypot(me.pos[0] - HOME[0], me.pos[2] - HOME[2]); guide_(w, HOME, clamp(d * .12, 260, 1050), dt, .22); pace_(me, 190, dt); if (d < 1500) break; }
+      yield* fade(1, .7); const me = w.me, A = [650, 1180, 3650], f = norm(sub([HOME[0], 1180, HOME[2]], A)); w.them.forEach(WAR.park); put(me, A, f, 205); [[-40, 3, -30], [52, 7, -52], [84, 12, -92]].forEach((q, i) => { const o = w.m[i]; put(o, from(me, [-120 - 130 * i, q[1] - 26, q[0] * 2.4]), f, 226); o.rail = form(me, q); }); P.paint = null; P.mute = 1; WAR.S.tags = [{ at: [HOME[0], groundAt(HOME[0], HOME[2]) + 14, HOME[2]], s: '집', a: () => .9 * smooth((P.t - 5) / 1.2) }]; setFoe(w, w.e[0]); void fresh; showPlane('me', me, 0, true); moveCamera(0, true); yield* fade(0, .9);
+      while (P.t < 60) { const dt = yield, d = Math.hypot(me.pos[0] - HOME[0], me.pos[2] - HOME[2]); guide_(w, HOME, clamp(d * .16, 300, 1180), dt, .22); pace_(me, 190, dt); if (d < 1500) break; }
     }
   ]
 };
