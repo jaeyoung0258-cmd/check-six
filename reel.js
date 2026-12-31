@@ -8,7 +8,7 @@
    指で横に払えば、その場でカメラを回せる。영상으로 저장 は clip.js の録画を借りる
    ================================================================== */
 const REEL = (() => {
-const S = { on: false, film: false, list: [], bank: [], i: 0, q: null, cuts: [], k: -1, c: null, t: 0, T: 0, u: 0, all: 0, yaw: 0, pitch: 0, vy: 0, vp: 0, still: 9, grab: null, held: 0, back: null, band: null, foe: null, word: null, a: null, busy: false, at: 0, told: 0 };
+const S = { on: false, film: false, list: [], bank: [], i: 0, q: null, cuts: [], k: -1, c: null, t: 0, T: 0, u: 0, all: 0, yaw: 0, pitch: 0, vy: 0, vp: 0, still: 9, grab: null, held: 0, back: null, band: null, foe: null, word: null, a: null, busy: false, at: 0, told: 0, dt: 0, air: { fog: 0, hole: 0 }, airOf: null };
 const sun_ = () => [SUN.x, SUN.y, SUN.z], tall_ = () => S.h > S.w, mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ease = (a, b, x) => lerp(a, b, smooth(x));
 
 /* ---------- 記録から、見せる機動を選ぶ ---------- */
@@ -56,7 +56,7 @@ function shape(q) {
   else if (Math.abs(n[1]) > .72) L = [0, 1, 2, 3, 4, 5].map(i => norm(add(spin(h0, UP, i * PI / 3), [0, .95, 0])));      // 水平に回った物は、斜め上から
   else L = [n, mul(n, -1)].flatMap(m => [.10, .30, -.06].map(y => norm(add(horiz(m), [0, y, 0]))));
   let N = L[0], top = -9; for (const m of L) { const p = free_(mad(C, m, R * 3.2), 60), k = Math.min(sees(p, C), sees(p, P[P.length >> 1])) * 2 + dot(m, sun) * .7 + dot(horiz(m), h0) * .3 - Math.max(0, m[1] - .2) * .2; if (k > top) { top = k; N = norm(sub(p, C)); } }
-  Object.assign(q, { C, R, N, flat: Math.abs(n[1]) > .72, side: dot(cross(horiz(rowAt(q.me, q.t0).f), UP), sun) >= 0 ? 1 : -1 });
+  Object.assign(q, { C, R, N, see: [0, .25, .5, .75, 1].map(k => P[Math.round((P.length - 1) * k)]), flat: Math.abs(n[1]) > .72, side: dot(cross(horiz(rowAt(q.me, q.t0).f), UP), sun) >= 0 ? 1 : -1 });
 }
 
 /* ---------- カットの並び ---------- */
@@ -73,7 +73,7 @@ const flow = (c, u) => c.kind === 'key' ? c.T0 + (c.T1 - c.T0) * (u + .115 * Mat
    どのカットも、見る点と、そこから見たカメラの向きと距離で決める。指で回した分(S.yaw S.pitch)は、最後にまとめて足す */
 function aim_(at, d, dist, fov, o = {}) {
   let e = d; if (S.yaw) e = spin(e, UP, S.yaw); if (S.pitch) { const r = norm(cross(e, UP)), y = Math.asin(clamp(e[1], -1, 1)); e = norm(spin(e, r, clamp(S.pitch, -1.45 - y, 1.45 - y))); }
-  const p = free_(mad(at, e, dist), 8), up = o.up || UP; let f = norm(sub(at, p)); const a = Math.tan(fov * DEG / 2), r = norm(cross(f, up)), u = cross(r, f); f = norm(mad(mad(f, r, -(o.x || 0) * a * W / H), u, -(o.y || 0) * a)); CX = W / 2; CY = H / 2; Object.assign(view, { f, u: up, fov, look: 0, shake: o.shake || 0 }); cam.pit = cam.zoom = 0; aimCamera(p, f, up, fov, true);
+  const p = free_(mad(at, e, dist), 8), up = o.up || UP; let f = norm(sub(at, p)); const a = Math.tan(fov * DEG / 2), r = norm(cross(f, up)), u = cross(r, f); f = norm(mad(mad(f, r, -(o.x || 0) * a * W / H), u, -(o.y || 0) * a)); CX = W / 2; CY = H / 2; Object.assign(view, { f, u: up, fov, look: 0, shake: o.shake || 0 }); cam.pit = cam.zoom = 0; aimCamera(p, f, up, fov, true); FLAIR.clear(S.air, o.all || [at], S.dt, 1, S.c !== S.airOf, o.all ? 80 : 30); S.airOf = S.c;
 }
 const fitFov = f => W > H ? f : clamp(2 * Math.atan(Math.tan(f * DEG / 2) * .82 * H / W) / DEG, f, 76), wideD = (R, fov) => { const v = Math.tan(fov * DEG / 2), h = v * W / H; return R / Math.sin(Math.atan(Math.min(v, h))) * 1.02; };
 function shoot(c, u, dt) {
@@ -83,7 +83,7 @@ function shoot(c, u, dt) {
     const d = norm(add(add(mul(f, lerp(-.86, -.50, u)), mul(r, sd * lerp(.62, .86, u))), [0, lerp(.16, -.10, u), 0])); return aim_(mad(m.pos, m.n, L * .10), d, L * lerp(1.55, 1.9, smooth(u)) * (tall ? 1.35 : 1), fitFov(lerp(50, 44, u)), { x: tall ? 0 : .10, y: tall ? .10 : .06, shake: jar });
   }
   if (c.kind === 'wide' || c.kind === 'whole') {
-    const w = c.kind === 'whole', fov = fitFov(w ? 36 : 40), D = wideD(q.R, fov) * (w ? 1.10 : lerp(1.10, .98, smooth(u))), turn = w ? .20 + S.spin : lerp(-.14, .14, u), at = w ? q.C : mix(q.C, m.pos, .16); return aim_(at, spin(q.N, UP, turn * sd), D, fov, { y: tall ? w ? .20 : .06 : w ? .17 : .03 });
+    const w = c.kind === 'whole', fov = fitFov(w ? 36 : 40), D = wideD(q.R, fov) * (w ? 1.10 : lerp(1.10, .98, smooth(u))), turn = w ? .20 + S.spin : lerp(-.14, .14, u), at = w ? q.C : mix(q.C, m.pos, .16); return aim_(at, spin(q.N, UP, turn * sd), D, fov, { y: tall ? w ? .20 : .06 : w ? .17 : .03, all: [at, m.pos, ...q.see, ...(w && S.word?.see || [])] });
   }
   if (c.kind === 'key') {                     // 見せ場。日の当たる側から、機体の周りを少し回りながら
     if (!c.d) { const s = sun_(), n = norm(add(mul(r, sd), [0, .1, 0])); let top = -9; for (const y of [-.35, .1, .5]) for (const x of [.8, -.5, .2]) { const d = norm(add(add(mul(n, 1), mul(f, x)), [0, y, 0])), p = mad(m.pos, d, L * 2), k = dot(d, s) * .8 + sees(p, m.pos) - Math.abs(dot(d, m.n)) * .5 + (foe && dot(d, norm(sub(m.pos, foe.pos))) > .5 ? .5 : 0); if (k > top) { top = k; c.d = d; } } }
@@ -99,7 +99,7 @@ function strip(slot, a, b, A, B) {            // a から b 秒までの帯
   const n = Math.max(2, Math.ceil((b - a) / .035)), P = new Float32Array(n * 6), R = new Float32Array(n * 6), K = new Float32Array(n * 6), I = []; let i = 0, r0 = null;
   for (; i < n; i++) { const t = a + (b - a) * i / (n - 1), r = rowAt(slot, t); let x = cross(r.n, r.u); if (r0) x = norm(mix(r0, x, .5)); r0 = x; for (const s of [0, 1]) { const j = (i * 2 + s) * 3; P.set(r.pos, j); R.set(x, j); K.set([s ? 1 : -1, t, clamp((r.g - 2) / 5, 0, 1)], j); } if (i) I.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aR', new THREE.BufferAttribute(R, 3)); g.setAttribute('aK', new THREE.BufferAttribute(K, 3)); g.setIndex(I);
-  const o = new THREE.Mesh(g, BAND.material(A, B, a)); o.frustumCulled = false; o.renderOrder = 5; scene.add(o); return o;
+  return BAND.mesh(g, BAND.material(A, B, a));
 }
 const drop_ = o => { if (!o) return; o.removeFromParent(); o.traverse(q => { if (q.geometry && !q.shared) q.geometry.dispose(); }); };
 /* 空に立てる名前。最後のカット(whole)で画面の上に収まる大きさと所に、形の向こう側へ置く。横から見る形では地平に立て、上から見下ろす形ではこちらへ寝かせる */
@@ -107,7 +107,7 @@ const skyKit = {}; function wordFor(q) {
   const L = q.piv && q.id === 'boom' ? ['HAMMER', 'HEAD'] : SKYNAME[q.id] || [q.id.toUpperCase()], G = new THREE.Group(), kits = L.map(s => skyKit[s] ||= (() => { const { S: H_, w } = wordShapes(s, LATIN, .03), g = new THREE.ExtrudeGeometry(H_, { depth: .16, bevelEnabled: false, curveSegments: 5 }); g.deleteAttribute('uv'); return { g, w }; })()), wide = Math.max(...kits.map(k => k.w)), n = L.length, one = n < 2;
   const w0 = S.film ? CLIP.W : W, h0 = S.film ? CLIP.H : H, tall = h0 > w0, fov = fitFov(36), t = Math.tan(fov * DEG / 2), x = norm(cross(UP, q.N)), yc = cross(q.N, x), y = norm(mix(UP, yc, smooth(clamp((Math.abs(q.N[1]) - .22) / .3, 0, 1)))), z = cross(x, y), D = wideD(q.R, fov) * 1.10, deep = q.R * 1.25, hh = (D + deep) * t, ww = hh * w0 / h0, k = Math.max(.4, dot(y, yc));
   const h = Math.min(ww * (tall ? 1.7 : one ? 1.05 : .74) / wide, hh * (one ? .62 : .84) / n / k), top = hh * (tall ? .84 : .87), C = mad(q.C, yc, -(tall ? .20 : .17) * t * (D + deep)), at = mad(mad(C, q.N, -deep), yc, top - n * h * k);      // C: カメラの真ん中が通る点
-  kits.forEach(({ g, w }, i) => { const m = new THREE.Mesh(g, wordMat(.62)); m.shared = 1; m.scale.setScalar(h * .92); m.position.set(-w * h * .46, (n - 1 - i) * h * 1.02, 0); G.add(m); }); if (Math.abs(q.N[1]) < .3 && at[1] < 30) at[1] = 30; G.matrixAutoUpdate = false; G.matrix.makeBasis(new THREE.Vector3(...x), new THREE.Vector3(...y), new THREE.Vector3(...z)).setPosition(...at); G.matrixWorldNeedsUpdate = true; scene.add(G); return G;
+  kits.forEach(({ g, w }, i) => { const m = new THREE.Mesh(g, wordMat(.62)); m.shared = 1; m.scale.setScalar(h * .92); m.position.set(-w * h * .46, (n - 1 - i) * h * 1.02, 0); G.add(m); }); if (Math.abs(q.N[1]) < .3 && at[1] < 30) at[1] = 30; G.see = [-.4, 0, .4].map(k => mad(mad(at, x, wide * h * k), y, n * h * .5)); G.matrixAutoUpdate = false; G.matrix.makeBasis(new THREE.Vector3(...x), new THREE.Vector3(...y), new THREE.Vector3(...z)).setPosition(...at); G.matrixWorldNeedsUpdate = true; scene.add(G); return G;
 }
 
 /* ---------- 1コマ ---------- */
@@ -131,7 +131,7 @@ function go(i) {                              // i 番目の機動を初めか�
 function enter() { const w = fight; if (!w.over) w.over = { win: true, lose: false, both: false, t: w.now - 7.8 - TAPE * 2, late: 1 }; const R = w.run, N = w.net; w.run = null; try { if (!N && !w.reeled) RELIVE.open(); else { RV.down = {}; WRECK.reset(); } w.reeled = 1; } finally { w.run = R; } RV.play = true; RV.down = {}; RV.w = {}; RV.now = -1; RV.rate = 1; for (const s of sides()) { const o = planeOf(s); setSeat(craft[s], false); RV.o[s] = { type: o.type, p: o.p, fit: { engine: 1 }, side: s, slot: s, ward: o.ward }; RV.k[s] = 1; } sweepBirds(); sweepBirds(); }
 function clear() { for (const k of ['band', 'foe', 'pal', 'word']) { drop_(S[k]); S[k] = null; } }
 function frame(dt) {
-  const L = S.cuts; if (!L.length) return; const T0 = S.T; let hop = S.k < 0; if (!S.grab || S.k < L.length - 1) S.t += dt; let k = Math.max(0, S.k); while (k < L.length - 1 && S.t >= L[k].at + L[k].dur) { k++; hop = true; }
+  const L = S.cuts; if (!L.length) return; S.dt = dt; const T0 = S.T; let hop = S.k < 0; if (!S.grab || S.k < L.length - 1) S.t += dt; let k = Math.max(0, S.k); while (k < L.length - 1 && S.t >= L[k].at + L[k].dur) { k++; hop = true; }
   const c = L[k], last = k === L.length - 1; if (hop) { S.k = k; S.c = c; c.f = c.e = c.d = undefined; c.ahead = undefined; if (S.still > 1.2) S.yaw = S.pitch = S.vy = S.vp = 0; sound('cut', c); } S.u = clamp((S.t - c.at) / c.dur, 0, 1); if (last && S.u >= 1 && !S.done) { S.done = true; ui(); }
   if (!S.grab) { S.still += dt; S.yaw += S.vy * dt; S.pitch += S.vp * dt; const d = Math.exp(-dt * 2.6); S.vy *= d; S.vp *= d; if (!last && S.still > 1.4) { const b = Math.exp(-dt * 2.2); S.yaw *= b; S.pitch *= b; } if (last && S.still > .6 && !calm.matches) S.spin += dt * .055; }
   const T = flow(c, S.u); if (hop) { bits = []; post.cut(); } scene_(c, hop ? T : T0, T, dt); sound('go', c, hop ? T : T0, T); document.body.classList.toggle('idle', !S.done && S.still > 2.4);
@@ -197,7 +197,7 @@ async function open(i = 0) {
 }
 function close() {
   if (!S.on) return; hush(); clear(); S.on = false; S.q = null; S.cuts = []; document.body.classList.remove('reel', 'idle'); $('reelRun').hidden = true; if (S.back) { const b = S.back; S.back = null; if (fight !== b.w || prefs.hour !== b.hour) CLIP.swap(b.w, b.hour); enter(); }
-  bits = []; sweepBirds(); sweepBirds(); for (const s in craft) if (craft[s]) craft[s].root.scale.setScalar(1); mode = 'end'; lag = 0; if (!fight.net) RELIVE.close(); else for (const s of sides()) RV.k[s] = 1; skyFor(fight); post.cut(); for (const s of sides()) showPlane(s, planeOf(s), 0, true); moveCamera(0, true); $('end').hidden = false; drawTrack(); mixSound(); $('reel').focus({ preventScroll: true });
+  bits = []; sweepBirds(); sweepBirds(); post.hole.w = 0; S.airOf = null; for (const s in craft) if (craft[s]) craft[s].root.scale.setScalar(1); mode = 'end'; lag = 0; if (!fight.net) RELIVE.close(); else for (const s of sides()) RV.k[s] = 1; skyFor(fight); post.cut(); for (const s of sides()) showPlane(s, planeOf(s), 0, true); moveCamera(0, true); $('end').hidden = false; drawTrack(); mixSound(); $('reel').focus({ preventScroll: true });
 }
 const next = d => { go(S.i + d); tune(false); };
 function ui() { const n = S.list.length; $('rlNo').textContent = `${S.i + 1} / ${n}`; $('rlNext').hidden = n < 2; $('reelRun').classList.toggle('done', !!S.done); $('rlSave').hidden = !CLIP.typeOf(); }

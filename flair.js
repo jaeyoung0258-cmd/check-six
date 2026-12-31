@@ -12,6 +12,8 @@ const BAND = {
   vs: 'attribute vec3 aR;attribute vec3 aK;uniform float uW;varying vec3 vK;varying float vZ;void main(){vK=aK;vec4 mv=modelViewMatrix*vec4(position+aR*aK.x*uW,1.);vZ=-mv.z;gl_Position=projectionMatrix*mv;}',
   fs: 'uniform vec3 uA,uB;uniform float uT,uT0,uFilm,uGain,uFade,uE,uOld,uNear;varying vec3 vK;varying float vZ;void main(){float t=vK.y;if(t>uT||t<uT0)discard;float e=smoothstep(uE,uE+(1.-uE)*.5,abs(vK.x)),w=fwidth(t)*1.4+.012,s=abs(fract(t-uT0+.5)-.5),tick=(1.-smoothstep(w*.5,w,s))*step(.3,t-uT0)*step(.01,uFilm),age=uT-t,a=mix(uFilm*(.62+.38*vK.z),.96,max(e,tick*.85));a*=uFade*smoothstep(0.,.5,t-uT0)*exp(-age*uOld)*smoothstep(uNear*.35,uNear+.01,vZ);vec3 c=(gl_FrontFacing?uA:uB)*(1.+.9*vK.z)*uGain;c+=vec3(1.,.96,.86)*uGain*.8*exp(-age*2.4);gl_FragColor=vec4(c,a);}',
   material(A, B, t0 = 0) { return new THREE.ShaderMaterial({ vertexShader: BAND.vs, fragmentShader: BAND.fs, uniforms: { uW: { value: 5 }, uT: { value: 0 }, uT0: { value: t0 }, uFilm: { value: .4 }, uGain: { value: 1 }, uFade: { value: 1 }, uE: { value: .8 }, uOld: { value: 0 }, uNear: { value: 0 }, uA: { value: new THREE.Color(...A) }, uB: { value: new THREE.Color(...B) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide }); },
+  /* 色を塗った後で、奥行きだけを書く。仕上げ(post.js)は奥行きを見て雲を重ねるので、書かないと、帯より遠い雲まで帯の上にかぶさる */
+  mesh(g, m) { const o = new THREE.Mesh(g, m), z = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: BAND.vs, fragmentShader: BAND.fs, uniforms: m.uniforms, transparent: true, colorWrite: false, depthWrite: true, side: THREE.DoubleSide })); o.frustumCulled = z.frustumCulled = false; o.renderOrder = 5; z.renderOrder = 5.5; o.add(z); scene.add(o); return o; },
   gain: () => ({ noon: 1.15, late: 1, dusk: .62, night: .34 }[prefs.hour] || 1),
   mine: [[.90, .97, 1], [1, .70, .24]], gold: [[1, .55, .07], [.92, .26, .04]], foe: [[1, .24, .16], [.85, .12, .10]], pal: [[.42, .72, 1], [.2, .45, .9]]
 };
@@ -19,7 +21,7 @@ const BAND = {
 const SKYNAME = { boom: ['BOOM', 'ZOOM'], hiyo: ['HIGH', 'YO-YO'], loyo: ['LOW', 'YO-YO'], barrel: ['BARREL', 'ROLL'], immel: ['IMMELMANN'], splits: ['SPLIT S'], scissors: ['SCISSORS'], spiral: ['SPIRAL', 'DIVE'], break: ['BREAK', 'TURN'], extend: ['EXTEND'], cross: ['CROSS', 'TURN'], split: ['SPLIT'], sand: ['SANDWICH'], brack: ['BRACKET'], drag: ['DRAG'] };
 
 const FLAIR = (() => {
-const S = { m: null, id: '', w: 0, on: false, yaw: 0, pit: 0, yv: 0, pv: 0, dy: 0, r: 1, fov: 55, q: 0, off: [0, 0, 0], put: null, x: null, side: 1, hand: 0, t: 0, y0: 0, hi: 0, lo: 0, vmin: 0, vmax: 0, gmax: 0, turn: 0, was: null, slow: null, beat: '', next: 0, show: null, bands: [], far: 0 };
+const S = { m: null, id: '', w: 0, on: false, yaw: 0, pit: 0, yv: 0, pv: 0, dy: 0, r: 1, fov: 55, q: 0, off: [0, 0, 0], put: null, x: null, side: 1, hand: 0, t: 0, y0: 0, hi: 0, lo: 0, vmin: 0, vmax: 0, gmax: 0, turn: 0, was: null, slow: null, beat: '', next: 0, show: null, bands: [], far: 0, air: { fog: 0, hole: 0 } };
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), soft = (dt, k) => 1 - Math.exp(-dt * k), ramp = (x, a, b) => smooth(clamp((x - a) / (b - a), 0, 1));
 const still = () => calm.matches || !prefs.cine;
 
@@ -43,7 +45,7 @@ const SHOT = {
   /* 로우 요요: 高い所から、相手の旋回の内側へ沈むのを見て、引き上げる時は下から見上げる */
   loyo: c => c.m.st ? [both(c.E, -c.sd, .38, -.45), 1.8, 58, .42, 0, 0] : [both(c.E, c.sd, .50, .95), lerp(1.9, 2.4, ramp(c.t, 0, 2)), 58, .40, 0, -.20],
   /* 배럴 롤: 進む向きの真後ろに据え付けて、機体だけに大きな円を描かせる。追い越していく相手が、横を抜けて前へ出る */
-  barrel: c => { const A = c.m.ax ? norm(c.m.ax) : c.H; return [v3([-1, A], [.10, UP], [-c.m.side * .10, c.R]), 3.0, 60, 0, 0, 0, c.m.st === 1 ? 1 : .35]; },
+  barrel: c => { const A = c.m.ax ? norm(c.m.ax) : c.H; return [v3([-1, A], [.10, UP], [-c.m.side * .10, c.R]), 2.7, 60, 0, 0, 0, c.m.st === 1 ? 1 : .35]; },
   /* 임멜만: 横に据えて、半分の宙返りを横顔で見せる。頂上では、描いてきた形を見下ろす */
   immel: c => { const k = clamp(1 - (dot(c.n, c.H) + 1) / 2, 0, 1); return [from(v3([.92 * S.side, c.R], [-.34, c.H], [-.20, UP]), v3([.86 * S.side, c.R], [.30, c.H], [.34, UP]), k), lerp(2.0, 2.4, k), 52, 0, 0, lerp(-.10, .10, k)]; },
   /* 스플릿 S: 裏返るのを少し上から見て、そのまま一緒に落ちる。地面が画面いっぱいに広がる */
@@ -103,7 +105,7 @@ const SPAN = 460;                             // 1本に置ける点の数。0.0
 const pool = [];                              // 使い終わった帯。形も絵も捨てずに回すので、釦を押した瞬間に引っかからない
 function make() {
   const g = new THREE.BufferGeometry(), I = new Uint16Array((SPAN - 1) * 6); for (let i = 0; i < SPAN - 1; i++) I.set([i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2], i * 6); for (const k of ['position', 'aR', 'aK']) { const a = new THREE.BufferAttribute(new Float32Array(SPAN * 6), 3); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); }
-  g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(0, 0); const o = new THREE.Mesh(g, BAND.material(...BAND.mine)); o.frustumCulled = false; o.renderOrder = 5; scene.add(o); return o;
+  g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(0, 0); return BAND.mesh(g, BAND.material(...BAND.mine));
 }
 /* 戦いの始めに1本作って、何も描かずに1度通しておく。絵の準備(シェーダー)が、最初の機動の時に走らないように */
 function warm() { for (const id in MOVE_LINE) signOf(id); if (!pool.length && !S.bands.length) { const o = make(); o.visible = true; pool.push(o); } }
@@ -134,7 +136,7 @@ function step(dt, t) {
   if (cam.pit) cut(); bandStep(t);
 }
 /* ほかのカメラが受け持った時。戻った時に、前の撮り方から始めない */
-const cut = () => { S.w = S.dy = 0; S.on = false; S.put = null; };
+const cut = () => { S.w = S.dy = 0; S.on = false; S.put = null; if (S.air.hole) { S.air.hole = S.air.fog = 0; post.hole.w = 0; } };
 /* 時間の速さ。advance() の遅さに掛ける */
 function pace(dt) { const L = S.slow; if (!L) return 1; if (!S.m || fight.net || fight.over || S.hand > 0) L.t = Math.max(L.t, L.span - .3); L.t += dt; if (L.t >= L.span) { S.slow = null; return 1; } return lerp(1, L.deep, ramp(L.t, 0, .14) * (1 - ramp(L.t, L.span - .34, L.span))); }
 function reset() { for (const b of S.bands) drop(b); S.bands = []; cut(); Object.assign(S, { of: null, m: null, show: null, slow: null, hand: 0 }); }
@@ -172,6 +174,12 @@ function cam_(p, dt, snap) {
 /* 배럴 롤 のように、らせんの芯の上に据え付けて、機体だけを動かして見せる時の、芯からのずれ */
 function rail(on, me, v, dt) { S.off = on ? mix(S.off, mul(v.u, -on * Math.min(clamp(me.n, 0, 6) * G0 / 1.87, S.r * .25)), soft(dt, 6)) : mul(S.off, 1 - soft(dt, 4)); }      // 揚力の向きの先に、らせんの芯がある
 
+/* 見せたい点(at の並び)が雲の中や向こうにある間だけ、そこまでの雲をよける(post.hole)。Q { fog, hole } は撮る側の覚え書き  k 任せる割合  snap カットの変わり目。狭く開けると窓をくり抜いたように見えるので、画面いっぱいに開ける  puff 雲の殻からこの距離(m)までを、雲の中とみなす */
+function clear(Q, at, dt, k = 1, snap = false, puff = 20) {
+  let hid = false; const m = clamp(Math.ceil(len(sub(at[0], view.pos)) / 80), 4, 24); for (const p of at) for (let i = 1; i <= m && !hid; i++) { const q = mix(view.pos, p, i / m); hid = clouds.gap(q) < puff || WX.thick(q) > .12; } Q.fog = hid ? .7 : Math.max(0, Q.fog - dt); const to = Q.fog > 0 ? 1 : 0; Q.hole = snap ? to : Q.hole + clamp(to - Q.hole, -dt * 1.4, dt * 4.5);
+  const w = smooth(Q.hole) * k; if (w < .01) { post.hole.w = 0; return; } const d = Math.max(30, len(sub(at[0], view.pos))), C = mad(view.pos, view.fwd, d); post.hole.set(C[0], C[1], C[2], Math.max(24, d * .54) * w);
+}
+
 /* ---------- 形の印 ----------
    名前の左に、飛び方の線(moves.js の MOVE_LINE)を出す。飛んだ分だけ金色になる */
 const signs = {}, signOf = id => signs[id] ||= (() => { if (!MOVE_LINE[id]) return []; const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', MOVE_LINE[id]); const L = e.getTotalLength(), n = 44; return Array.from({ length: n + 1 }, (_, i) => { const q = e.getPointAtLength(L * i / n); return [q.x / 100, q.y / 100]; }); })();
@@ -201,5 +209,5 @@ function draw(x, y) {
   let bottom = by + 4; if (s) { const sz = out ? low ? 16 : 18 : low ? 14 : 15.5, al = out ? 1 : smooth(clamp((t - q.sayAt - .05) / .16, 0, 1)); g.globalAlpha = a * al; g.font = `${out ? 700 : 600} ${sz}px ${KR}`; let w1 = g.measureText(s).width, zz = sz; if (w1 > W - 24) { zz = sz * (W - 24) / w1; g.font = `${out ? 700 : 600} ${zz}px ${KR}`; w1 = W - 24; } g.shadowColor = 'rgba(4,14,36,.85)'; g.shadowBlur = 8; g.fillStyle = out ? GOLD : INK; for (let i = 0; i < 2; i++) g.fillText(tidy(s), x, by + zz * 1.36 + (out ? -4 : 0)); wide = Math.max(wide, w1); bottom = by + zz * 1.75; }
   g.restore(); return [x - wide / 2 - 10, base - z - (q.sky && k < 1 ? 12 : 0), x + wide / 2 + 10, bottom];
 }
-return { S, step, pace, cam: cam_, cut, draw, busy, loud, get aside() { return aside(); }, reset, SHOT, WEIGHT };
+return { S, step, pace, cam: cam_, cut, clear, draw, busy, loud, get aside() { return aside(); }, reset, SHOT, WEIGHT };
 })();

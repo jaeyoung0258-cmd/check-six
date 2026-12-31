@@ -218,7 +218,7 @@ function moveCamera(dt, snap) {
     return aimCamera(p, swing(mul(O, -1), view.f, e), norm(add(mul(UP, 1 - e), mul(view.u, e))), lerp(wideFov(37), view.fov, e), true);
   }
   if (shadowOn()) { const q = besideCam(p, view.f, view.u, dt, snap); if (q) return aimCamera(q.p, q.f, q.u, view.fov, true); }
-  { const q = FLAIR.cam(p, dt, snap); if (q) return aimCamera(q.p, q.f, q.u, q.fov, true); }      // 機動の間は、形がよく見える所へ回り込む(flair.js)
+  { const q = FLAIR.cam(p, dt, snap); if (q) { aimCamera(q.p, q.f, q.u, q.fov, true); return FLAIR.clear(FLAIR.S.air, [vis(me).pos], dt, smooth(FLAIR.S.w)); } }      // 機動の間は、形がよく見える所へ回り込む(flair.js)
   aimCamera(p, view.f, view.u, view.fov, true);
 }
 const spot = p => { V3.set(p[0], p[1], p[2]).applyMatrix4(camera.matrixWorldInverse); const z = -V3.z, vx = V3.x, vy = V3.y; V3.applyMatrix4(camera.projectionMatrix); return { x: (V3.x * .5 + .5) * W, y: (.5 - V3.y * .5) * H, z, vx, vy, on: z > 1.5 }; };
