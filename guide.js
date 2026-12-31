@@ -16,9 +16,10 @@ const STEP = {
   boom: { el: 'boom', max: 14, say: [$t('guide_11'), $t('guide_12')], ready: w => L().chase && w.t > 1 && !w.rt?.hush && dive.on, done: w => w.me.move?.id === 'boom' },
   look: { el: 'look', max: 9, say: [$t('guide_13'), $t('guide_14')], ready: w => (!w.run || w.run.wave > 0) && w.t > 5 && S.away > 2.5, done: () => view.look > .5 },
   shake: { el: 'move', max: 8, chased: 1, say: [$t('guide_15'), $t('guide_16')], ready: w => !!w.rush?.hunter && w.rush.n?.atk > 1, done: w => !!w.me.move },
+  flick: { el: 'move', max: 10, say: [$t('guide_23'), $t('guide_23')], ready: w => touch && L().listed && w.t > 4 && !w.me.move && $('moves').hidden, done: () => !!L().flick },
   swap: { el: 'swap', max: 9, say: [$t('guide_17'), $t('guide_18')], ready: w => many() && w.t > 14 && targets().filter(o => o.alive).length > 1 && L().chase, done: w => S.foe !== w.foe && w.pin > 0 },
   order: { el: 'order', max: 9, say: [$t('guide_19'), $t('guide_20')], ready: w => mates().length > 0 && w.t > 20 && L().swap, done: w => w.order !== S.order },
-  msl: { el: 'msl', max: 9, say: [$t('guide_21'), $t('guide_22')], ready: w => !!(w.me.msl?.on && w.me.msl.n), done: w => fight.events.some(e => e.k === 'fox' && e.by === 'me') }
+  msl: { el: 'msl', max: 9, say: [$t('guide_21'), $t('guide_22')], ready: w => !!(w.hot && w.me.msl?.on && w.me.msl.n), done: w => fight.events.some(e => e.k === 'fox' && e.by === 'me') }
 };
 const light = id => { for (const e of document.querySelectorAll('#pad .teach')) e.classList.remove('teach'); if (id && STEP[id].el !== 'stick') $(STEP[id].el)?.classList.add('teach'); };
 function show(id) { S.id = id; S.t = 0; if (!id) { box.hidden = true; light(''); return; } S.fired = fight.me.fired; S.thr = GRIP.p; S.foe = fight.foe; S.order = fight.order; box.textContent = STEP[id].say[touch ? 0 : 1]; box.hidden = false; S.box = null; light(touch ? id : ''); shot(1500, .05, .3); }
