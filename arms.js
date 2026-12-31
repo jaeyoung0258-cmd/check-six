@@ -172,7 +172,7 @@ const bandHome = () => fight?.drill?.D.pair ? 'pair' : 'solo', bandList = () => 
 function setBand(k) { band = k === 'pair' && !canPair() ? 'solo' : k; fillMoves(); }
 const flipBand = () => { if (!canPair()) return; setBand(band === 'pair' ? 'solo' : 'pair'); shot(1700, .04, .3); };
 /* 급강하 の押し時か。ちらつかないよう、続けて2回同じ答えが出た時だけ替える。釦(grip.js)と番号の帯が光る */
-const dive = { on: false, was: false, t: 0 }, mayDive = () => mode === 'fight' && !!fight && !fight.over && !fight.play && !fight.drill && fight.me.alive && !shadowOn() && !onSurf(fight.foe);
+const dive = { on: false, was: false, t: 0 }, mayDive = () => mode === 'fight' && !!fight && !fight.over && (!fight.play || !!fight.play.dive?.()) && !fight.drill && fight.me.alive && !shadowOn() && !onSurf(fight.foe);
 function cueDive(dt) { if ((dive.t -= dt) > 0) return; dive.t = few ? .25 : .15; const v = mayDive() && prefs.tips && boomNow(fight, fight.me, fight.foe); if (v === dive.was) dive.on = v; dive.was = v; }
 /* いま合う編隊の機動を1つだけ勧める。2回続けて同じ答えが出た時に見せ、Y かボタンで始める */
 function coachPair(dt) {

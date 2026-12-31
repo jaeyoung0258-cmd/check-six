@@ -31,11 +31,13 @@ function make(D) {
   const w = newFight({ me: D.me, foe: D.foe, us: 1, them: 1, skill: 'vet', start: 'front', alt: 2000, arms: false, seed: (Math.random() * 1e9) | 0, at: [0, 0] }), me = w.me, jet = me.p.engine !== 'prop';
   Object.assign(w, { team: true, order: 'free', turns: [{ now: 0, t: 0, slot: 'me' }], limit: 9e9, pin: 0, orders: [], hot: true, tick: 0, pass: 0, odds: 1 }); w.foe.know = knowOf(D.foe); w.mixed = w.know.foe;
   Object.assign(me, { grip: 1.5, bold: 1, safe: 9e9, sure: 1, reins: D.reins || (jet ? 6 : 4.4), tracer: 0, skim: o => saveFrom(o, .80, 10, 1.4), p: { ...me.p, best: null, roll: me.p.roll.map(([v, d]) => [v, d * (jet ? 1.15 : 1.6)]), rollT: Math.min(me.p.rollT, .16), gOn: Math.max(me.p.gOn, 11) } });
-  w.play = { D, t: 0, T: 0, beat: 'war', log: [], h: null, hunters: 0, prowl: 0, lull: 3, ring: null, sting: null, used: '', last: '', runs: 0, kills: 0, mine: 0, hurt: 0, mode: '', grip: 1, same: S.same || 0, view: VIEW, off: q => q.sunk || !q.alive || !!q.hide, step, mind, ride, count, tight: MIG52.tight, move: id => allow(w, id), shelf: () => w.play.ring || w.play.h && ON_ME[w.play.h.mode] ? 1 : 0, cannot: () => null, chase: () => mayFollow(w), run: null, armor: 100 };
+  w.play = { D, t: 0, T: 0, beat: 'war', log: [], h: null, hunters: 0, prowl: 0, lull: 3, ring: null, sting: null, used: '', last: '', runs: 0, kills: 0, mine: 0, hurt: 0, mode: '', grip: 1, same: S.same || 0, view: VIEW, off: q => q.sunk || !q.alive || !!q.hide, step, mind, ride, count, tight: MIG52.tight, flair: 1, dive: () => mayDive_(w), swap: () => !w.play.keep && !w.play.mute && !w.play.hold && live_(w).length > 1, move: id => allow(w, id), shelf: () => w.play.ring || w.play.h && ON_ME[w.play.h.mode] ? 1 : 0, cannot: () => null, chase: () => mayFollow(w), run: null, armor: 100 };
   park(w.foe); return w;
 }
 /* 따라가기 は、うしろへ回った相手にも向き直る。ただし、こちらが狙われている間は、前にいる相手だけ */
 const mayFollow = w => { const o = w.foe, h = w.play.h; return !w.play.mute && o.alive && !o.sunk && !o.hide && !w.me.rail && !w.play.hold && (rel(w.me, o)[0] > 8 || !(h && ON_ME[h.mode])); };
+/* 급강하。相手が見えていて、下に余裕がある時だけ */
+const live_ = w => w.them.filter(o => o.alive && !o.sunk && !o.hide), mayDive_ = w => { const P = w.play, me = w.me; return !P.mute && !P.hold && !P.cam && !P.dry && !me.rail && !P.off(w.foe) && !P.D.nodive && me.pos[1] - me.ground > 520; };
 /* 横転と 시저스 は、すぐ撃ち返せるように短くまとめた形(ace.js と同じ) */
 const allow = (w, id) => { const T = { barrel: 2.2, scissors: 3.0 }[id]; if (!T || w.play.D.long) return true; MIG52.startTight(w, id, T); return false; };
 
@@ -139,13 +141,13 @@ function leave() { S.on = false; AIR_.up = 0; S.w = null; S.black = 0; S.lens = 
 
 /* ---------- 画面の進み ---------- */
 const slowTo = (to, real, back) => { S.slow = { to, real, back, t: 0 }; };
-function pace(dt) { if (CODA.S.on) { S.rate = CODA.step(dt); S.dt = dt * S.rate; S.real = dt; return S.rate; } const q = S.slow; let r = 1; if (q) { q.t += dt; r = q.t < q.real ? q.to : lerp(q.to, 1, smooth((q.t - q.real) / q.back)); if (q.t > q.real + q.back) S.slow = null; } if (!$('moves').hidden) r = Math.min(r, .3); if (S.state !== 'fly') r = Math.min(r, S.state === 'hold' ? 0 : 1); S.rate += (r - S.rate) * Math.min(1, dt * (r < S.rate ? 26 : 9)); S.dt = dt * S.rate; S.real = dt; return S.rate; }
+function pace(dt) { if (CODA.S.on) { S.rate = CODA.step(dt); S.dt = dt * S.rate; S.real = dt; return S.rate; } const q = S.slow; let r = 1; if (q) { q.t += dt; r = q.t < q.real ? q.to : lerp(q.to, 1, smooth((q.t - q.real) / q.back)); if (q.t > q.real + q.back) S.slow = null; } if (!$('moves').hidden) r = Math.min(r, .3); r *= FLAIR.pace(dt); if (S.state !== 'fly') r = Math.min(r, S.state === 'hold' ? 0 : 1); S.rate += (r - S.rate) * Math.min(1, dt * (r < S.rate ? 26 : 9)); S.dt = dt * S.rate; S.real = dt; return S.rate; }
 function keys_() { const w = fight, P = w.play, k = keys(); if (P.hold || S.shot || S.dead || CODA.S.on) { k.x = k.y = 0; k.fire = false; k.look = false; k.thr = P.hold?.thr ?? .8; } if (P.mute) k.fire = false; if (P.cam) { P.trig = !!k.fire; k.fire = false; } if (k.thr === undefined) k.thr = P.h && ON_ME[P.h.mode] ? 1 : !P.off(w.foe) && far(w.foe, w.me) < 95 && rel(w.me, w.foe)[0] > 0 ? .5 : 1; k.msl = k.flare = false; k.easy = false; return k; }
 
 /* ---------- カメラ ---------- */
 function cam_(dt, snap) {
   cam.pit = 0; CX = W / 2; CY = H * .5; if (CODA.S.on && CODA.cam(dt)) return true; if (S.shot) { const q = S.shot.cam(dt, S.shot.t += dt); if (q) { SCENE.put(q); return true; } } if (S.dead) return fallen(dt);
-  const q = SCENE.follow(dt, snap); q.u = flat(add(mul(q.u, .78), mul(UP, .22)), q.f); SCENE.put(q); return true;
+  const q = SCENE.follow(dt, snap); if (q.air) return true; q.u = flat(add(mul(q.u, .78), mul(UP, .22)), q.f); SCENE.put(q); return true;
 }
 function fallen(dt) { const me = fight.me, at = vis(me).pos; S.dead += dt; if (!S.eye) S.eye = add(view.pos, add(mul(view.f, -14), [0, 5, 0])); if (me.why !== 'crash') S.eye = add(S.eye, mul(me.f, me.V * dt * S.rate * .55)); SCENE.put({ p: S.eye, f: swing(view.f, norm(sub(at, S.eye)), 1 - Math.exp(-dt * 5)), u: UP, fov: view.fov }); if (S.dead > 1.7) { S.dead = 0; S.eye = null; S.on && again(); } return true; }
 /* 外から見る画。f(t) → { p, f か at, u, fov } を T 秒。終われば、追う視点へ戻る */
@@ -220,7 +222,7 @@ function plumes(dt) {
     let b = null; for (const q of H.T) { q.t += dt; q.p = add(q.p, mul(add(mul(q.d, .5 + .10 * q.t), [2.4, .5, 1.2]), dt)); const z = len(sub(q.p, view.pos)), th = lerp(1, 1.7, smooth(q.t / 10)), al = Math.min(1, q.t * 7 + .2) * (1 - smooth((q.t - H.life * .4) / (H.life * .6))) * H.a, rr = Math.max((.8 + 2.3 * Math.pow(q.t, .62)) * H.r, z * .0022 * smooth((q.t + .3) / 1.4)), C = lit.map((v, i) => v * H.col[i] * th); if (b) { const n = len(sub(q.p, b.p)); if (n < 260) { fx.streak(q.p, b.p, rr * 1.0, 2, C, Math.min(al, b.a) * .74); fx.puff(add(mul(q.p, .5), mul(b.p, .5)), rr * 1.55 * q.j, q.k, q.r + q.t * .05, C, al * .52, 0, 0); } } b = { p: q.p, a: al }; }
   }
 }
-function after(dt) { SCORE.frame(dt); tape(); if (cut_ && S.w && (S.w.t > cut_.t || S.w !== cut_.w)) { if (S.w === cut_.w) { const F = cutFilm(7.4, cut_.o, S.D.reel[0], cut_.k); if (F && (!WAR.reel || !WAR.reel.good || F.good > WAR.reel.good)) WAR.reel = F; } cut_ = null; } }
+function after(dt) { SCORE.frame(dt); if (!paused) COMM.step(dt); tape(); if (cut_ && S.w && (S.w.t > cut_.t || S.w !== cut_.w)) { if (S.w === cut_.w) { const F = cutFilm(7.4, cut_.o, S.D.reel[0], cut_.k); if (F && (!WAR.reel || !WAR.reel.good || F.good > WAR.reel.good)) WAR.reel = F; } cut_ = null; } }
 /* ---------- 写真銃の記録。いつも直前の 12 秒を持っておき、keepFilm で切り出す ---------- */
 const TAPE_ = []; let film = null;
 const poseOf = o => [o.pos, o.nose, o.u, o.f, o.V, o.smoke_ ?? clamp((62 - o.hp) / 46, 0, 1)];

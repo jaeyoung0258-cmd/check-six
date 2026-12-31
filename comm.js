@@ -1,0 +1,58 @@
+'use strict';
+/* ==================================================================
+   1950年代の編の、言葉の出し方。무전と브리핑の字幕、声、今やること(목표)、임무 변경、임무 완료
+     COMM.say(번호, 옵션)   順番を待って1つずつ。字幕は下の真ん中。声(war/vox)があれば一緒に鳴らし、字幕はその長さだけ出す
+        cut 今の言葉を切ってすぐ話す   keep 何秒まで待てるか(古い知らせは捨てる)   room 部屋の中の声(押釦の音を付けない)   then 話し終わりに呼ぶ
+     COMM.goal(文, {n, of, left, bar})   上の真ん中に、今やること。替わった時は、いったん大きく出してから上へ収まる
+     COMM.done(文)          任務の終わり
+   字幕の時計は実際の時間で進む(絵を遅くしている間も、声は遅くならない)
+   ================================================================== */
+const COMM = (() => {
+const S = { q: [], cur: null, rest: 0, goal: null, ban: null, node: null, buf: {}, pack: {}, on: true, a: 0, y: 0 };
+const TAB = typeof VOXTAB === 'object' ? VOXTAB : {};
+const guess = s => clamp(1.0 + s.replace(/\s/g, '').length * .118 + (s.match(/[.?!]/g) || []).length * .16, 1.7, 9), lenOf = id => TAB[id] ? TAB[id][2] : guess(LINES.get(id)?.s || '');
+const can = () => ac && ac.state === 'running' && prefs.loud && prefs.talk !== false && !(prefs.vt === 0);
+
+/* ---------- 声。任務ごとに1つのファイルを、要る時に取り寄せて開く ---------- */
+async function load(k) { if (!k || S.pack[k] || !Object.values(TAB).some(q => q[0] === k)) return; S.pack[k] = 1; try { const raw = await (await pull(`war/vox/${k}.mp3`)).arrayBuffer(), O = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new O(1, 1, 24000); S.buf[k] = await new Promise((ok, no) => { const p = oc.decodeAudioData(raw, ok, no); p?.catch?.(no); }); } catch (e) { delete S.pack[k]; console.warn('vox', k, e.message || e); } }
+function voice(id, room) { const q = TAB[id], b = q && S.buf[q[0]]; if (!b || !can()) return null; const s = ac.createBufferSource(), v = gain(room ? 1.05 : 1.0, bus.talk); s.buffer = b; s.connect(v); s.start(ac.currentTime + .02, q[1], q[2] + .12); s.onended = () => v.disconnect(); return { s, v }; }
+function hushVoice(t = .04) { const n = S.node; S.node = null; if (n) try { n.v.gain.setTargetAtTime(0, ac.currentTime, t); n.s.stop(ac.currentTime + t * 6); } catch {} }
+/* 押釦の音と、話している間の薄い雑音 */
+function key(on) { if (!ac || !prefs.loud) return; WAR.click(1, 0, on ? .8 : .5); }
+
+/* ---------- 順番 ---------- */
+function say(id, o = {}) { const L = typeof id === 'string' ? LINES.get(id) : id; if (!L) return 0; if (o.cut) { S.q.length = 0; end(); } const T = L.id ? lenOf(L.id) : guess(L.s); S.q.push({ ...L, T, left: o.keep ?? 6, gap: o.gap ?? .22, room: !!o.room, then: o.then, hot: o.hot }); return T + (o.gap ?? .22); }
+const all = (L, o) => L.reduce((t, id) => t + say(id, { keep: 60, ...o }), 0);
+function end() { const c = S.cur; if (!c) return; S.cur = null; S.rest = c.gap; hushVoice(); if (!c.room) key(0); c.then?.(); }
+function begin(c) { S.cur = c; c.t = 0; c.a = 0; if (!c.room) { key(1); if (ac) bus.duck = Math.max(bus.duck || 0, .8); } S.node = c.id ? voice(c.id, c.room) : null; }
+function step(dt) {
+  if (S.held) return; const c = S.cur; if (c) { c.t += dt; if (ac && !c.room) bus.duck = Math.max(bus.duck || 0, .7); if (c.t > c.T + .30) end(); } else { S.rest -= dt; for (const q of S.q) q.left -= dt; while (S.q.length && S.q[0].left < 0) S.q.shift(); if (S.q.length && S.rest <= 0) begin(S.q.shift()); }
+  if (S.ban) { S.ban.t += dt; if (S.ban.t > S.ban.T) S.ban = null; } if (S.goal) S.goal.t += dt;
+}
+const clear = () => { S.q.length = 0; if (S.cur) { S.cur.then = null; S.cur.room = true; end(); } S.rest = 0; }, reset = () => { clear(); S.goal = S.ban = null; };
+const busy = () => !!S.cur || S.q.length > 0, hold = on => { S.held = on; if (on) hushVoice(); };
+
+/* ---------- 今やること ---------- */
+function goal(s, o = {}) { if (!s) { S.goal = null; return; } if (S.goal && S.goal.s === s) { Object.assign(S.goal, o); return; } const first = !S.goal; S.goal = { s, t: 0, ...o }; S.ban = { h: o.head || (first ? '목표' : '임무 변경'), s, t: 0, T: 3.6 }; if (!first && ac) { snd('tink2', { v: .55, rate: .72 }); snd('tink2', { v: .4, rate: .96, wait: .13 }); } }
+const done = (s = '임무 완료', T = 4.2) => { S.goal = null; S.ban = { big: 1, s, t: 0, T }; };
+
+/* ---------- 字 ---------- */
+const shade = (s, x, y) => { g.shadowColor = 'rgba(3,9,20,.92)'; g.shadowBlur = 7; g.fillText(s, x, y); g.shadowBlur = 2.5; g.fillText(s, x, y); g.shadowBlur = 0; };
+/* 句点か空白で、2行に分ける */
+function fold(s, room) { if (g.measureText(s).width <= room) return [s]; const mid = s.length / 2; let at = -1, top = 1e9; for (let i = 1; i < s.length - 1; i++) if (s[i] === ' ') { const v = Math.abs(i - mid) - (/[.?!,]/.test(s[i - 1]) ? 5 : 0); if (v < top) { top = v; at = i; } } return at < 0 ? [s] : [s.slice(0, at), s.slice(at + 1)]; }
+/* 字幕。y は下の行の高さ。名前は、無線なら色を付けて前に置く */
+function subtitle(y, o = {}) {
+  const c = S.cur, a = c ? Math.min(1, c.t / .12) * clamp((c.T + .30 - c.t) / .16, 0, 1) : 0; if (!c || a <= 0) return 0; const [nm, col] = LINES.WHO[c.who] || ['', '#fff'], low = H < 480, z = o.z || (low ? 17 : 21), room = Math.min(W * (o.wide || .60), z * 34); g.save(); g.globalAlpha = a; g.textBaseline = 'alphabetic'; g.font = `600 ${z}px ${KR}`; const L = fold(c.s, room), lh = z * 1.42, w = Math.max(...L.map(s => g.measureText(s).width)); let sz = z; if (w > W * .74) { sz = z * W * .74 / w; g.font = `600 ${sz}px ${KR}`; }
+  const nz = Math.round(z * .80); let nw = 0; if (nm) { g.font = `700 ${nz}px ${KR}`; nw = g.measureText(nm).width + nz * .8; } g.font = `600 ${sz}px ${KR}`; const w0 = g.measureText(L[0]).width, x0 = W / 2 - (L.length > 1 ? 0 : nw / 2), y0 = y - (L.length - 1) * lh;
+  if (!o.bare) { const ww = Math.max(w0 + nw * 2, w) / 2 + 60, q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, 'rgba(4,12,26,.40)'); q.addColorStop(.55, 'rgba(4,12,26,.26)'); q.addColorStop(1, 'rgba(4,12,26,0)'); g.save(); g.translate(W / 2, (y + y0) / 2 - z * .35); g.scale(ww, lh * (L.length * .5 + .75)); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); }
+  g.textAlign = 'center'; g.fillStyle = '#fff'; L.forEach((s, i) => shade(s, i || L.length > 1 ? W / 2 : x0 + nw / 2 + (L.length > 1 ? 0 : nw / 2), y0 + i * lh)); if (nm) { g.font = `700 ${nz}px ${KR}`; g.fillStyle = col; g.textAlign = 'right'; shade(nm, (L.length > 1 ? W / 2 - w0 / 2 : x0 + nw - w0 / 2) - nz * .8 + (L.length > 1 ? 0 : 0), y0 - 1); }
+  g.restore(); return lh * L.length;
+}
+/* 上の真ん中。替わった時は大きく */
+function top(dt, k = 1) {
+  const G = S.goal, B = S.ban, low = H < 480; if (B) { const a = clamp(B.t / .22, 0, 1) * clamp((B.T - B.t) / .4, 0, 1) * k; if (a > 0) { g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; if (B.big) { const z = low ? 40 : 54, y = H * .40; g.font = `800 ${z}px ${KR}`; g.fillStyle = '#fff'; shade(B.s, W / 2, y); const w = g.measureText(B.s).width * smooth(clamp((B.t - .1) / .5, 0, 1)); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(W / 2 - w / 2, y + z * .36, w, 2); } else { const z = low ? 22 : 28, y = H * .285; g.font = `700 ${low ? 13 : 15}px ${KR}`; g.fillStyle = GOLD; shade(B.h, W / 2, y - z * 1.15); g.font = `700 ${z}px ${KR}`; g.fillStyle = '#fff'; shade(B.s, W / 2, y); } g.restore(); } }
+  if (!G) return 0; const a = clamp((G.t - 3.1) / .4, 0, 1) * k; if (a <= 0) return 0; const z = low ? 14 : 16, y = low ? 21 : 26; g.save(); g.globalAlpha = a; g.textBaseline = 'middle'; g.font = `600 ${z}px ${KR}`; const n = G.of ? `${G.n || 0}/${G.of}` : '', t = G.left !== undefined ? `${Math.max(0, G.left) / 60 | 0}:${String(Math.ceil(Math.max(0, G.left)) % 60).padStart(2, '0')}` : '', w = g.measureText(G.s).width, wn = n ? g.measureText(n).width + 10 : 0, wt = t ? g.measureText(t).width + 12 : 0, x = W / 2 - (w + wn + wt) / 2; g.textAlign = 'left'; g.fillStyle = '#fff'; shade(G.s, x, y); if (n) { g.fillStyle = GOLD; shade(n, x + w + 10, y); } if (t) { g.fillStyle = G.left < 20 ? '#ff8a90' : GOLD; shade(t, x + w + wn + 12, y); }
+  if (G.bar !== undefined) { const bw = 150, by = y + z * .82, k_ = clamp(G.bar, 0, 1); g.fillStyle = 'rgba(4,14,32,.45)'; g.fillRect(W / 2 - bw / 2 - 1, by - 1, bw + 2, 5); g.fillStyle = k_ < .25 ? '#ff6a70' : '#fff'; g.fillRect(W / 2 - bw / 2, by, bw * k_, 3); } g.restore(); return y + z;
+}
+return { S, say, all, step, subtitle, top, goal, done, clear, reset, busy, hold, load, guess, lenOf, get cur() { return S.cur; } };
+})();

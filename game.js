@@ -62,7 +62,7 @@ async function board(side, id) {              // side の機体を id に替え�
   dressAll();
 }
 /* 使っていない型の絵と形を GPU から下ろす。次に使う時は自動で送り直される。読んだ型が増えすぎたら、長く使っていない物から捨てる(また要る時は、ブラウザに残っているファイルから作り直す) */
-const onStage = id => Object.values(craft).some(c => c && (c.id === id || c.kit.id === id));
+const onStage = id => Object.values(craft).some(c => c && (c.id === id || c.kit.id === id)) || FIFTY && typeof DESK === 'object' && DESK.uses(id);
 function restKits() {
   const idle = Object.keys(kits).filter(id => !onStage(id)).sort((a, b) => kitAt[a] - kitAt[b]), n = idle.length - (few ? 4 : 6);
   idle.forEach((id, i) => { const p = kits[id], out = i < n; if (out) delete kits[id]; p.then(k => { if (onStage(id)) { if (out && !kits[id]) kits[id] = p; return; } const T = [k.skin.map, k.skin.roughnessMap, k.skin.bumpMap]; for (const t of T) t?.dispose(); for (const g of Object.values(k.geo)) g.dispose(); WRECK.rest(k); if (out) { WRECK.forget(k); if (kitNow[id] === k) delete kitNow[id]; for (const t of T) t?.image?.close?.(); } }).catch(() => {}); });
@@ -379,7 +379,7 @@ function toMenu() { if (!SLIM) FINALE.off(); POWER.home(); GUIDE.hide(); FRESH.l
 const PART = { engine: $t('game_23'), wingL: $t('game_24'), wingR: $t('game_25'), tail: $t('game_26') };
 function advance(dt) {
   if (fight.team && !fight.over) { if (!fight.me.alive && (downT += dt) > 2.8 && !fight.net && !fight.play) changeSeat(); newT = Math.max(0, newT - dt); }
-  HANDS.dress(); GRIP.frame(dt); if (!fight.play) soften(dt); shrink(); const { me, foe, all: planes } = fight, was = fight.over, k = fight.play ? SCENE.keys() : fight.net ? MEET.keys() : view.open > .25 && fight.rt?.hush ? { x: 0, y: 0 } : keys(), D = fight.drill; if (D) drillWait(k); const slow = fight.play ? SCENE.pace(dt) : faceoff(fight) && !was ? MEET.pace(dt) : (RUSH.pace(dt) ?? (fight.run ? runPace(dt) : 1)) * FLAIR.pace(dt) * (KC.rate() ?? (D?.wait ? 0 : D?.res ? .12 : was ? (overT < 1.1 ? .35 : overT < 1.3 ? .8 : 1) : downT > 0 && downT < .8 ? .45 : newT > 0 ? .5 : $('moves').hidden && $('orders').hidden && $('wheel').hidden ? 1 : .3)), hands = prefs.ctl === 'direct' ? 'direct' : cam.pit ? 'seat' : 'auto'; lag += dt * slow; if (fight.net) fight.net.rate = slow;
+  HANDS.dress(); GRIP.frame(dt); if (!fight.play || fight.play.flair) soften(dt); shrink(); const { me, foe, all: planes } = fight, was = fight.over, k = fight.play ? SCENE.keys() : fight.net ? MEET.keys() : view.open > .25 && fight.rt?.hush ? { x: 0, y: 0 } : keys(), D = fight.drill; if (D) drillWait(k); const slow = fight.play ? SCENE.pace(dt) : faceoff(fight) && !was ? MEET.pace(dt) : (RUSH.pace(dt) ?? (fight.run ? runPace(dt) : 1)) * FLAIR.pace(dt) * (KC.rate() ?? (D?.wait ? 0 : D?.res ? .12 : was ? (overT < 1.1 ? .35 : overT < 1.3 ? .8 : 1) : downT > 0 && downT < .8 ? .45 : newT > 0 ? .5 : $('moves').hidden && $('orders').hidden && $('wheel').hidden ? 1 : .3)), hands = prefs.ctl === 'direct' ? 'direct' : cam.pit ? 'seat' : 'auto'; lag += dt * slow; if (fight.net) fight.net.rate = slow;
   let ran = 0; while (lag >= STEP) { const c = pilot(me, foe, fight.over ? { x: 0, y: 0 } : k, hands, STEP, fight); stepFight(fight, c, STEP); lag -= STEP; ran = 1; if (D && !D.res) watchDrill(fight, STEP); } if (D && drillEnd(dt)) return;
   if (!was && fight.over) { if (!fight.net) medalSolo(fight); if (!fight.team && !fight.drill && fight.over.win) pop([$t('game_27'), 0, 'kill'], 1); }
   if ((fitT -= dt) < 0) { fitT = 1; if (!RU.busy) fitModels(); }

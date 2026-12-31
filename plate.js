@@ -8,7 +8,7 @@
      PLATE.film(tex, o)    景色の絵 tex を、白黒のフィルムとして4:3の枠に写す。o: n コマの番号  on 灯り  burn 端の白  lead 始まりの札
    ================================================================== */
 const PLATE = (() => {
-const SRC = { g15a: 'p_g15a.webp', g15b: 'p_g15b.webp', g15t: 'p_g15t.png', an: 'p_an.webp', pa: 'p_pa.webp', pb: 'p_pb.webp', pt: 'p_pt.png', desk: 'p_desk.webp', lead: 'p_lead.png', ld73: 'p_ld73.png', ld1220: 'p_ld1220.png', ld112: 'p_ld112.png', ld44: 'p_ld44.png', ld727: 'p_ld727.png', ld55: 'p_ld55.png' }, BASE = ['g15a', 'g15b', 'g15t', 'an', 'pa', 'pb', 'pt', 'desk', 'lead'], T = {}, S = { ready: false, clock: 0 };
+const SRC = { g15a: 'p_g15a.webp', phred: 'ph_red.webp', phbr: 'ph_br.webp', g15b: 'p_g15b.webp', g15t: 'p_g15t.png', an: 'p_an.webp', pa: 'p_pa.webp', pb: 'p_pb.webp', pt: 'p_pt.png', desk: 'p_desk.webp', lead: 'p_lead.png', ld73: 'p_ld73.png', ld1220: 'p_ld1220.png', ld112: 'p_ld112.png', ld44: 'p_ld44.png', ld727: 'p_ld727.png', ld55: 'p_ld55.png' }, BASE = ['g15a', 'g15b', 'g15t', 'an', 'pa', 'pb', 'pt', 'desk', 'lead'], T = {}, S = { ready: false, clock: 0 };
 /* 1장 のほかの絵(tools/plate/more.js)。_t は、書かれる時刻の絵 */
 for (const k of 'g15c g15c_t l52b d1a d1b d1c d1_t l50 l52 pwa pwb pw_t mapa mapb map_t leda ledb led_t g20a g20b g20_t g12a g12b g12_t g27a g27b g27c g27d g27_t g27b_t j25a j25b j25c j25_t j25b_t spot sta stb star_t rooma roomb'.split(' ')) SRC[k] = `p_${k}.${k.endsWith('_t') ? 'png' : 'webp'}`;
 /* 短いフィルム。1コマ 288×216、横に12コマ。1秒に16コマ(tools/test/fifty/filmbake.py) */

@@ -43,13 +43,13 @@ function pause_(on) { if (S.state !== 'fly' && S.state !== 'tour') return; pause
 /* ---------- 時間の速さ ---------- */
 /* to まで落とし、real 秒そのまま、back 秒かけて戻す */
 const slowTo = (to, real, back) => { S.slow = { to, real, back, t: 0 }; };
-function pace(dt) { if (CODA.S.on) { S.rate = CODA.step(dt); S.dt = dt * S.rate; S.real = dt; return S.rate; } const part = fight.play.beat === 'part'; if ((part ? fight.play.t > PAIR.end : fight.play.beat === 'fall' && fight.play.t > 9.8) && S.state === 'coda') { if (CODA.S.ready) { part ? CODA.begin(SPARE, () => { S.dark = 1; open(); }) : CODA.begin(S.order || ['home', 'film', 'board', 'form', 'andong', 'strip'], S.then); return pace(dt); } CODA.prep(); if (fight.play.t > 40) { finish(); return 0; } } /* 絵がまだ届いていなければ、見送る画のまま待つ */ const q = S.slow; let r = 1; if (q) { q.t += dt; r = q.t < q.real ? q.to : lerp(q.to, 1, smooth((q.t - q.real) / q.back)); if (q.t > q.real + q.back) S.slow = null; } const P = fight.play; if (P.beat === 'joust' && P.k === 1) { const d = len(sub(fight.foe.pos, fight.me.pos)); r = Math.min(r, lerp(.50, 1, smooth((d - 700) / 500))); } if (!$('moves').hidden) r = Math.min(r, .3); const K = S.shot; if (K && K.st === 0 && K.pace) r = P.t < .07 ? .16 : K.pace; /* 爆発から、火を抜けるまでが2秒半ほどになるように */ S.rate += (r - S.rate) * Math.min(1, dt * (r < S.rate ? 26 : 9)); S.dt = dt * S.rate; S.real = dt; return S.rate; }
+function pace(dt) { if (CODA.S.on) { S.rate = CODA.step(dt); S.dt = dt * S.rate; S.real = dt; return S.rate; } const part = fight.play.beat === 'part'; if ((part ? fight.play.t > PAIR.end : fight.play.beat === 'fall' && fight.play.t > 9.8) && S.state === 'coda') { if (CODA.S.ready) { part ? CODA.begin(SPARE, () => { S.dark = 1; open(); }) : CODA.begin(S.order || ['home', 'film', 'board', 'form', 'andong', 'strip'], S.then); return pace(dt); } CODA.prep(); if (fight.play.t > 40) { finish(); return 0; } } /* 絵がまだ届いていなければ、見送る画のまま待つ */ const q = S.slow; let r = 1; if (q) { q.t += dt; r = q.t < q.real ? q.to : lerp(q.to, 1, smooth((q.t - q.real) / q.back)); if (q.t > q.real + q.back) S.slow = null; } const P = fight.play; if (P.beat === 'joust' && P.k === 1) { const d = len(sub(fight.foe.pos, fight.me.pos)); r = Math.min(r, lerp(.50, 1, smooth((d - 700) / 500))); } if (!$('moves').hidden) r = Math.min(r, .3); if (P.beat !== 'joust' && P.beat !== 'last') r *= FLAIR.pace(dt); const K = S.shot; if (K && K.st === 0 && K.pace) r = P.t < .07 ? .16 : K.pace; /* 爆発から、火を抜けるまでが2秒半ほどになるように */ S.rate += (r - S.rate) * Math.min(1, dt * (r < S.rate ? 26 : 9)); S.dt = dt * S.rate; S.real = dt; return S.rate; }
 function keys_() { const w = fight, b = w.play.beat, k = keys(); if (b === 'wait' || b === 'kill' || b === 'after' || b === 'dead' || b === 'fall' || b === 'part' || b === 'coda' || b === 'in' && w.play.t < 1.4) { k.x = k.y = 0; k.fire = false; k.thr = b === 'kill' || b === 'after' ? .9 : .8; k.look = false; } if (b === 'rise') { const q = w.play.k ? .3 : .6; k.x *= q; k.y *= q; if (w.play.k) k.fire = false; } if (k.thr === undefined) k.thr = !w.play.off(w.foe) && w.play.mode !== 'brake' && len(sub(w.foe.pos, w.me.pos)) < 95 ? .5 : 1;      /* 推力を機体に任せている時。ふつうの戦いの加減では遅すぎて、置いていかれる */ k.msl = k.flare = false; k.easy = false; if (CODA.S.on) { k.fire = CODA.firing(); k.thr = .7; } return k; }
 
 /* ---------- カメラ ---------- */
 let skip = false;
 /* ふだんの追う視点。計算は game.js に任せ、結果だけ受け取る */
-const follow = (dt, snap) => { skip = true; moveCamera(dt, snap); skip = false; return { p: view.pos, f: view.f, u: view.u, fov: view.fov }; };
+const follow = (dt, snap) => { skip = true; moveCamera(dt, snap); skip = false; if (FLAIR.S.w > .001 && !snap) return { p: view.pos, f: view.fwd, u: view.up, fov: camera.fov, air: 1 }; return { p: view.pos, f: view.f, u: view.u, fov: view.fov }; };      // air: 기동 카메라(flair.js)が撮っている。決まった絵を、そのまま使う
 const put = q => { q.p[1] = Math.max(q.p[1], groundAt(q.p[0], q.p[2]) + 2.4); view.f = q.f; view.u = q.u; aimCamera(q.p, q.f, q.u, q.fov, true); };
 /* 始まりの絵。太陽を斜め前に見る、少し後ろの低い所から、ゆっくり回る */
 function orbit(dt) { const v = vis(fight.me); S.a += dt; const a = 148 + 9 * Math.sin(S.a * .11), D = MIG52.dirOf(a, 3.5 + 1.2 * Math.sin(S.a * .17)), at = v.pos || fight.me.pos, p = add(mad(at, D, -15.5), [0, .2, 0]); return { p, f: norm(add(D, mul(cross(D, UP), .13))), u: UP, fov: wideFov(46) }; }
@@ -58,7 +58,7 @@ function cam_(dt, snap) {
   if (CODA.S.on && CODA.cam(dt)) return true; if (S.shot && S.shot.cam(dt)) return true;
   if (S.state === 'cover') { put(orbit(dt)); view.shake = 0; return true; }
   if (S.dead) return fallen(dt);
-  const q = follow(dt, snap), low = P.beat === 'gorge' ? 1 : 0; S.wide += ((low ? 6.5 : 0) - S.wide) * (1 - Math.exp(-dt * 1.1)); q.fov = Math.min(84, q.fov + S.wide);
+  const q = follow(dt, snap); if (q.air) return true; const low = P.beat === 'gorge' ? 1 : 0; S.wide += ((low ? 6.5 : 0) - S.wide) * (1 - Math.exp(-dt * 1.1)); q.fov = Math.min(84, q.fov + S.wide);
   if (S.glide > 0) { const o = orbit(dt); if (S.state === 'fly') S.glide = Math.max(0, S.glide - dt / 2.3); const k = smooth(S.glide), at = vis(w.me).pos; q.p = add(at, add(mul(sub(q.p, at), 1 - k), mul(sub(o.p, at), k))); q.f = swing(q.f, o.f, k); q.u = flat(add(mul(q.u, 1 - k), mul(o.u, k)), q.f); q.fov = lerp(q.fov, o.fov, k); }
   { const k = low ? .42 : P.beat === 'part' ? lerp(.22, .84, smooth(P.t / .5)) : .22; q.u = flat(add(mul(q.u, 1 - k), mul(UP, k)), q.f); }
   if (low) { const h = w.me.pos[1] - w.me.ground, k = clamp(1 - h / 90, 0, 1); if (k > 0) view.shake = Math.max(view.shake, .10 + .16 * k); const A = S.fall; if (A && A.t > .7 && A.t < 8) { const d = Math.abs(P.sp - MIG52.SLIDE.s); view.shake = Math.max(view.shake, clamp(1 - d / 700, 0, 1) * .55); } }
@@ -293,31 +293,37 @@ function hazeOver(w, dt) { const P = w.play, k = PEAKS.inSea(view.pos), hard = P
 
 /* ---------- 相手の塗装。機首を赤く ---------- */
 let red = null;
-function nose(w, o_ = w.foe) {
-  const c = craft[o_.slot]; if (!c?.kit?.skin.map?.image) return; if (!red || red.kit !== c.kit) {
-    const k = c.kit.skin, im = k.map.image, n = Math.min(few ? 1024 : 2048, im.width), cv_ = document.createElement('canvas'), x = cv_.getContext('2d'), G = c.kit.geo.main, A = G.attributes.position.array, U_ = G.attributes.uv.array, I = G.index.array, h = n * im.height / im.width; cv_.width = n; cv_.height = h; x.drawImage(im, 0, 0, n, h); x.fillStyle = x.strokeStyle = '#a8171d'; x.lineWidth = 1.2; const X0 = o_.p.hull.body[1] - 1.18;
+function redOf(kit, hull) {
+  if (!red || red.kit !== kit) {
+    const c = { kit }, o_ = { p: { hull } }, k = c.kit.skin, im = k.map.image, n = Math.min(few ? 1024 : 2048, im.width), cv_ = document.createElement('canvas'), x = cv_.getContext('2d'), G = c.kit.geo.main, A = G.attributes.position.array, U_ = G.attributes.uv.array, I = G.index.array, h = n * im.height / im.width; cv_.width = n; cv_.height = h; x.drawImage(im, 0, 0, n, h); x.fillStyle = x.strokeStyle = '#a8171d'; x.lineWidth = 1.2; const X0 = o_.p.hull.body[1] - 1.18;
     x.beginPath(); for (let i = 0; i < I.length; i += 3) { const [a, b, d] = [I[i], I[i + 1], I[i + 2]]; if (Math.min(A[a * 3], A[b * 3], A[d * 3]) < X0) continue; x.moveTo(U_[a * 2] * n, U_[a * 2 + 1] * h); x.lineTo(U_[b * 2] * n, U_[b * 2 + 1] * h); x.lineTo(U_[d * 2] * n, U_[d * 2 + 1] * h); x.closePath(); } x.globalAlpha = .93; x.fill(); x.stroke();
     x.beginPath(); for (let i = 0; i < I.length; i += 3) { const T = [I[i], I[i + 1], I[i + 2]]; if (T.some(q => A[q * 3] < 3.6 || A[q * 3 + 1] > -.545 || Math.abs(A[q * 3 + 2]) < .10)) continue; T.forEach((q, j) => x[j ? 'lineTo' : 'moveTo'](U_[q * 2] * n, U_[q * 2 + 1] * h)); x.closePath(); } x.fillStyle = x.strokeStyle = '#33373b'; x.globalAlpha = .9; x.fill(); x.stroke();      // 銃身は鋼の色に
     const t = new THREE.CanvasTexture(cv_); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; red = { n: 0, kit: c.kit, mat: skinMat('mig15', t, k.roughnessMap, k.bumpMap), map: t, orm: k.roughnessMap, tint: 1, free() { } };
-  }
+  } return red;
+}
+function nose(w, o_ = w.foe) {
+  const c = craft[o_.slot]; if (!c?.kit?.skin.map?.image) return; redOf(c.kit, o_.p.hull);
   const was = c.coat ? c.coat.mat : c.kit.skin; if (was === red.mat) return; c.coat = red; c.root.traverse(o => { if (o.isMesh && o.material === was) o.material = red.mat; });
 }
 
-function after(dt) { SCORE.frame(dt); if (fight?.play && !CODA.S.on) CODA.tape(fight); }
+function after(dt) { SCORE.frame(dt); if (!paused) COMM.step(dt); if (fight?.play && !CODA.S.on) CODA.tape(fight); }
 /* 自機の機首は青。赤い機首は、相手の1機だけの印にする。機首の三角形にあたる所の、赤い点だけを塗り替える */
 let sky_ = null;
-function blue(w, o_ = w.me) {
-  const c = craft[o_.slot]; if (c?.id !== 'p51' || !c.kit.skin.map?.image) return; if (!sky_ || sky_.kit !== c.kit) {
+function blueOf(c) {
+  if (!sky_ || sky_.kit !== c.kit) {
     const k = c.kit.skin, im = k.map.image, n = Math.min(few ? 1024 : 2048, im.width), h = Math.round(n * im.height / im.width), mk = () => { const q = document.createElement('canvas'); q.width = n; q.height = h; return q; }, cv_ = mk(), x = cv_.getContext('2d', { willReadFrequently: true }), mask = mk(), m = mask.getContext('2d', { willReadFrequently: true }), B = [1e9, 1e9, 0, 0]; x.drawImage(im, 0, 0, n, h); m.fillStyle = m.strokeStyle = '#fff'; m.lineWidth = 3;
     c.root.traverse(o => { if (!o.isMesh || o.material !== k) return; const G = o.geometry, A = G.attributes.position.array, U_ = G.attributes.uv.array, I = G.index.array, e = U_ instanceof Uint16Array ? 65535 : 1; for (let i = 0; i < I.length; i += 3) { if ((A[I[i] * 3] + A[I[i + 1] * 3] + A[I[i + 2] * 3]) / 3 + o.position.x < 2.6) continue; m.beginPath(); for (let j = 0; j < 3; j++) { const q = I[i + j], u = U_[q * 2] / e * n, v = U_[q * 2 + 1] / e * h; j ? m.lineTo(u, v) : m.moveTo(u, v); m.rect(u - 3, v - 3, 6, 6); m.moveTo(u, v); B[0] = Math.min(B[0], u - 5); B[1] = Math.min(B[1], v - 5); B[2] = Math.max(B[2], u + 5); B[3] = Math.max(B[3], v + 5); } m.fill(); m.beginPath(); for (let j = 0; j < 3; j++) { const q = I[i + j]; m.lineTo(U_[q * 2] / e * n, U_[q * 2 + 1] / e * h); } m.closePath(); m.fill(); m.stroke(); } });
     const X = Math.max(0, B[0] | 0), Y = Math.max(0, B[1] | 0), w_ = Math.min(n, Math.ceil(B[2])) - X, h_ = Math.min(h, Math.ceil(B[3])) - Y; if (w_ > 0 && h_ > 0) { const D = x.getImageData(X, Y, w_, h_), M = m.getImageData(X, Y, w_, h_).data, d = D.data; for (let i = 0; i < d.length; i += 4) { if (M[i] < 128) continue; const r = d[i], g_ = d[i + 1], b = d[i + 2]; if (r > 60 && r > g_ * 1.5 && r > b * 1.5) { const l = r / 215; d[i] = 34 * l; d[i + 1] = 64 * l; d[i + 2] = 128 * l; } } x.putImageData(D, X, Y); }
     const t = new THREE.CanvasTexture(cv_); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; sky_ = { n: 0, kit: c.kit, mat: skinMat('p51', t, k.roughnessMap, k.bumpMap), map: t, orm: k.roughnessMap, tint: 1, free() { } };
-  }
+  } return sky_;
+}
+function blue(w, o_ = w.me) {
+  const c = craft[o_.slot]; if (c?.id !== 'p51' || !c.kit.skin.map?.image) return; blueOf(c);
   const was = c.coat ? c.coat.mat : c.kit.skin; if (was === sky_.mat) return; c.coat = sky_; c.root.traverse(o => { if (o.isMesh && o.material === was) o.material = sky_.mat; });
 }
 /* 物語の1区切りが終わった。黒い画面に、もう1度の釦だけ */
 function finish(all) { S.state = 'end'; S.dark = 1; $('ffTail').hidden = !!all; setTimeout(() => { if (S.state === 'end') $('ffEnd').hidden = false; }, all ? 1200 : 2400); }
-return { S, SAY, first, open, start, again, finish, fresh, struck, put, follow, duel, passBy, nose, blue, get skip() { return skip; }, ui: { sight, point, ring, line: line_, arrow }, hud, cam: cam_, keys: keys_, pace, event, after, pause: pause_, mood: () => 'off', mayChase: () => S.state === 'fly' && !!fight.play.chase?.(), tap() {}, hurt, smash, red: () => red };
+return { S, SAY, first, open, start, again, finish, fresh, struck, put, follow, duel, passBy, nose, blue, get skip() { return skip; }, ui: { sight, point, ring, line: line_, arrow }, hud, cam: cam_, keys: keys_, pace, event, after, pause: pause_, mood: () => 'off', mayChase: () => S.state === 'fly' && !!fight.play.chase?.(), tap() {}, hurt, smash, red: () => red, redMap: () => kitNow.mig15?.skin.map?.image ? redOf(kitNow.mig15, AIRCRAFT.mig15.hull).map : null, blueMap: () => { const k = kitNow.p51; return k?.skin.map?.image ? blueOf(sky_?.kit === k ? { kit: k } : { ...makeAircraft(k), kit: k }).map : null; } };
 })();
 /* 任務(war.js)の間は、同じ呼び口を war.js が受ける */
 if (typeof WAR !== 'undefined') { const D = { ...SCENE }; for (const k of ['hud', 'keys', 'pace', 'event', 'after']) SCENE[k] = (...a) => WAR.S.on ? WAR[k](...a) : D[k](...a); SCENE.cam = (...a) => WAR.S.on && !SCENE.skip ? WAR.cam(...a) : D.cam(...a); SCENE.mayChase = () => WAR.S.on ? WAR.S.state === 'fly' && !!fight.play.chase?.() : D.mayChase(); }
