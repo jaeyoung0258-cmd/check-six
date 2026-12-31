@@ -142,12 +142,12 @@ function rehearse(o, t, id, side, V) {
   return { ok: q.alive && !q.stall && slow > 1.06 && low > 180, slow, low, up: top - h0, down: h0 - bottom, turn: between(horiz(o.f), horiz(q.f)), time: i * dt, q };
 }
 /* 機動を始める。できない時は理由を返す { no: 'speed'|'height'|'target', need }。急降下攻撃だけは、足りない速さも自分で稼ぐので、相手がいればいつでも始まる */
-function startMove(w, o, t, id, held) {
+function startMove(w, o, t, id, held, way) {       // way: 曲がる側を先に決めてある時(右 1、左 -1)
   if (MOVE[id]?.pair) return startPair(w, o, t, id, held);
   const s = aimAt(o, t, 0); if (!o.alive || o.stall || !MOVE[id]) return { no: 'stall' };
   if ((id === 'hiyo' || id === 'loyo') && (!t.alive || s.off > 1.75)) return { no: 'target' };
   const lean = dot(o.u, cross(horiz(o.f), UP)), dodge_ = w && w.rush && w.rush.hunter && o === w.me && Math.abs(lean) > .2 && (id === 'break' || id === 'spiral' || id === 'scissors' || id === 'barrel') ? -Math.sign(lean) : 0;      // 狙われている時は、今の旋回と逆へ切り返す
-  const q0 = id === 'break' && w ? inbound(w, o) : null, side = held && held.x && (id === 'break' || id === 'spiral' || id === 'barrel' || id === 'scissors') ? Math.sign(held.x) : dodge_ && !q0 ? dodge_ : q0 ? Math.sign(dot(q0.dir, cross(horiz(o.f), UP))) || 1 : 0, m = makeMove(o, t, id, side);
+  const q0 = id === 'break' && w ? inbound(w, o) : null, side = way || (held && held.x && (id === 'break' || id === 'spiral' || id === 'barrel' || id === 'scissors') ? Math.sign(held.x) : dodge_ && !q0 ? dodge_ : q0 ? Math.sign(dot(q0.dir, cross(horiz(o.f), UP))) || 1 : 0), m = makeMove(o, t, id, side);
   if (id === 'boom' && !t.alive) return { no: 'target' };
   if (id !== 'break' && id !== 'scissors' && id !== 'boom') {
     const q = rehearse(o, t, id, side);
