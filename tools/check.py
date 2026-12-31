@@ -8,6 +8,7 @@
   消えた式        1行に多くを書くので、行の途中に // の説明を挟むと、その後ろの式が丸ごと消える。文法としては正しいので、ほかの道具では見つからない(結果の画面が出なくなったことがある)
   重なった名前    全部のファイルが1つの場を分け合うので、いちばん外側で同じ名前を2度決めると、片方が黙って消えるか、読み込みが止まる
   無い部品        $('番地') で呼ぶ物が、どこでも作られていない
+  合流の印        git の合流で重なった所が、直されないまま残っている
 """
 import glob, json, os, re, subprocess, sys
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -31,6 +32,7 @@ for (const f of process.argv.slice(1)) {
 }
 console.log(JSON.stringify(out));"""
 bad = []; html = open('index.html', encoding='utf8').read(); order = re.findall(r"'(\w+)'", re.search(r'const CODE = \[(.*?)\];', html, re.S)[1]) + re.findall(r"'(\w+)'", re.search(r'const FIFTY_ONLY = \[(.*?)\];', html, re.S)[1]); files = [m + '.js' for m in order]
+for f in subprocess.run(['git', 'grep', '-lE', '^(<{7}|>{7}) '], capture_output=True, text=True).stdout.split(): bad.append(f'{f}: 合流の印が残っている')
 for f in files:
     if not os.path.exists(f): bad.append(f'{f} が無い')
 files = [f for f in files if os.path.exists(f)]

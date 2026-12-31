@@ -2,7 +2,7 @@
 /* ==================================================================
    ひとりで飛ぶ最初の数分で、装置を1つずつ教える。言葉を出し、使う物を光らせ、実際に使ったら次へ進む
    1つにつき1度だけで、済んだ物は RUNLOG.learn に残す。狙われた時の避け方だけは、時間を止めて教える(rush.js の teach)
-   STEP: ready 出してよい時  done 出来たと見なす時  max この秒数で引っ込める(覚えたことにはしない物は again)  el 光らせる物  chased 後ろに付かれている間に出す物  say [触る時, キーボード]
+   STEP: ready 出してよい時  done 出来たと見なす時  max この秒数で引っ込めて、覚えたことにする  gone 出す訳がなくなった時。覚えたことにはせず、次の機会にまた出す  el 光らせる物  chased 後ろに付かれている間に出す物  any 狙われていてもいなくても出す物  say [触る時, キーボード]
    ================================================================== */
 const GUIDE = (() => {
 const S = { id: '', t: 0, gap: 0, thr: 0, looked: 0, away: 0, w: null }, box = document.createElement('div'); box.id = 'guide'; box.hidden = true; box.setAttribute('role', 'status'); document.body.append(box); PADS.push('guide');
@@ -19,7 +19,8 @@ const STEP = {
   flick: { el: 'move', max: 10, say: [$t('guide_23'), $t('guide_23')], ready: w => touch && L().listed && w.t > 4 && !w.me.move && $('moves').hidden, done: () => !!L().flick },
   swap: { el: 'swap', max: 9, say: [$t('guide_17'), $t('guide_18')], ready: w => many() && w.t > 14 && targets().filter(o => o.alive).length > 1 && L().chase, done: w => S.foe !== w.foe && w.pin > 0 },
   order: { el: 'order', max: 9, say: [$t('guide_19'), $t('guide_20')], ready: w => mates().length > 0 && w.t > 20 && L().swap, done: w => w.order !== S.order },
-  msl: { el: 'msl', max: 9, say: [$t('guide_21'), $t('guide_22')], ready: w => !!(w.hot && w.me.msl?.on && w.me.msl.n), done: w => fight.events.some(e => e.k === 'fox' && e.by === 'me') }
+  msl: { el: 'msl', max: 9, say: [$t('guide_21'), $t('guide_22')], ready: w => !!(w.hot && w.me.msl?.on && w.me.msl.n), done: w => fight.events.some(e => e.k === 'fox' && e.by === 'me') },
+  flare: { el: 'flare', max: 9, any: 1, say: [$t('guide_24'), $t('guide_25')], ready: () => !!ALERT.st && ALERT.flare, gone: () => !ALERT.st, done: w => fight.events.some(e => e.k === 'flare' && e.by === 'me' && e.key) }
 };
 const light = id => { for (const e of document.querySelectorAll('#pad .teach')) e.classList.remove('teach'); if (id && STEP[id].el !== 'stick') $(STEP[id].el)?.classList.add('teach'); };
 function show(id) { S.id = id; S.t = 0; if (!id) { box.hidden = true; light(''); return; } S.fired = fight.me.fired; S.thr = GRIP.p; S.foe = fight.foe; S.order = fight.order; box.textContent = STEP[id].say[touch ? 0 : 1]; box.hidden = false; S.box = null; light(touch ? id : ''); shot(1500, .05, .3); }
@@ -28,8 +29,8 @@ function learnt(id) { L()[id] = 1; saveRun(); }
 function frame(dt) {
   const w = fight, X = w.rush, quiet = w.net || w.drill || shadowOn() || onSurf(w.foe) || w.dry || w.over || !w.me.alive || RU.pick || paused || RUSH.cut || KC.on || ACEIN.on || view.open > .2 || FLAIR.S.w > .3; if (quiet) { if (S.id) show(''); return; } if (S.w !== w) { S.w = w; S.away = 0; if (w.run && !RUNLOG.runs && w.rt.hush && !w.run.no) w.rt.hush.end = 34; }
   { const p = w.foe.alive ? spot(vis(w.foe).pos) : null; S.away = p && !(p.on && p.x > 0 && p.x < W && p.y > 0 && p.y < H) ? S.away + dt : 0; } S.gap = Math.max(0, S.gap - dt); const busy = X?.atk && X.atk.st !== 'come' || !!X?.hunter;
-  if (S.id) { const q = STEP[S.id]; S.t += dt; if (q.done(w)) { learnt(S.id); S.gap = 1.6; shot(2100, .06, .4); return show(''); } if (S.t > q.max) { learnt(S.id); S.gap = 3; return show(''); } if (busy && !(q.chased && X.hunter && !X.atk)) { S.gap = 1; return show(''); } return; }
-  if (S.gap > 0 || w.cleared) return; const chased = X?.hunter && !X.atk; if (busy && !chased) return; for (const id in STEP) if (!L()[id] && !STEP[id].chased === !chased && STEP[id].ready(w)) return show(id);
+  if (S.id) { const q = STEP[S.id]; S.t += dt; if (q.done(w)) { learnt(S.id); S.gap = 1.6; shot(2100, .06, .4); return show(''); } if (S.t > q.max) { learnt(S.id); S.gap = 3; return show(''); } if (q.gone?.()) { S.gap = 2; return show(''); } if (busy && !q.any && !(q.chased && X.hunter && !X.atk)) { S.gap = 1; return show(''); } return; }
+  if (S.gap > 0 || w.cleared) return; const chased = X?.hunter && !X.atk; for (const id in STEP) if (!L()[id] && (STEP[id].any || (!busy || chased) && !STEP[id].chased === !chased) && STEP[id].ready(w)) return show(id);
 }
 /* 案内の箱に、画面の下寄りの字が隠れないように上へ逃がす。x0〜x1 が箱に掛からなければそのまま */
 function clear(x0, x1, y, h) { if (!S.id) return y; const r = S.box ||= PAGE.box(box); return r.width && x1 > r.left && x0 < r.right && y + h > r.top - 6 && y < r.bottom ? r.top - 6 - h : y; }
