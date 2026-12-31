@@ -147,8 +147,8 @@ function fit() {
 const swing = (a, b, t) => {                  // 向き a を b へ割合 t だけ回す
   const ang = between(a, b); if (ang < 1e-4) return b; const k = ang > 3.05 ? cross(a, Math.abs(a[1]) < .9 ? UP : [1, 0, 0]) : cross(a, b); return norm(spin(a, norm(k), ang * t));
 };
-function aimCamera(pos, f, u, fov, shift) {
-  const r = norm(cross(f, u)), up = cross(r, f), n = calm.matches ? 0 : view.shake * view.shake, j = () => (Math.random() - .5) * n * .03;
+function aimCamera(pos, f, u, fov, shift) {      // view.aim: 最後に置いたカメラ。機動の間は、追う視点(view.f view.u)とは別の向きになる
+  view.aim = { p: pos, f, u, fov }; const r = norm(cross(f, u)), up = cross(r, f), n = calm.matches ? 0 : view.shake * view.shake, j = () => (Math.random() - .5) * n * .03;
   const F = norm(add(f, add(mul(r, j()), mul(up, j())))), R = norm(cross(F, up)), Q = cross(R, F); view.pos = pos; view.r = R; view.up = Q; view.fwd = F;
   camera.position.fromArray(pos); orient(camera, R, Q, [-F[0], -F[1], -F[2]]);
   camera.aspect = W / H; camera.fov = fov; if (shift) camera.setViewOffset(W, H, W / 2 - CX, H / 2 - CY, W, H); else camera.clearViewOffset();
@@ -335,11 +335,11 @@ function start() {
   if (fight?.run) return fight.run.daily ? DAILY.start() : startRun(fight.run.from);
   if (page === 'duty') return launchDuty(); if (prefs.goal !== 'air') return FREE.launch();
   if (!world || !craft.me || !craft.foe || craft.me.id !== prefs.me || craft.foe.id !== prefs.foe) return;
-  const [us, them] = SIZES[prefs.size], w = newFight({ us, them, me: prefs.me, foe: prefs.foe, skill: prefs.skill, start: prefs.start, alt: prefs.alt, arms: prefs.arms, assist: prefs.aim > 0, seed: (Math.random() * 1e9) | 0, at: oneOf(...MAPS[prefs.map].spots) }); w.alt = prefs.alt; w.map = prefs.map; begin(w);
+  const [us, them] = SIZES[prefs.size], w = newFight({ us, them, me: prefs.me, foe: prefs.foe, skill: prefs.skill, start: prefs.start, alt: prefs.alt, arms: prefs.arms, assist: prefs.aim > 0, seed: (Math.random() * 1e9) | 0, at: oneOf(...MAPS[prefs.map].spots), apart: DUEL.MEET }); w.alt = prefs.alt; w.map = prefs.map; begin(w);
 }
-/* 雲の中で始まらないよう、最初の8秒の道が晴れている所まで、全機をまとめてずらす。守る相手や訓練のある時は、決めた場所のまま */
+/* 雲の中で始まらないよう、最初の8秒の道が晴れている所まで、全機をまとめてずらす。遠くから始める時は、相手が来る道に山がかからないことも見る。守る相手や訓練のある時は、決めた場所のまま */
 function clearStart(w) {
-  if (!world || w.play || w.drill || w.wards?.length || w.op || w.net && !(w.net.duo && !w.net.mine)) return; const me = w.me, f = horiz(me.f), r = cross(f, UP), T = [0, .8, 1.6, 2.4, 3.2, 4.2, 5.4, 6.8, 8], O = [[0, 0], [75, 10], [-75, 10], [160, 40], [-160, 40], [0, 90], [0, -50]], S = [], cost = D => { let c = 0; for (const t of T) { const p = add(mad(me.pos, me.f, me.V * t), D), k = t < 4 ? 1 : .5; for (const [x, y] of O) c += k * clouds.inside(add(p, add(mul(r, x), [0, y, 0]))); if (p[1] - Math.max(0, groundAt(p[0], p[2])) < 420) c += 9; } return c; };
+  if (!world || w.play || w.drill || w.wards?.length || w.op || w.net && !(w.net.duo && !w.net.mine)) return; const me = w.me, f = horiz(me.f), r = cross(f, UP), T = [0, .8, 1.6, 2.4, 3.2, 4.2, 5.4, 6.8, 8], O = [[0, 0], [75, 10], [-75, 10], [160, 40], [-160, 40], [0, 90], [0, -50]], S = [], cost = D => { let c = 0; for (const t of T) { const p = add(mad(me.pos, me.f, me.V * t), D), k = t < 4 ? 1 : .5; for (const [x, y] of O) c += k * clouds.inside(add(p, add(mul(r, x), [0, y, 0]))); if (p[1] - Math.max(0, groundAt(p[0], p[2])) < 420) c += 9; } if (w.meet > 7) for (const o of w.them) for (const t of [0, 2, 4, 6, 8, 10, 12]) { const p = add(mad(o.pos, o.f, o.V * t), D); if (p[1] - Math.max(0, groundAt(p[0], p[2])) < 300) c += 9; } return c; };
   for (const y of [0, -140, -280]) for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) S.push([i * 700, y, j * 700]); S.sort((a, b) => len(a) - len(b)); let best = S[0], top = 1e9; for (const q of S) { const c = cost(q); if (c < top) { top = c; best = q; } if (c < .05) break; } if (len(best)) for (const o of w.all) { o.pos = add(o.pos, best); o.trace = []; }
 }
 function begin(w) {                           // 用意した場面から戦闘を始める。訓練もここを通る
