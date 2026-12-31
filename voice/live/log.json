@@ -1,1742 +1,1832 @@
 [
  {
-  "job": "cast_ko-kr-advisor-1",
+  "job": "cb_won_podcaster-11",
   "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 6.27,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2960
+  "id": "n77",
+  "sec": 2.6,
+  "said": "그 미그에, 형이 타고 있었다.",
+  "tokens": 2705
  },
  {
-  "job": "cast_ko-kr-advisor-5",
+  "job": "cb_won_concierge-3",
   "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 6.92,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3152
+  "id": "n77",
+  "sec": 2.98,
+  "said": "그 미그에, 형이 타고 있었다.",
+  "tokens": 2713
  },
  {
-  "job": "cast_ko-kr-advisor-3",
+  "job": "cb_won_podcaster-9",
   "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.12,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3129
+  "id": "n77",
+  "sec": 2.82,
+  "said": "그 미그에, 형이 타고 있었다.",
+  "tokens": 2555
  },
  {
-  "job": "cast_ko-kr-assistant-1",
+  "job": "cb_won_concierge-6",
   "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.56,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2712
+  "id": "n77",
+  "sec": 3.48,
+  "said": "그 미그에, 형이 타고 있었다.",
+  "tokens": 3413
  },
  {
-  "job": "cast_ko-kr-advisor-8",
+  "job": "cb_won_tutor-9",
   "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.48,
-  "said": "\"5월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.\"",
-  "tokens": 3237
+  "id": "n77",
+  "sec": 3.72,
+  "said": "그 미그에, 형이 타고 있었다.",
+  "tokens": 3561
  },
  {
-  "job": "cast_ko-kr-advisor-1",
+  "job": "cb_won_podcaster-11",
   "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 0.76,
-  "said": "속도를 버리지",
-  "tokens": 3567
+  "id": "b73",
+  "sec": 5.56,
+  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
+  "tokens": 3159
  },
  {
-  "job": "cast_ko-kr-advisor-1",
+  "job": "cb_won_concierge-3",
   "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.4,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3447
+  "id": "b73",
+  "sec": 5.77,
+  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
+  "tokens": 3202
  },
  {
-  "job": "cast_ko-kr-advisor-1",
+  "job": "cb_won_concierge-6",
   "model": "gemini-4-live",
-  "done": 3,
-  "took": 13.2
+  "id": "b73",
+  "sec": 5.64,
+  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
+  "tokens": 3913
  },
  {
-  "job": "cast_ko-kr-advisor-5",
+  "job": "cb_won_podcaster-9",
   "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 5.88,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3598
+  "id": "b73",
+  "sec": 6.45,
+  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
+  "tokens": 3047
  },
  {
-  "job": "cast_ko-kr-advisor-3",
+  "job": "cb_won_tutor-9",
   "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.0,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 네 명이 나가서, 네 명이 돌아온다.",
-  "tokens": 3521
+  "id": "b73",
+  "sec": 5.89,
+  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
+  "tokens": 4060
  },
  {
-  "job": "cast_ko-kr-assistant-1",
+  "job": "cb_won_podcaster-11",
   "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.31,
-  "said": "속도를 버리지마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3230
+  "id": "r716",
+  "sec": 2.06,
+  "said": "셋 다 내 뒤에 있나.",
+  "tokens": 3461
  },
  {
-  "job": "cast_ko-kr-advisor-8",
+  "job": "cb_won_concierge-3",
   "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.34,
-  "said": "\"속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.\"",
-  "tokens": 3731
- },
- {
-  "job": "cast_ko-kr-advisor-5",
-  "model": "gemini-4-live",
-  "id": "c3",
+  "id": "r716",
   "sec": 2.2,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3911
+  "said": "셋 다 내 뒤에 있나.",
+  "tokens": 3390
  },
  {
-  "job": "cast_ko-kr-advisor-5",
+  "job": "cb_won_concierge-6",
   "model": "gemini-4-live",
-  "done": 3,
-  "took": 18.1
+  "id": "r716",
+  "sec": 2.52,
+  "said": "셋 다 내 뒤에 있나.",
+  "tokens": 4383
  },
  {
-  "job": "cast_ko-kr-advisor-3",
+  "job": "cb_won_tutor-9",
   "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.5,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3964
- },
- {
-  "job": "cast_ko-kr-assistant-1",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.67,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3495
- },
- {
-  "job": "cast_ko-kr-advisor-3",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 18.8
- },
- {
-  "job": "cast_ko-kr-advisor-8",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.49,
-  "said": "\"원호야, 뒤에 빨간 코다!\"",
-  "tokens": 4044
- },
- {
-  "job": "cast_ko-kr-assistant-1",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 19.1
- },
- {
-  "job": "cast_ko-kr-advisor-8",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 19.4
- },
- {
-  "job": "cast_ko-kr-assistant-10",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.28,
-  "said": "5월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2536
- },
- {
-  "job": "cast_ko-kr-assistant-5",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 6.65,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2647
- },
- {
-  "job": "cast_ko-kr-assistant-12",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.57,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2450
- },
- {
-  "job": "cast_ko-kr-assistant-4",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 8.08,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3234
- },
- {
-  "job": "cast_ko-kr-assistant-10",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.44,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3130
- },
- {
-  "job": "cast_ko-kr-assistant-10",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.37,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3383
- },
- {
-  "job": "cast_ko-kr-assistant-10",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 19.4
- },
- {
-  "job": "cast_ko-kr-assistant-5",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 5.58,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이",
-  "tokens": 3127
- },
- {
-  "job": "cast_ko-kr-assistant-12",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.88,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3019
- },
- {
-  "job": "cast_ko-kr-assistant-5",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.36,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3394
- },
- {
-  "job": "cast_ko-kr-assistant-4",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 7.76,
-  "said": "속도를 버리지 마라.이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3869
- },
- {
-  "job": "cast_ko-kr-assistant-5",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 17.6
- },
- {
-  "job": "cast_ko-kr-assistant-12",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.64,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3321
- },
- {
-  "job": "cast_ko-kr-assistant-12",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 20.0
- },
- {
-  "job": "cast_ko-kr-assistant-4",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.53,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 4153
- },
- {
-  "job": "cast_ko-kr-assistant-4",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 21.4
- },
- {
-  "job": "cast_ko-kr-commercial-10",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.84,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2807
- },
- {
-  "job": "cast_ko-kr-commercial-2",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 6.88,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2660
- },
- {
-  "job": "cast_ko-kr-commercial-4",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.36,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2587
- },
- {
-  "job": "cast_ko-kr-commercial-5",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 6.86,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2774
- },
- {
-  "job": "cast_ko-kr-commercial-10",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.8,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3309
- },
- {
-  "job": "cast_ko-kr-commercial-10",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.32,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3660
- },
- {
-  "job": "cast_ko-kr-commercial-2",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.64,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3175
- },
- {
-  "job": "cast_ko-kr-commercial-10",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 19.7
- },
- {
-  "job": "cast_ko-kr-commercial-4",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.64,
-  "said": "속도를 버리지마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3123
- },
- {
-  "job": "cast_ko-kr-commercial-5",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 5.81,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3263
- },
- {
-  "job": "cast_ko-kr-commercial-2",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.54,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3437
- },
- {
-  "job": "cast_ko-kr-commercial-2",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 19.3
- },
- {
-  "job": "cast_ko-kr-commercial-4",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.84,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3498
- },
- {
-  "job": "cast_ko-kr-commercial-4",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 19.6
- },
- {
-  "job": "cast_ko-kr-commercial-5",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.48,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3546
- },
- {
-  "job": "cast_ko-kr-commercial-5",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 18.1
- },
- {
-  "job": "cast_ko-kr-assistant-8",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 38.8,
-  "said": "“5월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.”",
-  "tokens": 4465
- },
- {
-  "job": "cast_ko-kr-commercial-7",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 8.34,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2999
- },
- {
-  "job": "cast_ko-kr-commercial-8",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 6.92,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2591
- },
- {
-  "job": "cast_ko-kr-concierge-2",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 6.52,
-  "said": "5월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2300
- },
- {
-  "job": "cast_ko-kr-concierge-10",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.69,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2934
- },
- {
-  "job": "cast_ko-kr-assistant-8",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 7.08,
-  "said": "“속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.”",
-  "tokens": 5026
- },
- {
-  "job": "cast_ko-kr-concierge-2",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 0.68,
-  "said": "속도를",
-  "tokens": 2766
- },
- {
-  "job": "cast_ko-kr-commercial-7",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.88,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3575
- },
- {
-  "job": "cast_ko-kr-assistant-8",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.36,
-  "said": "“원호야, 뒤에 빨간 코다!”",
-  "tokens": 5314
- },
- {
-  "job": "cast_ko-kr-concierge-2",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.29,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 2939
- },
- {
-  "job": "cast_ko-kr-assistant-8",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 51.0
- },
- {
-  "job": "cast_ko-kr-concierge-2",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 12.5
- },
- {
-  "job": "cast_ko-kr-commercial-8",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 7.12,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3131
- },
- {
-  "job": "cast_ko-kr-commercial-7",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 3.17,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3906
- },
- {
-  "job": "cast_ko-kr-commercial-7",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 21.4
- },
- {
-  "job": "cast_ko-kr-concierge-10",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 7.2,
-  "said": "속도를 버리지 마라. 이금만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3333
- },
- {
-  "job": "cast_ko-kr-commercial-8",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 3.08,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3456
- },
- {
-  "job": "cast_ko-kr-commercial-8",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 20.1
- },
- {
-  "job": "cast_ko-kr-concierge-6",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 6.44,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3287
- },
- {
-  "job": "cast_ko-kr-concierge-10",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.95,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3811
- },
- {
-  "job": "cast_ko-kr-concierge-10",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 20.9
- },
- {
-  "job": "cast_ko-kr-concierge-3",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 8.75,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2664
- },
- {
-  "job": "cast_ko-kr-concierge-7",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.48,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3372
- },
- {
-  "job": "cast_ko-kr-concierge-9",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 6.76,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2768
- },
- {
-  "job": "cast_ko-kr-concierge-6",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.56,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3803
- },
- {
-  "job": "cast_ko-kr-csagent-11",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.84,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2580
- },
- {
-  "job": "cast_ko-kr-concierge-3",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.68,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3150
- },
- {
-  "job": "cast_ko-kr-concierge-6",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.56,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 4076
- },
- {
-  "job": "cast_ko-kr-concierge-6",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 18.4
- },
- {
-  "job": "cast_ko-kr-concierge-9",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.05,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3302
- },
- {
-  "job": "cast_ko-kr-concierge-3",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.42,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3443
- },
- {
-  "job": "cast_ko-kr-concierge-7",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 7.8,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3968
- },
- {
-  "job": "cast_ko-kr-concierge-3",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 20.6
- },
- {
-  "job": "cast_ko-kr-concierge-9",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.29,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3552
- },
- {
-  "job": "cast_ko-kr-concierge-9",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 18.0
- },
- {
-  "job": "cast_ko-kr-concierge-7",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.62,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 4249
- },
- {
-  "job": "cast_ko-kr-csagent-11",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.84,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3090
- },
- {
-  "job": "cast_ko-kr-concierge-7",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 21.0
- },
- {
-  "job": "cast_ko-kr-csagent-11",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.88,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3376
- },
- {
-  "job": "cast_ko-kr-csagent-11",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 20.2
- },
- {
-  "job": "cast_ko-kr-csagent-12",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 8.66,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3133
- },
- {
-  "job": "cast_ko-kr-csagent-2",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 8.36,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2859
- },
- {
-  "job": "cast_ko-kr-csagent-6",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 8.2,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3040
- },
- {
-  "job": "cast_ko-kr-csagent-4",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 10.33,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3647
- },
- {
-  "job": "cast_ko-kr-csagent-12",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 7.42,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3733
- },
- {
-  "job": "cast_ko-kr-csagent-8",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.46,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2804
- },
- {
-  "job": "cast_ko-kr-csagent-2",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 7.34,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3449
- },
- {
-  "job": "cast_ko-kr-csagent-6",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.15,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3318
- },
- {
-  "job": "cast_ko-kr-csagent-12",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.9,
-  "said": "원호야,뒤에 빨간 코다!",
-  "tokens": 4048
- },
- {
-  "job": "cast_ko-kr-csagent-12",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 22.2
- },
- {
-  "job": "cast_ko-kr-csagent-2",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 3.2,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3788
- },
- {
-  "job": "cast_ko-kr-csagent-2",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 21.8
- },
- {
-  "job": "cast_ko-kr-csagent-6",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.36,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3605
- },
- {
-  "job": "cast_ko-kr-csagent-6",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 19.7
- },
- {
-  "job": "cast_ko-kr-csagent-8",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.71,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이",
-  "tokens": 3343
- },
- {
-  "job": "cast_ko-kr-csagent-4",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 10.79,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 4434
- },
- {
-  "job": "cast_ko-kr-csagent-8",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.51,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3644
- },
- {
-  "job": "cast_ko-kr-csagent-8",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 19.5
- },
- {
-  "job": "cast_ko-kr-podcaster-10",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 8.13,
-  "said": "5월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2550
- },
- {
-  "job": "cast_ko-kr-csagent-4",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 3.05,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 4709
- },
- {
-  "job": "cast_ko-kr-podcaster-11",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.48,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2525
- },
- {
-  "job": "cast_ko-kr-csagent-4",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 27.0
- },
- {
-  "job": "cast_ko-kr-podcaster-10",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 0.72,
-  "said": "속도를",
-  "tokens": 2873
- },
- {
-  "job": "cast_ko-kr-podcaster-2",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 6.64,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2385
- },
- {
-  "job": "cast_ko-kr-podcaster-10",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.88,
-  "said": "원호야,뒤에 빨간 코다!",
-  "tokens": 3071
- },
- {
-  "job": "cast_ko-kr-podcaster-10",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 14.9
- },
- {
-  "job": "cast_ko-kr-podcaster-11",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.35,
-  "said": "속도를 버리지마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3139
- },
- {
-  "job": "cast_ko-kr-podcaster-3",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 9.33,
-  "said": "5월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2680
- },
- {
-  "job": "cast_ko-kr-podcaster-8",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 6.77,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3122
- },
- {
-  "job": "cast_ko-kr-podcaster-2",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.7,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 네이 나가서, 네이 돌아온다.",
-  "tokens": 2972
- },
- {
-  "job": "cast_ko-kr-podcaster-11",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.4,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3412
- },
- {
-  "job": "cast_ko-kr-podcaster-11",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 19.1
- },
- {
-  "job": "cast_ko-kr-podcaster-2",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.45,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3263
- },
- {
-  "job": "cast_ko-kr-podcaster-2",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 18.8
- },
- {
-  "job": "cast_ko-kr-podcaster-9",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.05,
-  "said": "5월에 어머니 편지가 왔다.코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2733
- },
- {
-  "job": "cast_ko-kr-podcaster-8",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.36,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3495
- },
- {
-  "job": "cast_ko-kr-podcaster-3",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 7.0,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3246
- },
- {
-  "job": "cast_ko-kr-podcaster-8",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.41,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3783
- },
- {
-  "job": "cast_ko-kr-podcaster-8",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 18.4
- },
- {
-  "job": "cast_ko-kr-podcaster-3",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.58,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3543
- },
- {
-  "job": "cast_ko-kr-podcaster-3",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 22.0
- },
- {
-  "job": "cast_ko-kr-storyteller-1",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 8.12,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3018
- },
- {
-  "job": "cast_ko-kr-podcaster-9",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.7,
-  "said": "속도를 버리지 마라.이것만 지켜라.넷이 나가서,넷이 돌아온다.",
-  "tokens": 2974
- },
- {
-  "job": "cast_ko-kr-storyteller-1",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 0.78,
-  "said": "속도를 버리지",
-  "tokens": 3363
- },
- {
-  "job": "cast_ko-kr-storyteller-10",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 9.24,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3170
- },
- {
-  "job": "cast_ko-kr-podcaster-9",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.56,
-  "said": "원호야,뒤에 빨간 코다!",
-  "tokens": 3284
- },
- {
-  "job": "cast_ko-kr-podcaster-9",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 19.4
- },
- {
-  "job": "cast_ko-kr-storyteller-1",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.68,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3443
- },
- {
-  "job": "cast_ko-kr-storyteller-1",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 14.5
- },
- {
-  "job": "cast_ko-kr-storyteller-3",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 6.03,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2499
- },
- {
-  "job": "cast_ko-kr-storyteller-12",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 8.15,
-  "said": "5월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2840
- },
- {
-  "job": "cast_ko-kr-storyteller-10",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 8.4,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3840
- },
- {
-  "job": "cast_ko-kr-storyteller-3",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 5.6,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 2995
- },
- {
-  "job": "cast_ko-kr-storyteller-8",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 6.57,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2346
- },
- {
-  "job": "cast_ko-kr-storyteller-5",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.39,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2394
- },
- {
-  "job": "cast_ko-kr-storyteller-3",
-  "model": "gemini-4-live",
-  "id": "c3",
+  "id": "r716",
   "sec": 2.24,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3310
+  "said": "셋 다 내 뒤에 있나.",
+  "tokens": 4242
  },
  {
-  "job": "cast_ko-kr-storyteller-3",
+  "job": "cb_won_podcaster-9",
   "model": "gemini-4-live",
-  "done": 3,
-  "took": 16.8
+  "id": "r716",
+  "sec": 2.8,
+  "said": "셋 다 내 뒤에",
+  "tokens": 3300
  },
  {
-  "job": "cast_ko-kr-storyteller-12",
+  "job": "cb_won_podcaster-11",
   "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 7.88,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 네 명이 나가서, 네 명이 돌아온다.",
-  "tokens": 3419
+  "id": "r419",
+  "sec": 1.4,
+  "said": "덕수야, 비켜!",
+  "tokens": 3604
  },
  {
-  "job": "cast_ko-kr-storyteller-8",
+  "job": "cb_won_concierge-3",
   "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 5.91,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 2855
+  "id": "r419",
+  "sec": 1.65,
+  "said": "덕수야,비켜!",
+  "tokens": 3987
  },
  {
-  "job": "cast_ko-kr-storyteller-12",
+  "job": "cb_won_concierge-6",
   "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.67,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3708
+  "id": "r419",
+  "sec": 1.63,
+  "said": "덕수야, 비켜!",
+  "tokens": 4368
  },
  {
-  "job": "cast_ko-kr-storyteller-12",
+  "job": "cb_won_tutor-9",
   "model": "gemini-4-live",
-  "done": 3,
-  "took": 21.8
+  "id": "r419",
+  "sec": 1.93,
+  "said": "덕수야,비켜!",
+  "tokens": 4644
  },
  {
-  "job": "cast_ko-kr-storyteller-5",
+  "job": "cb_won_podcaster-9",
   "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 8.16,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3132
+  "id": "r419",
+  "sec": 1.95,
+  "said": "덕수야, 비켜!",
+  "tokens": 3558
  },
  {
-  "job": "cast_ko-kr-storyteller-8",
+  "job": "cb_won_podcaster-11",
   "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.1,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3073
- },
- {
-  "job": "cast_ko-kr-storyteller-8",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 17.5
- },
- {
-  "job": "cast_ko-kr-techagent-11",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.96,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2892
- },
- {
-  "job": "cast_ko-kr-storyteller-5",
-  "model": "gemini-4-live",
-  "id": "c3",
+  "id": "r421",
   "sec": 2.64,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3319
- },
- {
-  "job": "cast_ko-kr-storyteller-5",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 21.3
- },
- {
-  "job": "cast_ko-kr-techagent-2",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 6.92,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2488
- },
- {
-  "job": "cast_ko-kr-techagent-3",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 8.44,
-  "said": "5월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2796
- },
- {
-  "job": "cast_ko-kr-techagent-11",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.6,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3457
- },
- {
-  "job": "cast_ko-kr-storyteller-10",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 21.06,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 4987
- },
- {
-  "job": "cast_ko-kr-storyteller-10",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 42.2
- },
- {
-  "job": "cast_ko-kr-techagent-5",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 8.67,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2660
- },
- {
-  "job": "cast_ko-kr-techagent-2",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.52,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3052
- },
- {
-  "job": "cast_ko-kr-techagent-11",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.92,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3696
- },
- {
-  "job": "cast_ko-kr-techagent-11",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 20.4
- },
- {
-  "job": "cast_ko-kr-techagent-2",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.51,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3315
- },
- {
-  "job": "cast_ko-kr-techagent-2",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 19.1
- },
- {
-  "job": "cast_ko-kr-techagent-3",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 9.19,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3457
- },
- {
-  "job": "cast_ko-kr-techagent-6",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.12,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3211
- },
- {
-  "job": "cast_ko-kr-techagent-5",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 7.95,
-  "said": "속도를 버리지 마라. 이것만 지켜라.넷이 나가서,넷이 돌아온다.",
-  "tokens": 3311
- },
- {
-  "job": "cast_ko-kr-techagent-9",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.35,
-  "said": " 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고",
-  "tokens": 2883
- },
- {
-  "job": "cast_ko-kr-techagent-3",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.62,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3765
- },
- {
-  "job": "cast_ko-kr-techagent-3",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 23.2
- },
- {
-  "job": "cast_ko-kr-training-10",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 6.68,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3193
- },
- {
-  "job": "cast_ko-kr-techagent-5",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 3.01,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3587
- },
- {
-  "job": "cast_ko-kr-techagent-5",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 22.5
- },
- {
-  "job": "cast_ko-kr-techagent-6",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.74,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 네 명이 나가서, 네 명이 돌아온다.",
-  "tokens": 3777
- },
- {
-  "job": "cast_ko-kr-techagent-6",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 1.33,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 4074
- },
- {
-  "job": "cast_ko-kr-techagent-9",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.87,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3418
- },
- {
-  "job": "cast_ko-kr-techagent-6",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 18.2
- },
- {
-  "job": "cast_ko-kr-training-10",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.28,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3728
- },
- {
-  "job": "cast_ko-kr-techagent-9",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.35,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3687
- },
- {
-  "job": "cast_ko-kr-techagent-9",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 19.7
- },
- {
-  "job": "cast_ko-kr-training-11",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 9.8,
-  "said": "오월에 어머니 편지가왔다.코빨간비행기가,겨울부터안온다고 하셨다.",
-  "tokens": 2817
- },
- {
-  "job": "cast_ko-kr-training-10",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.32,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 4036
- },
- {
-  "job": "cast_ko-kr-training-10",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 18.2
- },
- {
-  "job": "cast_ko-kr-training-12",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 8.6,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3140
- },
- {
-  "job": "cast_ko-kr-training-2",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 8.16,
-  "said": "5월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2716
- },
- {
-  "job": "cast_ko-kr-training-4",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.72,
-  "said": "오월에 어머니 편지가왔다. 코빨간 비행기가, 겨울부터 안온다고 하셨다.",
-  "tokens": 3187
- },
- {
-  "job": "cast_ko-kr-training-11",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 7.99,
-  "said": "속도를 버리지 마라.이것만 지켜라.넷이 나가서,넷이 돌아온다.",
-  "tokens": 3646
- },
- {
-  "job": "cast_ko-kr-training-12",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.04,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3622
- },
- {
-  "job": "cast_ko-kr-training-5",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.33,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3346
- },
- {
-  "job": "cast_ko-kr-training-12",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.27,
-  "said": "원호야, 뒤에 빨간 코다!",
+  "said": "뛰어내려! 덕수야,뛰어내려!",
   "tokens": 3959
  },
  {
-  "job": "cast_ko-kr-training-2",
+  "job": "cb_won_podcaster-11",
   "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.43,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3204
+  "done": 5,
+  "took": 18.7
  },
  {
-  "job": "cast_ko-kr-training-11",
+  "job": "cb_won_concierge-3",
   "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.86,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3758
+  "id": "r421",
+  "sec": 3.05,
+  "said": "뛰어내려! 덕수야,뛰어내려!",
+  "tokens": 4338
  },
  {
-  "job": "cast_ko-kr-training-12",
+  "job": "cb_won_concierge-3",
   "model": "gemini-4-live",
-  "done": 3,
-  "took": 20.8
- },
- {
-  "job": "cast_ko-kr-training-11",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 23.4
- },
- {
-  "job": "cast_ko-kr-training-2",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.25,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3359
- },
- {
-  "job": "cast_ko-kr-training-4",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.34,
-  "said": "속도를 버리지마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3758
- },
- {
-  "job": "cast_ko-kr-training-2",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 19.8
- },
- {
-  "job": "cast_ko-kr-training-5",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.75,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3886
- },
- {
-  "job": "cast_ko-kr-training-4",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.65,
-  "said": "원호야,뒤에 빨간 코다!",
-  "tokens": 4051
- },
- {
-  "job": "cast_ko-kr-training-4",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 20.1
- },
- {
-  "job": "cast_ko-kr-training-5",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.49,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 4192
- },
- {
-  "job": "cast_ko-kr-training-5",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 19.5
- },
- {
-  "job": "cast_ko-kr-tutor-11",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 6.96,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3436
- },
- {
-  "job": "cast_ko-kr-tutor-1",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 10.52,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 2832
- },
- {
-  "job": "cast_ko-kr-tutor-12",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.94,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3330
- },
- {
-  "job": "cast_ko-kr-tutor-11",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.55,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 4000
- },
- {
-  "job": "cast_ko-kr-tutor-4",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.62,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3228
- },
- {
-  "job": "cast_ko-kr-tutor-6",
-  "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.68,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3628
- },
- {
-  "job": "cast_ko-kr-tutor-11",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.55,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 4303
- },
- {
-  "job": "cast_ko-kr-tutor-11",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 18.8
- },
- {
-  "job": "cast_ko-kr-tutor-12",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 7.0,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3880
- },
- {
-  "job": "cast_ko-kr-tutor-1",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 9.22,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3504
- },
- {
-  "job": "cast_ko-kr-tutor-4",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.72,
-  "said": "속도를 버리지 마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3770
- },
- {
-  "job": "cast_ko-kr-tutor-12",
-  "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.44,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 4395
- },
- {
-  "job": "cast_ko-kr-tutor-6",
-  "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.44,
-  "said": "속도를 버리지마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 4152
- },
- {
-  "job": "cast_ko-kr-tutor-12",
-  "model": "gemini-4-live",
-  "done": 3,
+  "done": 5,
   "took": 20.6
  },
  {
-  "job": "cast_ko-kr-tutor-1",
+  "job": "cb_won_concierge-6",
   "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 3.38,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 3865
+  "id": "r421",
+  "sec": 3.52,
+  "said": "뛰어내려! 덕수야, 뛰어내려!",
+  "tokens": 4766
  },
  {
-  "job": "cast_ko-kr-tutor-1",
+  "job": "cb_won_podcaster-9",
   "model": "gemini-4-live",
-  "done": 3,
-  "took": 25.9
+  "id": "r421",
+  "sec": 2.96,
+  "said": "뛰어내려! 덕수야, 뛰어내려!",
+  "tokens": 3932
  },
  {
-  "job": "cast_ko-kr-tutor-4",
+  "job": "cb_won_tutor-9",
   "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.44,
-  "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 4069
+  "id": "r421",
+  "sec": 3.46,
+  "said": "뛰어내려!덕수야, 뛰어내려!",
+  "tokens": 4936
  },
  {
-  "job": "cast_ko-kr-tutor-4",
+  "job": "cb_won_concierge-6",
   "model": "gemini-4-live",
-  "done": 3,
-  "took": 19.9
+  "done": 5,
+  "took": 21.5
  },
  {
-  "job": "cast_ko-kr-tutor-9",
+  "job": "cb_won_podcaster-9",
   "model": "gemini-4-live",
-  "id": "c1",
-  "sec": 7.48,
-  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
-  "tokens": 3352
+  "done": 5,
+  "took": 21.7
  },
  {
-  "job": "cast_ko-kr-tutor-6",
+  "job": "cb_won_tutor-9",
   "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.54,
-  "said": "원호야,뒤에 빨간 코다!",
-  "tokens": 4445
+  "done": 5,
+  "took": 21.8
  },
  {
-  "job": "cast_ko-kr-tutor-6",
+  "job": "cb_seop_training-2",
   "model": "gemini-4-live",
-  "done": 3,
+  "id": "b11",
+  "sec": 5.48,
+  "said": "오늘이 마지막 시험이다. 떨어지면 정비병으로 간다.",
+  "tokens": 2967
+ },
+ {
+  "job": "cb_seop_concierge-6",
+  "model": "gemini-4-live",
+  "id": "b11",
+  "sec": 3.84,
+  "said": "오늘이 마지막 시험이다. 떨어지면 정비병으로 간다.",
+  "tokens": 3557
+ },
+ {
+  "job": "cb_seop_podcaster-9",
+  "model": "gemini-4-live",
+  "id": "b11",
+  "sec": 5.05,
+  "said": "오늘이 마지막 시험이다. 떨어지면 정비병으로 간다.",
+  "tokens": 2671
+ },
+ {
+  "job": "cb_seop_techagent-11",
+  "model": "gemini-4-live",
+  "id": "b11",
+  "sec": 4.37,
+  "said": "오늘이 마지막 시험이다. 떨어지면 정비병으로 간다.",
+  "tokens": 3313
+ },
+ {
+  "job": "cb_seop_csagent-8",
+  "model": "gemini-4-live",
+  "id": "b11",
+  "sec": 4.6,
+  "said": "오늘이 마지막 시험이다. 떨어지면 정비병으로 간다.",
+  "tokens": 3091
+ },
+ {
+  "job": "cb_seop_training-2",
+  "model": "gemini-4-live",
+  "id": "b15",
+  "sec": 3.28,
+  "said": "원호야.동생이라고 봐주지 않는다.",
+  "tokens": 3168
+ },
+ {
+  "job": "cb_seop_concierge-6",
+  "model": "gemini-4-live",
+  "id": "b15",
+  "sec": 3.06,
+  "said": "원호야. 동생이라고 봐주지 않는다.",
+  "tokens": 3703
+ },
+ {
+  "job": "cb_seop_techagent-11",
+  "model": "gemini-4-live",
+  "id": "b15",
+  "sec": 3.0,
+  "said": "원호야. 동생이라고 봐주지 않는다.",
+  "tokens": 3287
+ },
+ {
+  "job": "cb_seop_podcaster-9",
+  "model": "gemini-4-live",
+  "id": "b15",
+  "sec": 3.5,
+  "said": "원호야. 동생이라고 봐주지 않는다.",
+  "tokens": 2997
+ },
+ {
+  "job": "cb_seop_csagent-8",
+  "model": "gemini-4-live",
+  "id": "b15",
+  "sec": 3.17,
+  "said": "원호야. 동생이라고 봐주지 않는다.",
+  "tokens": 3261
+ },
+ {
+  "job": "cb_seop_training-2",
+  "model": "gemini-4-live",
+  "id": "r111",
+  "sec": 1.56,
+  "said": "많이 늘었다.",
+  "tokens": 3233
+ },
+ {
+  "job": "cb_seop_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r111",
+  "sec": 1.48,
+  "said": "많이 늘었다.",
+  "tokens": 3830
+ },
+ {
+  "job": "cb_seop_techagent-11",
+  "model": "gemini-4-live",
+  "id": "r111",
+  "sec": 1.34,
+  "said": "많이 늘었다.",
+  "tokens": 3420
+ },
+ {
+  "job": "cb_seop_podcaster-9",
+  "model": "gemini-4-live",
+  "id": "r111",
+  "sec": 1.52,
+  "said": "많이 늘었다.",
+  "tokens": 3072
+ },
+ {
+  "job": "cb_seop_csagent-8",
+  "model": "gemini-4-live",
+  "id": "r111",
+  "sec": 1.32,
+  "said": "많이늘었다.",
+  "tokens": 3454
+ },
+ {
+  "job": "cb_seop_training-2",
+  "model": "gemini-4-live",
+  "id": "r610",
+  "sec": 2.78,
+  "said": "거의 왔다.조금만 버텨라.",
+  "tokens": 3640
+ },
+ {
+  "job": "cb_seop_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r610",
+  "sec": 2.88,
+  "said": "거의 왔다.조금만 버텨라.",
+  "tokens": 4202
+ },
+ {
+  "job": "cb_seop_techagent-11",
+  "model": "gemini-4-live",
+  "id": "r610",
+  "sec": 2.88,
+  "said": "거의 왔다. 조금만 버텨라.",
+  "tokens": 3826
+ },
+ {
+  "job": "cb_seop_podcaster-9",
+  "model": "gemini-4-live",
+  "id": "r610",
+  "sec": 2.95,
+  "said": "거의 왔다. 조금만 버텨라.",
+  "tokens": 3443
+ },
+ {
+  "job": "cb_seop_csagent-8",
+  "model": "gemini-4-live",
+  "id": "r610",
+  "sec": 2.92,
+  "said": "거의 왔다.조금만 버텨라.",
+  "tokens": 3802
+ },
+ {
+  "job": "cb_seop_training-2",
+  "model": "gemini-4-live",
+  "id": "n64",
+  "sec": 2.48,
+  "said": "동생이 무슨 일을하는지는 몰랐다.",
+  "tokens": 3871
+ },
+ {
+  "job": "cb_seop_training-2",
+  "model": "gemini-4-live",
+  "done": 5,
   "took": 19.7
  },
  {
-  "job": "cast_ko-kr-tutor-9",
+  "job": "cb_seop_concierge-6",
   "model": "gemini-4-live",
-  "id": "c2",
-  "sec": 6.25,
-  "said": "속도를 버리지마라. 이것만 지켜라. 넷이 나가서, 넷이 돌아온다.",
-  "tokens": 3941
+  "id": "n64",
+  "sec": 2.52,
+  "said": "동생이 무슨 일을하는지는 몰랐다.",
+  "tokens": 4476
  },
  {
-  "job": "cast_ko-kr-tutor-9",
+  "job": "cb_seop_podcaster-9",
   "model": "gemini-4-live",
-  "id": "c3",
-  "sec": 2.75,
+  "id": "n64",
+  "sec": 2.26,
+  "said": "동생이무슨 일을하는지는 몰랐다.",
+  "tokens": 4007
+ },
+ {
+  "job": "cb_seop_concierge-6",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 18.1
+ },
+ {
+  "job": "cb_seop_techagent-11",
+  "model": "gemini-4-live",
+  "id": "n64",
+  "sec": 2.76,
+  "said": "동생이 무슨일을 하는지는 몰랐다.",
+  "tokens": 4036
+ },
+ {
+  "job": "cb_seop_podcaster-9",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 19.4
+ },
+ {
+  "job": "cb_seop_techagent-11",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 18.5
+ },
+ {
+  "job": "cb_seop_csagent-8",
+  "model": "gemini-4-live",
+  "id": "n64",
+  "sec": 3.04,
+  "said": "동생이무슨 일을 하는지는 몰랐다.",
+  "tokens": 4043
+ },
+ {
+  "job": "cb_seop_csagent-8",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 19.5
+ },
+ {
+  "job": "cb_deok_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r117",
+  "sec": 2.81,
+  "said": "원호야, 축하한다. 다음은 나다.",
+  "tokens": 2859
+ },
+ {
+  "job": "cb_deok_tutor-6",
+  "model": "gemini-4-live",
+  "id": "r117",
+  "sec": 2.98,
+  "said": "원호야, 축하한다. 다음은 나다.",
+  "tokens": 3659
+ },
+ {
+  "job": "cb_deok_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r117",
+  "sec": 2.81,
+  "said": "“원호야, 축하한다. 다음은 나다.”",
+  "tokens": 2509
+ },
+ {
+  "job": "cb_deok_commercial-8",
+  "model": "gemini-4-live",
+  "id": "r117",
+  "sec": 3.08,
+  "said": "원호야, 축하한다.",
+  "tokens": 2565
+ },
+ {
+  "job": "cb_deok_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r123",
+  "sec": 1.11,
+  "said": "이겼는데요?",
+  "tokens": 2922
+ },
+ {
+  "job": "cb_deok_tutor-6",
+  "model": "gemini-4-live",
+  "id": "r123",
+  "sec": 1.15,
+  "said": "이겼는데요?",
+  "tokens": 3712
+ },
+ {
+  "job": "cb_deok_podcaster-2",
+  "model": "gemini-4-live",
+  "id": "r117",
+  "sec": 3.33,
+  "said": "원호야, 축하한다. 다음은 나다.",
+  "tokens": 2608
+ },
+ {
+  "job": "cb_deok_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r123",
+  "sec": 1.13,
+  "said": "“이겼는데요?”",
+  "tokens": 2496
+ },
+ {
+  "job": "cb_deok_commercial-8",
+  "model": "gemini-4-live",
+  "id": "r123",
+  "sec": 1.24,
+  "said": "이겼는데요?",
+  "tokens": 2741
+ },
+ {
+  "job": "cb_deok_podcaster-2",
+  "model": "gemini-4-live",
+  "id": "r123",
+  "sec": 1.06,
+  "said": "이겼는데요?",
+  "tokens": 2551
+ },
+ {
+  "job": "cb_deok_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r401",
+  "sec": 3.37,
+  "said": "창에 불 켜졌다.어머니 벌써 일어나셨네.",
+  "tokens": 3363
+ },
+ {
+  "job": "cb_deok_tutor-6",
+  "model": "gemini-4-live",
+  "id": "r401",
+  "sec": 3.44,
+  "said": "창에 불 켜졌다.어머니 벌써 일어나셨네.",
+  "tokens": 4098
+ },
+ {
+  "job": "cb_deok_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r401",
+  "sec": 3.36,
+  "said": "“창에 불 켜졌다. 어머니 벌써 일어나셨네.”",
+  "tokens": 2860
+ },
+ {
+  "job": "cb_deok_commercial-8",
+  "model": "gemini-4-live",
+  "id": "r401",
+  "sec": 3.32,
+  "said": "창에 불 켜졌다.어머니 벌써 일어나셨네.",
+  "tokens": 3174
+ },
+ {
+  "job": "cb_deok_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.16,
   "said": "원호야, 뒤에 빨간 코다!",
-  "tokens": 4232
+  "tokens": 3627
  },
  {
-  "job": "cast_ko-kr-tutor-9",
+  "job": "cb_deok_podcaster-2",
   "model": "gemini-4-live",
-  "done": 3,
-  "took": 19.1
+  "id": "r401",
+  "sec": 3.47,
+  "said": "창에 불 켜졌다. 어머니 벌써 일어나셨네.",
+  "tokens": 2935
+ },
+ {
+  "job": "cb_deok_tutor-6",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.23,
+  "said": "원호야, 뒤에 빨간 코다!",
+  "tokens": 4389
+ },
+ {
+  "job": "cb_deok_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.44,
+  "said": "“원호야, 뒤에 빨간 코다!”",
+  "tokens": 3177
+ },
+ {
+  "job": "cb_deok_commercial-8",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.37,
+  "said": "원호야, 뒤에 빨간 코다!",
+  "tokens": 3418
+ },
+ {
+  "job": "cb_deok_podcaster-2",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.52,
+  "said": "원호야, 뒤에 빨간 코다!",
+  "tokens": 3254
+ },
+ {
+  "job": "cb_deok_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.48,
+  "said": "이번에는 안 줄인다.줄이면 네가 맞는다.",
+  "tokens": 3963
+ },
+ {
+  "job": "cb_deok_concierge-9",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 17.1
+ },
+ {
+  "job": "cb_deok_tutor-6",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.36,
+  "said": "이번에는 안 줄인다.줄이면 네가 맞는다.",
+  "tokens": 4797
+ },
+ {
+  "job": "cb_deok_tutor-6",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 17.4
+ },
+ {
+  "job": "cb_deok_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.41,
+  "said": "“이번에는 안 줄인다. 줄이면 네가 맞는다.”",
+  "tokens": 3639
+ },
+ {
+  "job": "cb_deok_storyteller-8",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 17.4
+ },
+ {
+  "job": "cb_deok_commercial-8",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.8,
+  "said": "이번에는 안 줄인다.줄이면 네가 맞는다.",
+  "tokens": 3822
+ },
+ {
+  "job": "cb_deok_commercial-8",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 18.1
+ },
+ {
+  "job": "cb_deok_podcaster-2",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.2,
+  "said": "이번에는 안 줄인다. 줄이면 네가 맞는다.",
+  "tokens": 3630
+ },
+ {
+  "job": "cb_deok_podcaster-2",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 17.9
+ },
+ {
+  "job": "cb_choi_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "b21",
+  "sec": 4.1,
+  "said": "북쪽이 삼팔선 앞으로 병력을 모은다는 보고가 들어왔다.",
+  "tokens": 3252
+ },
+ {
+  "job": "cb_choi_csagent-2",
+  "model": "gemini-4-live",
+  "id": "b21",
+  "sec": 4.44,
+  "said": "북쪽이 삼팔선 앞으로 병력을 모은다는 보고가 들어왔다.",
+  "tokens": 3025
+ },
+ {
+  "job": "cb_tower_podcaster-11",
+  "model": "gemini-4-live",
+  "id": "r212",
+  "sec": 2.51,
+  "said": "나루까지 얼마 안 남았다.",
+  "tokens": 2491
+ },
+ {
+  "job": "cb_choi_csagent-8",
+  "model": "gemini-4-live",
+  "id": "b21",
+  "sec": 4.52,
+  "said": "북쪽이 삼팔선 앞으로 병력을 모은다는 보고가 들어왔다.",
+  "tokens": 3003
+ },
+ {
+  "job": "cb_choi_training-2",
+  "model": "gemini-4-live",
+  "id": "b21",
+  "sec": 4.8,
+  "said": "북쪽이 삼팔선 앞으로 병력을 모은다는 보고가 들어왔다.",
+  "tokens": 2865
+ },
+ {
+  "job": "cb_tower_podcaster-11",
+  "model": "gemini-4-live",
+  "id": "r310",
+  "sec": 3.56,
+  "said": "잠깐. 북쪽에서 한 대가 더 내려온다. 빠르다!",
+  "tokens": 2925
+ },
+ {
+  "job": "cb_choi_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "b42",
+  "sec": 7.0,
+  "said": "전선으로 가는 탄약이 전부 이 다리를 건떤다. 미군이 오백 번 넘게 출격했는데, 아직 서 있다.",
+  "tokens": 6041
+ },
+ {
+  "job": "cb_tower_podcaster-11",
+  "model": "gemini-4-live",
+  "id": "r312",
+  "sec": 2.13,
+  "said": "싸우지 마라! 남쪽으로 빠져라!",
+  "tokens": 3156
+ },
+ {
+  "job": "cb_choi_csagent-2",
+  "model": "gemini-4-live",
+  "id": "b42",
+  "sec": 7.84,
+  "said": "전선으로 가는 탄약이 전부 이 다리를 건넌다.",
+  "tokens": 6083
+ },
+ {
+  "job": "cb_choi_csagent-8",
+  "model": "gemini-4-live",
+  "id": "b42",
+  "sec": 8.28,
+  "said": "전선으로 가는 탄약이 전부 이 다리를 건넌다. 미군이 오백 번 넘게 출력했는데, 아직 서 있다.",
+  "tokens": 5929
+ },
+ {
+  "job": "cb_choi_training-2",
+  "model": "gemini-4-live",
+  "id": "b42",
+  "sec": 8.37,
+  "said": "전선으로 가는 탄약이 전부 이 다리를 건넌다. 미군이 오백 번 넘게 출격했는데, 아직 서 있다.",
+  "tokens": 5829
+ },
+ {
+  "job": "cb_tower_podcaster-11",
+  "model": "gemini-4-live",
+  "id": "r307",
+  "sec": 2.68,
+  "said": "일류신은 다 막았다. 배는 무사하다.",
+  "tokens": 3431
+ },
+ {
+  "job": "cb_tower_podcaster-11",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 14.5
+ },
+ {
+  "job": "cb_choi_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "b53",
+  "sec": 5.34,
+  "said": "대공포가제일 잘 맞히는 높이다. 그래도 이 높이라야 다리가 맞는다.",
+  "tokens": 6762
+ },
+ {
+  "job": "cb_tower_techagent-6",
+  "model": "gemini-4-live",
+  "id": "r212",
+  "sec": 2.86,
+  "said": "나루까지 얼마 안 남았다. 서둘러라!",
+  "tokens": 3280
+ },
+ {
+  "job": "cb_choi_csagent-2",
+  "model": "gemini-4-live",
+  "id": "b53",
+  "sec": 6.01,
+  "said": "대공포가 제일 잘 맞히는 높이다. 그래도 이 높이라야 다리가 맞는다.",
+  "tokens": 6584
+ },
+ {
+  "job": "cb_choi_csagent-8",
+  "model": "gemini-4-live",
+  "id": "b53",
+  "sec": 6.17,
+  "said": "대공포가 제일 잘 맞히는 높이다. 그래도 이 높이라야 다리가 맞는다.",
+  "tokens": 6633
+ },
+ {
+  "job": "cb_choi_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "b28",
+  "sec": 3.96,
+  "said": "일류신부터 떨어뜨려라. 나루에 닿으면 늦다.",
+  "tokens": 7179
+ },
+ {
+  "job": "cb_choi_podcaster-8",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 24.1
+ },
+ {
+  "job": "cb_choi_training-2",
+  "model": "gemini-4-live",
+  "id": "b53",
+  "sec": 6.47,
+  "said": "대공포가 제일 잘 맞히는 높이다. 그래도 이 높이라야 다리가 맞는다.",
+  "tokens": 6498
+ },
+ {
+  "job": "cb_tower_techagent-6",
+  "model": "gemini-4-live",
+  "id": "r310",
+  "sec": 3.52,
+  "said": "잠깐. 북쪽에서 한 대가 더 내려온다. 빠르다!",
+  "tokens": 3587
+ },
+ {
+  "job": "cb_tower_techagent-9",
+  "model": "gemini-4-live",
+  "id": "r212",
+  "sec": 2.65,
+  "said": "나루까지 얼마 안 남았다. 서둘러라!",
+  "tokens": 2895
+ },
+ {
+  "job": "cb_choi_csagent-2",
+  "model": "gemini-4-live",
+  "id": "b28",
+  "sec": 4.4,
+  "said": "일류신부터 떨어뜨려라. 나루에 닿으면 늦다.",
+  "tokens": 7055
+ },
+ {
+  "job": "cb_choi_csagent-2",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 26.8
+ },
+ {
+  "job": "cb_choi_csagent-8",
+  "model": "gemini-4-live",
+  "id": "b28",
+  "sec": 4.21,
+  "said": "일류신부터 떨어뜨려라.나루에 닿으면 늦다.",
+  "tokens": 7066
+ },
+ {
+  "job": "cb_choi_csagent-8",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 26.9
+ },
+ {
+  "job": "cb_tower_techagent-6",
+  "model": "gemini-4-live",
+  "id": "r312",
+  "sec": 2.45,
+  "said": "싸우지 마라! 남쪽으로 빠져라!",
+  "tokens": 3800
+ },
+ {
+  "job": "cb_choi_training-2",
+  "model": "gemini-4-live",
+  "id": "b28",
+  "sec": 4.8,
+  "said": "일류신부터 떨어뜨려라. 나루에 닿으면",
+  "tokens": 6942
+ },
+ {
+  "job": "cb_choi_training-2",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 28.0
+ },
+ {
+  "job": "cb_tower_advisor-5",
+  "model": "gemini-4-live",
+  "id": "r212",
+  "sec": 2.61,
+  "said": "나루까지 얼마 안 남았다. 서둘러라!",
+  "tokens": 3181
+ },
+ {
+  "job": "cb_tower_techagent-9",
+  "model": "gemini-4-live",
+  "id": "r310",
+  "sec": 3.64,
+  "said": "잠깐. 북쪽에서 한 대가 더 내려온다. 빠르다!",
+  "tokens": 3232
+ },
+ {
+  "job": "cb_oh_training-4",
+  "model": "gemini-4-live",
+  "id": "p1",
+  "sec": 2.52,
+  "said": "“함 대위님, 뒤에 빨간 코입니다!”",
+  "tokens": 3149
+ },
+ {
+  "job": "cb_tower_techagent-6",
+  "model": "gemini-4-live",
+  "id": "r307",
+  "sec": 2.88,
+  "said": "일류신은 다 막았다.배는 무사하다.",
+  "tokens": 4111
+ },
+ {
+  "job": "cb_tower_techagent-6",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 15.1
+ },
+ {
+  "job": "cb_oh_storyteller-3",
+  "model": "gemini-4-live",
+  "id": "p1",
+  "sec": 2.47,
+  "said": "함 대위님, 뒤에 빨간 코입니다!",
+  "tokens": 2595
+ },
+ {
+  "job": "cb_tower_techagent-9",
+  "model": "gemini-4-live",
+  "id": "r312",
+  "sec": 2.91,
+  "said": "싸우지 마라! 남쪽으로 빠져라!",
+  "tokens": 3487
+ },
+ {
+  "job": "cb_tower_advisor-5",
+  "model": "gemini-4-live",
+  "id": "r310",
+  "sec": 3.91,
+  "said": "잠깐. 북쪽에서 한 대가 더 내려온다. 빠르다!",
+  "tokens": 3518
+ },
+ {
+  "job": "cb_oh_training-4",
+  "model": "gemini-4-live",
+  "id": "r304",
+  "sec": 3.2,
+  "said": "“앞에 일곱 대입니다. 아래가 일류신입니다.”",
+  "tokens": 3403
+ },
+ {
+  "job": "cb_oh_concierge-9",
+  "model": "gemini-4-live",
+  "id": "p1",
+  "sec": 2.66,
+  "said": "“함 대위님, 뒤에 빨간 코입니다!”",
+  "tokens": 2883
+ },
+ {
+  "job": "cb_oh_storyteller-3",
+  "model": "gemini-4-live",
+  "id": "r304",
+  "sec": 3.07,
+  "said": "앞에일곱대입니다. 아래가 일류신입니다.",
+  "tokens": 3010
+ },
+ {
+  "job": "cb_tower_techagent-9",
+  "model": "gemini-4-live",
+  "id": "r307",
+  "sec": 2.87,
+  "said": "일류신은 다 막았다. 배는 무사하다.",
+  "tokens": 3748
+ },
+ {
+  "job": "cb_tower_advisor-5",
+  "model": "gemini-4-live",
+  "id": "r312",
+  "sec": 2.64,
+  "said": "싸우지 마라! 남쪽으로 빠져라!",
+  "tokens": 3751
+ },
+ {
+  "job": "cb_tower_techagent-9",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 15.8
+ },
+ {
+  "job": "cb_oh_training-4",
+  "model": "gemini-4-live",
+  "id": "r422",
+  "sec": 2.82,
+  "said": "“함 대위님, 돌아가셔야 합니다.”",
+  "tokens": 3669
+ },
+ {
+  "job": "cb_oh_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r304",
+  "sec": 3.19,
+  "said": "“앞에 일곱 대입니다. 아래가 일류신입니다.”",
+  "tokens": 3137
+ },
+ {
+  "job": "cb_oh_storyteller-3",
+  "model": "gemini-4-live",
+  "id": "r422",
+  "sec": 2.49,
+  "said": "함 대위님,돌아가셔야 합니다.",
+  "tokens": 3171
+ },
+ {
+  "job": "cb_tower_advisor-5",
+  "model": "gemini-4-live",
+  "id": "r307",
+  "sec": 2.94,
+  "said": "일류신은 다 막았다. 배는 무사하다.",
+  "tokens": 4038
+ },
+ {
+  "job": "cb_oh_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "p1",
+  "sec": 2.82,
+  "said": "“함 대위님, 뒤에 빨간 코입니다!”",
+  "tokens": 2388
+ },
+ {
+  "job": "cb_oh_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r422",
+  "sec": 2.39,
+  "said": "“함 대위님, 돌아가셔야 합니다.”",
+  "tokens": 3354
+ },
+ {
+  "job": "cb_tower_advisor-5",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 15.6
+ },
+ {
+  "job": "cb_oh_training-4",
+  "model": "gemini-4-live",
+  "id": "r506",
+  "sec": 3.14,
+  "said": "“맞았습니다! 다리가 내려앉습니다!”",
+  "tokens": 3958
+ },
+ {
+  "job": "cb_oh_training-4",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 15.5
+ },
+ {
+  "job": "cb_oh_storyteller-3",
+  "model": "gemini-4-live",
+  "id": "r506",
+  "sec": 2.67,
+  "said": "맞았습니다! 다리가 내려앉습니다!",
+  "tokens": 3382
+ },
+ {
+  "job": "cb_oh_storyteller-3",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 14.5
+ },
+ {
+  "job": "cb_oh_techagent-9",
+  "model": "gemini-4-live",
+  "id": "p1",
+  "sec": 2.45,
+  "said": "함 대위님, 뒤에 빨간 코입니다!",
+  "tokens": 2859
+ },
+ {
+  "job": "cb_oh_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r506",
+  "sec": 2.8,
+  "said": "“맞았습니다! 다리가 내려앉습니다!”",
+  "tokens": 3624
+ },
+ {
+  "job": "cb_oh_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r304",
+  "sec": 3.0,
+  "said": "“앞에 일곱 대입니다. 아래가 일류신입니다.”",
+  "tokens": 2726
+ },
+ {
+  "job": "cb_oh_concierge-9",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 14.7
+ },
+ {
+  "job": "cb_bomb_csagent-2",
+  "model": "gemini-4-live",
+  "id": "r406",
+  "sec": 3.58,
+  "said": "폭격조, 들어간다. 위를 부탁한다.",
+  "tokens": 2907
+ },
+ {
+  "job": "cb_bomb_csagent-4",
+  "model": "gemini-4-live",
+  "id": "r406",
+  "sec": 3.3,
+  "said": "폭격조, 들어간다. 위를 부탁한다.",
+  "tokens": 3539
+ },
+ {
+  "job": "cb_oh_techagent-9",
+  "model": "gemini-4-live",
+  "id": "r304",
+  "sec": 2.87,
+  "said": "앞에 일곱 대입니다. 아래가 일류신입니다.",
+  "tokens": 3162
+ },
+ {
+  "job": "cb_oh_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r422",
+  "sec": 2.83,
+  "said": "“함 대위님, 돌아가셔야 합니다.”",
+  "tokens": 2996
+ },
+ {
+  "job": "cb_bomb_csagent-2",
+  "model": "gemini-4-live",
+  "id": "r408",
+  "sec": 2.1,
+  "said": "꼬리에 붙었다. 떼어 줘!",
+  "tokens": 3054
+ },
+ {
+  "job": "cb_bomb_csagent-4",
+  "model": "gemini-4-live",
+  "id": "r408",
+  "sec": 2.18,
+  "said": "꼬리에 붙었다.떼어 줘!",
+  "tokens": 3717
+ },
+ {
+  "job": "cb_bomb_storyteller-5",
+  "model": "gemini-4-live",
+  "id": "r406",
+  "sec": 3.78,
+  "said": "",
+  "tokens": 2334
+ },
+ {
+  "job": "cb_oh_techagent-9",
+  "model": "gemini-4-live",
+  "id": "r422",
+  "sec": 2.39,
+  "said": "함 대위님,돌아가셔야 합니다.",
+  "tokens": 3431
+ },
+ {
+  "job": "cb_bomb_csagent-4",
+  "model": "gemini-4-live",
+  "id": "r410",
+  "sec": 1.94,
+  "said": "첫 발, 빗나갔다.",
+  "tokens": 3855
+ },
+ {
+  "job": "cb_bomb_csagent-2",
+  "model": "gemini-4-live",
+  "id": "r410",
+  "sec": 2.29,
+  "said": "첫 발, 빗나갔다.",
+  "tokens": 3212
+ },
+ {
+  "job": "cb_oh_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r506",
+  "sec": 2.84,
+  "said": "“맞았습니다! 다리가 내려앉습니다!”",
+  "tokens": 3227
+ },
+ {
+  "job": "cb_bomb_storyteller-5",
+  "model": "gemini-4-live",
+  "id": "r408",
+  "sec": 2.16,
+  "said": "꼬리에 붙었다. 떼어 줘!",
+  "tokens": 2559
+ },
+ {
+  "job": "cb_oh_storyteller-8",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 15.6
+ },
+ {
+  "job": "cb_oh_techagent-9",
+  "model": "gemini-4-live",
+  "id": "r506",
+  "sec": 2.73,
+  "said": "맞았습니다! 다리가 내려앉습니다!",
+  "tokens": 3661
+ },
+ {
+  "job": "cb_bomb_storyteller-5",
+  "model": "gemini-4-live",
+  "id": "r410",
+  "sec": 1.94,
+  "said": "첫 발, 빗나갔다.",
+  "tokens": 2775
+ },
+ {
+  "job": "cb_oh_techagent-9",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 14.2
+ },
+ {
+  "job": "cb_bomb_csagent-4",
+  "model": "gemini-4-live",
+  "id": "r412",
+  "sec": 3.44,
+  "said": "폭탄이 다 떨어졌다.다리는그대로다.",
+  "tokens": 4227
+ },
+ {
+  "job": "cb_bomb_training-12",
+  "model": "gemini-4-live",
+  "id": "r406",
+  "sec": 3.3,
+  "said": "폭격조, 들어간다. 위를 부탁한다.",
+  "tokens": 3120
+ },
+ {
+  "job": "cb_bomb_csagent-2",
+  "model": "gemini-4-live",
+  "id": "r412",
+  "sec": 3.46,
+  "said": "폭탄이 다 떨어졌다.다리는그대로다.",
+  "tokens": 3604
+ },
+ {
+  "job": "cb_bomb_csagent-4",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 14.6
+ },
+ {
+  "job": "cb_bomb_csagent-2",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 15.4
+ },
+ {
+  "job": "cb_yun_podcaster-2",
+  "model": "gemini-4-live",
+  "id": "r701",
+  "sec": 2.02,
+  "said": "저 집이 대위님 댁입니까?",
+  "tokens": 2414
+ },
+ {
+  "job": "cb_bomb_storyteller-5",
+  "model": "gemini-4-live",
+  "id": "r412",
+  "sec": 3.46,
+  "said": "폭탄이 다 떨어졌다.다리는 그대로다.",
+  "tokens": 3158
+ },
+ {
+  "job": "cb_bomb_training-12",
+  "model": "gemini-4-live",
+  "id": "r408",
+  "sec": 2.23,
+  "said": "꼬리에 붙었다. 떼어 줘!",
+  "tokens": 3307
+ },
+ {
+  "job": "cb_yun_commercial-4",
+  "model": "gemini-4-live",
+  "id": "r701",
+  "sec": 2.0,
+  "said": "저 집이 대위님 댁입니까?",
+  "tokens": 2582
+ },
+ {
+  "job": "cb_yun_tutor-4",
+  "model": "gemini-4-live",
+  "id": "r701",
+  "sec": 2.3,
+  "said": "\"저 집이 대위님 댁입니까?\"",
+  "tokens": 3210
+ },
+ {
+  "job": "cb_bomb_storyteller-5",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 14.9
+ },
+ {
+  "job": "cb_yun_podcaster-2",
+  "model": "gemini-4-live",
+  "id": "r706",
+  "sec": 1.22,
+  "said": "뒤에 붙었습니다!",
+  "tokens": 2434
+ },
+ {
+  "job": "cb_yun_commercial-4",
+  "model": "gemini-4-live",
+  "id": "r706",
+  "sec": 1.31,
+  "said": "뒤에 붙었습니다!",
+  "tokens": 2662
+ },
+ {
+  "job": "cb_yun_tutor-4",
+  "model": "gemini-4-live",
+  "id": "r706",
+  "sec": 1.46,
+  "said": "\"뒤에 붙었습니다!\"",
+  "tokens": 3278
+ },
+ {
+  "job": "cb_bomb_training-12",
+  "model": "gemini-4-live",
+  "id": "r410",
+  "sec": 1.98,
+  "said": "첫 발, 빗나갔다.",
+  "tokens": 3509
+ },
+ {
+  "job": "cb_yun_podcaster-2",
+  "model": "gemini-4-live",
+  "id": "r708",
+  "sec": 2.28,
+  "said": "떨어졌습니다. 고맙습니다.",
+  "tokens": 2829
+ },
+ {
+  "job": "cb_yun_tutor-6",
+  "model": "gemini-4-live",
+  "id": "r701",
+  "sec": 2.27,
+  "said": "저 집이 대위님 댁입니까?",
+  "tokens": 3599
+ },
+ {
+  "job": "cb_yun_commercial-4",
+  "model": "gemini-4-live",
+  "id": "r708",
+  "sec": 2.33,
+  "said": "떨어졌습니다.고맙습니다.",
+  "tokens": 2957
+ },
+ {
+  "job": "cb_yun_tutor-4",
+  "model": "gemini-4-live",
+  "id": "r708",
+  "sec": 2.26,
+  "said": "\"떨어졌습니다. 고맙습니다.\"",
+  "tokens": 3575
+ },
+ {
+  "job": "cb_yun_podcaster-2",
+  "model": "gemini-4-live",
+  "id": "r724",
+  "sec": 1.71,
+  "said": "윤재근, 있습니다.",
+  "tokens": 2854
+ },
+ {
+  "job": "cb_yun_tutor-6",
+  "model": "gemini-4-live",
+  "id": "r706",
+  "sec": 1.54,
+  "said": "뒤에 붙었습니다!",
+  "tokens": 3649
+ },
+ {
+  "job": "cb_yun_podcaster-2",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 10.8
+ },
+ {
+  "job": "cb_bomb_training-12",
+  "model": "gemini-4-live",
+  "id": "r412",
+  "sec": 3.27,
+  "said": "폭탄이 다 떨어졌다. 다리는 그대로다.",
+  "tokens": 3808
+ },
+ {
+  "job": "cb_bomb_training-12",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 14.2
+ },
+ {
+  "job": "cb_yun_tutor-4",
+  "model": "gemini-4-live",
+  "id": "r724",
+  "sec": 1.76,
+  "said": "\"윤재근, 있습니다.\"",
+  "tokens": 3709
+ },
+ {
+  "job": "cb_yun_tutor-4",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 11.4
+ },
+ {
+  "job": "cb_yun_commercial-4",
+  "model": "gemini-4-live",
+  "id": "r724",
+  "sec": 2.33,
+  "said": "윤재근,있습니다.",
+  "tokens": 3218
+ },
+ {
+  "job": "cb_yun_commercial-4",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 11.6
+ },
+ {
+  "job": "cb_yun_tutor-6",
+  "model": "gemini-4-live",
+  "id": "r708",
+  "sec": 2.07,
+  "said": "떨어졌습니다. 고맙습니다.",
+  "tokens": 4027
+ },
+ {
+  "job": "cb_yun_training-4",
+  "model": "gemini-4-live",
+  "id": "r701",
+  "sec": 2.32,
+  "said": "저 집이 대위님 댁입니까?",
+  "tokens": 3057
+ },
+ {
+  "job": "cb_kang_commercial-10",
+  "model": "gemini-4-live",
+  "id": "r703",
+  "sec": 2.32,
+  "said": "야크 네 대, 정면입니다!",
+  "tokens": 2738
+ },
+ {
+  "job": "cb_kang_tutor-4",
+  "model": "gemini-4-live",
+  "id": "r703",
+  "sec": 2.04,
+  "said": "“야크 네 대, 정면입니다!”",
+  "tokens": 3163
+ },
+ {
+  "job": "cb_yun_training-4",
+  "model": "gemini-4-live",
+  "id": "r706",
+  "sec": 1.32,
+  "said": "뒤에 붙었습니다!",
+  "tokens": 3123
+ },
+ {
+  "job": "cb_yun_tutor-6",
+  "model": "gemini-4-live",
+  "id": "r724",
+  "sec": 2.01,
+  "said": "윤재근,있습니다.",
+  "tokens": 4369
+ },
+ {
+  "job": "cb_kang_storyteller-3",
+  "model": "gemini-4-live",
+  "id": "r703",
+  "sec": 2.22,
+  "said": "야크 네 대, 정면입니다!",
+  "tokens": 2540
+ },
+ {
+  "job": "cb_yun_tutor-6",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 12.2
+ },
+ {
+  "job": "cb_kang_commercial-10",
+  "model": "gemini-4-live",
+  "id": "r709",
+  "sec": 2.14,
+  "said": "대위님, 여기도 붙었습니다!",
+  "tokens": 5465
+ },
+ {
+  "job": "cb_kang_tutor-4",
+  "model": "gemini-4-live",
+  "id": "r709",
+  "sec": 2.06,
+  "said": "“대위님, 여기도 붙었습니다!”",
+  "tokens": 3312
+ },
+ {
+  "job": "cb_yun_training-4",
+  "model": "gemini-4-live",
+  "id": "r708",
+  "sec": 2.14,
+  "said": "떨어졌습니다. 고맙습니다.",
+  "tokens": 3340
+ },
+ {
+  "job": "cb_kang_storyteller-3",
+  "model": "gemini-4-live",
+  "id": "r709",
+  "sec": 2.18,
+  "said": "대위님, 여기도 붙었습니다!",
+  "tokens": 2632
+ },
+ {
+  "job": "cb_kang_techagent-9",
+  "model": "gemini-4-live",
+  "id": "r703",
+  "sec": 2.37,
+  "said": "야크 네 대, 정면입니다!",
+  "tokens": 2891
+ },
+ {
+  "job": "cb_kang_commercial-10",
+  "model": "gemini-4-live",
+  "id": "r721",
+  "sec": 0.99,
+  "said": "따라갈까요?",
+  "tokens": 3022
+ },
+ {
+  "job": "cb_kang_tutor-4",
+  "model": "gemini-4-live",
+  "id": "r721",
+  "sec": 1.0,
+  "said": "“따라갈까요?”",
+  "tokens": 3432
+ },
+ {
+  "job": "cb_kang_storyteller-3",
+  "model": "gemini-4-live",
+  "id": "r721",
+  "sec": 1.0,
+  "said": "따라갈까요?",
+  "tokens": 2790
+ },
+ {
+  "job": "cb_yun_training-4",
+  "model": "gemini-4-live",
+  "id": "r724",
+  "sec": 2.26,
+  "said": "윤재근,있습니다.",
+  "tokens": 3623
+ },
+ {
+  "job": "cb_yun_training-4",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 11.7
+ },
+ {
+  "job": "cb_kang_commercial-10",
+  "model": "gemini-4-live",
+  "id": "r725",
+  "sec": 1.76,
+  "said": "강문식, 있습니다.",
+  "tokens": 3211
+ },
+ {
+  "job": "cb_kang_techagent-9",
+  "model": "gemini-4-live",
+  "id": "r709",
+  "sec": 2.07,
+  "said": "대위님, 여기도 붙었습니다!",
+  "tokens": 3037
+ },
+ {
+  "job": "cb_kang_tutor-4",
+  "model": "gemini-4-live",
+  "id": "r725",
+  "sec": 1.98,
+  "said": "“강문식,있습니다.”",
+  "tokens": 3736
+ },
+ {
+  "job": "cb_kang_commercial-10",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 11.6
+ },
+ {
+  "job": "cb_kang_tutor-4",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 10.5
+ },
+ {
+  "job": "cb_kang_storyteller-3",
+  "model": "gemini-4-live",
+  "id": "r725",
+  "sec": 1.98,
+  "said": "강문식, 있습니다.",
+  "tokens": 2993
+ },
+ {
+  "job": "cb_cho_concierge-10",
+  "model": "gemini-4-live",
+  "id": "r712",
+  "sec": 1.24,
+  "said": "안 떨어집니다!",
+  "tokens": 2647
+ },
+ {
+  "job": "cb_kang_techagent-9",
+  "model": "gemini-4-live",
+  "id": "r721",
+  "sec": 0.92,
+  "said": "따라갈까요?",
+  "tokens": 3079
+ },
+ {
+  "job": "cb_kang_storyteller-3",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 11.3
+ },
+ {
+  "job": "cb_cho_podcaster-2",
+  "model": "gemini-4-live",
+  "id": "r712",
+  "sec": 1.5,
+  "said": "안 떨어집니다!",
+  "tokens": 2196
+ },
+ {
+  "job": "cb_cho_commercial-4",
+  "model": "gemini-4-live",
+  "id": "r712",
+  "sec": 1.49,
+  "said": "안 떨어집니다!",
+  "tokens": 2410
+ },
+ {
+  "job": "cb_cho_concierge-10",
+  "model": "gemini-4-live",
+  "id": "r714",
+  "sec": 1.1,
+  "said": "떨어졌습니다!",
+  "tokens": 2784
+ },
+ {
+  "job": "cb_kang_techagent-9",
+  "model": "gemini-4-live",
+  "id": "r725",
+  "sec": 1.9,
+  "said": "강문식, 있습니다.",
+  "tokens": 3360
+ },
+ {
+  "job": "cb_cho_tutor-6",
+  "model": "gemini-4-live",
+  "id": "r712",
+  "sec": 2.18,
+  "said": "안 떨어집니다!",
+  "tokens": 3409
+ },
+ {
+  "job": "cb_cho_podcaster-2",
+  "model": "gemini-4-live",
+  "id": "r714",
+  "sec": 1.16,
+  "said": "떨어졌습니다!",
+  "tokens": 2333
+ },
+ {
+  "job": "cb_kang_techagent-9",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 11.0
+ },
+ {
+  "job": "cb_cho_commercial-4",
+  "model": "gemini-4-live",
+  "id": "r714",
+  "sec": 1.47,
+  "said": "떨어졌습니다!",
+  "tokens": 2567
+ },
+ {
+  "job": "cb_cho_concierge-10",
+  "model": "gemini-4-live",
+  "id": "r720",
+  "sec": 2.52,
+  "said": "맞았습니다. 연기납니다!",
+  "tokens": 3088
+ },
+ {
+  "job": "cb_cho_tutor-6",
+  "model": "gemini-4-live",
+  "id": "r714",
+  "sec": 1.58,
+  "said": "떨어졌습니다!",
+  "tokens": 3564
+ },
+ {
+  "job": "cb_cho_podcaster-2",
+  "model": "gemini-4-live",
+  "id": "r720",
+  "sec": 2.28,
+  "said": "맞았습니다. 연기납니다!",
+  "tokens": 2878
+ },
+ {
+  "job": "cb_cho_commercial-4",
+  "model": "gemini-4-live",
+  "id": "r720",
+  "sec": 2.46,
+  "said": "맞았습니다.연기납니다!",
+  "tokens": 2829
+ },
+ {
+  "job": "cb_cho_concierge-10",
+  "model": "gemini-4-live",
+  "id": "r726",
+  "sec": 2.6,
+  "said": "조병길, 있습니다.",
+  "tokens": 3258
+ },
+ {
+  "job": "cb_cho_concierge-10",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 11.3
+ },
+ {
+  "job": "cb_cho_tutor-6",
+  "model": "gemini-4-live",
+  "id": "r720",
+  "sec": 3.72,
+  "said": "맞았습니다. 연기납니다!",
+  "tokens": 3930
+ },
+ {
+  "job": "cb_cho_podcaster-2",
+  "model": "gemini-4-live",
+  "id": "r726",
+  "sec": 2.55,
+  "said": "조병길, 있습니다.",
+  "tokens": 2943
+ },
+ {
+  "job": "cb_cho_podcaster-2",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 12.1
+ },
+ {
+  "job": "cb_cho_commercial-4",
+  "model": "gemini-4-live",
+  "id": "r726",
+  "sec": 2.2,
+  "said": "조병길,있습니다.",
+  "tokens": 3090
+ },
+ {
+  "job": "cb_cho_commercial-4",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 12.7
+ },
+ {
+  "job": "cb_cho_tutor-6",
+  "model": "gemini-4-live",
+  "id": "r726",
+  "sec": 13.88,
+  "said": "조병길, 있습니다.",
+  "tokens": 4664
+ },
+ {
+  "job": "cb_cho_tutor-6",
+  "model": "gemini-4-live",
+  "done": 4,
+  "took": 25.6
  }
 ]
