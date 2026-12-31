@@ -107,7 +107,7 @@ const ease = x => { const a = .16; if (x < a) return x * x / (2 * a * (1 - a)); 
 let ORDER = ['home', 'film', 'board', 'form', 'andong', 'strip'];
 
 /* ---------- 進行 ---------- */
-function begin(order, then) { if (order) ORDER = order; S.then = then || null; S.on = true; S.i = -1; S.seen = 1; root.classList.add('quiet'); SCENE.S.state = 'coda'; next(); }
+function begin(order, then) { if (order) ORDER = order; S.then = then || null; S.on = true; wet = 0; S.i = -1; S.seen = 1; root.classList.add('quiet'); SCENE.S.state = 'coda'; next(); }
 const now = () => S.on ? SHOTS[ORDER[S.i]] : null;
 /* 前の場所に残った、翼端の筋、煙、航跡、粒を消す */
 const wipe = () => { trails = {}; soot = {}; paths = {}; bits.length = 0; for (const k in craft) for (const l of craft[k]?.leaks || []) l.T = null; };

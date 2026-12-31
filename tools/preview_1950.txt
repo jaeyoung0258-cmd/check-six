@@ -220,6 +220,8 @@ war/p_g12a.webp
 war/p_g12b.webp
 war/p_g15a.webp
 war/p_g15b.webp
+war/p_g15c.webp
+war/p_g15c_t.png
 war/p_g15t.png
 war/p_g20_t.png
 war/p_g20a.webp
@@ -237,6 +239,7 @@ war/p_j25b_t.png
 war/p_j25c.webp
 war/p_l50.webp
 war/p_l52.webp
+war/p_l52b.webp
 war/p_ld112.png
 war/p_ld1220.png
 war/p_ld44.png
