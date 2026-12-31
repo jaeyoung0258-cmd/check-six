@@ -9,7 +9,7 @@ let bad = 0;
 /* 連続出撃だけの版(LITE)では、任務やふたり用のファイルを読まない。そこにある名前を呼ぶ所は、LITE では通らない道の中だけのはず。下はそれを確かめた名前 */
 const ASLEEP = new Set('FRONT P2P MAPS FINALE PARADE MINT MEDPAGE skyOf SOLO SLIP LATE KNEE indexedDB runIn upright easeIn DUEL bearOn brow stay strikeBox scathe rig haul flak puffUp wingLoose loose plunge DUO STAND wingStrike beginShadow beginStrike shadowTick shadowEnd strikeEnd DEMO_TAB MEET PICK SURFKIT showCase DUTIES besideCam launchDuty FREE endCase explain dutyEnd plainEnd openOps drillWait drillEnd ordOf shadowEvent RV reviewScene drillScene DM demoScene labelReview labelCase labelDemo drawOpening drawSlot drawDuty drillSay shadowSay drillLines reviewKey drillKey demoKey quitCase redoDemo sunkWord shadowTally dutyYear dutyScene openDrill openReview launchCase watchDrill'.split(' '));
 /* 1950年代の編(FIFTY)だけのファイルにある名前。みんなで使うファイルでは、FIFTY の時だけ通る道で呼ぶ */
-const ONLY50 = ['PEAKS', 'CODA', 'APRON', 'YANG', 'WAR'];
+const ONLY50 = ['PEAKS', 'CODA', 'APRON', 'YANG', 'WAR', 'DESK'];
 function check(files, name, sleep) {
 const at = {}, un = {};
 const PIT = new Set(['cockpit.js', 'pits.js', 'pits2.js', 'pitglow.js', 'game.js']);

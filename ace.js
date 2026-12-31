@@ -62,7 +62,7 @@ function slip(o, w, dt) { const R = o.rail, me = w.me; R.t += dt; if (!R.f) [R.f
 function make(at = 'wait', keep) {
   const w = newFight({ me: 'p51', foe: 'mig15', us: 1, them: 1, skill: 'vet', start: 'front', alt: 1800, arms: false, seed: (Math.random() * 1e9) | 0, at: [START[0], START[2]] }), me = w.me, o = w.foe, f = dirOf(HEAD);
   place(me, START.slice(), f, 138); place(o, add(START, [-900, 500, -600]), f, 200); me.ammo = 1880; w.hot = true; w.limit = 9e9; me.thr = .8; me.grip = 1.55; me.bold = 1; me.p = { ...me.p, best: null, roll: me.p.roll.map(([v, d]) => [v, d * 1.7]), rollT: .14, gOn: 12 }; me.safe = 9e9; me.sure = 1; o.guard = 0; o.rail = { k: 'park' }; o.sunk = true; o.tracer = 1; me.skim = q => dodgeWall(w, q);      // safe: 飛んでくる弾そのものでは傷付かない。傷は sting が付ける
-  const P = w.play = { beat: '', t: 0, k: 0, armor: 100, log: [], n: 0, hits: 0, view: {}, off: q => q === o && (o.sunk || o.rail?.k === 'park' || !!o.rail?.up), step, mind, ride, count, tight, move: id => allow(w, id), tale: 1, shelf: () => P.ring || ON_ME[P.mode] || P.mode === 'six' || P.rev?.st === 1 ? 1 : 0, cannot: id => P.beat === 'gorge' ? !TIGHT[id] : null, chase: () => mayFollow(w), track: (q, t, s) => trackIn(w, q, t, s), slide: null, tries: 0, same: 0, sm: 0, wall: 0, hurt: 0, time: 0, seen: 0, ring: null, sting: null, shots: 0, slips: 0, tally: {}, used: '', last: '', grip: 1, ...keep };
+  const P = w.play = { beat: '', t: 0, k: 0, armor: 100, log: [], n: 0, hits: 0, view: {}, off: q => q === o && (o.sunk || o.rail?.k === 'park' || !!o.rail?.up), step, mind, ride, count, tight, flair: 1, dive: () => P.beat === 'one' && o.alive && !o.sunk && P.mode === 'past', move: id => allow(w, id), tale: 1, shelf: () => P.ring || ON_ME[P.mode] || P.mode === 'six' || P.rev?.st === 1 ? 1 : 0, cannot: id => P.beat === 'gorge' ? !TIGHT[id] : null, chase: () => mayFollow(w), track: (q, t, s) => trackIn(w, q, t, s), slide: null, tries: 0, same: 0, sm: 0, wall: 0, hurt: 0, time: 0, seen: 0, ring: null, sting: null, shots: 0, slips: 0, tally: {}, used: '', last: '', grip: 1, ...keep };
   if (at === 'wait') go(w, 'wait'); else set(w, at); return w;
 }
 /* 途中から。落とされた後もここから始める */
@@ -162,7 +162,7 @@ const BEAT = {
     if (P.k === 1 && o.rail.t > 1.7 && o.rail.t < 2.85) o.trigger = true; else o.trigger = false; if (P.k === 1 && o.rail.t > 3.0) { P.k = 2; tell(w, 'by', { o, near: 1 }); } if (P.k === 2 && o.rail.t >= 3.55) { o.V = me.V + 118; go(w, 'one'); turnTo_(w, 'past'); } void dt;
   },
   one(w, P, me, o, dt) {
-    drive(me, 106, 172, .30, dt); push(me, 100, dt); const x = rel(me, o)[0]; if (me.move && x > 60 && P.ft > .25 && P.mode === 'past' && (me.move.id === 'scissors' || me.move.id === 'spiral' || me.move.id === 'break')) endMove(w, me, o, 'done');
+    drive(me, 106, 172, .30, dt); push(me, 100, dt); const x = rel(me, o)[0]; if (me.move && x > 60 && P.ft > .25 && P.mode === 'past' && me.move.t > P.ft && (me.move.id === 'scissors' || me.move.id === 'spiral' || me.move.id === 'break')) endMove(w, me, o, 'done');
     if (!me.move && (x < 8 || P.mode === 'hook' && P.mt > .4)) { const f = spin(horiz(me.f), UP, -homeward(me)); lead(w, norm([f[0], clamp((1800 - me.pos[1]) / 1500, -.20, .16), f[2]]), .22, dt); }      // 相手が後ろにいて、何もしていない間は、ゆっくり水平に戻る
     if (P.armor <= FLOOR.one && !ON_ME[P.mode] && P.mode !== 'hook' && x > 40) { P.ring = null; go(w, 'dive'); turnTo_(w, 'sink'); }
   },

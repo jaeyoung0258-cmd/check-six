@@ -25,8 +25,12 @@ ASCII = ''.join(map(chr, range(0x20, 0x7f)))
 EXTRA = '°±·×÷−–‘’“”…\u2011\u2060←↑→↓○▲▼■□●'
 LANGS = ['ko', 'en', 'ja']
 
+# 1950年代の編は韓国語だけで、文を lang/ ではなく自分のファイルに持っている
+FIFTY = 'tour orders lines saga comm desk rise fifty war coda roll yang gam strip apron'.split()
+def fifty(): return ''.join(re.findall('[\uac00-\ud7a3]', ''.join(re.sub(r'/\*.*?\*/|(?m://[^\n]*$)', '', open(f'{SITE}/{f}.js', encoding='utf8').read(), flags=re.S) for f in FIFTY if os.path.exists(f'{SITE}/{f}.js'))))
+
 def words(lang):      # その言語の文に出る、ASCII の外の字
-    s = open(f'{SITE}/lang/{lang}.js', encoding='utf8').read() + ''.join(re.findall(rf"\b{lang}: '([^']*)'", open(SITE + '/names.js', encoding='utf8').read()))
+    s = open(f'{SITE}/lang/{lang}.js', encoding='utf8').read() + ''.join(re.findall(rf"\b{lang}: '([^']*)'", open(SITE + '/names.js', encoding='utf8').read())) + (fifty() if lang == 'ko' else '')
     s = re.sub(r'/\*.*?\*/|//[^\n]*', '', s, flags=re.S); return {c for c in s if ord(c) > 0x7e and not c.isspace()}
 
 def make(font, chars, out, family, tight=0):      # tight: 字の間を詰める分(1/2048 em)
