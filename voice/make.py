@@ -13,7 +13,7 @@ def ask(path,body=None,tries=3):
     for i in range(tries):
         try: return call(path,body)
         except urllib.error.HTTPError as e:
-            why=e.read().decode('utf8','replace')[:600]; day='per day' in why or 'PerDay' in why
+            why=e.read().decode('utf8','replace')[:600]; day='per day' in why or 'PerDay' in why or 'limit: 10 requests' in why
             if e.code in (429,500,502,503) and i<tries-1 and not day: time.sleep(GAP*1.6*(i+1)); continue
             raise RuntimeError(f'{e.code} {why}')
 def save(name,b64):
@@ -36,21 +36,23 @@ def main():
             d=ask('/voices',{'store':True,'voice':{'model':P['model'],'type':'prompted','display_name':n,'gender':v['gender'],'language_code':v['lang'],'prompted':{'input':v['is']}}}); V[n]=d['id']; json.dump(V,open(vf,'w'),indent=1); s=(d.get('sample_audio') or {}).get('data'); s and save('voice_'+n,s); note(voice=n,ok=True)
         except Exception as e: note(voice=n,error=str(e))
         time.sleep(2)
-    first=True
+    first=True; full=set()
     for j in P['jobs']:
         if os.path.exists(os.path.join(OUT,j['name']+'.flac')): continue
-        if not first: time.sleep(GAP)
-        first=False; two='speakers' in j; L=[l for _ in range(j.get('times',1)) for l in j['lines']]
-        if two: C=[{'type':'text','text':l['text']+(' <long pause>' if l.get('end') else ''),'annotations':[{'type':'speech_metadata','speaker':l['who'],**({'style':l['how']} if l.get('how') else {})}]} for l in L]; S={'speakers':[{'speaker':a,'voice':V.get(b,b)} for a,b in j['speakers'].items()]}
+        two='speakers' in j; L=j['lines']
+        if two: C=[{'type':'text','text':l['text']+' <long pause>','annotations':[{'type':'speech_metadata','speaker':l['who'],**({'style':l['how']} if l.get('how') else {})}]} for l in L]; S={'speakers':[{'speaker':a,'voice':V.get(b,b)} for a,b in j['speakers'].items()]}
         else: C=[{'type':'text','text':('<short pause> ' if n==0 else '')+l['text']+' <long pause>','annotations':[{'type':'speech_metadata','style':l['how']}]} for n,l in enumerate(L)]; S=[{'voice':V.get(j['voice'],j['voice'])}]
-        body={'model':P['model'],'input':[{'type':'user_input','content':C}],'response_format':{'type':'audio'},'generation_config':{'speech_config':S}}
-        try:
-            a=sound(ask('/interactions',body))
-            if not a: raise RuntimeError('소리가 안 왔다')
-            save(j['name'],a); note(job=j['name'],ok=True,lines=len(L),sent=body)
-        except Exception as e:
-            note(job=j['name'],error=str(e),sent=body)
-            if 'PerDay' in str(e) or 'per day' in str(e): note(stop='하루 한도'); break
+        for m in j.get('models',P.get('models',[P['model']])):
+            if m in full: continue
+            if not first: time.sleep(GAP)
+            first=False
+            try:
+                a=sound(ask('/interactions',{'model':m,'input':[{'type':'user_input','content':C}],'response_format':{'type':'audio'},'generation_config':{'speech_config':S}}))
+                if not a: raise RuntimeError('소리가 안 왔다')
+                save(j['name'],a); note(job=j['name'],ok=True,model=m,lines=len(L)); break
+            except Exception as e:
+                note(job=j['name'],model=m,error=str(e)[:500])
+                if 'per day' in str(e) or 'PerDay' in str(e): full.add(m)
 if __name__=='__main__':
     try: main()
     finally: json.dump(LOG,open(os.path.join(OUT,'log.json'),'w'),ensure_ascii=False,indent=1)
