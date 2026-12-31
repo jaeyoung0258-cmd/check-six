@@ -1,0 +1,328 @@
+{
+ "model": "gemini-3.8-flash-tts",
+ "voices": {
+  "won": {
+   "lang": "ko-KR",
+   "gender": "male",
+   "is": "A Korean man of about thirty, a strict and quiet flight instructor from a farming family on the east coast. Low, dry, firm chest voice, plain standard Korean, short sentences that fall at the end. He never raises his voice."
+  },
+  "ho": {
+   "lang": "ko-KR",
+   "gender": "male",
+   "is": "A Korean fighter pilot of about twenty eight. Clear medium low voice, plain and restrained, a little tired, standard Korean. Speaks simply, without performing."
+  },
+  "deok": {
+   "lang": "ko-KR",
+   "gender": "male",
+   "is": "A Korean fighter pilot of about twenty seven. Lively, quick, slightly husky medium voice with a smile in it, standard Korean, sounds like a close friend."
+  },
+  "choi": {
+   "lang": "ko-KR",
+   "gender": "male",
+   "is": "A Korean air force major in his early forties who briefs pilots. Deep, slightly gravelly, measured voice, plain standard Korean, calm authority, no drama."
+  },
+  "tower": {
+   "lang": "ko-KR",
+   "gender": "male",
+   "is": "A Korean radar and ground controller in his mid thirties. Neutral, brisk, clear medium voice, standard Korean, exact and calm."
+  },
+  "oh": {
+   "lang": "ko-KR",
+   "gender": "male",
+   "is": "A Korean fighter pilot of about twenty four. Earnest, clear, slightly high male voice, standard Korean, disciplined, a little tense."
+  },
+  "bomb": {
+   "lang": "ko-KR",
+   "gender": "male",
+   "is": "A Korean fighter bomber pilot of about thirty three. Rough, thick low voice, standard Korean, short of breath from effort."
+  },
+  "new1": {
+   "lang": "ko-KR",
+   "gender": "male",
+   "is": "A Korean pilot of nineteen on his first missions. Young, light, slightly thin male voice, standard Korean, nervous but trying to hide it."
+  },
+  "new2": {
+   "lang": "ko-KR",
+   "gender": "male",
+   "is": "A Korean pilot of twenty one. Young, sturdy, plain male voice with a dry throat, standard Korean, direct."
+  },
+  "new3": {
+   "lang": "ko-KR",
+   "gender": "male",
+   "is": "A Korean pilot of twenty, soft spoken. Young, slightly low and mumbling male voice, standard Korean, slow to panic."
+  }
+ },
+ "jobs": [
+  {
+   "name": "oh_r0",
+   "voice": "oh",
+   "ids": [
+    "p1",
+    "p3",
+    "r304",
+    "r306",
+    "r414",
+    "r422",
+    "r423"
+   ],
+   "lines": [
+    {
+     "text": "함 대위님, 뒤에 빨간 코입니다!",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, urgent warning"
+    },
+    {
+     "text": "오른쪽으로 꺾으십시오!",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, urgent"
+    },
+    {
+     "text": "앞에 일곱 대입니다. 아래가 일류신입니다.",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense but disciplined"
+    },
+    {
+     "text": "한 대 잡았습니다!",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense but disciplined"
+    },
+    {
+     "text": "미그입니다! 위에서 내려옵니다!",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, shouting"
+    },
+    {
+     "text": "함 대위님, 돌아가셔야 합니다.",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quiet, choked"
+    },
+    {
+     "text": "폭격조가 너무 많이 떨어졌습니다. 더는 못 합니다.",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense but disciplined"
+    }
+   ]
+  },
+  {
+   "name": "ho_n0",
+   "voice": "ho",
+   "ids": [
+    "p4",
+    "p5",
+    "p6",
+    "n11",
+    "n12"
+   ],
+   "lines": [
+    {
+     "text": "오른쪽으로 꺾으면 먼저 오른쪽에 와 있었다.",
+     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
+    },
+    {
+     "text": "왼쪽으로 꺾어도 그랬다.",
+     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
+    },
+    {
+     "text": "내가 어디로 꺾을지 다 아는 놈이었다.",
+     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
+    },
+    {
+     "text": "1944년, 대구에 일본군 비행학교가 있었다. 나는 거기 학생이었다.",
+     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
+    },
+    {
+     "text": "비행을 가르친 조교는 우리 형이었다.",
+     "how": "a man telling one person what happened years ago, low, even, plain, unhurried, no sentiment"
+    }
+   ]
+  },
+  {
+   "name": "won_b0",
+   "voice": "won",
+   "ids": [
+    "b11",
+    "b12",
+    "b13",
+    "b14",
+    "b15"
+   ],
+   "lines": [
+    {
+     "text": "오늘이 마지막 시험이다. 떨어지면 정비병으로 간다.",
+     "how": "to two students in a small classroom, strict, calm, close"
+    },
+    {
+     "text": "상대는 나다. 공중전 세 판을 해서, 두 판을 먼저 이기면 합격이다.",
+     "how": "to two students in a small classroom, strict, calm, close"
+    },
+    {
+     "text": "총알은 없다. 총 자리에 사진기를 달았다. 상대를 원 안에 넣고 3초를 찍으면 한 판이다.",
+     "how": "to two students in a small classroom, strict, calm, close"
+    },
+    {
+     "text": "찍힌 쪽은 날개를 두 번 흔든다. 졌다는 신호다. 그러면 그 판은 끝난다.",
+     "how": "to two students in a small classroom, strict, calm, close"
+    },
+    {
+     "text": "원호야. 동생이라고 봐주지 않는다.",
+     "how": "lower, to his younger brother, firm"
+    }
+   ]
+  },
+  {
+   "name": "deok_r1",
+   "voice": "deok",
+   "ids": [
+    "r204",
+    "r206",
+    "r207",
+    "r211",
+    "r213",
+    "r214",
+    "r216"
+   ],
+   "lines": [
+    {
+     "text": "저게 다 어디로 가는 거냐.",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
+    },
+    {
+     "text": "바로 앞이 38선이다. 여기서 돌아라.",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
+    },
+    {
+     "text": "넘으면 안 된다. 나 따라와라.",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
+    },
+    {
+     "text": "아래, 강을 따라 세 대. 일류신이다.",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
+    },
+    {
+     "text": "한 대 떨어졌다!",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, excited"
+    },
+    {
+     "text": "두 대째다. 하나 남았다.",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, quick"
+    },
+    {
+     "text": "야크다. 원호야, 네 뒤다!",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, sharp warning"
+    }
+   ]
+  },
+  {
+   "name": "choi_b0",
+   "voice": "choi",
+   "ids": [
+    "b21",
+    "b22",
+    "b23",
+    "b24",
+    "b25"
+   ],
+   "lines": [
+    {
+     "text": "북쪽이 38선 앞으로 병력을 모은다는 보고가 들어왔다.",
+     "how": "briefing pilots around a map table, low and steady, plain, serious"
+    },
+    {
+     "text": "강릉에서 해안을 따라 올라가라. 정말로 모이고 있는지 눈으로 보고 와라.",
+     "how": "briefing pilots around a map table, low and steady, plain, serious"
+    },
+    {
+     "text": "우리 비행기에는 총이 없다. 무슨 일이 있어도 38선은 넘지 마라.",
+     "how": "briefing pilots around a map table, low and steady, plain, serious"
+    },
+    {
+     "text": "우리 조종사 열 명이 일본에 가서 무스탕 열 대를 받아 왔다. 우리 공군의 첫 전투기다.",
+     "how": "briefing pilots around a map table, low and steady, plain, serious"
+    },
+    {
+     "text": "연습할 날은 없다. 오늘 바로 나간다.",
+     "how": "briefing pilots around a map table, low and steady, plain, serious"
+    }
+   ]
+  },
+  {
+   "name": "tower_r0",
+   "voice": "tower",
+   "ids": [
+    "r212",
+    "r215",
+    "r222",
+    "r224",
+    "r307",
+    "r309",
+    "r310"
+   ],
+   "lines": [
+    {
+     "text": "나루까지 얼마 안 남았다. 서둘러라.",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
+    },
+    {
+     "text": "일류신은 다 막았다. 나루는 무사하다.",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
+    },
+    {
+     "text": "적기가 다 물러갔다. 전원 귀환해라.",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
+    },
+    {
+     "text": "나루가 맞았다. 늦었다.",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
+    },
+    {
+     "text": "일류신은 다 막았다. 배는 무사하다.",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
+    },
+    {
+     "text": "적기가 다 물러갔다. 잘했다.",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
+    },
+    {
+     "text": "잠깐. 북쪽에서 한 대가 더 내려온다. 빠르다.",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, calm and exact"
+    }
+   ]
+  },
+  {
+   "name": "new1_r0",
+   "voice": "new1",
+   "ids": [
+    "r603",
+    "r605",
+    "r614",
+    "r701",
+    "r706",
+    "r708",
+    "r717"
+   ],
+   "lines": [
+    {
+     "text": "뒤에 붙었습니다!",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, frightened"
+    },
+    {
+     "text": "떨어졌습니다. 살았습니다.",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, gasping with relief"
+    },
+    {
+     "text": "중대장 동지는 안 가십니까?",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
+    },
+    {
+     "text": "저 집이 대위님 댁입니까?",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
+    },
+    {
+     "text": "뒤에 붙었습니다!",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, frightened"
+    },
+    {
+     "text": "떨어졌습니다. 고맙습니다.",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, relieved"
+    },
+    {
+     "text": "있습니다!",
+     "how": "talking on the radio from a noisy cockpit in flight, voice a little raised, short, tense"
+    }
+   ]
+  }
+ ]
+}
