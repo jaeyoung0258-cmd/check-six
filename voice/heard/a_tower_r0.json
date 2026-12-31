@@ -1,0 +1,15 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "tower_r0"
+  }
+ },
+ "said": "```json\n[\n  {\"n\":1, \"heard\":\"나루까지 얼마 안 남았다. 소둘러라.\", \"a\":0, \"b\":2, \"real\":4, \"bad\":\"'서둘러라'가 '소둘러라'로 들림\"},\n  {\"n\":2, \"heard\":\"일류신은 다 막았다. 나론 무사하다.\", \"a\":3, \"b\":5, \"real\":5, \"bad\":\"'나루는'이 '나론'으로 뭉개져 들림\"},\n  {\"n\":3, \"heard\":\"적게가 다 물러갔다. 전원 귀환해라.\", \"a\":6, \"b\":8, \"real\":4, \"bad\":\"'적기'가 '적게'로 들림\"},\n  {\"n\":4, \"heard\":\"나루가 맞았다. 늦었다.\", \"a\":9, \"b\":11, \"real\":5, \"bad\":\"\"},\n  {\"n\":5, \"heard\":\"일류신은 다 막았다. 배는 무사하다.\", \"a\":12, \"b\":14, \"real\":5, \"bad\":\"\"},\n  {\"n\":6, \"heard\":\"적게가 다 물러갔다. 자냈다.\", \"a\":15, \"b\":17, \"real\":3, \"bad\":\"'적기'가 '적게', '잘했다'가 '자냈다'로 들림\"},\n  {\"n\":7, \"heard\":\"청깐. 북쪽에서 한 대가 더 내려온다. 빠르다.\", \"a\":18, \"b\":21, \"real\":4, \"bad\":\"'잠깐'이 '청깐'으로 들림\"},\n  {\"n\":0, \"age\":25, \"tone\":\"낮고 차분하지만 감정 변화가 적음\", \"synthetic\":8}\n]\n```",
+ "why": [
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.5-flash 503 {\"error\":{\"message\":\"gemini-3.5-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.5-flash 503 {\"error\":{\"message\":\"gemini-3.5-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

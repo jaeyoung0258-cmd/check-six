@@ -1,0 +1,15 @@
+{
+ "model": "gemini-3.5-flash",
+ "clips": {
+  "A": {
+   "src": "oh_r0"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"n\": 1,\n    \"heard\": \"아 함 대위님, 뒤에 빨간 코입니다!\",\n    \"a\": \"00:00\",\n    \"b\": \"00:02.5\",\n    \"real\": 8,\n    \"bad\": \"대사 시작 직전 억누른 숨소리가 들림\"\n  },\n  {\n    \"n\": 2,\n    \"heard\": \"오른쪽으로 꺾으십시오!\",\n    \"a\": \"00:03.1\",\n    \"b\": \"00:04.6\",\n    \"real\": 9,\n    \"bad\": \"\"\n  },\n  {\n    \"n\": 3,\n    \"heard\": \"앞에 일곱 대입니다. 아래가 일류신입니다.\",\n    \"a\": \"00:04.8\",\n    \"b\": \"00:07.7\",\n    \"real\": 8,\n    \"bad\": \"\"\n  },\n  {\n    \"n\": 4,\n    \"heard\": \"한 대 잡았습니다!\",\n    \"a\": \"00:08.0\",\n    \"b\": \"00:09.3\",\n    \"real\": 9,\n    \"bad\": \"\"\n  },\n  {\n    \"n\": 5,\n    \"heard\": \"미그입니다! 위에서 내려옵니다!\",\n    \"a\": \"00:09.5\",\n    \"b\": \"00:11.7\",\n    \"real\": 9,\n    \"bad\": \"\"\n  },\n  {\n    \"n\": 6,\n    \"heard\": \"함 대위님, 돌아가셔야 합니다.\",\n    \"a\": \"00:12.0\",\n    \"b\": \"00:14.2\",\n    \"real\": 8,\n    \"bad\": \"\"\n  },\n  {\n    \"n\": 7,\n    \"heard\": \"폭격조가 너무 많이 떨어졌습니다. 더는 못 합니다.\",\n    \"a\": \"00:14.4\",\n    \"b\": \"00:17.8\",\n    \"real\": 8,\n    \"bad\": \"\"\n  },\n  {\n    \"n\": 0,\n    \"age\": 25,\n    \"tone\": \"긴박하고 사기충천하면서도 위기감을 전달하는 청년 군인 목소리\",\n    \"synthetic\": 0\n  }\n]\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

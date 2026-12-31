@@ -1,0 +1,13 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "won_b0"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"n\": 1,\n    \"heard\": \"오늘이 마지막 시험이다. 떨어지면 정비병으로 간다.\",\n    \"a\": 0.0,\n    \"b\": 4.5,\n    \"real\": 3,\n    \"bad\": \"전투기 조교나 교관 상황이라기엔 너무 무감정하고 건조하게 글을 읽는 톤임.\"\n  },\n  {\n    \"n\": 2,\n    \"heard\": \"상대는 나다. 공중전 세 판을 해서, 두 판을 먼저 이기면 합격이다.\",\n    \"a\": 5.1,\n    \"b\": 10.5,\n    \"real\": 2,\n    \"bad\": \"호흡이나 연기 감정이 전혀 없이 텍스트를 책 읽듯 낭독함.\"\n  },\n  {\n    \"n\": 3,\n    \"heard\": \"총알은 없다. 총 자리에 사진기를 달았다. 상대를 원 안에 넣고 3초를 찍으면 한 판이다.\",\n    \"a\": 11.4,\n    \"b\": 19.4,\n    \"real\": 2,\n    \"bad\": \"문장 간 휴지기가 길고 일정한 톤으로 지루하게 이어짐.\"\n  },\n  {\n    \"n\": 4,\n    \"heard\": \"찍힌 쪽은 날개를 두 번 흔든다. 졌다는 신호다. 그러면 그 판은 끝난다.\",\n    \"a\": 20.1,\n    \"b\": 26.5,\n    \"real\": 2,\n    \"bad\": \"게임 인게임 대사다운 긴장감이 전혀 없음.\"\n  },\n  {\n    \"n\": 5,\n    \"heard\": \"원호야. 동생이라고 봐주지 않는다.\",\n    \"a\": 27.2,\n    \"b\": 30.9,\n    \"real\": 2,\n    \"bad\": \"동생을 부르며 경고하는 입체적 감정 표현이 부족함.\"\n  },\n  {\n    \"n\": 0,\n    \"age\": \"30대 후반~40대 초반\",\n    \"tone\": \"낮고 건조하며 감정이 없는 낭독조 목소리\",\n    \"synthetic\": 7\n  }\n]\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

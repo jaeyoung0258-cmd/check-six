@@ -1,0 +1,13 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "ho_n0"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"n\": 1,\n    \"heard\": \"오른쪽으로 꺾으면 먼저 오른쪽에 와 있었다.\",\n    \"a\": 0,\n    \"b\": 4,\n    \"real\": 7,\n    \"bad\": \"\"\n  },\n  {\n    \"n\": 2,\n    \"heard\": \"왼쪽으로 꺾어도 그랬다.\",\n    \"a\": 5,\n    \"b\": 7,\n    \"real\": 7,\n    \"bad\": \"\"\n  },\n  {\n    \"n\": 3,\n    \"heard\": \"내가 어디로 꺾을지 다 아는 놈이었다.\",\n    \"a\": 8,\n    \"b\": 11,\n    \"real\": 8,\n    \"bad\": \"\"\n  },\n  {\n    \"n\": 4,\n    \"heard\": \"1944년, 대구에 일본군 비행학교가 있었다. 나는 거기 학생이었다.\",\n    \"a\": 12,\n    \"b\": 21,\n    \"real\": 8,\n    \"bad\": \"\"\n  },\n  {\n    \"n\": 5,\n    \"heard\": \"비행을 가르친 조교는 우리 형이었다.\",\n    \"a\": 21,\n    \"b\": 25,\n    \"real\": 8,\n    \"bad\": \"\"\n  },\n  {\n    \"n\": 0,\n    \"age\": 35,\n    \"tone\": \"낮고 차분하며 회상하는 듯한 어두운 톤\",\n    \"synthetic\": 1\n  }\n]\n```",
+ "why": [
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.7-flash 503 {\"error\":{\"message\":\"gemini-3.7-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

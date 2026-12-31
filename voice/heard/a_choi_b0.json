@@ -1,0 +1,12 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "choi_b0"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"n\": 1,\n    \"heard\": \"북쪽이 38선 앞으로 병력을 모은다는 보고가 들어왔다.\",\n    \"a\": 1,\n    \"b\": 5,\n    \"real\": 8,\n    \"bad\": \"말하기 직전 0초대에 깊은 한숨/숨소리가 껴 있음\"\n  },\n  {\n    \"n\": 2,\n    \"heard\": \"강릉에서 해안을 따라 올라가라. 정말로 모이고 있는지 눈으로 보고 와라.\",\n    \"a\": 5,\n    \"b\": 11,\n    \"real\": 8,\n    \"bad\": \"\"\n  },\n  {\n    \"n\": 3,\n    \"heard\": \"우리 비행기에는 총이 없다. 무슨 일이 있어도 38선은 넘지 마라.\",\n    \"a\": 11,\n    \"b\": 17,\n    \"real\": 8,\n    \"bad\": \"\"\n  },\n  {\n    \"n\": 4,\n    \"heard\": \"우리 조종사 열 명이 일본에 가서 무스탕 열 대를 받아 왔다. 우리 공군의 첫 전투기다.\",\n    \"a\": 17,\n    \"b\": 24,\n    \"real\": 8,\n    \"bad\": \"\"\n  },\n  {\n    \"n\": 5,\n    \"heard\": \"연습할 날은 없다. 오늘 바로 나간다.\",\n    \"a\": 24,\n    \"b\": 27,\n    \"real\": 8,\n    \"bad\": \"\"\n  },\n  {\n    \"n\": 0,\n    \"age\": \"40대 후반\",\n    \"tone\": \"중저음의 단호하고 위엄 있는 지휘관 목소리\",\n    \"synthetic\": 0\n  }\n]\n```",
+ "why": [
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}
