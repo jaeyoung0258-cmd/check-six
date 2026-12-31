@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rkdeok_en-storyteller-8"
+  },
+  "B": {
+   "src": "rkdeok_en-Achird"
+  },
+  "C": {
+   "src": "rkdeok_en-concierge-6"
+  },
+  "D": {
+   "src": "rkdeok_now"
+  },
+  "E": {
+   "src": "rkdeok_ko-concierge-9"
+  },
+  "F": {
+   "src": "rkdeok_ko-Puck"
+  },
+  "G": {
+   "src": "rkdeok_en-Puck"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 28, \"timbre\": \"약간 콧소리가 섞인 미성\", \"fit\": 75, \"acting\": 70, \"reading\": 40, \"synthetic\": 10, \"best\": 4, \"worst\": 10, \"flaw\": \"긴박함이 느껴져야 할 순간에도 감정의 동요가 부족함.\"},\n  {\"id\": \"B\", \"age\": 30, \"timbre\": \"중저음의 안정된 톤\", \"fit\": 65, \"acting\": 60, \"reading\": 50, \"synthetic\": 5, \"best\": 2, \"worst\": 5, \"flaw\": \"배역의 넉살 좋고 장난기 넘치는 성격이 연기에 전혀 묻어나지 않음.\"},\n  {\"id\": \"C\", \"age\": 27, \"timbre\": \"활기차고 맑은 미성\", \"fit\": 95, \"acting\": 98, \"reading\": 10, \"synthetic\": 0, \"best\": 10, \"worst\": 1, \"flaw\": \"없음. 배우의 몰입도가 매우 높음.\"},\n  {\"id\": \"D\", \"age\": 35, \"timbre\": \"탁하고 가라앉은 음색\", \"fit\": 40, \"acting\": 50, \"reading\": 60, \"synthetic\": 20, \"best\": 2, \"worst\": 8, \"flaw\": \"전체적으로 힘이 없고 나이대가 맞지 않음.\"},\n  {\"id\": \"E\", \"age\": 27, \"timbre\": \"평범하고 무난한 톤\", \"fit\": 70, \"acting\": 75, \"reading\": 30, \"synthetic\": 5, \"best\": 4, \"worst\": 1, \"flaw\": \"대사가 다소 평면적이며 긴박한 상황에서의 변화 폭이 적음.\"},\n  {\"id\": \"F\", \"age\": 29, \"timbre\": \"시원하게 뻗는 소년 같은 톤\", \"fit\": 85, \"acting\": 85, \"reading\": 20, \"synthetic\": 0, \"best\": 7, \"worst\": 3, \"flaw\": \"급박한 상황에서 발음이 뭉개지는 경향이 있음.\"},\n  {\"id\": \"G\", \"age\": 26, \"timbre\": \"밝고 힘 있는 톤\", \"fit\": 80, \"acting\": 80, \"reading\": 25, \"synthetic\": 0, \"best\": 4, \"worst\": 10, \"flaw\": \"감정 표현이 다소 과장되어 작위적으로 들림.\"}\n]",
+ "why": []
+}

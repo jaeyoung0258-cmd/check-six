@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "rkdeok_ko-storyteller-8"
+  },
+  "B": {
+   "src": "rkdeok_now"
+  },
+  "C": {
+   "src": "rkdeok_en-Sadachbia"
+  },
+  "D": {
+   "src": "rkdeok_ko-concierge-6"
+  },
+  "E": {
+   "src": "rkdeok_en-Puck"
+  },
+  "F": {
+   "src": "rkdeok_en-concierge-9"
+  },
+  "G": {
+   "src": "rkdeok_ko-Sadachbia"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"id\": \"A\",\n    \"age\": 26,\n    \"timbre\": \"맑고 전형적인 청년 주인공 톤\",\n    \"fit\": 76,\n    \"acting\": 73,\n    \"reading\": 68,\n    \"synthetic\": 75,\n    \"best\": 1,\n    \"worst\": 10,\n    \"flaw\": \"목소리는 좋으나 감정이 정형화되어 있어 실제 인물보다는 게임 캐릭터 음성 같다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 33,\n    \"timbre\": \"허스키하고 호흡이 섞인 거친 톤\",\n    \"fit\": 88,\n    \"acting\": 91,\n    \"reading\": 15,\n    \"synthetic\": 10,\n    \"best\": 10,\n    \"worst\": 5,\n    \"flaw\": \"실제 전장에서 싸우는 느낌은 가장 좋으나 설정된 나이인 27살에 비해 너무 노련하게 들린다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 42,\n    \"timbre\": \"묵직하고 무게감 있는 중저음\",\n    \"fit\": 30,\n    \"acting\": 40,\n    \"reading\": 55,\n    \"synthetic\": 45,\n    \"best\": 6,\n    \"worst\": 1,\n    \"flaw\": \"넉살 좋고 가벼운 조종사가 아니라 전쟁터의 백전노장 장군이 비행기 탄 느낌이다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 21,\n    \"timbre\": \"얇고 미숙함이 느껴지는 소년 톤\",\n    \"fit\": 58,\n    \"acting\": 54,\n    \"reading\": 72,\n    \"synthetic\": 60,\n    \"best\": 5,\n    \"worst\": 8,\n    \"flaw\": \"장난기라기보다는 긴장감이 전혀 없는 어린아이 같아서 위급한 상황에 신뢰가 안 간다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 28,\n    \"timbre\": \"에너지가 넘치고 비음이 섞인 경쾌한 톤\",\n    \"fit\": 92,\n    \"acting\": 95,\n    \"reading\": 20,\n    \"synthetic\": 15,\n    \"best\": 7,\n    \"worst\": 3,\n    \"flaw\": \"심덕수 캐릭터의 핵심인 장난기와 위급함을 가장 잘 살렸으나 일부 대사에서 끝처리가 약간 인위적이다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 25,\n    \"timbre\": \"단정하고 깔끔한 아나운서 스타일\",\n    \"fit\": 68,\n    \"acting\": 65,\n    \"reading\": 85,\n    \"synthetic\": 80,\n    \"best\": 4,\n    \"worst\": 9,\n    \"flaw\": \"발음이 너무 정확해서 목숨이 왔다 갔다 하는 공중전의 긴박함이 전혀 느껴지지 않는다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 37,\n    \"timbre\": \"압박감이 느껴지는 강렬한 톤\",\n    \"fit\": 45,\n    \"acting\": 48,\n    \"reading\": 40,\n    \"synthetic\": 35,\n    \"best\": 8,\n    \"worst\": 5,\n    \"flaw\": \"심덕수 특유의 밝고 가벼운 성격이 전혀 반영되지 않은 무거운 연기다.\"\n  }\n]\n```",
+ "why": [
+  "gemini-4-hydrogen 503 {\"error\":{\"message\":\"gemini-4-hydrogen is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-4-hydrogen 503 {\"error\":{\"message\":\"gemini-4-hydrogen is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

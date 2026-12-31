@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rkdeok_now"
+  },
+  "B": {
+   "src": "rkdeok_en-Sadachbia"
+  },
+  "C": {
+   "src": "rkdeok_en-concierge-9"
+  },
+  "D": {
+   "src": "rkdeok_ko-Puck"
+  },
+  "E": {
+   "src": "rkdeok_ko-concierge-9"
+  },
+  "F": {
+   "src": "rkdeok_en-concierge-6"
+  },
+  "G": {
+   "src": "rkdeok_ko-Achird"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 27, \"timbre\": \"건조하고 밋밋함\", \"fit\": 45, \"acting\": 30, \"reading\": 70, \"synthetic\": 10, \"best\": 4, \"worst\": 1, \"flaw\": \"긴박한 상황인데 대사를 읊는 수준이라 몰입이 전혀 안 됨.\"},\n  {\"id\": \"B\", \"age\": 30, \"timbre\": \"굵고 힘 있는 저음\", \"fit\": 70, \"acting\": 65, \"reading\": 30, \"synthetic\": 10, \"best\": 4, \"worst\": 2, \"flaw\": \"전체적으로 호흡이 너무 길고 대사의 텐션이 일정함.\"},\n  {\"id\": \"C\", \"age\": 25, \"timbre\": \"가볍고 쾌활한 미성\", \"fit\": 85, \"acting\": 80, \"reading\": 20, \"synthetic\": 5, \"best\": 4, \"worst\": 1, \"flaw\": \"일부 대사에서 감정의 폭이 더 넓었으면 좋겠음.\"},\n  {\"id\": \"D\", \"age\": 28, \"timbre\": \"거칠고 날카로움\", \"fit\": 65, \"acting\": 60, \"reading\": 40, \"synthetic\": 5, \"best\": 4, \"worst\": 1, \"flaw\": \"대사 간의 연결성이 매끄럽지 못하고 끊어 읽는 습관이 보임.\"},\n  {\"id\": \"E\", \"age\": 27, \"timbre\": \"평범한 중음\", \"fit\": 55, \"acting\": 50, \"reading\": 50, \"synthetic\": 10, \"best\": 4, \"worst\": 1, \"flaw\": \"캐릭터 특유의 넉살이나 장난기가 대사에 전혀 묻어나지 않음.\"},\n  {\"id\": \"F\", \"age\": 27, \"timbre\": \"안정적인 미성\", \"fit\": 95, \"acting\": 92, \"reading\": 10, \"synthetic\": 0, \"best\": 4, \"worst\": 1, \"flaw\": \"전투 상황의 급박함은 잘 살렸으나, 조금 더 여유 있는 톤의 변화가 있었으면 완벽함.\"},\n  {\"id\": \"G\", \"age\": 26, \"timbre\": \"장난기 섞인 허스키\", \"fit\": 80, \"acting\": 75, \"reading\": 25, \"synthetic\": 5, \"best\": 4, \"worst\": 1, \"flaw\": \"웃음소리가 작위적이라 오히려 캐릭터의 진정성을 떨어뜨림.\"}\n]",
+ "why": []
+}

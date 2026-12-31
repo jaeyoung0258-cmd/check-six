@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rkdeok_now"
+  },
+  "B": {
+   "src": "rkdeok_en-concierge-6"
+  },
+  "C": {
+   "src": "rkdeok_en-Puck"
+  },
+  "D": {
+   "src": "rkdeok_ko-concierge-9"
+  },
+  "E": {
+   "src": "rkdeok_ko-storyteller-8"
+  },
+  "F": {
+   "src": "rkdeok_ko-concierge-6"
+  },
+  "G": {
+   "src": "rkdeok_ko-Sadachbia"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 25,\n    \"timbre\": \"약간 허스키하고 차분함\",\n    \"fit\": 40,\n    \"acting\": 30,\n    \"reading\": 90,\n    \"synthetic\": 10,\n    \"best\": 8,\n    \"worst\": 6,\n    \"flaw\": \"감정의 폭이 너무 좁고 상황에 따른 긴장감이 전혀 느껴지지 않습니다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 27,\n    \"timbre\": \"굵직하고 울림이 좋은 안정된 톤\",\n    \"fit\": 95,\n    \"acting\": 90,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 7,\n    \"worst\": 1,\n    \"flaw\": \"매우 훌륭하나 긴박한 상황에서의 속도감이 조금 더 붙으면 좋겠습니다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 24,\n    \"timbre\": \"밝고 명랑하나 다소 가벼움\",\n    \"fit\": 60,\n    \"acting\": 50,\n    \"reading\": 60,\n    \"synthetic\": 0,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"전투기의 조종사보다는 동네 친구와 대화하는 톤에 더 가깝습니다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 27,\n    \"timbre\": \"적당한 톤과 적절한 발성\",\n    \"fit\": 80,\n    \"acting\": 75,\n    \"reading\": 30,\n    \"synthetic\": 0,\n    \"best\": 2,\n    \"worst\": 1,\n    \"flaw\": \"문장 간의 호흡 조절이 평이하여 긴장감을 극대화하지 못합니다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 26,\n    \"timbre\": \"다소 낮고 깔려있는 톤\",\n    \"fit\": 50,\n    \"acting\": 40,\n    \"reading\": 80,\n    \"synthetic\": 0,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"배역의 특징인 넉살 좋고 장난기 어린 모습이 보이지 않습니다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 27,\n    \"timbre\": \"활기차고 맑은 톤\",\n    \"fit\": 70,\n    \"acting\": 60,\n    \"reading\": 50,\n    \"synthetic\": 0,\n    \"best\": 7,\n    \"worst\": 1,\n    \"flaw\": \"연기 톤이 전반적으로 고정되어 위급한 상황에서의 변화가 부족합니다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 28,\n    \"timbre\": \"남성적이고 허스키함\",\n    \"fit\": 65,\n    \"acting\": 65,\n    \"reading\": 40,\n    \"synthetic\": 0,\n    \"best\": 2,\n    \"worst\": 1,\n    \"flaw\": \"대사 처리가 다소 경직되어 자연스러운 대화 흐름을 방해합니다.\"\n  }\n]",
+ "why": []
+}

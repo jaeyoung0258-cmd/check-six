@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rkdeok_ko-Puck"
+  },
+  "B": {
+   "src": "rkdeok_en-concierge-9"
+  },
+  "C": {
+   "src": "rkdeok_en-Achird"
+  },
+  "D": {
+   "src": "rkdeok_ko-Achird"
+  },
+  "E": {
+   "src": "rkdeok_now"
+  },
+  "F": {
+   "src": "rkdeok_en-storyteller-8"
+  },
+  "G": {
+   "src": "rkdeok_en-Sadachbia"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 27, \"timbre\": \"밝고 명랑한 미성\", \"fit\": 95, \"acting\": 90, \"reading\": 5, \"synthetic\": 0, \"best\": 4, \"worst\": 10, \"flaw\": \"긴박한 상황에서 연기 호흡이 다소 일정하게 느껴짐.\"},\n  {\"id\": \"B\", \"age\": 27, \"timbre\": \"안정적이고 깔끔함\", \"fit\": 90, \"acting\": 85, \"reading\": 10, \"synthetic\": 0, \"best\": 7, \"worst\": 1, \"flaw\": \"감정의 폭이 다소 좁아 극적인 텐션이 부족함.\"},\n  {\"id\": \"C\", \"age\": 30, \"timbre\": \"낮고 차분한 중저음\", \"fit\": 70, \"acting\": 70, \"reading\": 20, \"synthetic\": 0, \"best\": 9, \"worst\": 2, \"flaw\": \"27세 조종사 특유의 넉살과 가벼움이 부족함.\"},\n  {\"id\": \"D\", \"age\": 27, \"timbre\": \"에너지 넘치고 톡 쏘는\", \"fit\": 100, \"acting\": 98, \"reading\": 0, \"synthetic\": 0, \"best\": 4, \"worst\": 2, \"flaw\": \"완벽에 가까우나, 상황의 급박함에 비해 호흡이 아주 살짝 여유로움.\"},\n  {\"id\": \"E\", \"age\": 32, \"timbre\": \"거칠고 피로한\", \"fit\": 60, \"acting\": 65, \"reading\": 30, \"synthetic\": 5, \"best\": 9, \"worst\": 1, \"flaw\": \"조종사의 '장난기'보다는 전투 후의 피로함이 너무 앞섬.\"},\n  {\"id\": \"F\", \"age\": 28, \"timbre\": \"경쾌하고 울림이 좋음\", \"fit\": 85, \"acting\": 80, \"reading\": 10, \"synthetic\": 0, \"best\": 4, \"worst\": 1, \"flaw\": \"대사 사이의 간극이 너무 규칙적이라 다소 작위적으로 들림.\"},\n  {\"id\": \"G\", \"age\": 29, \"timbre\": \"굵직하고 박력 있는\", \"fit\": 75, \"acting\": 75, \"reading\": 15, \"synthetic\": 0, \"best\": 8, \"worst\": 2, \"flaw\": \"장난기보다는 위압감이 더 많이 느껴져 배역의 성격과 다소 차이가 있음.\"}\n]",
+ "why": []
+}

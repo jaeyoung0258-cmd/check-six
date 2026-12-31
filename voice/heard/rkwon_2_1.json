@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rkwon_ko-Charon"
+  },
+  "B": {
+   "src": "rkwon_ko-tutor-9"
+  },
+  "C": {
+   "src": "rkwon_ko-podcaster-8"
+  },
+  "D": {
+   "src": "rkwon_en-podcaster-8"
+  },
+  "E": {
+   "src": "rkwon_en-Umbriel"
+  },
+  "F": {
+   "src": "rkwon_now"
+  },
+  "G": {
+   "src": "rkwon_ko-Umbriel"
+  },
+  "H": {
+   "src": "rkwon_l31-Algenib"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 28, \"timbre\": \"건조하고 낮음\", \"fit\": 75, \"acting\": 70, \"reading\": 40, \"synthetic\": 10, \"best\": 8, \"worst\": 4, \"flaw\": \"긴박한 상황에서의 외침이 부자연스럽고 연극적입니다.\"},\n  {\"id\": \"B\", \"age\": 26, \"timbre\": \"평이하고 매끄러움\", \"fit\": 60, \"acting\": 50, \"reading\": 60, \"synthetic\": 20, \"best\": 6, \"worst\": 1, \"flaw\": \"감정의 굴곡 없이 대사를 읊기만 하여 인물의 서사가 느껴지지 않습니다.\"},\n  {\"id\": \"C\", \"age\": 28, \"timbre\": \"낮고 힘 있는 저음\", \"fit\": 85, \"acting\": 80, \"reading\": 20, \"synthetic\": 0, \"best\": 8, \"worst\": 3, \"flaw\": \"전반적으로 훌륭하나 감정이 격해지는 순간 호흡이 다소 과합니다.\"},\n  {\"id\": \"D\", \"age\": 29, \"timbre\": \"허스키하고 굵음\", \"fit\": 90, \"acting\": 85, \"reading\": 10, \"synthetic\": 0, \"best\": 8, \"worst\": 2, \"flaw\": \"중반부 대사에서 감정 조절이 살짝 불안정합니다.\"},\n  {\"id\": \"E\", \"age\": 30, \"timbre\": \"거칠고 어두움\", \"fit\": 80, \"acting\": 75, \"reading\": 30, \"synthetic\": 0, \"best\": 7, \"worst\": 4, \"flaw\": \"말끝을 흐리는 습관이 배역의 단호함과 대비되어 어색합니다.\"},\n  {\"id\": \"F\", \"age\": 27, \"timbre\": \"차분하고 얇음\", \"fit\": 65, \"acting\": 60, \"reading\": 50, \"synthetic\": 30, \"best\": 5, \"worst\": 2, \"flaw\": \"전체적으로 위압감이 부족하고 일상적인 말투에 가깝습니다.\"},\n  {\"id\": \"G\", \"age\": 28, \"timbre\": \"담담하고 건조함\", \"fit\": 95, \"acting\": 90, \"reading\": 0, \"synthetic\": 0, \"best\": 8, \"worst\": 3, \"flaw\": \"완벽에 가깝지만 특정 대사에서 호흡이 약간 튑니다.\"},\n  {\"id\": \"H\", \"age\": 28, \"timbre\": \"갈라진 듯한 쉰 소리\", \"fit\": 70, \"acting\": 65, \"reading\": 40, \"synthetic\": 10, \"best\": 6, \"worst\": 4, \"flaw\": \"지친 톤을 의식한 나머지 전달력이 다소 떨어집니다.\"}\n]",
+ "why": []
+}

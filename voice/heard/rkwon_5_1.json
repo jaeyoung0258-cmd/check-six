@@ -1,0 +1,35 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rkwon_l31-Algenib"
+  },
+  "B": {
+   "src": "rkwon_ko-tutor-9"
+  },
+  "C": {
+   "src": "rkwon_en-podcaster-8"
+  },
+  "D": {
+   "src": "rkwon_ko-Umbriel"
+  },
+  "E": {
+   "src": "rkwon_ko-Zubenelgenubi"
+  },
+  "F": {
+   "src": "rkwon_now"
+  },
+  "G": {
+   "src": "rkwon_en-Charon"
+  },
+  "H": {
+   "src": "rkwon_l31-Charon"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 29,\n    \"timbre\": \"건조하고 쉰 목소리\",\n    \"fit\": 75,\n    \"acting\": 80,\n    \"reading\": 10,\n    \"synthetic\": 15,\n    \"best\": 8,\n    \"worst\": 4,\n    \"flaw\": \"감정 전달은 좋으나 발음이 뭉개지는 구간이 있어 극 몰입을 방해함.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 25,\n    \"timbre\": \"평범한 저음\",\n    \"fit\": 60,\n    \"acting\": 65,\n    \"reading\": 30,\n    \"synthetic\": 20,\n    \"best\": 8,\n    \"worst\": 1,\n    \"flaw\": \"배역의 트라우마가 느껴지지 않고 그냥 대본을 읽는 느낌이 강함.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 28,\n    \"timbre\": \"낮고 안정된 보이스\",\n    \"fit\": 85,\n    \"acting\": 85,\n    \"reading\": 5,\n    \"synthetic\": 10,\n    \"best\": 8,\n    \"worst\": 1,\n    \"flaw\": \"문장 간의 호흡이 조금 작위적임.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 30,\n    \"timbre\": \"무겁고 눌린 소리\",\n    \"fit\": 70,\n    \"acting\": 70,\n    \"reading\": 15,\n    \"synthetic\": 20,\n    \"best\": 6,\n    \"worst\": 1,\n    \"flaw\": \"지나치게 낮게 깔려는 의도가 보여서 자연스러운 발성이 아님.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 28,\n    \"timbre\": \"담담하고 서늘한\",\n    \"fit\": 95,\n    \"acting\": 95,\n    \"reading\": 0,\n    \"synthetic\": 5,\n    \"best\": 8,\n    \"worst\": 1,\n    \"flaw\": \"너무 완벽해서 오히려 오디션용으로 준비를 많이 한 티가 남.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 27,\n    \"timbre\": \"가늘고 떨리는\",\n    \"fit\": 65,\n    \"acting\": 60,\n    \"reading\": 20,\n    \"synthetic\": 10,\n    \"best\": 8,\n    \"worst\": 2,\n    \"flaw\": \"감정을 지나치게 쥐어짜서 피로감을 유발함.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 26,\n    \"timbre\": \"평탄한 중저음\",\n    \"fit\": 55,\n    \"acting\": 50,\n    \"reading\": 40,\n    \"synthetic\": 15,\n    \"best\": 7,\n    \"worst\": 1,\n    \"flaw\": \"감정의 기복이 전혀 없어 인물의 서사가 전혀 보이지 않음.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 29,\n    \"timbre\": \"거칠고 낮은\",\n    \"fit\": 80,\n    \"acting\": 75,\n    \"reading\": 10,\n    \"synthetic\": 10,\n    \"best\": 8,\n    \"worst\": 1,\n    \"flaw\": \"호흡의 끝처리가 조금 불안정하여 긴박한 상황 전달이 매끄럽지 않음.\"\n  }\n]",
+ "why": [
+  "gemini-4-hydrogen 503 {\"error\":{\"message\":\"gemini-4-hydrogen is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-4-hydrogen 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-4-hydrogen (limit: 20 requests per day on Free Tier). Please retry in 19h4m22s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3-flash-preview 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3-flash (limit: 20 requests per day on Free Tier). Please retry in 19h4m21s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

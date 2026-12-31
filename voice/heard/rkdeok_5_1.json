@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rkdeok_ko-concierge-9"
+  },
+  "B": {
+   "src": "rkdeok_ko-Puck"
+  },
+  "C": {
+   "src": "rkdeok_en-concierge-6"
+  },
+  "D": {
+   "src": "rkdeok_ko-Achird"
+  },
+  "E": {
+   "src": "rkdeok_en-storyteller-8"
+  },
+  "F": {
+   "src": "rkdeok_en-Achird"
+  },
+  "G": {
+   "src": "rkdeok_now"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 28, \"timbre\": \"평범한 미성\", \"fit\": 70, \"acting\": 60, \"reading\": 50, \"synthetic\": 10, \"best\": 1, \"worst\": 10, \"flaw\": \"긴박한 상황에서도 감정의 기복이 전혀 느껴지지 않고 너무 평탄하게 읽음.\"},\n  {\"id\": \"B\", \"age\": 27, \"timbre\": \"살짝 높은 톤\", \"fit\": 85, \"acting\": 80, \"reading\": 20, \"synthetic\": 0, \"best\": 7, \"worst\": 1, \"flaw\": \"말투에 넉살은 묻어나지만 급박한 상황에서의 속도감이 다소 부족함.\"},\n  {\"id\": \"C\", \"age\": 27, \"timbre\": \"맑고 가벼운 미성\", \"fit\": 95, \"acting\": 95, \"reading\": 5, \"synthetic\": 0, \"best\": 9, \"worst\": 1, \"flaw\": \"거의 없으나, 호흡 처리에서 아주 미세하게 연기라는 느낌이 묻어남.\"},\n  {\"id\": \"D\", \"age\": 30, \"timbre\": \"허스키한 중저음\", \"fit\": 60, \"acting\": 50, \"reading\": 40, \"synthetic\": 10, \"best\": 4, \"worst\": 1, \"flaw\": \"억지로 넉살을 부리는 느낌이 강해서 캐릭터와 다소 거리감이 느껴짐.\"},\n  {\"id\": \"E\", \"age\": 25, \"timbre\": \"가벼운 톤\", \"fit\": 75, \"acting\": 70, \"reading\": 30, \"synthetic\": 5, \"best\": 2, \"worst\": 8, \"flaw\": \"말끝을 흐리는 습관이 많아 조종사 특유의 명확함이 사라짐.\"},\n  {\"id\": \"F\", \"age\": 28, \"timbre\": \"평이한 톤\", \"fit\": 65, \"acting\": 60, \"reading\": 40, \"synthetic\": 0, \"best\": 6, \"worst\": 3, \"flaw\": \"전체적으로 감정이 고정되어 있어 상황 변화에 따른 목소리 톤의 차이가 없음.\"},\n  {\"id\": \"G\", \"age\": 32, \"timbre\": \"갈라지는 톤\", \"fit\": 40, \"acting\": 30, \"reading\": 60, \"synthetic\": 20, \"best\": 5, \"worst\": 10, \"flaw\": \"지나치게 침울하고 긴장감이 과하게 실려있어 캐릭터의 넉살 좋은 성격과 완전히 배치됨.\"}\n]",
+ "why": [
+  "gemini-4-hydrogen 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-4-hydrogen (limit: 20 requests per day on Free Tier). Please retry in 19h4m27s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3-flash-preview 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3-flash (limit: 20 requests per day on Free Tier). Please retry in 19h4m26s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

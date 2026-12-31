@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rkwon_ko-Umbriel"
+  },
+  "B": {
+   "src": "rkwon_ko-Zubenelgenubi"
+  },
+  "C": {
+   "src": "rkwon_ko-Algenib"
+  },
+  "D": {
+   "src": "rkwon_en-Zubenelgenubi"
+  },
+  "E": {
+   "src": "rkwon_now"
+  },
+  "F": {
+   "src": "rkwon_l31-Algenib"
+  },
+  "G": {
+   "src": "rkwon_en-Umbriel"
+  },
+  "H": {
+   "src": "rkwon_en-Algenib"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 28, \"timbre\": \"낮고 차분함\", \"fit\": 75, \"acting\": 60, \"reading\": 50, \"synthetic\": 10, \"best\": 8, \"worst\": 6, \"flaw\": \"긴박한 상황에서 연기가 작위적이고 감정이 겉돌음.\"},\n  {\"id\": \"B\", \"age\": 25, \"timbre\": \"가늘고 높음\", \"fit\": 50, \"acting\": 40, \"reading\": 70, \"synthetic\": 20, \"best\": 6, \"worst\": 3, \"flaw\": \"전반적으로 톤이 너무 들떠 있고 연극적인 발성이 배역의 무덤덤함과 어울리지 않음.\"},\n  {\"id\": \"C\", \"age\": 30, \"timbre\": \"깊고 울림이 좋음\", \"fit\": 95, \"acting\": 90, \"reading\": 10, \"synthetic\": 0, \"best\": 8, \"worst\": 1, \"flaw\": \"너무 훌륭해서 오히려 실전 같은 긴장감이 약간 부족해 보일 정도임.\"},\n  {\"id\": \"D\", \"age\": 28, \"timbre\": \"건조하고 중저음\", \"fit\": 85, \"acting\": 75, \"reading\": 20, \"synthetic\": 5, \"best\": 8, \"worst\": 6, \"flaw\": \"전체적으로 나쁘지 않으나 형에 대한 감정을 좀 더 눌러 담았어야 함.\"},\n  {\"id\": \"E\", \"age\": 29, \"timbre\": \"허스키하고 작음\", \"fit\": 65, \"acting\": 55, \"reading\": 40, \"synthetic\": 30, \"best\": 7, \"worst\": 2, \"flaw\": \"목소리 톤이 일관되게 단조롭고 감정의 고저 차이가 거의 없음.\"},\n  {\"id\": \"F\", \"age\": 32, \"timbre\": \"두껍고 둔탁함\", \"fit\": 70, \"acting\": 65, \"reading\": 30, \"synthetic\": 10, \"best\": 7, \"worst\": 4, \"flaw\": \"말끝을 흐리는 습관이 배역의 단호함과는 거리가 있음.\"},\n  {\"id\": \"G\", \"age\": 27, \"timbre\": \"맑고 높은 톤\", \"fit\": 55, \"acting\": 45, \"reading\": 60, \"synthetic\": 15, \"best\": 8, \"worst\": 1, \"flaw\": \"공군 대위라는 배역이 가진 무게감이 전혀 느껴지지 않는 가벼운 연기.\"},\n  {\"id\": \"H\", \"age\": 30, \"timbre\": \"묵직하고 거침\", \"fit\": 80, \"acting\": 80, \"reading\": 10, \"synthetic\": 0, \"best\": 8, \"worst\": 5, \"flaw\": \"전체적으로 준수하지만, 5번 대사에서 형을 떠올리는 뉘앙스가 너무 밋밋함.\"}\n]",
+ "why": []
+}

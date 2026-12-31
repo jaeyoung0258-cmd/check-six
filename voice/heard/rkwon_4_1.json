@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rkwon_en-tutor-9"
+  },
+  "B": {
+   "src": "rkwon_en-Umbriel"
+  },
+  "C": {
+   "src": "rkwon_ko-Algenib"
+  },
+  "D": {
+   "src": "rkwon_now"
+  },
+  "E": {
+   "src": "rkwon_ko-podcaster-8"
+  },
+  "F": {
+   "src": "rkwon_l31-Algenib"
+  },
+  "G": {
+   "src": "rkwon_en-Zubenelgenubi"
+  },
+  "H": {
+   "src": "rkwon_en-Charon"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 28, \"timbre\": \"건조하고 밋밋함\", \"fit\": 70, \"acting\": 60, \"reading\": 50, \"synthetic\": 20, \"best\": 8, \"worst\": 6, \"flaw\": \"긴장감이 전혀 느껴지지 않고 너무 평범하게 읽음.\"},\n  {\"id\": \"B\", \"age\": 28, \"timbre\": \"조금 껄끄러운 톤\", \"fit\": 85, \"acting\": 80, \"reading\": 30, \"synthetic\": 10, \"best\": 5, \"worst\": 1, \"flaw\": \"감정의 굴곡을 조금 더 자연스럽게 다듬어야 함.\"},\n  {\"id\": \"C\", \"age\": 28, \"timbre\": \"낮고 묵직함\", \"fit\": 95, \"acting\": 90, \"reading\": 20, \"synthetic\": 10, \"best\": 8, \"worst\": 4, \"flaw\": \"군더더기 없으나 끝맺음의 호흡이 조금 더 거칠었으면 좋겠음.\"},\n  {\"id\": \"D\", \"age\": 30, \"timbre\": \"너무 가늘고 힘이 없음\", \"fit\": 40, \"acting\": 30, \"reading\": 40, \"synthetic\": 40, \"best\": 5, \"worst\": 8, \"flaw\": \"전투기의 조종사라고 하기엔 너무 맥이 빠져있고 기계적으로 들림.\"},\n  {\"id\": \"E\", \"age\": 28, \"timbre\": \"적당히 덤덤함\", \"fit\": 75, \"acting\": 65, \"reading\": 40, \"synthetic\": 20, \"best\": 7, \"worst\": 3, \"flaw\": \"전반적으로 무난하나 캐릭터만의 개성이 부족함.\"},\n  {\"id\": \"F\", \"age\": 35, \"timbre\": \"지치고 거친 느낌\", \"fit\": 80, \"acting\": 75, \"reading\": 30, \"synthetic\": 20, \"best\": 8, \"worst\": 6, \"flaw\": \"대본 전체의 호흡이 너무 늘어짐.\"},\n  {\"id\": \"G\", \"age\": 28, \"timbre\": \"차분하고 명확함\", \"fit\": 90, \"acting\": 85, \"reading\": 20, \"synthetic\": 10, \"best\": 8, \"worst\": 1, \"flaw\": \"감정이 조금 더 깊게 깔렸으면 완벽했을 것.\"},\n  {\"id\": \"H\", \"age\": 28, \"timbre\": \"깔끔하고 정돈됨\", \"fit\": 88, \"acting\": 82, \"reading\": 20, \"synthetic\": 10, \"best\": 8, \"worst\": 3, \"flaw\": \"긴박한 상황에서 더 처절한 맛이 부족함.\"}\n]",
+ "why": []
+}

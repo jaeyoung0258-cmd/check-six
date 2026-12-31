@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rkwon_l31-Algenib"
+  },
+  "B": {
+   "src": "rkwon_ko-Umbriel"
+  },
+  "C": {
+   "src": "rkwon_l31-Charon"
+  },
+  "D": {
+   "src": "rkwon_ko-tutor-9"
+  },
+  "E": {
+   "src": "rkwon_now"
+  },
+  "F": {
+   "src": "rkwon_ko-podcaster-8"
+  },
+  "G": {
+   "src": "rkwon_en-Charon"
+  },
+  "H": {
+   "src": "rkwon_en-tutor-9"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 28,\n    \"timbre\": \"건조하고 쉰 듯한 미성\",\n    \"fit\": 80,\n    \"acting\": 90,\n    \"reading\": 10,\n    \"synthetic\": 5,\n    \"best\": 8,\n    \"worst\": 6,\n    \"flaw\": \"긴박한 상황에서 연기가 튀어서 톤이 다소 불안정함.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 35,\n    \"timbre\": \"낮고 굵은 허스키\",\n    \"fit\": 60,\n    \"acting\": 50,\n    \"reading\": 40,\n    \"synthetic\": 10,\n    \"best\": 1,\n    \"worst\": 8,\n    \"flaw\": \"배역의 나이대보다 성숙하게 들리고, 감정의 깊이가 단조로움.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 25,\n    \"timbre\": \"얇고 가벼운 미성\",\n    \"fit\": 40,\n    \"acting\": 30,\n    \"reading\": 70,\n    \"synthetic\": 20,\n    \"best\": 3,\n    \"worst\": 7,\n    \"flaw\": \"대사의 감정을 읽어내는 것이 아니라 활자를 소리 내어 읽고 있음.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 30,\n    \"timbre\": \"차분하고 묵직한 중저음\",\n    \"fit\": 95,\n    \"acting\": 95,\n    \"reading\": 0,\n    \"synthetic\": 0,\n    \"best\": 5,\n    \"worst\": 6,\n    \"flaw\": \"연기의 흠을 찾기 어려우나, 굳이 따지자면 6번 대사의 임팩트가 부족함.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 32,\n    \"timbre\": \"거칠고 힘 있는 저음\",\n    \"fit\": 75,\n    \"acting\": 70,\n    \"reading\": 30,\n    \"synthetic\": 5,\n    \"best\": 2,\n    \"worst\": 6,\n    \"flaw\": \"전반적으로 감정 전달은 좋으나 대사 간의 연결이 작위적임.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 29,\n    \"timbre\": \"매끄럽고 깔끔한 미성\",\n    \"fit\": 50,\n    \"acting\": 40,\n    \"reading\": 60,\n    \"synthetic\": 30,\n    \"best\": 1,\n    \"worst\": 8,\n    \"flaw\": \"전쟁영화 특유의 처절함이나 평평한 슬픔이 전혀 묻어나지 않음.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 31,\n    \"timbre\": \"비음 섞인 건조한 목소리\",\n    \"fit\": 65,\n    \"acting\": 60,\n    \"reading\": 40,\n    \"synthetic\": 15,\n    \"best\": 3,\n    \"worst\": 8,\n    \"flaw\": \"호흡이 너무 짧아서 문장의 끝맺음이 불안정함.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 27,\n    \"timbre\": \"약간 긁히는 듯한 평범한 음색\",\n    \"fit\": 55,\n    \"acting\": 55,\n    \"reading\": 45,\n    \"synthetic\": 10,\n    \"best\": 1,\n    \"worst\": 7,\n    \"flaw\": \"캐릭터의 개성이 드러나지 않고 전체적으로 평이한 연기임.\"\n  }\n]",
+ "why": []
+}

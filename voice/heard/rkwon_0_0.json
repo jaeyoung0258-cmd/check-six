@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rkwon_en-Zubenelgenubi"
+  },
+  "B": {
+   "src": "rkwon_ko-Charon"
+  },
+  "C": {
+   "src": "rkwon_ko-Zubenelgenubi"
+  },
+  "D": {
+   "src": "rkwon_now"
+  },
+  "E": {
+   "src": "rkwon_en-Algenib"
+  },
+  "F": {
+   "src": "rkwon_ko-Algenib"
+  },
+  "G": {
+   "src": "rkwon_en-Umbriel"
+  },
+  "H": {
+   "src": "rkwon_en-podcaster-8"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 28, \"timbre\": \"건조하고 단단함\", \"fit\": 75, \"acting\": 80, \"reading\": 10, \"synthetic\": 0, \"best\": 8, \"worst\": 6, \"flaw\": \"긴박한 상황에서의 고함이 작위적이고 힘만 들어감.\"},\n  {\"id\": \"B\", \"age\": 28, \"timbre\": \"낮고 차분함\", \"fit\": 90, \"acting\": 95, \"reading\": 5, \"synthetic\": 0, \"best\": 3, \"worst\": 1, \"flaw\": \"평상시 어조가 다소 단조로움.\"},\n  {\"id\": \"C\", \"age\": 25, \"timbre\": \"부드럽고 앳됨\", \"fit\": 50, \"acting\": 60, \"reading\": 30, \"synthetic\": 10, \"best\": 5, \"worst\": 6, \"flaw\": \"배역이 가진 함원호 특유의 묵직하고 피로한 맛이 없음.\"},\n  {\"id\": \"D\", \"age\": 30, \"timbre\": \"거칠고 갈라짐\", \"fit\": 65, \"acting\": 70, \"reading\": 20, \"synthetic\": 5, \"best\": 1, \"worst\": 7, \"flaw\": \"감정 과잉으로 대사의 평평함을 잃음.\"},\n  {\"id\": \"E\", \"age\": 35, \"timbre\": \"중후하고 깊음\", \"fit\": 60, \"acting\": 75, \"reading\": 15, \"synthetic\": 0, \"best\": 8, \"worst\": 3, \"flaw\": \"나이가 너무 들어 들림.\"},\n  {\"id\": \"F\", \"age\": 28, \"timbre\": \"무미건조하고 딱딱함\", \"fit\": 85, \"acting\": 90, \"reading\": 10, \"synthetic\": 0, \"best\": 5, \"worst\": 8, \"flaw\": \"위급한 순간의 감정 변화 폭이 좁음.\"},\n  {\"id\": \"G\", \"age\": 28, \"timbre\": \"차분하고 절제됨\", \"fit\": 80, \"acting\": 85, \"reading\": 15, \"synthetic\": 0, \"best\": 4, \"worst\": 7, \"flaw\": \"전체적으로 지나치게 정적인 느낌.\"},\n  {\"id\": \"H\", \"age\": 28, \"timbre\": \"덤덤하고 서늘함\", \"fit\": 95, \"acting\": 98, \"reading\": 0, \"synthetic\": 0, \"best\": 5, \"worst\": 6, \"flaw\": \"전체적인 완성도는 높으나 고함 대사에서 미세한 톤 불안정.\"}\n]",
+ "why": []
+}

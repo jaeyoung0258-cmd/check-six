@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rkdeok_en-concierge-9"
+  },
+  "B": {
+   "src": "rkdeok_ko-Achird"
+  },
+  "C": {
+   "src": "rkdeok_en-Puck"
+  },
+  "D": {
+   "src": "rkdeok_en-Achird"
+  },
+  "E": {
+   "src": "rkdeok_ko-Puck"
+  },
+  "F": {
+   "src": "rkdeok_now"
+  },
+  "G": {
+   "src": "rkdeok_en-storyteller-8"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 27, \"timbre\": \"맑고 쾌활함\", \"fit\": 75, \"acting\": 70, \"reading\": 60, \"synthetic\": 40, \"best\": 4, \"worst\": 9, \"flaw\": \"긴박한 상황에서 호흡이 경직되고 대사 처리가 다소 평이함.\"},\n  {\"id\": \"B\", \"age\": 27, \"timbre\": \"중저음의 명료함\", \"fit\": 85, \"acting\": 80, \"reading\": 40, \"synthetic\": 20, \"best\": 4, \"worst\": 10, \"flaw\": \"감정의 폭이 조금 더 넓었으면 좋겠음.\"},\n  {\"id\": \"C\", \"age\": 28, \"timbre\": \"약간의 비음\", \"fit\": 70, \"acting\": 65, \"reading\": 70, \"synthetic\": 30, \"best\": 4, \"worst\": 10, \"flaw\": \"긴박한 순간에도 완급 조절이 아쉬움.\"},\n  {\"id\": \"D\", \"age\": 27, \"timbre\": \"낮고 차분함\", \"fit\": 80, \"acting\": 75, \"reading\": 50, \"synthetic\": 20, \"best\": 4, \"worst\": 10, \"flaw\": \"긴박감이 부족하여 극의 긴장감을 떨어뜨림.\"},\n  {\"id\": \"E\", \"age\": 27, \"timbre\": \"경쾌함\", \"fit\": 90, \"acting\": 85, \"reading\": 30, \"synthetic\": 10, \"best\": 4, \"worst\": 10, \"flaw\": \"마지막 대사의 감정 표현이 좀 더 치열해야 함.\"},\n  {\"id\": \"F\", \"age\": 30, \"timbre\": \"거칠고 피로함\", \"fit\": 60, \"acting\": 60, \"reading\": 50, \"synthetic\": 20, \"best\": 4, \"worst\": 10, \"flaw\": \"캐릭터 특유의 넉살과 경쾌함이 보이지 않음.\"},\n  {\"id\": \"G\", \"age\": 27, \"timbre\": \"깔끔함\", \"fit\": 95, \"acting\": 90, \"reading\": 20, \"synthetic\": 10, \"best\": 4, \"worst\": 10, \"flaw\": \"전반적인 연기 톤은 훌륭하나 특정 감탄사의 어색함.\"}\n]",
+ "why": []
+}

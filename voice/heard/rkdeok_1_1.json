@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rkdeok_now"
+  },
+  "B": {
+   "src": "rkdeok_ko-concierge-6"
+  },
+  "C": {
+   "src": "rkdeok_en-concierge-9"
+  },
+  "D": {
+   "src": "rkdeok_ko-Achird"
+  },
+  "E": {
+   "src": "rkdeok_ko-storyteller-8"
+  },
+  "F": {
+   "src": "rkdeok_en-Sadachbia"
+  },
+  "G": {
+   "src": "rkdeok_ko-Sadachbia"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 27, \"timbre\": \"건조하고 다소 거침\", \"fit\": 65, \"acting\": 70, \"reading\": 40, \"synthetic\": 0, \"best\": 4, \"worst\": 10, \"flaw\": \"긴박한 상황에서의 호흡이 어색하고 감정선이 단조로움\"},\n  {\"id\": \"B\", \"age\": 25, \"timbre\": \"비음 섞인 미성\", \"fit\": 80, \"acting\": 85, \"reading\": 20, \"synthetic\": 0, \"best\": 7, \"worst\": 2, \"flaw\": \"전투 중의 급박함보다는 대본을 충실히 읽는 데 치중함\"},\n  {\"id\": \"C\", \"age\": 30, \"timbre\": \"안정적이고 중저음\", \"fit\": 55, \"acting\": 60, \"reading\": 60, \"synthetic\": 0, \"best\": 6, \"worst\": 1, \"flaw\": \"목소리 톤이 너무 낮아 배역 특유의 넉살 좋고 가벼운 느낌이 부족함\"},\n  {\"id\": \"D\", \"age\": 27, \"timbre\": \"활기차고 맑은 미성\", \"fit\": 95, \"acting\": 90, \"reading\": 10, \"synthetic\": 0, \"best\": 8, \"worst\": 1, \"flaw\": \"특정 대사에서 감정의 진폭이 너무 커 약간 과한 느낌을 줌\"},\n  {\"id\": \"E\", \"age\": 28, \"timbre\": \"부드럽고 차분함\", \"fit\": 75, \"acting\": 75, \"reading\": 30, \"synthetic\": 0, \"best\": 5, \"worst\": 10, \"flaw\": \"상황의 급박함에 비해 연기가 지나치게 정돈되어 있어 실제 조종사의 느낌이 안 남\"},\n  {\"id\": \"F\", \"age\": 29, \"timbre\": \"두껍고 힘 있는 소리\", \"fit\": 85, \"acting\": 80, \"reading\": 20, \"synthetic\": 0, \"best\": 2, \"worst\": 9, \"flaw\": \"전반적으로 힘이 좋으나, 순간적인 상황 변화에 따른 어조의 유연성이 부족함\"},\n  {\"id\": \"G\", \"age\": 27, \"timbre\": \"평범하고 무난함\", \"fit\": 70, \"acting\": 70, \"reading\": 40, \"synthetic\": 0, \"best\": 4, \"worst\": 10, \"flaw\": \"연기가 다소 평면적이며 긴박한 전투 상황의 묘사가 부족함\"}\n]",
+ "why": []
+}

@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rkwon_ko-Algenib"
+  },
+  "B": {
+   "src": "rkwon_now"
+  },
+  "C": {
+   "src": "rkwon_en-tutor-9"
+  },
+  "D": {
+   "src": "rkwon_en-Zubenelgenubi"
+  },
+  "E": {
+   "src": "rkwon_en-Algenib"
+  },
+  "F": {
+   "src": "rkwon_l31-Charon"
+  },
+  "G": {
+   "src": "rkwon_en-Charon"
+  },
+  "H": {
+   "src": "rkwon_ko-Zubenelgenubi"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 28,\n    \"timbre\": \"허스키하고 낮은 저음\",\n    \"fit\": 75,\n    \"acting\": 60,\n    \"reading\": 40,\n    \"synthetic\": 10,\n    \"best\": 8,\n    \"worst\": 5,\n    \"flaw\": \"감정을 표현하려다가 연기가 과해져서 오히려 극의 몰입을 깬다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 30,\n    \"timbre\": \"차분하고 건조한 톤\",\n    \"fit\": 85,\n    \"acting\": 80,\n    \"reading\": 20,\n    \"synthetic\": 5,\n    \"best\": 3,\n    \"worst\": 1,\n    \"flaw\": \"호흡이 너무 일정해서 전장의 긴박함이 덜 느껴진다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 28,\n    \"timbre\": \"깊은 울림의 낮은 톤\",\n    \"fit\": 95,\n    \"acting\": 90,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 5,\n    \"worst\": 6,\n    \"flaw\": \"일상적인 대사에서 감정의 진폭을 조금 더 넓혔으면 좋겠다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 32,\n    \"timbre\": \"묵직하고 거친 느낌\",\n    \"fit\": 80,\n    \"acting\": 70,\n    \"reading\": 30,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 4,\n    \"flaw\": \"발음이 가끔 뭉개져서 대사 전달력이 떨어진다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 26,\n    \"timbre\": \"중저음의 안정된 보이스\",\n    \"fit\": 90,\n    \"acting\": 85,\n    \"reading\": 15,\n    \"synthetic\": 0,\n    \"best\": 3,\n    \"worst\": 8,\n    \"flaw\": \"슬픔을 절제하는 톤은 좋으나 위급한 장면에서의 폭발력이 부족하다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 35,\n    \"timbre\": \"약간 쉰 듯한 목소리\",\n    \"fit\": 70,\n    \"acting\": 65,\n    \"reading\": 50,\n    \"synthetic\": 15,\n    \"best\": 5,\n    \"worst\": 2,\n    \"flaw\": \"연령대가 배역보다 높게 들리고 대사 읽는 티가 강하다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 29,\n    \"timbre\": \"담담하고 낮은 톤\",\n    \"fit\": 88,\n    \"acting\": 82,\n    \"reading\": 10,\n    \"synthetic\": 0,\n    \"best\": 5,\n    \"worst\": 6,\n    \"flaw\": \"전체적으로 나쁘지 않지만 함원호 특유의 날 선 느낌이 부족하다.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 27,\n    \"timbre\": \"명료하고 차분함\",\n    \"fit\": 82,\n    \"acting\": 75,\n    \"reading\": 20,\n    \"synthetic\": 5,\n    \"best\": 3,\n    \"worst\": 4,\n    \"flaw\": \"위급할 때 목이 터지는 연기가 부자연스럽고 작위적이다.\"\n  }\n]",
+ "why": []
+}

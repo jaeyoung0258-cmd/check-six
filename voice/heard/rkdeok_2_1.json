@@ -1,0 +1,28 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rkdeok_ko-concierge-9"
+  },
+  "B": {
+   "src": "rkdeok_now"
+  },
+  "C": {
+   "src": "rkdeok_ko-Sadachbia"
+  },
+  "D": {
+   "src": "rkdeok_en-Sadachbia"
+  },
+  "E": {
+   "src": "rkdeok_en-concierge-6"
+  },
+  "F": {
+   "src": "rkdeok_ko-storyteller-8"
+  },
+  "G": {
+   "src": "rkdeok_ko-concierge-6"
+  }
+ },
+ "said": "[\n  {\n    \"id\": \"A\",\n    \"age\": 25,\n    \"timbre\": \"맑고 가벼운 미성\",\n    \"fit\": 80,\n    \"acting\": 75,\n    \"reading\": 20,\n    \"synthetic\": 10,\n    \"best\": 3,\n    \"worst\": 9,\n    \"flaw\": \"감정의 폭이 단조롭고, 특히 급박한 상황에서의 연기가 평이합니다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 28,\n    \"timbre\": \"비음 섞인 얇은 음성\",\n    \"fit\": 60,\n    \"acting\": 50,\n    \"reading\": 40,\n    \"synthetic\": 20,\n    \"best\": 1,\n    \"worst\": 7,\n    \"flaw\": \"대사 사이에 호흡이 너무 길고 긴장감이 느껴지지 않습니다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 30,\n    \"timbre\": \"건조하고 낮은 톤\",\n    \"fit\": 40,\n    \"acting\": 30,\n    \"reading\": 70,\n    \"synthetic\": 30,\n    \"best\": 1,\n    \"worst\": 5,\n    \"flaw\": \"감정이 실리지 않은 책 읽기 톤이며 배역의 넉살 좋은 캐릭터와 거리가 멉니다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 27,\n    \"timbre\": \"탁하고 낮은 음성\",\n    \"fit\": 50,\n    \"acting\": 40,\n    \"reading\": 50,\n    \"synthetic\": 20,\n    \"best\": 4,\n    \"worst\": 1,\n    \"flaw\": \"목소리에 생기가 없고 전반적으로 에너지가 처져 있습니다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 26,\n    \"timbre\": \"밝고 힘 있는 톤\",\n    \"fit\": 95,\n    \"acting\": 90,\n    \"reading\": 10,\n    \"synthetic\": 5,\n    \"best\": 7,\n    \"worst\": 1,\n    \"flaw\": \"가장 몰입감이 좋으나 급박한 상황 대사에서 발음이 살짝 뭉개집니다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 27,\n    \"timbre\": \"평범한 중저음\",\n    \"fit\": 65,\n    \"acting\": 60,\n    \"reading\": 40,\n    \"synthetic\": 15,\n    \"best\": 2,\n    \"worst\": 4,\n    \"flaw\": \"전반적으로 연기가 평범하고 기억에 남는 디테일이 부족합니다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 29,\n    \"timbre\": \"조금 쇳소리가 나는 톤\",\n    \"fit\": 70,\n    \"acting\": 65,\n    \"reading\": 30,\n    \"synthetic\": 10,\n    \"best\": 7,\n    \"worst\": 1,\n    \"flaw\": \"전투 상황을 연기할 때의 호흡이 부자연스럽고 작위적입니다.\"\n  }\n]",
+ "why": []
+}

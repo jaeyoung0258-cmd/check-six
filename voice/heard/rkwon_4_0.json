@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rkwon_ko-Zubenelgenubi"
+  },
+  "B": {
+   "src": "rkwon_ko-Umbriel"
+  },
+  "C": {
+   "src": "rkwon_now"
+  },
+  "D": {
+   "src": "rkwon_ko-Charon"
+  },
+  "E": {
+   "src": "rkwon_en-Algenib"
+  },
+  "F": {
+   "src": "rkwon_ko-tutor-9"
+  },
+  "G": {
+   "src": "rkwon_l31-Charon"
+  },
+  "H": {
+   "src": "rkwon_en-podcaster-8"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 28, \"timbre\": \"가늘고 다소 앳됨\", \"fit\": 75, \"acting\": 60, \"reading\": 70, \"synthetic\": 10, \"best\": 8, \"worst\": 3, \"flaw\": \"감정이 격해지는 순간의 발성이 평이하고 연출된 느낌이 강합니다.\"},\n  {\"id\": \"B\", \"age\": 35, \"timbre\": \"중저음의 안정적 발성\", \"fit\": 85, \"acting\": 80, \"reading\": 40, \"synthetic\": 5, \"best\": 7, \"worst\": 2, \"flaw\": \"호흡이 너무 안정적이어서, 절박한 상황에서도 감정이 차분하게 가라앉아 있습니다.\"},\n  {\"id\": \"C\", \"age\": 25, \"timbre\": \"다소 얇고 미성\", \"fit\": 60, \"acting\": 50, \"reading\": 80, \"synthetic\": 20, \"best\": 7, \"worst\": 4, \"flaw\": \"전체적으로 대사를 읊는 듯한 어조가 강하고, 인물의 고뇌가 잘 전달되지 않습니다.\"},\n  {\"id\": \"D\", \"age\": 30, \"timbre\": \"무겁고 건조함\", \"fit\": 95, \"acting\": 90, \"reading\": 10, \"synthetic\": 0, \"best\": 8, \"worst\": 2, \"flaw\": \"완벽에 가깝지만, 일부 대사에서 감정의 진폭이 아주 미세하게 부족한 지점이 있습니다.\"},\n  {\"id\": \"E\", \"age\": 40, \"timbre\": \"거칠고 낮은 톤\", \"fit\": 70, \"acting\": 65, \"reading\": 30, \"synthetic\": 5, \"best\": 6, \"worst\": 1, \"flaw\": \"목소리 톤이 지나치게 낮아 인물의 연령대보다 노련한 중년처럼 들립니다.\"},\n  {\"id\": \"F\", \"age\": 28, \"timbre\": \"명료하고 담백함\", \"fit\": 80, \"acting\": 75, \"reading\": 30, \"synthetic\": 5, \"best\": 5, \"worst\": 2, \"flaw\": \"감정 표현이 정석적이나, 인물 특유의 '평평함' 뒤에 숨겨진 슬픔이 잘 묻어나지 않습니다.\"},\n  {\"id\": \"G\", \"age\": 32, \"timbre\": \"차분하고 절제됨\", \"fit\": 85, \"acting\": 80, \"reading\": 20, \"synthetic\": 5, \"best\": 6, \"worst\": 3, \"flaw\": \"감정의 억제는 좋으나 긴박한 상황 대사에서 타격감이 다소 떨어집니다.\"},\n  {\"id\": \"H\", \"age\": 29, \"timbre\": \"무미건조하고 침착함\", \"fit\": 90, \"acting\": 85, \"reading\": 15, \"synthetic\": 5, \"best\": 8, \"worst\": 3, \"flaw\": \"인물의 건조한 성격은 잘 살렸으나, 일상 대사와 비상 대사 간의 톤 차이가 크지 않아 아쉽습니다.\"}\n]",
+ "why": []
+}

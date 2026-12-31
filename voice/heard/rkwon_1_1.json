@@ -1,0 +1,31 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "rkwon_en-Algenib"
+  },
+  "B": {
+   "src": "rkwon_ko-podcaster-8"
+  },
+  "C": {
+   "src": "rkwon_l31-Algenib"
+  },
+  "D": {
+   "src": "rkwon_ko-tutor-9"
+  },
+  "E": {
+   "src": "rkwon_ko-Charon"
+  },
+  "F": {
+   "src": "rkwon_en-Umbriel"
+  },
+  "G": {
+   "src": "rkwon_now"
+  },
+  "H": {
+   "src": "rkwon_en-podcaster-8"
+  }
+ },
+ "said": "[\n  {\"id\": \"A\", \"age\": 30, \"timbre\": \"굵고 힘 있는 저음\", \"fit\": 75, \"acting\": 60, \"reading\": 40, \"synthetic\": 10, \"best\": 6, \"worst\": 1, \"flaw\": \"과도한 연기 톤이 전쟁 영화보다는 연극 무대에 더 어울립니다.\"},\n  {\"id\": \"B\", \"age\": 25, \"timbre\": \"평탄하고 건조한 중저음\", \"fit\": 85, \"acting\": 80, \"reading\": 20, \"synthetic\": 5, \"best\": 5, \"worst\": 1, \"flaw\": \"대사들 사이의 호흡이 너무 일정해서 기계적인 느낌이 있습니다.\"},\n  {\"id\": \"C\", \"age\": 28, \"timbre\": \"낮고 거친 저음\", \"fit\": 95, \"acting\": 90, \"reading\": 10, \"synthetic\": 0, \"best\": 7, \"worst\": 1, \"flaw\": \"전체적으로 나쁘지 않으나 초반부에 긴장감이 조금 부족합니다.\"},\n  {\"id\": \"D\", \"age\": 30, \"timbre\": \"차분한 저음\", \"fit\": 70, \"acting\": 70, \"reading\": 30, \"synthetic\": 5, \"best\": 6, \"worst\": 1, \"flaw\": \"감정 표현이 평면적이라 슬픔의 깊이가 충분히 전달되지 않습니다.\"},\n  {\"id\": \"E\", \"age\": 27, \"timbre\": \"탁하고 낮은 목소리\", \"fit\": 80, \"acting\": 75, \"reading\": 20, \"synthetic\": 5, \"best\": 8, \"worst\": 3, \"flaw\": \"후반부 위급한 상황 연기가 작위적으로 들립니다.\"},\n  {\"id\": \"F\", \"age\": 28, \"timbre\": \"깔끔한 저음\", \"fit\": 60, \"acting\": 50, \"reading\": 50, \"synthetic\": 15, \"best\": 6, \"worst\": 1, \"flaw\": \"책을 읽는 듯한 느낌이 너무 강해 몰입을 방해합니다.\"},\n  {\"id\": \"G\", \"age\": 29, \"timbre\": \"나직하고 안정적인 저음\", \"fit\": 90, \"acting\": 85, \"reading\": 10, \"synthetic\": 0, \"best\": 6, \"worst\": 1, \"flaw\": \"말수가 적은 함원호의 성격은 잘 살렸으나 더 긴박한 감정선이 필요합니다.\"},\n  {\"id\": \"H\", \"age\": 26, \"timbre\": \"비음이 섞인 저음\", \"fit\": 65, \"acting\": 60, \"reading\": 40, \"synthetic\": 10, \"best\": 6, \"worst\": 1, \"flaw\": \"목소리 톤이 일관적이라 상황 변화에 따른 연기 차이가 미미합니다.\"}\n]",
+ "why": []
+}

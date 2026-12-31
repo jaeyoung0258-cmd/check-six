@@ -1,0 +1,34 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "rkwon_ko-podcaster-8"
+  },
+  "B": {
+   "src": "rkwon_en-Umbriel"
+  },
+  "C": {
+   "src": "rkwon_now"
+  },
+  "D": {
+   "src": "rkwon_en-Algenib"
+  },
+  "E": {
+   "src": "rkwon_ko-Charon"
+  },
+  "F": {
+   "src": "rkwon_en-tutor-9"
+  },
+  "G": {
+   "src": "rkwon_ko-Algenib"
+  },
+  "H": {
+   "src": "rkwon_en-Zubenelgenubi"
+  }
+ },
+ "said": "```json\n[\n  {\n    \"id\": \"A\",\n    \"age\": 29,\n    \"timbre\": \"담백하고 밀도 있는 중저음\",\n    \"fit\": 98,\n    \"acting\": 97,\n    \"reading\": 3,\n    \"synthetic\": 2,\n    \"best\": 5,\n    \"worst\": 1,\n    \"flaw\": \"첫 마디에서 감정을 잡느라 호흡이 살짝 튄 것 외엔 나무랄 데 없다.\"\n  },\n  {\n    \"id\": \"F\",\n    \"age\": 28,\n    \"timbre\": \"차분하고 안정적인 톤\",\n    \"fit\": 92,\n    \"acting\": 93,\n    \"reading\": 7,\n    \"synthetic\": 3,\n    \"best\": 8,\n    \"worst\": 4,\n    \"flaw\": \"평소의 평평한 목소리와 위급 시의 발성 간극이 다소 커서 이질감이 든다.\"\n  },\n  {\n    \"id\": \"B\",\n    \"age\": 25,\n    \"timbre\": \"약간 얇고 예민한 미성\",\n    \"fit\": 84,\n    \"acting\": 86,\n    \"reading\": 12,\n    \"synthetic\": 4,\n    \"best\": 8,\n    \"worst\": 3,\n    \"flaw\": \"산전수전 겪은 대위라기엔 목소리에 아직 앳된 소위 티가 난다.\"\n  },\n  {\n    \"id\": \"H\",\n    \"age\": 31,\n    \"timbre\": \"정돈된 다큐멘터리 톤\",\n    \"fit\": 79,\n    \"acting\": 81,\n    \"reading\": 18,\n    \"synthetic\": 6,\n    \"best\": 6,\n    \"worst\": 2,\n    \"flaw\": \"발음은 정확하나 군인 특유의 투박함 없이 지나치게 매끈하다.\"\n  },\n  {\n    \"id\": \"E\",\n    \"age\": 33,\n    \"timbre\": \"울림이 큰 동굴 저음\",\n    \"fit\": 75,\n    \"acting\": 74,\n    \"reading\": 22,\n    \"synthetic\": 9,\n    \"best\": 5,\n    \"worst\": 8,\n    \"flaw\": \"멋있게 들리려고 목소리를 너무 까는 바람에 감정의 바닥이 보이지 않는다.\"\n  },\n  {\n    \"id\": \"C\",\n    \"age\": 24,\n    \"timbre\": \"젖어있는 나약한 목소리\",\n    \"fit\": 66,\n    \"acting\": 68,\n    \"reading\": 15,\n    \"synthetic\": 5,\n    \"best\": 5,\n    \"worst\": 6,\n    \"flaw\": \"함원호는 지친 거지 울고 싶은 게 아니다. 감상주의가 너무 짙다.\"\n  },\n  {\n    \"id\": \"D\",\n    \"age\": 36,\n    \"timbre\": \"억지로 긁어내는 거친 저음\",\n    \"fit\": 58,\n    \"acting\": 61,\n    \"reading\": 28,\n    \"synthetic\": 11,\n    \"best\": 4,\n    \"worst\": 7,\n    \"flaw\": \"소리를 너무 뒤로 잡아먹어서 급박한 상황에도 대사가 먹먹하게 들린다.\"\n  },\n  {\n    \"id\": \"G\",\n    \"age\": 39,\n    \"timbre\": \"과장된 연극조 목소리\",\n    \"fit\": 49,\n    \"acting\": 52,\n    \"reading\": 35,\n    \"synthetic\": 14,\n    \"best\": 4,\n    \"worst\": 7,\n    \"flaw\": \"혼자 다른 시대의 신파극을 찍고 있다. 소리 지를 때 바이브레이션이 거슬린다.\"\n  }\n]\n```",
+ "why": [
+  "gemini-4-hydrogen 503 {\"error\":{\"message\":\"gemini-4-hydrogen is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-4-hydrogen 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-4-hydrogen (limit: 20 requests per day on Free Tier). Please retry in 19h4m43s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}
