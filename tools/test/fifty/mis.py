@@ -19,7 +19,7 @@ if __name__ == "__main__":
     L = Lab(8130, '?1950', w=844, h=390, dpr=dpr, ios=True, ls={'check-six-1950': {'gfx': gfx}}); L.g.set_default_timeout(400000); L.ready(t=300000); L.hold(); L.ev("() => { window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; draw_(false); }"); L.ev(BOT, KIND[kind]); L.step(2); t0 = time.time(); L.ev("([n, i, p]) => TOUR.start(n, i, p)", [no, line, part]); print('준비', round(time.time() - t0, 1), 's', L.errs[:3], flush=True)
     t = 0; P = []; last = None; nxt = .6; log = 0
     while t < cap:
-        L.step(15, 60); t += .25; s = L.ev(INFO); key = (s['n'], s['coda'], s['same'], s['on'], s['i'])
+        L.step(15, 60); t += .25; L.ev("() => { const e = document.getElementById('dkGo'); if (e && e.offsetParent && (DESK.S.id !== 'r' || " + ('true' if os.environ.get('ALL') else 'false') + ") && DESK.S.u > 2.2 && !DESK.S.go) e.click(); }"); s = L.ev(INFO); key = (s['n'], s['coda'], s['same'], s['on'], s['i'])
         if key != last or t >= log: print(f"{t:6.1f}", json.dumps(s, ensure_ascii=False).replace('"', ''), flush=True); last = key; log = t + 10
         if os.environ.get('KILL') and t >= float(os.environ['KILL']) and int(t * 4) % 6 == 0: L.ev("() => { const P = fight.play; if (WAR.S.on && P.prowl) for (const o of fight.them) if (o.alive && !o.sunk && !o.rail) { o.guard = 1; o.hp = 0; o.why = 'fire'; } }")
         if every and t >= nxt: L.ev("() => draw_(true)"); L.step(3, 120); P.append(L.shot(f'{name}_{len(P):02d}', 86)) if t >= float(os.environ.get('FROM', 0)) else None; L.ev("() => draw_(false)"); nxt = t + every

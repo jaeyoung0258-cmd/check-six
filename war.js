@@ -147,7 +147,7 @@ function leave() { free_(); S.on = false; S.failed = null; COMM.reset(); AIR_.up
 /* ---------- 画面の進み ---------- */
 const slowTo = (to, real, back) => { S.slow = { to, real, back, t: 0 }; };
 function pace(dt) { if (CODA.S.on) { S.rate = CODA.step(dt); S.dt = dt * S.rate; S.real = dt; return S.rate; } const q = S.slow; let r = 1; if (q) { q.t += dt; r = q.t < q.real ? q.to : lerp(q.to, 1, smooth((q.t - q.real) / q.back)); if (q.t > q.real + q.back) S.slow = null; } if (!$('moves').hidden) r = Math.min(r, .3); r *= FLAIR.pace(dt); if (S.state !== 'fly') r = Math.min(r, S.state === 'hold' ? 0 : 1); S.rate += (r - S.rate) * Math.min(1, dt * (r < S.rate ? 26 : 9)); S.dt = dt * S.rate; S.real = dt; return S.rate; }
-function keys_() { const w = fight, P = w.play, k = keys(); if (P.hold || S.shot || S.dead || CODA.S.on) { k.x = k.y = 0; k.fire = false; k.look = false; k.thr = P.hold?.thr ?? .8; } if (P.mute) k.fire = false; if (P.cam) { P.trig = !!k.fire; k.fire = false; } if (k.thr === undefined) k.thr = P.h && ON_ME[P.h.mode] ? 1 : !P.off(w.foe) && far(w.foe, w.me) < 95 && rel(w.me, w.foe)[0] > 0 ? .5 : 1; k.msl = k.flare = false; k.easy = false; return k; }
+function keys_() { const w = fight, P = w.play, k = keys(); if (P.hold || S.shot || S.dead || CODA.S.on) { k.x = k.y = 0; k.fire = false; k.look = false; k.thr = P.hold?.thr ?? .8; } if (P.mute) k.fire = false; if (P.cam || w.me.type === 'ki9') { P.trig = !!k.fire; k.fire = false; } if (k.thr === undefined) k.thr = P.h && ON_ME[P.h.mode] ? 1 : !P.off(w.foe) && far(w.foe, w.me) < 95 && rel(w.me, w.foe)[0] > 0 ? .5 : 1; k.msl = k.flare = false; k.easy = false; return k; }
 
 /* ---------- カメラ ---------- */
 function cam_(dt, snap) {
