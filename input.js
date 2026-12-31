@@ -6,8 +6,8 @@ const held = new Set(), coarse = matchMedia('(pointer: coarse)'); let touch = co
 const KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', Space: 'f', KeyJ: 'f', KeyX: 'b', KeyK: 'b', KeyC: 'v', KeyL: 'v', KeyZ: 'e', KeyU: 'e', KeyG: 'g', KeyO: 'g' };
 const ORDER_KEY = { KeyQ: 'cover', KeyE: 'mine', KeyR: 'free' };      // 編隊戦の時だけ
 const stick = { id: null, x0: 0, y0: 0, dx: 0, dy: 0, z: 1, mute: false }, thumb = { fire: false, brake: false, look: false, flare: false, msl: false };
-const once = { msl: 0, flare: 0, wait: 0 };       // 押した瞬間に効く物。msl は捉える直前に押しても効くよう、少しの間覚えておく
-const askMissile = () => { once.msl = .35; }, askFlare = () => { once.flare = 1; once.wait = .45; };
+const once = { msl: 0, keep: 0, flare: 0, wait: 0 };       // 押した瞬間に効く物。msl は、まだ捉えていない時に押しても、少しの間覚えておいて、捉えた瞬間に撃つ。押し続ければ、離すまで待つ(keep)。続きは arms.js の askArms
+const ASK = 1.6, askMissile = () => { const air = !GROUND.aiming(); once.msl = air ? ASK : .35; once.keep = air ? 1 : 0; if (air && !fight?.me.msl?.on) shot(1500, .04, .3); }, holdsMissile = () => thumb.msl || held.has('KeyF') || held.has('KeyI') || !!down('m'), askFlare = () => { once.flare = 1; once.wait = .45; };
 const down = k => { for (const c of held) if (KEYS[c] === k) return 1; return 0; };
 const FEEL = [[56, 1.45], [44, 1.25], [32, 1.1]];      // 指の幅 px と曲がり具合。小さく動かした時ほど細かく効く。prefs.feel 0 低い 1 普通 2 高い
 function keys() {                             // y は「機首上げ」が +
@@ -16,7 +16,7 @@ function keys() {                             // y は「機首上げ」が +
   if (stick.id !== null && !stick.mute && m > 6) { const [far, bend] = FEEL[prefs.feel] || FEEL[1], k = Math.min(1, (m - 6) / (far * stick.z)) ** bend; x = stick.dx / m * k; y = -stick.dy / m * k; }
   if ((prefs.ctl === 'direct') !== prefs.flip) y = -y;                                       // 直接操縦は操縦桿と同じで、手前に引くと機首上げ
   const T = GRIP.read();
-  return { x, y, quick: stick.id !== null ? 10 : 0, help: HANDS.help(), fire: !!down('f') || thumb.fire || HANDS.gun(), thr: T ? T.thr : undefined, brake: !!down('b') || thumb.brake || !!T?.brake, look: !!down('v') || thumb.look, easy: !!down('e'), msl: once.msl > 0 || (thumb.msl || held.has('KeyF') || !!down('m')) && GROUND.aiming(), flare: !!once.flare };
+  return { x, y, quick: stick.id !== null ? 10 : 0, help: HANDS.help(), fire: !!down('f') || thumb.fire || HANDS.gun(), thr: T ? T.thr : undefined, brake: !!down('b') || thumb.brake || !!T?.brake, look: !!down('v') || thumb.look, easy: !!down('e'), msl: once.msl > 0 || holdsMissile() && GROUND.aiming(), seek: once.msl > 0 && !!fight?.hot && !!fight.me.msl?.n && !holdT(fight) && !GROUND.aiming(), flare: !!once.flare };
 }
 /* 狙いを付けると画角が絞られ、同じだけ曲がっても画面では倍近く動く。その分、指を遠くまで動かさないと曲がらないようにして、細かく合わせやすくする(行き先に倒す時だけ。左右がロールになる操縦では変えない)
    stick.z は指の幅の倍率。桿の輪はその半分だけ広がり、広がった分だけ薄くなる。狙われている間は画角が絞られず(game.js の zoomTo)、後ろに付かれた時とミサイルが来た時も元の幅に戻すので、逃げる時はいつもどおり大きく曲がる */
@@ -132,11 +132,11 @@ const flickBox = document.createElement('div'); flickBox.id = 'wheel'; flickBox.
 $('tip').addEventListener('pointerdown', e => { e.preventDefault(); doMove($('tip').dataset.id); });
 /* 급강하。一度押せば、上がって突っ込み、抜けるまで続く。その間に押せば止まる(光らせるのは grip.js) */
 $('boom').addEventListener('pointerdown', e => { grab($('boom'), e); doMove('boom'); });
-/* 残りの数と、今押してよいかをボタンに出す。go もうすぐ、または撃てる  now いま  out 使えない。狙われている間の플레어も now にする */
-let armShown = ''; const stateOf = (b, on) => { for (const c of ['lock', 'go', 'now', 'out']) b.classList.toggle(c, c === on); };
+/* 残りの数と、今押してよいかをボタンに出す。go もうすぐ、または撃てる  now いま  late まだ撃てない  out 使えない。미사일 は、押して待つ間は 조준 중、捉えたら 락온、当たる見込みが高ければ 지금 */
+let armShown = ''; const stateOf = (b, on) => { for (const c of ['lock', 'go', 'now', 'late', 'out']) b.classList.toggle(c, c === on); };
 function showArms(me) {
-  const A = me.msl, G = GROUND.aiming() ? GROUND.button(me) : null, [word, n, on] = G ? [G[1], G[2], G[3]] : A ? [$t('input_23'), A.n, !A.n ? 'out' : A.on ? ['lock', 'go', 'now'][cue.ok] : ''] : [$t('input_23'), 0, 'out'], F = !me.flares ? 'out' : ALERT.st === 'now' ? 'now' : ALERT.st && ALERT.flare && !ALERT.done ? 'go' : '', s = [word, n, on, me.flares, F].join(); if (s === armShown) return; armShown = s;
-  $('mslWord').textContent = word; $('mslN').textContent = n ? `×${n}` : $t('input_24'); stateOf($('msl'), on); $('flareN').textContent = me.flares || $t('input_24'); stateOf($('flare'), F); label($('flare'), F === 'now' ? $t('input_25') : F === 'go' ? $t('input_27') : $t('input_26'));      // 락온 で 준비、まき時に 지금
+  const A = me.msl, G = GROUND.aiming() ? GROUND.button(me) : null, [word, n, on] = G ? [G[1], G[2], G[3]] : A ? [A.on && A.n ? cue.ok === 2 ? $t('input_25') : $t('input_30') : once.msl > 0 && A.n ? $t('input_28') : $t('input_23'), A.n, !A.n ? 'out' : !fight.hot || holdT(fight) ? 'late' : A.on ? ['lock', 'go', 'now'][cue.ok] : once.msl > 0 ? 'go' : ''] : [$t('input_23'), 0, 'out'], late = A && A.n && !G ? holdT(fight) : 0, F = !me.flares ? 'out' : ALERT.st === 'now' ? 'now' : ALERT.st && ALERT.flare && !ALERT.done ? 'go' : '', s = [word, n, on, late, me.flares, F].join(); if (s === armShown) return; armShown = s;
+  $('mslWord').textContent = word; $('mslN').textContent = late ? $t('input_29', late) : n ? `×${n}` : $t('input_24'); stateOf($('msl'), on); $('flareN').textContent = me.flares || $t('input_24'); stateOf($('flare'), F); label($('flare'), F === 'now' ? $t('input_25') : F === 'go' ? $t('input_27') : $t('input_26'));      // 락온 で 준비、まき時に 지금
 }
 
 /* 続けて触っても、画面が拡大されないようにする。戦いの間は、触った瞬間にブラウザの仕事を止める(ポインターの知らせはその前に届いている)。

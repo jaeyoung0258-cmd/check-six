@@ -125,18 +125,29 @@ function aimCue(dt) {                         // 今撃てば当たるかを、�
   const { me, foe } = fight, A = me.msl; cue.t -= dt; if (!A || !A.on || !fight.hot) { cue = { ok: 0, why: '', t: 0 }; return; } if (cue.t > 0) return;
   const a = flyout(me, foe, A.K, 1), b = a.hit ? a : flyout(me, foe, A.K, 0); cue = { ok: A.r < 330 ? 0 : a.hit ? 2 : b.hit ? 1 : 0, why: A.r < 330 ? 'near' : b.why, t: .2 };
 }
+/* ---------- 미사일 を押した時 ----------
+   捉えていなくても、押せば少しの間(input.js の ASK)、押し続ければ離すまで待って、捉えた瞬間に撃つ。따라가기 の間は、相手そのものへ機首を向けて捉えに行く(sim.js の k.seek)
+   待っても撃てない時は、待たずに訳を出す */
+const holdT = w => w.quiet > w.t && !w.over ? Math.ceil(w.quiet - w.t) : 0;      // 人どうしの戦いの始めの、ミサイルを使えない時間の残り(秒)
+const barred = me => !me.msl ? $t('game_30') : !me.msl.n ? $t('arms_11') : holdT(fight) ? $t('arms_46', holdT(fight)) : !fight.hot ? $t('hud_12') : '';
+function askArms(dt) {
+  if (!(once.msl > 0)) return; const w = fight, { me, foe } = w, surf = onSurf(foe), no = surf || shadowOn() ? '' : barred(me); if (once.keep && !holdsMissile()) once.keep = 0; const wait = once.keep && !surf && !w.over;      // wait 押し続けている
+  if (w.over || no && !(wait && me.msl?.n)) { once.msl = once.keep = 0; if (no && !w.over) say(no, GOLD, 1.8); return; }
+  if (wait) once.msl = Math.max(once.msl, .35); if ((once.msl -= dt) > 0) return;
+  const s = surf ? me.ord ? ordOf(me, foe) ? null : [$t('game_28')] : [$t('game_29')] : armState(me, true); if (s && s[0]) say(s[0], GOLD, 1.6);
+}
 /* 撃てない・まだ早い時に、次に何をすればよいか */
-function armState(me) {
+function armState(me, asked = once.msl > 0) {      // asked: 釦を押した時。ふだんは黙っている訳も出す
   const A = me.msl, mine = fight.missiles.find(m => m.by === me); if (!A) return null;
-  if (mine) return [mine.tgt ? $t('arms_9', mine.t.toFixed(1)) : $t('arms_10'), mine.tgt ? INK : GOLD]; if (!A.n) return [$t('arms_11'), '#d5defa'];
+  if (mine && !asked) return [mine.tgt ? $t('arms_9', mine.t.toFixed(1)) : $t('arms_10'), mine.tgt ? INK : GOLD]; if (!A.n) return [$t('arms_11'), '#d5defa'];
   const key = touch ? $t('arms_12') : 'F'; if (A.on) return cue.ok === 2 ? [$t('arms_13', key), GOLD] : cue.ok ? [touch ? $t('arms_14') : $t('arms_15'), GOLD] : [cue.why === 'near' ? $t('arms_16') : $t('arms_17'), INK];
-  if (A.lock > 0) return [$t('arms_18'), INK]; return !foeNear(A) ? null : [A.why === 'aspect' ? $t('arms_19') : A.why === 'far' ? $t('arms_20') : A.why === 'off' ? A.K.cone < 10 ? $t('arms_21') : $t('arms_22') : '', '#e8eeff'];
+  if (A.lock > 0) return [$t('arms_18'), INK]; if (holdT(fight)) return [$t('arms_46', holdT(fight)), INK]; if (fight.t - (A.dazed ?? -9) < 1.2) return [$t('arms_44'), GOLD]; if (!foeNear(A)) return !asked || !fight.foe.alive ? null : [A.off < 1.2 ? $t('arms_20') : $t('arms_48'), INK]; return [once.msl > 0 && A.why === 'off' && GRIP.following() ? $t('arms_47') : A.why === 'aspect' ? $t('arms_19') : A.why === 'far' ? $t('arms_20') : A.why === 'off' ? A.K.cone < 10 ? $t('arms_21') : $t('arms_22') : groundBetween(me.pos, fight.foe.pos) ? $t('arms_45') : $t('arms_18'), '#e8eeff'];
 }
 const foeNear = A => fight.foe.alive && A.r < 6000 && A.off < 1.2;
 function diamond(x, y, r, w, col) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); g.stroke(); }
 function drawSeeker(me, foe) {                // 탐색기의 시야. 좁은 물건은 점선 원, 잡으면 적기에 마름모
-  const A = me.msl; if (!A || !A.n || !fight.hot || !foe.alive) return; const shade = 'rgba(4,16,52,.5)';
-  if (!A.on && A.K.cone < 10 && foeNear(A) && A.off < .7) { const c = spot(mad(vis(me).pos, vis(me).n, 1000)), R = focal() * Math.tan(A.K.cone * DEG); if (c.on) { g.setLineDash([9, 9]); arcAt(c.x, c.y, R, 0, 2 * PI, 4.5, shade); arcAt(c.x, c.y, R, 0, 2 * PI, 2, '#fff'); g.setLineDash([]); } }
+  const A = me.msl; if (!A || !A.n || !fight.hot || !foe.alive || holdT(fight)) return; const ask = once.msl > 0, shade = 'rgba(4,16,52,.5)';
+  if (!A.on && A.K.cone < 10 && foeNear(A) && A.off < .7) { const c = spot(mad(vis(me).pos, vis(me).n, 1000)), R = focal() * Math.tan(A.K.cone * DEG); if (c.on) { g.setLineDash([9, 9]); arcAt(c.x, c.y, R, 0, 2 * PI, ask ? 5.5 : 4.5, shade); arcAt(c.x, c.y, R, 0, 2 * PI, ask ? 3 : 2, ask ? GOLD : '#fff'); g.setLineDash([]); } }
   const p = spot(vis(foe).pos); if (!p.on || (!A.on && A.lock <= 0)) return; const R = clamp(wingOf(foe) * .8 * focal() / p.z, 24, 120), col = A.on && cue.ok ? GOLD : INK;
   if (!A.on) { arcAt(p.x, p.y, R, -PI / 2, -PI / 2 + 2 * PI * A.lock, 5, shade); arcAt(p.x, p.y, R, -PI / 2, -PI / 2 + 2 * PI * A.lock, 2.2, INK); return; }
   const q = cue.ok === 2 && !calm.matches ? 1 + .10 * Math.sin(clock * 16) : 1; diamond(p.x, p.y, R * 1.12 * q, 4.6, shade); diamond(p.x, p.y, R * 1.12 * q, cue.ok === 2 ? 3 : 2, col); if (cue.ok === 2) { g.fillStyle = 'rgba(255,200,58,.16)'; g.fill(); }
@@ -158,7 +169,7 @@ function tellArms(e) {
   const me = fight.me;
   if (e.k === 'fox') {
     const mine = e.of === me, p = e.m.pos; if (!(mine && cam.pit)) bit({ p, v: mul(e.of.f, e.of.V * .9), r: .8, grow: 3, life: .25, col: [1, .8, .5], a: .9, glow: 1 }); whoosh(mine ? 1 : clamp(300 / len(sub(p, view.pos)), .05, .8));
-    if (mine) { once.msl = 0; view.shake = Math.max(view.shake, .22); cue = { ok: 0, why: '', t: 0 }; } else if (prefs.hud && e.m.prey === me) { try { navigator.vibrate?.([40, 40, 60]); } catch {} } stores(e.of.slot, e.of.msl.n); return;
+    if (mine) { once.msl = once.keep = 0; view.shake = Math.max(view.shake, .22); cue = { ok: 0, why: '', t: 0 }; } else if (prefs.hud && e.m.prey === me) { try { navigator.vibrate?.([40, 40, 60]); } catch {} } stores(e.of.slot, e.of.msl.n); return;
   }
   if (e.k === 'flare') { if (e.of === me && !snd('flare', { v: .8, rate: rand(.94, 1.08) })) { shot(2400, .10, .8); shot(500, .16, .5); } return; }
   const near = clamp(260 / len(sub(e.pos, view.pos)), .08, 1); blast(e.pos, mul(e.on.f, e.on.V * .3), .30); shot(300, .9, 3 * near, 'lowpass'); shot(110, 1.3, 3.6 * near, 'lowpass');
