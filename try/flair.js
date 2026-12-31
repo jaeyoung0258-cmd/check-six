@@ -137,7 +137,7 @@ function step(dt, t) {
   if (cam.pit) cut(); bandStep(t);
 }
 /* ほかのカメラが受け持った時。戻った時に、前の撮り方から始めない */
-const cut = () => { S.w = S.dy = 0; S.on = false; S.put = null; if (S.air.hole) { S.air.hole = S.air.fog = 0; post.hole.w = 0; } };
+const cut = () => { S.w = S.dy = 0; S.on = S.turned = false; S.put = null; if (S.air.hole) { S.air.hole = S.air.fog = 0; post.hole.w = 0; } };
 /* 時間の速さ。advance() の遅さに掛ける */
 function pace(dt) { const L = S.slow; if (!L) return 1; if (!S.m || fight.net || fight.over || S.hand > 0) L.t = Math.max(L.t, L.span - .3); L.t += dt; if (L.t >= L.span) { S.slow = null; return 1; } return lerp(1, L.deep, ramp(L.t, 0, .14) * (1 - ramp(L.t, L.span - .34, L.span))); }
 function reset() { for (const b of S.bands) drop(b); S.bands = []; cut(); Object.assign(S, { of: null, m: null, show: null, slow: null, hand: 0 }); }
@@ -154,12 +154,19 @@ function damp(x, v, to, T, top, dt) { if (dt <= 0) return [x, v]; const o = 2 / 
 /* 点 q が、視線 f のどこに見えるか。地平に水平な枠で測った傾き(正接)。右と上が正 */
 const spotIn = (q, f) => { const r = norm(cross(f, UP)), u = cross(r, f), z = Math.max(.05, dot(q, f)); return [dot(q, r) / z, dot(q, u) / z]; };
 const aimFor = (q, x, y) => { const r = norm(cross(q, UP)), u = cross(r, q); return norm(mad(mad(q, r, -x), u, -y)); };
+/* 真下や真上を見ている時は、地平に水平な枠が定まらず、移り始めの1コマで絵がくるりと回ることがある。そこで、任せる割合が 0 の時にはいつもの視点とぴったり同じ向きになるよう、ずれ(F0 u0 と f1 u1 の差)を割合に応じて足し、さらに1コマで回る角(top)に上限を置く */
+const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), qi = new THREE.Quaternion(), qo = new THREE.Quaternion(), qm = new THREE.Matrix4(), [vx, vy, vz] = [0, 1, 2].map(() => new THREE.Vector3());
+const quat = (f, u, q) => { const r = norm(cross(f, u)), v = cross(r, f); return q.setFromRotationMatrix(qm.makeBasis(vx.set(...r), vy.set(...v), vz.set(-f[0], -f[1], -f[2]))); };
+function ease_(F, U, F0, U0, f1, u1, e, top) {
+  quat(f1, u1, qa); if (!S.turned) { S.turned = true; qo.copy(qa); } qa.multiply(quat(F0, U0, qb).invert()); if (qa.w < 0) qa.set(-qa.x, -qa.y, -qa.z, -qa.w); quat(F, U, qc).premultiply(qi.identity().slerp(qa, 1 - e));
+  const a = qo.angleTo(qc); if (top > 0 && a > top) qo.slerp(qc, top / a); else qo.copy(qc); const E = qm.makeRotationFromQuaternion(qo).elements; return { f: [-E[8], -E[9], -E[10]], u: [E[4], E[5], E[6]] };
+}
 /* moveCamera() の最後に呼ぶ。p と view.f view.u view.fov がいつもの視点。任せる分だけ移した物を返す。任せていなければ null
    機体の周りの位置(方位、仰角、隔たり)と、機体を画面のどこに置くかの2つを、いつもの視点から移していく。だから、回り込む間も機体は画面から出ない */
 function cam_(p, dt, snap) {
   const w = fight, me = w.me, v = vis(me); if (snap || !v.pos) cut(); const kk = keys(), A = w.rush?.atk; S.hand = Math.hypot(kk.x || 0, kk.y || 0) > .14 ? .55 : Math.max(0, S.hand - dt);
-  let L = null, want = 0, quick = false; if (S.m && !snap) { L = look(dt); want = L.k; if (still() || cam.pit || KC.on || w.over || view.look > .02 || S.t < .02 || shadowOn()) want = 0; if (S.hand > 0 || kk.fire && L.c.s.off < 1 || A && A.st !== 'come' && !GUARD[S.id] || inbound(w, me) && S.id !== 'break') { want = 0; quick = true; } }
-  const turn = Math.abs(S.dy) / PI; S.w += clamp(want - S.w, -dt / (quick ? .20 + .16 * turn : .46 + .66 * turn), dt / (.42 + .42 * turn)); if (S.w <= .001) { cut(); return null; }
+  let L = null, want = 0, quick = 0; if (S.m && !snap) { L = look(dt); want = L.k; if (still() || cam.pit || KC.on || w.over || view.look > .02 || S.t < .02 || shadowOn()) want = 0; if (S.hand > 0 || kk.fire && L.c.s.off < 1) { want = 0; quick = 2; } else if (A && A.st !== 'come' && !GUARD[S.id] || inbound(w, me) && S.id !== 'break') { want = 0; quick = 1; } }      // quick 2 自分で操り始めた時は、すぐ戻す  1 狙われた時は、少しだけ早く
+  const turn = Math.abs(S.dy) / PI; S.w += clamp(want - S.w, -dt / (quick > 1 ? .20 + .16 * turn : quick ? .30 + .40 * turn : .46 + .66 * turn), dt / (.42 + .42 * turn)); if (S.w <= .001) { cut(); return null; }
   const at = v.pos, O = sub(p, at), D = len(O), d1 = mul(O, 1 / D), y1 = yawOf(d1), p1 = pitOf(d1), Ln = me.p.len, tall = H > W;
   if (L) {
     const [d, r, fov, q, px = 0, py = 0, hold = 0] = L.shot; if (!S.on) Object.assign(S, { on: true, yaw: y1, pit: p1, yv: 0, pv: 0, r: D, fov: view.fov, q: 0, off: [0, 0, 0], born: 0, put: null }); S.born += dt; const T = lerp(.42, .24, ramp(S.born, .2, 1.2));
@@ -170,7 +177,7 @@ function cam_(p, dt, snap) {
   }
   if (!S.on || !S.put) { cut(); return null; }
   const e = smooth(S.w), dy = S.dy = near(S.yaw - y1, S.dy || S.yaw - y1), C = mad(at, S.off, -e), P = mad(C, dirOf(y1 + dy * e, lerp(p1, S.pit, e)), lerp(D, S.r, e)), floor = Math.max(groundAt(P[0], P[2]), 0) + 4; if (P[1] < floor) P[1] = floor;
-  const f1 = view.f, h1 = flat(UP, f1), roll = Math.atan2(dot(cross(h1, view.u), f1), dot(h1, view.u)), z = mix(spotIn(mul(d1, -1), f1), S.put, e), F = aimFor(norm(sub(C, P)), z[0], z[1]); return { p: P, f: F, u: spin(flat(UP, F), F, roll * (1 - e)), fov: lerp(view.fov, wideFov(S.fov), e) };
+  const f1 = view.f, h1 = flat(UP, f1), roll = Math.atan2(dot(cross(h1, view.u), f1), dot(h1, view.u)), z0 = spotIn(mul(d1, -1), f1), z = mix(z0, S.put, e), F = aimFor(norm(sub(C, P)), z[0], z[1]), F0 = aimFor(mul(d1, -1), z0[0], z0[1]); return { p: P, ...ease_(F, spin(flat(UP, F), F, roll * (1 - e)), F0, spin(flat(UP, F0), F0, roll), f1, view.u, e, (quick > 1 ? 14 : quick ? 9 : 7) * dt), fov: lerp(view.fov, wideFov(S.fov), e) };
 }
 /* 배럴 롤 のように、らせんの芯の上に据え付けて、機体だけを動かして見せる時の、芯からのずれ */
 function rail(on, me, v, dt) { S.off = on ? mix(S.off, mul(v.u, -on * Math.min(clamp(me.n, 0, 6) * G0 / 1.87, S.r * .25)), soft(dt, 6)) : mul(S.off, 1 - soft(dt, 4)); }      // 揚力の向きの先に、らせんの芯がある
