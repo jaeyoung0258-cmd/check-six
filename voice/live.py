@@ -15,7 +15,7 @@ async def session(client, types, job, model, sem):
     async with sem:
         d = os.path.join(OUT, job['name']); t0 = time.time(); done = 0
         cfg = {'response_modalities': ['AUDIO'], 'system_instruction': job['system'], 'output_audio_transcription': {}, **job.get('config', {})}
-        v = job['voice']; cfg['speech_config'] = {'voice_config': {'prebuilt_voice_config': {'voice_name': v}}}
+        v = job['voice']; cfg['speech_config'] = {'voice_config': {'voice': v} if v.startswith('voice') else {'prebuilt_voice_config': {'voice_name': v}}}
         try:
             async with client.aio.live.connect(model=model, config=cfg) as s:
                 for n, t in enumerate(job['turns']):
