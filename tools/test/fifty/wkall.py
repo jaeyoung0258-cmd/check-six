@@ -24,7 +24,7 @@ def run(js, cap=400):      # 오래 걸리는 일은 맡겨 두고, 끝났는지
         except Exception: pass
     return time.time() - t
 M = K.ev("return Object.keys(TOUR.M).map(n => TOUR.M[n].line.length)"); print('임무', M, flush=True); n0 = 0
-for n, L in enumerate(M, 1):
+for n, L in enumerate(M):
     for i in range(L):
         if want and (n, i) not in want: continue
         K.ev(f"TOUR.start({n}, {i}); return 1"); t = time.time()
