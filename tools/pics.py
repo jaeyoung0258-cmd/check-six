@@ -7,7 +7,7 @@
   python3 tools/pics.py shots           ホーム画面に加える時に Android と PC の Chrome が見せる画面の写真 icon/shot*.webp(site.webmanifest)
   python3 tools/pics.py maps            멀티플레이で맵を選ぶ札の絵 maps.webp。maps.js の MAPS の順に横へ並べる
 撮った時の副題は index.html の og:image:alt に書く。今の副題と違っていれば tools/stamp.py が止まる
-表紙は、ゲームが始まる瞬間(cover.js の COVER_T)と同じ絵。小さな絵は HANGAR(bay.js)の順に 4×6、1つ 260×116
+表紙の絵は、KF-21 が飛び込む前の姿(front.js)。画面の割りを FRONT.S.fix で決めて撮る。小さな絵は HANGAR(bay.js)の順に 4×6、1つ 260×116
 """
 import base64, os, re, sys, cv2, numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'test')); ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PLAIN = 'plain' in sys.argv; OUT_ = ROOT + ('/plain/' if PLAIN else '/')
@@ -15,28 +15,32 @@ from lab import Lab, URL
 Lx = lambda w, h, dpr: Lab(w, h, False, dpr=dpr, lang='en-US', url=URL.split('?')[0] + ('?portal' if PLAIN else ''), store={'dogfight-prefs': {'gfx': '3'}, 'dogfight-run': {'runs': 1}})
 def poster(w, h, dpr, name, lay=''):
     L = Lx(w, h, dpr); g = L.page(); g.emulate_media(reduced_motion='reduce'); g.goto(L.url, wait_until='domcontentloaded'); g.wait_for_function("document.body.classList.contains('ready')", timeout=180000)
-    L.ev("(() => { const s = document.createElement('style'); s.textContent = '#cover,#top,#hud,#poster,.veil{visibility:hidden!important}'; document.head.append(s); " + lay + " dirty = true; })()"); L.wait(3500); b = g.screenshot(type='png'); im = cv2.imdecode(np.frombuffer(b, np.uint8), 1); L.close()
-    cv2.imwrite(OUT_ + name, im, [cv2.IMWRITE_JPEG_QUALITY, 88] if name.endswith('jpg') else [cv2.IMWRITE_WEBP_QUALITY, 62]); print(name, im.shape, os.path.getsize(OUT_ + name) // 1024, 'KB')
+    # 雲は何コマか重ねて細かくなるので、描いた枚数で待つ
+    L.ev("(() => { const s = document.createElement('style'); s.textContent = '#cover,#top,#hud,#poster,.veil{visibility:hidden!important}'; document.head.append(s); " + lay + " dirty = true; window.drawn_ = 0; const f = () => { window.drawn_++; requestAnimationFrame(f); }; requestAnimationFrame(f); })()"); g.wait_for_function('window.drawn_ > 14', timeout=600000); L.wait(300); b = g.screenshot(type='png'); im = cv2.imdecode(np.frombuffer(b, np.uint8), 1); L.close()
+    cv2.imwrite(OUT_ + name, im, [cv2.IMWRITE_JPEG_QUALITY, 88] if name.endswith('jpg') else [cv2.IMWRITE_WEBP_QUALITY, 72]); print(name, im.shape, os.path.getsize(OUT_ + name) // 1024, 'KB')
+def scene(w, h, dpr, name, hi, cx, cy, t=-9):
+    """表紙の場面を、その割りと時刻で撮る。hi: 場面の高さの px  cx, cy: カメラの向いている先(front.js の frame と同じ)  t: -9 は飛び込む前、99 は止まった後"""
+    poster(w, h, dpr, name, f"Object.assign(FRONT.S, {{ hold: {t}, fix: {{ hi: {hi}, cx: {cx:.2f}, cy: {cy:.2f} }} }}); post.cut();")
 def haze():
     """絵が届くまでの下地。絵をうんと小さくして、index.html の CSS に直に書く"""
     p = ROOT + '/index.html'; s = open(p, encoding='utf8').read()
-    for f, w, h in (('poster', 50, 20), ('poster_pad', 32, 28), ('poster_tall', 24, 28)):
+    for f, w, h in (('poster', 50, 28), ('poster_pad', 39, 30), ('poster_tall', 24, 31)):
         im = cv2.imread(f'{ROOT}/{f}.webp'); im = cv2.resize(cv2.GaussianBlur(im, (0, 0), im.shape[1] / w * .8), (w, h), interpolation=cv2.INTER_AREA); b = base64.b64encode(cv2.imencode('.webp', im, [cv2.IMWRITE_WEBP_QUALITY, 45])[1].tobytes()).decode(); s, n = re.subn(r'(--' + f + r':url\()[^)]*\)', lambda m: f'{m[1]}data:image/webp;base64,{b})', s); assert n == 1, f; print(f, '下地', len(b), 'B')
     open(p, 'w', encoding='utf8').write(s)
 def card():
     """リンクの絵。題を真ん中に置く。上下や左右を切って見せる所でも、題が欠けないように周りを空ける"""
-    poster(1200, 630, 1, 'og.jpg', "Object.assign(COVER.wide, { w: 1200, h: 630, x: .5, y: 273, cap: 212, gap: 32, top: 24, len: 246, foe: 254, sub: [23, 23] });")
+    scene(1200, 630, 1, 'og.jpg', 560, 600 - .1435 * 560, 315 + .08 * 560, 99)
     sub = re.search(r"^const SUBTITLE = '([^']+)';", open(ROOT + '/cover.js', encoding='utf8').read(), re.M)[1]; p = ROOT + '/index.html'; s = open(p, encoding='utf8').read(); s, n = re.subn(r'(<meta property="og:image:alt" content=")[^"]*(">)', lambda m: f'{m[1]}CHECK SIX: {sub}{m[2]}', s); assert n == 1; open(p, 'w', encoding='utf8').write(s)
 def icons():
-    """ホーム画面の絵。表紙の題から SIX だけを、機体を I にしたまま、島のない海の上で正方形に撮る。512m は Android が丸や角丸に切る物で、まわりを広めに空ける。32 はこの大きさでは字が潰れるので、前からの機体の形の絵のまま"""
+    """ホーム画面の絵。真上から見た題(cover.js の topScene)から SIX だけを、機体を I にしたまま、島のない海の上で正方形に撮る。512m は Android が丸や角丸に切る物で、まわりを広めに空ける。32 はこの大きさでは字が潰れるので、前からの機体の形の絵のまま"""
     for name, cap, long, sizes in (('512', 280, 364, (512, 192, 180)), ('512m', 226, 300, (512,))):
-        t = f'icon/_{name}.png'; poster(1024, 1024, 1, t, f"Object.assign(LANE, {{ x: 9000, z: 24000 }}); prefs.hour = 'noon'; setHour('noon'); Object.assign(COVER.wide, {{ w: 512, h: 512, x: {.5 - cap * .000186:.3f}, y: 252, cap: {cap}, gap: {cap * .152:.1f}, top: 9e3, len: {long}, foe: 9e3, sub: [9e3, 1] }}); post.cut();"); im = cv2.imread(OUT_ + t); os.remove(OUT_ + t)
+        t = f'icon/_{name}.png'; poster(1024, 1024, 1, t, f"FRONT.hide(); FRONT.draw = dt => {{ topScene(dt); FRONT.S.sun = 1; }}; FRONT.EXP = EXPO.noon; Object.assign(LANE, {{ x: 9000, z: 24000 }}); setHour('noon'); Object.assign(COVER.wide, {{ w: 512, h: 512, x: {.5 - cap * .000186:.3f}, y: 252, cap: {cap}, gap: {cap * .152:.1f}, top: 9e3, len: {long}, foe: 9e3 }}); post.cut();"); im = cv2.imread(OUT_ + t); os.remove(OUT_ + t)
         for n in sizes: f = f"icon/{n if name != '512m' else name}.png"; cv2.imwrite(OUT_ + f, cv2.resize(im, (n, n), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 9]); print(f, os.path.getsize(OUT_ + f) // 1024, 'KB')
 def shots():
     """横に持った電話の画面を3枚。表紙、기체 고르기、연속 출격の空戦"""
     L = Lab(844, 390, True, dpr=1.5, lang='ko-KR', url=URL.split('?')[0], store={'dogfight-prefs': {'gfx': '3', 'me': 'kf21', 'foe': 'mig29'}, 'dogfight-run': {'runs': 5, 'best': 18430, 'era': 3, 'juke': 1, 'dive': 1, 'learn': {k: 1 for k in 'aim fire chase thr boom look shake swap order msl turn burst dry'.split()}, 'moves': 9}}); L.open(); g = L.g
     def one(n, ms): L.wait(ms); im = cv2.imdecode(np.frombuffer(g.screenshot(type='png'), np.uint8), 1); f = f'icon/shot{n}.webp'; cv2.imwrite(OUT_ + f, im, [cv2.IMWRITE_WEBP_QUALITY, 76]); print(f, im.shape[1], 'x', im.shape[0], os.path.getsize(OUT_ + f) // 1024, 'KB')
-    one(1, 2500); L.ev("($('cvSolo').click(), $('cvFree').click(), 0)"); g.wait_for_function("page === 'free' && !$('hgGo').disabled && craft.me.id === prefs.me", timeout=90000); one(2, 7000)
+    L.ev('(FRONT.S.hold = FRONT.END, 0)'); one(1, 5000); L.ev("($('cvSolo').click(), $('cvFree').click(), 0)"); g.wait_for_function("page === 'free' && !$('hgGo').disabled && craft.me.id === prefs.me", timeout=90000); one(2, 7000)
     L.ev("(goPage('cover'), startRun(0), 0)"); g.wait_for_function("mode === 'fight' && fight.run && view.open <= 0 && fight.t > 5 && !RU.busy", timeout=240000); one(3, 1500); print('errors', L.errs[:3]); L.close()
 THUMB = """async id => {
   const kit = await needKit(id), W_ = 1040, H_ = 464, rt = new THREE.WebGLRenderTarget(W_, H_, { type: THREE.HalfFloatType, samples: 4 }), out = new THREE.WebGLRenderTarget(W_, H_, { depthBuffer: false }), c = makeAircraft(kit), red = AIRCRAFT[id].side !== 'rok', sd = red ? -1 : 1;
@@ -69,11 +73,11 @@ def maps():
     for i, id in enumerate(ids): a = cv2.imdecode(np.frombuffer(base64.b64decode(L.g.evaluate(SEE, [id, EYES[id]])), np.uint8), 1); T[:, i * 320:(i + 1) * 320] = cv2.resize(a, (320, 200), interpolation=cv2.INTER_AREA)
     print('errors', L.errs[:3]); L.close(); cv2.imwrite(ROOT + '/maps.webp', T, [cv2.IMWRITE_WEBP_QUALITY, 78]); print('maps.webp', T.shape, os.path.getsize(ROOT + '/maps.webp') // 1024, 'KB')
 if 'maps' in sys.argv: maps()
-# 表紙の置き方(cover.js の COVER)は、画面の縦か横のどちらか一方だけで大きさが決まる。だから、それぞれの範囲の端まで広く撮っておけば、間のどの縦横比でも、読み終えた後の本物とずれずに重なる
-#   poster.webp       横長(7:4 から 2.5:1)。高さに合わせ、題のある横 67% を軸に左右を切る
-#   poster_pad.webp   タブレット(17:20 から 7:4)。幅に合わせ、上から見せて下を切る
-#   poster_tall.webp  縦長(17:20 まで)。高さに合わせ、左右を切る
-if 'cover' in sys.argv or PLAIN: poster(2250, 900, 1, 'poster.webp'); poster(1280, 1100, 1.1, 'poster_pad.webp'); poster(640, 760, 1.6, 'poster_tall.webp')
+# 表紙の置き方(front.js の frame)は、画面の縦か横のどちらか一方だけで大きさが決まる。だから、それぞれの範囲の端まで広く撮っておけば、間のどの縦横比でも、読み終えた後の本物とずれずに重なる(index.html の #poster)
+#   poster.webp       横長(7:4 から)。場面の高さ 900 に合わせ、右上の角でそろえる。左の一覧に場所を譲って縮む小さな電話のために、下へ 1.4 倍まで
+#   poster_pad.webp   タブレット(17:20 から 7:4)。場面の高さ 550 に合わせ、右上の角でそろえる。左と下は切る
+#   poster_tall.webp  縦長(17:20 まで)。真ん中でそろえる。上に .15、下は 2.3 まで
+if 'cover' in sys.argv or PLAIN: scene(2250, 1260, 1, 'poster.webp', 900, 2250 - .686 * 900, .56 * 900); scene(1430, 1100, 1.15, 'poster_pad.webp', 550, 1430 - .686 * 550, .62 * 550); scene(885, 1150, 1.15, 'poster_tall.webp', 500, 442.5 - .1435 * 500, .71 * 500)
 if 'cover' in sys.argv or 'haze' in sys.argv: haze()
 if 'cover' in sys.argv: card()
 if 'icons' in sys.argv: icons()

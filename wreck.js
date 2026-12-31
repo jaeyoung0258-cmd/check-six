@@ -260,7 +260,7 @@ function skinAt(K, q, coat) { let best = null, top = 4; const k0 = Math.floor(q[
 const plans = new Map(), jobs = []; let warmed = false, keeper = null;      // keeper: 傷の材質の手順(シェーダー)が捨てられないように1つ残しておく
 /* 型の下ごしらえを頼む。何度呼んでもよい。まだ出ていない型(次の組の機体)は、いまいる機体の用意が全部済んでから進む */
 function prep(kit) { if (!kit || plans.has(kit) || !(SNAP[kit.id] || kit.snap)) return; plans.set(kit, null); jobs.push({ kit, run: carve(kit) }); }
-const plan = kit => plans.get(kit) || null, warmQ = [], here = k => { for (const s in craft) if (craft[s]?.kit === k) return true; return false; };
+const plan = kit => plans.get(kit) || null, warmQ = [], here = k => { for (const s in craft) if (s !== 'star' && craft[s]?.kit === k) return true; return false; };      // star は表紙だけの機体(front.js)。壊れないので、壊れた形は用意しない
 const meshesOf = K => [...K.part, ...Object.values(K.lip)].map(g => [g, 0]).concat(K.glass.map(g => [g !== K.kit.geo.glass && g, K.kit.glass]), Object.values(K.cap).map(g => [g, 1])).filter(q => q[0]);
 /* 手放した型の下ごしらえも捨てる */
 const forget = kit => { plans.delete(kit); const i = jobs.findIndex(j => j.kit === kit); if (i >= 0) jobs.splice(i, 1); };
@@ -281,8 +281,8 @@ function show(g, m) { warmer?.removeFromParent(); warmer = new THREE.Mesh(g, m);
 /* 1フレームに ms ミリ秒まで進める */
 function idle(ms = 1.5) {
   if (first() || STANCE.soon() || HALO.warm(6)) return; if (RU.pick && sendQ.length) return void renderer.initTexture(sendQ.shift()); if (mode === 'menu') sendQ.length = 0;
-  for (const s in craft) if (craft[s] && !plans.has(craft[s].kit)) prep(craft[s].kit); const j = jobs.find(j => here(j.kit)); if (j) return work(j, ms);
-  for (const s in craft) { const K = craft[s] && plans.get(craft[s].kit); if (K && !K.sent) { K.sent = 1; warmQ.push(...meshesOf(K)); } }
+  for (const s in craft) if (s !== 'star' && craft[s] && !plans.has(craft[s].kit)) prep(craft[s].kit); const j = jobs.find(j => here(j.kit)); if (j) return work(j, ms);
+  for (const s in craft) { const K = s !== 'star' && craft[s] && plans.get(craft[s].kit); if (K && !K.sent) { K.sent = 1; warmQ.push(...meshesOf(K)); } }
   // 壊れた姿の部品も、隠したまま先に並べておく。撃墜の瞬間は表に出すだけ
   if ((mode === 'fight' || mode === 'review') && !warmQ.length && fight) for (const o of fight.all) { const c = craft[o.slot]; if (c && (mode === 'review' ? o.fate : o.alive) && !c.hulk && plans.get(c.kit)) { bodyOf(c); return; } }
   // できた形を1つずつ、見えない大きさで1度描いて GPU へ送っておく
