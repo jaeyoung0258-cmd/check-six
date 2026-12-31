@@ -158,8 +158,8 @@ function guide(o, t, s, c, k, ix, iy, m, dt, w) {
   }
   G.w += clamp(W - G.w, -dt * (k.help >= 1 ? 14 : 7), dt * (idle ? 2.4 : 8)); if (G.w < (c.L ? .02 : .5)) return;      // 操縦席からは、手助けが深くなった時だけ替わる
   let D = D0; const M = w?.play?.chase ? null : missOf(o, t); if (M) D = norm(add(D, mul(M, .9))); const room = o.pos[1] - o.ground, floor = clamp((t.pos[1] - t.ground) * .7, 45, 240) + Math.max(0, -o.f[1]) * o.V * (low ? 1 : 2); if (room < floor * 2) { const lo = lerp(.16, -.5, clamp((room - floor * .6) / (floor * 1.4), 0, 1)); if (D[1] < lo) D = norm([D[0], lo, D[2]]); }
-  // 遅くなり過ぎたら、機首を下げて速さを取り戻しながら回る。余っていれば、上へ逃がしながら回る
-  if (!run && !w?.play?.chase && (el > .35 || s.r > 900)) { const q = o.V / o.best.vs, y = q < .95 ? -Math.min(.42, (.95 - q) * 2.2) * clamp((room - 260) / 400, 0, 1) : q > 1.12 && o.pos[1] - t.pos[1] < 200 ? Math.min(.30, (q - 1.12) * .9) : 0; if (y) D = norm([D[0], Math.min(D[1], y < 0 ? .06 : 9) + y, D[2]]); }
+  // 遅くなり過ぎたら、機首を下げて速さを取り戻しながら回る。余っていれば、上へ逃がしながら回る。ミサイルで捉えに行く間は、どちらもしない(機首が相手から外れて、いつまでも捉えられない)
+  if (!run && !k.seek && !w?.play?.chase && (el > .35 || s.r > 900)) { const q = o.V / o.best.vs, y = q < .95 ? -Math.min(.42, (.95 - q) * 2.2) * clamp((room - 260) / 400, 0, 1) : q > 1.12 && o.pos[1] - t.pos[1] < 200 ? Math.min(.30, (q - 1.12) * .9) : 0; if (y) D = norm([D[0], Math.min(D[1], y < 0 ? .06 : 9) + y, D[2]]); }
   const top = idle || k.help >= 1 ? Math.min(o.reins || 99, 1 + Math.max(.6, ((o.bold ? reach(o) : thrifty(o)) - 1) * k.help * (o.lift || 1))) : Math.max(1.6, 1 + Math.pow(m, 1.15) * (o.nAv - 1)), L = run?.L || toward(o, D, off ? Math.max(top, o.nAv * .9) : top, !off && (run || s.r < 1500) && el < .6 ? losRate(o, t, s) : null); c.L = c.L ? add(mul(c.L, 1 - G.w), mul(L, G.w)) : L; c.still = 0; if (G.w > .5) { c.top = run && !run.aim ? run.top : null; if (run?.aim) upright(o, c); }
   if (off) { if (k.thr === undefined) { c.thr = 1; c.brake = 0; } return; }      // 弾が切れて離れる間は、全開で逃げる
   if (run && k.thr === undefined) easeIn(o, c);
@@ -175,7 +175,8 @@ function autoGun(w) {
   return me.trig > w.t;
 }
 function pilot(o, t, k, mode, dt, w) {
-  const s = w && t.p?.surf ? bearOn(w, o, t) : aimAt(o, t, 0), c = { fire: k.fire, brake: k.brake, easy: k.easy, msl: k.msl, flare: k.flare, thr: k.thr ?? holdSpeed(o, o.V, o.n) };
+  const s = w && t.p?.surf ? bearOn(w, o, t) : aimAt(o, t, 0); if (k.seek) { s.a = s.dir; s.err = s.off; }      // k.seek: ミサイルで捉えに行く。機銃の狙い(相手の少し先)ではなく、相手そのものへ機首を向ける
+  const c = { fire: k.fire, brake: k.brake, easy: k.easy, msl: k.msl, flare: k.flare, thr: k.thr ?? holdSpeed(o, o.V, o.n) };
   // 押し続けるほど深く効く。離す・逆に入れる時は速く戻る
   const ease = (v, x) => { const q = (Math.abs(x) < Math.abs(v) || x * v < 0 ? 8 : k.quick || 2.4) * dt; return v + clamp(x - v, -q, q); };
   const ix = o.sx = ease(o.sx, k.x), iy = o.sy = ease(o.sy, k.y), m = Math.min(1, Math.hypot(ix, iy));
