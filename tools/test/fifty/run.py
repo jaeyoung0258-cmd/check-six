@@ -4,7 +4,7 @@ from lab2 import *
 from play1 import AUTO
 def go(secs, every, tag, at='', skill=1, shots=True, stop='end', w=844, h=390, dpr=1, pre='', fps=60, q='?1950', cols=3, sw=560, names=None):
     G = os.environ.get('GFX', ''); w, h = (874, 402) if G else (w, h); L = Lab(8130, q, w=w, h=h, dpr=dpr, ios=bool(G), ls={'check-six-1950': {'gfx': G}} if G else None); t0 = time.time(); L.ready(t=200000); L.hold(); L.ev(AUTO); L.ev(f"() => {{ AP.dodge = {1 if skill > .3 else 0}; AP.skill = {skill}; AP.gain = {5 if skill > .5 else 3}; AP.err = {.03 if skill > .5 else .06}; }}")
-    L.ev("() => { window.R0 = renderer.render.bind(renderer); window.draw_ = on => { renderer.render = on ? R0 : () => {}; }; }"); L.step(2)
+    L.ev("() => { window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; }"); L.step(2)
     if pre: L.ev(pre)
     L.ev("() => { SCENE.start(); }") if not at else L.ev(f"() => {{ SCENE.start(); SCENE.again('{at}'); }}")
     n = int(secs * fps); k = max(1, int(every * fps)); done = 0; P = []; rows = []

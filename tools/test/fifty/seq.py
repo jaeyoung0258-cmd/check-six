@@ -4,7 +4,7 @@ sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__
 from pads import *
 tag,kind=sys.argv[1],sys.argv[2]; secs=float(sys.argv[3]); every=float(sys.argv[4]); at=sys.argv[5] if len(sys.argv)>5 and sys.argv[5]!='-' else ''; t0=float(sys.argv[6]) if len(sys.argv)>6 else 0; w=int(sys.argv[7]) if len(sys.argv)>7 else 874; h=int(sys.argv[8]) if len(sys.argv)>8 else 402
 G=os.environ.get('GFX','2'); pre=os.environ.get('PRE','')
-L = Lab(8130, '?1950', w=w, h=h, ios=True, ls={'check-six-1950': {'gfx': G}}); L.ready(t=240000); L.hold(); L.ev(BOT, KIND[kind]); L.ev("() => { window.R0 = renderer.render.bind(renderer); window.draw_ = on => { renderer.render = on ? R0 : () => {}; }; }"); L.step(2); L.ev("() => { SCENE.start(); }")
+L = Lab(8130, '?1950', w=w, h=h, ios=True, ls={'check-six-1950': {'gfx': G}}); L.ready(t=240000); L.hold(); L.ev(BOT, KIND[kind]); L.ev("() => { window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; }"); L.step(2); L.ev("() => { SCENE.start(); }")
 if at: L.ev(f"() => SCENE.again('{at}')")
 if pre: L.ev(pre)
 if t0: L.ev("() => draw_(false)"); L.step(int(t0*60),60)

@@ -1,7 +1,7 @@
 """1944년 4월 해 질 녘, 대구 비행장의 풀밭. 셋이 차례로 내리는 걸, 활주로 끝에 세워 둔 카메라로 본다
    비행기와 그 그림자는 게임에서 그린다(apron.js). 그림자를 제대로 드리우려고 해와 하늘의 빛을 따로 굽는다
      base  풀밭과 들, 마을, 나무      fore  카메라 바로 앞의 풀과 민들레(비치는 판. 초점이 안 맞아 흐리다). 게임에서 바람에 조금씩 흔든다
-   python3 strip44.py low|mid|final [look|sun|sky|z|fore]"""
+   python3 strip44.py low|mid|final [look|sun|sky|z|fore|grid]   그다음 python3 pack.py strip44"""
 import os, sys; os.environ['SEAS'] = 'oct'
 from yard import *
 import village as vil
@@ -133,15 +133,18 @@ def show(O, k):
     for q in O:
         for o in O[q]: o.visible_camera = q == k
 if __name__ == '__main__':
-    a = sys.argv[1:]; q = a[0] if a else 'low'; what = a[1] if len(a) > 1 else 'look'; fresh(); t0 = time.time(); M = mats(); O = {}; tail = '' if q == 'final' else '_' + q; S = bpy.context.scene
+    a = sys.argv[1:]; q = a[0] if a else 'low'; what = a[1] if len(a) > 1 else 'look'
+    if what == 'grid':      # 바퀴가 구를 땅의 높이(m). 게임이 읽는다. x -16~16(2m), z 8~260(3m)
+        X, Z = np.meshgrid(np.arange(-16, 16.1, 2.), np.arange(8, 260.1, 3.)); np.save('/home/claude/work/out/strip44_h.npy', rel(X, Z)[0]); print(X.shape); sys.exit()
+    fresh(); t0 = time.time(); M = mats(); O = {}; tail = '' if q == 'final' else '_' + q; S = bpy.context.scene
     if what != 'fore' or q == 'final': pass
     O['base'] = ground(M, .085 if q == 'low' else .055) + grass(M, q) + things(M) + far(M); O['fore'] = fore(M, q); print('지음', round(time.time() - t0), 's', flush=True); d, qq = world('dusk44', (L_, F_), .6); PW = [o for o in S.objects if o.type == 'LIGHT'][0].data.energy; S.cycles.adaptive_threshold = .03; S.cycles.transparent_max_bounces = 8
     if what == 'look':
         W_, H_, n = {'low': (1000, 470, 16), 'mid': (1600, 754, 40)}.get(q, (2400, 1130, 64)); S.render.resolution_x, S.render.resolution_y = W_, H_; S.cycles.samples = n; camera(*CAM, SIZE[0] / SIZE[1]); c = S.camera.data; c.dof.use_dof = True; c.dof.focus_distance = FOC; c.dof.aperture_fstop = 2.2; S.render.image_settings.file_format = 'OPEN_EXR'; shoot('/home/claude/work/out/strip_look.exr', transparent=False); x = vil.pixels('/home/claude/work/out/strip_look.exr')[..., :3] * .95; x = x / (1 + x * .33); from PIL import Image; Image.fromarray((np.clip(x, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)).save('/home/claude/work/out/strip_look.jpg', quality=92); sys.exit()
     k = {'low': .5, 'mid': .67, 'final': 1.}[q]
-    if what in ('sun', 'sky'): show(O, 'base'); lights(what == 'sun', what == 'sky'); vil.plate(f'{NAME}_{what}{tail}', CAM, q, SIZE, 64)
+    _cam = camera
+    def soft(*z): _cam(*z); c = bpy.context.scene.camera.data; c.dof.use_dof = True; c.dof.focus_distance = FOC; c.dof.aperture_fstop = 2.2
+    if what in ('sun', 'sky'): show(O, 'base'); lights(what == 'sun', what == 'sky'); vil.camera = soft; vil.plate(f'{NAME}_{what}{tail}', CAM, q, SIZE, 72 if what == 'sun' else 56)
     if what == 'z': show(O, 'base'); np.save(f'/home/claude/work/out/{NAME}_z{tail}_c.npy', np.load(f'/home/claude/work/out/{NAME}_sky{tail}_c.npy') if os.path.exists(f'/home/claude/work/out/{NAME}_sky{tail}_c.npy') else np.zeros((round(SIZE[1] * k), round(SIZE[0] * k), 4), np.float16)); vil.deep(f'{NAME}_z{tail}', CAM, SIZE, k)
     if what == 'fore':
-        show(O, 'fore'); _cam = camera
-        def soft(*z): _cam(*z); c = bpy.context.scene.camera.data; c.dof.use_dof = True; c.dof.focus_distance = FOC; c.dof.aperture_fstop = 2.2
-        vil.camera = soft; vil.plate(f'{NAME}_fore{tail}', CAM, 'mid' if q == 'final' else q, SIZE, 150)
+        show(O, 'fore'); vil.camera = soft; vil.plate(f'{NAME}_fore{tail}', CAM, 'mid' if q == 'final' else q, SIZE, 150)

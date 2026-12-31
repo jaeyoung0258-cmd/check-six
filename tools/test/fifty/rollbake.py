@@ -8,7 +8,7 @@ def put(name, im, n):      # war/ 에 넣고, roll.js 의 칸 수를 고친다
 if sys.argv[1] == 'pick':      # TRY 로 여러 번 찍은 것 가운데 고른다: rollbake.py pick f55 a
     b = f'/home/claude/work/out/{sys.argv[2]}_{sys.argv[3]}'; put(sys.argv[2], Image.open(b + '.png'), int(open(b + '.txt').read())); sys.exit()
 card = sys.argv[1]; kind = sys.argv[2] if len(sys.argv) > 2 else 'good'; lim = float(sys.argv[3]) if len(sys.argv) > 3 else 200; AT = {'ld44': (1, 0, 0, 'f418'), 'ld73': (2, 3, 0, 'f73'), 'ld1220': (3, 0, 1, 'f1220'), 'ld727': (7, 2, 1, 'f727'), 'ld55': (8, 0, 1, 'f55')}[card]
-L = Lab(8130, '?1950', w=608, h=456, dpr=1, ios=True, ls={'check-six-1950': {'gfx': '1'}}); g = L.g; g.set_default_timeout(400000); L.ready(t=300000); L.hold(); L.ev("() => { window.R0 = renderer.render.bind(renderer); window.draw_ = on => { renderer.render = on ? R0 : () => {}; }; draw_(false); }"); L.ev(mis.BOT, mis.KIND[kind]); L.step(2); L.ev("([n, i, p]) => TOUR.start(n, i, p)", AT[:3]); t = 0
+L = Lab(8130, '?1950', w=608, h=456, dpr=1, ios=True, ls={'check-six-1950': {'gfx': '1'}}); g = L.g; g.set_default_timeout(400000); L.ready(t=300000); L.hold(); L.ev("() => { window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; draw_(false); }"); L.ev(mis.BOT, mis.KIND[kind]); L.step(2); L.ev("([n, i, p]) => TOUR.start(n, i, p)", AT[:3]); t = 0
 while t < lim:
     L.step(15, 60); t += .25
     if t % 15 == 0: print(round(t), L.ev("() => [WAR.S.n, fight?.play?.t, !!WAR.reel, CODA.id]"), flush=True)

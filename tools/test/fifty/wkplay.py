@@ -9,7 +9,7 @@ while time.time()-t<150:
 print('준비', round(time.time()-t,1)); 
 K.ev("window.ERR=[]; addEventListener('error',e=>ERR.push(String(e.message)+' '+e.filename+':'+e.lineno)); addEventListener('unhandledrejection',e=>ERR.push('p '+(e.reason&&e.reason.stack||e.reason))); const ce=console.error; console.error=(...a)=>{ERR.push('c '+a.map(x=>x&&x.stack||x).join(' ').slice(0,400)); ce(...a)}; return 1")
 print(K.ev("return [level, few, W, H, devicePixelRatio, renderer.domElement.width, renderer.domElement.height, POWER.S.quick|0, POWER.S.ms|0]"))
-K.ev("window.__raf = window.requestAnimationFrame; window.requestAnimationFrame = f => f === tick ? 0 : __raf.call(window, f); window.__now = performance.now() + 1000; window.step_ = (n = 1, fps = 60) => { for (let i = 0; i < n; i++) { __now += 1000 / fps; tick(__now); } }; window.R0 = renderer.render.bind(renderer); window.draw_ = on => { renderer.render = on ? R0 : () => {}; }; return 1")
+K.ev("window.__raf = window.requestAnimationFrame; window.requestAnimationFrame = f => f === tick ? 0 : __raf.call(window, f); window.__now = performance.now() + 1000; window.step_ = (n = 1, fps = 60) => { for (let i = 0; i < n; i++) { __now += 1000 / fps; tick(__now); } }; window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; return 1")
 K.ev("("+AUTO+")(); AP.dodge = 1; AP.skill = 1; return 1"); K.ev("wake(); return 1"); time.sleep(2)
 print('소리', K.ev("return [typeof ac !== 'undefined' && ac && ac.state, ac && ac.sampleRate, Object.entries(SCORE.S.buf).map(([k, b]) => k + ':' + b.duration.toFixed(2))]"))
 K.shot('work/out/wk_00.png'); K.ev("SCENE.start(); return 1"); n=0; T=0

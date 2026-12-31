@@ -91,9 +91,9 @@ async function fitModels() {
 function movePit(a, b) { if (!a?.pit || !b || a === b || a.id !== b.id) return; setSeat(a, false); if (!b.pit) { Object.assign(b, { pit: a.pit, bare: a.bare, open: a.open, clear: a.clear }); b.root.add(b.pit.root); } a.pit = null; }
 const discGeo = {};
 function propDisc([x, y, r, n], root) {       // 回っているプロペラ
-  const u = { uT: { value: 0 }, uN: { value: n } }, m = new THREE.Mesh(discGeo[r] ||= new THREE.CircleGeometry(r, 40), new THREE.ShaderMaterial({
+  const u = { uT: { value: 0 }, uN: { value: n }, uA: { value: 1 } }, m = new THREE.Mesh(discGeo[r] ||= new THREE.CircleGeometry(r, 40), new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 vP; void main(){ vP=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: 'uniform float uT,uN; varying vec2 vP; void main(){ float r=length(vP),a=atan(vP.y,vP.x); float b=pow(abs(cos((a-uT)*uN*.5)),5.); float k=(.07+.17*b)*smoothstep(1.,.97,r)*smoothstep(.10,.22,r)*(1.25-r*.6); vec3 c=mix(vec3(.05),vec3(.80,.62,.10),smoothstep(.93,.95,r)); gl_FragColor=vec4(c,k' + (FIFTY ? '*(1.-.62*smoothstep(.92,.95,r))' : '') + '); }'
+    fragmentShader: 'uniform float uT,uN,uA; varying vec2 vP; void main(){ float r=length(vP),a=atan(vP.y,vP.x); float b=pow(abs(cos((a-uT)*uN*.5)),5.); float k=(.07+.17*b)*smoothstep(1.,.97,r)*smoothstep(.10,.22,r)*(1.25-r*.6); vec3 c=mix(vec3(.05),vec3(.80,.62,.10),smoothstep(.93,.95,r)); gl_FragColor=vec4(c,k' + (FIFTY ? '*(1.-.62*smoothstep(.92,.95,r))*uA' : '') + '); }'
   })); m.position.set(x, y, 0); m.rotation.y = Math.PI / 2; m.renderOrder = 3; m.castShadow = false; root.add(m); (root.userData.discs ||= []).push(m); root.traverse(o => { if (o.isMesh && o.userData.node === 'blades') o.visible = false; }); return u;
 }
 async function boot() {
@@ -220,7 +220,7 @@ const swollen = (o, p) => { const v = vis(o), k = v.k || 1; return k > 1.01 ? ma
 function shrink() { for (const s in craft) { const c = craft[s]; if (c && c.k_ > 1) { c.k_ = 1; c.grow = 0; c.root.scale.setScalar(1); } } for (const s in seen) if (seen[s]) seen[s].k = 1; }
 const wideAt = n => { const w = H > W ? 116 : 108, m = w * .13; return n >= w ? n : n >= m ? Math.sqrt(w * n) : Math.sqrt(w * m) * (n / m) ** .25; }, meanOf = o => (o.p.b + o.p.len) / 2;      // n: 実寸の時の、画面での大きさ(翼幅と全長の平均)
 function swellAll() {
-  const f = focal(), yard = FIFTY && YANG.S.on;      /* 마당 の画では、どの機体も同じように、遠ざかるほど小さくなるのが分かるくらいに */ for (const o of fight.all) { const c = craft[o.slot], v = seen[o.slot]; if (!c || !v || o === fight.me && !yard && !(FIFTY && CODA.id === 'gam') || o.type === 'span') continue; const px = (o.p.surf ? o.p.b : meanOf(o)) * f / Math.max(12, len(sub(v.pos, view.pos))), k = Math.min(o.p.surf ? 2.6 : 40, wideAt(px) / px) ** (yard ? .45 : 1); if (k < 1.02) continue; v.k = c.k_ = c.grow = k; c.slot_ = o.slot; c.root.scale.setScalar(k); if (c.wreck || o.wreck) WRECK.swell(c); }
+  if (FIFTY && APRON.S.on) return;      /* 내리는 화면은 실제 크기 그대로 */ const f = focal(), yard = FIFTY && YANG.S.on;      /* 마당 の画では、どの機体も同じように、遠ざかるほど小さくなるのが分かるくらいに */ for (const o of fight.all) { const c = craft[o.slot], v = seen[o.slot]; if (!c || !v || o === fight.me && !yard && !(FIFTY && CODA.id === 'gam') || o.type === 'span') continue; const px = (o.p.surf ? o.p.b : meanOf(o)) * f / Math.max(12, len(sub(v.pos, view.pos))), k = Math.min(o.p.surf ? 2.6 : 40, wideAt(px) / px) ** (yard ? .45 : 1); if (k < 1.02) continue; v.k = c.k_ = c.grow = k; c.slot_ = o.slot; c.root.scale.setScalar(k); if (c.wreck || o.wreck) WRECK.swell(c); }
   for (const m of BAIL.men) BAIL.place(m);
 }
 let trails = {}, soot = {}, paths = {}, trailT = 0;
@@ -235,7 +235,7 @@ function showPlane(side, o, dt, snap) {
   const v = seen[side], c = craft[side], e = snap ? 1 : 1 - Math.exp(-dt * 34), wob = o.alive && !calm.matches ? (o.stall ? .05 : o.shake * .010) : 0;
   v.n = snap ? o.nose : norm(add(mul(v.n, 1 - e), mul(o.nose, e))); v.u = flat(snap ? o.u : add(mul(v.u, 1 - e), mul(o.u, e)), v.n); if (wob) v.u = spin(v.u, v.n, Math.sin(clock * 41) * wob); if (o.rock > 0) v.u = spin(o.u, v.n, Math.sin(o.rock * 8.4) * .62 * Math.min(1, o.rock * 1.5));      // rock: 翼を振る残り時間
   v.r = cross(v.n, v.u); v.pos = o.crashed || o.pin ? o.pos : mad(o.pos, o.f, o.V * lag * (o.tk || 1));      // pin: 位置を、計算の歩みではなく画面の時刻で決めている機体(1950年代の編の、物語の画)。端数の分を足すと、毎コマ前後に震える
-  c.root.visible = !o.sunk && !o.unseen; c.root.position.fromArray(v.pos); orient(c.root, v.n, v.u, v.r); if (c.disc) c.disc.uT.value = clock * 23;
+  c.root.visible = !o.sunk && !o.unseen; c.root.position.fromArray(v.pos); orient(c.root, v.n, v.u, v.r); if (c.disc) c.disc.uT.value = c.spin_ ?? clock * 23;
   c.surfaces(clamp((o.n - 1) / (o.p.nMax - 1), -1, 1), clamp(o.w / 2.4, -1, 1), 0, dt);
 }
 function jets(o, v, thr, k = 1) {              // 炎は burn.js、ここではノズルの奥のにじみだけ

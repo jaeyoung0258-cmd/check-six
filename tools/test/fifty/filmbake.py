@@ -6,7 +6,7 @@ import sys, os, io, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); os.environ.setdefault('CS_OUT', '/home/claude/work/out/')
 import mis; from lab2 import *; from PIL import Image; import numpy as np
 k = sys.argv[1]; kind = sys.argv[2] if len(sys.argv) > 2 else 'good'; CW, CH, COLS = 288, 216, 12
-L = Lab(8130, '?1950', w=800, h=600, dpr=1, ios=True, ls={'check-six-1950': {'gfx': '2'}}); g = L.g; g.set_default_timeout(400000); L.ready(t=300000); L.hold(); L.ev("() => { window.R0 = renderer.render.bind(renderer); window.draw_ = on => { renderer.render = on ? R0 : () => {}; }; draw_(false); }"); F = []
+L = Lab(8130, '?1950', w=800, h=600, dpr=1, ios=True, ls={'check-six-1950': {'gfx': '2'}}); g = L.g; g.set_default_timeout(400000); L.ready(t=300000); L.hold(); L.ev("() => { window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; draw_(false); }"); F = []
 def roll(n, lead):      # 필름의 lead 초부터 n 장
     L.ev("() => { for (const e of document.querySelectorAll('body > *:not(canvas):not(script)')) if (!e.querySelector?.('canvas')) e.style.opacity = 0; CODA.SHOTS.film.look = CODA.SHOTS.gun.look = null; window.drawHud = () => {}; drawHud = () => {}; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height); g.restore(); }"); 
     L.ev("t => { const f = CODA.S; f.t = Math.max(f.t, t); WAR.S.tags = []; WAR.S.tip = null; }", lead)

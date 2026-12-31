@@ -1,6 +1,6 @@
 import sys
 from run import *
-L=Lab(8130,'?1950',w=874,h=402,dpr=3,ios=True,ls={'check-six-1950':{'gfx':'3'}}); L.g.set_default_timeout(170000); L.ready(t=280000); L.hold(); L.ev(AUTO); L.ev("() => { AP.dodge = 1; AP.skill = 1; window.R0 = renderer.render.bind(renderer); window.draw_ = on => { renderer.render = on ? R0 : () => {}; }; }"); t=time.time(); L.step(2); print('level', L.ev("() => [level, few, renderer.domElement.width, renderer.domElement.height]"), round(time.time()-t,1)); P=[]
+L=Lab(8130,'?1950',w=874,h=402,dpr=3,ios=True,ls={'check-six-1950':{'gfx':'3'}}); L.g.set_default_timeout(170000); L.ready(t=280000); L.hold(); L.ev(AUTO); L.ev("() => { AP.dodge = 1; AP.skill = 1; window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; }"); t=time.time(); L.step(2); print('level', L.ev("() => [level, few, renderer.domElement.width, renderer.domElement.height]"), round(time.time()-t,1)); P=[]
 def cap(n,at,secs,extra=None):
     L.ev(f"() => {{ SCENE.start(); {'SCENE.again(%r);'%at if at else ''} draw_(false); }}"); L.step(int(secs*60),60)
     if extra: extra()

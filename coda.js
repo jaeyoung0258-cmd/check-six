@@ -92,6 +92,8 @@ Object.assign(SHOTS, {
     draw() { const R = PROJ[S.pass], t = S.pt, T = R.lead + R.n / 16, n = Math.floor(S.t * 16), i = clamp(Math.floor((t - R.lead) * 16), 0, R.n - 1), dark = S.pass === 2 ? 1 - soft(0, .22, S.end_) : 1, on = t < 0 ? 0 : soft(0, .12, t) * dark, tail = t > T ? soft(0, .14, t - T) : 0; PLATE.room({ film: R.film, i: R.from + i, n, on, white: tail, lum: t < R.lead ? .78 : lerp(R.lum, .95, tail), lead: t < R.lead ? R.card : null, z: S.z, x: lerp(0, -.035, (S.z - 1.02) / .11), y: lerp(.004, -.030, (S.z - 1.02) / .11) }); } },
   /* 3번 の後。어머니 はもう 문 の前に立っていて、북쪽 を見ている */
   yard3: { sky: 1, cap: '양양', load: () => YANG.ready(), in() { quiet(1); const u = fight.us || [fight.me]; YANG.enter({ T: 13.5, mom: 'gate', mark: 0, press: 0, ships: [{ o: fight.me, v: 76, at: 4.4, dx: -2, y: 21, climb: 7, me: 1 }, ...(u[1] ? [{ o: u[1], v: 76, at: 5.2, dx: 19, dy: 6, y: 25, climb: 7.6 }] : [])] }); }, step(dt) { YANG.step(dt); }, cam: dt => YANG.cam(dt), mark: () => YANG.mark(), done: () => YANG.over(), out() { YANG.leave(); } },
+  /* 1번 の後。해 질 녘 の 활주로 に、3機が順に降りる */
+  dusk: { sky: 1, load: () => APRON.ready(), in() { quiet(0); APRON.enter(); }, step: dt => APRON.step(dt), cam: dt => APRON.cam(dt), mark: () => APRON.mark(), done: () => APRON.over(), out() { APRON.leave(); } },
   /* 끝。마당 から見上げる */
   gam: { sky: 1, cap: '1955년 10월, 양양', capX: .215, load: () => GAM.ready(), in() { quiet(0); GAM.enter(); }, step: dt => GAM.step(dt), cam: dt => GAM.cam(dt), mark: () => GAM.mark(), done: () => GAM.over(), out() { GAM.leave(); } },
   /* 숨은 끝。2機が続けて家を越え、田んぼの先で북 と 남 に分かれる */

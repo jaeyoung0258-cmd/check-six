@@ -34,8 +34,8 @@ function makeDome(noise) {
       void main(){ vec3 d=normalize(vD); vec3 h=hazeColor(d),c=d.y<0.?h:mix(h,skyColor(d),smoothstep(0.,.03,d.y)); float s=dot(d,uSun); if(uNight>.5&&d.y>-.005) c+=stars(d);
         float up=9400.-cameraPosition.y; if(d.y>.012&&up>300.){          // 高い所の巻雲
           float R=6371000.,b=R*d.y,t=-b+sqrt(b*b+2.*R*up); vec2 p=(cameraPosition.xz+d.xz*t)+uTime*14.; vec2 q=vec2(dot(p,vec2(.86,.51)),dot(p,vec2(-.51,.86)));
-          float lo=clamp(log2(t/16000.),0.,5.); vec4 a=textureLod(uNoise,q/vec2(74000.,31000.),lo); vec2 w=(a.rg-.5)*.16+(a.a-.5)*.22; float f=textureLod(uNoise,q/vec2(33000.,6100.)+w,lo).a*.62+textureLod(uNoise,q/vec2(12500.,1900.)+w*1.9,lo+.6).a*.38;
-          float k=smoothstep(.50,.86,f+(a.a-.5)*.55)*smoothstep(.012,.12,d.y)*smoothstep(300.,2500.,up); vec3 L=(uTopSun*(.050+.42*miePhase(s)*.35)+uTopSky*.20); c=mix(c,L*airLoss(cameraPosition,cameraPosition+d*min(t,60000.))+c*.45,k*.42); }
+          float lo=clamp(log2(t/16000.),0.,5.); vec4 a=textureLod(uNoise,q/vec2(74000.,31000.),lo); vec2 w=(a.rg-.5)*.16+(a.a-.5)*.22; float f=${FIFTY ? 'textureLod(uNoise,q/vec2(33000.,7600.)+w,lo+1.5).a*.66+textureLod(uNoise,q/vec2(13500.,3300.)+w*1.9,lo+2.6).a*.34' : 'textureLod(uNoise,q/vec2(33000.,6100.)+w,lo).a*.62+textureLod(uNoise,q/vec2(12500.,1900.)+w*1.9,lo+.6).a*.38'};
+          float k=smoothstep(${FIFTY ? '.47,.84' : '.50,.86'},f+(a.a-.5)*.55)*smoothstep(.012,.12,d.y)*smoothstep(300.,2500.,up); vec3 L=(uTopSun*(.050+.42*miePhase(s)*.35)+uTopSky*.20); c=mix(c,L*airLoss(cameraPosition,cameraPosition+d*min(t,60000.))+c*.45,k*.42); }
         if(uNight>.5) c=moonOn(c,d,s); else c+=uTopE*(smoothstep(.999955,.999972,s)*60.+pow(max(s,0.),9000.)*1.2)*smoothstep(-.01,.02,d.y);
         vec4 x=wxTo(cameraPosition+d*70000.); gl_FragColor=vec4(c*x.a+x.rgb,1.); }` })); dome.frustumCulled = false; dome.renderOrder = 10; return dome;
 }

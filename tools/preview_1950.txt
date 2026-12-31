@@ -4,6 +4,7 @@ ai.js
 air.js
 aircraft.js
 ammo.js
+apron.js
 arms.js
 bail.js
 bay.js
@@ -161,6 +162,7 @@ war/dae_jul_a.webp
 war/dae_jul_b.webp
 war/dae_jul_m.webp
 war/dae_jul_n.webp
+war/dusk.mp3
 war/east_aug_a.webp
 war/east_aug_b.webp
 war/east_aug_m.webp
@@ -266,8 +268,13 @@ war/p_sta.webp
 war/p_star_t.png
 war/p_stb.webp
 war/path.json
+war/pl_fore44_c.webp
+war/pl_fore44_d.webp
 war/pl_gam55_c.webp
 war/pl_gam55_d.webp
+war/pl_strip44_c.webp
+war/pl_strip44_d.webp
+war/pl_strip44_l.webp
 war/pl_yard52_c.webp
 war/pl_yard52_d.webp
 war/pl_yard55_c.webp

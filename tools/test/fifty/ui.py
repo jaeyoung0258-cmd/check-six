@@ -3,7 +3,7 @@ import sys
 from run import *
 tag=sys.argv[1]; w=int(sys.argv[2]); h=int(sys.argv[3]); dpr=float(sys.argv[4]) if len(sys.argv)>4 else 2; G=sys.argv[5] if len(sys.argv)>5 else '0'
 L=Lab(8130,'?1950',w=w,h=h,dpr=dpr,ios=True,ls={'check-six-1950':{'gfx':G}}); P=[]
-def go(n,f=30): L.ev('() => { if (!window.R0) { window.R0 = renderer.render.bind(renderer); window.draw_ = on => { renderer.render = on ? R0 : () => {}; }; } draw_(false); }'); L.step(max(1,n-3),f); L.ev('() => draw_(true)'); L.step(3,f)
+def go(n,f=30): L.ev('() => { if (!window.R0) { window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; } draw_(false); }'); L.step(max(1,n-3),f); L.ev('() => draw_(true)'); L.step(3,f)
 def snap(n): P.append(L.shot(f'{tag}_{n}',90)); print(n, L.ev("() => [mode, typeof SCENE!=='undefined' && SCENE.S.state, W, H, document.body.className, paused]"), L.errs[:2])
 L.g.wait_for_timeout(700); snap('0load'); L.ready(t=200000); L.hold(); L.step(3); L.g.wait_for_timeout(500); L.step(2); snap('1title')
 def tap(sel):
