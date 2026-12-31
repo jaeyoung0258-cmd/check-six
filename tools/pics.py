@@ -1,18 +1,43 @@
 #!/usr/bin/env python3
-"""ゲームの画面から、読み込み中の表紙(poster)と機体の小さな絵(thumbs)を撮り直す。機体や表紙の見た目を変えた時に走らせる
+"""ゲームの画面から、表紙の絵を撮り直す。機体や表紙の見た目、副題(cover.js の SUBTITLE)を変えた時に走らせる
 
   python3 tools/test/serve.py 8130 . &
-  python3 tools/pics.py poster          poster.webp、poster_tall.webp(公開版)
+  python3 tools/pics.py cover           読み込み中の表紙 poster.webp、poster_pad.webp、poster_tall.webp と、リンクを送った時に出る絵 og.jpg
+  python3 tools/pics.py icons           ホーム画面とタブの絵 icon/*.png
+  python3 tools/pics.py shots           ホーム画面に加える時に Android と PC の Chrome が見せる画面の写真 icon/shot*.webp(site.webmanifest)
+  python3 tools/pics.py maps            멀티플레이で맵を選ぶ札の絵 maps.webp。maps.js の MAPS の順に横へ並べる
+撮った時の副題は index.html の og:image:alt に書く。今の副題と違っていれば tools/stamp.py が止まる
 表紙は、ゲームが始まる瞬間(cover.js の COVER_T)と同じ絵。小さな絵は HANGAR(bay.js)の順に 4×6、1つ 260×116
 """
-import base64, os, sys, cv2, numpy as np
+import base64, os, re, sys, cv2, numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'test')); ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PLAIN = 'plain' in sys.argv; OUT_ = ROOT + ('/plain/' if PLAIN else '/')
 from lab import Lab, URL
 Lx = lambda w, h, dpr: Lab(w, h, False, dpr=dpr, lang='en-US', url=URL.split('?')[0] + ('?portal' if PLAIN else ''), store={'dogfight-prefs': {'gfx': '3'}, 'dogfight-run': {'runs': 1}})
-def poster(w, h, dpr, name):
+def poster(w, h, dpr, name, lay=''):
     L = Lx(w, h, dpr); g = L.page(); g.emulate_media(reduced_motion='reduce'); g.goto(L.url, wait_until='domcontentloaded'); g.wait_for_function("document.body.classList.contains('ready')", timeout=180000)
-    L.ev("(() => { const s = document.createElement('style'); s.textContent = '#cover,#top,#hud,#poster,.veil{visibility:hidden!important}'; document.head.append(s); dirty = true; })()"); L.wait(3500); b = g.screenshot(type='png'); im = cv2.imdecode(np.frombuffer(b, np.uint8), 1); L.close()
-    cv2.imwrite(OUT_ + name, im, [cv2.IMWRITE_WEBP_QUALITY, 62]); print(name, im.shape, os.path.getsize(OUT_ + name) // 1024, 'KB')
+    L.ev("(() => { const s = document.createElement('style'); s.textContent = '#cover,#top,#hud,#poster,.veil{visibility:hidden!important}'; document.head.append(s); " + lay + " dirty = true; })()"); L.wait(3500); b = g.screenshot(type='png'); im = cv2.imdecode(np.frombuffer(b, np.uint8), 1); L.close()
+    cv2.imwrite(OUT_ + name, im, [cv2.IMWRITE_JPEG_QUALITY, 88] if name.endswith('jpg') else [cv2.IMWRITE_WEBP_QUALITY, 62]); print(name, im.shape, os.path.getsize(OUT_ + name) // 1024, 'KB')
+def haze():
+    """絵が届くまでの下地。絵をうんと小さくして、index.html の CSS に直に書く"""
+    p = ROOT + '/index.html'; s = open(p, encoding='utf8').read()
+    for f, w, h in (('poster', 50, 20), ('poster_pad', 32, 28), ('poster_tall', 24, 28)):
+        im = cv2.imread(f'{ROOT}/{f}.webp'); im = cv2.resize(cv2.GaussianBlur(im, (0, 0), im.shape[1] / w * .8), (w, h), interpolation=cv2.INTER_AREA); b = base64.b64encode(cv2.imencode('.webp', im, [cv2.IMWRITE_WEBP_QUALITY, 45])[1].tobytes()).decode(); s, n = re.subn(r'(--' + f + r':url\()[^)]*\)', lambda m: f'{m[1]}data:image/webp;base64,{b})', s); assert n == 1, f; print(f, '下地', len(b), 'B')
+    open(p, 'w', encoding='utf8').write(s)
+def card():
+    """リンクの絵。題を真ん中に置く。上下や左右を切って見せる所でも、題が欠けないように周りを空ける"""
+    poster(1200, 630, 1, 'og.jpg', "Object.assign(COVER.wide, { w: 1200, h: 630, x: .5, y: 273, cap: 212, gap: 32, top: 24, len: 246, foe: 254, sub: [23, 23] });")
+    sub = re.search(r"^const SUBTITLE = '([^']+)';", open(ROOT + '/cover.js', encoding='utf8').read(), re.M)[1]; p = ROOT + '/index.html'; s = open(p, encoding='utf8').read(); s, n = re.subn(r'(<meta property="og:image:alt" content=")[^"]*(">)', lambda m: f'{m[1]}CHECK SIX: {sub}{m[2]}', s); assert n == 1; open(p, 'w', encoding='utf8').write(s)
+def icons():
+    """ホーム画面の絵。表紙の題から SIX だけを、機体を I にしたまま、島のない海の上で正方形に撮る。512m は Android が丸や角丸に切る物で、まわりを広めに空ける。32 はこの大きさでは字が潰れるので、前からの機体の形の絵のまま"""
+    for name, cap, long, sizes in (('512', 280, 364, (512, 192, 180)), ('512m', 226, 300, (512,))):
+        t = f'icon/_{name}.png'; poster(1024, 1024, 1, t, f"Object.assign(LANE, {{ x: 9000, z: 24000 }}); prefs.hour = 'noon'; setHour('noon'); Object.assign(COVER.wide, {{ w: 512, h: 512, x: {.5 - cap * .000186:.3f}, y: 252, cap: {cap}, gap: {cap * .152:.1f}, top: 9e3, len: {long}, foe: 9e3, sub: [9e3, 1] }}); post.cut();"); im = cv2.imread(OUT_ + t); os.remove(OUT_ + t)
+        for n in sizes: f = f"icon/{n if name != '512m' else name}.png"; cv2.imwrite(OUT_ + f, cv2.resize(im, (n, n), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 9]); print(f, os.path.getsize(OUT_ + f) // 1024, 'KB')
+def shots():
+    """横に持った電話の画面を3枚。表紙、기체 고르기、연속 출격の空戦"""
+    L = Lab(844, 390, True, dpr=1.5, lang='ko-KR', url=URL.split('?')[0], store={'dogfight-prefs': {'gfx': '3', 'me': 'kf21', 'foe': 'mig29'}, 'dogfight-run': {'runs': 5, 'best': 18430, 'era': 3, 'juke': 1, 'dive': 1, 'learn': {k: 1 for k in 'aim fire chase thr boom look shake swap order msl turn burst dry'.split()}, 'moves': 9}}); L.open(); g = L.g
+    def one(n, ms): L.wait(ms); im = cv2.imdecode(np.frombuffer(g.screenshot(type='png'), np.uint8), 1); f = f'icon/shot{n}.webp'; cv2.imwrite(OUT_ + f, im, [cv2.IMWRITE_WEBP_QUALITY, 76]); print(f, im.shape[1], 'x', im.shape[0], os.path.getsize(OUT_ + f) // 1024, 'KB')
+    one(1, 2500); L.ev("($('cvSolo').click(), $('cvFree').click(), 0)"); g.wait_for_function("page === 'free' && !$('hgGo').disabled && craft.me.id === prefs.me", timeout=90000); one(2, 7000)
+    L.ev("(goPage('cover'), startRun(0), 0)"); g.wait_for_function("mode === 'fight' && fight.run && view.open <= 0 && fight.t > 5 && !RU.busy", timeout=240000); one(3, 1500); print('errors', L.errs[:3]); L.close()
 THUMB = """async id => {
   const kit = await needKit(id), W_ = 1040, H_ = 464, rt = new THREE.WebGLRenderTarget(W_, H_, { type: THREE.HalfFloatType, samples: 4 }), out = new THREE.WebGLRenderTarget(W_, H_, { depthBuffer: false }), c = makeAircraft(kit), red = AIRCRAFT[id].side !== 'rok', sd = red ? -1 : 1;
   const m = new THREE.ShaderMaterial({ uniforms: { uT: { value: rt.texture }, uE: { value: 1 } }, vertexShader: QUAD_VS, fragmentShader: `uniform sampler2D uT; uniform float uE; varying vec2 vU; void main(){ vec4 c=texture2D(uT,vec2(vU.x,1.-vU.y)); vec3 x=c.rgb/max(c.a,.001)*uE; x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); gl_FragColor=vec4(pow(x,vec3(1./2.2)),c.a); }`, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending }), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const box = new THREE.Scene(), q_ = new THREE.Mesh(g, m); q_.frustumCulled = false; box.add(q_);
@@ -31,5 +56,26 @@ def thumbs(name):
         if id == 'a37': continue      # ポータル版には出てこない機体(標識の描き替えも無い)。欄は空のまま
         a = np.frombuffer(base64.b64decode(L.g.evaluate(THUMB, id)), np.uint8).reshape(464, 1040, 4).astype(np.float32); A = a[..., 3:] / 255; p = cv2.resize(a[..., :3] * A, (260, 116), interpolation=cv2.INTER_AREA); q = cv2.resize(A, (260, 116), interpolation=cv2.INTER_AREA)[..., None]; c = np.concatenate([p / np.maximum(q, 1e-3), q * 255], 2); T[(i // 4) * 116:(i // 4 + 1) * 116, (i % 4) * 260:(i % 4 + 1) * 260] = np.clip(c[..., [2, 1, 0, 3]], 0, 255)
     print('errors', L.errs[:3]); L.close(); cv2.imwrite(OUT_ + name, T, [cv2.IMWRITE_WEBP_QUALITY, 84]); print(name, T.shape, os.path.getsize(OUT_ + name) // 1024, 'KB')
-if 'poster' in sys.argv or PLAIN: poster(1600, 900, 1, 'poster.webp'); poster(390, 760, 2, 'poster_tall.webp')
+# 맵の札。見る場所は [x, 高さ, z, 見る方位, 傾き, 画角]。機体も字も入れない
+EYES = {'hansan': [-1500, 1050, 9000, 8, -7, 40], 'geoje': [21000, 700, 5600, 288, -5, 40], 'maemul': [15800, 560, 10200, 252, -4, 40], 'cloud': [6000, 2250, 8000, 250, -10, 44], 'city': [900, 760, -5900, 312, -12, 42], 'storm': [2600, 640, 5200, 330, 1, 52]}
+SEE = """async ([id, [x, y, z, head, pitch, fov]]) => {
+  window.requestAnimationFrame = () => 0; for (const q of ['cover', 'hang', 'top']) $(q).hidden = true; hideTitle(); const M = MAPS.find(m => m.id === id); prefs.hour = M.hour; setHour(M.hour); WX.set(M.wx); clock = 40; if (id === 'storm') for (let k = 0; k < 30; k++) WX.step(.05);
+  const h = head * PI / 180, q = pitch * PI / 180, f = [Math.sin(h) * Math.cos(q), Math.sin(q), -Math.cos(h) * Math.cos(q)], P = [x, y, z]; for (const s in craft) if (craft[s]) craft[s].root.visible = false;
+  if (id === 'storm') { view.pos = P; view.fwd = f; let r = 7; Math.random = () => (r = r * 16807 % 2147483647) / 2147483647; WX.strike([x + Math.sin(h - .26) * 2300, 0, z - Math.cos(h - .26) * 2300]); WX.step(.07); }      // 稲妻を1本。枝の形が毎回同じになるように、乱数を決めておく
+  for (let i = 0; i < 6; i++) { CX = W / 2; CY = H / 2; view.f = f; view.u = UP; view.shake = 0; view.fov = fov; cam.pit = 0; aimCamera(P, f, UP, fov, true); world.update(camera, .016); light(P); fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd; WX.draw(); moveBits(.016, fx); fx.end(); paint(); }
+  return $('gl').toDataURL('image/png').split(',')[1]; }"""
+def maps():
+    L = Lx(640, 400, 1); L.open(); L.wait(500); ids = L.ev('MAPS.map(m => m.id)'); T = np.zeros((200, 320 * len(ids), 3), np.uint8)
+    for i, id in enumerate(ids): a = cv2.imdecode(np.frombuffer(base64.b64decode(L.g.evaluate(SEE, [id, EYES[id]])), np.uint8), 1); T[:, i * 320:(i + 1) * 320] = cv2.resize(a, (320, 200), interpolation=cv2.INTER_AREA)
+    print('errors', L.errs[:3]); L.close(); cv2.imwrite(ROOT + '/maps.webp', T, [cv2.IMWRITE_WEBP_QUALITY, 78]); print('maps.webp', T.shape, os.path.getsize(ROOT + '/maps.webp') // 1024, 'KB')
+if 'maps' in sys.argv: maps()
+# 表紙の置き方(cover.js の COVER)は、画面の縦か横のどちらか一方だけで大きさが決まる。だから、それぞれの範囲の端まで広く撮っておけば、間のどの縦横比でも、読み終えた後の本物とずれずに重なる
+#   poster.webp       横長(7:4 から 2.5:1)。高さに合わせ、題のある横 67% を軸に左右を切る
+#   poster_pad.webp   タブレット(17:20 から 7:4)。幅に合わせ、上から見せて下を切る
+#   poster_tall.webp  縦長(17:20 まで)。高さに合わせ、左右を切る
+if 'cover' in sys.argv or PLAIN: poster(2250, 900, 1, 'poster.webp'); poster(1280, 1100, 1.1, 'poster_pad.webp'); poster(640, 760, 1.6, 'poster_tall.webp')
+if 'cover' in sys.argv or 'haze' in sys.argv: haze()
+if 'cover' in sys.argv: card()
+if 'icons' in sys.argv: icons()
+if 'shots' in sys.argv: shots()
 if PLAIN: thumbs('thumbs.webp')

@@ -115,7 +115,7 @@ function story(C) {
 function brief(C) { const A = pickOne([['shoulder', 3.4], ['lens', 1.2], ['chase', 1.2]], []), B = pickOne([['wing', WRECK.pieces.some(q => q.c === C.c) ? 2.4 : 0], ['bail', BAIL.may(C.o) ? 2 : 0], ['pass', 1.4], ['chase', .8]], [A[0]]); K.past = [A[0], B[0]]; if (B[0] === 'bail') C.o.wreck.jumpAt = 0; return [lead(.2), [A[0], 1.5], [B[0], 1.55]]; }
 function next() {
   const C = K.C; for (;;) {
-    if (++K.i >= K.list.length) return close(); const [k, d] = K.list[K.i]; K.t = 0; K.S = null; if (!k) { K.dur = d; return; } let S = SHOTS[k], name = k; if (!S.start(C)) { S = null; for (const q of ['pass', 'lens', 'chase', 'orbit']) if (!K.list.some(l => l[0] === q) && SHOTS[q].start(C)) { S = SHOTS[q]; name = q; K.list[K.i][0] = q; break; } } if (!S) { S = SHOTS.orbit; S.start(C); name = 'orbit'; } K.S = S; K.kind = name; K.dur = d || S.dur + (C.two && S.two || 0); post.cut(); return;
+    if (++K.i >= K.list.length) return close(); partClouds(); const [k, d] = K.list[K.i]; K.t = 0; K.S = null; if (!k) { K.dur = d; return; } let S = SHOTS[k], name = k; if (!S.start(C)) { S = null; for (const q of ['pass', 'lens', 'chase', 'orbit']) if (!K.list.some(l => l[0] === q) && SHOTS[q].start(C)) { S = SHOTS[q]; name = q; K.list[K.i][0] = q; break; } } if (!S) { S = SHOTS.orbit; S.start(C); name = 'orbit'; } K.S = S; K.kind = name; K.dur = d || S.dur + (C.two && S.two || 0); post.cut(); return;
   }
 }
 function close() {
@@ -139,7 +139,7 @@ function tick(dt, sim) {
   if (!K.on) { K.t += dt; return; } K.t += dt; if (K.t >= K.dur) next();
 }
 /* moveCamera の代わり。true を返したら、そちらは何もしない */
-function camera_(dt, snap) { if (!(K.on || K.hold) || !K.S || !K.C) return false; cam.pit = 0; view.shake = calm.matches ? 0 : Math.max(0, view.shake - dt * 2.2); K.S.cam(K.C, { t: K.t, u: K.t / K.dur, dt, sim: K.sim || 0 }); K.far = len(sub(view.pos, K.C.at())) > 60; return true; }
+function camera_(dt, snap) { if (!(K.on || K.hold) || !K.S || !K.C) return false; cam.pit = 0; view.shake = calm.matches ? 0 : Math.max(0, view.shake - dt * 2.2); K.S.cam(K.C, { t: K.t, u: K.t / K.dur, dt, sim: K.sim || 0 }); K.far = len(sub(view.pos, K.C.at())) > 60; partClouds(K.C.at()); return true; }
 /* カメラを決めた後。場面の間は日差しの影を落ちる機体に合わせる。途中の撃墜では、一瞬ゆっくりにして少し寄る */
 function after() { if ((K.on || K.hold) && K.S && K.C) return light(K.C.at()); if (K.push <= 0 || calm.matches) return; const k = smooth(K.push / .35) * smooth((.75 - K.push) / .12 + .2); camera.fov *= 1 - .09 * k; camera.updateProjectionMatrix(); }
 /* 機体が落ちた時に、壊れ方が決まった後で呼ばれる */

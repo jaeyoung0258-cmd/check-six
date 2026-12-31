@@ -103,8 +103,8 @@ function drawMissiles(dt) {                   // 戦闘中の描画
 /* ---------- 画面の印 ---------- */
 const WHY_MISS = { flare: $t('arms_1'), gimbal: $t('arms_2'), rate: $t('arms_3'), cold: $t('arms_4'), ground: $t('arms_5'), slow: $t('arms_6'), turn: $t('arms_7'), past: $t('arms_8') };
 let cue = { ok: 0, why: '', t: 0 };
-function aimCue(dt) {                         // 今撃てば当たるかを、毎秒5回だけ見込む
-  const { me, foe } = fight, A = me.msl; cue.t -= dt; if (!A || !A.on) { cue = { ok: 0, why: '', t: 0 }; return; } if (cue.t > 0) return;
+function aimCue(dt) {                         // 今撃てば当たるかを、毎秒5回だけ見込む。すれ違って撃ってよくなるまでは、釦を黄色くしない
+  const { me, foe } = fight, A = me.msl; cue.t -= dt; if (!A || !A.on || !fight.hot) { cue = { ok: 0, why: '', t: 0 }; return; } if (cue.t > 0) return;
   const a = flyout(me, foe, A.K, 1), b = a.hit ? a : flyout(me, foe, A.K, 0); cue = { ok: A.r < 330 ? 0 : a.hit ? 2 : b.hit ? 1 : 0, why: A.r < 330 ? 'near' : b.why, t: .2 };
 }
 /* 撃てない・まだ早い時に、次に何をすればよいか */
@@ -171,25 +171,28 @@ let band = 'solo', duo = '', duoT = 0, duoWas = '';
 const bandHome = () => fight?.drill?.D.pair ? 'pair' : 'solo', bandList = () => band === 'pair' ? PAIRS : MOVES, canPair = () => mode === 'fight' && fight?.team && fight.me.alive && mates().length > 0;
 function setBand(k) { band = k === 'pair' && !canPair() ? 'solo' : k; fillMoves(); }
 const flipBand = () => { if (!canPair()) return; setBand(band === 'pair' ? 'solo' : 'pair'); shot(1700, .04, .3); };
+/* 급강하 の押し時か。ちらつかないよう、続けて2回同じ答えが出た時だけ替える。釦(grip.js)と番号の帯が光る */
+const dive = { on: false, was: false, t: 0 }, mayDive = () => mode === 'fight' && !!fight && !fight.over && !fight.play && !fight.drill && fight.me.alive && !shadowOn() && !onSurf(fight.foe);
+function cueDive(dt) { if ((dive.t -= dt) > 0) return; dive.t = few ? .25 : .15; const v = mayDive() && prefs.tips && boomNow(fight, fight.me, fight.foe); if (v === dive.was) dive.on = v; dive.was = v; }
 /* いま合う編隊の機動を1つだけ勧める。2回続けて同じ答えが出た時に見せ、Y かボタンで始める */
 function coachPair(dt) {
   duoT -= dt; if (duoT > 0) return; duoT = .3; const id = canPair() && !fight.over && !fight.drill && !fight.me.move && !fight.pair && prefs.tips && fight.hot ? advisePair(fight) : '', now = id && id === duoWas ? id : id && duo === id ? id : ''; duoWas = id; if (now !== duo) { duo = now; showDuo(); if (duo) shot(1250, .05, .35); }
 }
 function showDuo() { const b = $('duo'); b.hidden = !(duo && mode === 'fight'); if (!b.hidden) { b.innerHTML = `<small>${$t('arms_29')}</small>${MOVE[duo].name}`; b.dataset.id = duo; } }
-const STUCK = { mate: $t('arms_30'), speed: $t('arms_31'), height: $t('arms_32'), target: $t('arms_33'), stall: $t('arms_34'), power: $t('arms_35') };
-function doMove(id) {
-  if (!fight || fight.over || mode !== 'fight' || !fight.me.alive || shadowOn()) return; const { me } = fight, foe = id === 'hiyo' || id === 'loyo' || id === 'boom' ? fight.foe : fight.rush?.hunter?.o || rival(), M = MOVE[id]; if (paused) pause(false); if (me.move && me.move.id === id) { endMove(fight, me, foe, 'hand'); return say($t('arms_36', M.name), INK, 1.2); } if (fight.play?.move && !fight.play.move(id)) return;      // 場面ごとに、使える機動が違う(ace.js)
-  const k = keys(), r = startMove(fight, me, foe, id, k); if (r.ok) { if (touch && RUNLOG.moves < 3) { RUNLOG.moves++; saveRun(); r.m.tell = 1; } note = null; hint.id = ''; hint.jobs = null; shot(1500, .05, .5); if (M.pair) { Object.assign(r.m.ev, { on: fight.pair.e, mate: fight.pair.b }); duo = duoWas = ''; duoT = 1.5; showDuo(); tellFeed($t('arms_37', M.name), INK, 2.6); voice('me', id, { pri: 2, ttl: 1.2 }); } setBand(bandHome()); return showHint(); }
+const STUCK = { mate: $t('arms_30'), speed: $t('arms_31'), height: $t('arms_32'), target: $t('arms_33'), stall: $t('arms_34') };
+function doMove(id, side) {                   // side: 曲がる側を決めて始める(右 1、左 -1)。기동 を弾いた時
+  if (!fight || fight.over || mode !== 'fight' || !fight.me.alive || shadowOn()) return; const { me } = fight, foe = id === 'hiyo' || id === 'loyo' || id === 'boom' ? fight.foe : fight.rush?.hunter?.o || rival(), M = MOVE[id]; if (paused) pause(false); if (me.move && me.move.id === id && !side) { endMove(fight, me, foe, 'hand'); return say($t('arms_36', M.name), INK, 1.2); } if (fight.play?.move && !fight.play.move(id)) return;      // 場面ごとに、使える機動が違う(ace.js)
+  if (id === 'boom' && !me.ammo) return say($t(faceoff(fight) && fight.dry && !fight.dry.left ? 'grip_38' : 'arms_35'), GOLD, 2.2); const k = keys(), r = startMove(fight, me, foe, id, k, side); if (r.ok) { if (touch && RUNLOG.moves < 3) { RUNLOG.moves++; saveRun(); r.m.tell = 1; } note = null; hint.id = ''; hint.jobs = null; shot(1500, .05, .5); if (M.pair) { Object.assign(r.m.ev, { on: fight.pair.e, mate: fight.pair.b }); duo = duoWas = ''; duoT = 1.5; showDuo(); tellFeed($t('arms_37', M.name), INK, 2.6); voice('me', id, { pri: 2, ttl: 1.2 }); } setBand(bandHome()); return showHint(); }
   say(`${M.name}: ${STUCK[r.no]}${r.no === 'speed' && r.need ? ` ${$t('arms_38', U.spd(r.need, me.pos[1]))}` : r.no === 'height' ? ` ${$t('arms_39', U.alt(Math.ceil(r.need / 100) * 100))}` : ''}`, GOLD, 2.6);
 }
 /* 画面下の一覧。合う機動を光らせ、実行中は段階を出す */
 function drawMoves(me) {
   if (touch || !(prefs.tips || fight.drill) || fight.over || shadowOn()) return; const M = me.move, y = H - 24, wide = W >= 1000, L = bandList(), N = L.length, two = band === 'pair', cell = wide ? Math.min(two ? 116 : 104, (W - 60) / N) : Math.min(46, (W - 40) / N), x0 = W / 2 - cell * (N - 1) / 2;
-  if (H < 430) return; board_(x0 - cell / 2 - 8, x0 + cell * (N - .5) + 8, y, 34, two ? 'rgba(9,36,96,.86)' : SHADE);
+  if (H < 430) return; const cue = dive.on && mayDive(); board_(x0 - cell / 2 - 8, x0 + cell * (N - .5) + 8, y, 34, two ? 'rgba(9,36,96,.86)' : SHADE);
   if (canPair() && !fight.drill?.wait && x0 - cell / 2 > 130) text(two ? $t('arms_40') : $t('arms_41'), x0 - cell / 2 - 16, y, 13, { a: 'right', f: KR, w: 600, c: two ? '#fff' : SKY });
   if (duo && !two && !M) plate(`Y ${MOVE[duo].name}`, W / 2, y - (hint.id && hint.since > .2 ? 70 : 38), wide ? 17 : 15, { bg: '#fff', c: BLU });
-  L.forEach((m, i) => { const x = x0 + i * cell, on = M && M.id === m.id, tip = hint.id === m.id && hint.since > .2; if (on || tip) board_(x - cell / 2 + 3, x + cell / 2 - 3, y, 28, on ? '#fff' : GOLD);
+  L.forEach((m, i) => { const x = x0 + i * cell, on = M && M.id === m.id, tip = hint.id === m.id && hint.since > .2 || m.id === 'boom' && cue; if (on || tip) board_(x - cell / 2 + 3, x + cell / 2 - 3, y, 28, on ? '#fff' : GOLD);
     const c = on || tip ? '#000000' : '#fff'; if (wide) { const s = `${(i + 1) % 10} `, a = 14.5; g.font = `700 ${a}px ${NUM}`; const w1 = g.measureText(s).width; g.font = `600 ${a}px ${KR}`; const w2 = g.measureText(m.short).width, l = x - (w1 + w2) / 2; text(s, l, y, a, { a: 'left', c, h: 0 }); text(m.short, l + w1, y, a, { a: 'left', c, f: KR, w: 600, h: 0 }); } else text((i + 1) % 10, x, y, 14, { c, h: 0 }); });
-  const tip = hint.id && hint.since > .2 ? MOVE[hint.id] : null; if (tip && !M && !fight.drill?.wait) plate(`${hint.kase ? DRILL[hint.kase].name + ': ' : ''}${two ? '' : tip.key % 10 + ' '}${tip.name}`, W / 2, y - 38, wide ? 17 : 15, { c: GOLD });
+  const tip = hint.id && hint.since > .2 ? MOVE[hint.id] : null; if (tip && !M && !fight.drill?.wait) plate(`${hint.kase ? DRILL[hint.kase].name + ': ' : ''}${two ? '' : tip.key % 10 + ' '}${tip.name}`, W / 2, y - 38, wide ? 17 : 15, { c: GOLD }); else if (cue && !M && !duo) plate(`B ${MOVE.boom.name}`, W / 2, y - 38, wide ? 17 : 15, { c: GOLD });
 }
-const moveNow = me => me.move?.tell && me.move.t < 2.4 ? $t('arms_42', MOVE[me.move.id].name) : me.move?.pair ? `${MOVE[me.move.id].name}: ${stepOf(me.move.id, me.move.st, me.move.role)}` : me.move ? `${MOVE[me.move.id].name}: ${MOVE[me.move.id].steps[Math.min(me.move.st, MOVE[me.move.id].steps.length - 1)]}` : '';
+const moveNow = me => me.move?.tell && me.move.t < 2.4 ? me.move.id === 'boom' ? $t('arms_43') : $t('arms_42', MOVE[me.move.id].name) : me.move?.pair ? `${MOVE[me.move.id].name}: ${stepOf(me.move.id, me.move.st, me.move.role)}` : me.move ? `${MOVE[me.move.id].name}: ${MOVE[me.move.id].steps[Math.min(me.move.st, MOVE[me.move.id].steps.length - 1)]}` : '';

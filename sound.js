@@ -193,7 +193,7 @@ function flyBy(w) {
   }
 }
 function mixSound() {
-  if (!ac) return; talkWatch(); tuneWatch(); const t = ac.currentTime, on = mode === 'fight' && !paused && fight, { me } = fight || {}, pit = on && inside(); bus.dt = clamp(t - bus.t, 0, .1); bus.t = t; for (const f of bus.todo.splice(0)) f(); bus.due = bus.due.filter(([T, k]) => T > t || (bus.duck = Math.max(bus.duck, k), false));
+  if (!ac) return; talkWatch(); tuneWatch(); const t = ac.currentTime, on = mode === 'fight' && !paused && !(!SLIM && PICK.S.over) && fight, { me } = fight || {}, pit = on && inside(); bus.dt = clamp(t - bus.t, 0, .1); bus.t = t; for (const f of bus.todo.splice(0)) f(); bus.due = bus.due.filter(([T, k]) => T > t || (bus.duck = Math.max(bus.duck, k), false));
   if (mode === 'menu' && bus.seen !== prefs.me + prefs.foe) { bus.seen = prefs.me + prefs.foe; sndPull([...sndFiles(prefs.me), ...sndFiles(prefs.foe)], true); sndPull(['fx2']); }      // 選んだ機体の分から取り寄せる
   if (!bus.me) return; const close = L => L.reduce((a, b) => !b.alive ? a : !a || len(sub(b.pos, view.pos)) < len(sub(a.pos, view.pos)) ? b : a, null), foe = on ? fight.team ? close(fight.them) || fight.foe : fight.foe : null, rec = v => v.rec ? 1 : 0;
   if (!bus.windy && sndClip('fx', 'wind')) { const c = sndClip('fx', 'wind'); bus.windy = [sndRing(c, filt('highpass', 240, .3, bus.air), .55), sndRing(c, filt('lowpass', 170, .8, bus.buf), 1.1, .7)]; bus.airN.stop(t + .3); bus.bufN.stop(t + .3); }
@@ -210,7 +210,7 @@ function mixSound() {
   } else for (const v of [bus.me, bus.foe, bus.mate]) if (v) { set(v.g.gain, 0, .1); runGuns(v, null, 0); }
   if (!on) bigHum(false);
   bus.duck = Math.max(0, bus.duck - bus.dt * 1.5); const W = (bus.windy ? 2 : 1) * (.35 + .65 * bus.slow) * (on && KC.on ? .4 : 1);
-  set(bus.air.gain, on && me.alive ? (clamp((me.V - 70) / 330, 0, 1) * .05 + clamp((me.n - 3) / 6, 0, 1) * .07 + me.brk * .05) * W : 0, .1); set(bus.buf.gain, on && me.alive && !KC.on ? me.shake * (bus.windy ? .45 : .9) + clamp((me.n - 4) / 5, 0, 1) * (bus.windy ? .10 : 0) : 0, .05);
+  set(bus.air.gain, on && me.alive ? (clamp((me.V - 70) / 330, 0, 1) * .05 + clamp((me.n - 3) / 6, 0, 1) * .07 + me.brk * .05 + (view.mist || 0) * .035) * W : 0, .1); set(bus.buf.gain, on && me.alive && !KC.on ? me.shake * (bus.windy ? .45 : .9) + clamp((me.n - 4) / 5, 0, 1) * (bus.windy ? .10 : 0) : 0, .05);
   set(bus.stall.gain, on && me.alive && !KC.on && (me.stall || me.V < me.Vs * 1.10) ? .05 : 0, .02);
   const live = on && me.alive && !fight.over && !KC.on, A = live && fight.hot && me.msl?.n ? me.msl : null, lk = !A ? 0 : A.on ? 1 : A.lock > 0 ? .5 : 0, q = live ? inbound(fight, me) : null;
   set(bus.seek.gain, lk === 1 ? .055 : lk ? .04 : 0, .03); if (lk) { set(bus.seekO.frequency, lk === 1 ? 620 : 190, .03); set(bus.seekF.frequency, lk === 1 ? 1500 : 600, .04); set(bus.seekL.frequency, lk === 1 ? 31 : 17, .05); }

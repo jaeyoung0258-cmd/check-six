@@ -27,14 +27,16 @@ if 'free' in what:
         L.ev(("for (const o of fight.them) o.hp = 0;" if i % 2 == 0 else "fight.me.hp = 0;") + " let i = 0; while (mode === 'fight' && i++ < 1500) FF(1/20); 0"); L.wait(1500); see(f'fr{i}_end'); L.ev("openReview?.()"); L.wait(700); see(f'fr{i}_rv')
         L.ev("(() => { for (const b of document.querySelectorAll('#rvCam button, #rvWhat button')) b.click(); })(); 0"); L.wait(200); see(f'fr{i}_rv2', shot=False); L.ev("mode === 'review' && closeReview(); 0"); L.wait(200)
 if 'ground' in what:
-    for i, gk in enumerate(('convoy', 'boats', 'flak', 'bridge')):
-        L.ev(QUICK); L.ev("mode === 'menu' || toMenu(); 0"); L.wait(200); L.ev(f"goPage('free'); setPref('goal', '{gk}')"); L.wait(700); L.ev("$('go').click(); 0"); L.until("mode === 'fight'", 60000); L.ev("FF(3); 0"); L.wait(100); see(f'gr_{gk}_a')
+    for i, gk in enumerate(('column', 'boats', 'guns', 'bridge')):
+        L.ev(QUICK); L.ev("mode === 'menu' || toMenu(); 0"); L.wait(200); L.ev(f"goPage('free'); setPref('goal', '{gk}')"); L.wait(700); L.ev("$('hgGo').click(); 0"); L.until("mode === 'fight'", 60000); L.ev("FF(3); 0"); L.wait(100); see(f'gr_{gk}_a')
         for t in range(6): L.ev("fight.over || FF(6); 0"); L.wait(100); see(f'gr_{gk}_{t}', shot=False)
         L.ev("(() => { fight.limit = fight.t + .1; let i = 0; while (mode === 'fight' && i++ < 1500) FF(1/20); if (mode === 'fight') { fight.me.hp = 0; i = 0; while (mode === 'fight' && i++ < 900) FF(1/20); } })(); 0"); L.wait(700); see(f'gr_{gk}_end')
     L.ev("setPref('goal', 'air'); 0")
 if 'drill' in what:
     L.ev(QUICK); L.ev("mode === 'menu' || toMenu(); 0"); L.wait(200); L.ev("openDrill()"); L.wait(1500); see('dz_first'); ids = L.ev("Object.keys(DRILL)"); print('drills', ids)
+    KIND = lambda k: f"(() => {{ const v = DRILL['{k}'].pair ? 'pair' : 'solo', b = [...document.querySelectorAll('#dzKind button')].find(b => b.dataset.v === v); b && b.click(); }})(); 0"      # 편대 の場面は、欄を切り替えた時に僚機を読む
     for i, k in enumerate(ids):
+        L.ev(KIND(k)); L.wait(500)
         for skill in ('rookie', 'vet'):
             L.ev(f"prefs.skill = '{skill}'; showCase('{k}'); 0"); L.wait(250); see(f'dz_{k}_{skill}', shot=i % 4 == 0 and skill == 'rookie')
 if 'try' in what:
@@ -45,9 +47,14 @@ if 'try' in what:
         for t in range(4): L.ev("$('dmNext')?.offsetParent && $('dmNext').click(); 0"); L.wait(160); see(f'try_{k}_demo{t}', shot=False)
         L.ev("mode === 'demo' && $('dmGo').click(); 0"); L.wait(400); L.ev("if (mode === 'fight') FF(1); 0"); L.wait(100); see(f'try_{k}_wait', shot=i % 5 == 0); L.ev("if (mode === 'fight') { doMove(bandList()[0].id); FF(9); let i = 0; while (mode === 'fight' && i++ < 900) FF(1/20); } 0"); L.wait(700); see(f'try_{k}_done', shot=i % 5 == 0); L.ev("mode === 'fight' && quitCase(); 0"); L.wait(300)
 if 'meet' in what:
-    L.ev(QUICK); L.ev("mode === 'menu' || toMenu(); 0"); L.wait(200); L.ev("$('cvMeet').click()"); L.wait(1500); see('mt_a'); L.ev("(() => { for (const b of $('mtMode').children) b.click(); })(); 0"); L.wait(500); see('mt_b')
+    L.ev(QUICK); L.ev("mode === 'menu' || toMenu(); 0"); L.wait(200); L.ev("$('cvVs').click()"); L.wait(1500); see('mt_a'); L.ev("(() => { for (const b of $('mtMode').children) b.click(); })(); 0"); L.wait(500); see('mt_b')
+    for k, sel in (('call', 'li.me'), ('rule', '#mtHow')): L.ev(f"document.querySelector('{sel}').click(); 0"); L.wait(300); see(f'mt_{k}'); L.ev(f"document.querySelector('#mt{k.capitalize()} header button').click(); 0"); L.wait(200)
+    for i in range(6): L.ev(f"$('mtMap').children[{i}].click(); $('mtEra').children[{i % 5}].click(); 0"); L.wait(900); see(f'mt_map{i}', shot=i in (2, 4))
+    L.ev("$('mtEra').children[2].click(); 0")
     for k in (0, 1):
-        L.ev(f"$('mtMode').children[{k}].click(); 0"); L.wait(400); see(f'mt_{k}'); L.ev("$('mtSpar').click(); 0"); L.wait(1500); see(f'mt_{k}_in'); L.ev("0"); 
+        L.ev(f"$('mtMode').children[{k}].click(); 0"); L.wait(400); see(f'mt_{k}'); L.ev("$('mtSpar').click(); 0"); L.until("$('meet').classList.contains('ride') && !PICKUI.busy"); L.wait(900); see(f'mt_{k}_ride')
+        for i in range(L.ev("[...document.querySelectorAll('#mtBay button')].filter(b => !b.hidden).length")): L.ev(f"[...document.querySelectorAll('#mtBay button')].filter(b => !b.hidden)[{i}].click(); 0"); L.wait(260); see(f'mt_{k}_r{i}', shot=i == 0)
+        L.ev("$('mtGo').click(); 0"); L.wait(1500); see(f'mt_{k}_in'); L.ev("0"); 
         for t in range(5): L.wait(1500); see(f'mt_{k}_{t}', shot=t in (0, 3))
         L.ev("pause(true); 0"); L.wait(200); see(f'mt_{k}_sheet'); L.ev("$('leave').click(); $('leave').click(); 0"); L.wait(900); see(f'mt_{k}_left')
 tell(B, 160); print('errors', L.errs[:8]); L.close()

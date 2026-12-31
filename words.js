@@ -20,8 +20,13 @@ if (window.PORTAL) for (const k in W) if (k.endsWith('_p')) W[k.slice(0, -2)] = 
 for (const k in W) if (typeof W[k] === 'string') W[k] = named(W[k]);
 return (k, ...a) => { const w = W[k]; return w === undefined ? k : typeof w === 'function' ? named(w(...a)) : a.length ? fill(w, a) : w; };
 })();
+/* 日本語だけの後始末。文や名前をつなぐ所は、どの言語でも '. ' や ', ' や半角の空きを使うので、日本語の字に接する分だけを、日本語の印に直す。名前の中の空き(F-51D マスタング)はそのまま。わざと空ける所には、全角の空きを使う */
+const tidy = LANG !== 'ja' || TALE ? s => s : (() => {
+  const J = '\\u3005-\\u3007\\u3041-\\u30ff\\u3400-\\u9fff', M = new Map(), R = (s, f, to) => [new RegExp(s, f || 'g'), to], RULES = [R(`([${J}])\\(([^()]*)\\)`, 'g', '$1（$2）'), R(`([\\w${J}）」)%])\\.(?=\\s*$|\\s*[${J}「（])`, 'g', '$1。'), R(`([${J}）」]) *, *`, 'g', '$1、'), R(`, +(?=[${J}「（])`, 'g', '、'), R(`([${J}）」]): +`, 'g', '$1：'), R('([。、：]) +', 'g', '$1'), R('分 +(?=\\d)', 'g', '分'), R('(\\S) +(?=[（、。])', 'g', '$1'), R(`([${J}）」]) +(?=[${J}「])`, 'g', '$1')], has = new RegExp(`[${J}]`);
+  return s => { if (typeof s !== 'string' || !has.test(s)) return s; let v = M.get(s); if (v === undefined) { v = RULES.reduce((q, [r, to]) => q.replace(r, to), s); if (M.size > 600) M.clear(); M.set(s, v); } return v; };
+})();
 /* 操作の呼び方を選ぶ。画面に入った字は、入るたびにここを通る。計器の字(hud.js の say、squad.js の tellFeed)は自分で通す */
-const wayOf = s => typeof s === 'string' && s.includes('|') && typeof touch === 'boolean' ? s.replace(/\[([^[\]|]*)\|([^[\]|]*)\]/g, (m, key, hand) => touch ? hand : key) : s;
+const wayOf = s => tidy(typeof s === 'string' && s.includes('|') && typeof touch === 'boolean' ? s.replace(/\[([^[\]|]*)\|([^[\]|]*)\]/g, (m, key, hand) => touch ? hand : key) : s);
 if (typeof MutationObserver !== 'undefined') {
   const fix = n => { if (n.nodeType === 3) { const t = wayOf(n.data); if (t !== n.data) n.data = t; } else if (n.nodeType === 1) { const w = document.createTreeWalker(n, 4); while (w.nextNode()) fix(w.currentNode); } };
   new MutationObserver(L => { for (const q of L) q.type === 'characterData' ? fix(q.target) : q.addedNodes.forEach(fix); }).observe(document.body, { childList: true, characterData: true, subtree: true });

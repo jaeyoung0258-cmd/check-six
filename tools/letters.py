@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """空に立てる字(letters.js の LETTER)に、足りない字を書き足し、使わなくなった字を除く。エースの名前を変えた時や、言語を足した時に走らせる
+題と副題の字(LATIN)は、英字と数字を全部入れてあるので、副題を変えても走らせなくてよい(cover.js の SUBTITLE)
 
   python3 tools/letters.py path/to/node_modules [日本語の書体.ttf]
 
 使う字は、年の数字と、lang/*.js にあるエースの名前(run_5 run_6 run_9 run_10 と、双子の組の名前 runui_69)。英字は大文字にして立てる
-英数字は Saira Condensed 700、ハングルは前に書き出した物(Wanted Sans)をそのまま使う。縦は 1000 で1字の高さ
+英数字は Saira Condensed 700、ハングルは前に書き出した物(Wanted Sans)をそのまま使う。縦は 1000 で1字の高さ。LATIN は Saira Condensed 600 で、大文字の高さが 1000
 """
 import glob, os, re, sys
 from fontTools.ttLib import TTFont
@@ -37,4 +38,9 @@ for c in sorted(want):
     elif ord(c) < 0x80: new[c] = draw(saira, c, 800 / 688, 14)
     elif ja and ord(c) in ja.getBestCmap(): new[c] = draw(ja, c, 900 / ja['head'].unitsPerEm, 0, 0)
     else: print('書体に無い字', c)
-s = s[:i] + ',\n'.join(f"  '{c}': {v}" for c, v in new.items()) + s[j:]; open(p, 'w', encoding='utf8').write(s); print(len(new), '字', ''.join(new), '除いた字', ''.join(set(have) - set(new)))
+s = s[:i] + ',\n'.join(f"  '{c}': {v}" for c, v in new.items()) + s[j:]
+semi = TTFont(f'{NM}/@fontsource/saira-condensed/files/saira-condensed-latin-600-normal.woff2'); caps = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ-0123456789:,/'; dash = "[400, 'M46 392L354 392L354 546L46 546Z']"      # 型番の横線は、大文字の高さの真ん中に来るように手で書いた物
+# 結果の画面(pick.js の finale)で : , / も使う
+i = s.index('const LATIN = {\n') + len('const LATIN = {\n'); j = s.index('\n};', i)
+s = s[:i] + ',\n'.join(f"  {c if c.isalpha() else repr(c)}: {dash if c == '-' else draw(semi, c, 1000 / 688, 0)}" for c in caps) + s[j:]
+open(p, 'w', encoding='utf8').write(s); print(len(new), '字', ''.join(new), '除いた字', ''.join(set(have) - set(new)), 'LATIN', len(caps))

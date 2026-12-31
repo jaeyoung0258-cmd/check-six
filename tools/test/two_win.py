@@ -22,13 +22,15 @@ with sync_playwright() as p:
     A, B = P; U = f'http://127.0.0.1:{PORT}/index.html'
     ready = lambda g: g.wait_for_function("document.body.classList.contains('ready')", timeout=180000)
     fast = "(() => { const r = renderer.render.bind(renderer); renderer.render = (...a) => window.__see ? r(...a) : undefined; })()"
-    A.goto(U); ready(A); A.evaluate(fast); A.evaluate("$('cvMeet').click(); 0"); A.wait_for_function("P2P.state === 'wait'", timeout=30000); code = A.evaluate('P2P.code'); note('방', code)
+    A.goto(U); ready(A); A.evaluate(fast); A.evaluate("$('cvVs').click(); 0"); A.wait_for_function("P2P.state === 'wait'", timeout=30000); code = A.evaluate('P2P.code'); note('방', code)
     B.goto(U + '#' + code); ready(B); B.evaluate(fast); B.wait_for_function("page === 'meet'", timeout=30000)
     for g in P: g.wait_for_function("P2P.state === 'on'", timeout=40000)
     A.wait_for_timeout(1500); A.evaluate(f"document.querySelector('#mtMode button[data-v=\"{1 if KIND == 'duo' else 0}\"]').click(); 0"); A.wait_for_timeout(600); A.evaluate(f"document.querySelector('#mtEra button[data-v=\"{ERA}\"]').click(); 0"); A.wait_for_timeout(1200)
     note('방식', [g.evaluate("S_ = [...document.querySelectorAll('#mtMode [aria-pressed=true], #mtEra [aria-pressed=true]')].map(e => e.textContent).join(' ')") for g in P])
-    for g in P: g.evaluate("$('mtGo').click(); 0")
-    for g in P: g.wait_for_function("mode === 'fight' && !!fight?.net", timeout=90000)
+    for _ in range(2):      # 1번째는 시대와 맵의 결정, 2번째는 기종을 고른 뒤의 준비
+        for g in P: g.evaluate("$('mtGo').click(); 0")
+        for g in P: g.wait_for_function("mode === 'fight' && !!fight?.net" if _ else "$('meet').classList.contains('ride') && !PICKUI.busy", timeout=90000)
+        A.wait_for_timeout(1500)
     SEE = "(() => { const w = fight; return { n: w.run ? `${w.run.era}/${w.run.wave}` : String(w.net.M.n), me: w.me.type, craft: craft.me.id, off: misfits(w).map(o => o.slot + ':' + craft[o.slot].id + '≠' + o.type), them: w.them.map(o => o.type).join(',') }; })()"
     def look(tag, wait=1300):
         A.wait_for_timeout(wait); R = [g.evaluate(SEE) for g in P]
@@ -40,11 +42,14 @@ with sync_playwright() as p:
     look('첫 교전'); shot('start')
     if KIND == 'duo':
         KILL = "(() => { if (mode !== 'fight' || !fight?.them || fight.cleared) return; for (const o of [...fight.them, ...fight.wards]) if (o.alive && !o.net) { o.hp = 0; o.why = 'fire'; o.hitBy = { by: fight.me, how: 'gun', t: fight.t }; } })()"
+        asked = 0
+        for g in P: g.evaluate('window.__seen = 1; 0')      # 機体を選ぶ画面は、ふたりとも出てから写して進む
         for k in range(WAVES):
             key = A.evaluate("fight.net.key")
             for q in range(60):
                 for g in P:
-                    g.evaluate(KILL); g.evaluate("(() => { const r = $('rdGo'), c = document.querySelector('#cdList button'); RU.at = Math.min(RU.at, clock - 1); if (!$('ride').hidden) r.click(); else if (!$('cards').hidden && c) c.click(); })()")
+                    g.evaluate(KILL); g.evaluate("(() => { const c = document.querySelector('#cdList button'); RU.at = Math.min(RU.at, clock - 1); if (!$('hang').hidden) { if (!window.__seen) $('hgGo').click(); } else if (!$('cards').hidden && c) c.click(); })()")
+                if not asked and all(g.evaluate("!$('hang').hidden") for g in P): asked = 1; A.wait_for_timeout(1500); shot('ride'); [g.evaluate('window.__seen = 0') for g in P]      # 時代が替わる時の、機体を選ぶ画面
                 A.wait_for_timeout(700)
                 if all(g.evaluate("mode === 'fight' && fight.net.key") != key and g.evaluate("mode === 'fight' && !RU.busy && !RU.pick") for g in P): break
             else: bad.append(f'{k + 1}번째에서 멈춤'); note('멈춤', [g.evaluate("({ mode, busy: RU.busy, pick: !!RU.pick, clr: fight?.cleared, left: fight?.them?.filter(o => o.alive).length })") for g in P]); break

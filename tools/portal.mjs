@@ -47,7 +47,7 @@ const NOT = new Set(listOf('LITE_NOT')), TOO = listOf('TALE_TOO'), FULL = new Se
 const CODE = [...listOf('CODE').filter(f => !FULL.has(f) && f !== 'newtab').map(f => f === 'credits' ? 'thanks' : f), ...ONLY.slice(4)]; CODE.splice(CODE.indexOf('save') + 1, 0, 'lite');
 /* 始めの手順から、使い回す関数だけを抜く */
 const pick = (src, names) => parse(src).body.filter(n => n.type === 'FunctionDeclaration' ? names.includes(n.id.name) : n.type === 'VariableDeclaration' && n.declarations.some(d => names.includes(d.id.name))).map(n => src.slice(n.start, n.end)).join('\n');
-const LANGS = vm.runInNewContext(/const LANGS = TALE \? (\[[^\]]*\])/.exec(head)[1]);
+const LANGS = vm.runInNewContext(/const LANGS = (\[[^\]]*\])/.exec(head)[1]);
 
 /* ---------- 名前と音の表 ---------- */
 /* 実物の名前は、鍵だけを残して消す */
@@ -110,7 +110,7 @@ put('first.js', early); put('game.js', main); console.log('橋', down.length, up
 const page5 = parse5.parse(cut(html.replace(/<!--[\s\S]*?-->/g, '')), { sourceCodeLocationInfo: true }), src5 = cut(html.replace(/<!--[\s\S]*?-->/g, '')), H = new MagicString(src5), find = (n, f, L = []) => { for (const c of n.childNodes || []) { if (f(c)) L.push(c); else find(c, f, L); } return L; };
 const body = find(page5, n => n.nodeName === 'body')[0], attr = (n, k) => n.attrs?.find(a => a.name === k)?.value;
 for (const n of find(body, n => n.attrs && attr(n, 'data-full') !== undefined || n.nodeName === 'script')) H.remove(n.sourceCodeLocation.startOffset, n.sourceCodeLocation.endOffset);
-const bodyAt = body.sourceCodeLocation, inner = H.slice(bodyAt.startTag.endOffset, bodyAt.endTag.startOffset).replace(/(poster(?:_tall)?\.webp)\?v=\w+/g, '$1').replace(/\n\s*\n+/g, '\n').replace(/>\s*\n\s*</g, '><').trim();
+const bodyAt = body.sourceCodeLocation, inner = H.slice(bodyAt.startTag.endOffset, bodyAt.endTag.startOffset).replace(/(poster(?:_tall|_pad)?\.webp)\?v=\w+/g, '$1').replace(/\n\s*\n+/g, '\n').replace(/>\s*\n\s*</g, '><').trim();
 const css = (await esbuild.transform(/<style>([\s\S]*?)<\/style>/.exec(html)[1].replace(/(\.webp)\?v=\w+/g, '$1'), { loader: 'css', minify: true, target: 'es2020' })).code.trim(), lay = await small(page, { toplevel: false });
 const layed = (await terser.minify(page, { ecma: 2020, compress: { passes: 2 }, format: { comments: false } })).code;
 put('index.html', `<!DOCTYPE html>

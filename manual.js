@@ -13,6 +13,7 @@ const PAD = () => `<ul class="keysay">${[
   item(ring('missile', $t('manual_5')), $t('manual_5'), $t('manual_6')),
   item(ring('flare', $t('manual_7')), $t('manual_7'), $t('manual_8')),
   item(ring('loop', $t('manual_9')), $t('manual_9'), $t('manual_10')),
+  item(ring('dive', $t('moves_54')), $t('moves_54'), $t('manual_100')),
   item(ring('chase', $t('manual_11')), $t('manual_11'), $t('manual_12')),
   item(ring('eye', $t('manual_13')), $t('manual_13'), $t('manual_14')),
   item(LEVER, $t('manual_15'), $t('manual_16')),
@@ -25,6 +26,7 @@ const KEY = () => `<ul class="keysay">${[
   item(K('F'), $t('manual_5'), $t('manual_26')),
   item(K('G'), $t('manual_7'), $t('manual_27')),
   item(`${K('1')}~${K('0')}`, $t('manual_9'), $t('manual_28')),
+  item(K('B'), $t('moves_54'), $t('manual_100')),
   item(K('Shift'), $t('manual_11'), $t('manual_29')),
   item(K('- ='), $t('manual_30'), $t('manual_31')),
   item(K('X Z'), $t('manual_32'), $t('manual_33')),
@@ -41,17 +43,21 @@ const DIAL = () => { const kt = prefs.unit === 'kt', T = (x, y, s, o = '') => `<
   <path d="M206 92h4v22h-4z" fill="#6fe39a"/><path d="M212 170l9-5v10zM428 118l-9-5v10z" fill="#ff4a52"/>
   ${T(185, 147, kt ? '470' : '870', 'text-anchor="end" font-size="17" font-weight="700"')}${T(502, 147, kt ? '7,800' : '2,380', 'text-anchor="end" font-size="17" font-weight="700"')}${T(196, 60, kt ? 'KT' : 'KM/H', 'text-anchor="end" font-size="11"')}${T(446, 60, kt ? 'FT' : 'M', 'font-size="11"')}
   ${T(196, 233, 'G 5.2', 'text-anchor="end"')}${T(196, 250, 'M .82', 'text-anchor="end"')}${T(196, 267, 'PS +34', 'text-anchor="end"')}${T(196, 284, 'E +320', 'text-anchor="end"')}${T(446, 234, kt ? 'R 2,600' : 'R 790')}
-  <g fill="none" stroke="#ffc83a" stroke-width="1.6"><circle cx="320" cy="126" r="24"/><path d="M320 93a33 33 0 1 1-31 44" stroke-width="2.6"/></g><path d="M298 126h12M330 126h12M320 128v14" stroke="#f2fff4" stroke-width="1.2" transform="translate(-8 26)"/><path d="M320 119l3 6 12 5v2l-12-2-1 6 3 2v1h-10v-1l3-2-1-6-12 2v-2l12-5z" fill="#0c1a30"/><circle cx="320" cy="126" r="2" fill="#ffc83a"/>
+  <g fill="none" stroke="#ffc83a" stroke-width="1.6"><circle cx="320" cy="126" r="24"/><path d="M320 93a33 33 0 1 1-31 44" stroke-width="2.6"/></g><path d="M298 126h12M330 126h12M320 128v14" stroke="#f2fff4" stroke-width="1.2" transform="translate(-8 26)"/>${SLIM ? '<path d="M320 119l3 6 12 5v2l-12-2-1 6 3 2v1h-10v-1l3-2-1-6-12 2v-2l12-5z" fill="#0c1a30"/>' : `<image href="${sideArt('mig29', 'l')}" x="298" y="114" width="44" height="22"/>`}<circle cx="320" cy="126" r="2" fill="#ffc83a"/>
   ${T(320, 76, kt ? '1,500ft' : '460m', 'text-anchor="middle" font-size="14" font-weight="700"')}${T(320, 58, 'SHOOT', 'text-anchor="middle" font-weight="700" style="fill:#ffc83a"')}
   <path d="M598 196l14 11-14 11" fill="none" stroke="#ff4a52" stroke-width="2.6"/><text x="586" y="205" text-anchor="end" font-family="Six Text,sans-serif" font-weight="600">${$t('manual_61')}</text><text x="586" y="222" text-anchor="end">+200m</text>
   ${dot(1, 128, 142)}${dot(2, 236, 170)}${dot(3, 192, 103)}${dot(4, 527, 142)}${dot(5, 364, 108)}${dot(6, 364, 72)}${dot(7, 124, 254)}${dot(8, 602, 176)}</svg></figure>
   <ol class="legend">${[[$t('manual_44'), $t('manual_45')], [$t('manual_46'), $t('manual_47')], [$t('manual_48'), $t('manual_49')], [$t('manual_50'), $t('manual_51')], [$t('manual_52'), $t('manual_53')], [$t('manual_54'), $t('manual_55')], [$t('manual_56'), $t('manual_57')], [$t('manual_58'), $t('manual_59')]].map(([b, s]) => `<li><div><b>${b}</b>${s}</div></li>`).join('')}</ol>`; };
 
-const HOW = () => `<h3>${$t('manual_63')}</h3><p>${$t('manual_64')} <strong>${$t('manual_65')}</strong>${$t('manual_66')}</p>
-<h3>${$t('manual_67')}</h3><p>${$t('manual_68')} <strong>${$t('manual_69')}</strong> ${$t('manual_70')}</p><p>${$t('manual_71')}</p>
-<h3>${$t('manual_72')}</h3><p>${$t('manual_73')} <strong>${$t('manual_74')}</strong>${$t('manual_75')}</p>
-<h3>${$t('manual_76')}</h3><p>${$t('manual_77')} <strong>${$t('manual_78')}</strong>${$t('manual_79')}</p>
-<h3>${$t('manual_80')}</h3><p>${$t('manual_81')} <strong>${$t('manual_82')}</strong>${$t('manual_83')} <strong>${$t('manual_84')}</strong>${$t('manual_85')} <strong>${$t('manual_86')}</strong>${$t('manual_87')}</p><p>${$t('manual_88')}</p>${mode === 'menu' && !LITE ? `<button type="button" id="mnTrain" class="slab sub">${$t('manual_62')}</button>` : ''}`;
+const SP = LANG === 'ja' ? '' : ' ';      // 日本語は、太い字の前後を空けない
+/* 節ごとに、強化の札の絵(cards.webp)を印に使う */
+const tip = (art_, head, ...L) => `<section class="how">${picture(art_)}<div><h3>${head}</h3>${L.map(p => `<p>${p}</p>`).join('')}</div></section>`;
+const HOW = () => tip('tail', $t('manual_63'), `${$t('manual_64')}${SP}<strong>${$t('manual_65')}</strong>${$t('manual_66')}`)
+  + tip('mirror', $t('manual_67'), `${$t('manual_68')}${SP}<strong>${$t('manual_69')}</strong>${SP}${$t('manual_70')}`, $t('manual_71'))
+  + tip('hawk', $t('manual_72'), `${$t('manual_73')}${SP}<strong>${$t('manual_74')}</strong>${$t('manual_75')}`)
+  + tip('flare', $t('manual_76'), `${$t('manual_77')}${SP}<strong>${$t('manual_78')}</strong>${$t('manual_79')}`)
+  + tip('mate', $t('manual_80'), `${$t('manual_81')}${SP}<strong>${$t('manual_82')}</strong>${$t('manual_83')}${SP}<strong>${$t('manual_84')}</strong>${$t('manual_85')}${SP}<strong>${$t('manual_86')}</strong>${$t('manual_87')}`, $t('manual_88'))
+  + (mode === 'menu' && !LITE ? `<button type="button" id="mnTrain" class="slab sub">${$t('manual_62')}</button>` : '');
 
 /* ---------- 機動の線 ---------- */
 const PATHS = {
@@ -61,7 +67,8 @@ const PATHS = {
 };
 const art = id => { const [a, b, c] = PATHS[id] || ['', '', '']; return `<svg viewBox="0 0 64 64" fill="none" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">${c ? `<path d="${c}" stroke="#ff6a70" stroke-width="1.8" marker-end="url(#mkE)"/>` : ''}${b ? `<path d="${b}" stroke="#7cc0ff" marker-end="url(#mkM)"/>` : ''}<path d="${a}" stroke="#f2fff4" marker-end="url(#mkA)"/></svg>`; };
 const HEADS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${[['mkA', '#f2fff4'], ['mkM', '#7cc0ff'], ['mkE', '#ff6a70']].map(([id, c]) => `<marker id="${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto"><path d="M0 0L10 5 0 10z" fill="${c}"/></marker>`).join('')}</defs></svg>`;
-const MOVES_ = () => { const row = (L, keys) => `<ul class="mvs">${L.map((m, i) => `<li>${art(m.id)}<div><b>${m.name}${keys ? `<kbd>${(i + 1) % 10}</kbd>` : ''}</b>${$t('manual_99', m.use, m.how)}</div></li>`).join('')}</ul>`; return `${HEADS}<h3>${$t('manual_91')}</h3><p>${$t('manual_92', hands_ ? $t('manual_89') : $t('manual_90'))}</p>${row(MOVES, pen)}<h3>${$t('manual_93')}</h3><p>${$t('manual_94')}</p>${row(PAIRS, pen)}`; };
+document.body.insertAdjacentHTML('beforeend', HEADS);      // 矢じり。조작법 と、戦闘中の기동の一覧(input.js)が使う
+const MOVES_ = () => { const row = (L, keys) => `<ul class="mvs">${L.map((m, i) => `<li>${art(m.id)}<div><b>${m.name}${keys ? `<kbd>${(i + 1) % 10}</kbd>` : hands_ ? wayArt(m.id) : ''}</b>${$t('manual_99', m.use, m.how)}</div></li>`).join('')}</ul>`; return `<h3>${$t('manual_91')}</h3><p>${$t('manual_92', hands_ ? $t('manual_89') : $t('manual_90'))}${hands_ ? SP + $t('manual_103') : ''}</p><p>${$t('manual_101')}${SLIM ? '' : SP + $t('manual_102')}</p>${row(MOVES, pen)}<h3>${$t('manual_93')}</h3><p>${$t('manual_94')}</p>${row(PAIRS, pen)}`; };
 
 const TABS = { ...(hands_ ? { pad: [$t('manual_95'), PAD] } : null), ...(pen || !hands_ ? { key: [$t('manual_96'), KEY] } : null), dial: [$t('manual_97'), DIAL], how: [$t('manual_98'), HOW], move: [$t('manual_9'), MOVES_] };
 function draw() { $('mnTabs').innerHTML = Object.entries(TABS).map(([k, [t]]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === S.tab}">${t}</button>`).join(''); body.innerHTML = TABS[S.tab][1](); body.scrollTop = 0; const b = $('mnTrain'); if (b) b.onclick = () => { close(); swipe(openDrill); }; }

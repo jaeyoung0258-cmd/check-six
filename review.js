@@ -15,9 +15,10 @@ const toneOf = (s, T) => !fight.team ? TONE[s] : planeOf(s).team ? TONE.foe : s 
 
 /* ---------- 開く・閉じる ---------- */
 function openReview() {
-  shrink();
+  FINALE.off(); shrink();
   if (fight?.over && mode === 'end') RELIVE.open();      // 記録は無傷の姿から始め、落ちた時刻から壊れた姿になる(relive.js)
   const w = fight; if (!w?.over || mode !== 'end') return; if (RV.of !== w) { RV.of = w; RV.A = analyze(w, U); }
+  skyFor(null);      // 一面の雲や雨の中では飛んだ跡が見えないので、ここだけ晴れにする
   mode = 'review'; RV.open = true; document.body.classList.add('review'); $('end').hidden = true; $('review').hidden = false; bits = []; flash = 0; sweepBirds(); sweepBirds(); $('rvRate').textContent = '1×';
   RV.end = Math.min((w.tape.me.length - 2) * TAPE, w.over.t + RELIVE.tail(w)); RV.T = Math.max(0, (w.pass || 0) - 2.5); RV.rate = 1; RV.base = null; RV.now = -1; RV.at = null;
   RV.who = ''; RV.slip = [0, 0, 0]; RV.w = {}; for (const s of sides()) { const o = planeOf(s); setSeat(craft[s], false); RV.o[s] = { type: o.type, p: o.p, fit: { engine: 1 }, side: s, slot: s, ward: o.ward }; }
@@ -27,7 +28,7 @@ function leaveReview() {                      // 画面の物を片づける。�
   if (!RV.open) return; RV.open = RV.play = false; document.body.classList.remove('review'); $('review').hidden = true; for (const l of RV.lines) { l.removeFromParent(); l.geometry.dispose(); l.material.dispose(); } RV.lines = [];
   for (const s in craft) if (craft[s]) craft[s].root.scale.setScalar(1); for (const s of SIDES) if (craft[s]) craft[s].root.visible = true; bits = []; sweepBirds(); sweepBirds();
 }
-function closeReview() { leaveReview(); mode = 'end'; lag = 0; $('end').hidden = false; RELIVE.close(); for (const s of sides()) showPlane(s, planeOf(s), 0, true); moveCamera(0, true); drawTrack(); $('replay').focus({ preventScroll: true }); }
+function closeReview() { leaveReview(); skyFor(fight); mode = 'end'; lag = 0; $('end').hidden = false; RELIVE.close(); for (const s of sides()) showPlane(s, planeOf(s), 0, true); moveCamera(0, true); drawTrack(); $('replay').focus({ preventScroll: true }); }
 function drawPaths() {                        // 飛んだ跡の全体を細い線で残す
   for (const s of sides()) { const R = fight.tape[s], all_ = Math.min(R.length, Math.ceil(RV.end / TAPE) + 1), hit = fight.team ? R.findIndex(p => p[13] & 8) : -1, n = hit > 0 ? Math.min(all_, hit + 1) : all_, P = new Float32Array(n * 3); for (let i = 0; i < n; i++) { P[i * 3] = R[i][0]; P[i * 3 + 1] = R[i][1]; P[i * 3 + 2] = R[i][2]; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); if (fight.team) { const C = new Float32Array(n * 3), foe = planeOf(s).team; for (let i = 0; i < n; i++) C.set(foe ? [1, .15, .065] : s === meAt(i * TAPE) ? [1, 1, 1] : [.13, .57, 1], i * 3); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); }
@@ -105,14 +106,15 @@ function reviewCamera(dt, step = 0) {
   view.fov = fov; view.f = norm(sub(at, p)); view.u = UP; aimCamera(p, view.f, UP, fov, true);
 }
 /* 機体とミサイルの名札 */
-function labelReview(box = PAGE.box($('rvView')), T = RV.T) {
-  const small = box.width < 560; if (fight.team) return labelTeam(box, T, small);
+/* 相手までの距離 */
+const farOf = T => { if (!fight.team) return $t('review_13', U.dist(len(sub(seen.me.pos, seen.foe.pos)))); const me = meAt(T), prey = preyAt(T); return $t('review_15', slotName(fight, planeOf(prey)), U.dist(len(sub(seen[me].pos, seen[prey].pos)))); };
+function labelReview(box = PAGE.box($('rvView')), T = RV.T, far = true) {      // far: 距離も書くか
+  const small = box.width < 560; if (far) text(farOf(T), CX, box.bottom - 14, 14, { f: KR, w: 600 }); if (fight.team) return labelTeam(box, T, small);
   const near2 = (() => { const a = spot(seen.me.pos), b = spot(seen.foe.pos); return a.on && b.on && Math.hypot(a.x - b.x, a.y - b.y) < 90; })(); let taken = null;
   for (const s of SIDES) { const o = RV.o[s], p = spot(seen[s].pos); if (!p.on || p.x < box.left + 8 || p.x > box.right - 8 || p.y < box.top - 6 || p.y > box.bottom + 6) continue; const r = Math.max(18, RV.k[s] * o.p.len * .5 * focal() / p.z), up = near2 ? s === 'me' ? p.y < spot(seen.foe.pos).y : spot(seen.me.pos).y >= p.y : p.y - r - 44 > box.top - 30, y0 = up ? p.y - r - 26 : p.y + r + 14, y = taken && Math.abs(taken.y - y0) < 38 && Math.abs(taken.x - p.x) < 150 ? taken.y + (y0 >= taken.y ? 40 : -40) : y0, x = clamp(p.x, box.left + 74, box.right - 74), col = s === 'me' ? INK : '#ff8a96';
     taken = { x: p.x, y };
     text(`${s === 'me' ? $t('review_11') : $t('review_12')} ${o.p.name}`, x, y, small ? 13 : 15, { f: KR, c: col }); if (o.alive) text(`${U.spd(o.V, o.pos[1])}  ${U.alt(o.pos[1])}  ${o.n.toFixed(1)}G`, x, y + 17, small ? 12 : 13, { w: 600, f: KR }); }
   for (const m of fight.tape.missiles) { const age = T - m.now; if (age < .2 || !m.shown || age > m.track[m.track.length - 1]?.[3]) continue; const p = spot(m.shown); if (p.on && p.x > box.left && p.x < box.right && p.y > box.top && p.y < box.bottom) text(m.K.name, p.x, p.y - 18, 13, { c: m.by_ === 'me' ? GOLD : '#ff8a96' }); }
-  text($t('review_13', U.dist(len(sub(seen.me.pos, seen.foe.pos)))), CX, box.bottom - 14, 14, { f: KR, w: 600 });
 }
 
 /* 編隊戦の名札。自分と狙っている相手は2行、ほかは呼び名だけ。空いた所を上・下・右・左の順に探し、なければ出さない */
@@ -126,7 +128,6 @@ function labelTeam(box, T, small) {
     used.push(at[2]); text(name, at[0], at[1] - (two ? 9 : 0), size, { f: KR, c: col }); if (two) text(info, at[0], at[1] + 9, small ? 12 : 13, { w: 600, f: KR });
   }
   for (const m of fight.tape.missiles) { const age = T - m.now; if (age < .2 || !m.shown || age > m.track[m.track.length - 1]?.[3]) continue; const p = spot(m.shown); if (p.on && p.x > box.left && p.x < box.right && p.y > box.top && p.y < box.bottom) text(m.K.name, p.x, p.y - 16, 12, { c: m.by_ === 'foe' ? '#ff8a96' : m.by_ === 'me' ? GOLD : '#7cc0ff' }); }
-  text($t('review_15', slotName(fight, planeOf(prey)), U.dist(len(sub(seen[me].pos, seen[prey].pos)))), CX, box.bottom - 14, 14, { f: KR, w: 600 });
 }
 
 /* ---------- 時間の図 ---------- */
@@ -179,7 +180,7 @@ $('rvPlay').onclick = () => playReview(!RV.play); $('rvBack').onclick = closeRev
   c.addEventListener('pointermove', e => { if (e.pointerId === on) seek_(to(e)); }); for (const t of ['pointerup', 'pointercancel']) c.addEventListener(t, e => { if (e.pointerId !== on) return; on = null; if (was) playReview(true); });
   // 景色を引っぱって回す。2本指とホイールで寄る・離れる
   const P = new Map(), spread = () => { const [a, b] = [...P.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }, eye = () => mode === 'review' ? RV : mode === 'drill' ? TR : null, near = k => { const q = eye(); q.zoom = clamp(q.zoom * k, .22, 5); q === RV ? stir() : stirCase(); };
-  cv.addEventListener('pointerdown', e => { if (!eye()) return; P.set(e.pointerId, [PAGE.x(e), PAGE.y(e)]); try { cv.setPointerCapture(e.pointerId); } catch {} });
+  cv.addEventListener('pointerdown', e => { if (!eye()) return; if (e.isPrimary) P.clear(); P.set(e.pointerId, [PAGE.x(e), PAGE.y(e)]); try { cv.setPointerCapture(e.pointerId); } catch {} });
   cv.addEventListener('pointermove', e => { const p = P.get(e.pointerId), q = eye(); if (!p || !q) return; const dx = PAGE.x(e) - p[0], dy = PAGE.y(e) - p[1], d = P.size === 2 ? spread() : 0; p[0] = PAGE.x(e); p[1] = PAGE.y(e); if (d) return near(d / Math.max(20, spread())); q.yaw -= dx * .006; if (q.cam !== 'top') q.pitch = clamp(q.pitch + dy * .005, -.12, 1.5); q === RV ? stir() : stirCase(); });
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(t, e => P.delete(e.pointerId)); cv.addEventListener('wheel', e => { if (eye()) { e.preventDefault(); near(Math.exp(clamp(e.deltaY, -120, 120) * .0016)); } }, { passive: false });
 }

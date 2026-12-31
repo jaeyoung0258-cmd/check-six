@@ -5,7 +5,7 @@
      TODAY.date(鍵)     その言葉での日付   TODAY.lines(no, 記録, 続いた日数) → DIARY と同じ形の行
      TODAY.dead(鍵)     6·25 で同じ月日に戻らなかった操縦士の番号(leaf_dead)。いなければ 0
      TODAY.card(頁)     書かれた1枚を絵にする(約束)   TODAY.send(絵, 鍵) 送る。できない所では保存
-     TODAY.link(鍵)     開くと同じ空から始まる住所(?today=20261227)
+     TODAY.link(鍵)     開くと同じ空から始まる住所(?log&today=20261227)
    ================================================================== */
 const TODAY = (() => {
 const LITE_ = typeof LITE !== 'undefined' && LITE, POOL = LITE_ ? [1, 2, 3, 5, 6] : [1, 2, 3, 5, 6, 7, 14], pad = n => String(n).padStart(2, '0'), key = (d = new Date()) => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()), ok = k => /^20\d\d(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$/.test(k);
@@ -18,7 +18,7 @@ const base = no => { const s = $t(DIARY.M[no].date); return LANG === 'ko' ? (s.m
 const RESULT = { 1: r => ['memo_tk1', r.kills], 2: r => ['memo_tk2', r.trucks], 3: r => ['memo_tk3', String(Math.round(r.held))], 5: r => ['memo_tk5', r.spans], 6: r => ['memo_tk6', String(Math.round(r.time))], /* @full */ 7: r => ['memo_tk7', r.turned], 14: r => ['memo_tk14', r.stood] /* @end */ };
 const lines = (no, r, run) => { const q = RESULT[no](r); return [['memo_td1', no], q[1] === 0 ? ['memo_tk0'] : q, no === 7 || no === 14 ? null : r.holes ? ['memo_tdh', r.holes] : ['memo_td0'], r.erase ? ['memo_d4', r.erase] : null, run > 1 ? ['memo_run', String(run)] : null].filter(Boolean); };
 const text = L => L[0] === 'memo_td1' ? $t('memo_td1', base(L[1])) : DIARY.text(L);
-const link = k => `${location.origin}${location.pathname}?today=${k}`;
+const link = k => `${location.origin}${location.pathname}?log&today=${k}`;
 
 /* ---------- 送る絵。ポータル版には無い ---------- */
 /* @full */

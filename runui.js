@@ -41,7 +41,8 @@ const CARD_TEXT = {
   breath: [$t('runui_49'), $t('runui_50'), 'M3 8h10a2.500 2.500 0 1 0-2.500-2.500M3 12h15a2.500 2.500 0 1 1-2.500 2.500M3 16h8a2 2 0 1 1-2 2'],
   spare: [$t('runui_51'), $t('runui_52'), 'M4 20l9-9M13 11l4-7 3 3-7 4M4 20l1-4M4 20l4-1M17 15v6M14 18h6']
 };
-const picture = id => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CARD_TEXT[id][2]}"/></svg>`;
+/* 札の絵。金属の板 cards.webp(tools/mint/cards.py)に CARD_TEXT と同じ順で、横に7つずつ並んでいる */
+const CARD_ORDER = Object.keys(CARD_TEXT), picture = id => { const i = CARD_ORDER.indexOf(id); return `<i class="cdp" aria-hidden="true" style="background-position:${(i % 7 / 6 * 100).toFixed(3)}% ${(i / 7 | 0) / 3 * 100}%"></i>`; };
 /* エースの無線。[原語, 訳] の時は両方出す。honcho は、国連軍の操縦士が腕の立つミグ乗りに付けた呼び名(班長から)。ソ連の操縦士は無線でロシア語を禁じられていたが、とっさにはロシア語が出た */
 const ACE = {
   fox: { about: $t('runui_53'), intro: $t('runui_54'), trick: $t('runui_55'), tail: $t('runui_56'), hit: $t('runui_57'), gothim: $t('runui_58'), down: $t('runui_59') },
@@ -59,26 +60,39 @@ const COME = { front: $t('runui_95'), side: $t('runui_96'), high: $t('runui_97')
 
 /* ---------- 始める、続ける ---------- */
 const eraName = E => $t('runui_102', E.year, E.season);
-/* 時代の幕。V: [自分の型, 相手の型] を渡すと、2機の絵を並べる */
-function curtain(on, E, sub, V) { const c = $('curtain'), was = c.classList.contains('on'); if (E) { $('ctWhen').innerHTML = `<b>${E.year}</b>${E.season}`; $('ctWhat').textContent = sub; $('ctVs').innerHTML = V ? V.map((id, i) => `${i ? '<hr>' : ''}<i style="${thumbAt(id)}"></i><b${i ? ' class="foe"' : ''}>${wa(AIRCRAFT[id].name)}</b>`).join('') : ''; } c.classList.toggle('on', on); c.classList.toggle('off', !on && was); c.setAttribute('aria-hidden', !on); }
+/* 時代の幕。空、年、2機を別々の絵で重ね、少しずつずらして動かす(絵は tools/title.py)。V: [自分の型, 相手の型]。右を向く機体を左に、左を向く機体を右に置き、向き合わせる
+   hour は、これから戦う空の時刻。絵が届いていない間は、字だけを出しておく */
+const ERA_PIC = {}, eraPic = f => ERA_PIC[f] || (ERA_PIC[f] = (() => { const m = new Image(); m.src = at(f); m.decode?.().catch(() => {}); return m; })());
+/* 斜め前から見た機体。to: 'r' 右向き 'l' 左向き(tools/title.py planes) */
+const sideArt = (id, to) => at(`side/${id}${(AIRCRAFT[id].side === 'rok') === (to === 'r') ? '' : `-${to}`}.webp`);
+const eraArt = (E, V = []) => [`era/${E.hour || 'noon'}.webp`, `era/${E.year}-${E.hour || 'noon'}.webp`, ...V.map(id => `side/${id}.webp`)], warmEra = (E, V) => { if (!SLIM) for (const f of eraArt(E, V)) eraPic(f); };
+function curtain(on, E, sub, V) {
+  const c = $('curtain'), was = c.classList.contains('on'); if (E && !SLIM) {
+    const [sky, yr] = eraArt(E), put = (id, f) => { const m = $(id), ok = () => m.dataset.f === f && m.classList.add('in'); m.className = ''; m.dataset.f = f; eraPic(f); m.onload = ok; m.src = at(f); if (m.complete && m.naturalWidth) ok(); };
+    put('ctSky', sky); put('ctYear', yr); c.dataset.hour = E.hour || 'noon'; $('ctWhen').innerHTML = `<b>${E.year}</b><span>${E.season}</span>`; $('ctWhat').textContent = sub;
+    const east = id => AIRCRAFT[id].side === 'rok', flip = V && !east(V[0]) && east(V[1]), L = V ? flip ? [V[1], V[0]] : V : []; for (const k of [0, 1]) { const id = L[k], foe = !!V && id === V[1] && (V[0] !== V[1] || k === 1), e = $(k ? 'ctR' : 'ctL'); e.hidden = !id; if (!id) continue; const f = `side/${id}.webp`, q = e.firstElementChild; put(k ? 'ctRp' : 'ctLp', f); q.classList.toggle('turn', east(id) === !!k); q.style.setProperty('--pic', `url(${at(f)})`); const b = k ? e.lastElementChild : $('ctMe'); b.textContent = wa(AIRCRAFT[id].name); b.className = foe ? 'foe' : ''; } if (!V) $('ctMe').textContent = '';
+    if (!was) { c.classList.remove('on', 'off'); void c.offsetWidth; }
+  }
+  c.classList.toggle('on', on); c.classList.toggle('off', !on && was); c.setAttribute('aria-hidden', !on);
+}
 const nap = ms => new Promise(r => setTimeout(r, ms)), NO_KIT = $t('runui_106');
 async function boardEra(R) { const E = eraOf(R), foe = foeOf(R); lend({ me: E.me, foe, skill: 'rookie', start: 'front', alt: E.alt, arms: E.arms, hour: hourOf(R) }); await Promise.all([board('me', E.me), board('foe', foe), R.foe2 && needKit(R.foe2)]); for (const q of Object.values(RAIDS)) if (q.eras.includes(R.era) && !heavies[q.type]) heavies[q.type] = heavyKit(q.type); }
 /* 次の組と次の時代に出る形を、間を空けて1つずつ読んでおく */
 let aheadOf = 0;
-async function fetchAhead(R) { const me = ++aheadOf, E = eraOf(R), nx = ERAS[R.era + 1], L = [...(E.mix[R.wave + 1] || [E.foe]), ...(R.wave > 1 && nx ? [nx.me, ...nx.or, ...(nx.mix[0] || [nx.foe])] : [])]; for (const id of new Set(L)) { if (!kits[id]) await nap(1400); if (me !== aheadOf || !fight?.run) return; await needKit(id).then(k => { WRECK.prep(k); WRECK.send(k); }).catch(() => {}); } }
+async function fetchAhead(R) { const me = ++aheadOf, E = eraOf(R), nx = ERAS[R.era + 1]; if (nx && R.wave > 1) warmEra(nx, [nx.me, ...nx.or, ...(nx.mix[0] || [nx.foe])]); const L = [...(E.mix[R.wave + 1] || [E.foe]), ...(R.wave > 1 && nx ? [nx.me, ...nx.or, ...(nx.mix[0] || [nx.foe])] : []), ...(!SLIM && !nx && R.wave > 1 ? PARADE.rides(R) : [])]; for (const id of new Set(L)) { if (!kits[id]) await nap(1400); if (me !== aheadOf || !fight?.run) return; await needKit(id).then(k => { WRECK.prep(k); WRECK.send(k); }).catch(() => {}); } }
 /* era から始める。後の時代から始める時は、飛ばした分の札を2枚ずつ持って出る */
 async function startRun(era = 0, spot = null, plan = null) {
   if (RU.busy && !RU.drop) return; RU.busy = true; if (spot) era = Math.min(spot.era, ERAS.length - 1); const R = RU.R = newRun(plan ? plan.seed : (Math.random() * 2 ** 31) | 0, era); if (plan) Object.assign(R, { daily: plan.d, twist: plan.twist, ride: plan.ride, mates: plan.twist === 'wing' ? 1 : 0 }); if (spot) { for (const k of SPOT_KEYS) if (spot[k] !== undefined) R[k] = spot[k]; if (!AIRCRAFT[R.foe]) R.foe = ''; if (!AIRCRAFT[R.foe2]) R.foe2 = ''; } RU.drop?.(); redraw(R, 4); RU.pick = RU.big = null; RU.pops = []; RU.shown = 0; $('cards').hidden = true; document.body.classList.remove('picking');
   if (!RUNLOG.runs && !era && !spot && !plan) Object.assign(R, { foe: ERAS[0].mix[0][0], foe2: '', drawn: R.no });      // 初めての人の最初の相手は、いつも同じ型
   RU.shown = R.score; if (era && !spot) { const L = Object.keys(CARDS).filter(k => !['fix', 'mate'].includes(k)); for (let i = 0; i < era * 2; i++) { const id = L.splice(Math.floor(R.rnd() * L.length), 1)[0]; R.cards[id] = 1; R.order.push(id); } R.no = era * 4; }
   if (!spot && !plan) { R.ride = await askRide(R, true); if (RU.R !== R) { if (!RU.R || RU.R === fight?.run) RU.busy = false; return; } } SNAP.reset(); if (!spot) dropSpot(plan ? 'daily' : 'run'); const E = eraOf(R);      // 途中の記録は、機体を選び終えて本当に出る時に消す
-  curtain(true, { ...E, season: seasonOf(R) }, plan ? $t('runui_103', DAILY.TWISTS[plan.twist][1]) : R.era ? $t('runui_104') : $t('runui_105'), [E.me, foeOf(R)]); wake(); stingReady();
+  curtain(true, { ...E, season: seasonOf(R), hour: hourOf(R) }, plan ? $t('runui_103', DAILY.TWISTS[plan.twist][1]) : R.era ? $t('runui_104') : $t('runui_105'), [E.me, foeOf(R)]); wake(); stingReady(); eraPic('cards.webp');
   try { await Promise.all([boardEra(R), nap(1100)]); if (RU.flown) await PORT.rest(); if (RU.R !== R) return; RU.flown = true; begin(nextWave(R, null, PLACES[E.at])); if (spot) fight.me.hp = fight.rt.hp = clamp(spot.hp || 100, 30, 100); hail(fight); keepSpot(fight); } catch (e) { console.error(e); if (RU.R === R) { if (mode === 'menu') handBack(); UI.notice(NO_KIT); } } finally { if (RU.R === R) { RU.busy = false; setTimeout(() => curtain(false), 60); } }
 }
 /* 画面と操縦はそのまま、戦いの中身だけを次の組に替える */
 function joinWave(w) {
   STAT(`wave-${w.run.no - w.run.from * 4 + 1}`); if (!w.run.wave) STAT(`era-${eraOf(w.run).year}`);
-  CLIP.keep(fight); WRECK.carry(w);
+  CLIP.keep(fight); REEL.keep(fight); WRECK.carry(w);
   RUSH.begin(w);
   fight = w; know = w.know; overT = hitMark = downT = newT = markT = 0; for (const o of w.all) o.p.sight.gate = 1.3; fleet([w.us.length, w.them.length]); convoy(w.wards); GROUND.begin(w); for (const s of ['foe', 'f2', 'f3', 'f4']) { trails[s] = []; soot[s] = []; } fitWas = { ...w.me.fit }; ammoShown = -1; armShown = ''; duo = duoWas = ''; duoT = 1; showDuo(); cue = { ok: 0, why: '', t: 0 };
   hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; showHint(); Object.assign(once, { msl: 0, flare: 0 }); for (const o of w.all) { stores(o.slot, o.msl ? o.msl.n : -1); showPlane(o.slot, o, 0, true); } showOrder(); tuneSound(prefs.me, prefs.foe); if (!w.net) hail(w); keepSpot(w); fetchAhead(w.run);
@@ -95,7 +109,7 @@ function hail(w) {
 function runPace(dt) { if (RU.pick) return .035; if (ACEIN.on) return .16; if (RU.sense > 0) { RU.sense -= dt; return calm.matches ? 1 : .30; } return 1; }
 function runFrame(dt) {
   const w = fight, R = w.run; RU.shown += (R.score - RU.shown) * (1 - Math.exp(-dt * 7)); if (Math.abs(R.score - RU.shown) < 1) RU.shown = R.score; if (RU.big && (RU.big.t -= dt) <= 0) RU.big = null;
-  if (w.cleared && !w.over && !RU.pick && !RU.busy) { RU.wait += dt; if (RU.wait > (w.spec.ace ? 3.4 : 1.9) && (w.me.alive || R.duo)) openCards(); } else if (!RU.pick) RU.wait = 0;
+  if (w.cleared && !w.over && !RU.pick && !RU.busy) { RU.wait += dt; if (RU.wait > (w.spec.ace ? 3.4 : 1.9) && (w.me.alive || R.duo)) { if (!SLIM && !R.duo && R.wave === 3 && R.era === ERAS.length - 1) PARADE.show(w, openCards); else openCards(); } } else if (!RU.pick) RU.wait = 0;
 }
 function runEvent(e) {
   const w = fight, R = w.run;
@@ -147,16 +161,18 @@ function openingWords(name, sub) {
 }
 const runOpening = () => { const E = eraOf(fight.run); openingWords(fight.me.p.name, $t('runui_130', E.year, seasonOf(fight.run), rollOf(fight.them))); };
 
+const freeOpening = () => openingWords(fight.me.p.name, $t('runui_203', $t('pick_m' + Math.max(0, fight.map)), rollOf(fight.them)));
+
 /* ---------- 強化の札 ---------- */
 function openCards() {
   const w = fight, R = w.run, next = R.wave === 3 ? ERAS[R.era + 1] : null; RU.pick = deal(R, w.me); RU.at = clock; view.f0 = view.f; RU.yaw = sunSide(w.me.f); held.clear(); release(); letGo({ pointerId: stick.id }); openMoves(false); $('pad').hidden = true; document.body.classList.add('picking');
-  $('cdHead').textContent = next ? $t('runui_131') : R.wave === 3 && R.era === ERAS.length - 1 ? $t('runui_132', ERAS[R.era].year) : $t('runui_133'); const hp = Math.round(w.me.hp), n = w.us.filter(o => o !== w.me && o.alive).length;
+  $('cdHead').textContent = next ? $t('runui_131') : R.wave === 3 && R.era === ERAS.length - 1 && !(!SLIM && PARADE.S.on) ? $t('runui_132', ERAS[R.era].year) : $t('runui_133'); const hp = Math.round(w.me.hp), n = w.us.filter(o => o !== w.me && o.alive).length;
   $('cdSub').textContent = `${next ? next.or.length ? `${$t('runui_134', eraName(next))} ` : `${$t('runui_135', eraName(next), wa(AIRCRAFT[next.me].name))} ` : R.wave === 3 ? $t('runui_136') : ''}${next ? $t('runui_137') : `${R.wave === 2 ? $t('runui_138') : ''}${R.duo ? w.me.alive ? $t('runui_139', hp) : $t('runui_140', w.net.mate.nick) : $t('runui_142', hp, n ? $t('runui_141', n) : '')}`}`;
   $('cdList').innerHTML = RU.pick.map((id, i) => `<button type="button" data-id="${id}">${picture(id)}<span><b>${CARD_TEXT[id][0]}${has(R, id) ? ` <i>${$t('runui_143', has(R, id) + 1)}</i>` : ''}</b><em>${CARD_TEXT[id][1]}</em></span><kbd>${i + 1}</kbd></button>`).join('');
   $('cdHave').innerHTML = R.order.filter(id => id !== 'fix' && id !== 'mate').map(id => `<span title="${CARD_TEXT[id][0]}">${picture(id)}</span>`).join(''); for (const b of all('#cdList button')) b.onclick = () => takeCard(b.dataset.id, b); $('cards').classList.remove('took'); $('cards').hidden = false; if (!touch) $('cdList').querySelector('button')?.focus({ preventScroll: true }); shot(900, .2, .4);
 }
 /* 選んだ札だけを灯して、すぐに引っこめる。その間も戦いは動き出している */
-function shutCards(id, b) { const c = $('cards'), L = [...all('#cdList button')]; b ||= L.find(q => q.dataset.id === id); if (calm.matches || !b) { c.hidden = true; return; } for (const q of L) q.classList.toggle('got', q === b); c.classList.add('took'); UI.tap('go'); setTimeout(() => { if (c.classList.contains('took')) { c.hidden = true; c.classList.remove('took'); } }, 340); }
+function shutCards(id, b) { const c = $('cards'), L = [...all('#cdList button')]; b ||= L.find(q => q.dataset.id === id); if (calm.matches || !b) { c.hidden = true; return; } for (const q of L) q.classList.toggle('got', q === b); c.classList.add('took'); UI.tap('go'); snd('tink2', { v: .5, rate: .72 }); setTimeout(() => { if (c.classList.contains('took')) { c.hidden = true; c.classList.remove('took'); } }, 500); }
 /* 指を離し損ねた連打で選んでしまわないよう、出てから少しの間は受け付けない */
 async function takeCard(id, from) {
   if (!RU.pick || clock - RU.at < .45 || RU.busy) return; const w = fight, R = w.run, prev = w; RU.busy = true; R.great_ = (R.great_ || 0) + (w.rush?.n.slip || 0); RU.pick = null; shutCards(id, from); document.body.classList.remove('picking'); if (touch) $('pad').hidden = false; shot(700, .10, .5); shot(1400, .16, .4); const change = choose_(R, id, w); if (id === 'mate') { tellFeed($t('runui_144'), SKY, 4); radioVoice('w2', 'join'); }
@@ -166,32 +182,28 @@ async function takeCard(id, from) {
 /* 選び終えた後、次の組の世界を作って続ける。seat: 時代が替わり、機体はもう選んである */
 async function nextUp(R, prev, change, seat) {
   RU.busy = true; try {
-    if (change) { if (!seat) R.ride = R.daily ? DAILY.plan(R.daily).rides[Math.min(R.era, ERAS.length - 1)] : await askRide(R); if (fight !== prev || RU.R !== R) return; const E = eraOf(R); curtain(true, { ...E, season: seasonOf(R) }, $t('runui_145', wa(AIRCRAFT[E.me].name)), [E.me, foeOf(R)]); radioVoice('ctl', ERAS[R.era]?.or.length ? 'ride' : 'change'); await nap(420); await Promise.all([boardEra(R), nap(1300)]); if (fight !== prev || RU.R !== R) return; begin(nextWave(R, null, PLACES[E.at])); hail(fight); keepSpot(fight); setTimeout(() => curtain(false), 60); }
-    else { const f = foeOf(R), hour = hourOf(R), turn = R.wave === 0 && hour !== prefs.hour; if (turn) { curtain(true, { ...eraOf(R), season: seasonOf(R) }, $t('runui_146')); await nap(420); } await Promise.all([needKit(f), R.foe2 && needKit(R.foe2)]); if (fight !== prev || RU.R !== R) return; prefs.foe = f; await board('foe', f); if (turn) { setHour(prefs.hour = hour); setTimeout(() => curtain(false), 200); } joinWave(nextWave(R, prev)); if (R.wave === 0) RU.big = { a: $t('runui_129'), b: $t('runui_147'), t: 3.4, c: GOLD }; }
+    if (change) { if (!seat) R.ride = R.daily ? DAILY.plan(R.daily).rides[Math.min(R.era, ERAS.length - 1)] : await askRide(R); if (fight !== prev || RU.R !== R) return; const E = eraOf(R); curtain(true, { ...E, season: seasonOf(R), hour: hourOf(R) }, $t('runui_145', wa(AIRCRAFT[E.me].name)), [E.me, foeOf(R)]); radioVoice('ctl', ERAS[R.era]?.or.length ? 'ride' : 'change'); await nap(420); await Promise.all([boardEra(R), nap(1300)]); if (fight !== prev || RU.R !== R) return; begin(nextWave(R, null, PLACES[E.at])); hail(fight); keepSpot(fight); setTimeout(() => curtain(false), 60); }
+    else { const f = foeOf(R), hour = hourOf(R), turn = R.wave === 0 && (hour !== prefs.hour || !SLIM && PARADE.S.on); if (turn) { curtain(true, { ...eraOf(R), season: seasonOf(R), hour }, $t('runui_146')); await nap(420); if (!SLIM) PARADE.off(); } await Promise.all([needKit(f), R.foe2 && needKit(R.foe2)]); if (fight !== prev || RU.R !== R) return; prefs.foe = f; await board('foe', f); if (turn) { setHour(prefs.hour = hour); setTimeout(() => curtain(false), 200); } joinWave(nextWave(R, prev)); if (R.wave === 0) RU.big = { a: $t('runui_129'), b: $t('runui_147'), t: 3.4, c: GOLD }; }
   } catch (e) { console.error(e); if (RU.R !== R) return; toMenu(); UI.notice(NO_KIT); curtain(false); } finally { if (RU.R === R) RU.busy = false; }
   view.shake = 0; cv.focus({ preventScroll: true });
 }
-function cardKey(e) { const n = /^(Digit|Numpad)([1-3])$/.exec(e.code); if (n && RU.pick?.[n[2] - 1]) (RU.ride || takeCard)(RU.pick[n[2] - 1]); else if (RU.ride && /^Arrow(Left|Right|Up|Down)$/.test(e.code)) RU.turn(/Left|Up/.test(e.code) ? -1 : 1); else if (e.code === 'ArrowLeft' || e.code === 'ArrowUp' || e.code === 'ArrowRight' || e.code === 'ArrowDown') { const L = [...all('#cdList button')], i = L.indexOf(document.activeElement), d = /Left|Up/.test(e.code) ? -1 : 1; L[(i + d + L.length) % L.length].focus(); } else return false; e.preventDefault(); return true; }
-/* 乗る機体を選ぶ。候補が1つなら聞かない。表紙や結果の画面から後の時代へ出る時も、ここを通る。相手の主力機と比べた性能を見て決める。前に選んだ機体を初めに出す */
-const RIDE_SAY = { f5e: $t('runui_148'), f4e: $t('runui_149'), f16c: $t('runui_150'), f15k: $t('runui_151'), fa50: $t('runui_152'), kf21: $t('runui_153'), f35a: $t('runui_154'), f4d: $t('runui_155'), f5a: $t('runui_156') };
-/* may: やめて、元の画面へ戻ってもよい時 */
+function cardKey(e) { if (!SLIM && PARADE.key(e)) return true; const n = /^(Digit|Numpad)([1-4])$/.exec(e.code); if (n && RU.pick?.[n[2] - 1]) (RU.ride || takeCard)(RU.pick[n[2] - 1]); else if (RU.ride && /^Arrow(Left|Right|Up|Down)$/.test(e.code)) RU.turn(/Left|Up/.test(e.code) ? -1 : 1); else if (e.code === 'ArrowLeft' || e.code === 'ArrowUp' || e.code === 'ArrowRight' || e.code === 'ArrowDown') { const L = [...all('#cdList button')], i = L.indexOf(document.activeElement), d = /Left|Up/.test(e.code) ? -1 : 1; L[(i + d + L.length) % L.length].focus(); } else return false; e.preventDefault(); return true; }
+/* 乗る機体を選ぶ。候補が1つなら聞かない。表紙や結果の画面から後の時代へ出る時も、ここを通る。前に選んだ機体を初めに出す。画面は solo.js
+   may: やめて、元の画面へ戻ってもよい時 */
 function askRide(R, may) {
-  const e = Math.min(R.era, ERAS.length - 1), E = ERAS[e], L = [E.me, ...E.or]; if (L.length < 2) return Promise.resolve(E.me); const at = performance.now(); let cur = L.includes(RUNLOG.rides[e]) ? RUNLOG.rides[e] : L[0];
-  $('rdSub').textContent = $t('runui_158', eraName(E), wa(AIRCRAFT[E.foe].name), R.order.length ? $t('runui_157') : ''); $('rdPick').innerHTML = L.map((id, i) => `<button type="button" data-id="${id}"><i style="${thumbAt(id)}"></i><b>${wa(AIRCRAFT[id].name)}</b>${BOOK.tag(id)}<span class="role">${SPEC.ROLE[id] || ''}</span><span class="bars">${SPEC.bars(id, E.foe, E.arms)}</span></button>`).join('');
-  const show = id => { cur = id; for (const b of $('rdPick').children) b.setAttribute('aria-pressed', b.dataset.id === id); $('rdSay').textContent = RIDE_SAY[id] || ''; $('rdMore').onclick = () => SPEC.open(id, E.foe); $('rdGo').textContent = $t('runui_159', wa(AIRCRAFT[id].name)); };
-  document.body.classList.add('picking', 'riding'); $('pad').hidden = true; $('ride').hidden = false; $('ride').firstElementChild.scrollTop = 0; show(cur); RU.at = clock; RU.yaw = fight ? sunSide(fight.me.f) : 1; view.f0 = view.f; RU.pick = L; if (!touch) $('rdGo').focus({ preventScroll: true });
-  return new Promise(ok => { const leave = () => { RU.ride = RU.pick = RU.quit = RU.drop = null; $('ride').hidden = true; document.body.classList.remove('picking', 'riding'); }, done = id => { if (performance.now() - at < 450) return; RUNLOG.rides[e] = id; saveRun(); leave(); shot(700, .10, .5); shot(1400, .16, .4); ok(id); }; $('rdBack').hidden = !may; RU.drop = () => { leave(); ok(null); }; RU.quit = $('rdBack').onclick = may ? () => { leave(); RU.R = fight?.run || null; dirty = true; ok(null); } : null; RU.ride = (id = cur) => id === cur ? done(id) : show(id); RU.turn = d => show(L[(L.indexOf(cur) + d + L.length) % L.length]); $('rdGo').onclick = () => done(cur); for (const b of $('rdPick').children) b.onclick = () => { show(b.dataset.id); shot(1500, .04, .3); }; });
+  const e = Math.min(R.era, ERAS.length - 1), E = ERAS[e], L = [E.me, ...E.or]; if (L.length < 2) return Promise.resolve(E.me); const cur = L.includes(RUNLOG.rides[e]) ? RUNLOG.rides[e] : L[0];
+  return SOLO.ride({ L, cur, foe: E.foe, arms: E.arms, era: e, when: `${E.year}  ${seasonOf(R)}`, cards: R.order.filter(id => id !== 'fix' && id !== 'mate'), may, duo: !!R.duo, tip: { f15k: $t('solo_5'), f35a: $t('solo_6'), fa50: $t('solo_7') } }).then(id => { if (id) { RUNLOG.rides[e] = id; saveRun(); } return id; });
 }
 /* 札を選ぶ間は、自分の機体のまわりをゆっくり回る */
 function runCam(dt) {
   if (!RU.pick) return false; const me = fight.me.alive || !fight.net ? fight.me : fight.net.mate, v = vis(me), T = clock - RU.at, tall = H > W, e = smooth(T / 1.1), L = me.p.len, a = (2.35 - .11 * T * (calm.matches ? 0 : 1)) * RU.yaw, f = horiz(v.n), r = cross(f, UP), D = L * (tall ? 2.1 : 1.32), out = norm(add(add(mul(f, -Math.cos(a)), mul(r, Math.sin(a))), [0, .16, 0])), at = v.pos;
-  const back = mad(mad(at, view.f0, -view.d), UP, view.h), goal = add(at, mul(out, D)); CX = W / 2; CY = H * (tall ? .40 - .15 * e : .46 - .10 * e); let p = add(mul(back, 1 - e), mul(goal, e)); const floor = groundAt(p[0], p[2]) + 3; if (p[1] < floor) p[1] = floor; view.shake = 0; const F = norm(sub(at, p)); aimCamera(p, F, UP, lerp(view.fov, wideFov(40), e), true); return true;
+  const back = mad(mad(at, view.f0, -view.d), UP, view.h), goal = add(at, mul(out, D)); CX = W / 2; CY = H * (tall ? .40 - .15 * e : .46 - .10 * e); let p = add(mul(back, 1 - e), mul(goal, e)); const floor = groundAt(p[0], p[2]) + 3; if (p[1] < floor) p[1] = floor; view.shake = 0; const F = norm(sub(at, p)); aimCamera(p, F, UP, lerp(view.fov, wideFov(40), e), true); partClouds(at, e); return true;
 }
 
 /* ---------- 終わり ---------- */
 /* 連続出撃の結果の頭。点を数え上げ、時代の並びのどこまで進んだかを見せる。赤は落とされた組 */
 function runCard(R, sum, fresh, mark) {
-  $('end').classList.add('score'); tickUp($('verdict'), sum); $('enMark').hidden = !mark; $('enMark').textContent = mark; const past = R.era >= ERAS.length; $('enRoad').hidden = false;
+  $('end').classList.add('score'); $('verdict').dataset.sum = Math.round(sum); tickUp($('verdict'), sum); $('enMark').hidden = !mark; $('enMark').textContent = mark; const past = R.era >= ERAS.length; $('enRoad').hidden = false;
   $('enRoad').innerHTML = ERAS.map((E, i) => `<span class="${i < R.from ? '' : i < R.era ? 'was' : i === R.era ? 'now' : ''}"><i>${[0, 1, 2, 3].map(k => `<u class="${i >= R.from && (i < R.era || i === R.era && k < R.wave) ? 'ok' : i === R.era && k === R.wave ? 'at' : ''}"></u>`).join('')}</i>${E.year}</span>`).join(''); $('enRoad').setAttribute('aria-label', past ? $t('runui_160') : $t('runui_161', ERAS[R.era].year));
 }
 let counting = 0; function tickUp(e, n) { const id = ++counting, t0 = performance.now(), T = calm.matches || n < 1 ? 0 : 900, put = v => { e.innerHTML = `${num(v)}<small>${$t('runui_162')}</small>`; }, step = () => { if (id !== counting || !e.isConnected) return; const u = T ? clamp((performance.now() - t0) / T, 0, 1) : 1; put(n * (1 - (1 - u) ** 3)); if (u < 1) requestAnimationFrame(step); }; step(); }
@@ -206,9 +218,9 @@ function runEnd() {
   const have = {}; for (const id of R.order) if (id !== 'fix' && id !== 'mate') have[id] = (have[id] || 0) + 1; $('extras').innerHTML = Object.entries(have).map(([id, n]) => `<li class="card">${picture(id)}${CARD_TEXT[id][0]}${n > 1 ? ` ${$t('runui_191', n)}` : ''}</li>`).join(''); $('extras').hidden = !R.order.length; $('again').textContent = $t('runui_192'); label($('back'), $t('runui_193'), 'home');
   const top = Math.min(ERAS.length - 1, RUNLOG.era), from = R.from === top ? 0 : top; $('next').hidden = !top || !!R.daily;      // 同じ時代からもう1度か、いちばん遠くまで進んだ時代(そこから出ていたなら初めの時代)から
   if (!SLIM) $('share').hidden = false; SNAP.ready(); KEEPER.tips(); STAT(`end-${done + 1}`); if (RUNLOG.runs > 1) STAT('again'); $('next').textContent = $t('runui_194', ERAS[from].year); $('next').onclick = () => startRun(from); $('end').classList.toggle('fresh', fresh); $('end').classList.remove('lost'); $('end').hidden = false; $('pad').hidden = $('hold').hidden = $('eye').hidden = true; drawTrack(); mixSound(); $('again').focus({ preventScroll: true }); radioVoice('ctl', fresh && was ? 'record' : 'home');
-  CLIP.offer(); dyeCheck();                    // 新しく開いた塗装
+  CLIP.offer(); REEL.offer(); dyeCheck();      // 新しく開いた塗装
 }
-function coverRun() { const s = readSpot(); $('cvRunName').textContent = s ? $t('runui_195') : $t('runui_196'); $('cvAnew').hidden = !s; $('cvRunSay').innerHTML = s ? `${s.era >= ERAS.length ? $t('runui_176', (s.era - ERAS.length) * 4 + s.wave + 1) : $t('runui_102', ERAS[s.era].year, s.wave === 3 ? $t('runui_197') : $t('runui_198', s.wave + 1))}<br>${$t('runui_199', num(s.score))}` : RUNLOG.best ? $t('runui_200', num(RUNLOG.best), ERAS[RUNLOG.era].year) : $t('runui_201', ERAS[ERAS.length - 1].year); }
+function coverRun() { const s = readSpot(); $('cvRunName').textContent = s ? $t('runui_195') : $t('runui_196'); $('cvAnew').hidden = !s || !SLIM && deck !== 'solo'; $('cvRunSay').innerHTML = s ? `${s.era >= ERAS.length ? $t('runui_176', (s.era - ERAS.length) * 4 + s.wave + 1) : $t('runui_102', ERAS[s.era].year, s.wave === 3 ? $t('runui_197') : $t('runui_198', s.wave + 1))}<br>${$t('runui_199', num(s.score))}` : RUNLOG.best ? $t('runui_200', num(RUNLOG.best), ERAS[RUNLOG.era].year) : $t('runui_201', ERAS[ERAS.length - 1].year); }
 /* 秒を「1분 20초」の形に */
 const lasted = t => { t = Math.round(t); return `${t >= 60 ? $t('duty_17', t / 60 | 0) : ''}${t % 60 || !t ? $t('duty_18', t >= 60 ? ' ' : '', t % 60) : ''}`; };
 const leaveRun = () => { if (!RU.R) return; RU.R = RU.pick = RU.big = null; RU.drop?.(); RU.busy = false; RU.pops = []; $('cards').hidden = true; $('end').classList.remove('fresh'); document.body.classList.remove('picking'); curtain(false); coverRun(); DAILY.face(); };
