@@ -1,1320 +1,2170 @@
 [
  {
-  "job": "dv_gemini-2.5-flash-native-audio-latest",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "done": 0,
-  "error": "APIError 1007 None. Replicated voice is not supported for this model."
- },
- {
-  "job": "dv_gemini-3.1-flash-live-preview",
-  "model": "gemini-3.1-flash-live-preview",
-  "done": 0,
-  "error": "APIError 1007 None. Replicated voice is not supported for this model."
- },
- {
-  "job": "dv_gemini-3.8-live",
-  "model": "gemini-3.8-live",
-  "done": 0,
-  "error": "APIError 1007 None. Replicated voice is not supported for this model."
- },
- {
-  "job": "dv_gemini-live-1",
-  "model": "gemini-live-1",
-  "done": 0,
-  "error": "APIError 1007 None. Prompted voices are not supported by this model."
- },
- {
-  "job": "dv_gemini-4-live",
+  "job": "px_en_r4s_Charon",
   "model": "gemini-4-live",
-  "done": 0,
-  "error": "APIError 1007 None. Prompted voices are not supported by this model."
+  "id": "r416",
+  "sec": 1.04,
+  "said": "오늘은 쏜다!!",
+  "tokens": 1980
  },
  {
-  "job": "st4_Alnilam",
+  "job": "px_ko_r4s_Charon",
   "model": "gemini-4-live",
-  "id": "n77",
-  "sec": 2.68,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2292
+  "id": "r416",
+  "sec": 1.47,
+  "said": "오늘은 쏜다!!",
+  "tokens": 2092
  },
  {
-  "job": "st4_Achird",
-  "model": "gemini-4-live",
-  "id": "n77",
-  "sec": 2.96,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2391
- },
- {
-  "job": "st4_Algenib",
-  "model": "gemini-4-live",
-  "id": "n77",
-  "sec": 3.24,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2353
- },
- {
-  "job": "st4_Charon",
-  "model": "gemini-4-live",
-  "id": "n77",
-  "sec": 3.28,
-  "said": "그미그에,형이타고있었다.",
-  "tokens": 2282
- },
- {
-  "job": "st4_Algieba",
-  "model": "gemini-4-live",
-  "id": "n77",
-  "sec": 3.63,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2332
- },
- {
-  "job": "st4_Alnilam",
-  "model": "gemini-4-live",
-  "id": "b73",
-  "sec": 5.11,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 2720
- },
- {
-  "job": "st4_Achird",
-  "model": "gemini-4-live",
-  "id": "b73",
-  "sec": 5.53,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 2887
- },
- {
-  "job": "st4_Charon",
-  "model": "gemini-4-live",
-  "id": "b73",
-  "sec": 5.86,
-  "said": "너희는이기려고하지마라.뒤에붙으면바로불러라.내가간다.",
-  "tokens": 2835
- },
- {
-  "job": "st4_Algenib",
-  "model": "gemini-4-live",
-  "id": "b73",
-  "sec": 6.45,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 2873
- },
- {
-  "job": "st4_Algieba",
-  "model": "gemini-4-live",
-  "id": "b73",
-  "sec": 6.52,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 2842
- },
- {
-  "job": "st4_Alnilam",
-  "model": "gemini-4-live",
-  "id": "r716",
-  "sec": 2.08,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 2998
- },
- {
-  "job": "st4_Achird",
-  "model": "gemini-4-live",
-  "id": "r716",
-  "sec": 1.84,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 3075
- },
- {
-  "job": "st4_Charon",
-  "model": "gemini-4-live",
-  "id": "r716",
-  "sec": 1.5,
-  "said": "셋다내뒤에있나.",
-  "tokens": 3027
- },
- {
-  "job": "st4_Algenib",
-  "model": "gemini-4-live",
-  "id": "r716",
-  "sec": 2.68,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 3187
- },
- {
-  "job": "st4_Algieba",
-  "model": "gemini-4-live",
-  "id": "r716",
-  "sec": 2.68,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 3164
- },
- {
-  "job": "st4_Alnilam",
+  "job": "px_en_r4s_Charon",
   "model": "gemini-4-live",
   "id": "r419",
-  "sec": 1.96,
-  "said": "덕수야,비켜!",
-  "tokens": 3281
+  "sec": 1.44,
+  "said": "덕수야, 비켜!!!",
+  "tokens": 2227
  },
  {
-  "job": "st4_Achird",
+  "job": "px_ko_r4s_Charon",
   "model": "gemini-4-live",
   "id": "r419",
-  "sec": 1.9,
-  "said": "덕수야, 비켜!",
-  "tokens": 3262
+  "sec": 1.82,
+  "said": "덕수야, 비켜!!!",
+  "tokens": 2504
  },
  {
-  "job": "st4_Charon",
+  "job": "px_en_w6_Charon",
   "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 1.83,
-  "said": "덕수야,비켜!",
-  "tokens": 3240
+  "id": "n73",
+  "sec": 6.58,
+  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
+  "tokens": 2501
  },
  {
-  "job": "st4_Algenib",
+  "job": "px_ko_w6_Algenib",
   "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 1.92,
-  "said": "덕수야,비켜!",
-  "tokens": 3468
+  "id": "n73",
+  "sec": 6.76,
+  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
+  "tokens": 2669
  },
  {
-  "job": "st4_Algieba",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 1.95,
-  "said": "덕수야, 비켜!",
-  "tokens": 3413
- },
- {
-  "job": "st4_Alnilam",
+  "job": "px_en_r4s_Charon",
   "model": "gemini-4-live",
   "id": "r421",
-  "sec": 2.6,
-  "said": "뛰어내려! 덕수야,뛰어내려!",
-  "tokens": 3522
+  "sec": 2.8,
+  "said": "뛰어내려!! 덕수야, 뛰어내려!!!",
+  "tokens": 2558
  },
  {
-  "job": "st4_Alnilam",
+  "job": "px_ko_w6_Charon",
   "model": "gemini-4-live",
-  "done": 5,
-  "took": 18.9
+  "id": "n73",
+  "sec": 6.88,
+  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
+  "tokens": 2593
  },
  {
-  "job": "st4_Achird",
+  "job": "px_en_r4s_Charon",
+  "model": "gemini-4-live",
+  "done": 3,
+  "took": 8.1
+ },
+ {
+  "job": "px_ko_r4s_Charon",
   "model": "gemini-4-live",
   "id": "r421",
   "sec": 3.25,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 3634
+  "said": "뛰어내려!! 덕수야, 뛰어내려!!!",
+  "tokens": 2688
  },
  {
-  "job": "st4_Achird",
+  "job": "px_ko_r4s_Charon",
   "model": "gemini-4-live",
-  "done": 5,
-  "took": 19.8
+  "done": 3,
+  "took": 9.2
  },
  {
-  "job": "st4_Charon",
+  "job": "px_ko_r4s_Algenib",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.34,
+  "said": "오늘은 쏜다!!",
+  "tokens": 2176
+ },
+ {
+  "job": "px_en_w6_Charon",
+  "model": "gemini-4-live",
+  "id": "n74",
+  "sec": 4.48,
+  "said": "올 때마다, 지붕위에서 날개를 까딱이고 갔다고 하셨다.",
+  "tokens": 2772
+ },
+ {
+  "job": "px_ko_w6_Charon",
+  "model": "gemini-4-live",
+  "id": "n74",
+  "sec": 4.61,
+  "said": "올 때마다,지붕 위에서 날개를 까딱이고 갔다고 하셨다.",
+  "tokens": 2976
+ },
+ {
+  "job": "px_ko_w6_Algenib",
+  "model": "gemini-4-live",
+  "id": "n74",
+  "sec": 4.68,
+  "said": "올 때마다, 지붕 위에서 날개를 까딱이고 갔다고 하셨다.",
+  "tokens": 2986
+ },
+ {
+  "job": "px_ko_r4s_Algenib",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 2.44,
+  "said": "덕수야, 비켜!!!",
+  "tokens": 2456
+ },
+ {
+  "job": "px_en_w6_Charon",
+  "model": "gemini-4-live",
+  "id": "n75",
+  "sec": 3.24,
+  "said": "일월 십오일 필름을, 다시 걸었다.",
+  "tokens": 3110
+ },
+ {
+  "job": "px_en_w6_Algenib",
+  "model": "gemini-4-live",
+  "id": "n73",
+  "sec": 7.16,
+  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
+  "tokens": 2587
+ },
+ {
+  "job": "px_ko_w6_Charon",
+  "model": "gemini-4-live",
+  "id": "n75",
+  "sec": 3.56,
+  "said": "일월 십오일 필름을,다시 걸었다.",
+  "tokens": 3224
+ },
+ {
+  "job": "px_ko_w6_Algenib",
+  "model": "gemini-4-live",
+  "id": "n75",
+  "sec": 3.48,
+  "said": "일월 십오일 필름을, 다시 걸었다.",
+  "tokens": 3304
+ },
+ {
+  "job": "px_en_w6_Charon",
+  "model": "gemini-4-live",
+  "id": "n76",
+  "sec": 3.6,
+  "said": "형이 졌을 때하던 것과, 똑같았다.",
+  "tokens": 3423
+ },
+ {
+  "job": "px_ko_w6_Charon",
+  "model": "gemini-4-live",
+  "id": "n76",
+  "sec": 3.82,
+  "said": "형이 졌을 때하던 것과,똑같았다.",
+  "tokens": 3565
+ },
+ {
+  "job": "px_ko_r4s_Algenib",
   "model": "gemini-4-live",
   "id": "r421",
-  "sec": 3.44,
-  "said": "뛰어내려!덕수야,뛰어내려!",
-  "tokens": 3553
+  "sec": 7.6,
+  "said": "뛰어내려!! 덕수야, 뛰어내려!!!",
+  "tokens": 2998
  },
  {
-  "job": "st4_Charon",
+  "job": "px_ko_w6_Algenib",
   "model": "gemini-4-live",
-  "done": 5,
-  "took": 21.0
+  "id": "n76",
+  "sec": 4.12,
+  "said": "형이 졌을 때하던 것과, 똑같았다.",
+  "tokens": 3649
  },
  {
-  "job": "st4_Algenib",
+  "job": "px_ko_r4s_Algenib",
   "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 3.4,
-  "said": "뛰어내려!덕수야, 뛰어내려!",
-  "tokens": 3736
+  "done": 3,
+  "took": 14.5
  },
  {
-  "job": "st4_Algenib",
+  "job": "px_en_w6_Algenib",
   "model": "gemini-4-live",
-  "done": 5,
-  "took": 21.9
+  "id": "n74",
+  "sec": 5.04,
+  "said": "올 때마다,지붕 위에서 날개를 까딱이고 갔다고 하셨다.",
+  "tokens": 3004
  },
  {
-  "job": "st4_Algieba",
+  "job": "px_en_r4s_Algenib",
   "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 3.68,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 3780
+  "id": "r416",
+  "sec": 1.64,
+  "said": "“오늘은 쏜다!!”",
+  "tokens": 2103
  },
  {
-  "job": "st4_Algieba",
-  "model": "gemini-4-live",
-  "done": 5,
-  "took": 22.7
- },
- {
-  "job": "st4_Enceladus",
+  "job": "px_en_w6_Charon",
   "model": "gemini-4-live",
   "id": "n77",
-  "sec": 3.52,
+  "sec": 3.23,
   "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2269
+  "tokens": 3673
  },
  {
-  "job": "st4_Fenrir",
+  "job": "px_ko_w6_Charon",
+  "model": "gemini-4-live",
+  "id": "n77",
+  "sec": 3.04,
+  "said": "그 미그에, 형이 타고 있었다.",
+  "tokens": 3819
+ },
+ {
+  "job": "px_en_w6_Charon",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 26.1
+ },
+ {
+  "job": "px_ko_w6_Charon",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 26.4
+ },
+ {
+  "job": "px_ko_w6_Algenib",
+  "model": "gemini-4-live",
+  "id": "n77",
+  "sec": 3.44,
+  "said": "그 미그에, 형이 타고 있었다.",
+  "tokens": 3831
+ },
+ {
+  "job": "px_ko_w6_Algenib",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 27.0
+ },
+ {
+  "job": "px_en_w6_Algenib",
+  "model": "gemini-4-live",
+  "id": "n75",
+  "sec": 3.52,
+  "said": "일월 십오일 필름을, 다시 걸었다.",
+  "tokens": 3279
+ },
+ {
+  "job": "px_ko_r4s_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.48,
+  "said": "오늘은 쏜다!!",
+  "tokens": 2120
+ },
+ {
+  "job": "px_en_r4s_Algenib",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 3.83,
+  "said": "“덕수야, 비켜!!!”",
+  "tokens": 2496
+ },
+ {
+  "job": "px_ko_r4s_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 1.56,
+  "said": "덕수야, 비켜!!!",
+  "tokens": 2694
+ },
+ {
+  "job": "px_en_w6_Algenib",
+  "model": "gemini-4-live",
+  "id": "n76",
+  "sec": 3.48,
+  "said": "형이졌을 때 하던 것과, 똑같았다.",
+  "tokens": 3571
+ },
+ {
+  "job": "px_ko_w6_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "id": "n73",
+  "sec": 6.3,
+  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
+  "tokens": 2615
+ },
+ {
+  "job": "px_en_w6_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "id": "n73",
+  "sec": 6.68,
+  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
+  "tokens": 2484
+ },
+ {
+  "job": "px_ko_r4s_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 2.81,
+  "said": "뛰어내려!! 덕수야,뛰어내려!!!",
+  "tokens": 2793
+ },
+ {
+  "job": "px_ko_r4s_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "done": 3,
+  "took": 8.8
+ },
+ {
+  "job": "px_en_w6_Algenib",
+  "model": "gemini-4-live",
+  "id": "n77",
+  "sec": 3.48,
+  "said": "그 미그에, 형이 타고 있었다.",
+  "tokens": 3831
+ },
+ {
+  "job": "px_en_w6_Algenib",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 27.2
+ },
+ {
+  "job": "px_en_r4s_Algenib",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 5.96,
+  "said": "“뛰어내려!! 덕수야, 뛰어내려!!!”",
+  "tokens": 2968
+ },
+ {
+  "job": "px_en_r4s_Algenib",
+  "model": "gemini-4-live",
+  "done": 3,
+  "took": 14.3
+ },
+ {
+  "job": "px_en_r4s_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.18,
+  "said": "“오늘은 쏜다!!”",
+  "tokens": 2029
+ },
+ {
+  "job": "px_ko_r4s_Umbriel",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.19,
+  "said": "오늘은 쏜다!!",
+  "tokens": 2060
+ },
+ {
+  "job": "px_ko_w6_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "id": "n74",
+  "sec": 5.12,
+  "said": "올 때마다, 지붕위에서 날개를 까딱이고 갔다고 하셨다.",
+  "tokens": 3017
+ },
+ {
+  "job": "px_en_r4s_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 1.87,
+  "said": "“덕수야, 비켜!!!”",
+  "tokens": 2340
+ },
+ {
+  "job": "px_en_w6_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "id": "n74",
+  "sec": 4.68,
+  "said": "올 때마다, 지붕 위에서 날개를 까딱이고 갔다고 하셨다.",
+  "tokens": 2860
+ },
+ {
+  "job": "px_ko_r4s_Umbriel",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 2.0,
+  "said": "덕수야, 비켜!!!",
+  "tokens": 2256
+ },
+ {
+  "job": "px_ko_w6_Umbriel",
+  "model": "gemini-4-live",
+  "id": "n73",
+  "sec": 6.72,
+  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
+  "tokens": 2551
+ },
+ {
+  "job": "px_ko_w6_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "id": "n75",
+  "sec": 3.56,
+  "said": "일월 십오일 필름을,다시 걸었다.",
+  "tokens": 3238
+ },
+ {
+  "job": "px_en_w6_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "id": "n75",
+  "sec": 3.84,
+  "said": "일월 십오일 필름을, 다시 걸었다.",
+  "tokens": 3169
+ },
+ {
+  "job": "px_en_r4s_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 4.15,
+  "said": "“뛰어내려!! 덕수야, 뛰어내려!!!”",
+  "tokens": 2724
+ },
+ {
+  "job": "px_ko_r4s_Umbriel",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 2.77,
+  "said": "뛰어내려!! 덕수야,뛰어내려!!!",
+  "tokens": 2677
+ },
+ {
+  "job": "px_en_r4s_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "done": 3,
+  "took": 9.9
+ },
+ {
+  "job": "px_ko_r4s_Umbriel",
+  "model": "gemini-4-live",
+  "done": 3,
+  "took": 8.7
+ },
+ {
+  "job": "px_en_r4s_Umbriel",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.44,
+  "said": "오늘은 쏜다!!",
+  "tokens": 1982
+ },
+ {
+  "job": "px_ko_w6_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "id": "n76",
+  "sec": 3.52,
+  "said": "형이 졌을 때하던 것과,똑같았다.",
+  "tokens": 3535
+ },
+ {
+  "job": "px_en_w6_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "id": "n76",
+  "sec": 3.4,
+  "said": "형이졌을 때하던것과,",
+  "tokens": 3434
+ },
+ {
+  "job": "px_ko_w6_Umbriel",
+  "model": "gemini-4-live",
+  "id": "n74",
+  "sec": 5.0,
+  "said": "올 때마다,지붕 위에서 날개를 까딱이고 갔다고 하셨다.",
+  "tokens": 2883
+ },
+ {
+  "job": "px_en_r4s_Umbriel",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 2.32,
+  "said": "덕수야, 비켜!!!",
+  "tokens": 2286
+ },
+ {
+  "job": "px_en_w6_Umbriel",
+  "model": "gemini-4-live",
+  "id": "n73",
+  "sec": 6.48,
+  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
+  "tokens": 2403
+ },
+ {
+  "job": "px_en_w6_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "id": "n77",
+  "sec": 3.24,
+  "said": "그 미그에,형이 타고 있었다.",
+  "tokens": 3691
+ },
+ {
+  "job": "px_ko_w6_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "id": "n77",
+  "sec": 3.36,
+  "said": "그 미그에,형이타고 있었다.",
+  "tokens": 3831
+ },
+ {
+  "job": "px_en_w6_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 26.1
+ },
+ {
+  "job": "px_ko_w6_Zubenelgenubi",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 27.2
+ },
+ {
+  "job": "px_ko_w6_Umbriel",
+  "model": "gemini-4-live",
+  "id": "n75",
+  "sec": 3.16,
+  "said": "일월 십오일 필름을,다시 걸었다.",
+  "tokens": 3146
+ },
+ {
+  "job": "px_ko_r4s_tutor-9",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.35,
+  "said": "오늘은 쏜다!!",
+  "tokens": 3392
+ },
+ {
+  "job": "px_en_r4s_Umbriel",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 3.92,
+  "said": "뛰어내려!! 덕수야, 뛰어내려!!!",
+  "tokens": 2654
+ },
+ {
+  "job": "px_en_r4s_Umbriel",
+  "model": "gemini-4-live",
+  "done": 3,
+  "took": 10.5
+ },
+ {
+  "job": "px_ko_r4s_tutor-9",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 1.72,
+  "said": "덕수야, 비켜!!!",
+  "tokens": 3682
+ },
+ {
+  "job": "px_ko_w6_Umbriel",
+  "model": "gemini-4-live",
+  "id": "n76",
+  "sec": 3.36,
+  "said": "형이 졌을때 하던 것과,똑같았다.",
+  "tokens": 3532
+ },
+ {
+  "job": "px_en_w6_Umbriel",
+  "model": "gemini-4-live",
+  "id": "n74",
+  "sec": 4.68,
+  "said": "올 때마다, 지붕 위에서 날개를 까딱이고 갔다고 하셨다.",
+  "tokens": 2788
+ },
+ {
+  "job": "px_ko_w6_tutor-9",
+  "model": "gemini-4-live",
+  "id": "n73",
+  "sec": 7.56,
+  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
+  "tokens": 3883
+ },
+ {
+  "job": "px_ko_r4s_tutor-9",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 2.83,
+  "said": "뛰어내려!! 덕수야, 뛰어내려!!!",
+  "tokens": 3946
+ },
+ {
+  "job": "px_ko_w6_Umbriel",
+  "model": "gemini-4-live",
+  "id": "n77",
+  "sec": 3.04,
+  "said": "그 미그에,형이 타고 있었다.",
+  "tokens": 3701
+ },
+ {
+  "job": "px_ko_r4s_tutor-9",
+  "model": "gemini-4-live",
+  "done": 3,
+  "took": 8.7
+ },
+ {
+  "job": "px_en_w6_Umbriel",
+  "model": "gemini-4-live",
+  "id": "n75",
+  "sec": 3.16,
+  "said": "일월 십오일 필름을,다시 걸었다.",
+  "tokens": 3060
+ },
+ {
+  "job": "px_ko_w6_Umbriel",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 25.9
+ },
+ {
+  "job": "px_en_w6_tutor-9",
+  "model": "gemini-4-live",
+  "id": "n73",
+  "sec": 6.85,
+  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
+  "tokens": 3959
+ },
+ {
+  "job": "px_en_r4s_tutor-9",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.35,
+  "said": "“오늘은 쏜다!!”",
+  "tokens": 3309
+ },
+ {
+  "job": "px_en_w6_Umbriel",
+  "model": "gemini-4-live",
+  "id": "n76",
+  "sec": 3.28,
+  "said": "형이 졌을 때하던 것과, 똑같았다.",
+  "tokens": 3361
+ },
+ {
+  "job": "px_en_r4s_tutor-9",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 1.76,
+  "said": "“덕수야, 비켜!!!”",
+  "tokens": 3572
+ },
+ {
+  "job": "px_ko_w6_tutor-9",
+  "model": "gemini-4-live",
+  "id": "n74",
+  "sec": 5.17,
+  "said": "올 때마다, 지붕 위에서 날개를 까딱이고 갔다고 하셨다.",
+  "tokens": 4390
+ },
+ {
+  "job": "px_ko_w6_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "n73",
+  "sec": 6.2,
+  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
+  "tokens": 3428
+ },
+ {
+  "job": "px_en_w6_Umbriel",
+  "model": "gemini-4-live",
+  "id": "n77",
+  "sec": 2.89,
+  "said": "그 미그에,형이 타고 있었다.",
+  "tokens": 3563
+ },
+ {
+  "job": "px_en_w6_tutor-9",
+  "model": "gemini-4-live",
+  "id": "n74",
+  "sec": 5.47,
+  "said": "올 때마다,지붕 위에서 날개를 까딱이고 갔다고 하셨다.",
+  "tokens": 4206
+ },
+ {
+  "job": "px_en_w6_Umbriel",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 25.0
+ },
+ {
+  "job": "px_en_r4s_tutor-9",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 2.91,
+  "said": "“뛰어내려!! 덕수야, 뛰어내려!!!”",
+  "tokens": 3906
+ },
+ {
+  "job": "px_en_r4s_tutor-9",
+  "model": "gemini-4-live",
+  "done": 3,
+  "took": 9.0
+ },
+ {
+  "job": "px_ko_w6_tutor-9",
+  "model": "gemini-4-live",
+  "id": "n75",
+  "sec": 3.56,
+  "said": "일월 십오일 필름을, 다시 걸었다.",
+  "tokens": 4625
+ },
+ {
+  "job": "px_ko_r4s_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.27,
+  "said": "“오늘은 쏜다!!”",
+  "tokens": 2988
+ },
+ {
+  "job": "px_ko_w6_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "n74",
+  "sec": 4.49,
+  "said": "올 때마다,지붕 위에서 날개를 까딱이고 갔다고 하셨다.",
+  "tokens": 3769
+ },
+ {
+  "job": "px_ko_r4s_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 1.88,
+  "said": "“덕수야, 비켜!!!”",
+  "tokens": 3275
+ },
+ {
+  "job": "px_en_w6_tutor-9",
+  "model": "gemini-4-live",
+  "id": "n75",
+  "sec": 3.88,
+  "said": "일월 십오일필름을,다시 걸었다.",
+  "tokens": 4588
+ },
+ {
+  "job": "px_ko_w6_tutor-9",
+  "model": "gemini-4-live",
+  "id": "n76",
+  "sec": 3.46,
+  "said": "형이 졌을 때 하던 것과, 똑같았다.",
+  "tokens": 4950
+ },
+ {
+  "job": "px_en_w6_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "n73",
+  "sec": 6.48,
+  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
+  "tokens": 3570
+ },
+ {
+  "job": "px_ko_r4s_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 2.45,
+  "said": "“뛰어내려!! 덕수야, 뛰어내려!!!”",
+  "tokens": 3557
+ },
+ {
+  "job": "px_ko_w6_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "n75",
+  "sec": 2.96,
+  "said": "일월 십오일 필름을,다시 걸었다.",
+  "tokens": 4081
+ },
+ {
+  "job": "px_ko_r4s_podcaster-8",
+  "model": "gemini-4-live",
+  "done": 3,
+  "took": 8.6
+ },
+ {
+  "job": "px_ko_w6_tutor-9",
+  "model": "gemini-4-live",
+  "id": "n77",
+  "sec": 3.25,
+  "said": "그 미그에, 형이 타고 있었다.",
+  "tokens": 5127
+ },
+ {
+  "job": "px_en_w6_tutor-9",
+  "model": "gemini-4-live",
+  "id": "n76",
+  "sec": 4.27,
+  "said": "형이졌을 때 하던 것과, 똑같았다.",
+  "tokens": 4895
+ },
+ {
+  "job": "px_ko_w6_tutor-9",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 27.4
+ },
+ {
+  "job": "px_en_r4s_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 1.04,
+  "said": "“오늘은 쏜다!!”",
+  "tokens": 2888
+ },
+ {
+  "job": "px_ko_w6_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "n76",
+  "sec": 3.21,
+  "said": "형이 졌을 때하던 것과,똑같았다.",
+  "tokens": 4352
+ },
+ {
+  "job": "px_en_r4s_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 1.86,
+  "said": "“덕수야, 비켜!!!”",
+  "tokens": 3193
+ },
+ {
+  "job": "px_en_w6_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "n74",
+  "sec": 4.44,
+  "said": "올 때마다,지붕 위에서 날개를 까딱이고 갔다고 하셨다.",
+  "tokens": 3711
+ },
+ {
+  "job": "px_ko_r4x_Puck",
+  "model": "gemini-4-live",
+  "id": "r407",
+  "sec": 2.52,
+  "said": "야크 네 대. 폭격조로 간다!",
+  "tokens": 2292
+ },
+ {
+  "job": "px_en_w6_tutor-9",
   "model": "gemini-4-live",
   "id": "n77",
   "sec": 3.36,
   "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2309
+  "tokens": 5151
  },
  {
-  "job": "st4_Iapetus",
+  "job": "px_en_w6_tutor-9",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 28.7
+ },
+ {
+  "job": "px_ko_w6_podcaster-8",
   "model": "gemini-4-live",
   "id": "n77",
-  "sec": 3.32,
+  "sec": 2.69,
   "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2297
+  "tokens": 4608
  },
  {
-  "job": "st4_Orus",
+  "job": "px_ko_w6_podcaster-8",
   "model": "gemini-4-live",
-  "id": "n77",
-  "sec": 2.84,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2421
+  "done": 5,
+  "took": 24.2
  },
  {
-  "job": "st4_Puck",
+  "job": "px_ko_r4x_Puck",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.34,
+  "said": "원호야, 뒤에 빨간 코다!!",
+  "tokens": 2417
+ },
+ {
+  "job": "px_en_r4s_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 2.96,
+  "said": "“뛰어내려!! 덕수야, 뛰어내려!!!”",
+  "tokens": 3479
+ },
+ {
+  "job": "px_en_w6_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "n75",
+  "sec": 2.79,
+  "said": "일월 십오일 필름을, 다시",
+  "tokens": 3983
+ },
+ {
+  "job": "px_en_r4s_podcaster-8",
+  "model": "gemini-4-live",
+  "done": 3,
+  "took": 8.9
+ },
+ {
+  "job": "px_ko_r1d_Puck",
+  "model": "gemini-4-live",
+  "id": "r117",
+  "sec": 2.85,
+  "said": "원호야, 축하한다. 다음은 나다.",
+  "tokens": 2369
+ },
+ {
+  "job": "px_en_r4x_Puck",
+  "model": "gemini-4-live",
+  "id": "r407",
+  "sec": 2.8,
+  "said": "야크 네 대. 폭격조로 간다!",
+  "tokens": 2230
+ },
+ {
+  "job": "px_ko_r4x_Puck",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 2.7,
+  "said": "꺾어도 안 떨어진다. 내가 들어간다.",
+  "tokens": 2733
+ },
+ {
+  "job": "px_en_r1d_Puck",
+  "model": "gemini-4-live",
+  "id": "r117",
+  "sec": 2.56,
+  "said": "원호야, 축하한다. 다음은 나다.",
+  "tokens": 2217
+ },
+ {
+  "job": "px_ko_r1d_Puck",
+  "model": "gemini-4-live",
+  "id": "r119",
+  "sec": 1.81,
+  "said": "꼬리가 안 떨어집니다!!",
+  "tokens": 2395
+ },
+ {
+  "job": "px_en_w6_podcaster-8",
+  "model": "gemini-4-live",
+  "id": "n76",
+  "sec": 3.48,
+  "said": "형이 졌을 때 하던 것과, 똑같았다.",
+  "tokens": 4293
+ },
+ {
+  "job": "px_ko_r1d_Puck",
+  "model": "gemini-4-live",
+  "id": "r120",
+  "sec": 1.16,
+  "said": "그럼 이렇게 합니다.",
+  "tokens": 2549
+ },
+ {
+  "job": "px_en_r4x_Puck",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.48,
+  "said": "원호야, 뒤에 빨간 코다!!",
+  "tokens": 2331
+ },
+ {
+  "job": "px_en_r1d_Puck",
+  "model": "gemini-4-live",
+  "id": "r119",
+  "sec": 1.76,
+  "said": "꼬리가 안 떨어집니다!!",
+  "tokens": 2339
+ },
+ {
+  "job": "px_ko_r4x_Puck",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 2.95,
+  "said": "이번에는 안 줄인다. 줄이면 네가 맞는다.",
+  "tokens": 3001
+ },
+ {
+  "job": "px_en_w6_podcaster-8",
   "model": "gemini-4-live",
   "id": "n77",
   "sec": 2.88,
   "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2304
+  "tokens": 4475
  },
  {
-  "job": "st4_Enceladus",
-  "model": "gemini-4-live",
-  "id": "b73",
-  "sec": 6.64,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 2879
- },
- {
-  "job": "st4_Fenrir",
-  "model": "gemini-4-live",
-  "id": "b73",
-  "sec": 6.02,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 2853
- },
- {
-  "job": "st4_Orus",
-  "model": "gemini-4-live",
-  "id": "b73",
-  "sec": 5.08,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 2766
- },
- {
-  "job": "st4_Iapetus",
-  "model": "gemini-4-live",
-  "id": "b73",
-  "sec": 6.72,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 2825
- },
- {
-  "job": "st4_Puck",
-  "model": "gemini-4-live",
-  "id": "b73",
-  "sec": 5.34,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 2810
- },
- {
-  "job": "st4_Fenrir",
-  "model": "gemini-4-live",
-  "id": "r716",
-  "sec": 2.31,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 3133
- },
- {
-  "job": "st4_Enceladus",
-  "model": "gemini-4-live",
-  "id": "r716",
-  "sec": 2.55,
-  "said": "셋 다내 뒤에 있나.",
-  "tokens": 3119
- },
- {
-  "job": "st4_Orus",
-  "model": "gemini-4-live",
-  "id": "r716",
-  "sec": 2.08,
-  "said": "셋 다 내 뒤에있나.",
-  "tokens": 3057
- },
- {
-  "job": "st4_Puck",
-  "model": "gemini-4-live",
-  "id": "r716",
-  "sec": 1.68,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 3032
- },
- {
-  "job": "st4_Iapetus",
-  "model": "gemini-4-live",
-  "id": "r716",
-  "sec": 2.37,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 3101
- },
- {
-  "job": "st4_Fenrir",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 2.04,
-  "said": "덕수야, 비켜!",
-  "tokens": 3374
- },
- {
-  "job": "st4_Enceladus",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 2.24,
-  "said": "덕수야,비켜!",
-  "tokens": 3410
- },
- {
-  "job": "st4_Orus",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 1.99,
-  "said": "덕수야,비켜!",
-  "tokens": 3388
- },
- {
-  "job": "st4_Puck",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 1.74,
-  "said": "덕수야, 비켜!",
-  "tokens": 3215
- },
- {
-  "job": "st4_Iapetus",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 2.24,
-  "said": "덕수야,비켜!",
-  "tokens": 3346
- },
- {
-  "job": "st4_Orus",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 2.8,
-  "said": "뛰어내려! 덕수야,뛰어내려!",
-  "tokens": 3575
- },
- {
-  "job": "st4_Enceladus",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 3.28,
-  "said": "뛰어내려!덕수야, 뛰어내려!",
-  "tokens": 3718
- },
- {
-  "job": "st4_Orus",
+  "job": "px_en_w6_podcaster-8",
   "model": "gemini-4-live",
   "done": 5,
-  "took": 19.6
+  "took": 25.2
  },
  {
-  "job": "st4_Puck",
+  "job": "px_ko_r1d_Puck",
   "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 2.76,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 3585
- },
- {
-  "job": "st4_Fenrir",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 3.52,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 3692
- },
- {
-  "job": "st4_Enceladus",
-  "model": "gemini-4-live",
-  "done": 5,
-  "took": 22.6
- },
- {
-  "job": "st4_Puck",
-  "model": "gemini-4-live",
-  "done": 5,
-  "took": 19.2
- },
- {
-  "job": "st4_Fenrir",
-  "model": "gemini-4-live",
-  "done": 5,
-  "took": 22.1
- },
- {
-  "job": "st4_Iapetus",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 3.75,
-  "said": "뛰어내려! 덕수야,뛰어내려!",
-  "tokens": 3715
- },
- {
-  "job": "st4_Iapetus",
-  "model": "gemini-4-live",
-  "done": 5,
-  "took": 22.6
- },
- {
-  "job": "st4_Rasalgethi",
-  "model": "gemini-4-live",
-  "id": "n77",
-  "sec": 2.72,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2372
- },
- {
-  "job": "st4_Sadachbia",
-  "model": "gemini-4-live",
-  "id": "n77",
-  "sec": 2.72,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2525
- },
- {
-  "job": "st4_Sadaltager",
-  "model": "gemini-4-live",
-  "id": "n77",
-  "sec": 3.12,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2380
- },
- {
-  "job": "st4_Schedar",
-  "model": "gemini-4-live",
-  "id": "n77",
-  "sec": 3.58,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2282
- },
- {
-  "job": "st4_Umbriel",
-  "model": "gemini-4-live",
-  "id": "n77",
-  "sec": 2.96,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2245
- },
- {
-  "job": "st4_Sadachbia",
-  "model": "gemini-4-live",
-  "id": "b73",
-  "sec": 4.78,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 2739
- },
- {
-  "job": "st4_Rasalgethi",
-  "model": "gemini-4-live",
-  "id": "b73",
-  "sec": 5.52,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 2786
- },
- {
-  "job": "st4_Schedar",
-  "model": "gemini-4-live",
-  "id": "b73",
-  "sec": 5.55,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 2800
- },
- {
-  "job": "st4_Sadachbia",
-  "model": "gemini-4-live",
-  "id": "r716",
-  "sec": 1.86,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 2981
- },
- {
-  "job": "st4_Sadaltager",
-  "model": "gemini-4-live",
-  "id": "b73",
-  "sec": 7.09,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 2890
- },
- {
-  "job": "st4_Umbriel",
-  "model": "gemini-4-live",
-  "id": "b73",
-  "sec": 6.0,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 2739
- },
- {
-  "job": "st4_Rasalgethi",
-  "model": "gemini-4-live",
-  "id": "r716",
-  "sec": 1.63,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 3018
- },
- {
-  "job": "st4_Schedar",
-  "model": "gemini-4-live",
-  "id": "r716",
-  "sec": 2.26,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 3072
- },
- {
-  "job": "st4_Sadachbia",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 2.12,
-  "said": "덕수야,비켜!",
-  "tokens": 3200
- },
- {
-  "job": "st4_Rasalgethi",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 1.96,
-  "said": "덕수야, 비켜!",
-  "tokens": 3203
- },
- {
-  "job": "st4_Umbriel",
-  "model": "gemini-4-live",
-  "id": "r716",
+  "id": "r121",
   "sec": 2.28,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 3037
+  "said": "제가 뒤입니다. 찍습니다!!",
+  "tokens": 2819
  },
  {
-  "job": "st4_Sadaltager",
+  "job": "px_en_r1d_Puck",
   "model": "gemini-4-live",
-  "id": "r716",
-  "sec": 2.59,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 3134
+  "id": "r120",
+  "sec": 1.53,
+  "said": "그럼 이렇게 합니다.",
+  "tokens": 2453
  },
  {
-  "job": "st4_Umbriel",
+  "job": "px_en_r4x_Puck",
   "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 2.04,
-  "said": "덕수야, 비켜!",
-  "tokens": 3246
+  "id": "r417",
+  "sec": 2.76,
+  "said": "꺾어도 안 떨어진다. 내가 들어간다.",
+  "tokens": 2683
  },
  {
-  "job": "st4_Sadaltager",
+  "job": "px_ko_r4x_Puck",
   "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 2.18,
-  "said": "덕수야, 비켜!",
-  "tokens": 3405
+  "id": "r420",
+  "sec": 2.28,
+  "said": "맞았다. 조종이 안 된다.",
+  "tokens": 3277
  },
  {
-  "job": "st4_Rasalgethi",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 2.96,
-  "said": "뛰어내려! 덕수야,뛰어내려!",
-  "tokens": 3588
- },
- {
-  "job": "st4_Sadachbia",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 3.12,
-  "said": "뛰어내려! 덕수야,뛰어내려!",
-  "tokens": 3519
- },
- {
-  "job": "st4_Rasalgethi",
+  "job": "px_ko_r4x_Puck",
   "model": "gemini-4-live",
   "done": 5,
-  "took": 19.6
+  "took": 17.7
  },
  {
-  "job": "st4_Sadachbia",
+  "job": "px_ko_r1d_Puck",
+  "model": "gemini-4-live",
+  "id": "r123",
+  "sec": 1.28,
+  "said": "이겼는데요?",
+  "tokens": 2920
+ },
+ {
+  "job": "px_ko_r1d_Puck",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 13.9
+ },
+ {
+  "job": "px_ko_r4x_Sadachbia",
+  "model": "gemini-4-live",
+  "id": "r407",
+  "sec": 2.38,
+  "said": "야크 네 대. 폭격조로 간다!",
+  "tokens": 2223
+ },
+ {
+  "job": "px_en_r1d_Puck",
+  "model": "gemini-4-live",
+  "id": "r121",
+  "sec": 2.4,
+  "said": "제가 뒤입니다. 찍습니다!!",
+  "tokens": 2671
+ },
+ {
+  "job": "px_ko_r1d_Sadachbia",
+  "model": "gemini-4-live",
+  "id": "r117",
+  "sec": 2.67,
+  "said": "원호야, 축하한다.",
+  "tokens": 2147
+ },
+ {
+  "job": "px_en_r4x_Puck",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.72,
+  "said": "이번에는 안 줄인다. 줄이면 네가 맞는다.",
+  "tokens": 3001
+ },
+ {
+  "job": "px_en_r1d_Puck",
+  "model": "gemini-4-live",
+  "id": "r123",
+  "sec": 1.33,
+  "said": "이겼는데요?",
+  "tokens": 2844
+ },
+ {
+  "job": "px_ko_r4x_Sadachbia",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 1.99,
+  "said": "원호야, 뒤에 빨간 코다!!",
+  "tokens": 2418
+ },
+ {
+  "job": "px_en_r4x_Sadachbia",
+  "model": "gemini-4-live",
+  "id": "r407",
+  "sec": 2.68,
+  "said": "“야크 네 대. 폭격조로 간다!”",
+  "tokens": 2110
+ },
+ {
+  "job": "px_en_r1d_Puck",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 14.6
+ },
+ {
+  "job": "px_ko_r1d_Sadachbia",
+  "model": "gemini-4-live",
+  "id": "r119",
+  "sec": 1.72,
+  "said": "꼬리가 안 떨어집니다!!",
+  "tokens": 2326
+ },
+ {
+  "job": "px_en_r4x_Sadachbia",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.02,
+  "said": "“원호야, 뒤에 빨간 코다!!”",
+  "tokens": 2335
+ },
+ {
+  "job": "px_ko_r4x_Sadachbia",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 2.45,
+  "said": "꺾어도 안 떨어진다. 내가 들어간다.",
+  "tokens": 2708
+ },
+ {
+  "job": "px_en_r4x_Puck",
+  "model": "gemini-4-live",
+  "id": "r420",
+  "sec": 2.83,
+  "said": "맞았다. 조종이 안 된다.",
+  "tokens": 3281
+ },
+ {
+  "job": "px_en_r1d_Sadachbia",
+  "model": "gemini-4-live",
+  "id": "r117",
+  "sec": 2.59,
+  "said": "원호야, 축하한다. 다음은 나다.",
+  "tokens": 2178
+ },
+ {
+  "job": "px_en_r4x_Puck",
   "model": "gemini-4-live",
   "done": 5,
   "took": 19.4
  },
  {
-  "job": "st4_Umbriel",
+  "job": "px_ko_r1d_Sadachbia",
   "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 3.07,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 3574
+  "id": "r120",
+  "sec": 1.62,
+  "said": "그럼 이렇게 합니다.",
+  "tokens": 2502
  },
  {
-  "job": "st4_Sadaltager",
+  "job": "px_en_r1d_Sadachbia",
   "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 3.27,
-  "said": "뛰어내려!덕수야, 뛰어내려!",
-  "tokens": 3825
+  "id": "r119",
+  "sec": 1.52,
+  "said": "꼬리가 안 떨어집니다!!",
+  "tokens": 2229
  },
  {
-  "job": "st4_Umbriel",
+  "job": "px_en_r4x_Sadachbia",
   "model": "gemini-4-live",
-  "done": 5,
-  "took": 20.6
+  "id": "r417",
+  "sec": 2.56,
+  "said": "“꺾어도 안 떨어진다. 내가 들어간다.”",
+  "tokens": 2587
  },
  {
-  "job": "st4_Sadaltager",
+  "job": "px_ko_r4x_Sadachbia",
   "model": "gemini-4-live",
-  "done": 5,
-  "took": 22.8
+  "id": "r418",
+  "sec": 2.87,
+  "said": "이번에는 안 줄인다. 줄이면 네가 맞는다.",
+  "tokens": 2928
  },
  {
-  "job": "st4_Zubenelgenubi",
+  "job": "px_ko_r4x_Achird",
   "model": "gemini-4-live",
-  "id": "n77",
-  "sec": 3.04,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 2321
+  "id": "r407",
+  "sec": 2.64,
+  "said": "야크 네 대. 폭격조로 간다!",
+  "tokens": 2337
  },
  {
-  "job": "st31_Algenib",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "n77",
-  "sec": 3.68,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 945
- },
- {
-  "job": "st31_Fenrir",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "n77",
-  "sec": 2.78,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 923
- },
- {
-  "job": "st31_Orus",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "n77",
-  "sec": 3.37,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 938
- },
- {
-  "job": "st4_Schedar",
+  "job": "px_ko_r1d_Sadachbia",
   "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 12.12,
-  "said": "덕수야,비켜!",
-  "tokens": 3845
+  "id": "r121",
+  "sec": 2.36,
+  "said": "제가 뒤입니다. 찍습니다!!",
+  "tokens": 2704
  },
  {
-  "job": "st4_Zubenelgenubi",
+  "job": "px_en_r1d_Sadachbia",
   "model": "gemini-4-live",
-  "id": "b73",
-  "sec": 5.48,
-  "said": "너희는 이기려고 하지 마라.뒤에 붙으면 바로 불러라.내가 간다.",
-  "tokens": 2829
+  "id": "r120",
+  "sec": 1.64,
+  "said": "그럼이렇게 합니다.",
+  "tokens": 2459
  },
  {
-  "job": "st31_Algenib",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "b73",
-  "sec": 6.35,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 1202
- },
- {
-  "job": "st4_Schedar",
+  "job": "px_ko_r1d_Sadachbia",
   "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 3.56,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 4177
+  "id": "r123",
+  "sec": 1.28,
+  "said": "이겼는데요?",
+  "tokens": 2871
  },
  {
-  "job": "st4_Schedar",
+  "job": "px_ko_r4x_Achird",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 1.94,
+  "said": "원호야, 뒤에 빨간 코다!!",
+  "tokens": 2438
+ },
+ {
+  "job": "px_en_r4x_Sadachbia",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.08,
+  "said": "“이번에는 안 줄인다. 줄이면 네가 맞는다.”",
+  "tokens": 2845
+ },
+ {
+  "job": "px_ko_r4x_Sadachbia",
+  "model": "gemini-4-live",
+  "id": "r420",
+  "sec": 2.22,
+  "said": "맞았다. 조종이 안 된다.",
+  "tokens": 3226
+ },
+ {
+  "job": "px_ko_r1d_Sadachbia",
   "model": "gemini-4-live",
   "done": 5,
-  "took": 31.7
+  "took": 14.1
  },
  {
-  "job": "st4_Zubenelgenubi",
+  "job": "px_ko_r4x_Sadachbia",
   "model": "gemini-4-live",
-  "id": "r716",
-  "sec": 1.84,
-  "said": "셋 다 내뒤에",
-  "tokens": 3008
+  "done": 5,
+  "took": 16.4
  },
  {
-  "job": "st31_Fenrir",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "b73",
-  "sec": 5.44,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 1157
- },
- {
-  "job": "st31_Orus",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "b73",
-  "sec": 6.41,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 1196
- },
- {
-  "job": "st31_Algenib",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "r716",
-  "sec": 2.05,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 1361
- },
- {
-  "job": "st4_Zubenelgenubi",
+  "job": "px_en_r1d_Sadachbia",
   "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 2.0,
-  "said": "덕수야,비켜!",
-  "tokens": 3250
+  "id": "r121",
+  "sec": 2.6,
+  "said": "제가 뒤입니다. 찍습니다!!",
+  "tokens": 2674
  },
  {
-  "job": "st31_Fenrir",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "r716",
-  "sec": 1.63,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 1304
- },
- {
-  "job": "st31_Iapetus",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "n77",
-  "sec": 3.04,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 930
- },
- {
-  "job": "st31_Orus",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "r716",
-  "sec": 1.65,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 1341
- },
- {
-  "job": "st31_Algenib",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "r419",
-  "sec": 2.04,
-  "said": "덕수야, 비켜!",
-  "tokens": 1491
- },
- {
-  "job": "st31_Fenrir",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "r419",
-  "sec": 1.9,
-  "said": "덕수야, 비켜!",
-  "tokens": 1436
- },
- {
-  "job": "st4_Zubenelgenubi",
+  "job": "px_en_r4x_Sadachbia",
   "model": "gemini-4-live",
-  "id": "r421",
+  "id": "r420",
+  "sec": 2.17,
+  "said": "“맞았다. 조종이 안 된다.”",
+  "tokens": 3029
+ },
+ {
+  "job": "px_ko_r4x_Achird",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 2.75,
+  "said": "꺾어도 안 떨어진다. 내가 들어간다.",
+  "tokens": 2750
+ },
+ {
+  "job": "px_en_r4x_Sadachbia",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 16.8
+ },
+ {
+  "job": "px_en_r4x_Achird",
+  "model": "gemini-4-live",
+  "id": "r407",
+  "sec": 2.67,
+  "said": "야크 네 대. 폭격조로 간다!",
+  "tokens": 2194
+ },
+ {
+  "job": "px_en_r1d_Sadachbia",
+  "model": "gemini-4-live",
+  "id": "r123",
+  "sec": 1.23,
+  "said": "이겼는데요?",
+  "tokens": 2785
+ },
+ {
+  "job": "px_ko_r1d_Achird",
+  "model": "gemini-4-live",
+  "id": "r117",
+  "sec": 3.01,
+  "said": "원호야, 축하한다. 다음은나다.",
+  "tokens": 2422
+ },
+ {
+  "job": "px_en_r1d_Sadachbia",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 14.1
+ },
+ {
+  "job": "px_ko_r1d_Achird",
+  "model": "gemini-4-live",
+  "id": "r119",
+  "sec": 1.76,
+  "said": "꼬리가 안 떨어집니다!!",
+  "tokens": 2448
+ },
+ {
+  "job": "px_en_r4x_Achird",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.55,
+  "said": "원호야, 뒤에 빨간 코다!!",
+  "tokens": 2492
+ },
+ {
+  "job": "px_ko_r4x_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r407",
+  "sec": 2.33,
+  "said": "야크 네 대. 폭격조로 간다!",
+  "tokens": 2535
+ },
+ {
+  "job": "px_en_r1d_Achird",
+  "model": "gemini-4-live",
+  "id": "r117",
+  "sec": 2.88,
+  "said": "원호야, 축하한다. 다음은 나다.",
+  "tokens": 2350
+ },
+ {
+  "job": "px_ko_r4x_Achird",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.21,
+  "said": "이번에는 안 줄인다. 줄이면 네가 맞는다.",
+  "tokens": 3056
+ },
+ {
+  "job": "px_en_r4x_Achird",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 1.54,
+  "said": "꺾어도 안 떨어진다.내가 들어간다.",
+  "tokens": 2677
+ },
+ {
+  "job": "px_en_r1d_Achird",
+  "model": "gemini-4-live",
+  "id": "r119",
+  "sec": 1.57,
+  "said": "꼬리가 안 떨어집니다!!",
+  "tokens": 2410
+ },
+ {
+  "job": "px_ko_r4x_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 1.96,
+  "said": "원호야, 뒤에 빨간 코다!!",
+  "tokens": 2714
+ },
+ {
+  "job": "px_ko_r4x_Achird",
+  "model": "gemini-4-live",
+  "id": "r420",
+  "sec": 2.09,
+  "said": "맞았다. 조종이 안 된다.",
+  "tokens": 3326
+ },
+ {
+  "job": "px_ko_r4x_Achird",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 17.0
+ },
+ {
+  "job": "px_ko_r1d_Achird",
+  "model": "gemini-4-live",
+  "id": "r120",
   "sec": 3.4,
-  "said": "뛰어내려! 덕수야,뛰어내려!",
-  "tokens": 3583
+  "said": "그럼 이렇게 합니다.",
+  "tokens": 2731
  },
  {
-  "job": "st31_Orus",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "r419",
-  "sec": 1.84,
-  "said": "덕수야, 비켜!",
-  "tokens": 1471
+  "job": "px_en_r1d_Achird",
+  "model": "gemini-4-live",
+  "id": "r120",
+  "sec": 1.44,
+  "said": "그럼 이렇게",
+  "tokens": 2556
  },
  {
-  "job": "st4_Zubenelgenubi",
+  "job": "px_ko_r4x_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 2.6,
+  "said": "꺾어도 안 떨어진다. 내가 들어간다.",
+  "tokens": 2948
+ },
+ {
+  "job": "px_en_r4x_Achird",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.36,
+  "said": "이번에는 안 줄인다. 줄이면 네가 맞는다.",
+  "tokens": 2883
+ },
+ {
+  "job": "px_ko_r1d_Achird",
+  "model": "gemini-4-live",
+  "id": "r121",
+  "sec": 2.44,
+  "said": "제가 뒤입니다.찍습니다!!",
+  "tokens": 2976
+ },
+ {
+  "job": "px_ko_r1d_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r117",
+  "sec": 2.66,
+  "said": "원호야, 축하한다. 다음은 나다.",
+  "tokens": 2500
+ },
+ {
+  "job": "px_en_r1d_Achird",
+  "model": "gemini-4-live",
+  "id": "r121",
+  "sec": 2.4,
+  "said": "제가 뒤입니다. 찍습니다!!",
+  "tokens": 2790
+ },
+ {
+  "job": "px_ko_r1d_Achird",
+  "model": "gemini-4-live",
+  "id": "r123",
+  "sec": 1.32,
+  "said": "이겼는데요?",
+  "tokens": 3081
+ },
+ {
+  "job": "px_ko_r1d_Achird",
   "model": "gemini-4-live",
   "done": 5,
-  "took": 20.4
+  "took": 16.5
  },
  {
-  "job": "st31_Algenib",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "r421",
-  "sec": 3.12,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 1639
+  "job": "px_ko_r1d_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r119",
+  "sec": 1.65,
+  "said": "꼬리가 안 떨어집니다!!",
+  "tokens": 2696
  },
  {
-  "job": "st31_Algenib",
-  "model": "gemini-3.1-flash-live-preview",
+  "job": "px_en_r4x_Achird",
+  "model": "gemini-4-live",
+  "id": "r420",
+  "sec": 2.32,
+  "said": "맞았다. 조종이 안 된다.",
+  "tokens": 3152
+ },
+ {
+  "job": "px_en_r4x_Achird",
+  "model": "gemini-4-live",
   "done": 5,
-  "took": 22.3
+  "took": 16.8
  },
  {
-  "job": "st31_Fenrir",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "r421",
+  "job": "px_ko_r4x_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 2.99,
+  "said": "이번에는 안 줄인다. 줄이면 네가 맞는다.",
+  "tokens": 3222
+ },
+ {
+  "job": "px_en_r1d_Achird",
+  "model": "gemini-4-live",
+  "id": "r123",
+  "sec": 1.48,
+  "said": "이겼는데요?",
+  "tokens": 2863
+ },
+ {
+  "job": "px_en_r1d_Achird",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 14.6
+ },
+ {
+  "job": "px_ko_r1d_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r120",
+  "sec": 1.38,
+  "said": "그럼 이렇게 합니다.",
+  "tokens": 2776
+ },
+ {
+  "job": "px_en_r4x_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r407",
+  "sec": 2.38,
+  "said": "야크 네 대. 폭격조로 간다!",
+  "tokens": 2447
+ },
+ {
+  "job": "px_ko_r4x_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r420",
+  "sec": 2.21,
+  "said": "맞았다. 조종이 안 된다.",
+  "tokens": 3560
+ },
+ {
+  "job": "px_en_r1d_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r117",
+  "sec": 2.79,
+  "said": "원호야, 축하한다. 다음은 나다.",
+  "tokens": 2459
+ },
+ {
+  "job": "px_ko_r4x_storyteller-8",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 16.5
+ },
+ {
+  "job": "px_ko_r4x_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r407",
+  "sec": 2.44,
+  "said": "야크 네 대. 폭격조로 간다!",
+  "tokens": 2944
+ },
+ {
+  "job": "px_ko_r1d_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r121",
+  "sec": 2.1,
+  "said": "제가 뒤입니다. 찍습니다!!",
+  "tokens": 3045
+ },
+ {
+  "job": "px_en_r4x_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.35,
+  "said": "원호야, 뒤에 빨간 코다!!",
+  "tokens": 2642
+ },
+ {
+  "job": "px_en_r1d_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r119",
+  "sec": 1.6,
+  "said": "꼬리가 안 떨어집니다!!",
+  "tokens": 2522
+ },
+ {
+  "job": "px_ko_r1d_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r123",
+  "sec": 1.12,
+  "said": "이겼는데요?",
+  "tokens": 3139
+ },
+ {
+  "job": "px_ko_r1d_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r117",
+  "sec": 2.56,
+  "said": "원호야, 축하한다.",
+  "tokens": 2844
+ },
+ {
+  "job": "px_ko_r1d_storyteller-8",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 13.5
+ },
+ {
+  "job": "px_ko_r4x_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.19,
+  "said": "원호야, 뒤에 빨간 코다!!",
+  "tokens": 3149
+ },
+ {
+  "job": "px_en_r1d_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r120",
+  "sec": 1.44,
+  "said": "그럼이렇게 합니다.",
+  "tokens": 2794
+ },
+ {
+  "job": "px_ko_r1d_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r119",
+  "sec": 1.51,
+  "said": "꼬리가 안 떨어집니다!!",
+  "tokens": 3025
+ },
+ {
+  "job": "px_en_r4x_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 2.76,
+  "said": "꺾어도 안 떨어진다. 내가 들어간다.",
+  "tokens": 2872
+ },
+ {
+  "job": "px_en_r4x_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r407",
+  "sec": 2.42,
+  "said": "",
+  "tokens": 2708
+ },
+ {
+  "job": "px_en_r1d_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r121",
+  "sec": 1.9,
+  "said": "제가 뒤입니다.찍습니다!!",
+  "tokens": 2944
+ },
+ {
+  "job": "px_ko_r4x_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 2.48,
+  "said": "꺾어도 안 떨어진다. 내가 들어간다.",
+  "tokens": 3417
+ },
+ {
+  "job": "px_ko_r1d_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r120",
+  "sec": 1.33,
+  "said": "그럼 이렇게 합니다.",
+  "tokens": 3187
+ },
+ {
+  "job": "px_en_r1d_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r123",
+  "sec": 1.06,
+  "said": "이겼는데요?",
+  "tokens": 3039
+ },
+ {
+  "job": "px_en_r4x_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 1.88,
+  "said": "“원호야, 뒤에 빨간 코다!!”",
+  "tokens": 3004
+ },
+ {
+  "job": "px_en_r1d_storyteller-8",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 13.2
+ },
+ {
+  "job": "px_en_r4x_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r418",
   "sec": 2.93,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 1585
+  "said": "بthought\n of an easygoing, joker wingman who gets serious and exact when urgent. The delivery should be natural, fast-paced, and reflect the tension of the scene while keeping the characteristic vocal style. I will output only the line within the quotes.이번에는 안 줄인다. 줄이면 네가 맞는다.",
+  "tokens": 3140
  },
  {
-  "job": "st31_Fenrir",
+  "job": "px_ko_r1d_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r121",
+  "sec": 2.12,
+  "said": "제가 뒤입니다.찍습니다!!",
+  "tokens": 3439
+ },
+ {
+  "job": "px_ko_r4x_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.1,
+  "said": "이번에는 안 줄인다. 줄이면 네가 맞는다.",
+  "tokens": 3677
+ },
+ {
+  "job": "px_en_r1d_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r117",
+  "sec": 2.45,
+  "said": "“원호야, 축하한다. 다음은 나다.”\nEmotion/Tone: Teasing, laughing, lighthearted, speaking over engine noise (radio transmission).\nConstraint checklist & Confidence score:\n1. Act only the words in quotes? Yes.\n2. Never say direction? Yes.\n3. Natural Seoul Korean? Yes.\nConfidence Score: 5/5\n\nMental Sandbox:\n\"원호야, 축하한다. 다음은 나다.\" - Needs to sound like a young pilot (Deok-su) joking with his friend Won-ho. Bright, light voice, smiling while talking.\n\nFinal Polish: Deliver with a grin, slightly elevated volume for radio simulation. 축하한다. 다음은 나다.",
+  "tokens": 2885
+ },
+ {
+  "job": "px_ko_r1d_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r123",
+  "sec": 1.25,
+  "said": "이겼는데요?",
+  "tokens": 3564
+ },
+ {
+  "job": "px_en_r4x_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 2.58,
+  "said": "“꺾어도 안 떨어진다. 내가 들어간다.”",
+  "tokens": 3246
+ },
+ {
+  "job": "px_en_r4x_storyteller-8",
+  "model": "gemini-4-live",
+  "id": "r420",
+  "sec": 2.44,
+  "said": "맞았다. 조종이 안 된다.",
+  "tokens": 3510
+ },
+ {
+  "job": "px_ko_r1d_concierge-9",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 13.3
+ },
+ {
+  "job": "px_en_r4x_storyteller-8",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 17.8
+ },
+ {
+  "job": "px_ko_r4x_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r420",
+  "sec": 2.25,
+  "said": "맞았다. 조종이 안 된다.",
+  "tokens": 3955
+ },
+ {
+  "job": "px_ko_r4x_concierge-9",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 17.4
+ },
+ {
+  "job": "px_en_r1d_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r119",
+  "sec": 1.72,
+  "said": "“꼬리가 안 떨어집니다!!”",
+  "tokens": 3222
+ },
+ {
+  "job": "px_ko_r4x_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r407",
+  "sec": 2.56,
+  "said": "야크 네 대. 폭격조로 간다!",
+  "tokens": 3405
+ },
+ {
+  "job": "px_en_r4x_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 2.85,
+  "said": "“이번에는 안 줄인다. 줄이면 네가 맞는다.”",
+  "tokens": 3532
+ },
+ {
+  "job": "px_ko_r1d_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r117",
+  "sec": 2.62,
+  "said": "원호야, 축하한다.",
+  "tokens": 3317
+ },
+ {
+  "job": "px_en_r1d_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r120",
+  "sec": 1.4,
+  "said": "“그럼 이렇게합니다.”",
+  "tokens": 3528
+ },
+ {
+  "job": "px_en_r4x_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r407",
+  "sec": 2.44,
+  "said": "야크 네 대. 폭격조로 간다!",
+  "tokens": 3357
+ },
+ {
+  "job": "px_ko_r1d_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r119",
+  "sec": 1.54,
+  "said": "꼬리가 안 떨어집니다!!",
+  "tokens": 3504
+ },
+ {
+  "job": "px_en_r4x_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r420",
+  "sec": 2.12,
+  "said": "“맞았다. 조종이 안 된다.”",
+  "tokens": 3758
+ },
+ {
+  "job": "px_en_r4x_concierge-9",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 16.7
+ },
+ {
+  "job": "px_en_r1d_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r121",
+  "sec": 2.02,
+  "said": "“제가 뒤입니다. 찍습니다!!”",
+  "tokens": 3678
+ },
+ {
+  "job": "px_ko_r4x_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 3.29,
+  "said": "원호야, 뒤에 - \"원호야, 빨간 코다!!\" - following all constraints like no extra sounds, exact wording, and matching the character's emotional state (desperate, urgent). 빨간 코다!!",
+  "tokens": 3656
+ },
+ {
+  "job": "px_en_r4x_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 2.32,
+  "said": "원호야, 뒤에 빨간 코다!!",
+  "tokens": 3554
+ },
+ {
+  "job": "px_ko_r1d_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r120",
+  "sec": 1.2,
+  "said": "그럼 이렇게 합니다.",
+  "tokens": 3660
+ },
+ {
+  "job": "px_en_r1d_concierge-9",
+  "model": "gemini-4-live",
+  "id": "r123",
+  "sec": 1.37,
+  "said": "“이겼는데요?”",
+  "tokens": 3769
+ },
+ {
+  "job": "px_en_r1d_concierge-9",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 13.6
+ },
+ {
+  "job": "px_en_r1d_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r117",
+  "sec": 2.83,
+  "said": "“원호야, 축하한다. 다음은 나다.”",
+  "tokens": 3293
+ },
+ {
+  "job": "px_ko_r1d_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r121",
+  "sec": 2.09,
+  "said": "제가 뒤입니다. 찍습니다!!",
+  "tokens": 3858
+ },
+ {
+  "job": "px_en_r4x_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 2.72,
+  "said": "꺾어도 안 떨어진다. 내가 들어간다.",
+  "tokens": 3804
+ },
+ {
+  "job": "px_ko_r4x_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 2.98,
+  "said": "꺾어도 안 떨어진다. 내가 들어간다.",
+  "tokens": 4024
+ },
+ {
+  "job": "px_en_r1d_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r119",
+  "sec": 1.62,
+  "said": "“꼬리가 안 떨어집니다!!”",
+  "tokens": 3495
+ },
+ {
+  "job": "px_ko_r1d_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r123",
+  "sec": 1.04,
+  "said": "이겼는데요?",
+  "tokens": 4019
+ },
+ {
+  "job": "px_ko_r1d_concierge-6",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 13.0
+ },
+ {
+  "job": "px_en_r1d_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r120",
+  "sec": 1.45,
+  "said": "“그럼 이렇게 합니다.”",
+  "tokens": 3736
+ },
+ {
+  "job": "px_en_r4x_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.64,
+  "said": "이번에는 안 줄인다. 줄이면 네가 맞는다.",
+  "tokens": 4110
+ },
+ {
+  "job": "px_l31_r4s_Algenib",
   "model": "gemini-3.1-flash-live-preview",
+  "id": "r416",
+  "sec": 1.72,
+  "said": "오늘은 쏜다!!",
+  "tokens": 854
+ },
+ {
+  "job": "px_ko_r4x_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.91,
+  "said": "이번에는 안 줄인다. 줄이면 네가 맞는다.",
+  "tokens": 4358
+ },
+ {
+  "job": "px_en_r1d_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r121",
+  "sec": 2.3,
+  "said": "“제가 뒤입니다.찍습니다!!”",
+  "tokens": 3877
+ },
+ {
+  "job": "px_l31_r4s_Algenib",
+  "model": "gemini-3.1-flash-live-preview",
+  "id": "r419",
+  "sec": 1.82,
+  "said": "덕수야, 비켜!!!",
+  "tokens": 950
+ },
+ {
+  "job": "px_l31_w6_Algenib",
+  "model": "gemini-3.1-flash-live-preview",
+  "id": "n73",
+  "sec": 8.55,
+  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
+  "tokens": 1060
+ },
+ {
+  "job": "px_ko_r4x_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r420",
+  "sec": 2.62,
+  "said": "맞았다. 조종이 안 된다.",
+  "tokens": 4652
+ },
+ {
+  "job": "px_ko_r4x_concierge-6",
+  "model": "gemini-4-live",
   "done": 5,
   "took": 19.8
  },
  {
-  "job": "st31_Orus",
+  "job": "px_en_r1d_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r123",
+  "sec": 1.29,
+  "said": "“이겼는데요?”",
+  "tokens": 3998
+ },
+ {
+  "job": "px_en_r1d_concierge-6",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 14.2
+ },
+ {
+  "job": "px_en_r4x_concierge-6",
+  "model": "gemini-4-live",
+  "id": "r420",
+  "sec": 5.5,
+  "said": "숨이 가쁜 상태에서 고통을 억누르며 짧고 정확하게 내뱉어야 합니다.",
+  "tokens": 4558
+ },
+ {
+  "job": "px_en_r4x_concierge-6",
+  "model": "gemini-4-live",
+  "done": 5,
+  "took": 20.9
+ },
+ {
+  "job": "px_l31_r4s_Algenib",
   "model": "gemini-3.1-flash-live-preview",
   "id": "r421",
-  "sec": 3.1,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 1623
+  "sec": 3.24,
+  "said": "뛰어내려!! 덕수야, 뛰어내려!!!",
+  "tokens": 1101
  },
  {
-  "job": "st31_Iapetus",
+  "job": "px_l31_r4s_Algenib",
   "model": "gemini-3.1-flash-live-preview",
-  "id": "b73",
-  "sec": 7.33,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 1212
+  "done": 3,
+  "took": 10.2
  },
  {
-  "job": "st31_Orus",
+  "job": "px_l31_r4s_Charon",
   "model": "gemini-3.1-flash-live-preview",
-  "done": 5,
-  "took": 21.5
+  "id": "r416",
+  "sec": 1.77,
+  "said": "오늘은 쏜다!!",
+  "tokens": 860
  },
  {
-  "job": "st31_Alnilam",
+  "job": "px_l31_w6_Algenib",
   "model": "gemini-3.1-flash-live-preview",
-  "id": "n77",
-  "sec": 4.08,
-  "said": "그 미그에, 형이 타고 있었다.",
+  "id": "n74",
+  "sec": 5.93,
+  "said": "올 때마다, 지붕 위에서 날개를 까딱이고 갔다고 하셨다.",
+  "tokens": 1294
+ },
+ {
+  "job": "px_l31_r4s_Charon",
+  "model": "gemini-3.1-flash-live-preview",
+  "id": "r419",
+  "sec": 1.8,
+  "said": "덕수야, 비켜!!!",
   "tokens": 956
  },
  {
-  "job": "st31_Charon",
+  "job": "px_l31_w6_Charon",
+  "model": "gemini-3.1-flash-live-preview",
+  "id": "n73",
+  "sec": 6.78,
+  "said": "오월에 어머니 편지가 왔다. 코 빨간 비행기가, 겨울부터 안 온다고 하셨다.",
+  "tokens": 1015
+ },
+ {
+  "job": "px_l31_r4s_Charon",
+  "model": "gemini-3.1-flash-live-preview",
+  "id": "r421",
+  "sec": 3.09,
+  "said": "뛰어내려!! 덕수야, 뛰어내려!!!",
+  "tokens": 1108
+ },
+ {
+  "job": "px_l31_w6_Algenib",
+  "model": "gemini-3.1-flash-live-preview",
+  "id": "n75",
+  "sec": 3.5,
+  "said": "일월 십오일 필름을, 다시 걸었다.",
+  "tokens": 1456
+ },
+ {
+  "job": "px_l31_r4s_Charon",
+  "model": "gemini-3.1-flash-live-preview",
+  "done": 3,
+  "took": 9.9
+ },
+ {
+  "job": "px_l31_w6_Charon",
+  "model": "gemini-3.1-flash-live-preview",
+  "id": "n74",
+  "sec": 5.64,
+  "said": "올 때마다, 지붕 위에서 날개를 까딱이고 갔다고 하셨다.",
+  "tokens": 1242
+ },
+ {
+  "job": "px_l31_w6_Algenib",
+  "model": "gemini-3.1-flash-live-preview",
+  "id": "n76",
+  "sec": 4.06,
+  "said": "형이 졌을",
+  "tokens": 1623
+ },
+ {
+  "job": "px_l31_w6_Charon",
+  "model": "gemini-3.1-flash-live-preview",
+  "id": "n75",
+  "sec": 3.77,
+  "said": "일월 십오일 필름을, 다시 걸었다.",
+  "tokens": 1411
+ },
+ {
+  "job": "px_l31_w6_Algenib",
   "model": "gemini-3.1-flash-live-preview",
   "id": "n77",
-  "sec": 3.25,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 937
+  "sec": 4.1,
+  "said": "그 미그에,",
+  "tokens": 1773
  },
  {
-  "job": "st31_Iapetus",
+  "job": "px_l31_w6_Algenib",
   "model": "gemini-3.1-flash-live-preview",
-  "id": "r716",
-  "sec": 2.68,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 1366
+  "done": 5,
+  "took": 31.5
  },
  {
-  "job": "st31_Iapetus",
+  "job": "px_l31_w6_Charon",
   "model": "gemini-3.1-flash-live-preview",
-  "id": "r419",
-  "sec": 2.0,
-  "said": "덕수야, 비켜!",
-  "tokens": 1499
+  "id": "n76",
+  "sec": 4.06,
+  "said": "형이 졌을",
+  "tokens": 1579
  },
  {
-  "job": "st25_Algenib",
-  "model": "gemini-2.5-flash-native-audio-latest",
+  "job": "px_l31_w6_Charon",
+  "model": "gemini-3.1-flash-live-preview",
   "id": "n77",
-  "sec": 3.92,
+  "sec": 3.19,
   "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 934
+  "tokens": 1706
  },
  {
-  "job": "st25_Orus",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "n77",
-  "sec": 3.96,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 877
- },
- {
-  "job": "st31_Alnilam",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "b73",
-  "sec": 6.18,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 1209
- },
- {
-  "job": "st31_Charon",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "b73",
-  "sec": 6.27,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 1198
- },
- {
-  "job": "st31_Alnilam",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "r716",
-  "sec": 1.84,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 1347
- },
- {
-  "job": "st31_Iapetus",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "r421",
-  "sec": 3.64,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 1659
- },
- {
-  "job": "st31_Charon",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "r716",
-  "sec": 1.66,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 1349
- },
- {
-  "job": "st31_Iapetus",
+  "job": "px_l31_w6_Charon",
   "model": "gemini-3.1-flash-live-preview",
   "done": 5,
-  "took": 23.9
- },
- {
-  "job": "st31_Alnilam",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "r419",
-  "sec": 2.04,
-  "said": "덕수야, 비켜!",
-  "tokens": 1480
- },
- {
-  "job": "st31_Charon",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "r419",
-  "sec": 1.95,
-  "said": "덕수야, 비켜!",
-  "tokens": 1482
- },
- {
-  "job": "st25_Algenib",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "b73",
-  "sec": 7.08,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 1215
- },
- {
-  "job": "st31_Alnilam",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "r421",
-  "sec": 3.18,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 1634
- },
- {
-  "job": "st31_Alnilam",
-  "model": "gemini-3.1-flash-live-preview",
-  "done": 5,
-  "took": 22.5
- },
- {
-  "job": "st31_Charon",
-  "model": "gemini-3.1-flash-live-preview",
-  "id": "r421",
-  "sec": 2.97,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 1631
- },
- {
-  "job": "st31_Charon",
-  "model": "gemini-3.1-flash-live-preview",
-  "done": 5,
-  "took": 21.3
- },
- {
-  "job": "st25_Orus",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "b73",
-  "sec": 8.52,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 1193
- },
- {
-  "job": "st25_Fenrir",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "n77",
-  "sec": 3.64,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 853
- },
- {
-  "job": "st25_Algenib",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r716",
-  "sec": 2.04,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 1373
- },
- {
-  "job": "st25_Iapetus",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "n77",
-  "sec": 3.4,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 839
- },
- {
-  "job": "st25_Orus",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r716",
-  "sec": 4.04,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 1402
- },
- {
-  "job": "st25_Algenib",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r419",
-  "sec": 2.24,
-  "said": "덕수야, 비켜!",
-  "tokens": 1514
- },
- {
-  "job": "st25_Alnilam",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "n77",
-  "sec": 4.84,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 900
- },
- {
-  "job": "st25_Fenrir",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "b73",
-  "sec": 6.52,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 1119
- },
- {
-  "job": "st25_Orus",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r419",
-  "sec": 2.72,
-  "said": "덕수야, 비켜!",
-  "tokens": 1558
- },
- {
-  "job": "st25_Algenib",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r421",
-  "sec": 2.64,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 1654
- },
- {
-  "job": "st25_Algenib",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "done": 5,
-  "took": 36.8
- },
- {
-  "job": "st25_Fenrir",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r716",
-  "sec": 1.76,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 1271
- },
- {
-  "job": "st25_Iapetus",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "b73",
-  "sec": 6.8,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 1112
- },
- {
-  "job": "st25_Orus",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r421",
-  "sec": 2.68,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 1699
- },
- {
-  "job": "st25_Orus",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "done": 5,
-  "took": 39.0
- },
- {
-  "job": "st25_Alnilam",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "b73",
-  "sec": 7.28,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 1185
- },
- {
-  "job": "st25_Fenrir",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r419",
-  "sec": 0.88,
-  "said": "덕수야, 비켜!",
-  "tokens": 1379
- },
- {
-  "job": "st25_Iapetus",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r716",
-  "sec": 1.76,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 1264
- },
- {
-  "job": "st25_Charon",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "n77",
-  "sec": 3.72,
-  "said": "그 미그에, 형이 타고 있었다.",
-  "tokens": 842
- },
- {
-  "job": "st25_Alnilam",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r716",
-  "sec": 2.2,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 1349
- },
- {
-  "job": "st25_Fenrir",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r421",
-  "sec": 2.44,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 1515
- },
- {
-  "job": "st25_Fenrir",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "done": 5,
-  "took": 35.2
- },
- {
-  "job": "st25_Iapetus",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r419",
-  "sec": 1.88,
-  "said": "덕수야, 비켜!",
-  "tokens": 1396
- },
- {
-  "job": "st25_Alnilam",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r419",
-  "sec": 1.88,
-  "said": "덕수야, 비켜!",
-  "tokens": 1481
- },
- {
-  "job": "st25_Iapetus",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r421",
-  "sec": 2.12,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 1522
- },
- {
-  "job": "st25_Iapetus",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "done": 5,
-  "took": 36.0
- },
- {
-  "job": "st25_Charon",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "b73",
-  "sec": 8.64,
-  "said": "너희는 이기려고 하지 마라. 뒤에 붙으면 바로 불러라. 내가 간다.",
-  "tokens": 1161
- },
- {
-  "job": "st25_Alnilam",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r421",
-  "sec": 2.88,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 1627
- },
- {
-  "job": "st25_Alnilam",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "done": 5,
-  "took": 39.8
- },
- {
-  "job": "st25_Charon",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r716",
-  "sec": 2.24,
-  "said": "셋 다 내 뒤에 있나.",
-  "tokens": 1324
- },
- {
-  "job": "st25_Charon",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r419",
-  "sec": 2.08,
-  "said": "덕수야, 비켜!",
-  "tokens": 1461
- },
- {
-  "job": "st25_Charon",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "id": "r421",
-  "sec": 2.6,
-  "said": "뛰어내려! 덕수야, 뛰어내려!",
-  "tokens": 1600
- },
- {
-  "job": "st25_Charon",
-  "model": "gemini-2.5-flash-native-audio-latest",
-  "done": 5,
-  "took": 37.3
+  "took": 28.5
  }
 ]
