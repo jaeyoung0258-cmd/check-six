@@ -3,412 +3,392 @@
  "together": 4,
  "jobs": [
   {
-   "name": "v2_gemini-4-live_ko-kr-techagent-11",
-   "models": [
-    "gemini-4-live"
-   ],
-   "voice": "ko-kr-techagent-11",
-   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사 '함원호'(스물여덟)를 맡았다. 감독이 [장면]과 [대사]를 준다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 괄호 지문, 연기 방법, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 카메라 앞에서 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
-   "turns": [
-    {
-     "id": "n75",
-     "say": "[장면] 전쟁이 끝난 뒤. 어두운 방에서 앞에 앉은 한 사람에게 나직이 털어놓는다. 담담하게, 서두르지 않고.\n[대사] 1월 15일 필름을 다시 걸었다."
-    },
-    {
-     "id": "n77",
-     "say": "[장면] 이어서. 끝내 못 하던 말을 꺼낸다. 낮고 조용하게. 울지 않는다.\n[대사] 그 미그에, 형이 타고 있었다."
-    },
-    {
-     "id": "r412",
-     "say": "[장면] 공중전 중의 조종석. 폭탄을 다 썼는데 다리가 멀쩡하다. 무전기에 대고 지친 목소리로 보고한다.\n[대사] 폭탄이 다 떨어졌다. 다리는 그대로다."
-    },
-    {
-     "id": "r416",
-     "say": "[장면] 공중전 중의 조종석. 늘 쏘지 않던 적기가 처음으로 쏜다. 엔진 소리를 뚫고 무전기에 대고 놀라서 짧게 외친다.\n[대사] 오늘은 쏜다!"
-    },
-    {
-     "id": "r419",
-     "say": "[장면] 친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 있는 힘껏 고함친다.\n[대사] 덕수야, 비켜!"
-    },
-    {
-     "id": "r421",
-     "say": "[장면] 덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 고함친다.\n[대사] 뛰어내려! 덕수야, 뛰어내려!"
-    }
-   ]
-  },
-  {
-   "name": "v2_gemini-4-live_ko-kr-commercial-8",
+   "name": "v3_A_ko-kr-commercial-8",
    "models": [
     "gemini-4-live"
    ],
    "voice": "ko-kr-commercial-8",
-   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사 '함원호'(스물여덟)를 맡았다. 감독이 [장면]과 [대사]를 준다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 괄호 지문, 연기 방법, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 카메라 앞에서 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
+   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사를 맡았다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 지문, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
    "turns": [
     {
-     "id": "n75",
-     "say": "[장면] 전쟁이 끝난 뒤. 어두운 방에서 앞에 앉은 한 사람에게 나직이 털어놓는다. 담담하게, 서두르지 않고.\n[대사] 1월 15일 필름을 다시 걸었다."
-    },
-    {
-     "id": "n77",
-     "say": "[장면] 이어서. 끝내 못 하던 말을 꺼낸다. 낮고 조용하게. 울지 않는다.\n[대사] 그 미그에, 형이 타고 있었다."
-    },
-    {
-     "id": "r412",
-     "say": "[장면] 공중전 중의 조종석. 폭탄을 다 썼는데 다리가 멀쩡하다. 무전기에 대고 지친 목소리로 보고한다.\n[대사] 폭탄이 다 떨어졌다. 다리는 그대로다."
+     "id": "r415",
+     "say": "[장면] 공중전 한가운데. 가장 친한 친구 원호의 등 뒤에 적의 미그가 붙었다. 1초만 늦어도 죽는다. 엔진 소리를 뚫고 무전기에 대고 고함쳐 알린다.\n[대사] 원호야, 뒤에 빨간 코다!"
     },
     {
      "id": "r416",
-     "say": "[장면] 공중전 중의 조종석. 늘 쏘지 않던 적기가 처음으로 쏜다. 엔진 소리를 뚫고 무전기에 대고 놀라서 짧게 외친다.\n[대사] 오늘은 쏜다!"
+     "say": "[장면] 공중전 한가운데. 늘 쏘지 않던 적기가 처음으로 기관포를 쏜다. 놀라서 무전기에 대고 고함친다.\n[대사] 오늘은 쏜다!"
     },
     {
      "id": "r419",
-     "say": "[장면] 친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 있는 힘껏 고함친다.\n[대사] 덕수야, 비켜!"
+     "say": "[장면] 친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 말리려고 목이 터져라 고함친다.\n[대사] 덕수야, 비켜!"
     },
     {
      "id": "r421",
-     "say": "[장면] 덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 고함친다.\n[대사] 뛰어내려! 덕수야, 뛰어내려!"
+     "say": "[장면] 덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 목이 터져라 고함친다. 두 번째는 목이 갈라진다.\n[대사] 뛰어내려! 덕수야, 뛰어내려!"
     }
    ]
   },
   {
-   "name": "v2_gemini-3.8-live_ko-kr-techagent-11",
+   "name": "v3_B_ko-kr-commercial-8",
    "models": [
-    "gemini-3.8-live"
-   ],
-   "voice": "ko-kr-techagent-11",
-   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사 '함원호'(스물여덟)를 맡았다. 감독이 [장면]과 [대사]를 준다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 괄호 지문, 연기 방법, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 카메라 앞에서 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
-   "turns": [
-    {
-     "id": "n75",
-     "say": "[장면] 전쟁이 끝난 뒤. 어두운 방에서 앞에 앉은 한 사람에게 나직이 털어놓는다. 담담하게, 서두르지 않고.\n[대사] 1월 15일 필름을 다시 걸었다."
-    },
-    {
-     "id": "n77",
-     "say": "[장면] 이어서. 끝내 못 하던 말을 꺼낸다. 낮고 조용하게. 울지 않는다.\n[대사] 그 미그에, 형이 타고 있었다."
-    },
-    {
-     "id": "r412",
-     "say": "[장면] 공중전 중의 조종석. 폭탄을 다 썼는데 다리가 멀쩡하다. 무전기에 대고 지친 목소리로 보고한다.\n[대사] 폭탄이 다 떨어졌다. 다리는 그대로다."
-    },
-    {
-     "id": "r416",
-     "say": "[장면] 공중전 중의 조종석. 늘 쏘지 않던 적기가 처음으로 쏜다. 엔진 소리를 뚫고 무전기에 대고 놀라서 짧게 외친다.\n[대사] 오늘은 쏜다!"
-    },
-    {
-     "id": "r419",
-     "say": "[장면] 친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 있는 힘껏 고함친다.\n[대사] 덕수야, 비켜!"
-    },
-    {
-     "id": "r421",
-     "say": "[장면] 덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 고함친다.\n[대사] 뛰어내려! 덕수야, 뛰어내려!"
-    }
-   ]
-  },
-  {
-   "name": "v2_gemini-3.8-live_ko-kr-commercial-8",
-   "models": [
-    "gemini-3.8-live"
+    "gemini-4-live"
    ],
    "voice": "ko-kr-commercial-8",
-   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사 '함원호'(스물여덟)를 맡았다. 감독이 [장면]과 [대사]를 준다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 괄호 지문, 연기 방법, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 카메라 앞에서 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
+   "system": "You are a Korean male film actor in an ADR booth, playing a fighter pilot in the Korean War, 1951. You are given a scene, a performance direction and one Korean line. Speak ONLY the Korean line, word for word, nothing before it and nothing after it. Never speak the scene, the direction, a greeting or a comment. Perform it like a real man living that moment on camera, never like a narrator, announcer or commercial voice actor. When the direction says shout, really shout at full volume with a strained throat, as if to be heard over a 1,400 horsepower engine. Standard Seoul Korean. Keep the same man's voice throughout.",
    "turns": [
     {
-     "id": "n75",
-     "say": "[장면] 전쟁이 끝난 뒤. 어두운 방에서 앞에 앉은 한 사람에게 나직이 털어놓는다. 담담하게, 서두르지 않고.\n[대사] 1월 15일 필름을 다시 걸었다."
-    },
-    {
-     "id": "n77",
-     "say": "[장면] 이어서. 끝내 못 하던 말을 꺼낸다. 낮고 조용하게. 울지 않는다.\n[대사] 그 미그에, 형이 타고 있었다."
-    },
-    {
-     "id": "r412",
-     "say": "[장면] 공중전 중의 조종석. 폭탄을 다 썼는데 다리가 멀쩡하다. 무전기에 대고 지친 목소리로 보고한다.\n[대사] 폭탄이 다 떨어졌다. 다리는 그대로다."
+     "id": "r415",
+     "say": "[Scene] In the middle of a dogfight an enemy MiG slides in right behind his best friend. One second late and he is dead.\n[Direction] SHOUTING a warning into the radio at the top of his lungs, fast, urgent, high pitched from adrenaline\n[Line] 원호야, 뒤에 빨간 코다!"
     },
     {
      "id": "r416",
-     "say": "[장면] 공중전 중의 조종석. 늘 쏘지 않던 적기가 처음으로 쏜다. 엔진 소리를 뚫고 무전기에 대고 놀라서 짧게 외친다.\n[대사] 오늘은 쏜다!"
+     "say": "[Scene] The enemy ace who never fires at them suddenly opens fire with cannons.\n[Direction] SHOUTING into the radio, startled, one hard burst\n[Line] 오늘은 쏜다!"
     },
     {
      "id": "r419",
-     "say": "[장면] 친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 있는 힘껏 고함친다.\n[대사] 덕수야, 비켜!"
+     "say": "[Scene] His best friend is steering his plane into the line of fire to take the bullets for him.\n[Direction] SCREAMING at the top of his lungs, desperate, trying to stop him, throat tearing\n[Line] 덕수야, 비켜!"
     },
     {
      "id": "r421",
-     "say": "[장면] 덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 고함친다.\n[대사] 뛰어내려! 덕수야, 뛰어내려!"
+     "say": "[Scene] His best friend's plane is on fire.\n[Direction] SCREAMING at the top of his lungs, begging him to bail out, the voice cracks on the second half\n[Line] 뛰어내려! 덕수야, 뛰어내려!"
     }
    ]
   },
   {
-   "name": "v2_gemini-3.1-flash-live-preview_ko-kr-techagent-11",
+   "name": "v3_C_ko-kr-commercial-8",
    "models": [
-    "gemini-3.1-flash-live-preview"
-   ],
-   "voice": "ko-kr-techagent-11",
-   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사 '함원호'(스물여덟)를 맡았다. 감독이 [장면]과 [대사]를 준다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 괄호 지문, 연기 방법, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 카메라 앞에서 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
-   "turns": [
-    {
-     "id": "n75",
-     "say": "[장면] 전쟁이 끝난 뒤. 어두운 방에서 앞에 앉은 한 사람에게 나직이 털어놓는다. 담담하게, 서두르지 않고.\n[대사] 1월 15일 필름을 다시 걸었다."
-    },
-    {
-     "id": "n77",
-     "say": "[장면] 이어서. 끝내 못 하던 말을 꺼낸다. 낮고 조용하게. 울지 않는다.\n[대사] 그 미그에, 형이 타고 있었다."
-    },
-    {
-     "id": "r412",
-     "say": "[장면] 공중전 중의 조종석. 폭탄을 다 썼는데 다리가 멀쩡하다. 무전기에 대고 지친 목소리로 보고한다.\n[대사] 폭탄이 다 떨어졌다. 다리는 그대로다."
-    },
-    {
-     "id": "r416",
-     "say": "[장면] 공중전 중의 조종석. 늘 쏘지 않던 적기가 처음으로 쏜다. 엔진 소리를 뚫고 무전기에 대고 놀라서 짧게 외친다.\n[대사] 오늘은 쏜다!"
-    },
-    {
-     "id": "r419",
-     "say": "[장면] 친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 있는 힘껏 고함친다.\n[대사] 덕수야, 비켜!"
-    },
-    {
-     "id": "r421",
-     "say": "[장면] 덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 고함친다.\n[대사] 뛰어내려! 덕수야, 뛰어내려!"
-    }
-   ]
-  },
-  {
-   "name": "v2_gemini-3.1-flash-live-preview_ko-kr-commercial-8",
-   "models": [
-    "gemini-3.1-flash-live-preview"
+    "gemini-4-live"
    ],
    "voice": "ko-kr-commercial-8",
-   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사 '함원호'(스물여덟)를 맡았다. 감독이 [장면]과 [대사]를 준다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 괄호 지문, 연기 방법, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 카메라 앞에서 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
+   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사를 맡았다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 지문, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
    "turns": [
     {
-     "id": "n75",
-     "say": "[장면] 전쟁이 끝난 뒤. 어두운 방에서 앞에 앉은 한 사람에게 나직이 털어놓는다. 담담하게, 서두르지 않고.\n[대사] 1월 15일 필름을 다시 걸었다."
-    },
-    {
-     "id": "n77",
-     "say": "[장면] 이어서. 끝내 못 하던 말을 꺼낸다. 낮고 조용하게. 울지 않는다.\n[대사] 그 미그에, 형이 타고 있었다."
-    },
-    {
-     "id": "r412",
-     "say": "[장면] 공중전 중의 조종석. 폭탄을 다 썼는데 다리가 멀쩡하다. 무전기에 대고 지친 목소리로 보고한다.\n[대사] 폭탄이 다 떨어졌다. 다리는 그대로다."
+     "id": "r415",
+     "say": "공중전 한가운데. 가장 친한 친구 원호의 등 뒤에 적의 미그가 붙었다. 1초만 늦어도 죽는다. 엔진 소리를 뚫고 무전기에 대고 고함쳐 알려라. 지금 당장 고함쳐라: “원호야, 뒤에 빨간 코다!”"
     },
     {
      "id": "r416",
-     "say": "[장면] 공중전 중의 조종석. 늘 쏘지 않던 적기가 처음으로 쏜다. 엔진 소리를 뚫고 무전기에 대고 놀라서 짧게 외친다.\n[대사] 오늘은 쏜다!"
+     "say": "공중전 한가운데. 늘 쏘지 않던 적기가 처음으로 기관포를 쏜다. 놀라서 무전기에 대고 고함쳐라. 지금 당장 고함쳐라: “오늘은 쏜다!”"
     },
     {
      "id": "r419",
-     "say": "[장면] 친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 있는 힘껏 고함친다.\n[대사] 덕수야, 비켜!"
+     "say": "친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 말리려고 목이 터져라 고함쳐라. 지금 당장 고함쳐라: “덕수야, 비켜!”"
     },
     {
      "id": "r421",
-     "say": "[장면] 덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 고함친다.\n[대사] 뛰어내려! 덕수야, 뛰어내려!"
+     "say": "덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 목이 터져라 고함쳐라. 두 번째는 목이 갈라진다. 지금 당장 고함쳐라: “뛰어내려! 덕수야, 뛰어내려!”"
     }
    ]
   },
   {
-   "name": "v2_gemini-2.5-flash-native-audio-latest_ko-kr-techagent-11",
+   "name": "v3_D_ko-kr-commercial-8",
    "models": [
-    "gemini-2.5-flash-native-audio-latest"
-   ],
-   "voice": "ko-kr-techagent-11",
-   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사 '함원호'(스물여덟)를 맡았다. 감독이 [장면]과 [대사]를 준다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 괄호 지문, 연기 방법, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 카메라 앞에서 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
-   "turns": [
-    {
-     "id": "n75",
-     "say": "[장면] 전쟁이 끝난 뒤. 어두운 방에서 앞에 앉은 한 사람에게 나직이 털어놓는다. 담담하게, 서두르지 않고.\n[대사] 1월 15일 필름을 다시 걸었다."
-    },
-    {
-     "id": "n77",
-     "say": "[장면] 이어서. 끝내 못 하던 말을 꺼낸다. 낮고 조용하게. 울지 않는다.\n[대사] 그 미그에, 형이 타고 있었다."
-    },
-    {
-     "id": "r412",
-     "say": "[장면] 공중전 중의 조종석. 폭탄을 다 썼는데 다리가 멀쩡하다. 무전기에 대고 지친 목소리로 보고한다.\n[대사] 폭탄이 다 떨어졌다. 다리는 그대로다."
-    },
-    {
-     "id": "r416",
-     "say": "[장면] 공중전 중의 조종석. 늘 쏘지 않던 적기가 처음으로 쏜다. 엔진 소리를 뚫고 무전기에 대고 놀라서 짧게 외친다.\n[대사] 오늘은 쏜다!"
-    },
-    {
-     "id": "r419",
-     "say": "[장면] 친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 있는 힘껏 고함친다.\n[대사] 덕수야, 비켜!"
-    },
-    {
-     "id": "r421",
-     "say": "[장면] 덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 고함친다.\n[대사] 뛰어내려! 덕수야, 뛰어내려!"
-    }
-   ]
-  },
-  {
-   "name": "v2_gemini-2.5-flash-native-audio-latest_ko-kr-commercial-8",
-   "models": [
-    "gemini-2.5-flash-native-audio-latest"
+    "gemini-4-live"
    ],
    "voice": "ko-kr-commercial-8",
-   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사 '함원호'(스물여덟)를 맡았다. 감독이 [장면]과 [대사]를 준다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 괄호 지문, 연기 방법, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 카메라 앞에서 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
+   "system": "You are a Korean male film actor in an ADR booth, playing a fighter pilot in the Korean War, 1951. You are given a scene, a performance direction and one Korean line. Speak ONLY the Korean line, word for word, nothing before it and nothing after it. Never speak the scene, the direction, a greeting or a comment. Perform it like a real man living that moment on camera, never like a narrator, announcer or commercial voice actor. When the direction says shout, really shout at full volume with a strained throat, as if to be heard over a 1,400 horsepower engine. Standard Seoul Korean. Keep the same man's voice throughout.",
    "turns": [
     {
-     "id": "n75",
-     "say": "[장면] 전쟁이 끝난 뒤. 어두운 방에서 앞에 앉은 한 사람에게 나직이 털어놓는다. 담담하게, 서두르지 않고.\n[대사] 1월 15일 필름을 다시 걸었다."
-    },
-    {
-     "id": "n77",
-     "say": "[장면] 이어서. 끝내 못 하던 말을 꺼낸다. 낮고 조용하게. 울지 않는다.\n[대사] 그 미그에, 형이 타고 있었다."
-    },
-    {
-     "id": "r412",
-     "say": "[장면] 공중전 중의 조종석. 폭탄을 다 썼는데 다리가 멀쩡하다. 무전기에 대고 지친 목소리로 보고한다.\n[대사] 폭탄이 다 떨어졌다. 다리는 그대로다."
+     "id": "r415",
+     "say": "[Scene] In the middle of a dogfight an enemy MiG slides in right behind his best friend. One second late and he is dead.\n[Direction] SHOUTING a warning into the radio at the top of his lungs, fast, urgent, high pitched from adrenaline\n[Line] 원호야, 뒤에 빨간 코다아!!!"
     },
     {
      "id": "r416",
-     "say": "[장면] 공중전 중의 조종석. 늘 쏘지 않던 적기가 처음으로 쏜다. 엔진 소리를 뚫고 무전기에 대고 놀라서 짧게 외친다.\n[대사] 오늘은 쏜다!"
+     "say": "[Scene] The enemy ace who never fires at them suddenly opens fire with cannons.\n[Direction] SHOUTING into the radio, startled, one hard burst\n[Line] 오늘은 쏜다아!!!"
     },
     {
      "id": "r419",
-     "say": "[장면] 친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 있는 힘껏 고함친다.\n[대사] 덕수야, 비켜!"
+     "say": "[Scene] His best friend is steering his plane into the line of fire to take the bullets for him.\n[Direction] SCREAMING at the top of his lungs, desperate, trying to stop him, throat tearing\n[Line] 덕수야, 비켜어!!!"
     },
     {
      "id": "r421",
-     "say": "[장면] 덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 고함친다.\n[대사] 뛰어내려! 덕수야, 뛰어내려!"
+     "say": "[Scene] His best friend's plane is on fire.\n[Direction] SCREAMING at the top of his lungs, begging him to bail out, the voice cracks on the second half\n[Line] 뛰어내려어!!! 덕수야, 뛰어내려어!!!"
     }
    ]
   },
   {
-   "name": "v2_gemini-live-1_ko-kr-techagent-11",
+   "name": "v3_F_ko-kr-commercial-8",
    "models": [
-    "gemini-live-1"
-   ],
-   "voice": "ko-kr-techagent-11",
-   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사 '함원호'(스물여덟)를 맡았다. 감독이 [장면]과 [대사]를 준다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 괄호 지문, 연기 방법, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 카메라 앞에서 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
-   "turns": [
-    {
-     "id": "n75",
-     "say": "[장면] 전쟁이 끝난 뒤. 어두운 방에서 앞에 앉은 한 사람에게 나직이 털어놓는다. 담담하게, 서두르지 않고.\n[대사] 1월 15일 필름을 다시 걸었다."
-    },
-    {
-     "id": "n77",
-     "say": "[장면] 이어서. 끝내 못 하던 말을 꺼낸다. 낮고 조용하게. 울지 않는다.\n[대사] 그 미그에, 형이 타고 있었다."
-    },
-    {
-     "id": "r412",
-     "say": "[장면] 공중전 중의 조종석. 폭탄을 다 썼는데 다리가 멀쩡하다. 무전기에 대고 지친 목소리로 보고한다.\n[대사] 폭탄이 다 떨어졌다. 다리는 그대로다."
-    },
-    {
-     "id": "r416",
-     "say": "[장면] 공중전 중의 조종석. 늘 쏘지 않던 적기가 처음으로 쏜다. 엔진 소리를 뚫고 무전기에 대고 놀라서 짧게 외친다.\n[대사] 오늘은 쏜다!"
-    },
-    {
-     "id": "r419",
-     "say": "[장면] 친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 있는 힘껏 고함친다.\n[대사] 덕수야, 비켜!"
-    },
-    {
-     "id": "r421",
-     "say": "[장면] 덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 고함친다.\n[대사] 뛰어내려! 덕수야, 뛰어내려!"
-    }
-   ]
-  },
-  {
-   "name": "v2_gemini-live-1_ko-kr-commercial-8",
-   "models": [
-    "gemini-live-1"
+    "gemini-4-live"
    ],
    "voice": "ko-kr-commercial-8",
-   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사 '함원호'(스물여덟)를 맡았다. 감독이 [장면]과 [대사]를 준다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 괄호 지문, 연기 방법, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 카메라 앞에서 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
+   "system": "You are a Korean male film actor in an ADR booth, playing a fighter pilot in the Korean War, 1951. You are given a scene, a performance direction and one Korean line. Speak ONLY the Korean line, word for word, nothing before it and nothing after it. Never speak the scene, the direction, a greeting or a comment. Perform it like a real man living that moment on camera, never like a narrator, announcer or commercial voice actor. When the direction says shout, really shout at full volume with a strained throat, as if to be heard over a 1,400 horsepower engine. Standard Seoul Korean. Keep the same man's voice throughout.",
    "turns": [
     {
-     "id": "n75",
-     "say": "[장면] 전쟁이 끝난 뒤. 어두운 방에서 앞에 앉은 한 사람에게 나직이 털어놓는다. 담담하게, 서두르지 않고.\n[대사] 1월 15일 필름을 다시 걸었다."
-    },
-    {
-     "id": "n77",
-     "say": "[장면] 이어서. 끝내 못 하던 말을 꺼낸다. 낮고 조용하게. 울지 않는다.\n[대사] 그 미그에, 형이 타고 있었다."
-    },
-    {
-     "id": "r412",
-     "say": "[장면] 공중전 중의 조종석. 폭탄을 다 썼는데 다리가 멀쩡하다. 무전기에 대고 지친 목소리로 보고한다.\n[대사] 폭탄이 다 떨어졌다. 다리는 그대로다."
+     "id": "r415",
+     "say": "[Scene] In the middle of a dogfight an enemy MiG slides in right behind his best friend. One second late and he is dead.\n[Direction] SHOUTING a warning into the radio at the top of his lungs, fast, urgent, high pitched from adrenaline\n[Line] <shout> 원호야, 뒤에 빨간 코다!"
     },
     {
      "id": "r416",
-     "say": "[장면] 공중전 중의 조종석. 늘 쏘지 않던 적기가 처음으로 쏜다. 엔진 소리를 뚫고 무전기에 대고 놀라서 짧게 외친다.\n[대사] 오늘은 쏜다!"
+     "say": "[Scene] The enemy ace who never fires at them suddenly opens fire with cannons.\n[Direction] SHOUTING into the radio, startled, one hard burst\n[Line] <shout> 오늘은 쏜다!"
     },
     {
      "id": "r419",
-     "say": "[장면] 친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 있는 힘껏 고함친다.\n[대사] 덕수야, 비켜!"
+     "say": "[Scene] His best friend is steering his plane into the line of fire to take the bullets for him.\n[Direction] SCREAMING at the top of his lungs, desperate, trying to stop him, throat tearing\n[Line] <shout> 덕수야, 비켜!"
     },
     {
      "id": "r421",
-     "say": "[장면] 덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 고함친다.\n[대사] 뛰어내려! 덕수야, 뛰어내려!"
+     "say": "[Scene] His best friend's plane is on fire.\n[Direction] SCREAMING at the top of his lungs, begging him to bail out, the voice cracks on the second half\n[Line] <shout> 뛰어내려! 덕수야, 뛰어내려!"
     }
    ]
   },
   {
-   "name": "v2c_gemini-4-live_ko-kr-tutor-9",
+   "name": "v3_A_ko-kr-tutor-9",
    "models": [
     "gemini-4-live"
    ],
    "voice": "ko-kr-tutor-9",
-   "send": "content",
-   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사 '함원호'(스물여덟)를 맡았다. 감독이 [장면]과 [대사]를 준다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 괄호 지문, 연기 방법, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 카메라 앞에서 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
+   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사를 맡았다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 지문, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
    "turns": [
     {
-     "id": "n75",
-     "say": "[장면] 전쟁이 끝난 뒤. 어두운 방에서 앞에 앉은 한 사람에게 나직이 털어놓는다. 담담하게, 서두르지 않고.\n[대사] 1월 15일 필름을 다시 걸었다."
-    },
-    {
-     "id": "n77",
-     "say": "[장면] 이어서. 끝내 못 하던 말을 꺼낸다. 낮고 조용하게. 울지 않는다.\n[대사] 그 미그에, 형이 타고 있었다."
-    },
-    {
-     "id": "r412",
-     "say": "[장면] 공중전 중의 조종석. 폭탄을 다 썼는데 다리가 멀쩡하다. 무전기에 대고 지친 목소리로 보고한다.\n[대사] 폭탄이 다 떨어졌다. 다리는 그대로다."
+     "id": "r415",
+     "say": "[장면] 공중전 한가운데. 가장 친한 친구 원호의 등 뒤에 적의 미그가 붙었다. 1초만 늦어도 죽는다. 엔진 소리를 뚫고 무전기에 대고 고함쳐 알린다.\n[대사] 원호야, 뒤에 빨간 코다!"
     },
     {
      "id": "r416",
-     "say": "[장면] 공중전 중의 조종석. 늘 쏘지 않던 적기가 처음으로 쏜다. 엔진 소리를 뚫고 무전기에 대고 놀라서 짧게 외친다.\n[대사] 오늘은 쏜다!"
+     "say": "[장면] 공중전 한가운데. 늘 쏘지 않던 적기가 처음으로 기관포를 쏜다. 놀라서 무전기에 대고 고함친다.\n[대사] 오늘은 쏜다!"
     },
     {
      "id": "r419",
-     "say": "[장면] 친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 있는 힘껏 고함친다.\n[대사] 덕수야, 비켜!"
+     "say": "[장면] 친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 말리려고 목이 터져라 고함친다.\n[대사] 덕수야, 비켜!"
     },
     {
      "id": "r421",
-     "say": "[장면] 덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 고함친다.\n[대사] 뛰어내려! 덕수야, 뛰어내려!"
+     "say": "[장면] 덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 목이 터져라 고함친다. 두 번째는 목이 갈라진다.\n[대사] 뛰어내려! 덕수야, 뛰어내려!"
     }
    ]
   },
   {
-   "name": "v2c_gemini-3.1-flash-live-preview_ko-kr-tutor-9",
+   "name": "v3_B_ko-kr-tutor-9",
    "models": [
-    "gemini-3.1-flash-live-preview"
+    "gemini-4-live"
    ],
    "voice": "ko-kr-tutor-9",
-   "send": "content",
-   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사 '함원호'(스물여덟)를 맡았다. 감독이 [장면]과 [대사]를 준다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 괄호 지문, 연기 방법, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 카메라 앞에서 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
+   "system": "You are a Korean male film actor in an ADR booth, playing a fighter pilot in the Korean War, 1951. You are given a scene, a performance direction and one Korean line. Speak ONLY the Korean line, word for word, nothing before it and nothing after it. Never speak the scene, the direction, a greeting or a comment. Perform it like a real man living that moment on camera, never like a narrator, announcer or commercial voice actor. When the direction says shout, really shout at full volume with a strained throat, as if to be heard over a 1,400 horsepower engine. Standard Seoul Korean. Keep the same man's voice throughout.",
    "turns": [
     {
-     "id": "n75",
-     "say": "[장면] 전쟁이 끝난 뒤. 어두운 방에서 앞에 앉은 한 사람에게 나직이 털어놓는다. 담담하게, 서두르지 않고.\n[대사] 1월 15일 필름을 다시 걸었다."
-    },
-    {
-     "id": "n77",
-     "say": "[장면] 이어서. 끝내 못 하던 말을 꺼낸다. 낮고 조용하게. 울지 않는다.\n[대사] 그 미그에, 형이 타고 있었다."
-    },
-    {
-     "id": "r412",
-     "say": "[장면] 공중전 중의 조종석. 폭탄을 다 썼는데 다리가 멀쩡하다. 무전기에 대고 지친 목소리로 보고한다.\n[대사] 폭탄이 다 떨어졌다. 다리는 그대로다."
+     "id": "r415",
+     "say": "[Scene] In the middle of a dogfight an enemy MiG slides in right behind his best friend. One second late and he is dead.\n[Direction] SHOUTING a warning into the radio at the top of his lungs, fast, urgent, high pitched from adrenaline\n[Line] 원호야, 뒤에 빨간 코다!"
     },
     {
      "id": "r416",
-     "say": "[장면] 공중전 중의 조종석. 늘 쏘지 않던 적기가 처음으로 쏜다. 엔진 소리를 뚫고 무전기에 대고 놀라서 짧게 외친다.\n[대사] 오늘은 쏜다!"
+     "say": "[Scene] The enemy ace who never fires at them suddenly opens fire with cannons.\n[Direction] SHOUTING into the radio, startled, one hard burst\n[Line] 오늘은 쏜다!"
     },
     {
      "id": "r419",
-     "say": "[장면] 친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 있는 힘껏 고함친다.\n[대사] 덕수야, 비켜!"
+     "say": "[Scene] His best friend is steering his plane into the line of fire to take the bullets for him.\n[Direction] SCREAMING at the top of his lungs, desperate, trying to stop him, throat tearing\n[Line] 덕수야, 비켜!"
     },
     {
      "id": "r421",
-     "say": "[장면] 덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 고함친다.\n[대사] 뛰어내려! 덕수야, 뛰어내려!"
+     "say": "[Scene] His best friend's plane is on fire.\n[Direction] SCREAMING at the top of his lungs, begging him to bail out, the voice cracks on the second half\n[Line] 뛰어내려! 덕수야, 뛰어내려!"
+    }
+   ]
+  },
+  {
+   "name": "v3_C_ko-kr-tutor-9",
+   "models": [
+    "gemini-4-live"
+   ],
+   "voice": "ko-kr-tutor-9",
+   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사를 맡았다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 지문, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
+   "turns": [
+    {
+     "id": "r415",
+     "say": "공중전 한가운데. 가장 친한 친구 원호의 등 뒤에 적의 미그가 붙었다. 1초만 늦어도 죽는다. 엔진 소리를 뚫고 무전기에 대고 고함쳐 알려라. 지금 당장 고함쳐라: “원호야, 뒤에 빨간 코다!”"
+    },
+    {
+     "id": "r416",
+     "say": "공중전 한가운데. 늘 쏘지 않던 적기가 처음으로 기관포를 쏜다. 놀라서 무전기에 대고 고함쳐라. 지금 당장 고함쳐라: “오늘은 쏜다!”"
+    },
+    {
+     "id": "r419",
+     "say": "친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 말리려고 목이 터져라 고함쳐라. 지금 당장 고함쳐라: “덕수야, 비켜!”"
+    },
+    {
+     "id": "r421",
+     "say": "덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 목이 터져라 고함쳐라. 두 번째는 목이 갈라진다. 지금 당장 고함쳐라: “뛰어내려! 덕수야, 뛰어내려!”"
+    }
+   ]
+  },
+  {
+   "name": "v3_D_ko-kr-tutor-9",
+   "models": [
+    "gemini-4-live"
+   ],
+   "voice": "ko-kr-tutor-9",
+   "system": "You are a Korean male film actor in an ADR booth, playing a fighter pilot in the Korean War, 1951. You are given a scene, a performance direction and one Korean line. Speak ONLY the Korean line, word for word, nothing before it and nothing after it. Never speak the scene, the direction, a greeting or a comment. Perform it like a real man living that moment on camera, never like a narrator, announcer or commercial voice actor. When the direction says shout, really shout at full volume with a strained throat, as if to be heard over a 1,400 horsepower engine. Standard Seoul Korean. Keep the same man's voice throughout.",
+   "turns": [
+    {
+     "id": "r415",
+     "say": "[Scene] In the middle of a dogfight an enemy MiG slides in right behind his best friend. One second late and he is dead.\n[Direction] SHOUTING a warning into the radio at the top of his lungs, fast, urgent, high pitched from adrenaline\n[Line] 원호야, 뒤에 빨간 코다아!!!"
+    },
+    {
+     "id": "r416",
+     "say": "[Scene] The enemy ace who never fires at them suddenly opens fire with cannons.\n[Direction] SHOUTING into the radio, startled, one hard burst\n[Line] 오늘은 쏜다아!!!"
+    },
+    {
+     "id": "r419",
+     "say": "[Scene] His best friend is steering his plane into the line of fire to take the bullets for him.\n[Direction] SCREAMING at the top of his lungs, desperate, trying to stop him, throat tearing\n[Line] 덕수야, 비켜어!!!"
+    },
+    {
+     "id": "r421",
+     "say": "[Scene] His best friend's plane is on fire.\n[Direction] SCREAMING at the top of his lungs, begging him to bail out, the voice cracks on the second half\n[Line] 뛰어내려어!!! 덕수야, 뛰어내려어!!!"
+    }
+   ]
+  },
+  {
+   "name": "v3_F_ko-kr-tutor-9",
+   "models": [
+    "gemini-4-live"
+   ],
+   "voice": "ko-kr-tutor-9",
+   "system": "You are a Korean male film actor in an ADR booth, playing a fighter pilot in the Korean War, 1951. You are given a scene, a performance direction and one Korean line. Speak ONLY the Korean line, word for word, nothing before it and nothing after it. Never speak the scene, the direction, a greeting or a comment. Perform it like a real man living that moment on camera, never like a narrator, announcer or commercial voice actor. When the direction says shout, really shout at full volume with a strained throat, as if to be heard over a 1,400 horsepower engine. Standard Seoul Korean. Keep the same man's voice throughout.",
+   "turns": [
+    {
+     "id": "r415",
+     "say": "[Scene] In the middle of a dogfight an enemy MiG slides in right behind his best friend. One second late and he is dead.\n[Direction] SHOUTING a warning into the radio at the top of his lungs, fast, urgent, high pitched from adrenaline\n[Line] <shout> 원호야, 뒤에 빨간 코다!"
+    },
+    {
+     "id": "r416",
+     "say": "[Scene] The enemy ace who never fires at them suddenly opens fire with cannons.\n[Direction] SHOUTING into the radio, startled, one hard burst\n[Line] <shout> 오늘은 쏜다!"
+    },
+    {
+     "id": "r419",
+     "say": "[Scene] His best friend is steering his plane into the line of fire to take the bullets for him.\n[Direction] SCREAMING at the top of his lungs, desperate, trying to stop him, throat tearing\n[Line] <shout> 덕수야, 비켜!"
+    },
+    {
+     "id": "r421",
+     "say": "[Scene] His best friend's plane is on fire.\n[Direction] SCREAMING at the top of his lungs, begging him to bail out, the voice cracks on the second half\n[Line] <shout> 뛰어내려! 덕수야, 뛰어내려!"
+    }
+   ]
+  },
+  {
+   "name": "v3_A_ko-kr-assistant-1",
+   "models": [
+    "gemini-4-live"
+   ],
+   "voice": "ko-kr-assistant-1",
+   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사를 맡았다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 지문, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
+   "turns": [
+    {
+     "id": "r415",
+     "say": "[장면] 공중전 한가운데. 가장 친한 친구 원호의 등 뒤에 적의 미그가 붙었다. 1초만 늦어도 죽는다. 엔진 소리를 뚫고 무전기에 대고 고함쳐 알린다.\n[대사] 원호야, 뒤에 빨간 코다!"
+    },
+    {
+     "id": "r416",
+     "say": "[장면] 공중전 한가운데. 늘 쏘지 않던 적기가 처음으로 기관포를 쏜다. 놀라서 무전기에 대고 고함친다.\n[대사] 오늘은 쏜다!"
+    },
+    {
+     "id": "r419",
+     "say": "[장면] 친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 말리려고 목이 터져라 고함친다.\n[대사] 덕수야, 비켜!"
+    },
+    {
+     "id": "r421",
+     "say": "[장면] 덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 목이 터져라 고함친다. 두 번째는 목이 갈라진다.\n[대사] 뛰어내려! 덕수야, 뛰어내려!"
+    }
+   ]
+  },
+  {
+   "name": "v3_B_ko-kr-assistant-1",
+   "models": [
+    "gemini-4-live"
+   ],
+   "voice": "ko-kr-assistant-1",
+   "system": "You are a Korean male film actor in an ADR booth, playing a fighter pilot in the Korean War, 1951. You are given a scene, a performance direction and one Korean line. Speak ONLY the Korean line, word for word, nothing before it and nothing after it. Never speak the scene, the direction, a greeting or a comment. Perform it like a real man living that moment on camera, never like a narrator, announcer or commercial voice actor. When the direction says shout, really shout at full volume with a strained throat, as if to be heard over a 1,400 horsepower engine. Standard Seoul Korean. Keep the same man's voice throughout.",
+   "turns": [
+    {
+     "id": "r415",
+     "say": "[Scene] In the middle of a dogfight an enemy MiG slides in right behind his best friend. One second late and he is dead.\n[Direction] SHOUTING a warning into the radio at the top of his lungs, fast, urgent, high pitched from adrenaline\n[Line] 원호야, 뒤에 빨간 코다!"
+    },
+    {
+     "id": "r416",
+     "say": "[Scene] The enemy ace who never fires at them suddenly opens fire with cannons.\n[Direction] SHOUTING into the radio, startled, one hard burst\n[Line] 오늘은 쏜다!"
+    },
+    {
+     "id": "r419",
+     "say": "[Scene] His best friend is steering his plane into the line of fire to take the bullets for him.\n[Direction] SCREAMING at the top of his lungs, desperate, trying to stop him, throat tearing\n[Line] 덕수야, 비켜!"
+    },
+    {
+     "id": "r421",
+     "say": "[Scene] His best friend's plane is on fire.\n[Direction] SCREAMING at the top of his lungs, begging him to bail out, the voice cracks on the second half\n[Line] 뛰어내려! 덕수야, 뛰어내려!"
+    }
+   ]
+  },
+  {
+   "name": "v3_C_ko-kr-assistant-1",
+   "models": [
+    "gemini-4-live"
+   ],
+   "voice": "ko-kr-assistant-1",
+   "system": "너는 영화 후시녹음실에 선 한국 남자 배우다. 1951년 한국전쟁 때의 공군 조종사를 맡았다. 너는 대사에 적힌 말만 연기해서 소리 낸다. 한 글자도 바꾸거나 더하지 않는다. 장면 설명, 지문, 인사, 대답은 절대 소리 내지 않는다. 첫소리가 바로 대사의 첫 글자다. 낭독, 아나운서, 광고 성우처럼 말하지 않는다. 진짜로 그 일을 겪는 사람처럼 말한다. 표준 서울말. 같은 사람의 목소리를 끝까지 지킨다.",
+   "turns": [
+    {
+     "id": "r415",
+     "say": "공중전 한가운데. 가장 친한 친구 원호의 등 뒤에 적의 미그가 붙었다. 1초만 늦어도 죽는다. 엔진 소리를 뚫고 무전기에 대고 고함쳐 알려라. 지금 당장 고함쳐라: “원호야, 뒤에 빨간 코다!”"
+    },
+    {
+     "id": "r416",
+     "say": "공중전 한가운데. 늘 쏘지 않던 적기가 처음으로 기관포를 쏜다. 놀라서 무전기에 대고 고함쳐라. 지금 당장 고함쳐라: “오늘은 쏜다!”"
+    },
+    {
+     "id": "r419",
+     "say": "친구 덕수의 비행기가 나 대신 맞으려고 끼어든다. 말리려고 목이 터져라 고함쳐라. 지금 당장 고함쳐라: “덕수야, 비켜!”"
+    },
+    {
+     "id": "r421",
+     "say": "덕수의 비행기에 불이 붙었다. 제발 뛰어내리라고 목이 터져라 고함쳐라. 두 번째는 목이 갈라진다. 지금 당장 고함쳐라: “뛰어내려! 덕수야, 뛰어내려!”"
+    }
+   ]
+  },
+  {
+   "name": "v3_D_ko-kr-assistant-1",
+   "models": [
+    "gemini-4-live"
+   ],
+   "voice": "ko-kr-assistant-1",
+   "system": "You are a Korean male film actor in an ADR booth, playing a fighter pilot in the Korean War, 1951. You are given a scene, a performance direction and one Korean line. Speak ONLY the Korean line, word for word, nothing before it and nothing after it. Never speak the scene, the direction, a greeting or a comment. Perform it like a real man living that moment on camera, never like a narrator, announcer or commercial voice actor. When the direction says shout, really shout at full volume with a strained throat, as if to be heard over a 1,400 horsepower engine. Standard Seoul Korean. Keep the same man's voice throughout.",
+   "turns": [
+    {
+     "id": "r415",
+     "say": "[Scene] In the middle of a dogfight an enemy MiG slides in right behind his best friend. One second late and he is dead.\n[Direction] SHOUTING a warning into the radio at the top of his lungs, fast, urgent, high pitched from adrenaline\n[Line] 원호야, 뒤에 빨간 코다아!!!"
+    },
+    {
+     "id": "r416",
+     "say": "[Scene] The enemy ace who never fires at them suddenly opens fire with cannons.\n[Direction] SHOUTING into the radio, startled, one hard burst\n[Line] 오늘은 쏜다아!!!"
+    },
+    {
+     "id": "r419",
+     "say": "[Scene] His best friend is steering his plane into the line of fire to take the bullets for him.\n[Direction] SCREAMING at the top of his lungs, desperate, trying to stop him, throat tearing\n[Line] 덕수야, 비켜어!!!"
+    },
+    {
+     "id": "r421",
+     "say": "[Scene] His best friend's plane is on fire.\n[Direction] SCREAMING at the top of his lungs, begging him to bail out, the voice cracks on the second half\n[Line] 뛰어내려어!!! 덕수야, 뛰어내려어!!!"
+    }
+   ]
+  },
+  {
+   "name": "v3_F_ko-kr-assistant-1",
+   "models": [
+    "gemini-4-live"
+   ],
+   "voice": "ko-kr-assistant-1",
+   "system": "You are a Korean male film actor in an ADR booth, playing a fighter pilot in the Korean War, 1951. You are given a scene, a performance direction and one Korean line. Speak ONLY the Korean line, word for word, nothing before it and nothing after it. Never speak the scene, the direction, a greeting or a comment. Perform it like a real man living that moment on camera, never like a narrator, announcer or commercial voice actor. When the direction says shout, really shout at full volume with a strained throat, as if to be heard over a 1,400 horsepower engine. Standard Seoul Korean. Keep the same man's voice throughout.",
+   "turns": [
+    {
+     "id": "r415",
+     "say": "[Scene] In the middle of a dogfight an enemy MiG slides in right behind his best friend. One second late and he is dead.\n[Direction] SHOUTING a warning into the radio at the top of his lungs, fast, urgent, high pitched from adrenaline\n[Line] <shout> 원호야, 뒤에 빨간 코다!"
+    },
+    {
+     "id": "r416",
+     "say": "[Scene] The enemy ace who never fires at them suddenly opens fire with cannons.\n[Direction] SHOUTING into the radio, startled, one hard burst\n[Line] <shout> 오늘은 쏜다!"
+    },
+    {
+     "id": "r419",
+     "say": "[Scene] His best friend is steering his plane into the line of fire to take the bullets for him.\n[Direction] SCREAMING at the top of his lungs, desperate, trying to stop him, throat tearing\n[Line] <shout> 덕수야, 비켜!"
+    },
+    {
+     "id": "r421",
+     "say": "[Scene] His best friend's plane is on fire.\n[Direction] SCREAMING at the top of his lungs, begging him to bail out, the voice cracks on the second half\n[Line] <shout> 뛰어내려! 덕수야, 뛰어내려!"
     }
    ]
   }
