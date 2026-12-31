@@ -1,0 +1,94 @@
+{
+ "gemini-4-argon": [
+  404,
+  "{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-4-argon is no longer available to new users. Please update your code to use models/gemini-4-carbon for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\n    \"status\": \"NOT_FOUND\"\n  }\n}\n"
+ ],
+ "gemini-4-carbon": [
+  429,
+  "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, mod"
+ ],
+ "gemini-4-neon": [
+  429,
+  "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, mod"
+ ],
+ "gemini-3.8-flash": [
+  503,
+  "{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+ ],
+ "gemini-3.7-flash": [
+  503,
+  "{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+ ],
+ "gemini-3.5-flash-lite": [
+  "ok",
+  0.9,
+  "{\"heard\": \"뛰어내려라. 턱수야. 뛰어내려라.\", \"age\": \"30대\", \"feel\": \"강박\", \"human\": 10, \"why\": \"극한의 상황에서 소리치는 목소리의 톤과 감정이 매우 자연스럽습니다.\"}"
+ ],
+ "gemini-3.1-flash-lite": [
+  "ok",
+  0.8,
+  "{\"heard\": \"뛰어 내려! 독수리야, 뛰어 내려!\", \"age\": \"30대\", \"feel\": \"급박함\", \"human\": 8, \"why\": \"소리를 지르는 어조가 다급하고 긴박한 상황을 잘 표현하고 있습니다.\"}"
+ ],
+ "gemini-flash-lite-latest": [
+  "ok",
+  1.2,
+  "{\"heard\": \"뛰어내려! 특수야, 뛰어내려!\", \"age\": \"30대\", \"feel\": \"급박함\", \"human\": 10, \"why\": \"극한의 상황에서 소리치는 목소리와 감정이 매우 자연스럽고 격렬하다.\"}"
+ ],
+ "gemini-pro-latest": [
+  429,
+  "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, mod"
+ ],
+ "gemini-3.1-pro-preview": [
+  429,
+  "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 0, mod"
+ ],
+ "gemini-2.5-pro": [
+  404,
+  "{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-pro is no longer available to new users. Please update your code to use models/gemini-3.8-flash for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\n    \"status\": \"NOT_FOUND\"\n  }\n}\n"
+ ],
+ "gemini-2.5-flash": [
+  404,
+  "{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\n    \"status\": \"NOT_FOUND\"\n  }\n}\n"
+ ],
+ "gemini-2.5-flash-lite": [
+  404,
+  "{\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"This model models/gemini-2.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend you to use the Interactions API (https://aistudio.google.com/docs/get-started).\",\n    \"status\": \"NOT_FOUND\"\n  }\n}\n"
+ ],
+ "gemini-3-flash-preview": [
+  "ok",
+  4.9,
+  "```json\n{\n  \"heard\": \"뛰어내려! 독수야, 뛰어내려!\",\n  \"age\": \"10대 후반\",\n  \"feel\": \"절박함\",\n  \"human\": 9,\n  \"why\": \"발성이 매우 뚜렷하고 감정 표현이 극대화된 전형적인 고전 애니메이션 성우의 연기 톤입니다.\"\n}\n```"
+ ],
+ "gemini-omni-1.2-flash": [
+  429,
+  "{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 0, model: gemin"
+ ],
+ "gemma-4-31b-it": [
+  400,
+  "{\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"Audio input modality is not enabled for this model\",\n    \"status\": \"INVALID_ARGUMENT\"\n  }\n}\n"
+ ],
+ "gemini-3.5-flash": [
+  "ok",
+  15.6,
+  "```json\n{\n  \"heard\": \"뛰어내려! 독수리야! 뛰어내려!\",\n  \"age\": \"10대 후반~20대 초반\",\n  \"feel\": \"긴박함\",\n  \"human\": 8,\n  \"why\": \"애니메이션 더빙 성우처럼 상황에 입각한 감정 연기가 비교적 자연스럽게 느껴집니다.\"\n}\n```"
+ ],
+ "gemini-4-hydrogen": [
+  503,
+  "{\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+ ],
+ "gemini-helium": [
+  "ok",
+  46.8,
+  "{\"heard\":\"뛰어내려! 덕수야! 뛰어내려!\",\"age\":\"30대 남성\",\"feel\":\"절박함\",\"human\":7,\"why\":\"목이 갈라지는 듯한 외침과 마지막 숨소리가 생생하지만, 대사 사이의 끊어짐과 억양에서 약간의 인위적인 느낌이 듭니다.\"}"
+ ],
+ "gemini-4-helium": [
+  "ok",
+  46.8,
+  "{\"heard\":\"뛰어내려! 덕수야! 뛰어내려!\",\"age\":\"30대 남성\",\"feel\":\"절박함\",\"human\":7,\"why\":\"목소리가 갈라지는 고함과 끝의 거친 숨소리에서 다급한 감정이 잘 살아 있지만, 마디 사이의 끊김과 발성 전환이 다소 갑작스럽게 들린다.\"}"
+ ],
+ "gemini-3.6-flash": [
+  "ok",
+  114.0,
+  "```json\n{\n  \"heard\": \"뛰어내려! 독수야, 뛰어내려!\",\n  \"age\": \"30대~40대\",\n  \"feel\": \"절박함\",\n  \"human\": 9,\n  \"why\": \"위급한 상황에 맞춰 호발과 감정을 실감 나게 실어 연기한 점이 매우 자연스럽습니다.\"\n}\n```"
+ ]
+}
