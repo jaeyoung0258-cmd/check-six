@@ -19,6 +19,15 @@
 - `python3 two_win.py duo 0 5`: 창 두 개로 함께 출격을 실제로 돌립니다. `versus`는 맞대결. 교전마다 겉모습과 속의 기종이 같은지, 다시 출격하면 첫 기체로 시작하는지 봅니다. 끝에 `p51=2`를 붙이면 그 기체의 파일을 두 번 끊어 봅니다.
 - `python3 portal_run.py poki phone ko-KR`: `tools/portal.py`로 묶은 판을 실제로 열어 하늘이 보일 때까지와 날기 시작할 때까지 받는 크기, 포털에 보내는 신호, 바깥으로 나가는 요청, 오류를 봅니다. `plain`, `crazygames`, `offline`(file://로 열고 통신은 모두 막음)도 있습니다.
 - `python3 count.py`: 방문 세기가 언제 무엇을 보내는지 봅니다. 실제로 보내지는 않습니다.
+- `fifty/`: 1950년대 편(`?1950`)을 보는 도구. 저장소 맨 위에서 돌리고, 그림은 `work/out/`에 쌓입니다(`CS_OUT`으로 바꿉니다). 앞에 `GFX=2`를 붙이면 요즘 아이폰과 같은 화질입니다.
+  - `run.py 112 1.8 이름 - 1`: 자동 조종으로 처음부터 끝까지 날면서 1.8초마다 찍습니다. 넷째 칸에 `gorge`나 `joust`를 쓰면 거기서 시작합니다.
+  - `kill.py 이름 3 16 18 1 1`: 마지막 폭발을 한 장면씩. `HP=42`를 앞에 붙이면 다친 기체로 봅니다. `dead.py 이름 one 4 hit`과 `dead.py 이름 gorge 9 crash`는 격추와 추락.
+  - `many.py poor,mid,good,stick,hold 4 420`: 사람 흉내 자동 조종 여러 판을 나란히 돌려 난이도를 잽니다. 따라가기, 기동, 추력, 사격을 버튼처럼 쓰고, 고리를 보고 늦게, 가끔 틀리게 피합니다. `hold`는 따라가기와 사격만, `stick`은 손으로만. 한 판을 잘게 적으려면 `trace.py mid 60`, 그려서 보려면 `seq.py 이름 mid 12 .5 one`.
+  - `odd.py`는 엉뚱하게 날 때 갇히지 않는지, `moves.py`는 기동마다 한 번씩 걸어 이상한 튐이 없는지 봅니다.
+  - `buttons.py 874 402`: 따라가기와 기동 버튼을 실제 터치로 누르고, 밀어서 고르고, 스틱을 쥔 채 써 봅니다.
+  - `ui.py 이름 874 402`, `touch.py 402 740`: 실제 터치로 켜고 멈추고 다시 하기, 두 손가락으로 조종하기. 세워 든 화면도 봅니다.
+  - `wk.py`, `wkplay.py`, `wkclick.py`: 사파리와 같은 엔진(WebKit)으로 봅니다. `apt install webkit2gtk-driver xvfb gstreamer1.0-plugins-good gstreamer1.0-libav`가 있어야 합니다.
+  - `cap.py`: 페이지가 부르는 파일을 모두 적습니다. 바뀌었으면 `tools/preview_1950.txt`를 고치고 `python3 tools/preview.py`로 확인판을 다시 묶습니다.
 
 ## 멀티플레이를 컴퓨터 두 대로
 

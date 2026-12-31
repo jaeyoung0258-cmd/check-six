@@ -43,7 +43,7 @@ function makePost(renderer) {
   const ray = { uIP: { value: new THREE.Matrix4() }, uCW: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() }, uFwd: { value: new THREE.Vector3() }, uNF: { value: new THREE.Vector2() }, uDepth: { value: null } }, last = new THREE.Matrix4(), now = new THREE.Matrix4(), eye0 = new THREE.Vector3();
   const vol = { uVol: { value: null }, uLit: { value: null }, uDet: { value: null } };
   const cU = { ...airU, ...ray, ...vol, uRes: { value: new THREE.Vector2() }, uJit: { value: new THREE.Vector3() }, uHole: { value: new THREE.Vector4() }, uIn: { value: new THREE.Vector3() }, uPix: { value: .0015 } };      // uHole: 訓練の図で、2機の手前と奥にかかる雲を取り除く範囲(中心と半径)
-  const cloudFs = q => `precision highp float; ${RAY_GLSL} ${SKY_GLSL} ${CLOUD_GLSL}
+  const cloudFs = q => FIFTY ? PEAKS.seaFs(q) : `precision highp float; ${RAY_GLSL} ${SKY_GLSL} ${CLOUD_GLSL}
     uniform vec2 uRes; uniform vec3 uJit; uniform vec4 uHole; uniform float uPix; uniform vec3 uIn; varying vec2 vU;
     float cR=0.; float hole(vec3 p){ float k=cR>1.?smoothstep(cR*.50,cR,distance(p,uEye)):1.; if(uHole.w<1.) return k; vec3 c=uHole.xyz-uEye; float h=max(dot(p-uEye,c)/dot(c,c),0.),R=uHole.w*max(.35,h)*(1.+1.4*textureLod(uDet,normalize(p-uEye)*.55+.31,0.).r); return min(k,smoothstep(R,R*1.5,distance(p,uEye+c*h))); }
     float hg(float c,float g){ return .0795775*(1.-g*g)/pow(1.+g*g-2.*g*c,1.5); }
@@ -92,7 +92,7 @@ function makePost(renderer) {
   /* 雲の色。空気の霞と明かりをここで1度だけ計算し、景色にも機体にも同じ物を重ねる。rgb: 色  a: 後ろの景色が透ける割合 */
   const nU = { ...airU, ...ray, uCloud: { value: null } };
   const tintM = mat(`precision highp float; ${RAY_GLSL} ${SKY_GLSL} uniform sampler2D uCloud; varying vec2 vU;
-    void main(){ vec4 k=texture2D(uCloud,vU); if(k.z>.9985){ gl_FragColor=vec4(0.,0.,0.,1.); return; } vec3 rd=rayDir(vU),p=uEye+rd*min(k.w,50000.),L=airLoss(uEye,p),b=(uTopSky*.92+uTopE*uSun.y*vec3(.050,.066,.074))*.318; if(uWx.x>0.) b=mix(b,uWc*2.05,uWx.x*(1.-smoothstep(uWx.y,uWx.z,p.y))); vec3 c=uTopSun*k.x+b*k.y; if(uFl.w>0.){ vec3 q=(uFl.xyz-p)/vec3(1100.,700.,1100.); c+=vec3(2.6,3.0,4.2)*uFl.w/(.12+dot(q,q)); }
+    void main(){ vec4 k=texture2D(uCloud,vU); if(k.z>.9985){ gl_FragColor=vec4(0.,0.,0.,1.); return; } vec3 rd=rayDir(vU),p=uEye+rd*min(k.w,${FIFTY ? '110000.' : '50000.'}),L=airLoss(uEye,p),b=(uTopSky*.92+uTopE*uSun.y*vec3(.050,.066,.074))*.318; if(uWx.x>0.) b=mix(b,uWc*2.05,uWx.x*(1.-smoothstep(uWx.y,uWx.z,p.y))); vec3 c=uTopSun*k.x+b*k.y; if(uFl.w>0.){ vec3 q=(uFl.xyz-p)/${FIFTY ? 'vec3(420.,380.,420.)' : 'vec3(1100.,700.,1100.)'}; c+=${FIFTY ? 'vec3(5.6,2.5,.85)' : 'vec3(2.6,3.0,4.2)'}*uFl.w/(.12+dot(q,q)); }
       for(int i=0;i<2;i++) if(uLamp[i].w>0.){ vec3 q=uLamp[i].xyz-p; c+=uLampC[i]*(1.-k.z)*.22/(dot(q,q)+uLamp[i].w+2500.); } c=c*L+hazeColor(rd)*(1.-L)*(1.-k.z); vec4 x=wxTo(p); gl_FragColor=vec4(c*x.a+x.rgb*(1.-k.z),k.z); }`, nU);
   /* 雲を景色に重ねる。粗い雲の絵は4点をなめらかに混ぜて広げ、山の稜線は隣の画素とも奥行きを見くらべて、縁を平均する */
   const VEIL_GLSL = `uniform sampler2D uTint,uCloud; uniform vec2 uRes;
@@ -128,13 +128,13 @@ function makePost(renderer) {
   const maskM = mat(`uniform sampler2D uCloud,uPit,uCraft; uniform float uPk; uniform highp sampler2D uDepth; uniform vec3 uS; uniform vec2 uA; varying vec2 vU; void main(){ float o=step(.99999,texture2D(uDepth,vU).r)*texture2D(uCloud,vU).z*(1.-texture2D(uCraft,vU).a); if(uPk>.5) o*=1.-smoothstep(.55,.98,texture2D(uPit,vU).a); vec2 d=(vU-uS.xy)*uA; gl_FragColor=vec4(vec3(o*(exp(-dot(d,d)*9.)+.22*exp(-dot(d,d)*1.3))),1.); }`, { ...pitU, ...crU, uCloud: oU.uCloud, uDepth: ray.uDepth, uS: sunU.uS, uA: bU.uA });
   const rayU = { uT: { value: null }, uS: sunU.uS, uK: { value: 1 } }, rayM = mat(`uniform sampler2D uT; uniform vec3 uS; uniform float uK; varying vec2 vU; void main(){ vec2 d=(uS.xy-vU)*uK; float s=0.,w=0.; for(int i=0;i<10;i++){ float t=float(i)/10.,q=1.-t*.55; s+=textureLod(uT,vU+d*t,0.).r*q; w+=q; } gl_FragColor=vec4(vec3(s/w),1.); }`, rayU);
   /* 最後の1枚。景色・機体・操縦席を、それぞれ目に見える明るさに直してから重ねる(明るい空との境でも、縁の平均が正しく効く) */
-  const fU = { uNight: airU.uNight, uNF: ray.uNF, ...pitU, ...crU, uScene: { value: null }, uMo: { value: null }, uMk: { value: 0 }, uBloom: { value: null }, uTiny: { value: null }, uRays: { value: null }, uTint: oU.uTint, uCloud: oU.uCloud, uRes: cU.uRes, uDepth: ray.uDepth, uS: sunU.uS, uA: bU.uA, uSunK: { value: new THREE.Vector4() }, uExp: { value: 1 }, uT: { value: 0 }, uWet: { value: 0 }, uFlow: { value: new THREE.Vector2(0, 1) }, uLook: { value: new THREE.Vector4(1, 1, 1, 1) }, uDazzle: { value: new THREE.Vector4(0, 0, 1, 1) }, uWd: { value: new THREE.Vector3() }, uPix: { value: new THREE.Vector2() }, uWarp: { value: null }, uWk: { value: 0 } };
+  const fU = { uStar: { value: 0 }, uHue: { value: new THREE.Vector3(1, 1, 1) }, uNight: airU.uNight, uNF: ray.uNF, ...pitU, ...crU, uScene: { value: null }, uMo: { value: null }, uMk: { value: 0 }, uBloom: { value: null }, uTiny: { value: null }, uRays: { value: null }, uTint: oU.uTint, uCloud: oU.uCloud, uRes: cU.uRes, uDepth: ray.uDepth, uS: sunU.uS, uA: bU.uA, uSunK: { value: new THREE.Vector4() }, uGh: { value: 1 }, uExp: { value: 1 }, uT: { value: 0 }, uWet: { value: 0 }, uFlow: { value: new THREE.Vector2(0, 1) }, uLook: { value: new THREE.Vector4(1, 1, 1, 1) }, uDazzle: { value: new THREE.Vector4(0, 0, 1, 1) }, uWd: { value: new THREE.Vector3() }, uPix: { value: new THREE.Vector2() }, uWarp: { value: null }, uWk: { value: 0 } };
   const lastM = new THREE.ShaderMaterial({
     uniforms: fU, depthTest: false, depthWrite: false, toneMapped: false,
     vertexShader: `uniform sampler2D uTiny,uCloud,uPit,uCraft; uniform float uPk; uniform highp sampler2D uDepth; uniform vec3 uS; varying vec2 vU; varying float vE,vSun;
       void main(){ vU=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); float s=0.; for(int j=0;j<4;j++) for(int i=0;i<5;i++){ vec3 c=textureLod(uTiny,vec2(.1+.2*float(i),.125+.25*float(j)),0.).rgb; s+=log(.02+dot(min(c,vec3(3.)),vec3(.25,.6,.15))); } vE=exp(s/20.);
         float o=0.; if(uS.z>0.){ for(int i=0;i<9;i++){ vec2 q=clamp(uS.xy+vec2(float(i%3)-1.,float(i/3)-1.)*.006,.002,.998); o+=step(.99999,textureLod(uDepth,q,0.).r)*textureLod(uCloud,q,0.).z*(1.-textureLod(uCraft,q,0.).a)*(uPk>.5?1.-smoothstep(.55,.98,textureLod(uPit,q,0.).a):1.); } vec2 m=smoothstep(vec2(-.35),vec2(.03),uS.xy)*smoothstep(vec2(1.35),vec2(.97),uS.xy); o*=m.x*m.y/9.; } vSun=o; }`,
-    fragmentShader: `precision highp float; uniform sampler2D uScene,uMo,uBloom,uRays,uWarp,uCraft,uPit; uniform highp sampler2D uCraftZ; uniform float uWk,uMk; uniform vec3 uS,uWd; uniform vec2 uA,uFlow,uPix,uNF; uniform vec4 uSunK,uLook; uniform float uPk,uExp,uT,uWet,uNight; uniform vec4 uDazzle; varying vec2 vU; varying float vE,vSun; ${VEIL_GLSL}
+    fragmentShader: `precision highp float; uniform sampler2D uScene,uMo,uBloom,uRays,uWarp,uCraft,uPit; uniform highp sampler2D uCraftZ; uniform float uWk,uMk,uStar; uniform vec3 uS,uWd; uniform vec2 uA,uFlow,uPix,uNF; uniform vec4 uSunK,uLook; uniform float uGh,uPk,uExp,uT,uWet,uNight; uniform vec3 uHue; uniform vec4 uDazzle; varying vec2 vU; varying float vE,vSun; ${VEIL_GLSL}
       vec3 curve(vec3 x){ const float a=1.02,m=.235,l=.38,c=1.22,b=0.; const float l0=((1.-m)*l)/a,L0=m-m/a,S0=m+l0,S1=m+a*l0,C2=(a)/(1.-S1); vec3 w0=1.-smoothstep(vec3(0.),vec3(m),x),w2=step(vec3(m+l0),x),w1=1.-w0-w2; return pow(max(x,0.)/m,vec3(c))*m*w0+(m+a*(x-m))*w1+(1.-(1.-S1)*exp(-C2*(x-S0)))*w2; }
       float hash(vec2 p){ p=fract(p*vec2(443.897,441.423)); p+=dot(p,p.yx+19.19); return fract((p.x+p.y)*p.x); }
       vec3 drops(vec2 u,float k){                 // 雲を抜けた時の水滴。xy:ずれ z:光
@@ -147,7 +147,7 @@ function makePost(renderer) {
         else { c=S_(u); if(uLook.z>0.){ vec2 e=uPix; vec3 m=min((S_(u+vec2(e.x,0.))+S_(u-vec2(e.x,0.))+S_(u+vec2(0.,e.y))+S_(u-vec2(0.,e.y)))*.25,vec3(6.)); c=max(c+clamp(c-m,-.10*(c+.05),.10*(c+.05))*uLook.z,0.); } }
         if(uMk>.5){ vec4 m=texture2D(uMo,u); c=mix(c,m.rgb,m.a); } return c; }
       /* 明るさを目に合わせ、色を整えて画面の値にする */
-      vec3 shown(vec3 c,float ev){ c*=ev; vec3 o=max(c-.55,0.); c=curve(min(c,.55)+o/(1.+.34*o));      // 太陽のまわりや光る海でも、白く潰れずに濃淡が残るように、明るい側をゆるやかに詰める
+      vec3 shown(vec3 c,float ev){ c*=ev*uHue; vec3 o=max(c-.55,0.); c=curve(min(c,.55)+o/(1.+.34*o));      // 太陽のまわりや光る海でも、白く潰れずに濃淡が残るように、明るい側をゆるやかに詰める
         float g=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(g),c,uLook.x); if(uNight>.5) c=mix(c,g*vec3(.70,.92,1.30),.56*(1.-smoothstep(.10,.42,g))); c=mix(c*vec3(.955,1.005,1.055),c*vec3(1.035,1.,.955),smoothstep(.08,.72,g)); c=clamp(c,0.,1.);
         c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)); return mix(c,c*c*(3.-2.*c),.20); }
       float zOf(vec2 u){ return uNF.x*uNF.y/((uNF.y-uNF.x)*(1.-texture2D(uCraftZ,u).r)+uNF.x); }
@@ -156,9 +156,10 @@ function makePost(renderer) {
         vec3 b=texture2D(uBloom,u).rgb*uLook.y,glow=max(b-1.2,0.)*.10+glint*b*.9,beam=vec3(0.),lens=vec3(0.); { float r=texture2D(uRays,vU).r; beam=uSunK.rgb*r*(.35+1.1*r)*uSunK.w*.062; }      // 筋は、明るい所だけを残す。薄い所まで足すと、画面の半分が白く曇る
         if(vSun>.004){                             // 太陽を直接見た時のレンズの光
           vec2 p=(vU-uS.xy)*uA,q=(vU-.5)*uA,s=(uS.xy-.5)*uA; float r=length(p),a=atan(p.y,p.x); vec3 f=uSunK.rgb*(.075*exp(-r*9.)+.026/(1.+r*r*90.))*1.4;
-          f+=uSunK.rgb*pow(abs(cos(a*3.+.4)),90.)*exp(-r*5.5)*.22+uSunK.rgb*pow(abs(cos(a*4.+1.1)),160.)*exp(-r*8.)*.10;
-          for(int i=0;i<5;i++){ float k=i==0?-.32:i==1?.46:i==2?-.75:i==3?-1.15:.82,z=i==0?.055:i==1?.028:i==2?.10:i==3?.17:.04; float g=length(q-s*k); vec3 t=i==0?vec3(.5,.9,.7):i==1?vec3(1.,.7,.3):i==2?vec3(.3,.6,1.):i==3?vec3(.7,.35,.9):vec3(.4,1.,.6); f+=t*uSunK.rgb*.010*(smoothstep(z,z*.86,g)*(.35+.65*smoothstep(z*.4,z,g))); }
-          float hr=length(q+s*.9); f+=vec3(.9,.5,.35)*uSunK.rgb*.006*exp(-pow((hr-.62)*22.,2.))+vec3(.3,.6,.9)*uSunK.rgb*.006*exp(-pow((hr-.66)*22.,2.));
+          if(uStar<.5) f+=uSunK.rgb*pow(abs(cos(a*3.+.4)),90.)*exp(-r*5.5)*.22+uSunK.rgb*pow(abs(cos(a*4.+1.1)),160.)*exp(-r*8.)*.10;
+          else for(int i=0;i<7;i++){ float t=float(i)*.448799+.19+(i==2?.035:i==5?-.03:0.); vec2 d=vec2(cos(t),sin(t)); float l=abs(dot(p,d)),e=(p.x*d.y-p.y*d.x)/(.0013+.0030*exp(-l*11.)),m=i==0?1.:i==1?.42:i==2?.72:i==3?.34:i==4?.86:i==5?.40:.60; f+=uSunK.rgb*exp(-e*e)*exp(-l*(15.5-7.*m))*m*.21; }      // 絞りの羽根が作る細い光の筋。先へ行くほど細く、長さは1本ずつ違う
+          for(int i=0;i<5;i++){ float k=i==0?-.32:i==1?.46:i==2?-.75:i==3?-1.15:.82,z=i==0?.055:i==1?.028:i==2?.10:i==3?.17:.04; float g=length(q-s*k); vec3 t=i==0?vec3(.5,.9,.7):i==1?vec3(1.,.7,.3):i==2?vec3(.3,.6,1.):i==3?vec3(.7,.35,.9):vec3(.4,1.,.6); f+=t*uSunK.rgb*.010*uGh*(smoothstep(z,z*.86,g)*(.35+.65*smoothstep(z*.4,z,g))); }
+          float hr=length(q+s*.9); f+=vec3(.9,.5,.35)*uSunK.rgb*.006*uGh*exp(-pow((hr-.62)*22.,2.))+vec3(.3,.6,.9)*uSunK.rgb*.006*uGh*exp(-pow((hr-.66)*22.,2.));
           lens=f*vSun; }
         vec2 v=(vU-.5)*vec2(1.,.92); float ev=uExp*clamp(pow(.42/vE,vE>.42?.46:.34),.52,uLook.w)*(1.-dot(v,v)*.52);
         vec4 p=texture2D(uCraft,u),q=uPk>.5?texture2D(uPit,u):vec4(0.); vec3 c=vec3(0.);
@@ -192,10 +193,11 @@ function makePost(renderer) {
     size_(a, b, k = 1) { const s = Math.min(1, Math.sqrt(Q.wpx / (a * b))) * k, c = Math.max(2, Math.round(a * s)), d = Math.max(2, Math.round(b * s)), f = a !== ow || b !== oh; if (f) { ow = a; oh = b; front(); } if (f || c !== w || d !== h) { w = c; h = d; build(); } },
     bind(clouds) { vol.uVol.value = clouds.vol; vol.uLit.value = clouds.lit; vol.uDet.value = clouds.det; },
     /* 初めて使う時に止まらないよう、読み込みの間に全部の描画手順を用意しておく */
+    hue(q) { fU.uHue.value.set(...(q || [1, 1, 1])); },
     warm(scene, fxScene, warp, camera) { renderer.setRenderTarget(T.main); renderer.compile(scene, camera); renderer.setRenderTarget(T.b); renderer.compile(fxScene, camera); renderer.compile(warp, camera); for (const m of [cloudM, tempM, tintM, mistM, overM, downA, downB, upM, maskM, rayM, blurM, lastM]) { quad.material = m; renderer.setRenderTarget(m === lastM ? null : T.b); renderer.compile(box, cam); } renderer.setRenderTarget(null); },
     cut() { fresh = true; },                  // 場面が飛んだ時は前の画面を使わない
     /* 景色 → 雲 → 効果 → 流れ、機体 → 手前の効果、(操縦席) → にじみ・日差し → 仕上げ
-       o.deep: 効果のシェーダーが読む奥行きと雲(fx.js)  o.land: 景色の入れ物 */
+       o.deep: 効果のシェーダーが読む奥行きと雲(fx.js)  o.land: 景色の入れ物  o.to: 画面の代わりに描く先 */
     draw(scene, camera, fxScene, inner, o) {
       const D = o.deep, auto = renderer.shadowMap.autoUpdate, moved = scene.matrixWorldAutoUpdate; frame++; ray.uIP.value.copy(camera.projectionMatrixInverse); ray.uCW.value.copy(camera.matrixWorld); ray.uEye.value.copy(camera.position); const m = camera.matrixWorld.elements; ray.uFwd.value.set(-m[8], -m[9], -m[10]).normalize(); ray.uNF.value.set(camera.near, camera.far); ray.uDepth.value = T.main.depthTexture; D.uNF.value.set(camera.near, camera.far);
       now.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); if (fresh || eye0.distanceToSquared(camera.position) > 250000) { last.copy(now); fresh = true; }
@@ -221,7 +223,7 @@ function makePost(renderer) {
       // 太陽
       const sp = now4.set(o.sun.x * 1e5 + camera.position.x, o.sun.y * 1e5 + camera.position.y, o.sun.z * 1e5 + camera.position.z, 1).applyMatrix4(now), on = sp.w > 0, sx = sp.x / sp.w * .5 + .5, sy = sp.y / sp.w * .5 + .5, close = on ? clamp(1.45 - Math.max(Math.abs(sx - .5), Math.abs(sy - .5)), 0, 1) : 0; sunU.uS.value.set(sx, sy, on ? 1 : 0);
       let rayK = 0; if (Q.rays && close > 0) { rayK = close * (o.rays ?? 1); pass(maskM, T.rays[1]); rayU.uT.value = T.rays[1].texture; rayU.uK.value = .55; pass(rayM, T.rays[0]); rayU.uT.value = T.rays[0].texture; rayU.uK.value = .10; pass(rayM, T.rays[1]); }
-      fU.uScene.value = T.b.texture; fU.uBloom.value = T.down[0].texture; fU.uTiny.value = T.down[T.down.length - 1].texture; fU.uRays.value = T.rays[1].texture; fU.uSunK.value.set(o.sunE[0], o.sunE[1], o.sunE[2], rayK); fU.uExp.value = o.exp; if (o.dazzle) fU.uDazzle.value.fromArray(o.dazzle); else fU.uDazzle.value.w = 1; fU.uLook.value.w = inner ? .98 : 1.42; fU.uT.value = (fU.uT.value + .0167) % 97; fU.uWet.value = o.wet || 0; pass(lastM, null);
+      fU.uScene.value = T.b.texture; fU.uBloom.value = T.down[0].texture; fU.uTiny.value = T.down[T.down.length - 1].texture; fU.uRays.value = T.rays[1].texture; fU.uGh.value = o.ghost ?? 1; fU.uStar.value = o.star || 0; { const k = o.glare ?? 1; fU.uSunK.value.set(o.sunE[0] * k, o.sunE[1] * k, o.sunE[2] * k, rayK * k); } fU.uExp.value = o.exp; if (o.dazzle) fU.uDazzle.value.fromArray(o.dazzle); else fU.uDazzle.value.w = 1; fU.uLook.value.w = inner ? .98 : 1.42; fU.uT.value = (fU.uT.value + .0167) % 97; fU.uWet.value = o.wet || 0; pass(lastM, o.to || null);
       last.copy(now); eye0.copy(camera.position); fresh = false; renderer.autoClear = true; renderer.shadowMap.autoUpdate = auto;
     }
   };

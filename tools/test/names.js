@@ -8,6 +8,8 @@ const read = L => [...inline, ...['portal', 'names', 'lang/ko', 'words', ...L].m
 let bad = 0;
 /* 連続出撃だけの版(LITE)では、任務やふたり用のファイルを読まない。そこにある名前を呼ぶ所は、LITE では通らない道の中だけのはず。下はそれを確かめた名前 */
 const ASLEEP = new Set('FRONT P2P MAPS FINALE PARADE MINT MEDPAGE skyOf SOLO SLIP LATE KNEE indexedDB runIn upright easeIn DUEL bearOn brow stay strikeBox scathe rig haul flak puffUp wingLoose loose plunge DUO STAND wingStrike beginShadow beginStrike shadowTick shadowEnd strikeEnd DEMO_TAB MEET PICK SURFKIT showCase DUTIES besideCam launchDuty FREE endCase explain dutyEnd plainEnd openOps drillWait drillEnd ordOf shadowEvent RV reviewScene drillScene DM demoScene labelReview labelCase labelDemo drawOpening drawSlot drawDuty drillSay shadowSay drillLines reviewKey drillKey demoKey quitCase redoDemo sunkWord shadowTally dutyYear dutyScene openDrill openReview launchCase watchDrill'.split(' '));
+/* 1950年代の編(FIFTY)だけのファイルにある名前。みんなで使うファイルでは、FIFTY の時だけ通る道で呼ぶ */
+const ONLY50 = ['PEAKS', 'CODA', 'APRON', 'YANG', 'WAR'];
 function check(files, name, sleep) {
 const at = {}, un = {};
 const PIT = new Set(['cockpit.js', 'pits.js', 'pits2.js', 'pitglow.js', 'game.js']);
@@ -23,6 +25,7 @@ const miss = Object.entries(un).filter(([n]) => !at[n] && !OK.has(n) && !sleep?.
 console.log(`${name}: files ${files.length}  names ${Object.keys(at).length}  ${bad ? '要確認' : 'ok'}`);
 }
 const TALE_ONLY = listOf('TALE_ONLY');
-check(read(CODE), '全部入り', new Set(['readPack', 'LEAF', 'LOGBOOK', 'SCENE', 'CHAP', 'CUTS', 'REC', 'PAST', 'DIARY', 'RAW', 'LEAVES', 'LATE', 'SLIP', 'REPLAY', 'STORE', 'KNEE']));      // readPack は、まとめた版(tools/portal.py)だけで呼ぶ
+check(read(CODE), '全部入り', new Set(['readPack', 'LEAF', 'LOGBOOK', 'SCENE', 'CHAP', 'CUTS', 'REC', 'PAST', 'DIARY', 'RAW', 'LEAVES', 'LATE', 'SLIP', 'REPLAY', 'STORE', 'KNEE', ...ONLY50]));      // readPack は、まとめた版(tools/portal.py)だけで呼ぶ
  const TALE_ALL = ['lite', ...TALE_ONLY, ...listOf('TALE_LATE'), ...CODE.filter(f => !FULL_ONLY.has(f) || listOf('TALE_TOO').includes(f))], NOT = listOf('LITE_NOT');
- check(read([...TALE_ALL, ...listOf('TALE_SITE')]), '비행 일지', ASLEEP); check(read([...TALE_ALL.filter(f => !NOT.includes(f)), 'thanks']), '포털판', new Set([...ASLEEP, 'POCKET', 'QR'])); process.exit(bad ? 1 : 0);
+ check(read([...TALE_ALL, ...listOf('TALE_SITE')]), '비행 일지', new Set([...ASLEEP, ...ONLY50])); check(read([...TALE_ALL.filter(f => !NOT.includes(f)), 'thanks']), '포털판', new Set([...ASLEEP, 'POCKET', 'QR', ...ONLY50]));
+ check(read(['lite', ...CODE.filter(f => !FULL_ONLY.has(f) || listOf('TALE_TOO').includes(f)), ...listOf('FIFTY_ONLY'), ...listOf('TALE_SITE')]), '1950년대 편', new Set([...ASLEEP, 'LEAF', 'LOGBOOK'])); process.exit(bad ? 1 : 0);

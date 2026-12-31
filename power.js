@@ -28,8 +28,8 @@ const keep = () => { if (prefs.gfx === 'auto') try { localStorage.setItem(KEY, J
 
 /* n 枚描いて、GPU が描き終わるまで待った時の、1枚あたりの時間 */
 function cost(n = 1) { const gl = renderer.getContext(), read = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); read(); const t = now(); for (let i = 0; i < n; i++) paint(); read(); return (now() - t) / n; }
-/* 重い場面:街のすぐ上から、雲の並ぶ水平線を見る */
-function heavy() { const f = norm([.09, -.07, -1]); CX = W / 2; CY = H / 2; aimCamera([-1900, 330, -9900], f, UP, 66, true); view.f = f; world.update(camera, .016); light(view.pos); }
+/* 重い場面:街のすぐ上から、雲の並ぶ水平線を見る。1950年代の編では、雲海を見下ろす所がいちばん重い */
+function heavy() { const f = norm(FIFTY ? [.885, -.15, .47] : [.09, -.07, -1]); CX = W / 2; CY = H / 2; aimCamera(FIFTY ? [-7600, 1880, -3800] : [-1900, 330, -9900], f, UP, 66, true); view.f = f; world.update(camera, .016); light(view.pos); }
 /* 読み込みの終わりに1度だけ。速ければ段を上げ、遅ければ下げて、もう1度測る */
 async function tryOut() {
   if (prefs.gfx !== 'auto' || S.held) return; const air = () => new Promise(r => setTimeout(r, 0)); let fell = false;
@@ -42,6 +42,7 @@ async function tryOut() {
 function shift(up) { level = clamp(level + up, 0, 3); setLevel(); }
 /* 遅れているかを見張る */
 function pace(dt) {
+  if (FIFTY && CODA.S.on) return;      // 物語の画の途中では、細かさを変えない
   crawl -= dt; S.rest -= dt; if (S.rest > 0 || --S.warm > 0) return; S.laps.push(dt); if (S.laps.length < 40) return; const ms = S.laps.sort((a, b) => a - b)[20] * 1000; S.laps = []; if (ms > 48) crawl = 9;               // 20fps も出ない時は案内を出す
   if (ms > 21 || scale < 1 && ms < 18.5) S.probe = ms; else S.rest = 2;
 }

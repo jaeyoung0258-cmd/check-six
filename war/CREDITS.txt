@@ -1,0 +1,33 @@
+CHECK SIX / war
+
+地形 hill* range* path.json、遠くの山 an_a.webp an_b.webp、東海岸 east_*.png、大邱 dae_*.png
+  Copernicus DEM GLO-30 を加工。
+  © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+地面の色 east_*_a/b/m/n.webp、dae_*_a/b/m/n.webp
+  Contains modified Copernicus Sentinel data (Sentinel-2)、季節ごとに加工。
+
+워싱턴 の地図 p_mapa.webp p_mapb.webp の海岸線
+  Natural Earth (public domain)、world-atlas (Mike Bostock) を通して使用。
+
+音楽 score.mp3 roll.mp3
+  曲は自作。楽器の録音は Sonatina Symphonic Orchestra (Mattias Westlund、Peter Eastman)、CC Sampling Plus 1.0
+  https://github.com/peastman/sso  https://creativecommons.org/licenses/sampling+/1.0/
+  ホルンの伸ばす音は Mattias Westlund、CC BY-SA 3.0
+  https://creativecommons.org/licenses/by-sa/3.0/
+  そのため、score.mp3 と roll.mp3 も CC BY-SA 3.0 で配る。
+
+爆発 blaze_*.webp、煙 powder.webp
+  自作の計算で作った (tools/fire、tools/land)。
+
+양양 の家と마당 pl_*.webp、어머니 mom_*.webp、주기장 p_spot.webp
+  自作 (tools/plate/blend)。Blender で光まで計算して焼いた。
+
+칠판、서류、편지、필름 の札 p_*.webp p_*.png
+  自作 (tools/plate)。字の元の書体は Nanum Pen Script、Nanum Brush Script、Nanum Myeongjo (NAVER)、Yomogi (Satsuyako)、Yuji Boku (Kinuta Font Factory)、地図の地名は Liberation Serif (Red Hat)。どれも SIL Open Font License 1.1。
+
+필름 f_*.webp
+  ゲームの中で撮った画。
+
+영사기、분필、펜 の音 foley.mp3 foley2.mp3、마당 の音 fly.mp3
+  録音は使わず、計算で作った (tools/snd)。

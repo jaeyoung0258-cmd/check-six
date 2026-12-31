@@ -92,10 +92,10 @@ const wayArt = id => { const i = WAYS.findIndex(q => q[0] === id); return i < 0 
 /* 触る時の一覧は、役目ごとに3段に分け、いつ使う物かと、弾く向きを添える。今の形に合う段が明るい */
 const SHELF = [[$t('input_1'), { boom: $t('input_2'), hiyo: $t('input_3'), loyo: $t('input_4') }], [$t('input_5'), { break: $t('input_6'), barrel: $t('input_7'), scissors: $t('input_8'), spiral: $t('input_9') }], [$t('input_10'), { immel: $t('input_11'), splits: $t('input_12'), extend: $t('input_13') }]];
 function shelfNow() {                         // 0 攻め 1 守り 2 切り替え
-  const w = fight, me = w?.me; if (!me || !me.alive) return -1; const X = w.rush; if (X && (X.hunter || X.atk) || inbound(w, me)) return 1; const e = w.foe; if (!e?.alive) return -1; const s = aimAt(me, e, 0); return s.off < 1.2 && s.r < 1900 * HUNT.wide(me) || s.r < 2600 * HUNT.wide(me) && me.pos[1] - e.pos[1] > boomRoom(me) ? 0 : 2;
+  const w = fight, me = w?.me; if (!me || !me.alive) return -1; if (w.play?.shelf) return w.play.shelf(); const X = w.rush; if (X && (X.hunter || X.atk) || inbound(w, me)) return 1; const e = w.foe; if (!e?.alive) return -1; const s = aimAt(me, e, 0); return s.off < 1.2 && s.r < 1900 * HUNT.wide(me) || s.r < 2600 * HUNT.wide(me) && me.pos[1] - e.pos[1] > boomRoom(me) ? 0 : 2;
 }
 /* おおまかな見込み。だめなら薄く出す(押せば、足りない物を知らせる) */
-function cannot(id) { const w = fight, me = w?.me; if (!me?.alive) return false; const room = me.pos[1] - me.ground, e = w.foe, s = e?.alive ? aimAt(me, e, 0) : null; return id === 'immel' ? me.V < me.best.vs * 1.18 : id === 'splits' ? room < me.V * me.V / (G0 * Math.max(2, me.p.tol - 1)) * 2 + 280 : id === 'spiral' ? room < 650 : id === 'boom' ? !s || !me.ammo : id === 'hiyo' || id === 'loyo' ? !s || s.off > 1.75 : false; }
+function cannot(id) { const w = fight, me = w?.me; if (!me?.alive) return false; { const q = w.play?.cannot?.(id) ?? null; if (q !== null) return q; } const room = me.pos[1] - me.ground, e = w.foe, s = e?.alive ? aimAt(me, e, 0) : null; return id === 'immel' ? me.V < me.best.vs * 1.18 : id === 'splits' ? room < me.V * me.V / (G0 * Math.max(2, me.p.tol - 1)) * 2 + 280 : id === 'spiral' ? room < 650 : id === 'boom' ? !s || !me.ammo : id === 'hiyo' || id === 'loyo' ? !s || s.off > 1.75 : false; }
 function fillMoves() {                         // 今の帯の機動を並べる。僚機がいれば、もう一方の帯へ替えるボタンを頭に付ける
   const make = (html, f, cls) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; if (cls) b.className = cls; b.go = f; b.addEventListener('pointerdown', e => { e.preventDefault(); f(); }); b.onclick = e => { if (!e.detail) f(); }; return b; }, now = fight?.me?.move?.id, art = id => typeof MANUAL === 'object' ? MANUAL.art(id) : '', long = (s, n) => LANG === 'ja' && n > 3 && s.length > 5 ? `<u>${s}</u>` : s, go = id => () => { openMoves(false); if (!RUNLOG.learn.listed) RUNLOG.learn.listed = 1; doMove(id); }, flip = canPair() ? [make(band === 'pair' ? $t('input_14') : $t('input_15'), flipBand, 'flip')] : []; $('moves').classList.toggle('shelf', band !== 'pair');
   if (band === 'pair') return $('moves').replaceChildren(...flip, ...bandList().map((m, i) => make(`${m.id === now ? `<b>${$t('input_16')}</b>` : touch ? art(m.id) : `<b>${i + 1}</b>`}${m.name}`, go(m.id), m.id === now ? 'now' : '')));
@@ -143,7 +143,7 @@ function showArms(me) {
    ほかの画面では、2本指と、釦でない所の2度押しだけを止める。書式の touch-action だけでは、iPhone が見落とすことがある */
 {
   const stop = e => { if (e.cancelable) e.preventDefault(); }, O = { passive: false }; let last = 0;
-  document.addEventListener('touchstart', e => { if (e.touches.length > 1 || flying_() && !e.target.closest?.('#top,#quit,#redo')) stop(e); }, O);
+  document.addEventListener('touchstart', e => { if (e.touches.length > 1 || flying_() && !e.target.closest?.('#top,#quit,#redo,#ff')) stop(e); }, O);
   document.addEventListener('touchmove', e => { if (e.touches.length > 1 || flying_()) stop(e); }, O);
   document.addEventListener('touchend', e => { const t = performance.now(), near = t - last < 380; last = t; if (near && !e.target.closest?.('button,a,input,textarea,summary,label,video')) stop(e); }, O);
   for (const t of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(t, stop, O);
