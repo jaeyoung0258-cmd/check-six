@@ -20,12 +20,12 @@ BOARDS.g15 = tally => {
   const Y = [730, 1030, 1330, 1630]; [['1', '함원호'], ['2', ''], ['3', '오기택'], ['4', '남상철']].forEach(([n, a], i) => { write(b, n, 690, Y[i], 280, K, { ...o, seed: 20 + i }); if (a) { write(b, a, 1040, Y[i], 290, K, { ...o, seed: 130 + i, gap: 10 }); write(b, '08:00', 2360, Y[i], 250, K, { ...o, seed: 150 + i }); } });
   const G = cvs(BW, BH); write(G, '심덕수', 1040, Y[1], 290, K, { ...o, press: .62, seed: 31, gap: 10, dust: 2 }); const x = b.getContext('2d'); x.save(); x.filter = 'blur(5px)'; for (let i = 0; i < 26; i++) { x.globalAlpha = .016 * (1 - i / 30); x.drawImage(G, i * 13, Math.sin(i * .35) * 7); } x.globalAlpha = .055; x.filter = 'blur(1.8px)'; x.drawImage(G, 0, 0); x.restore();
   [[980, -40, 1700, -66, 150, 30], [1700, 6, 960, 40, 160, -34], [990, 74, 1760, 40, 150, 26]].forEach(([a, p, c, q, w, e], i) => rub(b, a, Y[1] + p, c, Y[1] + q, w, .26, 40 + i * 3, e)); gam(b, 2010, Y[1] + 6, 1.36);
-  if (tally) write(b, '미그 1', 3040, Y[0] - 6, 400, K, { press: .74, scale: 1.3, bold: 5, seed: 8, jit: 0 }); return b;
+  if (tally === 1) write(b, '미그 1', 3040, Y[0] - 6, 400, K, { press: .74, scale: 1.3, bold: 5, seed: 8, jit: 0 }); if (tally === 2) write(b, '미그 놓침', 2960, Y[0] - 4, 330, K, { press: .74, scale: 1.3, bold: 5, seed: 8, jit: 0 }); return b;
 };
 BOARDS.g15t = () => timing(BW, BH, 'mig', 3040, 724, 400);
 const g15 = (map, o = {}) => () => { BOARDS.tmp = () => BOARDS.g15(map); return boardScene('tmp', { eye: [-.265, -.035, 2.13], focus: [.022, .006, 0], fov: 30, ap: .011, sticks: [[0, .34, .046, .050, 1.7], [1, .18, .058, .034, 1.15]], eraser: -.52, wood: [84, 62, 44], wall: [70, 66, 58], post: { ex: 1.62, vig: .10, grade: [1.0, 1, .98], grain: 0 },
     light: S => { const L = new T.SpotLight(0xffbe7c, 9.2, 0, 1.05, .95, 1.5); L.position.set(-.95, .66, 1.50); L.target.position.set(.22, -.06, 0); L.castShadow = true; L.shadow.mapSize.set(2048, 2048); L.shadow.bias = -.0005; L.shadow.camera.near = .2; L.shadow.camera.far = 5; L.userData.size = .035; S.scene.add(L, L.target); S.lights.push(L); S.scene.add(new T.HemisphereLight(0x6d8cc0, 0x20222a, .95)); } }); };
-SCENES.g15a = g15(0); SCENES.g15b = g15(1);
+SCENES.g15a = g15(0); SCENES.g15b = g15(1); SCENES.g15c = g15(2);
 /* 획의 시각을 같은 카메라로 비춘 그림 */
 SCENES.g15t = () => { const S = g15(0)(); const face = S.scene.children[0], m = new T.CanvasTexture(BOARDS.g15t()); m.colorSpace = T.NoColorSpace; m.generateMipmaps = false; m.minFilter = m.magFilter = T.NearestFilter; for (const q of [...S.scene.children]) if (q !== face) S.scene.remove(q); face.material = new T.MeshBasicMaterial({ map: m, toneMapped: false }); S.lights = []; S.raw = 1; S.bg = 0xffffff; return S; };
 SCENES.an = () => { const S = SCENES.andong(); S.post = { ...S.post, grain: 0, vig: .10 }; return S; };

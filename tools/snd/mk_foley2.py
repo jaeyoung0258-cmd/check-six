@@ -11,7 +11,7 @@ def wipe(W, total):
         add(x, (band(w, 160, 620) * .62 + band(w, 620, 1900) * .52 * gr + band(w, 1900, 5200) * .16 * gr) * e, a, .62 * R.uniform(.88, 1.1)); add(x, knock([(96, 52, 1.), (168, 36, .8), (310, 20, .5), (620, 9, .2)], .10, .22), a, .30 * R.uniform(.8, 1.1))
     return x[:sec(total)]
 PENCIL = dict(spec=[(520, 1500, .60), (1500, 3400, .50), (3400, 7000, .14)], grain=(1.0, 130), body=[(150, 420, .46)], tap=lambda: knock([(210, 18, .35), (640, 7, .20), (1700, 2, .10)], .25, .08))
-INK = {'d1': 'chalk', 'j25': 'chalk', 'j25b': 'chalk', 'g20': 'chalk', 'g12': 'chalk', 'g27': 'chalk', 'g27b': 'chalk', 'led': 'pen', 'pw': 'pen', 'map': 'pencil', 'star': 'brush'}
+INK = {'d1': 'chalk', 'j25': 'chalk', 'j25b': 'chalk', 'g20': 'chalk', 'g12': 'chalk', 'g27': 'chalk', 'g27b': 'chalk', 'led': 'pen', 'pw': 'pen', 'map': 'pencil', 'star': 'brush', 'g15c': 'chalk'}
 BRUSH = dict(spec=[(320, 900, .55), (900, 2400, .42), (2400, 5200, .10)], grain=(.6, 70), body=[(110, 300, .35)], tap=lambda: knock([(180, 16, .10), (520, 6, .06)], .10, .06))
 SPEC = {'brush': (BRUSH, ROOM, .95, .70, .20), 'chalk': (CHALK, ROOM, .95, .80, .52), 'pen': (NIB, DESK, .75, .85, .30), 'pencil': (PENCIL, DESK, .75, .85, .36)}
 if __name__ == '__main__':

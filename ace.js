@@ -15,6 +15,7 @@
             当てきれば(P.spent)、すれ違った後の自機は 능선 の方へ抜け、相手は雲から出て後ろに付く
      last   능선 のわき。相手が真後ろに付いて離れない。どの機動も読まれ、推力を絞って速さを捨てた時だけ、頭の上を抜けて前へ出る
      sign   前へ出た相手が水平に戻り、翼を左右に2度傾ける。照準も釦もいつもどおり。撃たなければ、また後ろへ戻ってくる
+     part   숨은 끝。1장을 한 번 끝낸 後(P.spare)だけ。撃たずにこちらも翼を傾けると、2機のまま飛び続ける。その後は coda.js
      fall   当たった相手が煙を引いて、능선 の向こうへ下りていく。その後は coda.js
      dead   落とされた(同じ所から、すぐやり直す)
      kill   空中で砕ける     after  静かになる(物語を付けない時の終わり。w.play.tale = 0)
@@ -200,7 +201,11 @@ const BEAT = {
   },
   /* 撃たなければ、しばらく前を飛んだ後、左の上へ離れ、大きく回って、また後ろに付く */
   sign(w, P, me, o, dt) {
-    drive(me, 88, 142, .45, dt); const [s, e] = sd(me.pos), k = clamp((LAST.end - s) / 260, .10 * (1 - smooth((s - LAST.end) / 160)), 1); if (k < 1) haul(w, -(1 - k) * me.V * dt); if (!me.move) lead(w, o.rail.k === 'soar' ? norm(add(LAST.f, add(mul(LAST.r, clamp(-e / 700, -.3, .3)), [0, clamp((LAST.y - me.pos[1]) / 460, -.16, .16), 0]))) : norm(sub(add(o.pos, [0, -2, 0]), me.pos)), .30, dt); if (P.armor <= 0) return felled(w); if (P.t > ROCK.stay && o.rail.k !== 'soar') o.rail = { k: 'soar', a: o.rail.a, w: o.rail.w, t: 0, d: norm(add(LAST.f, add(mul(LAST.r, -.42), [0, .62, 0]))), v: me.V + 135, away: 1.5, up: norm(add(mul(LAST.r, -1), [0, .55, 0])), q: 1.7, hunt: 1 }; const q = rel(me, o); if (o.rail.faced && q[0] < -120 && q[0] > -390 && Math.abs(q[2]) < 190) onSix(w);
+    drive(me, 88, 142, .45, dt); const [s, e] = sd(me.pos), k = clamp((LAST.end - s) / 260, .10 * (1 - smooth((s - LAST.end) / 160)), 1); if (k < 1) haul(w, -(1 - k) * me.V * dt); if (!me.move) lead(w, o.rail.k === 'soar' ? norm(add(LAST.f, add(mul(LAST.r, clamp(-e / 700, -.3, .3)), [0, clamp((LAST.y - me.pos[1]) / 460, -.16, .16), 0]))) : norm(sub(add(o.pos, [0, -2, 0]), me.pos)), .30, dt); if (P.armor <= 0) return felled(w); if (P.t > stay(P) && o.rail.k !== 'soar') o.rail = { k: 'soar', a: o.rail.a, w: o.rail.w, t: 0, d: norm(add(LAST.f, add(mul(LAST.r, -.42), [0, .62, 0]))), v: me.V + 135, away: 1.5, up: norm(add(mul(LAST.r, -1), [0, .55, 0])), q: 1.7, hunt: 1 }; const q = rel(me, o); if (o.rail.faced && q[0] < -120 && q[0] > -390 && Math.abs(q[2]) < 190) onSix(w);
+  },
+  /* k: 2機とも、決めた道に載っている(together) */
+  part(w, P, me, o, dt) {
+    me.fire = 0; if (P.k) return; me.V += (120 - me.V) * .7 * dt; const [s] = sd(me.pos), k = clamp((LAST.end - s) / 260, 0, 1); if (k < 1) haul(w, -(1 - k) * me.V * dt); lead(w, norm(sub(add(o.pos, [0, -2, 0]), me.pos)), .30, dt, 1); const u = P.t - .15, T = ROCK.one * ROCK.n; if (u > 0 && u < T + .3) me.u = me.cu = flat(spin(flat(UP, me.f), me.f, rock(ROCK.from + u)), me.f);
   },
   fall(w, P, me, o) { me.fire = 0; if (P.t > 6 && !P.gone && o.sunk) P.gone = P.t; },
   kill(w, P, me, o, dt) { void o; if (P.t < 3) lead(w, dirOf(124, 5), .25, dt); if (P.t > 8.5) go(w, 'after'); if (me.V < 130) me.V += 12 * dt; },
@@ -229,6 +234,18 @@ function onSix(w) { const P = w.play, me = w.me; P.armor = Math.min(P.armor, FLO
 function haul(w, d) { const D = mul(LAST.f, d); for (const o of w.all) o.pos = add(o.pos, D); for (const b of w.shots) b.pos = add(b.pos, D); }
 /* 翼を傾ける合図。from 秒から、1回 one 秒で、左右に n 度。kill 秒より前は、当てても落ちない。stay 秒まで水平に飛ぶ */
 const ROCK = { from: 2.2, one: 1.5, n: 2, kill: 4.4, stay: 9.4 }, rock = t => { const u = (t - ROCK.from) / ROCK.one; return u < 0 || u > ROCK.n ? 0 : -.66 * Math.sin(u * 2 * PI) * Math.min(1, u * 5, (ROCK.n - u) * 5); };
+/* 相手が前にいる長さ。숨은 끝 が開いている時は、応えるかどうか決める間だけ長い */
+const stay = P => P.beat === 'part' ? 1e9 : P.spare ? 17 : ROCK.stay;
+/* 翼を傾けて応える */
+function answer(w) { const P = w.play, me = w.me, o = w.foe; if (P.beat !== 'sign' || P.armor <= 0) return false; P.ring = P.sting = null; w.shots.length = 0; o.trigger = false; if (me.move) endMove(w, me, o, 'done'); go(w, 'part'); tell(w, 'part', { o }); return true; }
+/* 2機を、カメラと同じ速さで進む1点のまわりに置く。X 始まりの点、az 向き、el 上り(度)、V 速さ  L: [機体, [[秒, [前, 上, 右]] …], 迎え角] … 。傾きは、横への動きから決める */
+function together(w, { X, az, el = 1, V = 120 }, L) {
+  const F = dirOf(az, el), f0 = horiz(F), R = cross(f0, UP), base = t => mad(X, F, V * t); w.play.k = 1;
+  L.forEach(([o, K, aoa = 2], j) => { let t = 0; const at = t => { const q = curve(K, clamp(t, K[0][0], K[K.length - 1][0])); return add(base(t), add(mul(f0, q[0]), add(mul(R, q[2] + .55 * Math.sin(t * .62 + j * 1.9)), [0, q[1] + .32 * Math.sin(t * .8 + j * 2.7), 0]))); };
+    const put = dt => { t += dt; const p = at(t), a = at(t - .06), b = at(t + .06), f = norm(sub(b, a)), side = dot(sub(add(a, b), mul(p, 2)), R) / .0036; o.pos = p; o.f = f; o.nose = norm(add(f, [0, Math.tan(aoa * D2), 0])); o.u = o.cu = flat(norm(add(mul(R, side + G0 * (.020 * Math.sin(t * 1.3 + j) + .012 * Math.sin(t * 2.7 + j * 3))), [0, G0, 0])), o.nose); Object.assign(o, { V, n: 1, w: 0, aoa: 0, stall: 0, shake: 0, thr: .7, fire: 0, trigger: false, ground: groundAt(p[0], p[2]) }); };
+    o.air = null; o.rail = { k: 'pair', fly: (o_, w_, dt) => put(dt) }; put(0); });
+  return base;
+}
 function felled(w) {
   const P = w.play, o = w.foe, me = w.me; for (let i = w.shots.length - 1; i >= 0; i--) if (w.shots[i].by === o) w.shots.splice(i, 1); P.ring = P.sting = null; if (me.move) endMove(w, me, o, 'done'); o.trigger = false; P.win = P.time; P.roll = rock(P.mt); const X = spotOf(...LAST.over), L = len(sub(X, o.pos)), F = norm([Math.sin(262 * D2), -.115, -Math.cos(262 * D2)]);
   o.rail = { k: 'fall', a: o.rail.a, t: 0, T: clamp(L / 156, 5.4, 8.4), p: o.pos, v: mul(o.f, o.V), X, F, r: P.roll }; me.rail = { k: 'calm', a: [0, 0, 0], y: me.pos[1] }; go(w, 'fall'); tell(w, 'felled', { o });
@@ -280,7 +297,7 @@ function ride(o, w, dt) {
     const s = aimPoint(w, o), aim = norm(add(s, mul(cross(s, UP), Math.sin(w.t * 2.7) * .004))); steer(o, aim, 2.2, me.V + clamp((-x - 205) * .6, -50, 110), dt); if (d < 900) o.nose = aim; if (!P.ring && t > P.next && -x < 330) { warn(w, 'near', P.shots ? 1.15 : 1.5, 27, .42); P.next = t + 99; } if (P.ring) P.next = t + .62; return;
   }
   if (P.mode === 'sign') {                    // 前へ出て、水平に戻り、翼を左右に2度
-    const [, q] = sd(o.pos), up = t > ROCK.stay ? smooth((t - ROCK.stay) / 1.2) : 0; steer(o, norm(add(LAST.f, add(mul(LAST.r, clamp(-q / 520, -.10, .10) - .5 * up), [0, clamp((me.pos[1] + 4.2 - o.pos[1]) / 160, -.14, .12) + .5 * up, 0]))), .8, me.V + clamp(((up ? 420 : 50) - x) * .8, -45, 90), dt, rock(t)); return;
+    const [, q] = sd(o.pos), up = t > stay(P) ? smooth((t - stay(P)) / 1.2) : 0; steer(o, norm(add(LAST.f, add(mul(LAST.r, clamp(-q / 520, -.10, .10) - .5 * up), [0, clamp((me.pos[1] + 4.2 - o.pos[1]) / 160, -.14, .12) + .5 * up, 0]))), .8, me.V + clamp(((up ? 420 : 50) - x) * .8, -45, 90), dt, rock(t)); return;
   }
   if (P.mode === 'sink') { const D = norm(add(mul(f, 1), add(mul(r, .12 * Math.sin(t * 1.4)), [0, t < .8 ? .12 : -.62, 0]))); steer(o, D, 1.3, me.V + clamp((330 - d) * .3, -20, 70), dt, t < .9 ? t / .9 * PI : t < 1.7 ? PI * (1 - (t - .9) / .8) : 0); if (o.pos[1] < 760) o.pos[1] = 760; }
 }
@@ -334,8 +351,8 @@ function charge(o, w, dt) {
   const me = w.me, P = w.play, R = o.rail, d = sub(me.pos, o.pos), D = len(d), to = mul(d, 1 / D), r = cross(horiz(o.f), UP), s = R.s || (R.s = dot(d, r) > 0 ? -1 : 1); if (!o.air) FLYER.take(o); const aim = D < 1500 && P.beat === 'joust' ? aimPoint(w, o) : to, wv = P.pass > 1 && !R.up ? .045 * Math.sin(P.t * 2.0 + (R.ph || 0)) * smooth((D - 700) / 500) : 0, side = clamp(24 / Math.max(D, 60), 0, .34) * smooth((560 - D) / 300);
   const T = R.up ? o.f : norm(add(aim, add(mul(r, s * side + wv), [0, side * .55, 0]))); FLYER.pilot(o, T, 216, dt, { g: 8.4, p: 3.2, k: 2.4, soft: .02, up: 14, down: -14 }); if (D < 1300 && !R.up) { const a = between(o.f, aim); o.nose = a < 1e-3 ? o.nose : JUKE.turnTo(o.nose, aim, Math.min(a, .07)); }
 }
-function count(w) { const P = w.play, me = w.me; if (me.hp <= 0 && P.beat !== 'dead' && P.beat !== 'kill' && P.beat !== 'after' && P.beat !== 'fall') { me.alive = false; me.move = null; me.hitBy = me.hitBy || { by: w.foe, how: 'gun', t: w.t }; P.from = { in: 'one', dive: 'one', rise: 'joust', gorge: P.save ? 'bend' : 'gorge', sign: 'last' }[P.beat] || P.beat; P.ring = P.sting = null; w.foe.trigger = false; go(w, 'dead'); } }
+function count(w) { const P = w.play, me = w.me; if (me.hp <= 0 && P.beat !== 'dead' && P.beat !== 'kill' && P.beat !== 'after' && P.beat !== 'fall' && P.beat !== 'part') { me.alive = false; me.move = null; me.hitBy = me.hitBy || { by: w.foe, how: 'gun', t: w.t }; P.from = { in: 'one', dive: 'one', rise: 'joust', gorge: P.save ? 'bend' : 'gorge', sign: 'last' }[P.beat] || P.beat; P.ring = P.sting = null; w.foe.trigger = false; go(w, 'dead'); } }
 /* 落とされた後、どこまで減らした所から始めるか */
 const keepOf = (P, at) => ({ one: [73, 82, 91].find(v => P.armor <= v) || 100, gorge: FLOOR.one, bend: P.save || FLOOR.one, joust: Math.min(P.armor0 || 40, 40), last: FLOOR.last })[at];
-return { tight, startTight, make, set, go, rel, FRONT, SLIDE, PASS_S, SUNWARD, dirOf, FLOOR, START, LAST, ROCK, BEAT, line, keepOf, swerve, steer, lean, place, sd, spotOf };
+return { tight, startTight, make, set, go, rel, FRONT, SLIDE, PASS_S, SUNWARD, dirOf, FLOOR, START, LAST, ARENA, ROCK, BEAT, line, answer, together, topOf, keepOf, swerve, steer, lean, place, sd, spotOf };
 })();

@@ -27,9 +27,9 @@ function replay(o, key, t, dt) { const L = S.tape; if (!L.length) return; let i 
 
 /* ---------- 画 ---------- */
 const SHOTS = {
-  home: { sky: 1, cap: '1952년 1월 15일, 양양', in() { S.pre = 0; quiet(1); YANG.enter(); }, step(dt) { YANG.step(dt); if (!S.pre && YANG.S.t > YANG.T1 - .42) { S.pre = 1; FOLEY.thread(); } }, cam: dt => YANG.cam(dt), mark: () => YANG.mark(), done: () => YANG.over(), out() { YANG.leave(); } },
-  /* 형 の側から見た집。미그 が越えていく */
-  yardmig: { sky: 1, cap: '양양', in() { S.pre = 0; quiet(1); YANG.enter({ T: 21, mark: 0, ships: [{ o: fight.me, v: 92, at: 3.2, dx: -1.5, y: 18, climb: 15.6, turn: .024, me: 1 }] }); }, step(dt) { YANG.step(dt); }, cam: dt => YANG.cam(dt), mark: () => YANG.mark(), done: () => YANG.over(), out() { YANG.leave(); } },
+  home: { sky: 1, cap: '1952년 1월 15일, 양양', load: () => YANG.ready(), in() { S.pre = 0; quiet(1); YANG.enter(); }, step(dt) { YANG.step(dt); if (!S.pre && YANG.S.t > YANG.T1 - .42) { S.pre = 1; FOLEY.thread(); } }, cam: dt => YANG.cam(dt), mark: () => YANG.mark(), done: () => YANG.over(), out() { YANG.leave(); } },
+  /* 형 の側から見た집。미그 が越えて、右(북쪽)へ曲がっていく */
+  yardmig: { sky: 1, cap: '양양', load: () => YANG.ready(), in() { S.pre = 0; quiet(1); YANG.enter({ T: 21, mark: 0, ships: [{ o: fight.me, v: 92, at: 3.2, dx: -3, y: 18, climb: 18.0, ease: .5, turn: -.100, from: 2.0, arc: 1.05, me: 1 }] }); }, step(dt) { YANG.step(dt); }, cam: dt => YANG.cam(dt), mark: () => YANG.mark(), done: () => YANG.over(), out() { YANG.leave(); } },
   /* 1秒16コマ。lead 始まりの札、T_ 場面の長さ、tail 流れ終わって白く残る */
   film: { sky: 1, lead: .62, tail: .95, in() { S.film = reel() || { R: [[0, 0]], T: 0 }; S.n = -1; S.at = 0; const w = fight; w.foe.sunk = false; w.foe.alive = true; w.me.alive = true; MIG52.go(w, 'coda'); SCENE.S.shot = null; SCENE.S.wake = null; bits.length = 0; w.shots.length = 0; w.me.rail = { fly() {} }; w.foe.rail = { fly() {} }; SHOTS.film.pose(0); SCENE.fresh(w.foe); SCENE.fresh(w.me); quiet(0); FOLEY.reel(SHOTS.film.lead + S.film.T); ROLL.open({ card: 'lead' }); post.cut(); },
     pose(dt) { const t = timeAt(clamp(S.t - SHOTS.film.lead, 0, S.film.T)); for (const [o, key] of [[fight.me, 'me'], [fight.foe, 'o']]) { replay(o, key, t, dt); o.ground = groundAt(o.pos[0], o.pos[2]); } },
@@ -89,6 +89,10 @@ Object.assign(SHOTS, {
   yard3: { sky: 1, cap: '양양', load: () => YANG.ready(), in() { quiet(1); const u = fight.us || [fight.me]; YANG.enter({ T: 13.5, mom: 'gate', mark: 0, press: 0, ships: [{ o: fight.me, v: 76, at: 4.4, dx: -2, y: 21, climb: 7, me: 1 }, ...(u[1] ? [{ o: u[1], v: 76, at: 5.2, dx: 19, dy: 6, y: 25, climb: 7.6 }] : [])] }); }, step(dt) { YANG.step(dt); }, cam: dt => YANG.cam(dt), mark: () => YANG.mark(), done: () => YANG.over(), out() { YANG.leave(); } },
   /* 끝。마당 から見上げる */
   gam: { sky: 1, cap: '1955년 10월, 양양', capX: .215, load: () => GAM.ready(), in() { quiet(0); GAM.enter(); }, step: dt => GAM.step(dt), cam: dt => GAM.cam(dt), mark: () => GAM.mark(), done: () => GAM.over(), out() { GAM.leave(); } },
+  /* 숨은 끝。2機が続けて家を越え、田んぼの先で북 と 남 に分かれる */
+  home_b: { sky: 1, cap: '1952년 1월 15일, 양양', load: () => YANG.ready(), in() { quiet(1); YANG.enter({ T: 23, ships: [{ o: fight.foe, v: 76, at: 3.1, dx: -9, y: 21, climb: 13.2, ease: .55, turn: -.130, from: 1.7, arc: 1.15, late: .5 }, { o: fight.me, v: 74, at: 3.7, dx: 4, y: 17, climb: 11.6, ease: .6, turn: .125, from: 1.6, arc: 1.15, me: 1 }] }); }, step(dt) { YANG.step(dt); }, cam: dt => YANG.cam(dt), mark: () => YANG.mark(), done: () => YANG.over(), out() { YANG.leave(); } },
+  board_b: still({ a: 'g15a', b: 'g15c', tm: 'g15c_t', ink: 'g15c', at: 1.3, tail: 3.2, cap: '강릉', lamp: 1, z: [1.02, 1.045], x: [0, .010] }),
+  let52b: still({ a: 'l52b', cap: '1952년 5월', tail: 13, z: [1.26, 1.26], x: [.088, -.094], y: [-.062, -.055], pan: 1 }),
   let52: still({ a: 'l52', cap: '1952년 5월', tail: 14, z: [1.26, 1.26], x: [.088, -.094], y: [-.062, -.055], pan: 1 }),
   g27: still({ a: 'g27a', b: 'g27b', tm: 'g27_t', ink: 'g27', at: 1.8, tail: 2.2, cap: '1953년 7월 27일, 강릉', z: [1.02, 1.045] }),
   g27b: still({ a: 'g27c', b: 'g27d', tm: 'g27b_t', ink: 'g27b', at: 1.8, tail: 3.4, z: [1.02, 1.045] })
