@@ -1,0 +1,7 @@
+{
+ "n": 1,
+ "spent": 0,
+ "bad": [
+  "voices ko_male: 401 {\"detail\":{\"type\":\"authentication_error\",\"code\":\"unauthorized\",\"message\":\"You must be logged in to use filters.\",\"status\":\"not_logged_in\",\"request_id\":\"a2967a4d27f0e194393d729be8b6e1a5\"}}"
+ ]
+}
