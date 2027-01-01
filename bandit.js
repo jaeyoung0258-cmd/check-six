@@ -18,8 +18,8 @@ const live = w => w.them.filter(o => o.alive && !o.sunk && !o.rail), sky = o => 
 const ctl = (w, o, D, top, thr = 1, more) => { const k = SKILL.vet, t = o.tgt?.p ? o.tgt : w.me, c = command(o, { D: norm(D), top, thr }, false, aimAt(o, t, k.lag), k, t); return more ? Object.assign(c, more) : c; };
 
 /* ---------- うしろに付かれた時 ---------- */
-/* 真うしろは、座席と胴体の陰になって見えない。横へ出るほど、近いほど早く気付く */
-function pressed(w, o, b, dt) { const q = LOOKOUT.aimOn(o, w.me), on = w.me.alive && q.r < 1150 && q.tail < 1.0 && q.nose < .30, k = (q.tail < .5 ? .30 : .30 + 1.1 * smooth((q.tail - .5) / .4)) * (q.r < 450 ? 1.7 : 1) * (b.n > 2 ? .7 : 1); b.press = on ? b.press + dt * k : Math.max(0, b.press - dt * .5); return b.press > b.see; }
+/* 真うしろは、座席と胴体の陰になって見えない。横へ出るほど、近いほど早く気付く。1度逃げた後は用心深い。曳光弾が脇を抜ければ、すぐに跳ねる */
+function pressed(w, o, b, dt) { const q = LOOKOUT.aimOn(o, w.me), on = w.me.alive && q.r < 1150 && q.tail < 1.0 && q.nose < .30, k = (q.tail < .5 ? .30 : .30 + 1.1 * smooth((q.tail - .5) / .4)) * (q.r < 450 ? 1.7 : 1) * (b.n ? 1.3 : 1) + (w.me.firing && q.r < 1100 && q.nose < .14 ? 1.3 : 0); b.press = on ? b.press + dt * k : Math.max(0, b.press - dt * .5); return b.press > b.see; }
 /* くせの機動を始める。高さや速さが足りなければ、急旋回に替える */
 function begin(w, o, b) {
   const me = w.me, side = o.habit === 'turn' ? (o.side_ ||= Math.random() < .5 ? -1 : 1) : 0; let id = MOVE_OF[o.habit] || 'break'; if (id === 'splits' && sky(o) < 900) id = 'deck';
@@ -39,7 +39,7 @@ function wary(w, o, b) {
   return ctl(w, o, add(mul(horiz(o.f), .55), add(mul(R, side), [0, o.V < o.best.vs ? Math.min(y, -.03) : y, 0])), pull(o, rate), clamp(.75 + (o.best.vs * 1.12 - o.V) / 30, .2, 1));
 }
 /* 息をつく。まっすぐ、機首を少し下げて速さを取り戻す。機動で速さを失うほど長くかかる。いちばんの狙い目 */
-const breathe = (w, o) => ctl(w, o, add(horiz(o.f), [0, sky(o) > 900 ? -.13 : sky(o) < 500 ? .08 : .0, 0]), 1.5), weary = o => clamp((o.best.vs * .98 - o.V) / 7, 2.4, 8);
+const breathe = (w, o) => ctl(w, o, add(horiz(o.f), [0, sky(o) > 900 ? -.13 : sky(o) < 500 ? .08 : .0, 0]), 1.5), weary = o => clamp((o.best.vs * .98 - o.V) / 9, 2, 5.5);
 /* 遠くへ抜けて、向き直る支度をする */
 function away(w, o, b) { const me = w.me, d = horiz(sub(o.pos, me.pos)), r = apart(o, me); return ctl(w, o, add(mul(horiz(o.f), 1.3), add(mul(d, r < 2600 ? 1 : .2), [0, clamp((1900 - o.pos[1]) / 2600, -.12, .16), 0])), Math.max(2.4, o.nSus)); }
 
@@ -62,7 +62,7 @@ function creep(w, o, dt) {
 function drill(w, o, b, dt) {
   if (b.m) {
     const q = flyMove(o, w.me, b.m, w, dt); if (q && b.m.t < 9 && !o.stall) { const up = saveFrom(o, .70); return { L: up || q.L, thr: q.thr, brake: up ? 0 : q.brake, fine: up ? null : q.fine, top: up ? null : q.top, fire: false }; }
-    const was = b.m.id; b.m = null; o.ai.plan = null; if (was === 'splits') b.deck = 3 + 2 * Math.random(); else b.rest = weary(o) + Math.random();
+    const was = b.m.id; b.m = null; o.ai.plan = null; if (b.more) { b.more = 0; if (apart(o, w.me) < 2400) { begin(w, o, b); return drill(w, o, b, 0); } } if (was === 'splits') b.deck = 3 + 2 * Math.random(); else b.rest = weary(o) + Math.random();
   }
   if (b.deck > 0) { b.deck -= dt; if (b.deck <= 0) b.rest = weary(o) + 1.5 * Math.random(); return low(w, o, b, dt); } return null;
 }
@@ -85,7 +85,7 @@ function quit_(o, sec) { brain(o).spent = sec; if (S.hunter === o) S.hunter = nu
 function step(w, P, dt) {
   const me = w.me, h = S.hunter, mate = w.us.find(o => o !== me && o.alive); S.calm = Math.max(0, S.calm - dt);
   if (h && (!h.alive || h.sunk || h.b_?.flee || h.b_?.spent > 0 || h.b_?.m)) { S.hunter = null; S.go = 0; } else if (h && S.go) {
-    S.since += dt; const on = LOOKOUT.S.th === h; S.hold = on ? (S.hold || 0) + dt : 0; if (S.hold > 10) { const near = mate && apart(mate, h) < 4200; quit_(h, 9); if (near) S.on?.('relief', h); } else if (S.since > 26 && !on) quit_(h, 5);
+    S.since += dt; const on = LOOKOUT.S.th === h; S.hold = on ? (S.hold || 0) + dt : 0; if (S.hold > 7.5) { const near = mate && apart(mate, h) < 4200; quit_(h, 9); if (near) S.on?.('relief', h); } else if (S.since > 26 && !on) quit_(h, 5);
   }
   if ((S.t -= dt) > 0) return; S.t = .4; const L = live(w).filter(o => !o.b_?.flee), prey = L.includes(w.foe) ? w.foe : null; if (!L.length) return;
   if (!S.hunter && !P.peace) { const A = L.filter(o => { const b = brain(o); return !b.m && b.deck <= 0 && b.spent <= 0 && (o !== prey || L.length === 1 && b.press <= 0 && S.calm <= 0); }), score = o => { const q = LOOKOUT.aimOn(me, o); return -q.r / 2600 - q.nose * .4 - q.tail * .5; }; if (A.length) { S.hunter = A.reduce((a, o) => score(o) > score(a) ? o : a); S.since = S.go = 0; S.hunter.ai.plan = null; } }
@@ -94,7 +94,7 @@ function step(w, P, dt) {
 }
 function shaken(o) { if (S.w !== fight || !o.team) return; quit_(o, 7 + 5 * Math.random()); }
 function take(w, { on = null, line = -9800, home = [0, 0, -1], gap = [10, 16], calm = 8 } = {}) { Object.assign(S, { w, on, line, home, gap, calm, t: 0, hunter: null, go: 0, since: 0, hold: 0, runs: 0 }); }
-/* 隣が落ちたのを見て、すぐに跳ねる */
-const spook = (w, o) => { if (o.alive && !o.b_?.m) begin(w, o, brain(o)); };
+/* 隣が撃たれたのを見て、すぐに強く曲がり、まだ追われていれば、続けて自分のくせで逃げる */
+const spook = (w, o) => { if (!o.alive || o.b_?.m) return; const h = o.habit; o.habit = 'turn'; begin(w, o, brain(o)); o.habit = h; brain(o).more = 1; };
 return { S, take, step, shaken, spook, fly: fly_, low, brain, begin, drill, pressed, stalk, creep };
 })();

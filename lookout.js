@@ -11,8 +11,8 @@
    ================================================================== */
 const LOOKOUT = (() => {
 const { rel, far } = WAR, HUSH = 1.0, GRACE = .55, AGAIN = 2.3, DODGE = { break: 1, barrel: 1, scissors: 1, spiral: 1, splits: 1, immel: 1 };
-/* 自機の受ける傷。機関砲は 0.1 倍、ミサイルは 0.45 倍。落とされてやり直すたびに、少しずつ軽くする */
-const HURT = (by, msl) => (msl ? .45 : .10) * (1 - .18 * Math.min(3, fight?.play?.same || 0));
+/* 自機の受ける傷。機関砲は 0.065 倍、ミサイルは 0.45 倍。落とされてやり直すたびに、少しずつ軽くする */
+const HURT = (by, msl) => (msl ? .45 : .065) * (1 - .18 * Math.min(3, fight?.play?.same || 0));
 const HOUR = ['열두', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한'], MANY = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟'];
 const S = { w: null, on: null, th: null, st: '', t: 0, lost: 0, again: 0, held: 0, s0: [0, 0], early: 0, cuts: 0, shouts: 0, call: 3, mark: 0, hp: 100, tick: 0, birds: [] };
 const live = w => w.them.filter(o => o.alive && !o.sunk), eye = o => o.eye ||= { k: 0, hold: 0, told: -99 };

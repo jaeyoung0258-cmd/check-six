@@ -93,7 +93,7 @@ function sortie_(w, P, foes, load = {}, more, tally) {
   fresh_(); P.prowl = 0; WAR.S.tags = w.lead.alive ? [tagOf(w.lead)] : []; HUMMER.S.vol = 1; const on = cues(w, P, more);
   JETS.take(w, P, { on }); BINGO.begin(w, P, { on, ...load }); const go = foes(on); P.each = dt => { BINGO.step(w, P, dt); go(dt); }; barks(w, P, tally);
 }
-const dogs = (w, P) => on => { P.arena = [ISLE[0], 1500, ISLE[2], 8200]; BANDIT.take(w, { on, line: LINE, home: NORTH }); return dt => BANDIT.step(w, P, dt); };
+const dogs = (w, P) => on => { P.arena = [ISLE[0], 1500, ISLE[2], 8200]; BANDIT.take(w, { on, line: LINE, home: NORTH, gap: [7, 12], calm: 5 }); return dt => BANDIT.step(w, P, dt); };
 /* 後ろの席、燃料、敵の出来事を、言葉にする */
 function cues(w, P, more) {
   const free = () => !COMM.busy() && !LOOKOUT.busy, mark = k => T_.seen[k] = (T_.seen[k] || 0) + 1, K = {
@@ -130,7 +130,7 @@ const LOUD = 1.9;
 const toned = w => { let on = 1; return () => { if (T_.fox) on = 0; if (on && cue.ok && far(w.foe, w.me) < 2100 && (!COMM.busy() || cue.ok === 2)) { on = 0; say('tone', { cut: 1, keep: 1 }); } }; };
 
 const SENT = ['예순다섯', '예순여섯', '예순일곱', '예순여덟'], N1 = {
-  me: 'f4d', foe: 'mig17', types: [], realm: 'baeng75', reins: 6.5, free: false,
+  me: 'f4d', foe: 'mig17', types: [], realm: 'baeng75', reins: 6.5, free: false, nodive: true,
   cast(w) { w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE, punch: o => o.hp > 70 && !MATE.n ? .3 : .02 }); w.a = [w.foe, ...Array.from({ length: 3 }, () => WAR.join(w, 'mig17', 1))]; w.a.forEach((o, i) => { o.habit = ['turn', 'up', 'down', 'stop'][i]; o.guard = TOUGH; }); },
   parts: [
     /* 일출을 등지고 들어간다. 둘은 바로 앞, 둘은 오른쪽 위 */
@@ -167,7 +167,7 @@ function haul(v = 9) {
   } };
 }
 const D2R = Math.PI / 180, STOOP_ = [() => '머리 위요! 수송기로 가요!', h => `${h}, 또 내려와요!`, h => `${h}! 내려와요!`, h => `이번엔 ${h}요!`], N2 = {
-  me: 'f4d', foe: 'mig21', types: [], realm: 'baeng75', reins: 6.5, free: false, kit: 'gun',
+  me: 'f4d', foe: 'mig21', types: [], realm: 'baeng75', reins: 6.5, free: false, nodive: true, kit: 'gun',
   cast(w) { kitNow.c54 ||= paint54(heavyKit('c54')); w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.ward = WAR.join(w, 'c54', 0, { pin: 1 }); w.a = [w.foe, ...Array.from({ length: 2 }, () => WAR.join(w, 'mig21', 1))]; w.mole = WAR.join(w, 'mig21', 1); [...w.a, w.mole].forEach((o, i) => { o.habit = ['turn', 'up', 'down', 'turn'][i]; o.guard = TOUGH; }); },
   parts: [
     function* (w, P) {

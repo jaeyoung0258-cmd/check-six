@@ -13,9 +13,11 @@ root.classList.add('part2');
 
 /* ---------- ミサイル ---------- */
 /* 撃てる時だけ、釦と鍵盤の F を通す。操縦桿の生の倒し方も、ここで覚えておく(따라가기 が動かした分は数えない) */
-{ const K0 = WAR.keys; WAR.keys = () => { const k = K0(), w = fight, P = w.play, A = w.me.msl; S.stick = [k.x || 0, k.y || 0]; if (!P.hold && !WAR.S.shot && !GRIP.read()) k.thr = P.cruise && (P.loaf || loaf(w, P)) ? clamp(.6 + (P.cruise - w.me.V) / 45, .1, .9) : undefined; if (!A || P.hold || P.mute || WAR.S.shot || WAR.S.dead || WAR.S.state !== 'fly') { once.msl = once.keep = 0; return k; } k.msl = once.msl > 0; k.seek = once.msl > 0 && A.n > 0; return k; }; }
+{ const K0 = WAR.keys; WAR.keys = () => { const k = K0(), w = fight, P = w.play, A = w.me.msl; S.stick = [k.x || 0, k.y || 0]; if (!P.hold && !WAR.S.shot && !GRIP.read()) { const V = P.cruise && (P.loaf || loaf(w, P)) ? P.cruise : 0, top = V ? 0 : pace(w, P); k.thr = V ? clamp(.6 + (V - w.me.V) / 45, .1, .9) : top && w.me.V > top ? clamp(.72 - (w.me.V - top) / 28, .05, 1) : undefined; if (top && w.me.V > top + 40) k.brake = true; } if (!A || P.hold || P.mute || WAR.S.shot || WAR.S.dead || WAR.S.state !== 'fly') { once.msl = once.keep = 0; return k; } k.msl = once.msl > 0; k.seek = once.msl > 0 && A.n > 0; return k; }; }
 /* 追う相手がいない間(P.loaf なら、いつも)は、後燃器を切って P.cruise の速さで待つ。燃料が減らず、守る機体から離れすぎない */
 const loaf = (w, P) => !LOOKOUT.busy && !w.me.move && (P.off(w.foe) || WAR.far(w.foe, w.me) > 3600);
+/* 追い詰める速さの上限。近いほど相手の速さに合わせる。速すぎると、撃つ間もなく追い越して、向き直るのに何十秒もかかる。相手が横や前を向いている間は決めない(0) */
+function pace(w, P) { const me = w.me, o = w.foe; if (P.off(o) || me.move || !GRIP.following() || LOOKOUT.S.st === 'shout') return 0; const d = sub(o.pos, me.pos), r = len(d) || 1, u = mul(d, 1 / r); return between(me.nose, u) > .9 || between(o.f, u) > 1.3 || r > 4200 ? 0 : Math.max(188, o.V + clamp((r - 260) * .055, 0, 115)); }
 /* 当たれば必ず落ちる。1970年代の薄い機体に、弾頭 11kg */
 function birds_(w, dt) {
   const me = w.me; for (const m of w.missiles) { if (m.by !== me || m.seen_) continue; const t = m.tgt; if (!t?.p) continue; if (!S.slow && m.t > .8 && len(sub(t.pos, m.pos)) < 150 && dot(sub(m.v, mul(t.f, t.V)), sub(t.pos, m.pos)) > 0) { m.seen_ = 1; S.slow = 1; WAR.slowTo(.34, .62, .6); } }
