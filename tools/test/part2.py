@@ -8,7 +8,7 @@ from lab2 import Lab, sheet
 from mis import INFO, KIND
 KIND = {**KIND, 'early': dict(lag=.32, pd=.9, pr=.7, pm=.7, err=1.0, soon=1)}
 BOT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'part2_bot.js'), encoding='utf8').read()
-MORE = "() => ({ sing: HUMMER.on ? 1 : 0, cuts: JETS.S.cuts, early: JETS.S.early, fox: JETS.S.foxes, hit: JETS.S.hits, msl: fight?.me.msl?.n, lock: fight?.me.msl?.on ? 1 : 0, cue: cue.ok, say: COMM.S.cur?.s || '', card: !!document.getElementById('rp75'), goal: COMM.S.goal ? COMM.S.goal.s + ' ' + (COMM.S.goal.n ?? '') : '' })"
+MORE = "() => ({ sing: HUMMER.on ? 1 : 0, cuts: LOOKOUT.S.cuts, early: LOOKOUT.S.early, th: LOOKOUT.S.st, kg: BINGO.S.kg | 0, fox: JETS.S.foxes, hit: JETS.S.hits, msl: fight?.me.msl?.n, lock: fight?.me.msl?.on ? 1 : 0, cue: cue.ok, say: COMM.S.cur?.s || '', card: !!document.getElementById('rp75'), goal: COMM.S.goal ? COMM.S.goal.s + ' ' + (COMM.S.goal.n ?? '') : '' })"
 def lab(dpr=1, **k): return Lab(8130, '?1975', w=844, h=390, dpr=dpr, ios=True, ls={'check-six-1975': {'gfx': os.environ.get('GFX', '1')}}, **k)
 DRAW = "() => { window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; }"
 if __name__ == '__main__':
@@ -17,7 +17,7 @@ if __name__ == '__main__':
     t = 0; P = []; last = None; nxt = .6; log = 0
     while t < cap:
         L.step(15, 60); t += .25; s = {**L.ev(INFO), **L.ev(MORE)}; key = (s['n'], s['same'], s['on'], s['say'], s['cuts'], s['fox'], s['k'])
-        if key != last or t >= log: print(f"{t:6.1f}", json.dumps({k: s[k] for k in ('n', 'same', 't', 'k', 'm', 'hp', 'h', 'V', 'foe', 'md', 'live', 'sing', 'cuts', 'early', 'fox', 'hit', 'msl', 'lock', 'cue', 'goal', 'say')}, ensure_ascii=False).replace('"', ''), flush=True); last = key; log = t + 10
+        if key != last or t >= log: print(f"{t:6.1f}", json.dumps({k: s[k] for k in ('n', 'same', 't', 'k', 'm', 'hp', 'h', 'V', 'foe', 'md', 'live', 'sing', 'cuts', 'early', 'th', 'kg', 'fox', 'hit', 'msl', 'lock', 'cue', 'goal', 'say')}, ensure_ascii=False).replace('"', ''), flush=True); last = key; log = t + 10
         if os.environ.get('KILL') and t >= float(os.environ['KILL']) and int(t * 4) % 6 == 0: L.ev("() => { const P = fight.play; if (WAR.S.on && P.prowl) for (const o of fight.them) if (o.alive && !o.sunk && !o.rail) { o.hp = 0; o.why = 'fire'; } }")
         if every and t >= nxt: L.ev("() => draw_(true)"); L.step(3, 120); P.append(L.shot(f'p{part}_{len(P):02d}', 86)) if t >= float(os.environ.get('FROM', 0)) else None; L.ev("() => draw_(false)"); nxt = t + every
         if s['card'] and not os.environ.get('LOOP'): cap = min(cap, t + 4)
