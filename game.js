@@ -209,7 +209,7 @@ function moveCamera(dt, snap) {
     return aimCamera(p, F, view.u, view.fov, true);
   }
   const base = norm(add(me.f, mul(me.nose, 1.1))), off = between(base, dir), hold = prefs.ctl === 'direct' ? 1 : .30;
-  const lean = fight.play && fight.play.off(foe) ? 0 : foe.alive && (GRIP.following() || me.move?.id === 'boom') ? HANDS.lean(base, me.cu, dir, off) * (1 - RUSH.still) : foe.alive && !cam.zoom ? Math.min(off * (tall ? .55 : .42), tall ? .62 : .46) * (1 - smooth((off - 1.6) / .6)) * (1 - RUSH.still) : 0;    // 敵が画面の外へ出かけたら、そちらへ少し振る
+  const lean = fight.play && fight.play.off(foe) ? 0 : foe.alive && (GRIP.following() || byHand(fight) || me.move?.id === 'boom') ? HANDS.lean(base, me.cu, dir, off) * (1 - RUSH.still) : foe.alive && !cam.zoom ? Math.min(off * (tall ? .55 : .42), tall ? .62 : .46) * (1 - smooth((off - 1.6) / .6)) * (1 - RUSH.still) : 0;    // 敵が画面の外へ出かけたら、そちらへ少し振る
   let F = lean > .002 ? swing(base, dir, lean / off) : base; if (view.look > 0) F = swing(F, dir, smooth(view.look));
   let U1 = norm(add(mul(me.cu, 1 - hold), mul(me.u, hold))); if (len(U1) < .2) U1 = me.cu;
   /* 自機は画面の下寄りに全身が入る大きさ。画角を絞る時は、その分だけ後ろへ下がるので、自機の大きさは変わらず相手だけが大きくなる

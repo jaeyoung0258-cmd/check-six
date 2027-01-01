@@ -311,8 +311,8 @@ function moveShots(w, dt) {
     let end = b.age > 2.6 || sp < 240; if (end && b.R.puff) w.fx.push({ k: 'flakpuff', pos: b.pos, big: .55 });
     for (const t of w.prey[b.by.team]) {
       if (end || gone(t) || b.by.net || t.safe > w.t && (t.sure || b.id % 4)) continue; const d = sub(b.pos, t.pos), R = t.p.len;
-      if (dot(d, d) < R * R + 400) {                                                                      // 相手から見た動きで判定する
-        const move = mul(t.f, t.V * (t.tk ? dt * t.tk : dt)), x = t.nose, z = cross(x, t.u), y = cross(z, x), loc = q => [dot(q, x), dot(q, y), dot(q, z)], hit = strike(t.p, loc(sub(was, sub(t.pos, move))), loc(d));
+      if (dot(d, d) < R * R * (byHand(w) ? 25 : 1) + 400) {                                                                      // 相手から見た動きで判定する
+        const move = mul(t.f, t.V * (t.tk ? dt * t.tk : dt)), x = t.nose, z = cross(x, t.u), y = cross(z, x), big = byHand(w) ? DUEL.bulk(w, t) : 1, loc = q => [dot(q, x), dot(q, y), dot(q, z)], fit = q => big > 1 ? mul(loc(q), 1 / big) : loc(q), hit = strike(t.p, fit(sub(was, sub(t.pos, move))), fit(d));
         if (hit) { const hp = t.hp; end = true; b.by.hits++; b.pos = mad(t.pos, d, 1); (t.p.surf ? scathe : t.ward ? dent : wound)(w, t, b.by, b.R, hit[1]); b.run.hits++; b.run.dmg += hp - t.hp; w.hitLog.push({ t: w.t, by: b.by.tag, zone: hit[1], who: b.by, on: t }); w.tape.bangs.push({ t: w.now, p: add(was, mul(sub(b.pos, was), hit[0])), on: t.slot, he: b.R.he }); w.fx.push({ k: 'hit', pos: add(was, mul(sub(b.pos, was), hit[0])), on: t, by: b.by, he: b.R.he, zone: hit[1], at: mad(loc(sub(was, sub(t.pos, move))), sub(loc(d), loc(sub(was, sub(t.pos, move)))), hit[0]) }); }
       }
     }
