@@ -1,0 +1,31 @@
+# 백령도(1975년 2월)를 굽는 데 쓴 변경. 1편의 도구 파일은 그대로 두고, 쓸 때만 덧댄다
+#   cp -r tools/land/realm /tmp/realm && cd /tmp/realm && patch -p1 < (이 파일)
+#   python make.py 높이:bng 땅빛:bng_feb 빛:bng:morn75:107:7.5
+--- a/realm.py
++++ b/realm.py
+@@ -10,2 +10,4 @@
+ SEASON = {'dae_apr': dict(land='dae', id='S2B_51SYD_20250429_0_L2A', kind='spring', az=149, el=62), 'dae_jul': dict(land='dae', id='S2A_51SYD_20220907_0_L2A', kind='green', az=153, el=54), 'sun_win': dict(land='sun', id='S2A_51SYD_20230105_0_L2A', kind='snow', az=163, el=26), 'east_win': dict(land='east', id='S2A_52SDH_20211228_0_L2A', kind='snow'), 'east_jun': dict(land='east', id='S2A_52SDH_20190602_1_L2A', kind='green'), 'east_oct': dict(land='east', id='S2B_52SDH_20211024_0_L2A', kind='red'), 'east_aug': dict(land='east', id='S2B_52SDH_20230616_0_L2A', kind='green')}
++LAND['bng'] = dict(at=(37.960, 124.690), S=.80, VZ=1.7, ref='bng_feb')      # 백령도와 장산곶
++SEASON['bng_feb'] = dict(land='bng', id='S2A_51SXC_20200210_1_L2A+S2A_51SXB_20200210_1_L2A', kind='bare', az=157, el=34)
+ CN, CP, FN_, FP = 1024, 20., 1024, 120.      # 가까운 높이, 먼 높이. 게임 m
+--- a/s2.py
++++ b/s2.py
+@@ -15,4 +15,9 @@
+         return out
+-def bands(id, G, names=('red', 'green', 'blue', 'nir'), how=Resampling.average):
+-    F = {'red': 'B04', 'green': 'B03', 'blue': 'B02', 'nir': 'B08', 'swir': 'B11'}; return {n: G.take(base(id) + F[n] + '.tif', how, nodata=0) / 1e4 for n in names}
++def bands(id, G, names=('red', 'green', 'blue', 'nir'), how=Resampling.average):      # id 를 + 로 이으면, 앞 사진에 없는 데를 뒤 사진으로 메운다
++    F = {'red': 'B04', 'green': 'B03', 'blue': 'B02', 'nir': 'B08', 'swir': 'B11'}; R = {}
++    for n in names:
++        o = None
++        for q in id.split('+'): a = G.take(base(q) + F[n] + '.tif', how, nodata=0) / 1e4; o = a if o is None else np.where(np.isnan(o), a, o)
++        R[n] = o
++    return R
+ def dem(G, how=Resampling.bilinear):
+--- a/make.py
++++ b/make.py
+@@ -46,2 +46,4 @@
+         if 'jun' in name: wet = flat * field * sm(.62, .40, nv) * (1 - town); C = mix(C, np.array([.085, .092, .070]) * np.clip(Y / .12, .6, 1.5)[..., None], (wet * .55)[..., None])
++    elif kind == 'bare':      # 이월. 잎이 진 산은 잿빛 섞인 갈색이고, 솔숲만 검푸르다. 밭과 모래는 마른 흙빛
++        k = np.clip(Y / .11, .45, 1.9)[..., None]; con = sm(.30, .55, nv); hill_ = mix(np.array([.132, .100, .072]), np.array([.046, .058, .032]), con[..., None]) * k; wild = sm(.155, .105, Y) * (1 - town); G_ = im * np.array([.86, .90, .88]); C = mix(G_, mix(im * np.array([.84, .93, .95]), hill_, .55), wild[..., None]); T_ = np.array([.215, .190, .155]) * np.clip(Y / .19, .6, 1.5)[..., None]; C = mix(C, T_, (town * .7)[..., None]); forest = np.clip(wild * (.55 + .4 * con), 0, 1)
+     else:

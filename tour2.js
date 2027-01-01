@@ -1,0 +1,172 @@
+'use strict';
+/* ==================================================================
+   2편(1970年代)の任務と、試しの版の表紙。戦いの仕組みは war.js、ミサイルは jets.js、後ろの席は lookout.js、燃料と整備は fuel.js、歌は hum.js
+   いまあるのは 임무 1(백령도)だけ。人の声はまだ無く、字幕だけ
+   守ること  1度上がったら1つの任務。弾も燃料も積んだ分だけで、途中で降りも積み直しもしない。敵は少なく、1機ずつが落ちにくい(bandit.js)。急に現れず、本物の飛び方で回り込む。話は戦っている間の無線で進める
+   土地の座標は x 東、z 南(m)。백령도 の真ん中が ISLE
+   ================================================================== */
+const TOUR2 = (() => {
+const { wait, till, put, from, rel, axes, far, dirOf, form, head } = WAR, { fade } = TOUR, root = document.documentElement;
+const ISLE = [-900, 0, 900], NORTH = dirOf(352), LINE = -9800;      // LINE: 여기서 더 북으로 달아나면 쫓지 않는다
+REALM.WHERE.baeng75 = { land: 'bng', sea: 'bng_feb', lit: 'morn75', sun: [107, 7.5], snow: 0, exp: 1.05, wx: 'clear', cloud: { base: 3300, amp: 620, deep: -330, thick: .040, gap: [0, -60000, 0, -60000, 100] }, unit: .05 };
+
+/* ---------- 言葉 ---------- */
+/* G 규정(自分。前の席)  L 허락(後ろの席)  Y 윤재근(大隊長。もう1機)  R 라디오。二人の話は機内なので、押釦の音を付けない。押釦の音は 윤재근 との無線だけ */
+Object.assign(LINES.WHO, { G: ['규정', '#cfe3ff'], L: ['허락', '#ffd98a'], Y: ['윤재근', '#b8e0b8'], R: ['라디오', '#c8d0da'], M: ['정비사', '#d9d2c4'] });
+const TEXT = {
+  /* 처음 */
+  c1: ['L', '예순둘, 예순셋, 예순넷. 밤새 예순네 대요.'], c2: ['G', '우리는?'], c3: ['L', '두 대요.'],
+  /* 미사일 */
+  tone: ['L', '소리 바뀌었죠? 지금이요!'], f1: ['L', '나갔어요!'], wide: ['L', '빗나갔어요.'], sea: ['L', '바다가 맞았어요.'], dry: ['L', '미사일 다 썼어요.'], gun: ['G', '기관포로 한다.'],
+  /* 잡담 금지 */
+  q1: ['G', '허 중위, 잡담 금지다.'], a1: ['L', '잡담 안 했는데요.'], q2: ['G', '노래.'], a2: ['L', '노래는 규정에 없던데요.'], why: ['G', '왜 그치나?'], back: ['L', '뒤에 미그요! 꺾어요!'], say: ['G', '그럴 땐 말을 해라.'], stop: ['L', '놀라면 노래부터 끊겨요.'],
+  /* いつでも */
+  e1: ['L', '아직 말도 안 했는데요.'], e2: ['L', '어, 또 먼저 꺾으셨네.'], e3: ['L', '이제 저 없어도 되겠는데요.'], still: ['L', '아직 붙어 있어요!'], clear: ['L', '떨어졌어요.'],
+  h1: ['L', '맞았어요! 날개 붙어 있죠?'], h1b: ['G', '붙어 있다.'], h2: ['L', '또 맞았어요!'], leak: ['L', '기름 새요! 바늘이 막 내려가요.'], bingo: ['L', '빙고요. 딱 집에 갈 만큼 남았어요.'], low: ['L', '진짜 가야 돼요. 바늘이 누웠어요.'],
+  /* 미그의 버릇. 처음 본 것과, 또 하는 것 */
+  up1: ['L', '위로 솟아요!'], up2: ['L', '쟤 또 위로 가요.'], down1: ['L', '밑으로 빠져요!'], down2: ['L', '쟤 또 아래로 가요.'], stop1: ['L', '속도 확 줄여요! 앞질러요!'], stop2: ['L', '쟤 또 멈춰요. 위로 빼요.'], turn1: ['L', '꺾었어요! 따라 돌지 마요!'], turnR: ['L', '쟤는 맨날 오른쪽이네요.'], turnL: ['L', '쟤는 맨날 왼쪽이네요.'],
+  sm1: ['L', '연기 나요! 바다로 내려가요!'], sm2: ['L', '저것도 연기 나요.'], lost: ['L', '하나 넘어갔어요.'], rel: ['Y', '떼어 냈다. 하던 거 해.'], rel2: ['Y', '그건 내가 데려간다.'],
+  mate: ['Y', '하나는 내가 잡았다.'], mate2: ['Y', '여기도 하나.'], run: ['L', '쟤들도 집에 가요.'], over: ['G', '선 넘어가면 안 쫓는다.'], onme: ['L', '뒤에 붙어 있어요. 떼고 가요.'],
+  /* 終わり */
+  sum: ['L', '예순여덟. 다 갔어요.'], cnt: ['G', '그걸 왜 세나?'], cnt2: ['L', '아무도 안 셀 거잖아요.'], none: ['Y', '오늘 여기서 아무도 안 쐈다. 알았으면 두 번 눌러.'], none2: ['Y', '대답해. 두 번.'], brag: ['L', '저쪽에서 떠들면요?'], brag2: ['Y', '진 쪽이 떠들겠나.'], air: ['R', '오늘 아침 백령도에서 들린 소리는 천둥으로 밝혀졌습니다.'], feb: ['L', '2월인데요.']
+};
+/* 허락 は何でも数える */
+['하나!', '둘!', '셋!', '넷!', '다섯!', '여섯!', '일곱!', '여덟!', '아홉!', '열!', '열하나!', '열둘!', '열셋!', '열넷!', '열다섯!'].forEach((s, i) => { TEXT['n' + (i + 1)] = ['L', s]; });
+const TIMES = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두', '열세', '열네', '열다섯'];
+const say = (id, o = {}) => { const [who, s] = typeof id === 'string' ? TEXT[id] : id; return COMM.say({ who, s }, { room: who !== 'Y', ...o }); }, hush = function* (T = 14) { yield* till(() => !COMM.busy(), T); };
+
+/* ---------- 部品 ---------- */
+const live = (w, L = w.them) => L.filter(o => o.alive && !o.sunk), tagOf = o => ({ o, s: '윤재근', a: .8 }), pace_ = (me, V, dt, k = .35) => { me.V += (V - me.V) * k * dt; };
+/* 画。字と ♪ も出したままにする */
+const film = (f, T) => { const K = WAR.shot(f, T); K.hud = 1; return K; };
+const show = w => { for (const o of w.all) if (o.alive) showPlane(o.slot, o, 0, true); trails = {}; soot = {}; paths = {}; bits.length = 0; };
+/* 戦いの裏で進む話。返す関数を毎歩呼ぶ */
+const aside = G => { let on = 1; G.next(0); return dt => { if (on && G.next(dt).done) on = 0; return !on; }; };
+/* 송신 단추。2度押すまで待つ。返事が無ければ、もう1度言わせて、それでも無ければ先へ進む */
+function* twice(again, each) {
+  let n = 0, t = 0, told = 0; const go = () => { n++; WAR.click(1, 0, 1); try { navigator.vibrate?.(12); } catch {} if (n === 1) mk(); if (n >= 2) WAR.hide('mic'); }, mk = () => WAR.btn('mic', n ? '한 번 더' : '송신', { icon: 'click', at: 'mid', key: 'KeyT', hot: true, go }); mk();
+  while (n < 2 && t < 22) { const dt = yield; t += dt; each?.(dt); if (!told && t > 7.5) { told = 1; say(again, { keep: 3 }); } } WAR.hide('mic'); yield* wait(.5); return n >= 2;
+}
+/* 操縦桿に触れていない間の、ゆるい舵。翼を傾けて水平に回る。真後ろへ向ける時に宙返りや急降下にならないように、いちどに 1 rad より先は狙わない。G: 旋回の強さ */
+function ease(w, d, y, G, dt) {
+  const me = w.me; if (me.move || Math.abs(me.f[1]) > .97) return; const h = horiz(me.f), g = between(h, d), s = cross(h, d)[1] < 0 ? -1 : 1, a = g > 1 ? spin(h, UP, s) : d; WAR.lead(w, norm([a[0], y, a[2]]), G * G0 / Math.max(120, me.V), dt);
+  const b = Math.atan(G) * smooth(g / .5) * s, u = add(mul(flat(UP, me.f), Math.cos(b)), mul(norm(cross(UP, me.f)), Math.sin(b))), k = 1.6 * dt * (1 - Math.min(1, Math.hypot(me.sx, me.sy)) * .95); me.u = flat(norm(add(me.u, mul(u, k))), me.f); me.cu = flat(norm(add(me.cu, mul(u, k))), me.f);
+}
+/* 島から離れすぎたら、操縦桿に触れていない間だけ、島の方へ寄せる。すぐ前に相手がいる間は手を出さない */
+function stay(w, dt, R = 7200) { const me = w.me, d = [ISLE[0] - me.pos[0], 0, ISLE[2] - me.pos[2]], D = Math.hypot(d[0], d[2]); if (D < R) return; const o = w.foe, q = w.play.off(o) ? 1 : smooth((far(o, me) - 1300) / 800); if (q > 0) ease(w, [d[0] / D, 0, d[2] / D], clamp((1250 - me.pos[1]) / 1600, -.2, .2), 3.6 * q * smooth((D - R) / 1500), dt); }
+
+/* ---------- 싸움 ---------- */
+/* 巡航。推力を絞っているので排気がぬるく、ミサイルは近くまで寄らないと拾えない */
+const cool = R => ({ ...R, fly(o, w, dt) { const q = R.fly(o, w, dt); o.thr = .55; return q; } });
+/* 受ける傷。ミサイルの炸裂(missile.js)からも関数として呼ばれるので、0 でない数は書かない */
+const MATE = { n: 0 }, SAFE = () => .06, TOUGH = (by, msl) => msl ? 1 : .5;
+const rouse = o => { if (!o.alive) return; o.rail = null; o.air = null; Object.assign(o.ai, { mode: 'fight', t: 0, pickT: 0, plan: null }); };
+/* 1度の戦い。calm 秒後には気付かれる。こちらの燃料が帰る分だけになるか、T 秒たったら、残りも帰り始める。線を越えた相手は追わない
+   狙われている1機だけは、弾がすぐ前に来るまで気付かない。隣にいた機体は、撃ったのを見てすぐ跳ねる */
+function* brawl(w, P, L, { calm = 20, T = 300, each } = {}) {
+  const me = w.me, n0 = L.length; let t = 0, up = 0, gone = 0; while (true) {
+    const dt = yield, A = live(w, L); t += dt; each?.(t, dt); stay(w, dt);
+    if (!up) { const m = w.missiles.find(m => m.by === me && m.live && m.t > 1.2); for (const o of A) if (m && o !== m.prey && o.rail) { rouse(o); if (far(o, m.prey) < 500) BANDIT.spook(w, o); } if (t > calm || A.length < n0 || A.some(o => far(o, me) < 620) || m && far(m, m.prey) < 260 || T_.fox && !w.missiles.some(m => m.by === me)) { up = 1; for (const o of A) if (o.rail) rouse(o); } }
+    if (!gone && up && (BINGO.S.told.bingo || t > T)) { gone = t; for (const o of A) { o.away = NORTH; o.rail = null; } if (A.length) say('run', { keep: 5 }); }
+    for (const o of A) if (o.away && (o.pos[2] < LINE || t - gone > 45)) WAR.park(o); if (!live(w, L).length) return 'clear';
+  }
+}
+
+/* ---------- 임무 1. 1975년 2월, 백령도 ---------- */
+/* got 自分が落とした数(型ごと)  all 二人で落とした数  early 叫ぶ前に曲がった回数  seen くせを見た回数 */
+const T_ = {}, fresh_ = () => Object.assign(T_, { early: 0, fox: 0, hit: 0, hurt: 0, got: {}, all: 0, smoke: 0, lost: 0, seen: {} }), sumOf = () => Object.values(T_.got).reduce((a, b) => a + b, 0); fresh_();
+function sortie_(w, P) {
+  fresh_(); P.arena = [ISLE[0], 1500, ISLE[2], 8200]; P.prowl = 0; WAR.S.tags = [tagOf(w.lead)]; HUMMER.S.vol = 1; const on = cues(w, P);
+  JETS.take(w, P, { on }); BINGO.begin(w, P, { on }); BANDIT.take(w, { on, line: LINE, home: NORTH }); P.each = dt => { BINGO.step(w, P, dt); BANDIT.step(w, P, dt); }; barks(w, P);
+}
+/* 後ろの席、燃料、敵の出来事を、言葉にする */
+function cues(w, P) {
+  const free = () => !COMM.busy() && !LOOKOUT.busy, mark = k => T_.seen[k] = (T_.seen[k] || 0) + 1, K = {
+    call: x => say(['L', x.s], { keep: 2 }),
+    cut: () => { if (LOOKOUT.S.cuts === 1 && !P.same) say('why', { cut: 1, keep: .6 }); },
+    shout: x => say(x.n === 1 && !P.same ? 'back' : ['L', `${x.s}! 꺾어요!`], { cut: 1, keep: 1.2 }),
+    early: () => { T_.early++; say('e' + Math.min(T_.early, 3), { cut: 1, keep: 2 }); },
+    still: () => say('still', { keep: .8 }), clear: () => { if (Math.random() < .5) say('clear', { keep: 1 }); },
+    hurt: () => { if (++T_.hurt === 1) { say('h1', { cut: 1, keep: 2 }); say('h1b', { keep: 4 }); } else if (Math.random() < .5) say('h2', { keep: 1.2 }); },
+    fox: () => T_.fox++, hit: () => T_.hit++, miss: () => { say(T_.fox - T_.hit === 2 ? 'sea' : 'wide', { keep: 2 }); if (!w.me.msl.n) { say('dry', { keep: 5 }); say('gun', { keep: 7 }); } },
+    leak: () => say('leak', { cut: 1, keep: 3 }), bingo: () => say('bingo', { keep: 6 }), low: () => say('low', { keep: 6 }),
+    trick: ({ o, id }) => { if (o !== w.foe || o.hide || far(o, w.me) > 1600) return; const n = mark(id); if (!free() || n > 3 && Math.random() < .5) return; if (n > 1 && id === 'turn' && o.habit !== 'turn') return; say(n === 1 ? id + '1' : id === 'turn' ? o.side_ > 0 ? 'turnR' : 'turnL' : id + '2', { keep: .8 }); },
+    smoke: () => { if (++T_.smoke < 3) say('sm' + T_.smoke, { keep: 1.5 }); }, lost: () => { if (w.them.some(o => o.away) || ++T_.lost > 2) return; say('lost', { keep: 4 }); if (T_.lost === 1) say('over', { keep: 6 }); }, relief: () => say(mark('relief') % 2 ? 'rel' : 'rel2', { keep: 2 })
+  };
+  return (k, x) => { if (k === 'fox' && x?.prey === w.me) return; K[k]?.(x); };
+}
+/* 落とした数 */
+function barks(w, P) { let mate = 0; MATE.n = 0; P.onDown = (o, mine) => { if (!o.team) return; T_.all++; if (!mine) { MATE.n++; if (w.lead?.msl) w.lead.msl.n = 0; } if (mine) { T_.got[o.type] = (T_.got[o.type] || 0) + 1; say('n' + Math.min(15, sumOf()), { cut: 1, keep: 1.3 }); } else say(mate++ % 2 ? 'mate2' : 'mate', { keep: 2 }); }; }
+/* 近づく間の話。数えた数、歌、規定。落とされて、もう1度上がった時は言わない */
+function* intro(P) {
+  yield* wait(.5); for (const id of ['c1', 'c2', 'c3']) say(id, { keep: 12 }); yield* hush(12); P.sing = 1; yield* wait(1.5); for (const id of ['q1', 'a1', 'q2', 'a2']) say(id, { keep: 9 });
+}
+/* 終わった後。南東の帰り道へ、ゆるく向ける(操縦桿に触れていれば、そちらが勝つ)。大隊長は、見えない所から右の隣へ寄ってくる */
+function* homeward(w) {
+  const me = w.me, L = w.lead; if (L?.alive) { if (far(L, me) > 900 && !WAR.VIEW.sees(L)) put(L, from(me, [-420, -30, 260]), me.f, me.V + 30, { guard: SAFE }); L.rail = form(me, [8, 3, 46], { g: 5 }); }
+  const D = norm([.84, 0, .54]); while (true) { const dt = yield; ease(w, D, clamp((1300 - me.pos[1]) / 2600, -.20, .10), 4.6, dt); }
+}
+/* 撃ってよい音になった最初の1度だけ、後ろの席が教える */
+const toned = () => { let on = 1; return () => { if (T_.fox) on = 0; if (on && cue.ok && (!COMM.busy() || cue.ok === 2)) { on = 0; say('tone', { cut: 1, keep: 1 }); } }; };
+
+const N1 = {
+  me: 'f4d', foe: 'mig17', types: [], realm: 'baeng75', reins: 6.5, free: false,
+  cast(w) { w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE, punch: o => o.hp > 70 && !MATE.n ? .3 : .02 }); w.a = [w.foe, ...Array.from({ length: 3 }, () => WAR.join(w, 'mig17', 1))]; w.a.forEach((o, i) => { o.habit = ['turn', 'up', 'down', 'stop'][i]; o.guard = TOUGH; }); },
+  parts: [
+    /* 일출을 등지고 들어간다. 둘은 바로 앞, 둘은 오른쪽 위 */
+    function* (w, P) {
+      const me = w.me, L = w.lead, again = P.same; sortie_(w, P); P.mute = 0; P.sing = again ? 1 : 0; P.quiet = 0;
+      const f = dirOf(290); put(me, add(ISLE, add(mul(f, again ? -6600 : -7600), [0, 1560, 0])), f, 262); put(L, from(me, [-60, 20, 190]), f, 262, { guard: SAFE }); L.rail = form(me, [190, 20, 60]);
+      const d = again ? 3300 : 4300; w.a.forEach((o, i) => { put(o, from(me, [[d, -60, 20], [d + 160, 10, 190], [d + 400, 330, 1250], [d + 570, 370, 1420]][i]), f, 195); o.rail = cool(head(f, 195)); }); setFoe(w, w.a[0], 1); show(w); moveCamera(0, true); post.cut(); Object.assign(WAR.S, { black: again ? 0 : 1, lift: 1 });      // 表紙が明るくなりきる前に押されると、暗さが残ったまま釦が出なくなるので、ここで必ず明ける
+      const talk = again ? null : aside(intro(P)), tone = toned(); let free_ = 0;
+      window.ENDED = yield* brawl(w, P, w.a, { calm: 30, each: (t, dt) => { talk?.(dt); tone(); if (!free_ && w.a.some(o => !o.rail && o.alive)) { free_ = 1; P.sing = 1; L.rail = null; L.air = null; } } });
+      yield* wait(1.2); P.peace = 1; WAR.S.tags = []; const fly = aside(homeward(w)), end = P.each; P.each = dt => { end(dt); fly(dt); }; yield* hush(6); for (const id of ['sum', 'cnt', 'cnt2']) say(id, { keep: 14 }); yield* hush(14); yield* wait(.7); say('none', { keep: 9 }); yield* till(() => COMM.S.cur?.s === TEXT.none[1] && COMM.S.cur.t > 2.4 || !COMM.busy(), 6); yield* twice('none2'); say('brag', { keep: 9 }); say('brag2', { keep: 9 }); yield* hush(9); yield* wait(.8); yield* fade(1, .5); P.each = end; yield* report(w, P);
+    }
+  ]
+};
+
+/* ---------- 라디오 ---------- */
+/* 시보 と、中波の薄い雑音。T 秒で消える */
+function radio(T) {
+  if (!ac || !prefs.loud) return; const t = ac.currentTime, v = gain(0, bus.sfx), s = loop(bus.noise, filt('bandpass', 1500, .7, v)); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.030, t + .25); v.gain.setValueAtTime(.030, t + T - .5); v.gain.linearRampToValueAtTime(0, t + T); s.stop(t + T + .1); s.onended = () => v.disconnect();
+  for (const [d, hz, l] of [[.30, 440, .11], [1.0, 440, .11], [1.7, 880, .55]]) { const o = ac.createOscillator(), a = gain(0, bus.sfx); o.type = 'sine'; o.frequency.value = hz; o.connect(a); a.gain.setValueAtTime(0, t + d); a.gain.linearRampToValueAtTime(.13, t + d + .008); a.gain.setValueAtTime(.13, t + d + l); a.gain.linearRampToValueAtTime(0, t + d + l + .05); o.start(t + d); o.stop(t + d + l + .1); o.onended = () => a.disconnect(); }
+}
+
+/* ---------- 報告書 ---------- */
+{ const c = document.createElement('style'); c.textContent = `#rp75{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:22px;padding:0 calc(20px + var(--sr,0px)) 0 calc(20px + var(--sl,0px));background:rgba(6,14,24,.46);animation:ffi .5s both}
+#rp75 .pp{position:relative;width:min(440px,57vw);padding:20px 24px 18px;background:#ece7da;color:#22262c;font:500 15px/1.5 var(--kr);box-shadow:0 18px 46px rgba(0,0,0,.42);animation:rpin .55s cubic-bezier(.2,.8,.3,1) both}@keyframes rpin{from{transform:translateY(26px);opacity:0}}
+#rp75 h2{margin:0 0 10px;padding:0 0 9px;border-bottom:1.5px solid #22262c;font:700 19px/1 var(--kr);display:flex;justify-content:space-between;align-items:flex-end}#rp75 h2 small{font:500 13px/1 var(--kr)}#rp75 dl{margin:0;display:grid;grid-template-columns:78px 1fr}#rp75 dt,#rp75 dd{margin:0;padding:5.5px 0;border-bottom:1px solid rgba(34,38,44,.2)}#rp75 dt{color:#5d615f;font-size:13.5px;line-height:1.67}#rp75 dd{position:relative;word-break:keep-all}
+#rp75 dd s{text-decoration:none;position:relative;display:inline-block}#rp75 dd s::after{content:'';position:absolute;left:-5px;right:-8px;top:4%;bottom:6%;background:#0d0e10;border-radius:1px 3px 2px 2px;transform:scaleX(0) rotate(-.35deg);transform-origin:0 50%}#rp75.cut dd s::after{transform:scaleX(1) rotate(-.35deg);transition:transform .42s cubic-bezier(.5,0,.4,1)}#rp75.cut dd+dt+dd s::after{transition-delay:.62s}#rp75 .no{font-weight:700}
+#rp75 .seal75{position:absolute;right:18px;bottom:46px;top:auto;height:auto;width:auto;padding:5px 11px 6px;border:2.6px solid #b3201c;color:#b3201c;font:800 21px/1 var(--kr);letter-spacing:.14em;transform:rotate(-9deg) scale(1.5);opacity:0;mix-blend-mode:multiply}#rp75.cut .seal75{opacity:.86;transform:rotate(-9deg);transition:transform .13s 1.5s ease-in,opacity .05s 1.5s}
+#rp75 .rs{width:168px;color:#fff;font:500 14px/1.35 var(--kr);text-shadow:0 1px 8px rgba(0,0,0,.6)}#rp75 .rs p{margin:0 0 9px}#rp75 .rs b{display:block;font:700 21px/1.2 var(--kr)}#rp75 .rs .ok b{color:#ffd34d}#rp75 button{width:100%;min-height:48px;margin-top:4px;border:0;border-radius:var(--r,4px);background:#f3efe6;color:#10203a;font:700 16px/1 var(--kr);text-shadow:none}#ff2k{position:absolute;inset:0;background:#05070a}`; document.head.append(c); }
+const clock_ = t => `${t / 60 | 0}분 ${String(Math.round(t % 60)).padStart(2, '0')}초`;
+/* 라디오 が別の話として知らせる。数だけは本当。そのあと、규정 が書いた紙の、撃った数の上に黒い線が引かれて、歌のことだけが残る */
+function* report(w, P) {
+  const me = w.me, L = w.lead, r = SAGA.tally(w), q = SAGA.S.st || {}, a17 = T_.got.mig17 || 0, a21 = T_.got.mig21 || 0, mine = sumOf(), gun = Math.round(w.me.fired || 0), e = document.createElement('div'), won = T_.early >= 3; let go = 0; WAR.S.tags = []; P.quiet = 1; P.hold = { thr: .8 };
+  { const f = dirOf(118), hp = me.hp, am = me.guns.map(G => G.ammo); put(me, [me.pos[0], Math.max(900, me.pos[1]), me.pos[2]], f, 232); me.hp = hp; me.guns.forEach((G, i) => G.ammo = am[i]); me.ammo = am.reduce((a, b) => a + b, 0); put(L, from(me, [-34, 4, -30]), f, 232, { guard: 0 }); me.rail = head(norm([f[0], .01, f[2]]), 232); L.rail = form(me, [-34, 4, -30]); show(w); film(t => { const v = vis(me).pos || me.pos, [ff, rr] = axes(me), p = add(v, add(mul(ff, -44 - 1.2 * t), add(mul(rr, 17), [0, 9, 0]))); return { p, f: norm(add(ff, add(mul(rr, -.16), [0, -.06, 0]))), u: UP, fov: wideFov(42) }; }, 900); } yield* fade(0, .8);
+  const long = COMM.guess(TEXT.air[1]) + 6.6; radio(long); yield* wait(2.5); say('air', { keep: 20 }); if (mine) say(['R', `모두 ${TIMES[mine]} 번 쳤습니다.`], { keep: 20 }); yield* hush(14); yield* wait(.25); say('feb', { keep: 20 }); yield* hush(5); yield* wait(.3);
+  e.id = 'rp75'; e.innerHTML = `<div class="pp"><h2>비행 보고서<small>1975년 2월 27일</small></h2><dl><dt>탑승</dt><dd>서규정 대위, 허락 중위</dd><dt>사용 탄약</dt><dd><s>${[T_.fox ? `미사일 ${T_.fox}발` : '', gun ? `기관포 ${gun}발` : ''].filter(Boolean).join(', ') || '없음'}</s></dd><dt>격추</dt><dd><s>${[a17 ? `미그-17 ${a17}대` : '', a21 ? `미그-21 ${a21}대` : ''].filter(Boolean).join(', ') || '없음'}</s></dd><dt>특이사항</dt><dd class="no">후방석이 비행 내내 노래를 부름.</dd></dl><i class="seal75" style="font-style:normal">대외비</i></div><div class="rs"><p>격추<b>${mine}대</b></p><p class="${won ? 'ok' : ''}">소리치기 전에 꺾기<b>${Math.min(T_.early, 3)} / 3</b></p><p>시간<b>${clock_(r.t)}</b></p>${r.tries ? `<p>다시<b>${r.tries}번</b></p>` : ''}<button type="button">다음</button></div>`; $('ff').append(e); let n = 0; e.querySelector('button').onclick = ev => { ev.stopPropagation(); wake(); go = 1; }; w.free_ = () => e.remove();
+  while (!go) { const dt = yield; n += dt; if (n > 1.9 && !e.classList.contains('cut')) { e.classList.add('cut'); marker(.02); marker(.64); if (ac && prefs.loud) setTimeout(() => { if (e.isConnected) shot(120, .16, .9, 'lowpass'); }, 1620); } } e.style.transition = 'opacity .5s'; e.style.opacity = 0; yield* fade(1, .7); e.remove();
+}
+/* 黒い線を引く、ペン先の音 */
+function marker(late) { if (!ac || !prefs.loud) return; const t = ac.currentTime + late, v = gain(0, bus.sfx), s = loop(bus.noise, filt('bandpass', 1500, 1.1, v)); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.40, t + .05); v.gain.setValueAtTime(.34, t + .34); v.gain.linearRampToValueAtTime(0, t + .43); s.stop(t + .5); s.onended = () => v.disconnect(); }
+const FACT2 = { 101: '1975년 2월 26일 밤부터 이튿날 아침까지, 북한 비행기 68대가 서해 섬 둘레를 날았다. 우리 공군은 73번 떴다. 기록에는 서로 74km 안으로 들어간 적이 없다고 되어 있다.' };
+function fact(id) { const e = $('ffFact'), s = FACT2[id]; if (!s) return Promise.resolve(); e.innerHTML = `<b>있었던 일</b><p>${s}</p>`; e.hidden = false; e.classList.remove('off'); return new Promise(ok => { let on = 1; const t0 = performance.now(), end = () => { if (!on) return; on = 0; clearTimeout(t); removeEventListener('pointerdown', tap); e.classList.add('off'); setTimeout(() => { e.hidden = true; ok(); }, 420); }, tap = () => { if (performance.now() - t0 > 900) end(); }, t = setTimeout(end, 2600 + s.length * 85); addEventListener('pointerdown', tap); }); }
+
+/* ---------- 表紙(試しの版) ---------- */
+/* 後ろで、2機が冬の海を飛んでいる。題と絵はまだ決まっていないので、字は番号と所だけ */
+const COVER = { me: 'f4d', foe: 'mig21', types: [], realm: 'baeng75', cast(w) { w.lead = WAR.join(w, 'f4d', 0, { guard: 0 }); }, parts: [function* (w, P) { const me = w.me, L = w.lead, f = dirOf(325); P.mute = 1; P.hold = { thr: .8 }; put(me, [5200, 620, 8600], f, 215); put(L, from(me, [34, 4, -44]), f, 215, { guard: 0 }); me.rail = head(f, 215); L.rail = form(me, [-44, 4, -34]); show(w); const t0 = performance.now(); WAR.shot(() => { const t = (performance.now() - t0) / 1000, v = vis(me).pos || me.pos, a = (222 + 10 * Math.sin(t * .09)) * Math.PI / 180, p = add(v, [Math.sin(a) * 27, 3.4, -Math.cos(a) * 27]), D = norm(sub(add(v, [0, 1.5, 0]), p)); return { p, f: norm(add(D, mul(cross(D, UP), W > H ? -.34 : 0))), u: UP, fov: wideFov(44) }; }, 1e9); WAR.S.lift = 1; WAR.S.black = 1; while (true) { yield; if (me.pos[2] < -6000 || me.pos[0] < -9000) { const D = sub([5200, 620, 8600], me.pos); for (const o of [me, L]) o.pos = add(o.pos, D); for (const o of w.all) if (o.alive) showPlane(o.slot, o, 0, true); } } }] };
+async function open() {
+  CODA.stop(); TOUR.quit(); Object.assign(prefs, { me: 'f4d', foe: 'mig21', thr: 'auto' }); SCENE.S.dark = 1; SCENE.S.state = 'cover'; root.classList.add('quiet'); $('ffEnd').hidden = $('ffStop').hidden = true; $('ffWait').hidden = false; WAR.S.then = null; try { await WAR.enter(COVER); } catch (e) { console.error(e); } $('ffWait').hidden = true; if (TOUR.S.on) return; SCENE.S.state = 'cover'; SCENE.S.dark = 0; root.classList.add('quiet'); $('ffGo').hidden = false; cover();
+}
+function cover() { const l = $('ffList'); l.hidden = false; l.className = ''; l.innerHTML = '<h1>2편 시험판</h1>'; const b = document.createElement('button'); b.type = 'button'; b.className = 'big'; b.innerHTML = '<b>임무 1</b><i>1975년 2월, 백령도</i>'; b.onclick = e => { e.stopPropagation(); wake(); if (SCENE.S.state !== 'cover') return; b.classList.add('wait'); HUMMER.load(); TOUR.start(101); }; l.append(b); }
+
+/* ---------- 1편の仕組みにつなぐ ---------- */
+for (const k in TOUR.M) delete TOUR.M[k]; TOUR.M[101] = { line: [{ fly: N1 }] };
+Object.assign(SAGA, { mark() {}, clear() {}, finished() {}, cover }); COMM.load = async () => {};      // 1편の続きの場所と、1편の声には触らない
+{ const P0 = SCORE.play; SCORE.play = (k, ...a) => k === 'fail' ? P0(k, ...a) : undefined; }      // 戦いの間は音楽を鳴らさない。歌が切れたのが聞こえるように
+SCENE.first = () => { Object.assign(prefs, { me: 'f4d', foe: 'mig21', hour: 'morn52', view: 'out', thr: 'auto' }); return ['f4d', 'mig21']; };
+SCENE.open = async () => { const id = TOUR.S.on ? TOUR.S.id : 0; if (id && TOUR.S.key === null && WAR.S.w === null) { SCENE.S.dark = 1; await fact(id); } return open(); };
+$('ffNew').onclick = () => { wake(); $('ffStop').hidden = true; paused = false; TOUR.S.on = false; SCENE.open(); }; $('ffAgain').onclick = () => { wake(); SCENE.open(); };
+return { N1, COVER, T: T_, TEXT, open };
+})();

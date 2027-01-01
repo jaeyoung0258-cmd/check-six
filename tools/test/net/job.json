@@ -1,5 +1,5 @@
 {
-  "no": 21,
+  "no": 22,
   "url": "https://jaeyoung0258-cmd.github.io/check-six/try/net/",
   "cases": [
     { "name": "manual", "kind": "versus", "more": "via=rooms mode=1 fall=25" },

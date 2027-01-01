@@ -29,6 +29,7 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 | 맵과 날씨 | `maps.py`, `skies.py` |
 | 멀티플레이 | `pair.py`, `rooms.py`, `lobby.py`, `votes.js`, 컴퓨터 두 대(맨 아래) |
 | 조이스틱과 버튼 | `stick.py`, `halt.py` |
+| 2편(`?1975`)의 임무 | `part2.py`, `part2_stat.py` |
 | 공개한 뒤 | `live_files.py pub`, `live_play.py` |
 | 조작, 기동, 카메라, 미사일, 플레어 | 아래 "조작, 기동, 미사일"의 표 |
 | 공개 전에 휴대폰으로 해 볼 판 | `trial.py` |
@@ -143,6 +144,9 @@ done(A.errs + A.bad)
   - `ui.py 이름 874 402`, `touch.py 402 740`: 실제 터치로 켜고 멈추고 다시 하기, 두 손가락으로 조종하기. 세워 든 화면도 봅니다.
   - `wk.py`, `wkplay.py`, `wkclick.py`: 사파리와 같은 엔진(WebKit)으로 봅니다. `apt install webkit2gtk-driver xvfb gstreamer1.0-plugins-good gstreamer1.0-libav`가 있어야 합니다.
   - `cap.py`: 페이지가 부르는 파일을 모두 적습니다. 바뀌었으면 `tools/preview_1950.txt`를 고치고 `python3 tools/preview.py`로 확인판을 다시 묶습니다.
+- `part2.py 0 mid 330 7`: 2편(`?1975`)의 임무 1을 자동 조종으로 날면서 7초마다 찍습니다. 저장소 맨 위에서 돌립니다. 솜씨는 `good`, `mid`, `poor`, `idle`, `early` 가운데 고릅니다.
+  - 앞에 `TAP=1 SKIP=60 KILL=1 LOOP=1`을 붙이면 표지의 단추를 눌러 시작하고, 60초를 건너뛰고, 남은 적을 떨어뜨리고, 보고서를 넘겨 표지로 돌아오는 데까지 봅니다. 40초쯤 걸립니다.
+  - `part2_stat.py 0 mid 300 4`: 같은 임무를 그리지 않고 네 판 돌려 한 대 떨어뜨리는 데 걸린 시간, 남은 체력, 뒤를 잡힌 횟수를 잽니다. 그리는 데서 나는 오류는 여기서 안 보이니 `part2.py`도 같이 돌립니다.
 
 ## 조작, 기동, 미사일
 
