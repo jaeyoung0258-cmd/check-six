@@ -175,7 +175,7 @@ function* go(w, P, TALK) {
 
   /* ---------- 進める ---------- */
   const pin = o => { o.rail = { k: 'sink', fly() {} }; }, fresh = () => { for (const o of [me, D, R]) SCENE.fresh(o); };
-  mend(); ready(w); w.free_ = mend; P.hold = { thr: .9 }; P.h = P.ring = P.sting = null; P.mode = ''; me.chaser = null; WAR.S.calm = 1; for (const o of [w.a, w.b]) WAR.park(o); for (const o of [D, R]) { put(o, set3(lead_(s - H), F0, R0, [-300, 40, 0]), F0, AIR.V, { guard: 0 }); o.safe = 1e9; o.sure = 1; } for (const o of [me, D, R]) pin(o); if (me.move) endMove(w, me, null, 'done');
+  mend(); ready(w); w.free_ = mend; P.hold = { thr: .9 }; P.h = P.ring = P.sting = null; P.mode = ''; me.chaser = null; WAR.S.calm = 1; for (const o of [w.a, w.b]) WAR.park(o); for (const o of [D, R]) { put(o, set3(lead_(s - H), F0, R0, [-300, 40, 0]), F0, AIR.V, { guard: 0 }); o.safe = 1e9; o.sure = 1; } for (const o of [me, D, R]) pin(o); if (me.move) endMove(w, me, R, 'done');
   P.paint = (w_, d) => { if (fires && D.alive && !D.sunk && !D.unseen && d > 0) burn_(fires, D, d); else if (FL) FL.visible = false; motes(d); if (down) pillar(down.t += d); };
   WAR.shot((t, d) => { const q = cut.cam(s - cut.t, d); return { fov: wideFov(cut.fov), u: UP, ...q }; }, 1e9, { hold: false });
   const enter = c => { cut = c; for (const o of [me, D, R]) { o.unseen = 0; o.trigger = false; } if (s > H + 1.05) R.unseen = 1; hitT = 0; c.go(Math.max(0, s - c.t)); fresh(); post.cut(); };

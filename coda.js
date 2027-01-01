@@ -72,7 +72,7 @@ let FLK = []; const flakes_ = () => { FLK = Array.from({ length: few ? 110 : 190
 const snow_ = lit => { if (lit <= 0) return; const t = S.t; g.save(); g.fillStyle = '#fff'; for (const f of FLK) { const y = ((f.y + f.v * t) % 1.06) - .03, x = ((f.x + f.v * .34 * t + .012 * Math.sin(t * (.7 + f.v * 3) + f.w)) % 1.06) - .03; g.globalAlpha = f.a * lit; g.beginPath(); g.arc(x * W, y * H, f.r * H / 390, 0, 7); g.fill(); } g.restore(); g.globalAlpha = 1; };
 Object.assign(SHOTS, {
   /* 1번 の前。1944年の칠판 の上の方だけ。名前が3つ */
-  n1: { ...still({ a: 'd1a', tail: 13.2, z: [1.42, 1.34], x: [.16, .12], y: [-.10, -.075] }), talk: [[.9, 'n11'], [5.6, 'n12']] },
+  n1: { ...still({ a: 'd1a', tail: 13.2, cap: '1944년, 대구', z: [1.42, 1.34], x: [.16, .12], y: [-.10, -.075] }), talk: [[.9, 'n11'], [5.6, 'n12']] },
   /* 1번 の後。대구 の 칠판、翌年の春、워싱턴 の地図 */
   d44: still({ y: [.046, .046], a: 'd1a', tail: 6.6, talk: [[1.2, 'n13']], z: [1.03, 1.06], sub: [[1.0, 5.6, '속도를 버리지 마라', .705, .772]] }),
   d45: still({ y: [.046, .046], a: 'd1b', b: 'd1c', tm: 'd1_t', ink: 'd1', at: 1.7, tail: 2.6, talk: [[3.6, 'n14']], cap: '1945년 3월', z: [1.03, 1.06], sub: [[7.4, 10.8, '만주', .925, .305]] }),
