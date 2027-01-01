@@ -81,16 +81,24 @@ function blades(c) {
   const g = new THREE.BufferGeometry(); for (const [n_, a] of [['position', P], ['normal', N], ['color', C]]) g.setAttribute(n_, new THREE.BufferAttribute(new Float32Array(a), 3)); const m = new THREE.Mesh(g, armPaint()); m.castShadow = true; m.position.set(L[0], L[1], 0); m.scale.setScalar(1e-5); c.root.add(m); return c.still_ = m;
 }
 const discOf = c => c.root.userData.discs?.[0];
+/* 炎の材質と羽根を先に作っておく。撃たれた瞬間に初めて作ると、電話ではそこで画が止まる */
+function ready(w) { const was = renderer.getRenderTarget(), m = pyre(), c = craft[w.ds.slot]; renderer.setRenderTarget(post.targets.b); renderer.compileAsync(m, camera, fxScene).catch(() => {}); renderer.setRenderTarget(was); if (c) blades(c); }
+/* 燃える機体の唸り。カメラから近いほど大きい。呼ばれなくなると(一時停止など)、ひとりでに消える。v 0 で止める */
+let growl = null;
+function roar_(o, v) {
+  if (!ac || !prefs.loud) return; if (!v) { if (growl) sndStop(growl, .5); growl = null; return; } if (!growl) { const c = sndClip('fx2', 'roar'); if (!c) return; growl = sndRing(c, bus.sfx, 0, .8); }
+  const g = growl.g.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(v * Math.min(1, (24 / Math.max(1, len(sub(at_(o), view.pos)))) ** 1.1), t, .09); g.setTargetAtTime(0, t + .25, .08);
+}
 /* 元どおりに */
-function mend() { MOTE.length = 0; if (FL) FL.visible = false; for (const s in craft) { const c = craft[s]; if (!c?.still_) continue; c.still_.removeFromParent(); c.still_.geometry.dispose(); c.still_ = null; const d = discOf(c); if (d) d.visible = true; } }
+function mend() { roar_(null, 0); MOTE.length = 0; if (FL) FL.visible = false; for (const s in craft) { const c = craft[s]; if (!c?.still_) continue; c.still_.removeFromParent(); c.still_.geometry.dispose(); c.still_ = null; const d = discOf(c); if (d) d.visible = true; } }
 
 /* ---------- 撃たれる ---------- */
 /* 덕수 の機体に当たった1発。短い閃光と火花、剥がれた外板、煙 */
 function bite(w, D, R, big = 1) {
   const h = D.p.hull.body, k = Math.random(), q = k < .5 ? [lerp(-1.8, h[1] - 1.1, Math.random()), rand(.1, .6), rand(-.5, .5)] : [rand(-.5, 1.3), rand(-.3, .1), rand(1.2, 4.4) * (Math.random() < .6 ? -1 : 1)], r = cross(D.nose, D.u), p = add(D.pos, add(mul(D.nose, q[0]), add(mul(D.u, q[1]), mul(r, q[2])))), V = mul(D.f, D.V), near = clamp(len(sub(p, view.pos)) / 34, .4, 1);
   if (Math.random() < .5) WRECK.scar(D, [...q, rand(.34, .6)]); if (ac) snd('hit' + (1 + Math.random() * 4 | 0), { at: p, v: .7, rate: rand(.8, 1.05) });
-  boom(p, mul(V, .93), rand(.22, .40) * big, { grow: rand(.35, .65) * big, life: rand(.12, .24), f0: rand(2, 6), f1: 25, fire: .95, drag: .6 }); bit({ p, v: mul(V, .97), r: .16 * big * near, grow: .5 * big * near, life: .05, col: [1, .62, .26], a: .5, glow: 1 });
-  for (let i = 0; i < 2; i++) { const c = rand(.07, .16); mote({ p, v: add(mul(V, rand(.35, .7)), mul(anyDir(), 4)), r: rand(.16, .3), grow: rand(.8, 1.8) * big, life: rand(.4, .9), col: [c, c, c], a: .5 }); } for (let i = 0; i < 7; i++) bit({ line: 1, p, v: add(mul(V, .9), mul(anyDir(), rand(14, 52))), r: rand(.010, .024), life: rand(.10, .34), col: [1, .70, .32], a: .9, fall: 9.8, drag: 1 }); if (Math.random() < .5) WRECK.shard(p, add(mul(V, rand(.78, .92)), mul(anyDir(), rand(6, 16))), rand(.10, .34), [.50, .51, .52], 0);
+  boom(p, mul(V, .93), rand(.14, .26) * big, { grow: rand(.35, .7) * big, life: rand(.07, .15), f0: rand(4, 8), f1: 27, fire: .8, a: .85, drag: .6 }); bit({ p, v: mul(V, .97), r: .14 * big * near, grow: .4 * big * near, life: .045, col: [1, .62, .26], a: .5, glow: 1 });
+  for (let i = 0; i < 3; i++) { const c = rand(.08, .20); mote({ p, v: add(mul(V, rand(.30, .72)), mul(anyDir(), 4)), r: rand(.14, .28), grow: rand(.8, 1.9) * big, life: rand(.35, .9), col: [c, c, c], a: .55 }); } for (let i = 0; i < 11; i++) bit({ line: 1, p, v: add(mul(V, .9), mul(anyDir(), rand(14, 52))), r: rand(.010, .024), life: rand(.10, .34), col: [1, .70, .32], a: .9, fall: 9.8, drag: 1 }); if (Math.random() < .5) WRECK.shard(p, add(mul(V, rand(.78, .92)), mul(anyDir(), rand(6, 16))), rand(.10, .34), [.50, .51, .52], 0);
 }
 /* 大きな弾が、発動機と左の翼の付け根で破裂する。火の玉は一瞬で、黒い煙と破片が後ろへ流れて残る */
 function blow(D) {
@@ -127,8 +135,8 @@ function* go(w, P, TALK) {
 
   const CUTS = [
     /* 간다! 그대로 쭉 가!  덕수 が上から身を翻して突っ込む */
-    { t: TALK.cut, fov: 33, go(t) { level_(t); behind_(t, -72, nose_(me)); abs(0, t, [[0, [-262, 96, -104]], [.8, [-206, 70, -72]], [1.7, [-146, 42, -38]]], D, curve([[0, -26], [.45, 34], [1.0, 62], [1.7, 40]], t), { up: 2 }); D.trigger = t > 1.25; },
-      cam(t) { const d = D.f, r = norm(cross(d, UP)); return { p: add(set3(at_(D), horiz(d), r, [9.2 - t * 1.6, 2.1 - t * .5, -9.4 - t * .6]), sway(s, .05)), at: add(at_(D), mul(d, .6)), u: norm(add(UP, mul(r, -.12))) }; } },
+    { t: TALK.cut, fov: 33, go(t) { level_(t); behind_(t, -72, nose_(me)); abs(0, t, [[0, [-262, 96, -104]], [.8, [-206, 70, -72]], [1.7, [-146, 42, -38]]], D, curve([[0, -24], [.45, 26], [1.0, 46], [1.7, 30]], t), { up: 2 }); },
+      cam(t) { const d = D.f, r = norm(cross(d, UP)); return { p: add(set3(at_(D), horiz(d), r, [12.5 - t * 1.9, 3.1 - t * .6, -14.2 - t * .8]), sway(s, .05)), at: add(at_(D), mul(d, .6)), u: norm(add(UP, mul(r, -.12))) }; } },
     /* 미쳤냐! 쭉 가면 죽어!  빨간 코 の肩越し */
     { t: T.r437 - LEAD, fov: 30, go(t) { level_(t, 1.6); behind_(t, -74, nose_(me, 2)); D.unseen = 1; abs(0, t, [[0, [-210, 70, -60]], [2, [-180, 50, -40]]], D, 20); R.trigger = t > .12 && t < .75 || t > .95; },
       cam(t) { return { p: add(set3(at_(R), F0, R0, [-17.5 + t, 4.4, -3.6]), sway(s * 1.7, .09)), at: set3(at_(me), F0, R0, [-20, .4, -.4]), u: norm(add(UP, mul(R0, .06))) }; } },
@@ -167,7 +175,7 @@ function* go(w, P, TALK) {
 
   /* ---------- 進める ---------- */
   const pin = o => { o.rail = { k: 'sink', fly() {} }; }, fresh = () => { for (const o of [me, D, R]) SCENE.fresh(o); };
-  mend(); w.free_ = mend; P.hold = { thr: .9 }; P.h = P.ring = P.sting = null; P.mode = ''; me.chaser = null; WAR.S.calm = 1; for (const o of [w.a, w.b]) WAR.park(o); for (const o of [D, R]) { put(o, set3(lead_(s - H), F0, R0, [-300, 40, 0]), F0, AIR.V, { guard: 0 }); o.safe = 1e9; o.sure = 1; } for (const o of [me, D, R]) pin(o); if (me.move) endMove(w, me, null, 'done');
+  mend(); ready(w); w.free_ = mend; P.hold = { thr: .9 }; P.h = P.ring = P.sting = null; P.mode = ''; me.chaser = null; WAR.S.calm = 1; for (const o of [w.a, w.b]) WAR.park(o); for (const o of [D, R]) { put(o, set3(lead_(s - H), F0, R0, [-300, 40, 0]), F0, AIR.V, { guard: 0 }); o.safe = 1e9; o.sure = 1; } for (const o of [me, D, R]) pin(o); if (me.move) endMove(w, me, null, 'done');
   P.paint = (w_, d) => { if (fires && D.alive && !D.sunk && !D.unseen && d > 0) burn_(fires, D, d); else if (FL) FL.visible = false; motes(d); if (down) pillar(down.t += d); };
   WAR.shot((t, d) => { const q = cut.cam(s - cut.t, d); return { fov: wideFov(cut.fov), u: UP, ...q }; }, 1e9, { hold: false });
   const enter = c => { cut = c; for (const o of [me, D, R]) { o.unseen = 0; o.trigger = false; } if (s > H + 1.05) R.unseen = 1; hitT = 0; c.go(Math.max(0, s - c.t)); fresh(); post.cut(); };
@@ -176,6 +184,7 @@ function* go(w, P, TALK) {
     dt = yield; s += dt; const c = CUTS.findLast(q => q.t <= s) || CUTS[0]; if (c !== cut) enter(c); else cut.go(s - cut.t);
     if (s > H && !fires) { fires = FIRES(); blow(D); pl = WAR.plume(D, { r: 1.05, life: 60, a: .95, col: [.052, .049, .047] }); D.smoke_ = 0; SCORE.cut(); WAR.stun(20); view.shake = Math.max(view.shake, 1); }
     if (fires && !told && s > H + .5) { told = 1; COMM.play(TALK.d); }
+    if (fires) roar_(D, s > H + DOWN - .4 ? 0 : 1.1);
     /* 羽根は、撃たれて止まりかける */
     if (s > H + 1 && !D.unseen) { const c_ = craft[D.slot], b = c_ && blades(c_), d = c_ && discOf(c_); if (b) { b.scale.setScalar(1); if (d) d.visible = false; prop += dt * lerp(13, 2.2, smooth((s - H - 1) / 5)); b.rotation.x = prop; } }
     if (pl && !pl.end && s > H + DOWN - .05) { pl.end = 1; down = { t: 0 }; } if (down && !thud && s > H + DOWN + .9) { thud = 1; snd('far1', { v: 1.1, rate: .72, cut: 520 }); }
@@ -201,5 +210,5 @@ function* go(w, P, TALK) {
   while (off < 5.5) { dt = yield; s += dt; fly_(dt); quiet(dt); if (!said && still > 2.6) { said = 1; still = 0; COMM.play(TALK.e); } if (said && !off && (COMM.cur?.id === 'r457' || still > 1)) { off = .01; J.want = -52; } if (off) { off += dt; if (!let_ && off > 1.15) let_ = .01; WAR.S.black = smooth((off - 3.6) / 1.8); } }
   WAR.S.black = 1; mend(); w.free_ = null; P.paint = null; WAR.S.calm = 0;
 }
-return { AIR, FALL, PIT, curve, fell, pose, go, set3, F0, R0 };
+return { AIR, FALL, PIT, curve, fell, pose, ready, go, set3, F0, R0 };
 })();
