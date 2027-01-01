@@ -197,7 +197,7 @@ const D2R = Math.PI / 180, STOOP_ = [() => '머리 위요! 수송기로 가요!'
       while (true) {
         const dt = yield; t += dt; tone(); guardHome(w, W, dt); got.way = Math.max(got.way || 0, clamp((W.pos[2] - SAND.p[2]) / (AWAY - SAND.p[2]), 0, 1)); if (!COMM.S.goal) COMM.goal('수송기를 대청도까지 보낸다'); else if (COMM.S.goal.t > 3) COMM.S.goal.s = `대청도까지 ${((1 - got.way) * 9.5).toFixed(1)}km`;
         for (const o of w.a) if (o.alive && !P.hushed && ours(o)) LOOKOUT.show(o, 1);
-        if (W.hp <= 3.5) { W.tough = 0; W.hp = 0; W.why = 'fire'; window.ENDED = 'ward'; WAR.fail('수송기를 못 지켰다'); while (true) yield; }
+        if (W.hp <= 3.5) { W.tough = 0; W.ward = 1; W.hp = 0; W.why = 'fire'; window.ENDED = 'ward'; WAR.fail('수송기를 못 지켰다', null, { tip: '수송기로 내려오는 놈부터 쫓아낸다', cam: fallCam(W) }); while (true) yield; }
         if (t > 1 && once('go')) { P.hushed = 0; P.sing = 1; const o = w.a[0]; if (o.alive && ours(o)) { LOOKOUT.show(o, 6); call(o); } if (again) say('w4', { keep: 9 }); }
         if (!got.up && !again && w.a.some(o => o.alive && o.b_?.leg === 'out' && o.b_.t > 4.5 && far(o, me) > 1300) && !COMM.busy() && once('up')) { say('i1', { keep: 3 }); say('i2', { keep: 5 }); }
         if (!last && t > 42 && !COMM.busy() && !LOOKOUT.busy && once('w5')) say('w5', { keep: 3 });
@@ -281,7 +281,14 @@ const COVER = { me: 'f4d', foe: 'mig21', types: [], realm: 'baeng75', cast(w) { 
 async function open() {
   CODA.stop(); TOUR.quit(); Object.assign(prefs, { me: 'f4d', foe: 'mig21', thr: 'auto' }); SCENE.S.dark = 1; SCENE.S.state = 'cover'; root.classList.add('quiet'); $('ffEnd').hidden = $('ffStop').hidden = true; $('ffWait').hidden = false; WAR.S.then = null; try { await WAR.enter(COVER); } catch (e) { console.error(e); } $('ffWait').hidden = true; if (TOUR.S.on) return; SCENE.S.state = 'cover'; SCENE.S.dark = 0; root.classList.add('quiet'); $('ffGo').hidden = false; cover();
 }
+/* 守っていた機体が落ちていくのを、先回りした横から目で追う */
+function fallCam(o) { const v = vis(o).pos || o.pos, f = horiz(o.f), e = add(v, add(mul(f, 330), add(mul(cross(f, UP), 165), [0, -6, 0]))); e[1] = Math.max(e[1], Math.max(0, groundAt(e[0], e[2])) + 30); let F = norm(sub(v, e)); return () => { F = swing(F, norm(sub(vis(o).pos || o.pos, e)), 1 - Math.exp(-(WAR.S.real || .016) * 7)); return { p: e, f: F, u: UP, fov: wideFov(30) }; }; }
+/* 撃ち落とされた時の一言は、2편の言葉で。任務ごとに TIP[番号] */
+const TIP = {}; { const g0 = COMM.goal; COMM.goal = (s, o) => { if (!s || !(WAR.S.dead || WAR.S.failed)) g0(s, o); }; }      // 落とされた後は、目標の字で「임무 실패」を消さない
+{ const f0 = COMM.fail; COMM.fail = (s, tip, T) => f0(s, /^고리가/.test(tip || '') ? TIP[TOUR.S.id] || '콧노래가 끊기면 곧바로 꺾는다' : tip, T); }
 const LIST = [[101, '임무 1', '1975년 2월, 백령도', '예순여덟 대'], [102, '임무 2', '1975년 4월, 사곶', '풍선']];      // 番号, 表紙の字, 時と所, 名
+/* text-ko に無い字は、2편だけの小さな書体から(tools/fonts.py が作り、下の並びもそこで書き直す) */
+{ const MORE = /*two*/'곶껐닥덩딱묶뭔밝붓셀쇳씌얕쟤젯징측켠켤켭콧튑튿팼폐'/*end*/, unicodeRange = [...MORE].map(c => 'U+' + c.codePointAt(0).toString(16)).join(); if (MORE) for (const [name, file, weight] of [['Six Text', 'two-ko', '400 800'], ['Six Title', 'twob-ko', '100 900']]) (async () => { const r = await pull(`fonts/${file}.woff2`); if (r.ok) document.fonts.add(await new FontFace(name, await r.arrayBuffer(), { weight, unicodeRange }).load()); })().catch(e => console.warn('書体', e)); }
 /* 終えた任務の覚え書き。{ 任務: { n いちばん多く落とした数, d 挑戦をやり遂げたか } } */
 const KEPT = 'check-six-1975-log', kept = () => { try { return JSON.parse(localStorage.getItem(KEPT) || '{}') || {}; } catch { return {}; } };
 function keep(id, n, d) { const B = kept(), q = B[id] || {}; B[id] = { n: Math.max(q.n || 0, n), d: q.d || (d ? 1 : 0) }; try { localStorage.setItem(KEPT, JSON.stringify(B)); } catch {} }
@@ -305,5 +312,5 @@ SCENE.open = () => open();
 $('ffNew').onclick = () => { wake(); $('ffStop').hidden = true; paused = false; TOUR.S.on = false; SCENE.open(); }; $('ffAgain').onclick = () => { wake(); SCENE.open(); };
 /* ほかのファイルの任務(squid.js から)を足す。q = { at: [表紙の名, 時と所], text: 報告書で使う言葉だけ(名前が重なると、ほかの任務の言葉を消してしまう), paper: 報告書, fact: 事実の1枚, line: 画と戦いの並び } */
 function add_(id, q) { LIST.push([id, ...q.at]); for (const k in q.text) { if (TEXT[k]) console.warn('TOUR2.add: 이미 있는 말', k); else TEXT[k] = q.text[k]; } PAPER[id] = q.paper; FACT2[id] = q.fact; CODA.SHOTS['fact' + id] = { in() { this.ok = 0; fact(id).then(() => { this.ok = 1; }); }, done() { return this.ok; }, draw: CODA.SHOTS.black.draw }; TOUR.M[id] = { line: q.line }; }
-return { DAY, N1, N2, COVER, T: T_, TEXT, TIMES, LOUD, SAFE, TOUGH, MATE, open, add: add_, say, hush, live, tagOf, film, show, aside, ease, sortie: sortie_, sumOf, won, homeward, report, toned, north, paint54, guardHome, STOOP: STOOP_, flyAt: id => TOUR.M[id].line.findIndex(q => q.fly) };
+return { DAY, N1, N2, COVER, T: T_, TEXT, TIMES, LOUD, SAFE, TOUGH, MATE, open, add: add_, say, hush, live, tagOf, film, show, aside, ease, sortie: sortie_, sumOf, won, homeward, report, toned, north, paint54, guardHome, fallCam, TIP, STOOP: STOOP_, flyAt: id => TOUR.M[id].line.findIndex(q => q.fly) };
 })();

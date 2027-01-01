@@ -120,10 +120,10 @@ const N4 = {
       if (X.lit && L.length > 2 && !P.hushed) { const A = L.filter(o => o.b_?.leg === 'dive'), R = L.filter(o => o.b_?.leg === 'perch' && o.b_.t > 1.5 && !o.b_.m && !(o.b_.deck > 0) && o.pos[1] > 1200); if (A.length === 1 && A[0].b_.t > 6 && R.length) STOOP.send(w, R.reduce((a, o) => far(o, W) > far(a, W) ? o : a), W); } TOUR2.guardHome(w, W, dt, 2300); if (t > 3 && once('go')) P.hushed = 0; for (const o of L) if (o.b_?.leg === 'dive' && o.b_.at === W && !P.hushed) LOOKOUT.show(o, 1);
       if (X.lit && X.k < 1) X.k = Math.min(1, X.k + dt / NEED * (X.free ? 8 : 1)); pose(X.k, w.t, X.k > .04 ? 1 : 0);
       if (!COMM.S.goal) COMM.goal('미그를 다 건질 때까지 수송기를 지킨다'); else if (COMM.S.goal.t > 3.6) COMM.S.goal.s = X.lit ? `미그 인양 ${Math.floor(X.k * 100)}%` : `미그 인양 ${Math.floor(X.k * 100)}% 멈춤`;
-      if (W.hp <= 3.5) { W.tough = 0; W.hp = 0; W.why = 'fire'; window.ENDED = 'ward'; WAR.fail('수송기를 못 지켰다'); while (true) yield; }
+      if (W.hp <= 3.5) { W.tough = 0; W.ward = 1; W.hp = 0; W.why = 'fire'; window.ENDED = 'ward'; WAR.fail('수송기를 못 지켰다', null, { tip: '어두울 때 뒤로 붙으면 저쪽은 모른다', cam: TOUR2.fallCam(W) }); while (true) yield; }
       if (X.k >= 1) break; if (!L.length && !got.all) { got.all = t; WAR.hide('lume'); say('all', { keep: 6 }); say('own', { keep: 8 }); } if (got.all && !X.free && (COMM.S.cur?.s === SAY.own[1] || t > got.all + 6)) { X.free = 1; X.lit = true; shot(2300, .03, .6); }
       if (!got.all) press(w, P, got); aside(w, P, got, once, t);
-      if (!X.left && !X.lit && !X.due.length && !LUMEN.S.L.length && !got.all) { window.ENDED = 'dark'; WAR.fail('조명탄이 다 떨어졌다'); while (true) yield; }
+      if (!X.left && !X.lit && !X.due.length && !LUMEN.S.L.length && !got.all) { window.ENDED = 'dark'; WAR.fail('조명탄이 다 떨어졌다', null, { tip: '불이 켜져 있는 동안만 배가 줄을 감는다' }); while (true) yield; }
     }
     window.ENDED = 'clear'; P.onLit = P.onDark = null; WAR.hide('lume'); for (const o of live(w)) STOOP.go(o, 'home'); STOOP.S.hold = 1; W.tough = 30; P.over = null; V3.tags = []; yield* TOUR2.won(w, P); yield* wait(2.2); yield* lift(w, P); HUMMER.S.vol = 1; yield* till(() => V3.black >= 1, 2); strike(); LUMEN.clear(); yield* TOUR2.report(w, P, 104);
   }]

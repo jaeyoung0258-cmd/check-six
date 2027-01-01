@@ -172,7 +172,7 @@ const N3 = {
     let t = 0; window.ENDED = ''; while (true) {
       const dt = yield; t += dt; X.t = t; const L = lives(w), lead = L.reduce((a, o) => !a || o.pos[2] < a.pos[2] ? o : a, null), left = lead ? lead.pos[2] - END : 0; got.left = left;
       if (!COMM.S.goal) COMM.goal('선을 넘기 전에 세 척 다 가라앉힌다'); else if (COMM.S.goal.t > 3.4) COMM.S.goal.s = `선까지 ${(Math.max(0, left) / 1000).toFixed(1)}km`;
-      if (!L.length) break; if (left <= 0) { window.ENDED = 'line'; WAR.fail('배가 선을 넘었다'); while (true) yield; }
+      if (!L.length) break; if (left <= 0) { window.ENDED = 'line'; WAR.fail('배가 선을 넘었다', null, { tip: '맨 앞에 가는 배부터 멈춘다' }); while (true) yield; }
       if (!w.foe.alive) { const q = L.reduce((a, o) => score(me, o) < score(me, a) ? o : a); setFoe(w, q, 1); }
       aside(w, P, got, once_, t, left, dt);
     }
@@ -252,7 +252,7 @@ function* shoal(w, P, B) {
 }
 function tidy() { const w = fight; GROUND.clear(); LUMEN.clear(); for (const q of w?.wake || []) q.free(); if (w) w.wake = []; }
 
-TOUR2.add(103, {
+TOUR2.TIP[103] = '쏘고 나면 곧바로 꺾어서 빠진다'; TOUR2.add(103, {
   at: ['임무 3', '1975년 10월, 백령도 앞바다', '오징어잡이'], text: { air3: SAY.air3, squid: SAY.squid }, line: [{ shots: ['raise'] }, { fly: N3 }, DOOR.line(103, ['fact103'])],
   paper: { mark: 1, date: '1975년 10월 5일', air: 'air3', num: n => `모두 ${TOUR2.TIMES[n]} 척입니다.`, joke: 'squid', note: '후방석이 부른 노래는 금지곡으로 확인됨.', dare: () => ['로켓 한 통으로 한 척', X.one ? '성공' : '못 함', X.one > 0], log: () => ({ n: 3, word: '격침', unit: '척', kill: '포함 2척, 운반선 1척', ammo: X.vol ? `로켓 ${Math.min(76, X.vol * 19)}발` : '' }) },
   fact: '1975년, 나온 노래를 모두 다시 심사해서 222곡을 방송 금지했다. 사유로는 ‘왜색’, ‘저속’, ‘퇴폐’, ‘비탄’ 같은 말이 쓰였다.'
