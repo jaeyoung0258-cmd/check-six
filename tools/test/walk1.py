@@ -5,7 +5,7 @@ L = Lab(W, H, touch, dpr=1, store=STORE, lang={'en': 'en-US', 'ko': 'ko-KR', 'ja
 def see(name, js=None, ms=450, **k):
     if js: L.ev(js); L.wait(ms)
     B.extend(check(L, n + name, lang, small, **k))
-see('cover'); see('cover_solo', "openDeck('solo')", 500); see('cover_multi', "openDeck('multi')", 500); see('rooms', 'ROOMS.open()', 700); see('rooms_link', "$('rmWho').lastChild.click(); 0", 200); L.ev('ROOMS.shut()'); L.ev("openDeck('main')"); L.wait(300)
+see('cover'); see('rooms', 'ROOMS.open()', 700); see('rooms_link', "$('rmWho').lastChild.click(); 0", 200); L.ev('ROOMS.shut()'); L.wait(300)
 for t in ('hand', 'look', 'ear', 'log'): see('set_' + t, f"SETUP.open('{t}')"); 
 L.ev('SETUP.close()')
 for t in L.ev("(() => { MANUAL.open(); return [...document.querySelectorAll('#mnTabs [data-tab]')].map(b => b.dataset.tab); })()"): see('man_' + t, f"MANUAL.open('{t}')")

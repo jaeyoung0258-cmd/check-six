@@ -19,7 +19,7 @@ NEAR = "(() => { const s = MAPS[%d].spots; return Math.min(...s.map(q => Math.hy
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CH, headless=True, args=ARGS); A = Phone(b); f = lambda: A.js(F)
     WANT = A.js("MAPS.map((m, i) => [typeof m.wx === 'string' ? m.wx : 'own', m.hour, MAP_ALT[i]])")
-    A.tap('#cvSolo'); A.wait(500); A.tap('#cvFree'); A.until("page === 'free' && !$('hgGo').disabled"); A.wait(900); q = f(); ok(q['map'] == 0 and q['wx'] == 'clear' and not q['where'], '처음에는 한산도', q)
+    A.tap('#cvFree'); A.until("page === 'free' && !$('hgGo').disabled"); A.wait(900); q = f(); ok(q['map'] == 0 and q['wx'] == 'clear' and not q['where'], '처음에는 한산도', q)
     A.js("Object.assign(prefs, { size: '2x2', skill: 'vet' }); savePrefs(); showPrefs(); 0")
     if 'fight' in PART:
         for m in range(1, len(WANT)):
@@ -35,9 +35,9 @@ with sync_playwright() as p:
         A.tap('#train'); A.until("mode === 'drill'", 40); A.wait(600); ok(f()['wx'] == 'clear', '훈련은 맑음', f()['wx']); A.shot('mw_drill'); A.js("$('dzBack').click(); 0"); A.wait(2200); q = f(); ok(q['page'] == 'free' and q['wx'] == 'storm' and q['on'], '훈련에서 돌아오면 폭풍', (q['wx'], q['page']))
         A.tap('#frPaint'); A.until("page === 'paint'"); A.wait(1200); q = f(); ok(q['wx'] == 'clear', '도색은 맑음', q['wx']); A.shot('mw_paint'); A.tap('#ptHome'); A.until("page === 'free'"); A.wait(1800); q = f(); ok(q['wx'] == 'storm' and q['on'], '도색에서 돌아오면 폭풍', q['wx'])
         A.tap('#hgHome'); A.until("page === 'cover'"); A.wait(1500); q = f(); ok(q['wx'] == 'clear' and q['now'] == 'dusk', '표지는 맑은 노을', q); A.shot('mw_cover')
-        A.js("$('cvSolo').click(); 0"); A.wait(500); A.tap('#cvRun'); A.until("mode === 'fight' || !$('hang').hidden", 60); A.wait(1500); q = f(); ok(q['wx'] == 'clear', '연속 출격은 맑음', (q['mode'], q['wx'], q['hang'], q['now'])); A.js("toMenu(); 0"); A.wait(1500)
+        A.js("$('cvRun').click(); 0"); A.until("mode === 'fight' || !$('hang').hidden", 60); A.wait(1500); q = f(); ok(q['wx'] == 'clear', '연속 출격은 맑음', (q['mode'], q['wx'], q['hang'], q['now'])); A.js("toMenu(); 0"); A.wait(1500)
         A.js("goPage('free'); 0"); A.wait(1800); q = f(); ok(q['wx'] == 'storm' and q['map'] == 5 and q['hour'] == 'late', '다시 열면 폭풍', q)
-        A.g.reload(wait_until='domcontentloaded'); A.g.wait_for_function(READY, timeout=240000); A.js(DARK); q = f(); ok(q['map'] == 5 and q['wx'] == 'clear', '새로 고쳐도 맵을 기억', q); A.js("$('cvSolo').click(); 0"); A.wait(400); A.tap('#cvFree'); A.until("page === 'free' && !$('hgGo').disabled"); A.wait(1500); q = f(); ok(q['wx'] == 'storm' and q['sky'] == 5, '열면 폭풍', q)
+        A.g.reload(wait_until='domcontentloaded'); A.g.wait_for_function(READY, timeout=240000); A.js(DARK); q = f(); ok(q['map'] == 5 and q['wx'] == 'clear', '새로 고쳐도 맵을 기억', q); A.tap('#cvFree'); A.until("page === 'free' && !$('hgGo').disabled"); A.wait(1500); q = f(); ok(q['wx'] == 'storm' and q['sky'] == 5, '열면 폭풍', q)
     if 'start' in PART:
         A.js("toMenu(); window.RULES_ALT = [600, 1500, 3000, 6000]; 0"); r = A.js(JS); print('\n'.join(r[0])); ok(not r[1], f'낮은 자리에서 시작하는 경우 {r[1]}', r[2])
     b.close()
