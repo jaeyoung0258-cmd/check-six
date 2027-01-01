@@ -169,7 +169,7 @@ function event(e) {
   else if (e.what === 'shot') { SCENE.S.pop = { t: 0, ok: e.lv > 1, r: 0 }; SCENE.S.warn = .5; if (e.id) S.used = 1; if (e.lv > 1) { view.shake = Math.max(view.shake, .5); shot(1200, .14, .5); try { navigator.vibrate?.(14); } catch {} } }
   else if (e.what === 'read') tip(SAY.read, 1.9);
   else if (e.what === 'down') { SAGA.kill(e.o, e.mine); P.onDown?.(e.o, e.mine); if (e.mine) spot_(e.o); }
-  else if (e.what === 'lost') { S.dead = .01; S.eye = null; slowTo(.4, 1.2, .3); clearBtn(); COMM.reset(); COMM.fail(me_why(w)); SCORE.play('fail'); }
+  else if (e.what === 'lost') { if (S.n >= S.D.parts.length) return true; S.dead = .01; S.eye = null; slowTo(.4, 1.2, .3); clearBtn(); COMM.reset(); COMM.fail(me_why(w)); SCORE.play('fail'); }
   else if (e.what === 'cut') { moveCamera(0, true); post.cut(); }
   return true;
 }

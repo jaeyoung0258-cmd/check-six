@@ -221,9 +221,13 @@ S['WY']=({'W':'Algenib','Y':'Puck'},[
 ('W','r810','집으로 가자.','low, tired, quiet'),
 '---',
 ('Y','g21','맞았다! 떨어집니다!','young soldier, loud, fierce'),
+('Y','g21_b','하나 떨어졌어요!','young soldier, loud, fierce'),
 ('Y','g23','대위님! 뒤에요, 뒤!','young soldier, screamed warning'),
+('Y','g23_b','뒤에 붙었어요! 빨리요!','young soldier, screamed warning, very fast'),
 ('Y','g27','지나갔다! 앞에 있습니다!','young soldier, loud, fast'),
+('Y','g27_b','앞으로 튀어나갔어요!','young soldier, loud, very fast'),
 ('Y','g29','대위님, 맞았습니다! 괜찮으세요?','young soldier, alarmed'),
+('Y','g29_b','대위님! 날 만하세요?','young soldier, alarmed, loud'),
 ])
 S['KJ']=({'K':'Orus','J':'Umbriel'},[
 ('K','r703','야크 넷! 정면입니다!','young soldier, sharp shouted call'),
@@ -243,10 +247,16 @@ S['KJ']=({'K':'Orus','J':'Umbriel'},[
 ('K','r807','마지막 놈, 아래로 내뺍니다!','young soldier, loud, fast'),
 '---',
 ('K','g22','잡았다! 잡았습니다!','young soldier, loud, fierce'),
+('K','g22_b','됐어! 하나 잡았어요!','young soldier, loud, thrilled'),
 ('J','g24','앞으로 나갔습니다!','young soldier, loud, fast'),
+('J','g24_b','지나갔어요! 바로 앞이에요!','very young soldier, loud, fast'),
+('J','g24_c','앞에! 앞에 있어요!','very young soldier, shouted, very fast'),
 ('K','g25','뒤에 하나 붙었습니다! 꺾어요!','young soldier, shouted warning, very fast'),
+('K','g25_b','대위님, 뒤! 꺾으세요, 빨리!','young soldier, screamed warning, very fast'),
 ('J','g26','아직 붙어 있어요! 대위님!','very young soldier, alarmed shout'),
+('J','g26_b','안 떨어졌어요! 더요, 더!','very young soldier, shouted, louder and louder'),
 ('K','g28','지금입니다! 쏘세요!','young soldier, shouted, very fast'),
+('K','g28_b','앞에 있어요! 쏴요, 쏴!','young soldier, shouted, very fast'),
 ])
 S['TB']=({'T':'Sadaltager','B':'Schedar'},[
 ('T','r212','나루 코앞입니다! 서둘러요!','ground controller, loud, urgent, fast'),
