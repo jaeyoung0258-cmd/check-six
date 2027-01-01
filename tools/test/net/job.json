@@ -1,10 +1,8 @@
 {
-  "no": 19,
+  "no": 20,
   "url": "local",
   "cases": [
-    { "name": "rooms", "kind": "versus", "more": "via=rooms mode=1" },
-    { "name": "rooms0", "kind": "versus", "more": "via=rooms stay=30" },
-    { "name": "roomsduo", "kind": "duo", "more": "via=rooms stay=30" },
-    { "name": "link", "kind": "versus", "more": "stay=30" }
+    { "name": "rooms", "kind": "versus", "more": "via=rooms" },
+    { "name": "manual", "kind": "versus", "more": "via=rooms mode=1 fall=25" }
   ]
 }
