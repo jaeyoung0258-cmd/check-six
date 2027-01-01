@@ -3,8 +3,9 @@
    1950年代の編の、言葉の出し方。무전と브리핑の字幕、声、今やること(목표)、임무 변경、임무 완료
      COMM.say(번호, 옵션)   順番を待って1つずつ。字幕は下の真ん中。声(war/vox)があれば一緒に鳴らし、字幕はその長さだけ出す
         cut 今の言葉を切ってすぐ話す   keep 何秒まで待てるか(古い知らせは捨てる)   room 部屋の中の声(押釦の音を付けない)   then 話し終わりに呼ぶ
-        VOXTAB の6番目は、言葉の前に息や雑音だけが聞こえる秒。字幕はその後に出す
+        VOXTAB の6番目は [字幕を出す秒, 消す秒]。無線が言葉より先に開いたり、言い終わっても開いたままの行に付く
         急ぐ無線(VOXTAB の5番目が 1)どうしは、間を空けずに続ける。別の人の言葉なら、前の人が言い終わる前にかぶせる。lap かぶせる秒
+        받아치는 말이 정해져 있으면(LINES.REPLY) 뒤에 바로 이어서 나온다. alone 이면 그 말만
      COMM.play([[秒, 번호], …])   박자를 미리 짜 둔 대화。時刻どおりに、前の人が言い終わる前でも次の人が話す
      COMM.goal(文, {n, of, left, bar})   上の真ん中に、今やること。替わった時は、いったん大きく出してから上へ収まる
      COMM.done(文)          任務の終わり
@@ -26,7 +27,7 @@ function key(on) { if (!ac || !prefs.loud) return; WAR.click(1, 0, on ? .8 : .5)
 /* ---------- 順番 ---------- */
 /* 何度も出る言葉は、録った声をかわるがわる使う。言い方が違えば、字幕も lines.js の <번호>_b, <번호>_c に替える */
 const turn = {}, pickOf = id => { const n = TAB[id]?.[3]?.length; return n ? (turn[id] = ((turn[id] ?? -1) + 1) % (n + 1)) : 0; };
-function say(id, o = {}) { const L = typeof id === 'string' ? LINES.get(id) : id; if (!L) return 0; if (o.cut) { S.q.length = 0; const up = !!TAB[L.id]?.[4]; if (!(S.cur?.hot && !up && S.cur.T - S.cur.t < 2.6)) end(S.cur && S.cur.T - S.cur.t < .45); if (up) S.rest = Math.min(S.rest, .05); }      /* 외치는 말은、차분한 말로는 자르지 않는다 */ const n = L.id ? pickOf(L.id) : 0, T = n ? TAB[L.id][3][n - 1][1] : L.id ? lenOf(L.id) : guess(L.s), hot = !!TAB[L.id]?.[4], gap = o.gap ?? (hot ? .06 : .22); S.q.push({ ...L, s: n && LINES.get(`${L.id}_${'bc'[n - 1]}`)?.s || L.s, T, n, left: o.keep ?? 6, gap, hot, lap: o.lap, room: !!o.room, then: o.then }); return T + gap; }
+function say(id, o = {}) { const L = typeof id === 'string' ? LINES.get(id) : id; if (!L) return 0; if (o.cut) { S.q.length = 0; const up = !!TAB[L.id]?.[4]; if (!(S.cur?.hot && !up && S.cur.T - S.cur.t < 2.6)) end(S.cur && S.cur.T - S.cur.t < .45); if (up) S.rest = Math.min(S.rest, .05); }      /* 외치는 말은、차분한 말로는 자르지 않는다 */ const n = L.id ? pickOf(L.id) : 0, T = n ? TAB[L.id][3][n - 1][1] : L.id ? lenOf(L.id) : guess(L.s), hot = !!TAB[L.id]?.[4], gap = o.gap ?? (hot ? .06 : .22); S.q.push({ ...L, s: n && LINES.get(`${L.id}_${'bc'[n - 1]}`)?.s || L.s, T, n, left: o.keep ?? 6, gap, hot, lap: o.lap, room: !!o.room, then: o.then }); const r = L.id && !o.alone && LINES.REPLY?.[L.id]; return T + gap + (r ? say(r, { keep: 4, lap: .16 }) : 0); }
 /* 言い終わってから字幕が消えるまで。急ぐ無線は、すぐ次の言葉に譲る */
 const tail = c => c.room ? .30 : c.hot ? .05 : .14;
 /* 미리 박자를 짜 둔, 주고받는 말。L は [[秒, 番号], …]。前の言葉が残っていても、その時刻に次の人が話し出す(前の声は最後まで鳴らす) */
@@ -60,7 +61,7 @@ const shade = (s, x, y) => { g.shadowColor = 'rgba(3,9,20,.92)'; g.shadowBlur = 
 function fold(s, room) { if (g.measureText(s).width <= room) return [s]; const mid = s.length / 2; let at = -1, top = 1e9; for (let i = 1; i < s.length - 1; i++) if (s[i] === ' ') { const v = Math.abs(i - mid) - (/[.?!,]/.test(s[i - 1]) ? 5 : 0); if (v < top) { top = v; at = i; } } return at < 0 ? [s] : [s.slice(0, at), s.slice(at + 1)]; }
 /* 字幕。y は下の行の高さ。名前は、無線なら色を付けて前に置く */
 function subtitle(y, o = {}) {
-  const c = S.cur, a = c ? clamp((c.t - (TAB[c.id]?.[5] || 0)) / .12, 0, 1) * clamp((c.T + tail(c) - c.t) / Math.min(.14, tail(c)), 0, 1) : 0; if (!c || a <= 0) return 0; const [nm, col] = LINES.WHO[c.who] || ['', '#fff'], low = H < 480, z = o.z || (low ? 17 : 21), room = Math.min(W * (o.wide || .60), z * 34); g.save(); g.globalAlpha = a; g.textBaseline = 'alphabetic'; g.font = `600 ${z}px ${KR}`; const L = fold(c.s, room), lh = z * 1.42, w = Math.max(...L.map(s => g.measureText(s).width)); let sz = z; if (w > W * .74) { sz = z * W * .74 / w; g.font = `600 ${sz}px ${KR}`; }
+  const c = S.cur, [from, till] = TAB[c?.id]?.[5] || [0, 0], a = c ? clamp((c.t - from) / .12, 0, 1) * clamp(((till || c.T + tail(c)) - c.t) / Math.min(.14, tail(c)), 0, 1) : 0; if (!c || a <= 0) return 0; const [nm, col] = LINES.WHO[c.who] || ['', '#fff'], low = H < 480, z = o.z || (low ? 17 : 21), room = Math.min(W * (o.wide || .60), z * 34); g.save(); g.globalAlpha = a; g.textBaseline = 'alphabetic'; g.font = `600 ${z}px ${KR}`; const L = fold(c.s, room), lh = z * 1.42, w = Math.max(...L.map(s => g.measureText(s).width)); let sz = z; if (w > W * .74) { sz = z * W * .74 / w; g.font = `600 ${sz}px ${KR}`; }
   const nz = Math.round(z * .80); let nw = 0; if (nm) { g.font = `700 ${nz}px ${KR}`; nw = g.measureText(nm).width + nz * .8; } g.font = `600 ${sz}px ${KR}`; const w0 = g.measureText(L[0]).width, x0 = W / 2 - (L.length > 1 ? 0 : nw / 2), y0 = y - (L.length - 1) * lh;
   if (!o.bare) { const ww = Math.max(w0 + nw * 2, w) / 2 + 60, q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, 'rgba(4,12,26,.40)'); q.addColorStop(.55, 'rgba(4,12,26,.26)'); q.addColorStop(1, 'rgba(4,12,26,0)'); g.save(); g.translate(W / 2, (y + y0) / 2 - z * .35); g.scale(ww, lh * (L.length * .5 + .75)); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore(); }
   g.textAlign = 'center'; g.fillStyle = '#fff'; L.forEach((s, i) => shade(s, i || L.length > 1 ? W / 2 : x0 + nw / 2 + (L.length > 1 ? 0 : nw / 2), y0 + i * lh)); if (nm) { g.font = `700 ${nz}px ${KR}`; g.fillStyle = col; g.textAlign = 'right'; shade(nm, (L.length > 1 ? W / 2 - w0 / 2 : x0 + nw - w0 / 2) - nz * .8 + (L.length > 1 ? 0 : 0), y0 - 1); }
