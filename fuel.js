@@ -15,7 +15,7 @@ function begin(w, P, { kg = FULL, msl = 4, gun = true, on = null } = {}) { const
 const tell = k => { if (S.told[k]) return; S.told[k] = 1; S.on?.(k); };
 function show() { bar.style.transform = `scaleX(${clamp(S.kg / S.top, 0, 1).toFixed(3)})`; word.textContent = S.told.low ? '모자람' : '돌아갈 만큼'; box.className = [S.told.bingo && 'home', S.told.low && 'low', S.leak && 'leak'].filter(Boolean).join(' '); }
 function step(w, P, dt) {
-  const me = w.me; if (w !== S.w || !me.alive) return; P.worst = Math.min(P.worst ?? 100, me.hp); me.hp = Math.min(me.hp, P.worst); P.dry = me.ammo > 0 ? 0 : 1;      // 空では直らないし、弾も増えない(P.dry が無いと、撃ち切って離れた時に ammo.js が弾を渡してしまう)
+  const me = w.me; if (w !== S.w || !me.alive) return; P.worst = Math.min(P.worst ?? 100, me.hp); if (me.hp > P.worst) { me.hp = P.worst; LOOKOUT.S.hp = Math.min(LOOKOUT.S.hp ?? 100, me.hp); } P.dry = me.ammo > 0 ? 0 : 1;      // 空では直らないし、弾も増えない(P.dry が無いと、撃ち切って離れた時に ammo.js が弾を渡してしまう)。画のために機体を置き直すと hp は 100 に戻る。それを元の傷に戻した分を、後ろの席が 撃たれた と数えないようにする
   const t = me.thr, rate = t > .92 ? AB : lerp(IDLE, MIL, clamp(t / .9, 0, 1)); if (!P.mute && !P.hold && !P.peace) { S.kg = Math.max(0, S.kg - (rate + S.leak) * dt); S.used += rate * dt; }
   if (me.hp < 62 && !S.leak) { S.leak = 2.2; tell('leak'); } if (S.kg < HOME) tell('bingo'); if (S.kg < HOME * .55) tell('low'); if (S.kg <= 0) tell('dry'); if ((S.tick -= dt) <= 0) { S.tick = .25; show(); box.style.opacity = P.peace || P.mute || WAR.S.shot || WAR.S.black > .2 ? 0 : 1; }
 }
