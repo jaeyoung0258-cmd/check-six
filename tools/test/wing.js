@@ -1,5 +1,5 @@
 /* 동반 출격(duo.js)の卓を人数分並べて、組から組へ飛ばしてみる。画面も回線も使わない
-     node tools/test/wing.js [名前…]      名前を付けなければ全部。two three four leave lead last cut away late down join refill slow
+     node tools/test/wing.js [名前…]      名前を付けなければ全部。two three four leave lead last cut away late down join refill back slow
      node tools/test/wing.js time 人数 [時代 [種]]      1組ずつの長さと、落とされた数だけを出す(釣り合いを見る時)
    人の代わりに、동반 출격 の相手役(table.js の pal)を座らせる */
 'use strict';
@@ -75,6 +75,13 @@ const CASE = {
   /* 4人のうち1人が抜けた席に、次の人が座る。時代が替わった後でも、その時代の機体で */
   async refill() {
     const N = net(), L = []; for (const k of 'ABCD') { L.push(dev(N, k, 1)); await run(L, 1700); } L[0].T.setReady(true); await run(L, 2500); L[0].T.setReady(true); await run(L, 6000, flying(L, 4)); await run(L, 2000); const E = dev(N, 'E', 1, { seed: 9 }); await run([...L, E], 2500); E.T.setReady(true); await run([...L, E], 1200); ok(!E.T.coming && E.T.seat() < 0, '넷이 차 있으면 기다림'); L[1].leave(); const R = [L[0], L[2], L[3], E]; ok(await run(R, 240000, flying(R, 5)), '빈자리에 앉음 ' + seats(E)); ok(seats(L[0]) === 'A E C D', '자리 ' + R.map(seats)); ok(E.T.R.era === 1 && E.T.R.wave === 1 && w_(E).me.type === w_(L[0]).net.by[1].type, '기체 ' + w_(E).me.type); ok(Object.values(E.T.R.cards).reduce((a, b) => a + b, 0) === 3, '강화 셋'); ok(await run(R, 400000, flying(R, 8)), '다음 시대까지 ' + seats(E));
+  },
+  /* 自分から待合室へ戻った人が、気が変わって準備を押す。host でも、ほかの人でも、いずれ自分の席に戻る */
+  async back() {
+    for (const k of [1, 0]) {
+      const [, L] = await room(3); L[0].T.setReady(true); await run(L, 2500); L[0].T.setReady(true); await run(L, 6000, flying(L, 0)); await run(L, 2000); const B = L[k], R = L.filter(P => P !== B); console.log(`     ${B.name} 가 나감`); B.T.giveUp(); await run(L, 1500); ok(!B.T.w && all(R, P => w_(P) && w_(P).us.filter(o => o.alive).length === 2), '나머지 둘은 계속'); B.T.setReady(true); await run(L, 1500); ok(!B.T.coming && !B.T.w, '이번 교전에는 안 들어감');
+      ok(await run(L, 600000, () => w_(B) && !w_(B).over), '다시 합류 ' + seats(R[0])); const n = B.T.M.n; await run(L, 2500); ok(all(L, P => P.T.launched === `${P.T.M.i}/${n}`) && seats(R[0]) === 'A B C' && same(L, P => w_(P).net.bots.map(o => `${o.type}${o.own}`).join()), `${n + 1}번째 교전, 같은 적`); ok(w_(B).net.mates.every(m => m.still < .5) && all(R, P => w_(P).net.by[k].still < .5), '서로의 기체가 보임');
+    }
   },
   /* 形を読むのが遅い人。15秒待って先に始め、その人はその次の組から */
   async slow() {

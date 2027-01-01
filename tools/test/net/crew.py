@@ -10,6 +10,7 @@
     fall=40      판마다 40초가 지나면 host 의 상대 편을 모두 떨어뜨린다. 안 붙이면 저절로 끝날 때까지 싸운다
     leave=g3:2   g3 은 2번째 판이 시작되면 창을 닫는다    late=g4  g4 는 싸움이 시작된 뒤에 합류한다(crew 에 넣지 않는다)
     limit=900    끝날 때까지 기다리는 초
+    pic=1        싸우는 화면도 찍는다. 찍는 몇 초 동안 그 컴퓨터가 멈추므로 quiet_ms 가 나빠진다
     duo=1        편대전 대신 동반 출격(넷까지). 교전마다 fall 초가 지나면 저마다 맡은 적을 떨어뜨리고, waves=6 이면 여섯 번째 교전에서 모두 떨어져 끝낸다.
                  강화와 기체는 몇 초 망설이다가 고른다. leave=g2:4 는 네 번째 교전에서 창을 닫는다는 뜻
     peer=127.0.0.1:9010 mqtt=ws://127.0.0.1:9011   내 컴퓨터 안의 서버로 시험할 때
@@ -53,7 +54,7 @@ with sync_playwright() as p:
     if ok and LATE and DUO: note('출격 중인 방에 들어옴', js("[$('mtSay').textContent, $('mtGo').textContent, $('mtGo').disabled]"))
     RIDE = "$('meet').classList.contains('ride') && !PICKUI.busy && MEET.S.step === 1"
     if ok and not LATE: js('MEET.S.step') or tap('#mtGo'); ok = until(RIDE, 120, '기종 화면'); g.wait_for_timeout(1500)
-    if ok: js("$('mtGo').disabled || MEET.S.T.ready || $('mtGo').click(); 0"); note('준비', js("[$('mtSay').textContent, $('mtGo').textContent]")); ok = until("mode === 'fight' && !!fight?.net", 240, '시작')
+    if ok: js("$('mtGo').disabled || MEET.S.T.isReady({ r: MEET.S.T.ready }, MEET.S.T.options()) || $('mtGo').click(); 0"); note('준비', js("[$('mtSay').textContent, $('mtGo').textContent]")); ok = until("mode === 'fight' && !!fight?.net", 240, '시작')
     if ok:
         note('시작', json.dumps(js(SEE), ensure_ascii=False)); DUO and js("""([seed, fall, waves]) => {       // 동반 출격の進め方。札と機体を選び、時間がたてば預かった敵を落とし、最後の組でみな落ちる
           const A = {}, R0 = fight.run, last = R0.from * 4 + waves - 1; let at = 0; MEET.keys = () => fight.t < DUEL.READY || !fight.me.alive ? { x: 0, y: 0 } : DUEL.brain(fight, A, { wit: .8, seed }, 1 / 60);
@@ -66,7 +67,7 @@ with sync_playwright() as p:
             s = js(SEE); M = s['M'] or {}
             if M and (M['n'], M['st']) not in W: W[(M['n'], M['st'])] = 1; note(json.dumps(s, ensure_ascii=False))
             q = s.get('duo'); nth = (M['n'] - q['first'] + 1 if q else M.get('n', 0)) if M else 0
-            if s['mode'] == 'fight' and s['t'] > 3 and not seen: seen = 1; shot('fight'); line('싸우는 중의 길')
+            if s['mode'] == 'fight' and s['t'] > 3 and not seen: seen = 1; 'pic' in O and shot('fight'); line('싸우는 중의 길')
             if q and s['mode'] == 'fight' and s['t'] > 2 and M and q['key'].endswith(f"/{M['n']}") and M['n'] not in F: F[M['n']] = [q['year'], M['S'], [b.split(':')[0] for b in q['bots'].split()], q['us']]; note('교전', nth, json.dumps(F[M['n']], ensure_ascii=False), '새로 온 사람', q['newly'])
             if out[0] == WHO and nth >= int(out[1]) and s['mode'] == 'fight' and s['t'] > 6: note('RESULT', json.dumps({'ok': True, 'who': WHO, 'left': nth, 'waves': F, 'errors': errs[:5]}, ensure_ascii=False)); b.close(); sys.exit(0)
             if s['mode'] == 'end': break
