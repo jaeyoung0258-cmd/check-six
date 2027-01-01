@@ -30,7 +30,7 @@ function frame(dt) {
   if (S.hold) { const k = keys(); if (Math.hypot(k.x, k.y) > .55 || w.me.move) { S.hold.done = 1; learned(); } }
   if (live && !S.hold && A.st === 'wind' && A.left <= Math.min(1.35, A.T - .15) && (first() && !S.taught || w.run && RUNLOG.runs < 3 && X.keep.skip >= 2 && !S.again) && !faceoff(w) && !w.me.move && JUKE.sway(w.me) < .4) { S.hold = { t: 0 }; if (S.taught || !first()) S.again = 1; S.taught = 1; }      // 輪が閉じる前に止めて、手で進路を変えさせる
   if (S.ploy && (S.ploy.t += dt) > 1.9) S.ploy = null;
-  if (A || X.hunter || inbound(w, w.me)) { const id = X.hunter && !touch && prefs.tips && !byHand(w) && !w.me.move && HUNT.BOOK[X.hunter.shape] || ''; if (hint.id !== id) setHint(id); hint.t = .4; hint.jobs = null; }      // 後ろに付かれている間は、その形の定石だけを、番号の帯に光らせる(触る時は、自分の機体の下に出る形の名前と、一覧の言葉で選ぶ)
+  if (A || X.hunter || inbound(w, w.me)) { const id = X.hunter && !touch && prefs.tips && !byHand(w) && !w.me.move && HUNT.BOOK[X.hunter.shape] || ''; if (hint.id !== id) setHint(id); hint.t = .4; hint.jobs = null; }      // 後ろに付かれている間は、その形の定石だけを、番号の帯に光らせる(触る時は、自分の機体の下に出る形の名前を見て弾く。기동 を押し続ければ、板の上で光る)
   sing(live && !S.hold ? 1 - clamp(A.left / A.T, 0, 1) : -1, dt);
 }
 

@@ -192,10 +192,10 @@ function coach(dt) {
   if (!hint.jobs) { const list = choices(fight, me, foe, k); if (!list.length) return setHint(''); hint.jobs = { list, k, base: foresee(me, foe, '') + EDGE, top: 0, best: '' }; return; }
   const J = hint.jobs, id = J.list.shift(); if (id) { const v = merit(foresee(me, foe, id) - J.base, prior(fight, me, foe, J.k, id), J.k); if (v > J.top) { J.top = v; J.best = id; } } if (!J.list.length) { hint.jobs = null; hint.t = .2; setHint(J.best, J.k); }
 }
-/* タッチの時は、番号の帯の代わりにボタンで勧める。機動の最中は出さない。やめる時はスティックを倒すか、機動の一覧で同じ物を押す(grip.js, input.js) */
+/* タッチの時は、番号の帯の代わりにボタンで勧める。機動の最中は出さない。やめる時はスティックを倒すか、기동 を軽く押す(grip.js, input.js)。弾く向きの矢印を頭に付ける */
 function showHint() {
   const b = $('tip'), me = fight?.me, on = mode === 'fight' && (prefs.tips || fight.drill) && me && !fight.over, id = on && !me.move ? hint.id : ''; b.hidden = !id; if (!id) return;
-  b.innerHTML = `${hint.kase ? `<small>${DRILL[hint.kase].name}</small>` : ''}${MOVE[id].name}`; b.dataset.id = id;
+  const s = `${hint.kase ? `<small>${DRILL[hint.kase].name}</small>` : ''}${MOVE[id].name}`; b.innerHTML = PICKS ? s : `${wayArt(id)}<span>${s}</span>`; b.dataset.id = id;
 }
 /* 番号の帯。ふだんは一人の機動で、編隊の訓練の間と Tab を押した後は編隊の機動になる */
 let band = 'solo', duo = '', duoT = 0, duoWas = '';
