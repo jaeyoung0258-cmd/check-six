@@ -1,0 +1,25 @@
+# 만든 목소리를 실시간 모델에게 들려주고 물어보는 작업. 녹음(voice-1950)과 따로 돈다. 이 가지에서만 돈다
+name: ear-1950
+on:
+  push:
+    branches: [voice-1950]
+    paths: ['voice/pick.json']
+permissions:
+  contents: write
+concurrency: ear-1950
+jobs:
+  ear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q google-genai
+      - run: python3 voice/ear_live.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - if: always()
+        run: |
+          git config user.name voice-1950
+          git config user.email voice-1950@users.noreply.github.com
+          git add -A voice/heard && git commit -q -m "들은 대답 받아 옴" || exit 0
+          for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase; done
