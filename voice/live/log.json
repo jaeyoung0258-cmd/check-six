@@ -1,200 +1,4448 @@
 [
  {
-  "job": "x2o_p0",
+  "job": "z1_w7r",
   "model": "gemini-4-live",
-  "id": "op",
+  "id": "r702",
   "take": 0,
-  "sec": 1.36,
-  "said": "“대위님….”",
-  "tokens": 1877
+  "sec": 2.8,
+  "said": "그래. 날개 한번 흔들고 가자.",
+  "tokens": 2050
  },
  {
-  "job": "x2o_p1",
+  "job": "z1_w7b",
   "model": "gemini-4-live",
-  "id": "op",
+  "id": "b71",
   "take": 0,
+  "sec": 3.12,
+  "said": "“오늘 밤 열 시면 전쟁 끝이다.”",
+  "tokens": 2082
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r702",
+  "take": 3,
+  "sec": 3.12,
+  "said": "그래. 날개 한번 흔들고 가자.",
+  "tokens": 2100
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b71",
+  "take": 3,
+  "sec": 3.39,
+  "said": "오늘 밤 열 시면 전쟁 끝이다.",
+  "tokens": 2112
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r702",
+  "take": 1,
+  "sec": 2.84,
+  "said": "그래. 날개 한번 흔들고 가자.",
+  "tokens": 2392
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b71",
+  "take": 1,
+  "sec": 2.89,
+  "said": "“오늘 밤 열 시면 전쟁 끝이다.”",
+  "tokens": 2401
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r702",
+  "take": 4,
+  "sec": 3.08,
+  "said": "그래. 날개 한번 흔들고 가자.",
+  "tokens": 2476
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b71",
+  "take": 4,
+  "sec": 3.6,
+  "said": "오늘 밤 열 시면전쟁 끝이다.",
+  "tokens": 2443
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r702",
+  "take": 2,
+  "sec": 3.28,
+  "said": "그래. 날개 한번 흔들고 가자.",
+  "tokens": 2802
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b71",
+  "take": 2,
+  "sec": 3.6,
+  "said": "“오늘 밤 열 시면 전쟁 끝이다.”",
+  "tokens": 2739
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r702",
+  "take": 5,
+  "sec": 3.08,
+  "said": "그래. 날개 한번 흔들고 가자.",
+  "tokens": 2816
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b71",
+  "take": 5,
+  "sec": 3.64,
+  "said": "오늘 밤 열 시면전쟁 끝이다.",
+  "tokens": 2827
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r704",
+  "take": 0,
+  "sec": 2.68,
+  "said": "붙어! 혼자 쫓아가지 마!",
+  "tokens": 3058
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r704",
+  "take": 3,
+  "sec": 2.88,
+  "said": "붙어! 혼자 쫓아가지 마!",
+  "tokens": 3146
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b72",
+  "take": 0,
+  "sec": 5.68,
+  "said": "“그때까진 싸워야지. 금강산 쪽으로 야크 넷, 미그 넷 내려온다.”",
+  "tokens": 3283
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r704",
+  "take": 1,
+  "sec": 2.72,
+  "said": "붙어! 혼자 쫓아가지 마!",
+  "tokens": 3480
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r704",
+  "take": 4,
+  "sec": 2.84,
+  "said": "붙어! 혼자 쫓아가지 마!",
+  "tokens": 3492
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b72",
+  "take": 3,
+  "sec": 6.16,
+  "said": "그때까진 싸워야지. 금강산 쪽으로 야크 넷, 미그 넷 내려온다.",
+  "tokens": 3350
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r704",
+  "take": 2,
+  "sec": 2.84,
+  "said": "붙어!혼자 쫓아가지 마!",
+  "tokens": 3760
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r704",
+  "take": 5,
+  "sec": 3.04,
+  "said": "붙어!혼자 쫓아가지 마!",
+  "tokens": 3800
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b72",
+  "take": 1,
+  "sec": 5.64,
+  "said": "“그때까진 싸워야지. 금강산 쪽으로 야크 넷, 미그 넷 내려온다.”",
+  "tokens": 3795
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r707",
+  "take": 0,
+  "sec": 3.56,
+  "said": "지금 간다, 재근아!그대로 버텨!",
+  "tokens": 4257
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r707",
+  "take": 3,
+  "sec": 2.72,
+  "said": "지금 간다, 재근아! 그대로 버텨!",
+  "tokens": 4259
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b72",
+  "take": 4,
+  "sec": 6.16,
+  "said": "그때까진 싸워야지.금강산 쪽으로 야크 넷, 미그 넷 내려온다.",
+  "tokens": 3850
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b72",
+  "take": 2,
+  "sec": 5.39,
+  "said": "“그때까진 싸워야지. 금강산 쪽으로 야크 넷, 미그 넷",
+  "tokens": 4283
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r707",
+  "take": 1,
+  "sec": 3.8,
+  "said": "지금 간다,재근아!그대로 버텨!",
+  "tokens": 4502
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r707",
+  "take": 4,
+  "sec": 3.8,
+  "said": "지금 간다,재근아! 그대로 버텨!",
+  "tokens": 4557
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b72",
+  "take": 5,
+  "sec": 6.16,
+  "said": "그때까진 싸워야지. 금강산 쪽으로 야크 넷, 미그 넷 내려온다.",
+  "tokens": 4440
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r707",
+  "take": 5,
+  "sec": 3.24,
+  "said": "지금간다,재근아! 그대로",
+  "tokens": 4865
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r707",
+  "take": 2,
+  "sec": 4.0,
+  "said": "지금 간다,재근아! 그대로 버텨!",
+  "tokens": 4925
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b73",
+  "take": 0,
+  "sec": 5.96,
+  "said": "“너희는 이길 생각 하지 마. 뒤에 붙으면 바로 불러. 내가 간다.”",
+  "tokens": 4748
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r710",
+  "take": 3,
+  "sec": 3.58,
+  "said": "문식아, 속도줄이지마!내가간다!",
+  "tokens": 5274
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r710",
+  "take": 0,
+  "sec": 3.92,
+  "said": "문식아,속도 줄이지 마!내가",
+  "tokens": 5286
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b73",
+  "take": 3,
+  "sec": 6.6,
+  "said": "너희는 이길 생각 하지마. 뒤에붙으면 바로 불러. 내가 간다.",
+  "tokens": 5001
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b73",
+  "take": 1,
+  "sec": 5.9,
+  "said": "“너희는 이길 생각 하지 마. 뒤에 붙으면 바로 불러. 내가 간다.”",
+  "tokens": 5312
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r710",
+  "take": 4,
+  "sec": 3.96,
+  "said": "문식아,속도줄이지 마!내가 간다!",
+  "tokens": 5683
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r710",
+  "take": 1,
+  "sec": 3.96,
+  "said": "문식아,속도 줄이지 마! 내가",
+  "tokens": 5688
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b73",
+  "take": 4,
+  "sec": 6.36,
+  "said": "너희는 이길생각 하지마. 뒤에붙으면 바로 불러. 내가 간다.",
+  "tokens": 5542
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r710",
+  "take": 5,
+  "sec": 4.12,
+  "said": "문식아, 속도줄이지 마! 내가 간다!",
+  "tokens": 6013
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r710",
+  "take": 2,
+  "sec": 4.06,
+  "said": "문식아,속도 줄이지 마!내가 간다!",
+  "tokens": 6125
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b73",
+  "take": 2,
+  "sec": 6.24,
+  "said": "“너희는 이길 생각 하지 마. 뒤에 붙으면 바로 불러. 내가",
+  "tokens": 5790
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r713",
+  "take": 3,
+  "sec": 3.12,
+  "said": "다 왔다,병길아!조금만버텨!",
+  "tokens": 6420
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r713",
+  "take": 0,
+  "sec": 3.12,
+  "said": "다 왔다, 병길아!조금만버텨!",
+  "tokens": 6644
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b73",
+  "take": 5,
+  "sec": 6.52,
+  "said": "너희는이길 생각 하지마. 뒤에붙으면 바로 불러. 내가 간다.",
+  "tokens": 5973
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r713",
+  "take": 4,
+  "sec": 3.12,
+  "said": "다 왔다,병길아!조금만버텨!",
+  "tokens": 6758
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b74",
+  "take": 0,
+  "sec": 5.12,
+  "said": "“속도 버리지 마라. 꼭 버려야겠으면, 뒤부터 보고.”",
+  "tokens": 6276
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r713",
+  "take": 1,
+  "sec": 3.24,
+  "said": "다 왔다,병길아!조금만 버텨!",
+  "tokens": 6854
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r713",
+  "take": 5,
+  "sec": 3.32,
+  "said": "다 왔다,병길아!조금만 버텨!",
+  "tokens": 7110
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 63.0
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b74",
+  "take": 3,
+  "sec": 5.12,
+  "said": "속도 버리지 마라. 꼭 버려야겠으면, 뒤부터 보고.",
+  "tokens": 6547
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r713",
+  "take": 2,
+  "sec": 3.6,
+  "said": "다 왔다, 병길아!조금만 버텨!",
+  "tokens": 7201
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 64.1
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b74",
+  "take": 1,
+  "sec": 4.96,
+  "said": "“속도 버리지 마라. 꼭 버려야겠으면, 뒤부터 보고.”",
+  "tokens": 6692
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r716",
+  "take": 0,
+  "sec": 2.09,
+  "said": "“셋 다 내 뒤에 있나?”",
+  "tokens": 1976
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r716",
+  "take": 3,
+  "sec": 1.92,
+  "said": "",
+  "tokens": 1883
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r716",
+  "take": 1,
   "sec": 1.56,
-  "said": "“대위님….”",
-  "tokens": 1863
+  "said": "“셋 다 내 뒤에 있나?”",
+  "tokens": 2220
  },
  {
-  "job": "x2o_q0",
+  "job": "z1_w7r",
   "model": "gemini-4-live",
-  "id": "oq",
-  "take": 0,
-  "sec": 2.52,
-  "said": "“대위님. 심 대위님은요?”",
-  "tokens": 2095
+  "id": "r716",
+  "take": 4,
+  "sec": 1.61,
+  "said": "셋 다 내 뒤에 있나?",
+  "tokens": 2211
  },
  {
-  "job": "x2o_p0",
+  "job": "z1_w7b",
   "model": "gemini-4-live",
-  "id": "op",
-  "take": 1,
-  "sec": 1.05,
-  "said": "“대위님….”",
-  "tokens": 2073
+  "id": "b74",
+  "take": 4,
+  "sec": 5.16,
+  "said": "속도 버리지 마라. 꼭 버려야겠으면, 뒤부터 보고.",
+  "tokens": 6935
  },
  {
-  "job": "x2o_p1",
+  "job": "z1_w7r",
   "model": "gemini-4-live",
-  "id": "op",
-  "take": 1,
-  "sec": 1.52,
-  "said": "“대위님….”",
-  "tokens": 2071
+  "id": "r716",
+  "take": 2,
+  "sec": 1.89,
+  "said": "“셋 다 내 뒤에 있나?”",
+  "tokens": 2492
  },
  {
-  "job": "x2o_q0",
+  "job": "z1_w7b",
   "model": "gemini-4-live",
-  "id": "oq",
-  "take": 1,
+  "id": "b74",
+  "take": 2,
+  "sec": 5.24,
+  "said": "“속도 버리지 마라. 꼭 버려야겠으면, 뒤부터",
+  "tokens": 7228
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r716",
+  "take": 5,
   "sec": 2.48,
-  "said": "“대위님. 심 대위님은요?”",
-  "tokens": 2375
+  "said": "“셋 다 내 뒤에 있나?”",
+  "tokens": 2461
  },
  {
-  "job": "x2o_p0",
+  "job": "z1_w7b",
   "model": "gemini-4-live",
-  "id": "op",
-  "take": 2,
-  "sec": 1.16,
-  "said": "“대위님….”",
-  "tokens": 2273
- },
- {
-  "job": "x2o_p0",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 7.2
- },
- {
-  "job": "x2o_p1",
-  "model": "gemini-4-live",
-  "id": "op",
-  "take": 2,
-  "sec": 1.56,
-  "said": "“대위님….”",
-  "tokens": 2281
- },
- {
-  "job": "x2o_p1",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 7.8
- },
- {
-  "job": "x2o_r0",
-  "model": "gemini-4-live",
-  "id": "or",
+  "id": "b75",
   "take": 0,
-  "sec": 0.99,
-  "said": "“대위님.”",
-  "tokens": 1868
+  "sec": 2.9,
+  "said": "“넷이 나가면, 넷이 들어오는",
+  "tokens": 7536
  },
  {
-  "job": "x2o_q0",
+  "job": "z1_w7b",
   "model": "gemini-4-live",
-  "id": "oq",
+  "id": "b74",
+  "take": 5,
+  "sec": 5.16,
+  "said": "속도 버리지 마라. 꼭 버려야겠으면, 뒤부터 보고.",
+  "tokens": 7507
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r718",
+  "take": 0,
+  "sec": 4.12,
+  "said": "“내가 속도 죽인다. 튀어나오면, 셋이 같이 쏴!”",
+  "tokens": 2901
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r718",
+  "take": 3,
+  "sec": 4.17,
+  "said": "내가 속도 죽인다. 튀어나오면, 셋이 같이 쏴!",
+  "tokens": 2924
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b75",
+  "take": 1,
+  "sec": 3.0,
+  "said": "“넷이 나가면, 넷이",
+  "tokens": 7808
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b75",
+  "take": 3,
+  "sec": 3.56,
+  "said": "넷이 나가면,넷이 들어오는 거다.",
+  "tokens": 7795
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r718",
+  "take": 1,
+  "sec": 4.08,
+  "said": "“내가 속도 죽인다. 튀어나오면, 셋이 같이 쏴!”",
+  "tokens": 3279
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r718",
+  "take": 4,
+  "sec": 4.16,
+  "said": "내가 속도 죽인다. 튀어나오면, 셋이 같이 쏴!",
+  "tokens": 3340
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b75",
+  "take": 2,
+  "sec": 3.16,
+  "said": "“넷이 나가면, 넷이 들어오는 거다.”",
+  "tokens": 8175
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 83.2
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b75",
+  "take": 4,
+  "sec": 3.52,
+  "said": "넷이 나가면,넷이들어오는 거다.",
+  "tokens": 8152
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r718",
+  "take": 2,
+  "sec": 4.04,
+  "said": "“내가 속도 죽인다. 튀어나오면, 셋이 같이 쏴!”",
+  "tokens": 3739
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r718",
+  "take": 5,
+  "sec": 4.26,
+  "said": "“내가 속도 죽인다. 튀어나오면, 셋이 같이 쏴!”",
+  "tokens": 3775
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "id": "b75",
+  "take": 5,
+  "sec": 3.6,
+  "said": "넷이 나가면,넷이 들어오는 거다.",
+  "tokens": 8451
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b81",
+  "take": 0,
+  "sec": 5.08,
+  "said": "“북쪽에서 미그 넷이 동해로 내려온다. 돌아가라고 해도 대답이 없어.”",
+  "tokens": 2218
+ },
+ {
+  "job": "z1_w7b",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 89.0
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r722",
+  "take": 0,
+  "sec": 2.2,
+  "said": "“놔둬. 집에 가게.”",
+  "tokens": 3988
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r722",
+  "take": 3,
+  "sec": 2.28,
+  "said": "놔둬. 집에 가게.",
+  "tokens": 4055
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r722",
+  "take": 1,
+  "sec": 2.0,
+  "said": "“놔둬. 집에 가게.”",
+  "tokens": 4328
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r722",
+  "take": 4,
+  "sec": 2.32,
+  "said": "놔둬. 집에 가게.",
+  "tokens": 4381
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r722",
+  "take": 2,
+  "sec": 2.0,
+  "said": "“놔둬. 집에 가게.”",
+  "tokens": 4600
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b81",
+  "take": 3,
+  "sec": 4.74,
+  "said": "북쪽에서 미그 넷이 동해로 내려온다. 돌아가라고 해도 대답이 없어.",
+  "tokens": 2253
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b81",
+  "take": 1,
+  "sec": 4.96,
+  "said": "“북쪽에서 미그 넷이 동해로 내려온다. 돌아가라고 해도 대답이 없어.”",
+  "tokens": 2682
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r722",
+  "take": 5,
+  "sec": 2.4,
+  "said": "“놔둬. 집에 가게.”",
+  "tokens": 4674
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r723",
+  "take": 0,
+  "sec": 2.84,
+  "said": "“우리도 가자. 하나씩 대답해.”",
+  "tokens": 4883
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b81",
+  "take": 4,
+  "sec": 4.96,
+  "said": "북쪽에서 미그 넷이 동해로 내려온다. 돌아가라고 해도 대답이 없어.",
+  "tokens": 2664
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r723",
+  "take": 3,
+  "sec": 2.72,
+  "said": "우리도 가자. 하나씩 대답해.",
+  "tokens": 4988
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b81",
+  "take": 2,
+  "sec": 5.56,
+  "said": "“북쪽에서 미그 넷이 동해로 내려온다. 돌아가라고 해도 대답이 없어.”",
+  "tokens": 3176
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r723",
+  "take": 1,
+  "sec": 2.49,
+  "said": "“우리도 가자. 하나씩 대답해.”",
+  "tokens": 5188
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r723",
+  "take": 4,
+  "sec": 2.76,
+  "said": "우리도 가자.하나씩 대답해.",
+  "tokens": 5286
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r723",
+  "take": 2,
+  "sec": 2.88,
+  "said": "“우리도 가자. 하나씩 대답해.”",
+  "tokens": 5531
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b81",
+  "take": 5,
+  "sec": 4.96,
+  "said": "북쪽에서 미그 넷이 동해로 내려온다. 돌아가라고 해도 대답이 없어.",
+  "tokens": 3123
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r723",
+  "take": 5,
+  "sec": 2.84,
+  "said": "“우리도가자. 하나씩 대답해.”",
+  "tokens": 5587
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b82",
+  "take": 0,
+  "sec": 6.36,
+  "said": "“세이버 넷으로 나가서 막는다. 먼저 쏘지 마. 저쪽이 쏘면, 그때 쏴.”",
+  "tokens": 3753
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r727",
+  "take": 0,
+  "sec": 2.64,
+  "said": "“늦었다. 젠장.”",
+  "tokens": 5791
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r727",
+  "take": 3,
+  "sec": 2.0,
+  "said": "늦었다. 젠장.",
+  "tokens": 5762
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r727",
+  "take": 1,
+  "sec": 2.64,
+  "said": "“늦었다. 젠장.”",
+  "tokens": 6083
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b82",
+  "take": 3,
+  "sec": 6.08,
+  "said": "세이버 넷으로 .\" delivered in a specific style: breathless and faster, fitting a tense cockpit or briefing scenario. I must adopt the persona of Major Ham Won-ho—low, gravelly, serious—and deliver the line exactly as requested without any introductory or concluding remarks. 나가서 막는다. 먼저 쏘지 마. 저쪽이 쏘면, 그때 쏴.",
+  "tokens": 3615
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r727",
+  "take": 4,
+  "sec": 2.07,
+  "said": "늦었다. 젠장.",
+  "tokens": 6014
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b82",
+  "take": 1,
+  "sec": 6.28,
+  "said": "“세이버 넷으로 나가서 막는다. 먼저 쏘지 마. 저쪽이 쏘면, 그때 쏴.”",
+  "tokens": 4273
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r727",
+  "take": 2,
+  "sec": 2.54,
+  "said": "“늦었다. 젠장.”",
+  "tokens": 6369
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 53.3
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "id": "r727",
+  "take": 5,
+  "sec": 2.06,
+  "said": "“늦었다. 젠장.”",
+  "tokens": 6375
+ },
+ {
+  "job": "z1_w7r",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 53.2
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r804",
+  "take": 0,
+  "sec": 2.2,
+  "said": "붙어! 높이 버리지 마!",
+  "tokens": 2094
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b82",
+  "take": 4,
+  "sec": 5.73,
+  "said": "세이버 넷으로 나가서 막는다. 먼저  쏘지 마. 저쪽이 쏘면, 그때 쏴.",
+  "tokens": 4331
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r804",
+  "take": 3,
+  "sec": 2.1,
+  "said": "“붙어! 높이 버리지 마!”",
+  "tokens": 2293
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r804",
+  "take": 1,
+  "sec": 2.0,
+  "said": "붙어, 높이 버리지 마!",
+  "tokens": 2264
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b82",
+  "take": 2,
+  "sec": 6.06,
+  "said": "“세이버 넷으로호, maintaining the gravelly, exhausted, yet authoritative tone, ensuring the emphasis hits like a blunt instrument while keeping the pacing clipped and dead serious. 나가서 막는다. 먼저 쏘지 마. 저쪽이 쏘면, 그때 쏴.”",
+  "tokens": 4794
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r804",
+  "take": 4,
+  "sec": 2.36,
+  "said": "“붙어! 높이 버리지 마!”",
+  "tokens": 2355
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r804",
+  "take": 2,
+  "sec": 1.89,
+  "said": "붙어, 높이 버리지 마!",
+  "tokens": 2554
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r804",
+  "take": 5,
+  "sec": 2.18,
+  "said": "“붙어! 높이 버리지 마!”",
+  "tokens": 2919
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b82",
+  "take": 5,
+  "sec": 6.04,
+  "said": "세이버 넷으로 나가서 막는다. 먼저 쏘지 마. 저쪽이 쏘면, 그때 쏴.",
+  "tokens": 4856
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b83",
+  "take": 0,
+  "sec": 4.4,
+  "said": "“이제 우리도 제트기야. 높이든 속도든 안 밀려.”",
+  "tokens": 5300
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r808",
+  "take": 0,
+  "sec": 2.84,
+  "said": "내가 간다.",
+  "tokens": 2805
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r808",
+  "take": 3,
+  "sec": 1.32,
+  "said": "“내가 간다.”",
+  "tokens": 2738
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b83",
+  "take": 3,
+  "sec": 4.28,
+  "said": "이제 우리도 제트기야. 높이든 속도든 안 밀려.",
+  "tokens": 5225
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r808",
+  "take": 4,
+  "sec": 2.48,
+  "said": "“내가 간다.”",
+  "tokens": 3086
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r808",
+  "take": 1,
+  "sec": 2.8,
+  "said": "내가 간다.",
+  "tokens": 3089
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b83",
+  "take": 1,
+  "sec": 4.02,
+  "said": "“이제 우리도 제트기야. 높이든 속도든 안 밀려.”",
+  "tokens": 5762
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r808",
+  "take": 5,
+  "sec": 2.64,
+  "said": "“내가 간다.”",
+  "tokens": 3374
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r808",
   "take": 2,
   "sec": 2.59,
-  "said": "“대위님. 심 대위님은요?”",
-  "tokens": 2663
+  "said": "내가 간다.",
+  "tokens": 3351
  },
  {
-  "job": "x2o_q1",
+  "job": "z1_w8",
   "model": "gemini-4-live",
-  "id": "oq",
-  "take": 0,
-  "sec": 2.41,
-  "said": "대위님. 심 대위님은요?",
-  "tokens": 2328
+  "id": "b83",
+  "take": 4,
+  "sec": 4.24,
+  "said": "이제 우리도 제트기야. 높이든 속도든 안 밀려.",
+  "tokens": 5637
  },
  {
-  "job": "x2o_q0",
+  "job": "z1_w8",
   "model": "gemini-4-live",
-  "done": 3,
-  "took": 10.5
- },
- {
-  "job": "x2o_r0",
-  "model": "gemini-4-live",
-  "id": "or",
-  "take": 1,
-  "sec": 0.98,
-  "said": "“대위님.”",
-  "tokens": 2056
- },
- {
-  "job": "x2o_r1",
-  "model": "gemini-4-live",
-  "id": "or",
-  "take": 0,
-  "sec": 1.16,
-  "said": "“대위님.”",
-  "tokens": 1852
- },
- {
-  "job": "x2o_r0",
-  "model": "gemini-4-live",
-  "id": "or",
+  "id": "b83",
   "take": 2,
-  "sec": 1.24,
-  "said": "“대위님.”",
-  "tokens": 2246
+  "sec": 4.4,
+  "said": "“이제 우리도 제트기야. 높이든 속도든 안 밀려.”",
+  "tokens": 6158
  },
  {
-  "job": "x2o_q1",
+  "job": "z1_w8",
   "model": "gemini-4-live",
-  "id": "oq",
-  "take": 1,
-  "sec": 2.68,
-  "said": "대위님. 심 대위님은요?",
-  "tokens": 2300
+  "id": "r809",
+  "take": 3,
+  "sec": 2.26,
+  "said": "“떨어졌다. 다들모여.”",
+  "tokens": 3727
  },
  {
-  "job": "x2o_r0",
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r809",
+  "take": 0,
+  "sec": 2.4,
+  "said": "떨어졌다. 다들 모여.",
+  "tokens": 3720
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r809",
+  "take": 4,
+  "sec": 2.56,
+  "said": "“떨어졌다.다들모여.”",
+  "tokens": 3895
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b83",
+  "take": 5,
+  "sec": 4.4,
+  "said": "이제 우리도 제트기야. 높이든 속도든 안 밀려.",
+  "tokens": 6085
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r809",
+  "take": 1,
+  "sec": 2.36,
+  "said": "떨어졌다. 다들 모여.",
+  "tokens": 3927
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b84",
+  "take": 0,
+  "sec": 4.63,
+  "said": "“오는 길에 우리 집 위로 지나가자. 감 익었을 거야.”",
+  "tokens": 6582
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r809",
+  "take": 5,
+  "sec": 2.44,
+  "said": "“떨어졌다. 다들 모여.”",
+  "tokens": 4237
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r809",
+  "take": 2,
+  "sec": 2.21,
+  "said": "떨어졌다. 다들 모여.",
+  "tokens": 4182
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b84",
+  "take": 3,
+  "sec": 4.68,
+  "said": "오는 길에 우리 집 위로 지나가자. 감 익었을 거야.",
+  "tokens": 6508
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r810",
+  "take": 3,
+  "sec": 1.4,
+  "said": "“집으로 가자.”",
+  "tokens": 4299
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b84",
+  "take": 1,
+  "sec": 4.39,
+  "said": "“오는 길에 우리 집 위로 지나가자. 감 익었을 거야.”",
+  "tokens": 7087
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r810",
+  "take": 0,
+  "sec": 2.8,
+  "said": "집으로 가자.",
+  "tokens": 4414
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r810",
+  "take": 4,
+  "sec": 1.44,
+  "said": "“집으로 가자.”",
+  "tokens": 4507
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r810",
+  "take": 1,
+  "sec": 1.44,
+  "said": "집으로 가자.",
+  "tokens": 4570
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b84",
+  "take": 4,
+  "sec": 4.27,
+  "said": "오는 길에 우리 집 위로 지나가자. 감 익었을 거야.",
+  "tokens": 6924
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r810",
+  "take": 5,
+  "sec": 2.6,
+  "said": "“집으로 가자.”",
+  "tokens": 4887
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b84",
+  "take": 2,
+  "sec": 4.48,
+  "said": "“오는 길에 우리집 위로 지나가자. 감 익었을 거야.”",
+  "tokens": 7483
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r810",
+  "take": 2,
+  "sec": 1.4,
+  "said": "집으로 가자.",
+  "tokens": 4872
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "g31_b",
+  "take": 3,
+  "sec": 2.4,
+  "said": "“맞았어!버틸 만해!”",
+  "tokens": 5153
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "g31_b",
+  "take": 0,
+  "sec": 2.36,
+  "said": "맞았어! 버틸 만해!",
+  "tokens": 5130
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "b84",
+  "take": 5,
+  "sec": 4.47,
+  "said": "오는 길에 우리집 위로 지나가자. 감 익었을 거야.",
+  "tokens": 7394
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r802",
+  "take": 0,
+  "sec": 3.52,
+  "said": "“먼저 쏘지 마. 지나가면서 좀 보자.”",
+  "tokens": 7819
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "g31_b",
+  "take": 4,
+  "sec": 2.4,
+  "said": "“맞았어!버틸 만해!”",
+  "tokens": 5423
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "g31_b",
+  "take": 1,
+  "sec": 2.48,
+  "said": "맞았어,버틸 만해!",
+  "tokens": 5492
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r802",
+  "take": 3,
+  "sec": 3.2,
+  "said": "먼저 쏘지 마. 지나가면서 좀 보자.",
+  "tokens": 7694
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r802",
+  "take": 1,
+  "sec": 3.64,
+  "said": "“먼저 쏘지 마. 지나가면서 좀 보자.”",
+  "tokens": 8135
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "g31_b",
+  "take": 5,
+  "sec": 2.48,
+  "said": "“맞았어!버틸 만해!”",
+  "tokens": 5713
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "g31_b",
+  "take": 2,
+  "sec": 2.44,
+  "said": "맞았어, 버틸 만해!",
+  "tokens": 5686
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 46.5
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 47.8
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r701",
+  "take": 0,
+  "sec": 1.81,
+  "said": "“저 집이 대위님 댁입니까?”",
+  "tokens": 2100
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r802",
+  "take": 4,
+  "sec": 3.24,
+  "said": "먼저 쏘지 마. 지나가면서 좀 보자.",
+  "tokens": 7906
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r701",
+  "take": 3,
+  "sec": 2.04,
+  "said": "저 집이 대위님 댁입니까?",
+  "tokens": 1907
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r802",
+  "take": 2,
+  "sec": 3.59,
+  "said": "“먼저 쏘지 마. 지나가면서 좀 보자.”",
+  "tokens": 8487
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 84.2
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r701",
+  "take": 1,
+  "sec": 1.76,
+  "said": "“저 집이 대위님 댁입니까?”",
+  "tokens": 2160
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r701",
+  "take": 4,
+  "sec": 2.0,
+  "said": "저 집이 대위님 댁입니까?",
+  "tokens": 2125
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r724",
+  "take": 0,
+  "sec": 2.0,
+  "said": "윤재근, 있습니다!",
+  "tokens": 1840
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "id": "r802",
+  "take": 5,
+  "sec": 3.32,
+  "said": "먼저 쏘지 마. 지나가면서 좀 보자.",
+  "tokens": 8236
+ },
+ {
+  "job": "z1_w8",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 81.9
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r701",
+  "take": 2,
+  "sec": 1.82,
+  "said": "“저 집이 대위님 댁입니까?”",
+  "tokens": 2674
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r701",
+  "take": 5,
+  "sec": 2.24,
+  "said": "저 집이 대위님 댁입니까?",
+  "tokens": 2527
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r724",
+  "take": 1,
+  "sec": 1.92,
+  "said": "윤재근, 있습니다!",
+  "tokens": 2032
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r724",
+  "take": 3,
+  "sec": 2.08,
+  "said": "윤재근, 있습니다!",
+  "tokens": 1812
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r706",
+  "take": 0,
+  "sec": 2.04,
+  "said": "“뒤에 붙었습니다! 대위님!”",
+  "tokens": 2678
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r706",
+  "take": 3,
+  "sec": 2.04,
+  "said": "뒤에 붙었습니다! 대위님!",
+  "tokens": 2809
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r724",
+  "take": 2,
+  "sec": 1.72,
+  "said": "윤재근, 있습니다!",
+  "tokens": 2298
+ },
+ {
+  "job": "z1_y7",
   "model": "gemini-4-live",
   "done": 3,
-  "took": 5.9
+  "took": 8.9
  },
  {
-  "job": "x2o_r1",
+  "job": "z1_y7",
   "model": "gemini-4-live",
-  "id": "or",
+  "id": "r724",
+  "take": 4,
+  "sec": 1.79,
+  "said": "윤재근, 있습니다!",
+  "tokens": 2066
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r706",
   "take": 1,
-  "sec": 0.96,
-  "said": "“대위님.”",
+  "sec": 1.82,
+  "said": "“뒤에 붙었습니다! 대위님!”",
+  "tokens": 3148
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r706",
+  "take": 4,
+  "sec": 2.01,
+  "said": "뒤에 붙었습니다! 대위님!",
+  "tokens": 3085
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "b85",
+  "take": 0,
+  "sec": 1.84,
+  "said": "“또 대위님 댁입니까?”",
+  "tokens": 1816
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r724",
+  "take": 5,
+  "sec": 1.71,
+  "said": "윤재근, 있습니다!",
+  "tokens": 2418
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "done": 3,
+  "took": 8.6
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r706",
+  "take": 2,
+  "sec": 1.77,
+  "said": "“뒤에 붙었습니다!",
+  "tokens": 3128
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "b85",
+  "take": 1,
+  "sec": 1.61,
+  "said": "“또 대위님 댁입니까?”",
+  "tokens": 2104
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r706",
+  "take": 5,
+  "sec": 2.1,
+  "said": "뒤에 붙었습니다! 대위님!",
+  "tokens": 3332
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r708",
+  "take": 0,
+  "sec": 2.12,
+  "said": "“떨어졌다! 고맙습니다!”",
+  "tokens": 3415
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "b85",
+  "take": 2,
+  "sec": 1.92,
+  "said": "“또 대위님 댁입니까?”",
+  "tokens": 2332
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r708",
+  "take": 3,
+  "sec": 2.12,
+  "said": "떨어졌다! 고맙습니다!",
+  "tokens": 3486
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "b85",
+  "take": 3,
+  "sec": 4.76,
+  "said": "숨이 찬 상태로, 더 빠르게 갈게요.\n\n또 대위님 댁입니까?",
+  "tokens": 2007
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r708",
+  "take": 1,
+  "sec": 1.88,
+  "said": "“떨어졌다! 고맙습니다!”",
+  "tokens": 3623
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r708",
+  "take": 4,
+  "sec": 1.87,
+  "said": "떨어졌다! 고맙습니다!",
+  "tokens": 3744
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "r801",
+  "take": 0,
+  "sec": 2.68,
+  "said": "“북쪽에 비행운! 네 줄입니다!”",
+  "tokens": 2660
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r708",
+  "take": 2,
+  "sec": 2.12,
+  "said": "“떨어졌다! 고맙습니다!”",
+  "tokens": 3901
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r708",
+  "take": 5,
+  "sec": 1.96,
+  "said": "떨어졌다! 고맙습니다!",
+  "tokens": 4006
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r717",
+  "take": 0,
+  "sec": 1.4,
+  "said": "“예! 다 있습니다!”",
+  "tokens": 4108
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "b85",
+  "take": 4,
+  "sec": 5.2,
+  "said": "옆 사람한테 말하듯이, 꾸밈없이 갈게요.\n\n또 대위님 댁입니까?",
+  "tokens": 2487
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r717",
+  "take": 3,
+  "sec": 1.68,
+  "said": "예! 다 있습니다!",
+  "tokens": 4259
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r717",
+  "take": 1,
+  "sec": 1.52,
+  "said": "“예! 다 있습니다!”",
+  "tokens": 4366
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "r801",
+  "take": 1,
+  "sec": 6.4,
+  "said": "“북쪽에 비행운! 네 줄입니다!”",
+  "tokens": 3097
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r717",
+  "take": 4,
+  "sec": 1.65,
+  "said": "예! 다 있습니다!",
+  "tokens": 4505
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r717",
+  "take": 2,
+  "sec": 1.56,
+  "said": "“예! 다있습니다!”",
+  "tokens": 4695
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "b85",
+  "take": 5,
+  "sec": 3.93,
+  "said": "배에서 힘을 주어 터뜨려 볼게요.\n\n또 대위님 댁입니까?",
+  "tokens": 2899
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r717",
+  "take": 5,
+  "sec": 1.84,
+  "said": "예! 다 있습니다!",
+  "tokens": 4749
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r719",
+  "take": 0,
+  "sec": 1.88,
+  "said": "“나왔다! 쏩니다!”",
+  "tokens": 4859
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "r801",
+  "take": 2,
+  "sec": 2.68,
+  "said": "“북쪽에 비행운! 네 줄입니다!”",
+  "tokens": 3423
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r719",
+  "take": 3,
+  "sec": 1.6,
+  "said": "나왔다! 쏩니다!",
+  "tokens": 5012
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "r806",
+  "take": 0,
+  "sec": 1.52,
+  "said": "“둘 남았습니다!”",
+  "tokens": 3521
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r719",
+  "take": 1,
+  "sec": 1.84,
+  "said": "“나왔다! 쏩니다!”",
+  "tokens": 5135
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "r801",
+  "take": 3,
+  "sec": 5.44,
+  "said": "숨이 찬 채로, 더 빠르게 던집니다.\n\n북쪽에 비행운! 네 줄입니다!",
+  "tokens": 3353
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r719",
+  "take": 4,
+  "sec": 1.55,
+  "said": "나왔다! 쏩니다!",
+  "tokens": 5272
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "r806",
+  "take": 1,
+  "sec": 1.56,
+  "said": "“둘 남았습니다!”",
+  "tokens": 3731
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r719",
+  "take": 2,
+  "sec": 1.56,
+  "said": "“나왔다!쏩니다!”",
+  "tokens": 5598
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 39.9
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "id": "r719",
+  "take": 5,
+  "sec": 1.64,
+  "said": "나왔다! 쏩니다!",
+  "tokens": 5532
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "r806",
+  "take": 2,
+  "sec": 1.76,
+  "said": "“둘 남았습니다!”",
+  "tokens": 3955
+ },
+ {
+  "job": "z1_y7",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 42.1
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "done": 9,
+  "took": 30.0
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g21",
+  "take": 0,
+  "sec": 1.94,
+  "said": "“맞았다! 떨어집니다!”",
+  "tokens": 1770
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "r801",
+  "take": 4,
+  "sec": 5.88,
+  "said": "옆 사람한테 말하듯, 꾸밈없이 던질게요.\n\n북쪽에 비행운! 네 줄입니다!",
+  "tokens": 3843
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g21",
+  "take": 1,
+  "sec": 1.82,
+  "said": "“맞았다! 떨어집니다!”",
+  "tokens": 2032
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g21",
+  "take": 3,
+  "sec": 2.52,
+  "said": "맞았다! 떨어집니다!",
+  "tokens": 1821
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g27_b",
+  "take": 0,
+  "sec": 2.33,
+  "said": "이! 앞으로 튀어나갔어요!",
+  "tokens": 1773
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g27_b",
+  "take": 1,
+  "sec": 1.54,
+  "said": "앞으로 튀어나갔어요!",
+  "tokens": 2006
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g21",
+  "take": 2,
+  "sec": 2.0,
+  "said": "“맞았다! 떨어집니다!”",
+  "tokens": 2292
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g21",
+  "take": 4,
+  "sec": 2.22,
+  "said": "맞았다! 떨어집니다!",
+  "tokens": 2087
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g27_b",
+  "take": 2,
+  "sec": 1.49,
+  "said": "앞으로 튀어나갔어요!",
+  "tokens": 2242
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g21_b",
+  "take": 0,
+  "sec": 1.34,
+  "said": "“하나 떨어졌어요!”",
+  "tokens": 2470
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g21",
+  "take": 5,
+  "sec": 2.09,
+  "said": "맞았다! 떨어집니다!",
+  "tokens": 2343
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "r801",
+  "take": 5,
+  "sec": 5.99,
+  "said": "배에서 힘을 실어, 단숨에 뱉겠습니다.\n\n북쪽에 비행운! 네 줄입니다!",
+  "tokens": 4308
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g21_b",
+  "take": 1,
+  "sec": 1.24,
+  "said": "“하나 떨어졌어요!”",
+  "tokens": 2684
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g21_b",
+  "take": 3,
+  "sec": 1.76,
+  "said": "하나 떨어졌어요!",
+  "tokens": 2577
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g29",
+  "take": 0,
+  "sec": 2.96,
+  "said": "대위님, 맞았습니다!괜찮으세요?",
+  "tokens": 2616
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g21_b",
+  "take": 2,
+  "sec": 1.28,
+  "said": "“하나 떨어졌어요!”",
+  "tokens": 2904
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g21_b",
+  "take": 4,
+  "sec": 2.04,
+  "said": "하나 떨어졌어요!",
+  "tokens": 2803
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g23",
+  "take": 0,
+  "sec": 1.8,
+  "said": "“대위님! 뒤에요, 뒤!”",
+  "tokens": 3190
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "r806",
+  "take": 3,
+  "sec": 4.48,
+  "said": "숨이 찬 상태로, 한 번 더 갑니다!",
+  "tokens": 4627
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g29",
+  "take": 1,
+  "sec": 2.96,
+  "said": "대위님, 맞았습니다!괜찮으세요?",
+  "tokens": 2948
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g21_b",
+  "take": 5,
+  "sec": 1.72,
+  "said": "하나 떨어졌어요!",
+  "tokens": 3025
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g23",
+  "take": 1,
+  "sec": 1.88,
+  "said": "“대위님! 뒤에요, 뒤!”",
+  "tokens": 3484
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g29",
+  "take": 2,
+  "sec": 2.81,
+  "said": "대위님, 맞았습니다! 괜찮으세요?",
+  "tokens": 3241
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "r806",
+  "take": 4,
+  "sec": 4.22,
+  "said": "옆 사람한테 말하듯, 꾸밈없이 갑니다.\n\n둘 남았습니다!",
+  "tokens": 5086
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g23",
+  "take": 2,
+  "sec": 3.0,
+  "said": "“대위님! 뒤에요,",
+  "tokens": 3818
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g23",
+  "take": 3,
+  "sec": 3.64,
+  "said": "대위님!뒤에요,뒤!",
+  "tokens": 3567
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g29_b",
+  "take": 0,
+  "sec": 2.2,
+  "said": "대위님! 날 만하세요?",
+  "tokens": 3406
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g23_b",
+  "take": 0,
+  "sec": 1.83,
+  "said": "“뒤에 붙었어요! 빨리요!”",
+  "tokens": 4086
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g29_b",
+  "take": 1,
+  "sec": 1.87,
+  "said": "대위님! 날 만하세요?",
+  "tokens": 3656
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "id": "r806",
+  "take": 5,
+  "sec": 4.36,
+  "said": "배에 힘을 주고, 거칠게 뱉겠습니다!\n\n둘 남았습니다!",
+  "tokens": 5450
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g23",
+  "take": 4,
+  "sec": 3.42,
+  "said": "대위님!뒤에요,뒤!",
+  "tokens": 3944
+ },
+ {
+  "job": "z1_y8",
+  "model": "gemini-4-live",
+  "done": 9,
+  "took": 52.6
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g23_b",
+  "take": 1,
+  "sec": 1.99,
+  "said": "“뒤에 붙었어요! 빨리요!”",
+  "tokens": 4321
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g29_b",
+  "take": 2,
+  "sec": 1.86,
+  "said": "대위님! 날 만하세요?",
+  "tokens": 3910
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "done": 9,
+  "took": 28.1
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g27_b",
+  "take": 3,
+  "sec": 2.24,
+  "said": "아 앞으로 튀어나갔어요!",
+  "tokens": 1916
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g23_b",
+  "take": 2,
+  "sec": 1.96,
+  "said": "“뒤에 붙었어요! 빨리요!”",
+  "tokens": 4595
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g23",
+  "take": 5,
+  "sec": 3.31,
+  "said": "대위님!뒤에요,뒤!",
+  "tokens": 4125
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01",
+  "take": 0,
+  "sec": 2.2,
+  "said": "악! 좋아! 하나!",
+  "tokens": 1739
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g27_b",
+  "take": 4,
+  "sec": 1.62,
+  "said": "앞으로 튀어나갔어요!",
   "tokens": 2040
  },
  {
-  "job": "x2o_r1",
+  "job": "z1_yg",
   "model": "gemini-4-live",
-  "id": "or",
+  "id": "g27",
+  "take": 0,
+  "sec": 2.08,
+  "said": "“지나갔다!앞에 있습니다!”",
+  "tokens": 4788
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01",
+  "take": 1,
+  "sec": 1.4,
+  "said": "좋아, 하나!",
+  "tokens": 1964
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g23_b",
+  "take": 3,
+  "sec": 2.36,
+  "said": "뒤에 붙었어요!빨리요!",
+  "tokens": 4407
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g27_b",
+  "take": 5,
+  "sec": 1.62,
+  "said": "앞으로 튀어나갔어요!",
+  "tokens": 2262
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01",
   "take": 2,
+  "sec": 1.44,
+  "said": "조아, 하나!",
+  "tokens": 2190
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g27",
+  "take": 1,
+  "sec": 2.04,
+  "said": "“지나갔다!앞에 있습니다!”",
+  "tokens": 5073
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g23_b",
+  "take": 4,
+  "sec": 2.92,
+  "said": "뒤에 붙었어요!빨리요!",
+  "tokens": 4725
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g29",
+  "take": 3,
+  "sec": 2.7,
+  "said": "대위님, 맞았습니다! 괜찮으세요?",
+  "tokens": 2656
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g27",
+  "take": 2,
+  "sec": 2.08,
+  "said": "“지나갔다! 앞에 있습니다!”",
+  "tokens": 5347
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 41.5
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01_b",
+  "take": 0,
+  "sec": 2.56,
+  "said": "그렇지! 하나 잡았어!",
+  "tokens": 2528
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g23_b",
+  "take": 5,
+  "sec": 2.68,
+  "said": "뒤에 붙었어요!빨리요!",
+  "tokens": 5011
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01",
+  "take": 3,
+  "sec": 1.25,
+  "said": "아! 하나!\"",
+  "tokens": 1733
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g29",
+  "take": 4,
+  "sec": 2.71,
+  "said": "대위님, 맞았습니다! 괜찮으세요?",
+  "tokens": 2966
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01_b",
+  "take": 1,
+  "sec": 2.19,
+  "said": "그렇지, 하나 잡았어!",
+  "tokens": 2810
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01",
+  "take": 4,
+  "sec": 1.41,
+  "said": "좋아! 하나!",
+  "tokens": 1944
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g27",
+  "take": 3,
+  "sec": 2.52,
+  "said": "지나갔다!앞에 있습니다!",
+  "tokens": 5222
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g29",
+  "take": 5,
+  "sec": 2.75,
+  "said": "대위님, 맞았습니다! 괜찮으세요?",
+  "tokens": 3310
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01_b",
+  "take": 2,
+  "sec": 2.33,
+  "said": "그렇지, 하나 잡았어!",
+  "tokens": 3052
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01",
+  "take": 5,
+  "sec": 1.45,
+  "said": "좋아! 하나!",
+  "tokens": 2154
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g27",
+  "take": 4,
+  "sec": 2.64,
+  "said": "지나갔다!앞에 있습니다!",
+  "tokens": 5579
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g29_b",
+  "take": 3,
+  "sec": 1.87,
+  "said": "대위님! 날 만하세요?!",
+  "tokens": 3430
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01_c",
+  "take": 0,
+  "sec": 1.52,
+  "said": "하나 떨어졌다!",
+  "tokens": 3159
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01_b",
+  "take": 3,
+  "sec": 1.83,
+  "said": "그렇지! 하나 잡았어!\"",
+  "tokens": 2394
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01_c",
+  "take": 1,
+  "sec": 1.47,
+  "said": "하나 떨어졌다!",
+  "tokens": 3367
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g29_b",
+  "take": 4,
+  "sec": 1.88,
+  "said": "대위님! 날 만하세요?!",
+  "tokens": 3774
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g27",
+  "take": 5,
+  "sec": 2.47,
+  "said": "지나갔다!앞에 있습니다!",
+  "tokens": 5871
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01_b",
+  "take": 4,
+  "sec": 1.84,
+  "said": "그렇지! 하나 잡았어!",
+  "tokens": 2636
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 51.1
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01_c",
+  "take": 2,
+  "sec": 1.79,
+  "said": "하나 떨어졌다!",
+  "tokens": 3587
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03",
+  "take": 0,
+  "sec": 1.84,
+  "said": "뒤에 붙었다! 꺾어!",
+  "tokens": 1749
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "id": "g29_b",
+  "take": 5,
+  "sec": 2.16,
+  "said": "대위님! 날 만하세요?!",
+  "tokens": 4003
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01_b",
+  "take": 5,
+  "sec": 2.0,
+  "said": "그렇치! 하나 잡았다!",
+  "tokens": 2867
+ },
+ {
+  "job": "z1_yg",
+  "model": "gemini-4-live",
+  "done": 9,
+  "took": 28.2
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g02",
+  "take": 0,
+  "sec": 2.18,
+  "said": "맞았다! 떨어진다!",
+  "tokens": 3886
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03",
+  "take": 1,
+  "sec": 1.8,
+  "said": "뒤에 붙었다! 꺾어!",
+  "tokens": 2012
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01_c",
+  "take": 3,
+  "sec": 1.68,
+  "said": "하나 떨어졌다!",
+  "tokens": 3069
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03",
+  "take": 3,
+  "sec": 2.48,
+  "said": "뒤에 붙었다! 꺾어!",
+  "tokens": 1958
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03",
+  "take": 2,
+  "sec": 1.94,
+  "said": "뒤에 붙었다! 꺾어!",
+  "tokens": 2372
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g02",
+  "take": 1,
+  "sec": 2.35,
+  "said": "맞았다, 떨어진다!",
+  "tokens": 4078
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01_c",
+  "take": 4,
+  "sec": 1.88,
+  "said": "하나 떨어졌다!",
+  "tokens": 3275
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03",
+  "take": 4,
+  "sec": 2.06,
+  "said": "뒤에 붙었다! 꺾어!",
+  "tokens": 2170
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g01_c",
+  "take": 5,
+  "sec": 1.64,
+  "said": "하나 떨어졌다!",
+  "tokens": 3477
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03_b",
+  "take": 0,
+  "sec": 2.06,
+  "said": "원호, 뒤! 뒤에 하나!",
+  "tokens": 2508
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g02",
+  "take": 2,
+  "sec": 2.32,
+  "said": "맞았다,떨어진다!",
+  "tokens": 4408
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03",
+  "take": 5,
+  "sec": 1.93,
+  "said": "뒤에 붙었다! 꺾어!",
+  "tokens": 2414
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g02",
+  "take": 3,
+  "sec": 1.99,
+  "said": "맞았다! 떨어진다!",
+  "tokens": 3721
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03_b",
+  "take": 1,
+  "sec": 2.6,
+  "said": "원호, 뒤! 뒤에 하나!",
+  "tokens": 2882
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g02_b",
+  "take": 0,
+  "sec": 2.45,
+  "said": "연기 난다! 저놈 끝났어!",
+  "tokens": 4674
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03_b",
+  "take": 3,
+  "sec": 2.27,
+  "said": "원호, 뒤! 뒤에 하나!",
+  "tokens": 2666
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g02",
+  "take": 4,
+  "sec": 1.98,
+  "said": "맞았다! 떨어진다!",
+  "tokens": 4029
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03_b",
+  "take": 2,
+  "sec": 2.4,
+  "said": "원호, 뒤! 뒤에 하나!",
+  "tokens": 3167
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g02_b",
+  "take": 1,
+  "sec": 2.49,
+  "said": "연기 난다, 저놈 끝났어!",
+  "tokens": 4968
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03_b",
+  "take": 4,
+  "sec": 2.28,
+  "said": "원호, 뒤! 뒤에 하나!",
+  "tokens": 2914
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g02",
+  "take": 5,
+  "sec": 1.96,
+  "said": "맞았다! 떨어진다!",
+  "tokens": 4204
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03_c",
+  "take": 0,
+  "sec": 2.1,
+  "said": "네 뒤에 있다! 꺾어!",
+  "tokens": 3298
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g02_b",
+  "take": 2,
+  "sec": 2.52,
+  "said": "연기 난다, 저놈 끝났어!",
+  "tokens": 5182
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 44.9
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03_b",
+  "take": 5,
+  "sec": 2.44,
+  "said": "원호, 뒤!뒤에 하나!",
+  "tokens": 3210
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g02_b",
+  "take": 3,
+  "sec": 2.32,
+  "said": "연기 난다! 저놈 끝났어!",
+  "tokens": 4538
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03_c",
+  "take": 1,
+  "sec": 2.28,
+  "said": "네 뒤에 있다! 꺾어!",
+  "tokens": 3698
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g05",
+  "take": 0,
+  "sec": 1.88,
+  "said": "됐다! 앞으로 나갔다!",
+  "tokens": 1824
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03_c",
+  "take": 3,
+  "sec": 2.16,
+  "said": "네 뒤에 있다!꺾어!",
+  "tokens": 3473
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g02_b",
+  "take": 4,
+  "sec": 2.48,
+  "said": "연기 난다! 저놈 끝났어!",
+  "tokens": 4824
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g05",
+  "take": 1,
+  "sec": 1.76,
+  "said": "됐다! 앞으로 나갔다!",
+  "tokens": 1982
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03_c",
+  "take": 2,
+  "sec": 2.2,
+  "said": "네 뒤에 있다! 꺾어!",
+  "tokens": 3892
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03_c",
+  "take": 4,
+  "sec": 2.0,
+  "said": "네 뒤에 있다!꺾어!",
+  "tokens": 3715
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g02_b",
+  "take": 5,
+  "sec": 2.4,
+  "said": "연기 난다! 저놈 끝났어!",
+  "tokens": 5160
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 41.7
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g05",
+  "take": 2,
+  "sec": 1.93,
+  "said": "됐다! 앞으로 나갔다!",
+  "tokens": 2300
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g04",
+  "take": 0,
+  "sec": 2.44,
+  "said": "아직 붙어 있어! 더 꺾어!",
+  "tokens": 4202
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g03_c",
+  "take": 5,
+  "sec": 2.28,
+  "said": "네 뒤에 있다! 꺾어!",
+  "tokens": 3936
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g05",
+  "take": 3,
+  "sec": 1.73,
+  "said": "됐다! 앞으로 나갔다!",
+  "tokens": 1847
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g05_b",
+  "take": 0,
+  "sec": 1.84,
+  "said": "지나갔다! 네 앞이야!",
+  "tokens": 2541
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g04",
+  "take": 1,
+  "sec": 2.56,
+  "said": "아직 붙어 있어! 더 꺾어!",
+  "tokens": 4490
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g04",
+  "take": 3,
+  "sec": 2.24,
+  "said": "아직 붙어 있어! 더 꺾어!",
+  "tokens": 4266
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g05",
+  "take": 4,
+  "sec": 1.77,
+  "said": "됐다! 앞으로 나갔다!",
+  "tokens": 1999
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g05_b",
+  "take": 1,
+  "sec": 2.12,
+  "said": "지나갔다! 네 앞이야!",
+  "tokens": 2780
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g04",
+  "take": 2,
+  "sec": 2.46,
+  "said": "아직 붙어 있어! 더 꺾어!",
+  "tokens": 4794
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g04",
+  "take": 4,
+  "sec": 2.44,
+  "said": "아직 붙어 있어! 더 꺾어!",
+  "tokens": 4514
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g05",
+  "take": 5,
+  "sec": 1.75,
+  "said": "됐다! 앞으로 나갔다!",
+  "tokens": 2336
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g05_b",
+  "take": 2,
+  "sec": 2.11,
+  "said": "지나갔다! 네 앞이야!",
+  "tokens": 3040
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g05_b",
+  "take": 3,
+  "sec": 1.74,
+  "said": "지나갔다! 네 앞이야!",
+  "tokens": 2558
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g04",
+  "take": 5,
+  "sec": 2.48,
+  "said": "아직 붙어 있어! 더 꺾어!",
+  "tokens": 4710
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g04_b",
+  "take": 0,
+  "sec": 2.62,
+  "said": "안 떨어졌어! 더! 더!",
+  "tokens": 5002
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g06",
+  "take": 0,
+  "sec": 1.72,
+  "said": "내가 하나 잡았다!",
+  "tokens": 3228
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g05_b",
+  "take": 4,
+  "sec": 1.8,
+  "said": "지나갔다! 네 앞이야!",
+  "tokens": 2822
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g06",
+  "take": 1,
+  "sec": 1.68,
+  "said": "내가 하나 잡았다!",
+  "tokens": 3374
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g04_b",
+  "take": 3,
+  "sec": 2.74,
+  "said": "안 떨어졌어! 더! 더!",
+  "tokens": 5040
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g04_b",
+  "take": 1,
+  "sec": 2.81,
+  "said": "안 떨어졌어! 더! 더!",
+  "tokens": 5362
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g05_b",
+  "take": 5,
+  "sec": 1.74,
+  "said": "지나갔다! 네 앞이야!",
+  "tokens": 3008
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g06",
+  "take": 2,
+  "sec": 1.72,
+  "said": "내가 하나 잡았다!",
+  "tokens": 3600
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g06",
+  "take": 3,
+  "sec": 1.48,
+  "said": "내가 하나 잡았다!",
+  "tokens": 3226
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g04_b",
+  "take": 4,
+  "sec": 2.84,
+  "said": "안 떨어졌어! 더! 더!",
+  "tokens": 5352
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g04_b",
+  "take": 2,
+  "sec": 2.69,
+  "said": "안 떨어졌어! 더! 더!",
+  "tokens": 5596
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g06_b",
+  "take": 0,
+  "sec": 1.2,
+  "said": "여기도 하나!",
+  "tokens": 3737
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 48.7
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g06",
+  "take": 4,
+  "sec": 1.48,
+  "said": "내가 하나",
+  "tokens": 3421
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g06_b",
+  "take": 1,
+  "sec": 0.98,
+  "said": "여기도 하나!",
+  "tokens": 3913
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g07_b",
+  "take": 0,
+  "sec": 1.53,
+  "said": "",
+  "tokens": 1715
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g04_b",
+  "take": 5,
+  "sec": 2.98,
+  "said": "안 떨어졌어! 더! 더!",
+  "tokens": 5634
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 49.3
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g06_b",
+  "take": 2,
+  "sec": 0.97,
+  "said": "여기도 하나!",
+  "tokens": 4093
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g06",
+  "take": 5,
+  "sec": 1.3,
+  "said": "내가 하나 잡았다!",
+  "tokens": 3514
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g07_b",
+  "take": 1,
+  "sec": 1.53,
+  "said": "“앞에 있다! 쏴!”",
+  "tokens": 1943
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g06_b",
+  "take": 3,
+  "sec": 1.16,
+  "said": "여기도",
+  "tokens": 3681
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g07_b",
+  "take": 2,
+  "sec": 1.36,
+  "said": "“앞에 있다! 쏴!”",
+  "tokens": 2181
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g07_b",
+  "take": 3,
+  "sec": 2.44,
+  "said": "아 앞에 있다! 쏴!",
+  "tokens": 2071
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g07",
+  "take": 0,
+  "sec": 2.36,
+  "said": "지금이야! 쏴! 쏴!",
+  "tokens": 4378
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g06_b",
+  "take": 4,
+  "sec": 0.88,
+  "said": "여기도 하나!",
+  "tokens": 3833
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g06_b",
+  "take": 5,
+  "sec": 0.96,
+  "said": "여기도 하나!",
+  "tokens": 3993
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g08",
+  "take": 0,
+  "sec": 2.12,
+  "said": "“야, 맞았어? 괜찮아?”",
+  "tokens": 2543
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g07",
+  "take": 1,
+  "sec": 2.28,
+  "said": "지금이야! 쏴! 쏴!",
+  "tokens": 4710
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g07_b",
+  "take": 4,
+  "sec": 2.56,
+  "said": "아 앞에 있다! 쏴!",
+  "tokens": 2188
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g07",
+  "take": 3,
+  "sec": 2.32,
+  "said": "지금이야! 쏴! 쏴!",
+  "tokens": 4320
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g08",
+  "take": 1,
+  "sec": 2.2,
+  "said": "“야, 맞았어? 괜찮아?”",
+  "tokens": 2709
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g07",
+  "take": 2,
+  "sec": 2.36,
+  "said": "지금이야! 쏴! 쏴!",
+  "tokens": 4934
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 40.5
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g07_b",
+  "take": 5,
+  "sec": 2.43,
+  "said": "아 앞에 있다! 쏴!",
+  "tokens": 2456
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g08",
+  "take": 2,
+  "sec": 2.2,
+  "said": "“야, 맞았어? 괜찮아?”",
+  "tokens": 3003
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g07",
+  "take": 4,
+  "sec": 2.28,
+  "said": "지금이야! 쏴! 쏴!",
+  "tokens": 4646
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g11",
+  "take": 0,
+  "sec": 2.04,
+  "said": "“떨어진다! 떨어집니다!”",
+  "tokens": 1739
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g08",
+  "take": 3,
+  "sec": 2.64,
+  "said": "야, 맞았어? 괜찮아?",
+  "tokens": 2758
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g08_b",
+  "take": 0,
+  "sec": 1.52,
+  "said": "“원호! 날 만해?”",
+  "tokens": 3266
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g07",
+  "take": 5,
+  "sec": 1.72,
+  "said": "지금이야!쏴!",
+  "tokens": 4824
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g11",
+  "take": 1,
+  "sec": 1.94,
+  "said": "“떨어집니다! 떨어져요!”",
+  "tokens": 1999
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 38.5
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g08",
+  "take": 4,
+  "sec": 2.64,
+  "said": "야, 맞았어? 괜찮아?",
+  "tokens": 3052
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g08_b",
+  "take": 1,
+  "sec": 1.49,
+  "said": "“원호! 날 만해?”",
+  "tokens": 3445
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g11",
+  "take": 3,
+  "sec": 2.01,
+  "said": "떨어진다! 떨어집니다!",
+  "tokens": 1873
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g11",
+  "take": 2,
+  "sec": 2.07,
+  "said": "“떨어집니다! 떨어져요!”",
+  "tokens": 2335
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g08_b",
+  "take": 2,
+  "sec": 1.64,
+  "said": "“원호! 날 만해?”",
+  "tokens": 3697
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "done": 9,
+  "took": 23.7
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g08",
+  "take": 5,
+  "sec": 2.44,
+  "said": "야,",
+  "tokens": 3189
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g11",
+  "take": 4,
+  "sec": 2.05,
+  "said": "떨어진다! 떨어집니다!",
+  "tokens": 2021
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g11_b",
+  "take": 0,
+  "sec": 2.08,
+  "said": "“맞았습니다! 떨어져요!”",
+  "tokens": 2481
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g13_b",
+  "take": 0,
+  "sec": 1.72,
+  "said": "\"뒤에 하나! 대위님!\"",
+  "tokens": 2118
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g08_b",
+  "take": 3,
+  "sec": 1.82,
+  "said": "원호! 날 만해!",
+  "tokens": 3516
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g11",
+  "take": 5,
+  "sec": 2.11,
+  "said": "떨어진다! 떨어집니다!",
+  "tokens": 2357
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g11_b",
+  "take": 1,
+  "sec": 2.02,
+  "said": "“맞았습니다! 떨어져요!”",
+  "tokens": 2827
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g13_b",
+  "take": 1,
+  "sec": 1.9,
+  "said": "뒤에 하나! 대위님!",
+  "tokens": 2079
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g08_b",
+  "take": 4,
+  "sec": 1.85,
+  "said": "원호! 날 만해?",
+  "tokens": 3660
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g11_b",
+  "take": 3,
+  "sec": 2.0,
+  "said": "맞았습니다! 떨어져요!",
+  "tokens": 2566
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g11_b",
+  "take": 2,
+  "sec": 2.22,
+  "said": "“맞았습니다! 떨어져요!”",
+  "tokens": 3064
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "id": "g08_b",
+  "take": 5,
+  "sec": 1.7,
+  "said": "원호! 날 만해!",
+  "tokens": 3980
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g13_b",
+  "take": 2,
+  "sec": 2.02,
+  "said": "\"뒤에 하나! 대위님!\"",
+  "tokens": 2284
+ },
+ {
+  "job": "z1_dg",
+  "model": "gemini-4-live",
+  "done": 9,
+  "took": 28.7
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g11_b",
+  "take": 4,
+  "sec": 2.28,
+  "said": "맞았습니다! 떨어져요!",
+  "tokens": 2746
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g12",
+  "take": 0,
+  "sec": 2.3,
+  "said": "“격추! 격추입니다!”",
+  "tokens": 3215
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g13_b",
+  "take": 3,
+  "sec": 2.12,
+  "said": "뒤에 하나! 대위님!",
+  "tokens": 1827
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g14",
+  "take": 0,
+  "sec": 2.28,
+  "said": "\"지나갔어요! 앞입니다!\"",
+  "tokens": 2568
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g11_b",
+  "take": 5,
+  "sec": 1.96,
+  "said": "맞았습니다! 떨어져요!",
+  "tokens": 3060
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g12",
+  "take": 1,
+  "sec": 2.15,
+  "said": "“격추! 격추입니다!”",
+  "tokens": 3481
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g13_b",
+  "take": 4,
+  "sec": 1.9,
+  "said": "뒤에 하나! 대위님!",
+  "tokens": 2125
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g14",
+  "take": 1,
+  "sec": 2.02,
+  "said": "지나갔어요! 앞입니다!",
+  "tokens": 2715
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g12",
+  "take": 3,
+  "sec": 2.28,
+  "said": "격추! 격추입니다!",
+  "tokens": 3226
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g13_b",
+  "take": 5,
+  "sec": 2.07,
+  "said": "뒤에 하나! 대위님!",
+  "tokens": 2343
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g12",
+  "take": 2,
+  "sec": 2.36,
+  "said": "“격추! 격추입니다!”",
+  "tokens": 3839
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g14",
+  "take": 2,
+  "sec": 1.98,
+  "said": "\"지나갔어요! 앞입니다!\"",
+  "tokens": 3018
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g12",
+  "take": 4,
+  "sec": 2.12,
+  "said": "격추! 격추입니다!",
+  "tokens": 3558
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g14_b",
+  "take": 0,
+  "sec": 1.25,
+  "said": "\"앞으로 나갔습니다!\"",
+  "tokens": 3146
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g14",
+  "take": 3,
+  "sec": 2.08,
+  "said": "지나갔어요! 앞입니다!",
+  "tokens": 2599
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g12_b",
+  "take": 0,
+  "sec": 1.88,
+  "said": "“저도 하나 잡았습니다!”",
+  "tokens": 4019
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g14_b",
+  "take": 1,
+  "sec": 1.44,
+  "said": "앞으로 나갔습니다!",
+  "tokens": 3363
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g12",
+  "take": 5,
+  "sec": 2.31,
+  "said": "격추! 격추입니다!",
+  "tokens": 3720
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g12_b",
+  "take": 1,
+  "sec": 1.52,
+  "said": "“저도 하나 잡았습니다!”",
+  "tokens": 4186
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g14_b",
+  "take": 2,
+  "sec": 1.36,
+  "said": "\"앞으로 나갔습니다!\"",
+  "tokens": 3580
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g12_b",
+  "take": 3,
+  "sec": 1.56,
+  "said": "저도 하나 잡았습니다!",
+  "tokens": 3945
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g12_b",
+  "take": 2,
+  "sec": 1.62,
+  "said": "“저도 하나 잡았습니다!”",
+  "tokens": 4500
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g15",
+  "take": 0,
+  "sec": 1.94,
+  "said": "\"바로 앞입니다! 쏘세요!\"",
+  "tokens": 3958
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g12_b",
+  "take": 4,
+  "sec": 1.88,
+  "said": "저도 하나잡았습니다!",
+  "tokens": 4242
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g13",
+  "take": 0,
+  "sec": 2.08,
+  "said": "“대위님 뒤! 꺾어요!”",
+  "tokens": 4739
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g15",
+  "take": 1,
+  "sec": 2.12,
+  "said": "바로 앞입니다! 쏘세요!",
+  "tokens": 4169
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g12_b",
+  "take": 5,
+  "sec": 1.72,
+  "said": "저도 하나 잡았습니다!",
+  "tokens": 4387
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g13",
+  "take": 1,
+  "sec": 2.12,
+  "said": "“대위님 짧게. I will maintain the persona of Lieutenant Oh Gi-tak, a tense young pilot in a dogfight, shouting urgently yet clipped. 뒤! 꺾어요!”",
+  "tokens": 4987
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g15",
+  "take": 2,
+  "sec": 1.96,
+  "said": "\"바로 앞입니다! 쏘세요!\"",
+  "tokens": 4666
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g13",
+  "take": 3,
+  "sec": 2.16,
+  "said": "대위님 뒤! 꺾어요!",
+  "tokens": 4726
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g13",
+  "take": 2,
+  "sec": 2.28,
+  "said": "“대위님 뒤! 꺾어요!”",
+  "tokens": 5369
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 44.9
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g15_b",
+  "take": 0,
+  "sec": 1.7,
+  "said": "\"지금입니다! 쏴요!\"",
+  "tokens": 4721
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g13",
+  "take": 4,
+  "sec": 2.24,
+  "said": "대위님 뒤! 꺾어요!",
+  "tokens": 4928
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g15_b",
+  "take": 1,
+  "sec": 1.58,
+  "said": "지금입니다! 쏴요!",
+  "tokens": 4786
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g16",
+  "take": 0,
+  "sec": 2.92,
+  "said": "대위님, 맞았습니다! 괜찮으십니까?",
+  "tokens": 1868
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g13",
+  "take": 5,
+  "sec": 2.24,
+  "said": "대위님 뒤! 꺾어요!",
+  "tokens": 5246
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 44.1
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g15_b",
+  "take": 2,
+  "sec": 1.64,
+  "said": "\"지금입니다! 쏴요!\"",
+  "tokens": 5081
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 40.5
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g16",
+  "take": 1,
+  "sec": 2.87,
+  "said": "대위님, 맞았습니다! 괜찮으십니까?",
+  "tokens": 2228
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g16",
+  "take": 3,
+  "sec": 3.15,
+  "said": "대위님, 맞았습니다! 괜찮으십니까?",
+  "tokens": 1910
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g22_b",
+  "take": 0,
+  "sec": 2.21,
+  "said": "됐어! 하나 잡았어요!",
+  "tokens": 1861
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g16",
+  "take": 2,
+  "sec": 3.2,
+  "said": "대위님, 맞았습니다! 괜찮으십니까?",
+  "tokens": 2522
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g22_b",
+  "take": 1,
+  "sec": 2.08,
+  "said": "됐어! 하나 잡았어요!",
+  "tokens": 2119
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g16",
+  "take": 4,
+  "sec": 3.66,
+  "said": "대위님, 맞았습니다! 괜찮으십니까?",
+  "tokens": 2260
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g16_b",
+  "take": 0,
+  "sec": 2.08,
+  "said": "대위님! 맞으셨어요?",
+  "tokens": 2672
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g22_b",
+  "take": 2,
+  "sec": 2.12,
+  "said": "됐어! 하나 잡았어요!",
+  "tokens": 2319
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g16_b",
+  "take": 1,
+  "sec": 2.12,
+  "said": "대위님! 맞으셨어요?",
+  "tokens": 2936
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g16",
+  "take": 5,
+  "sec": 3.39,
+  "said": "대위님, 맞았습니다! 괜찮으십니까?",
+  "tokens": 2634
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g25_b",
+  "take": 0,
+  "sec": 3.2,
+  "said": "대위님, 뒤! 꺾으세요, 빨리!",
+  "tokens": 2728
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g16_b",
+  "take": 2,
+  "sec": 1.92,
+  "said": "대위님! 맞으셨어요?",
+  "tokens": 3210
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "done": 6,
+  "took": 20.5
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g16_b",
+  "take": 3,
+  "sec": 2.24,
+  "said": "대위님! 맞으셨어요?",
+  "tokens": 2776
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g25_b",
+  "take": 1,
+  "sec": 3.12,
+  "said": "대위님, 뒤! 꺾으세요, 빨리!",
+  "tokens": 3080
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g16_b",
+  "take": 4,
+  "sec": 2.24,
+  "said": "대위님! 맞으셨어요?",
+  "tokens": 3034
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g22_b",
+  "take": 3,
+  "sec": 5.28,
+  "said": "숨이 찬 상태로, 더 빠르게 갈게요!\n\n됐어! 하나 잡았어요!！",
+  "tokens": 2058
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g16_b",
+  "take": 5,
+  "sec": 2.19,
+  "said": "대위님! 맞으셨어요?",
+  "tokens": 3286
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "done": 6,
+  "took": 22.4
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g25_b",
+  "take": 2,
+  "sec": 3.56,
+  "said": "대위님, 뒤! 꺾으세요, 빨리!",
+  "tokens": 3471
+ },
+ {
+  "job": "z1_jg",
+  "model": "gemini-4-live",
+  "id": "g24_b",
+  "take": 0,
+  "sec": 2.17,
+  "said": "지나갔어요! 바로 앞이에요!",
+  "tokens": 1786
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g28_b",
+  "take": 0,
+  "sec": 2.45,
+  "said": "앞에 있어요! 쏴요, 쏴!",
+  "tokens": 3712
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g22_b",
+  "take": 4,
+  "sec": 4.6,
+  "said": "옆 사람한테 말하듯이 해볼게요.\n\n됐어! 하나 잡았어요!",
+  "tokens": 2482
+ },
+ {
+  "job": "z1_jg",
+  "model": "gemini-4-live",
+  "id": "g24_b",
+  "take": 1,
+  "sec": 1.93,
+  "said": "지나갔어! 바로 앞이야!",
+  "tokens": 2038
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g28_b",
+  "take": 1,
+  "sec": 2.37,
+  "said": "앞에 있어요! 쏴요, 쏴!",
+  "tokens": 4032
+ },
+ {
+  "job": "z1_jg",
+  "model": "gemini-4-live",
+  "id": "g24_b",
+  "take": 2,
+  "sec": 2.56,
+  "said": "지나갔어요! 바로 앞이에요!",
+  "tokens": 2300
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g28_b",
+  "take": 2,
+  "sec": 2.44,
+  "said": "앞에 있어요! 쏴요, 쏴!",
+  "tokens": 4278
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "done": 9,
+  "took": 32.0
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g22_b",
+  "take": 5,
+  "sec": 6.04,
+  "said": "배에서 힘을 딱 줘서!\n\n됐어! 하나 잡았어요!",
+  "tokens": 2953
+ },
+ {
+  "job": "z1_jg",
+  "model": "gemini-4-live",
+  "id": "g24_c",
+  "take": 0,
+  "sec": 2.16,
+  "said": "앞에! 앞에 있어요!",
+  "tokens": 2433
+ },
+ {
+  "job": "z1_jg",
+  "model": "gemini-4-live",
+  "id": "g24_b",
+  "take": 3,
+  "sec": 2.37,
+  "said": "지나갔어요! 바로 앞이에요!",
+  "tokens": 1829
+ },
+ {
+  "job": "z1_jg",
+  "model": "gemini-4-live",
+  "id": "g24_b",
+  "take": 4,
+  "sec": 2.29,
+  "said": "지나갔어요! 바로 앞이에요!",
+  "tokens": 2092
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "done": 4,
+  "error": "TimeoutError "
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g25_b",
+  "take": 3,
+  "sec": 6.48,
+  "said": "숨이 찬 상태로, 더 긴박하게 갈게요!\n\n대위님, 뒤! 꺾으세요, 빨리!",
+  "tokens": 3476
+ },
+ {
+  "job": "z1_jg",
+  "model": "gemini-4-live",
+  "id": "g24_b",
+  "take": 5,
+  "sec": 2.25,
+  "said": "지나갔어요! 바로 앞이에요!",
+  "tokens": 2349
+ },
+ {
+  "job": "z1_jg",
+  "model": "gemini-4-live",
+  "id": "g24_c",
+  "take": 3,
+  "sec": 1.84,
+  "said": "앞에! 앞에 있어요!",
+  "tokens": 2557
+ },
+ {
+  "job": "z1_jg",
+  "model": "gemini-4-live",
+  "id": "g24_c",
+  "take": 4,
+  "sec": 2.08,
+  "said": "앞에! 앞에 있어요!",
+  "tokens": 2719
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g25_b",
+  "take": 4,
+  "sec": 5.9,
+  "said": "옆 사람에게 말하듯, 꾸밈없이 해볼게요!\n\n대위님, 뒤! 꺾으세요, 빨리!",
+  "tokens": 4035
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g14",
+  "take": 4,
+  "sec": 2.4,
+  "said": "지나갔어요! 앞입니다!",
+  "tokens": 1970
+ },
+ {
+  "job": "z1_jg",
+  "model": "gemini-4-live",
+  "id": "g24_c",
+  "take": 5,
+  "sec": 1.96,
+  "said": "앞에! 앞에 있어요!",
+  "tokens": 3058
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g14",
+  "take": 5,
+  "sec": 2.28,
+  "said": "지나갔어요! 앞입니다!",
+  "tokens": 2091
+ },
+ {
+  "job": "z1_jg",
+  "model": "gemini-4-live",
+  "id": "g26_b",
+  "take": 3,
+  "sec": 2.34,
+  "said": "안 떨어졌어요! 더요, 더!",
+  "tokens": 3310
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g14_b",
+  "take": 3,
+  "sec": 1.38,
+  "said": "앞으로 나갔습니다!",
+  "tokens": 2241
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g25_b",
+  "take": 5,
+  "sec": 6.16,
+  "said": "이번엔 온 힘을 다해 뱉어볼게요.\n\n대위님! 뒤! 꺾으세요, 빨리!",
+  "tokens": 4460
+ },
+ {
+  "job": "z1_jg",
+  "model": "gemini-4-live",
+  "id": "g26_b",
+  "take": 4,
+  "sec": 2.43,
+  "said": "안 떨어졌어요! 더요, 더!",
+  "tokens": 3593
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g14_b",
+  "take": 4,
+  "sec": 1.44,
+  "said": "앞으로 나갔습니다!",
+  "tokens": 2443
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g14_b",
+  "take": 5,
   "sec": 0.8,
-  "said": "“대위님.”",
-  "tokens": 2322
+  "said": "앞으로 나갔습니다!",
+  "tokens": 2611
  },
  {
-  "job": "x2o_r1",
+  "job": "z1_jg",
   "model": "gemini-4-live",
-  "done": 3,
-  "took": 5.8
+  "id": "g26_b",
+  "take": 5,
+  "sec": 2.48,
+  "said": "안 떨어졌어요! 더요, 더!",
+  "tokens": 3835
  },
  {
-  "job": "x2o_q1",
+  "job": "z1_jg",
   "model": "gemini-4-live",
-  "id": "oq",
+  "done": 9,
+  "took": 28.1
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g28_b",
+  "take": 3,
+  "sec": 5.08,
+  "said": "더 숨차게, 몰아치듯이 갈게요!\n\n앞에 있어요! 쏴요, 쏴!",
+  "tokens": 5017
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g15",
+  "take": 3,
+  "sec": 2.0,
+  "said": "바로 앞입니다! 쏘세요!",
+  "tokens": 2937
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g15",
+  "take": 4,
+  "sec": 2.19,
+  "said": "바로 앞입니다! 쏘세요!",
+  "tokens": 3249
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g28_b",
+  "take": 4,
+  "sec": 5.32,
+  "said": "옆 사람에게 말하듯, 꾸밈없이 해볼게요!\n\n앞에 있어요! 쏴요, 쏴!",
+  "tokens": 5473
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g15",
+  "take": 5,
+  "sec": 2.18,
+  "said": "바로 앞입니다! 쏘세요!",
+  "tokens": 3463
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g15_b",
+  "take": 3,
+  "sec": 1.84,
+  "said": "지금입니다! 쏴요!",
+  "tokens": 3794
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g15_b",
+  "take": 4,
+  "sec": 2.16,
+  "said": "지금입니다! 쏴요!",
+  "tokens": 4088
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "id": "g28_b",
+  "take": 5,
+  "sec": 5.46,
+  "said": "이번엔 온 힘을 다해 뱉어볼게요!\n\n앞에 있어요! 쏴요, 쏴!",
+  "tokens": 5972
+ },
+ {
+  "job": "z1_kg",
+  "model": "gemini-4-live",
+  "done": 9,
+  "took": 58.9
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "id": "g15_b",
+  "take": 5,
+  "sec": 1.96,
+  "said": "지금입니다! 쏴요!",
+  "tokens": 4182
+ },
+ {
+  "job": "z1_og",
+  "model": "gemini-4-live",
+  "done": 15,
+  "took": 30.6
+ },
+ {
+  "job": "z1_jg",
+  "model": "gemini-4-live",
+  "id": "g24_c",
+  "take": 1,
+  "sec": 57.56,
+  "said": "앞에! 앞에 있어!",
+  "tokens": 5523
+ },
+ {
+  "job": "z1_jg",
+  "model": "gemini-4-live",
+  "id": "g24_c",
   "take": 2,
-  "sec": 2.72,
-  "said": "대위님. 심 대위님은요?",
-  "tokens": 2632
+  "sec": 1.96,
+  "said": "앞에! 앞에",
+  "tokens": 5776
  },
  {
-  "job": "x2o_q1",
+  "job": "z1_jg",
   "model": "gemini-4-live",
-  "done": 3,
-  "took": 10.5
+  "id": "g26_b",
+  "take": 0,
+  "sec": 2.84,
+  "said": "안 떨어졌어요! 더요, 더!",
+  "tokens": 6063
+ },
+ {
+  "job": "z1_jg",
+  "model": "gemini-4-live",
+  "id": "g26_b",
+  "take": 1,
+  "sec": 2.72,
+  "said": "안 떨어졌어! 더!",
+  "tokens": 6306
+ },
+ {
+  "job": "z1_jg",
+  "model": "gemini-4-live",
+  "id": "g26_b",
+  "take": 2,
+  "sec": 2.66,
+  "said": "안 떨어졌어요! 더요, 더!",
+  "tokens": 6603
+ },
+ {
+  "job": "z1_jg",
+  "model": "gemini-4-live",
+  "done": 9,
+  "took": 85.3
  }
 ]
