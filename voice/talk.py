@@ -8,8 +8,11 @@ def body(q):
     if q.get('old'):      # 옛 모델은 generateContent 로, 글 하나에 말하는 사람을 적어서
         sp = [{'speaker': s['speaker'], 'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': s['voice']}}} for s in q['speakers']]
         return f"models/{q['model']}:generateContent", {'contents': [{'role': 'user', 'parts': [{'text': q['text']}]}], 'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'multiSpeakerVoiceConfig': {'speakerVoiceConfigs': sp}} if len(sp) > 1 else {'voiceConfig': sp[0]['voiceConfig']}, **({'temperature': q['temp']} if 'temp' in q else {})}}
-    c = [{'type': 'text', 'text': t['text'], 'annotations': [{'type': 'speech_metadata', **({'speaker': t['speaker']} if len(q['speakers']) > 1 else {}), **({'style': t['style']} if t.get('style') else {})}]} for t in q['turns']]
-    return 'interactions', {'model': q['model'], 'input': [{'type': 'user_input', 'content': c}], 'response_format': {'type': 'audio'}, 'generation_config': {'speech_config': {'mode': 'conversational', 'speakers': q['speakers']} if len(q['speakers']) > 1 else [{'voice': q['speakers'][0]['voice']}]}}
+    sp, f = q['speakers'], q.get('form', 1); note = lambda t: {'type': 'speech_metadata', 'speaker': t['speaker'], **({'style': t['style']} if t.get('style') else {})}
+    if f == 3:      # generateContent 에 사람마다의 목소리를, 글 조각마다 말투를
+        return f"models/{q['model']}:generateContent", {'contents': [{'role': 'user', 'parts': [{'text': t['text'], 'speechMetadata': {k: v for k, v in note(t).items() if k != 'type'}} for t in q['turns']]}], 'generationConfig': {'responseModalities': ['AUDIO'], 'speechConfig': {'multiSpeakerVoiceConfig': {'speakerVoiceConfigs': [{'speaker': s['speaker'], 'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': s['voice']}}} for s in sp]}}}}
+    c = [{'type': 'text', 'text': t['text'], 'annotations': [note(t)]} for t in q['turns']]
+    return 'interactions', {'model': q['model'], 'input': [{'type': 'user_input', 'content': c}], 'response_format': {'type': 'audio'}, 'generation_config': {'speech_config': {'speakers': sp} if f == 1 else sp}}
 def sound(d):
     if 'candidates' in d: p = [x for x in d['candidates'][0]['content']['parts'] if 'inlineData' in x][0]['inlineData']; return base64.b64decode(p['data'])
     return base64.b64decode([c for s in d['steps'] if s.get('type') == 'model_output' for c in s['content'] if c.get('type') == 'audio'][-1]['data'])

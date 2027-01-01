@@ -2,17 +2,17 @@
  "together": 2,
  "scenes": [
   {
-   "name": "x1",
+   "name": "y1",
    "take": 0,
    "cap": 4.5,
    "cast": {
     "W": {
      "voice": "Algenib",
-     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
+     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[몸] 진짜 조종석에 앉아 있다. 엔진이 온몸을 떨게 하고, 몸은 짓눌려 숨이 가쁘다. 마이크 앞의 깨끗한 목소리가 나오면 실패다. 숨이 섞이고 목에 힘이 들어가고 목소리가 기체와 같이 흔들린다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
     },
     "D": {
      "voice": "Puck",
-     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
+     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[몸] 진짜 조종석에 앉아 있다. 엔진이 온몸을 떨게 하고, 몸은 짓눌려 숨이 가쁘다. 마이크 앞의 깨끗한 목소리가 나오면 실패다. 숨이 섞이고 목에 힘이 들어가고 목소리가 기체와 같이 흔들린다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
     }
    },
    "beats": [
@@ -26,97 +26,97 @@
      "who": "W",
      "id": "a2",
      "cap": 4.5,
-     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “봤어! 떼고 있어!”\n[치는 법] 이 사이로 밀어내는 억센 소리. 1초."
+     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “봤어! 떼고 있어!”\n[치는 법] 짓눌린 가슴에서 억지로 밀어내는 소리. 1초."
     },
     {
      "who": "D",
      "id": "a3",
      "cap": 4.5,
-     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “더! 더 꺾어! 안 떨어진다!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 뒤로 갈수록 커진다. 1초 반."
+     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “더! 더 꺾어! 안 떨어진다!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 1초 반."
     },
     {
      "who": "W",
      "id": "a4",
      "cap": 4.5,
-     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “이 새끼, 쏜다! 오늘은 쏴!”\n[치는 법] 겁이 아니라 독이 올라서 버럭. 1초 반."
+     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “쏜다! 이 새끼 진짜 쏴!”\n[치는 법] 독이 올라서 버럭. 말이 엉키듯 붙는다. 1초."
     },
     {
      "who": "W",
      "id": "a5",
      "cap": 4.5,
-     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수!”\n[치는 법] 명령하듯 배에서 한 번에. 1초."
+     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수! 내 뒤로 붙어!”\n[치는 법] 명령. 배에서 한 번에. 1초."
     },
     {
      "who": "D",
      "id": "b1",
      "cap": 4.5,
-     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “간다! 그대로 똑바로 가!”\n[치는 법] 망설임 없이 시원하게 받는다. 1초 반."
+     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “간다! 그대로 쭉 가!”\n[치는 법] 망설임 없이 시원하게. 1초."
     },
     {
      "who": "W",
      "id": "b2",
      "cap": 4.5,
-     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “똑바로 가면 죽어!”\n[치는 법] 앞말을 자르고 들어가듯 빠르고 날카롭게. 1초."
+     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “미쳤냐! 쭉 가면 죽어!”\n[치는 법] 앞말을 자르고 들어간다. 빠르고 날카롭게. 1초."
     },
     {
      "who": "D",
      "id": "b3",
-     "cap": 5.5,
-     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “나 믿고 가! 속도 줄이지 마!”\n[치는 법] 자신만만하게. 낱말마다 박아 넣는다. 2초."
+     "cap": 4.5,
+     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “나 믿고 밟아! 속도 줄이지 마!”\n[치는 법] 자신만만하게 박아 넣는다. 1초 반."
     },
     {
      "who": "W",
      "id": "b4",
      "cap": 4.5,
-     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜!”\n[치는 법] 호통. 벼락같이. 1초 반."
+     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜!”\n[치는 법] 벼락같은 호통. 1초 반."
     },
     {
      "who": "D",
      "id": "b5",
      "cap": 4.5,
-     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “못 비켜, 인마!”\n[치는 법] 이를 악물었는데 입꼬리는 올라가 있다. 1초."
+     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “못 비켜, 인마!”\n[치는 법] 온몸으로 버티면서 이를 악물고. 입꼬리는 올라가 있다. 1초."
     },
     {
      "who": "W",
      "id": "b6",
      "cap": 4.5,
-     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 절대 끌지 않는다. 1초."
+     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 1초."
     },
     {
      "who": "D",
      "id": "c1",
-     "cap": 4.5,
-     "say": "[지금] 총소리가 멎었다. 조종석에 연기가 차고 옆구리가 뜨겁다. 아픈 티를 안 낸다.\n[할 말] “아, 맞았네.”\n[치는 법] 거친 숨을 한 번 뱉고, 이를 악문 채로 씩 웃듯이 낮고 거칠게. 1초 반."
+     "cap": 5,
+     "say": "[지금] 조종석에 연기가 차고 비행기가 말을 안 듣는다.\n[할 말] “엔진 나갔다! 조종간도 안 먹어!”\n[치는 법] 연기를 마시면서, 두 손으로 조종간을 당기느라 온 힘을 쓰면서 거칠고 빠르게. 1초 반."
     },
     {
-     "who": "D",
+     "who": "W",
      "id": "c2",
      "cap": 4.5,
-     "say": "[지금] 두 손으로 조종간을 당겨도 비행기가 말을 안 듣는다.\n[할 말] “조종간이 안 먹어.”\n[치는 법] 온 힘으로 당기면서 말한다. 목에 힘이 잔뜩 들어가서 낮고 거칠다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "c3",
-     "cap": 5,
-     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어내려! 당장!”\n[치는 법] 벼락같은 명령. 목소리가 쩌렁쩌렁하다. 1초."
+     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어! 지금 뛰어!”\n[치는 법] 벼락같은 명령. 1초."
     },
     {
      "who": "D",
-     "id": "c4",
+     "id": "c3",
      "cap": 4.5,
-     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “덮개가 안 열려.”\n[치는 법] 온몸으로 밀면서 숨이 턱 막힌 소리로 짧게. 거칠지만 담담하다. 1초 반."
+     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “덮개가 안 열려!”\n[치는 법] 어깨로 들이받으면서, 힘쓰는 숨에 말이 끊긴다. 1초."
     },
     {
      "who": "W",
+     "id": "c4",
+     "cap": 4.5,
+     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와, 인마!”\n[치는 법] 앞 명령보다 더 크게. 멱살 잡고 끌어내듯. 1초 반."
+    },
+    {
+     "who": "D",
      "id": "c5",
-     "cap": 5,
-     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와!”\n[치는 법] 멱살 잡고 끌어내듯, 앞 명령보다 더 크게 호통. 1초 반."
+     "cap": 5.5,
+     "say": "[지금] 발로 차도 안 열린다. 다 해 봤다. 몸에서 힘이 빠진다.\n[할 말] “안 되겠다.”\n[치는 법] 거친 숨을 두 번 몰아쉬고, 뚝 가라앉아서 낮게 한마디. 피식 웃는 것 같기도 하다. 겁은 없다. 2초."
     },
     {
      "who": "D",
      "id": "c6",
      "cap": 7,
-     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐라. 그놈 아직 있다.”\n[치는 법] 연기를 마셔서 목이 잠겼다. 원호야 하고 한 박자 쉬고, 나머지는 낮고 단단하게 붙여서. 마지막까지 친구의 뒤를 봐준다. 3초."
+     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐라. 그놈 아직 있다.”\n[치는 법] 숨이 모자라서 토막토막. 낮고 굳은 목소리로 끝까지 친구 뒤를 봐준다. 3초."
     },
     {
      "who": "W",
@@ -134,28 +134,28 @@
      "who": "W",
      "id": "d3",
      "cap": 4.5,
-     "say": "[지금] 아래에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 우는 소리가 아니다. 1초 반."
+     "say": "[지금] 산 너머에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 1초 반."
     },
     {
      "who": "W",
      "id": "d4",
      "cap": 7,
-     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원, 남쪽으로. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데도 평소처럼 명령한다. 일부러 낮게 깔지 않는다. 짧고 단단하게. 2초 반."
+     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원, 남쪽으로. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데 평소처럼 명령한다. 짧고 단단하게. 2초 반."
     }
    ]
   },
   {
-   "name": "x2",
+   "name": "y2",
    "take": 0,
    "cap": 4.5,
    "cast": {
     "W": {
      "voice": "Algenib",
-     "system": "You are the lead actor in a big Korean War film, shooting the dogfight everyone will remember, in ONE continuous take. Your scene partner's voice comes through your headset: react to it and hit back immediately. Speak Korean only.\nROLE: 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\nVOICE: low, thick, hard chest voice of a combat officer, with iron in it from years of giving orders.\nTONE: it must be COOL. Hard-boiled, jaw clenched, dangerous. This is an ace who does not blink when bullets hit him. Urgency comes out as anger and command, never as fear. The worse it gets, the more power in the voice. In the sad moment he does not break: his voice turns to stone.\nFORBIDDEN: sobbing, whimpering, pleading, trembling, moaning, gasping, screaming, sighing. One trace of it and the take is thrown away.\nDELIVERY: short, fast, run together. Slam ONE word and throw the rest away. Cut the ending like a knife. Never even, never read, never like a dubbing artist or a stage actor.\nHOW: I give you what happens NOW (지금), the LINE (할 말) and how to hit it (치는 법). Say only the line, once. You may bend particles and endings so it sits in your mouth. Never speak directions, explanations or your partner's lines."
+     "system": "You are the lead actor in a big Korean War film, shooting the dogfight everyone will remember, in ONE continuous take. Your scene partner's voice comes through your headset: react to it and hit back immediately. Speak Korean only.\nROLE: 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\nVOICE: low, thick, hard chest voice of a combat officer, with iron in it from years of giving orders.\nTONE: it must be COOL. Hard-boiled, jaw clenched, dangerous. This is an ace who does not blink when bullets hit him. Urgency comes out as anger and command, never as fear. The worse it gets, the more power in the voice. In the sad moment he does not break: his voice turns to stone.\nFORBIDDEN: sobbing, whimpering, pleading, trembling, moaning, gasping, screaming, sighing. One trace of it and the take is thrown away.\nDELIVERY: short, fast, run together. Slam ONE word and throw the rest away. Cut the ending like a knife. Never even, never read, never like a dubbing artist or a stage actor.\nBODY: you are really in the cockpit. The engine shakes your whole body, the g-force crushes your chest, you are short of breath and talking over a roar. A clean studio voice is a failure: breath, strain and vibration are in every word.\nHOW: I give you what happens NOW (지금), the LINE (할 말) and how to hit it (치는 법). Say only the line, once. You may bend particles and endings so it sits in your mouth. Never speak directions, explanations or your partner's lines."
     },
     "D": {
      "voice": "Puck",
-     "system": "You are the lead actor in a big Korean War film, shooting the dogfight everyone will remember, in ONE continuous take. Your scene partner's voice comes through your headset: react to it and hit back immediately. Speak Korean only.\nROLE: 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\nVOICE: low, thick, hard chest voice of a combat officer, with iron in it from years of giving orders.\nTONE: it must be COOL. Hard-boiled, jaw clenched, dangerous. This is an ace who does not blink when bullets hit him. Urgency comes out as anger and command, never as fear. The worse it gets, the more power in the voice. In the sad moment he does not break: his voice turns to stone.\nFORBIDDEN: sobbing, whimpering, pleading, trembling, moaning, gasping, screaming, sighing. One trace of it and the take is thrown away.\nDELIVERY: short, fast, run together. Slam ONE word and throw the rest away. Cut the ending like a knife. Never even, never read, never like a dubbing artist or a stage actor.\nHOW: I give you what happens NOW (지금), the LINE (할 말) and how to hit it (치는 법). Say only the line, once. You may bend particles and endings so it sits in your mouth. Never speak directions, explanations or your partner's lines."
+     "system": "You are the lead actor in a big Korean War film, shooting the dogfight everyone will remember, in ONE continuous take. Your scene partner's voice comes through your headset: react to it and hit back immediately. Speak Korean only.\nROLE: 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\nVOICE: low, thick, hard chest voice of a combat officer, with iron in it from years of giving orders.\nTONE: it must be COOL. Hard-boiled, jaw clenched, dangerous. This is an ace who does not blink when bullets hit him. Urgency comes out as anger and command, never as fear. The worse it gets, the more power in the voice. In the sad moment he does not break: his voice turns to stone.\nFORBIDDEN: sobbing, whimpering, pleading, trembling, moaning, gasping, screaming, sighing. One trace of it and the take is thrown away.\nDELIVERY: short, fast, run together. Slam ONE word and throw the rest away. Cut the ending like a knife. Never even, never read, never like a dubbing artist or a stage actor.\nBODY: you are really in the cockpit. The engine shakes your whole body, the g-force crushes your chest, you are short of breath and talking over a roar. A clean studio voice is a failure: breath, strain and vibration are in every word.\nHOW: I give you what happens NOW (지금), the LINE (할 말) and how to hit it (치는 법). Say only the line, once. You may bend particles and endings so it sits in your mouth. Never speak directions, explanations or your partner's lines."
     }
    },
    "beats": [
@@ -169,97 +169,97 @@
      "who": "W",
      "id": "a2",
      "cap": 4.5,
-     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “봤어! 떼고 있어!”\n[치는 법] 이 사이로 밀어내는 억센 소리. 1초."
+     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “봤어! 떼고 있어!”\n[치는 법] 짓눌린 가슴에서 억지로 밀어내는 소리. 1초."
     },
     {
      "who": "D",
      "id": "a3",
      "cap": 4.5,
-     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “더! 더 꺾어! 안 떨어진다!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 뒤로 갈수록 커진다. 1초 반."
+     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “더! 더 꺾어! 안 떨어진다!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 1초 반."
     },
     {
      "who": "W",
      "id": "a4",
      "cap": 4.5,
-     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “이 새끼, 쏜다! 오늘은 쏴!”\n[치는 법] 겁이 아니라 독이 올라서 버럭. 1초 반."
+     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “쏜다! 이 새끼 진짜 쏴!”\n[치는 법] 독이 올라서 버럭. 말이 엉키듯 붙는다. 1초."
     },
     {
      "who": "W",
      "id": "a5",
      "cap": 4.5,
-     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수!”\n[치는 법] 명령하듯 배에서 한 번에. 1초."
+     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수! 내 뒤로 붙어!”\n[치는 법] 명령. 배에서 한 번에. 1초."
     },
     {
      "who": "D",
      "id": "b1",
      "cap": 4.5,
-     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “간다! 그대로 똑바로 가!”\n[치는 법] 망설임 없이 시원하게 받는다. 1초 반."
+     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “간다! 그대로 쭉 가!”\n[치는 법] 망설임 없이 시원하게. 1초."
     },
     {
      "who": "W",
      "id": "b2",
      "cap": 4.5,
-     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “똑바로 가면 죽어!”\n[치는 법] 앞말을 자르고 들어가듯 빠르고 날카롭게. 1초."
+     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “미쳤냐! 쭉 가면 죽어!”\n[치는 법] 앞말을 자르고 들어간다. 빠르고 날카롭게. 1초."
     },
     {
      "who": "D",
      "id": "b3",
-     "cap": 5.5,
-     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “나 믿고 가! 속도 줄이지 마!”\n[치는 법] 자신만만하게. 낱말마다 박아 넣는다. 2초."
+     "cap": 4.5,
+     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “나 믿고 밟아! 속도 줄이지 마!”\n[치는 법] 자신만만하게 박아 넣는다. 1초 반."
     },
     {
      "who": "W",
      "id": "b4",
      "cap": 4.5,
-     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜!”\n[치는 법] 호통. 벼락같이. 1초 반."
+     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜!”\n[치는 법] 벼락같은 호통. 1초 반."
     },
     {
      "who": "D",
      "id": "b5",
      "cap": 4.5,
-     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “못 비켜, 인마!”\n[치는 법] 이를 악물었는데 입꼬리는 올라가 있다. 1초."
+     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “못 비켜, 인마!”\n[치는 법] 온몸으로 버티면서 이를 악물고. 입꼬리는 올라가 있다. 1초."
     },
     {
      "who": "W",
      "id": "b6",
      "cap": 4.5,
-     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 절대 끌지 않는다. 1초."
+     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 1초."
     },
     {
      "who": "D",
      "id": "c1",
-     "cap": 4.5,
-     "say": "[지금] 총소리가 멎었다. 조종석에 연기가 차고 옆구리가 뜨겁다. 아픈 티를 안 낸다.\n[할 말] “아, 맞았네.”\n[치는 법] 거친 숨을 한 번 뱉고, 이를 악문 채로 씩 웃듯이 낮고 거칠게. 1초 반."
+     "cap": 5,
+     "say": "[지금] 조종석에 연기가 차고 비행기가 말을 안 듣는다.\n[할 말] “엔진 나갔다! 조종간도 안 먹어!”\n[치는 법] 연기를 마시면서, 두 손으로 조종간을 당기느라 온 힘을 쓰면서 거칠고 빠르게. 1초 반."
     },
     {
-     "who": "D",
+     "who": "W",
      "id": "c2",
      "cap": 4.5,
-     "say": "[지금] 두 손으로 조종간을 당겨도 비행기가 말을 안 듣는다.\n[할 말] “조종간이 안 먹어.”\n[치는 법] 온 힘으로 당기면서 말한다. 목에 힘이 잔뜩 들어가서 낮고 거칠다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "c3",
-     "cap": 5,
-     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어내려! 당장!”\n[치는 법] 벼락같은 명령. 목소리가 쩌렁쩌렁하다. 1초."
+     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어! 지금 뛰어!”\n[치는 법] 벼락같은 명령. 1초."
     },
     {
      "who": "D",
-     "id": "c4",
+     "id": "c3",
      "cap": 4.5,
-     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “덮개가 안 열려.”\n[치는 법] 온몸으로 밀면서 숨이 턱 막힌 소리로 짧게. 거칠지만 담담하다. 1초 반."
+     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “덮개가 안 열려!”\n[치는 법] 어깨로 들이받으면서, 힘쓰는 숨에 말이 끊긴다. 1초."
     },
     {
      "who": "W",
+     "id": "c4",
+     "cap": 4.5,
+     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와, 인마!”\n[치는 법] 앞 명령보다 더 크게. 멱살 잡고 끌어내듯. 1초 반."
+    },
+    {
+     "who": "D",
      "id": "c5",
-     "cap": 5,
-     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와!”\n[치는 법] 멱살 잡고 끌어내듯, 앞 명령보다 더 크게 호통. 1초 반."
+     "cap": 5.5,
+     "say": "[지금] 발로 차도 안 열린다. 다 해 봤다. 몸에서 힘이 빠진다.\n[할 말] “안 되겠다.”\n[치는 법] 거친 숨을 두 번 몰아쉬고, 뚝 가라앉아서 낮게 한마디. 피식 웃는 것 같기도 하다. 겁은 없다. 2초."
     },
     {
      "who": "D",
      "id": "c6",
      "cap": 7,
-     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐라. 그놈 아직 있다.”\n[치는 법] 연기를 마셔서 목이 잠겼다. 원호야 하고 한 박자 쉬고, 나머지는 낮고 단단하게 붙여서. 마지막까지 친구의 뒤를 봐준다. 3초."
+     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐라. 그놈 아직 있다.”\n[치는 법] 숨이 모자라서 토막토막. 낮고 굳은 목소리로 끝까지 친구 뒤를 봐준다. 3초."
     },
     {
      "who": "W",
@@ -277,28 +277,28 @@
      "who": "W",
      "id": "d3",
      "cap": 4.5,
-     "say": "[지금] 아래에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 우는 소리가 아니다. 1초 반."
+     "say": "[지금] 산 너머에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 1초 반."
     },
     {
      "who": "W",
      "id": "d4",
      "cap": 7,
-     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원, 남쪽으로. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데도 평소처럼 명령한다. 일부러 낮게 깔지 않는다. 짧고 단단하게. 2초 반."
+     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원, 남쪽으로. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데 평소처럼 명령한다. 짧고 단단하게. 2초 반."
     }
    ]
   },
   {
-   "name": "x1",
+   "name": "y1",
    "take": 1,
    "cap": 4.5,
    "cast": {
     "W": {
      "voice": "Algenib",
-     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
+     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[몸] 진짜 조종석에 앉아 있다. 엔진이 온몸을 떨게 하고, 몸은 짓눌려 숨이 가쁘다. 마이크 앞의 깨끗한 목소리가 나오면 실패다. 숨이 섞이고 목에 힘이 들어가고 목소리가 기체와 같이 흔들린다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
     },
     "D": {
      "voice": "Puck",
-     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
+     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[몸] 진짜 조종석에 앉아 있다. 엔진이 온몸을 떨게 하고, 몸은 짓눌려 숨이 가쁘다. 마이크 앞의 깨끗한 목소리가 나오면 실패다. 숨이 섞이고 목에 힘이 들어가고 목소리가 기체와 같이 흔들린다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
     }
    },
    "beats": [
@@ -306,103 +306,103 @@
      "who": "D",
      "id": "a1",
      "cap": 4.5,
-     "say": "[지금] 원호 꼬리에 빨간 코 미그가 붙는 걸 봤다.\n[할 말] “원호! 네 뒤! 빨간 코다!”\n[치는 법] 경보 울리듯 쾅, 쾅, 쾅. 1초."
+     "say": "[지금] 원호 꼬리에 빨간 코 미그가 붙는 걸 봤다.\n[할 말] “원호! 뒤! 빨간 코!”\n[치는 법] 경보 울리듯 쾅, 쾅, 쾅. 1초."
     },
     {
      "who": "W",
      "id": "a2",
      "cap": 4.5,
-     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “알아! 안 떨어져!”\n[치는 법] 이 사이로 밀어내는 억센 소리. 1초."
+     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “봤어! 떼고 있어!”\n[치는 법] 짓눌린 가슴에서 억지로 밀어내는 소리. 1초."
     },
     {
      "who": "D",
      "id": "a3",
      "cap": 4.5,
-     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “꺾어! 더! 더! 더!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 뒤로 갈수록 커진다. 1초 반."
+     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “더! 더 꺾어! 안 떨어진다!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 1초 반."
     },
     {
      "who": "W",
      "id": "a4",
      "cap": 4.5,
-     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “쏜다! 이 새끼 오늘은 쏜다!”\n[치는 법] 겁이 아니라 독이 올라서 버럭. 1초 반."
+     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “쏜다! 이 새끼 진짜 쏴!”\n[치는 법] 독이 올라서 버럭. 말이 엉키듯 붙는다. 1초."
     },
     {
      "who": "W",
      "id": "a5",
      "cap": 4.5,
-     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수! 어디야!”\n[치는 법] 명령하듯 배에서 한 번에. 1초."
+     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수! 내 뒤로 붙어!”\n[치는 법] 명령. 배에서 한 번에. 1초."
     },
     {
      "who": "D",
      "id": "b1",
      "cap": 4.5,
-     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “왼쪽! 들어간다! 똑바로 가!”\n[치는 법] 망설임 없이 시원하게 받는다. 1초 반."
+     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “간다! 그대로 쭉 가!”\n[치는 법] 망설임 없이 시원하게. 1초."
     },
     {
      "who": "W",
      "id": "b2",
      "cap": 4.5,
-     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “미쳤어? 똑바로 가면 맞아!”\n[치는 법] 앞말을 자르고 들어가듯 빠르고 날카롭게. 1초."
+     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “미쳤냐! 쭉 가면 죽어!”\n[치는 법] 앞말을 자르고 들어간다. 빠르고 날카롭게. 1초."
     },
     {
      "who": "D",
      "id": "b3",
-     "cap": 5.5,
-     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “안 맞게 해 줄게! 쭉 밟아!”\n[치는 법] 자신만만하게. 낱말마다 박아 넣는다. 2초."
+     "cap": 4.5,
+     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “나 믿고 밟아! 속도 줄이지 마!”\n[치는 법] 자신만만하게 박아 넣는다. 1초 반."
     },
     {
      "who": "W",
      "id": "b4",
      "cap": 4.5,
-     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜, 인마!”\n[치는 법] 호통. 벼락같이. 1초 반."
+     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜!”\n[치는 법] 벼락같은 호통. 1초 반."
     },
     {
      "who": "D",
      "id": "b5",
      "cap": 4.5,
-     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “싫다, 인마!”\n[치는 법] 이를 악물었는데 입꼬리는 올라가 있다. 1초."
+     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “못 비켜, 인마!”\n[치는 법] 온몸으로 버티면서 이를 악물고. 입꼬리는 올라가 있다. 1초."
     },
     {
      "who": "W",
      "id": "b6",
      "cap": 4.5,
-     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 절대 끌지 않는다. 1초."
+     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 1초."
     },
     {
      "who": "D",
      "id": "c1",
-     "cap": 4.5,
-     "say": "[지금] 총소리가 멎었다. 조종석에 연기가 차고 옆구리가 뜨겁다. 아픈 티를 안 낸다.\n[할 말] “제대로 맞았네.”\n[치는 법] 거친 숨을 한 번 뱉고, 이를 악문 채로 씩 웃듯이 낮고 거칠게. 1초 반."
+     "cap": 5,
+     "say": "[지금] 조종석에 연기가 차고 비행기가 말을 안 듣는다.\n[할 말] “엔진 나갔다! 조종간도 안 먹어!”\n[치는 법] 연기를 마시면서, 두 손으로 조종간을 당기느라 온 힘을 쓰면서 거칠고 빠르게. 1초 반."
     },
     {
-     "who": "D",
+     "who": "W",
      "id": "c2",
      "cap": 4.5,
-     "say": "[지금] 두 손으로 조종간을 당겨도 비행기가 말을 안 듣는다.\n[할 말] “조종간이 안 먹는다.”\n[치는 법] 온 힘으로 당기면서 말한다. 목에 힘이 잔뜩 들어가서 낮고 거칠다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "c3",
-     "cap": 5,
-     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어! 지금 뛰어!”\n[치는 법] 벼락같은 명령. 목소리가 쩌렁쩌렁하다. 1초."
+     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어! 지금 뛰어!”\n[치는 법] 벼락같은 명령. 1초."
     },
     {
      "who": "D",
-     "id": "c4",
+     "id": "c3",
      "cap": 4.5,
-     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “안 열려. 꿈쩍을 안 해.”\n[치는 법] 온몸으로 밀면서 숨이 턱 막힌 소리로 짧게. 거칠지만 담담하다. 1초 반."
+     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “덮개가 안 열려!”\n[치는 법] 어깨로 들이받으면서, 힘쓰는 숨에 말이 끊긴다. 1초."
     },
     {
      "who": "W",
+     "id": "c4",
+     "cap": 4.5,
+     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와, 인마!”\n[치는 법] 앞 명령보다 더 크게. 멱살 잡고 끌어내듯. 1초 반."
+    },
+    {
+     "who": "D",
      "id": "c5",
-     "cap": 5,
-     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와, 인마!”\n[치는 법] 멱살 잡고 끌어내듯, 앞 명령보다 더 크게 호통. 1초 반."
+     "cap": 5.5,
+     "say": "[지금] 발로 차도 안 열린다. 다 해 봤다. 몸에서 힘이 빠진다.\n[할 말] “안 되겠다.”\n[치는 법] 거친 숨을 두 번 몰아쉬고, 뚝 가라앉아서 낮게 한마디. 피식 웃는 것 같기도 하다. 겁은 없다. 2초."
     },
     {
      "who": "D",
      "id": "c6",
      "cap": 7,
-     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐. 그놈 아직 있다.”\n[치는 법] 연기를 마셔서 목이 잠겼다. 원호야 하고 한 박자 쉬고, 나머지는 낮고 단단하게 붙여서. 마지막까지 친구의 뒤를 봐준다. 3초."
+     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐라. 그놈 아직 있다.”\n[치는 법] 숨이 모자라서 토막토막. 낮고 굳은 목소리로 끝까지 친구 뒤를 봐준다. 3초."
     },
     {
      "who": "W",
@@ -420,28 +420,28 @@
      "who": "W",
      "id": "d3",
      "cap": 4.5,
-     "say": "[지금] 아래에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 우는 소리가 아니다. 1초 반."
+     "say": "[지금] 산 너머에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 1초 반."
     },
     {
      "who": "W",
      "id": "d4",
      "cap": 7,
-     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원 모여. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데도 평소처럼 명령한다. 일부러 낮게 깔지 않는다. 짧고 단단하게. 2초 반."
+     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원, 남쪽으로. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데 평소처럼 명령한다. 짧고 단단하게. 2초 반."
     }
    ]
   },
   {
-   "name": "x2",
+   "name": "y2",
    "take": 1,
    "cap": 4.5,
    "cast": {
     "W": {
      "voice": "Algenib",
-     "system": "You are the lead actor in a big Korean War film, shooting the dogfight everyone will remember, in ONE continuous take. Your scene partner's voice comes through your headset: react to it and hit back immediately. Speak Korean only.\nROLE: 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\nVOICE: low, thick, hard chest voice of a combat officer, with iron in it from years of giving orders.\nTONE: it must be COOL. Hard-boiled, jaw clenched, dangerous. This is an ace who does not blink when bullets hit him. Urgency comes out as anger and command, never as fear. The worse it gets, the more power in the voice. In the sad moment he does not break: his voice turns to stone.\nFORBIDDEN: sobbing, whimpering, pleading, trembling, moaning, gasping, screaming, sighing. One trace of it and the take is thrown away.\nDELIVERY: short, fast, run together. Slam ONE word and throw the rest away. Cut the ending like a knife. Never even, never read, never like a dubbing artist or a stage actor.\nHOW: I give you what happens NOW (지금), the LINE (할 말) and how to hit it (치는 법). Say only the line, once. You may bend particles and endings so it sits in your mouth. Never speak directions, explanations or your partner's lines."
+     "system": "You are the lead actor in a big Korean War film, shooting the dogfight everyone will remember, in ONE continuous take. Your scene partner's voice comes through your headset: react to it and hit back immediately. Speak Korean only.\nROLE: 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\nVOICE: low, thick, hard chest voice of a combat officer, with iron in it from years of giving orders.\nTONE: it must be COOL. Hard-boiled, jaw clenched, dangerous. This is an ace who does not blink when bullets hit him. Urgency comes out as anger and command, never as fear. The worse it gets, the more power in the voice. In the sad moment he does not break: his voice turns to stone.\nFORBIDDEN: sobbing, whimpering, pleading, trembling, moaning, gasping, screaming, sighing. One trace of it and the take is thrown away.\nDELIVERY: short, fast, run together. Slam ONE word and throw the rest away. Cut the ending like a knife. Never even, never read, never like a dubbing artist or a stage actor.\nBODY: you are really in the cockpit. The engine shakes your whole body, the g-force crushes your chest, you are short of breath and talking over a roar. A clean studio voice is a failure: breath, strain and vibration are in every word.\nHOW: I give you what happens NOW (지금), the LINE (할 말) and how to hit it (치는 법). Say only the line, once. You may bend particles and endings so it sits in your mouth. Never speak directions, explanations or your partner's lines."
     },
     "D": {
      "voice": "Puck",
-     "system": "You are the lead actor in a big Korean War film, shooting the dogfight everyone will remember, in ONE continuous take. Your scene partner's voice comes through your headset: react to it and hit back immediately. Speak Korean only.\nROLE: 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\nVOICE: low, thick, hard chest voice of a combat officer, with iron in it from years of giving orders.\nTONE: it must be COOL. Hard-boiled, jaw clenched, dangerous. This is an ace who does not blink when bullets hit him. Urgency comes out as anger and command, never as fear. The worse it gets, the more power in the voice. In the sad moment he does not break: his voice turns to stone.\nFORBIDDEN: sobbing, whimpering, pleading, trembling, moaning, gasping, screaming, sighing. One trace of it and the take is thrown away.\nDELIVERY: short, fast, run together. Slam ONE word and throw the rest away. Cut the ending like a knife. Never even, never read, never like a dubbing artist or a stage actor.\nHOW: I give you what happens NOW (지금), the LINE (할 말) and how to hit it (치는 법). Say only the line, once. You may bend particles and endings so it sits in your mouth. Never speak directions, explanations or your partner's lines."
+     "system": "You are the lead actor in a big Korean War film, shooting the dogfight everyone will remember, in ONE continuous take. Your scene partner's voice comes through your headset: react to it and hit back immediately. Speak Korean only.\nROLE: 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\nVOICE: low, thick, hard chest voice of a combat officer, with iron in it from years of giving orders.\nTONE: it must be COOL. Hard-boiled, jaw clenched, dangerous. This is an ace who does not blink when bullets hit him. Urgency comes out as anger and command, never as fear. The worse it gets, the more power in the voice. In the sad moment he does not break: his voice turns to stone.\nFORBIDDEN: sobbing, whimpering, pleading, trembling, moaning, gasping, screaming, sighing. One trace of it and the take is thrown away.\nDELIVERY: short, fast, run together. Slam ONE word and throw the rest away. Cut the ending like a knife. Never even, never read, never like a dubbing artist or a stage actor.\nBODY: you are really in the cockpit. The engine shakes your whole body, the g-force crushes your chest, you are short of breath and talking over a roar. A clean studio voice is a failure: breath, strain and vibration are in every word.\nHOW: I give you what happens NOW (지금), the LINE (할 말) and how to hit it (치는 법). Say only the line, once. You may bend particles and endings so it sits in your mouth. Never speak directions, explanations or your partner's lines."
     }
    },
    "beats": [
@@ -449,103 +449,103 @@
      "who": "D",
      "id": "a1",
      "cap": 4.5,
-     "say": "[지금] 원호 꼬리에 빨간 코 미그가 붙는 걸 봤다.\n[할 말] “원호! 네 뒤! 빨간 코다!”\n[치는 법] 경보 울리듯 쾅, 쾅, 쾅. 1초."
+     "say": "[지금] 원호 꼬리에 빨간 코 미그가 붙는 걸 봤다.\n[할 말] “원호! 뒤! 빨간 코!”\n[치는 법] 경보 울리듯 쾅, 쾅, 쾅. 1초."
     },
     {
      "who": "W",
      "id": "a2",
      "cap": 4.5,
-     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “알아! 안 떨어져!”\n[치는 법] 이 사이로 밀어내는 억센 소리. 1초."
+     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “봤어! 떼고 있어!”\n[치는 법] 짓눌린 가슴에서 억지로 밀어내는 소리. 1초."
     },
     {
      "who": "D",
      "id": "a3",
      "cap": 4.5,
-     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “꺾어! 더! 더! 더!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 뒤로 갈수록 커진다. 1초 반."
+     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “더! 더 꺾어! 안 떨어진다!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 1초 반."
     },
     {
      "who": "W",
      "id": "a4",
      "cap": 4.5,
-     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “쏜다! 이 새끼 오늘은 쏜다!”\n[치는 법] 겁이 아니라 독이 올라서 버럭. 1초 반."
+     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “쏜다! 이 새끼 진짜 쏴!”\n[치는 법] 독이 올라서 버럭. 말이 엉키듯 붙는다. 1초."
     },
     {
      "who": "W",
      "id": "a5",
      "cap": 4.5,
-     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수! 어디야!”\n[치는 법] 명령하듯 배에서 한 번에. 1초."
+     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수! 내 뒤로 붙어!”\n[치는 법] 명령. 배에서 한 번에. 1초."
     },
     {
      "who": "D",
      "id": "b1",
      "cap": 4.5,
-     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “왼쪽! 들어간다! 똑바로 가!”\n[치는 법] 망설임 없이 시원하게 받는다. 1초 반."
+     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “간다! 그대로 쭉 가!”\n[치는 법] 망설임 없이 시원하게. 1초."
     },
     {
      "who": "W",
      "id": "b2",
      "cap": 4.5,
-     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “미쳤어? 똑바로 가면 맞아!”\n[치는 법] 앞말을 자르고 들어가듯 빠르고 날카롭게. 1초."
+     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “미쳤냐! 쭉 가면 죽어!”\n[치는 법] 앞말을 자르고 들어간다. 빠르고 날카롭게. 1초."
     },
     {
      "who": "D",
      "id": "b3",
-     "cap": 5.5,
-     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “안 맞게 해 줄게! 쭉 밟아!”\n[치는 법] 자신만만하게. 낱말마다 박아 넣는다. 2초."
+     "cap": 4.5,
+     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “나 믿고 밟아! 속도 줄이지 마!”\n[치는 법] 자신만만하게 박아 넣는다. 1초 반."
     },
     {
      "who": "W",
      "id": "b4",
      "cap": 4.5,
-     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜, 인마!”\n[치는 법] 호통. 벼락같이. 1초 반."
+     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜!”\n[치는 법] 벼락같은 호통. 1초 반."
     },
     {
      "who": "D",
      "id": "b5",
      "cap": 4.5,
-     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “싫다, 인마!”\n[치는 법] 이를 악물었는데 입꼬리는 올라가 있다. 1초."
+     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “못 비켜, 인마!”\n[치는 법] 온몸으로 버티면서 이를 악물고. 입꼬리는 올라가 있다. 1초."
     },
     {
      "who": "W",
      "id": "b6",
      "cap": 4.5,
-     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 절대 끌지 않는다. 1초."
+     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 1초."
     },
     {
      "who": "D",
      "id": "c1",
-     "cap": 4.5,
-     "say": "[지금] 총소리가 멎었다. 조종석에 연기가 차고 옆구리가 뜨겁다. 아픈 티를 안 낸다.\n[할 말] “제대로 맞았네.”\n[치는 법] 거친 숨을 한 번 뱉고, 이를 악문 채로 씩 웃듯이 낮고 거칠게. 1초 반."
+     "cap": 5,
+     "say": "[지금] 조종석에 연기가 차고 비행기가 말을 안 듣는다.\n[할 말] “엔진 나갔다! 조종간도 안 먹어!”\n[치는 법] 연기를 마시면서, 두 손으로 조종간을 당기느라 온 힘을 쓰면서 거칠고 빠르게. 1초 반."
     },
     {
-     "who": "D",
+     "who": "W",
      "id": "c2",
      "cap": 4.5,
-     "say": "[지금] 두 손으로 조종간을 당겨도 비행기가 말을 안 듣는다.\n[할 말] “조종간이 안 먹는다.”\n[치는 법] 온 힘으로 당기면서 말한다. 목에 힘이 잔뜩 들어가서 낮고 거칠다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "c3",
-     "cap": 5,
-     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어! 지금 뛰어!”\n[치는 법] 벼락같은 명령. 목소리가 쩌렁쩌렁하다. 1초."
+     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어! 지금 뛰어!”\n[치는 법] 벼락같은 명령. 1초."
     },
     {
      "who": "D",
-     "id": "c4",
+     "id": "c3",
      "cap": 4.5,
-     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “안 열려. 꿈쩍을 안 해.”\n[치는 법] 온몸으로 밀면서 숨이 턱 막힌 소리로 짧게. 거칠지만 담담하다. 1초 반."
+     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “덮개가 안 열려!”\n[치는 법] 어깨로 들이받으면서, 힘쓰는 숨에 말이 끊긴다. 1초."
     },
     {
      "who": "W",
+     "id": "c4",
+     "cap": 4.5,
+     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와, 인마!”\n[치는 법] 앞 명령보다 더 크게. 멱살 잡고 끌어내듯. 1초 반."
+    },
+    {
+     "who": "D",
      "id": "c5",
-     "cap": 5,
-     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와, 인마!”\n[치는 법] 멱살 잡고 끌어내듯, 앞 명령보다 더 크게 호통. 1초 반."
+     "cap": 5.5,
+     "say": "[지금] 발로 차도 안 열린다. 다 해 봤다. 몸에서 힘이 빠진다.\n[할 말] “안 되겠다.”\n[치는 법] 거친 숨을 두 번 몰아쉬고, 뚝 가라앉아서 낮게 한마디. 피식 웃는 것 같기도 하다. 겁은 없다. 2초."
     },
     {
      "who": "D",
      "id": "c6",
      "cap": 7,
-     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐. 그놈 아직 있다.”\n[치는 법] 연기를 마셔서 목이 잠겼다. 원호야 하고 한 박자 쉬고, 나머지는 낮고 단단하게 붙여서. 마지막까지 친구의 뒤를 봐준다. 3초."
+     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐라. 그놈 아직 있다.”\n[치는 법] 숨이 모자라서 토막토막. 낮고 굳은 목소리로 끝까지 친구 뒤를 봐준다. 3초."
     },
     {
      "who": "W",
@@ -563,28 +563,28 @@
      "who": "W",
      "id": "d3",
      "cap": 4.5,
-     "say": "[지금] 아래에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 우는 소리가 아니다. 1초 반."
+     "say": "[지금] 산 너머에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 1초 반."
     },
     {
      "who": "W",
      "id": "d4",
      "cap": 7,
-     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원 모여. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데도 평소처럼 명령한다. 일부러 낮게 깔지 않는다. 짧고 단단하게. 2초 반."
+     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원, 남쪽으로. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데 평소처럼 명령한다. 짧고 단단하게. 2초 반."
     }
    ]
   },
   {
-   "name": "x1",
+   "name": "y1",
    "take": 2,
    "cap": 4.5,
    "cast": {
     "W": {
      "voice": "Algenib",
-     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
+     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[몸] 진짜 조종석에 앉아 있다. 엔진이 온몸을 떨게 하고, 몸은 짓눌려 숨이 가쁘다. 마이크 앞의 깨끗한 목소리가 나오면 실패다. 숨이 섞이고 목에 힘이 들어가고 목소리가 기체와 같이 흔들린다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
     },
     "D": {
      "voice": "Puck",
-     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
+     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[몸] 진짜 조종석에 앉아 있다. 엔진이 온몸을 떨게 하고, 몸은 짓눌려 숨이 가쁘다. 마이크 앞의 깨끗한 목소리가 나오면 실패다. 숨이 섞이고 목에 힘이 들어가고 목소리가 기체와 같이 흔들린다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
     }
    },
    "beats": [
@@ -598,97 +598,97 @@
      "who": "W",
      "id": "a2",
      "cap": 4.5,
-     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “봤어! 떼고 있어!”\n[치는 법] 이 사이로 밀어내는 억센 소리. 1초."
+     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “봤어! 떼고 있어!”\n[치는 법] 짓눌린 가슴에서 억지로 밀어내는 소리. 1초."
     },
     {
      "who": "D",
      "id": "a3",
      "cap": 4.5,
-     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “더! 더 꺾어! 안 떨어진다!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 뒤로 갈수록 커진다. 1초 반."
+     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “더! 더 꺾어! 안 떨어진다!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 1초 반."
     },
     {
      "who": "W",
      "id": "a4",
      "cap": 4.5,
-     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “이 새끼, 쏜다! 오늘은 쏴!”\n[치는 법] 겁이 아니라 독이 올라서 버럭. 1초 반."
+     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “쏜다! 이 새끼 진짜 쏴!”\n[치는 법] 독이 올라서 버럭. 말이 엉키듯 붙는다. 1초."
     },
     {
      "who": "W",
      "id": "a5",
      "cap": 4.5,
-     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수!”\n[치는 법] 명령하듯 배에서 한 번에. 1초."
+     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수! 내 뒤로 붙어!”\n[치는 법] 명령. 배에서 한 번에. 1초."
     },
     {
      "who": "D",
      "id": "b1",
      "cap": 4.5,
-     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “간다! 그대로 똑바로 가!”\n[치는 법] 망설임 없이 시원하게 받는다. 1초 반."
+     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “간다! 그대로 쭉 가!”\n[치는 법] 망설임 없이 시원하게. 1초."
     },
     {
      "who": "W",
      "id": "b2",
      "cap": 4.5,
-     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “똑바로 가면 죽어!”\n[치는 법] 앞말을 자르고 들어가듯 빠르고 날카롭게. 1초."
+     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “미쳤냐! 쭉 가면 죽어!”\n[치는 법] 앞말을 자르고 들어간다. 빠르고 날카롭게. 1초."
     },
     {
      "who": "D",
      "id": "b3",
-     "cap": 5.5,
-     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “나 믿고 가! 속도 줄이지 마!”\n[치는 법] 자신만만하게. 낱말마다 박아 넣는다. 2초."
+     "cap": 4.5,
+     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “나 믿고 밟아! 속도 줄이지 마!”\n[치는 법] 자신만만하게 박아 넣는다. 1초 반."
     },
     {
      "who": "W",
      "id": "b4",
      "cap": 4.5,
-     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜!”\n[치는 법] 호통. 벼락같이. 1초 반."
+     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜!”\n[치는 법] 벼락같은 호통. 1초 반."
     },
     {
      "who": "D",
      "id": "b5",
      "cap": 4.5,
-     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “못 비켜, 인마!”\n[치는 법] 이를 악물었는데 입꼬리는 올라가 있다. 1초."
+     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “못 비켜, 인마!”\n[치는 법] 온몸으로 버티면서 이를 악물고. 입꼬리는 올라가 있다. 1초."
     },
     {
      "who": "W",
      "id": "b6",
      "cap": 4.5,
-     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 절대 끌지 않는다. 1초."
+     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 1초."
     },
     {
      "who": "D",
      "id": "c1",
-     "cap": 4.5,
-     "say": "[지금] 총소리가 멎었다. 조종석에 연기가 차고 옆구리가 뜨겁다. 아픈 티를 안 낸다.\n[할 말] “아, 맞았네.”\n[치는 법] 거친 숨을 한 번 뱉고, 이를 악문 채로 씩 웃듯이 낮고 거칠게. 1초 반."
+     "cap": 5,
+     "say": "[지금] 조종석에 연기가 차고 비행기가 말을 안 듣는다.\n[할 말] “엔진 나갔다! 조종간도 안 먹어!”\n[치는 법] 연기를 마시면서, 두 손으로 조종간을 당기느라 온 힘을 쓰면서 거칠고 빠르게. 1초 반."
     },
     {
-     "who": "D",
+     "who": "W",
      "id": "c2",
      "cap": 4.5,
-     "say": "[지금] 두 손으로 조종간을 당겨도 비행기가 말을 안 듣는다.\n[할 말] “조종간이 안 먹어.”\n[치는 법] 온 힘으로 당기면서 말한다. 목에 힘이 잔뜩 들어가서 낮고 거칠다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "c3",
-     "cap": 5,
-     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어내려! 당장!”\n[치는 법] 벼락같은 명령. 목소리가 쩌렁쩌렁하다. 1초."
+     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어! 지금 뛰어!”\n[치는 법] 벼락같은 명령. 1초."
     },
     {
      "who": "D",
-     "id": "c4",
+     "id": "c3",
      "cap": 4.5,
-     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “덮개가 안 열려.”\n[치는 법] 온몸으로 밀면서 숨이 턱 막힌 소리로 짧게. 거칠지만 담담하다. 1초 반."
+     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “덮개가 안 열려!”\n[치는 법] 어깨로 들이받으면서, 힘쓰는 숨에 말이 끊긴다. 1초."
     },
     {
      "who": "W",
+     "id": "c4",
+     "cap": 4.5,
+     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와, 인마!”\n[치는 법] 앞 명령보다 더 크게. 멱살 잡고 끌어내듯. 1초 반."
+    },
+    {
+     "who": "D",
      "id": "c5",
-     "cap": 5,
-     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와!”\n[치는 법] 멱살 잡고 끌어내듯, 앞 명령보다 더 크게 호통. 1초 반."
+     "cap": 5.5,
+     "say": "[지금] 발로 차도 안 열린다. 다 해 봤다. 몸에서 힘이 빠진다.\n[할 말] “안 되겠다.”\n[치는 법] 거친 숨을 두 번 몰아쉬고, 뚝 가라앉아서 낮게 한마디. 피식 웃는 것 같기도 하다. 겁은 없다. 2초."
     },
     {
      "who": "D",
      "id": "c6",
      "cap": 7,
-     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐라. 그놈 아직 있다.”\n[치는 법] 연기를 마셔서 목이 잠겼다. 원호야 하고 한 박자 쉬고, 나머지는 낮고 단단하게 붙여서. 마지막까지 친구의 뒤를 봐준다. 3초."
+     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐라. 그놈 아직 있다.”\n[치는 법] 숨이 모자라서 토막토막. 낮고 굳은 목소리로 끝까지 친구 뒤를 봐준다. 3초."
     },
     {
      "who": "W",
@@ -706,28 +706,28 @@
      "who": "W",
      "id": "d3",
      "cap": 4.5,
-     "say": "[지금] 아래에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 우는 소리가 아니다. 1초 반."
+     "say": "[지금] 산 너머에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 1초 반."
     },
     {
      "who": "W",
      "id": "d4",
      "cap": 7,
-     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원, 남쪽으로. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데도 평소처럼 명령한다. 일부러 낮게 깔지 않는다. 짧고 단단하게. 2초 반."
+     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원, 남쪽으로. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데 평소처럼 명령한다. 짧고 단단하게. 2초 반."
     }
    ]
   },
   {
-   "name": "x2",
+   "name": "y2",
    "take": 2,
    "cap": 4.5,
    "cast": {
     "W": {
      "voice": "Algenib",
-     "system": "You are the lead actor in a big Korean War film, shooting the dogfight everyone will remember, in ONE continuous take. Your scene partner's voice comes through your headset: react to it and hit back immediately. Speak Korean only.\nROLE: 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\nVOICE: low, thick, hard chest voice of a combat officer, with iron in it from years of giving orders.\nTONE: it must be COOL. Hard-boiled, jaw clenched, dangerous. This is an ace who does not blink when bullets hit him. Urgency comes out as anger and command, never as fear. The worse it gets, the more power in the voice. In the sad moment he does not break: his voice turns to stone.\nFORBIDDEN: sobbing, whimpering, pleading, trembling, moaning, gasping, screaming, sighing. One trace of it and the take is thrown away.\nDELIVERY: short, fast, run together. Slam ONE word and throw the rest away. Cut the ending like a knife. Never even, never read, never like a dubbing artist or a stage actor.\nHOW: I give you what happens NOW (지금), the LINE (할 말) and how to hit it (치는 법). Say only the line, once. You may bend particles and endings so it sits in your mouth. Never speak directions, explanations or your partner's lines."
+     "system": "You are the lead actor in a big Korean War film, shooting the dogfight everyone will remember, in ONE continuous take. Your scene partner's voice comes through your headset: react to it and hit back immediately. Speak Korean only.\nROLE: 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\nVOICE: low, thick, hard chest voice of a combat officer, with iron in it from years of giving orders.\nTONE: it must be COOL. Hard-boiled, jaw clenched, dangerous. This is an ace who does not blink when bullets hit him. Urgency comes out as anger and command, never as fear. The worse it gets, the more power in the voice. In the sad moment he does not break: his voice turns to stone.\nFORBIDDEN: sobbing, whimpering, pleading, trembling, moaning, gasping, screaming, sighing. One trace of it and the take is thrown away.\nDELIVERY: short, fast, run together. Slam ONE word and throw the rest away. Cut the ending like a knife. Never even, never read, never like a dubbing artist or a stage actor.\nBODY: you are really in the cockpit. The engine shakes your whole body, the g-force crushes your chest, you are short of breath and talking over a roar. A clean studio voice is a failure: breath, strain and vibration are in every word.\nHOW: I give you what happens NOW (지금), the LINE (할 말) and how to hit it (치는 법). Say only the line, once. You may bend particles and endings so it sits in your mouth. Never speak directions, explanations or your partner's lines."
     },
     "D": {
      "voice": "Puck",
-     "system": "You are the lead actor in a big Korean War film, shooting the dogfight everyone will remember, in ONE continuous take. Your scene partner's voice comes through your headset: react to it and hit back immediately. Speak Korean only.\nROLE: 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\nVOICE: low, thick, hard chest voice of a combat officer, with iron in it from years of giving orders.\nTONE: it must be COOL. Hard-boiled, jaw clenched, dangerous. This is an ace who does not blink when bullets hit him. Urgency comes out as anger and command, never as fear. The worse it gets, the more power in the voice. In the sad moment he does not break: his voice turns to stone.\nFORBIDDEN: sobbing, whimpering, pleading, trembling, moaning, gasping, screaming, sighing. One trace of it and the take is thrown away.\nDELIVERY: short, fast, run together. Slam ONE word and throw the rest away. Cut the ending like a knife. Never even, never read, never like a dubbing artist or a stage actor.\nHOW: I give you what happens NOW (지금), the LINE (할 말) and how to hit it (치는 법). Say only the line, once. You may bend particles and endings so it sits in your mouth. Never speak directions, explanations or your partner's lines."
+     "system": "You are the lead actor in a big Korean War film, shooting the dogfight everyone will remember, in ONE continuous take. Your scene partner's voice comes through your headset: react to it and hit back immediately. Speak Korean only.\nROLE: 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\nVOICE: low, thick, hard chest voice of a combat officer, with iron in it from years of giving orders.\nTONE: it must be COOL. Hard-boiled, jaw clenched, dangerous. This is an ace who does not blink when bullets hit him. Urgency comes out as anger and command, never as fear. The worse it gets, the more power in the voice. In the sad moment he does not break: his voice turns to stone.\nFORBIDDEN: sobbing, whimpering, pleading, trembling, moaning, gasping, screaming, sighing. One trace of it and the take is thrown away.\nDELIVERY: short, fast, run together. Slam ONE word and throw the rest away. Cut the ending like a knife. Never even, never read, never like a dubbing artist or a stage actor.\nBODY: you are really in the cockpit. The engine shakes your whole body, the g-force crushes your chest, you are short of breath and talking over a roar. A clean studio voice is a failure: breath, strain and vibration are in every word.\nHOW: I give you what happens NOW (지금), the LINE (할 말) and how to hit it (치는 법). Say only the line, once. You may bend particles and endings so it sits in your mouth. Never speak directions, explanations or your partner's lines."
     }
    },
    "beats": [
@@ -741,97 +741,97 @@
      "who": "W",
      "id": "a2",
      "cap": 4.5,
-     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “봤어! 떼고 있어!”\n[치는 법] 이 사이로 밀어내는 억센 소리. 1초."
+     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “봤어! 떼고 있어!”\n[치는 법] 짓눌린 가슴에서 억지로 밀어내는 소리. 1초."
     },
     {
      "who": "D",
      "id": "a3",
      "cap": 4.5,
-     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “더! 더 꺾어! 안 떨어진다!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 뒤로 갈수록 커진다. 1초 반."
+     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “더! 더 꺾어! 안 떨어진다!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 1초 반."
     },
     {
      "who": "W",
      "id": "a4",
      "cap": 4.5,
-     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “이 새끼, 쏜다! 오늘은 쏴!”\n[치는 법] 겁이 아니라 독이 올라서 버럭. 1초 반."
+     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “쏜다! 이 새끼 진짜 쏴!”\n[치는 법] 독이 올라서 버럭. 말이 엉키듯 붙는다. 1초."
     },
     {
      "who": "W",
      "id": "a5",
      "cap": 4.5,
-     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수!”\n[치는 법] 명령하듯 배에서 한 번에. 1초."
+     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수! 내 뒤로 붙어!”\n[치는 법] 명령. 배에서 한 번에. 1초."
     },
     {
      "who": "D",
      "id": "b1",
      "cap": 4.5,
-     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “간다! 그대로 똑바로 가!”\n[치는 법] 망설임 없이 시원하게 받는다. 1초 반."
+     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “간다! 그대로 쭉 가!”\n[치는 법] 망설임 없이 시원하게. 1초."
     },
     {
      "who": "W",
      "id": "b2",
      "cap": 4.5,
-     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “똑바로 가면 죽어!”\n[치는 법] 앞말을 자르고 들어가듯 빠르고 날카롭게. 1초."
+     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “미쳤냐! 쭉 가면 죽어!”\n[치는 법] 앞말을 자르고 들어간다. 빠르고 날카롭게. 1초."
     },
     {
      "who": "D",
      "id": "b3",
-     "cap": 5.5,
-     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “나 믿고 가! 속도 줄이지 마!”\n[치는 법] 자신만만하게. 낱말마다 박아 넣는다. 2초."
+     "cap": 4.5,
+     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “나 믿고 밟아! 속도 줄이지 마!”\n[치는 법] 자신만만하게 박아 넣는다. 1초 반."
     },
     {
      "who": "W",
      "id": "b4",
      "cap": 4.5,
-     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜!”\n[치는 법] 호통. 벼락같이. 1초 반."
+     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜!”\n[치는 법] 벼락같은 호통. 1초 반."
     },
     {
      "who": "D",
      "id": "b5",
      "cap": 4.5,
-     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “못 비켜, 인마!”\n[치는 법] 이를 악물었는데 입꼬리는 올라가 있다. 1초."
+     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “못 비켜, 인마!”\n[치는 법] 온몸으로 버티면서 이를 악물고. 입꼬리는 올라가 있다. 1초."
     },
     {
      "who": "W",
      "id": "b6",
      "cap": 4.5,
-     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 절대 끌지 않는다. 1초."
+     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 1초."
     },
     {
      "who": "D",
      "id": "c1",
-     "cap": 4.5,
-     "say": "[지금] 총소리가 멎었다. 조종석에 연기가 차고 옆구리가 뜨겁다. 아픈 티를 안 낸다.\n[할 말] “아, 맞았네.”\n[치는 법] 거친 숨을 한 번 뱉고, 이를 악문 채로 씩 웃듯이 낮고 거칠게. 1초 반."
+     "cap": 5,
+     "say": "[지금] 조종석에 연기가 차고 비행기가 말을 안 듣는다.\n[할 말] “엔진 나갔다! 조종간도 안 먹어!”\n[치는 법] 연기를 마시면서, 두 손으로 조종간을 당기느라 온 힘을 쓰면서 거칠고 빠르게. 1초 반."
     },
     {
-     "who": "D",
+     "who": "W",
      "id": "c2",
      "cap": 4.5,
-     "say": "[지금] 두 손으로 조종간을 당겨도 비행기가 말을 안 듣는다.\n[할 말] “조종간이 안 먹어.”\n[치는 법] 온 힘으로 당기면서 말한다. 목에 힘이 잔뜩 들어가서 낮고 거칠다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "c3",
-     "cap": 5,
-     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어내려! 당장!”\n[치는 법] 벼락같은 명령. 목소리가 쩌렁쩌렁하다. 1초."
+     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어! 지금 뛰어!”\n[치는 법] 벼락같은 명령. 1초."
     },
     {
      "who": "D",
-     "id": "c4",
+     "id": "c3",
      "cap": 4.5,
-     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “덮개가 안 열려.”\n[치는 법] 온몸으로 밀면서 숨이 턱 막힌 소리로 짧게. 거칠지만 담담하다. 1초 반."
+     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “덮개가 안 열려!”\n[치는 법] 어깨로 들이받으면서, 힘쓰는 숨에 말이 끊긴다. 1초."
     },
     {
      "who": "W",
+     "id": "c4",
+     "cap": 4.5,
+     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와, 인마!”\n[치는 법] 앞 명령보다 더 크게. 멱살 잡고 끌어내듯. 1초 반."
+    },
+    {
+     "who": "D",
      "id": "c5",
-     "cap": 5,
-     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와!”\n[치는 법] 멱살 잡고 끌어내듯, 앞 명령보다 더 크게 호통. 1초 반."
+     "cap": 5.5,
+     "say": "[지금] 발로 차도 안 열린다. 다 해 봤다. 몸에서 힘이 빠진다.\n[할 말] “안 되겠다.”\n[치는 법] 거친 숨을 두 번 몰아쉬고, 뚝 가라앉아서 낮게 한마디. 피식 웃는 것 같기도 하다. 겁은 없다. 2초."
     },
     {
      "who": "D",
      "id": "c6",
      "cap": 7,
-     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐라. 그놈 아직 있다.”\n[치는 법] 연기를 마셔서 목이 잠겼다. 원호야 하고 한 박자 쉬고, 나머지는 낮고 단단하게 붙여서. 마지막까지 친구의 뒤를 봐준다. 3초."
+     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐라. 그놈 아직 있다.”\n[치는 법] 숨이 모자라서 토막토막. 낮고 굳은 목소리로 끝까지 친구 뒤를 봐준다. 3초."
     },
     {
      "who": "W",
@@ -849,314 +849,28 @@
      "who": "W",
      "id": "d3",
      "cap": 4.5,
-     "say": "[지금] 아래에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 우는 소리가 아니다. 1초 반."
+     "say": "[지금] 산 너머에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 1초 반."
     },
     {
      "who": "W",
      "id": "d4",
      "cap": 7,
-     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원, 남쪽으로. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데도 평소처럼 명령한다. 일부러 낮게 깔지 않는다. 짧고 단단하게. 2초 반."
+     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원, 남쪽으로. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데 평소처럼 명령한다. 짧고 단단하게. 2초 반."
     }
    ]
   },
   {
-   "name": "x1",
+   "name": "y1",
    "take": 3,
    "cap": 4.5,
    "cast": {
     "W": {
      "voice": "Algenib",
-     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
+     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[몸] 진짜 조종석에 앉아 있다. 엔진이 온몸을 떨게 하고, 몸은 짓눌려 숨이 가쁘다. 마이크 앞의 깨끗한 목소리가 나오면 실패다. 숨이 섞이고 목에 힘이 들어가고 목소리가 기체와 같이 흔들린다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
     },
     "D": {
      "voice": "Puck",
-     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
-    }
-   },
-   "beats": [
-    {
-     "who": "D",
-     "id": "a1",
-     "cap": 4.5,
-     "say": "[지금] 원호 꼬리에 빨간 코 미그가 붙는 걸 봤다.\n[할 말] “원호! 네 뒤! 빨간 코다!”\n[치는 법] 경보 울리듯 쾅, 쾅, 쾅. 1초."
-    },
-    {
-     "who": "W",
-     "id": "a2",
-     "cap": 4.5,
-     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “알아! 안 떨어져!”\n[치는 법] 이 사이로 밀어내는 억센 소리. 1초."
-    },
-    {
-     "who": "D",
-     "id": "a3",
-     "cap": 4.5,
-     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “꺾어! 더! 더! 더!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 뒤로 갈수록 커진다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "a4",
-     "cap": 4.5,
-     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “쏜다! 이 새끼 오늘은 쏜다!”\n[치는 법] 겁이 아니라 독이 올라서 버럭. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "a5",
-     "cap": 4.5,
-     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수! 어디야!”\n[치는 법] 명령하듯 배에서 한 번에. 1초."
-    },
-    {
-     "who": "D",
-     "id": "b1",
-     "cap": 4.5,
-     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “왼쪽! 들어간다! 똑바로 가!”\n[치는 법] 망설임 없이 시원하게 받는다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "b2",
-     "cap": 4.5,
-     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “미쳤어? 똑바로 가면 맞아!”\n[치는 법] 앞말을 자르고 들어가듯 빠르고 날카롭게. 1초."
-    },
-    {
-     "who": "D",
-     "id": "b3",
-     "cap": 5.5,
-     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “안 맞게 해 줄게! 쭉 밟아!”\n[치는 법] 자신만만하게. 낱말마다 박아 넣는다. 2초."
-    },
-    {
-     "who": "W",
-     "id": "b4",
-     "cap": 4.5,
-     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜, 인마!”\n[치는 법] 호통. 벼락같이. 1초 반."
-    },
-    {
-     "who": "D",
-     "id": "b5",
-     "cap": 4.5,
-     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “싫다, 인마!”\n[치는 법] 이를 악물었는데 입꼬리는 올라가 있다. 1초."
-    },
-    {
-     "who": "W",
-     "id": "b6",
-     "cap": 4.5,
-     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 절대 끌지 않는다. 1초."
-    },
-    {
-     "who": "D",
-     "id": "c1",
-     "cap": 4.5,
-     "say": "[지금] 총소리가 멎었다. 조종석에 연기가 차고 옆구리가 뜨겁다. 아픈 티를 안 낸다.\n[할 말] “제대로 맞았네.”\n[치는 법] 거친 숨을 한 번 뱉고, 이를 악문 채로 씩 웃듯이 낮고 거칠게. 1초 반."
-    },
-    {
-     "who": "D",
-     "id": "c2",
-     "cap": 4.5,
-     "say": "[지금] 두 손으로 조종간을 당겨도 비행기가 말을 안 듣는다.\n[할 말] “조종간이 안 먹는다.”\n[치는 법] 온 힘으로 당기면서 말한다. 목에 힘이 잔뜩 들어가서 낮고 거칠다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "c3",
-     "cap": 5,
-     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어! 지금 뛰어!”\n[치는 법] 벼락같은 명령. 목소리가 쩌렁쩌렁하다. 1초."
-    },
-    {
-     "who": "D",
-     "id": "c4",
-     "cap": 4.5,
-     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “안 열려. 꿈쩍을 안 해.”\n[치는 법] 온몸으로 밀면서 숨이 턱 막힌 소리로 짧게. 거칠지만 담담하다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "c5",
-     "cap": 5,
-     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와, 인마!”\n[치는 법] 멱살 잡고 끌어내듯, 앞 명령보다 더 크게 호통. 1초 반."
-    },
-    {
-     "who": "D",
-     "id": "c6",
-     "cap": 7,
-     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐. 그놈 아직 있다.”\n[치는 법] 연기를 마셔서 목이 잠겼다. 원호야 하고 한 박자 쉬고, 나머지는 낮고 단단하게 붙여서. 마지막까지 친구의 뒤를 봐준다. 3초."
-    },
-    {
-     "who": "W",
-     "id": "d1",
-     "cap": 4.5,
-     "say": "[지금] 무전에 잡음뿐이다.\n[할 말] “덕수야.”\n[치는 법] 낮고 굳은 목소리로 한 번. 1초."
-    },
-    {
-     "who": "W",
-     "id": "d2",
-     "cap": 4.5,
-     "say": "[지금] 대답이 없다.\n[할 말] “대답해.”\n[치는 법] 이를 악물고 누르는 명령. 1초."
-    },
-    {
-     "who": "W",
-     "id": "d3",
-     "cap": 4.5,
-     "say": "[지금] 아래에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 우는 소리가 아니다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "d4",
-     "cap": 7,
-     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원 모여. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데도 평소처럼 명령한다. 일부러 낮게 깔지 않는다. 짧고 단단하게. 2초 반."
-    }
-   ]
-  },
-  {
-   "name": "x2",
-   "take": 3,
-   "cap": 4.5,
-   "cast": {
-    "W": {
-     "voice": "Algenib",
-     "system": "You are the lead actor in a big Korean War film, shooting the dogfight everyone will remember, in ONE continuous take. Your scene partner's voice comes through your headset: react to it and hit back immediately. Speak Korean only.\nROLE: 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\nVOICE: low, thick, hard chest voice of a combat officer, with iron in it from years of giving orders.\nTONE: it must be COOL. Hard-boiled, jaw clenched, dangerous. This is an ace who does not blink when bullets hit him. Urgency comes out as anger and command, never as fear. The worse it gets, the more power in the voice. In the sad moment he does not break: his voice turns to stone.\nFORBIDDEN: sobbing, whimpering, pleading, trembling, moaning, gasping, screaming, sighing. One trace of it and the take is thrown away.\nDELIVERY: short, fast, run together. Slam ONE word and throw the rest away. Cut the ending like a knife. Never even, never read, never like a dubbing artist or a stage actor.\nHOW: I give you what happens NOW (지금), the LINE (할 말) and how to hit it (치는 법). Say only the line, once. You may bend particles and endings so it sits in your mouth. Never speak directions, explanations or your partner's lines."
-    },
-    "D": {
-     "voice": "Puck",
-     "system": "You are the lead actor in a big Korean War film, shooting the dogfight everyone will remember, in ONE continuous take. Your scene partner's voice comes through your headset: react to it and hit back immediately. Speak Korean only.\nROLE: 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\nVOICE: low, thick, hard chest voice of a combat officer, with iron in it from years of giving orders.\nTONE: it must be COOL. Hard-boiled, jaw clenched, dangerous. This is an ace who does not blink when bullets hit him. Urgency comes out as anger and command, never as fear. The worse it gets, the more power in the voice. In the sad moment he does not break: his voice turns to stone.\nFORBIDDEN: sobbing, whimpering, pleading, trembling, moaning, gasping, screaming, sighing. One trace of it and the take is thrown away.\nDELIVERY: short, fast, run together. Slam ONE word and throw the rest away. Cut the ending like a knife. Never even, never read, never like a dubbing artist or a stage actor.\nHOW: I give you what happens NOW (지금), the LINE (할 말) and how to hit it (치는 법). Say only the line, once. You may bend particles and endings so it sits in your mouth. Never speak directions, explanations or your partner's lines."
-    }
-   },
-   "beats": [
-    {
-     "who": "D",
-     "id": "a1",
-     "cap": 4.5,
-     "say": "[지금] 원호 꼬리에 빨간 코 미그가 붙는 걸 봤다.\n[할 말] “원호! 네 뒤! 빨간 코다!”\n[치는 법] 경보 울리듯 쾅, 쾅, 쾅. 1초."
-    },
-    {
-     "who": "W",
-     "id": "a2",
-     "cap": 4.5,
-     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “알아! 안 떨어져!”\n[치는 법] 이 사이로 밀어내는 억센 소리. 1초."
-    },
-    {
-     "who": "D",
-     "id": "a3",
-     "cap": 4.5,
-     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “꺾어! 더! 더! 더!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 뒤로 갈수록 커진다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "a4",
-     "cap": 4.5,
-     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “쏜다! 이 새끼 오늘은 쏜다!”\n[치는 법] 겁이 아니라 독이 올라서 버럭. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "a5",
-     "cap": 4.5,
-     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수! 어디야!”\n[치는 법] 명령하듯 배에서 한 번에. 1초."
-    },
-    {
-     "who": "D",
-     "id": "b1",
-     "cap": 4.5,
-     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “왼쪽! 들어간다! 똑바로 가!”\n[치는 법] 망설임 없이 시원하게 받는다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "b2",
-     "cap": 4.5,
-     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “미쳤어? 똑바로 가면 맞아!”\n[치는 법] 앞말을 자르고 들어가듯 빠르고 날카롭게. 1초."
-    },
-    {
-     "who": "D",
-     "id": "b3",
-     "cap": 5.5,
-     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “안 맞게 해 줄게! 쭉 밟아!”\n[치는 법] 자신만만하게. 낱말마다 박아 넣는다. 2초."
-    },
-    {
-     "who": "W",
-     "id": "b4",
-     "cap": 4.5,
-     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜, 인마!”\n[치는 법] 호통. 벼락같이. 1초 반."
-    },
-    {
-     "who": "D",
-     "id": "b5",
-     "cap": 4.5,
-     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “싫다, 인마!”\n[치는 법] 이를 악물었는데 입꼬리는 올라가 있다. 1초."
-    },
-    {
-     "who": "W",
-     "id": "b6",
-     "cap": 4.5,
-     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 절대 끌지 않는다. 1초."
-    },
-    {
-     "who": "D",
-     "id": "c1",
-     "cap": 4.5,
-     "say": "[지금] 총소리가 멎었다. 조종석에 연기가 차고 옆구리가 뜨겁다. 아픈 티를 안 낸다.\n[할 말] “제대로 맞았네.”\n[치는 법] 거친 숨을 한 번 뱉고, 이를 악문 채로 씩 웃듯이 낮고 거칠게. 1초 반."
-    },
-    {
-     "who": "D",
-     "id": "c2",
-     "cap": 4.5,
-     "say": "[지금] 두 손으로 조종간을 당겨도 비행기가 말을 안 듣는다.\n[할 말] “조종간이 안 먹는다.”\n[치는 법] 온 힘으로 당기면서 말한다. 목에 힘이 잔뜩 들어가서 낮고 거칠다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "c3",
-     "cap": 5,
-     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어! 지금 뛰어!”\n[치는 법] 벼락같은 명령. 목소리가 쩌렁쩌렁하다. 1초."
-    },
-    {
-     "who": "D",
-     "id": "c4",
-     "cap": 4.5,
-     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “안 열려. 꿈쩍을 안 해.”\n[치는 법] 온몸으로 밀면서 숨이 턱 막힌 소리로 짧게. 거칠지만 담담하다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "c5",
-     "cap": 5,
-     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와, 인마!”\n[치는 법] 멱살 잡고 끌어내듯, 앞 명령보다 더 크게 호통. 1초 반."
-    },
-    {
-     "who": "D",
-     "id": "c6",
-     "cap": 7,
-     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐. 그놈 아직 있다.”\n[치는 법] 연기를 마셔서 목이 잠겼다. 원호야 하고 한 박자 쉬고, 나머지는 낮고 단단하게 붙여서. 마지막까지 친구의 뒤를 봐준다. 3초."
-    },
-    {
-     "who": "W",
-     "id": "d1",
-     "cap": 4.5,
-     "say": "[지금] 무전에 잡음뿐이다.\n[할 말] “덕수야.”\n[치는 법] 낮고 굳은 목소리로 한 번. 1초."
-    },
-    {
-     "who": "W",
-     "id": "d2",
-     "cap": 4.5,
-     "say": "[지금] 대답이 없다.\n[할 말] “대답해.”\n[치는 법] 이를 악물고 누르는 명령. 1초."
-    },
-    {
-     "who": "W",
-     "id": "d3",
-     "cap": 4.5,
-     "say": "[지금] 아래에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 우는 소리가 아니다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "d4",
-     "cap": 7,
-     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원 모여. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데도 평소처럼 명령한다. 일부러 낮게 깔지 않는다. 짧고 단단하게. 2초 반."
-    }
-   ]
-  },
-  {
-   "name": "x3",
-   "take": 0,
-   "cap": 4.5,
-   "cast": {
-    "W": {
-     "voice": "Algenib",
-     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
-    },
-    "D": {
-     "voice": "Algieba",
-     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
+     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[몸] 진짜 조종석에 앉아 있다. 엔진이 온몸을 떨게 하고, 몸은 짓눌려 숨이 가쁘다. 마이크 앞의 깨끗한 목소리가 나오면 실패다. 숨이 섞이고 목에 힘이 들어가고 목소리가 기체와 같이 흔들린다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
     }
    },
    "beats": [
@@ -1170,97 +884,97 @@
      "who": "W",
      "id": "a2",
      "cap": 4.5,
-     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “봤어! 떼고 있어!”\n[치는 법] 이 사이로 밀어내는 억센 소리. 1초."
+     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “봤어! 떼고 있어!”\n[치는 법] 짓눌린 가슴에서 억지로 밀어내는 소리. 1초."
     },
     {
      "who": "D",
      "id": "a3",
      "cap": 4.5,
-     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “더! 더 꺾어! 안 떨어진다!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 뒤로 갈수록 커진다. 1초 반."
+     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “더! 더 꺾어! 안 떨어진다!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 1초 반."
     },
     {
      "who": "W",
      "id": "a4",
      "cap": 4.5,
-     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “이 새끼, 쏜다! 오늘은 쏴!”\n[치는 법] 겁이 아니라 독이 올라서 버럭. 1초 반."
+     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “쏜다! 이 새끼 진짜 쏴!”\n[치는 법] 독이 올라서 버럭. 말이 엉키듯 붙는다. 1초."
     },
     {
      "who": "W",
      "id": "a5",
      "cap": 4.5,
-     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수!”\n[치는 법] 명령하듯 배에서 한 번에. 1초."
+     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수! 내 뒤로 붙어!”\n[치는 법] 명령. 배에서 한 번에. 1초."
     },
     {
      "who": "D",
      "id": "b1",
      "cap": 4.5,
-     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “간다! 그대로 똑바로 가!”\n[치는 법] 망설임 없이 시원하게 받는다. 1초 반."
+     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “간다! 그대로 쭉 가!”\n[치는 법] 망설임 없이 시원하게. 1초."
     },
     {
      "who": "W",
      "id": "b2",
      "cap": 4.5,
-     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “똑바로 가면 죽어!”\n[치는 법] 앞말을 자르고 들어가듯 빠르고 날카롭게. 1초."
+     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “미쳤냐! 쭉 가면 죽어!”\n[치는 법] 앞말을 자르고 들어간다. 빠르고 날카롭게. 1초."
     },
     {
      "who": "D",
      "id": "b3",
-     "cap": 5.5,
-     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “나 믿고 가! 속도 줄이지 마!”\n[치는 법] 자신만만하게. 낱말마다 박아 넣는다. 2초."
+     "cap": 4.5,
+     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “나 믿고 밟아! 속도 줄이지 마!”\n[치는 법] 자신만만하게 박아 넣는다. 1초 반."
     },
     {
      "who": "W",
      "id": "b4",
      "cap": 4.5,
-     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜!”\n[치는 법] 호통. 벼락같이. 1초 반."
+     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜!”\n[치는 법] 벼락같은 호통. 1초 반."
     },
     {
      "who": "D",
      "id": "b5",
      "cap": 4.5,
-     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “못 비켜, 인마!”\n[치는 법] 이를 악물었는데 입꼬리는 올라가 있다. 1초."
+     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “못 비켜, 인마!”\n[치는 법] 온몸으로 버티면서 이를 악물고. 입꼬리는 올라가 있다. 1초."
     },
     {
      "who": "W",
      "id": "b6",
      "cap": 4.5,
-     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 절대 끌지 않는다. 1초."
+     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 1초."
     },
     {
      "who": "D",
      "id": "c1",
-     "cap": 4.5,
-     "say": "[지금] 총소리가 멎었다. 조종석에 연기가 차고 옆구리가 뜨겁다. 아픈 티를 안 낸다.\n[할 말] “아, 맞았네.”\n[치는 법] 거친 숨을 한 번 뱉고, 이를 악문 채로 씩 웃듯이 낮고 거칠게. 1초 반."
+     "cap": 5,
+     "say": "[지금] 조종석에 연기가 차고 비행기가 말을 안 듣는다.\n[할 말] “엔진 나갔다! 조종간도 안 먹어!”\n[치는 법] 연기를 마시면서, 두 손으로 조종간을 당기느라 온 힘을 쓰면서 거칠고 빠르게. 1초 반."
     },
     {
-     "who": "D",
+     "who": "W",
      "id": "c2",
      "cap": 4.5,
-     "say": "[지금] 두 손으로 조종간을 당겨도 비행기가 말을 안 듣는다.\n[할 말] “조종간이 안 먹어.”\n[치는 법] 온 힘으로 당기면서 말한다. 목에 힘이 잔뜩 들어가서 낮고 거칠다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "c3",
-     "cap": 5,
-     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어내려! 당장!”\n[치는 법] 벼락같은 명령. 목소리가 쩌렁쩌렁하다. 1초."
+     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어! 지금 뛰어!”\n[치는 법] 벼락같은 명령. 1초."
     },
     {
      "who": "D",
-     "id": "c4",
+     "id": "c3",
      "cap": 4.5,
-     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “덮개가 안 열려.”\n[치는 법] 온몸으로 밀면서 숨이 턱 막힌 소리로 짧게. 거칠지만 담담하다. 1초 반."
+     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “덮개가 안 열려!”\n[치는 법] 어깨로 들이받으면서, 힘쓰는 숨에 말이 끊긴다. 1초."
     },
     {
      "who": "W",
+     "id": "c4",
+     "cap": 4.5,
+     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와, 인마!”\n[치는 법] 앞 명령보다 더 크게. 멱살 잡고 끌어내듯. 1초 반."
+    },
+    {
+     "who": "D",
      "id": "c5",
-     "cap": 5,
-     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와!”\n[치는 법] 멱살 잡고 끌어내듯, 앞 명령보다 더 크게 호통. 1초 반."
+     "cap": 5.5,
+     "say": "[지금] 발로 차도 안 열린다. 다 해 봤다. 몸에서 힘이 빠진다.\n[할 말] “안 되겠다.”\n[치는 법] 거친 숨을 두 번 몰아쉬고, 뚝 가라앉아서 낮게 한마디. 피식 웃는 것 같기도 하다. 겁은 없다. 2초."
     },
     {
      "who": "D",
      "id": "c6",
      "cap": 7,
-     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐라. 그놈 아직 있다.”\n[치는 법] 연기를 마셔서 목이 잠겼다. 원호야 하고 한 박자 쉬고, 나머지는 낮고 단단하게 붙여서. 마지막까지 친구의 뒤를 봐준다. 3초."
+     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐라. 그놈 아직 있다.”\n[치는 법] 숨이 모자라서 토막토막. 낮고 굳은 목소리로 끝까지 친구 뒤를 봐준다. 3초."
     },
     {
      "who": "W",
@@ -1278,28 +992,28 @@
      "who": "W",
      "id": "d3",
      "cap": 4.5,
-     "say": "[지금] 아래에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 우는 소리가 아니다. 1초 반."
+     "say": "[지금] 산 너머에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 1초 반."
     },
     {
      "who": "W",
      "id": "d4",
      "cap": 7,
-     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원, 남쪽으로. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데도 평소처럼 명령한다. 일부러 낮게 깔지 않는다. 짧고 단단하게. 2초 반."
+     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원, 남쪽으로. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데 평소처럼 명령한다. 짧고 단단하게. 2초 반."
     }
    ]
   },
   {
-   "name": "x3",
-   "take": 1,
+   "name": "y2",
+   "take": 3,
    "cap": 4.5,
    "cast": {
     "W": {
      "voice": "Algenib",
-     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
+     "system": "You are the lead actor in a big Korean War film, shooting the dogfight everyone will remember, in ONE continuous take. Your scene partner's voice comes through your headset: react to it and hit back immediately. Speak Korean only.\nROLE: 함원호 대위. 편대장이다. 말수가 적고 차갑다. 화가 나면 목소리가 낮게 깔리고, 소리칠 때는 배에서 한 번에 터진다. 부하와 친구를 끝까지 책임지는 사나이다.\nVOICE: low, thick, hard chest voice of a combat officer, with iron in it from years of giving orders.\nTONE: it must be COOL. Hard-boiled, jaw clenched, dangerous. This is an ace who does not blink when bullets hit him. Urgency comes out as anger and command, never as fear. The worse it gets, the more power in the voice. In the sad moment he does not break: his voice turns to stone.\nFORBIDDEN: sobbing, whimpering, pleading, trembling, moaning, gasping, screaming, sighing. One trace of it and the take is thrown away.\nDELIVERY: short, fast, run together. Slam ONE word and throw the rest away. Cut the ending like a knife. Never even, never read, never like a dubbing artist or a stage actor.\nBODY: you are really in the cockpit. The engine shakes your whole body, the g-force crushes your chest, you are short of breath and talking over a roar. A clean studio voice is a failure: breath, strain and vibration are in every word.\nHOW: I give you what happens NOW (지금), the LINE (할 말) and how to hit it (치는 법). Say only the line, once. You may bend particles and endings so it sits in your mouth. Never speak directions, explanations or your partner's lines."
     },
     "D": {
-     "voice": "Algieba",
-     "system": "너는 한국 전쟁영화의 주연 배우다. 관객이 숨도 못 쉬고 보는 공중전 장면을 지금 한 번에 찍는다. 상대 배우의 목소리가 무전으로 들려온다. 듣고 바로 받아쳐라.\n[배역] 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\n[목소리] 낮고 굵고 단단하다. 가슴에서 울리는 군인의 목소리다. 몇 해를 명령하고 소리쳐서 쇳소리가 섞였다.\n[톤] 멋있어야 한다. 총알이 빗발쳐도 눈 하나 깜짝 안 하는 에이스 조종사다. 다급하면 겁을 먹는 게 아니라 독이 오른다. 이를 악물고, 호통치고, 명령한다. 위험할수록 목소리에 힘이 실린다.\n울먹임, 애원, 흐느낌, 떨림, 신음, 비명, 한숨은 하나도 넣지 마라. 하나라도 들어가면 그 테이크는 버린다. 슬픈 순간에도 울지 않는다. 오히려 목소리가 돌처럼 단단해진다.\n[치는 법] 짧게, 빠르게, 붙여서 친다. 힘줄 낱말 하나만 쾅 때리고 나머지는 흘린다. 앞말이 끝나자마자 받아치고, 말끝은 칼로 자르듯 끊는다. 글자를 고르게 읽으면 실패다. 책 읽는 소리, 성우 소리, 연극하는 소리가 나도 실패다.\n[하는 법] 내가 지금 벌어진 일, 할 말, 치는 법을 준다. 할 말만 딱 한 번 친다. 입에 더 잘 붙으면 조사나 말끝은 바꿔도 된다. 다른 말, 지문, 설명, 상대의 대사는 절대 입 밖에 내지 않는다."
+     "voice": "Puck",
+     "system": "You are the lead actor in a big Korean War film, shooting the dogfight everyone will remember, in ONE continuous take. Your scene partner's voice comes through your headset: react to it and hit back immediately. Speak Korean only.\nROLE: 심덕수 대위. 원호와 제일 친한 전우다. 배짱이 두둑해서 죽을 고비에서도 씩 웃는다. 굵고 거친 목소리에 여유가 있다.\nVOICE: low, thick, hard chest voice of a combat officer, with iron in it from years of giving orders.\nTONE: it must be COOL. Hard-boiled, jaw clenched, dangerous. This is an ace who does not blink when bullets hit him. Urgency comes out as anger and command, never as fear. The worse it gets, the more power in the voice. In the sad moment he does not break: his voice turns to stone.\nFORBIDDEN: sobbing, whimpering, pleading, trembling, moaning, gasping, screaming, sighing. One trace of it and the take is thrown away.\nDELIVERY: short, fast, run together. Slam ONE word and throw the rest away. Cut the ending like a knife. Never even, never read, never like a dubbing artist or a stage actor.\nBODY: you are really in the cockpit. The engine shakes your whole body, the g-force crushes your chest, you are short of breath and talking over a roar. A clean studio voice is a failure: breath, strain and vibration are in every word.\nHOW: I give you what happens NOW (지금), the LINE (할 말) and how to hit it (치는 법). Say only the line, once. You may bend particles and endings so it sits in your mouth. Never speak directions, explanations or your partner's lines."
     }
    },
    "beats": [
@@ -1307,103 +1021,103 @@
      "who": "D",
      "id": "a1",
      "cap": 4.5,
-     "say": "[지금] 원호 꼬리에 빨간 코 미그가 붙는 걸 봤다.\n[할 말] “원호! 네 뒤! 빨간 코다!”\n[치는 법] 경보 울리듯 쾅, 쾅, 쾅. 1초."
+     "say": "[지금] 원호 꼬리에 빨간 코 미그가 붙는 걸 봤다.\n[할 말] “원호! 뒤! 빨간 코!”\n[치는 법] 경보 울리듯 쾅, 쾅, 쾅. 1초."
     },
     {
      "who": "W",
      "id": "a2",
      "cap": 4.5,
-     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “알아! 안 떨어져!”\n[치는 법] 이 사이로 밀어내는 억센 소리. 1초."
+     "say": "[지금] 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다.\n[할 말] “봤어! 떼고 있어!”\n[치는 법] 짓눌린 가슴에서 억지로 밀어내는 소리. 1초."
     },
     {
      "who": "D",
      "id": "a3",
      "cap": 4.5,
-     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “꺾어! 더! 더! 더!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 뒤로 갈수록 커진다. 1초 반."
+     "say": "[지금] 미그가 그대로 따라 돈다.\n[할 말] “더! 더 꺾어! 안 떨어진다!”\n[치는 법] 숨 쉴 틈 없이 몰아붙인다. 1초 반."
     },
     {
      "who": "W",
      "id": "a4",
      "cap": 4.5,
-     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “쏜다! 이 새끼 오늘은 쏜다!”\n[치는 법] 겁이 아니라 독이 올라서 버럭. 1초 반."
+     "say": "[지금] 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다.\n[할 말] “쏜다! 이 새끼 진짜 쏴!”\n[치는 법] 독이 올라서 버럭. 말이 엉키듯 붙는다. 1초."
     },
     {
      "who": "W",
      "id": "a5",
      "cap": 4.5,
-     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수! 어디야!”\n[치는 법] 명령하듯 배에서 한 번에. 1초."
+     "say": "[지금] 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다.\n[할 말] “덕수! 내 뒤로 붙어!”\n[치는 법] 명령. 배에서 한 번에. 1초."
     },
     {
      "who": "D",
      "id": "b1",
      "cap": 4.5,
-     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “왼쪽! 들어간다! 똑바로 가!”\n[치는 법] 망설임 없이 시원하게 받는다. 1초 반."
+     "say": "[지금] 그 말을 기다렸다. 전속력으로 달려온다.\n[할 말] “간다! 그대로 쭉 가!”\n[치는 법] 망설임 없이 시원하게. 1초."
     },
     {
      "who": "W",
      "id": "b2",
      "cap": 4.5,
-     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “미쳤어? 똑바로 가면 맞아!”\n[치는 법] 앞말을 자르고 들어가듯 빠르고 날카롭게. 1초."
+     "say": "[지금] 똑바로 날면 총알을 다 맞는다.\n[할 말] “미쳤냐! 쭉 가면 죽어!”\n[치는 법] 앞말을 자르고 들어간다. 빠르고 날카롭게. 1초."
     },
     {
      "who": "D",
      "id": "b3",
-     "cap": 5.5,
-     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “안 맞게 해 줄게! 쭉 밟아!”\n[치는 법] 자신만만하게. 낱말마다 박아 넣는다. 2초."
+     "cap": 4.5,
+     "say": "[지금] 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다.\n[할 말] “나 믿고 밟아! 속도 줄이지 마!”\n[치는 법] 자신만만하게 박아 넣는다. 1초 반."
     },
     {
      "who": "W",
      "id": "b4",
      "cap": 4.5,
-     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜, 인마!”\n[치는 법] 호통. 벼락같이. 1초 반."
+     "say": "[지금] 덕수가 총알이 오는 길로 들어온다.\n[할 말] “야! 너 어디로 들어와! 비켜!”\n[치는 법] 벼락같은 호통. 1초 반."
     },
     {
      "who": "D",
      "id": "b5",
      "cap": 4.5,
-     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “싫다, 인마!”\n[치는 법] 이를 악물었는데 입꼬리는 올라가 있다. 1초."
+     "say": "[지금] 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다.\n[할 말] “못 비켜, 인마!”\n[치는 법] 온몸으로 버티면서 이를 악물고. 입꼬리는 올라가 있다. 1초."
     },
     {
      "who": "W",
      "id": "b6",
      "cap": 4.5,
-     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 절대 끌지 않는다. 1초."
+     "say": "[지금] 덕수의 엔진에서 불이 솟는다.\n[할 말] “심덕수!”\n[치는 법] 이름을 벼락 치듯 딱 한 번. 1초."
     },
     {
      "who": "D",
      "id": "c1",
-     "cap": 4.5,
-     "say": "[지금] 총소리가 멎었다. 조종석에 연기가 차고 옆구리가 뜨겁다. 아픈 티를 안 낸다.\n[할 말] “제대로 맞았네.”\n[치는 법] 거친 숨을 한 번 뱉고, 이를 악문 채로 씩 웃듯이 낮고 거칠게. 1초 반."
+     "cap": 5,
+     "say": "[지금] 조종석에 연기가 차고 비행기가 말을 안 듣는다.\n[할 말] “엔진 나갔다! 조종간도 안 먹어!”\n[치는 법] 연기를 마시면서, 두 손으로 조종간을 당기느라 온 힘을 쓰면서 거칠고 빠르게. 1초 반."
     },
     {
-     "who": "D",
+     "who": "W",
      "id": "c2",
      "cap": 4.5,
-     "say": "[지금] 두 손으로 조종간을 당겨도 비행기가 말을 안 듣는다.\n[할 말] “조종간이 안 먹는다.”\n[치는 법] 온 힘으로 당기면서 말한다. 목에 힘이 잔뜩 들어가서 낮고 거칠다. 1초 반."
-    },
-    {
-     "who": "W",
-     "id": "c3",
-     "cap": 5,
-     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어! 지금 뛰어!”\n[치는 법] 벼락같은 명령. 목소리가 쩌렁쩌렁하다. 1초."
+     "say": "[지금] 뛰어내려야 산다. 시간이 없다.\n[할 말] “뛰어! 지금 뛰어!”\n[치는 법] 벼락같은 명령. 1초."
     },
     {
      "who": "D",
-     "id": "c4",
+     "id": "c3",
      "cap": 4.5,
-     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “안 열려. 꿈쩍을 안 해.”\n[치는 법] 온몸으로 밀면서 숨이 턱 막힌 소리로 짧게. 거칠지만 담담하다. 1초 반."
+     "say": "[지금] 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다.\n[할 말] “덮개가 안 열려!”\n[치는 법] 어깨로 들이받으면서, 힘쓰는 숨에 말이 끊긴다. 1초."
     },
     {
      "who": "W",
+     "id": "c4",
+     "cap": 4.5,
+     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와, 인마!”\n[치는 법] 앞 명령보다 더 크게. 멱살 잡고 끌어내듯. 1초 반."
+    },
+    {
+     "who": "D",
      "id": "c5",
-     "cap": 5,
-     "say": "[지금] 비행기가 떨어지고 있다.\n[할 말] “발로 차! 깨고 나와, 인마!”\n[치는 법] 멱살 잡고 끌어내듯, 앞 명령보다 더 크게 호통. 1초 반."
+     "cap": 5.5,
+     "say": "[지금] 발로 차도 안 열린다. 다 해 봤다. 몸에서 힘이 빠진다.\n[할 말] “안 되겠다.”\n[치는 법] 거친 숨을 두 번 몰아쉬고, 뚝 가라앉아서 낮게 한마디. 피식 웃는 것 같기도 하다. 겁은 없다. 2초."
     },
     {
      "who": "D",
      "id": "c6",
      "cap": 7,
-     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐. 그놈 아직 있다.”\n[치는 법] 연기를 마셔서 목이 잠겼다. 원호야 하고 한 박자 쉬고, 나머지는 낮고 단단하게 붙여서. 마지막까지 친구의 뒤를 봐준다. 3초."
+     "say": "[지금] 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다.\n[할 말] “원호야. 뒤 봐라. 그놈 아직 있다.”\n[치는 법] 숨이 모자라서 토막토막. 낮고 굳은 목소리로 끝까지 친구 뒤를 봐준다. 3초."
     },
     {
      "who": "W",
@@ -1421,13 +1135,13 @@
      "who": "W",
      "id": "d3",
      "cap": 4.5,
-     "say": "[지금] 아래에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 우는 소리가 아니다. 1초 반."
+     "say": "[지금] 산 너머에서 불기둥이 솟는다.\n[할 말] “심덕수! 대답해!”\n[치는 법] 참다가 한 번 터진다. 화난 사람의 고함이다. 1초 반."
     },
     {
      "who": "W",
      "id": "d4",
      "cap": 7,
-     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원 모여. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데도 평소처럼 명령한다. 일부러 낮게 깔지 않는다. 짧고 단단하게. 2초 반."
+     "say": "[지금] 편대를 데리고 돌아가야 한다. 편대장이다.\n[할 말] “전원, 남쪽으로. 돌아간다.”\n[치는 법] 목이 꽉 잠겼는데 평소처럼 명령한다. 짧고 단단하게. 2초 반."
     }
    ]
   }
