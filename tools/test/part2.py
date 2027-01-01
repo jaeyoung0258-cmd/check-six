@@ -1,7 +1,7 @@
 """2편(?1975) 임무를 저절로 날려 보고 찍는다
   python3 tools/test/part2.py [구간] [솜씨] [초] [찍는 간격 | 0] [배율]
  솜씨: good mid poor idle(아무것도 안 함) early(콧노래가 끊기면 바로 꺾음). 간격 0 이면 그리지 않고 빨리 돌린다
- 환경 변수 SKIP=초 거기까지는 그리지 않고 계산만 해서 건너뛰기, KG=남길 기름, FROM=초 그때부터 찍기, KILL=초 그때부터 상대를 저절로 떨어뜨리기, CS_OUT 그림을 둘 곳, GFX 화질(0 낮음, 1 보통), TAP=1 표지의 단추를 손가락으로 눌러서 시작하기, LOOP=1 표지로 돌아올 때까지"""
+ 환경 변수 SKIP=초 거기까지는 그리지 않고 계산만 해서 건너뛰기, KG=남길 기름, FROM=초 그때부터 찍기, KILL=초 그때부터 상대를 저절로 떨어뜨리기, CS_OUT 그림을 둘 곳, GFX 화질(0 낮음, 1 보통), TAP=1 표지의 단추를 손가락으로 눌러서 시작하기, DIE=초 그때 내가 떨어지게 하기(다시 하기를 보려고), LOOP=1 표지로 돌아올 때까지"""
 import json, os, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fifty')); os.environ.setdefault('CS_OUT', '/tmp/part2/')
 from lab2 import Lab, sheet
@@ -24,6 +24,7 @@ if __name__ == '__main__':
         L.step(15, 60); t += .25; s = {**L.ev(INFO), **L.ev(MORE)}; key = (s['n'], s['same'], s['on'], s['say'], s['cuts'], s['fox'], s['k'])
         if key != last or t >= log: print(f"{t:6.1f}", json.dumps({k: s[k] for k in ('n', 'same', 't', 'k', 'm', 'hp', 'h', 'V', 'foe', 'md', 'live', 'sing', 'cuts', 'early', 'th', 'kg', 'fox', 'hit', 'msl', 'lock', 'cue', 'goal', 'say')}, ensure_ascii=False).replace('"', ''), flush=True); last = key; log = t + 10
         if os.environ.get('KILL') and t >= float(os.environ['KILL']) and int(t * 4) % 6 == 0: L.ev("() => { const P = fight.play; if (WAR.S.on && !P.peace) { const o = fight.them.find(o => o.alive && !o.sunk && !o.rail); if (o) { o.hp = 0; o.why = 'fire'; o.hitBy = { by: fight.me, how: 'gun', t: fight.t }; } } }")
+        if os.environ.get('DIE') and t >= float(os.environ['DIE']): os.environ['DIE'] = ''; L.ev("() => { const me = fight.me; me.hp = 0; me.why = 'fire'; me.hitBy = { by: fight.them.find(o => o.alive) }; me.alive = false; }")
         if every and t >= nxt: L.ev("() => draw_(true)"); L.step(3, 120); P.append(L.shot(f'p{part}_{len(P):02d}', 86)) if t >= float(os.environ.get('FROM', 0)) else None; L.ev("() => draw_(false)"); nxt = t + every
         if s['card'] and not os.environ.get('LOOP'): cap = min(cap, t + 4)
         if s['card'] and os.environ.get('LOOP'): L.ev("() => { window.CARD_ = (window.CARD_ || 0) + 1; }"); (L.g.locator('#rp75 button').tap(timeout=60000) if L.ev('() => CARD_') == 16 else None)

@@ -72,6 +72,7 @@ function mind(w, o, dt) {
 }
 /* 毎歩。P.look から */
 function step(w, P, dt) {
+  if (!w.me.alive || WAR.failed || S.w !== w) return;      // 落ちた後は何も言わない。言いかけの声が、やり直しの頭に残るため
   eyes(w, dt); pickFoe(w, dt); tail(w, P, dt); calls(w, P, dt); const me = w.me; if (me.hp < S.hp - .01) { const by = me.hitBy?.by; S.hurt = (S.hurt || 0) + S.hp - me.hp; if (!(S.sore > 0)) { S.on?.('hurt', { o: by, hp: me.hp }); S.sore = 1.6; } } S.sore = Math.max(0, (S.sore || 0) - dt); S.hp = me.hp;
   for (const m of w.missiles) if (m.prey === me && !m.told_) { m.told_ = 1; S.on?.('fox', m); }
 }
