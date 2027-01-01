@@ -1,6 +1,7 @@
 """2편의 바퀴 덮개 안쪽. 보고서에서 지워진 격추 수만큼 정비사가 붉은 별을 그린다
    <bpy 가 든 python> door75.py low|mid|final <나갈 곳> [a,b]          door_a.exr(별 없음) door_b.exr(별 48개) stars.npz
-   <bpy 가 든 python> door75.py low|mid|final <나갈 곳> pack:<war 폴더>   그 셋을 p_door_a.webp p_door_b.webp p_door_t.png 로
+                                                                     [c]   door_c.exr(오징어 48마리. 배를 가라앉힌 표시) squids.npz
+   <bpy 가 든 python> door75.py low|mid|final <나갈 곳> pack:<war 폴더> [a,b,c]   구운 것을 p_door_a.webp p_door_b.webp p_door_t.png p_door_c.webp p_door_s.png 로
    좌표는 미터. x 오른쪽(꼬리 쪽), y 위, z 보는 쪽. 덮개 면이 z=0. 별의 자리는 door.js 의 spotOf 와 같은 식이라, 고치면 둘 다 고친다"""
 from kit import *
 from scipy.ndimage import gaussian_filter, map_coordinates, distance_transform_edt, zoom
@@ -77,6 +78,26 @@ def stars():
         for w in range(1 + int(h_(i, 7) * 3)): an = h_(i, 20 + w) * 6.3; rd = 1.05 + .35 * h_(i, 30 + w); qd = np.hypot(u - math.cos(an) * rd, v - math.sin(an) * rd); rs = .022 + .034 * h_(i, 40 + w); mm = sm(rs + aa, rs - aa, qd); m = np.maximum(m, mm); h = np.maximum(h, .10 * np.sqrt(np.clip(1 - (qd / rs) ** 2, 0, 1))); t = np.where(mm > .01, (w + .9) / 5, t)
         b = m > M[s]; M[s] = np.where(b, m, M[s]); H[s] = np.where(b, h, H[s]); I[s] = np.where(m > .002, i, I[s]); T[s] = np.where(m > .002, t, T[s]); K[s] = np.where(b, np.clip(.5 + .5 * st, 0, 1), K[s])
     return M, H, I, T, K
+def squids():
+    """먹으로 그린 오징어 마흔여덟. 자리는 별과 같다. 몸통, 지느러미, 머리, 다리 차례로 긋는다"""
+    M = np.zeros_like(X); H = np.zeros_like(X); I = np.zeros(X.shape, np.uint8); T = np.zeros_like(X); K = np.zeros_like(X)
+    for i in range(N):
+        x, y, R, a = star(i); a = a * .8 + (h_(i, 51) - .5) * .30; R *= 1.06; r = R * 1.5; i0, i1 = int((x - r - X0) * PX), int((x + r - X0) * PX); j0, j1 = int((y - r - Y0) * PX), int((y + r - Y0) * PX); s = (slice(j0, j1), slice(i0, i1)); u0 = (X[s] - x) / R; v0 = (Y[s] - y) / R; wob = 5.1 * i + 2; u = u0 * math.cos(a) + v0 * math.sin(a); v = -u0 * math.sin(a) + v0 * math.cos(a)
+        u = u + .034 * noise(u + wob, v, .7, 81) + .012 * noise(u + wob, v, .12, 82); v = v + .034 * noise(u, v + wob, .7, 83) + .012 * noise(u, v + wob, .12, 84); aa = 1.2 / PX / R; L = []      # [가장자리까지의 거리, 그리기 시작하는 때, 끝나는 때, 그 안의 차례(0~1)]
+        q = np.clip((1.04 - v) / 1.06, 0, 1); wd = .310 * (1 - (1 - q) ** 1.7) ** .9 * (1 - .24 * sm(.62, 1., q)); L.append([np.where((v < 1.04) & (v > -.06), wd - np.abs(u), -.2), 0, .42, q])
+        w1 = .64 * np.clip(1 - np.abs(v - .64) / np.where(v > .64, .40, .22), 0, 1) ** .82 - .02; L.append([np.where(w1 > 0, (w1 - np.abs(u)) * .62, -.2), .42, .60, np.clip(np.abs(u) / .66, 0, 1)])
+        L.append([.155 - np.hypot(u * .78, v + .135), .60, .66, np.clip(u + .5, 0, 1)])
+        for k in range(8):
+            z = k - 3.5; lg = (.96 + .10 * h_(i, 60 + k)) if k in (0, 7) else .58 + .16 * h_(i, 60 + k); t = np.clip((-.22 - v) / lg, 0, 1); cx = z * (.042 + .088 * t) + .045 * np.sin(t * 5.2 + k * 1.9 + i) * t; th = (.034 if k in (0, 7) else .043) * (1 - .42 * t); d = np.where((v < -.20) & (v > -.22 - lg), th - np.abs(u - cx), -.2)
+            if k in (0, 7): d = np.maximum(d, .060 - np.hypot((u - (z * .130 + .045 * math.sin(5.2 + k * 1.9 + i))), (v + .22 + lg) * .62))
+            L.append([d, .66 + .042 * k, .70 + .042 * k, t])
+        st = noise(u * 15 + wob, v * 1.4, 1., 86) * .6 + noise(u * 38 + wob, v * 2.2 + i, 1., 87) * .4; m = np.zeros_like(u); t = np.zeros_like(u); D_ = np.full_like(u, -1.)
+        for d, a0, a1, p in L: d = d - np.clip(noise(u * 24 + wob, v * .9 + i, 1., 85), 0, 1) * .016; mm = sm(-aa, aa, d); t = np.where(mm > m, a0 + (a1 - a0) * p, t); m = np.maximum(m, mm); D_ = np.maximum(D_, d)
+        for z in (-1, 1): eye = sm(.040 + aa, .040 - aa, np.hypot(u - .070 * z, v + .135)); m = m * (1 - eye * .96)
+        h = m * (.050 + .030 * st + .05 * np.exp(-((D_ - .03) / .025) ** 2))
+        for w in range(2 + int(h_(i, 7) * 4)): an = h_(i, 20 + w) * 6.3; rd = 1.0 + .42 * h_(i, 30 + w); qd = np.hypot(u0 - math.cos(an) * rd, v0 - math.sin(an) * rd); rs = .018 + .040 * h_(i, 40 + w) ** 2; mm = sm(rs + aa, rs - aa, qd); m = np.maximum(m, mm); t = np.where(mm > .01, (w + 1) / 7, t)
+        b = m > M[s]; M[s] = np.where(b, m, M[s]); H[s] = np.where(b, h, H[s]); I[s] = np.where(m > .002, i, I[s]); T[s] = np.where(m > .002, np.clip(t, 0, 1), T[s]); K[s] = np.where(b, np.clip(.5 + .5 * st, 0, 1), K[s])
+    return M, H, I, T, K
 # ---------- 장면 ----------
 def image(name, A):      # 행 0 이 아래
     h, w = A.shape[:2]; im = bpy.data.images.new(name, w, h, float_buffer=True, alpha=False); im.colorspace_settings.name = 'Non-Color'; px = np.ones((h, w, 4), np.float32); px[..., :3] = A if A.ndim == 3 else A[..., None]; im.pixels.foreach_set(px.ravel()); im.update(); return im
@@ -131,10 +152,10 @@ def scene(M):
 def main():
     A, rough, H = bake(); np.save(f'{OUT}/albedo.npy', A[::4, ::4]); fresh(SPP, WD, HT, 100, 6); bpy.context.scene.render.image_settings.file_format = 'OPEN_EXR'; M = face('door', A, rough, H); o = slab(M); scene(M)
     if 'a' in only: shoot(f'{OUT}/door_a.exr')
-    if 'b' in only:
-        m, h, I, T, K = stars(); np.savez_compressed(f'{OUT}/stars.npz', m=m, I=I, T=T); k = m[..., None]; red = np.array([.40, .016, .018]) * (.80 + .42 * K)[..., None]; A2 = A * (1 - k) + red * k; r2 = rough * (1 - m) + (.20 + .10 * (1 - K)) * m; H2 = H * (1 - .55 * m) + h * 1.35
+    for tag in [q_ for q_ in 'bc' if q_ in only]:
+        m, h, I, T, K = stars() if tag == 'b' else squids(); np.savez_compressed(f'{OUT}/{"stars" if tag == "b" else "squids"}.npz', m=m, I=I, T=T); k = m[..., None] * (1. if tag == 'b' else .97); red = (np.array([.40, .016, .018]) if tag == 'b' else np.array([.016, .018, .026])) * (.80 + .42 * K)[..., None]; A2 = A * (1 - k) + red * k; r2 = rough * (1 - m) + (.20 + .10 * (1 - K)) * m; H2 = H * (1 - .55 * m) + h * 1.35
         for k_, v in (('A', A2), ('R', r2), ('H', (H2 + 2) / 4)): im = bpy.data.images['door' + k_]; px = np.ones((NY, NX, 4), np.float32); px[..., :3] = v if v.ndim == 3 else v[..., None]; im.pixels.foreach_set(px.ravel()); im.update()
-        shoot(f'{OUT}/door_b.exr')
+        shoot(f'{OUT}/door_{tag}.exr')
 # ---------- 게임에 넣을 그림 ----------
 BOX = (.262, .190, .894, .668)      # 별이 들어가는 네모(왼쪽 위에서 0~1). door.js 의 BOX 와 같다
 def axes_(): f = (AIM - CAM) / np.linalg.norm(AIM - CAM); r = np.cross(f, [0, 1, 0]); r /= np.linalg.norm(r); return f, r, np.cross(r, f), math.tan(math.radians(FOVY / 2))
@@ -145,9 +166,12 @@ def to_door(u, v): f, r, q, t = axes_(); d = f + (u - .5)[..., None] * 4 * t * r
 def read_exr(p): im = bpy.data.images.load(p); w, h = im.size; a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); return a.reshape(h, w, 4)[::-1]
 def grade(c, ev=1.): c = np.maximum(c[..., :3] * ev, 0) * .62; o = np.clip((c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14), 0, 1); return np.where(o < .0031308, o * 12.92, 1.055 * np.maximum(o, 1e-6) ** (1 / 2.4) - .055)
 def pack(war, q=86):
-    """a 는 통째로, b 는 별이 있는 네모만. t 는 그 네모의 별 번호(R)와, 별 안에서 칠해지는 때(G)"""
-    A = grade(read_exr(f'{OUT}/door_a.exr')); B = grade(read_exr(f'{OUT}/door_b.exr')); h, w = A.shape[:2]; x0, y0, x1, y1 = [int(round(v * k)) for v, k in zip(BOX, (w, h, w, h))]; to8 = lambda c: Image.fromarray((np.clip(c, 0, 1) * 255 + .5).astype(np.uint8)); to8(A).save(f'{war}/p_door_a.webp', quality=q, method=6); to8(B[y0:y1, x0:x1]).save(f'{war}/p_door_b.webp', quality=q + 2, method=6)
-    Z = np.load(f'{OUT}/stars.npz'); m, I, T = Z['m'], Z['I'], Z['T']; u, v = np.meshgrid((np.arange(x0, x1) + .5) / w, (np.arange(y0, y1) + .5) / h); X_, Y_ = to_door(u, v); i = np.clip(((X_ - X0) * PX).astype(int), 0, NX - 1); j = np.clip(((Y_ - Y0) * PX).astype(int), 0, NY - 1); on = m[j, i] > .002; d, k = distance_transform_edt(~on, return_indices=True); near = d < 5; idx = np.where(near, I[j, i][k[0], k[1]] + 1, 0).astype(np.uint8); tm = np.where(near, np.clip(T[j, i][k[0], k[1]], 0, 1) * 255, 0).astype(np.uint8); Image.fromarray(np.dstack([idx, tm, np.zeros_like(idx)])).save(f'{war}/p_door_t.png', optimize=True)
-    for n in ('a.webp', 'b.webp', 't.png'): print(n, os.path.getsize(f'{war}/p_door_{n}') // 1024, 'KB')
+    """a 는 통째로, b 와 c 는 표시가 있는 네모만. t 와 s 는 그 네모의 몇째 표시인지(R)와, 그 안에서 칠해지는 때(G). 구운 것만 넣는다"""
+    to8 = lambda c: Image.fromarray((np.clip(c, 0, 1) * 255 + .5).astype(np.uint8)); w, h = WD, HT; x0, y0, x1, y1 = [int(round(v * k)) for v, k in zip(BOX, (w, h, w, h))]
+    if os.path.exists(f'{OUT}/door_a.exr') and 'a' in only: to8(grade(read_exr(f'{OUT}/door_a.exr'))).save(f'{war}/p_door_a.webp', quality=q, method=6)
+    for e, f, g_ in (('b', 'stars', 't'), ('c', 'squids', 's')):
+        if not os.path.exists(f'{OUT}/door_{e}.exr') or e not in only: continue
+        to8(grade(read_exr(f'{OUT}/door_{e}.exr'))[y0:y1, x0:x1]).save(f'{war}/p_door_{e}.webp', quality=q + 2, method=6); Z = np.load(f'{OUT}/{f}.npz'); m, I, T = Z['m'], Z['I'], Z['T']; u, v = np.meshgrid((np.arange(x0, x1) + .5) / w, (np.arange(y0, y1) + .5) / h); X_, Y_ = to_door(u, v); i = np.clip(((X_ - X0) * PX).astype(int), 0, NX - 1); j = np.clip(((Y_ - Y0) * PX).astype(int), 0, NY - 1); on = m[j, i] > .002; d, k = distance_transform_edt(~on, return_indices=True); near = d < 5; idx = np.where(near, I[j, i][k[0], k[1]] + 1, 0).astype(np.uint8); tm = np.where(near, np.clip(T[j, i][k[0], k[1]], 0, 1) * 255, 0).astype(np.uint8); Image.fromarray(np.dstack([idx, tm, np.zeros_like(idx)])).save(f'{war}/p_door_{g_}.png', optimize=True)
+    for n in ('a.webp', 'b.webp', 't.png', 'c.webp', 's.png'): print(n, os.path.getsize(f'{war}/p_door_{n}') // 1024 if os.path.exists(f'{war}/p_door_{n}') else '-', 'KB')
     print([tuple(round(float(c), 4) for c in to_image(np.array(star(i)[0]), np.array(star(i)[1]))) for i in (0, 11, 36, 47)])
-if __name__ == '__main__': pack(sys.argv[3].split(':')[1]) if len(sys.argv) > 3 and sys.argv[3].startswith('pack:') else main()
+if __name__ == '__main__': (globals().update(only=(sys.argv[4:] or ['a,b,c'])[0].split(',')), pack(sys.argv[3].split(':')[1])) if len(sys.argv) > 3 and sys.argv[3].startswith('pack:') else main()
