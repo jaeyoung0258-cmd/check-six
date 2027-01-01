@@ -26,10 +26,10 @@ function begin(w, o, b) {
   if (id === 'splits' && !rehearse(o, me, id, side).ok) id = 'deck'; if (id === 'immel') id = ['immel', 'hiyo', 'break'].find(k => k === 'break' || rehearse(o, me, k, side).ok);
   b.n++; b.press = 0; if (id === 'deck') b.deck = 6 + 3 * Math.random(); else { b.m = makeMove(o, me, id, side); b.m.ahead = true; } S.on?.('trick', { o, id: LOOKS[id], n: b.n, did: id });
 }
-/* 海面すれすれを、左右に振りながら逃げる。to が無ければ、いまの向きのまま相手から離れる */
+/* 海面すれすれを、左右に振りながら逃げる。煙を引いた機体(b.flee)は、もう強くは振れない。to が無ければ、いまの向きのまま相手から離れる */
 function low(w, o, b, dt, to, y = 70) {
-  const me = w.me, h = sky(o); b.jt -= dt; if (b.jt <= 0) { b.jt = .9 + 1.1 * Math.random(); b.js = -b.js; b.jk = .25 + .75 * Math.random(); } const d = to || horiz(add(mul(horiz(o.f), 1.4), horiz(sub(o.pos, me.pos)))), near = apart(o, me) < 1300, D = norm(add(d, add(mul(cross(d, UP), near ? b.js * b.jk * .55 : 0), [0, clamp((y - h) / 520 - o.f[1] * .7, -.45, .30), 0])));
-  return { L: toward(o, D, h < 260 && o.f[1] < -.12 ? o.nAv : near ? Math.min(o.nAv, o.nSus + 2.2) : Math.max(2.5, o.nSus)), thr: 1, fire: false };
+  const me = w.me, h = sky(o); b.jt -= dt; if (b.jt <= 0) { b.jt = .9 + 1.1 * Math.random(); b.js = -b.js; b.jk = .25 + .75 * Math.random(); } const d = to || horiz(add(mul(horiz(o.f), 1.4), horiz(sub(o.pos, me.pos)))), near = apart(o, me) < 1300, D = norm(add(d, add(mul(cross(d, UP), near ? b.js * b.jk * (b.flee ? .20 : .55) : 0), [0, clamp((y - h) / 520 - o.f[1] * .7, -.45, .30), 0])));
+  return { L: toward(o, D, h < 260 && o.f[1] < -.12 ? o.nAv : near ? Math.min(o.nAv, b.flee ? 2.6 : o.nSus + 2.2) : Math.max(2.5, o.nSus)), thr: 1, fire: false };
 }
 /* 追われている側の、ふだんの飛び方。相手の方へゆるく回り続ける。回る速さ(rad/s)を決めて、そのぶんのGしか引かない。力を失わないので、こちらは無理をせずにうしろへ回り込める
    うしろの遠くにいる間は見えていないので、もっとゆるい */
@@ -70,7 +70,7 @@ function drill(w, o, b, dt) {
 /* ---------- 1歩 ---------- */
 function fly_(w, o, dt) {
   const b = brain(o), me = w.me; b.rest = Math.max(0, b.rest - dt); b.spent = Math.max(0, b.spent - dt);
-  if (!b.flee && o.hp < 62 && o.hitBy?.by?.team === 0) { b.flee = 1; b.m = null; b.deck = 0; o.ai.plan = null; S.on?.('smoke', o); } if (b.flee) { if (o.pos[2] < S.line) { WAR.park(o); S.on?.('lost', o); } return low(w, o, b, dt, S.home); }
+  if (!b.flee && o.hp < 62 && o.hitBy?.by?.team === 0) { b.flee = 1; b.m = null; b.deck = 0; o.ai.plan = null; S.on?.('smoke', o); } if (b.flee) { if (o.pos[2] < S.line) { WAR.park(o); S.on?.('lost', o); } const c = low(w, o, b, dt, S.home); c.thr = .6; return c; }
   if (inbound(w, o)) { b.m = null; return wingPilot(o, w, dt); }      // ミサイルは、ai.js の避け方で避ける
   const trick = drill(w, o, b, dt); if (trick) return trick;
   if (o.tgt !== me) return wingPilot(o, w, dt);

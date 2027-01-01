@@ -13,7 +13,7 @@
    ================================================================== */
 const STOOP = (() => {
 const S = { w: null, ward: null, on: null, wait: 0, gap: [1.5, 4], high: 3100, far: 3900, runs: 0, home: [0, 0, -1], hold: 0, at: null, late: [] }, { brain, begin, drill, pressed, low, stalk, creep } = BANDIT, K = SKILL.vet;
-const LAME = .5;      // 煙を引いた機体の推力。後燃器が使えず、追えば追いつける
+const LAME = .3;      // 煙を引いた機体の推力。発動機がまともに回らず、速さが落ちていく。追えば10秒ほどで追いつける
 const live = w => w.them.filter(o => o.alive && !o.sunk), apart = (a, b) => len(sub(a.pos, b.pos)), sky = o => o.pos[1] - o.ground, go = (o, k) => { const b = brain(o); b.leg = k; b.t = 0; b.run = 0; };
 /* 地面だけは避けて、D へ向ける */
 function steer(o, D, top, thr, more) { const up = saveFrom(o, .78); return up && !o.stall ? { L: up, thr, fire: false } : { L: toward(o, D, top), thr, fire: false, ...more }; }
@@ -56,13 +56,13 @@ const LEG = {
     const t = b.at, tv = mul(t.f, t.V), h = Math.hypot(t.pos[0] - o.pos[0], t.pos[2] - o.pos[2]), up = t.pos[1] - o.pos[1]; b.step ||= 1;
     if (b.step === 1) {
       const P = mad(t.pos, tv, clamp((h - 700) / 330, 0, 14)), d = horiz(sub(P, o.pos)), off = between(horiz(o.f), d); if (h < clamp(up * .95 + 900, 1000, 1900) && off < .30) { b.step = 2; b.t = b.burst = b.aim = 0; } else if (h < 650 || b.t > 40) { b.step = 3; b.t = 0; }
-      return hug(w, o, b, dt, d, h > 3000 ? 290 : 268);
+      return hug(w, o, b, dt, d, h > 2800 ? 285 : 246);
     }
     if (b.step === 2) {
       const s = aimAt(o, t, K.lag), near = s.r < 1150; b.aim = s.off < .3 ? (b.aim || 0) + dt : 0; const sway = K.wob * (1.1 + s.r / 900) * (1 + 1.2 * Math.exp(-b.aim / .8)), on = s.r < 900 && s.err < t.p.len * .30 / s.r * 1.2 + sway && b.burst < 1.2; if (on) { if (!b.burst) S.on?.('belly', { o, n: b.runs = (b.runs || 0) + 1 }); b.burst += dt; b.shot += dt; }
-      if (s.r < 340 || b.burst >= 1.2 || s.off > 1 && s.r < 1500 || b.t > 9) leave(o, b); return { L: toward(o, near ? wobble(o, s.a, sway, dt, w.rnd) : norm(sub(mad(t.pos, tv, s.r / 420), o.pos)), near ? 99 : 7, near ? losRate(o, t, s) : null), ...hold(o, 278), fine: between(s.a, o.nose) < .14 ? trim(o, s.a, 2.4, K.trim) : null, fire: on };
+      if (s.r < 340 || b.burst >= 1.2 || s.off > 1 && s.r < 1500 || b.t > 9) leave(o, b); return { L: toward(o, near ? wobble(o, s.a, sway, dt, w.rnd) : norm(sub(mad(t.pos, tv, s.r / 420), o.pos)), near ? 99 : 7, near ? losRate(o, t, s) : null), ...hold(o, 250), fine: between(s.a, o.nose) < .14 ? trim(o, s.a, 2.4, K.trim) : null, fire: on };
     }
-    if (b.shot > 4.3) { go(o, 'home'); S.on?.('empty', o); } else if (b.t > 2 && h > 2300 || b.t > 18) { b.step = 1; b.t = b.dose = 0; } const f = horiz(o.f); return sky(o) > 250 ? steer(o, norm([f[0], -.62, f[2]]), 6, 1, hold(o, 290)) : hug(w, o, b, dt, f, 282);
+    if (b.shot > 4.3) { go(o, 'home'); S.on?.('empty', o); } else if (b.t > 2 && h > 1650 || b.t > 18) { b.step = 1; b.t = b.dose = 0; } const f = horiz(o.f); return sky(o) > 250 ? steer(o, norm([f[0], -.62, f[2]]), 6, 1, hold(o, 262)) : hug(w, o, b, dt, f, 244);
   }
 };
 /* 水面を這って d の向きへ。先に島の斜面があれば、何より先に越える */
@@ -78,7 +78,7 @@ function flinch(w, o, b, dt) { const q = LOOKOUT.aimOn(o, w.me); b.near = w.me.f
 /* ミサイルに気付くかどうか。MiG-21 は、うしろがほとんど見えない。最初の1発は、まず気付かない。振り切ろうとした直後は、うしろを気にしている */
 function fly_(w, o, dt) {
   const b = brain(o), me = w.me; b.t = (b.t || 0) + dt; b.leg ||= 'perch'; b.shot ||= 0;
-  if (!b.flee && o.hp < 60 && o.hitBy?.by?.team === 0) { leave(o, b); b.flee = 1; b.m = null; b.deck = 0; b.t = 0; S.on?.('smoke', o); } if (b.flee) { if (b.t > 20 && apart(o, me) > 4200) { WAR.park(o); S.on?.('lost', o); } const c = low(w, o, b, dt, S.home); c.thr = LAME; return c; }
+  if (!b.flee && o.hp < 60 && o.hitBy?.by?.team === 0) { leave(o, b); b.flee = 1; b.m = null; b.deck = 0; b.t = 0; S.on?.('smoke', o); } if (b.flee) { if (b.t > 20 && apart(o, me) > 4200) { WAR.park(o); S.on?.('lost', o); } const c = low(w, o, b, dt, S.home); c.thr = LAME; c.brake = clamp((o.V - 228) / 40, 0, .6); return c; }
   const m = inbound(w, o); if (m) { if (b.saw !== m.m.id) { b.saw = m.m.id; b.sees = Math.random() < (S.foxes++ ? b.n && b.t < 9 ? .75 : .45 : .2); } const away = b.sees ? dodge(o, w, dt, true, {}) : null; if (away) { leave(o, b); b.m = null; return command(o, away, false, aimAt(o, me, K.lag), K, me); } }
   const low_ = b.leg === 'under'; b.bold = Math.max(0, (b.bold || 0) - dt); if (low_ && b.m?.t > 5) { b.m = null; o.ai.plan = null; } if (low_) b.deck = 0;
   const trick = drill(w, o, b, dt); if (trick) return trick;

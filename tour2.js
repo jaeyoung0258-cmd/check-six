@@ -178,7 +178,7 @@ const D2R = Math.PI / 180, STOOP_ = [() => '머리 위요! 수송기로 가요!'
       /* 사곶 を走り出したところ。こちらは南西から近づく。最初の1機は、自機の真上から、目の前へ降りてきて輸送機へ向かう */
       const bite = by => (by.b_?.dose || 0) < 17 ? .5 : 0; { const v = again ? 9 : 2.5; put(W, [SAND.p[0], 5, SAND.p[2]], f, v, { guard: bite, pin: 1, tough: 3 }); W.rail = haul(v); } const near = d => { const p = add(W.pos, mul(dirOf(228), d)); p[1] = 820; put(me, p, dirOf(47), 246); }; near(5100); if (tank) { me.push = 1.07; me.p.CD0 -= .0014; }
       const call = o => { const h = LOOKOUT.hourOf(me, o), n = got.calls = (got.calls || 0) + 1; say(['L', STOOP_[n === 1 ? 0 : n % 4](h)], { cut: 1, keep: 1.6 }); };
-      sortie_(w, P, on => { STOOP.take(w, { ward: W, on, home: NORTH }); P.think = STOOP.fly; P.shaken = STOOP.shaken; return dt => STOOP.step(w, P, dt); }, tank ? { kg: BINGO.FULL + 1100, gun: false } : {}, {
+      sortie_(w, P, on => { STOOP.take(w, { ward: W, on, home: NORTH, high: 2050, far: 2900 }); P.think = STOOP.fly; P.shaken = STOOP.shaken; return dt => STOOP.step(w, P, dt); }, tank ? { kg: BINGO.FULL + 1100, gun: false } : {}, {
         call: x => { const first = x.o === M && once('spot'); say(['L', first ? `${TEXT.b5[1]} ${x.s}` : x.s], { cut: first, keep: 2 }); },
         stoop: ({ o, t }) => { if (t !== me && !P.hushed) { LOOKOUT.show(o, 6); call(o); } },
         strafe: ({ o }) => { T_.ward++; const h = W.hp; if (o !== M || got.spot) say(h > 75 ? 's1' : h > 58 ? 's2' : h > 40 ? 's3' : 's4', { cut: 1, keep: 2.5 }); },
@@ -211,8 +211,8 @@ const D2R = Math.PI / 180, STOOP_ = [() => '머리 위요! 수송기로 가요!'
 };
 /* 4機目。島のある北ではなく、海の側から。自機から遠く、画面に入っていない向きを選ぶ */
 function fourth(w, T, M) {
-  const me = w.me, guard = (by, msl) => by !== me ? 0 : msl ? 1 : .6; let best = null, top = -1e9; for (const az of [235, 262, 290, 50, 78, 105]) { const d = dirOf(az), p = add(T.pos, mul(d, 4300)); if ([4300, 3000, 1800].some(r => groundAt(T.pos[0] + d[0] * r, T.pos[2] + d[2] * r) > 1)) continue; p[1] = 66; const q = spot(p), k = len(sub(p, me.pos)) - (q.on && q.x > 0 && q.x < W && q.y > 0 && q.y < H ? 4000 : 0); if (k > top) { top = k; best = p; } }
-  best ||= [T.pos[0] - 4300, 66, T.pos[2]]; put(M, best, horiz(sub(T.pos, best)), 300, { guard }); M.hide = true; showPlane(M.slot, M, 0, true); STOOP.under(w, M, T);
+  const me = w.me, guard = (by, msl) => by !== me ? 0 : msl ? 1 : .6; let best = null, top = -1e9; for (const az of [235, 262, 290, 50, 78, 105]) { const d = dirOf(az), p = add(T.pos, mul(d, 3500)); if ([3500, 2600, 1700].some(r => groundAt(T.pos[0] + d[0] * r, T.pos[2] + d[2] * r) > 1)) continue; p[1] = 66; const q = spot(p), k = len(sub(p, me.pos)) - (q.on && q.x > 0 && q.x < W && q.y > 0 && q.y < H ? 4000 : 0); if (k > top) { top = k; best = p; } }
+  best ||= [T.pos[0] - 3500, 66, T.pos[2]]; put(M, best, horiz(sub(T.pos, best)), 300, { guard }); M.hide = true; showPlane(M.slot, M, 0, true); STOOP.under(w, M, T);
 }
 /* 대청도 の上。輸送機が翼を振り、カメラのすぐ脇を、自機と大隊長が後ろから追い抜いていく。時間は少し飛ばす */
 function* wave(w, P, T) {

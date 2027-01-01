@@ -17,7 +17,7 @@ root.classList.add('part2');
 /* 追う相手がいない間(P.loaf なら、いつも)は、後燃器を切って P.cruise の速さで待つ。燃料が減らず、守る機体から離れすぎない */
 const loaf = (w, P) => !LOOKOUT.busy && !w.me.move && (P.off(w.foe) || WAR.far(w.foe, w.me) > 3600);
 /* 追い詰める速さの上限。近いほど相手の速さに合わせる。速すぎると、撃つ間もなく追い越して、向き直るのに何十秒もかかる。相手が横や前を向いている間は決めない(0) */
-function pace(w, P) { const me = w.me, o = w.foe; if (P.off(o) || me.move || !GRIP.following() || LOOKOUT.S.st === 'shout') return 0; const d = sub(o.pos, me.pos), r = len(d) || 1, u = mul(d, 1 / r); return between(me.nose, u) > .9 || between(o.f, u) > 1.3 || r > 4200 ? 0 : Math.max(188, o.V + clamp((r - 260) * .055, 0, 115)); }
+function pace(w, P) { const me = w.me, o = w.foe; if (P.off(o) || me.move || !GRIP.following() || LOOKOUT.S.st === 'shout') return 0; const d = sub(o.pos, me.pos), r = len(d) || 1, u = mul(d, 1 / r); return between(me.nose, u) > .9 || between(o.f, u) > 1.3 || r > 4200 ? 0 : Math.max(188, o.V + clamp((r - 340) * .055, -12, 115)); }
 /* 当たれば必ず落ちる。1970年代の薄い機体に、弾頭 11kg */
 function birds_(w, dt) {
   const me = w.me; for (const m of w.missiles) { if (m.by !== me || m.seen_) continue; const t = m.tgt; if (!t?.p) continue; if (!S.slow && m.t > .8 && len(sub(t.pos, m.pos)) < 150 && dot(sub(m.v, mul(t.f, t.V)), sub(t.pos, m.pos)) > 0) { m.seen_ = 1; S.slow = 1; WAR.slowTo(.34, .62, .6); } }
@@ -40,7 +40,7 @@ function draw(w, P, dt) {
 
 /* ---------- つなぐ ---------- */
 /* 1975年の AIM-9。いまの物より曲がらず、見ていられる範囲も狭い。気付いて強く曲がる相手には、まず当たらない */
-MISSILES.aim9_75 = { ...MISSILES.aim9p, name: 'AIM-9', S: .020, g: 13, tau: .42, nav: 3.0, jit: 3.8, slew: 11.5, gim: 32, range: 2900 };
+MISSILES.aim9_75 = { ...MISSILES.aim9p, name: 'AIM-9', S: .020, g: 13, tau: .42, nav: 3.0, jit: 3.8, slew: 11.5, gim: 32, range: 3500 };
 /* MiG-21 の R-3S。うしろからしか拾えず、強く曲がる相手には当たらない。値は missile.js にあればそれを使う */
 MISSILES.r3s_75 = { ...(MISSILES.r3s || { ...MISSILES.pl2, name: 'R-3S', g: 12 }), range: 3000 };
 const pods = (o, n = 2) => { arm(o, true); if (o.msl) Object.assign(o.msl, { K: MISSILES.r3s_75, n }); o.flares = 0; stores(o.slot, n); };
