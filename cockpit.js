@@ -16,7 +16,7 @@ function mfd(c, kind, r, s) {                 // 多機能表示器:左は相手
   } else {
     c.textAlign = 'center'; c.fillText('GUN', 0, -k * .80); c.font = `700 ${r * .34}px ${DIAL_FONT}`; c.fillText(s.ammo, 0, -k * .48); const f = s.fit, q = (v, pts) => { c.fillStyle = v > .7 ? G : v > .3 ? '#f2c230' : '#f05030'; c.beginPath(); pts.forEach(([a, b], i) => i ? c.lineTo(a * k, b * k) : c.moveTo(a * k, b * k)); c.closePath(); c.fill(); };
     q(1, [[-.07, -.2], [.07, -.2], [.09, .45], [-.09, .45]]); q(f.wingL, [[-.1, .05], [-.62, .4], [-.62, .5], [-.1, .38]]); q(f.wingR, [[.1, .05], [.62, .4], [.62, .5], [.1, .38]]); q(f.tail, [[-.3, .78], [0, .55], [.3, .78]]); q(f.engine, [[-.09, .45], [.09, .45], [.07, .60], [-.07, .60]]);
-    if (s.msl) { c.fillStyle = G; c.font = `600 ${r * .17}px ${DIAL_FONT}`; c.textAlign = 'left'; c.fillText(s.msl, -k * .94, -k * .16); c.textAlign = 'right'; c.fillText('FLR ' + s.flares, k * .94, -k * .16); }
+    if (s.msl) { c.fillStyle = G; c.font = `600 ${r * .17}px ${DIAL_FONT}`; c.textAlign = 'left'; c.fillText(s.msl, -k * .94, -k * .16); c.textAlign = 'right'; c.fillText(s.decoy, k * .94, -k * .16); }
   }
   c.restore();
 }

@@ -7,7 +7,7 @@ from lab2 import *; import mis
 q = {"at": [3, 1, 1], "times": 6, "kind": "mid", "port": 8180, "cap": 260, "js": None, "trace": 0, **json.loads(sys.argv[1])}
 L = Lab(q['port'], '?1950&test', w=844, h=390, dpr=1, ios=True, ls={'check-six-1950': {'gfx': '1'}}); L.g.set_default_timeout(600000); L.ready(t=600000); L.hold()
 L.ev("() => { post.draw = () => {}; }"); L.ev(mis.BOT, mis.KIND[q['kind']])
-L.ev("""() => { window.T_ = { bad: '', kills: [], hit: 0 }; const cf = COMM.fail; COMM.fail = s => { T_.bad = T_.bad || s; return cf(s); }; }""")
+L.ev("""() => { window.T_ = { bad: '', kills: [], hit: 0 }; const cf = COMM.fail; COMM.fail = (s, ...a) => { T_.bad = T_.bad || s; return cf(s, ...a); }; }""")
 if q['js']: L.ev(q['js'])
 n, i, p = q['at']; ok = 0; R = []
 for k in range(q['times']):
