@@ -1,0 +1,26 @@
+"""2편의 임무를 그림만 빼고 모두 움직이며(카메라, 글자, 연기까지) 끝까지 여러 번 돌려서 오류를 찾는다
+  python3 tools/test/part2_ticks.py 임무 [솜씨 mid|poor|good] [몇 번]
+ fast_() 로 돌리는 시험은 카메라가 멈춰 있어서, 보고 있을 때만 나는 오류를 못 잡는다. 이쪽은 게임 1분에 3초쯤 걸린다
+ 환경 변수 MASH=씨앗 마구 누르기, GOD=1 안 떨어짐, CAP=한 번에 돌릴 게임 초(480), LIMIT=벽시계 초(600)"""
+import os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from part2 import KIND, BOT
+from part2_walk import MASH
+from lab2 import Lab
+
+def main():
+    a = sys.argv; mis, kind, n = int(a[1]), a[2] if len(a) > 2 else 'mid', int(a[3]) if len(a) > 3 else 1; cap, limit, bad = float(os.environ.get('CAP', 480)), float(os.environ.get('LIMIT', 600)), 0
+    L = Lab(8130, '?1975', dpr=1, ios=True, ls={'check-six-1975': {'gfx': '1'}}); L.g.set_default_timeout(400000); L.ready(t=300000); t0 = time.time()
+    L.ev("() => new Promise(r => { const t = setInterval(() => { if (SCENE.S.state === 'cover' && WAR.S.on && !SCENE.S.dark) { clearInterval(t); r(); } }, 200); })"); L.hold(); L.ev(BOT, KIND[kind])
+    L.ev("() => { addEventListener('error', e => { window.STACK = (e.error?.stack || '').slice(0, 1200); }); addEventListener('unhandledrejection', e => { window.STACK = (e.reason?.stack || String(e.reason)).slice(0, 1200); }); post.draw = () => {}; }")
+    if os.environ.get('MASH'): L.ev(MASH, [int(os.environ['MASH']), int(os.environ.get('GOD', 0))])
+    for i in range(n):
+        L.ev("m => { window.ENDED = ''; window.fight0 = window.fight; TOUR.start(m, TOUR2.flyAt(m), 0); }", mis); sim = 0; s = []; end = 0
+        while sim < cap and time.time() - t0 < limit and not L.errs:
+            L.step(15, 30); sim += .5; s = L.ev("() => [window.ENDED || '', fight ? +fight.t.toFixed(0) : -1, fight?.me?.alive, fight?.me?.hp | 0, TOUR.S.i, SCENE.S.state]")
+            if s[0] and not end: end = sim
+            if end and sim > end + 45: break      # 끝 장면과 보고서까지
+        print(mis, kind, i, f'게임 {sim:.0f}초', s, L.errs[:1], L.ev("() => window.STACK || ''"), flush=True)
+        if L.errs: bad = 1; break
+    L.close(); return bad
+if __name__ == '__main__': sys.exit(main())
