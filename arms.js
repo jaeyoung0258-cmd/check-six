@@ -113,6 +113,8 @@ function drawMissiles(dt) {                   // 戦闘中の描画
    turn 飛んでくる物が、切り返しで外す頃のミサイルなら、そのミサイル(missile.js の shrug)。まき時の代わりに、切り返す時を知らせる  left 着くまでの残り(秒)
    dir 相手やミサイルのいる向き  k まき時までの進み(0〜1、釦の縁の輪)  flare まいて効くか(持っていて、相手が騙されるミサイルか)  done まき時にまいたばかりか、もう間に合わない */
 const ALERT = { of: null, st: '', radar: null, turn: null, left: 9, dir: null, k: 0, flare: false, done: false, hold: 0, id: null, at: 0, rang: -9 };
+/* 今まくのはチャフか。まく物を積まない頃の機体には、残りの数を書かない */
+const chaffNow = () => !SLIM && (ALERT.st ? !!ALERT.radar : SCOPE.on), decoysOf = o => o.flares || o.msl && fight.events.some(e => e.k === 'flare' && e.who === o) ? `${chaffNow() ? 'CHF' : 'FLR'} ${o.flares}` : '';
 const VEER = [.6, 2.5];      // 切り返しを始めるのに良い、着くまでの残りの幅(秒)。効き始めるまでに1秒ほどかかる
 /* まき時(着くまでの残りが open 秒になる時)まであと何秒か。撃たれてすぐは遅いので、推力で速くなる分も入れて、先へ少しずつ進めて数える */
 function ripeIn(m, o, open = FLARE.open) {
