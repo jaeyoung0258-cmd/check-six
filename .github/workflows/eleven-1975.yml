@@ -1,0 +1,25 @@
+# 일레븐랩스로 2편 목소리를 만드는 작업. 이 가지에서만 돌고, main 과 story 에는 넣지 않는다. 열쇠는 저장소 비밀 ELEVENLABS_API_KEY
+name: eleven-1975
+on:
+  push:
+    branches: [claude/project-thread-dyfdht]
+    paths: ['voice75/eleven.json']
+permissions:
+  contents: write
+concurrency: eleven-1975
+jobs:
+  make:
+    continue-on-error: true      # 실패해도 메일이 가지 않게. 됐는지는 voice75/eleven/last.json 으로 확인한다
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 voice75/eleven.py
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      - if: always()
+        run: |
+          git config user.name voice-1975
+          git config user.email voice-1975@users.noreply.github.com
+          git add -A voice75/eleven && git commit -q -m "일레븐랩스에서 받아 옴" || exit 0
+          for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase --autostash; done
