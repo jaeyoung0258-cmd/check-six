@@ -54,7 +54,7 @@ if 'meet' in what:
     for k in range(L.ev("$('mtMode').children.length")):
         L.ev(f"$('mtMode').children[{k}].click(); 0"); L.wait(400); see(f'mt_{k}'); L.ev("$('mtSpar').click(); 0"); L.until("$('meet').classList.contains('ride') && !PICKUI.busy"); L.wait(900); see(f'mt_{k}_ride')
         for i in range(L.ev("[...document.querySelectorAll('#mtBay button')].filter(b => !b.hidden).length")): L.ev(f"[...document.querySelectorAll('#mtBay button')].filter(b => !b.hidden)[{i}].click(); 0"); L.wait(260); see(f'mt_{k}_r{i}', shot=i == 0)
-        L.ev("$('mtGo').click(); 0"); L.wait(1500); see(f'mt_{k}_in'); L.ev("0"); 
+        L.ev("$('mtGo').click(); 0"); L.until("mode === 'fight' && !!fight", 30000); L.wait(1500); see(f'mt_{k}_in')
         for t in range(5): L.wait(1500); see(f'mt_{k}_{t}', shot=t in (0, 3))
         L.ev("pause(true); 0"); L.wait(200); see(f'mt_{k}_sheet'); L.ev("$('leave').click(); $('leave').click(); 0"); L.wait(900); see(f'mt_{k}_left')
 tell(B, 160); print('errors', L.errs[:8]); L.close()
