@@ -2126,6 +2126,7 @@ grip_38: 'Winchester. Survive until time runs out',
 grip_39: 'Rearming. Fly straight, {0} s to go',
 grip_40: 'Fly straight to rearm',
 grip_41: 'Stop',
+grip_42: 'Guns empty. Missiles left: {0}',
 /* guide.js */
 guide_1: 'Push on the left side to put the enemy in your sight',
 guide_2: 'Use the arrow keys or drag the mouse to put the enemy in your sight',

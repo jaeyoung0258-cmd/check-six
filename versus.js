@@ -19,14 +19,14 @@ const DUEL = (() => {
 const ZONE = ['engine', 'pilot', 'body', 'tail', 'wingL', 'wingR'], READY = 2.3, MEET = 12, PASS = 1500;      // READY: 始めの、まだ操縦できない秒数  MEET: ふたりともまっすぐ飛べば、この秒に出会う  PASS: すれ違ったと見なす間合い(m)
 /* 撃ち合いの決まりの、もとの値
    ring 輪が閉じるまで(秒)  burst 弾が効く間  rest 次に狙えるまで  cap 1回の傷の上限  far 狙える遠さ(m)  lean 輪が閉じた後、弾が相手の方へ寄る幅(ラジアン)
-   loose 輪の外で当てた弾の効き目  spill 輪の外の弾で1秒に与えられる傷の上限  hold 後ろに付いた相手の粘り  edge 後ろ寄りにいる側が、切り込む力をため切るまでの秒  inside その力がたまり始める間合い(m。cut)  refit 1判で弾を受け取れる回数(ammo.js)
+   loose 輪の外で当てた弾の効き目  spill 輪の外の弾で1秒に与えられる傷の上限  hold 後ろに付いた相手の粘り  edge 後ろ寄りにいる側が、切り込む力をため切るまでの秒  inside その力がたまり始める間合い(m。cut)  refit 1判で弾を受け取れる回数(ammo.js)。いまは、どの種類でも 0。飛んでいる間に弾は増えない
    gap 始まりの、ふたりの間の距離(m)。無ければ、MEET 秒後に出会う距離  hot 始めから撃ってよいか  pure 相手の後ろで、これより離れていれば、따라가기 が機銃の狙いではなく相手そのものへ機首を向ける(m)。ミサイルは機首の先の物しか捉えないので(どれも halls.js)  tame ミサイル1発の重さ。.24 で無傷の機体の4割ほど、.6 でたいてい1発 */
-const RULE = { ring: 1.3, burst: 1.1, rest: 1.6, cap: 28, far: 900, lean: .15, loose: .30, spill: 5, hold: 3.5, edge: 7, inside: 800, refit: 1, tame: .24 };
+const RULE = { ring: 1.3, burst: 1.1, rest: 1.6, cap: 28, far: 900, lean: .15, loose: .30, spill: 5, hold: 3.5, edge: 7, inside: 800, refit: 0, tame: .24 };
 /* 맞대결の種類。卓(table.js)の mode の番号が、そのままここの番号。足す時は後ろへ。書いていない決まりは RULE のまま
    name 名前の文(lang/)の鍵  T 1判の長さ(秒)  wins 先に何判取れば終わるか  hand 自分の手だけで飛ぶ
    手だけで飛ぶ種類には、輪も、寄っていく弾も、追う側への手助けも、弾の補充もない。弾は銃ごとの本当の重さで効く
    real 弾の重さに掛ける値。機首を1秒ほど合わせ続ければ落ちるくらい  front 相手の正面から当てた弾の効き目。向かい合っての相撃ちより、後ろへ回る方が早く決まるように  bulk 弾が当たる大きさ(0 実寸  1 画面で見える大きさ。bulk) */
-const MODES = [{ name: 'meet_84', T: 120, wins: 3 }, { name: 'meet_129', T: 240, wins: 2, hand: 1, real: .6, front: .3, bulk: 1, ring: 0, edge: 0, hold: 1e9, refit: 0 }].map(m => ({ ...RULE, ...m })), modeOf = M => MODES[M.mode | 0] || MODES[0], ruleOf = M => ({ ...modeOf(M), ...HALLS[M.e]?.rule });      // ruleOf: 時代(halls.js)で違う分も重ねた、その試合の決まり
+const MODES = [{ name: 'meet_84', T: 120, wins: 3 }, { name: 'meet_129', T: 240, wins: 2, hand: 1, real: .6, front: .3, bulk: 1, ring: 0, edge: 0, hold: 1e9 }].map(m => ({ ...RULE, ...m })), modeOf = M => MODES[M.mode | 0] || MODES[0], ruleOf = M => ({ ...modeOf(M), ...HALLS[M.e]?.rule });      // ruleOf: 時代(halls.js)で違う分も重ねた、その試合の決まり
 const GAIN = 1.55, NEAR = 330, LOST = 2.2;      // GAIN: 弾の重さ  NEAR: これより近くで粘りがなくなると、前へ出てしまう(m)  LOST: その後、따라가기 を使えない秒
 /* 上からの一撃に付ける得。ring 輪が閉じるまでを縮める割合  least それでも、これより速くは閉じない(秒)。避ける間を残すため  hurt 1回の傷を重くする割合  most 重くした後の上限。無傷の機体(100)が1回で落ちないように  away 相手がこれより速く遠ざかる間は、後ろからは捉えられない(旋回に一番よい速さに対する割合) */
 const DIVE = { ring: .3, least: .8, hurt: .5, most: 90, away: .08 };
@@ -86,7 +86,7 @@ function drop(w, i) { const o = w.net.by[i]; if (!o || !o.net || !o.alive || w.o
 function step(w, dt) {
   const N = w.net, me = w.me; for (const o of w.all) if (o.net && o.alive && !w.over) drift(o.ref, dt * o.ref.tk); else if (o.net && o.alive) { drift(o.ref, dt); o.ref.n += (1 - o.ref.n) * dt; o.ref.w *= 1 - 2 * dt; }
   N.rest = Math.max(0, N.rest - dt); N.spill = Math.min(N.rule.spill * 1.5, N.spill + N.rule.spill * dt);
-  if (N.hand && !w.over) { N.bare = !w.missiles.length && w.all.every(o => !o.alive || (o.net ? o.bits_ & 128 : spent(o))) ? (N.bare || 0) + dt : 0; if (N.bare === dt) w.fx.push({ k: 'net', what: 'bare' }); if (N.bare > 3) w.limit = Math.min(w.limit, w.t); }      // 補充のない種類で、全員が弾もミサイルも使い切ったら、もう決まりようがないので、そこで時間切れにする
+  if (!N.rule.refit && !w.over) { N.bare = !w.missiles.length && w.all.every(o => !o.alive || (o.net ? o.bits_ & 128 : spent(o))) ? (N.bare || 0) + dt : 0; if (N.bare === dt) w.fx.push({ k: 'net', what: 'bare' }); if (N.bare > 3) w.limit = Math.min(w.limit, w.t); }      // 補充のない種類で、全員が弾もミサイルも使い切ったら、もう決まりようがないので、そこで時間切れにする
   if (!me.alive && !N.dead) { const h = me.hitBy && w.t - me.hitBy.t < 12 ? me.hitBy : null; N.dead = [ms(w.now), me.crashed && !h ? 'crash' : me.why || 'blast', h ? h.how : 'ground', h && h.by && h.by.seat !== undefined ? h.by.seat : -1, me.crashed ? 1 : 0]; N.lock = null; }
   for (const m of w.missiles) if (m.from !== undefined && m.prey === me && !m.told_ && m.tgt !== me) verdict(w, m, Math.max(0, MISS.indexOf(m.why)), 0); cut(w, dt); if (N.loan > 0 && !me.flung) { const q = Math.min(N.loan, 16 * dt); N.loan -= q; me.V -= q; } if (!w.over) aim(w, dt);      // 抜ける時に借りた速さは、2秒ほどで返す
 }

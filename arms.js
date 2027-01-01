@@ -131,7 +131,7 @@ const WHY_MISS = { flare: $t('arms_1'), gimbal: $t('arms_2'), rate: $t('arms_3')
 let cue = { ok: 0, why: '', t: 0 };
 function aimCue(dt) {                         // 今撃てば当たるかを、毎秒5回だけ見込む。すれ違って撃ってよくなるまでは、釦を黄色くしない
   const { me, foe } = fight, A = me.msl; cue.t -= dt; if (!A || !A.on || !fight.hot) { cue = { ok: 0, why: '', t: 0 }; return; } if (cue.t > 0) return; if (A.K.radar) { cue = SCOPE.cue(A); return; }
-  if (A.K.balk) { const good = A.r > 400 && DUEL.apt(me, foe, A.K), hold = good ? .45 : Math.max(0, (cue.hold || 0) - .15); cue = { ok: hold > 0 ? 2 : 0, why: A.r < 400 ? 'near' : 'rate', t: .15, hold }; return; }      // 後ろからでも、相手が強く回っていれば外れる。その間は撃つ知らせを出さない
+  if (A.K.balk) { const N = fight.net, near = N?.lock ? N.rule.pure : 400, good = A.r > near && DUEL.apt(me, foe, A.K), hold = good ? .45 : A.r < near ? 0 : Math.max(0, (cue.hold || 0) - .15); cue = { ok: hold > 0 ? 2 : 0, why: A.r < near ? 'near' : 'rate', t: .15, hold }; return; }      // 後ろからでも、相手が強く回っていれば外れる。その間は撃つ知らせを出さない。機銃の輪が出たら、知らせは輪に譲る
   const a = flyout(me, foe, A.K, 1), b = a.hit ? a : flyout(me, foe, A.K, 0); cue = { ok: A.r < 330 ? 0 : a.hit ? 2 : b.hit ? 1 : 0, why: A.r < 330 ? 'near' : b.why, t: .2 };
 }
 /* ---------- 미사일 を押した時 ----------

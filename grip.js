@@ -51,12 +51,12 @@ let cutSaid = 0; const outWay = () => touch ? $t('grip_13') : 'Shift';
 function ammo(e) {
   const me = fight.me, L = RUNLOG.learn;
   if (e.what === 'cut') { shot(520, .05, .3); if (!touch && cutSaid < 3 && !prefs.auto) { cutSaid++; say($t('grip_14'), INK, 1.4); } return; }
-  if (e.what === 'dry') { STAT('dry'); buzz([14, 40, 14]); shot(380, .10, .5); showOrder(); return; }
+  if (e.what === 'dry') { STAT('dry'); buzz([14, 40, 14]); shot(380, .10, .5); showOrder(); if (faceoff(fight) && !e.left && me.msl?.n) say($t('grip_42', me.msl.n), GOLD, 2.8); return; }
   if (e.what === 'load') { buzz(18); shot(900, .08, .5); shot(620, .10, .6); showOrder(); L.dry = 1; saveRun(); return say(e.left ? $t('grip_15', e.left) : $t('grip_16'), INK, 2.6); }
   if (e.what === 'hand') { if (e.o) { fleet([fight.us.length, fight.them.length]); trails[e.o.slot] = []; soot[e.o.slot] = []; stores(e.o.slot, e.o.msl ? e.o.msl.n : -1); showPlane(e.o.slot, e.o, 0, true); dressAll(); } voiceOrder('mine'); shot(1800, .05, .4); showOrder(); return tellFeed($t('grip_19', mates()[0]?.no || 2, e.o ? $t('grip_17') : $t('grip_18')), SKY, 4); }
 }
 /* 弾切れの間、上の知らせに出す文 */
-const dryLine = () => { const D = fight.dry; if (!D) return null; const duel = faceoff(fight), h = $('order').hidden ? '' : touch ? $t('grip_20') : $t('grip_21'); return [!D.left ? duel ? $t('grip_38') : $t('grip_22') : duel && D.back ? D.bent > .35 ? $t('grip_40') : $t('grip_39', D.more) : D.on ? $t('grip_23') : following() ? $t('grip_24', touch || !h ? '' : `   ${h}`) : $t('grip_27', touch ? $t('grip_25') : $t('grip_26'), touch || !h ? '' : `   ${h}`), GOLD]; };
+const dryLine = () => { const D = fight.dry; if (!D) return null; const duel = faceoff(fight); if (duel && !D.left && fight.me.msl?.n) return null; const h = $('order').hidden ? '' : touch ? $t('grip_20') : $t('grip_21'); return [!D.left ? duel ? $t('grip_38') : $t('grip_22') : duel && D.back ? D.bent > .35 ? $t('grip_40') : $t('grip_39', D.more) : D.on ? $t('grip_23') : following() ? $t('grip_24', touch || !h ? '' : `   ${h}`) : $t('grip_27', touch ? $t('grip_25') : $t('grip_26'), touch || !h ? '' : `   ${h}`), GOLD]; };
 const deny = s => { say(s, INK, 1.8); shot(420, .06, .4); };
 function follow(v) { S.chase = v; S.of = v ? fight.foe : null; $('chase').classList.toggle('on', !!v); $('chase').setAttribute('aria-pressed', !!v); }
 const following = () => !!S.chase && mayChase();

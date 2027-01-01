@@ -36,7 +36,7 @@ function through(f) { if (still() || document.hidden) return f(); if (cut && !cu
 function dawn() { if (still()) return; cut = { t: 0, done: true }; const m = $('mist'); m.style.background = tintOf(S.map); m.style.opacity = 1; }
 function where(era, map, duo) {
   const first = S.step !== 'where', m = map !== S.map; S.duo = !!duo; S.arms = duo ? ERAS[era].arms : TABLE.HALLS[era].load; if (first) { S.step = 'where'; T.step = 0; S.ride = S.mate = ''; S.hot = S.hotTo = 0; S.vs = null; turn = { a: 0, e: 0, rest: 0 }; }
-  const go = () => { if (S.map !== map) world_(map); setYear(era, first || m); pair_(era); }; if (m && S.map >= 0) { S.next = map; through(() => { if (S.next === map) go(); }); } else go();
+  const go = () => { if (S.map !== map) world_(map); setYear(S.duo ? ERAS[era].year : TABLE.HALLS[era].y, first || m); pair_(era); }; if (m && S.map >= 0) { S.next = map; through(() => { if (S.next === map) go(); }); } else go();
 }
 /* その時代を代表する2機。離れてから、次の2機が入ってくる */
 function pair_(era) { const E = ERAS[era], [a, b] = S.duo ? [E.me, E.foe] : TABLE.HALLS[era].L, L = [a === 'f16c' ? 'f15k' : a, b]; if (S.step === 'where' && L.join() === S.pair.join()) return; const was = S.pair[0]; S.pair = L; bring('me', L[0], was ? 'pair' : ''); bring('foe', L[1], was ? 'pair' : ''); }
@@ -93,9 +93,10 @@ function gleam(at, X, half, t, K = SKIES[S.map].key) { ink.uAt.value.fromArray(a
 /* ---------- 空に立てる年。1字ずつ板のようにめくれて、次の年になる ---------- */
 let year = null; const digits = {}, digit = c => digits[c] || (digits[c] = (() => { const q = wordShapes(c, LATIN), g = solid(q, .10); g.translate(-q.w / 2, -.5, -.05); return { g, w: q.w }; })());
 const lay = s => { const L = [...s].map(c => digit(c).w + .02), w = L.reduce((a, b) => a + b, 0); let x = -w / 2; return { w, x: L.map(v => { const p = x + v / 2; x += v; return p; }) }; };
-function setYear(era, fresh) {
-  const E = TABLE.HALLS[era], s = String(E.y); if (!year) { const g = new THREE.Group(), L = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(digit('0').g, inkOf_()); m.frustumCulled = false; g.add(m); return m; }); scene.add(g); year = { g, L, a: s, b: s, t: 9, up: 1 }; } year.g.visible = true; if (S.era === era && !fresh) return;
-  const flip = !fresh && S.era >= 0 && year.b !== s; year.up = +s >= +year.b ? 1 : -1; year.a = flip ? year.b : s; year.b = s; year.t = flip && !still() ? 0 : 9; S.era = era; if (flip) { for (let i = 0; i < 4; i++) if (year.a[i] !== year.b[i]) setTimeout(() => S.on && (shot(190 + i * 26, .05, .5, 'lowpass'), shot(1900, .03, .10)), 120 + i * 70); stinger('title', .35); }
+/* y: 立てる年。時代の並びは、맞대결(halls.js の HALLS)と 함께 출격、연속 출격(run.js の ERAS)で違うので、番号では受け取らない */
+function setYear(y, fresh) {
+  const s = String(y); if (!year) { const g = new THREE.Group(), L = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(digit('0').g, inkOf_()); m.frustumCulled = false; g.add(m); return m; }); scene.add(g); year = { g, L, a: s, b: s, t: 9, up: 1 }; } year.g.visible = true; if (S.era === y && !fresh) return;
+  const flip = !fresh && S.era >= 0 && year.b !== s; year.up = +s >= +year.b ? 1 : -1; year.a = flip ? year.b : s; year.b = s; year.t = flip && !still() ? 0 : 9; S.era = y; if (flip) { for (let i = 0; i < 4; i++) if (year.a[i] !== year.b[i]) setTimeout(() => S.on && (shot(190 + i * 26, .05, .5, 'lowpass'), shot(1900, .03, .10)), 120 + i * 70); stinger('title', .35); }
 }
 function drawYear(dt, at, size, X, Y, Z) {      // at: 字の並びの真ん中  size: 字の高さ
   if (!year) return; year.t += dt; const A = lay(year.a), B = lay(year.b); year.L.forEach((m, i) => {
@@ -297,7 +298,7 @@ function parade(q) { S.par = { ...q, n: -1, met: false }; S.step = 'parade'; S.v
 const skip = () => { if (S.step === 'parade' && !S.par.met) T.ride = Math.max(T.ride, BEAT * S.par.L.length + .2); }, bare = () => { if (S.step === 'parade') { S.par.met = true; S.par.bare = still() ? 9 : .001; T.ride = Math.max(T.ride, BEAT * S.par.L.length + 2); } };      // bare: 年の字を空へ抜いて、機体だけにする(上に別の画面を重ねる時)
 function paradeScene(dt, t) {
   const Q = S.par, N = Q.L.length, M = SKIES[S.map], to = box(), r = Q.r ||= { left: to.left, top: to.top, width: to.width, height: to.height }, fin = BEAT * N, u = T.ride, at_ = Math.min(N - 1, Math.floor(u / BEAT)), wide = both((u - fin - .15) / 1.6), ease = Q.bare && !still() ? 1 - Math.exp(-dt * 5) : 1, e = still() ? 1 : out(T.step / 1.2); steer(M, 5200, 80, T.map, dt); const { p, a } = road(M, 5200, 80, T.map); p[1] = Math.max(p[1] + lift.now, groundAt(p[0], p[2]) + 260); unturn(dt); for (const k of ['left', 'top', 'width', 'height']) r[k] += (to[k] - r[k]) * ease; if (Q.bare) Q.bare += dt;
-  if (at_ !== Q.n) { Q.n = at_; setYear(Q.L[at_].era, at_ === 0 || still()); if (!still()) pass(craft[Q.L[at_].slot].id); if (at_ === N - 1 && !still()) { view.shake = .5; snd('boom3', { v: .5, rate: .52, cut: 460 }); } } if (!Q.met && u > fin + .9) { Q.met = true; Q.all?.(); }
+  if (at_ !== Q.n) { Q.n = at_; setYear(ERAS[Q.L[at_].era].year, at_ === 0 || still()); if (!still()) pass(craft[Q.L[at_].slot].id); if (at_ === N - 1 && !still()) { view.shake = .5; snd('boom3', { v: .5, rate: .52, cut: 460 }); } } if (!Q.met && u > fin + .9) { Q.met = true; Q.all?.(); }
   const L = [Math.sin(a), 0, -Math.cos(a)], R = cross(L, UP), el = clamp(lerp(9, 7, wide) + 2 * Math.sin(t * .19) + turn.e, -40, 60) * PI / 180, na = (lerp(146, 149, wide) + 3 * Math.sin(t * .13) + turn.a) * PI / 180, fov = 40 + 16 * (1 - e), F = H / 2 / Math.tan(fov * PI / 360), f = norm(add(mul(L, Math.cos(el)), [0, -Math.sin(el), 0])), n = norm(add(add(mul(L, Math.cos(na)), mul(R, Math.sin(na))), [0, .04, 0])), side = norm(cross(n, UP)), X = norm(cross(f, UP)), Y = cross(X, f);
   const spots = Q.L.map((o, i) => { const k = N - 1 - i; return add(p, add(mul(n, -LINE.back * k), add(mul(side, LINE.side * k), [0, LINE.up * k + .20 * Math.sin(t * .6 + i * 1.9), 0]))); }), sz = Q.L.map(o => sizeOf(craft[o.slot].id));
   /* 全機が入る寄り。左右の端が舞台の端にそろうまで、中心を少しずつ寄せる */
