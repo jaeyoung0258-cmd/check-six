@@ -1,30 +1,46 @@
 {
- "together": 4,
+ "together": 5,
  "models": [
   "gemini-3.5-flash-lite",
   "gemini-3.1-flash-lite",
   "gemini-flash-lite-latest",
   "gemini-4-helium",
-  "gemini-helium",
-  "gemini-3.6-flash",
-  "gemini-3.5-flash",
-  "gemini-3-flash-preview",
-  "gemini-3.8-flash",
-  "gemini-3.7-flash"
+  "gemini-3-flash-preview"
  ],
  "asks": [
   {
-   "name": "fc_gemini-3.5-flash-lite",
+   "name": "pk1_a1_gemini-3.5-flash-lite",
    "models": [
     "gemini-3.5-flash-lite"
    ],
-   "ask": "너는 한국 전쟁영화의 음향감독이다. 아래 소리들은 같은 장면의 녹음이다. 1952년 평양 하늘, 전투기 조종사 원호와 덕수의 무전이다. 빨간 코 미그가 원호 뒤에 붙고, 덕수가 대신 총알을 맞고 떨어진다.\n칭찬하지 말고 들리는 대로만 판단해라. 각 녹음마다 0에서 10까지 점수를 준다.\ncry 흐느끼거나 애원하거나 울먹이는 정도, soldier 단단하고 군인다운 정도, cool 멋있는 정도, tense 숨 막히는 정도, read 책 읽는 것처럼 들리는 정도, human 진짜 배우 같은 정도.\nbad 에는 제일 어색하게 들리는 순간을 셋, 몇 초인지와 왜 그런지 적는다. fix 에는 더 전쟁영화다워지려면 무엇을 바꿔야 하는지 한 문장으로 적는다.",
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 원호 꼬리에 빨간 코 미그가 붙는 걸 봤다. 대사: “원호! 뒤! 빨간 코!”. 감독의 주문: 경보 울리듯 쾅, 쾅, 쾅. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
    "clips": {
     "A": {
-     "src": "film5"
+     "src": "pk_a1_0"
     },
     "B": {
-     "src": "film4"
+     "src": "pk_a1_1"
+    },
+    "C": {
+     "src": "pk_a1_2"
+    },
+    "D": {
+     "src": "pk_a1_3"
+    },
+    "E": {
+     "src": "pk_a1_4"
+    },
+    "F": {
+     "src": "pk_a1_5"
+    },
+    "G": {
+     "src": "pk_a1_6"
+    },
+    "H": {
+     "src": "pk_a1_7"
+    },
+    "I": {
+     "src": "pk_a1_8"
     }
    },
    "shape": {
@@ -33,138 +49,63 @@
     "schema": {
      "type": "object",
      "properties": {
-      "A": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
       },
-      "B": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
       },
-      "better": {
+      "why": {
        "type": "string"
       }
      },
      "required": [
-      "A",
-      "B",
-      "better"
+      "best",
+      "drop",
+      "why"
      ]
     }
    }
   },
   {
-   "name": "fc_gemini-3.1-flash-lite",
+   "name": "pk1_a1_gemini-3.1-flash-lite",
    "models": [
     "gemini-3.1-flash-lite"
    ],
-   "ask": "너는 한국 전쟁영화의 음향감독이다. 아래 소리들은 같은 장면의 녹음이다. 1952년 평양 하늘, 전투기 조종사 원호와 덕수의 무전이다. 빨간 코 미그가 원호 뒤에 붙고, 덕수가 대신 총알을 맞고 떨어진다.\n칭찬하지 말고 들리는 대로만 판단해라. 각 녹음마다 0에서 10까지 점수를 준다.\ncry 흐느끼거나 애원하거나 울먹이는 정도, soldier 단단하고 군인다운 정도, cool 멋있는 정도, tense 숨 막히는 정도, read 책 읽는 것처럼 들리는 정도, human 진짜 배우 같은 정도.\nbad 에는 제일 어색하게 들리는 순간을 셋, 몇 초인지와 왜 그런지 적는다. fix 에는 더 전쟁영화다워지려면 무엇을 바꿔야 하는지 한 문장으로 적는다.",
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 원호 꼬리에 빨간 코 미그가 붙는 걸 봤다. 대사: “원호! 뒤! 빨간 코!”. 감독의 주문: 경보 울리듯 쾅, 쾅, 쾅. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
    "clips": {
     "A": {
-     "src": "film4"
+     "src": "pk_a1_0"
     },
     "B": {
-     "src": "film5"
+     "src": "pk_a1_1"
+    },
+    "C": {
+     "src": "pk_a1_2"
+    },
+    "D": {
+     "src": "pk_a1_3"
+    },
+    "E": {
+     "src": "pk_a1_4"
+    },
+    "F": {
+     "src": "pk_a1_5"
+    },
+    "G": {
+     "src": "pk_a1_6"
+    },
+    "H": {
+     "src": "pk_a1_7"
+    },
+    "I": {
+     "src": "pk_a1_8"
     }
    },
    "shape": {
@@ -173,138 +114,63 @@
     "schema": {
      "type": "object",
      "properties": {
-      "A": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
       },
-      "B": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
       },
-      "better": {
+      "why": {
        "type": "string"
       }
      },
      "required": [
-      "A",
-      "B",
-      "better"
+      "best",
+      "drop",
+      "why"
      ]
     }
    }
   },
   {
-   "name": "fc_gemini-flash-lite-latest",
+   "name": "pk1_a1_gemini-flash-lite-latest",
    "models": [
     "gemini-flash-lite-latest"
    ],
-   "ask": "너는 한국 전쟁영화의 음향감독이다. 아래 소리들은 같은 장면의 녹음이다. 1952년 평양 하늘, 전투기 조종사 원호와 덕수의 무전이다. 빨간 코 미그가 원호 뒤에 붙고, 덕수가 대신 총알을 맞고 떨어진다.\n칭찬하지 말고 들리는 대로만 판단해라. 각 녹음마다 0에서 10까지 점수를 준다.\ncry 흐느끼거나 애원하거나 울먹이는 정도, soldier 단단하고 군인다운 정도, cool 멋있는 정도, tense 숨 막히는 정도, read 책 읽는 것처럼 들리는 정도, human 진짜 배우 같은 정도.\nbad 에는 제일 어색하게 들리는 순간을 셋, 몇 초인지와 왜 그런지 적는다. fix 에는 더 전쟁영화다워지려면 무엇을 바꿔야 하는지 한 문장으로 적는다.",
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 원호 꼬리에 빨간 코 미그가 붙는 걸 봤다. 대사: “원호! 뒤! 빨간 코!”. 감독의 주문: 경보 울리듯 쾅, 쾅, 쾅. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
    "clips": {
     "A": {
-     "src": "film5"
+     "src": "pk_a1_0"
     },
     "B": {
-     "src": "film4"
+     "src": "pk_a1_1"
+    },
+    "C": {
+     "src": "pk_a1_2"
+    },
+    "D": {
+     "src": "pk_a1_3"
+    },
+    "E": {
+     "src": "pk_a1_4"
+    },
+    "F": {
+     "src": "pk_a1_5"
+    },
+    "G": {
+     "src": "pk_a1_6"
+    },
+    "H": {
+     "src": "pk_a1_7"
+    },
+    "I": {
+     "src": "pk_a1_8"
     }
    },
    "shape": {
@@ -313,138 +179,63 @@
     "schema": {
      "type": "object",
      "properties": {
-      "A": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
       },
-      "B": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
       },
-      "better": {
+      "why": {
        "type": "string"
       }
      },
      "required": [
-      "A",
-      "B",
-      "better"
+      "best",
+      "drop",
+      "why"
      ]
     }
    }
   },
   {
-   "name": "fc_gemini-4-helium",
+   "name": "pk1_a1_gemini-4-helium",
    "models": [
     "gemini-4-helium"
    ],
-   "ask": "너는 한국 전쟁영화의 음향감독이다. 아래 소리들은 같은 장면의 녹음이다. 1952년 평양 하늘, 전투기 조종사 원호와 덕수의 무전이다. 빨간 코 미그가 원호 뒤에 붙고, 덕수가 대신 총알을 맞고 떨어진다.\n칭찬하지 말고 들리는 대로만 판단해라. 각 녹음마다 0에서 10까지 점수를 준다.\ncry 흐느끼거나 애원하거나 울먹이는 정도, soldier 단단하고 군인다운 정도, cool 멋있는 정도, tense 숨 막히는 정도, read 책 읽는 것처럼 들리는 정도, human 진짜 배우 같은 정도.\nbad 에는 제일 어색하게 들리는 순간을 셋, 몇 초인지와 왜 그런지 적는다. fix 에는 더 전쟁영화다워지려면 무엇을 바꿔야 하는지 한 문장으로 적는다.",
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 원호 꼬리에 빨간 코 미그가 붙는 걸 봤다. 대사: “원호! 뒤! 빨간 코!”. 감독의 주문: 경보 울리듯 쾅, 쾅, 쾅. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
    "clips": {
     "A": {
-     "src": "film4"
+     "src": "pk_a1_0"
     },
     "B": {
-     "src": "film5"
+     "src": "pk_a1_1"
+    },
+    "C": {
+     "src": "pk_a1_2"
+    },
+    "D": {
+     "src": "pk_a1_3"
+    },
+    "E": {
+     "src": "pk_a1_4"
+    },
+    "F": {
+     "src": "pk_a1_5"
+    },
+    "G": {
+     "src": "pk_a1_6"
+    },
+    "H": {
+     "src": "pk_a1_7"
+    },
+    "I": {
+     "src": "pk_a1_8"
     }
    },
    "shape": {
@@ -453,558 +244,63 @@
     "schema": {
      "type": "object",
      "properties": {
-      "A": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
       },
-      "B": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
       },
-      "better": {
+      "why": {
        "type": "string"
       }
      },
      "required": [
-      "A",
-      "B",
-      "better"
+      "best",
+      "drop",
+      "why"
      ]
     }
    }
   },
   {
-   "name": "fc_gemini-helium",
-   "models": [
-    "gemini-helium"
-   ],
-   "ask": "너는 한국 전쟁영화의 음향감독이다. 아래 소리들은 같은 장면의 녹음이다. 1952년 평양 하늘, 전투기 조종사 원호와 덕수의 무전이다. 빨간 코 미그가 원호 뒤에 붙고, 덕수가 대신 총알을 맞고 떨어진다.\n칭찬하지 말고 들리는 대로만 판단해라. 각 녹음마다 0에서 10까지 점수를 준다.\ncry 흐느끼거나 애원하거나 울먹이는 정도, soldier 단단하고 군인다운 정도, cool 멋있는 정도, tense 숨 막히는 정도, read 책 읽는 것처럼 들리는 정도, human 진짜 배우 같은 정도.\nbad 에는 제일 어색하게 들리는 순간을 셋, 몇 초인지와 왜 그런지 적는다. fix 에는 더 전쟁영화다워지려면 무엇을 바꿔야 하는지 한 문장으로 적는다.",
-   "clips": {
-    "A": {
-     "src": "film5"
-    },
-    "B": {
-     "src": "film4"
-    }
-   },
-   "shape": {
-    "type": "text",
-    "mime_type": "application/json",
-    "schema": {
-     "type": "object",
-     "properties": {
-      "A": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
-      },
-      "B": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
-      },
-      "better": {
-       "type": "string"
-      }
-     },
-     "required": [
-      "A",
-      "B",
-      "better"
-     ]
-    }
-   }
-  },
-  {
-   "name": "fc_gemini-3.6-flash",
-   "models": [
-    "gemini-3.6-flash"
-   ],
-   "ask": "너는 한국 전쟁영화의 음향감독이다. 아래 소리들은 같은 장면의 녹음이다. 1952년 평양 하늘, 전투기 조종사 원호와 덕수의 무전이다. 빨간 코 미그가 원호 뒤에 붙고, 덕수가 대신 총알을 맞고 떨어진다.\n칭찬하지 말고 들리는 대로만 판단해라. 각 녹음마다 0에서 10까지 점수를 준다.\ncry 흐느끼거나 애원하거나 울먹이는 정도, soldier 단단하고 군인다운 정도, cool 멋있는 정도, tense 숨 막히는 정도, read 책 읽는 것처럼 들리는 정도, human 진짜 배우 같은 정도.\nbad 에는 제일 어색하게 들리는 순간을 셋, 몇 초인지와 왜 그런지 적는다. fix 에는 더 전쟁영화다워지려면 무엇을 바꿔야 하는지 한 문장으로 적는다.",
-   "clips": {
-    "A": {
-     "src": "film4"
-    },
-    "B": {
-     "src": "film5"
-    }
-   },
-   "shape": {
-    "type": "text",
-    "mime_type": "application/json",
-    "schema": {
-     "type": "object",
-     "properties": {
-      "A": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
-      },
-      "B": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
-      },
-      "better": {
-       "type": "string"
-      }
-     },
-     "required": [
-      "A",
-      "B",
-      "better"
-     ]
-    }
-   }
-  },
-  {
-   "name": "fc_gemini-3.5-flash",
-   "models": [
-    "gemini-3.5-flash"
-   ],
-   "ask": "너는 한국 전쟁영화의 음향감독이다. 아래 소리들은 같은 장면의 녹음이다. 1952년 평양 하늘, 전투기 조종사 원호와 덕수의 무전이다. 빨간 코 미그가 원호 뒤에 붙고, 덕수가 대신 총알을 맞고 떨어진다.\n칭찬하지 말고 들리는 대로만 판단해라. 각 녹음마다 0에서 10까지 점수를 준다.\ncry 흐느끼거나 애원하거나 울먹이는 정도, soldier 단단하고 군인다운 정도, cool 멋있는 정도, tense 숨 막히는 정도, read 책 읽는 것처럼 들리는 정도, human 진짜 배우 같은 정도.\nbad 에는 제일 어색하게 들리는 순간을 셋, 몇 초인지와 왜 그런지 적는다. fix 에는 더 전쟁영화다워지려면 무엇을 바꿔야 하는지 한 문장으로 적는다.",
-   "clips": {
-    "A": {
-     "src": "film5"
-    },
-    "B": {
-     "src": "film4"
-    }
-   },
-   "shape": {
-    "type": "text",
-    "mime_type": "application/json",
-    "schema": {
-     "type": "object",
-     "properties": {
-      "A": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
-      },
-      "B": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
-      },
-      "better": {
-       "type": "string"
-      }
-     },
-     "required": [
-      "A",
-      "B",
-      "better"
-     ]
-    }
-   }
-  },
-  {
-   "name": "fc_gemini-3-flash-preview",
+   "name": "pk1_a1_gemini-3-flash-preview",
    "models": [
     "gemini-3-flash-preview"
    ],
-   "ask": "너는 한국 전쟁영화의 음향감독이다. 아래 소리들은 같은 장면의 녹음이다. 1952년 평양 하늘, 전투기 조종사 원호와 덕수의 무전이다. 빨간 코 미그가 원호 뒤에 붙고, 덕수가 대신 총알을 맞고 떨어진다.\n칭찬하지 말고 들리는 대로만 판단해라. 각 녹음마다 0에서 10까지 점수를 준다.\ncry 흐느끼거나 애원하거나 울먹이는 정도, soldier 단단하고 군인다운 정도, cool 멋있는 정도, tense 숨 막히는 정도, read 책 읽는 것처럼 들리는 정도, human 진짜 배우 같은 정도.\nbad 에는 제일 어색하게 들리는 순간을 셋, 몇 초인지와 왜 그런지 적는다. fix 에는 더 전쟁영화다워지려면 무엇을 바꿔야 하는지 한 문장으로 적는다.",
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 원호 꼬리에 빨간 코 미그가 붙는 걸 봤다. 대사: “원호! 뒤! 빨간 코!”. 감독의 주문: 경보 울리듯 쾅, 쾅, 쾅. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
    "clips": {
     "A": {
-     "src": "film4"
+     "src": "pk_a1_0"
     },
     "B": {
-     "src": "film5"
+     "src": "pk_a1_1"
+    },
+    "C": {
+     "src": "pk_a1_2"
+    },
+    "D": {
+     "src": "pk_a1_3"
+    },
+    "E": {
+     "src": "pk_a1_4"
+    },
+    "F": {
+     "src": "pk_a1_5"
+    },
+    "G": {
+     "src": "pk_a1_6"
+    },
+    "H": {
+     "src": "pk_a1_7"
+    },
+    "I": {
+     "src": "pk_a1_8"
     }
    },
    "shape": {
@@ -1013,138 +309,63 @@
     "schema": {
      "type": "object",
      "properties": {
-      "A": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
       },
-      "B": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
       },
-      "better": {
+      "why": {
        "type": "string"
       }
      },
      "required": [
-      "A",
-      "B",
-      "better"
+      "best",
+      "drop",
+      "why"
      ]
     }
    }
   },
   {
-   "name": "fc_gemini-3.8-flash",
+   "name": "pk1_a2_gemini-3.5-flash-lite",
    "models": [
-    "gemini-3.8-flash"
+    "gemini-3.5-flash-lite"
    ],
-   "ask": "너는 한국 전쟁영화의 음향감독이다. 아래 소리들은 같은 장면의 녹음이다. 1952년 평양 하늘, 전투기 조종사 원호와 덕수의 무전이다. 빨간 코 미그가 원호 뒤에 붙고, 덕수가 대신 총알을 맞고 떨어진다.\n칭찬하지 말고 들리는 대로만 판단해라. 각 녹음마다 0에서 10까지 점수를 준다.\ncry 흐느끼거나 애원하거나 울먹이는 정도, soldier 단단하고 군인다운 정도, cool 멋있는 정도, tense 숨 막히는 정도, read 책 읽는 것처럼 들리는 정도, human 진짜 배우 같은 정도.\nbad 에는 제일 어색하게 들리는 순간을 셋, 몇 초인지와 왜 그런지 적는다. fix 에는 더 전쟁영화다워지려면 무엇을 바꿔야 하는지 한 문장으로 적는다.",
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다. 대사: “봤어! 떼고 있어!”. 감독의 주문: 이 사이로 밀어내는 억센 소리. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
    "clips": {
     "A": {
-     "src": "film5"
+     "src": "pk_a2_0"
     },
     "B": {
-     "src": "film4"
+     "src": "pk_a2_1"
+    },
+    "C": {
+     "src": "pk_a2_2"
+    },
+    "D": {
+     "src": "pk_a2_3"
+    },
+    "E": {
+     "src": "pk_a2_4"
+    },
+    "F": {
+     "src": "pk_a2_5"
+    },
+    "G": {
+     "src": "pk_a2_6"
+    },
+    "H": {
+     "src": "pk_a2_7"
+    },
+    "I": {
+     "src": "pk_a2_8"
     }
    },
    "shape": {
@@ -1153,138 +374,63 @@
     "schema": {
      "type": "object",
      "properties": {
-      "A": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
       },
-      "B": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
       },
-      "better": {
+      "why": {
        "type": "string"
       }
      },
      "required": [
-      "A",
-      "B",
-      "better"
+      "best",
+      "drop",
+      "why"
      ]
     }
    }
   },
   {
-   "name": "fc_gemini-3.7-flash",
+   "name": "pk1_a2_gemini-3.1-flash-lite",
    "models": [
-    "gemini-3.7-flash"
+    "gemini-3.1-flash-lite"
    ],
-   "ask": "너는 한국 전쟁영화의 음향감독이다. 아래 소리들은 같은 장면의 녹음이다. 1952년 평양 하늘, 전투기 조종사 원호와 덕수의 무전이다. 빨간 코 미그가 원호 뒤에 붙고, 덕수가 대신 총알을 맞고 떨어진다.\n칭찬하지 말고 들리는 대로만 판단해라. 각 녹음마다 0에서 10까지 점수를 준다.\ncry 흐느끼거나 애원하거나 울먹이는 정도, soldier 단단하고 군인다운 정도, cool 멋있는 정도, tense 숨 막히는 정도, read 책 읽는 것처럼 들리는 정도, human 진짜 배우 같은 정도.\nbad 에는 제일 어색하게 들리는 순간을 셋, 몇 초인지와 왜 그런지 적는다. fix 에는 더 전쟁영화다워지려면 무엇을 바꿔야 하는지 한 문장으로 적는다.",
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다. 대사: “봤어! 떼고 있어!”. 감독의 주문: 이 사이로 밀어내는 억센 소리. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
    "clips": {
     "A": {
-     "src": "film4"
+     "src": "pk_a2_0"
     },
     "B": {
-     "src": "film5"
+     "src": "pk_a2_1"
+    },
+    "C": {
+     "src": "pk_a2_2"
+    },
+    "D": {
+     "src": "pk_a2_3"
+    },
+    "E": {
+     "src": "pk_a2_4"
+    },
+    "F": {
+     "src": "pk_a2_5"
+    },
+    "G": {
+     "src": "pk_a2_6"
+    },
+    "H": {
+     "src": "pk_a2_7"
+    },
+    "I": {
+     "src": "pk_a2_8"
     }
    },
    "shape": {
@@ -1293,122 +439,6396 @@
     "schema": {
      "type": "object",
      "properties": {
-      "A": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
       },
-      "B": {
-       "type": "object",
-       "properties": {
-        "cry": {
-         "type": "integer"
-        },
-        "soldier": {
-         "type": "integer"
-        },
-        "cool": {
-         "type": "integer"
-        },
-        "tense": {
-         "type": "integer"
-        },
-        "read": {
-         "type": "integer"
-        },
-        "human": {
-         "type": "integer"
-        },
-        "bad": {
-         "type": "array",
-         "items": {
-          "type": "object",
-          "properties": {
-           "sec": {
-            "type": "number"
-           },
-           "why": {
-            "type": "string"
-           }
-          },
-          "required": [
-           "sec",
-           "why"
-          ]
-         }
-        },
-        "fix": {
-         "type": "string"
-        }
-       },
-       "required": [
-        "cry",
-        "soldier",
-        "cool",
-        "tense",
-        "read",
-        "human",
-        "bad",
-        "fix"
-       ]
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
       },
-      "better": {
+      "why": {
        "type": "string"
       }
      },
      "required": [
-      "A",
-      "B",
-      "better"
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a2_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다. 대사: “봤어! 떼고 있어!”. 감독의 주문: 이 사이로 밀어내는 억센 소리. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a2_0"
+    },
+    "B": {
+     "src": "pk_a2_1"
+    },
+    "C": {
+     "src": "pk_a2_2"
+    },
+    "D": {
+     "src": "pk_a2_3"
+    },
+    "E": {
+     "src": "pk_a2_4"
+    },
+    "F": {
+     "src": "pk_a2_5"
+    },
+    "G": {
+     "src": "pk_a2_6"
+    },
+    "H": {
+     "src": "pk_a2_7"
+    },
+    "I": {
+     "src": "pk_a2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a2_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다. 대사: “봤어! 떼고 있어!”. 감독의 주문: 이 사이로 밀어내는 억센 소리. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a2_0"
+    },
+    "B": {
+     "src": "pk_a2_1"
+    },
+    "C": {
+     "src": "pk_a2_2"
+    },
+    "D": {
+     "src": "pk_a2_3"
+    },
+    "E": {
+     "src": "pk_a2_4"
+    },
+    "F": {
+     "src": "pk_a2_5"
+    },
+    "G": {
+     "src": "pk_a2_6"
+    },
+    "H": {
+     "src": "pk_a2_7"
+    },
+    "I": {
+     "src": "pk_a2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a2_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 이미 알고 있다. 조종간을 배까지 당긴다. 몸이 의자에 짓눌린다. 대사: “봤어! 떼고 있어!”. 감독의 주문: 이 사이로 밀어내는 억센 소리. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a2_0"
+    },
+    "B": {
+     "src": "pk_a2_1"
+    },
+    "C": {
+     "src": "pk_a2_2"
+    },
+    "D": {
+     "src": "pk_a2_3"
+    },
+    "E": {
+     "src": "pk_a2_4"
+    },
+    "F": {
+     "src": "pk_a2_5"
+    },
+    "G": {
+     "src": "pk_a2_6"
+    },
+    "H": {
+     "src": "pk_a2_7"
+    },
+    "I": {
+     "src": "pk_a2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a3_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 미그가 그대로 따라 돈다. 대사: “더! 더 꺾어! 안 떨어진다!”. 감독의 주문: 숨 쉴 틈 없이 몰아붙인다. 뒤로 갈수록 커진다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a3_0"
+    },
+    "B": {
+     "src": "pk_a3_1"
+    },
+    "C": {
+     "src": "pk_a3_2"
+    },
+    "D": {
+     "src": "pk_a3_3"
+    },
+    "E": {
+     "src": "pk_a3_4"
+    },
+    "F": {
+     "src": "pk_a3_5"
+    },
+    "G": {
+     "src": "pk_a3_6"
+    },
+    "H": {
+     "src": "pk_a3_7"
+    },
+    "I": {
+     "src": "pk_a3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a3_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 미그가 그대로 따라 돈다. 대사: “더! 더 꺾어! 안 떨어진다!”. 감독의 주문: 숨 쉴 틈 없이 몰아붙인다. 뒤로 갈수록 커진다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a3_0"
+    },
+    "B": {
+     "src": "pk_a3_1"
+    },
+    "C": {
+     "src": "pk_a3_2"
+    },
+    "D": {
+     "src": "pk_a3_3"
+    },
+    "E": {
+     "src": "pk_a3_4"
+    },
+    "F": {
+     "src": "pk_a3_5"
+    },
+    "G": {
+     "src": "pk_a3_6"
+    },
+    "H": {
+     "src": "pk_a3_7"
+    },
+    "I": {
+     "src": "pk_a3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a3_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 미그가 그대로 따라 돈다. 대사: “더! 더 꺾어! 안 떨어진다!”. 감독의 주문: 숨 쉴 틈 없이 몰아붙인다. 뒤로 갈수록 커진다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a3_0"
+    },
+    "B": {
+     "src": "pk_a3_1"
+    },
+    "C": {
+     "src": "pk_a3_2"
+    },
+    "D": {
+     "src": "pk_a3_3"
+    },
+    "E": {
+     "src": "pk_a3_4"
+    },
+    "F": {
+     "src": "pk_a3_5"
+    },
+    "G": {
+     "src": "pk_a3_6"
+    },
+    "H": {
+     "src": "pk_a3_7"
+    },
+    "I": {
+     "src": "pk_a3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a3_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 미그가 그대로 따라 돈다. 대사: “더! 더 꺾어! 안 떨어진다!”. 감독의 주문: 숨 쉴 틈 없이 몰아붙인다. 뒤로 갈수록 커진다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a3_0"
+    },
+    "B": {
+     "src": "pk_a3_1"
+    },
+    "C": {
+     "src": "pk_a3_2"
+    },
+    "D": {
+     "src": "pk_a3_3"
+    },
+    "E": {
+     "src": "pk_a3_4"
+    },
+    "F": {
+     "src": "pk_a3_5"
+    },
+    "G": {
+     "src": "pk_a3_6"
+    },
+    "H": {
+     "src": "pk_a3_7"
+    },
+    "I": {
+     "src": "pk_a3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a3_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 미그가 그대로 따라 돈다. 대사: “더! 더 꺾어! 안 떨어진다!”. 감독의 주문: 숨 쉴 틈 없이 몰아붙인다. 뒤로 갈수록 커진다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a3_0"
+    },
+    "B": {
+     "src": "pk_a3_1"
+    },
+    "C": {
+     "src": "pk_a3_2"
+    },
+    "D": {
+     "src": "pk_a3_3"
+    },
+    "E": {
+     "src": "pk_a3_4"
+    },
+    "F": {
+     "src": "pk_a3_5"
+    },
+    "G": {
+     "src": "pk_a3_6"
+    },
+    "H": {
+     "src": "pk_a3_7"
+    },
+    "I": {
+     "src": "pk_a3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a4_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다. 대사: “이 새끼, 쏜다! 오늘은 쏴!”. 감독의 주문: 겁이 아니라 독이 올라서 버럭. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a4_0"
+    },
+    "B": {
+     "src": "pk_a4_1"
+    },
+    "C": {
+     "src": "pk_a4_2"
+    },
+    "D": {
+     "src": "pk_a4_3"
+    },
+    "E": {
+     "src": "pk_a4_4"
+    },
+    "F": {
+     "src": "pk_a4_5"
+    },
+    "G": {
+     "src": "pk_a4_6"
+    },
+    "H": {
+     "src": "pk_a4_7"
+    },
+    "I": {
+     "src": "pk_a4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a4_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다. 대사: “이 새끼, 쏜다! 오늘은 쏴!”. 감독의 주문: 겁이 아니라 독이 올라서 버럭. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a4_0"
+    },
+    "B": {
+     "src": "pk_a4_1"
+    },
+    "C": {
+     "src": "pk_a4_2"
+    },
+    "D": {
+     "src": "pk_a4_3"
+    },
+    "E": {
+     "src": "pk_a4_4"
+    },
+    "F": {
+     "src": "pk_a4_5"
+    },
+    "G": {
+     "src": "pk_a4_6"
+    },
+    "H": {
+     "src": "pk_a4_7"
+    },
+    "I": {
+     "src": "pk_a4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a4_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다. 대사: “이 새끼, 쏜다! 오늘은 쏴!”. 감독의 주문: 겁이 아니라 독이 올라서 버럭. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a4_0"
+    },
+    "B": {
+     "src": "pk_a4_1"
+    },
+    "C": {
+     "src": "pk_a4_2"
+    },
+    "D": {
+     "src": "pk_a4_3"
+    },
+    "E": {
+     "src": "pk_a4_4"
+    },
+    "F": {
+     "src": "pk_a4_5"
+    },
+    "G": {
+     "src": "pk_a4_6"
+    },
+    "H": {
+     "src": "pk_a4_7"
+    },
+    "I": {
+     "src": "pk_a4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a4_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다. 대사: “이 새끼, 쏜다! 오늘은 쏴!”. 감독의 주문: 겁이 아니라 독이 올라서 버럭. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a4_0"
+    },
+    "B": {
+     "src": "pk_a4_1"
+    },
+    "C": {
+     "src": "pk_a4_2"
+    },
+    "D": {
+     "src": "pk_a4_3"
+    },
+    "E": {
+     "src": "pk_a4_4"
+    },
+    "F": {
+     "src": "pk_a4_5"
+    },
+    "G": {
+     "src": "pk_a4_6"
+    },
+    "H": {
+     "src": "pk_a4_7"
+    },
+    "I": {
+     "src": "pk_a4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a4_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 한 번도 안 쏘던 그 미그가 쏜다. 총알이 날개를 뚫는다. 대사: “이 새끼, 쏜다! 오늘은 쏴!”. 감독의 주문: 겁이 아니라 독이 올라서 버럭. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a4_0"
+    },
+    "B": {
+     "src": "pk_a4_1"
+    },
+    "C": {
+     "src": "pk_a4_2"
+    },
+    "D": {
+     "src": "pk_a4_3"
+    },
+    "E": {
+     "src": "pk_a4_4"
+    },
+    "F": {
+     "src": "pk_a4_5"
+    },
+    "G": {
+     "src": "pk_a4_6"
+    },
+    "H": {
+     "src": "pk_a4_7"
+    },
+    "I": {
+     "src": "pk_a4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a5_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다. 대사: “덕수!”. 감독의 주문: 명령하듯 배에서 한 번에. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a5_0"
+    },
+    "B": {
+     "src": "pk_a5_1"
+    },
+    "C": {
+     "src": "pk_a5_2"
+    },
+    "D": {
+     "src": "pk_a5_3"
+    },
+    "E": {
+     "src": "pk_a5_4"
+    },
+    "F": {
+     "src": "pk_a5_5"
+    },
+    "G": {
+     "src": "pk_a5_6"
+    },
+    "H": {
+     "src": "pk_a5_7"
+    },
+    "I": {
+     "src": "pk_a5_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a5_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다. 대사: “덕수!”. 감독의 주문: 명령하듯 배에서 한 번에. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a5_0"
+    },
+    "B": {
+     "src": "pk_a5_1"
+    },
+    "C": {
+     "src": "pk_a5_2"
+    },
+    "D": {
+     "src": "pk_a5_3"
+    },
+    "E": {
+     "src": "pk_a5_4"
+    },
+    "F": {
+     "src": "pk_a5_5"
+    },
+    "G": {
+     "src": "pk_a5_6"
+    },
+    "H": {
+     "src": "pk_a5_7"
+    },
+    "I": {
+     "src": "pk_a5_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a5_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다. 대사: “덕수!”. 감독의 주문: 명령하듯 배에서 한 번에. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a5_0"
+    },
+    "B": {
+     "src": "pk_a5_1"
+    },
+    "C": {
+     "src": "pk_a5_2"
+    },
+    "D": {
+     "src": "pk_a5_3"
+    },
+    "E": {
+     "src": "pk_a5_4"
+    },
+    "F": {
+     "src": "pk_a5_5"
+    },
+    "G": {
+     "src": "pk_a5_6"
+    },
+    "H": {
+     "src": "pk_a5_7"
+    },
+    "I": {
+     "src": "pk_a5_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a5_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다. 대사: “덕수!”. 감독의 주문: 명령하듯 배에서 한 번에. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a5_0"
+    },
+    "B": {
+     "src": "pk_a5_1"
+    },
+    "C": {
+     "src": "pk_a5_2"
+    },
+    "D": {
+     "src": "pk_a5_3"
+    },
+    "E": {
+     "src": "pk_a5_4"
+    },
+    "F": {
+     "src": "pk_a5_5"
+    },
+    "G": {
+     "src": "pk_a5_6"
+    },
+    "H": {
+     "src": "pk_a5_7"
+    },
+    "I": {
+     "src": "pk_a5_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_a5_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 혼자서는 못 떼어 낸다. 등을 맡긴 전우를 부른다. 대사: “덕수!”. 감독의 주문: 명령하듯 배에서 한 번에. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_a5_0"
+    },
+    "B": {
+     "src": "pk_a5_1"
+    },
+    "C": {
+     "src": "pk_a5_2"
+    },
+    "D": {
+     "src": "pk_a5_3"
+    },
+    "E": {
+     "src": "pk_a5_4"
+    },
+    "F": {
+     "src": "pk_a5_5"
+    },
+    "G": {
+     "src": "pk_a5_6"
+    },
+    "H": {
+     "src": "pk_a5_7"
+    },
+    "I": {
+     "src": "pk_a5_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b1_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 그 말을 기다렸다. 전속력으로 달려온다. 대사: “간다! 그대로 똑바로 가!”. 감독의 주문: 망설임 없이 시원하게 받는다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b1_0"
+    },
+    "B": {
+     "src": "pk_b1_1"
+    },
+    "C": {
+     "src": "pk_b1_2"
+    },
+    "D": {
+     "src": "pk_b1_3"
+    },
+    "E": {
+     "src": "pk_b1_4"
+    },
+    "F": {
+     "src": "pk_b1_5"
+    },
+    "G": {
+     "src": "pk_b1_6"
+    },
+    "H": {
+     "src": "pk_b1_7"
+    },
+    "I": {
+     "src": "pk_b1_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b1_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 그 말을 기다렸다. 전속력으로 달려온다. 대사: “간다! 그대로 똑바로 가!”. 감독의 주문: 망설임 없이 시원하게 받는다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b1_0"
+    },
+    "B": {
+     "src": "pk_b1_1"
+    },
+    "C": {
+     "src": "pk_b1_2"
+    },
+    "D": {
+     "src": "pk_b1_3"
+    },
+    "E": {
+     "src": "pk_b1_4"
+    },
+    "F": {
+     "src": "pk_b1_5"
+    },
+    "G": {
+     "src": "pk_b1_6"
+    },
+    "H": {
+     "src": "pk_b1_7"
+    },
+    "I": {
+     "src": "pk_b1_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b1_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 그 말을 기다렸다. 전속력으로 달려온다. 대사: “간다! 그대로 똑바로 가!”. 감독의 주문: 망설임 없이 시원하게 받는다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b1_0"
+    },
+    "B": {
+     "src": "pk_b1_1"
+    },
+    "C": {
+     "src": "pk_b1_2"
+    },
+    "D": {
+     "src": "pk_b1_3"
+    },
+    "E": {
+     "src": "pk_b1_4"
+    },
+    "F": {
+     "src": "pk_b1_5"
+    },
+    "G": {
+     "src": "pk_b1_6"
+    },
+    "H": {
+     "src": "pk_b1_7"
+    },
+    "I": {
+     "src": "pk_b1_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b1_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 그 말을 기다렸다. 전속력으로 달려온다. 대사: “간다! 그대로 똑바로 가!”. 감독의 주문: 망설임 없이 시원하게 받는다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b1_0"
+    },
+    "B": {
+     "src": "pk_b1_1"
+    },
+    "C": {
+     "src": "pk_b1_2"
+    },
+    "D": {
+     "src": "pk_b1_3"
+    },
+    "E": {
+     "src": "pk_b1_4"
+    },
+    "F": {
+     "src": "pk_b1_5"
+    },
+    "G": {
+     "src": "pk_b1_6"
+    },
+    "H": {
+     "src": "pk_b1_7"
+    },
+    "I": {
+     "src": "pk_b1_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b1_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 그 말을 기다렸다. 전속력으로 달려온다. 대사: “간다! 그대로 똑바로 가!”. 감독의 주문: 망설임 없이 시원하게 받는다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b1_0"
+    },
+    "B": {
+     "src": "pk_b1_1"
+    },
+    "C": {
+     "src": "pk_b1_2"
+    },
+    "D": {
+     "src": "pk_b1_3"
+    },
+    "E": {
+     "src": "pk_b1_4"
+    },
+    "F": {
+     "src": "pk_b1_5"
+    },
+    "G": {
+     "src": "pk_b1_6"
+    },
+    "H": {
+     "src": "pk_b1_7"
+    },
+    "I": {
+     "src": "pk_b1_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b2_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 똑바로 날면 총알을 다 맞는다. 대사: “똑바로 가면 죽어!”. 감독의 주문: 앞말을 자르고 들어가듯 빠르고 날카롭게. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b2_0"
+    },
+    "B": {
+     "src": "pk_b2_1"
+    },
+    "C": {
+     "src": "pk_b2_2"
+    },
+    "D": {
+     "src": "pk_b2_3"
+    },
+    "E": {
+     "src": "pk_b2_4"
+    },
+    "F": {
+     "src": "pk_b2_5"
+    },
+    "G": {
+     "src": "pk_b2_6"
+    },
+    "H": {
+     "src": "pk_b2_7"
+    },
+    "I": {
+     "src": "pk_b2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b2_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 똑바로 날면 총알을 다 맞는다. 대사: “똑바로 가면 죽어!”. 감독의 주문: 앞말을 자르고 들어가듯 빠르고 날카롭게. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b2_0"
+    },
+    "B": {
+     "src": "pk_b2_1"
+    },
+    "C": {
+     "src": "pk_b2_2"
+    },
+    "D": {
+     "src": "pk_b2_3"
+    },
+    "E": {
+     "src": "pk_b2_4"
+    },
+    "F": {
+     "src": "pk_b2_5"
+    },
+    "G": {
+     "src": "pk_b2_6"
+    },
+    "H": {
+     "src": "pk_b2_7"
+    },
+    "I": {
+     "src": "pk_b2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b2_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 똑바로 날면 총알을 다 맞는다. 대사: “똑바로 가면 죽어!”. 감독의 주문: 앞말을 자르고 들어가듯 빠르고 날카롭게. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b2_0"
+    },
+    "B": {
+     "src": "pk_b2_1"
+    },
+    "C": {
+     "src": "pk_b2_2"
+    },
+    "D": {
+     "src": "pk_b2_3"
+    },
+    "E": {
+     "src": "pk_b2_4"
+    },
+    "F": {
+     "src": "pk_b2_5"
+    },
+    "G": {
+     "src": "pk_b2_6"
+    },
+    "H": {
+     "src": "pk_b2_7"
+    },
+    "I": {
+     "src": "pk_b2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b2_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 똑바로 날면 총알을 다 맞는다. 대사: “똑바로 가면 죽어!”. 감독의 주문: 앞말을 자르고 들어가듯 빠르고 날카롭게. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b2_0"
+    },
+    "B": {
+     "src": "pk_b2_1"
+    },
+    "C": {
+     "src": "pk_b2_2"
+    },
+    "D": {
+     "src": "pk_b2_3"
+    },
+    "E": {
+     "src": "pk_b2_4"
+    },
+    "F": {
+     "src": "pk_b2_5"
+    },
+    "G": {
+     "src": "pk_b2_6"
+    },
+    "H": {
+     "src": "pk_b2_7"
+    },
+    "I": {
+     "src": "pk_b2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b2_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 똑바로 날면 총알을 다 맞는다. 대사: “똑바로 가면 죽어!”. 감독의 주문: 앞말을 자르고 들어가듯 빠르고 날카롭게. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b2_0"
+    },
+    "B": {
+     "src": "pk_b2_1"
+    },
+    "C": {
+     "src": "pk_b2_2"
+    },
+    "D": {
+     "src": "pk_b2_3"
+    },
+    "E": {
+     "src": "pk_b2_4"
+    },
+    "F": {
+     "src": "pk_b2_5"
+    },
+    "G": {
+     "src": "pk_b2_6"
+    },
+    "H": {
+     "src": "pk_b2_7"
+    },
+    "I": {
+     "src": "pk_b2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b3_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다. 대사: “나 믿고 가! 속도 줄이지 마!”. 감독의 주문: 자신만만하게. 낱말마다 박아 넣는다. 2초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b3_0"
+    },
+    "B": {
+     "src": "pk_b3_1"
+    },
+    "C": {
+     "src": "pk_b3_2"
+    },
+    "D": {
+     "src": "pk_b3_3"
+    },
+    "E": {
+     "src": "pk_b3_4"
+    },
+    "F": {
+     "src": "pk_b3_5"
+    },
+    "G": {
+     "src": "pk_b3_6"
+    },
+    "H": {
+     "src": "pk_b3_7"
+    },
+    "I": {
+     "src": "pk_b3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b3_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다. 대사: “나 믿고 가! 속도 줄이지 마!”. 감독의 주문: 자신만만하게. 낱말마다 박아 넣는다. 2초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b3_0"
+    },
+    "B": {
+     "src": "pk_b3_1"
+    },
+    "C": {
+     "src": "pk_b3_2"
+    },
+    "D": {
+     "src": "pk_b3_3"
+    },
+    "E": {
+     "src": "pk_b3_4"
+    },
+    "F": {
+     "src": "pk_b3_5"
+    },
+    "G": {
+     "src": "pk_b3_6"
+    },
+    "H": {
+     "src": "pk_b3_7"
+    },
+    "I": {
+     "src": "pk_b3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b3_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다. 대사: “나 믿고 가! 속도 줄이지 마!”. 감독의 주문: 자신만만하게. 낱말마다 박아 넣는다. 2초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b3_0"
+    },
+    "B": {
+     "src": "pk_b3_1"
+    },
+    "C": {
+     "src": "pk_b3_2"
+    },
+    "D": {
+     "src": "pk_b3_3"
+    },
+    "E": {
+     "src": "pk_b3_4"
+    },
+    "F": {
+     "src": "pk_b3_5"
+    },
+    "G": {
+     "src": "pk_b3_6"
+    },
+    "H": {
+     "src": "pk_b3_7"
+    },
+    "I": {
+     "src": "pk_b3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b3_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다. 대사: “나 믿고 가! 속도 줄이지 마!”. 감독의 주문: 자신만만하게. 낱말마다 박아 넣는다. 2초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b3_0"
+    },
+    "B": {
+     "src": "pk_b3_1"
+    },
+    "C": {
+     "src": "pk_b3_2"
+    },
+    "D": {
+     "src": "pk_b3_3"
+    },
+    "E": {
+     "src": "pk_b3_4"
+    },
+    "F": {
+     "src": "pk_b3_5"
+    },
+    "G": {
+     "src": "pk_b3_6"
+    },
+    "H": {
+     "src": "pk_b3_7"
+    },
+    "I": {
+     "src": "pk_b3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b3_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 원호와 미그 사이로 들어갈 작정이다. 말은 안 한다. 대사: “나 믿고 가! 속도 줄이지 마!”. 감독의 주문: 자신만만하게. 낱말마다 박아 넣는다. 2초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b3_0"
+    },
+    "B": {
+     "src": "pk_b3_1"
+    },
+    "C": {
+     "src": "pk_b3_2"
+    },
+    "D": {
+     "src": "pk_b3_3"
+    },
+    "E": {
+     "src": "pk_b3_4"
+    },
+    "F": {
+     "src": "pk_b3_5"
+    },
+    "G": {
+     "src": "pk_b3_6"
+    },
+    "H": {
+     "src": "pk_b3_7"
+    },
+    "I": {
+     "src": "pk_b3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b4_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 덕수가 총알이 오는 길로 들어온다. 대사: “야! 너 어디로 들어와! 비켜!”. 감독의 주문: 호통. 벼락같이. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b4_0"
+    },
+    "B": {
+     "src": "pk_b4_1"
+    },
+    "C": {
+     "src": "pk_b4_2"
+    },
+    "D": {
+     "src": "pk_b4_3"
+    },
+    "E": {
+     "src": "pk_b4_4"
+    },
+    "F": {
+     "src": "pk_b4_5"
+    },
+    "G": {
+     "src": "pk_b4_6"
+    },
+    "H": {
+     "src": "pk_b4_7"
+    },
+    "I": {
+     "src": "pk_b4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b4_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 덕수가 총알이 오는 길로 들어온다. 대사: “야! 너 어디로 들어와! 비켜!”. 감독의 주문: 호통. 벼락같이. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b4_0"
+    },
+    "B": {
+     "src": "pk_b4_1"
+    },
+    "C": {
+     "src": "pk_b4_2"
+    },
+    "D": {
+     "src": "pk_b4_3"
+    },
+    "E": {
+     "src": "pk_b4_4"
+    },
+    "F": {
+     "src": "pk_b4_5"
+    },
+    "G": {
+     "src": "pk_b4_6"
+    },
+    "H": {
+     "src": "pk_b4_7"
+    },
+    "I": {
+     "src": "pk_b4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b4_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 덕수가 총알이 오는 길로 들어온다. 대사: “야! 너 어디로 들어와! 비켜!”. 감독의 주문: 호통. 벼락같이. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b4_0"
+    },
+    "B": {
+     "src": "pk_b4_1"
+    },
+    "C": {
+     "src": "pk_b4_2"
+    },
+    "D": {
+     "src": "pk_b4_3"
+    },
+    "E": {
+     "src": "pk_b4_4"
+    },
+    "F": {
+     "src": "pk_b4_5"
+    },
+    "G": {
+     "src": "pk_b4_6"
+    },
+    "H": {
+     "src": "pk_b4_7"
+    },
+    "I": {
+     "src": "pk_b4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b4_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 덕수가 총알이 오는 길로 들어온다. 대사: “야! 너 어디로 들어와! 비켜!”. 감독의 주문: 호통. 벼락같이. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b4_0"
+    },
+    "B": {
+     "src": "pk_b4_1"
+    },
+    "C": {
+     "src": "pk_b4_2"
+    },
+    "D": {
+     "src": "pk_b4_3"
+    },
+    "E": {
+     "src": "pk_b4_4"
+    },
+    "F": {
+     "src": "pk_b4_5"
+    },
+    "G": {
+     "src": "pk_b4_6"
+    },
+    "H": {
+     "src": "pk_b4_7"
+    },
+    "I": {
+     "src": "pk_b4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b4_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 덕수가 총알이 오는 길로 들어온다. 대사: “야! 너 어디로 들어와! 비켜!”. 감독의 주문: 호통. 벼락같이. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b4_0"
+    },
+    "B": {
+     "src": "pk_b4_1"
+    },
+    "C": {
+     "src": "pk_b4_2"
+    },
+    "D": {
+     "src": "pk_b4_3"
+    },
+    "E": {
+     "src": "pk_b4_4"
+    },
+    "F": {
+     "src": "pk_b4_5"
+    },
+    "G": {
+     "src": "pk_b4_6"
+    },
+    "H": {
+     "src": "pk_b4_7"
+    },
+    "I": {
+     "src": "pk_b4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b5_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다. 대사: “못 비켜, 인마!”. 감독의 주문: 이를 악물었는데 입꼬리는 올라가 있다. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b5_0"
+    },
+    "B": {
+     "src": "pk_b5_1"
+    },
+    "C": {
+     "src": "pk_b5_2"
+    },
+    "D": {
+     "src": "pk_b5_3"
+    },
+    "E": {
+     "src": "pk_b5_4"
+    },
+    "F": {
+     "src": "pk_b5_5"
+    },
+    "G": {
+     "src": "pk_b5_6"
+    },
+    "H": {
+     "src": "pk_b5_7"
+    },
+    "I": {
+     "src": "pk_b5_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b5_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다. 대사: “못 비켜, 인마!”. 감독의 주문: 이를 악물었는데 입꼬리는 올라가 있다. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b5_0"
+    },
+    "B": {
+     "src": "pk_b5_1"
+    },
+    "C": {
+     "src": "pk_b5_2"
+    },
+    "D": {
+     "src": "pk_b5_3"
+    },
+    "E": {
+     "src": "pk_b5_4"
+    },
+    "F": {
+     "src": "pk_b5_5"
+    },
+    "G": {
+     "src": "pk_b5_6"
+    },
+    "H": {
+     "src": "pk_b5_7"
+    },
+    "I": {
+     "src": "pk_b5_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b5_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다. 대사: “못 비켜, 인마!”. 감독의 주문: 이를 악물었는데 입꼬리는 올라가 있다. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b5_0"
+    },
+    "B": {
+     "src": "pk_b5_1"
+    },
+    "C": {
+     "src": "pk_b5_2"
+    },
+    "D": {
+     "src": "pk_b5_3"
+    },
+    "E": {
+     "src": "pk_b5_4"
+    },
+    "F": {
+     "src": "pk_b5_5"
+    },
+    "G": {
+     "src": "pk_b5_6"
+    },
+    "H": {
+     "src": "pk_b5_7"
+    },
+    "I": {
+     "src": "pk_b5_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b5_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다. 대사: “못 비켜, 인마!”. 감독의 주문: 이를 악물었는데 입꼬리는 올라가 있다. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b5_0"
+    },
+    "B": {
+     "src": "pk_b5_1"
+    },
+    "C": {
+     "src": "pk_b5_2"
+    },
+    "D": {
+     "src": "pk_b5_3"
+    },
+    "E": {
+     "src": "pk_b5_4"
+    },
+    "F": {
+     "src": "pk_b5_5"
+    },
+    "G": {
+     "src": "pk_b5_6"
+    },
+    "H": {
+     "src": "pk_b5_7"
+    },
+    "I": {
+     "src": "pk_b5_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b5_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 총알이 덕수의 비행기를 두들긴다. 비키면 원호가 죽는다. 대사: “못 비켜, 인마!”. 감독의 주문: 이를 악물었는데 입꼬리는 올라가 있다. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b5_0"
+    },
+    "B": {
+     "src": "pk_b5_1"
+    },
+    "C": {
+     "src": "pk_b5_2"
+    },
+    "D": {
+     "src": "pk_b5_3"
+    },
+    "E": {
+     "src": "pk_b5_4"
+    },
+    "F": {
+     "src": "pk_b5_5"
+    },
+    "G": {
+     "src": "pk_b5_6"
+    },
+    "H": {
+     "src": "pk_b5_7"
+    },
+    "I": {
+     "src": "pk_b5_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b6_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 덕수의 엔진에서 불이 솟는다. 대사: “심덕수!”. 감독의 주문: 이름을 벼락 치듯 딱 한 번. 절대 끌지 않는다. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b6_0"
+    },
+    "B": {
+     "src": "pk_b6_1"
+    },
+    "C": {
+     "src": "pk_b6_2"
+    },
+    "D": {
+     "src": "pk_b6_3"
+    },
+    "E": {
+     "src": "pk_b6_4"
+    },
+    "F": {
+     "src": "pk_b6_5"
+    },
+    "G": {
+     "src": "pk_b6_6"
+    },
+    "H": {
+     "src": "pk_b6_7"
+    },
+    "I": {
+     "src": "pk_b6_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b6_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 덕수의 엔진에서 불이 솟는다. 대사: “심덕수!”. 감독의 주문: 이름을 벼락 치듯 딱 한 번. 절대 끌지 않는다. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b6_0"
+    },
+    "B": {
+     "src": "pk_b6_1"
+    },
+    "C": {
+     "src": "pk_b6_2"
+    },
+    "D": {
+     "src": "pk_b6_3"
+    },
+    "E": {
+     "src": "pk_b6_4"
+    },
+    "F": {
+     "src": "pk_b6_5"
+    },
+    "G": {
+     "src": "pk_b6_6"
+    },
+    "H": {
+     "src": "pk_b6_7"
+    },
+    "I": {
+     "src": "pk_b6_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b6_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 덕수의 엔진에서 불이 솟는다. 대사: “심덕수!”. 감독의 주문: 이름을 벼락 치듯 딱 한 번. 절대 끌지 않는다. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b6_0"
+    },
+    "B": {
+     "src": "pk_b6_1"
+    },
+    "C": {
+     "src": "pk_b6_2"
+    },
+    "D": {
+     "src": "pk_b6_3"
+    },
+    "E": {
+     "src": "pk_b6_4"
+    },
+    "F": {
+     "src": "pk_b6_5"
+    },
+    "G": {
+     "src": "pk_b6_6"
+    },
+    "H": {
+     "src": "pk_b6_7"
+    },
+    "I": {
+     "src": "pk_b6_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b6_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 덕수의 엔진에서 불이 솟는다. 대사: “심덕수!”. 감독의 주문: 이름을 벼락 치듯 딱 한 번. 절대 끌지 않는다. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b6_0"
+    },
+    "B": {
+     "src": "pk_b6_1"
+    },
+    "C": {
+     "src": "pk_b6_2"
+    },
+    "D": {
+     "src": "pk_b6_3"
+    },
+    "E": {
+     "src": "pk_b6_4"
+    },
+    "F": {
+     "src": "pk_b6_5"
+    },
+    "G": {
+     "src": "pk_b6_6"
+    },
+    "H": {
+     "src": "pk_b6_7"
+    },
+    "I": {
+     "src": "pk_b6_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_b6_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 덕수의 엔진에서 불이 솟는다. 대사: “심덕수!”. 감독의 주문: 이름을 벼락 치듯 딱 한 번. 절대 끌지 않는다. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_b6_0"
+    },
+    "B": {
+     "src": "pk_b6_1"
+    },
+    "C": {
+     "src": "pk_b6_2"
+    },
+    "D": {
+     "src": "pk_b6_3"
+    },
+    "E": {
+     "src": "pk_b6_4"
+    },
+    "F": {
+     "src": "pk_b6_5"
+    },
+    "G": {
+     "src": "pk_b6_6"
+    },
+    "H": {
+     "src": "pk_b6_7"
+    },
+    "I": {
+     "src": "pk_b6_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c1_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 총소리가 멎었다. 조종석에 연기가 차고 옆구리가 뜨겁다. 아픈 티를 안 낸다. 대사: “아, 맞았네.”. 감독의 주문: 거친 숨을 한 번 뱉고, 이를 악문 채로 씩 웃듯이 낮고 거칠게. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c1_0"
+    },
+    "B": {
+     "src": "pk_c1_1"
+    },
+    "C": {
+     "src": "pk_c1_2"
+    },
+    "D": {
+     "src": "pk_c1_3"
+    },
+    "E": {
+     "src": "pk_c1_4"
+    },
+    "F": {
+     "src": "pk_c1_5"
+    },
+    "G": {
+     "src": "pk_c1_6"
+    },
+    "H": {
+     "src": "pk_c1_7"
+    },
+    "I": {
+     "src": "pk_c1_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c1_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 총소리가 멎었다. 조종석에 연기가 차고 옆구리가 뜨겁다. 아픈 티를 안 낸다. 대사: “아, 맞았네.”. 감독의 주문: 거친 숨을 한 번 뱉고, 이를 악문 채로 씩 웃듯이 낮고 거칠게. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c1_0"
+    },
+    "B": {
+     "src": "pk_c1_1"
+    },
+    "C": {
+     "src": "pk_c1_2"
+    },
+    "D": {
+     "src": "pk_c1_3"
+    },
+    "E": {
+     "src": "pk_c1_4"
+    },
+    "F": {
+     "src": "pk_c1_5"
+    },
+    "G": {
+     "src": "pk_c1_6"
+    },
+    "H": {
+     "src": "pk_c1_7"
+    },
+    "I": {
+     "src": "pk_c1_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c1_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 총소리가 멎었다. 조종석에 연기가 차고 옆구리가 뜨겁다. 아픈 티를 안 낸다. 대사: “아, 맞았네.”. 감독의 주문: 거친 숨을 한 번 뱉고, 이를 악문 채로 씩 웃듯이 낮고 거칠게. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c1_0"
+    },
+    "B": {
+     "src": "pk_c1_1"
+    },
+    "C": {
+     "src": "pk_c1_2"
+    },
+    "D": {
+     "src": "pk_c1_3"
+    },
+    "E": {
+     "src": "pk_c1_4"
+    },
+    "F": {
+     "src": "pk_c1_5"
+    },
+    "G": {
+     "src": "pk_c1_6"
+    },
+    "H": {
+     "src": "pk_c1_7"
+    },
+    "I": {
+     "src": "pk_c1_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c1_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 총소리가 멎었다. 조종석에 연기가 차고 옆구리가 뜨겁다. 아픈 티를 안 낸다. 대사: “아, 맞았네.”. 감독의 주문: 거친 숨을 한 번 뱉고, 이를 악문 채로 씩 웃듯이 낮고 거칠게. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c1_0"
+    },
+    "B": {
+     "src": "pk_c1_1"
+    },
+    "C": {
+     "src": "pk_c1_2"
+    },
+    "D": {
+     "src": "pk_c1_3"
+    },
+    "E": {
+     "src": "pk_c1_4"
+    },
+    "F": {
+     "src": "pk_c1_5"
+    },
+    "G": {
+     "src": "pk_c1_6"
+    },
+    "H": {
+     "src": "pk_c1_7"
+    },
+    "I": {
+     "src": "pk_c1_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c1_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 총소리가 멎었다. 조종석에 연기가 차고 옆구리가 뜨겁다. 아픈 티를 안 낸다. 대사: “아, 맞았네.”. 감독의 주문: 거친 숨을 한 번 뱉고, 이를 악문 채로 씩 웃듯이 낮고 거칠게. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c1_0"
+    },
+    "B": {
+     "src": "pk_c1_1"
+    },
+    "C": {
+     "src": "pk_c1_2"
+    },
+    "D": {
+     "src": "pk_c1_3"
+    },
+    "E": {
+     "src": "pk_c1_4"
+    },
+    "F": {
+     "src": "pk_c1_5"
+    },
+    "G": {
+     "src": "pk_c1_6"
+    },
+    "H": {
+     "src": "pk_c1_7"
+    },
+    "I": {
+     "src": "pk_c1_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c2_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 두 손으로 조종간을 당겨도 비행기가 말을 안 듣는다. 대사: “조종간이 안 먹어.”. 감독의 주문: 온 힘으로 당기면서 말한다. 목에 힘이 잔뜩 들어가서 낮고 거칠다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c2_0"
+    },
+    "B": {
+     "src": "pk_c2_1"
+    },
+    "C": {
+     "src": "pk_c2_2"
+    },
+    "D": {
+     "src": "pk_c2_3"
+    },
+    "E": {
+     "src": "pk_c2_4"
+    },
+    "F": {
+     "src": "pk_c2_5"
+    },
+    "G": {
+     "src": "pk_c2_6"
+    },
+    "H": {
+     "src": "pk_c2_7"
+    },
+    "I": {
+     "src": "pk_c2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c2_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 두 손으로 조종간을 당겨도 비행기가 말을 안 듣는다. 대사: “조종간이 안 먹어.”. 감독의 주문: 온 힘으로 당기면서 말한다. 목에 힘이 잔뜩 들어가서 낮고 거칠다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c2_0"
+    },
+    "B": {
+     "src": "pk_c2_1"
+    },
+    "C": {
+     "src": "pk_c2_2"
+    },
+    "D": {
+     "src": "pk_c2_3"
+    },
+    "E": {
+     "src": "pk_c2_4"
+    },
+    "F": {
+     "src": "pk_c2_5"
+    },
+    "G": {
+     "src": "pk_c2_6"
+    },
+    "H": {
+     "src": "pk_c2_7"
+    },
+    "I": {
+     "src": "pk_c2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c2_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 두 손으로 조종간을 당겨도 비행기가 말을 안 듣는다. 대사: “조종간이 안 먹어.”. 감독의 주문: 온 힘으로 당기면서 말한다. 목에 힘이 잔뜩 들어가서 낮고 거칠다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c2_0"
+    },
+    "B": {
+     "src": "pk_c2_1"
+    },
+    "C": {
+     "src": "pk_c2_2"
+    },
+    "D": {
+     "src": "pk_c2_3"
+    },
+    "E": {
+     "src": "pk_c2_4"
+    },
+    "F": {
+     "src": "pk_c2_5"
+    },
+    "G": {
+     "src": "pk_c2_6"
+    },
+    "H": {
+     "src": "pk_c2_7"
+    },
+    "I": {
+     "src": "pk_c2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c2_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 두 손으로 조종간을 당겨도 비행기가 말을 안 듣는다. 대사: “조종간이 안 먹어.”. 감독의 주문: 온 힘으로 당기면서 말한다. 목에 힘이 잔뜩 들어가서 낮고 거칠다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c2_0"
+    },
+    "B": {
+     "src": "pk_c2_1"
+    },
+    "C": {
+     "src": "pk_c2_2"
+    },
+    "D": {
+     "src": "pk_c2_3"
+    },
+    "E": {
+     "src": "pk_c2_4"
+    },
+    "F": {
+     "src": "pk_c2_5"
+    },
+    "G": {
+     "src": "pk_c2_6"
+    },
+    "H": {
+     "src": "pk_c2_7"
+    },
+    "I": {
+     "src": "pk_c2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c2_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 두 손으로 조종간을 당겨도 비행기가 말을 안 듣는다. 대사: “조종간이 안 먹어.”. 감독의 주문: 온 힘으로 당기면서 말한다. 목에 힘이 잔뜩 들어가서 낮고 거칠다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c2_0"
+    },
+    "B": {
+     "src": "pk_c2_1"
+    },
+    "C": {
+     "src": "pk_c2_2"
+    },
+    "D": {
+     "src": "pk_c2_3"
+    },
+    "E": {
+     "src": "pk_c2_4"
+    },
+    "F": {
+     "src": "pk_c2_5"
+    },
+    "G": {
+     "src": "pk_c2_6"
+    },
+    "H": {
+     "src": "pk_c2_7"
+    },
+    "I": {
+     "src": "pk_c2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c3_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 뛰어내려야 산다. 시간이 없다. 대사: “뛰어내려! 당장!”. 감독의 주문: 벼락같은 명령. 목소리가 쩌렁쩌렁하다. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c3_0"
+    },
+    "B": {
+     "src": "pk_c3_1"
+    },
+    "C": {
+     "src": "pk_c3_2"
+    },
+    "D": {
+     "src": "pk_c3_3"
+    },
+    "E": {
+     "src": "pk_c3_4"
+    },
+    "F": {
+     "src": "pk_c3_5"
+    },
+    "G": {
+     "src": "pk_c3_6"
+    },
+    "H": {
+     "src": "pk_c3_7"
+    },
+    "I": {
+     "src": "pk_c3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c3_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 뛰어내려야 산다. 시간이 없다. 대사: “뛰어내려! 당장!”. 감독의 주문: 벼락같은 명령. 목소리가 쩌렁쩌렁하다. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c3_0"
+    },
+    "B": {
+     "src": "pk_c3_1"
+    },
+    "C": {
+     "src": "pk_c3_2"
+    },
+    "D": {
+     "src": "pk_c3_3"
+    },
+    "E": {
+     "src": "pk_c3_4"
+    },
+    "F": {
+     "src": "pk_c3_5"
+    },
+    "G": {
+     "src": "pk_c3_6"
+    },
+    "H": {
+     "src": "pk_c3_7"
+    },
+    "I": {
+     "src": "pk_c3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c3_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 뛰어내려야 산다. 시간이 없다. 대사: “뛰어내려! 당장!”. 감독의 주문: 벼락같은 명령. 목소리가 쩌렁쩌렁하다. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c3_0"
+    },
+    "B": {
+     "src": "pk_c3_1"
+    },
+    "C": {
+     "src": "pk_c3_2"
+    },
+    "D": {
+     "src": "pk_c3_3"
+    },
+    "E": {
+     "src": "pk_c3_4"
+    },
+    "F": {
+     "src": "pk_c3_5"
+    },
+    "G": {
+     "src": "pk_c3_6"
+    },
+    "H": {
+     "src": "pk_c3_7"
+    },
+    "I": {
+     "src": "pk_c3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c3_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 뛰어내려야 산다. 시간이 없다. 대사: “뛰어내려! 당장!”. 감독의 주문: 벼락같은 명령. 목소리가 쩌렁쩌렁하다. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c3_0"
+    },
+    "B": {
+     "src": "pk_c3_1"
+    },
+    "C": {
+     "src": "pk_c3_2"
+    },
+    "D": {
+     "src": "pk_c3_3"
+    },
+    "E": {
+     "src": "pk_c3_4"
+    },
+    "F": {
+     "src": "pk_c3_5"
+    },
+    "G": {
+     "src": "pk_c3_6"
+    },
+    "H": {
+     "src": "pk_c3_7"
+    },
+    "I": {
+     "src": "pk_c3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c3_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 뛰어내려야 산다. 시간이 없다. 대사: “뛰어내려! 당장!”. 감독의 주문: 벼락같은 명령. 목소리가 쩌렁쩌렁하다. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c3_0"
+    },
+    "B": {
+     "src": "pk_c3_1"
+    },
+    "C": {
+     "src": "pk_c3_2"
+    },
+    "D": {
+     "src": "pk_c3_3"
+    },
+    "E": {
+     "src": "pk_c3_4"
+    },
+    "F": {
+     "src": "pk_c3_5"
+    },
+    "G": {
+     "src": "pk_c3_6"
+    },
+    "H": {
+     "src": "pk_c3_7"
+    },
+    "I": {
+     "src": "pk_c3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c4_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다. 대사: “덮개가 안 열려.”. 감독의 주문: 온몸으로 밀면서 숨이 턱 막힌 소리로 짧게. 거칠지만 담담하다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c4_0"
+    },
+    "B": {
+     "src": "pk_c4_1"
+    },
+    "C": {
+     "src": "pk_c4_2"
+    },
+    "D": {
+     "src": "pk_c4_3"
+    },
+    "E": {
+     "src": "pk_c4_4"
+    },
+    "F": {
+     "src": "pk_c4_5"
+    },
+    "G": {
+     "src": "pk_c4_6"
+    },
+    "H": {
+     "src": "pk_c4_7"
+    },
+    "I": {
+     "src": "pk_c4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c4_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다. 대사: “덮개가 안 열려.”. 감독의 주문: 온몸으로 밀면서 숨이 턱 막힌 소리로 짧게. 거칠지만 담담하다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c4_0"
+    },
+    "B": {
+     "src": "pk_c4_1"
+    },
+    "C": {
+     "src": "pk_c4_2"
+    },
+    "D": {
+     "src": "pk_c4_3"
+    },
+    "E": {
+     "src": "pk_c4_4"
+    },
+    "F": {
+     "src": "pk_c4_5"
+    },
+    "G": {
+     "src": "pk_c4_6"
+    },
+    "H": {
+     "src": "pk_c4_7"
+    },
+    "I": {
+     "src": "pk_c4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c4_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다. 대사: “덮개가 안 열려.”. 감독의 주문: 온몸으로 밀면서 숨이 턱 막힌 소리로 짧게. 거칠지만 담담하다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c4_0"
+    },
+    "B": {
+     "src": "pk_c4_1"
+    },
+    "C": {
+     "src": "pk_c4_2"
+    },
+    "D": {
+     "src": "pk_c4_3"
+    },
+    "E": {
+     "src": "pk_c4_4"
+    },
+    "F": {
+     "src": "pk_c4_5"
+    },
+    "G": {
+     "src": "pk_c4_6"
+    },
+    "H": {
+     "src": "pk_c4_7"
+    },
+    "I": {
+     "src": "pk_c4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c4_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다. 대사: “덮개가 안 열려.”. 감독의 주문: 온몸으로 밀면서 숨이 턱 막힌 소리로 짧게. 거칠지만 담담하다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c4_0"
+    },
+    "B": {
+     "src": "pk_c4_1"
+    },
+    "C": {
+     "src": "pk_c4_2"
+    },
+    "D": {
+     "src": "pk_c4_3"
+    },
+    "E": {
+     "src": "pk_c4_4"
+    },
+    "F": {
+     "src": "pk_c4_5"
+    },
+    "G": {
+     "src": "pk_c4_6"
+    },
+    "H": {
+     "src": "pk_c4_7"
+    },
+    "I": {
+     "src": "pk_c4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c4_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 어깨로 덮개를 들이받는다. 꿈쩍을 안 한다. 대사: “덮개가 안 열려.”. 감독의 주문: 온몸으로 밀면서 숨이 턱 막힌 소리로 짧게. 거칠지만 담담하다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c4_0"
+    },
+    "B": {
+     "src": "pk_c4_1"
+    },
+    "C": {
+     "src": "pk_c4_2"
+    },
+    "D": {
+     "src": "pk_c4_3"
+    },
+    "E": {
+     "src": "pk_c4_4"
+    },
+    "F": {
+     "src": "pk_c4_5"
+    },
+    "G": {
+     "src": "pk_c4_6"
+    },
+    "H": {
+     "src": "pk_c4_7"
+    },
+    "I": {
+     "src": "pk_c4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c5_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 비행기가 떨어지고 있다. 대사: “발로 차! 깨고 나와!”. 감독의 주문: 멱살 잡고 끌어내듯, 앞 명령보다 더 크게 호통. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c5_0"
+    },
+    "B": {
+     "src": "pk_c5_1"
+    },
+    "C": {
+     "src": "pk_c5_2"
+    },
+    "D": {
+     "src": "pk_c5_3"
+    },
+    "E": {
+     "src": "pk_c5_4"
+    },
+    "F": {
+     "src": "pk_c5_5"
+    },
+    "G": {
+     "src": "pk_c5_6"
+    },
+    "H": {
+     "src": "pk_c5_7"
+    },
+    "I": {
+     "src": "pk_c5_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c5_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 비행기가 떨어지고 있다. 대사: “발로 차! 깨고 나와!”. 감독의 주문: 멱살 잡고 끌어내듯, 앞 명령보다 더 크게 호통. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c5_0"
+    },
+    "B": {
+     "src": "pk_c5_1"
+    },
+    "C": {
+     "src": "pk_c5_2"
+    },
+    "D": {
+     "src": "pk_c5_3"
+    },
+    "E": {
+     "src": "pk_c5_4"
+    },
+    "F": {
+     "src": "pk_c5_5"
+    },
+    "G": {
+     "src": "pk_c5_6"
+    },
+    "H": {
+     "src": "pk_c5_7"
+    },
+    "I": {
+     "src": "pk_c5_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c5_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 비행기가 떨어지고 있다. 대사: “발로 차! 깨고 나와!”. 감독의 주문: 멱살 잡고 끌어내듯, 앞 명령보다 더 크게 호통. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c5_0"
+    },
+    "B": {
+     "src": "pk_c5_1"
+    },
+    "C": {
+     "src": "pk_c5_2"
+    },
+    "D": {
+     "src": "pk_c5_3"
+    },
+    "E": {
+     "src": "pk_c5_4"
+    },
+    "F": {
+     "src": "pk_c5_5"
+    },
+    "G": {
+     "src": "pk_c5_6"
+    },
+    "H": {
+     "src": "pk_c5_7"
+    },
+    "I": {
+     "src": "pk_c5_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c5_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 비행기가 떨어지고 있다. 대사: “발로 차! 깨고 나와!”. 감독의 주문: 멱살 잡고 끌어내듯, 앞 명령보다 더 크게 호통. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c5_0"
+    },
+    "B": {
+     "src": "pk_c5_1"
+    },
+    "C": {
+     "src": "pk_c5_2"
+    },
+    "D": {
+     "src": "pk_c5_3"
+    },
+    "E": {
+     "src": "pk_c5_4"
+    },
+    "F": {
+     "src": "pk_c5_5"
+    },
+    "G": {
+     "src": "pk_c5_6"
+    },
+    "H": {
+     "src": "pk_c5_7"
+    },
+    "I": {
+     "src": "pk_c5_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c5_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 비행기가 떨어지고 있다. 대사: “발로 차! 깨고 나와!”. 감독의 주문: 멱살 잡고 끌어내듯, 앞 명령보다 더 크게 호통. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c5_0"
+    },
+    "B": {
+     "src": "pk_c5_1"
+    },
+    "C": {
+     "src": "pk_c5_2"
+    },
+    "D": {
+     "src": "pk_c5_3"
+    },
+    "E": {
+     "src": "pk_c5_4"
+    },
+    "F": {
+     "src": "pk_c5_5"
+    },
+    "G": {
+     "src": "pk_c5_6"
+    },
+    "H": {
+     "src": "pk_c5_7"
+    },
+    "I": {
+     "src": "pk_c5_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c6_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다. 대사: “원호야. 뒤 봐라. 그놈 아직 있다.”. 감독의 주문: 연기를 마셔서 목이 잠겼다. 원호야 하고 한 박자 쉬고, 나머지는 낮고 단단하게 붙여서. 마지막까지 친구의 뒤를 봐준다. 3초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c6_0"
+    },
+    "B": {
+     "src": "pk_c6_1"
+    },
+    "C": {
+     "src": "pk_c6_2"
+    },
+    "D": {
+     "src": "pk_c6_3"
+    },
+    "E": {
+     "src": "pk_c6_4"
+    },
+    "F": {
+     "src": "pk_c6_5"
+    },
+    "G": {
+     "src": "pk_c6_6"
+    },
+    "H": {
+     "src": "pk_c6_7"
+    },
+    "I": {
+     "src": "pk_c6_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c6_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다. 대사: “원호야. 뒤 봐라. 그놈 아직 있다.”. 감독의 주문: 연기를 마셔서 목이 잠겼다. 원호야 하고 한 박자 쉬고, 나머지는 낮고 단단하게 붙여서. 마지막까지 친구의 뒤를 봐준다. 3초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c6_0"
+    },
+    "B": {
+     "src": "pk_c6_1"
+    },
+    "C": {
+     "src": "pk_c6_2"
+    },
+    "D": {
+     "src": "pk_c6_3"
+    },
+    "E": {
+     "src": "pk_c6_4"
+    },
+    "F": {
+     "src": "pk_c6_5"
+    },
+    "G": {
+     "src": "pk_c6_6"
+    },
+    "H": {
+     "src": "pk_c6_7"
+    },
+    "I": {
+     "src": "pk_c6_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c6_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다. 대사: “원호야. 뒤 봐라. 그놈 아직 있다.”. 감독의 주문: 연기를 마셔서 목이 잠겼다. 원호야 하고 한 박자 쉬고, 나머지는 낮고 단단하게 붙여서. 마지막까지 친구의 뒤를 봐준다. 3초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c6_0"
+    },
+    "B": {
+     "src": "pk_c6_1"
+    },
+    "C": {
+     "src": "pk_c6_2"
+    },
+    "D": {
+     "src": "pk_c6_3"
+    },
+    "E": {
+     "src": "pk_c6_4"
+    },
+    "F": {
+     "src": "pk_c6_5"
+    },
+    "G": {
+     "src": "pk_c6_6"
+    },
+    "H": {
+     "src": "pk_c6_7"
+    },
+    "I": {
+     "src": "pk_c6_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c6_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다. 대사: “원호야. 뒤 봐라. 그놈 아직 있다.”. 감독의 주문: 연기를 마셔서 목이 잠겼다. 원호야 하고 한 박자 쉬고, 나머지는 낮고 단단하게 붙여서. 마지막까지 친구의 뒤를 봐준다. 3초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c6_0"
+    },
+    "B": {
+     "src": "pk_c6_1"
+    },
+    "C": {
+     "src": "pk_c6_2"
+    },
+    "D": {
+     "src": "pk_c6_3"
+    },
+    "E": {
+     "src": "pk_c6_4"
+    },
+    "F": {
+     "src": "pk_c6_5"
+    },
+    "G": {
+     "src": "pk_c6_6"
+    },
+    "H": {
+     "src": "pk_c6_7"
+    },
+    "I": {
+     "src": "pk_c6_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_c6_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 원호의 전우 덕수 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 원호 뒤에 아직 그 미그가 있다. 제 걱정은 안 한다. 대사: “원호야. 뒤 봐라. 그놈 아직 있다.”. 감독의 주문: 연기를 마셔서 목이 잠겼다. 원호야 하고 한 박자 쉬고, 나머지는 낮고 단단하게 붙여서. 마지막까지 친구의 뒤를 봐준다. 3초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_c6_0"
+    },
+    "B": {
+     "src": "pk_c6_1"
+    },
+    "C": {
+     "src": "pk_c6_2"
+    },
+    "D": {
+     "src": "pk_c6_3"
+    },
+    "E": {
+     "src": "pk_c6_4"
+    },
+    "F": {
+     "src": "pk_c6_5"
+    },
+    "G": {
+     "src": "pk_c6_6"
+    },
+    "H": {
+     "src": "pk_c6_7"
+    },
+    "I": {
+     "src": "pk_c6_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d1_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 무전에 잡음뿐이다. 대사: “덕수야.”. 감독의 주문: 낮고 굳은 목소리로 한 번. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d1_0"
+    },
+    "B": {
+     "src": "pk_d1_1"
+    },
+    "C": {
+     "src": "pk_d1_2"
+    },
+    "D": {
+     "src": "pk_d1_3"
+    },
+    "E": {
+     "src": "pk_d1_4"
+    },
+    "F": {
+     "src": "pk_d1_5"
+    },
+    "G": {
+     "src": "pk_d1_6"
+    },
+    "H": {
+     "src": "pk_d1_7"
+    },
+    "I": {
+     "src": "pk_d1_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d1_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 무전에 잡음뿐이다. 대사: “덕수야.”. 감독의 주문: 낮고 굳은 목소리로 한 번. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d1_0"
+    },
+    "B": {
+     "src": "pk_d1_1"
+    },
+    "C": {
+     "src": "pk_d1_2"
+    },
+    "D": {
+     "src": "pk_d1_3"
+    },
+    "E": {
+     "src": "pk_d1_4"
+    },
+    "F": {
+     "src": "pk_d1_5"
+    },
+    "G": {
+     "src": "pk_d1_6"
+    },
+    "H": {
+     "src": "pk_d1_7"
+    },
+    "I": {
+     "src": "pk_d1_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d1_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 무전에 잡음뿐이다. 대사: “덕수야.”. 감독의 주문: 낮고 굳은 목소리로 한 번. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d1_0"
+    },
+    "B": {
+     "src": "pk_d1_1"
+    },
+    "C": {
+     "src": "pk_d1_2"
+    },
+    "D": {
+     "src": "pk_d1_3"
+    },
+    "E": {
+     "src": "pk_d1_4"
+    },
+    "F": {
+     "src": "pk_d1_5"
+    },
+    "G": {
+     "src": "pk_d1_6"
+    },
+    "H": {
+     "src": "pk_d1_7"
+    },
+    "I": {
+     "src": "pk_d1_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d1_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 무전에 잡음뿐이다. 대사: “덕수야.”. 감독의 주문: 낮고 굳은 목소리로 한 번. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d1_0"
+    },
+    "B": {
+     "src": "pk_d1_1"
+    },
+    "C": {
+     "src": "pk_d1_2"
+    },
+    "D": {
+     "src": "pk_d1_3"
+    },
+    "E": {
+     "src": "pk_d1_4"
+    },
+    "F": {
+     "src": "pk_d1_5"
+    },
+    "G": {
+     "src": "pk_d1_6"
+    },
+    "H": {
+     "src": "pk_d1_7"
+    },
+    "I": {
+     "src": "pk_d1_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d1_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 무전에 잡음뿐이다. 대사: “덕수야.”. 감독의 주문: 낮고 굳은 목소리로 한 번. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d1_0"
+    },
+    "B": {
+     "src": "pk_d1_1"
+    },
+    "C": {
+     "src": "pk_d1_2"
+    },
+    "D": {
+     "src": "pk_d1_3"
+    },
+    "E": {
+     "src": "pk_d1_4"
+    },
+    "F": {
+     "src": "pk_d1_5"
+    },
+    "G": {
+     "src": "pk_d1_6"
+    },
+    "H": {
+     "src": "pk_d1_7"
+    },
+    "I": {
+     "src": "pk_d1_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d2_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 대답이 없다. 대사: “대답해.”. 감독의 주문: 이를 악물고 누르는 명령. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d2_0"
+    },
+    "B": {
+     "src": "pk_d2_1"
+    },
+    "C": {
+     "src": "pk_d2_2"
+    },
+    "D": {
+     "src": "pk_d2_3"
+    },
+    "E": {
+     "src": "pk_d2_4"
+    },
+    "F": {
+     "src": "pk_d2_5"
+    },
+    "G": {
+     "src": "pk_d2_6"
+    },
+    "H": {
+     "src": "pk_d2_7"
+    },
+    "I": {
+     "src": "pk_d2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d2_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 대답이 없다. 대사: “대답해.”. 감독의 주문: 이를 악물고 누르는 명령. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d2_0"
+    },
+    "B": {
+     "src": "pk_d2_1"
+    },
+    "C": {
+     "src": "pk_d2_2"
+    },
+    "D": {
+     "src": "pk_d2_3"
+    },
+    "E": {
+     "src": "pk_d2_4"
+    },
+    "F": {
+     "src": "pk_d2_5"
+    },
+    "G": {
+     "src": "pk_d2_6"
+    },
+    "H": {
+     "src": "pk_d2_7"
+    },
+    "I": {
+     "src": "pk_d2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d2_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 대답이 없다. 대사: “대답해.”. 감독의 주문: 이를 악물고 누르는 명령. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d2_0"
+    },
+    "B": {
+     "src": "pk_d2_1"
+    },
+    "C": {
+     "src": "pk_d2_2"
+    },
+    "D": {
+     "src": "pk_d2_3"
+    },
+    "E": {
+     "src": "pk_d2_4"
+    },
+    "F": {
+     "src": "pk_d2_5"
+    },
+    "G": {
+     "src": "pk_d2_6"
+    },
+    "H": {
+     "src": "pk_d2_7"
+    },
+    "I": {
+     "src": "pk_d2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d2_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 대답이 없다. 대사: “대답해.”. 감독의 주문: 이를 악물고 누르는 명령. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d2_0"
+    },
+    "B": {
+     "src": "pk_d2_1"
+    },
+    "C": {
+     "src": "pk_d2_2"
+    },
+    "D": {
+     "src": "pk_d2_3"
+    },
+    "E": {
+     "src": "pk_d2_4"
+    },
+    "F": {
+     "src": "pk_d2_5"
+    },
+    "G": {
+     "src": "pk_d2_6"
+    },
+    "H": {
+     "src": "pk_d2_7"
+    },
+    "I": {
+     "src": "pk_d2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d2_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 대답이 없다. 대사: “대답해.”. 감독의 주문: 이를 악물고 누르는 명령. 1초.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d2_0"
+    },
+    "B": {
+     "src": "pk_d2_1"
+    },
+    "C": {
+     "src": "pk_d2_2"
+    },
+    "D": {
+     "src": "pk_d2_3"
+    },
+    "E": {
+     "src": "pk_d2_4"
+    },
+    "F": {
+     "src": "pk_d2_5"
+    },
+    "G": {
+     "src": "pk_d2_6"
+    },
+    "H": {
+     "src": "pk_d2_7"
+    },
+    "I": {
+     "src": "pk_d2_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d3_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 아래에서 불기둥이 솟는다. 대사: “심덕수! 대답해!”. 감독의 주문: 참다가 한 번 터진다. 화난 사람의 고함이다. 우는 소리가 아니다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d3_0"
+    },
+    "B": {
+     "src": "pk_d3_1"
+    },
+    "C": {
+     "src": "pk_d3_2"
+    },
+    "D": {
+     "src": "pk_d3_3"
+    },
+    "E": {
+     "src": "pk_d3_4"
+    },
+    "F": {
+     "src": "pk_d3_5"
+    },
+    "G": {
+     "src": "pk_d3_6"
+    },
+    "H": {
+     "src": "pk_d3_7"
+    },
+    "I": {
+     "src": "pk_d3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d3_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 아래에서 불기둥이 솟는다. 대사: “심덕수! 대답해!”. 감독의 주문: 참다가 한 번 터진다. 화난 사람의 고함이다. 우는 소리가 아니다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d3_0"
+    },
+    "B": {
+     "src": "pk_d3_1"
+    },
+    "C": {
+     "src": "pk_d3_2"
+    },
+    "D": {
+     "src": "pk_d3_3"
+    },
+    "E": {
+     "src": "pk_d3_4"
+    },
+    "F": {
+     "src": "pk_d3_5"
+    },
+    "G": {
+     "src": "pk_d3_6"
+    },
+    "H": {
+     "src": "pk_d3_7"
+    },
+    "I": {
+     "src": "pk_d3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d3_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 아래에서 불기둥이 솟는다. 대사: “심덕수! 대답해!”. 감독의 주문: 참다가 한 번 터진다. 화난 사람의 고함이다. 우는 소리가 아니다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d3_0"
+    },
+    "B": {
+     "src": "pk_d3_1"
+    },
+    "C": {
+     "src": "pk_d3_2"
+    },
+    "D": {
+     "src": "pk_d3_3"
+    },
+    "E": {
+     "src": "pk_d3_4"
+    },
+    "F": {
+     "src": "pk_d3_5"
+    },
+    "G": {
+     "src": "pk_d3_6"
+    },
+    "H": {
+     "src": "pk_d3_7"
+    },
+    "I": {
+     "src": "pk_d3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d3_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 아래에서 불기둥이 솟는다. 대사: “심덕수! 대답해!”. 감독의 주문: 참다가 한 번 터진다. 화난 사람의 고함이다. 우는 소리가 아니다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d3_0"
+    },
+    "B": {
+     "src": "pk_d3_1"
+    },
+    "C": {
+     "src": "pk_d3_2"
+    },
+    "D": {
+     "src": "pk_d3_3"
+    },
+    "E": {
+     "src": "pk_d3_4"
+    },
+    "F": {
+     "src": "pk_d3_5"
+    },
+    "G": {
+     "src": "pk_d3_6"
+    },
+    "H": {
+     "src": "pk_d3_7"
+    },
+    "I": {
+     "src": "pk_d3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d3_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 아래에서 불기둥이 솟는다. 대사: “심덕수! 대답해!”. 감독의 주문: 참다가 한 번 터진다. 화난 사람의 고함이다. 우는 소리가 아니다. 1초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d3_0"
+    },
+    "B": {
+     "src": "pk_d3_1"
+    },
+    "C": {
+     "src": "pk_d3_2"
+    },
+    "D": {
+     "src": "pk_d3_3"
+    },
+    "E": {
+     "src": "pk_d3_4"
+    },
+    "F": {
+     "src": "pk_d3_5"
+    },
+    "G": {
+     "src": "pk_d3_6"
+    },
+    "H": {
+     "src": "pk_d3_7"
+    },
+    "I": {
+     "src": "pk_d3_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d4_gemini-3.5-flash-lite",
+   "models": [
+    "gemini-3.5-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 편대를 데리고 돌아가야 한다. 편대장이다. 대사: “전원, 남쪽으로. 돌아간다.”. 감독의 주문: 목이 꽉 잠겼는데도 평소처럼 명령한다. 일부러 낮게 깔지 않는다. 짧고 단단하게. 2초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d4_0"
+    },
+    "B": {
+     "src": "pk_d4_1"
+    },
+    "C": {
+     "src": "pk_d4_2"
+    },
+    "D": {
+     "src": "pk_d4_3"
+    },
+    "E": {
+     "src": "pk_d4_4"
+    },
+    "F": {
+     "src": "pk_d4_5"
+    },
+    "G": {
+     "src": "pk_d4_6"
+    },
+    "H": {
+     "src": "pk_d4_7"
+    },
+    "I": {
+     "src": "pk_d4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d4_gemini-3.1-flash-lite",
+   "models": [
+    "gemini-3.1-flash-lite"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 편대를 데리고 돌아가야 한다. 편대장이다. 대사: “전원, 남쪽으로. 돌아간다.”. 감독의 주문: 목이 꽉 잠겼는데도 평소처럼 명령한다. 일부러 낮게 깔지 않는다. 짧고 단단하게. 2초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d4_0"
+    },
+    "B": {
+     "src": "pk_d4_1"
+    },
+    "C": {
+     "src": "pk_d4_2"
+    },
+    "D": {
+     "src": "pk_d4_3"
+    },
+    "E": {
+     "src": "pk_d4_4"
+    },
+    "F": {
+     "src": "pk_d4_5"
+    },
+    "G": {
+     "src": "pk_d4_6"
+    },
+    "H": {
+     "src": "pk_d4_7"
+    },
+    "I": {
+     "src": "pk_d4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d4_gemini-flash-lite-latest",
+   "models": [
+    "gemini-flash-lite-latest"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 편대를 데리고 돌아가야 한다. 편대장이다. 대사: “전원, 남쪽으로. 돌아간다.”. 감독의 주문: 목이 꽉 잠겼는데도 평소처럼 명령한다. 일부러 낮게 깔지 않는다. 짧고 단단하게. 2초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d4_0"
+    },
+    "B": {
+     "src": "pk_d4_1"
+    },
+    "C": {
+     "src": "pk_d4_2"
+    },
+    "D": {
+     "src": "pk_d4_3"
+    },
+    "E": {
+     "src": "pk_d4_4"
+    },
+    "F": {
+     "src": "pk_d4_5"
+    },
+    "G": {
+     "src": "pk_d4_6"
+    },
+    "H": {
+     "src": "pk_d4_7"
+    },
+    "I": {
+     "src": "pk_d4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d4_gemini-4-helium",
+   "models": [
+    "gemini-4-helium"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 편대를 데리고 돌아가야 한다. 편대장이다. 대사: “전원, 남쪽으로. 돌아간다.”. 감독의 주문: 목이 꽉 잠겼는데도 평소처럼 명령한다. 일부러 낮게 깔지 않는다. 짧고 단단하게. 2초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d4_0"
+    },
+    "B": {
+     "src": "pk_d4_1"
+    },
+    "C": {
+     "src": "pk_d4_2"
+    },
+    "D": {
+     "src": "pk_d4_3"
+    },
+    "E": {
+     "src": "pk_d4_4"
+    },
+    "F": {
+     "src": "pk_d4_5"
+    },
+    "G": {
+     "src": "pk_d4_6"
+    },
+    "H": {
+     "src": "pk_d4_7"
+    },
+    "I": {
+     "src": "pk_d4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
+     ]
+    }
+   }
+  },
+  {
+   "name": "pk1_d4_gemini-3-flash-preview",
+   "models": [
+    "gemini-3-flash-preview"
+   ],
+   "ask": "너는 한국 전쟁영화의 음향감독이다. 1952년 공중전 장면에서 편대장 원호 대위가 무전에 대고 하는 한마디를 고른다.\n상황: 편대를 데리고 돌아가야 한다. 편대장이다. 대사: “전원, 남쪽으로. 돌아간다.”. 감독의 주문: 목이 꽉 잠겼는데도 평소처럼 명령한다. 일부러 낮게 깔지 않는다. 짧고 단단하게. 2초 반.\n같은 배우가 여러 번 연기한 것이다. 극장에서 관객이 멋있다고 느낄, 단단하고 군인다운 테이크를 찾는다. 울먹이거나 애원하는 소리, 새된 소리, 책 읽는 소리, 만화 더빙 같은 소리, 억지로 낮게 깐 소리는 뒤로 보낸다.\nbest 에 좋은 것부터 셋을 글자로 적고, drop 에 쓰면 안 되는 것을 모두 적는다. why 에 첫째를 고른 까닭을 한 문장으로 적는다.",
+   "clips": {
+    "A": {
+     "src": "pk_d4_0"
+    },
+    "B": {
+     "src": "pk_d4_1"
+    },
+    "C": {
+     "src": "pk_d4_2"
+    },
+    "D": {
+     "src": "pk_d4_3"
+    },
+    "E": {
+     "src": "pk_d4_4"
+    },
+    "F": {
+     "src": "pk_d4_5"
+    },
+    "G": {
+     "src": "pk_d4_6"
+    },
+    "H": {
+     "src": "pk_d4_7"
+    },
+    "I": {
+     "src": "pk_d4_8"
+    }
+   },
+   "shape": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "best": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "drop": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "why": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "best",
+      "drop",
+      "why"
      ]
     }
    }
