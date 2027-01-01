@@ -15,6 +15,7 @@ async def session(client, types, job, model, sem):
     async with sem:
         d = os.path.join(OUT, job['name']); t0 = time.time(); done = 0
         cfg = {'response_modalities': ['AUDIO'], 'system_instruction': job['system'], 'output_audio_transcription': {}, **job.get('config', {})}
+        if job.get('mic'): cfg['realtime_input_config'] = {'automatic_activity_detection': {'disabled': True}}      # 상대의 목소리를 먼저 들려주고 말하게 한다
         v = job['voice']; cfg['speech_config'] = {'voice_config': {'voice': v} if v.startswith('voice') else {'prebuilt_voice_config': {'voice_name': v}}}
         try:
             async with client.aio.live.connect(model=model, config=cfg) as s:
@@ -22,6 +23,12 @@ async def session(client, types, job, model, sem):
                     f = os.path.join(d, f"{t['id']}_{t.get('take', job.get('take', 0))}.flac")
                     if os.path.exists(f): done += 1; continue
                     if job.get('send') == 'content': await s.send_client_content(turns={'role': 'user', 'parts': [{'text': t['say']}]}, turn_complete=True)
+                    elif job.get('mic'):
+                        await s.send_realtime_input(activity_start=types.ActivityStart())
+                        if t.get('hear'):
+                            q = subprocess.run(['flac', '-d', '-s', '-c', '--force-raw-format', '--endian=little', '--sign=signed', os.path.join(HERE, t['hear'])], capture_output=True, check=True).stdout
+                            for i in range(0, len(q), 32000): await s.send_realtime_input(audio=types.Blob(data=q[i:i + 32000], mime_type='audio/pcm;rate=16000'))
+                        await s.send_realtime_input(text=t['say']); await s.send_realtime_input(activity_end=types.ActivityEnd())
                     else: await s.send_realtime_input(text=t['say'])
                     pcm = b''; said = ''; use = None
                     async def hear():
