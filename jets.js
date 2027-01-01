@@ -48,9 +48,10 @@ function draw(w, P, dt) {
 /* ---------- つなぐ ---------- */
 /* 1975年の AIM-9。いまの物より曲がらず、見ていられる範囲も狭い。気付いて強く曲がる相手には、まず当たらない */
 MISSILES.aim9_75 = { ...MISSILES.aim9p, name: 'AIM-9', S: .020, g: 13, tau: .42, nav: 3.0, jit: 3.8, slew: 11.5, gim: 32, range: 3500 };
-/* MiG-21 の R-3S。うしろからしか拾えず、強く曲がる相手には当たらない。値は missile.js にあればそれを使う */
-MISSILES.r3s_75 = { ...(MISSILES.r3s || { ...MISSILES.pl2, name: 'R-3S', g: 12 }), range: 3000 };
-const pods = (o, n = 2) => { arm(o, true); if (o.msl) Object.assign(o.msl, { K: MISSILES.r3s_75, n }); o.flares = 0; stores(o.slot, n); };
+/* MiG-21 の R-3S。うしろからしか拾えず、強く曲がる相手には当たらない。元の値は missile.js */
+MISSILES.r3s_75 = { ...MISSILES.r3s, range: 3000 };
+const R3S = { kind: 'r3s', n: 2, flares: 0, at: [-1.38, -.50, 2.20, .42] };
+const pods = (o, n = 2) => { arm(o, true, R3S); if (o.msl) Object.assign(o.msl, { K: MISSILES.r3s_75, n }); o.flares = 0; stores(o.slot, n, R3S); };
 const load_ = o => { if (!o.msl) arm(o, true); if (o.msl && o.type === 'f4d') o.msl.K = MISSILES.aim9_75; };
 function take(w, P, { on = null, keep = false } = {}) {
   load_(w.me); stores(w.me.slot, w.me.msl ? w.me.msl.n : -1); root.classList.add('armed'); if (S.w !== w) { Object.assign(S, { w, rest: 0, lock: 0, ev: w.events.length }); HUMMER.stop(); } if (!keep) Object.assign(S, { foxes: 0, hits: 0, slow: 0 }); S.on = on; LOOKOUT.take(w, P, on, keep);
