@@ -37,7 +37,7 @@ async def session(client, types, job, model, sem):
                             if c.turn_complete: return
                     await asyncio.wait_for(hear(), job.get('wait', 60))
                     if pcm: flac(f, pcm); done += 1
-                    note(job=job['name'], model=model, id=t['id'], sec=round(len(pcm) / 48000, 2), said=said, tokens=use)
+                    note(job=job['name'], model=model, id=t['id'], take=t.get('take', job.get('take', 0)), sec=round(len(pcm) / 48000, 2), said=said, tokens=use)
                     await asyncio.sleep(job.get('rest', .4))
         except Exception as e: note(job=job['name'], model=model, done=done, error=(type(e).__name__ + ' ' + str(e))[:500]); return False
         note(job=job['name'], model=model, done=done, took=round(time.time() - t0, 1)); return True
@@ -55,8 +55,10 @@ async def main():
     from google import genai; from google.genai import types
     client = genai.Client(api_key=KEY, http_options={'api_version': J.get('api', 'v1beta')}); sem = asyncio.Semaphore(J.get('together', 3))
     async def one(job):
-        for m in job.get('models', J.get('models')):
-            if await session(client, types, job, m, sem): return
+        for i in range(J.get('tries', 4)):      # 끊기면 쉬었다가, 받지 못한 줄부터 다시
+            for m in job.get('models', J.get('models')):
+                if await session(client, types, job, m, sem): return
+            await asyncio.sleep(6 * (i + 1))
     await asyncio.gather(*[one(j) for j in J.get('jobs', [])])
 try: asyncio.run(main())
 finally: json.dump(LOG, open(os.path.join(OUT, 'log.json'), 'w'), ensure_ascii=False, indent=1)
