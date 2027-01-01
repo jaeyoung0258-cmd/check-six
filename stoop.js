@@ -36,9 +36,9 @@ const LEG = {
   },
   /* 自機のうしろへ回る。待ち場所に入れたら詰めて、短く撃ったら抜ける。曲がり負けても、長く付けなくても抜ける */
   hunt(w, o, b, dt) {
-    const me = w.me, q = LOOKOUT.aimOn(me, o), on = LOOKOUT.S.th === o, out = () => { leave(o, b); return LEG.out(w, o, b); }; if (!b.run) { if (q.r < 2600 && q.tail < 1.15 && q.nose < 1 || q.r < 1700 && q.nose < .5) { b.run = 1; b.t = b.fox = 0; b.burst = b.aim = b.cool = 0; b.from = b.shot; } else if (b.t > 30) return out();
+    const me = w.me, q = LOOKOUT.aimOn(me, o), on = LOOKOUT.S.th === o, out = () => { leave(o, b); return LEG.out(w, o, b); }; if (!b.run) { if (q.r < 2600 && q.tail < 1.15 && q.nose < 1 || q.r < 1700 && q.nose < .5) { b.run = 1; b.t = b.fox = 0; b.burst = b.aim = b.cool = 0; b.from = b.shot; } else if (b.t > 16) return out();
       /* 相手が強く回っている間は、うしろの点を追っても届かない。まっすぐ寄って、相手の尾がこちらへ回ってくるのを待つ */
-      if (q.nose > .9 || me.n > 3 && q.r > 1700) return steer(o, norm(sub(add(mad(me.pos, mul(me.f, me.V), q.r > 3200 ? 2 : -.8), [0, 160, 0]), o.pos)), q.nose > .7 ? 7 : 5, 1, hold(o, q.r > 3000 ? 330 : me.V + 45)); return stalk(w, o); }
+      if (q.nose > .9 || me.n > 3 && q.r > 1700) return steer(o, norm(sub(add(mad(me.pos, mul(me.f, me.V), q.r > 3200 ? 2 : -.8), [0, 160, 0]), o.pos)), q.nose > .7 ? 7 : 5, 1, hold(o, q.r > 2000 ? 345 : me.V + 60)); return stalk(w, o); }
     if (b.shot - b.from > 1.5 || q.tail > 1.8 && q.r < 1800 || q.r < 250 && q.vc > 10 || b.t > (on ? 15 : 12)) return out();
     /* ミサイルがあれば、まずまっすぐ向けて1発。撃ったら抜ける */
     if (b.fox) { if ((b.fox += dt) > .9) return out(); } else if (w.missiles.some(m => m.by === o && m.live)) b.fox = .01;
@@ -47,7 +47,7 @@ const LEG = {
   },
   /* 降りてきた速さで、上へ抜ける */
   out(w, o, b) {
-    const me = w.me, f = horiz(o.f), R = cross(f, UP), d = sub(o.pos, me.pos), side = apart(o, me) < 2400 ? Math.sign(dot(d, R)) * .22 : 0, y = clamp((o.V - 155) / 120, .10, .85); if (o.pos[1] > S.high * .85 || b.t > 30) go(o, 'perch'); return steer(o, norm(add(add(f, mul(R, side)), [0, y, 0])), 5.6, 1);
+    const me = w.me, f = horiz(o.f), R = cross(f, UP), d = sub(o.pos, me.pos), side = apart(o, me) < 2400 ? Math.sign(dot(d, R)) * .22 : 0, y = clamp((o.V - 155) / 120, .10, .85); const c = sub(o.pos, S.ward ? S.ward.pos : me.pos), far_ = Math.hypot(c[0], c[2]); if (o.pos[1] > S.high * .85 || b.t > 30 || b.t > 5 && far_ > S.far && o.pos[1] > S.high * .55) go(o, 'perch'); return steer(o, norm(add(add(f, mul(R, side)), add(mul(horiz(c), -.9 * smooth((far_ - S.far * .7) / 1400)), [0, y, 0]))), 5.6, 1);
   },
   /* 帰る */
   home(w, o, b) { if (b.t > 26 && apart(o, w.me) > 4200 || b.t > 60) { WAR.park(o); S.on?.('lost', o); } return steer(o, norm(add(S.home, [0, clamp((1800 - o.pos[1]) / 2400, -.2, .25), 0])), 4, 1); },
@@ -87,15 +87,15 @@ function fly_(w, o, dt) {
 }
 
 /* ---------- 誰が降りるか ---------- */
-/* 守る機体へ降りるのは、いつも1機だけ。自機から見て、守る機体の反対側にいる者から。それとは別に、prey 秒ごとに1機が自機のうしろへ回る。1機しか残っていなければ、かわるがわる */
+/* 守る機体へ降りるのは、いつも1機だけ。自機から見て、横の方から降りてくる者を選ぶ(追い付けて、撃てる)。それとは別に、prey 秒ごとに1機が自機のうしろへ回る。1機しか残っていなければ、かわるがわる */
 function step(w, P, dt) {
   const me = w.me, W = S.ward; if (W?.alive) { const lost = S.hp - W.hp; if (lost > 0 && W.hitBy?.by?.b_) W.hitBy.by.b_.dose = (W.hitBy.by.b_.dose || 0) + lost; S.hp = W.hp; }
   for (const q of S.late) if ((q.t -= dt) <= 0) { const d = q.o.b_.dose; S.on?.(d > 1 ? 'strafe' : 'foiled', { o: q.o, dose: d }); } S.late = S.late.filter(q => q.t > 0);
   const L = live(w).filter(o => { const b = brain(o); return !b.flee && b.leg !== 'home' && b.leg !== 'under'; }); S.at = L.find(o => o.b_.leg === 'dive') || null; const H = L.find(o => o.b_.leg === 'hunt'); for (const o of L) { const b = o.b_; if (b.shot > 4.4 && b.leg === 'perch') { go(o, 'home'); S.on?.('empty', o); } }
   if (S.hold || P.peace || !W?.alive) return; if (!H) S.hunt -= dt; if (!S.at) S.wait -= dt;
-  if (!H && S.hunt <= 0 && me.alive && !LOOKOUT.busy) { let a = null, top = 9; for (const o of L) { const b = o.b_; if (b.m || b.deck > 0 || !(b.leg === 'perch' || b.leg === 'out' && b.t > 4)) continue; const q = LOOKOUT.aimOn(me, o), k = q.tail + q.r / 3000 + q.nose * .7; if (q.r < 5200 && q.tail < 1.9 && k < top) { top = k; a = o; } } if (a) { stealth(w, a); return; } }
+  if (!H && S.hunt <= 0 && me.alive && !LOOKOUT.busy) { let a = null, top = 9; for (const o of L) { const b = o.b_; if (b.m || b.deck > 0 || !(b.leg === 'perch' || b.leg === 'out' && b.t > 4)) continue; const q = LOOKOUT.aimOn(me, o), k = q.tail + q.r / 3000 + q.nose * .7; if (q.r < 3600 && q.tail < 1.45 && k < top) { top = k; a = o; } } if (a) { stealth(w, a); return; } }
   const A = L.filter(o => o.b_.leg === 'perch' && o.b_.t > 1.5 && o.pos[1] > S.high * .6 && !o.b_.m); if (!A.length) return; if (S.at || S.wait > 0 || H && L.length < 2 || LOOKOUT.busy) return;
-  const m = horiz(sub(me.pos, W.pos)), score = o => between(horiz(sub(o.pos, W.pos)), m) + Math.random() * .8 - Math.abs(apart(o, W) - S.far) / 4000; send(w, A.reduce((a, o) => score(o) > score(a) ? o : a), W);
+  const m = horiz(sub(me.pos, W.pos)), score = o => -Math.abs(between(horiz(sub(o.pos, W.pos)), m) - 1.35) + Math.random() * .6 - Math.abs(apart(o, W) - S.far) / 3000; send(w, A.reduce((a, o) => score(o) > score(a) ? o : a), W);
 }
 function send(w, o, t) { const b = brain(o); go(o, 'dive'); b.at = t; b.dose = 0; b.burst = 0; b.press = 0; b.run = 0; S.runs++; S.at = o; setMark(o, t); S.on?.('stoop', { o, t, n: S.runs }); }
 /* 自機のうしろへ1機をやる。もともとうしろ半分にいて、近い者だけ */
