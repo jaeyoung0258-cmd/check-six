@@ -244,7 +244,6 @@ Object.assign(PICKUI.on, {
 });
 const tick_ = () => { shot(900, .05, .45); shot(1700, .04, .22); };
 $('mtGo').onclick = () => { wake(); const T = S.T; if (!T) return; const on = !T.isReady({ r: T.ready }, T.options()); S.note = ''; shot(on ? 320 : 700, .10, on ? .9 : .4, on ? 'lowpass' : undefined); if (on) shot(1300, .05, .4); T.setReady(on); }; $('mtSpar').onclick = () => { wake(); S.note = ''; startSpar(); };
-for (const [id, v] of [['cvVs', 0], ['cvDuo', 1]]) $(id).onclick = () => { own.duo = v; keep(); wake(); swipe(open_); };
 /* 左上の矢印。기종からは시대와 맵へ、そこからは表紙へ */
 /* 部屋を出る。목록から来た時は、목록へ。say: 入れなかった訳 */
 const home = say => { if (S.home === 2) return; const back = S.home; if (back) S.home = 2; swipe(() => { leaveAll(); goPage('cover'); if (back) ROOMS.open(say); }); };

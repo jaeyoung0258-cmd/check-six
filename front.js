@@ -12,12 +12,10 @@ const EYE = { at: [-9603, 2900, 7257], az: 228, el: -17, roll: -.12 }, LENS = .8
 
 /* ---------- 画面の割り ---------- */
 /* hi: 場面の高さにあたる px  cx, cy: カメラの向いている先が来る所。題と機体は、cx の左へ .40、右へ .69、上へ .56、下へ .40(hi を1として)に収まる
-   横長とタブレットでは右の端に寄せ、左の一覧に重なる時だけ縮める。縦長では真ん中に置く。読み込み中の絵も同じ寄せ方で置いてある(index.html の #poster) */
+   数は index.html の --hi --cx --cy だけが決める。#cvSky は、その3つを箱の幅と左上の角にした目印。読み込み中の絵も同じ数で置いてある */
 const look = { cx: null }; let sized = '';
 function frame() {
-  if (S.fix) return Object.assign(look, S.fix); const key = [W, H, SL, SR].join(); if (key === sized) return look; sized = key; const wide = W / H >= 1.75, e = $('cvNav'), shut = getComputedStyle(e).display === 'none'; if (shut) e.style.display = 'grid'; const left = PAGE.box(e).right; if (shut) e.style.display = '';
-  if (W / H < .85) { const hi = Math.min(W * .9, H * .48); return Object.assign(look, { hi, cx: W / 2 - .1435 * hi, cy: H * .06 + .56 * hi }); }
-  const hi = Math.min(wide ? H : W * .49, left > W * .62 ? 1e9 : (W - left - 8) / 1.09); return Object.assign(look, { hi, cx: W - .686 * hi, cy: (wide ? .56 : .62) * hi });      // 一覧が画面の下いっぱいに広がる時は、横では重ならない
+  if (S.fix) return Object.assign(look, S.fix); const key = [W, H, SL, SR].join(); if (key === sized) return look; sized = key; const q = PAGE.box($('cvSky')); return Object.assign(look, { hi: q.width, cx: q.left, cy: q.top });
 }
 
 /* ---------- 題 ---------- */
