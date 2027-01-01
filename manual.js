@@ -55,7 +55,7 @@ const tip = (art_, head, ...L) => `<section class="how">${picture(art_)}<div><h3
 const HOW = () => tip('tail', $t('manual_63'), `${$t('manual_64')}${SP}<strong>${$t('manual_65')}</strong>${$t('manual_66')}`)
   + tip('mirror', $t('manual_67'), `${$t('manual_68')}${SP}<strong>${$t('manual_69')}</strong>${SP}${$t('manual_70')}`, $t('manual_71'))
   + tip('hawk', $t('manual_72'), `${$t('manual_73')}${SP}<strong>${$t('manual_74')}</strong>${$t('manual_75')}`)
-  + tip('flare', $t('manual_76'), `${$t('manual_77')}${SP}<strong>${$t('manual_78')}</strong>${$t('manual_79')}`)
+  + tip('flare', $t('manual_76'), `${$t('manual_77')}${SP}<strong>${$t('manual_78')}</strong>${$t('manual_79')}`, ...(SLIM ? [] : [$t('manual_104'), $t('manual_105')]))      // 사람과 붙는 1970년대 と 2010~20년대 は、避け方が違う(halls.js)
   + tip('mate', $t('manual_80'), `${$t('manual_81')}${SP}<strong>${$t('manual_82')}</strong>${$t('manual_83')}${SP}<strong>${$t('manual_84')}</strong>${$t('manual_85')}${SP}<strong>${$t('manual_86')}</strong>${$t('manual_87')}`, $t('manual_88'))
   + (mode === 'menu' && !LITE ? `<button type="button" id="mnTrain" class="slab sub">${$t('manual_62')}</button>` : '');
 

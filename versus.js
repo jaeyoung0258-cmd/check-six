@@ -32,7 +32,9 @@ const GAIN = 1.55, NEAR = 330, LOST = 2.2;      // GAIN: 弾の重さ  NEAR: こ
 const DIVE = { ring: .3, least: .8, hurt: .5, most: 90, away: .08 };
 const ms = v => Math.round(v * 1000), r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000, r4 = v => Math.round(v * 1e4) / 1e4, vec = (v, f) => [f(v[0]), f(v[1]), f(v[2])], num3 = a => Array.isArray(a) && a.length > 2 && isFinite(a[0] + a[1] + a[2]);
 /* 機体の差をならす、1回の射撃の重さ。同じ腕なら五分に近くなるように、遠くから正面で始める決まりで、ふたりの操縦(回り続ける人と、急降下をくり返す人)をまねた試合をくり返して決めた。格闘で不利な機体ほど、当てた時は重い。頑丈さの違い(p.hard)は、ここでは数えない */
-const EVEN = { p51: .83, yak9p: .97, il10: 1.36, f86: .51, mig15: 1.95, mig17: .50, mig19s: .63, mig21: 1.41, f4e: 1.36, mig23: 2, f5e: 1.10, f16c: 1.32, mig29: .84, f15k: .89, fa50: .75, su25: 3.1, kf21: .63, f35a: 1.04, f4d: 2.85, su7: 1.34, f5a: .90, a5: .92, a37: .43 }, punch = o => EVEN[o.type] || 1;
+const EVEN = { p51: .83, yak9p: .97, il10: 1.36, f86: .52, mig15: 1.68, mig17: .57, f4e: 1.42, mig21: 1.31, f5e: 1.10, mig23: 2.81, f4d: 3.58, mig19s: .52, f5a: .83, a5: .70, f16c: 1.32, mig29: .84, f15k: .89, kf21: .63, f35a: 1.04, fa50: 1.4 }, punch = o => EVEN[o.type] || 1;
+/* 手だけで飛ぶ種類で、機体ごとの回る力(揚力と、回った時の速さの残り方)に掛ける値。輪も 기동 も無いので、よく回る機体がいつも勝ってしまう。弾を重くしても埋まらなかった差を、ここで縮める。hands どうしの試合をくり返して決めた */
+const FAIR = { p51: 1.01, yak9p: .98, il10: 1.05, f86: 1.03, mig15: 1.04, mig17: .96, f4e: 1.03, mig21: 1.08, f5e: .98, mig23: 1.11, f4d: 1.08, mig19s: .87, f5a: .96, a5: .96 }, trim = (p, k = 1) => k === 1 ? p : { ...p, K: p.K / (k * k), CL: p.CL.map(([m, c]) => [m, c * k]), best: null };
 const late = w => { const k = w.limit / 120; return clamp((w.t - MEET - 20 * k) / (55 * k), 0, 1); };      // 長引くほど、輪は速く閉じ、1回の傷は重くなる。1判が長い種類では、その分ゆっくり
 const fxr = (w, what, more) => w.fx.push({ k: 'rush', what, ...more });
 
@@ -47,7 +49,7 @@ function make(M, mine) {
   const rule = ruleOf(M), N = w.net = { on: DUEL, M, rule, hand: !!rule.hand, key: `${M.i}/${M.n}`, mine: I.seat, S, by: [], foes: [], sent: 0, lock: null, lockN: 0, past: null, spill: rule.spill, rest: 0, give: {}, took: {}, safe: [], lost: 0, out: { m: [], x: [], e: [], n: 0, l: 0, lT: 0 }, dead: null };
   const seat = (L, Q, side) => Q.forEach((q, i) => {
     let o = L[i]; if (o.type !== q.type) { const p = makePlane(q.type, o.pos, o.f, o.V); for (const k of ['team', 'no', 'skill', 'slot', 'tag', 'tgt', 'soft', 'assist']) p[k] = o[k]; Object.assign(p.ai, o.ai); w.all[w.all.indexOf(o)] = p; L[i] = p; for (const e of w.all) if (e.tgt === o) e.tgt = p; o = p; }
-    arm(o, true, loadIn(M, q.type)); if (q !== I) { for (const G of o.guns) G.ammo = 1e7; o.ammo = 1e7; } o.net = q === I ? '' : q.id; o.seat = q.seat; o.nick = q === I ? '' : q.name; o.paint = q.paint; o.soft = 1; o.hardy = 2.8; if (q !== I) { o.know = perfAt(o.p, alt, 4, o.p.tol); if (side) N.foes.push(o); } N.by[q.seat] = o;
+    arm(o, true, loadIn(M, q.type)); if (rule.hand) o.p = trim(o.p, FAIR[q.type]); if (q !== I) { for (const G of o.guns) G.ammo = 1e7; o.ammo = 1e7; } o.net = q === I ? '' : q.id; o.seat = q.seat; o.nick = q === I ? '' : q.name; o.paint = q.paint; o.soft = 1; o.hardy = 2.8; if (q !== I) { o.know = perfAt(o.p, alt, 4, o.p.tol); if (side) N.foes.push(o); } N.by[q.seat] = o;
   });
   seat(w.us, us, 0); seat(w.them, them, 1); w.me = w.us[0]; w.foe = w.them[0]; w.me.bold = true; w.know.me = perfAt(w.me.p, alt, 4, w.me.p.tol); w.know.foe = w.foe.know; if (w.team) { w.mixed = w.foe.know; w.me.tgt = w.foe; } w.quiet = rule.hot ? 0 : MEET + 5.7;      // quiet: この時刻までは、ミサイルが相手を捉えない。すれ違ってすぐに撃ち合いで決まらないように
   const e = [Math.sin(th), 0, -Math.cos(th)], C = [x, alt, z];
@@ -285,5 +287,5 @@ function hands(w, m, q, dt) {
   const S = me.msl, ask = S && S.n > 0 && w.hot && !(w.quiet > w.t) && s.r > 450 && s.r < (S.K.front ? 6500 : 2600 * k) && s.off < .7 && (S.K.front ? s.r > 1100 || s.tail > 1 : s.tail > 1) && !(m.wait > w.t) && !w.missiles.some(a => a.by === me && a.live); m.hold = ask && S.on ? (m.hold || 0) + dt : 0; const shot = m.hold > .5; if (shot) m.wait = w.t + 9 + 8 * rnd(); return go(m.c, { fire: !!m.trig, msl: shot, seek: !!ask && s.off < .5 });
 }
 
-return { bulk, far, met, drift, drop, snap, state, posed, wear, spark: sting_, ZONE, vec, r1, r2, r3, ms, auto, bore, due, make, step, drive, cmd, evading, guard, stalked, shake, hit, flung, verdict, pack, read, popped, open, outrun, diving, apt, brain, MODES, modeOf, ruleOf, READY, MEET, EVEN };
+return { bulk, far, met, drift, drop, snap, state, posed, wear, spark: sting_, ZONE, vec, r1, r2, r3, ms, auto, bore, due, make, step, drive, cmd, evading, guard, stalked, shake, hit, flung, verdict, pack, read, popped, open, outrun, diving, apt, brain, MODES, modeOf, ruleOf, READY, MEET, EVEN, FAIR };
 })();
