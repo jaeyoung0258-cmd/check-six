@@ -25,6 +25,7 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 | 글, 번역, 글꼴, 칸의 크기 | `all.py fit`, `walk1.py`, `walk2.py` |
 | 표지의 글자와 비행 | `film_cover.py cover`, `steady.py`. `tools/pics.py cover`로 그림을 다시 찍은 뒤 `poster.py` |
 | 기종 고르는 화면 | `film_cover.py ride`, `taps.py`, `mash.py`, `keys.py` |
+| 기체 등장 장면(`arrive.js`) | `arrive.js`, `entrance.py` |
 | 맵과 날씨 | `maps.py`, `skies.py` |
 | 멀티플레이 | `pair.py`, `rooms.py`, `votes.js`, 컴퓨터 두 대(맨 아래) |
 | 조이스틱과 버튼 | `stick.py`, `halt.py` |
@@ -84,6 +85,8 @@ python3 tools/test/film_cover.py cover 이름 at=1,2.4,3.2,99 gfx=0
 - `size=1180x820`, `pc`, `lang=ja-JP`, `hour=night`, `map=3`, `foe=mig29`, `calm`(움직임 줄이기), `gfx=0`(화질 낮음)을 더할 수 있습니다.
 - `work/out/film_이름.jpg`에 한 장으로 모은 그림이, `mp4`를 붙이면 `film_이름.mp4`가 생깁니다. 그래픽 카드가 없으면 화질 높음(`gfx=2`, 정하지 않았을 때)은 한 장에 3, 4초 걸립니다.
 
+`entrance.py`는 기체 등장 장면을 시각마다 멈춰서 한 장에 모읍니다. `python3 tools/test/entrance.py f15k,kf21`처럼 쓰고, `all`이면 23대를 모두 찍습니다. 빨리 볼 때는 `gfx=0 dpr=.5`, 글자와 버튼을 빼려면 `bare`를 붙입니다. `sound`를 붙이면 소리만 녹음해, 기체가 스쳐 가는 순간에 소리가 커지는지 잽니다. `mp4`를 붙이면 소리 든 영상을 뽑고, `join`으로 여러 대를 이어 붙입니다.
+
 `steady.py`는 표지 비행이 멈추기 전에 흔들리는지를 숫자로 봅니다. 되돌아간 양이 1px보다 작으면 눈에 띄지 않습니다.
 
 `poster.py`는 불러오는 동안의 그림과 진짜 표지가 겹치는지 열네 가지 크기로 잽니다. 1px 넘게 어긋나면 문제로 적습니다.
@@ -125,6 +128,7 @@ done(A.errs + A.bad)
 - `python3 crawl.py en phone aim 120 0 8130 11`: 자동 조종으로 놀면서 화면에 뜨는 글을 모두 살핍니다. `look.py`는 셋이 함께 쓰는 도구입니다.
 - `python3 stick.py 700 .25`: 조이스틱과 누르고 있는 버튼이 굳지 않는지 봅니다. 손가락 셋으로 아무 데나 누르고, 떼거나 닿는 신호를 넷에 하나꼴로 버립니다. 아이폰은 손가락 하나를 떼는 순간 다른 손가락이 닿으면 신호 하나를 빠뜨립니다.
 - `python3 tall.py`: 홈 화면에서 연 아이폰이 화면 길이를 시계 띠만큼 길게 알려 줘도 화면이 잘리지 않는지 봅니다. 아이폰은 세웠다 눕혔다 한 뒤에 가끔 이렇게 알려 줍니다.
+- `node arrive.js`: 기체 등장 장면 23개를 화면 없이 돌려, 기체나 카메라가 튀는 곳, 끝 자세와 어긋나는 곳, 기체가 화면에 오래 없는 곳을 찾습니다.
 - `node votes.js`: 멀티플레이에서 시대와 맵을 고르고 제비를 뽑고 되돌아가는 순서를 화면 없이 봅니다.
 - `python3 two_win.py duo 0 5`: 창 두 개로 함께 출격을 실제로 돌립니다. `versus`는 맞대결. 교전마다 겉모습과 속의 기종이 같은지, 다시 출격하면 첫 기체로 시작하는지 봅니다. 끝에 `p51=2`를 붙이면 그 기체의 파일을 두 번 끊어 봅니다.
 - `python3 portal_run.py poki phone ko-KR`: `tools/portal.py`로 묶은 판을 실제로 열어 하늘이 보일 때까지와 날기 시작할 때까지 받는 크기, 포털에 보내는 신호, 바깥으로 나가는 요청, 오류를 봅니다. `plain`, `crazygames`, `offline`(file://로 열고 통신은 모두 막음)도 있습니다.
