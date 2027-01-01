@@ -21,10 +21,12 @@ function chartTick(me) {
 }
 
 /* ---------- 頁 ---------- */
+/* レーダーと地図の目盛り。2010~20년대 の맞대결は 40km から始まるので、遠い間だけ先まで映す */
+const pitFar = (S, near) => !S.foe || S.foe.r < near * 1.05 ? near : S.foe.r < 21500 ? 24000 : 44000;
 /* 上から見た戦場。機首が上。o.map: 地図を敷く  o.low: 自機の位置(下からの割合) */
 function tacPage(c, x, y, w, h, S, me, L, o = 0) {
   pageIn(c, x, y, w, h, () => {
-    const R = Math.min(w, h) * (o.r || .60), oy = h * (.5 - (o.low ?? .34)), near = S.foe ? S.foe.r : 9e9, want = near < 2300 ? 3000 : near < 5600 ? 7000 : 14000; L.reach = !L.reach || want > L.reach * 1.2 || near < L.reach * .30 ? want : L.reach; const ppm = R / L.reach, u = Math.min(w, h) / 100; c.translate(0, oy);
+    const R = Math.min(w, h) * (o.r || .60), oy = h * (.5 - (o.low ?? .34)), near = S.foe ? S.foe.r : 9e9, want = near < 2300 ? 3000 : near < 5600 ? 7000 : pitFar(S, 14000); L.reach = !L.reach || want > L.reach * 1.2 || near < L.reach * .30 ? want : L.reach; const ppm = R / L.reach, u = Math.min(w, h) / 100; c.translate(0, oy);
     if (o.map !== 0) { chartTick(me); if (chart.at) { const st = chart.span / chart.n, k = st * ppm; c.save(); c.rotate(-S.head); c.scale(k, k); c.globalAlpha = .92; c.drawImage(chart.cv, (chart.at[0] - me.pos[0]) / st - chart.n / 2, (chart.at[1] - me.pos[2]) / st - chart.n / 2); c.restore(); } }
     c.lineWidth = Math.max(1, u * .8); c.strokeStyle = GLOW.d; for (const q of [.5, 1]) { c.beginPath(); c.arc(0, 0, R * q, 0, 7); c.stroke(); }
     const hd = S.head * 180 / PI; for (let a = 0; a < 360; a += 10) { const t = (a - hd) * PI / 180, s = Math.sin(t), k = -Math.cos(t), big = a % 30 === 0; if (k * R + oy > h * .5) continue; c.strokeStyle = GLOW.w; c.beginPath(); c.moveTo(s * R, k * R); c.lineTo(s * R * (big ? .93 : .965), k * R * (big ? .93 : .965)); c.stroke(); if (big) word_(c, { 0: 'N', 90: 'E', 180: 'S', 270: 'W' }[a] || a / 10, s * R * .86, k * R * .86, u * 6.2, a % 90 ? GLOW.w : GLOW.y); }
@@ -66,7 +68,7 @@ function storePage(c, x, y, w, h, S, me, L, o = 0) {
 /* 前方のレーダー。横が方位、縦が距離 */
 function rdrPage(c, x, y, w, h, S, me, L, o = 0) {
   pageIn(c, x, y, w, h, () => {
-    const u = Math.min(w, h) / 100, A = 1.05, X = a => clamp(a / A, -1, 1) * w * .42, top = -h * .40, bot = h * .42, far = 12000, Y = r => lerp(bot, top, clamp(r / far, 0, 1)), col = o.col || GLOW.g; c.strokeStyle = 'rgba(120,200,150,.38)'; c.lineWidth = u * .7; c.beginPath(); for (const q of [-.5, 0, .5]) { c.moveTo(q * w * .84, top); c.lineTo(q * w * .84, bot); } for (const q of [.25, .5, .75]) { c.moveTo(-w * .42, lerp(bot, top, q)); c.lineTo(w * .42, lerp(bot, top, q)); } c.stroke(); c.strokeRect(-w * .42, top, w * .84, bot - top);
+    const u = Math.min(w, h) / 100, A = 1.05, X = a => clamp(a / A, -1, 1) * w * .42, top = -h * .40, bot = h * .42, far = pitFar(S, 12000), Y = r => lerp(bot, top, clamp(r / far, 0, 1)), col = o.col || GLOW.g; c.strokeStyle = 'rgba(120,200,150,.38)'; c.lineWidth = u * .7; c.beginPath(); for (const q of [-.5, 0, .5]) { c.moveTo(q * w * .84, top); c.lineTo(q * w * .84, bot); } for (const q of [.25, .5, .75]) { c.moveTo(-w * .42, lerp(bot, top, q)); c.lineTo(w * .42, lerp(bot, top, q)); } c.stroke(); c.strokeRect(-w * .42, top, w * .84, bot - top);
     c.save(); c.rotate(-S.roll); c.strokeStyle = col; c.lineWidth = u * 1.1; const y0 = clamp(S.pitch * u * 60, -u * 34, u * 34); c.beginPath(); c.moveTo(-u * 26, y0); c.lineTo(-u * 8, y0); c.moveTo(u * 8, y0); c.lineTo(u * 26, y0); c.stroke(); c.restore();
     const sw = Math.sin(clock * 3.4) * w * .42; c.fillStyle = 'rgba(120,255,160,.22)'; c.fillRect(sw - u * .8, top, u * 1.6, bot - top); for (const e of [S.foe, ...(S.foes || [])]) if (e && Math.abs(e.az) < A) { const main = e === S.foe; c.fillStyle = main ? GLOW.w : col; const a = X(e.az), b = Y(e.r); c.fillRect(a - u * 3, b - u * 2, u * 6, u * 4); if (main) { c.strokeStyle = GLOW.w; c.lineWidth = u; c.beginPath(); c.arc(a, b, u * 6, 0, 7); c.stroke(); } }
     word_(c, 'A-A', -w * .40, -h * .5 + u * 5.5, u * 6.4, GLOW.c, 'left'); word_(c, 'HI', 0, -h * .5 + u * 5.5, u * 6.4, col); word_(c, S.foe && Math.abs(S.foe.az) < A ? `${(S.foe.r / 1852).toFixed(1)}` : '--', w * .40, -h * .5 + u * 5.5, u * 6.4, GLOW.w, 'right'); word_(c, `${Math.round(S.ias * KTS)}`, -w * .40, h * .5 - u * 4.5, u * 6.4, col, 'left'); word_(c, `${(S.alt * FT / 1000).toFixed(1)}`, w * .40, h * .5 - u * 4.5, u * 6.4, col, 'right');

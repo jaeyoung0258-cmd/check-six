@@ -3,7 +3,7 @@
    中継。端末どうしを直接つなげない時(ふたりとも携帯の回線など)に、だれでも使える公開の伝言板(MQTT、ふつうの https と同じ道)を通して届ける
    部屋の番号から鍵を作り、中身は閉じて送る(AES-GCM)。番号を知らない人には、読むことも紛れ込むこともできない
    伝言板は2つ。両方につないでおき、両方へ送る。先に届いた方を使うので、片方がつかえても途切れない。1秒に送ってよい数が決まっているので、伝言板ごとに間(gap)を空ける
-   RELAY.enter(番号, 自分の呼び名, 届いた時) → { up() 使えるか, all(物) 部屋の全員へ, to(相手, 物), feed(相手, 番号, 物) 続けて送る様子。間が空いた伝言板にだけ、いちばん新しい物を, poke() 線が生きているか確かめる, kick() 切れた線をつなぎ直す, leave() }
+   RELAY.enter(番号, 自分の呼び名, 届いた時) → { up() 使えるか, all(物) 部屋の全員へ, to(相手, 物), feed(宛先, 番号, 版, 作る(全部か)) 続けて送る様子。間が空いた伝言板にだけ、いちばん新しい物を。版が変わった時と0.6秒ごとは全部、ほかは動く所だけ, poke() 線が生きているか確かめる, kick() 切れた線をつなぎ直す, leave() }
    window.__p2p.relay = false で使わない。.lines で伝言板を替えられる(tools/test/net)
    ================================================================== */
 const RELAY = (() => {
@@ -12,7 +12,7 @@ const E = new TextEncoder(), D = new TextDecoder(), now = () => performance.now(
 /* 1つの包み。h 種類、body 中身(バイト) */
 const pack = (h, ...body) => { let n = body.reduce((s, b) => s + b.length, 0); const L = []; do { L.push(n % 128 | (n > 127 ? 128 : 0)); n = n / 128 | 0; } while (n); const u = new Uint8Array(1 + L.length + body.reduce((s, b) => s + b.length, 0)); u[0] = h; u.set(L, 1); let at = 1 + L.length; for (const b of body) { u.set(b, at); at += b.length; } return u; };
 function enter(code, uid, heard) {
-  const S = LINES.map(([url, gap]) => ({ url, gap, w: null, up: false, tries: 0, timer: 0, rtt: 0, said: -1e9, last: '', heard: 0, asked: 0, wait: 0 })); let dead = false, key = null, room = '', beat = 0;
+  const S = LINES.map(([url, gap]) => ({ url, gap, w: null, up: false, tries: 0, timer: 0, rtt: 0, said: -1e9, last: 0, ver: -1, whole: -1e9, heard: 0, asked: 0, wait: 0 })); let dead = false, key = null, room = '', beat = 0;
   const kick = q => { clearTimeout(q.timer); try { q.w?.close(); } catch {} q.w = null; q.up = false; dial(q); };
   function dial(q) {
     if (dead || !key || q.w) return; let w, buf = new Uint8Array(0); try { w = q.w = new WebSocket(q.url, 'mqtt'); } catch { return again(q); } w.binaryType = 'arraybuffer'; q.heard = q.asked = now(); const slow = setTimeout(() => { if (q.w === w && !q.up) w.close(); }, 9000);
@@ -33,7 +33,7 @@ function enter(code, uid, heard) {
   const alive = () => { const t = now(); for (const q of live()) if (q.heard < q.asked) { if (t - q.asked > q.wait) { q.tries = 0; kick(q); } } else if (t - q.asked > 9000) ping(q, 7000); };
   (async () => { const h = await hash(`check-six ${code}`), k = await hash(`check-six key ${code}`); room = 'check-six/' + Array.from(h.slice(0, 9), v => v.toString(16).padStart(2, '0')).join(''); key = await crypto.subtle.importKey('raw', k.slice(0, 16), 'AES-GCM', false, ['encrypt', 'decrypt']); S.forEach(dial); beat = setInterval(alive, 500); })().catch(e => console.warn('relay', e));
   return { up: () => S.some(q => q.up), all: d => put(live(), 'all', { ...d, u: uid, t: now() }), to: (u, d) => put(live(), u, d),
-    feed(u, n, d) { const t = now(), k = u + n, L = live().filter(q => q.last !== k && t - q.said > q.gap); for (const q of L) { q.last = k; q.said = t; } if (L.length) put(L, u, d); },
+    feed(u, n, v, f) { const t = now(); for (const q of live()) if (q.last !== n && t - q.said > q.gap) { const big = q.ver !== v || t - q.whole > 600; q.last = n; q.said = t; if (big) { q.ver = v; q.whole = t; } put([q], u, f(big)); } },
     poke() { for (const q of live()) if (q.heard < q.asked) q.wait = Math.min(q.wait, 2500); else ping(q, 2500); },
     kick: () => { for (const q of S) if (!q.up || q.w?.readyState !== 1) { q.tries = 0; kick(q); } }, info: () => S.map(q => ({ url: q.url, up: q.up, rtt: Math.round(q.rtt) })), leave() { dead = true; clearInterval(beat); for (const q of S) { clearTimeout(q.timer); const w = q.w; q.w = null; q.up = false; setTimeout(() => { try { w?.close(); } catch {} }, 300); } } };
 }

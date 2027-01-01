@@ -49,11 +49,13 @@ const LAPS = ['late', 'noon', 'dusk', 'night'], hourOf = R => { const past = R.e
 const redraw = (R, k) => { if (R.daily) R.rnd = seeded((R.seed ^ (R.no * 7919 + k * 104729 + 1)) | 0); };
 /* この組の相手の型。1組につき1度だけ引く。先に形を読み込めるよう、試合を作る前に呼んでよい。3機以上の組には、時々もう1つの型(foe2)が混ざる */
 function foeOf(R) { if (!R.foe || R.drawn !== R.no) { redraw(R, 1); const E = eraOf(R), L = E.mix[R.wave], i = L ? Math.floor(R.rnd() * L.length) : 0; R.foe = L ? L[i] : E.foe; R.foe2 = L && L.length > 1 && R.rnd() < .6 ? L[(i + 1) % L.length] : ''; R.drawn = R.no; } return R.foe; }
+/* 3人、4人で飛ぶ時は、敵の数が4機で止まる分だけ、1機を丈夫にする。番号は、ほかの人の数 */
+const CREWED = [1, 1, 1.25, 1.5];
 /* この組の中身。全部の時代を終えた後は、最後の機体のまま相手が強くなり続ける */
 function waveSpec(R) {
   const past = R.era - ERAS.length + 1, W = WAVES[Math.min(R.era, WAVES.length - 1)][R.wave], S = { ...W, in: W.in[Math.floor(R.rnd() * W.in.length)] };
-  if (R.duo && !(past > 0)) { S.n = Math.min(4, S.n + 1); if (R.era) S.vet = (S.vet || 0) + 1; }      // ふたりなら1機多く来て、腕の立つ相手も1機増える
-  if (past > 0) { S.n = 4; S.vet = Math.min(4, R.wave + past); S.soft = Math.max(.9, 1.8 - .15 * past); S.own = Math.min(.7, .36 + .04 * past); S.dull = Math.min(1, .86 + .05 * past); if (S.ace) S.ace = [['tutor'], ['shade'], ['twinA', 'twinB'], ['honcho'], ['fox']][past % 5]; } for (const q of Object.values(RAIDS)) if (R.wave === q.wave && q.eras.includes(R.era) && R.rnd() < q.odds) Object.assign(S, { raid: q, n: q.esc(R.era) + (R.duo ? 1 : 0), vet: 0, in: 'low' }); if (R.twist === 'vet') S.vet = S.n; return S;
+  const k = R.duo ? R.mates : 0; if (k && !(past > 0)) { S.n = Math.min(4, S.n + k); if (R.era) S.vet = (S.vet || 0) + Math.min(2, k); }      // k: いっしょに飛ぶほかの人の数。ひとり増えるごとに1機多く来て(4機まで)、腕の立つ相手も増える
+  if (past > 0) { S.n = 4; S.vet = Math.min(4, R.wave + past); S.soft = Math.max(.9, 1.8 - .15 * past); S.own = Math.min(.7, .36 + .04 * past); S.dull = Math.min(1, .86 + .05 * past); if (S.ace) S.ace = [['tutor'], ['shade'], ['twinA', 'twinB'], ['honcho'], ['fox']][past % 5]; } for (const q of Object.values(RAIDS)) if (R.wave === q.wave && q.eras.includes(R.era) && R.rnd() < q.odds) Object.assign(S, { raid: q, n: Math.min(4, q.esc(R.era) + k), vet: 0, in: 'low' }); if (k > 1) S.soft /= CREWED[k]; if (R.twist === 'vet') S.vet = S.n; return S;
 }
 
 /* 自分の機体に札の効き目を付ける。元の機体の数値(AIRCRAFT)は書き換えない */
@@ -183,5 +185,5 @@ function deal(R, me) {
 /* 選んだ札を付け、次の組へ進む。時代が替われば true */
 function choose_(R, id, w) {
   const me = w.me; R.time += w.t; R.order.push(id); if (id === 'fix') { me.hp = Math.min(100, me.hp + 45); for (const k in me.fit) me.fit[k] = Math.min(1, me.fit[k] + .7); } else if (id !== 'mate') R.cards[id] = has(R, id) + 1;
-  me.fire = 0; me.hp = Math.min(100, me.hp + 4); for (const k in me.fit) me.fit[k] = Math.max(.55, me.fit[k]); R.mates = R.duo ? 1 : w.us.filter(o => o !== me && o.alive).length + (id === 'mate' ? 1 : 0); R.no++; if (++R.wave < 4) return false; if (typeof BOOK !== 'undefined') BOOK.leg(R); R.wave = 0; R.era++; if (R.era < ERAS.length) R.ride = ''; return R.era < ERAS.length;
+  me.fire = 0; me.hp = Math.min(100, me.hp + 4); for (const k in me.fit) me.fit[k] = Math.max(.55, me.fit[k]); R.mates = R.duo ? R.mates : w.us.filter(o => o !== me && o.alive).length + (id === 'mate' ? 1 : 0); R.no++; if (++R.wave < 4) return false; if (typeof BOOK !== 'undefined') BOOK.leg(R); R.wave = 0; R.era++; if (R.era < ERAS.length) R.ride = ''; return R.era < ERAS.length;
 }

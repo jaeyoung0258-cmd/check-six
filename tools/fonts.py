@@ -2,7 +2,7 @@
 """画面に出る字だけを抜き出して、fonts/ の書体を作り直す。文(lang/)や名前(names.js)を変えた時に走らせる
 
   pip install fonttools brotli
-  npm i wanted-sans @fontsource/b612 @fontsource/saira-condensed @expo-google-fonts/{east-sea-dokdo,gaegu,nanum-pen-script,nanum-brush-script,song-myung,gowun-batang,klee-one,zen-kurenaido,yomogi,shippori-mincho,zen-kaku-gothic-new}      (置き場所を引数で渡す)
+  npm i wanted-sans @fontsource/b612 @fontsource/saira-condensed @expo-google-fonts/{east-sea-dokdo,gaegu,gamja-flower,nanum-pen-script,nanum-brush-script,song-myung,gowun-batang,klee-one,zen-kurenaido,yomogi,shippori-mincho,zen-kaku-gothic-new}      (置き場所を引数で渡す)
   python3 tools/fonts.py path/to/node_modules
 
 text-言語   本文(Wanted Sans 可変 400-800)   title-言語  見出し(Wanted Sans Bold)
