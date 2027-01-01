@@ -8,7 +8,7 @@ const HALLS = W[0].HALLS.map((E, e) => [E.L, E.alt, e]), ERAS_ = HALLS.length;
 const [pos, { n: N, seed: first, mode, arms, rule }] = args({ n: 12, seed: Date.now() % 1e6 | 0, mode: 0, arms: -1, rule: '' }), eras = pos.filter(a => /^\d$/.test(a)), HAND = !!W[0].DUEL.MODES[mode].hand; let seed = first; for (const A of W) for (const q of rule.split(',').filter(Boolean)) { const [k, v] = q.split(':'); A.DUEL.MODES[mode][k] = +v; }
 function fly(A, w, m, q, boom) {
   const me = w.me, e = w.foe, k = w.t < A.DUEL.READY ? { x: 0, y: 0 } : A.DUEL.brain(w, m, q, A.STEP);
-  if (boom && w.hot && !w.over && me.alive && e.alive && !(m.hand > 0) && !me.move && !me.stall && !w.net.lock && (m.next = (m.next || 0) - A.STEP) <= 0) { m.next = .6; A.startMove(w, me, e, 'boom', { x: 0, y: 0 }); }
+  if (boom && w.hot && !w.over && me.alive && e.alive && !(m.hand > 0) && !me.move && !me.stall && !w.net.lock && !(w.net.rule.gap && Math.hypot(...me.pos.map((v, j) => v - e.pos[j])) > 5000) && (m.next = (m.next || 0) - A.STEP) <= 0) { m.next = .6; A.startMove(w, me, e, 'boom', { x: 0, y: 0 }); }
   return A.pilot(me, e, k, 'auto', A.STEP, w);
 }
 function round(a, b, alt, seed, era) {

@@ -123,7 +123,8 @@ done(A.errs + A.bad)
 - `python3 bot.py hold 10 30 600 8130 out.jsonl`: 따라가기와 사격만 누르고 강화는 늘 첫 번째를 고르는 초보 자동 조종으로 연속 출격 10판. `aim`은 조준이 맞을 때만 쏩니다. 결과는 `botsum.py`로 모읍니다.
 - `python3 duty.py aim 4 8130 out.jsonl`: 임무 15개를 자동 조종으로. 결과는 `dutysum.py`로 비교합니다.
 - `python3 duel.py 3 8130 out.jsonl`: 맞대결을 연습 상대와. 시계를 빨리 돌려서 잽니다.
-- `node even.js 0 1 n=30`: 맞대결의 기종 균형을 화면 없이 봅니다. 숫자는 시대(0~4), `n`은 짝마다 붙이는 판 수. `versus.js`의 시작 방식이나 `EVEN`을 바꾸면 돌립니다. `node even.js f5e:mig23 n=100`처럼 한 짝만 볼 수도 있습니다.
+- `node even.js 0 1 n=30`: 맞대결의 기종 균형을 화면 없이 봅니다. 숫자는 `halls.js`의 시대(0 1950년대 프로펠러, 1 1950년대 제트, 2 1970년대, 3 2010~20년대), `n`은 짝마다 붙이는 판 수. `versus.js`의 시작 방식이나 `EVEN`, `radar.js`의 `SETS`를 바꾸면 돌립니다. `node even.js f5e:mig23 n=100`처럼 한 짝만 볼 수도 있습니다.
+- `node flow.js f16c:mig29 seed=3`: 맞대결 한 판을 사건 순서대로 적습니다. 언제 몇 km에서 쏘고, 언제 경보가 울리고, 무엇에 속고 무엇으로 떨어졌는지 나옵니다. `n=40`을 붙이면 여러 판을 모아 쏜 수, 맞은 수, 피한 까닭, 떨어진 까닭을 셉니다. `msl=r3s_.g:20`이나 `rule=pure:700`처럼 값을 바꿔서 시험할 수 있습니다.
 - `node names.js`: 스크립트끼리 이름이 겹치거나 없는 이름을 쓰지 않는지 봅니다.
 - `python3 walk1.py en phone 11`: 메뉴 화면을 모두 열어 다른 말이 섞였는지, 글이 칸을 넘치는지, 11px보다 작은 글씨가 있는지 봅니다. 크기는 phone(800×450), tab, pc, small, mid.
 - `python3 walk2.py en phone duty,free,meet`: 임무, 자유 대전과 리뷰, 멀티플레이, 훈련(`drill`, `try`), 지상 공격(`ground`), 임무 실전(`dutyrun`)을 같은 눈으로 봅니다.
@@ -160,6 +161,7 @@ done(A.errs + A.bad)
 | 미사일이나 플레어의 규칙 | `flare.py`, `mslask.js`, `even.js`, 그다음 `mslrow.py` |
 | 미사일과 플레어의 표시, 버튼 글자 | `armsee.py`, `ctl.py msl` |
 | 맞대결에서 주고받는 미사일 | `two_msl.py` |
+| 맞대결의 시대, 레이더 미사일(`halls.js`, `radar.js`, `scope.js`) | `flow.js`, `even.js`, `pair.py versus` |
 | 여러 판이 함께 쓰는 파일 | `slim.py` |
 | 시험판이나 공개판을 올린 뒤 | `live_files.py`, `URL=… python3 ctl.py msl` |
 

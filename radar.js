@@ -9,17 +9,17 @@
    ================================================================== */
 /* ミサイルの運動の値は missile.js と同じ。short 釦に書く短い名前。radar: 1  live 自分で探し始める距離  eye 探し始めた後に 5m² の物が見える距離  acq 見失った物を探せる幅(度)  chaff 横を向いた相手がまいたチャフに引っ掛かる割合 */
 Object.assign(MISSILES, {
-  aim120c: { name: NAMES.aim120c, m: 161, mp: 48, T: 11.5, burn: 7.5, S: .028, CL: 13, g: 30, tvc: 0, tau: .20, nav: 4.0, gim: 60, slew: 40, range: 32000, front: 1, fuse: 8, war: 18, life: 75, lock: 1, smoke: .34, len: 3.66, dia: .178, span: .447, radar: 1, live: 12000, eye: 15000, acq: 15, chaff: .22 },
-  meteor: { name: NAMES.meteor, m: 190, mp: 62, T: 5.0, burn: 22, S: .032, CL: 12, g: 32, tvc: 0, tau: .20, nav: 4.0, gim: 60, slew: 40, range: 40000, front: 1, fuse: 8, war: 20, life: 85, lock: 1, smoke: .22, len: 3.65, dia: .178, span: .64, radar: 1, live: 12000, eye: 15000, acq: 15, chaff: .20 },
-  nkmrm: { name: NAMES.nkmrm, short: NAMES.nkmrm_, m: 190, mp: 56, T: 12.0, burn: 7.5, S: .034, CL: 12, g: 28, tvc: 0, tau: .24, nav: 3.8, gim: 50, slew: 34, range: 28000, front: 1, fuse: 9, war: 22, life: 70, lock: 1, smoke: .55, len: 3.9, dia: .203, span: .67, radar: 1, live: 11000, eye: 12500, acq: 12, chaff: .30 }
+  aim120c: { name: NAMES.aim120c, m: 161, mp: 48, T: 11.5, burn: 7.5, S: .028, CL: 13, g: 30, tvc: 0, tau: .20, nav: 4.0, gim: 60, slew: 40, range: 32000, front: 1, fuse: 8, war: 18, life: 75, lock: 1, smoke: .34, len: 3.66, dia: .178, span: .447, radar: 1, live: 12000, eye: 15000, acq: 15, chaff: .10 },
+  meteor: { name: NAMES.meteor, m: 190, mp: 62, T: 5.0, burn: 22, S: .032, CL: 12, g: 32, tvc: 0, tau: .20, nav: 4.0, gim: 60, slew: 40, range: 40000, front: 1, fuse: 8, war: 20, life: 85, lock: 1, smoke: .22, len: 3.65, dia: .178, span: .64, radar: 1, live: 12000, eye: 15000, acq: 15, chaff: .09 },
+  nkmrm: { name: NAMES.nkmrm, short: NAMES.nkmrm_, m: 190, mp: 56, T: 12.0, burn: 7.5, S: .034, CL: 12, g: 28, tvc: 0, tau: .24, nav: 3.8, gim: 50, slew: 34, range: 28000, front: 1, fuse: 9, war: 22, life: 70, lock: 1, smoke: .55, len: 3.9, dia: .203, span: .67, radar: 1, live: 11000, eye: 12500, acq: 12, chaff: .14 }
 });
 for (const k of ['aim120c', 'meteor', 'nkmrm']) MISSILES[k].id = k;
 
 const RADAR = (() => {
 /* GIM レーダーの首振り(度)  LOCK 捉えるまで(秒)  KEEP 見えなくなっても覚えている間(秒)  HIDE 真横を向いた相手が消える、近付く速さ(m/s)  MEMO ミサイルが、見失った相手を探し続ける秒  NEAR これより近ければ、いつもの近い戦い(m) */
 const GIM = 60, LOCK = 1.3, KEEP = .8, HIDE = 52, MEMO = 2.2, NEAR = 6500;
-/* 機体ごとの [5m² の物を見付ける距離(m), 自分が正面から見える大きさ(m²)] */
-const SETS = { f16c: [78000, 3], f15k: [95000, 12], fa50: [58000, 2.5], f35a: [92000, .05], kf21: [84000, .8], mig29: [66000, 5] }, setOf = id => SETS[id] || [60000, 5], big = id => Math.pow(setOf(id)[1] / 5, .25);
+/* 機体ごとの [5m² の物を見付ける距離(m), 自分が正面から見える大きさ(m²), 横を向いた時の消えやすさ(1 がふつう。小さい機体や、妨害のうまい機体ほど大きい。勝率が揃うように合わせた値)] */
+const SETS = { f16c: [78000, 3, .72], f15k: [95000, 12, .7], fa50: [58000, 1.2, 2.1], f35a: [92000, .004, 1.05], kf21: [84000, .8, .78], mig29: [66000, 5, 1.6] }, setOf = id => SETS[id] || [60000, 5, 1], big = id => Math.pow(setOf(id)[1] / 5, .25);
 const sight = (by, t) => setOf(by)[0] * big(t);      // by のレーダーが t を見付ける距離
 /* o に積んであるレーダーミサイル。無ければ null */
 const of = o => o.rack ? o.rack.find(A => A.K.radar) || null : o.msl && o.msl.K.radar ? o.msl : null;
@@ -31,7 +31,7 @@ const chased = (w, o) => w.missiles.some(m => m.K.radar && m.awake && m.tgt === 
 /* いままく物がチャフか(釦の名前と、飛び出す物の見た目)。熱を追うミサイルが来ていれば、いつでもフレア */
 const foil = (w, o) => !w.missiles.some(m => m.tgt === o && !m.K.radar) && (chased(w, o) || w.all.every(e => e.team === o.team || !e.alive || len(sub(e.pos, o.pos)) > NEAR));
 /* pos から見た t が、真横を向いて地面と見分けられなくなっているか。見上げる時は後ろが空なので、ほとんど消えない */
-const gate = (pos, t) => HIDE * (t.pos[1] < pos[1] + 250 ? 1 : .35), slide = (t, dir) => Math.abs(dot(t.f, dir) * t.V), hidden = (pos, t, dir) => slide(t, dir) < gate(pos, t);
+const gate = (pos, t) => HIDE * setOf(t.type)[2] * (t.pos[1] < pos[1] + 250 ? 1 : .35), slide = (t, dir) => Math.abs(dot(t.f, dir) * t.V), hidden = (pos, t, dir) => slide(t, dir) < gate(pos, t);
 
 /* ---------- 届く距離 ---------- */
 /* 高さごとに、向かってくる相手 on、撃たれた時から背を向けて走る相手 cold、ミサイルが探し始めてから背を向けた相手 sure に届く、いちばん遠い距離。初めて聞かれた時に1度だけ、実際に飛ばして確かめる */
@@ -82,16 +82,16 @@ function beam(o, m, side = 0) {
    q.wit 警報に気付いて動ける割合。うまい人ほど、引き付けてから撃つ(nerve 届く距離の何割で撃つか) */
 const turnTo = (o, d) => { const h = horiz(o.f), g = horiz(d), a = Math.atan2(dot(g, cross(h, UP)), dot(g, h)); return { x: clamp(a * 1.8, -1, 1), y: clamp((clamp(d[1], -.5, .5) - o.f[1]) * 3, -.6, .7) }; };
 function fly(w, m, q, dt) {
-  const me = w.me, e = w.foe; if (!w.net.rule.gap || !e.alive || me.stall) return null; const B = m.far || (m.far = { shot: -99, id: 0 }), rnd = m.rnd, wit = q.wit ?? .5, A = of(me), s = aimAt(me, e, 0), go = (d, more) => ({ ...turnTo(me, d), quick: 10, help: 0, thr: 1, ...more });
-  const near = inbound(w, me), mis = near && near.m.K.radar ? near.m : null; if (mis && B.id !== mis.id) Object.assign(B, { id: mis.id, at: w.t + (rnd() < wit + .25 ? .4 + 1.2 * rnd() : 3 + 3 * rnd()), run: mis.r0 > reach(mis.K, mis.by, me)[1] * 1.1 && rnd() < wit, side: 0, slop: (rnd() - .5) * (1 - wit) * .5, pop: .3 });
+  const me = w.me, e = w.foe; if (!w.net.rule.gap || !e.alive || me.stall) return null; const B = m.far?.of === e ? m.far : m.far = { ...m.far, of: e, shot: -99, nerve: 0, way: 0 }, rnd = m.rnd, wit = q.wit ?? .5, A = of(me), s = aimAt(me, e, 0), go = (d, more) => ({ ...turnTo(me, d), quick: 10, help: 0, thr: 1, ...more });
+  const near = inbound(w, me), mis = near && near.m.K.radar ? near.m : null; if (mis && B.id !== mis.id) Object.assign(B, { id: mis.id, at: w.t + (rnd() < wit + .1 ? .4 + 1.2 * rnd() : 3 + 3 * rnd()), run: mis.r0 > reach(mis.K, mis.by, me)[1] * 1.1 && rnd() < wit, side: 0, slop: (rnd() - .5) * (1 - wit) * .9, pop: .3 });
   if (mis && w.t > B.at) {
     const to = sub(me.pos, mis.pos), dir = norm(to); B.side ||= Math.sign(dot(me.f, cross(horiz(mul(to, -1)), UP))) || (rnd() < .5 ? -1 : 1); B.pop -= dt; const flare = !B.run && me.flares > 0 && B.pop <= 0 && slide(me, dir) < gate(mis.pos, me) * 2.4; if (flare) B.pop = .6 + .8 * rnd();
     return go(B.run ? [dir[0], -.06, dir[2]] : spin(beam(me, mis, B.side), UP, B.slop), { flare });
   }
-  if (s.r < 7500 || !A) return null; const up = clamp((e.pos[1] - me.pos[1]) / s.r, -.3, .3), mine = w.missiles.filter(a => a.by === me && a.K.radar && a.tgt), dim = sight(e.type, me.type) * 1.15;
-  if (A.n && !mine.some(a => !a.awake) && dim < A.reach * .5 && !(B.tired > 25)) { if (s.r < dim) B.off = 1; else if (s.r > dim * 1.5) B.off = 0; if (B.off) { B.tired = (B.tired || 0) + dt; return go([-s.dir[0], 0, -s.dir[2]]); } }      // 相手のレーダーに映りにくい機体は、見付かる所まで近付かず、離れて撃ち直す
+  if (s.r < 7500 || !A) return null; const up = clamp((e.pos[1] - me.pos[1]) / s.r, -.3, .3), mine = w.missiles.filter(a => a.by === me && a.K.radar && a.tgt && a.prey === e), dim = sight(e.type, me.type) * 1.15;
   if (mine.some(a => !a.awake)) { B.way ||= rnd() < .5 ? -1 : 1; const d = spin(horiz(s.dir), UP, -B.way * 46 * DEG); return go([d[0], up, d[2]]); } B.way = 0;
-  B.nerve ||= clamp(1.02 - .62 * wit + .2 * (rnd() - .5), .45, .97); const shot = A.on && s.r < A.max * B.nerve && w.t - B.shot > 6 && (!mine.length || s.r < A.sure); if (shot) { B.shot = w.t; B.nerve = 0; } return go([s.dir[0], up + (s.r > 20000 ? .05 : 0), s.dir[2]], { msl: shot });
+  B.nerve ||= clamp(1.02 - .62 * wit + .2 * (rnd() - .5), .45, .97); const shot = A.on && s.r < (B.shot < 0 && dim > A.sure * 1.2 ? A.max * B.nerve : A.sure) && w.t - B.shot > 6;      // 1発目だけは遠くから撃って、相手に避けさせる。後は逃げても届く所まで待つ。相手のレーダーに映りにくい機体は、1発目から待てる
+  if (shot) { B.shot = w.t; B.nerve = 0; } return go([s.dir[0], up + (s.r > 20000 ? .05 : 0), s.dir[2]], { msl: shot });
 }
 return { GIM, NEAR, SETS, sight, of, tracks, spiked, chased, foil, slide, gate, hidden, reach, table, seek, guide, beam, fly };
 })();
