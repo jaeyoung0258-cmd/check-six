@@ -1,0 +1,6 @@
+import sys, os; sys.path.insert(0,'/home/claude/check-six/tools/test/fifty'); os.environ.setdefault('CS_OUT','/home/claude/work/out/')
+from lab2 import *
+L = Lab(q='?1950&test', w=640, h=300, dpr=1); L.g.set_default_timeout(300000); L.ready(); L.hold()
+for r in ['spring44','june50','july50','home52','dark12','dawn52','morn52','july53','autumn55']:
+    print(r, L.ev("""async r => { await REALM.load(r); REALM.show(r); const out = []; for (let i = 0; i < 9000; i++) { const x = (Math.random() - .5) * 17000, z = (Math.random() - .5) * 17000, g = groundAt(x, z); if (g < 2) continue; for (const az of [0, 45, 90, 135]) { const D = WAR.dirOf(az); let a = 1e9, b = -1e9, sea = 0; for (let s = -700; s <= 500; s += 60) { const y = groundAt(x + D[0] * s, z + D[2] * s); a = Math.min(a, y); b = Math.max(b, y); if (y < 1.2) sea++; } if (sea || b - a > 26) continue; let hor = 0; for (const e of [-14, 0, 14]) { const Q = WAR.dirOf(az + 180 + e); for (let s = 900; s < 9000; s += 300) hor = Math.max(hor, (groundAt(x + Q[0] * s, z + Q[2] * s) - g) / s); } out.push([b - a, x | 0, z | 0, az, +hor.toFixed(3), g | 0]); } } out.sort((p, q) => p[0] - q[0]); return out.slice(0, 7).map(q => q.map(v => +v.toFixed(3)).join(',')).join(' | '); }""", r), flush=True)
+print(L.errs[:3]); L.close()

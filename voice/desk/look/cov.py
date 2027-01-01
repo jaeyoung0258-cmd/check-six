@@ -1,0 +1,4 @@
+import sys; sys.path.insert(0,'/home/claude/check-six/tools/test/fifty')
+from coda import *
+L = Lab(8130, '?1950', w=844, h=390, dpr=2, touch=True, ios=True, ls={'check-six-1950': {'gfx': '0'}}); L.g.set_default_timeout(400000); L.ready(t=400000); L.g.wait_for_function("() => CODA.S.ready", timeout=300000); L.g.wait_for_timeout(600); print(L.shot('cov', 90)); print(L.ev("() => ['ffMid','ffLast','ffGo'].map(i => { const r = document.getElementById(i).getBoundingClientRect(); return [i, Math.round(r.left), Math.round(r.right), Math.round(r.top), Math.round(r.bottom)]; })"))
+b = L.ev("() => { const r = document.getElementById('ffMid').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }"); L.ev("() => { renderer.render = () => {}; }"); L.g.touchscreen.tap(*b); L.g.wait_for_timeout(2500); print(L.ev("() => [SCENE.S.state, fight.play.beat, document.getElementById('ffMid').hidden, document.getElementById('ffLast').hidden]"), L.errs[:3]); L.close()

@@ -1,0 +1,3 @@
+import sys,os; sys.path.insert(0,'/home/claude/check-six/tools/test/fifty'); os.environ.setdefault('CS_OUT','/home/claude/work/out/')
+from lab2 import *
+L=Lab(8130,'?1950&test',w=640,h=300,ios=True,ls={'check-six-1950':{'gfx':'0'}}); L.g.set_default_timeout(400000); L.ready(t=300000); print(L.ev("() => Object.keys(TOUR)")); print(L.ev("() => { const m = TOUR.M || TOUR.LIST || TOUR.S; try { return JSON.stringify(Object.entries(TOUR.M).map(([k, q]) => [k, q.line.map(l => l.fly ? 'fly:' + (l.fly.id || l.fly.name || typeof l.fly) : l.coda || l.desk || Object.keys(l).join('+'))])); } catch (e) { return String(e); } }")); L.close()

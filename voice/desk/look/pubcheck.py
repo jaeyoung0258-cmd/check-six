@@ -1,0 +1,7 @@
+"""합친 판을 공개 주소처럼 열어 본다. 표지 -> 임무 -> 1950 표지 -> 돌아가기"""
+from twin import *
+W, H = (int(sys.argv[1]), int(sys.argv[2])) if len(sys.argv) > 2 else (874, 402)
+L = Twin(8141, w=W, h=H, lang=sys.argv[3] if len(sys.argv) > 3 else 'ko-KR', ls={'dogfight-prefs': {'v': 2, 'feel': 2, 'flip': True, 'loud': True, 'vm': 6}}); L.ready(t=400000); L.g.wait_for_timeout(2500); L.shot('pc0'); print(L.ev("() => [document.getElementById('cvDuty').disabled, document.getElementById('cvDutySay').textContent]"))
+r = L.ev("() => { const q = document.getElementById('cvDuty').getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }"); L.g.touchscreen.tap(*r); t = __import__('time').time()
+L.g.wait_for_url('**/?1950', timeout=60000); L.ready(t=400000); print('1950 열림', round(__import__('time').time() - t, 1), L.g.url); L.g.wait_for_timeout(2500); L.shot('pc1'); print(L.ev("() => [SCENE.S.state, prefs.feel, prefs.flip, prefs.vm, prefs.me, prefs.foe, prefs.hour, $('ffHome').hidden, $('ffMid').hidden, $('ffLast').hidden, typeof stick, navigator.serviceWorker && !!navigator.serviceWorker]"))
+r = L.ev("() => { const q = document.getElementById('ffHome').getBoundingClientRect(); return [q.x, q.y, q.width, q.height]; }"); print('표지 화살표', r); L.g.touchscreen.tap(r[0] + r[2] / 2, r[1] + r[3] / 2); L.g.wait_for_timeout(1500); L.ready(t=400000); L.g.wait_for_timeout(1500); print(L.g.url); L.shot('pc2'); print(L.errs[:4]); L.close()
