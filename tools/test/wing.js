@@ -1,9 +1,9 @@
 /* 동반 출격(duo.js)の卓を人数分並べて、組から組へ飛ばしてみる。画面も回線も使わない
-     node tools/test/wing.js [名前…]      名前を付けなければ全部。two three four leave lead last cut away late down join refill back slow
+     node tools/test/wing.js [名前…] [fps=120]      名前を付けなければ全部。two three four leave lead last cut away late down join refill back slow。fps は画面の速さ
      node tools/test/wing.js time 人数 [時代 [種]]      1組ずつの長さと、落とされた数だけを出す(釣り合いを見る時)
    人の代わりに、동반 출격 の相手役(table.js の pal)を座らせる */
 'use strict';
-const { world } = require('./headless.js'); let now = 1000;
+const { world } = require('./headless.js'), FPS = +(process.argv.find(a => a.startsWith('fps='))?.slice(4) || 60); let now = 1000;
 const W = world('TABLE, DUEL, DUO, WIRE, STEP, ERAS', ['maps', 'wire', 'duo', 'table'], { __clock: () => now }), { TABLE, WIRE } = W;
 const ok = (c, s) => { console.log(c ? ' 통과' : '!! 실패', s); if (!c) process.exitCode = 1; return c; };
 /* 回線。wire.js の hub に、線だけが切れる事(cut)と、挨拶して出る事の区別を足した物 */
@@ -93,6 +93,6 @@ const CASE = {
   }
 };
 (async () => {
-  const a = process.argv.slice(2); if (a[0] === 'time') { const n = +a[1] || 2, L = []; for (const e of a[2] !== undefined ? [+a[2]] : [0, 2]) for (const s of a[3] !== undefined ? [+a[3]] : [1, 2, 3]) { console.log(`== ${n}명, 시대 ${e}, 씨앗 ${s}`); L.push(...(await trip(n, 4, e, { seed: s * 1000 }))[2]); } console.log(`${n}명: 한 편대 평균 ${(L.reduce((s, q) => s + q[0], 0) / L.length).toFixed(0)}초, 한 사람이 떨어지는 비율 ${(L.reduce((s, q) => s + q[1], 0) / L.length / n).toFixed(2)}`); return; }
+  const a = process.argv.slice(2).filter(v => !v.startsWith('fps=')); if (a[0] === 'time') { const n = +a[1] || 2, L = []; for (const e of a[2] !== undefined ? [+a[2]] : [0, 2]) for (const s of a[3] !== undefined ? [+a[3]] : [1, 2, 3]) { console.log(`== ${n}명, 시대 ${e}, 씨앗 ${s}`); L.push(...(await trip(n, 4, e, { seed: s * 1000 }))[2]); } console.log(`${n}명: 한 편대 평균 ${(L.reduce((s, q) => s + q[0], 0) / L.length).toFixed(0)}초, 한 사람이 떨어지는 비율 ${(L.reduce((s, q) => s + q[1], 0) / L.length / n).toFixed(2)}`); return; }
   for (const k of a.length ? a : Object.keys(CASE)) { const t = Date.now(); console.log('== ' + k); try { await CASE[k](); } catch (e) { ok(false, e.stack.split('\n').slice(0, 4).join(' ')); } console.log(`   ${((Date.now() - t) / 1000).toFixed(0)}초 걸림`); }
 })();

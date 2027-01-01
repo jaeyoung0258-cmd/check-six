@@ -1,9 +1,10 @@
 /* 卓(table.js)を人数分並べ、隊の戦いを最後まで進めてみる。画面も回線も使わず、本物の決まり(versus.js)で戦わせる
-     node tools/test/teams.js [名前…] [fps=120]      名前を付けなければ全部。friends open late leave boss lost back eight last solo。fps は画面の速さ。速いほど1コマに進む歩数が減る
+     node tools/test/teams.js [名前…] [fps=120]      名前を付けなければ全部。friends open late leave boss lost back eight last idle solo。fps は画面の速さ。速いほど1コマに進む歩数が減る
+     node tools/test/teams.js time 편당인원 시대 [種類 [試合数]]      ひとりと 컴퓨터 で本当の長さの試合をして、1判ずつの長さ、終わり方、撃墜数を出す(釣り合いを見る時)
    人の代わりに、人の席も 연습 상대 の腕前で飛ばす。1判は LONG 秒に縮めてある */
 'use strict';
 const { world } = require('./headless.js'); const BASE = +(process.argv.find(a => a.startsWith('fps='))?.slice(4) || 60); let now = 1000, FPS = BASE; const LONG = 26;
-const W = world('TABLE, DUEL, JUKE, WIRE, STEP, pilot, stepFight, HALLS', ['maps', 'wire', 'table'], { __clock: () => now }), { TABLE, DUEL, JUKE, WIRE, STEP } = W; DUEL.MODES[0].T = LONG;
+const W = world('TABLE, DUEL, JUKE, WIRE, STEP, pilot, stepFight, HALLS', ['maps', 'wire', 'table'], { __clock: () => now }), { TABLE, DUEL, JUKE, WIRE, STEP, HALLS } = W; const REAL = { ...DUEL.MODES[0] }, span = (T, more = 0) => Object.assign(DUEL.MODES[0], { T, more }); span(LONG);
 const ok = (c, s) => { console.log(c ? ' 통과' : '!! 실패', s); if (!c) process.exitCode = 1; return c; };
 /* 回線。wire.js の hub に、線だけが切れる事(cut)と、挨拶して出る事の区別を足した物 */
 function net(delay = 60) {
@@ -35,11 +36,11 @@ const alive = (P, i) => P.T.w.net.by[i].alive;
 const CASE = {
   /* 友だち2人が、링크で2대2。同じ隊になり、向かいは 컴퓨터 */
   async friends() {
-    DUEL.MODES[0].T = 50; const N = net(), A = dev(N, 'A', { soft: 9 }); await run([A], 1600); const B = dev(N, 'B', { guest: 1, soft: 9 }), L = [A, B]; await run(L, 1800); ok(A.T.sides().join() === '0,0' && B.T.sides().join() === '0,0', '두 친구가 같은 편 ' + A.T.sides());
+    span(50); const N = net(), A = dev(N, 'A', { soft: 9 }); await run([A], 1600); const B = dev(N, 'B', { guest: 1, soft: 9 }), L = [A, B]; await run(L, 1800); ok(A.T.sides().join() === '0,0' && B.T.sides().join() === '0,0', '두 친구가 같은 편 ' + A.T.sides());
     press(A); await run(L, 400); ok(!A.T.options()[5], '한 사람만 결정하면 기다림'); press(B); await run(L, 400); ok(A.T.options()[5] === 1 && B.T.options()[5] === 1, '기종으로'); press(A, B); await run(L, 3000, flying(L, 1)); ok(seats(A) === 'A B c c' && seats(A) === seats(B), '자리 ' + show(A));
     ok(A.T.crew.length === 1 && B.T.crew.length === 1, `컴퓨터를 나눠 맡음 ${A.T.crew.length} ${B.T.crew.length}`); await run(L, 9000); { const gap = (P, Q) => P.T.w.net.by.map((o, i) => { const R = Q.T.w.net.by[i]; return Math.hypot(...o.pos.map((v, j) => v - R.pos[j])); }).map(v => Math.round(v)).join(); ok(all([...A.T.w.net.by.keys()], i => Math.hypot(...A.T.w.net.by[i].pos.map((v, j) => v - B.T.w.net.by[i].pos[j])) < 60), '두 화면에서 네 대의 자리가 같음(m) ' + gap(A, B)); }
-    ok(await run(L, 400000, () => all(L, P => P.over.length)), '경기가 끝남 ' + show(A)); ok(same(L, P => JSON.stringify([P.T.M.w, P.T.M.K, P.T.M.L])), '두 화면의 결과가 같음'); ok(Math.max(...A.T.M.w) === 3 || A.T.M.n === 9, `판 ${A.T.M.n}`); ok(A.T.M.K.reduce((a, b) => a + b) > 0, '격추 수 ' + A.T.M.K); console.log('   ', A.log.join(', '));
-    A.busy = B.busy = 2; press(A); await run(L, 600); ok(A.T.M.st === 'over', '한 사람만 다시 누르면 기다림'); press(B); await run(L, 3000, flying(L, 1)); ok(st(A) === 'go 1' && st(B) === 'go 1', '다시 붙기'); DUEL.MODES[0].T = LONG;
+    ok(await run(L, 620000, () => all(L, P => P.over.length)), '경기가 끝남 ' + show(A)); /* 引き分けが続くと 9 判まで行く */ ok(same(L, P => JSON.stringify([P.T.M.w, P.T.M.K, P.T.M.L])), '두 화면의 결과가 같음'); ok(Math.max(...A.T.M.w) === 3 || A.T.M.n === 9, `판 ${A.T.M.n}`); ok(A.T.M.K.reduce((a, b) => a + b) > 0, '격추 수 ' + A.T.M.K); console.log('   ', A.log.join(', '));
+    A.busy = B.busy = 2; press(A); await run(L, 600); ok(A.T.M.st === 'over', '한 사람만 다시 누르면 기다림'); press(B); await run(L, 3000, flying(L, 1)); ok(st(A) === 'go 1' && st(B) === 'go 1', '다시 붙기'); span(LONG);
   },
   /* だれでも入れる部屋。最初の人が来たら기종へ。人の少ない隊から埋まる */
   async open() {
@@ -82,10 +83,25 @@ const CASE = {
     for (const B of A.T.crew.filter(B => A.T.M.S[B.k][3] !== A.T.side)) await fell(B); ok(await run([A], 2500, () => A.T.M?.L), '상대 둘이 떨어지면 판이 끝남 ' + show(A)); ok(A.T.M.L?.[2] === 'down' && A.T.M.w[A.T.side] === 1, '이긴 판 ' + A.T.M.L);
     await run([A], 12000, flying([A], 2)); await run([A], 3000); A.T.w.me.hp = 0; A.T.w.me.why = 'fire'; await run([A], 400); for (const B of A.T.crew.filter(B => A.T.M.S[B.k][3] === A.T.side)) await fell(B); ok(await run([A], 2500, () => A.T.M.L?.[0] === 2), '내가 먼저 떨어지고 남은 컴퓨터가 떨어져도 끝남 ' + show(A)); ok(A.T.M.L?.[2] === 'down' && A.T.M.w[1 - A.T.side] === 1, '진 판 ' + A.T.M.L);
   },
+  /* 人がみな落ちて 컴퓨터 だけが残ると、短い間だけ待って判定。どの画面でも同じ時に終わる */
+  async idle() {
+    span(90); const N = net(), A = dev(N, 'A', { open: 1 }); await run([A], 1600); const B = dev(N, 'B', { guest: 1 }), L = [A, B], crew = () => L.flatMap(P => P.T.crew), safe = () => { for (const B of crew()) B.w.me.hp = 100; }; await run(L, 1800); press(...L); ok(await run(L, 15000, flying(L, 1)), '둘이 시작 ' + show(A)); ok(A.T.side !== B.T.side && crew().length === 2, '서로 다른 편에 컴퓨터가 하나씩'); await run(L, 4000, () => safe());
+    A.T.w.me.hp = 0; A.T.w.me.why = 'fire'; await run(L, 3000, () => safe()); ok(all(L, P => P.T.w.limit === 90 && !P.T.w.net.idle), '한 사람이 남아 있으면 그대로'); B.T.w.me.hp = 0; B.T.w.me.why = 'fire'; await run(L, 1500, () => safe()); ok([...L.map(P => P.T.w), ...crew().map(B => B.w)].every(w => w.net.idle === 2 && Math.abs(w.limit - B.T.w.limit) < .5), '모두 떨어지면 네 세계가 다 짧아짐 ' + L.map(P => P.T.w.limit.toFixed(2)));
+    const t0 = now; ok(await run(L, 24000, () => { safe(); return all(L, P => P.T.M?.L); }), '판이 끝남 ' + show(A)); ok(now - t0 > 17000 && now - t0 < 21500, `기다린 시간 ${((now - t0) / 1000).toFixed(1)}초`); ok(A.T.M.L?.[2] === 'time' && same(L, show), '두 화면의 결과가 같음 ' + A.T.M.L + ' / ' + B.T.M.L); span(LONG);
+  },
   /* 1대1の가상 적기。同じく速い画面で */
   async solo() {
     FPS = 120; const N = net(), A = dev(N, 'A', { size: 1 }), line = N.join(), X = TABLE.spar(WIRE.desk(line), { name: 'C', plane: 'yak9p', era: 0 }, TABLE.witOf(5)), C = { T: X, on: true, name: 'C', net: N }, L = [A, C]; await run(L, 1500); press(A); await run(L, 1500); press(A); ok(await run(L, 9000, flying([A], 1)), '시작 ' + show(A)); await run(L, 4000);
     X.T.w.me.hp = 0; X.T.w.me.why = 'fire'; await run(L, 400); ok(!A.T.w.foe.alive && A.T.w.over?.win, `가상 적기가 떨어진 것이 보임 체력 ${A.T.w.foe.hp}`); ok(await run(L, 2500, () => A.T.M.L), '판이 끝남 ' + show(A)); ok(A.T.M.L?.[2] === 'down' && A.T.M.L[1] === A.T.side, '이긴 판 ' + A.T.M.L);
   }
 };
-(async () => { const want = process.argv.slice(2).filter(a => !a.includes('=')); for (const k of want.length ? want : Object.keys(CASE)) { const t = Date.now(); console.log('==', k); await CASE[k](); ok(!ghosts.size, '떨어진 기체가 남의 화면에 남지 않음 ' + [...ghosts].slice(0, 4).join(', ')); ghosts.clear(); FPS = BASE; console.log(`   ${((Date.now() - t) / 1000).toFixed(1)}초`); } })();
+/* 本当の長さの試合 */
+async function spell(size, era, mode = 0, many = 2) {
+  span(REAL.T, REAL.more); const all_ = []; for (let k = 0; k < many; k++) {
+    const N = net(), A = dev(N, 'A', { open: 1, size, plane: HALLS[era].L[k % 2] }); await run([A], 1500); A.T.setOpt({ era, mode }); A.T.setVote(era, k % 5); await run([A], 300); press(A); await run([A], 1500); press(A); let seen = ''; const R = [];
+    await run([A], 4e6, () => { const M = A.T.M, l = M?.L; if (l && String(l) !== seen) { seen = String(l); const w = A.T.w, mine = A.T.side; R.push({ t: Math.round(w.over ? w.over.t : w.t), why: l[2], win: l[1] < 0 ? '=' : l[1] === mine ? 'W' : 'L', left: [0, 1].map(s => w.net.by.filter((o, i) => M.S[i][3] === s && o.alive).length).join(':') }); } return A.over.length; });
+    console.log(`  ${HALLS[era].y} ${size}대${size} 종류${mode} #${k}  ${A.T.M.w.join(':')}  ` + R.map(r => `${r.t}s ${r.why} ${r.win} ${r.left}`).join(' | ') + `  격추 ${A.T.M.K}`); all_.push(...R);
+  }
+  const t = all_.map(r => r.t).sort((a, b) => a - b); console.log(`== ${HALLS[era].y} ${size}대${size} 종류${mode}  판 ${t.length}  가운데 ${t[t.length >> 1]}초  가장 길게 ${t[t.length - 1]}초  시간으로 끝난 판 ${all_.filter(r => r.why === 'time').length}`); ok(!ghosts.size, '떨어진 기체가 남의 화면에 남지 않음 ' + [...ghosts].slice(0, 4).join(', '));
+}
+(async () => { if (process.argv[2] === 'time') return spell(...process.argv.slice(3).filter(a => !a.includes('=')).map(Number)); const want = process.argv.slice(2).filter(a => !a.includes('=')); for (const k of want.length ? want : Object.keys(CASE)) { const t = Date.now(); console.log('==', k); await CASE[k](); ok(!ghosts.size, '떨어진 기체가 남의 화면에 남지 않음 ' + [...ghosts].slice(0, 4).join(', ')); ghosts.clear(); FPS = BASE; console.log(`   ${((Date.now() - t) / 1000).toFixed(1)}초`); } })();
