@@ -18,19 +18,18 @@ def ask(models,I,shape):
     """붐비거나 하루치를 다 쓴 모델은 건너뛰고 다음 모델에게 묻는다"""
     why=[]
     for m in models:
-        for i in range(7):
+        for i in range(3):
             r=urllib.request.Request(make.BASE+'/interactions',data=json.dumps({'model':m,'input':I,**({'response_format':shape} if shape else {})}).encode(),headers={'x-goog-api-key':make.KEY,'Content-Type':'application/json'},method='POST')
             try:
-                with urllib.request.urlopen(r,timeout=240) as f: t=text(json.load(f))
+                with urllib.request.urlopen(r,timeout=100) as f: t=text(json.load(f))
                 if t: return m,t,why
                 why.append(m+' 빈 답')
             except urllib.error.HTTPError as e:
                 w=e.read().decode('utf8','replace')[:260]; why.append(f'{m} {e.code} {w}')
-                if e.code in (500,502,503) and i<6: time.sleep(12+10*i); continue
+                if e.code in (500,502,503) and i<2: time.sleep(6+6*i); continue
             except Exception as e:
                 why.append(f'{m} {type(e).__name__}')
-                if i<2: continue
-            break
+                break
         BUSY[m]=BUSY.get(m,0)+1
     raise RuntimeError(' | '.join(why))
 BUSY={}
