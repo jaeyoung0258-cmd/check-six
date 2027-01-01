@@ -35,7 +35,7 @@ function draw(w, P, dt) {
 
 /* ---------- つなぐ ---------- */
 /* 1975年の AIM-9。いまの物より曲がらず、見ていられる範囲も狭い。気付いて強く曲がる相手には、まず当たらない */
-MISSILES.aim9_75 = { ...MISSILES.aim9p, id: 'aim9_75', name: 'AIM-9', S: .020, g: 13, tau: .42, nav: 3.0, jit: 3.8, slew: 11.5, gim: 32, range: 2900 };
+MISSILES.aim9_75 = { ...MISSILES.aim9p, name: 'AIM-9', S: .020, g: 13, tau: .42, nav: 3.0, jit: 3.8, slew: 11.5, gim: 32, range: 2900 };
 const load_ = o => { if (!o.msl) arm(o, true); if (o.msl && o.type === 'f4d') o.msl.K = MISSILES.aim9_75; };
 function take(w, P, { on = null, keep = false } = {}) {
   load_(w.me); stores(w.me.slot, w.me.msl ? w.me.msl.n : -1); root.classList.add('armed'); if (S.w !== w) { Object.assign(S, { w, rest: 0, lock: 0, ev: w.events.length }); HUMMER.stop(); } if (!keep) Object.assign(S, { foxes: 0, hits: 0, slow: 0 }); S.on = on; LOOKOUT.take(w, P, on, keep);

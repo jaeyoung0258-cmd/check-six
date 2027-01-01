@@ -55,13 +55,13 @@ function stay(w, dt, R = 7200) { const me = w.me, d = [ISLE[0] - me.pos[0], 0, I
 const cool = R => ({ ...R, fly(o, w, dt) { const q = R.fly(o, w, dt); o.thr = .55; return q; } });
 /* 受ける傷。ミサイルの炸裂(missile.js)からも関数として呼ばれるので、0 でない数は書かない */
 const MATE = { n: 0 }, SAFE = () => .06, TOUGH = (by, msl) => msl ? 1 : .5;
-const wake = o => { if (!o.alive) return; o.rail = null; o.air = null; Object.assign(o.ai, { mode: 'fight', t: 0, pickT: 0, plan: null }); };
+const rouse = o => { if (!o.alive) return; o.rail = null; o.air = null; Object.assign(o.ai, { mode: 'fight', t: 0, pickT: 0, plan: null }); };
 /* 1度の戦い。calm 秒後には気付かれる。こちらの燃料が帰る分だけになるか、T 秒たったら、残りも帰り始める。線を越えた相手は追わない
    狙われている1機だけは、弾がすぐ前に来るまで気付かない。隣にいた機体は、撃ったのを見てすぐ跳ねる */
 function* brawl(w, P, L, { calm = 20, T = 300, each } = {}) {
   const me = w.me, n0 = L.length; let t = 0, up = 0, gone = 0; while (true) {
     const dt = yield, A = live(w, L); t += dt; each?.(t, dt); stay(w, dt);
-    if (!up) { const m = w.missiles.find(m => m.by === me && m.live && m.t > 1.2); for (const o of A) if (m && o !== m.prey && o.rail) { wake(o); if (far(o, m.prey) < 500) BANDIT.spook(w, o); } if (t > calm || A.length < n0 || A.some(o => far(o, me) < 620) || m && far(m, m.prey) < 260 || T_.fox && !w.missiles.some(m => m.by === me)) { up = 1; for (const o of A) if (o.rail) wake(o); } }
+    if (!up) { const m = w.missiles.find(m => m.by === me && m.live && m.t > 1.2); for (const o of A) if (m && o !== m.prey && o.rail) { rouse(o); if (far(o, m.prey) < 500) BANDIT.spook(w, o); } if (t > calm || A.length < n0 || A.some(o => far(o, me) < 620) || m && far(m, m.prey) < 260 || T_.fox && !w.missiles.some(m => m.by === me)) { up = 1; for (const o of A) if (o.rail) rouse(o); } }
     if (!gone && up && (BINGO.S.told.bingo || t > T)) { gone = t; for (const o of A) { o.away = NORTH; o.rail = null; } if (A.length) say('run', { keep: 5 }); }
     for (const o of A) if (o.away && (o.pos[2] < LINE || t - gone > 45)) WAR.park(o); if (!live(w, L).length) return 'clear';
   }
@@ -85,19 +85,24 @@ function cues(w, P) {
     hurt: () => { if (++T_.hurt === 1) { say('h1', { cut: 1, keep: 2 }); say('h1b', { keep: 4 }); } else if (Math.random() < .5) say('h2', { keep: 1.2 }); },
     fox: () => T_.fox++, hit: () => T_.hit++, miss: () => { say(T_.fox - T_.hit === 2 ? 'sea' : 'wide', { keep: 2 }); if (!w.me.msl.n) { say('dry', { keep: 5 }); say('gun', { keep: 7 }); } },
     leak: () => say('leak', { cut: 1, keep: 3 }), bingo: () => say('bingo', { keep: 6 }), low: () => say('low', { keep: 6 }),
-    trick: ({ o, id }) => { if (o !== w.foe || o.hide || far(o, w.me) > 1600) return; const n = mark(id); if (!free() || n > 3 && Math.random() < .5) return; say(n === 1 ? id + '1' : id === 'turn' ? o.side_ > 0 ? 'turnR' : 'turnL' : id + '2', { keep: .8 }); },
+    trick: ({ o, id }) => { if (o !== w.foe || o.hide || far(o, w.me) > 1600) return; const n = mark(id); if (!free() || n > 3 && Math.random() < .5) return; if (n > 1 && id === 'turn' && o.habit !== 'turn') return; say(n === 1 ? id + '1' : id === 'turn' ? o.side_ > 0 ? 'turnR' : 'turnL' : id + '2', { keep: .8 }); },
     smoke: () => { if (++T_.smoke < 3) say('sm' + T_.smoke, { keep: 1.5 }); }, lost: () => { if (w.them.some(o => o.away) || ++T_.lost > 2) return; say('lost', { keep: 4 }); if (T_.lost === 1) say('over', { keep: 6 }); }, relief: () => say(mark('relief') % 2 ? 'rel' : 'rel2', { keep: 2 })
   };
   return (k, x) => { if (k === 'fox' && x?.prey === w.me) return; K[k]?.(x); };
 }
 /* 落とした数 */
-function barks(w, P) { let mate = 0; MATE.n = 0; P.onDown = (o, mine) => { if (!o.team) return; T_.all++; if (!mine) { MATE.n++; if (w.lead?.msl) w.lead.msl.n = 0; } if (mine) { T_.got[o.type] = (T_.got[o.type] || 0) + 1; say('n' + Math.min(15, sumOf()), { keep: 1.3 }); } else say(mate++ % 2 ? 'mate2' : 'mate', { keep: 2 }); }; }
+function barks(w, P) { let mate = 0; MATE.n = 0; P.onDown = (o, mine) => { if (!o.team) return; T_.all++; if (!mine) { MATE.n++; if (w.lead?.msl) w.lead.msl.n = 0; } if (mine) { T_.got[o.type] = (T_.got[o.type] || 0) + 1; say('n' + Math.min(15, sumOf()), { cut: 1, keep: 1.3 }); } else say(mate++ % 2 ? 'mate2' : 'mate', { keep: 2 }); }; }
 /* 近づく間の話。数えた数、歌、規定。落とされて、もう1度上がった時は言わない */
 function* intro(P) {
   yield* wait(.5); for (const id of ['c1', 'c2', 'c3']) say(id, { keep: 12 }); yield* hush(12); P.sing = 1; yield* wait(1.5); for (const id of ['q1', 'a1', 'q2', 'a2']) say(id, { keep: 9 });
 }
+/* 終わった後。南東の帰り道へ、ゆるく向ける(操縦桿に触れていれば、そちらが勝つ)。大隊長は、見えない所から右の隣へ寄ってくる */
+function* homeward(w) {
+  const me = w.me, L = w.lead; if (L?.alive) { if (far(L, me) > 900 && !WAR.VIEW.sees(L)) put(L, from(me, [-420, -30, 260]), me.f, me.V + 30, { guard: SAFE }); L.rail = form(me, [8, 3, 46], { g: 5 }); }
+  while (true) { const dt = yield; WAR.lead(w, norm([.84, clamp((1300 - me.pos[1]) / 2600, -.20, .10), .54]), .55, dt); }
+}
 /* 撃ってよい音になった最初の1度だけ、後ろの席が教える */
-const toned = () => { let on = 1; return () => { if (on && cue.ok && !COMM.busy()) { on = 0; say('tone', { keep: 1 }); } }; };
+const toned = () => { let on = 1; return () => { if (T_.fox) on = 0; if (on && cue.ok && (!COMM.busy() || cue.ok === 2)) { on = 0; say('tone', { cut: 1, keep: 1 }); } }; };
 
 const N1 = {
   me: 'f4d', foe: 'mig17', types: [], realm: 'baeng75', reins: 6.5, free: false,
@@ -110,7 +115,7 @@ const N1 = {
       const d = again ? 3300 : 4300; w.a.forEach((o, i) => { put(o, from(me, [[d, -60, 20], [d + 160, 10, 190], [d + 400, 330, 1250], [d + 570, 370, 1420]][i]), f, 195); o.rail = cool(head(f, 195)); }); setFoe(w, w.a[0], 1); show(w); moveCamera(0, true); post.cut();
       const talk = again ? null : aside(intro(P)), tone = toned(); let free_ = 0;
       window.ENDED = yield* brawl(w, P, w.a, { calm: 30, each: (t, dt) => { talk?.(dt); tone(); if (!free_ && w.a.some(o => !o.rail && o.alive)) { free_ = 1; P.sing = 1; L.rail = null; L.air = null; } } });
-      yield* wait(1.8); P.peace = 1; yield* hush(6); for (const id of ['sum', 'cnt', 'cnt2']) say(id, { keep: 14 }); yield* hush(14); yield* wait(.7); say('none', { keep: 9 }); yield* till(() => COMM.S.cur?.s === TEXT.none[1] && COMM.S.cur.t > 2.4 || !COMM.busy(), 6); yield* twice('none2'); say('brag', { keep: 9 }); say('brag2', { keep: 9 }); yield* hush(9); yield* wait(.8); yield* fade(1, .5); yield* report(w, P);
+      yield* wait(1.2); P.peace = 1; WAR.S.tags = []; const fly = aside(homeward(w)), end = P.each; P.each = dt => { end(dt); fly(dt); }; yield* hush(6); for (const id of ['sum', 'cnt', 'cnt2']) say(id, { keep: 14 }); yield* hush(14); yield* wait(.7); say('none', { keep: 9 }); yield* till(() => COMM.S.cur?.s === TEXT.none[1] && COMM.S.cur.t > 2.4 || !COMM.busy(), 6); yield* twice('none2'); say('brag', { keep: 9 }); say('brag2', { keep: 9 }); yield* hush(9); yield* wait(.8); yield* fade(1, .5); P.each = end; yield* report(w, P);
     }
   ]
 };
@@ -127,15 +132,15 @@ function radio(T) {
 #rp75 .pp{position:relative;width:min(440px,57vw);padding:20px 24px 18px;background:#ece7da;color:#22262c;font:500 15px/1.5 var(--kr);box-shadow:0 18px 46px rgba(0,0,0,.42);animation:rpin .55s cubic-bezier(.2,.8,.3,1) both}@keyframes rpin{from{transform:translateY(26px);opacity:0}}
 #rp75 h2{margin:0 0 10px;padding:0 0 9px;border-bottom:1.5px solid #22262c;font:700 19px/1 var(--kr);display:flex;justify-content:space-between;align-items:flex-end}#rp75 h2 small{font:500 13px/1 var(--kr)}#rp75 dl{margin:0;display:grid;grid-template-columns:78px 1fr}#rp75 dt,#rp75 dd{margin:0;padding:5.5px 0;border-bottom:1px solid rgba(34,38,44,.2)}#rp75 dt{color:#5d615f;font-size:13.5px;line-height:1.67}#rp75 dd{position:relative;word-break:keep-all}
 #rp75 dd s{text-decoration:none;position:relative;display:inline-block}#rp75 dd s::after{content:'';position:absolute;left:-5px;right:-8px;top:4%;bottom:6%;background:#0d0e10;border-radius:1px 3px 2px 2px;transform:scaleX(0) rotate(-.35deg);transform-origin:0 50%}#rp75.cut dd s::after{transform:scaleX(1) rotate(-.35deg);transition:transform .42s cubic-bezier(.5,0,.4,1)}#rp75.cut dd+dt+dd s::after{transition-delay:.62s}#rp75 .no{font-weight:700}
-#rp75 .st{position:absolute;right:18px;bottom:46px;padding:5px 11px 6px;border:2.6px solid #b3201c;color:#b3201c;font:800 21px/1 var(--kr);letter-spacing:.14em;transform:rotate(-9deg) scale(1.5);opacity:0;mix-blend-mode:multiply}#rp75.cut .st{opacity:.86;transform:rotate(-9deg);transition:transform .13s 1.5s ease-in,opacity .05s 1.5s}
+#rp75 .seal75{position:absolute;right:18px;bottom:46px;top:auto;height:auto;width:auto;padding:5px 11px 6px;border:2.6px solid #b3201c;color:#b3201c;font:800 21px/1 var(--kr);letter-spacing:.14em;transform:rotate(-9deg) scale(1.5);opacity:0;mix-blend-mode:multiply}#rp75.cut .seal75{opacity:.86;transform:rotate(-9deg);transition:transform .13s 1.5s ease-in,opacity .05s 1.5s}
 #rp75 .rs{width:168px;color:#fff;font:500 14px/1.35 var(--kr);text-shadow:0 1px 8px rgba(0,0,0,.6)}#rp75 .rs p{margin:0 0 9px}#rp75 .rs b{display:block;font:700 21px/1.2 var(--kr)}#rp75 .rs .ok b{color:#ffd34d}#rp75 button{width:100%;min-height:48px;margin-top:4px;border:0;border-radius:var(--r,4px);background:#f3efe6;color:#10203a;font:700 16px/1 var(--kr);text-shadow:none}#ff2k{position:absolute;inset:0;background:#05070a}`; document.head.append(c); }
 const clock_ = t => `${t / 60 | 0}분 ${String(Math.round(t % 60)).padStart(2, '0')}초`;
 /* 라디오 が別の話として知らせる。数だけは本当。そのあと、규정 が書いた紙の、撃った数の上に黒い線が引かれて、歌のことだけが残る */
 function* report(w, P) {
   const me = w.me, L = w.lead, r = SAGA.tally(w), q = SAGA.S.st || {}, a17 = T_.got.mig17 || 0, a21 = T_.got.mig21 || 0, mine = sumOf(), gun = Math.round(w.me.fired || 0), e = document.createElement('div'), won = T_.early >= 3; let go = 0; WAR.S.tags = []; P.quiet = 1; P.hold = { thr: .8 };
-  { const f = dirOf(118); put(me, [me.pos[0], Math.max(900, me.pos[1]), me.pos[2]], f, 232); put(L, from(me, [-34, 4, -30]), f, 232, { guard: 0 }); me.rail = head(norm([f[0], .01, f[2]]), 232); L.rail = form(me, [-34, 4, -30]); show(w); film(t => { const v = vis(me).pos || me.pos, [ff, rr] = axes(me), p = add(v, add(mul(ff, -44 - 1.2 * t), add(mul(rr, 17), [0, 9, 0]))); return { p, f: norm(add(ff, add(mul(rr, -.16), [0, -.06, 0]))), u: UP, fov: wideFov(42) }; }, 900); }
+  { const f = dirOf(118); put(me, [me.pos[0], Math.max(900, me.pos[1]), me.pos[2]], f, 232); put(L, from(me, [-34, 4, -30]), f, 232, { guard: 0 }); me.rail = head(norm([f[0], .01, f[2]]), 232); L.rail = form(me, [-34, 4, -30]); show(w); film(t => { const v = vis(me).pos || me.pos, [ff, rr] = axes(me), p = add(v, add(mul(ff, -44 - 1.2 * t), add(mul(rr, 17), [0, 9, 0]))); return { p, f: norm(add(ff, add(mul(rr, -.16), [0, -.06, 0]))), u: UP, fov: wideFov(42) }; }, 900); } yield* fade(0, .8);
   const long = COMM.guess(TEXT.air[1]) + 6.6; radio(long); yield* wait(2.5); say('air', { keep: 20 }); if (mine) say(['R', `모두 ${TIMES[mine]} 번 쳤습니다.`], { keep: 20 }); yield* hush(14); yield* wait(.25); say('feb', { keep: 20 }); yield* hush(5); yield* wait(.3);
-  e.id = 'rp75'; e.innerHTML = `<div class="pp"><h2>비행 보고서<small>1975년 2월 27일</small></h2><dl><dt>탑승</dt><dd>서규정 대위, 허락 중위</dd><dt>사용 탄약</dt><dd><s>${[T_.fox ? `미사일 ${T_.fox}발` : '', gun ? `기관포 ${gun}발` : ''].filter(Boolean).join(', ') || '없음'}</s></dd><dt>격추</dt><dd><s>${[a17 ? `미그-17 ${a17}대` : '', a21 ? `미그-21 ${a21}대` : ''].filter(Boolean).join(', ') || '없음'}</s></dd><dt>특이사항</dt><dd class="no">후방석이 비행 내내 노래를 부름.</dd></dl><i class="st" style="font-style:normal">대외비</i></div><div class="rs"><p>격추<b>${mine}대</b></p><p class="${won ? 'ok' : ''}">소리치기 전에 꺾기<b>${Math.min(T_.early, 3)} / 3</b></p><p>시간<b>${clock_(r.t)}</b></p>${r.tries ? `<p>다시<b>${r.tries}번</b></p>` : ''}<button type="button">다음</button></div>`; $('ff').append(e); let n = 0; e.querySelector('button').onclick = ev => { ev.stopPropagation(); wake(); go = 1; }; w.free_ = () => e.remove();
+  e.id = 'rp75'; e.innerHTML = `<div class="pp"><h2>비행 보고서<small>1975년 2월 27일</small></h2><dl><dt>탑승</dt><dd>서규정 대위, 허락 중위</dd><dt>사용 탄약</dt><dd><s>${[T_.fox ? `미사일 ${T_.fox}발` : '', gun ? `기관포 ${gun}발` : ''].filter(Boolean).join(', ') || '없음'}</s></dd><dt>격추</dt><dd><s>${[a17 ? `미그-17 ${a17}대` : '', a21 ? `미그-21 ${a21}대` : ''].filter(Boolean).join(', ') || '없음'}</s></dd><dt>특이사항</dt><dd class="no">후방석이 비행 내내 노래를 부름.</dd></dl><i class="seal75" style="font-style:normal">대외비</i></div><div class="rs"><p>격추<b>${mine}대</b></p><p class="${won ? 'ok' : ''}">소리치기 전에 꺾기<b>${Math.min(T_.early, 3)} / 3</b></p><p>시간<b>${clock_(r.t)}</b></p>${r.tries ? `<p>다시<b>${r.tries}번</b></p>` : ''}<button type="button">다음</button></div>`; $('ff').append(e); let n = 0; e.querySelector('button').onclick = ev => { ev.stopPropagation(); wake(); go = 1; }; w.free_ = () => e.remove();
   while (!go) { const dt = yield; n += dt; if (n > 1.9 && !e.classList.contains('cut')) { e.classList.add('cut'); marker(.02); marker(.64); if (ac && prefs.loud) setTimeout(() => { if (e.isConnected) shot(120, .16, .9, 'lowpass'); }, 1620); } } e.style.transition = 'opacity .5s'; e.style.opacity = 0; yield* fade(1, .7); e.remove();
 }
 /* 黒い線を引く、ペン先の音 */

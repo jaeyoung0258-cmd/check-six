@@ -30,12 +30,12 @@ const SIGHT = o => 2600 + o.p.len * 130, radar = (me, o, r) => r < 19000 && betw
 function eyes(w, dt) {
   const me = w.me; for (const o of w.them) { if (!o.alive || o.sunk) continue; const e = eye(o), r = far(o, me), on = r < SIGHT(o) && WAR.VIEW.sees(o); if (on) e.hold = Math.max(e.hold, o === w.foe && r < 3400 ? 8 : 2.4); else e.hold = Math.max(0, e.hold - dt); e.k = clamp(e.k + (e.hold > 0 ? dt / (on ? .2 + r / 2800 : .25) : -dt / .7), 0, 1); o.hide = e.k < .45; }
 }
-/* 手の空いた時に、まだ見えていない敵を言う。近い物から、まとまっている物は一緒に */
+/* 手の空いた時に、まだ見えていない敵を言う。近い物から、まとまっている物は一緒に。うしろへ回ってくる相手は、くり返し言う */
 function calls(w, P, dt) {
   const me = w.me; if (P.hushed || P.mute || S.th || (S.call -= dt) > 0) return; if (COMM.busy()) { S.call = .4; return; }
-  const L = live(w).filter(o => { if (!o.hide || w.t - eye(o).told < 5) return false; const r = far(o, me); return r < 5200 || radar(me, o, r); }); if (!L.length) { S.call = .5; return; }
+  const L = live(w).filter(o => { if (!o.hide || w.t - eye(o).told < (o === BANDIT.S.hunter ? 7 : 16)) return false; const r = far(o, me); return r < 5200 || radar(me, o, r); }); if (!L.length) { S.call = .5; return; }
   const o = L.reduce((a, b) => far(a, me) < far(b, me) ? a : b), G = L.filter(q => far(q, o) < 1100), r = far(o, me), n = MANY[Math.min(G.length, 8)]; for (const q of G) { const e = eye(q); e.hold = r > 5000 ? 9 : 4.5; e.k = 1; e.told = w.t; q.hide = false; }
-  S.call = 3.6 + 2 * Math.random(); S.on?.('call', { o, n: G.length, r, s: `${hourOf(me, o)}, ${r > 5000 ? `${Math.round(r / 1000)}킬로, ` : ''}${n}${G.length === 1 ? '요' : '이요'}.` });
+  S.call = 5.5 + 3 * Math.random(); S.on?.('call', { o, n: G.length, r, s: `${hourOf(me, o)}, ${r > 5000 ? `${Math.round(r / 1000)}킬로, ` : ''}${n}${G.length === 1 ? '요' : '이요'}.` });
 }
 /* 狙う相手。見えている中から、機首に近い物へ。自分で選んだ直後は動かさない(team.js の aimNext と同じ考え) */
 function pickFoe(w, dt) {

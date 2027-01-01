@@ -6,13 +6,13 @@
      BANDIT.fly(w, o, dt)      lookout.js の mind から。敵の1歩
      BANDIT.shaken(o)          うしろに付いたのに振り切られた(lookout.js から)。しばらく遠くへ抜ける
      o.habit                   うしろに付かれた時のくせ   up 上へ宙返り   down 背面から海面へ   stop 急に遅くなって前へ出させる   turn いつも同じ側へ急旋回
-     on(出来事, 中身)          trick くせが出た   smoke 煙を引いて逃げ始めた   lost 線を越えて帰った   relief 大隊長が、うしろの敵を追い払った
+     on(出来事, 中身)          trick くせが出た(id は、うしろから見える動き。up down stop turn)   smoke 煙を引いて逃げ始めた   lost 線を越えて帰った   relief 大隊長が、うしろの敵を追い払った
    1機の流れ
      こちらを気にしながら回る → うしろから狙われて気付く → くせの機動で振り切る → 息をつく(いちばんの狙い目) → また回る
      その間に、別の1機が自機のうしろ上へ寄り、間合いが来ると詰めてくる。機関砲が当たると、煙を引いて海面へ下り、線の方へ逃げる
    ================================================================== */
 const BANDIT = (() => {
-const S = { w: null, on: null, t: 0, line: -9800, home: [0, 0, -1], hunter: null, go: 0, since: 0, calm: 0, gap: [10, 16], runs: 0 }, MOVE_OF = { up: 'immel', down: 'splits', stop: 'scissors', turn: 'break' };
+const S = { w: null, on: null, t: 0, line: -9800, home: [0, 0, -1], hunter: null, go: 0, since: 0, calm: 0, gap: [10, 16], runs: 0 }, MOVE_OF = { up: 'immel', down: 'splits', stop: 'scissors', turn: 'break' }, LOOKS = { immel: 'up', hiyo: 'up', splits: 'down', deck: 'down', scissors: 'stop', break: 'turn' };
 const brain = o => o.b_ ||= { m: null, press: 0, rest: 0, deck: 0, n: 0, jt: 0, js: 1, spent: 0, side: Math.random() < .5 ? -1 : 1, see: .35 + Math.random() * .4 };
 const live = w => w.them.filter(o => o.alive && !o.sunk && !o.rail), sky = o => o.pos[1] - o.ground, apart = (a, b) => len(sub(a.pos, b.pos));
 const ctl = (w, o, D, top, thr = 1, more) => { const k = SKILL.vet, t = o.tgt?.p ? o.tgt : w.me, c = command(o, { D: norm(D), top, thr }, false, aimAt(o, t, k.lag), k, t); return more ? Object.assign(c, more) : c; };
@@ -23,8 +23,8 @@ function pressed(w, o, b, dt) { const q = LOOKOUT.aimOn(o, w.me), on = w.me.aliv
 /* くせの機動を始める。高さや速さが足りなければ、急旋回に替える */
 function begin(w, o, b) {
   const me = w.me, side = o.habit === 'turn' ? (o.side_ ||= Math.random() < .5 ? -1 : 1) : 0; let id = MOVE_OF[o.habit] || 'break'; if (id === 'splits' && sky(o) < 900) id = 'deck';
-  if (id === 'immel' || id === 'splits') { const q = rehearse(o, me, id, side); if (!q.ok) id = id === 'splits' ? 'deck' : 'break'; }
-  b.n++; b.press = 0; if (id === 'deck') b.deck = 6 + 3 * Math.random(); else { b.m = makeMove(o, me, id, side); b.m.ahead = true; } S.on?.('trick', { o, id: o.habit, n: b.n, did: id });
+  if (id === 'splits' && !rehearse(o, me, id, side).ok) id = 'deck'; if (id === 'immel') id = ['immel', 'hiyo', 'break'].find(k => k === 'break' || rehearse(o, me, k, side).ok);
+  b.n++; b.press = 0; if (id === 'deck') b.deck = 6 + 3 * Math.random(); else { b.m = makeMove(o, me, id, side); b.m.ahead = true; } S.on?.('trick', { o, id: LOOKS[id], n: b.n, did: id });
 }
 /* 海面すれすれを、左右に振りながら逃げる。to が無ければ、いまの向きのまま相手から離れる */
 function low(w, o, b, dt, to, y = 70) {
