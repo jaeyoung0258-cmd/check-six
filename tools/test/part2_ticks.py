@@ -15,12 +15,12 @@ def main():
     L.ev("() => { addEventListener('error', e => { window.STACK = (e.error?.stack || '').slice(0, 1200); }); addEventListener('unhandledrejection', e => { window.STACK = (e.reason?.stack || String(e.reason)).slice(0, 1200); }); post.draw = () => {}; }")
     if os.environ.get('MASH'): L.ev(MASH, [int(os.environ['MASH']), int(os.environ.get('GOD', 0))])
     for i in range(n):
-        L.ev("m => { window.ENDED = ''; window.fight0 = window.fight; TOUR.start(m, TOUR2.flyAt(m), 0); }", mis); sim = 0; s = []; end = 0
+        L.ev("m => { window.ENDED = ''; window.fight0 = window.fight; TOUR.start(m, TOUR2.flyAt(m), 0); }", mis); sim = 0; s = []; end = 0; was = []
         while sim < cap and time.time() - t0 < limit and not L.errs:
-            L.step(15, 30); sim += .5; s = L.ev("() => [window.ENDED || '', fight ? +fight.t.toFixed(0) : -1, fight?.me?.alive, fight?.me?.hp | 0, TOUR.S.i, SCENE.S.state]")
-            if s[0] and not end: end = sim
+            L.step(15, 30); sim += .5; s = L.ev("() => [window.ENDED || '', fight ? +fight.t.toFixed(0) : -1, fight?.me?.alive, fight?.me?.hp | 0, TOUR.S.i, SCENE.S.state, '내가 잡은 것 ' + (TOUR2.T?.mine ?? TOUR2.sumOf()), '지킬 것 ' + (fight?.ward ? fight.ward.hp | 0 : '-'), COMM.S.goal ? COMM.S.goal.s + ' ' + (COMM.S.goal.n ?? '') : '']")
+            if not end and (s[0] or s[2] is False): end, was = sim, [s[0] or '떨어짐', s[1], *s[6:], f'체력 {s[3]}']
             if end and sim > end + 45: break      # 끝 장면과 보고서까지
-        print(mis, kind, i, f'게임 {sim:.0f}초', s, L.errs[:1], L.ev("() => window.STACK || ''"), flush=True)
+        print(mis, kind, i, *was, '| 그 뒤', s[0], s[1], s[5], L.errs[:1], L.ev("() => window.STACK || ''"), flush=True)
         if L.errs: bad = 1; break
     L.close(); return bad
 if __name__ == '__main__': sys.exit(main())
