@@ -22,7 +22,7 @@ function row({ photo, year, head, k, a, hand, n, tag, tx, act, f }) {
 }
 function rowOf(q) {
   const k = kindOf(q), duo = k < 0, E = TABLE.HALLS[q.e], free = LOBBY.free(q), now = $t(q.s === 2 ? 'meet_107' : 'pick_6');      // now: 入れない部屋では右端に、戦いの途中から入れる部屋では下の段に出す
-  return row({ photo: duo ? ERA_MAP[q.e] : q.p, year: String(duo ? ERAS[q.e].year : E.y), head: q.g ? q.w ? [q.n, q.w, q.g] : [q.n, q.g] : [q.n], k, a: q.a, hand: q.m > 0, n: k ? [q.k, 2 * q.a] : null, tx: duo ? [] : [`${$t('pick_m' + q.p)}, ${$t('pick_h' + q.p)}`, E.sub && $t(E.sub), free && q.s === 2 && now].filter(Boolean), act: free ? $t(k ? 'lobby_13' : 'rooms_17') : now, f: free ? () => go(() => MEET.room(q.m, 0, q.c)) : null });
+  return row({ photo: duo ? ERA_MAP[q.e] : q.p, year: String(duo ? ERAS[q.e].year : E.y), head: q.g ? q.w ? [q.n, q.w, q.g] : [q.n, q.g] : [q.n], k, a: q.a, hand: q.m > 0, n: k ? [q.k, 2 * q.a] : null, tx: duo ? [] : [`${$t('pick_m' + q.p)}, ${$t('pick_h' + q.p)}`, E.sub && $t(E.sub), free && q.s === 2 && now].filter(Boolean), act: free ? $t(k ? 'rooms_27' : 'rooms_17') : now, f: free ? () => go(() => MEET.room(q.m, 0, q.c)) : null });
 }
 /* 押そうとした行が指の下で入れ替わらないように、並びは開いた時のまま。後から開いた部屋は、入れない部屋の手前に足す */
 function draw() {
@@ -32,7 +32,7 @@ function draw() {
   const st = LOBBY.state, none = $('rmNone'); $('rmTop').hidden = !seen.length; none.hidden = seen.length > 0; none.classList.toggle('wait', st === 'find'); $('rmHead').textContent = st === 'on' ? $t('rooms_18') : st === 'down' ? $t('rooms_21') : $t('rooms_20'); $('rmText').textContent = st === 'on' ? $t('rooms_19') : st === 'down' ? $t('rooms_22') : ''; $('rmAgain').hidden = st !== 'down' || !LOBBY.on; $('rmName').querySelector('b').textContent = MEET.own.name;
 }
 /* いつもある行。見ている種類に合わせる */
-let bot = null; const sparRow = () => { const o = MEET.own, k = S.tab || 0, e = TABLE.hallOf(o.era); return row({ photo: k < 0 ? ERA_MAP[e] : o.map, head: [$t(k < 0 ? 'meet_15' : 'rooms_23')], k, a: k ? size() : 1, hand: k >= 0 && o.mode > 0, tag: $t('rooms_24'), tx: S.pub ? [$t(k > 0 ? 'lobby_14' : 'rooms_25')] : [], act: $t('rooms_26'), f: () => go(async () => { await enter(k); MEET.spar(); }) }); };
+let bot = null; const sparRow = () => { const o = MEET.own, k = S.tab || 0, e = TABLE.hallOf(o.era); return row({ photo: k < 0 ? ERA_MAP[e] : o.map, head: [$t(k < 0 ? 'meet_15' : 'rooms_23')], k, a: k ? size() : 1, hand: k >= 0 && o.mode > 0, tag: $t('rooms_24'), tx: S.pub ? [$t(k > 0 ? 'lobby_14' : 'rooms_25')] : [], act: $t(k < 0 ? 'lobby_13' : 'rooms_26'), f: () => go(async () => { await enter(k); MEET.spar(); }) }); };
 
 /* ---------- 출격 대기 ---------- */
 const size = () => Math.min(MEET.MOST[S.pub], S.big[S.pub]), enter = k => { if (k >= 0) MEET.own.size[S.pub] = k ? size() : 1; return MEET.room(k < 0 ? -1 : MEET.own.mode, S.pub); };
@@ -53,6 +53,6 @@ function open(say) {
   wake(); rows.clear(); S.order = []; S.out = 0; S.big = S.big.map((n, i) => MEET.own.size[i] > 1 ? MEET.own.size[i] : n); bot = sparRow(); list.replaceChildren(); box.hidden = false; face(); S.stop?.(); S.stop = LOBBY.watch(draw); draw(); box.querySelector('.bd').scrollTop = 0; if (say) UI.notice(say); if (!touch) ($('rmList').querySelector('button:enabled') || $('rmBack')).focus({ preventScroll: true });
 }
 function shut() { box.hidden = true; S.stop?.(); S.stop = null; }
-$('cvMulti').addEventListener('click', LOBBY.warm); $('cvRooms').onclick = () => open(); $('rmBack').onclick = () => { shut(); if (!touch) $('cvRooms').focus({ preventScroll: true }); }; $('rmName').onclick = () => PICKUI.call(true); $('rmAgain').onclick = () => LOBBY.again();
+$('cvMulti').addEventListener('pointerenter', () => LOBBY.warm()); $('cvMulti').onclick = () => open(); $('rmBack').onclick = () => { shut(); if (!touch) $('cvMulti').focus({ preventScroll: true }); }; $('rmName').onclick = () => PICKUI.call(true); $('rmAgain').onclick = () => LOBBY.again();
 return { open, shut, draw };
 })();
