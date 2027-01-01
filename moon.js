@@ -142,8 +142,10 @@ function* bloom(w, P, then) {
 }
 
 /* ---------- 단추와 말 ---------- */
+/* 싸우는 동안의 조명탄 단추는、적 보기의 왼쪽。가운데에 두면 내 비행기를 가린다 */
+{ const c = document.createElement('style'); c.textContent = '.ffB.lume{right:calc(145px + var(--sr,0px));bottom:calc(203px + var(--sb,0px));width:62px;height:62px;gap:2px;font-size:11.5px}.ffB.lume svg{width:34px;height:17px}@media (max-height:480px){.ffB.lume{right:calc(137px + var(--sr,0px));bottom:calc(179px + var(--sb,0px))}}'; document.head.append(c); }
 function press(w, P, got) {
-  const want = X.left > 0 && !X.due.length && !X.lit && X.dark > .7 && !LUMEN.S.L.some(q => q.t < 0); if (want) WAR.btn('lume', `조명탄 ×${X.left}`, { icon: 'bomb', at: 'mid', key: 'KeyT', hot: true, go: () => { if (!X.due.length && X.left > 0) light(w, P, 'hand'); } }); else WAR.hide('lume');
+  const want = X.left > 0 && !X.due.length && !X.lit && X.dark > .7 && !LUMEN.S.L.some(q => q.t < 0); if (want) WAR.btn('lume', `조명탄 ×${X.left}`, { icon: 'bomb', at: 'lume', key: 'KeyT', hot: X.dark > 9, go: () => { if (!X.due.length && X.left > 0) light(w, P, 'hand'); } }); else WAR.hide('lume');
   if (!X.lit && X.left > 0 && !X.due.length && X.dark > 28) light(w, P, 'auto');
 }
 function talk(w, P, got, once) {
@@ -159,9 +161,9 @@ function aside(w, P, got, once, t) {
 /* 排気口の火。暗い夜は、うしろから見た時にだけ、遠くからでも赤い点で見える。輸送機は四つの排気管 */
 function glow(w, dt) {
   const px = pxSize(), eye = view.pos, dot_ = (p, r, k, c, min = 1.5) => { const d = len(sub(p, eye)), a = Math.max(r, d * px * min); fx.puff(p, a, 0, 0, c, k, 1, 1); fx.puff(p, a * 3.4, 0, 0, c, k * .16, 1, 1); };
-  for (const o of w.a) { if (!o.alive || o.sunk) continue; const v = vis(o); if (!v.pos) continue; const d = sub(v.pos, eye), r = len(d), back = clamp(dot(v.n, mul(d, 1 / r)) * 1.3 + .1, 0, 1); if (back <= 0) continue; const j = LOOK[o.type].jets[0]; for (const s of j[2] ? [1, -1] : [0]) dot_(local(v, [j[0] - .5, j[1], j[2] * s]), .42, back * (o.thr > .92 ? 1 : .62) * smooth(1 - (r - 5200) / 2500), [1, .36, .12]); }
+  let best = 2600, tail = null; for (const o of w.a) { if (!o.alive || o.sunk) continue; const v = vis(o); if (!v.pos) continue; const d = sub(v.pos, eye), r = len(d), c_ = dot(v.n, mul(d, 1 / r)), back = smooth((c_ + .45) / 1.05); if (r < best) { best = r; tail = [v, o]; } if (back <= 0) continue; const j = LOOK[o.type].jets[0]; for (const s of j[2] ? [1, -1] : [0]) dot_(local(v, [j[0] - .5, j[1], j[2] * s]), .42, back * (o.thr > .92 ? 1 : .62) * smooth(1 - (r - 5200) / 2500), [1, .36, .12]); }
   const W = w.ward, v = W.alive && vis(W); if (v && v.pos) for (const [x, y, z] of LOOK.c54.props) for (const s of [1, -1]) dot_(local(v, [x - 1.9, y - .55, z * s]), .16, .42, [1, .50, .18], .9);
-  X.lamp = clamp(X.lamp + (X.free ? dt / .5 : -dt), 0, 1); lamps(X.lamp, 0); if (X.lamp > 0) for (const q of [[6, 13.6, 0], [-8, 15.9, 2.0], [-8, 15.9, -2.0], [11.3, 11.9, 3.0], [-3, 6.9, 4.5], [20, 7.3, 0]]) dot_(at_(q), .3, .8 * X.lamp, [1, .80, .52], 1.3); LUMEN.paint(dt);
+  X.lamp = clamp(X.lamp + (X.free ? dt / .5 : -dt), 0, 1); lamps(X.lamp, 0); if (tail && !X.lit) { const [v, o] = tail, j = LOOK[o.type].jets[0]; LUMEN.S.lamps.push({ p: local(v, [j[0] - 1.6, j[1] + .9, 0]), e: o.thr > .92 ? 34 : 20, c: [1, .42, .16], r: 3, sea: 0 }); } if (X.lamp > 0) for (const q of [[6, 13.6, 0], [-8, 15.9, 2.0], [-8, 15.9, -2.0], [11.3, 11.9, 3.0], [-3, 6.9, 4.5], [20, 7.3, 0]]) dot_(at_(q), .3, .8 * X.lamp, [1, .80, .52], 1.3); LUMEN.paint(dt);
 }
 /* 위 가운데의 눈금。물속(왼쪽)에서 갑판(오른쪽)까지、미그가 어디까지 올라왔는지。불이 꺼져 있으면 흐려진다。수송기의 남은 체력은 수송기 위에 */
 function gauge(T) {
@@ -183,8 +185,9 @@ function* lift(w, P) {
 }
 function tidy() { strike(); LUMEN.clear(); SALVAGE.sea(0); WAR.hide('lume'); }
 
+DOOR.OWN[104] = { cap: '나흘 뒤, 대구 격납고. 바퀴 덮개 안쪽', say: [['G', '옆 칸에 덮개 씌운 건 뭔가?'], ['M', '보름달입니다.'], ['G', '꼬리가 나왔군.'], ['M', '더 큰 덮개가 없습니다.']] };
 TOUR2.add(104, {
-  at: ['임무 4', '1975년 10월, 같은 바다'], text: { air4: SAY.air4, moon: SAY.moon }, line: [{ shots: ['grope'] }, { fly: N4 }, DOOR.line(104, ['fact104'])],
+  at: ['임무 4', '1975년 10월, 같은 바다', '보름달'], text: { air4: SAY.air4, moon: SAY.moon }, line: [{ shots: ['grope'] }, { fly: N4 }, DOOR.line(104, ['fact104'])],
   paper: { date: '1975년 10월 8일', air: 'air4', num: n => `모두 ${TOUR2.TIMES[n]} 번 떴습니다.`, joke: 'moon', note: '후방석이 라디오를 들고 탐. 비상 장비라고 함.', dare: () => ['조명탄 세 번으로 건지기', X.used < 4 ? '성공' : `${X.used}번`, X.used < 4], log: () => { const n = TOUR2.sumOf(), T = TOUR2.T; return { n, word: '격추', unit: '대', kill: n ? `미그-19 ${n}대` : '', ammo: T.fox ? `미사일 ${T.fox}발` : '' }; } },
   fact: '1974년 여름, 미국은 태평양 바닥에 가라앉은 소련 잠수함의 일부를 몰래 건져 올렸다. 이듬해 신문에 났지만, 정부는 확인도 부인도 하지 않았다.'
 });
