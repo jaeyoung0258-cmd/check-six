@@ -12,13 +12,14 @@ Object.assign(PLATE.SRC, { door_a: 'p_door_a.webp', door_b: 'p_door_b.webp', doo
 /* 覚え書き { 任務: 数 } と、描いた順の並び { _: [[任務, 数, 形], …] }。並びは任務をやり直しても変わらず、増えた分は後ろに付く */
 const book = () => { let B; try { B = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { B = {}; } if (!Array.isArray(B._)) B._ = Object.keys(B).filter(k => +k).sort((a, b) => a - b).map(k => [+k, +B[k] || 0, 0]); return B; };
 const marks = B => B._.flatMap(([, n, k]) => Array(Math.max(0, n | 0)).fill(k | 0)).slice(0, MAX), had = (B, id) => B._.reduce((a, q) => a + (q[0] === +id ? q[1] : 0), 0);
-function add(id, n, k = 0) { const B = book(); S.old = marks(B).length; const more = n - had(B, id); if (more > 0) { B._.push([+id, more, k]); B[id] = n; try { localStorage.setItem(KEY, JSON.stringify(B)); } catch {} } S.kind = marks(B); S.now = S.kind.length; S.k = k; }
+function add(id, n, k = 0) { const B = book(); S.old = marks(B).length; const more = n - had(B, id); S.first = !had(B, id); if (more > 0) { B._.push([+id, more, k]); B[id] = n; try { localStorage.setItem(KEY, JSON.stringify(B)); } catch {} } S.kind = marks(B); S.now = S.kind.length; S.k = k; S.id = +id; }
 
 /* ---------- 言葉 ---------- */
 const COUNT = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'], G_ = s => ({ who: 'G', s }), M_ = s => ({ who: 'M', s });
-/* 星を描き終えてから。扉を見るのが何度目かで変わる */
+/* 星を描き終えてから。扉を見るのが何度目かで変わる。OWN[任務] = { cap 日付と所, say [[話す人, 言葉], …] } を入れておくと、その任務で初めて描く時だけ、そちらを使う */
+const OWN = {};
 function talk() {
-  const n = S.now - S.old; S.each = clamp(5.4 / Math.max(1, n), .5, 1.25); const t = S.at + n * S.each + .5; if (n <= 0) return []; const L = S.k ? [G_('이번엔 별이 아니군.'), M_('라디오에서 오징어라고 했습니다.'), G_('크게 잡았군.')] : !S.old ? [G_('이 별은 뭔가?'), M_('페인트가 튀었습니다.'), n > 1 ? G_(`${COUNT[Math.min(n, 10)]} 번이나?`) : null, n > 1 ? M_('잘 튑니다.') : null, G_('모양 좋게도 튀었군.')] : S.seen % 2 ? [G_('또 튀었나?'), M_('자꾸 튑니다.')] : [G_('붓을 바꿔야겠군.'), M_('붓은 멀쩡합니다.')]; return L.filter(Boolean).map((q, i) => [t + i * .05, q]);
+  const n = S.now - S.old; S.each = clamp(5.4 / Math.max(1, n), .5, 1.25); const t = S.at + n * S.each + .5; if (n <= 0) return []; const own = S.first && S.old && OWN[S.id]; const L = own ? own.say.map(([who, s]) => ({ who, s })) : S.k ? [G_('이번엔 별이 아니군.'), M_('라디오에서 오징어라고 했습니다.'), G_('크게 잡았군.')] : !S.old ? [G_('이 별은 뭔가?'), M_('페인트가 튀었습니다.'), n > 1 ? G_(`${COUNT[Math.min(n, 10)]} 번이나?`) : null, n > 1 ? M_('잘 튑니다.') : null, G_('모양 좋게도 튀었군.')] : S.seen % 2 ? [G_('또 튀었나?'), M_('자꾸 튑니다.')] : [G_('붓을 바꿔야겠군.'), M_('붓은 멀쩡합니다.')]; return L.filter(Boolean).map((q, i) => [t + i * .05, q]);
 }
 
 /* ---------- 画 ---------- */
@@ -54,7 +55,7 @@ function tink() { if (!ac || !prefs.loud) return; const t = ac.currentTime + .02
 
 Object.assign(CODA.SHOTS, {
   door: {
-    get need() { return need(); }, cap: '그날 저녁, 격납고. 바퀴 덮개 안쪽', get talk() { return talk(); }, T: () => S.at + (S.now - S.old) * S.each + 2.6,
+    get need() { return need(); }, get cap() { return S.first && OWN[S.id]?.cap || '그날 저녁, 격납고. 바퀴 덮개 안쪽'; }, get talk() { return talk(); }, T: () => S.at + (S.now - S.old) * S.each + 2.6,
     in() { S.n = 0; S.tink = .9; S.seen = (S.seen || 0) + 1; FOLEY.wind(.16, .8); },
     step(dt) { const k = (CODA.S.t - S.at) / S.each, n = Math.floor(k * 5 + .15); if (k > -.1 && n >= S.n && S.n < (S.now - S.old) * 5) { stroke(.01, S.each * .17, .8 + .4 * Math.random()); S.n = n + 1; } if ((S.tink -= dt) <= 0) { S.tink = .5 + 2.4 * Math.random() ** 1.6; tink(); } },
     draw() { const t = CODA.S.t, n = S.now - S.old, k = S.old + clamp((t - S.at) / S.each, 0, n), a = spotOf(S.old), b = spotOf(Math.max(S.old, S.now - 1)), x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, wide = Math.abs(a[0] - b[0]) + .30, z = clamp(.86 / wide, 1.16, 1.62) * (1 + .018 * clamp(t / 12, 0, 1)); paint(k, z, x + .05, y + .07, smooth(clamp(t / .5, 0, 1)), t); },
@@ -62,5 +63,5 @@ Object.assign(CODA.SHOTS, {
   },
   black: { T: .5, draw() { renderer.setRenderTarget(null); renderer.setClearColor(0, 1); renderer.clear(true, false, false); } }
 });
-return { S, add, paint, spotOf, get total() { return marks(book()).length; }, line: (id, L = []) => ({ get shots() { return [...(S.now > S.old ? ['door'] : []), ...L]; } }) };
+return { S, OWN, add, book, paint, spotOf, get total() { return marks(book()).length; }, line: (id, L = []) => ({ get shots() { return [...(S.now > S.old ? ['door'] : []), ...L]; } }) };
 })();

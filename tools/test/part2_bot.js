@@ -2,7 +2,7 @@
   window.BOT = Object.assign({ t: 0, plan: null, flick: null, st: '', moves: 0, flicks: 0, foxes: 0, seenB: {}, pressed: [], cuts: 0, last: 0, again: 0 }, o); const real = SCENE.keys, B = BOT;
   SCENE.keys = () => {
     const k = real(), w = fight, P = w.play, me = w.me, e = w.foe, S = GRIP.S, R = LOOKOUT.S; if (!WAR.S.on || SCENE.S.state !== 'tour' || WAR.S.state !== 'fly') return k; const dt = WAR.S.dt || 1 / 60; B.t += dt;
-    for (const id in WAR.S.btn) { const b = WAR.S.btn[id]; if (b.hidden) { delete B.seenB[id]; continue; } B.seenB[id] ||= B.t; if (!B.idle && B.t - B.seenB[id] > (B.press ?? 1.2)) { delete B.seenB[id]; B.pressed.push([id, +P.T.toFixed(1)]); WAR.press(id); } }
+    for (const id in WAR.S.btn) { const b = WAR.S.btn[id]; if (b.hidden) { delete B.seenB[id]; continue; } B.seenB[id] ||= B.t; if (!B.idle && B.t - B.seenB[id] > (id === 'lume' && w.ward ? B.dark ?? 8 : B.press ?? 1.2)) { delete B.seenB[id]; B.pressed.push([id, +P.T.toFixed(1)]); WAR.press(id); } }
     if (P.hold || WAR.S.shot || B.idle || P.mute) return k; k.quick = 10; k.x = k.y = 0; k.fire = false; const off = P.off(e), r = WAR.rel(me, e), front = !off && r[0] > 20; /* 지킬 비행기가 있으면, 쫓을 적이 없거나 집에 가는 적뿐일 때 그쪽으로 돌아간다. 밑에서 쏘는 적이 있으면 낮게 */
     if (!off && onSurf(e)) {      // 배를 칠 때는 따라가기로 들어가서, 로켓 표시가 배에 얹히면 한 통. 다 쓰면 기관포. 불붙은 배는 두고 다음 배로
       if (!S.chase) GRIP.follow(2); k.help = GRIP.following() ? 1 : 0; const s = bearOn(w, me, e), n = ordLeft(me); B.rk = (B.rk || 0) - dt; B.sw = (B.sw || 0) - dt; if (e.fire && e.hp < 40 && B.sw <= 0 && P.swap?.()) { B.sw = 3; swapFoe(); return k; }
@@ -16,7 +16,7 @@
     if (B.plan && B.t >= B.plan.at) { const q = B.plan, side = R.th ? Math.sign(WAR.rel(me, R.th)[2]) || 1 : 1; B.plan = null; if (q.how === 'move' && !me.move) { const L = ['break', 'barrel', 'scissors', 'spiral', 'splits'], id = Math.random() < B.pr ? 'break' : L[Math.random() * L.length | 0]; B.moves++; doMove(id); } else { B.flicks++; B.flick = { t: 0, s: side, T: 1.4 + .8 * Math.random() }; } }
     if (B.flick) { const q = B.flick; q.t += dt; if (q.t > q.T) B.flick = null; else { k.x = q.s; k.y = .6; k.help = 0; } }
     B.look = (B.look || 0) - dt; if (B.look <= 0 && !B.plan && !B.flick && !me.move) { B.look = .5; if (!P.D?.nodive && !off && R.st !== 'shout' && boomNow(w, me, e) && Math.random() < (B.pb ?? .25)) { B.booms = (B.booms || 0) + 1; doMove('boom'); } }      // 급강하 단추에 불이 들어오면 누른다(한 번 볼 때마다 pb)
-    if (me.msl?.on && (cue.ok === 2 || cue.ok === 1 && (e.b_?.rest > 0 || e.n < 2.2)) && !w.missiles.some(m => m.by === me && m.tgt === e) && B.t - B.last > 1.2) { B.last = B.t; B.foxes++; askMissile(); once.keep = 0; k.msl = true; }
+    if (B.dove) return k; if (me.msl?.on && (cue.ok === 2 || cue.ok === 1 && (e.b_?.rest > 0 || e.n < 2.2)) && !w.missiles.some(m => m.by === me && m.tgt === e) && B.t - B.last > 1.2) { B.last = B.t; B.foxes++; askMissile(); once.keep = 0; k.msl = true; }
     if (front && !me.move && !B.flick) { const s = aimAt(me, e, 0), g8 = me.p.sight.gate / s.r + .003; k.fire = s.r < me.p.sight.v && s.err < g8 * B.err; } return k;
   };
 }

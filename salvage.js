@@ -32,14 +32,14 @@ function ship_() {
   K.block(-13, -10.2, 2.5, 3.1, -1.6, 1.6, j(g, .7)); K.rod([-11.6, 3.5, -1.5], [-11.6, 3.5, 1.5], .62, .62, 12, [.13, .10, .06], j(g, .6)); for (const s of [-1, 1]) K.rod([-11.6, 3.5, 1.55 * s], [-11.6, 3.5, 1.7 * s], .95, .95, 12, j(g, .8)); K.block(-27, -23, 2.45, 3.3, -2.8, -.6, [.085, .078, .050], [.11, .10, .065], .1, .1, .1); K.block(-22, -20.4, 2.45, 3.5, -4.2, -2.6, [.12, .10, .06]); for (const [x, z] of [[-29, 2.2], [-28.1, 2.9], [-28.4, 1.5]]) K.rod([x, 2.5, z], [x, 3.5, z], .42, .42, 10, [.30, .055, .02], [.34, .07, .03]);
   K.rod([20.5, 5.0, 0], [20.5, 6.1, 0], .9, .8, 10, g); K.rod([20.9, 6.5, 0], [24.3, 7.0, 0], .10, .07, 6, dark); K.block(19.6, 21.2, 6.0, 7.1, -.8, .8, g2, j(g2, 1.1), .1, .3, .1);
   /* 右舷に寄って見ている人たち */
-  for (const [x, z, c, s] of [[-24.2, 4.9, navy, 0], [-22.9, 5.1, vest, 0], [-20.6, 5.2, navy, 0], [-17.4, 5.3, vest, 0], [-16.2, 5.1, navy, 0], [-13.9, 3.3, navy, 0], [-26.0, 1.3, vest, 0], [-12.6, -.4, navy, 0]]) { K.man(x, 2.5, z, c, s); K.rod([x, 4.23, z], [x, 4.33, z], .15, .13, 7, c === vest ? [.30, .31, .31] : [.42, .42, .40]); } for (const s of [-1, 1]) K.man(7.5 + s * 1.4, 11.3, 2.5, navy);
+  for (const [x, z, c, s] of [[-24.2, 4.9, navy, 0], [-22.9, 5.1, vest, 0], [-20.6, 5.2, navy, 0], [-17.4, 5.3, vest, 0], [-16.2, 5.1, navy, 0], [-13.9, 3.3, navy, 0], [-26.0, 1.3, vest, 0], [-12.6, -.4, navy, 0]]) SQUID.man(K, x, 2.5, z, { c, cap: c === vest ? [.30, .31, .31] : [.42, .42, .40], face: 60 + 47 * (Math.abs(x * 7) % 2), arms: z > 4.8 ? [[.34, 1.02, -.2], [.34, 1.02, .2]] : undefined, sit: s }); for (const s of [-1, 1]) SQUID.man(K, 7.5 + s * 1.4, 11.3, 2.5, { c: navy, cap: [.42, .42, .40], face: 95 + 20 * s, arms: [[.3, 1.05, -.2], [.3, 1.05, .2]] });
   return K.geo();
 }
 /* 薄い旗や看板は付けない。船の形だけで分かる */
 
 /* ---------- 組み立て ---------- */
 function build() {
-  if (S.G) return; const G = S.G = new THREE.Group(); G.userData.land = 1; S.ship = new THREE.Mesh(ship_(), SURFKIT.paints()[0]); S.ship.castShadow = false; G.add(S.ship); S.line = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, 1, 5), new THREE.MeshBasicMaterial({ color: 0x0b0c0e })); G.add(S.line); S.sling = [-1, 1].map(() => { const o = new THREE.Mesh(S.line.geometry, S.line.material); G.add(o); return o; });
+  if (S.G) return; const G = S.G = new THREE.Group(); G.userData.land = 1; S.ship = new THREE.Mesh(hull(), SURFKIT.paints()[0]); S.ship.castShadow = false; G.add(S.ship); S.line = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, 1, 5), new THREE.MeshBasicMaterial({ color: 0x0b0c0e })); G.add(S.line); S.sling = [-1, 1].map(() => { const o = new THREE.Mesh(S.line.geometry, S.line.material); G.add(o); return o; });
   const kit = kitNow.mig17; if (kit) { S.mig = makeAircraft(kit); Object.assign(S.mig, { kit, look: LOOK.mig17, slot_: 'salv' }); S.mig.root.traverse(o => { o.castShadow = false; }); G.add(S.mig.root); }
 }
 const F = WAR.dirOf(AZ), R = cross(F, UP), world_ = (q, y = 0) => [AT[0] + F[0] * q[0] + R[0] * q[2], q[1] + y, AT[1] + F[2] * q[0] + R[2] * q[2]];
@@ -72,5 +72,6 @@ CODA.SHOTS.salvage = {
   cam() { const t = CODA.S.t, k = t / 12, e = world_([-34 + 3.4 * k, 1.5 + .5 * k, 33 - 3.0 * k], .10 * Math.sin(t * .6)), at = world_([-16.6 + .3 * k, 3.7 + 2.1 * k, 9.5]), f = norm(sub(at, e)); cam.pit = 0; CX = W / 2; CY = H / 2; view.look = 0; view.shake = 0; view.f = f; view.u = norm(add(UP, mul(cross(f, UP), .006 * Math.sin(t * .5)))); view.fov = wideFov(23); aimCamera(e, f, view.u, view.fov, true); return true; },
   out() { scene.remove(S.G); for (const o of S.hide) o.unseen = 0; S.hide = []; sea(0); FOLEY.wind(0); CODA.quiet(1, .2); bits.length = 0; }
 };
-return { S, sea, clank };
+let geo_ = null; const hull = () => geo_ ||= ship_();      // 任務4(moon.js)の夜の船にも使う
+return { S, sea, clank, hull, HOOK };
 })();
