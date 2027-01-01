@@ -22,11 +22,11 @@ const TEXT = {
   /* 처음 */
   c3: ['L', '앞에 넷이요. 이번엔 안 돌아가요. 섬으로 와요.'], c4: ['Y', '선 넘었다. 쏴.'],
   /* 미사일 */
-  tone: ['L', '소리 바뀌었죠? 지금이요!'], f1: ['L', '나갔어요!'], wide: ['L', '빗나갔어요.'], sea: ['L', '바다가 맞았어요.'], dry: ['L', '미사일 다 썼어요.'], gun: ['G', '기관포로 한다.'],
+  tone: ['L', '소리 바뀌었죠? 지금이요!'], f1: ['L', '나갔어요!'], wide: ['L', '빗나갔어요.'], wide2: ['L', '이것도 빗나갔어요.'], sea: ['L', '바다가 맞았어요.'], dry: ['L', '미사일 다 썼어요.'], gun: ['G', '기관포로 한다.'],
   /* 잡담 금지 */
   q1: ['G', '허 중위, 잡담 금지다.'], a1: ['L', '잡담 안 했는데요.'], q2: ['G', '노래.'], a2: ['L', '노래는 규정에 없던데요.'], why: ['G', '왜 그치나?'], back: ['L', '뒤에 미그요! 꺾어요!'], say: ['G', '그럴 땐 말을 해라.'], stop: ['L', '놀라면 노래부터 끊겨요.'],
   /* いつでも */
-  e1: ['L', '아직 말도 안 했는데요.'], e2: ['L', '어, 또 먼저 꺾으셨네.'], e3: ['L', '이제 저 없어도 되겠는데요.'], still: ['L', '아직 붙어 있어요!'], clear: ['L', '떨어졌어요.'],
+  e1: ['L', '아직 말도 안 했는데요.'], e2: ['L', '어, 또 먼저 꺾으셨네.'], e3: ['L', '이제 저 없어도 되겠는데요.'], still: ['L', '아직 붙어 있어요!'], still2: ['L', '더 꺾어요!'], still3: ['L', '더요, 더!'], clear: ['L', '떨어졌어요.'], clear2: ['L', '안 따라와요.'],
   bird1: ['L', '미사일이요! 계속 꺾어요!'], bird2: ['L', '또 쐈어요! 꺾어요!'], slip1: ['L', '지나갔어요. 바다로 가네요.'], slip2: ['L', '빗나갔어요. 쟤 것도 빗나가네요.'],
   h1: ['L', '맞았어요! 날개 붙어 있죠?'], h1b: ['G', '붙어 있다.'], h2: ['L', '또 맞았어요!'], leak: ['L', '기름 새요! 바늘이 막 내려가요.'], bingo: ['L', '빙고요. 딱 집에 갈 만큼 남았어요.'], low: ['L', '진짜 가야 돼요. 바늘이 누웠어요.'],
   /* 미그의 버릇. 처음 본 것과, 또 하는 것 */
@@ -104,9 +104,9 @@ function cues(w, P, more) {
     cut: () => { if (LOOKOUT.S.cuts === 1 && !P.same) say('why', { cut: 1, keep: .6 }); },
     shout: x => say(x.n === 1 && !P.same ? 'back' : ['L', `${x.s}! 꺾어요!`], { cut: 1, keep: 1.2 }),
     early: () => { T_.early++; say('e' + Math.min(T_.early, 3), { cut: 1, keep: 2 }); },
-    still: () => say('still', { keep: .8 }), clear: () => { if (Math.random() < .5) say('clear', { keep: 1 }); },
+    still: () => say(['still', 'still2', 'still3'][mark('still') % 3], { keep: .8 }), clear: () => { if (Math.random() < .6) say(mark('clear') % 2 ? 'clear' : 'clear2', { keep: 1 }); },
     hurt: () => { if (++T_.hurt === 1) { say('h1', { cut: 1, keep: 2 }); say('h1b', { keep: 4 }); } else if (Math.random() < .5) say('h2', { keep: 1.2 }); },
-    bird: () => say(mark('bird') < 3 ? 'bird1' : 'bird2', { cut: 1, keep: 1 }), slip: () => { if (free() || Math.random() < .5) say(mark('slip') === 1 ? 'slip1' : 'slip2', { keep: 1.5 }); }, fox: () => T_.fox++, hit: () => T_.hit++, miss: () => { say(T_.fox - T_.hit === 2 ? 'sea' : 'wide', { keep: 2 }); if (!w.me.msl.n) { say('dry', { keep: 5 }); say(w.me.ammo > 0 ? 'gun' : 'bare', { keep: 7 }); } },
+    bird: () => say(mark('bird') < 3 ? 'bird1' : 'bird2', { cut: 1, keep: 1 }), slip: () => { if (free() || Math.random() < .5) say(mark('slip') === 1 ? 'slip1' : 'slip2', { keep: 1.5 }); }, fox: () => T_.fox++, hit: () => T_.hit++, miss: () => { if (w.play.peace) return; const n = mark('miss'); say(n === 2 ? 'sea' : n % 2 ? 'wide' : 'wide2', { keep: 2 }); if (!w.me.msl.n) { say('dry', { keep: 5 }); say(w.me.ammo > 0 ? 'gun' : 'bare', { keep: 7 }); } },
     leak: () => say('leak', { cut: 1, keep: 3 }), bingo: () => say('bingo', { keep: 6 }), low: () => say('low', { keep: 6 }),
     trick: ({ o, id }) => { if (o !== w.foe || o.hide || far(o, w.me) > 1600) return; const n = mark(id); if (!free() || n > 3 && Math.random() < .5) return; if (n > 1 && id === 'turn' && o.habit !== 'turn') return; say(n === 1 ? id + '1' : id === 'turn' ? o.side_ > 0 ? 'turnR' : 'turnL' : id + '2', { keep: .8 }); },
     smoke: () => { if (++T_.smoke < 3) say('sm' + T_.smoke, { keep: 1.5 }); }, lost: () => { if (w.them.some(o => o.away) || ++T_.lost > 2) return; say('lost', { keep: 4 }); if (T_.lost === 1) say('over', { keep: 6 }); }, relief: () => say(mark('relief') % 2 ? 'rel' : 'rel2', { keep: 2 }), ...more

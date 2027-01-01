@@ -56,6 +56,6 @@ function* go(w, P, q) {
   if (cut) { R.title = q.title ? { ...q.title, t: 0 } : null; q.place?.(); WAR.S.shot = null; WAR.S.black = 1; post.cut(); moveCamera(0, true); R.on = R.skip = false; P.hold = null; } else yield* RISE.go(w, P, { title: q.title, place: q.place, join: q.join, say: q.say, score: 0, always: 1 }); WAR.S.lift = 1; P.hold = null; P.mute = 0;
 }
 /* 途中でやめた時(다시 하기、표지로)。鐘も、塗った滑走路も、脚も残さない */
-{ const stop0 = RISE.stop; RISE.stop = () => { stop0(); hang(); if (S.out) { S.out = 0; for (const k in craft) if (craft[k]?.legs_) { craft[k].legs_.removeFromParent(); craft[k].legs_ = null; } pad(0); } if (window.SANDS_) SANDS_(); }; }
+{ const stop0 = RISE.stop; RISE.stop = () => { stop0(); hang(); if (S.out) { S.out = 0; for (const k in craft) if (craft[k]?.legs_) { craft[k].legs_.removeFromParent(); craft[k].legs_ = null; } pad(0); } window.SANDS_?.(); }; }
 return { S, go, pad, bell, hang, chalk };
 })();

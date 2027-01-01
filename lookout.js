@@ -14,7 +14,7 @@ const { rel, far } = WAR, HUSH = 1.0, GRACE = .55, AGAIN = 2.3, DODGE = { break:
 /* 自機の受ける傷。機関砲は 0.065 倍、ミサイルは 0.45 倍。落とされてやり直すたびに、少しずつ軽くする */
 const HURT = (by, msl) => (msl ? .45 : .11) * (1 - .18 * Math.min(3, fight?.play?.same || 0));
 const HOUR = ['열두', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한'], MANY = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟'];
-const S = { w: null, on: null, th: null, st: '', t: 0, lost: 0, again: 0, held: 0, s0: [0, 0], early: 0, cuts: 0, shouts: 0, call: 3, mark: 0, hp: 100, tick: 0, birds: [] };
+const S = { w: null, on: null, th: null, st: '', t: 0, lost: 0, again: 0, held: 0, s0: [0, 0], early: 0, cuts: 0, shouts: 0, call: 3, mark: 0, hp: 100, tick: 0, birds: [], hour: '', who: null, told: -99 };
 const live = w => w.them.filter(o => o.alive && !o.sunk), eye = o => o.eye ||= { k: 0, hold: 0, told: -99 };
 
 /* ---------- 向き ---------- */
@@ -33,12 +33,22 @@ function eyes(w, dt) {
   const me = w.me; for (const o of w.them) { if (!o.alive || o.sunk) continue; const e = eye(o), r = far(o, me), on = r < SIGHT(o) && !murk(me, o, r) && WAR.VIEW.sees(o); if (on) e.hold = Math.max(e.hold, o === w.foe && r < 3400 ? 8 : 2.4); else e.hold = Math.max(0, e.hold - dt * (o === w.foe && r < 5200 ? .4 : 1));      // 追っている相手は、後ろの席が目を離さない
     e.k = clamp(e.k + (e.hold > 0 ? dt / (on ? .2 + r / 2800 : .25) : -dt / .7), 0, 1); o.hide = e.k < .45; }
 }
-/* 手の空いた時に、まだ見えていない敵を言う。近い物から、まとまっている物は一緒に。うしろへ回ってくる相手は、くり返し言う */
+/* 手の空いた時に、まだ見えていない敵を言う。近い物から、まとまっている物は一緒に。うしろへ回ってくる相手は、くり返し言う
+   目の前の相手を追っている間は、うしろへ回る者のことしか言わない */
 function calls(w, P, dt) {
   const me = w.me; if (P.hushed || P.mute || S.th || (S.call -= dt) > 0) return; if (COMM.busy()) { S.call = .4; return; }
-  const L = live(w).filter(o => { if (!o.hide || o.sly || w.t - eye(o).told < (o === BANDIT.S.hunter ? 7 : 16)) return false; const r = far(o, me); return !murk(me, o, r) && (r < 5200 || radar(me, o, r)); }); if (!L.length) { S.call = .5; return; }
-  const o = L.reduce((a, b) => far(a, me) < far(b, me) ? a : b), G = L.filter(q => far(q, o) < 1100), r = far(o, me), n = MANY[Math.min(G.length, 8)]; for (const q of G) { const e = eye(q); e.hold = r > 5000 ? 9 : 4.5; e.k = 1; e.told = w.t; q.hide = false; }
-  S.call = 5.5 + 3 * Math.random(); S.on?.('call', { o, n: G.length, r, s: `${hourOf(me, o)}, ${r > 5000 ? `${Math.round(r / 1000)}킬로, ` : ''}${n}${G.length === 1 ? '요' : '이요'}.` });
+  const e0 = w.foe, chase = e0?.alive && !e0.sunk && !e0.hide && far(e0, me) < 1900 && between(me.nose, norm(sub(e0.pos, me.pos))) < .8;
+  const L = live(w).filter(o => { const hunt = o === BANDIT.S.hunter; if (!o.hide || o.sly || chase && !hunt || w.t - eye(o).told < (hunt ? 12 : 16)) return false; const r = far(o, me); return !murk(me, o, r) && (r < 5200 || radar(me, o, r)); }); if (!L.length) { S.call = .5; return; }
+  const o = L.reduce((a, b) => far(a, me) < far(b, me) ? a : b), G = L.filter(q => far(q, o) < 1100), r = far(o, me), n = G.length; for (const q of G) { const e = eye(q); e.hold = r > 5000 ? 9 : 4.5; e.k = 1; e.told = w.t; q.hide = false; }
+  S.call = 5.5 + 3 * Math.random(); S.on?.('call', { o, n: G.length, r, s: tell(w, o, n, r) });
+}
+/* どこに、何をしているか。同じ向きが続けば「아직」。数は、まとまっている時だけ */
+function tell(w, o, n, r) {
+  const me = w.me, H = hourOf(me, o), A = aimOn(me, o), recent = w.t - S.told < 26, same = recent && S.hour === H, again = recent && S.who === o; S.hour = H; S.who = o; S.told = w.t;
+  if (n > 1) return `${H}, ${MANY[Math.min(n, 8)]}이요.`; if (r > 5000) return `${H}, ${Math.round(r / 1000)}킬로요.`;
+  if (o === BANDIT.S.hunter || A.nose < .45 && A.tail < 1.1) return !again ? `${H}, 우리 뒤로 돌아요.` : same ? `아직 ${H}요.` : A.tail < .9 && r < 2400 ? `${H}, 다 돌아왔어요.` : `이제 ${H}요.`; if (o.pos[1] - o.ground < 190) return `${H}, 물에 붙어서 가요.`;
+  if (o.f[1] > .34) return `${H}, 올라가요.`; if (A.nose < .6 && A.vc > 110) return `${H}, 이쪽으로 와요.`; if (o.f[1] < -.32) return `${H}, 내려가요.`; if (A.nose > 2.2 && A.vc < -25) return `${H}, 달아나요.`;
+  return same ? `아직 ${H}요.` : `${H}요.`;
 }
 /* 狙う相手。見えている中から、機首に近い物へ。自分で選んだ直後は動かさない(team.js の aimNext と同じ考え) */
 function pickFoe(w, dt) {
@@ -81,7 +91,7 @@ function step(w, P, dt) {
   for (const m of w.missiles) if (m.prey === me && !m.told_) { m.told_ = 1; S.birds.push(m); S.on?.('bird', { m, o: m.by }); } S.birds = S.birds.filter(m => { if (m.live && m.tgt) return true; if (!m.dmg && !(m.best < 12)) S.on?.('slip', m); return false; });
 }
 function take(w, P, on, keep) {
-  if (S.w !== w) Object.assign(S, { w, hp: w.me.hp, sore: 0, mark: 0, near: 0, call: 3, birds: [] }); if (!keep) Object.assign(S, { early: 0, cuts: 0, shouts: 0 }); S.on = on; S.th = null; S.st = ''; P.mind = mind; w.pin = 1; Object.assign(w.me, { guard: HURT, safe: 0, sure: 0 });      // 1편의 仕組みは自機に弾を当てないので、ここで外す
+  if (S.w !== w) Object.assign(S, { w, hp: w.me.hp, sore: 0, mark: 0, near: 0, call: 3, birds: [], who: null, told: -99 }); if (!keep) Object.assign(S, { early: 0, cuts: 0, shouts: 0 }); S.on = on; S.th = null; S.st = ''; P.mind = mind; w.pin = 1; Object.assign(w.me, { guard: HURT, safe: 0, sure: 0 });      // 1편의 仕組みは自機に弾を当てないので、ここで外す
 }
 /* 画面の縁の、うしろの相手の向き。叫んでから出る */
 function draw(w) { for (const m of S.birds) if (m.live && m.tgt) edge({ alive: 1, pos: m.pos }, '#ff5a48', S.w.t % .24 < .14 ? 1 : .35); const o = S.th; if (!o || S.st === 'hush' || !o.alive) return; edge(o, '#ff5a48', o.firing || S.t % .5 < .32 ? 1 : .45); }
