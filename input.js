@@ -84,11 +84,19 @@ for (const id of ['fire', 'brake', 'flare', 'msl']) HOLDS.push([$(id), () => thu
 for (const id of Object.keys(thumb)) if (id !== 'look') { $(id).addEventListener('pointerdown', e => { grab($(id), e); press(id, true); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $(id).addEventListener(t, () => press(id, false)); }
 /* 押すたびに1回だけ効くボタン */
 $('msl').addEventListener('pointerdown', e => { grab($('msl'), e); askMissile(); thumb.msl = true; $('msl').classList.add('hit'); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) $('msl').addEventListener(t, () => { thumb.msl = false; $('msl').classList.remove('hit'); });
+/* 기동 は、弾いて使うだけ。1950年代の編だけは、まだ一覧(#moves)からも選べて、左右とも急旋回のまま(PICKS)。その編の操作も替える時は、PICKS と、それを見ている所を一緒に消す */
+const PICKS = FIFTY;
 /* 機動の一覧。開いている間は時間をゆっくり進める。一覧の中は「押した瞬間」に効かせる。離した時(click)だと、一覧を開いた指がそのまま下の項目を選んでしまう。外を押せば閉じる */
-let flickOff = () => {}; const openMoves = on => { flickOff(); if (on) fillMoves(); $('moves').hidden = !on; $('move').setAttribute('aria-expanded', on); };
-/* 弾く向きと、その機動。右から反時計回りに45度ずつ。[機動, 曲がる側(右 1、左 -1)]。横は急旋回でその側へ、上は宙返り、下は裏返って降りる。左の斜めは攻め、右の斜めは守り */
-const WAYS = [['break', 1], ['barrel'], ['immel'], ['hiyo'], ['break', -1], ['loyo'], ['splits'], ['spiral']];
-const wayArt = id => { const i = WAYS.findIndex(q => q[0] === id); return i < 0 ? '' : `<svg class="wy" viewBox="0 0 16 16" aria-hidden="true"${i ? ` style="rotate:${-45 * i}deg"` : ''}><path d="${i ? 'M2 8h11M9 4l4 4-4 4' : 'M2 8h12M5 4.500L1.500 8 5 11.500M11 4.500L14.500 8 11 11.500'}"/></svg>`; };      // 一覧と조작법に添える矢印。急旋回は左右どちらへも
+let flickOff = () => {}; const openMoves = on => { flickOff(); if (!PICKS) return; if (on) fillMoves(); $('moves').hidden = !on; $('move').setAttribute('aria-expanded', on); };
+/* 弾く向きと、その機動。右から反時計回りに45度ずつ。[機動, 曲がる側(右 1、左 -1)]。1つの向きに1つだけ置き、どちらへ曲がるかは左の親指の向きで決める(moves.js の startMove)
+   左右は切り返しの守り。右で急に曲がり、寄ってきたら左でシザースへつなぐ。上は宙返り、下は裏返って降りる。左の斜めは攻め、右の斜めは守り
+   右下は、後ろに付かれていれば 스파이럴、そうでなければ 이탈。どちらも遅くなった時に下へ抜ける物で、同時には要らない */
+const WAYS = PICKS ? [['break', 1], ['barrel'], ['immel'], ['hiyo'], ['break', -1], ['loyo'], ['splits'], ['spiral']] : [['break'], ['barrel'], ['immel'], ['hiyo'], ['scissors'], ['loyo'], ['splits'], ['spiral']];
+const PAIRWAYS = [['break'], ['cross'], ['brack'], ['sand'], ['split'], 0, ['drag'], 0];      // 편대 기동 の訓練の間
+const sixed = () => { const w = fight, me = w.me; return !!w.rush?.hunter || !!inbound(w, me) || w.them.some(o => { if (!o.alive || o.ward) return false; const s = aimAt(me, o, 0); return s.off > 1.3 && s.tail < .8 && s.r < 2600 * HUNT.wide(me); }); };      // 誰かが後ろからこちらを向いている
+const wayAt = i => { if (PICKS) return WAYS[i]; const q = (band === 'pair' ? PAIRWAYS : WAYS)[i]; if (!q || q[0] !== 'spiral' || !fight) return q; const id = fight.drill?.want || hint.id; return id === 'spiral' || id !== 'extend' && sixed() ? q : ['extend']; };
+const waySlot = id => MOVE[id]?.pair ? PAIRWAYS.findIndex(q => q && q[0] === id) : WAYS.findIndex(q => q[0] === (id === 'extend' && !PICKS ? 'spiral' : id)), wayName = id => $t('way_' + waySlot(id));
+const wayArt = id => { const i = waySlot(id); return i < 0 ? '' : `<svg class="wy" viewBox="0 0 16 16" aria-hidden="true"${i ? ` style="rotate:${-45 * i}deg"` : ''}><path d="${i || !PICKS ? 'M2 8h11M9 4l4 4-4 4' : 'M2 8h12M5 4.500L1.500 8 5 11.500M11 4.500L14.500 8 11 11.500'}"/></svg>`; };      // 名前に添える矢印
 /* 触る時の一覧は、役目ごとに3段に分け、いつ使う物かと、弾く向きを添える。今の形に合う段が明るい */
 const SHELF = [[$t('input_1'), { boom: $t('input_2'), hiyo: $t('input_3'), loyo: $t('input_4') }], [$t('input_5'), { break: $t('input_6'), barrel: $t('input_7'), scissors: $t('input_8'), spiral: $t('input_9') }], [$t('input_10'), { immel: $t('input_11'), splits: $t('input_12'), extend: $t('input_13') }]];
 function shelfNow() {                         // 0 攻め 1 守り 2 切り替え
@@ -97,7 +105,7 @@ function shelfNow() {                         // 0 攻め 1 守り 2 切り替�
 /* おおまかな見込み。だめなら薄く出す(押せば、足りない物を知らせる) */
 function cannot(id) { const w = fight, me = w?.me; if (!me?.alive) return false; { const q = w.play?.cannot?.(id) ?? null; if (q !== null) return q; } const room = me.pos[1] - me.ground, e = w.foe, s = e?.alive ? aimAt(me, e, 0) : null; return id === 'immel' ? me.V < me.best.vs * 1.18 : id === 'splits' ? room < me.V * me.V / (G0 * Math.max(2, me.p.tol - 1)) * 2 + 280 : id === 'spiral' ? room < 650 : id === 'boom' ? !s || !me.ammo : id === 'hiyo' || id === 'loyo' ? !s || s.off > 1.75 : false; }
 function fillMoves() {                         // 今の帯の機動を並べる。僚機がいれば、もう一方の帯へ替えるボタンを頭に付ける
-  const make = (html, f, cls) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; if (cls) b.className = cls; b.go = f; b.addEventListener('pointerdown', e => { e.preventDefault(); f(); }); b.onclick = e => { if (!e.detail) f(); }; return b; }, now = fight?.me?.move?.id, art = id => typeof MANUAL === 'object' ? MANUAL.art(id) : '', long = (s, n) => LANG === 'ja' && n > 3 && s.length > 5 ? `<u>${s}</u>` : s, go = id => () => { openMoves(false); if (!RUNLOG.learn.listed) RUNLOG.learn.listed = 1; doMove(id); }, flip = canPair() ? [make(band === 'pair' ? $t('input_14') : $t('input_15'), flipBand, 'flip')] : []; $('moves').classList.toggle('shelf', band !== 'pair');
+  if (!PICKS) return; const make = (html, f, cls) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; if (cls) b.className = cls; b.go = f; b.addEventListener('pointerdown', e => { e.preventDefault(); f(); }); b.onclick = e => { if (!e.detail) f(); }; return b; }, now = fight?.me?.move?.id, art = id => typeof MANUAL === 'object' ? MANUAL.art(id) : '', long = (s, n) => LANG === 'ja' && n > 3 && s.length > 5 ? `<u>${s}</u>` : s, go = id => () => { openMoves(false); if (!RUNLOG.learn.listed) RUNLOG.learn.listed = 1; doMove(id); }, flip = canPair() ? [make(band === 'pair' ? $t('input_14') : $t('input_15'), flipBand, 'flip')] : []; $('moves').classList.toggle('shelf', band !== 'pair');
   if (band === 'pair') return $('moves').replaceChildren(...flip, ...bandList().map((m, i) => make(`${m.id === now ? `<b>${$t('input_16')}</b>` : touch ? art(m.id) : `<b>${i + 1}</b>`}${m.name}`, go(m.id), m.id === now ? 'now' : '')));
   const hot = shelfNow(); $('moves').replaceChildren(...flip, ...SHELF.map(([name, L], i) => { const d = document.createElement('div'); d.className = i === hot ? 'hot' : ''; d.innerHTML = `<i>${name}</i>`; for (const [id, when] of Object.entries(L)) d.append(make(`${art(id)}${long(MOVE[id].short, Object.keys(L).length)}<b>${touch && id !== now ? wayArt(id) : ''}${id === now ? $t('input_16') : when}</b>`, go(id), id === now ? 'now' : cannot(id) ? 'dim' : '')); return d; }));
 }
@@ -106,30 +114,36 @@ fillMoves(); $('duo').addEventListener('pointerdown', e => { e.preventDefault();
 const TELL = { cover: [$t('input_17'), $t('input_18')], mine: [$t('input_1'), $t('input_19')], free: [$t('input_20'), $t('input_21')] };
 const openOrders = on => { if (on) fillOrders(); $('orders').hidden = !on; $('order').setAttribute('aria-expanded', on); };
 function fillOrders() { $('orders').replaceChildren(...Object.entries(TELL).map(([k, [a, b]]) => { const q = document.createElement('button'), f = () => { openOrders(false); orderTeam(k); }; q.type = 'button'; q.innerHTML = `${a}<small>${k === 'mine' && fight?.dry ? $t('input_22') : b}</small>`; q.go = f; if (k === 'mine' && fight?.dry) q.classList.add('now'); q.setAttribute('aria-pressed', fight?.order === k); q.addEventListener('pointerdown', e => { e.preventDefault(); f(); }); q.onclick = e => { if (!e.detail) f(); }; return q; })); }
-/* 軽く押せば一覧が開く。押したまま滑らせて、離した所の物を選んでもよい(기동 は、편대 기동 を選んでいる時だけ。ふだんは弾く) */
-for (const [btn, box, open, mine] of [['move', 'moves', openMoves, () => band === 'pair'], ['order', 'orders', openOrders, () => true]]) {
+/* 軽く押せば一覧が開く。押したまま滑らせて、離した所の物を選んでもよい(1950年代の編の 기동 は、편대 기동 を選んでいる時だけ。ふだんは弾く) */
+for (const [btn, box, open, mine] of [...PICKS ? [['move', 'moves', openMoves, () => band === 'pair']] : [], ['order', 'orders', openOrders, () => true]]) {
   let from = null, over = null; const M = $(btn), light = b => { if (b === over) return; over?.classList.remove('over'); over = b; b?.classList.add('over'); };
   M.addEventListener('pointerdown', e => { if (!mine()) return; e.preventDefault(); open($(box).hidden); from = $(box).hidden ? null : [PAGE.x(e), PAGE.y(e)]; shot(1700, .04, .28); });
   M.addEventListener('pointermove', e => { if (from && (over || Math.hypot(PAGE.x(e) - from[0], PAGE.y(e) - from[1]) > 22)) light(PAGE.at(PAGE.x(e), PAGE.y(e))?.closest?.(`#${box} button`) || null); });
   for (const t of ['pointerup', 'pointercancel']) M.addEventListener(t, () => { const b = t === 'pointerup' ? over : null; light(null); from = null; b?.go(); });
 }
-/* 기동 の弾き。押したまま弾くと、その向きの機動がすぐ始まる。飛んでいる途中で弾けば、次の機動へつながる。左右へ交互に弾けば、自分で飛ぶシザーズになる
-   軽く押せば一覧が開く。押し続けると、向きと機動の板(#wheel)が釦の左に出る。真ん中へ戻して離せば、やめる。機動の間に軽く押せば止まる(급강하 と同じ) */
-const flickBox = document.createElement('div'); flickBox.id = 'wheel'; flickBox.hidden = true; flickBox.setAttribute('aria-hidden', 'true'); $('pad').append(flickBox);
+/* 기동 の弾き。押したまま弾くと、その向きの機動がすぐ始まる。飛んでいる途中で弾けば、次の機動へつながる
+   押し続けると、向きと機動の板(#wheel)が釦の左に出る。真ん中へ戻して離せば、やめる。軽く押しただけの時は、板を少しの間だけ見せる(1950年代の編では一覧が開く)。機動の間に軽く押せば止まる(급강하 と同じ)
+   板には、いつ使うかも添える。守りの4つは、追われている時に自分の機体の下に出る言葉(rush.js)と同じ。今の形に合う仲間は薄い黄、いちばん合う1つは黄 */
+const flickBox = document.createElement('div'); flickBox.id = 'wheel'; flickBox.hidden = true; flickBox.className = PICKS ? '' : 'say'; flickBox.setAttribute('aria-hidden', 'true'); $('pad').append(flickBox);
 {
-  const M = $('move'), FAR = 24, SLOW = 150, tick = () => { shot(1900, .03, .22); try { navigator.vibrate?.(8); } catch {} }; let G = null;      // FAR: これだけ動けば弾いたと見る(px)  SLOW: 板が出るまで(ms)
+  const M = $('move'), FAR = 24, SLOW = 150, PEEK = 1800, tick = () => { shot(1900, .03, .22); try { navigator.vibrate?.(8); } catch {} }; let G = null, late = 0;      // FAR: これだけ動けば弾いたと見る(px)  SLOW: 板が出るまで(ms)  PEEK: 軽く押した時に板を見せておく長さ(ms)
+  const KIN = { hiyo: 0, loyo: 0, break: 1, barrel: 1, scissors: 1, spiral: 1, immel: 2, splits: 2, extend: 2 }, WHEN = { break: $t('rush_17'), barrel: $t('rush_14'), scissors: $t('rush_16'), spiral: $t('rush_15'), hiyo: $t('input_3'), loyo: $t('input_4'), immel: $t('input_11'), splits: $t('input_12'), extend: $t('input_13') };
+  if (!PICKS) { $('move').removeAttribute('aria-expanded'); $('move').querySelector('.ic').outerHTML = pic('flick'); }
   const wayOf = (x, y) => Math.hypot(x, y) < FAR ? -1 : (Math.round(Math.atan2(-y, x) * 4 / PI) + 8) % 8, flying = () => { const m = fight?.me.move; return m && (m.id !== 'boom' || !mayDive()) ? m : null; };
-  const mark = () => { for (const e of flickBox.children) e.classList.toggle('over', +e.dataset.w === G.way); const l = Math.hypot(G.dx, G.dy), k = Math.min(1, 13 / Math.max(1, l)); flickBox.querySelector('u').style.translate = `${G.dx * k}px ${G.dy * k}px`; };
-  const show = () => { if (!G) return; flickBox.innerHTML = [3, 2, 1, 4, -1, 0, 5, 6, 7].map(i => i < 0 ? '<i data-w="-1"><u></u></i>' : `<span data-w="${i}" class="${cannot(WAYS[i][0]) ? 'dim' : ''}${i === 4 ? ' left' : ''}">${MANUAL.art(WAYS[i][0])}${MOVE[WAYS[i][0]].short}</span>`).join(''); flickBox.hidden = false; mark(); };
-  flickOff = () => { if (!G) return; clearTimeout(G.timer); G = null; flickBox.hidden = true; M.classList.remove('hit'); };
-  const flick = way => { const [id, side] = WAYS[way], m = fight.me.move, L = RUNLOG.learn; if (!L.flick) { L.flick = 1; saveRun(); } if (m && m.id === id && (!side || m.side === side)) return; doMove(id, side); };
-  const up = e => { if (!G || e.pointerId !== undefined && e.pointerId !== G.id) return; const { way, moved } = G; flickOff(); if (e.type !== 'pointerup' || !flying_()) return; if (way >= 0) return flick(way); if (moved) return; const m = flying(); if (m) doMove(m.id); else openMoves(true); };
-  M.addEventListener('pointerdown', e => { if (band === 'pair' || !fight) return; grab(M, e); shot(1700, .04, .28); if (!$('moves').hidden) return openMoves(false); flickOff(); G = { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e), dx: 0, dy: 0, way: -1, moved: false, seen: e.timeStamp, timer: setTimeout(show, SLOW) }; M.classList.add('hit'); });
+  const mark = () => { if (!G) return; for (const e of flickBox.children) e.classList.toggle('over', +e.dataset.w === G.way); const l = Math.hypot(G.dx, G.dy), k = Math.min(1, 13 / Math.max(1, l)); flickBox.querySelector('u').style.translate = `${G.dx * k}px ${G.dy * k}px`; };
+  const show = () => {
+    if (!fight) return; const hot = PICKS ? -1 : shelfNow(), best = PICKS ? '' : hint.id || prefs.tips && HUNT.BOOK[fight.rush?.hunter?.shape] || '';
+    flickBox.innerHTML = [3, 2, 1, 4, -1, 0, 5, 6, 7].map(i => { const id = i < 0 ? '' : wayAt(i)?.[0]; return i < 0 ? `<i data-w="-1">${G ? '<u></u>' : $t('way_8')}</i>` : !id ? '<i></i>' : `<span data-w="${i}" data-id="${id}" class="${cannot(id) ? 'dim' : ''}${PICKS && i === 4 ? ' left' : ''}${id === best ? ' best' : !best && KIN[id] === hot ? ' hot' : ''}">${MANUAL.art(id)}${MOVE[id].short}${!PICKS && WHEN[id] ? `<small>${WHEN[id]}</small>` : ''}</span>`; }).join(''); flickBox.hidden = false; mark();
+  };
+  flickOff = () => { clearTimeout(late); if (G) clearTimeout(G.timer); G = null; flickBox.hidden = true; M.classList.remove('hit'); };
+  const flick = way => { const q = wayAt(way); if (!q) return; const [id, side] = q, m = fight.me.move, L = RUNLOG.learn; if (!L.flick) { L.flick = 1; saveRun(); } if (m && m.id === id && (!side || m.side === side)) return; doMove(id, side); };
+  const up = e => { if (!G || e.pointerId !== undefined && e.pointerId !== G.id) return; const { way, moved, t0 } = G; flickOff(); if (e.type !== 'pointerup' || !flying_()) return; if (way >= 0) return flick(way); if (moved) return; const m = flying(); if (m) return doMove(m.id); if (PICKS) return openMoves(true); if (e.timeStamp - t0 < 400) { show(); late = setTimeout(flickOff, PEEK); } };
+  M.addEventListener('pointerdown', e => { if (PICKS && band === 'pair' || !fight) return; grab(M, e); shot(1700, .04, .28); if (!$('moves').hidden) return openMoves(false); const seen = !flickBox.hidden; flickOff(); G = { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e), dx: 0, dy: 0, way: -1, moved: false, t0: e.timeStamp, seen: e.timeStamp, timer: setTimeout(show, SLOW) }; if (seen) show(); M.classList.add('hit'); });
   M.addEventListener('pointermove', e => { if (!G || e.pointerId !== G.id) return; G.seen = e.timeStamp; G.dx = PAGE.x(e) - G.x; G.dy = PAGE.y(e) - G.y; const w = wayOf(G.dx, G.dy); if (w !== G.way) { G.way = w; if (w >= 0) { G.moved = true; tick(); } } if (!flickBox.hidden) mark(); });
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) M.addEventListener(t, up);
   HOLDS.push([M, () => !!G, e => up({ type: e.type === 'touchend' || e.timeStamp - G.seen < 700 ? 'pointerup' : 'pointercancel' })]);      // 離した知らせが抜けた時。すぐ気付けば弾いたことにし、遅ければやめたことにする
 }
-$('tip').addEventListener('pointerdown', e => { e.preventDefault(); doMove($('tip').dataset.id); });
+if (PICKS) $('tip').addEventListener('pointerdown', e => { e.preventDefault(); doMove($('tip').dataset.id); }); else $('tip').classList.add('sign');      // ふだんは、弾く向きの矢印を付けた札で、押す物ではない
 /* 급강하。一度押せば、上がって突っ込み、抜けるまで続く。その間に押せば止まる(光らせるのは grip.js) */
 $('boom').addEventListener('pointerdown', e => { grab($('boom'), e); doMove('boom'); });
 /* 残りの数と、今押してよいかをボタンに出す。go もうすぐ、または撃てる  now いま  late まだ撃てない  out 使えない。미사일 は、押して待つ間は 조준 중、捉えたら 락온、当たる見込みが高ければ 지금 */

@@ -1,7 +1,7 @@
 """操作の決まりが壊れていないかを、本物の指とキーで一通り確かめる。釦の大きさや場所、レバー、기동 のはじき、ミサイルの釦、キーボードを直したら走らせる
-  python3 ctl.py phone            レバー、따라가기 と 적 보기、사격 개시 の前のミサイル、釦のまわり、はじき、方向板と一覧(40 秒ほど)
+  python3 ctl.py phone            レバー、따라가기 と 적 보기、사격 개시 の前のミサイル、釦のまわり、はじき、曲がる側、方向板(40 秒ほど)
   python3 ctl.py msl              미사일 の釦。軽く1回、2回、押したまま、まだ撃てない時、横へ離れ過ぎた時
-  python3 ctl.py size [名前,名前]  小さい携帯からタブレット、回転を止めた携帯まで。方向板、一覧、レバーが画面に収まり、向きが合っているか。名前は SIZES
+  python3 ctl.py size [名前,名前]  小さい携帯からタブレット、回転を止めた携帯まで。方向板とレバーが画面に収まり、向きが合っているか。名前は SIZES
   python3 ctl.py pc               キーボード、マウス、ホイール
   python3 ctl.py hand             手だけで飛ぶ 맞대결(직접 조종)。따라가기、기동、급강하、自動 사격 がどこからも動かず、弾の補充もないこと。연습 상대 と始める
   python3 ctl.py safari           Safari と同じエンジン(WebKit)。playwright install webkit が要る
@@ -28,9 +28,13 @@ def phone():
         p.start(start='behind', us=2, them=2); p.wait(900)
         for k in KEYS: L = p.around(k, 6 if k == 'chase' else 11); ok(all(q == k for q in p.around(k, -2)), f'{k} 보이는 원 안은 전부 자기 것', '원 밖 둘레 24곳은 ' + str({q: L.count(q) for q in set(L)}))
         p.down(1, 600, 200); p.move(1, 640, 160); p.wait(60); ok(ev('[keys().x, keys().y]') == [0, 0], '오른쪽에서 빗나간 엄지를 굴려도 기체는 그대로'); p.down(2, 200, 300); p.move(2, 232, 300); p.wait(60); ok(ev('Math.round(stick.dx)') == 32, '그대로 왼손을 대면 바로 스틱'); p.up(2); p.up(1)
-        for a, id, side in ((0, 'break', 1), (180, 'break', -1), (90, 'immel', 0), (135, 'hiyo', 0), (225, 'loyo', 0), (270, 'splits', 0), (45, 'barrel', 0), (315, 'spiral', 0)): p.start(start='behind', alt=5000); p.wait(500); fast(p); flick(a); q = ev(MOVE); ok(q[0] == id and (not side or q[1] == side) and not ev(WHEEL), f'{a}도로 튕기면 {id}', q)
-        flick(0); a = ev(MOVE); flick(180); ok([a, ev(MOVE)] == [['break', 1], ['break', -1]], '좌우로 번갈아 튕기면 이어서 뒤집어 꺾음'); p.tap('move'); p.wait(40); ok(not ev('!!fight.me.move') and not ev(LIST), '기동 중에 짧게 누르면 멈춤'); p.tap('move'); p.wait(60); ok(ev(LIST), '평소에 짧게 누르면 목록'); p.tap('move'); p.wait(60); ok(not ev(LIST), '한 번 더 누르면 닫힘')
-        x, y = p.at('move')[:2]; p.down(1, x, y); p.wait(260); a = ev(WHEEL); p.move(1, x - 30, y - 30); p.wait(40); b = ev("document.querySelector('#wheel .over')?.textContent === MOVE.hiyo.short"); p.wait(300); p.move(1, x + 3, y + 2); p.wait(40); p.up(1); p.wait(60); ok(a and b and not ev('!!fight.me.move') and not ev(WHEEL) and not ev(LIST), '누르고 있으면 방향판, 가운데로 돌아와 떼면 취소'); BAD.extend(p.errs)
+        for a, id in ((0, 'break'), (180, 'scissors'), (90, 'immel'), (135, 'hiyo'), (225, 'loyo'), (270, 'splits'), (45, 'barrel'), (315, 'extend')): p.start(start='behind', alt=5000); p.wait(500); fast(p); flick(a); q = ev(MOVE); ok(q[0] == id and not ev(WHEEL), f'{a}도로 튕기면 {id}', q)
+        p.start(start='behind', alt=5000); p.wait(500); p.behind(); fast(p); flick(315); ok(ev(MOVE)[0] == 'spiral', '뒤에 적이 있으면 오른쪽 아래가 스파이럴', ev(MOVE)); flick(0); a = ev(MOVE)[0]; flick(180); ok([a, ev(MOVE)[0]] == ['break', 'scissors'], '오른쪽, 왼쪽으로 이어 튕기면 브레이크에서 시저스로'); p.tap('move'); p.wait(40); ok(not ev('!!fight.me.move') and not ev(WHEEL), '기동 중에 짧게 누르면 멈춤')
+        for dx, side in ((-52, -1), (52, 1)):
+            for a, id in ((0, 'break'), (180, 'scissors')): p.start(start='behind', alt=5000); p.wait(400); fast(p); p.down(2, 200, 300); p.move(2, 200 + dx, 300); p.wait(40); flick(a); q = ev(MOVE); p.up(2); ok(q == [id, side], f"스틱을 {'왼쪽' if side < 0 else '오른쪽'}으로 민 채 튕기면 그쪽으로", q)
+        p.start(start='behind', alt=5000); p.wait(500); p.tap('move'); p.wait(60); a = ev(WHEEL); p.wait(2100); ok(a and not ev(WHEEL) and not ev(LIST) and not ev('!!fight.me.move'), '평소에 짧게 누르면 방향판만 잠깐 보이고, 고르는 목록은 없음')
+        ev("setHint('hiyo', 'hot'); hint.t = 9; 0"); p.wait(60); x, y = ev("(() => { const r = PAGE.box($('tip')); return [(r.left + r.right) / 2, (r.top + r.bottom) / 2]; })()"); p.down(1, x, y); p.up(1); p.wait(60); ok(ev("!$('tip').hidden && !!$('tip').querySelector('.wy')") and not ev('!!fight.me.move'), '추천 표시는 화살표가 붙은 글이고, 눌러도 시작되지 않음')
+        x, y = p.at('move')[:2]; p.down(1, x, y); p.wait(260); a = ev(WHEEL); n = ev("[...document.querySelectorAll('#wheel span')].map(e => e.dataset.id).sort().join()"); p.move(1, x - 30, y - 30); p.wait(40); b = ev("document.querySelector('#wheel .over')?.dataset.id === 'hiyo'"); p.wait(300); p.move(1, x + 3, y + 2); p.wait(40); p.up(1); p.wait(60); ok(a and b and not ev('!!fight.me.move') and not ev(WHEEL), '누르고 있으면 방향판, 가운데로 돌아와 떼면 취소'); ok(len(set(n.split(','))) == 8, '여덟 칸이 모두 다른 기동', n); BAD.extend(p.errs)
 def msl():
     with Pad() as p:
         ev, N = p.ev, 'fight.me.msl.n'
@@ -47,9 +51,9 @@ def sizes(names):
         w, h, inset = SIZES[name]
         with Pad(w, h, inset=inset) as p:
             ev = p.ev; p.start(start='behind', us=2, them=2, alt=5000); p.wait(900); laid, (W, H) = ev('PAGE.laid'), ev('[W, H]'); turn = lambda x, y: (y, -x) if laid else (x, y); box = lambda k: ev(f"(() => {{ const r = PAGE.box($('{k}')); return [r.left, r.top, r.right, r.bottom].map(Math.round); }})()"); inside = lambda b: b[0] >= 0 and b[1] >= 0 and b[2] <= W and b[3] <= H
-            print('==', name, w, h, '눕혀서 그림' if laid else ''); ok(box('thr')[1] >= box('hold')[3] + 4, '레버가 위쪽 버튼에 안 닿음'); x, y = p.at('move')[:2]; p.down(1, x, y); p.wait(350); a, b = turn(-26, 26); p.move(1, x + a, y + b); p.wait(200); ok(inside(box('wheel')) and box('wheel')[2] <= box('move')[0] - 8, '방향판이 화면 안, 기동 버튼 왼쪽', box('wheel')); ok(ev("document.querySelector('#wheel .over')?.textContent === MOVE.loyo.short"), '왼쪽 아래가 로우 요요'); p.move(1, x, y); p.up(1); p.wait(80)
-            for (ax, ay), want in {(40, 0): ['break', 1], (-40, 0): ['break', -1], (0, -40): ['immel'], (0, 40): ['splits'], (30, -30): ['barrel'], (30, 30): ['spiral']}.items(): p.start(start='behind', alt=5000); p.wait(350); fast(p); x, y = p.at('move')[:2]; a, b = turn(ax, ay); p.down(1, x, y); p.move(1, x + a / 2, y + b / 2); p.move(1, x + a, y + b); p.up(1); p.wait(30); ok(ev(MOVE)[:len(want)] == want, f'{ax}, {ay} 로 튕기면 {want[0]}', ev(MOVE))
-            x, y = p.at('thr')[:2]; p.down(1, x, y); [(p.move(1, x + turn(0, 10 * i)[0], y + turn(0, 10 * i)[1]), p.wait(12)) for i in range(1, 7)]; ok(ev('GRIP.S.p') < .8, '레버를 아래로 내리면 줄어듦'); p.up(1); p.start(start='behind', us=2, them=2); p.wait(500); p.tap('move'); p.wait(350); ok(inside(box('moves')), '기동 목록이 화면 안', box('moves')); BAD.extend(p.errs)
+            print('==', name, w, h, '눕혀서 그림' if laid else ''); ok(box('thr')[1] >= box('hold')[3] + 4, '레버가 위쪽 버튼에 안 닿음'); x, y = p.at('move')[:2]; p.down(1, x, y); p.wait(350); a, b = turn(-26, 26); p.move(1, x + a, y + b); p.wait(200); ok(inside(box('wheel')) and box('wheel')[2] <= box('move')[0] - 8, '방향판이 화면 안, 기동 버튼 왼쪽', box('wheel')); ok(ev("document.querySelector('#wheel .over')?.dataset.id === 'loyo'"), '왼쪽 아래가 로우 요요'); ok(not ev("[...document.querySelectorAll('#wheel span')].filter(e => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1).map(e => e.dataset.id).join()"), '방향판의 글이 칸 안'); p.move(1, x, y); p.up(1); p.wait(80)
+            for (ax, ay), want in {(40, 0): ['break'], (-40, 0): ['scissors'], (0, -40): ['immel'], (0, 40): ['splits'], (30, -30): ['barrel'], (30, 30): ['extend']}.items(): p.start(start='behind', alt=5000); p.wait(350); fast(p); x, y = p.at('move')[:2]; a, b = turn(ax, ay); p.down(1, x, y); p.move(1, x + a / 2, y + b / 2); p.move(1, x + a, y + b); p.up(1); p.wait(30); ok(ev(MOVE)[:len(want)] == want, f'{ax}, {ay} 로 튕기면 {want[0]}', ev(MOVE))
+            x, y = p.at('thr')[:2]; p.down(1, x, y); [(p.move(1, x + turn(0, 10 * i)[0], y + turn(0, 10 * i)[1]), p.wait(12)) for i in range(1, 7)]; ok(ev('GRIP.S.p') < .8, '레버를 아래로 내리면 줄어듦'); p.up(1); BAD.extend(p.errs)
 def pc():
     with Pad(1366, 768, touch=False) as p:
         ev, k, m = p.ev, p.g.keyboard, p.g.mouse; p.start(start='behind', alt=5000); p.wait(900); k.press('Shift', delay=60); p.wait(100); a = ev('GRIP.S.chase'); k.press('Escape'); p.wait(1200); b = ev('paused'); k.press('Escape'); p.wait(1500); ok(a == 2 and b and ev('GRIP.S.chase') == 2 and not ev('paused'), 'Shift 로 켠 따라가기가 Esc 로 멈췄다 이어도 남음')
@@ -59,7 +63,7 @@ def safari():
     with Pad(engine='webkit', draw=True) as p:
         ev = p.ev; print(ev("navigator.userAgent.split(' ').slice(-2).join(' ')")); p.start(start='behind', us=2, them=2); p.wait(3000)
         for k in KEYS: ok(all(q == k for q in p.around(k, -2)), f'{k} 보이는 원 안은 자기 것')
-        x, y, w, _ = p.at('fire'); n = ev('fight.me.ammo'); p.g.touchscreen.tap(x - 8, y - w / 2 - 8); p.wait(300); ok(ev('GRIP.S.p') == 1, '사격 바로 위를 톡 쳐도 추력은 그대로', f"쏜 탄 {n - ev('fight.me.ammo')}"); x, y, w, _ = p.at('move'); p.g.touchscreen.tap(x - w / 2 - 8, y); p.wait(500); ok(ev(LIST), '기동 8px 옆을 톡 치면 목록이 열림'); ev('openMoves(false); 0')
+        x, y, w, _ = p.at('fire'); n = ev('fight.me.ammo'); p.g.touchscreen.tap(x - 8, y - w / 2 - 8); p.wait(300); ok(ev('GRIP.S.p') == 1, '사격 바로 위를 톡 쳐도 추력은 그대로', f"쏜 탄 {n - ev('fight.me.ammo')}"); x, y, w, _ = p.at('move'); p.g.touchscreen.tap(x - w / 2 - 8, y); p.wait(300); ok(ev(WHEEL), '기동 8px 옆을 톡 치면 방향판이 잠깐 보임'); ev('flickOff(); 0')
         ev(f"(() => {{ const q = (t, x, y) => $('move').dispatchEvent(new PointerEvent(t, {{ pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: x, clientY: y }})); window.__q = q; q('pointerdown', {x}, {y}); }})()"); p.wait(400); ev(f"__q('pointermove', {x - 24}, {y - 24})"); p.wait(300); a = ev(WHEEL); p.shot('ctl_safari'); ev(f"__q('pointerup', {x - 24}, {y - 24})"); p.wait(200); ok(a and ev(MOVE)[0] == 'hiyo', '누르고 있으면 방향판, 왼쪽 위로 밀면 하이 요요', ev(MOVE)); BAD.extend(p.errs)
 def hand():
     with Pad() as p:
