@@ -24,7 +24,7 @@ function track(o, t, s) {
   if (between(f, h) > 1.5 && s.r > 700) { const k = Math.sign(f[0] * h[2] - f[2] * h[0]) || 1, c = Math.cos(1.3), q = Math.sin(1.3) * k; D = norm([f[0] * c - f[2] * q, clamp((o.V - 215) / 150, -.25, .25), f[0] * q + f[2] * c]); }
   const top = clamp((o.V - 186) / 90, -.14, 1); if (top < 1 && D[1] > top) { const e = Math.hypot(D[0], D[2]) > .12 ? horiz(D) : f, c = Math.sqrt(1 - top * top); D = [e[0] * c, top, e[2] * c]; } return D;
 }
-function pace(w, P) { const me = w.me, o = w.foe; if (P.off(o) || me.move || !GRIP.following() || LOOKOUT.S.st === 'shout') return 0; const d = sub(o.pos, me.pos), r = len(d) || 1, u = mul(d, 1 / r); return between(me.nose, u) > .9 || between(o.f, u) > 1.3 || r > 4200 ? 0 : Math.max(188, o.V + clamp((r - 340) * .055, -12, 115)); }
+function pace(w, P) { const me = w.me, o = w.foe; if (P.off(o) || onSurf(o) || me.move || !GRIP.following() || LOOKOUT.S.st === 'shout') return 0; const d = sub(o.pos, me.pos), r = len(d) || 1, u = mul(d, 1 / r); return between(me.nose, u) > .9 || between(o.f, u) > 1.3 || r > 4200 ? 0 : Math.max(188, o.V + clamp((r - 340) * .055, -12, 115)); }
 /* 当たれば必ず落ちる。1970年代の薄い機体に、弾頭 11kg */
 function birds_(w, dt) {
   const me = w.me; for (const m of w.missiles) { if (m.by !== me || m.seen_) continue; const t = m.tgt; if (!t?.p) continue; if (!S.slow && m.t > .8 && len(sub(t.pos, m.pos)) < 150 && dot(sub(m.v, mul(t.f, t.V)), sub(t.pos, m.pos)) > 0) { m.seen_ = 1; S.slow = 1; WAR.slowTo(.34, .62, .6); } }
@@ -40,7 +40,7 @@ function sing(w, P, dt) {
 
 /* ---------- 画面 ---------- */
 /* 字幕と、そのまわりの字が使っている高さ。歌の行は、その上に出す */
-function under() { const c = COMM.S.cur, z = H < 480 ? 17 : 21; let h = 0; if (c) { g.font = `600 ${z}px ${KR}`; h = z * 1.42 * (g.measureText(c.s).width > Math.min(W * .60, z * 34) ? 2 : 1); } const me = fight.me; if (note || moveNow(me) || me.move?.tight) h = Math.max(h, 0) + 24; return h; }
+function under() { const c = COMM.S.cur, z = H < 480 ? 17 : 21; let h = 0; if (c) { g.font = `600 ${z}px ${KR}`; h = z * 1.42 * (g.measureText(c.s).width > Math.min(W * (COMM.wide || .60), z * 34) ? 2 : 1); } const me = fight.me; if (note || moveNow(me) || me.move?.tight) h = Math.max(h, 0) + 24; return h; }
 function draw(w, P, dt) {
   const mid = Object.values(WAR.S.btn).some(b => !b.hidden && b.classList.contains('mid')); HUMMER.draw(H - (mid ? 124 : H < 480 ? 28 : 46), under(), clamp(1 - WAR.S.black * 1.6, 0, 1)); const me = w.me; if (!me.msl || P.mute || P.hold || WAR.S.shot) return; LOOKOUT.draw(w); aimCue(dt); if (!FLAIR.aside && w.foe.alive && !P.off(w.foe)) drawSeeker(me, w.foe);
 }
@@ -48,9 +48,10 @@ function draw(w, P, dt) {
 /* ---------- つなぐ ---------- */
 /* 1975年の AIM-9。いまの物より曲がらず、見ていられる範囲も狭い。気付いて強く曲がる相手には、まず当たらない */
 MISSILES.aim9_75 = { ...MISSILES.aim9p, name: 'AIM-9', S: .020, g: 13, tau: .42, nav: 3.0, jit: 3.8, slew: 11.5, gim: 32, range: 3500 };
-/* MiG-21 の R-3S。うしろからしか拾えず、強く曲がる相手には当たらない。値は missile.js にあればそれを使う */
-MISSILES.r3s_75 = { ...(MISSILES.r3s || { ...MISSILES.pl2, name: 'R-3S', g: 12 }), range: 3000 };
-const pods = (o, n = 2) => { arm(o, true); if (o.msl) Object.assign(o.msl, { K: MISSILES.r3s_75, n }); o.flares = 0; stores(o.slot, n); };
+/* MiG-21 の R-3S。うしろからしか拾えず、強く曲がる相手には当たらない。元の値は missile.js */
+MISSILES.r3s_75 = { ...MISSILES.r3s, range: 3000 };
+const R3S = { kind: 'r3s', n: 2, flares: 0, at: [-1.38, -.50, 2.20, .42] };
+const pods = (o, n = 2) => { arm(o, true, R3S); if (o.msl) Object.assign(o.msl, { K: MISSILES.r3s_75, n }); o.flares = 0; stores(o.slot, n, R3S); };
 const load_ = o => { if (!o.msl) arm(o, true); if (o.msl && o.type === 'f4d') o.msl.K = MISSILES.aim9_75; };
 function take(w, P, { on = null, keep = false } = {}) {
   load_(w.me); stores(w.me.slot, w.me.msl ? w.me.msl.n : -1); root.classList.add('armed'); if (S.w !== w) { Object.assign(S, { w, rest: 0, lock: 0, ev: w.events.length }); HUMMER.stop(); } if (!keep) Object.assign(S, { foxes: 0, hits: 0, slow: 0 }); S.on = on; LOOKOUT.take(w, P, on, keep);
