@@ -5,13 +5,13 @@
      ミサイル  行き先まで live(m)に近付くと、自分のレーダーに火を入れる(m.awake)。狙われた側に警報が鳴るのは、この時から
      避ける側  レーダーは、近付く速さの違いで機体と地面を見分けている。真横を向いて飛べば、地面と同じ速さになって消える(HIDE)。下へ降りながらだと、なお消えやすい。その間にまいたチャフにも引っ掛かる。まだ遠ければ、背を向けて走るだけでも届かない
    積んだミサイルの状態 A は missile.js の seek と同じ形。足した物は trk 捉え続けているか(弾が残っていなくても)、zone 0 届かない / 1 届く / 2 背を向けて逃げても届く、max と sure その境目の距離(m)
-   ほかの人のミサイルは、狙われた人の端末で飛ばした物が本物。撃った人がまだ捉えているかは、姿に付いてくる印(versus.js の state の 256)で知る
+   ほかの人のミサイルは、狙われた人の端末で飛ばした物が本物。撃った人がだれを捉えているかは、姿に付いてくる印(versus.js の state の 256)と、相手の席(pack の g)で知る
    ================================================================== */
-/* ミサイルの運動の値は missile.js と同じ。radar: 1  live 自分で探し始める距離  eye 探し始めた後に 5m² の物が見える距離  acq 見失った物を探せる幅(度)  chaff 横を向いた相手がまいたチャフに引っ掛かる割合 */
+/* ミサイルの運動の値は missile.js と同じ。short 釦に書く短い名前。radar: 1  live 自分で探し始める距離  eye 探し始めた後に 5m² の物が見える距離  acq 見失った物を探せる幅(度)  chaff 横を向いた相手がまいたチャフに引っ掛かる割合 */
 Object.assign(MISSILES, {
   aim120c: { name: NAMES.aim120c, m: 161, mp: 48, T: 11.5, burn: 7.5, S: .028, CL: 13, g: 30, tvc: 0, tau: .20, nav: 4.0, gim: 60, slew: 40, range: 32000, front: 1, fuse: 8, war: 18, life: 75, lock: 1, smoke: .34, len: 3.66, dia: .178, span: .447, radar: 1, live: 12000, eye: 15000, acq: 15, chaff: .22 },
   meteor: { name: NAMES.meteor, m: 190, mp: 62, T: 5.0, burn: 22, S: .032, CL: 12, g: 32, tvc: 0, tau: .20, nav: 4.0, gim: 60, slew: 40, range: 40000, front: 1, fuse: 8, war: 20, life: 85, lock: 1, smoke: .22, len: 3.65, dia: .178, span: .64, radar: 1, live: 12000, eye: 15000, acq: 15, chaff: .20 },
-  nkmrm: { name: NAMES.nkmrm, m: 190, mp: 56, T: 12.0, burn: 7.5, S: .034, CL: 12, g: 28, tvc: 0, tau: .24, nav: 3.8, gim: 50, slew: 34, range: 28000, front: 1, fuse: 9, war: 22, life: 70, lock: 1, smoke: .55, len: 3.9, dia: .203, span: .67, radar: 1, live: 11000, eye: 12500, acq: 12, chaff: .30 }
+  nkmrm: { name: NAMES.nkmrm, short: NAMES.nkmrm_, m: 190, mp: 56, T: 12.0, burn: 7.5, S: .034, CL: 12, g: 28, tvc: 0, tau: .24, nav: 3.8, gim: 50, slew: 34, range: 28000, front: 1, fuse: 9, war: 22, life: 70, lock: 1, smoke: .55, len: 3.9, dia: .203, span: .67, radar: 1, live: 11000, eye: 12500, acq: 12, chaff: .30 }
 });
 for (const k of ['aim120c', 'meteor', 'nkmrm']) MISSILES[k].id = k;
 
@@ -24,7 +24,7 @@ const sight = (by, t) => setOf(by)[0] * big(t);      // by のレーダーが t 
 /* o に積んであるレーダーミサイル。無ければ null */
 const of = o => o.rack ? o.rack.find(A => A.K.radar) || null : o.msl && o.msl.K.radar ? o.msl : null;
 /* o が、だれかのレーダーに捉えられているか。by(撃った側)が o を捉えているか */
-const tracks = (by, o) => { if (!by.alive) return false; if (by.net) return !!(by.bits_ & 256); const A = of(by); return !!(A && A.trk && (!o || A.of === o)); };
+const tracks = (by, o) => { if (!by.alive) return false; if (by.net) return !!(by.bits_ & 256) && (!o || by.eye_ === undefined || by.eye_ === o.seat); const A = of(by); return !!(A && A.trk && (!o || A.of === o)); };
 const spiked = (w, o) => w.all.filter(e => e.team !== o.team && e.alive && tracks(e, o));
 /* pos から見た t が、真横を向いて地面と見分けられなくなっているか。見上げる時は後ろが空なので、ほとんど消えない */
 const gate = (pos, t) => HIDE * (t.pos[1] < pos[1] + 250 ? 1 : .35), slide = (t, dir) => Math.abs(dot(t.f, dir) * t.V), hidden = (pos, t, dir) => slide(t, dir) < gate(pos, t);

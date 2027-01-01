@@ -212,7 +212,7 @@ function mixSound() {
   bus.duck = Math.max(0, bus.duck - bus.dt * 1.5); const W = (bus.windy ? 2 : 1) * (.35 + .65 * bus.slow) * (on && KC.on ? .4 : 1);
   set(bus.air.gain, on && me.alive ? (clamp((me.V - 70) / 330, 0, 1) * .05 + clamp((me.n - 3) / 6, 0, 1) * .07 + me.brk * .05 + (view.mist || 0) * .035) * W : 0, .1); set(bus.buf.gain, on && me.alive && !KC.on ? me.shake * (bus.windy ? .45 : .9) + clamp((me.n - 4) / 5, 0, 1) * (bus.windy ? .10 : 0) : 0, .05);
   set(bus.stall.gain, on && me.alive && !KC.on && (me.stall || me.V < me.Vs * 1.10) ? .05 : 0, .02);
-  const live = on && me.alive && !fight.over && !KC.on, A = live && fight.hot && me.msl?.n ? me.msl : null, lk = !A ? 0 : A.on ? 1 : A.lock > 0 ? .5 : 0, q = !live ? 0 : fight.play ? inbound(fight, me) ? 2 : 0 : { lock: 1, come: 2, now: 3 }[ALERT.st] || 0;
+  const live = on && me.alive && !fight.over && !KC.on, A = live && fight.hot && me.msl?.n && !me.msl.K.radar ? me.msl : null, lk = !A ? 0 : A.on ? 1 : A.lock > 0 ? .5 : 0, q = !live ? 0 : fight.play ? inbound(fight, me) ? 2 : 0 : { lock: 1, come: 2, now: 3 }[ALERT.st] || 0;
   set(bus.seek.gain, lk === 1 ? .055 : lk ? .04 : 0, .03); if (lk) { set(bus.seekO.frequency, lk === 1 ? 620 : 190, .03); set(bus.seekF.frequency, lk === 1 ? 1500 : 600, .04); set(bus.seekL.frequency, lk === 1 ? 31 : 17, .05); }
   set(bus.warn.gain, [0, .042, .070, .085][q], .01); if (q) { set(bus.warnL.frequency, [0, 3.2, 9, 18][q], .05); set(bus.warnO.frequency, [0, 740, 980, 1240][q], .02); }      // 락온 はゆっくり低く、飛んでくる間は速く、まき時はさらに速く高く
 }

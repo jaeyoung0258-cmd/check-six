@@ -100,8 +100,8 @@ function flareSmoke(f, t, life) {
 function drawMissiles(dt) {                   // 戦闘中の描画
   const w = fight, now = w.now + lag; for (const m of w.missiles) { const p = mad(m.pos, m.v, lag); flyBird(m, p, m.v); motor(p, m.v, m.t, m.K, clock); }
   for (const m of w.tape.missiles) if (now - m.now < m.K.burn + 7.5) plume(m, now, m.live ? mad(mad(m.pos, m.v, lag), norm(m.v), -m.K.len / 2) : null);
-  let i = 0; for (const f of w.flares) { const p = mad(f.pos, f.v, lag); ember(p, f.t, f.life, clock, i++); }
-  for (const f of w.tape.flares) if (now - f.t < 7) flareSmoke(f, now - f.t, 4.2);
+  let i = 0; for (const f of w.flares) { const p = mad(f.pos, f.v, lag); if (f.foil) SCOPE.glint(p, f.t, clock, i++); else ember(p, f.t, f.life, clock, i++); }
+  for (const f of w.tape.flares) if (!f.foil && now - f.t < 7) flareSmoke(f, now - f.t, 4.2);
   sweepBirds();
 }
 
@@ -109,17 +109,18 @@ function drawMissiles(dt) {                   // 戦闘中の描画
 /* ---------- ミサイルに狙われている知らせ ----------
    락온 → 발사 → まき時 の順に進む。上の字(hud.js)、플레어 の釦(input.js)、自分の機体のまわりの輪(rush.js)、警報(sound.js)が、みなこの段を見る
    st: '' なし  'lock' 捉えられた。用意する  'come' 飛んでくる。曲がりながら待つ  'now' いままく
+   radar 飛んでくる物がレーダーミサイルなら、そのミサイル。言葉と輪の意味が替わる(scope.js)
    dir 相手やミサイルのいる向き  k まき時までの進み(0〜1、釦の縁の輪)  flare まいて効くか(持っていて、相手が騙されるミサイルか)  done まき時にまいたばかりか、もう間に合わない */
-const ALERT = { of: null, st: '', dir: null, k: 0, flare: false, done: false, hold: 0, id: null, at: 0, rang: -9 };
+const ALERT = { of: null, st: '', radar: null, dir: null, k: 0, flare: false, done: false, hold: 0, id: null, at: 0, rang: -9 };
 /* まき時まであと何秒か。撃たれてすぐは遅いので、推力で速くなる分も入れて、先へ少しずつ進めて数える */
 function ripeIn(m, o) {
   const P = sub(o.pos, m.pos), n = norm(P), away = dot(mul(o.f, o.V), n), q = { pos: m.pos, v: mul(n, len(m.v)), t: m.t, a: [0, 0, 0] }; let r = len(P), t = 0;
   for (; t < 9; t += .1) { const c = Math.max(40, len(q.v) - away); if (r / c <= FLARE.open) break; boost(q, m.K, null, .1); r -= c * .1; } return t;
 }
 function cueAlert(dt) {
-  const w = fight, me = w.me, A = ALERT; if (A.of !== w) Object.assign(A, { of: w, st: '', hold: 0, id: null, rang: -9 }); const was = A.st, on = me.alive && !w.over && !w.play, q = on ? inbound(w, me) : null; let st = ''; A.flare = me.flares > 0 && !(q && q.m.tried > 20);
+  const w = fight, me = w.me, A = ALERT; if (A.of !== w) Object.assign(A, { of: w, st: '', hold: 0, id: null, rang: -9 }); const was = A.st, on = me.alive && !w.over && !w.play, q = on ? inbound(w, me) : null; let st = ''; A.flare = me.flares > 0 && !(q && q.m.tried > 20); A.radar = q && q.m.K.radar ? q.m : null;
   A.done = !!q && (w.t - (q.m.keyT ?? -9) < .7 || q.m.ripe && q.eta < FLARE.late * .5);
-  if (q) { A.dir = q.dir; if (A.id !== q.m.id) { A.id = q.m.id; A.at = w.t; A.k = 0; } const g = w.t - A.at + .15; if (dt > 0) A.k = q.m.ripe ? 1 : Math.max(A.k, Math.min(.96, g / (g + ripeIn(q.m, me)))); st = A.flare && q.m.ripe && !A.done ? 'now' : 'come'; A.hold = 0; }
+  if (q) { A.dir = q.dir; if (A.id !== q.m.id) { A.id = q.m.id; A.at = w.t; A.k = 0; } const g = w.t - A.at + .15; if (dt > 0) A.k = q.m.ripe ? 1 : A.radar ? Math.min(.96, SCOPE.side(me, q.m)) : Math.max(A.k, Math.min(.96, g / (g + ripeIn(q.m, me)))); st = A.flare && q.m.ripe && !A.done ? 'now' : 'come'; A.hold = 0; }
   else { A.id = null; A.k = 0; const e = on ? locked(w, me) : null; if (e) { A.dir = e.dir; A.hold = .7; } else A.hold = on ? Math.max(0, A.hold - dt) : 0; if (A.hold > 0) st = 'lock'; }      // 機首の端で付いたり離れたりする間も、字がちらつかないように少し残す
   A.st = st; if (st === was) return; if (st === 'now') { snd('tink2', { v: .8, rate: 1.45 }) || shot(2600, .07, .5); vibe_(55); } else if (st === 'lock' && !was && w.now - A.rang > 3) { A.rang = w.now; vibe_([22, 60, 22]); }      // 撃たれた時の震えは tellArms
 }
@@ -127,7 +128,7 @@ const vibe_ = q => { try { navigator.vibrate?.(q); } catch {} };
 const WHY_MISS = { flare: $t('arms_1'), gimbal: $t('arms_2'), rate: $t('arms_3'), cold: $t('arms_4'), ground: $t('arms_5'), slow: $t('arms_6'), turn: $t('arms_7'), past: $t('arms_8') };
 let cue = { ok: 0, why: '', t: 0 };
 function aimCue(dt) {                         // 今撃てば当たるかを、毎秒5回だけ見込む。すれ違って撃ってよくなるまでは、釦を黄色くしない
-  const { me, foe } = fight, A = me.msl; cue.t -= dt; if (!A || !A.on || !fight.hot) { cue = { ok: 0, why: '', t: 0 }; return; } if (cue.t > 0) return;
+  const { me, foe } = fight, A = me.msl; cue.t -= dt; if (!A || !A.on || !fight.hot) { cue = { ok: 0, why: '', t: 0 }; return; } if (cue.t > 0) return; if (A.K.radar) { cue = SCOPE.cue(A); return; }
   const a = flyout(me, foe, A.K, 1), b = a.hit ? a : flyout(me, foe, A.K, 0); cue = { ok: A.r < 330 ? 0 : a.hit ? 2 : b.hit ? 1 : 0, why: A.r < 330 ? 'near' : b.why, t: .2 };
 }
 /* ---------- 미사일 を押した時 ----------
@@ -143,7 +144,7 @@ function askArms(dt) {
 }
 /* 撃てない・まだ早い時に、次に何をすればよいか */
 function armState(me, asked = once.msl > 0) {      // asked: 釦を押した時。ふだんは黙っている訳も出す
-  const A = me.msl, mine = fight.missiles.find(m => m.by === me); if (!A) return null;
+  const A = me.msl, mine = fight.missiles.find(m => m.by === me); if (!A) return null; if (A.K.radar) return SCOPE.state(me, asked);
   if (mine && !asked) return [mine.tgt ? $t('arms_9', mine.t.toFixed(1)) : $t('arms_10'), mine.tgt ? INK : GOLD]; if (!A.n) return [$t('arms_11'), '#d5defa'];
   const key = touch ? $t('arms_12') : 'F'; if (A.on) return cue.ok === 2 ? [$t('arms_13', key), GOLD] : cue.ok ? [touch ? $t('arms_14') : $t('arms_15'), GOLD] : [cue.why === 'near' ? $t('arms_16') : $t('arms_17'), INK];
   if (A.lock > 0) return [$t('arms_18'), INK]; if (holdT(fight)) return [$t('arms_46', holdT(fight)), INK]; if (fight.t - (A.dazed ?? -9) < 1.2) return [$t('arms_44'), GOLD]; if (!foeNear(A)) return !asked || !fight.foe.alive ? null : [A.off < 1.2 ? $t('arms_20') : $t('arms_48'), INK]; return [once.msl > 0 && A.why === 'off' && GRIP.following() ? $t('arms_47') : A.why === 'aspect' ? $t('arms_19') : A.why === 'far' ? $t('arms_20') : A.why === 'off' ? A.K.cone < 10 ? $t('arms_21') : $t('arms_22') : groundBetween(me.pos, fight.foe.pos) ? $t('arms_45') : $t('arms_18'), '#e8eeff'];
@@ -174,7 +175,7 @@ function tellArms(e) {
   const me = fight.me;
   if (e.k === 'fox') {
     const mine = e.of === me, p = e.m.pos; if (!(mine && cam.pit)) bit({ p, v: mul(e.of.f, e.of.V * .9), r: .8, grow: 3, life: .25, col: [1, .8, .5], a: .9, glow: 1 }); whoosh(mine ? 1 : clamp(300 / len(sub(p, view.pos)), .05, .8));
-    if (mine) { once.msl = once.keep = 0; view.shake = Math.max(view.shake, .22); cue = { ok: 0, why: '', t: 0 }; } else if (prefs.hud && e.m.prey === me) { try { navigator.vibrate?.([40, 40, 60]); } catch {} } shelve(e.of); return;
+    if (mine) { once.msl = once.keep = 0; view.shake = Math.max(view.shake, .22); cue = { ok: 0, why: '', t: 0 }; } else if (prefs.hud && e.m.prey === me && !e.m.K.radar) { try { navigator.vibrate?.([40, 40, 60]); } catch {} } shelve(e.of); return;
   }
   if (e.k === 'flare') { if (e.of === me && !snd('flare', { v: .8, rate: rand(.94, 1.08) })) { shot(2400, .10, .8); shot(500, .16, .5); } return; }
   const near = clamp(260 / len(sub(e.pos, view.pos)), .08, 1); blast(e.pos, mul(e.on.f, e.on.V * .3), .30); shot(300, .9, 3 * near, 'lowpass'); shot(110, 1.3, 3.6 * near, 'lowpass');
@@ -183,7 +184,7 @@ function tellArms(e) {
 const offPath = (m, o) => { const P = sub(m.pos, o.pos), V = sub(m.v, mul(o.f, o.V)), t = -dot(P, V) / Math.max(1, dot(V, V)); return t < 0 || len(mad(P, V, t)) > 25; };
 /* 外れたミサイルの結果。1発につき1回。自分を狙っていた物は、追うのをやめて当たらない道に入ったら、落ちるのを待たずに知らせる */
 function tellMiss() {
-  for (const m of fight.tape.missiles) if (!m.told && (!m.live || m.by.team && m.prey === fight.me && m.tgt !== m.prey && m.t > .5 && offPath(m, m.prey))) { m.told = 1; if (!fight.over && m.by_ === 'me' && !m.dmg) say($t('arms_25', m.K.name, WHY_MISS[m.why] || WHY_MISS.past), INK, 3.2); else if (!fight.over && m.by_ === 'me') say($t('arms_26', m.K.name), GOLD, 2.4); else if (!fight.over && m.by.team && m.prey === fight.me && !m.dmg) { say(m.why === 'flare' ? $t('arms_27') : $t('arms_28'), GOLD, 2.2); note.safe = 1; } }
+  for (const m of fight.tape.missiles) if (!m.told && (!m.live || m.by.team && m.prey === fight.me && m.tgt !== m.prey && m.t > .5 && offPath(m, m.prey))) { m.told = 1; if (!fight.over && m.by_ === 'me' && !m.dmg) say($t('arms_25', m.K.name, WHY_MISS[m.why] || WHY_MISS.past), INK, 3.2); else if (!fight.over && m.by_ === 'me') say($t('arms_26', m.K.name), GOLD, 2.4); else if (!fight.over && m.by.team && m.prey === fight.me && !m.dmg && (!m.K.radar || m.awake)) { say(m.why === 'flare' ? $t('arms_27') : m.why === 'chaff' ? $t('scope_19') : $t('arms_28'), GOLD, 2.2); note.safe = 1; } }
 }
 
 /* ---------- 戦闘機動の案内 ---------- */
@@ -208,7 +209,7 @@ const bandHome = () => fight?.drill?.D.pair ? 'pair' : 'solo', bandList = () => 
 function setBand(k) { band = k === 'pair' && !canPair() ? 'solo' : k; }
 const flipBand = () => { if (!canPair()) return; setBand(band === 'pair' ? 'solo' : 'pair'); shot(1700, .04, .3); };
 /* 급강하 の押し時か。ちらつかないよう、続けて2回同じ答えが出た時だけ替える。釦(grip.js)と番号の帯が光る */
-const dive = { on: false, was: false, t: 0 }, mayDive = () => mode === 'fight' && !!fight && !fight.over && !byHand(fight) && (!fight.play || !!fight.play.dive?.()) && !fight.drill && fight.me.alive && !shadowOn() && !onSurf(fight.foe);
+const dive = { on: false, was: false, t: 0 }, mayDive = () => mode === 'fight' && !!fight && !fight.over && !byHand(fight) && (!fight.play || !!fight.play.dive?.()) && !fight.drill && fight.me.alive && !shadowOn() && !onSurf(fight.foe) && !(!SLIM && SCOPE.on);
 function cueDive(dt) { if ((dive.t -= dt) > 0) return; dive.t = few ? .25 : .15; const v = mayDive() && prefs.tips && boomNow(fight, fight.me, fight.foe); if (v === dive.was) dive.on = v; dive.was = v; }
 /* いま合う編隊の機動を1つだけ勧める。2回続けて同じ答えが出た時に見せ、Y かボタンで始める */
 function coachPair(dt) {

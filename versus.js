@@ -203,7 +203,7 @@ function posed(s) {
 }
 const wear = (o, s) => { FITS.forEach((k, i) => { o.fit[k] = clamp(s[20 + i] / 100, 0, 1); }); o.fire = s[17] & 4 ? 1 : 0; };
 function pack(w) {
-  const N = w.net, o = w.me, O = N.out; o.refit_ = !!(w.dry && w.dry.left && w.dry.k > .04); const F = { r: N.key, q: ++N.sent, s: state(o, w.now) }; if (o.move) F.v = o.move.id;
+  const N = w.net, o = w.me, O = N.out; o.refit_ = !!(w.dry && w.dry.left && w.dry.k > .04); const F = { r: N.key, q: ++N.sent, s: state(o, w.now) }; if (o.move) F.v = o.move.id; { const T = RADAR.of(o); if (T && T.trk && T.of) F.g = T.of.seat; }      // g: レーダーで捉えている相手の席
   const L = N.lock; if (L) F.a = [L.o.seat, L.id, ms(L.Tf), ms(L.B)]; if (Object.keys(N.give).length) F.d = Object.fromEntries(Object.entries(N.give).map(([k, D]) => [k, D.map(r1)]));
   for (const m of w.missiles) if (m.by === o && !m.sent) { m.sent = 1; O.m.push([m.id, m.K.id, m.prey.seat, ms(w.now), vec(m.pos, r1), vec(m.v, r1), m.side]); if (O.m.length > 3) O.m.shift(); }
   const now = ms(w.now), M = O.m.filter(q => now - q[3] < 3000), X = O.x.filter(q => now - q[3] < 3000); if (M.length) F.m = M; if (X.length) F.x = X; { const E = O.e.filter(q => now - q[1] < 2000); if (E.length) F.e = E; } if (O.l && now - O.lT < 2000) F.l = [O.l, O.lT]; if (N.dead) F.k = N.dead; return F;
@@ -213,7 +213,7 @@ function read(w, id, F) {
   const N = w.net, o = N.by.find(q => q && q.net === id), s = F && F.s; if (!o || F.r !== N.key || !(F.q > (o.heard || 0))) return false; const T = s?.[0] / 1000, R = posed(s); if (!R) return false; o.heard = F.q;
   if (o.alive && !w.over) { for (let k = clamp(w.now - T, 0, .6); k > 1e-4; k -= .02) drift(R, Math.min(k, .02) * R.tk); const d = sub(o.pos, R.pos); o.ref = R; o.off = len(d) > 160 ? [0, 0, 0] : d; o.gap_ = len(d); }
   { const v = clamp(w.now - T, 0, .6); o.wire = o.wire === undefined ? v : lerp(o.wire, v, .08); }      // wire: 相手の姿が届くまでの遅れ。その分だけ輪をゆっくり閉じれば、相手の画面で見えている長さは、線の速さによらず同じになる
-  o.hp = o.alive ? Math.max(.1, s[18]) : 0; o.bits_ = R.bits; wear(o, s);
+  o.hp = o.alive ? Math.max(.1, s[18]) : 0; o.bits_ = R.bits; o.eye_ = F.g; wear(o, s);
   { const v = !!(R.bits & 32) && o.alive && !w.over; if (v && !o.refit_ && !(w.now - o.refitT < 4)) { o.refitT = w.now; w.fx.push({ k: 'net', what: 'refit', o }); } o.refit_ = v; }      // 弾を受け取っている相手。いまは避けられないので、狙い時
   const a = F.a; o.aim_ = Array.isArray(a) && a.length > 3 ? { to: a[0], id: a[1], Tf: a[2] / 1000, B: clamp(a[3] / 1000, 0, 3) } : null;
   if (F.v !== o.move_) { o.move_ = F.v; if (typeof F.v === 'string' && Object.hasOwn(MOVE, F.v) && o === w.foe && !w.over && (s => s.off < 1 && s.r < 1500)(aimAt(w.me, o, 0))) fxr(w, 'ploy', { o, id: F.v }); }      // 追っている相手が始めた機動の名前を出す

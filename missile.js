@@ -103,8 +103,8 @@ function fox(w, o, t) {                       // 発射
   w.missiles.push(m); w.tape.missiles.push(m); w.events.push({ t: w.t, k: 'fox', by: o.tag, m }); w.fx.push({ k: 'fox', of: o, m }); return m;
 }
 function popFlare(w, o) {                     // 左右に1発ずつ。下と外へ飛ばす
-  if (!(o.flares > 0) || o.flareT > 0 || !o.alive) return false; o.flareT = .22; const z = cross(o.nose, o.u), ripe = o === w.me ? w.missiles.find(m => m.tgt === o && (m.ripe || m.eta < FLARE.open + FLARE.slack)) : null, key = ripe ? 1 : 0; if (ripe) ripe.keyT = w.t;      // key: まき時にまいた物
-  for (const s of [-1, 1]) if (o.flares > 0) { o.flares--; w.flares.push({ by: o, pos: mad(mad(o.pos, o.nose, -o.p.len * .32), z, s * 1.1), v: add(mul(o.f, o.V), add(mul(z, s * (26 + 10 * w.rnd())), mul(o.u, -(20 + 8 * w.rnd())))), t: 0, life: 4.2, ask: {}, key }); w.tape.flares.push({ t: w.now, by: o.tag, p: w.flares[w.flares.length - 1].pos, v: w.flares[w.flares.length - 1].v }); }
+  if (!(o.flares > 0) || o.flareT > 0 || !o.alive) return false; o.flareT = .22; const z = cross(o.nose, o.u), ripe = o === w.me ? w.missiles.find(m => m.tgt === o && (m.ripe || m.eta < FLARE.open + FLARE.slack)) : null, key = ripe ? 1 : 0, foil = w.net?.rule?.gap && SCOPE.foil(w, o) ? 1 : 0; if (ripe) ripe.keyT = w.t;      // key: まき時にまいた物  foil: レーダーを惑わすチャフ。見た目だけが違う
+  for (const s of [-1, 1]) if (o.flares > 0) { o.flares--; w.flares.push({ by: o, pos: mad(mad(o.pos, o.nose, -o.p.len * .32), z, s * 1.1), v: add(mul(o.f, o.V), add(mul(z, s * (26 + 10 * w.rnd())), mul(o.u, -(20 + 8 * w.rnd())))), t: 0, life: 4.2, ask: {}, key, foil }); w.tape.flares.push({ t: w.now, by: o.tag, foil, p: w.flares[w.flares.length - 1].pos, v: w.flares[w.flares.length - 1].v }); }
   w.events.push({ t: w.t, k: 'flare', by: o.tag, who: o, key }); w.fx.push({ k: 'flare', of: o }); if (w.net && o === w.me) w.net.on.popped(w); return true;
 }
 
