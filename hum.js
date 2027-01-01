@@ -19,13 +19,15 @@ function sound() { if (S.node || !S.buf || !ac || ac.state !== 'running' || !pre
 /* 次の節の頭。i を渡せばその節から */
 function go(i) { if (S.on) return; const t = S.t % LONG; S.t = i !== undefined ? HEAD[i % HEAD.length] : HEAD.find(h => h > t - .2) ?? 0; S.n = NOTE.findIndex(q => q[0] >= S.t); S.on = true; S.hush = 0; load(); }
 function rest() { if (!S.on) return; S.on = false; mute(.06); }
+/* 画が切り替わる時。♪ も名前も、その場で消す */
+function blank() { S.hush = 0; rest(); S.L.length = 0; S.show = 0; }
 /* 敵。音も ♪ も、その場で切れる。まわりの音も半秒だけ遠のくので、静かになったことが分かる */
 function cut() { if (!S.on && S.hush <= 0) return false; S.on = false; S.hush = 0; S.cut = 0; mute(.006); for (const q of S.L) q.drop = rand(0, .05); if (ac && bus.veil && prefs.loud) { const f = bus.veil.frequency, t = ac.currentTime; f.cancelScheduledValues(t); f.setTargetAtTime(900, t, .03); f.setTargetAtTime(20000, t + .75, .10); } try { navigator.vibrate?.(16); } catch {} return true; }
 /* 本人が話している間は、話し終わるまで休む */
 function step(dt, { n = 1, talk = false } = {}) {
   S.cut += dt; if (talk && S.on) { rest(); S.hush = .30; } else if (!talk && S.hush > 0 && (S.hush -= dt) <= 0) { S.hush = 0; go(); }
   if (S.on) { S.t += dt; if (S.t >= LONG) { S.t -= LONG; S.n = 0; } while (S.n < NOTE.length && NOTE[S.n][0] <= S.t) { const q = NOTE[S.n++]; S.L.push({ t: 0, y: q[2] - 57, d: q[1], k: S.n % 3 === 0 ? 1 : 0 }); } sound(); }
-  for (const q of S.L) { q.t += dt; if (q.drop !== undefined) q.drop += dt; } while (S.L.length && (S.L[0].t > LIFE || S.L[0].drop > .42)) S.L.shift(); S.show = clamp(S.show + (S.on || S.L.length ? dt * 5 : -dt * 3), 0, 1);
+  for (const q of S.L) { q.t += dt; if (q.drop !== undefined) q.drop += dt; } while (S.L.length && (S.L[0].t > LIFE || S.L[0].drop > .42)) S.L.shift(); S.show = clamp(S.show + (S.on || S.L.some(q => q.t < LIFE * .7) ? dt * 5 : -dt * 3), 0, 1);
   /* 強く引いている間は、息が詰まって細く、少し低くなる */
   if (S.node) { const g_ = smooth((n - 3.6) / 3.4), t = ac.currentTime; S.node.v.gain.setTargetAtTime(1.05 * S.vol * (1 - .42 * g_) * (1 - .16 * g_ * Math.sin(S.t * 41)), t, .03); S.node.s.playbackRate.setTargetAtTime(1 - .030 * g_ + .007 * g_ * Math.sin(S.t * 23), t, .04); }
 }
@@ -43,5 +45,5 @@ function note_(x, y, s, pair, a, turn) {
   else { head(0); g.beginPath(); g.moveTo(2.6, 3.4); g.lineTo(2.6, -9); g.stroke(); g.lineWidth = 2; g.beginPath(); g.moveTo(2.6, -9); g.quadraticCurveTo(7.4, -6.6, 6, -1.6); g.stroke(); } g.restore();
 }
 const stop = () => { S.on = false; S.hush = 0; S.L.length = 0; S.show = 0; mute(.02); };
-return { S, load, go, rest, cut, step, draw, stop, hold: on => { if (on) mute(.03); }, get on() { return S.on; }, get live() { return S.on || S.hush > 0; } };
+return { S, load, go, rest, blank, cut, step, draw, stop, hold: on => { if (on) mute(.03); }, get on() { return S.on; }, get live() { return S.on || S.hush > 0; } };
 })();
