@@ -4,6 +4,10 @@
     const k = real(), w = fight, P = w.play, me = w.me, e = w.foe, S = GRIP.S, R = LOOKOUT.S; if (!WAR.S.on || SCENE.S.state !== 'tour' || WAR.S.state !== 'fly') return k; const dt = WAR.S.dt || 1 / 60; B.t += dt;
     for (const id in WAR.S.btn) { const b = WAR.S.btn[id]; if (b.hidden) { delete B.seenB[id]; continue; } B.seenB[id] ||= B.t; if (!B.idle && B.t - B.seenB[id] > (B.press ?? 1.2)) { delete B.seenB[id]; B.pressed.push([id, +P.T.toFixed(1)]); WAR.press(id); } }
     if (P.hold || WAR.S.shot || B.idle || P.mute) return k; k.quick = 10; k.x = k.y = 0; k.fire = false; const off = P.off(e), r = WAR.rel(me, e), front = !off && r[0] > 20; /* 지킬 비행기가 있으면, 쫓을 적이 없거나 집에 가는 적뿐일 때 그쪽으로 돌아간다. 밑에서 쏘는 적이 있으면 낮게 */
+    if (!off && onSurf(e)) {      // 배를 칠 때는 따라가기로 들어가서, 로켓 표시가 배에 얹히면 한 통. 다 쓰면 기관포. 불붙은 배는 두고 다음 배로
+      if (!S.chase) GRIP.follow(2); k.help = GRIP.following() ? 1 : 0; const s = bearOn(w, me, e), n = ordLeft(me); B.rk = (B.rk || 0) - dt; B.sw = (B.sw || 0) - dt; if (e.fire && e.hp < 40 && B.sw <= 0 && P.swap?.()) { B.sw = 3; swapFoe(); return k; }
+      if (n && s.K && B.rk <= 0 && s.r < (B.far ?? 1250) && s.r > 430 && s.fit < B.err * .9) { B.rk = B.lag + 1.4; B.foxes++; k.msl = true; } const g_ = aimAt(me, e, 0); k.fire = g_.r < 1050 && g_.err < (e.p.len * .3 / g_.r + .004) * B.err; return k;
+    }
     const T = w.ward, back = T && !B.flick && !me.move && (off || e.b_?.leg === 'home' || WAR.far(e, T) > 7000);
     if (back) { if (S.chase) GRIP.follow(0); k.help = 0; const low = w.mole?.b_?.runs > 0, d = sub([T.pos[0] + T.f[0] * 500, low ? 260 : T.pos[1] + 450, T.pos[2] + T.f[2] * 500], me.pos), h = Math.hypot(d[0], d[2]), f = horiz(me.f), a = Math.atan2(f[0] * d[2] - f[2] * d[0], f[0] * d[0] + f[2] * d[2]), y = clamp(d[1] / Math.max(700, h * .6), -.45, .3); k.x = clamp(a * 1.5, -1, 1); k.y = clamp((y - me.f[1]) * 3, -1, 1); return k; }
     if (!S.chase) GRIP.follow(2); k.help = GRIP.following() ? 1 : 0;

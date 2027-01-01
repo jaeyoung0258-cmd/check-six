@@ -2,14 +2,15 @@
 /* ==================================================================
    2편(1970年代)の、月の無い夜と照明弾。任務3と4で使う
      REALM.WHERE.night75        백령도 の夜。REALM.show で入れ替えると、星空と暗い海になる
-     LUMEN.drop(p, v, late)     照明弾を1つ。p から v で落ち、late 秒後に傘が開いて灯る。172秒燃える
+     LUMEN.drop(p, v, late, T, k)  照明弾を1つ。p から v で落ち、late 秒後に傘が開いて灯る。T(172)秒燃える。k 明るさ(近くで見せる時は小さく)
      LUMEN.step(dt)             毎コマ。落ちて、燃えて、消える          LUMEN.paint(dt)  光の玉、傘、煙
      LUMEN.at(p)                その場所の明るさ(0〜1)              LUMEN.clear()
+     LUMEN.S.lamps              作業灯。{ p, e, c, r } を入れておく間だけ灯る      LUMEN.stars(k)  星の見え方。明るい灯のそばでは見えにくい
      LUMEN.wake(船)             航跡。{ step(p, f, V, dt), free() }
    陸と海を塗る式(realm.js)は太陽しか知らないので、灯を4つまで足した式に差し替える。機体と船は、もとからある2つの灯(airU.uLamp)で照らす
    ================================================================== */
 const LUMEN = (() => {
-const ID = 'night75', BURN = 172, S = { on: false, K: null, L: [], hot: [], fires: [], t: 0 }, MAX = 4;
+const ID = 'night75', BURN = 172, S = { on: false, K: null, L: [], hot: [], fires: [], lamps: [], t: 0 }, MAX = 4, uStar = { value: 1 };      // lamps: 作業灯 { p, e 明るさ, c 色, r 近くでの鈍り, sea 海への効き }
 REALM.WHERE[ID] = { land: 'bng', sea: 'bng_feb', lit: 'spr75', sun: [214, 52], snow: 0, exp: 2.2, night: 1, wx: 'clear', cloud: { base: 5200, amp: 500, deep: -1400, thick: .03, gap: [0, -60000, 0, -60000, 100] }, unit: .05 };
 /* 月は出さないが、ごく弱い空の明るさは要る。無いと、海と空の境も、自分の機体も見えない */
 const DIM = [.0125, .0195, .0345];
@@ -21,12 +22,12 @@ const off0 = REALM.off; REALM.off = () => { S.on = false; clear(); off0(); };
 function night(K) { S.K = K; LUNAR = DIM; airU.uNight.value = 1; tuneAir(); if (!K.night_) { K.night_ = 1; dome(K.world); for (const m of [K.world.parts.ma, K.world.parts.mb]) lit(m); } }
 /* 星だけの空。月の丸は描かない */
 function dome(W) {
-  const d = W.group.children.find(o => o.isMesh && o.geometry === W.dome.geometry), m = W.dome.material; if (!d) return; d.material = new THREE.ShaderMaterial({ uniforms: m.uniforms, side: m.side, depthWrite: false, depthFunc: m.depthFunc, vertexShader: m.vertexShader, fragmentShader: m.fragmentShader.replace('if(uNight>.5) c=moonOn(c,d,s); else', 'if(uNight<.5)').replace('c+=stars(d)', 'c+=stars(d)*1.5') });
+  const d = W.group.children.find(o => o.isMesh && o.geometry === W.dome.geometry), m = W.dome.material; if (!d) return; d.material = new THREE.ShaderMaterial({ uniforms: Object.assign(m.uniforms, { uStar }), side: m.side, depthWrite: false, depthFunc: m.depthFunc, vertexShader: m.vertexShader, fragmentShader: 'uniform float uStar;\n' + m.fragmentShader.replace('if(uNight>.5) c=moonOn(c,d,s); else', 'if(uNight<.5)').replace('c+=stars(d)', 'c+=stars(d)*1.5*uStar') });
 }
 /* 海は、灯の照り返しの道と、灯の下の明るい水面。泡も同じ灯で光る */
 const HEAD = `uniform vec4 uFlr[${MAX}]; uniform vec3 uFlrC[${MAX}];\n`, SEA_ = `
     { vec3 LI=vec3(0.); for(int i=0;i<${MAX};i++) if(uFlr[i].w>0.){ vec3 l=uFlr[i].xyz-vec3(p.x,0.,p.y); float q=dot(l,l); l/=sqrt(q); vec3 I=uFlrC[i]/(q+uFlr[i].w),g=normalize(l-V); float gh=max(dot(N,g),.02),gn=(1.-gh*gh)/(gh*gh),vv=v2*1.25; LI+=I*max(l.y,0.);
-      vec3 sp=I*(.02+.98*pow(clamp(1.-dot(g,-V),0.,1.),5.))*exp(-gn/vv)/(3.1416*vv*pow(gh,4.)*4.*max(cv,.10))*(.45+1.1*n3.a*n2.a*2.); float sm=max(sp.r,max(sp.g,sp.b)); S+=body*.3183*I*max(l.y,0.)*(.62+1.35*clamp(.5+(dot(N,l)-l.y)*2.4*exp(-D/2600.)+(n3.a*n2.a*4.-1.)*.50*exp(-D/900.)+(n1.b*n2.b*4.-1.)*.42,0.,1.))+sp/(1.+sm/2.6); } sunH+=LI; }
+      vec3 sp=I*(.02+.98*pow(clamp(1.-dot(g,-V),0.,1.),5.))*exp(-gn/vv)/(3.1416*vv*pow(gh,4.)*4.*max(cv,.10))*(.45+1.1*n3.a*n2.a*2.); float sm=max(sp.r,max(sp.g,sp.b)); S+=body*.3183*I*max(l.y,0.)*(.62+1.35*clamp(.5+(dot(N,l)-l.y)*2.4*exp(-D/2600.)+(n3.a*n2.a*4.-1.)*.50*exp(-D/900.)+(n1.b*n2.b*4.-1.)*.42,0.,1.))+sp*.55/(1.+sm*.55/.95); } sunH+=LI; }
     float cap=`, LAND_ = `for(int i=0;i<${MAX};i++) if(uFlr[i].w>0.){ vec3 l=uFlr[i].xyz-vW; float q=dot(l,l); c+=A*.3183*uFlrC[i]*max(dot(N,l)/sqrt(q),0.)/(q+uFlr[i].w); }
       if(sn>0.) c+=`;
 function lit(m) {
@@ -39,17 +40,18 @@ function lit(m) {
 const flash0 = GLIM.flash; GLIM.flash = (p, v, k) => { if (!S.on) return flash0(p, v, k); S.hot.push({ p, v: v || [0, 0, 0], t: 0, k }); if (S.hot.length > 10) S.hot.shift(); };
 const frame0 = GLIM.frame; let was = 0; GLIM.frame = () => { frame0(); const dt = clamp(clock - was, 0, .1); was = clock; if (S.on) lamps(dt); };
 function lamps(dt) {
-  if (!airU.uNight.value && S.K) night(S.K); const eye = view.pos, Q = []; for (const q of S.L) if (q.e > .01) Q.push([q.p, 1.35e6 * q.e, [1, .90, .74], 1500, 1]);
+  if (!airU.uNight.value && S.K) night(S.K); const eye = view.pos, Q = []; for (const q of S.L) if (q.e > .01) Q.push([q.p, 1.35e6 * q.e * q.k, [1, .90, .74], 1500, 1]);
   for (let i = S.hot.length - 1; i >= 0; i--) { const h = S.hot[i]; h.t += dt; if (h.t > 1.5) { S.hot.splice(i, 1); continue; } h.p = mad(h.p, h.v, dt * .7); const e = h.t < .09 ? 1 : .5 * Math.exp(-(h.t - .09) * 3) * (.85 + .15 * Math.sin(h.t * 47)); Q.push([h.p, 2.4e5 * h.k * e, [1, .58, .27], 420 * h.k + 30]); }
+  for (const f of S.lamps) if (f.e > 0) Q.push([f.p, f.e, f.c, f.r, f.sea ?? 1]);
   for (const f of S.fires) Q.push([f.p, 1.5e4 * f.k * (.78 + .44 * Math.random()), [1, .47, .16], 260]);
   const me = fight?.me; if (me?.alive && me.thr > .92 && !me.rail && vis(me)?.pos) { const v = vis(me), j = LOOK[me.type].jets[0]; if (j) Q.push([local(v, [j[0] - 2.4, j[1] + .5, 0]), 26 * (.9 + .2 * Math.random()), [1, .5, .22], 3]); }
-  const w = q => q[1] / (len(sub(q[0], eye)) ** 1.3 + 400); Q.sort((a, b) => w(b) - w(a)); for (let i = 0; i < MAX; i++) { const q = Q[i]; if (q) { uF.value[i].set(...q[0], q[3]); uC.value[i].set(...q[2]).multiplyScalar(q[1]); } else uF.value[i].w = 0; } for (let i = 0; i < 2; i++) { const q = Q[i]; if (q) { airU.uLamp.value[i].set(...q[0], q[3]); airU.uLampC.value[i].set(...q[2]).multiplyScalar(q[1]); } else airU.uLamp.value[i].w = 0; }
+  const w = q => q[1] / (len(sub(q[0], eye)) ** 1.3 + 400); Q.sort((a, b) => w(b) - w(a)); for (let i = 0; i < MAX; i++) { const q = Q[i]; if (q) { uF.value[i].set(...q[0], q[3]); uC.value[i].set(...q[2]).multiplyScalar(q[1] * (q[4] ?? 1)); } else uF.value[i].w = 0; } for (let i = 0; i < 2; i++) { const q = Q[i]; if (q) { airU.uLamp.value[i].set(...q[0], q[3]); airU.uLampC.value[i].set(...q[2]).multiplyScalar(q[1]); } else airU.uLamp.value[i].w = 0; }
 }
 
 /* ---------- 照明弾 ----------
    傘が開くまでは黒い筒が落ちるだけ。灯ってからは毎秒 3.1m で降りる。風で少し流れる */
 const WIND = [-.6, 0, -4.2]; let chute = null;
-function drop(p, v = [0, 0, 0], late = 1.4, T = BURN) { const q = { p: p.slice(), v: v.slice(), t: -late, T, e: 0, m: null, seed: Math.random() * 9 }; S.L.push(q); return q; }
+function drop(p, v = [0, 0, 0], late = 1.4, T = BURN, k = 1) { const q = { p: p.slice(), v: v.slice(), t: -late, T, k, e: 0, m: null, seed: Math.random() * 9 }; S.L.push(q); return q; }
 function step(dt) {
   for (let i = S.L.length - 1; i >= 0; i--) { const q = S.L[i], was = q.t; q.t += dt; if (q.t < 0) { q.v = [q.v[0] * (1 - dt * .6), q.v[1] - 9.8 * dt, q.v[2] * (1 - dt * .6)]; q.p = mad(q.p, q.v, dt); q.e = 0; continue; }
     if (was < 0) { light_(q); if (!chute) { const g_ = new THREE.SphereGeometry(1, 14, 5, 0, 6.2832, 0, 1.25); chute = [g_, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: .9, depthWrite: false })]; } q.m = new THREE.Mesh(...chute); q.m.scale.set(4.6, 3.6, 4.6); q.m.userData.land = 1; scene.add(q.m); }
@@ -59,12 +61,12 @@ function step(dt) {
 /* 光の玉、傘の裏、上へ残る煙 */
 function paint() {
   const px = pxSize(); for (const q of S.L) { const far = len(sub(q.p, view.pos)); if (q.t < 0) { fx.puff(q.p, Math.max(.5, far * px * 1.2), 0, 0, [.02, .02, .02], .8, 0, 0); continue; } const e = q.e; if (q.m) q.m.material.color.setRGB(1.1 * e + .02, 1.0 * e + .02, .82 * e + .02);
-    fx.puff(q.p, Math.max(1.5, far * px * 4.2), 0, 0, [1, .96, .86], Math.min(1, e * 1.2), 1, 1); fx.puff(q.p, Math.max(9, far * .0135), 0, 0, [1, .86, .62], .34 * e, 1, 1); fx.puff(q.p, Math.max(60, far * .060), 0, 0, [1, .80, .55], .085 * e, 1, 1);
+    fx.puff(q.p, Math.max(1.5, far * px * 2.9), 0, 0, [1, .97, .90], Math.min(1, e * 1.2), 1, 1); for (const [a, b, c] of [[.0085, 5, .20], [.020, 14, .062], [.052, 40, .020], [.125, 90, .0075]]) fx.puff(q.p, Math.max(b, far * a), 0, 0, [1, .84, .60], c * e, 1, 1);
     const n = few ? 9 : 16; for (let j = 1; j <= n; j++) { const a = j * 1.7 + (q.t * .9 % 1.7); if (a > q.t) break; const x = a / (n * 1.7 + 1.7), c = .62 * (1 - x) ** 2 * e + .012; fx.puff([q.p[0] - WIND[0] * a * .35 + Math.sin(j * 2.1 + q.seed) * a * .25, q.p[1] + 3.1 * a + 5, q.p[2] - WIND[2] * a * .35 + Math.cos(j * 1.7) * a * .25], 1.5 + 1.05 * a, j & 3, j * 1.3, [c, c * .93, c * .82], .26 * (1 - x), 0, 0); } }
 }
 /* その場所がどれだけ照らされているか */
-const at = p => { let s = 0; for (const q of S.L) { if (q.e <= 0) continue; const d = sub(q.p, p); s += 1.35e6 * q.e * Math.max(0, d[1]) / Math.sqrt(dot(d, d)) / (dot(d, d) + 1500); } return clamp(s / 2.2, 0, 1); };
-function clear() { for (const q of S.L) if (q.m) scene.remove(q.m); S.L.length = S.hot.length = S.fires.length = 0; for (const v of uF.value) v.w = 0; for (const v of airU.uLamp.value) v.w = 0; }
+const at = p => { let s = 0; for (const q of S.L) { if (q.e <= 0) continue; const d = sub(q.p, p); s += 1.35e6 * q.e * q.k * Math.max(0, d[1]) / Math.sqrt(dot(d, d)) / (dot(d, d) + 1500); } return clamp(s / 2.2, 0, 1); };
+function clear() { for (const q of S.L) if (q.m) scene.remove(q.m); S.L.length = S.hot.length = S.fires.length = S.lamps.length = 0; uStar.value = 1; for (const v of uF.value) v.w = 0; for (const v of airU.uLamp.value) v.w = 0; }
 /* 灯る音。遠くで、ぽん、しゅう */
 function light_(q) { if (!ac || !prefs.loud) return; const far = len(sub(q.p, view.pos)), k = clamp(600 / far, .12, 1); setTimeout(() => { shot(420, .09, .30 * k, 'lowpass'); const t = ac.currentTime + .05, v = gain(0, bus.sfx), s = loop(bus.noise, filt('bandpass', 2600, .6, v)); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.10 * k, t + .08); v.gain.exponentialRampToValueAtTime(.0008, t + 2.2); s.stop(t + 2.3); s.onended = () => v.disconnect(); }, far / 340 * 1000); }
 
@@ -84,5 +86,5 @@ function wake(len_ = 30, N = few ? 34 : 54) {
   const draw = (p, f, V) => { const A = [{ p: mad(p, f, len_ * .40), f, t: 0, V }, ...T]; for (let i = 0; i <= N; i++) { const q = A[Math.min(i, A.length - 1)], r = [-q.f[2], 0, q.f[0]], w = 3.4 + q.t * 2.5 * clamp(q.V / 15, .3, 1.2), x = i >= A.length ? 1 : Math.min(1, q.t / LIFE); for (let j = 0; j < 3; j++) { const k = (i * 3 + j) * 3, s = j - 1; P[k] = q.p[0] + r[0] * w * s; P[k + 1] = .22; P[k + 2] = q.p[2] + r[2] * w * s; U[k] = s; U[k + 1] = x; U[k + 2] = clamp(q.V / 12, 0, 1.15); } } pa.needsUpdate = ua.needsUpdate = true; };
   return { m, step(p, f, V, dt) { for (const q of T) q.t += dt; const h = mad(p, f, len_ * .40), l = T[0]; if (!l || Math.hypot(l.p[0] - h[0], l.p[2] - h[2]) > STEP_) T.unshift({ p: [h[0], 0, h[2]], f: f.slice(), t: 0, V }); while (T.length > N || T.length && T[T.length - 1].t > LIFE) T.pop(); draw(p, f, V); }, free() { scene.remove(m); G.dispose(); } };
 }
-return { S, ID, BURN, drop, step, paint, at, clear, wake, WIND };
+return { S, ID, BURN, stars: k => { uStar.value = k; }, drop, step, paint, at, clear, wake, WIND };
 })();
