@@ -22,7 +22,7 @@ with sync_playwright() as p:
     A, B = P; U = f'http://127.0.0.1:{PORT}/index.html'
     ready = lambda g: g.wait_for_function("document.body.classList.contains('ready')", timeout=180000)
     fast = "(() => { const r = renderer.render.bind(renderer); renderer.render = (...a) => window.__see ? r(...a) : undefined; })()"
-    A.goto(U); ready(A); A.evaluate(fast); A.evaluate("$('cvVs').click(); 0"); A.wait_for_function("P2P.state === 'wait'", timeout=30000); code = A.evaluate('P2P.code'); note('방', code)
+    A.goto(U); ready(A); A.evaluate(fast); A.evaluate("MEET.own.duo = 0; MEET.open(); 0"); A.wait_for_function("P2P.state === 'wait'", timeout=30000); code = A.evaluate('P2P.code'); note('방', code)
     B.goto(U + '#' + code); ready(B); B.evaluate(fast); B.wait_for_function("page === 'meet'", timeout=30000)
     for g in P: g.wait_for_function("P2P.state === 'on'", timeout=40000)
     A.wait_for_timeout(1500); A.evaluate(f"document.querySelector('#mtMode button[data-v=\"{-1 if KIND == 'duo' else 0}\"]').click(); 0"); A.wait_for_timeout(600); A.evaluate(f"PICKUI.on.vote({ERA}, null); 0"); A.wait_for_timeout(1200)

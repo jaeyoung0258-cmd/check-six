@@ -38,7 +38,7 @@ def odd(b):
     H = P(b, 'H').go(U).host('edd234'); G = P(b, 'G'); G.c.route('**/table.js*', lambda r: r.fulfill(body=open(os.path.join(ROOT, 'table.js'), encoding='utf8').read().replace('V = ', 'V = 90 + ', 1), content_type='text/javascript')); G.go(U + '#edd234'); G.until("MEET.S.bad === 'odd'", 30, 'odd'); G.see('판이 다름'); G.shot('odd'); H.see('방장 쪽'); G.close(); H.close()
 def again(b):
     H = P(b, 'H').go(U).host('agg234'); G = P(b, 'G').go(U + '#agg234'); G.until(MET, 40); note('만남'); G.see(); H.g.reload(wait_until='domcontentloaded'); H.ready(); t = time.time(); H.until("page === 'meet'", 20, '방장이 새로 고침'); H.until(MET, 40); G.until(MET, 40); note('방장 새로 고침 뒤 만남', round(time.time() - t, 1)); q = H.see(); q['inv'] and BAD.append('방장이 손님이 됨'); G.see()
-    G.g.reload(wait_until='domcontentloaded'); G.ready(); t = time.time(); G.until(MET, 40); note('손님 새로 고침 뒤 만남', round(time.time() - t, 1)); G.see(); H.see(); G.tap('#mtHome'); G.wait(900); note('손님이 나감', G.g.evaluate("[page, deck, location.href, P2P.state]")); H.wait(1500); H.see('혼자 남음'); G.close(); H.close()
+    G.g.reload(wait_until='domcontentloaded'); G.ready(); t = time.time(); G.until(MET, 40); note('손님 새로 고침 뒤 만남', round(time.time() - t, 1)); G.see(); H.see(); G.tap('#mtHome'); G.wait(900); note('손님이 나감', G.g.evaluate("[page, location.href, P2P.state]")); H.wait(1500); H.see('혼자 남음'); G.close(); H.close()
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CH, headless=True, args=ARGS)
     for k in sys.argv[1:] or ['gone', 'full', 'stuck', 'down', 'odd', 'again']:
