@@ -8,7 +8,7 @@ if kind not in ('free', 'team', 'run', 'vs'): sys.exit(__doc__)
 with Pad() as p:
     ev = p.ev; clip = lambda x, y: (min(870, max(3, x)), min(399, max(3, y)))
     if kind == 'run': ev('startRun(0, { era: 2, no: 8, wave: 0 }); 0'); p.until("mode === 'fight' && !!fight?.run && !RU.busy", 120000)
-    elif kind == 'vs': ev("$('cvVs').click(); 0"); p.wait(2500); ev("$('mtSpar').click(); 0"); p.until("$('meet').classList.contains('ride') && !PICKUI.busy", 90000); ev("$('mtGo').click(); 0"); p.until("mode === 'fight' && !!fight?.net", 120000)
+    elif kind == 'vs': ev("MEET.own.duo = 0; MEET.open(); 0"); p.wait(2500); ev("$('mtSpar').click(); 0"); p.until("$('meet').classList.contains('ride') && !PICKUI.busy", 90000); ev("$('mtGo').click(); 0"); p.until("mode === 'fight' && !!fight?.net", 120000)
     else: again = lambda: p.start(start='behind', us=1 if kind == 'free' else 2, them=1 if kind == 'free' else 2, alt=4500); again()
     ev("setInterval(() => { if (fight && mode === 'fight') { fight.me.hp = Math.max(fight.me.hp, 70); fight.me.fire = 0; if (!fight.net) fight.limit = 9999; } }, 100); 0"); t0 = time.time(); n = 0
     while time.time() - t0 < secs:

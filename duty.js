@@ -78,6 +78,12 @@ function dutyEnd() {
   $('replay').hidden = w.duty.kind === 'shadow' || w.duty.kind === 'strike'; $('verdict').textContent = ok ? got[1] && got[2] ? $t('duty_88') : $t('duty_84') : $t('duty_85'); $('why').textContent = dutyWhy(w); $('extras').innerHTML = b.extra.map(([t], i) => `<li class="${got[i + 1] ? 'ok' : ''}">${t}</li>`).join(''); $('extras').hidden = false; $('again').textContent = $t('duty_89'); label($('back'), $t('duty_90'), 'list'); const i = OPS_LIST.indexOf(w.op), n = OPS_LIST[i + 1]; $('next').hidden = !ok || !n; $('next').onclick = () => { OPS.id = n; toMenu(); };
 }
 function plainEnd() { $('replay').hidden = false; $('extras').hidden = $('next').hidden = true; $('again').textContent = $t('duty_91'); label($('back'), $t('duty_87'), 'plane'); }
+/* 표지の임무の柱に、どこまで進んだか。1950年代の編が覚えた物(saga.js)を読むだけで、書かない。続きの決め方も、あちらの 이어하기 と同じ */
+function coverDuty() {
+  if (DUTY_OPEN) { $('cvDutySay').textContent = $t('html_42'); return; } let d = null, end = false; try { d = JSON.parse(localStorage.getItem('check-six-1950-save') || 'null'); end = localStorage.getItem('check-six-1950-end') === '1'; } catch {}
+  const N = 8, done = Object.keys(d?.done || {}).map(Number).filter(i => i >= 1 && i <= N), all_ = end && !done.length || done.length === N, [i, step] = Array.isArray(d?.at) ? d.at : [0, 0], on = i >= 1 && i <= N && (i > 1 || step > 0);
+  $('cvDutySay').textContent = on ? $t('cover_4', $t('cover_m' + i)) : all_ ? $t('cover_5') : $t('cover_3'); $('cvDutyAt').replaceChildren(...Array.from({ length: N }, (_, k) => { const e = document.createElement('i'); e.classList.toggle('on', all_ || done.includes(k + 1)); return e; }));
+}
 /* 표지の임무は、1950年代の編(?1950)を開く。前の15の任務を開けている間(DUTY_OPEN)は、そちらへ。頁を替えるので、次の頁が出るまで暗いままにしておき、戻って来た時に明るくする */
-if (DUTY_OPEN) $('cvDutySay').textContent = $t('html_42'); $('cvDuty').onclick = () => { wake(); if (DUTY_OPEN) return swipe(openOps); $('swipe').className = 'in'; setTimeout(() => { location.href = './?1950'; }, 170); }; addEventListener('pageshow', e => { if (e.persisted) $('swipe').className = ''; });
+coverDuty(); $('cvDuty').onclick = () => { wake(); if (DUTY_OPEN) return swipe(openOps); $('swipe').className = 'in'; setTimeout(() => { location.href = './?1950'; }, 170); }; addEventListener('pageshow', e => { if (e.persisted) { $('swipe').className = ''; coverDuty(); } });
  $('opGo').onclick = launchDuty; $('opHome').onclick = () => swipe(() => goPage('cover'));

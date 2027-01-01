@@ -10,7 +10,7 @@ with sync_playwright() as p:
         c = b.new_context(viewport={'width': 1280, 'height': 720}, device_scale_factor=1, locale='ko-KR', timezone_id='Asia/Seoul', reduced_motion='reduce' if calm else 'no-preference'); g = c.new_page(); E = watch(g, [])
         g.goto(here(), wait_until='domcontentloaded'); g.wait_for_function(READY, timeout=240000); g.evaluate("(() => { renderer.render = () => {}; })(); 0"); key = lambda k, ms=350: (g.keyboard.press(k), g.wait_for_timeout(ms)); st = lambda: g.evaluate(ST); until = lambda x, s=40: g.wait_for_function(x, timeout=s * 1000)
         note('== 움직임 줄임' if calm else '== 보통', st())
-        g.evaluate("$('cvSolo').focus(); 0"); key('Enter', 600); g.evaluate("$('cvFree').focus(); 0"); key('Enter', 900); until("!$('hang').hidden && !$('hgGo').disabled"); q = st(); ok(q['page'] == 'free' and q['focus'] == 'hgGo', '자유 대전, 출격에 초점', q)
+        g.evaluate("$('cvMulti').focus(); 0"); key('Enter', 600); ok(g.evaluate("!$('rooms').hidden"), 'Enter로 맞대결 목록'); key('Escape', 400); ok(g.evaluate("$('rooms').hidden && document.activeElement.id === 'cvMulti'"), 'Esc로 표지, 맞대결에 초점'); g.evaluate("$('cvFree').focus(); 0"); key('Enter', 900); until("!$('hang').hidden && !$('hgGo').disabled"); q = st(); ok(q['page'] == 'free' and q['focus'] == 'hgGo', '모의전, 출격에 초점', q)
         seen = []
         for k in ('ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowDown', 'ArrowRight'): key(k, 200); seen.append(st()['focus'])
         ok(len(set(seen)) > 2, '화살표로 옮겨 다님', seen)

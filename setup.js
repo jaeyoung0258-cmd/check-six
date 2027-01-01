@@ -5,7 +5,7 @@
    同じ値を変える釦は、自由対戦の条件(menu.js)や訓練(train.js)にもある。どこで押しても SETUP.put を通り、見た目は showPrefs() がまとめて合わせる
    ================================================================== */
 const SETUP = (() => {
-const DAY = '2027.01.01';                      // 公開した日。tools/stamp.py が書き換える
+const DAY = '2027.01.02';                      // 公開した日。tools/stamp.py が書き換える
 const phone_ = coarse.matches, S = { tab: 'hand', from: null }, box = $('setting'), body = $('stBody');
 const pick = (k, list) => ({ html: id => `<span class="pick" role="group" aria-labelledby="${id}">${list.map(([v, t]) => `<button type="button" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</span>` });
 const sw = k => ({ html: id => `<button type="button" class="sw" role="switch" data-sw="${k}" aria-labelledby="${id}"></button>` });
