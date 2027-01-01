@@ -8,6 +8,9 @@
       if (!S.chase) GRIP.follow(2); k.help = GRIP.following() ? 1 : 0; const s = bearOn(w, me, e), n = ordLeft(me); B.rk = (B.rk || 0) - dt; B.sw = (B.sw || 0) - dt; if (e.fire && e.hp < 40 && B.sw <= 0 && P.swap?.()) { B.sw = 3; swapFoe(); return k; }
       if (n && s.K && B.rk <= 0 && s.r < (B.far ?? 1250) && s.r > 430 && s.fit < B.err * .9) { B.rk = B.lag + 1.4; B.foxes++; k.msl = true; } const g_ = aimAt(me, e, 0); k.fire = g_.r < 1050 && g_.err < (e.p.len * .3 / g_.r + .004) * B.err; return k;
     }
+    if (w.b && off) {      // 구름 속(임무 5). 보이지 않는 동안은 허락의 말과 콧노래만 듣고 돈다
+      if (S.chase) GRIP.follow(0); k.help = 0; const X = SIREN.X; if (!HUMMER.on && X.last) { B.hear = (B.hear || 0) + dt; if (B.hear > B.lag) { k.x = X.last === 'L' ? -.75 : X.last === 'R' ? .75 : 0; k.y = X.last === 'U' ? .5 : X.last === 'D' ? -.5 : 0; } } else B.hear = 0; return k;
+    }
     const T = w.ward, back = T && !B.flick && !me.move && (off || e.b_?.leg === 'home' || WAR.far(e, T) > 7000);
     if (back) { if (S.chase) GRIP.follow(0); k.help = 0; const low = w.mole?.b_?.runs > 0, d = sub([T.pos[0] + T.f[0] * 500, low ? 260 : T.pos[1] + 450, T.pos[2] + T.f[2] * 500], me.pos), h = Math.hypot(d[0], d[2]), f = horiz(me.f), a = Math.atan2(f[0] * d[2] - f[2] * d[0], f[0] * d[0] + f[2] * d[2]), y = clamp(d[1] / Math.max(700, h * .6), -.45, .3); k.x = clamp(a * 1.5, -1, 1); k.y = clamp((y - me.f[1]) * 3, -1, 1); return k; }
     if (!S.chase) GRIP.follow(2); k.help = GRIP.following() ? 1 : 0;
