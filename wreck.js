@@ -272,8 +272,12 @@ function work(j, ms) { const t = performance.now(); due = t + ms; do { const r =
 /* 出撃の最中に初めて要る材質(年の字、撃墜の星、落下傘、傷、破片)。表紙のうちに、見えない大きさの三角で1度描いてシェーダーを作っておく。1回に1つ */
 let early = null;
 function first() {
-  if (!early) early = [() => wordMat(.95)[0], starSkin, BAIL.stuff, () => SNAP[craft.me.kit.id] && model(craft.me.kit), seeShards]; if (!early.length || !craft.me) return false; const m = early.shift()(); if (!m) return true; const g = new THREE.BufferGeometry(); for (const [n, k, L] of [['position', 3, [0, 0, 0, 1, 0, 0, 0, 1, 0]], ['normal', 3, [0, 0, 1, 0, 0, 1, 0, 0, 1]], ['uv', 2, [0, 0, 1, 0, 0, 1]], ['color', 3, [1, 1, 1, 1, 1, 1, 1, 1, 1]]]) g.setAttribute(n, new THREE.Float32BufferAttribute(L, k)); show(g, m); return true;
+  if (!early) early = [...FIRST]; if (!early.length || !craft.me) return false; const m = early.shift()(); if (!m) return true; show(tri_(), m); return true;
 }
+const FIRST = [() => wordMat(.95)[0], () => starSkin(), () => BAIL.stuff(), () => SNAP[craft.me.kit.id] && model(craft.me.kit), () => seeShards()];
+const tri_ = () => { const g = new THREE.BufferGeometry(); for (const [n, k, L] of [['position', 3, [0, 0, 0, 1, 0, 0, 0, 1, 0]], ['normal', 3, [0, 0, 1, 0, 0, 1, 0, 0, 1]], ['uv', 2, [0, 0, 1, 0, 0, 1]], ['color', 3, [1, 1, 1, 1, 1, 1, 1, 1, 1]]]) g.setAttribute(n, new THREE.Float32BufferAttribute(L, k)); return g; };
+/* 上の材質と、人や傘の見本を、まとめて渡す。土地が替わると光の数え方が変わって作り直しになるので、war.js が出撃のたびに暗いうちに描く */
+const samples = () => { seeShards(); return [...FIRST.map(f => f()).filter(Boolean).map(m => [tri_(), m]), ...BAIL.all()]; };
 /* 次に出そうな型の絵。強化の札を選んでいて時間がほとんど止まっている間に、1回に1枚ずつ GPU へ送る。現れた瞬間にまとめて送ると、そこで画面が引っ掛かる */
 const sendQ = [], send = k => { for (const t of [k.skin.map, k.skin.roughnessMap, k.skin.bumpMap]) if (t) sendQ.push(t); };
 function seeShards() { if (warmed) return; warmed = true; shardMesh(); shards.count = 1; shards.visible = true; shards.setMatrixAt(0, new THREE.Matrix4().makeScale(0, 0, 0)); }
@@ -491,5 +495,5 @@ window.__wreck = (slot = 'foe', why = 'wing', part) => {
   o.hp = 0; o.why = why; o.hitBy = { by: o.team ? w.me : w.foe, how: why === 'msl' ? 'msl' : why === 'crash' ? 'crash' : 'gun', t: w.t }; return true;
 };
 
-return { outward, carve, panels, prep, send, forget, rest, idle, rush, plan, kill, step, stepOne, swell, leap, drawChips, quiet, heard, big, grown, reset, mend, unbreak, sever, shed, spots, scar, lose, burnAt, toss, lidOff, vacate, impact, trailOf, carry, veil, shard, skinAt, bodyOf, pieces, chips, hurt, SNAP, flameAt, sootAt, mistAt, burstAt, busy: () => jobs.length + warmQ.length, PART: { CORE, NOSE, TAIL, WL, WR, CREW, BACK, LID } };
+return { samples, outward, carve, panels, prep, send, forget, rest, idle, rush, plan, kill, step, stepOne, swell, leap, drawChips, quiet, heard, big, grown, reset, mend, unbreak, sever, shed, spots, scar, lose, burnAt, toss, lidOff, vacate, impact, trailOf, carry, veil, shard, skinAt, bodyOf, pieces, chips, hurt, SNAP, flameAt, sootAt, mistAt, burstAt, busy: () => jobs.length + warmQ.length, PART: { CORE, NOSE, TAIL, WL, WR, CREW, BACK, LID } };
 })();
