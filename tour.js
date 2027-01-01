@@ -92,7 +92,7 @@ const M3 = {
         /* 저 밑이, 우리 집이야。어머니는 벌써 마당에 나와 있다 */
         if (!q9 && COMM.S.cur?.id === 'r322') { q9 = 1; BASE.mom(.92); WAR.shot(t => { const q = BASE.mom(.92), D = len(sub(q, me.pos)); return { p: from(me, [3, -3.4, 0]), at: add(q, [-3.5 + Math.sin(t * 3.1) * .2, 1.5 + Math.sin(t * 4.3 + 1) * .2, -1]), fov: 2 * Math.atan(lerp(25, 20, smooth(t / 3)) / D) * 57.3 }; }, 2.9); }
         if (!q8 && t > 7.4) { q8 = 1; say('r318', { keep: 5 }); } if (t > 9.4 && !COMM.S.cur) break; }
-      yield* fade(1, .9); yield* RISE.land(w, P, { L: [me, w.ds, w.a, w.b], done: '임무 완료' });
+      yield* fade(1, .9); yield* RISE.land(w, P, { gear: {}, L: [me, w.ds, w.a, w.b], done: '임무 완료' });
     }
   ]
 };
@@ -276,7 +276,7 @@ const M2A = {
     P.cam = null; P.mute = 1; T_.a = 0; if (!n) say('r204', { keep: 4 }); u = 0; while ((me.pos[2] > LINE38 + (n > 2 && rf ? 1500 : 520) || COMM.busy() || rf && P.t - rf < 4.2) && u < 40 && me.pos[2] > LINE38 + 120) { const dt = yield; u += dt; line_(w, dt); pace_(me, 81, dt, .5); if (!told && u > .7) { told = 1; say('r205', { keep: 6 }); } roof_(); }
     /* 덕수 가 앞을 가로질러 남쪽으로 이끈다 */
     away = 1; goal('38선을 넘지 않고 남쪽으로 돌아간다'); say('r206', { cut: told ? 0 : 1, keep: 5 }); D.air = null; u = 0; const r0 = WAR.axes(me)[1], f1 = horiz(me.f), out = norm(add(mul(f1, .25), mul(r0, 1))), home_ = norm([.18, 0, 1]); D.rail = head(() => u < 3.2 ? norm(add(add(f1, mul(r0, .55)), [0, .03, 0])) : u < 8 ? out : home_, () => u < 4 ? 96 : 82, { g: 3.4, p: 2.2 }); let q7 = 0; while (u < 30) { const dt = yield; u += dt; cross_(); pace_(me, 80, dt, .5); if (!q7 && u > 3.4) { q7 = 1; say('r207', { keep: 5 }); } if (u > 2.4) WAR.lead(w, u < 8.5 ? out : home_, u < 4 ? .12 : .30, dt); if (u > 12 && dot(horiz(me.f), home_) > .97) break; if (u > 9 && !w.f2) { w.f2 = 1; D.air = null; D.rail = form(me, [-31, 4, -34], { g: 3.4, sway: 1.8 }); } }
-    say('r208', { keep: 6 }); goal(null); u = 0; while (u < 3.2) { const dt = yield; u += dt; pace_(me, 80, dt, .5); WAR.lead(w, home_, .2, dt); } yield* fade(1, 1.1); w.free_(); w.free_ = null; /* 강릉에 내려, 찍어 온 것을 지도 위에 편다 */ yield* RISE.land(w, P, { L: [me, D], first: 2.2, gap: 2.2, T: 6.0, V: 42 });
+    say('r208', { keep: 6 }); goal(null); u = 0; while (u < 3.2) { const dt = yield; u += dt; pace_(me, 80, dt, .5); WAR.lead(w, home_, .2, dt); } yield* fade(1, 1.1); w.free_(); w.free_ = null; /* 강릉에 내려, 찍어 온 것을 지도 위에 편다 */ yield* RISE.land(w, P, { gear: { cam: [9, -8.5, -2.4] }, L: [me, D], first: 2.2, gap: 2.2, T: 6.0, V: 42 });
   }]
 };
 const RIVER = [[900, -8700], [-500, -7700], [-620, -6200], [-1000, -4900], [-1600, -3600], [-2300, -2600], [-2700, -1600], [-1600, -400], [-2700, 800], [-1900, 2050], [-600, 2450], [760, 2520]], FERRY = [760, 2520];
@@ -475,7 +475,7 @@ const M7 = {
       /* 연기를 끌고 북쪽으로 간다. 쏘지 않고 보낸다 */
       say('r720', { cut: 1 }); say('r721', { keep: 6, gap: .6 }); say('r722', { keep: 9 }); for (const o of w.r) o.trigger = false; q.guard = 0; q.tough = 24; w.pl = WAR.plume(q, { r: .72, col: [.34, .33, .32], a: .62 }); P.goal = 0; P.mute = 1; P.photo = 0; q.air = null; q.rail = head(() => norm(add(dirOf(350), [0, .06, 0])), 210, { g: 4, up: 7 }); w.r.forEach((o, i) => { o.rail = form(me, [[-37, 3, -30], [48, 5, -84], [96, 15, -118]][i], { sway: 1.2 }); }); v = 0; while (v < 9) { const dt = yield; v += dt; const d = sub(q.pos, me.pos), h = Math.hypot(d[0], d[2]); WAR.lead(w, norm([d[0], clamp(d[1] / h, -.04, .06) * h, d[2]]), v < 5 ? .3 : .1, dt); pace_(me, 128, dt, .4); } setFoe(w, w.y[0]); WAR.park(q);
       /* 부르면, 셋이 대답한다 */
-      let asked = 0; const roll_ = () => { if (asked) return; asked = P.t; WAR.hide('call'); for (const id of ['r723', 'r724', 'r725', 'r726']) say(id, { keep: 20 }); }; WAR.btn('call', '요기 부르기', { hot: true, key: 'KeyT', go: roll_ }); v = 0; while (v < 26) { const dt = yield; v += dt; if (v > 8) roll_(); WAR.lead(w, norm(add(dirOf(285), [0, .01, 0])), .10, dt); pace_(me, 126, dt, .4); if (asked && P.t - asked > 4 && !COMM.busy()) break; } WAR.hide('call'); v = 0; while (v < 1.8) { const dt = yield; v += dt; WAR.lead(w, norm(add(dirOf(285), [0, .01, 0])), .10, dt); pace_(me, 126, dt, .4); } yield* fade(1, 1.0); yield* RISE.land(w, P, { L: [me, ...w.r], done: '임무 완료' });
+      let asked = 0; const roll_ = () => { if (asked) return; asked = P.t; WAR.hide('call'); for (const id of ['r723', 'r724', 'r725', 'r726']) say(id, { keep: 20 }); }; WAR.btn('call', '요기 부르기', { hot: true, key: 'KeyT', go: roll_ }); v = 0; while (v < 26) { const dt = yield; v += dt; if (v > 8) roll_(); WAR.lead(w, norm(add(dirOf(285), [0, .01, 0])), .10, dt); pace_(me, 126, dt, .4); if (asked && P.t - asked > 4 && !COMM.busy()) break; } WAR.hide('call'); v = 0; while (v < 1.8) { const dt = yield; v += dt; WAR.lead(w, norm(add(dirOf(285), [0, .01, 0])), .10, dt); pace_(me, 126, dt, .4); } yield* fade(1, 1.0); yield* RISE.land(w, P, { gear: { cam: [14, 2.6, -2.6] }, L: [me, ...w.r], done: '임무 완료' });
     }
   ]
 };
