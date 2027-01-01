@@ -210,9 +210,9 @@ function ahead(w, was) {
   const me = w.me, P = w.play; if (w.foe !== was || P.T - (X.pick ?? -9) < 8) return; let b = null, top = 9; for (const o of lives(w)) { if (o === was) continue; const d = sub(o.pos, me.pos), r = len(d), a = between(me.nose, mul(d, 1 / r)); if (r < 560 || r > 2200 || a > .55) continue; const q = a + r / 6000 + (o.fire ? .3 : 0); if (q < top) { top = q; b = o; } }
   if (b) { setFoe(w, b, 1); shot(1600, .05, .35); if (!COMM.busy()) say(b === w.boats[0] ? 'next0' : 'next', { keep: .6 }); }
 }
-/* 火と航跡。火の付いた배는、まわりを照らす */
+/* 火と航跡。火の付いた배는、まわりを照らす。멈춤 창에서 다시 하기나 표지로를 누르면, 치운 뒤에도 한 번 더 그려진다 */
 function glow(w, dt) {
-  const F = LUMEN.S.fires; F.length = 0; w.boats.forEach((o, i) => { const v = vis(o); if (!v.pos) return; const e = o.fallT || 0; if (o.alive) { w.wake[i].step(o.pos, o.f, o.V, dt); if (o.fire) F.push({ p: add(v.pos, [0, 4, 0]), k: .55 }); } else { w.wake[i].step(o.pos, o.f, 0, dt); if (e < 24) F.push({ p: [v.pos[0], Math.max(2, v.pos[1]) + 3, v.pos[2]], k: 1.15 * (1 - smooth((e - 15) / 9)) }); } });
+  if (!w.wake.length) return; const F = LUMEN.S.fires; F.length = 0; w.boats.forEach((o, i) => { const v = vis(o); if (!v.pos) return; const e = o.fallT || 0; if (o.alive) { w.wake[i].step(o.pos, o.f, o.V, dt); if (o.fire) F.push({ p: add(v.pos, [0, 4, 0]), k: .55 }); } else { w.wake[i].step(o.pos, o.f, 0, dt); if (e < 24) F.push({ p: [v.pos[0], Math.max(2, v.pos[1]) + 3, v.pos[2]], k: 1.15 * (1 - smooth((e - 15) / 9)) }); } });
   LUMEN.paint(dt);
 }
 /* 말。싸우는 동안 벌어지는 일에 따라 */
