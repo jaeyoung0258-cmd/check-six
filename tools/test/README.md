@@ -2,14 +2,123 @@
 
 공개 사이트에는 쓰이지 않습니다. 고친 뒤 화면과 균형을 확인할 때만 씁니다.
 
-준비: `pip install playwright opencv-python numpy`, `npm i three@0.159.0 peer acorn eslint-scope wanted-sans @fontsource/b612 @fontsource/saira-condensed`. node_modules 위치는 `CS_LIB`, 그림을 둘 곳은 `CS_OUT`으로 알려 줍니다.
+## 준비
 
-- `python3 serve.py 8130 <사이트 폴더>`: 로컬 서버. 아래 도구는 모두 이 서버를 봅니다.
+```
+pip install playwright opencv-python numpy pillow
+npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b612 @fontsource/saira-condensed
+```
+
+| 환경 변수 | 뜻 |
+| --- | --- |
+| `CS_LIB` | node_modules 위치 |
+| `CS_OUT` | 그림과 기록을 둘 곳. 정하지 않으면 `work/out`(git에 올라가지 않습니다) |
+| `CS_CHROME` | 크롬 위치. 정하지 않으면 `/usr/bin/google-chrome`, 그다음 playwright의 크롬을 찾습니다 |
+
+아래 명령은 모두 저장소 맨 위에서 돌립니다. 끝에 `문제 0`이 나오면 통과이고, 문제가 있으면 끝나는 번호가 1입니다.
+
+## 언제 무엇을 돌리나
+
+| 고친 곳 | 돌릴 것 |
+| --- | --- |
+| 공개하기 전에 항상 | `tools/check.py`, `tools/words.py`, `names.js`, `all.py`, 마지막에 `tools/stamp.py` |
+| 글, 번역, 글꼴, 칸의 크기 | `all.py fit`, `walk1.py`, `walk2.py` |
+| 표지의 글자와 비행 | `film_cover.py cover`, `steady.py`. `tools/pics.py cover`로 그림을 다시 찍은 뒤 `poster.py` |
+| 기종 고르는 화면 | `film_cover.py ride`, `taps.py`, `mash.py`, `keys.py` |
+| 맵과 날씨 | `maps.py`, `skies.py` |
+| 멀티플레이 | `pair.py`, `rooms.py`, `votes.js`, 컴퓨터 두 대(맨 아래) |
+| 조이스틱과 버튼 | `stick.py`, `halt.py` |
+| 공개한 뒤 | `live_files.py pub`, `live_play.py` |
+| 조작, 기동, 카메라, 미사일, 플레어 | 아래 "조작, 기동, 미사일"의 표 |
+| 공개 전에 휴대폰으로 해 볼 판 | `trial.py` |
+
+## 한 번에 돌리기
+
+- `python3 tools/test/all.py`: 아래 열네 가지를 차례로 돌리고 하나에 한 줄씩 적습니다. 그래픽 카드가 없는 컴퓨터에서 35분쯤 걸립니다.
+- `python3 tools/test/all.py halt endflow`: 고른 것만 돌립니다. `fit`이라고 쓰면 글 넘침 여섯 가지를 돌립니다(35분쯤).
+- 자세한 기록은 `work/out/all_이름.txt`에 있습니다.
+- 느린 컴퓨터에서 여럿을 나란히 돌리면 기다리는 시간을 넘겨 실패하기도 합니다. 실패한 것은 혼자 다시 돌려 봅니다.
+
+하나만 돌릴 때는 `python3 tools/test/taps.py`처럼 부릅니다. 서버는 시험이 스스로 켜고 끕니다. 공개된 주소로 돌리려면 앞에 `BASE=https://jaeyoung0258-cmd.github.io/check-six/`를 붙입니다.
+
+| `all.py`에서 쓰는 이름 | 파일 | 보는 것 |
+| --- | --- | --- |
+| `versus`, `duo` | `pair.py versus`, `pair.py duo` | 창 두 개로 방 만들기, 링크로 들어가기, 시대와 맵, 기종, 싸움, 한 판 더, 나가기 |
+| `rooms` | `rooms.py` | 방에 아무도 없음, 방이 참, 상대와 못 이음, 서버가 안 됨, 판이 다름, 새로 고침. 이유가 나오고 다시 해 보기가 되는지 |
+| `endflow` | `endflow.py` | 결과 화면에서 리뷰, 영상, 한 판 더, 기체 바꾸기, 표지로 갔다 오기 |
+| `halt` | `halt.py` | 여러 때에 멈추고 잇기. 손가락과 키보드 둘 다 |
+| `parade` | `parade.py` | 연속 출격에서 마지막 시대를 넘긴 뒤의 편대 장면. 건너뛰기, Esc, 창 떠나기, 오늘의 출격 |
+| `mash` | `mash.py 1 12` | 자유 대전의 버튼을 마구 누른 뒤 화면과 설정이 맞는지. 숫자는 씨앗과 횟수 |
+| `taps` | `taps.py` | 기종을 빠르게 넘기기, 나와 상대 바꾸기, 도색 갔다 오기, 들어오는 중에 출격 |
+| `keys` | `keys.py` | 자유 대전과 연속 출격을 키보드만으로. 움직임을 줄인 설정도 |
+| `early` | `early.py` | 표지가 열리자마자 눌러도 모든 곳에 들어가지는지 |
+| `skies` | `skies.py` | 표지에서 어디로 갔다 와도 하늘과 표지 기체가 그대로인지 |
+| `chapter` | `chapter.py` | 표지의 임무에서 1950년대 편으로 갔다 오기. `?1950`, `?log`로 바로 열기 |
+| `diary` | `diary.py` | 비행 일지(`?log`)가 오류 없이 도는지 |
+| `maps` | `maps.py fight leave` | 맵마다 고르고 싸우고 돌아오기. 폭풍이 다른 화면까지 따라오지 않는지. `maps.py start`는 산이나 구름 속에서 시작하지 않는지 숫자로 봅니다 |
+
+`fit/`은 글이 칸을 넘치거나 겹치는지 세 언어와 여러 크기로 봅니다. 잘못된 곳은 그림으로 남깁니다.
+
+| 이름 | 파일 | 화면 |
+| --- | --- | --- |
+| `fit_free` | `fit/free.py ko-KR` | 자유 대전과 연속 출격의 기종 화면. 모든 기체를 다 봐서 세 언어에 17분쯤 걸립니다. `ONLY=844x390,667x375`를 앞에 붙이면 그 크기만 봅니다 |
+| `fit_end` | `fit/end.py ko-KR 844x390n,667x375 win,run` | 결과. 크기 뒤의 `n`은 아이폰의 둥근 모서리 |
+| `fit_medal` | `fit/medal.py` | 훈장 |
+| `fit_drill` | `fit/drill.py` | 훈련 목록 |
+| `fit_paint` | `fit/paint.py` | 도색 |
+| `fit_lang` | `fit/lang.py 844x390 ko` | 표지의 언어 줄. 눌러서 바뀌는지도 봅니다 |
+
+## 움직임 찍기
+
+`film_cover.py`는 게임 시계를 손으로 돌려서 찍습니다. 느린 컴퓨터에서도 실제 빠르기 그대로 한 장씩 남습니다.
+
+```
+python3 tools/test/film_cover.py ride 이름 f5e f16c,f15k,p51 sec=2.1 fps=30 dpr=1.5 mp4
+python3 tools/test/film_cover.py ride 이름 f5e how=flip
+python3 tools/test/film_cover.py cover 이름 fps=30 dpr=1.5 mp4
+python3 tools/test/film_cover.py cover 이름 at=1,2.4,3.2,99 gfx=0
+```
+
+- `ride`는 첫 기체가 서 있는 데서 시작해 다음 기체를 차례로 고릅니다. `how=flip`은 나와 상대 바꾸기, `how=coat`는 도색 화면, `how=enter`는 표지에서 들어갈 때입니다.
+- `cover`는 표지의 비행입니다. `at=`으로 그때만 찍고, `99`는 멈춘 뒤입니다.
+- `size=1180x820`, `pc`, `lang=ja-JP`, `hour=night`, `map=3`, `foe=mig29`, `calm`(움직임 줄이기), `gfx=0`(화질 낮음)을 더할 수 있습니다.
+- `work/out/film_이름.jpg`에 한 장으로 모은 그림이, `mp4`를 붙이면 `film_이름.mp4`가 생깁니다. 그래픽 카드가 없으면 화질 높음(`gfx=2`, 정하지 않았을 때)은 한 장에 3, 4초 걸립니다.
+
+`steady.py`는 표지 비행이 멈추기 전에 흔들리는지를 숫자로 봅니다. 되돌아간 양이 1px보다 작으면 눈에 띄지 않습니다.
+
+`poster.py`는 불러오는 동안의 그림과 진짜 표지가 겹치는지 열네 가지 크기로 잽니다. 1px 넘게 어긋나면 문제로 적습니다.
+
+## 공개한 뒤
+
+`git fetch`를 한 다음 `python3 tools/test/live_play.py`를 돌립니다. 공개된 파일이 모두 main과 같은지, 표지와 결과와 도색과 훈장이 열리는지, 홈 화면에서 연 아이폰에서 잘리지 않는지 봅니다. GitHub Pages에 퍼지는 데 1, 2분이 걸려서, 올리자마자 돌리면 다르다고 나올 수 있습니다. `live_play.py files`처럼 하나만 고를 수도 있습니다(`files`, `cover`, `play`, `tall`).
+
+## 휴대폰으로 먼저 해 볼 판
+
+`python3 tools/test/trial.py`는 claude.ai의 비공개 아티팩트에 올릴 수 있는 모양으로 `work/trial`에 묶고, 그대로 열어서 빠진 파일이 없는지 봅니다. 스크립트는 `code.json`에, 기체와 소리와 훈장과 글꼴은 `.bin`에 들어갑니다. 1950년대 편은 담지 않고, 임무를 누르면 공개판의 그 편이 새 창으로 열립니다. `work/trial.sha`에 파일마다 sha256이 있으니, 아티팩트에 있는 것과 견주어 바뀐 파일만 올리면 됩니다. gh-pages의 `try/가지이름/` 폴더에 올리는 방법은 `tools/try.py`입니다. `tools/try.py`를 고치면 `try_apart.py`로 시험판끼리 지우지 않는지 봅니다(진짜 gh-pages는 건드리지 않습니다).
+
+## 시험을 새로 쓸 때
+
+`hands.py`에 서버(`here`), 휴대폰 흉내(`Phone`), 둘이 하는 시험의 중계 서버(`relay`), 시계 돌리기(`CLOCK`), 이기고 지게 만들기(`WIN`, `LOSE`)가 있습니다. 그래픽 카드가 없으면 한 장 그리는 데 1초가 걸리므로, 평소에는 그리지 않고 찍을 때만 그립니다(`DARK`).
+
+```
+from hands import *
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=CH, args=ARGS); A = Phone(b)
+    A.tap('#cvSolo'); A.wait(500); A.tap('#cvFree'); A.until("page === 'free' && !$('hgGo').disabled"); A.shot('free')
+    b.close()
+done(A.errs + A.bad)
+```
+
+## 그 밖의 도구
+
+`node`로 돌리는 것과 `portal_run.py`, `fifty/`를 뺀 나머지는 서버를 먼저 켜고(`python3 tools/test/serve.py 8130 .`), `CS_LIB`와 `CS_OUT`을 정한 뒤 `tools/test` 안에서 돌립니다.
+
+- `python3 serve.py 8130 <사이트 폴더>`: 로컬 서버.
 - `lab.py`: 화면을 열고 찍는 도구. 다른 스크립트에서 불러 씁니다.
 - `python3 bot.py hold 10 30 600 8130 out.jsonl`: 따라가기와 사격만 누르고 강화는 늘 첫 번째를 고르는 초보 자동 조종으로 연속 출격 10판. `aim`은 조준이 맞을 때만 쏩니다. 결과는 `botsum.py`로 모읍니다.
 - `python3 duty.py aim 4 8130 out.jsonl`: 임무 15개를 자동 조종으로. 결과는 `dutysum.py`로 비교합니다.
 - `python3 duel.py 3 8130 out.jsonl`: 맞대결을 연습 상대와. 시계를 빨리 돌려서 잽니다.
-- `node even.js 0 1 n=30`: 맞대결의 기종 균형을 화면 없이 봅니다. 숫자는 시대(0~4), `n`은 짝마다 붙이는 판 수. `versus.js`의 시작 방식이나 `EVEN`을 바꾸면 돌립니다.
+- `node even.js 0 1 n=30`: 맞대결의 기종 균형을 화면 없이 봅니다. 숫자는 시대(0~4), `n`은 짝마다 붙이는 판 수. `versus.js`의 시작 방식이나 `EVEN`을 바꾸면 돌립니다. `node even.js f5e:mig23 n=100`처럼 한 짝만 볼 수도 있습니다.
 - `node names.js`: 스크립트끼리 이름이 겹치거나 없는 이름을 쓰지 않는지 봅니다.
 - `python3 walk1.py en phone 11`: 메뉴 화면을 모두 열어 다른 말이 섞였는지, 글이 칸을 넘치는지, 11px보다 작은 글씨가 있는지 봅니다. 크기는 phone(800×450), tab, pc, small, mid.
 - `python3 walk2.py en phone duty,free,meet`: 임무, 자유 대전과 리뷰, 멀티플레이, 훈련(`drill`, `try`), 지상 공격(`ground`), 임무 실전(`dutyrun`)을 같은 눈으로 봅니다.
@@ -30,12 +139,65 @@
   - `wk.py`, `wkplay.py`, `wkclick.py`: 사파리와 같은 엔진(WebKit)으로 봅니다. `apt install webkit2gtk-driver xvfb gstreamer1.0-plugins-good gstreamer1.0-libav`가 있어야 합니다.
   - `cap.py`: 페이지가 부르는 파일을 모두 적습니다. 바뀌었으면 `tools/preview_1950.txt`를 고치고 `python3 tools/preview.py`로 확인판을 다시 묶습니다.
 
+## 조작, 기동, 미사일
+
+서버와 크롬을 스스로 띄우는 도구들입니다. `tools/test` 안에서 돌립니다. `serve.py`를 따로 켜지 않아도 되고, 몇 개를 나란히 돌려도 됩니다. 기체는 `내 기체:상대`로 적습니다(`f5e:mig21`). 브라우저를 쓰는 도구는 끝에 `RESULT OK`나 `RESULT FAIL`을 내고, 그림은 저장소의 `work/out/`에 둡니다(`CS_OUT`으로 바꿉니다). 자세한 인수는 파일 맨 위에 적혀 있습니다.
+
+| 고친 것 | 돌릴 것 |
+| --- | --- |
+| 버튼, 레버, 스틱, 키보드 | `ctl.py`, `fuzz.py`, `stick.py` |
+| 기동이 나는 모양, 기동을 권하는 때 | `movepay.js`, `film_move.py`, `even.js` |
+| 기동 카메라, 싸움 뒤의 '내 기동' | `cam.py`, `film_move.py`, `reel.py` |
+| 미사일이나 플레어의 규칙 | `flare.py`, `mslask.js`, `even.js`, 그다음 `mslrow.py` |
+| 미사일과 플레어의 표시, 버튼 글자 | `armsee.py`, `ctl.py msl` |
+| 맞대결에서 주고받는 미사일 | `two_msl.py` |
+| 여러 판이 함께 쓰는 파일 | `slim.py` |
+| 시험판이나 공개판을 올린 뒤 | `live_files.py`, `URL=… python3 ctl.py msl` |
+
+앞에 붙이는 설정이 두 가지 있습니다.
+
+- `URL=https://jaeyoung0258-cmd.github.io/check-six/try/가지이름/ python3 ctl.py msl`: 저장소의 파일 대신 인터넷에 올라간 판을 시험합니다. 브라우저를 쓰는 도구면 다 되고, 창 두 개를 여는 `two_msl.py`만 안 됩니다.
+- `SITE=/tmp/old python3 cam.py`: 다른 폴더의 판으로 돌립니다. `git worktree add /tmp/old <커밋>`으로 예전 판을 꺼내 두면, 같은 씨앗으로 고치기 전과 뒤를 견줄 수 있습니다. `node`로 돌리는 도구에도 됩니다.
+
+조작
+
+- `python3 ctl.py`: 조작이 정해 둔 대로 되는지 진짜 터치와 키로 하나씩 눌러 봅니다. `phone`(레버, 따라가기, 튕기기, 방향판, 버튼 둘레), `msl`(미사일 버튼을 톡, 두 번, 길게, 아직 못 쏠 때), `size`(작은 폰부터 태블릿, 회전 잠금까지), `pc`(키보드, 마우스)를 하나만 골라 돌릴 수 있습니다. `safari`는 사파리와 같은 엔진으로 보는 것이라 따로 부르고, `playwright install webkit`이 있어야 합니다.
+- `python3 fuzz.py vs 60`: 손가락 셋으로 아무렇게나 60초를 놀고, 손을 다 뗐을 때 눌린 채 남은 것이 없는지 봅니다. `free`, `team`, `run`, `vs`. 신호가 빠질 때를 보는 `stick.py`와 함께 돌립니다.
+
+기동
+
+- `node movepay.js n=12`: 화면이 기동을 권한 장면을 떠 와서, 누른 쪽과 누르지 않고 계속 돈 쪽을 30초씩 날려 견줍니다. `차`가 0보다 크면 누른 쪽이 이득입니다. 기본값 `n=2`는 1분이면 끝나지만 오차가 커서, 값을 정할 때는 12 이상으로 합니다.
+- `python3 cam.py 12 40 1`: 기동을 쉬지 않고 이어 쓰면서 내 기체가 화면 밖으로 나가거나 땅에 가린 장면을 셉니다(판 수, 한 판의 초, 씨앗). 2027년 1월 1일에는 둘 다 0이었습니다. 산과 골짜기 가까이는 `alt=200-900`, 스틱과 시점까지 건드리려면 `input=1 view=1`.
+- `python3 film_move.py boom f16c:mig29 sec=8 gap=.5`: 기동 하나를 조금씩 진행시키며 찍어 한 장에 늘어놓습니다. 기동이 시작되지 않으면 `sit=high`처럼 훈련의 상황에서 시작하게 합니다.
+- `python3 reel.py f86:mig15 pick=0,1`: 싸움 뒤의 '내 기동'을 컷마다 찍습니다.
+
+미사일과 플레어
+
+- `python3 flare.py when f5e:mig21,f16c:mig29 n=30`: 맞기 몇 초 전에 뿌리면 얼마나 피하는지. `habit`은 안 쓰는 사람, 날아오자마자 쓰는 사람, '지금'에 쓰는 사람을 견주고, `lead`는 락온부터 발사까지, 발사부터 맞기까지의 초를 잽니다.
+- `node mslask.js mig23:f5e n=20 flare=1`: 맞대결에서 미사일 버튼을 눌렀을 때 정말 나가는 비율. 2027년 1월 1일에는 톡 누르면 84%, 누르고 있으면 95%였습니다.
+- `python3 armsee.py alert f16c:mig29 size=640x360 lang=ja-JP`: 락온, 준비, 지금이 화면에 나오는 모습을 찍습니다. `msl`은 미사일 버튼의 상태 아홉 가지, `quiet`는 맞대결 초반에 아직 못 쏠 때의 초읽기입니다.
+- `python3 two_msl.py press mig23:f5e sec=150`: 창 두 개로 진짜 맞대결을 하면서 미사일 버튼을 손가락으로 누릅니다. `flare`는 락온, 발사, 플레어를 차례로 시켜 두 창의 결과가 같은지 봅니다. `CS_LIB`에 `peer`가 있어야 합니다.
+- `python3 mslrow.py rate all > rate.txt`, `python3 mslrow.py demo all > demo.txt`, `python3 mslrow.py put rate.txt demo.txt`: 훈련 화면에 나오는 '미사일'의 성공률과 시범을 다시 재서 `drilltab.js`, `newtab.js`, `demotab.js`에 넣습니다. 규칙을 바꾸고 이것을 빼먹으면 화면의 숫자가 틀린 채 남습니다. 미사일 말고 다른 상황의 표를 만든 도구는 저장소에 없습니다.
+
+올리기 전과 뒤
+
+- `python3 slim.py`: `?log`, `?portal`, `?1950`이 오류 없이 뜨는지 봅니다. 이 판들은 일부 파일을 읽지 않아서, 보통 판에서는 멀쩡한데 여기서만 멈추는 일이 생깁니다.
+- `python3 live_files.py try 가지이름`, `python3 live_files.py pub`: 인터넷에 올라간 파일을 하나씩 받아 gh-pages와 한 글자까지 같은지 봅니다. 읽기만 합니다.
+
+알아 둘 것
+
+- 숫자는 모두 자동 조종이나 사람 흉내로 잰 것이라 실제 사람과 다릅니다. 값 하나보다 고치기 전과 뒤의 차이를 봅니다.
+- 소리, 진짜 휴대폰의 손맛, 멀리 떨어진 두 기기의 지연은 이 도구로 알 수 없습니다.
+- 공용 부품은 `pad.py`(브라우저, 손가락, 싸움 시작)와 `headless.js`(화면 없이 계산만)입니다. 계산 파일이 늘어서 `even.js`, `mslask.js`, `movepay.js`가 안 돌면 `headless.js` 한 곳만 고칩니다.
+
 ## 멀티플레이를 컴퓨터 두 대로
 
 `net/two.py`가 한 사람 몫을 맡아 표지에서 방을 만들거나 링크로 들어가, 자동 조종으로 한 판을 끝까지 합니다. 깃허브 액션(`.github/workflows/net.yml`)이 컴퓨터 두 대에서 하나씩 돌립니다. 결과는 기록의 `RESULT` 줄에 나옵니다.
 
-1. 시험할 판을 올립니다(`python3 tools/try.py`).
+1. 시험할 판을 올립니다(`python3 tools/try.py`). 그 주소를 `net/job.json`의 `url`에 적습니다.
 2. `net/job.json`의 `no`를 하나 올리고, 커밋 메시지에 `[two]`를 넣어 cover 가지에 올립니다. `cases`마다 두 대가 짝이 됩니다. `ice=relay`를 붙이면 TURN으로만 잇게 해서, 두 기기를 바로 이을 수 없는 때를 흉내 냅니다.
+
+결과는 `python3 tools/test/net/result.py wait`로 기다렸다가 `log`로 읽습니다. 지금 커밋으로 돌린 것만 보고, `--any`를 붙이면 가장 최근 것을 봅니다.
 
 - `[turn]` 중계 서버(TURN)가 살아 있는지 봅니다(`net/turn.py`).
 - `[mqtt]` 공개 중계(MQTT)로 얼마나 빨리 오가는지 잽니다(`net/mqtt.py`).
