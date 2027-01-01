@@ -45,4 +45,4 @@ jobs:
           git config user.name voice-1950
           git config user.email voice-1950@users.noreply.github.com
           git add -A voice && git commit -q -m "목소리 받아 옴" || exit 0
-          for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase; done
+          for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase --autostash; done
