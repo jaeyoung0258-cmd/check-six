@@ -112,7 +112,7 @@ const open_ = (o, w) => o.pos[1] < DECK - 20 && w.me.pos[1] < DECK + 10, seen = 
 const next = w => { const L = lives(w); return L.length ? L.reduce((a, o) => left(o) > left(a) ? o : a) : null; };
 const mine = w => { const s = (BASE_[0] - w.me.pos[0]) * F0[0] + (BASE_[2] - w.me.pos[2]) * F0[2]; return s; };
 /* 구름 속에서는 미사일이 열을 못 잡는다 */
-function arms(w, on) { const me = w.me; if (on && X.msl) { me.msl = X.msl; X.msl = null; document.documentElement.classList.add('armed'); } else if (!on && me.msl) { X.msl = me.msl; me.msl = null; document.documentElement.classList.remove('armed'); } }
+function arms(w, on) { const me = w.me; if (on && X.msl) { me.msl = X.msl; X.msl = null; document.documentElement.classList.add('aam'); } else if (!on && me.msl) { X.msl = me.msl; me.msl = null; document.documentElement.classList.remove('aam'); } }
 
 function fly(w, P, dt, got, once) {
   const me = w.me, tgt = next(w), rt = tgt ? far(tgt, me) : 0, late = rt > 3300 ? .90 : rt > 2400 ? .96 : 1; let hot = 0;
