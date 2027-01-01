@@ -9,12 +9,13 @@
    LOBBY.watch(f)  見始める。一覧か state が変わるたびに f()。返り値を呼ぶと、見るのをやめる
    LOBBY.post(札)   自分の部屋を載せる。null なら下ろす。同じ物なら何もしないので、何度呼んでもよい
    LOBBY.list()     いま見えている部屋。入れる部屋が先
+   LOBBY.warm()     もうすぐ見そうな時に、線だけ先につないでおく。見なければ15秒で切れる
    LOBBY.state      '' 使っていない / find つないでいる / on / down つながらない
    版(TABLE.V)ごとに場所を分けてあるので、いっしょに遊べない版の部屋は見えない。試験は window.__p2p.hall で別の場所を使い、本物の一覧に紛れ込まない
    ================================================================== */
 const LOBBY = (() => {
 const ASK = 5000, EACH = 3500, GONE = 11500, LATE = 9000, REST = 15000, MAX = 60, now = () => performance.now(), int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
-const S = { on: RELAY.on, state: '', watch, post, list, again }, rooms = new Map(), eyes = new Set(), pend = new Set(), heeded = new Map();
+const S = { on: RELAY.on, state: '', watch, post, list, again, warm: () => { enter(); idle = 0; } }, rooms = new Map(), eyes = new Set(), pend = new Set(), heeded = new Map();
 let uid = '', R = null, mine = null, said = '', t0 = 0, ups = 0, first = 0, asked = 0, count = 0, sent = -1e9, idle = 0, beat = 0, telling = 0, replying = 0, calling = 0;
 
 /* ---------- 届いた物 ---------- */

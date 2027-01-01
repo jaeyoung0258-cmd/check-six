@@ -1,11 +1,11 @@
 """온라인 방。部屋の一覧に載る、入る、受け継ぐ、연습 중에 사람이 온다
-  python3 lobby.py [look look_en look_ja join spar heir race away again next_]      絵は lobby_*.jpg
-  look 一覧の画面(無い時、いくつもある時)  join 作る、様子が変わる、入る、出る、링크로만  spar 연습 중에 사람이 들어옴  heir 開いた人が抜けて受け継ぐ  race ふたりが同時に入る  away 裏のタブで待つ  again 頁を読み直す  next_ 終わって相手が抜けた部屋に、次の人が入る
+  python3 lobby.py [look look_en look_ja join spar heir race away again next_ down]      絵は lobby_*.jpg
+  look 一覧の画面(無い時、いくつもある時)  join 作る、様子が変わる、入る、出る、링크로만  spar 연습 중에 사람이 들어옴  heir 開いた人が抜けて受け継ぐ  race ふたりが同時に入る  away 裏のタブで待つ  again 頁を読み直す  next_ 終わって相手が抜けた部屋に、次の人が入る  down 一覧のサーバーにつながらない
 ほかの試験と部屋が混ざらないように、試験ごとに別の場所(hall)を使う"""
 from hands import *
 U = here(); relay(); BAD = []; ok = lambda c, w: (note('  확인' if c else '  틀림', w), BAD.append(w) if not c else None)
 ROWS = "[...$('rmList').children].map(e => (e.firstChild.disabled ? '- ' : '') + [...e.querySelectorAll('b,em,small,.wl,.at')].map(q => q.textContent).join(' | '))"
-def open_(b, hall, name, size=(844, 390), **kw): return Phone(b, name, size, U, DIM + f"window.__p2p.hall = '{hall}';", dark=False, **kw)
+def open_(b, hall, name, size=(844, 390), extra2='', **kw): return Phone(b, name, size, U, DIM + f"window.__p2p.hall = '{hall}';" + extra2, dark=False, **kw)
 def snap(A, n): A.g.screenshot(path=f'{OUT}{n}.jpg', type='jpeg', quality=85)      # 後ろの景色は黒いまま、字と釦だけ。景色ごと撮るのは look
 def list_(A): A.tap('#cvMulti'); A.wait(350); A.tap('#cvRooms'); A.until("!$('rooms').hidden", 10); return A
 def make(A, m=0): A.wait(1600); A.tap(f'#rmModes button[data-v="{m}"]'); A.until("page === 'meet' && !!MEET.S.net?.order", 30); return A
@@ -54,10 +54,14 @@ def next_(b):
         if H.js('mode') != 'fight': break
         w = H.js("fight.me.hp = 0, fight.me.why = 'fire', fight.me.hitBy = { by: fight.foe, how: 'gun', t: fight.t }, MEET.S.T.M?.n"); H.until(f"mode === 'end' || (MEET.S.T.M?.n || 0) > {w} && {FIGHT}", 60)
         if n == 0: X.until("!!$('rmList').querySelector('.wl')", 8); rows(X, '점수')
-    [q.until("mode === 'end'", 60) for q in (L, H)]; name = L.js('MEET.own.name'); H.js('toMenu(); 0'); H.wait(1500); H.tap('#mtHome'); H.until('!MEET.S.step && !PICKUI.busy', 10); H.wait(600); H.tap('#mtHome'); H.until("!$('rooms').hidden", 10); X.until(WAITING, 16); q = rows(X, '진 방장이 나간 뒤'); ok(name in q[0], '이긴 손님이 결과 화면에 있는 채로 방을 이어받음'); X.tap('#rmList button'); [q.until(MET, 30) for q in (L, X)]; L.wait(2000); see(X, '새 손님'); see(L, '결과 화면'); snap(L, 'lobby_next_end'); L.until("mode === 'menu' && page === 'meet' && !MEET.S.step", 20); X.wait(900); q = see(L, '대기실로 돌아옴'); ok('들어왔습니다' in q['say'], '결과 화면에서 대기실로 돌아와 새 손님을 만남'); q = see(X); ok(all('고르는 중' in w for w in q['who']), '새 손님도 처음부터 고름'); snap(X, 'lobby_next_in'); match(L, X); note('다음 사람과 시작'); [BAD.extend(q.bad + q.errs) for q in (L, X, H)]; [q.c.close() for q in (L, X, H)]
+    [q.until("mode === 'end'", 60) for q in (L, H)]; name = L.js('MEET.own.name'); H.js("setTimeout(() => { const t = performance.now(); while (performance.now() - t < 9500); }, 50); 0"); L.until('MEET.S.net.roster().length === 1', 12); L.until(MET, 15); L.wait(5200); ok(L.js("mode === 'end' && MEET.S.net.options()[5] === 1 && !MEET.S.anew"), '같은 상대가 잠깐 끊겼다 돌아오면 결과 화면 그대로')
+    H.js('toMenu(); 0'); H.wait(1500); H.tap('#mtHome'); H.until('!MEET.S.step && !PICKUI.busy', 10); H.wait(600); H.tap('#mtHome'); H.until("!$('rooms').hidden", 10); X.until(WAITING, 16); q = rows(X, '진 방장이 나간 뒤'); ok(name in q[0], '이긴 손님이 결과 화면에 있는 채로 방을 이어받음'); X.tap('#rmList button'); [q.until(MET, 30) for q in (L, X)]; L.wait(2000); see(X, '새 손님'); see(L, '결과 화면'); snap(L, 'lobby_next_end'); L.until("mode === 'menu' && page === 'meet' && !MEET.S.step", 20); X.wait(900); q = see(L, '대기실로 돌아옴'); ok('들어왔습니다' in q['say'], '결과 화면에서 대기실로 돌아와 새 손님을 만남'); q = see(X); ok(all('고르는 중' in w for w in q['who']), '새 손님도 처음부터 고름'); snap(X, 'lobby_next_in'); match(L, X); note('다음 사람과 시작'); [BAD.extend(q.bad + q.errs) for q in (L, X, H)]; [q.c.close() for q in (L, X, H)]
+def down(b):
+    L = open_(b, 'down', 'L', extra2="window.__p2p.lines = [['ws://127.0.0.1:9', 100]];"); list_(L); L.until("$('rmHead').textContent === $t('rooms_21')", 20); q = rows(L, '목록 서버가 안 됨'); ok(len(q) == 1 and L.js("!$('rmAgain').hidden"), '안 된다고 나오고 다시 해 보기가 있음'); snap(L, 'lobby_down'); L.tap('#rmAgain'); L.wait(200); ok(L.js("$('rmHead').textContent === $t('rooms_20')"), '누르면 다시 찾음')
+    L.tap('#rmModes button[data-v="0"]'); L.until("page === 'meet' && !!MEET.S.net?.order", 30); L.until("$('mtSay').textContent === $t('rooms_10')", 20); see(L, '그래도 방은 만듦'); ok(L.js("!$('mtAsk').disabled"), '링크는 보낼 수 있음'); snap(L, 'lobby_down_room'); BAD.extend(L.bad + [e for e in L.errs if '127.0.0.1:9/' not in e]); L.c.close()
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CH, headless=True, args=ARGS)
-    for k in sys.argv[1:] or ['look', 'look_en', 'look_ja', 'join', 'spar', 'heir', 'race', 'away', 'again', 'next_']:
+    for k in sys.argv[1:] or ['look', 'look_en', 'look_ja', 'join', 'spar', 'heir', 'race', 'away', 'again', 'next_', 'down']:
         note('=====', k)
         try: globals()[k](b)
         except Exception as e: note('실패', repr(e)[:600]); BAD.append(f'{k} {repr(e)[:160]}')

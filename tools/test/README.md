@@ -46,7 +46,7 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 | --- | --- | --- |
 | `versus`, `duo` | `pair.py versus`, `pair.py duo` | 창 두 개로 방 만들기, 링크로 들어가기, 시대와 맵, 기종, 싸움, 한 판 더, 나가기 |
 | `rooms` | `rooms.py` | 방에 아무도 없음, 방이 참, 상대와 못 이음, 서버가 안 됨, 판이 다름, 새로 고침. 이유가 나오고 다시 해 보기가 되는지 |
-| `lobby` | `lobby.py` | 온라인 방. 목록(`look`, `look_en`, `look_ja`), 만들고 들어가고 나오기(`join`), 연습하다가 사람이 들어옴(`spar`), 방장이 나감(`heir`), 둘이 함께 누름(`race`), 탭을 가림(`away`), 새로 고침(`again`), 한 판 끝나고 다음 사람이 들어옴(`next_`) |
+| `lobby` | `lobby.py` | 온라인 방. 목록(`look`, `look_en`, `look_ja`), 만들고 들어가고 나오기(`join`), 연습하다가 사람이 들어옴(`spar`), 방장이 나감(`heir`), 둘이 함께 누름(`race`), 탭을 가림(`away`), 새로 고침(`again`), 한 판 끝나고 다음 사람이 들어옴(`next_`), 목록 서버가 안 됨(`down`) |
 | `endflow` | `endflow.py` | 결과 화면에서 리뷰, 영상, 한 판 더, 기체 바꾸기, 표지로 갔다 오기 |
 | `halt` | `halt.py` | 여러 때에 멈추고 잇기. 손가락과 키보드 둘 다 |
 | `parade` | `parade.py` | 연속 출격에서 마지막 시대를 넘긴 뒤의 편대 장면. 건너뛰기, Esc, 창 떠나기, 오늘의 출격 |

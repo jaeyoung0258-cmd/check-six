@@ -41,6 +41,6 @@ function open(say) {
   wake(); rows.clear(); S.order = []; S.out = 0; bot = sparRow(); list.replaceChildren(); box.hidden = false; face(); S.stop?.(); S.stop = LOBBY.watch(draw); draw(); box.querySelector('.bd').scrollTop = 0; if (say) UI.notice(say); if (!touch) ($('rmList').querySelector('button:enabled') || $('rmBack')).focus({ preventScroll: true });
 }
 function shut() { box.hidden = true; S.stop?.(); S.stop = null; }
-$('cvRooms').onclick = () => open(); $('rmBack').onclick = () => { shut(); if (!touch) $('cvRooms').focus({ preventScroll: true }); }; $('rmName').onclick = () => PICKUI.call(true); $('rmAgain').onclick = () => LOBBY.again();
+$('cvMulti').addEventListener('click', LOBBY.warm); $('cvRooms').onclick = () => open(); $('rmBack').onclick = () => { shut(); if (!touch) $('cvRooms').focus({ preventScroll: true }); }; $('rmName').onclick = () => PICKUI.call(true); $('rmAgain').onclick = () => LOBBY.again();
 return { open, shut, draw };
 })();

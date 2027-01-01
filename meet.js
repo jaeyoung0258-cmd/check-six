@@ -23,7 +23,7 @@ function room(m, open, code) { leaveAll(); own.duo = m < 0 ? 1 : 0; if (m >= 0) 
 async function sitDown(k) {
   try { const line = await WIRE.enter(k ? `duel-${k + 1}` : 'duel'); if (page !== 'meet') return line.leave(); S.net = TABLE.sit(WIRE.desk(line), who(), hooks); S.net.no = k; if (!S.bot) S.T = S.net; S.state = 'on'; S.net.opt = [own.era, own.arms, 0, own.duo, P2P.on && P2P.invited ? 1 : 0, own.map, 0, null, own.mode]; setOpen(S.open); } catch { S.state = 'off'; } show();
 }
-function leaveAll() { stopSpar(); if (S.net) { S.net.leave(); S.net = null; } S.T = null; S.state = ''; S.end = null; LOBBY.post(null); S.met = S.here = S.came = 0; if (S.home) { P2P.code = ''; P2P.invited = false; S.home = 0; } setOpen(0); }      // 목록から入った部屋は、出たら番号ごと忘れる。次に「맞대결」を押した時に、知らない人の部屋へ入らないように
+function leaveAll() { stopSpar(); if (S.net) { S.net.leave(); S.net = null; } S.T = null; S.state = ''; S.end = null; LOBBY.post(null); S.met = S.here = S.came = S.anew = 0; if (S.home) { P2P.code = ''; P2P.invited = false; S.home = 0; } setOpen(0); }      // 목록から入った部屋は、出たら番号ごと忘れる。次に「맞대결」を押した時に、知らない人の部屋へ入らないように
 
 /* ---------- だれでも入れる部屋 ---------- */
 /* 목록に載せるかを決めるのは、いちばん先に座った人。その人の机に g で出しておき、後の人は同じ値に合わせておく。先の人が抜けたら、残った人がそのまま受け継ぐ */
@@ -38,9 +38,10 @@ function card() {
 function door() {
   const t = performance.now(); if (!S.net?.order || t - S.door < 200) return; S.door = t; const L = S.net.roster(), q = L.find(q => !q.me); if (!L[0].me) S.open = L[0].p?.g ? 1 : 0; LOBBY.post(card());
   if (S.home && P2P.invited) { if (q) S.met = 1; else if (S.met && !S.bot) { P2P.heir(); setOpen(S.open); S.note = $t('rooms_13'); show(); } }      // 목록から来た部屋で、先の人が抜けた。残った人が、この部屋で次の人を待つ
-  if (!q) { if (S.here && mode === 'end' && S.net.options()[5]) S.net.setOpt({ step: 0 }); S.here = S.came = S.anew = 0; return; }      // 結果の画面の間に相手が抜けた。次に来る人が、前の人と決めた所から始まらないように、시대와 맵へ戻しておく
-  if (!S.came) S.came = t; if (!S.here && t - S.came > 500) { S.here = 1; if (L[0].me) greet(q.a[1]); }
+  if (!q) { if (mode === 'end' && S.net.options()[5] && S.net.D.list.some(p => !met_(p.id))) S.net.setOpt({ step: 0 }); S.here = S.came = S.anew = 0; return; }      // 結果の画面の間に相手が抜け、別の人がつながった。前の人と決めた所から始まらないように、席に着く前に시대와 맵へ戻しておく。同じ人が戻っただけなら、そのまま
+  if (!S.came) S.came = t; if (!S.here && t - S.came > 500) { S.here = 1; if (L[0].me) greet(q.a[1], met_(q.id)); }
 }
+const met_ = id => !!S.net.M?.S.some(s => s[0] === id);      // いまの試合を、いっしょにした人か
 /* 人が来たら、대기실へ戻る。연습の間と、前の相手が抜けた結果の画面から。知らせを読む間だけ待つ。ひとりで続けている함께 출격は、終わってから */
 function fetch_() {
   if (!S.here || !(S.bot ? /^(menu|fight|end)$/.test(mode) : S.anew && mode === 'end')) { S.due = 0; return; } const t = performance.now(), name = S.net.roster().find(q => !q.me)?.a[1] || '';
@@ -48,8 +49,8 @@ function fetch_() {
   if (mode === 'menu') quit(); else toMenu(); curtain(false); RU.busy = false; RU.R = null; stopSpar(); S.due = S.anew = S.step = 0; S.note = name && $t('pick_32', name); show();
 }
 /* 待っていた部屋に、人が来た。よそを見ている時は、タブの題でも知らせる */
-const TITLE = document.title; function greet(name) {
-  S.anew = mode === 'menu' ? 0 : 1; S.net.tell();      // いま何をしているかを、来た人の画面にすぐ出す
+const TITLE = document.title; function greet(name, same) {
+  S.anew = mode === 'menu' || same ? 0 : 1; S.net.tell();      // いま何をしているかを、来た人の画面にすぐ出す
   const ring = () => { shot(1480, .10, .55); setTimeout(() => shot(2220, .16, .6), 130); }; try { navigator.vibrate?.([40, 70, 40]); } catch {} if (!document.hidden) { wake(); return ring(); }
   document.title = $t('pick_32', name); if (ac && prefs.loud) ac.resume().then(() => { ring(); setTimeout(() => { if (document.hidden) ac.suspend().catch(() => {}); }, 1200); }).catch(() => {});
 }

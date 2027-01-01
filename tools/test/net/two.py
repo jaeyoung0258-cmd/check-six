@@ -46,7 +46,7 @@ with sync_playwright() as p:
     go = URL if WHO == 'host' or ROOMS else f'{URL}#{CODE}'; g.goto(go, wait_until='domcontentloaded', timeout=120000); g.wait_for_function("document.body.classList.contains('ready')", timeout=240000); note('열림', go)
     g.evaluate("(() => { const r = renderer.render.bind(renderer); window.__see = 1; renderer.render = (...a) => window.__see ? r(...a) : undefined; })()"); ok = True
     if ROOMS:
-        g.wait_for_timeout(600); g.evaluate("n => { Object.assign(MEET.own, { name: n, no: -1, pick: 1 }); 0; }", CODE if WHO == 'host' else 'guest'); tap('#cvMulti'); g.wait_for_timeout(500); t = time.time(); tap('#cvRooms'); ok = until("LOBBY.state === 'on'", 40, '방 목록'); note('방 목록이 열리는 데', round(time.time() - t, 1), '초', g.evaluate("$('rmHead').textContent"))
+        g.evaluate('window.__see = 0'); g.wait_for_timeout(600); g.evaluate("n => { Object.assign(MEET.own, { name: n, no: -1, pick: 1 }); 0; }", CODE if WHO == 'host' else 'guest'); tap('#cvMulti'); g.wait_for_timeout(500); t = time.time(); tap('#cvRooms'); ok = until("LOBBY.state === 'on'", 40, '방 목록'); note('방 목록이 열리는 데', round(time.time() - t, 1), '초', g.evaluate("$('rmHead').textContent"))
         if WHO == 'host': shot('rooms'); tap('#rmModes button[data-v="%s"]' % (-1 if KIND == 'duo' else O.get('mode', 0))); ok = ok and until("page === 'meet' && P2P.state && P2P.state !== 'find' && LOBBY.state === 'on'", 40, '대기실'); note('만든 방', g.evaluate("[P2P.code, $('mtSay').textContent]"))
         else: t = time.time(); ok = ok and until("[...$('rmList').querySelectorAll('button:enabled b')].some(e => e.textContent === '%s')" % CODE, 420, '목록에 방'); note('방이 보이기까지', round(time.time() - t, 1), '초', g.evaluate("$('rmList').firstChild?.innerText")); shot('rooms'); g.evaluate("n => { [...$('rmList').querySelectorAll('button')].find(e => e.querySelector('b').textContent === n)?.click(); }", CODE); ok = ok and until("page === 'meet'", 20, '목록에서 대기실로')
     elif WHO == 'host':
@@ -54,8 +54,9 @@ with sync_playwright() as p:
     else: ok = until("page === 'meet'", 20, '링크로 바로 대기실'); note('링크로 들어온 화면', g.evaluate('page'))
     t = time.time(); ok = ok and until("(MEET.S.T?.roster().length || 0) > 1", 420, '상대'); note('상대를 만남', round(time.time() - t, 1), '초', g.evaluate(SEE)); g.wait_for_timeout(9000); note('9초 뒤', g.evaluate('({ via: P2P.via, say: $("mtSay").textContent })')); shot('lobby')
     if ok and 'stay' in O:
-        for _ in range(int(O['stay']) // 10): g.wait_for_timeout(10000); note(json.dumps(g.evaluate('MEET.S.net?.D.line.info?.()')))
-        note('RESULT', json.dumps({'ok': g.evaluate("P2P.state") == 'on', 'who': WHO, 'via': g.evaluate('P2P.via'), 'errors': errs[:5]})); note('직접 길의 기록', g.evaluate('__ev')); b.close(); sys.exit(0)
+        on = []
+        for _ in range(int(O['stay']) // 10): g.wait_for_timeout(10000); on.append(g.evaluate('P2P.state') == 'on'); note(json.dumps(g.evaluate('MEET.S.net?.D.line.info?.()')))
+        note('RESULT', json.dumps({'ok': all(on[:-1] or on), 'who': WHO, 'via': g.evaluate('P2P.via'), 'errors': errs[:5]})); note('직접 길의 기록', g.evaluate('__ev')); b.close(); sys.exit(0)
     if ok:      # 시대와 맵. 맞대결이면 방장과 손님이 서로 다른 것을 골라서, 제비뽑기까지 거친다
         if KIND == 'versus':
             for sel in (['#mtEra button[data-v="2"]', '#mtMap button[data-v="1"]'] if WHO == 'host' else ['#mtEra button[data-v="3"]', '#mtMap button[data-v="2"]']): tap(sel); g.wait_for_timeout(700)

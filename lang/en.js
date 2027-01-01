@@ -3419,7 +3419,7 @@ rooms_19: 'Make one and it shows up here.',
 rooms_20: 'Loading the room list',
 rooms_21: 'The room list is out of reach',
 rooms_22: 'You can still make a link-only room.',
-rooms_23: 'Sparring partner',
+rooms_23: 'Practice',
 rooms_24: 'Bot',
 rooms_25: 'Fight until someone joins',
 rooms_26: 'Fight now'
