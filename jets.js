@@ -1,0 +1,48 @@
+'use strict';
+/* ==================================================================
+   2편(1970年代)の、ミサイルと、後ろの席の歌の段取り。1편의 仕組み(war.js)に足す。1편의 ファイルは変えない
+     JETS.take(w, P, { on })   任務の区切りの頭で1度。自機にミサイルを積み、毎歩と毎コマの仕事をつなぐ。on(出来事, 中身) で知らせる
+        lock   探知機が熱をつかんだ   fox 撃った   hit 当たった   miss 外れた   (うしろの敵の出来事は lookout.js から同じ on へ来る)
+     P.sing    真なら、手の空いた時に 허락 が歌う   P.quiet 真なら歌わない(場面の都合)
+   ================================================================== */
+const JETS = (() => {
+const root = document.documentElement, S = { w: null, stick: [0, 0], rest: 0, on: null, lock: 0, slow: 0, foxes: 0, hits: 0 };
+root.classList.add('part2');
+{ const c = document.createElement('style'); c.textContent = `.part2.fifty #pad>#msl{display:grid!important}.part2.fifty:not(.armed) #pad>#msl{display:none!important}.part2.fifty #mslN{font-variant-numeric:tabular-nums}`; document.head.append(c); }
+
+/* ---------- ミサイル ---------- */
+/* 撃てる時だけ、釦と鍵盤の F を通す。操縦桿の生の倒し方も、ここで覚えておく(따라가기 が動かした分は数えない) */
+{ const K0 = WAR.keys; WAR.keys = () => { const k = K0(), w = fight, P = w.play, A = w.me.msl; S.stick = [k.x || 0, k.y || 0]; if (!P.hold && !WAR.S.shot && !GRIP.read()) k.thr = undefined; if (!A || P.hold || P.mute || WAR.S.shot || WAR.S.dead || WAR.S.state !== 'fly') { once.msl = once.keep = 0; return k; } k.msl = once.msl > 0; k.seek = once.msl > 0 && A.n > 0; return k; }; }
+/* 当たれば必ず落ちる。1970年代の薄い機体に、弾頭 11kg */
+function birds_(w, dt) {
+  const me = w.me; for (const m of w.missiles) { if (m.by !== me || m.seen_) continue; const t = m.tgt; if (!t?.p) continue; if (!S.slow && m.t > .8 && len(sub(t.pos, m.pos)) < 150 && dot(sub(m.v, mul(t.f, t.V)), sub(t.pos, m.pos)) > 0) { m.seen_ = 1; S.slow = 1; WAR.slowTo(.34, .62, .6); } }
+  const L = w.events; for (let i = S.ev; i < L.length; i++) { const e = L[i]; if (e.by !== 'me') continue; if (e.k === 'fox') { S.foxes++; S.on?.('fox', e.m); } else if (e.k === 'burst') { S.hits++; const o = e.m.prey; if (o?.alive && e.d < 8) { o.hp = 0; o.why = 'msl'; o.fire = 1; o.hitBy = { by: me, how: 'msl', t: w.t, m: e.m }; } S.on?.('hit', o); } else if (e.k === 'miss') S.on?.('miss', e.m); } S.ev = L.length;
+  const A = me.msl, on = !!A?.on; if (on && !S.lock) S.on?.('lock', A); S.lock = on ? 1 : 0;
+}
+
+/* ---------- 歌 ---------- */
+/* 歌い出す頃合い。うしろの敵が抜けて、本人が話し終え、ひと息ついてから */
+function sing(w, P, dt) {
+  const talk = COMM.S.cur?.who === 'L', busy = LOOKOUT.busy || !w.me.alive || !!WAR.S.failed; S.rest = busy || P.quiet ? Math.max(S.rest, 1.5) : Math.max(0, S.rest - dt); if (P.quiet && HUMMER.live) HUMMER.rest(); if (P.sing && !P.quiet && !HUMMER.live && S.rest <= 0 && !talk) HUMMER.go(); HUMMER.step(dt, { n: w.me.n, talk });
+}
+
+/* ---------- 画面 ---------- */
+/* 字幕と、そのまわりの字が使っている高さ。歌の行は、その上に出す */
+function under() { const c = COMM.S.cur, z = H < 480 ? 17 : 21; let h = 0; if (c) { g.font = `600 ${z}px ${KR}`; h = z * 1.42 * (g.measureText(c.s).width > Math.min(W * .60, z * 34) ? 2 : 1); } const me = fight.me; if (note || moveNow(me) || me.move?.tight) h = Math.max(h, 0) + 24; return h; }
+function draw(w, P, dt) {
+  const mid = Object.values(WAR.S.btn).some(b => !b.hidden && b.classList.contains('mid')); HUMMER.draw(H - (mid ? 124 : H < 480 ? 28 : 46), under(), clamp(1 - WAR.S.black * 1.6, 0, 1)); const me = w.me; if (!me.msl || P.mute || P.hold || WAR.S.shot) return; LOOKOUT.draw(w); aimCue(dt); if (!FLAIR.aside && w.foe.alive && !P.off(w.foe)) drawSeeker(me, w.foe);
+}
+
+/* ---------- つなぐ ---------- */
+/* 1975年の AIM-9。いまの物より曲がらず、見ていられる範囲も狭い。気付いて強く曲がる相手には、まず当たらない */
+MISSILES.aim9_75 = { ...MISSILES.aim9p, name: 'AIM-9', S: .020, g: 13, tau: .42, nav: 3.0, jit: 3.8, slew: 11.5, gim: 32, range: 2900 };
+const load_ = o => { if (!o.msl) arm(o, true); if (o.msl && o.type === 'f4d') o.msl.K = MISSILES.aim9_75; };
+function take(w, P, { on = null, keep = false } = {}) {
+  load_(w.me); stores(w.me.slot, w.me.msl ? w.me.msl.n : -1); root.classList.add('armed'); if (S.w !== w) { Object.assign(S, { w, rest: 0, lock: 0, ev: w.events.length }); HUMMER.stop(); } if (!keep) Object.assign(S, { foxes: 0, hits: 0, slow: 0 }); S.on = on; LOOKOUT.take(w, P, on, keep);
+  P.look = dt => { LOOKOUT.step(w, P, dt); birds_(w, dt); P.each?.(dt); }; P.draw = (_, dt) => { draw(w, P, dt); P.over?.(w, dt); };
+}
+/* 歌の時計は、画の時計(遅くしている間も、歌は遅くならない)。毎コマ、after から */
+{ const A0 = WAR.after; WAR.after = dt => { A0(dt); const w = WAR.S.w; if (!w || w !== S.w) return; if (paused) return HUMMER.hold(true); sing(w, w.play, Math.min(dt, .1)); }; }
+{ const L0 = WAR.leave; WAR.leave = () => { HUMMER.stop(); S.w = S.on = LOOKOUT.S.w = LOOKOUT.S.th = null; root.classList.remove('armed'); L0(); }; }
+return { S, take };
+})();
