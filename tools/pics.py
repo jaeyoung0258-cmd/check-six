@@ -16,15 +16,16 @@ Lx = lambda w, h, dpr: Lab(w, h, False, dpr=dpr, lang='en-US', url=URL.split('?'
 def poster(w, h, dpr, name, lay=''):
     L = Lx(w, h, dpr); g = L.page(); g.emulate_media(reduced_motion='reduce'); g.goto(L.url, wait_until='domcontentloaded'); g.wait_for_function("document.body.classList.contains('ready')", timeout=180000)
     # 雲は何コマか重ねて細かくなるので、描いた枚数で待つ
-    L.ev("(() => { const s = document.createElement('style'); s.textContent = '#cover,#top,#hud,#poster,.veil{visibility:hidden!important}'; document.head.append(s); " + lay + " dirty = true; window.drawn_ = 0; const f = () => { window.drawn_++; requestAnimationFrame(f); }; requestAnimationFrame(f); })()"); g.wait_for_function('window.drawn_ > 14', timeout=600000); L.wait(300); b = g.screenshot(type='png'); im = cv2.imdecode(np.frombuffer(b, np.uint8), 1); L.close()
+    L.ev("(() => { const s = document.createElement('style'); s.textContent = '#cover,#top,#hud,#poster,.veil{visibility:hidden!important}'; document.head.append(s); " + lay + " dirty = true; window.drawn_ = 0; const f = () => { window.drawn_++; requestAnimationFrame(f); }; requestAnimationFrame(f); })()"); g.wait_for_function('window.drawn_ > 14', timeout=900000); L.wait(300); b = g.screenshot(type='png', timeout=300000); im = cv2.imdecode(np.frombuffer(b, np.uint8), 1); L.close()
     cv2.imwrite(OUT_ + name, im, [cv2.IMWRITE_JPEG_QUALITY, 88] if name.endswith('jpg') else [cv2.IMWRITE_WEBP_QUALITY, 72]); print(name, im.shape, os.path.getsize(OUT_ + name) // 1024, 'KB')
-def scene(w, h, dpr, name, hi, cx, cy, t=-9):
-    """表紙の場面を、その割りと時刻で撮る。hi: 場面の高さの px  cx, cy: カメラの向いている先(front.js の frame と同じ)  t: -9 は飛び込む前、99 は止まった後"""
-    poster(w, h, dpr, name, f"Object.assign(FRONT.S, {{ hold: {t}, fix: {{ hi: {hi}, cx: {cx:.2f}, cy: {cy:.2f} }} }}); post.cut();")
+def scene(w, h, dpr, name, hi, cx, cy, t=-9, see=0):
+    """表紙の場面を、その割りと時刻で撮る。hi: 場面の高さの px  cx, cy: カメラの向いている先(front.js の frame と同じ)  t: -9 は飛び込む前、99 は止まった後
+    see: この絵を敷く画面の高さ(場面の高さを 1 として)。日の眩しさと筋は画面の高さに合わせた大きさで描かれるので、画面より広く撮る絵では、その分だけ縮めないと、本物に替わる時に空が暗く変わって見える"""
+    poster(w, h, dpr, name, f"Object.assign(FRONT.S, {{ hold: {t}, fix: {{ hi: {hi}, cx: {cx:.2f}, cy: {cy:.2f} }} }}); post.cut();" + (f' post.look.uA.value.multiplyScalar({h / hi / see:.3f});' if see else ''))
 def haze():
     """絵が届くまでの下地。絵をうんと小さくして、index.html の CSS に直に書く"""
     p = ROOT + '/index.html'; s = open(p, encoding='utf8').read()
-    for f, w, h in (('poster', 50, 28), ('poster_pad', 39, 30), ('poster_tall', 24, 31)):
+    for f, w, h in (('poster', 50, 19), ('poster_pad', 30, 30), ('poster_tall', 24, 31)):
         im = cv2.imread(f'{ROOT}/{f}.webp'); im = cv2.resize(cv2.GaussianBlur(im, (0, 0), im.shape[1] / w * .8), (w, h), interpolation=cv2.INTER_AREA); b = base64.b64encode(cv2.imencode('.webp', im, [cv2.IMWRITE_WEBP_QUALITY, 45])[1].tobytes()).decode(); s, n = re.subn(r'(--' + f + r':url\()[^)]*\)', lambda m: f'{m[1]}data:image/webp;base64,{b})', s); assert n == 1, f; print(f, '下地', len(b), 'B')
     open(p, 'w', encoding='utf8').write(s)
 def card():
@@ -37,11 +38,11 @@ def icons():
         t = f'icon/_{name}.png'; poster(1024, 1024, 1, t, f"FRONT.hide(); FRONT.draw = dt => {{ topScene(dt); FRONT.S.sun = 1; }}; FRONT.EXP = EXPO.noon; Object.assign(LANE, {{ x: 9000, z: 24000 }}); setHour('noon'); Object.assign(COVER.wide, {{ w: 512, h: 512, x: {.5 - cap * .000186:.3f}, y: 252, cap: {cap}, gap: {cap * .152:.1f}, top: 9e3, len: {long}, foe: 9e3 }}); post.cut();"); im = cv2.imread(OUT_ + t); os.remove(OUT_ + t)
         for n in sizes: f = f"icon/{n if name != '512m' else name}.png"; cv2.imwrite(OUT_ + f, cv2.resize(im, (n, n), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 9]); print(f, os.path.getsize(OUT_ + f) // 1024, 'KB')
 def shots():
-    """横に持った電話の画面を3枚。表紙、기체 고르기、연속 출격の空戦"""
+    """横に持った電話の画面を3枚。表紙、기체 고르기、모의전の空戦(敵の後ろから始め、따라가기で真ん中に捉えた所)"""
     L = Lab(844, 390, True, dpr=1.5, lang='ko-KR', url=URL.split('?')[0], store={'dogfight-prefs': {'gfx': '3', 'me': 'kf21', 'foe': 'mig29'}, 'dogfight-run': {'runs': 5, 'best': 18430, 'era': 3, 'juke': 1, 'dive': 1, 'learn': {k: 1 for k in 'aim fire chase thr boom look shake swap order msl turn burst dry'.split()}, 'moves': 9}}); L.open(); g = L.g
     def one(n, ms): L.wait(ms); im = cv2.imdecode(np.frombuffer(g.screenshot(type='png'), np.uint8), 1); f = f'icon/shot{n}.webp'; cv2.imwrite(OUT_ + f, im, [cv2.IMWRITE_WEBP_QUALITY, 76]); print(f, im.shape[1], 'x', im.shape[0], os.path.getsize(OUT_ + f) // 1024, 'KB')
-    L.ev('(FRONT.S.hold = FRONT.END, 0)'); one(1, 5000); L.ev("($('cvSolo').click(), $('cvFree').click(), 0)"); g.wait_for_function("page === 'free' && !$('hgGo').disabled && craft.me.id === prefs.me", timeout=90000); one(2, 7000)
-    L.ev("(goPage('cover'), startRun(0), 0)"); g.wait_for_function("mode === 'fight' && fight.run && view.open <= 0 && fight.t > 5 && !RU.busy", timeout=240000); one(3, 1500); print('errors', L.errs[:3]); L.close()
+    L.ev('(FRONT.S.hold = FRONT.END, 0)'); one(1, 5000); L.ev("($('cvFree').click(), 0)"); g.wait_for_function("page === 'free' && !$('hgGo').disabled && craft.me.id === prefs.me", timeout=90000); L.wait(1500); L.ev('(PICK.T.ride = ARRIVE.sec(prefs.me) + 2, 0)'); one(2, 7000)      # 飛んで来る場面が終わって、止まった所
+    L.ev("(setPref('start', 'behind'), 0)"); L.wait(900); L.ev("($('hgGo').click(), 0)"); g.wait_for_function("mode === 'fight' && view.open <= 0 && fight.t > 1", timeout=240000); g.touchscreen.tap(*g.evaluate("(() => { const r = $('chase').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()")); g.wait_for_function("fight.t > 5", timeout=240000); one(3, 200); print('errors', L.errs[:3]); L.close()
 THUMB = """async id => {
   const kit = await needKit(id), W_ = 1040, H_ = 464, rt = new THREE.WebGLRenderTarget(W_, H_, { type: THREE.HalfFloatType, samples: 4 }), out = new THREE.WebGLRenderTarget(W_, H_, { depthBuffer: false }), c = makeAircraft(kit), red = AIRCRAFT[id].side !== 'rok', sd = red ? -1 : 1;
   const m = new THREE.ShaderMaterial({ uniforms: { uT: { value: rt.texture }, uE: { value: 1 } }, vertexShader: QUAD_VS, fragmentShader: `uniform sampler2D uT; uniform float uE; varying vec2 vU; void main(){ vec4 c=texture2D(uT,vec2(vU.x,1.-vU.y)); vec3 x=c.rgb/max(c.a,.001)*uE; x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); gl_FragColor=vec4(pow(x,vec3(1./2.2)),c.a); }`, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending }), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const box = new THREE.Scene(), q_ = new THREE.Mesh(g, m); q_.frustumCulled = false; box.add(q_);
@@ -73,11 +74,12 @@ def maps():
     for i, id in enumerate(ids): a = cv2.imdecode(np.frombuffer(base64.b64decode(L.g.evaluate(SEE, [id, EYES[id]])), np.uint8), 1); T[:, i * 320:(i + 1) * 320] = cv2.resize(a, (320, 200), interpolation=cv2.INTER_AREA)
     print('errors', L.errs[:3]); L.close(); cv2.imwrite(ROOT + '/maps.webp', T, [cv2.IMWRITE_WEBP_QUALITY, 78]); print('maps.webp', T.shape, os.path.getsize(ROOT + '/maps.webp') // 1024, 'KB')
 if 'maps' in sys.argv: maps()
-# 表紙の置き方(front.js の frame)は、画面の縦か横のどちらか一方だけで大きさが決まる。だから、それぞれの範囲の端まで広く撮っておけば、間のどの縦横比でも、読み終えた後の本物とずれずに重なる(index.html の #poster)
-#   poster.webp       横長(7:4 から)。場面の高さ 900 に合わせ、右上の角でそろえる。左の一覧に場所を譲って縮む小さな電話のために、下へ 1.4 倍まで
-#   poster_pad.webp   タブレット(17:20 から 7:4)。場面の高さ 550 に合わせ、右上の角でそろえる。左と下は切る
-#   poster_tall.webp  縦長(17:20 まで)。真ん中でそろえる。上に .15、下は 2.3 まで
-if 'cover' in sys.argv or PLAIN: scene(2250, 1260, 1, 'poster.webp', 900, 2250 - .686 * 900, .56 * 900); scene(1430, 1100, 1.15, 'poster_pad.webp', 550, 1430 - .686 * 550, .62 * 550); scene(885, 1150, 1.15, 'poster_tall.webp', 500, 442.5 - .1435 * 500, .71 * 500)
+# 題の場面の高さ(--hi)と真ん中(--cx --cy)は index.html の body が決め、#poster はそこからの割合だけで絵を置く。だから、読み終えた後の本物とずれずに重なる。下の割合は、#poster の left top width height と同じ
+#   poster.webp       横長(7:4 から)。左右 2.04、上 .68、下 .88(場面の高さを 1 として)
+#   poster_pad.webp   タブレット(17:20 から 7:4)。左右 1.4、上 1.24、下 1.56
+#   poster_tall.webp  縦長(17:20 まで)。左 .7415、右 1.0285、上 .71、下 1.59
+# 左右は柱の下まで届く。柱は読み終えてから入って来るので、それまでは絵が画面の端まで要る
+if 'cover' in sys.argv or PLAIN: scene(2856, 1092, 1, 'poster.webp', 700, 2.04 * 700, .68 * 700, see=1.38); scene(1568, 1568, 1, 'poster_pad.webp', 560, 1.4 * 560, 1.24 * 560, see=1.75); scene(885, 1150, 1.15, 'poster_tall.webp', 500, .7415 * 500, .71 * 500, see=2.08)
 if 'cover' in sys.argv or 'haze' in sys.argv: haze()
 if 'cover' in sys.argv: card()
 if 'icons' in sys.argv: icons()

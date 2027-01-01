@@ -65,7 +65,7 @@ function medalSolo(w) { if (!w.team && w.over?.win && !w.drill) { const o = w.fo
 /* ---------- 一覧 ---------- */
 const footSay = () => { const L = medalList(); $('cvMedal').textContent = $t('medals_56', L.filter(k => MED.got[k]).length, L.length); };
 function medalStat() {
-  const row = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`; $('mdStat').innerHTML = row($t('medals_57'), $t('medals_58', num(RUNLOG.kills))) + row($t('medals_59'), `${BOOK.aces()}/${BAY.length}`) + row($t('medals_60'), RUNLOG.best ? $t('medals_61', num(RUNLOG.best)) : $t('medals_62')) + (LITE || !DUTY_OPEN ? '' : row($t('medals_63'), `${doneOps()}/${OPS_LIST.length}`));
+  const row = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`; $('mdStat').innerHTML = row($t('medals_57'), $t('medals_58', num(RUNLOG.kills))) + row($t('medals_59'), `${BOOK.aces()}/${BAY.length}`) + (RUN_OPEN || RUNLOG.best ? row($t('medals_60'), RUNLOG.best ? $t('medals_61', num(RUNLOG.best)) : $t('medals_62')) : '') + (LITE || !DUTY_OPEN ? '' : row($t('medals_63'), `${doneOps()}/${OPS_LIST.length}`));
   $('mdBook').innerHTML = BOOK.list();
 }
 function openMedals() {

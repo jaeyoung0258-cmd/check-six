@@ -29,7 +29,7 @@ with Pad(w, h, touch=bool(o['touch']), draw=True, lang=o['lang'], store={'dogfig
         p.ev('Object.assign(fight.me.msl, { lock: 0, on: false, rest: .3, dazed: fight.t }); askMissile(); 0'); p.wait(50); pic('플레어로 풀림')
         p.ev('GRIP.S.chase = 0; 0'); p.ahead(30, 900, 228, 80); p.ev('askMissile(); 0'); p.wait(150); pic('너무 옆'); soon('once.msl <= 0'); pic('그만둠'); p.ev('fight.me.msl.n = 0; askMissile(); 0'); p.wait(120); pic('다 씀')
     elif kind == 'quiet':
-        p.ev("$('cvVs').click(); 0"); p.wait(2500); p.ev("$('mtSpar').click(); 0"); p.until("$('meet').classList.contains('ride') && !PICKUI.busy", 90000); p.ev("$('mtGo').click(); 0"); p.until("mode === 'fight' && !!fight?.net", 120000); p.ev('fight.me.hp = 100; setInterval(() => { if (fight && mode === "fight") { fight.me.hp = 100; fight.me.fire = 0; } }, 80); window.__draw = renderer.render; renderer.render = () => {}; 0')
+        p.ev("MEET.own.duo = 0; MEET.open(); 0"); p.wait(2500); p.ev("$('mtSpar').click(); 0"); p.until("$('meet').classList.contains('ride') && !PICKUI.busy", 90000); p.ev("$('mtGo').click(); 0"); p.until("mode === 'fight' && !!fight?.net", 120000); p.ev('fight.me.hp = 100; setInterval(() => { if (fight && mode === "fight") { fight.me.hp = 100; fight.me.fire = 0; } }, 80); window.__draw = renderer.render; renderer.render = () => {}; 0')
         print('기종', p.ev('[fight.me.type, fight.foe.type]'), '못 쏘는 시간이 끝나는 때', p.ev('fight.quiet'))
         for T in (4, 13.5, 18.5): p.until(f"!fight || mode !== 'fight' || fight.t > {T}", 120000); p.ev('renderer.render = __draw; dirty = true; 0'); p.wait(400); press('msl', 'f'); p.wait(60); pic(f'{T}초에 누름'); p.ev('renderer.render = () => {}; 0')
     else: sys.exit(__doc__)

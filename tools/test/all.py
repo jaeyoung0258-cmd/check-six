@@ -3,7 +3,7 @@
 くわしい記録は work/out/all_名前.txt"""
 import os, subprocess, sys, time
 T = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get('CS_OUT') or os.path.join(T, '../../work/out'); os.makedirs(OUT, exist_ok=True)
-PLAY = {'versus': ['pair.py', 'versus'], 'duo': ['pair.py', 'duo'], 'rooms': ['rooms.py'], 'lobby': ['lobby.py'], 'endflow': ['endflow.py'], 'halt': ['halt.py'], 'parade': ['parade.py'], 'mash': ['mash.py'], 'taps': ['taps.py'], 'keys': ['keys.py'], 'early': ['early.py'], 'skies': ['skies.py'], 'chapter': ['chapter.py'], 'diary': ['diary.py'], 'maps': ['maps.py', 'fight', 'leave']}
+PLAY = {'cover': ['cover.py'], 'versus': ['pair.py', 'versus'], 'duo': ['pair.py', 'duo'], 'rooms': ['rooms.py'], 'lobby': ['lobby.py'], 'endflow': ['endflow.py'], 'halt': ['halt.py'], 'parade': ['parade.py'], 'mash': ['mash.py'], 'taps': ['taps.py'], 'keys': ['keys.py'], 'early': ['early.py'], 'skies': ['skies.py'], 'chapter': ['chapter.py'], 'diary': ['diary.py'], 'maps': ['maps.py', 'fight', 'leave']}
 FIT = {'fit_' + k: [f'fit/{k}.py'] for k in ('free', 'end', 'medal', 'drill', 'paint', 'lang')}; ALL = {**PLAY, **FIT}
 want = [n for a in sys.argv[1:] for n in (FIT if a == 'fit' else [a])] or list(PLAY); odd = [n for n in want if n not in ALL]; bad = []
 if odd: sys.exit(f'모르는 이름 {odd}\n쓸 수 있는 이름: {" ".join(ALL)} fit')

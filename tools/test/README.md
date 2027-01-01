@@ -23,7 +23,8 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 | --- | --- |
 | 공개하기 전에 항상 | `tools/check.py`, `tools/words.py`, `names.js`, `all.py`, 마지막에 `tools/stamp.py` |
 | 글, 번역, 글꼴, 칸의 크기 | `all.py fit`, `walk1.py`, `walk2.py` |
-| 표지의 글자와 비행 | `film_cover.py cover`, `steady.py`. `tools/pics.py cover`로 그림을 다시 찍은 뒤 `poster.py` |
+| 표지의 기둥, 버튼, 글자 | `cover.py`. 들어가는 곳이 바뀌면 `early.py`, `skies.py` |
+| 표지의 제목과 비행 | `film_cover.py cover`, `steady.py`. `tools/pics.py cover`로 그림을 다시 찍은 뒤 `poster.py` |
 | 기종 고르는 화면 | `film_cover.py ride`, `taps.py`, `mash.py`, `keys.py` |
 | 기체 등장 장면(`arrive.js`) | `arrive.js`, `entrance.py` |
 | 맵과 날씨 | `maps.py`, `skies.py` |
@@ -36,7 +37,7 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 
 ## 한 번에 돌리기
 
-- `python3 tools/test/all.py`: 아래 열다섯 가지를 차례로 돌리고 하나에 한 줄씩 적습니다. 그래픽 카드가 없는 컴퓨터에서 45분쯤 걸립니다.
+- `python3 tools/test/all.py`: 아래 열여섯 가지를 차례로 돌리고 하나에 한 줄씩 적습니다. 그래픽 카드가 없는 컴퓨터에서 45분쯤 걸립니다.
 - `python3 tools/test/all.py halt endflow`: 고른 것만 돌립니다. `fit`이라고 쓰면 글 넘침 여섯 가지를 돌립니다(35분쯤).
 - 자세한 기록은 `work/out/all_이름.txt`에 있습니다.
 - 느린 컴퓨터에서 여럿을 나란히 돌리면 기다리는 시간을 넘겨 실패하기도 합니다. 실패한 것은 혼자 다시 돌려 봅니다.
@@ -45,15 +46,16 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 
 | `all.py`에서 쓰는 이름 | 파일 | 보는 것 |
 | --- | --- | --- |
+| `cover` | `cover.py` | 표지의 두 기둥과 버튼. 28가지 크기와 세 언어에서 글자가 기둥의 선을 넘는지, 겹치는지, 눌리는지. 임무의 진행 표시도. 그리지 않고 재서 2분쯤 걸립니다. `cover.py ko en 844x390 820x1180 shot`이면 고른 것만 찍어서 모읍니다 |
 | `versus`, `duo` | `pair.py versus`, `pair.py duo` | 창 두 개로 방 만들기, 링크로 들어가기, 시대와 맵, 기종, 싸움, 한 판 더, 나가기 |
 | `rooms` | `rooms.py` | 방에 아무도 없음, 방이 참, 상대와 못 이음, 서버가 안 됨, 판이 다름, 새로 고침. 이유가 나오고 다시 해 보기가 되는지 |
-| `lobby` | `lobby.py` | 온라인 방. 목록(`look`, `look_en`, `look_ja`), 만들고 들어가고 나오기(`join`), 연습하다가 사람이 들어옴(`spar`), 방장이 나감(`heir`), 둘이 함께 누름(`race`), 탭을 가림(`away`), 새로 고침(`again`), 한 판 끝나고 다음 사람이 들어옴(`next_`), 목록 서버가 안 됨(`down`) |
+| `lobby` | `lobby.py` | 맞대결 목록. 보기(`look`, `look_en`, `look_ja`), 만들고 들어가고 나오기(`join`), 연습하다가 사람이 들어옴(`spar`), 방장이 나감(`heir`), 둘이 함께 누름(`race`), 탭을 가림(`away`), 새로 고침(`again`), 한 판 끝나고 다음 사람이 들어옴(`next_`), 목록 서버가 안 됨(`down`) |
 | `endflow` | `endflow.py` | 결과 화면에서 리뷰, 영상, 한 판 더, 기체 바꾸기, 표지로 갔다 오기 |
 | `halt` | `halt.py` | 여러 때에 멈추고 잇기. 손가락과 키보드 둘 다 |
 | `parade` | `parade.py` | 연속 출격에서 마지막 시대를 넘긴 뒤의 편대 장면. 건너뛰기, Esc, 창 떠나기, 오늘의 출격 |
-| `mash` | `mash.py 1 12` | 자유 대전의 버튼을 마구 누른 뒤 화면과 설정이 맞는지. 숫자는 씨앗과 횟수 |
+| `mash` | `mash.py 1 12` | 모의전의 버튼을 마구 누른 뒤 화면과 설정이 맞는지. 숫자는 씨앗과 횟수 |
 | `taps` | `taps.py` | 기종을 빠르게 넘기기, 나와 상대 바꾸기, 도색 갔다 오기, 들어오는 중에 출격 |
-| `keys` | `keys.py` | 자유 대전과 연속 출격을 키보드만으로. 움직임을 줄인 설정도 |
+| `keys` | `keys.py` | 모의전과 연속 출격을 키보드만으로. 움직임을 줄인 설정도 |
 | `early` | `early.py` | 표지가 열리자마자 눌러도 모든 곳에 들어가지는지 |
 | `skies` | `skies.py` | 표지에서 어디로 갔다 와도 하늘과 표지 기체가 그대로인지 |
 | `chapter` | `chapter.py` | 표지의 임무에서 1950년대 편으로 갔다 오기. `?1950`, `?log`로 바로 열기 |
@@ -64,12 +66,12 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 
 | 이름 | 파일 | 화면 |
 | --- | --- | --- |
-| `fit_free` | `fit/free.py ko-KR` | 자유 대전과 연속 출격의 기종 화면. 모든 기체를 다 봐서 세 언어에 17분쯤 걸립니다. `ONLY=844x390,667x375`를 앞에 붙이면 그 크기만 봅니다 |
+| `fit_free` | `fit/free.py ko-KR` | 모의전과 연속 출격의 기종 화면. 모든 기체를 다 봐서 세 언어에 17분쯤 걸립니다. `ONLY=844x390,667x375`를 앞에 붙이면 그 크기만 봅니다 |
 | `fit_end` | `fit/end.py ko-KR 844x390n,667x375 win,run` | 결과. 크기 뒤의 `n`은 아이폰의 둥근 모서리 |
 | `fit_medal` | `fit/medal.py` | 훈장 |
 | `fit_drill` | `fit/drill.py` | 훈련 목록 |
 | `fit_paint` | `fit/paint.py` | 도색 |
-| `fit_lang` | `fit/lang.py 844x390 ko` | 표지의 언어 줄. 눌러서 바뀌는지도 봅니다 |
+| `fit_lang` | `fit/lang.py 844x390 ko` | 표지의 언어 줄. 불러오는 동안에도 보이는지, 눌러서 바뀌는지 |
 
 ## 움직임 찍기
 
@@ -109,7 +111,7 @@ python3 tools/test/film_cover.py cover 이름 at=1,2.4,3.2,99 gfx=0
 from hands import *
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CH, args=ARGS); A = Phone(b)
-    A.tap('#cvSolo'); A.wait(500); A.tap('#cvFree'); A.until("page === 'free' && !$('hgGo').disabled"); A.shot('free')
+    A.tap('#cvFree'); A.until("page === 'free' && !$('hgGo').disabled"); A.shot('free')
     b.close()
 done(A.errs + A.bad)
 ```
@@ -122,17 +124,17 @@ done(A.errs + A.bad)
 - `lab.py`: 화면을 열고 찍는 도구. 다른 스크립트에서 불러 씁니다.
 - `python3 bot.py hold 10 30 600 8130 out.jsonl`: 따라가기와 사격만 누르고 강화는 늘 첫 번째를 고르는 초보 자동 조종으로 연속 출격 10판. `aim`은 조준이 맞을 때만 쏩니다. 결과는 `botsum.py`로 모읍니다.
 - `python3 duty.py aim 4 8130 out.jsonl`: 임무 15개를 자동 조종으로. 결과는 `dutysum.py`로 비교합니다.
-- `python3 duel.py 3 8130 out.jsonl`: 맞대결을 연습 상대와. 시계를 빨리 돌려서 잽니다.
+- `python3 duel.py 3 8130 out.jsonl`: 맞대결을 가상 적기와. 시계를 빨리 돌려서 잽니다.
 - `node even.js 0 1 n=30`: 맞대결의 기종 균형을 화면 없이 봅니다. 숫자는 시대(0~4), `n`은 짝마다 붙이는 판 수. `versus.js`의 시작 방식이나 `EVEN`을 바꾸면 돌립니다. `node even.js f5e:mig23 n=100`처럼 한 짝만 볼 수도 있습니다.
 - `node names.js`: 스크립트끼리 이름이 겹치거나 없는 이름을 쓰지 않는지 봅니다.
 - `python3 walk1.py en phone 11`: 메뉴 화면을 모두 열어 다른 말이 섞였는지, 글이 칸을 넘치는지, 11px보다 작은 글씨가 있는지 봅니다. 크기는 phone(800×450), tab, pc, small, mid.
-- `python3 walk2.py en phone duty,free,meet`: 임무, 자유 대전과 리뷰, 멀티플레이, 훈련(`drill`, `try`), 지상 공격(`ground`), 임무 실전(`dutyrun`)을 같은 눈으로 봅니다.
+- `python3 walk2.py en phone duty,free,meet`: 임무, 모의전과 리뷰, 멀티플레이, 훈련(`drill`, `try`), 지상 공격(`ground`), 임무 실전(`dutyrun`)을 같은 눈으로 봅니다. 숨겨 둔 예전 임무는 일본어로 옮긴 적이 없어서, 일본어는 `duty`와 `dutyrun`을 빼고 돌립니다.
 - `python3 crawl.py en phone aim 120 0 8130 11`: 자동 조종으로 놀면서 화면에 뜨는 글을 모두 살핍니다. `look.py`는 셋이 함께 쓰는 도구입니다.
 - `python3 stick.py 700 .25`: 조이스틱과 누르고 있는 버튼이 굳지 않는지 봅니다. 손가락 셋으로 아무 데나 누르고, 떼거나 닿는 신호를 넷에 하나꼴로 버립니다. 아이폰은 손가락 하나를 떼는 순간 다른 손가락이 닿으면 신호 하나를 빠뜨립니다.
 - `python3 tall.py`: 홈 화면에서 연 아이폰이 화면 길이를 시계 띠만큼 길게 알려 줘도 화면이 잘리지 않는지 봅니다. 아이폰은 세웠다 눕혔다 한 뒤에 가끔 이렇게 알려 줍니다.
 - `node arrive.js`: 기체 등장 장면 23개를 화면 없이 돌려, 기체나 카메라가 튀는 곳, 끝 자세와 어긋나는 곳, 기체가 화면에 오래 없는 곳을 찾습니다.
 - `node votes.js`: 멀티플레이에서 시대와 맵을 고르고 제비를 뽑고 되돌아가는 순서를 화면 없이 봅니다.
-- `python3 two_win.py duo 0 5`: 창 두 개로 함께 출격을 실제로 돌립니다. `versus`는 맞대결. 교전마다 겉모습과 속의 기종이 같은지, 다시 출격하면 첫 기체로 시작하는지 봅니다. 끝에 `p51=2`를 붙이면 그 기체의 파일을 두 번 끊어 봅니다.
+- `python3 two_win.py duo 0 5`: 창 두 개로 동반 출격을 실제로 돌립니다. `versus`는 맞대결. 교전마다 겉모습과 속의 기종이 같은지, 다시 출격하면 첫 기체로 시작하는지 봅니다. 끝에 `p51=2`를 붙이면 그 기체의 파일을 두 번 끊어 봅니다.
 - `python3 portal_run.py poki phone ko-KR`: `tools/portal.py`로 묶은 판을 실제로 열어 하늘이 보일 때까지와 날기 시작할 때까지 받는 크기, 포털에 보내는 신호, 바깥으로 나가는 요청, 오류를 봅니다. `plain`, `crazygames`, `offline`(file://로 열고 통신은 모두 막음)도 있습니다.
 - `python3 count.py`: 방문 세기가 언제 무엇을 보내는지 봅니다. 실제로 보내지는 않습니다.
 - `fifty/`: 1950년대 편(`?1950`)을 보는 도구. 저장소 맨 위에서 돌리고, 그림은 `work/out/`에 쌓입니다(`CS_OUT`으로 바꿉니다). 앞에 `GFX=2`를 붙이면 요즘 아이폰과 같은 화질입니다.
@@ -203,10 +205,10 @@ done(A.errs + A.bad)
 
 ## 멀티플레이를 컴퓨터 두 대로
 
-`net/two.py`가 한 사람 몫을 맡아 표지에서 방을 만들거나 링크 또는 온라인 방 목록으로 들어가, 자동 조종으로 한 판을 끝까지 합니다. 깃허브 액션(`.github/workflows/net.yml`)이 컴퓨터 두 대에서 하나씩 돌립니다. 결과는 기록의 `RESULT` 줄에 나옵니다.
+`net/two.py`가 한 사람 몫을 맡아 표지에서 방을 만들거나 링크 또는 맞대결 목록으로 들어가, 자동 조종으로 한 판을 끝까지 합니다. 깃허브 액션(`.github/workflows/net.yml`)이 컴퓨터 두 대에서 하나씩 돌립니다. 결과는 기록의 `RESULT` 줄에 나옵니다.
 
 1. 시험할 판의 주소를 `net/job.json`의 `url`에 적습니다. `local`이라고 쓰면 올리지 않고도, 그 커밋의 파일을 두 컴퓨터가 각자 열어서 시험합니다.
-2. `net/job.json`의 `no`를 하나 올리고, 커밋 메시지에 `[two]`를 넣어 net 가지(또는 cover 가지)에 올립니다. `cases`마다 두 대가 짝이 됩니다. `more`에 `via=rooms`를 적으면 링크 대신 온라인 방에서 만나고, `mode=1`이면 직접 조종 방입니다. 시험하는 방은 진짜 목록에 나오지 않습니다. `ice=relay`를 붙이면 TURN으로만 잇게 해서, 두 기기를 바로 이을 수 없는 때를 흉내 냅니다.
+2. `net/job.json`의 `no`를 하나 올리고, 커밋 메시지에 `[two]`를 넣어 net 가지(또는 cover 가지)에 올립니다. `cases`마다 두 대가 짝이 됩니다. `more`에 `via=rooms`를 적으면 링크 대신 맞대결 목록에서 만나고, `mode=1`이면 수동 조종 방입니다. 시험하는 방은 진짜 목록에 나오지 않습니다. `ice=relay`를 붙이면 TURN으로만 잇게 해서, 두 기기를 바로 이을 수 없는 때를 흉내 냅니다.
 
 결과는 `python3 tools/test/net/result.py wait`로 기다렸다가 `log`로 읽습니다. 지금 커밋으로 돌린 것만 보고, `--any`를 붙이면 가장 최근 것을 봅니다.
 
