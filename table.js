@@ -51,9 +51,9 @@ const pilotOf = q => !isBot(q[0]) ? q[0] : ownerOf(q[0]) ? '~' : '', reseat = (M
 const keyOf = M => M.j ? `${M.i}.${M.j}` : M.i;
 /* 컴퓨터の腕前。初めての人でも後ろに回れるくらい。hand は、手だけで飛ぶ種類の時(versus.js の hands) */
 const WIT = { wit: .5, fit: .45, hand: { wit: .35, lag: .3, slop: .45, wise: .2, care: .3 } }, witOf = seed => ({ ...WIT, seed, hand: { ...WIT.hand, seed: seed + 1 } });
-/* 人の代わりに、世界を1つ先へ進める。B = { w, m 操縦の覚え書き, lag まだ計算していない端数, q 腕前 }  R その判が始まってからの秒 */
+/* 人の代わりに、世界を1つ先へ進める。B = { w, m 操縦の覚え書き, lag まだ計算していない端数, q 腕前 }  R その判が始まってからの秒。決着の後も、人の画面と同じように落ちていく所まで進める */
 function steer(B, R) {
-  const w = B.w; if (!w.over) { B.lag += DUEL.due(w, R, B.lag); for (let n = 0; B.lag >= STEP && n < 40; n++) { const c = pilot(w.me, w.foe, w.t < DUEL.READY || w.over ? { x: 0, y: 0 } : DUEL.brain(w, B.m, B.q, STEP), 'auto', STEP, w); stepFight(w, c, STEP); B.lag -= STEP; } } w.fx.length = 0;
+  const w = B.w; B.lag += DUEL.due(w, R, B.lag); for (let n = 0; B.lag >= STEP && n < 40; n++) { const c = pilot(w.me, w.foe, w.t < DUEL.READY || w.over ? { x: 0, y: 0 } : DUEL.brain(w, B.m, B.q, STEP), 'auto', STEP, w); stepFight(w, c, STEP); B.lag -= STEP; } w.fx.length = 0;
 }
 /* 컴퓨터 の呼び名。どの端末でも、その画面の言葉で 컴퓨터 1, 2 … と出す。人が抜けた席は、その人の名前のまま */
 const named = M => { let k = 0; return M.m ? M : { ...M, S: M.S.map(q => isBot(q[0]) && ownerOf(q[0]) ? [q[0], $t('table_2', ++k), q[2], q[3], ''] : q) }; };

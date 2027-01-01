@@ -1,8 +1,8 @@
 /* 卓(table.js)を人数分並べ、隊の戦いを最後まで進めてみる。画面も回線も使わず、本物の決まり(versus.js)で戦わせる
-     node tools/test/teams.js [名前…]      名前を付けなければ全部。friends open late leave boss lost back eight
+     node tools/test/teams.js [名前…] [fps=120]      名前を付けなければ全部。friends open late leave boss lost back eight last solo。fps は画面の速さ。速いほど1コマに進む歩数が減る
    人の代わりに、人の席も 연습 상대 の腕前で飛ばす。1判は LONG 秒に縮めてある */
 'use strict';
-const { world } = require('./headless.js'); let now = 1000; const LONG = 26;
+const { world } = require('./headless.js'); const BASE = +(process.argv.find(a => a.startsWith('fps='))?.slice(4) || 60); let now = 1000, FPS = BASE; const LONG = 26;
 const W = world('TABLE, DUEL, JUKE, WIRE, STEP, pilot, stepFight, HALLS', ['maps', 'wire', 'table'], { __clock: () => now }), { TABLE, DUEL, JUKE, WIRE, STEP } = W; DUEL.MODES[0].T = LONG;
 const ok = (c, s) => { console.log(c ? ' 통과' : '!! 실패', s); if (!c) process.exitCode = 1; return c; };
 /* 回線。wire.js の hub に、線だけが切れる事(cut)と、挨拶して出る事の区別を足した物 */
@@ -11,7 +11,7 @@ function net(delay = 60) {
 }
 /* 端末1つ。o: { size, guest, open, plane, soft 弾の効き目(短い判でも落ちるように) } */
 let no = 0; function dev(N, name, o = {}) {
-  const line = N.join(), D = WIRE.desk(line), P = { name, id: line.me, line, log: [], on: true, B: null, over: [], busy: 0 }, k = ++no;
+  const line = N.join(), D = WIRE.desk(line), P = { name, net: N, id: line.me, line, log: [], on: true, B: null, over: [], busy: 0 }, k = ++no;
   const T = P.T = TABLE.sit(D, { name, plane: o.plane || ['p51', 'yak9p'][k % 2], paint: '', era: 0, map: 0, duo: 0, size: o.size || 2, guest: !!o.guest }, {
     load: async (M, again) => { P.log.push(`load ${M.n} ${again ? 1 : 0}`); }, place: () => [0, 0, 0, 0], change() {}, last: () => '', busy: () => P.busy, out(M) { P.log.push('out'); P.B = null; }, lost() { P.log.push('lost'); },
     begin(w, M) { JUKE.on(w); if (o.soft) for (const v of [w, ...T.crew.map(B => B.w)]) v.me.soft = o.soft; P.B = { w, m: {}, lag: 0, q: TABLE.witOf(k * 31 + M.n) }; P.log.push('go ' + M.n); P.busy = 2; }, over(M) { P.over.push(M); P.log.push('over'); P.B = null; } });
@@ -20,7 +20,14 @@ let no = 0; function dev(N, name, o = {}) {
 }
 /* 全員を ms だけ進める。until が真になったら、そこで止める */
 async function run(L, ms, until) {
-  for (const end = now + ms; now < end;) { now += 1000 / 60; for (const P of L) { if (P.gone || !P.on) continue; P.T.frame(); const B = P.B; if (!B || P.T.w !== B.w) continue; if (!B.w.over) { B.lag += DUEL.due(B.w, P.T.time(), B.lag); for (let n = 0; B.lag >= STEP && n < 40; n++) { W.stepFight(B.w, W.pilot(B.w.me, B.w.foe, B.w.t < DUEL.READY || B.w.over ? { x: 0, y: 0 } : DUEL.brain(B.w, B.m, B.q, STEP), 'auto', STEP, B.w), STEP); B.lag -= STEP; } } B.w.fx.length = 0; } for (let i = 0; i < 3; i++) await 0; if (until && until()) return true; } return !until;
+  for (const end = now + ms; now < end;) { now += 1000 / FPS; for (const P of L) { if (P.gone || !P.on) continue; P.T.frame(); const B = P.B; if (!B || P.T.w !== B.w) continue; if (!B.w.over) { B.lag += DUEL.due(B.w, P.T.time(), B.lag); for (let n = 0; B.lag >= STEP && n < 40; n++) { W.stepFight(B.w, W.pilot(B.w.me, B.w.foe, B.w.t < DUEL.READY || B.w.over ? { x: 0, y: 0 } : DUEL.brain(B.w, B.m, B.q, STEP), 'auto', STEP, B.w), STEP); B.lag -= STEP; } } B.w.fx.length = 0; } haunt(L); for (let i = 0; i < 3; i++) await 0; if (until && until()) return true; } return !until;
+}
+/* どのコマでも確かめる事。飛ばしている人の世界で落ちた機体が、ほかの人の画面にいつまでも残っていないか */
+const ghosts = new Set(); let cutAt = -1e9;
+function haunt(L) {
+  const own = {}, H = L.filter(P => !P.gone && P.on && P.T.w); if (H.some(P => P.net.cut.size)) cutAt = now; if (now - cutAt < 3000) return;
+  for (const P of H) for (const w of [P.T.w, ...P.T.crew.map(B => B.w)]) if (!w.me.alive) { w.goneAt ||= now; (own[w.net.key] ||= {})[w.net.mine] = w.goneAt; }
+  for (const P of H) { const N = P.T.w.net; for (const [k, t] of Object.entries(own[N.key] || {})) if (N.by[k].alive && !P.T.w.over && now - t > 1000) ghosts.add(`${P.name}의 화면 ${N.key} ${k}번`); }
 }
 const seats = P => P.T.M ? P.T.M.S.map(q => TABLE.isBot(q[0]) ? q[0][0] === '~' ? '-' : 'c' : q[1]).join(' ') : '', all = (L, f) => L.every(f), same = (L, f) => new Set(L.map(f)).size === 1, st = P => P.T.M ? `${P.T.M.st} ${P.T.M.n}` : '-';
 const press = (...L) => L.forEach(P => P.T.setReady(true)), flying = (L, n) => () => all(L, P => P.T.w && !P.T.w.over && P.T.launched === `${P.T.M.i}/${n}`), show = P => `${seats(P)} | ${P.T.M?.w} | ${P.T.M?.K}`;
@@ -68,6 +75,17 @@ const CASE = {
   /* 8人で4대4 */
   async eight() {
     const N = net(), L = [dev(N, 'A', { open: 1, size: 4 })]; await run(L, 1600); for (const c of 'BCDEFGH') { L.push(dev(N, c, { guest: 1, size: 4 })); await run(L, 1500); } ok(L[7].T.sides().join('') === '01010101', '편 ' + L[7].T.sides()); L[7].T.setSide(0); await run(L, 300); ok(L[0].T.sides()[7] === 1, '찬 편으로는 못 감 ' + L[0].T.sides()); press(...L); ok(await run(L, 5000, flying(L, 1)), '여덟이 날기 시작 ' + seats(L[3])); ok(all(L, P => !P.T.crew.length), '컴퓨터 없음'); await run(L, 6000); ok(await run(L, 60000, () => all(L, P => P.T.M.n === 2)), '한 판이 끝나고 다음 판 ' + show(L[5])); ok(same(L, show), '여덟 화면이 같음');
+  },
+  /* 컴퓨터が隊の最後の1機になる時。1コマに1歩しか進まない速い画面(120Hz)でも、落ちた知らせがほかの世界へ届き、判はそこで終わる */
+  async last() {
+    FPS = 120; const N = net(), A = dev(N, 'A', { open: 1 }), fell = async B => { B.w.me.hp = 0; B.w.me.why = 'fire'; await run([A], 400); ok(!alive(A, B.k), `컴퓨터(${B.k})가 떨어진 것이 보임 체력 ${A.T.w.net.by[B.k].hp}`); }; await run([A], 1600); press(A); await run([A], 1500); press(A); ok(await run([A], 9000, flying([A], 1)), '혼자 시작 ' + show(A)); await run([A], 4000);
+    for (const B of A.T.crew.filter(B => A.T.M.S[B.k][3] !== A.T.side)) await fell(B); ok(await run([A], 2500, () => A.T.M?.L), '상대 둘이 떨어지면 판이 끝남 ' + show(A)); ok(A.T.M.L?.[2] === 'down' && A.T.M.w[A.T.side] === 1, '이긴 판 ' + A.T.M.L);
+    await run([A], 12000, flying([A], 2)); await run([A], 3000); A.T.w.me.hp = 0; A.T.w.me.why = 'fire'; await run([A], 400); for (const B of A.T.crew.filter(B => A.T.M.S[B.k][3] === A.T.side)) await fell(B); ok(await run([A], 2500, () => A.T.M.L?.[0] === 2), '내가 먼저 떨어지고 남은 컴퓨터가 떨어져도 끝남 ' + show(A)); ok(A.T.M.L?.[2] === 'down' && A.T.M.w[1 - A.T.side] === 1, '진 판 ' + A.T.M.L);
+  },
+  /* 1대1の가상 적기。同じく速い画面で */
+  async solo() {
+    FPS = 120; const N = net(), A = dev(N, 'A', { size: 1 }), line = N.join(), X = TABLE.spar(WIRE.desk(line), { name: 'C', plane: 'yak9p', era: 0 }, TABLE.witOf(5)), C = { T: X, on: true, name: 'C', net: N }, L = [A, C]; await run(L, 1500); press(A); await run(L, 1500); press(A); ok(await run(L, 9000, flying([A], 1)), '시작 ' + show(A)); await run(L, 4000);
+    X.T.w.me.hp = 0; X.T.w.me.why = 'fire'; await run(L, 400); ok(!A.T.w.foe.alive && A.T.w.over?.win, `가상 적기가 떨어진 것이 보임 체력 ${A.T.w.foe.hp}`); ok(await run(L, 2500, () => A.T.M.L), '판이 끝남 ' + show(A)); ok(A.T.M.L?.[2] === 'down' && A.T.M.L[1] === A.T.side, '이긴 판 ' + A.T.M.L);
   }
 };
-(async () => { const want = process.argv.slice(2); for (const k of want.length ? want : Object.keys(CASE)) { const t = Date.now(); console.log('==', k); await CASE[k](); console.log(`   ${((Date.now() - t) / 1000).toFixed(1)}초`); } })();
+(async () => { const want = process.argv.slice(2).filter(a => !a.includes('=')); for (const k of want.length ? want : Object.keys(CASE)) { const t = Date.now(); console.log('==', k); await CASE[k](); ok(!ghosts.size, '떨어진 기체가 남의 화면에 남지 않음 ' + [...ghosts].slice(0, 4).join(', ')); ghosts.clear(); FPS = BASE; console.log(`   ${((Date.now() - t) / 1000).toFixed(1)}초`); } })();

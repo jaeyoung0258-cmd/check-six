@@ -82,12 +82,14 @@ const cmd = (w, o) => ({ L: UP, fire: !!(o.ref.bits & 1) && !w.over && !w.net.bl
 /* 飛ばしている人が途中で抜けた機体。その場で消し、だれの撃墜にも数えない(table.js から) */
 function drop(w, i) { const o = w.net.by[i]; if (!o || !o.net || !o.alive || w.over) return; o.alive = false; o.hp = 0; o.why = 'left'; o.crashed = o.sunk = true; o.popped = 1; o.down = Math.max(.01, w.t); w.fx.push({ k: 'net', what: 'gone', o }); }
 
+/* 自分が落ちた知らせ。送る物(pack)に載せ続ける。落ちたのがその判の最後の1歩だと、次の step は来ないことがあるので、送る前にも見る */
+function fell(w) { const N = w.net, me = w.me, h = me.hitBy && w.t - me.hitBy.t < 12 ? me.hitBy : null; if (N.dead) return; N.dead = [ms(w.now), me.crashed && !h ? 'crash' : me.why || 'blast', h ? h.how : 'ground', h && h.by && h.by.seat !== undefined ? h.by.seat : -1, me.crashed ? 1 : 0]; N.lock = null; }
 /* ---------- 毎ステップ(stepFight の始めと、JUKE.step から) ---------- */
 function step(w, dt) {
   const N = w.net, me = w.me; for (const o of w.all) if (o.net && o.alive && !w.over) drift(o.ref, dt * o.ref.tk); else if (o.net && o.alive) { drift(o.ref, dt); o.ref.n += (1 - o.ref.n) * dt; o.ref.w *= 1 - 2 * dt; }
   N.rest = Math.max(0, N.rest - dt); N.spill = Math.min(N.rule.spill * 1.5, N.spill + N.rule.spill * dt);
   if (!N.rule.refit && !w.over) { N.bare = !w.missiles.length && w.all.every(o => !o.alive || (o.net ? o.bits_ & 128 : spent(o))) ? (N.bare || 0) + dt : 0; if (N.bare === dt) w.fx.push({ k: 'net', what: 'bare' }); if (N.bare > 3) w.limit = Math.min(w.limit, w.t); }      // 補充のない種類で、全員が弾もミサイルも使い切ったら、もう決まりようがないので、そこで時間切れにする
-  if (!me.alive && !N.dead) { const h = me.hitBy && w.t - me.hitBy.t < 12 ? me.hitBy : null; N.dead = [ms(w.now), me.crashed && !h ? 'crash' : me.why || 'blast', h ? h.how : 'ground', h && h.by && h.by.seat !== undefined ? h.by.seat : -1, me.crashed ? 1 : 0]; N.lock = null; }
+  if (!me.alive) fell(w);
   for (const m of w.missiles) if (m.from !== undefined && m.prey === me && !m.told_ && m.tgt !== me) verdict(w, m, Math.max(0, MISS.indexOf(m.why)), 0); cut(w, dt); if (N.loan > 0 && !me.flung) { const q = Math.min(N.loan, 16 * dt); N.loan -= q; me.V -= q; } if (!w.over) aim(w, dt);      // 抜ける時に借りた速さは、2秒ほどで返す
 }
 /* 互いに回り合うだけで決着が付かない時は、相手の後ろ寄りにいる側が、少しずつ内側へ切り込めるようにする。追われる側は、切り返しか기동で崩さなければならない */
@@ -211,7 +213,7 @@ function pack(w) {
   const N = w.net, o = w.me, O = N.out; o.refit_ = !!(w.dry && w.dry.left && w.dry.k > .04); const F = { r: N.key, q: ++N.sent, s: state(o, w.now) }; if (o.move) F.v = o.move.id; { const T = RADAR.of(o); if (T && T.trk && T.of) F.g = T.of.seat; }      // g: レーダーで捉えている相手の席
   const L = N.lock; if (L) F.a = [L.o.seat, L.id, ms(L.Tf), ms(L.B)]; if (Object.keys(N.give).length) F.d = Object.fromEntries(Object.entries(N.give).map(([k, D]) => [k, D.map(r1)]));
   for (const m of w.missiles) if (m.by === o && !m.sent) { m.sent = 1; O.m.push([m.id, m.K.id, m.prey.seat, ms(w.now), vec(m.pos, r1), vec(m.v, r1), m.side]); if (O.m.length > 3) O.m.shift(); }
-  const now = ms(w.now), M = O.m.filter(q => now - q[3] < 3000), X = O.x.filter(q => now - q[3] < 3000); if (M.length) F.m = M; if (X.length) F.x = X; { const E = O.e.filter(q => now - q[1] < 2000); if (E.length) F.e = E; } if (O.l && now - O.lT < 2000) F.l = [O.l, O.lT]; if (N.dead) F.k = N.dead; return F;
+  const now = ms(w.now), M = O.m.filter(q => now - q[3] < 3000), X = O.x.filter(q => now - q[3] < 3000); if (M.length) F.m = M; if (X.length) F.x = X; { const E = O.e.filter(q => now - q[1] < 2000); if (E.length) F.e = E; } if (O.l && now - O.lT < 2000) F.l = [O.l, O.lT]; if (!o.alive) fell(w); if (N.dead) F.k = N.dead; return F;
 }
 /* o を飛ばしている人から届いた物。知らない形や、おかしな数は捨てる */
 function read(w, id, F) {
