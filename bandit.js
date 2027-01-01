@@ -18,8 +18,8 @@ const live = w => w.them.filter(o => o.alive && !o.sunk && !o.rail), sky = o => 
 const ctl = (w, o, D, top, thr = 1, more) => { const k = SKILL.vet, t = o.tgt?.p ? o.tgt : w.me, c = command(o, { D: norm(D), top, thr }, false, aimAt(o, t, k.lag), k, t); return more ? Object.assign(c, more) : c; };
 
 /* ---------- うしろに付かれた時 ---------- */
-/* 近いほど、機首が合っているほど早く気付く */
-function pressed(w, o, b, dt) { const q = LOOKOUT.aimOn(o, w.me), on = w.me.alive && q.r < 1500 && q.tail < 1.0 && q.nose < .34; b.press = on ? b.press + dt * (q.r < 700 ? 1.6 : 1) : Math.max(0, b.press - dt * 2); return b.press > b.see; }
+/* 真うしろは、座席と胴体の陰になって見えない。横へ出るほど、近いほど早く気付く */
+function pressed(w, o, b, dt) { const q = LOOKOUT.aimOn(o, w.me), on = w.me.alive && q.r < 1150 && q.tail < 1.0 && q.nose < .30, k = (q.tail < .5 ? .30 : .30 + 1.1 * smooth((q.tail - .5) / .4)) * (q.r < 450 ? 1.7 : 1) * (b.n > 2 ? .7 : 1); b.press = on ? b.press + dt * k : Math.max(0, b.press - dt * .5); return b.press > b.see; }
 /* くせの機動を始める。高さや速さが足りなければ、急旋回に替える */
 function begin(w, o, b) {
   const me = w.me, side = o.habit === 'turn' ? (o.side_ ||= Math.random() < .5 ? -1 : 1) : 0; let id = MOVE_OF[o.habit] || 'break'; if (id === 'splits' && sky(o) < 900) id = 'deck';
@@ -31,13 +31,15 @@ function low(w, o, b, dt, to, y = 70) {
   const me = w.me, h = sky(o); b.jt -= dt; if (b.jt <= 0) { b.jt = .9 + 1.1 * Math.random(); b.js = -b.js; b.jk = .25 + .75 * Math.random(); } const d = to || horiz(add(mul(horiz(o.f), 1.4), horiz(sub(o.pos, me.pos)))), near = apart(o, me) < 1300, D = norm(add(d, add(mul(cross(d, UP), near ? b.js * b.jk * .55 : 0), [0, clamp((y - h) / 520 - o.f[1] * .7, -.45, .30), 0])));
   return { L: toward(o, D, h < 260 && o.f[1] < -.12 ? o.nAv : near ? Math.min(o.nAv, o.nSus + 2.2) : Math.max(2.5, o.nSus)), thr: 1, fire: false };
 }
-/* 追われている側の、ふだんの飛び方。相手の方へゆるく回り続ける。強く引かないので、うしろへ回り込める */
+/* 追われている側の、ふだんの飛び方。相手の方へゆるく回り続ける。回る速さ(rad/s)を決めて、そのぶんのGしか引かない。力を失わないので、こちらは無理をせずにうしろへ回り込める
+   うしろの遠くにいる間は見えていないので、もっとゆるい */
+const pull = (o, w) => Math.sqrt(1 + (o.V * w / G0) ** 2);
 function wary(w, o, b) {
-  const me = w.me, d = sub(me.pos, o.pos), r = len(d) || 1, u = mul(d, 1 / r), R = horiz(cross(horiz(o.f), UP)), side = Math.sign(dot(u, R)) || b.side, y = clamp((Math.min(me.pos[1], 2600) - 150 - o.pos[1]) / 1500, -.22, .22), turn = r > 2600 ? 1.1 : .9;
-  return ctl(w, o, add(mul(horiz(o.f), .55), add(mul(R, side * turn), [0, y, 0])), r > 2600 ? 3.4 : 2.9, clamp(.75 + (o.best.vs * 1.28 - o.V) / 30, .2, 1));
+  const me = w.me, d = sub(me.pos, o.pos), r = len(d) || 1, u = mul(d, 1 / r), R = horiz(cross(horiz(o.f), UP)), side = Math.sign(dot(u, R)) || b.side, y = clamp((Math.min(me.pos[1], 2600) - 150 - o.pos[1]) / 1500, -.22, .22), tail = between(o.f, mul(u, -1)), rate = tail < 1.2 ? r > 1000 ? .055 : .085 : r > 2600 ? .13 : .10;
+  return ctl(w, o, add(mul(horiz(o.f), .55), add(mul(R, side), [0, o.V < o.best.vs ? Math.min(y, -.03) : y, 0])), pull(o, rate), clamp(.75 + (o.best.vs * 1.12 - o.V) / 30, .2, 1));
 }
-/* 息をつく。まっすぐ、少し上りながら速さを取り戻す */
-const breathe = (w, o) => ctl(w, o, add(horiz(o.f), [0, sky(o) < 700 ? .10 : .04, 0]), 1.6);
+/* 息をつく。まっすぐ、機首を少し下げて速さを取り戻す。機動で速さを失うほど長くかかる。いちばんの狙い目 */
+const breathe = (w, o) => ctl(w, o, add(horiz(o.f), [0, sky(o) > 900 ? -.13 : sky(o) < 500 ? .08 : .0, 0]), 1.5), weary = o => clamp((o.best.vs * .98 - o.V) / 7, 2.4, 8);
 /* 遠くへ抜けて、向き直る支度をする */
 function away(w, o, b) { const me = w.me, d = horiz(sub(o.pos, me.pos)), r = apart(o, me); return ctl(w, o, add(mul(horiz(o.f), 1.3), add(mul(d, r < 2600 ? 1 : .2), [0, clamp((1900 - o.pos[1]) / 2600, -.12, .16), 0])), Math.max(2.4, o.nSus)); }
 
@@ -60,9 +62,9 @@ function creep(w, o, dt) {
 function drill(w, o, b, dt) {
   if (b.m) {
     const q = flyMove(o, w.me, b.m, w, dt); if (q && b.m.t < 9 && !o.stall) { const up = saveFrom(o, .70); return { L: up || q.L, thr: q.thr, brake: up ? 0 : q.brake, fine: up ? null : q.fine, top: up ? null : q.top, fire: false }; }
-    const was = b.m.id; b.m = null; o.ai.plan = null; if (was === 'splits') b.deck = 4 + 3 * Math.random(); else b.rest = 2.8 + 1.8 * Math.random();
+    const was = b.m.id; b.m = null; o.ai.plan = null; if (was === 'splits') b.deck = 3 + 2 * Math.random(); else b.rest = weary(o) + Math.random();
   }
-  if (b.deck > 0) { b.deck -= dt; if (b.deck <= 0) b.rest = 2.5 + 1.5 * Math.random(); return low(w, o, b, dt); } return null;
+  if (b.deck > 0) { b.deck -= dt; if (b.deck <= 0) b.rest = weary(o) + 1.5 * Math.random(); return low(w, o, b, dt); } return null;
 }
 
 /* ---------- 1歩 ---------- */

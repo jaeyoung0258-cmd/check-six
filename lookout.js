@@ -30,7 +30,8 @@ const SIGHT = o => 2600 + o.p.len * 130, radar = (me, o, r) => r < 19000 && betw
 /* 水面に張り付いた相手(o.deep)は、上から見下ろしても海に紛れる。こちらも下りるか、すぐ近くまで寄れば見える */
 const murk = (me, o, r) => o.deep && o.pos[1] - o.ground < 240 && me.pos[1] - o.pos[1] > 330 && r > 1400;
 function eyes(w, dt) {
-  const me = w.me; for (const o of w.them) { if (!o.alive || o.sunk) continue; const e = eye(o), r = far(o, me), on = r < SIGHT(o) && !murk(me, o, r) && WAR.VIEW.sees(o); if (on) e.hold = Math.max(e.hold, o === w.foe && r < 3400 ? 8 : 2.4); else e.hold = Math.max(0, e.hold - dt); e.k = clamp(e.k + (e.hold > 0 ? dt / (on ? .2 + r / 2800 : .25) : -dt / .7), 0, 1); o.hide = e.k < .45; }
+  const me = w.me; for (const o of w.them) { if (!o.alive || o.sunk) continue; const e = eye(o), r = far(o, me), on = r < SIGHT(o) && !murk(me, o, r) && WAR.VIEW.sees(o); if (on) e.hold = Math.max(e.hold, o === w.foe && r < 3400 ? 8 : 2.4); else e.hold = Math.max(0, e.hold - dt * (o === w.foe && r < 5200 ? .4 : 1));      // 追っている相手は、後ろの席が目を離さない
+    e.k = clamp(e.k + (e.hold > 0 ? dt / (on ? .2 + r / 2800 : .25) : -dt / .7), 0, 1); o.hide = e.k < .45; }
 }
 /* 手の空いた時に、まだ見えていない敵を言う。近い物から、まとまっている物は一緒に。うしろへ回ってくる相手は、くり返し言う */
 function calls(w, P, dt) {
