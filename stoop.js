@@ -12,24 +12,28 @@
      stoop 降り始めた   hunt 自機のうしろへ回り始めた   strafe 守る機体に当てた   foiled 撃てずに抜けた   smoke 煙を引いて逃げ始めた   empty 弾が切れて帰り始めた   lost 遠くへ去った   belly 腹の下から撃ち始めた
    ================================================================== */
 const STOOP = (() => {
-const S = { w: null, ward: null, on: null, wait: 0, gap: [1.5, 4], high: 3100, far: 3900, runs: 0, home: [0, 0, -1], hold: 0, at: null, late: [] }, { brain, begin, drill, pressed, low, stalk, creep } = BANDIT, K = SKILL.vet;
+const S = { w: null, ward: null, on: null, wait: 0, gap: [1.5, 4], high: 3100, far: 3900, runs: 0, home: [0, 0, -1], hold: 0, at: null, late: [] }, { brain, begin, drill, pressed, low, stalk, creep, breathe } = BANDIT, K = SKILL.vet;
 const LAME = .3;      // 煙を引いた機体の推力。発動機がまともに回らず、速さが落ちていく。追えば10秒ほどで追いつける
 const live = w => w.them.filter(o => o.alive && !o.sunk), apart = (a, b) => len(sub(a.pos, b.pos)), sky = o => o.pos[1] - o.ground, go = (o, k) => { const b = brain(o); b.leg = k; b.t = 0; b.run = 0; };
 /* 地面だけは避けて、D へ向ける */
 function steer(o, D, top, thr, more) { const up = saveFrom(o, .78); return up && !o.stall ? { L: up, thr, fire: false } : { L: toward(o, D, top), thr, fire: false, ...more }; }
 const hold = (o, V) => ({ thr: clamp(.6 + (V - o.V) / 30, .05, 1), brake: o.V > V + 28 ? 1 : 0 });
 
-/* ---------- 段ごとの飛び方 ---------- */
+/* うしろへ向き直る時は、真上へ引いて大きな輪を描かず、いまの高さのまま水平に回る。y は高さを直す分 */
+function level(o, D, y) { const f = horiz(o.f), d = horiz(D), a = between(f, d); if (a < 1.2) return D; const s = Math.sign(f[0] * d[2] - f[2] * d[0]) || 1, c = Math.cos(1.15), q = Math.sin(1.15) * s; return norm([f[0] * c - f[2] * q, y, f[0] * q + f[2] * c]); }
+
+/* ---------- 段ごとの飛び方 ----------
+   うしろに気付いていない間は、ゆるくしか曲がらない。1975年のミサイルは、強く曲がる相手には付いていけないので、そこが狙い目になる */
 const LEG = {
   /* 守る機体のまわりを、高く遠く回る */
   perch(w, o, b) {
     const d = sub(o.pos, S.ward.pos), r = Math.hypot(d[0], d[2]), out = horiz(d), t = mul(cross(UP, out), b.side), y = clamp((S.high + (b.lift ||= 500 * (Math.random() - .5)) - o.pos[1]) / 900, -.25, .55) * clamp((o.V - 150) / 70, .1, 1);
-    return steer(o, norm(add(add(t, mul(out, clamp((S.far - r) / 1400, -1.3, 1.3))), [0, y, 0])), Math.max(2.4, o.nSus), y > .08 || o.V < 225 ? 1 : hold(o, 262).thr);
+    return steer(o, norm(add(add(t, mul(out, clamp((S.far - r) / 1400, -1.3, 1.3))), [0, y, 0])), 2.6, 1, hold(o, 228));
   },
   /* まず、相手のうしろ上 2.3km の点へ急に降りる。そこからは浅く、まっすぐ狙う */
   dive(w, o, b, dt) {
     const t = b.at, tv = mul(t.f, t.V), s = aimAt(o, t, K.lag), flat_ = Math.hypot(t.pos[0] - o.pos[0], t.pos[2] - o.pos[2]);
-    if (!b.run) { const P = mad(t.pos, tv, clamp((s.r - 2300) / 300, 0, 9)), Q = add(P, add(mul(horiz(sub(o.pos, P)), 2300), [0, 800, 0])), d = sub(Q, o.pos); if (len(d) < 620 || flat_ < 2500) { b.run = 1; b.burst = b.aim = 0; } else return steer(o, norm(d), 4.6, 1, hold(o, 305)); }
+    if (!b.run) { const P = mad(t.pos, tv, clamp((s.r - 2300) / 300, 0, 9)), Q = add(P, add(mul(horiz(sub(o.pos, P)), 2300), [0, 800, 0])), d = sub(Q, o.pos); if (len(d) < 620 || flat_ < 2500) { b.run = 1; b.burst = b.aim = 0; } else return steer(o, level(o, norm(d), clamp((S.high - o.pos[1]) / 900, -.35, .15)), between(horiz(o.f), horiz(d)) > .6 ? 4.2 : 2.4, 1, hold(o, 305)); }
     b.aim = s.off < .3 ? (b.aim || 0) + dt : 0; const near = s.r < 1150, D0 = near ? s.a : norm(sub(mad(t.pos, tv, (s.r - 700) / (o.V + 60)), o.pos)), sway = K.wob * (1.2 + s.r / 800) * (1 + 1.4 * Math.exp(-b.aim / 1.1)), on = s.r < 930 && s.err < t.p.len * .30 / s.r * 1.2 + sway && b.burst < 1.3, D = near ? wobble(o, D0, sway, dt, w.rnd) : D0;
     if (on) { b.burst += dt; b.shot += dt; } if (s.r < 330 || b.burst >= 1.3 || s.off > 1.1 && s.r < 1600 || b.t > 34 || sky(o) < 70 - o.f[1] * o.V * 1.15) { leave(o, b); return LEG.out(w, o, b); }
     const up = saveFrom(o, .9, -40, 2.2); return { L: up && !near ? up : toward(o, D, near ? 99 : 5, near ? losRate(o, t, s) : null), ...hold(o, near ? 285 : 300), fine: between(D, o.nose) < .14 ? trim(o, D, 2.4, K.trim) : null, fire: on };
@@ -45,9 +49,10 @@ const LEG = {
     if (o.msl?.n > 0 && !b.fox && q.r > 650 && q.r < 2500 && q.tail < .9) { const D = norm(sub(me.pos, o.pos)), c = steer(o, D, 7, 1, { ...hold(o, me.V + 70), fine: between(D, o.nose) < .14 ? trim(o, D, 2, K.trim) : null }); if (o.msl.on && q.tail < .75) c.msl = 1; return c; }
     const c = creep(w, o, dt); if (c.fire) b.shot += dt; return c;
   },
-  /* 降りてきた速さで、上へ抜ける */
+  /* 降りてきた速さで、上へ抜ける。数秒だけ。あとは perch が、守る機体のまわりを回りながら高さを取り戻す */
   out(w, o, b) {
-    const me = w.me, f = horiz(o.f), R = cross(f, UP), d = sub(o.pos, me.pos), side = apart(o, me) < 2400 ? Math.sign(dot(d, R)) * .22 : 0, y = clamp((o.V - 155) / 120, .10, .85); const c = sub(o.pos, S.ward ? S.ward.pos : me.pos), far_ = Math.hypot(c[0], c[2]); if (o.pos[1] > S.high * .85 || b.t > 30 || b.t > 5 && far_ > S.far && o.pos[1] > S.high * .55) go(o, 'perch'); return steer(o, norm(add(add(f, mul(R, side)), add(mul(horiz(c), -.9 * smooth((far_ - S.far * .7) / 1400)), [0, y, 0]))), 5.6, 1);
+    const me = w.me, f = horiz(o.f), R = cross(f, UP), side = apart(o, me) < 2400 ? Math.sign(dot(sub(o.pos, me.pos), R)) * .22 : 0, y = clamp((o.V - 155) / 120, .10, .85); if (b.t > 4.5 || o.pos[1] > S.high * .9) go(o, 'perch');
+    return steer(o, norm(add(add(f, mul(R, side)), [0, y, 0])), b.t < 2.4 ? 5.6 : 2.4, 1);
   },
   /* 帰る */
   home(w, o, b) { if (b.t > 26 && apart(o, w.me) > 4200 || b.t > 60) { WAR.park(o); S.on?.('lost', o); } return steer(o, norm(add(S.home, [0, clamp((1800 - o.pos[1]) / 2400, -.2, .25), 0])), 4, 1); },
@@ -66,7 +71,7 @@ const LEG = {
   }
 };
 /* 水面を這って d の向きへ。先に島の斜面があれば、何より先に越える */
-function hug(w, o, b, dt, d, V) { for (const t of [.7, 1.5, 2.6, 4]) { const q = mad(o.pos, o.f, o.V * t), g_ = groundAt(q[0], q[2]); if (g_ > 2 && q[1] - g_ < 55) return { L: mul(flat(UP, o.f), Math.max(2, o.nAv * .9)), thr: 1, fire: false }; } return { ...low(w, o, b, dt, d, 62), ...hold(o, V) }; }
+function hug(w, o, b, dt, d, V) { for (const t of [.7, 1.5, 2.6, 4]) { const q = mad(o.pos, o.f, o.V * t), g_ = groundAt(q[0], q[2]); if (g_ > 2 && q[1] - g_ < 55) return { L: mul(flat(UP, o.f), Math.max(2, o.nAv * .9)), thr: 1, fire: false }; } b.calm = 1; const c = low(w, o, b, dt, d, 62); b.calm = 0; return { ...c, ...hold(o, V) }; }
 /* 抜ける。撃って当てたか、撃てなかったかを知らせて、次までの間を置く */
 function leave(o, b) { if (b.leg === 'hunt') { go(o, 'out'); S.hunt = S.prey[0] + (S.prey[1] - S.prey[0]) * Math.random(); return; } if (b.leg === 'under') { if (b.step === 2) S.late.push({ o, t: 1.1 }); b.step = 3; b.t = 0; return; } if (b.leg !== 'dive') return; go(o, 'out'); S.wait = S.gap[0] + (S.gap[1] - S.gap[0]) * Math.random(); S.late.push({ o, t: 1.1 }); }
 
@@ -81,7 +86,7 @@ function fly_(w, o, dt) {
   if (!b.flee && o.hp < 60 && o.hitBy?.by?.team === 0) { leave(o, b); b.flee = 1; b.m = null; b.deck = 0; b.t = 0; S.on?.('smoke', o); } if (b.flee) { if (b.t > 20 && apart(o, me) > 4200) { WAR.park(o); S.on?.('lost', o); } const c = low(w, o, b, dt, S.home); c.thr = LAME; c.brake = clamp((o.V - 228) / 40, 0, .6); return c; }
   const m = inbound(w, o); if (m) { if (b.saw !== m.m.id) { b.saw = m.m.id; b.sees = Math.random() < (S.foxes++ ? b.n && b.t < 9 ? .75 : .45 : .2); } const away = b.sees ? dodge(o, w, dt, true, {}) : null; if (away) { leave(o, b); b.m = null; return command(o, away, false, aimAt(o, me, K.lag), K, me); } }
   const low_ = b.leg === 'under'; b.bold = Math.max(0, (b.bold || 0) - dt); if (low_ && b.m?.t > 5) { b.m = null; o.ai.plan = null; } if (low_) b.deck = 0;
-  const trick = drill(w, o, b, dt); if (trick) return trick;
+  const trick = drill(w, o, b, dt); if (trick) return trick; if (b.rest > 0) { b.rest -= dt; const c = breathe(w, o); return low_ ? { ...c, ...hold(o, 262) } : c; }      // くせの機動で速さを使い切った後は、まっすぐ飛んで取り戻す。いちばんの狙い目
   if ((b.leg === 'dive' || b.leg === 'out' || b.leg === 'under' || b.leg === 'hunt' && b.t > 1) && (pressed(w, o, b, dt) && !b.bold || flinch(w, o, b, dt))) { leave(o, b); begin(w, o, b); if (low_) b.bold = 12; return fly_(w, o, 0); }
   return LEG[b.leg](w, o, b, dt);
 }

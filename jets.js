@@ -17,6 +17,12 @@ root.classList.add('part2');
 /* 追う相手がいない間(P.loaf なら、いつも)は、後燃器を切って P.cruise の速さで待つ。燃料が減らず、守る機体から離れすぎない */
 const loaf = (w, P) => !LOOKOUT.busy && !w.me.move && (P.off(w.foe) || WAR.far(w.foe, w.me) > 3600);
 /* 追い詰める速さの上限。近いほど相手の速さに合わせる。速すぎると、撃つ間もなく追い越して、向き直るのに何十秒もかかる。相手が横や前を向いている間は決めない(0) */
+/* 따라가기 が機首を向ける先(sim.js の guide から)。ふだんの決め方に、速さの分別を足す。遅い時は機首を上げない。相手がうしろなら、宙返りをせず、いまの高さで回る */
+function track(o, t, s) {
+  const h = horiz(s.dir), f = horiz(o.f), low = t.pos[1] - t.ground < 320; let D = low && s.r > Math.max(650, s.vc * 4.2) ? norm([h[0], clamp((t.pos[1] + 40 + clamp((s.r - 500) * .15, 0, 420) - o.pos[1]) / (o.V * 3.5), -.45, .3), h[2]]) : s.r > 1100 ? s.dir : s.a;
+  if (between(f, h) > 1.5 && s.r > 700) { const k = Math.sign(f[0] * h[2] - f[2] * h[0]) || 1, c = Math.cos(1.3), q = Math.sin(1.3) * k; D = norm([f[0] * c - f[2] * q, clamp((o.V - 215) / 150, -.25, .25), f[0] * q + f[2] * c]); }
+  const top = clamp((o.V - 168) / 70, -.12, 1); if (top < 1 && D[1] > top) { const e = Math.hypot(D[0], D[2]) > .12 ? horiz(D) : f, c = Math.sqrt(1 - top * top); D = [e[0] * c, top, e[2] * c]; } return D;
+}
 function pace(w, P) { const me = w.me, o = w.foe; if (P.off(o) || me.move || !GRIP.following() || LOOKOUT.S.st === 'shout') return 0; const d = sub(o.pos, me.pos), r = len(d) || 1, u = mul(d, 1 / r); return between(me.nose, u) > .9 || between(o.f, u) > 1.3 || r > 4200 ? 0 : Math.max(188, o.V + clamp((r - 340) * .055, -12, 115)); }
 /* 当たれば必ず落ちる。1970年代の薄い機体に、弾頭 11kg */
 function birds_(w, dt) {
@@ -47,7 +53,7 @@ const pods = (o, n = 2) => { arm(o, true); if (o.msl) Object.assign(o.msl, { K: 
 const load_ = o => { if (!o.msl) arm(o, true); if (o.msl && o.type === 'f4d') o.msl.K = MISSILES.aim9_75; };
 function take(w, P, { on = null, keep = false } = {}) {
   load_(w.me); stores(w.me.slot, w.me.msl ? w.me.msl.n : -1); root.classList.add('armed'); if (S.w !== w) { Object.assign(S, { w, rest: 0, lock: 0, ev: w.events.length }); HUMMER.stop(); } if (!keep) Object.assign(S, { foxes: 0, hits: 0, slow: 0 }); S.on = on; LOOKOUT.take(w, P, on, keep);
-  P.look = dt => { LOOKOUT.step(w, P, dt); birds_(w, dt); P.each?.(dt); }; P.draw = (_, dt) => { draw(w, P, dt); P.over?.(w, dt); };
+  P.track ||= track; P.look = dt => { LOOKOUT.step(w, P, dt); birds_(w, dt); P.each?.(dt); }; P.draw = (_, dt) => { draw(w, P, dt); P.over?.(w, dt); };
 }
 /* 歌の時計は、画の時計(遅くしている間も、歌は遅くならない)。毎コマ、after から */
 { const A0 = WAR.after; WAR.after = dt => { A0(dt); const w = WAR.S.w; if (!w || w !== S.w) return; if (paused) return HUMMER.hold(true); sing(w, w.play, Math.min(dt, .1)); }; }

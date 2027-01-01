@@ -28,8 +28,8 @@ function begin(w, o, b) {
 }
 /* 海面すれすれを、左右に振りながら逃げる。煙を引いた機体(b.flee)は、もう強くは振れない。to が無ければ、いまの向きのまま相手から離れる */
 function low(w, o, b, dt, to, y = 70) {
-  const me = w.me, h = sky(o); b.jt -= dt; if (b.jt <= 0) { b.jt = .9 + 1.1 * Math.random(); b.js = -b.js; b.jk = .25 + .75 * Math.random(); } const d = to || horiz(add(mul(horiz(o.f), 1.4), horiz(sub(o.pos, me.pos)))), near = apart(o, me) < 1300, D = norm(add(d, add(mul(cross(d, UP), near ? b.js * b.jk * (b.flee ? .20 : .55) : 0), [0, clamp((y - h) / 520 - o.f[1] * .7, -.45, .30), 0])));
-  return { L: toward(o, D, h < 260 && o.f[1] < -.12 ? o.nAv : near ? Math.min(o.nAv, b.flee ? 2.6 : o.nSus + 2.2) : Math.max(2.5, o.nSus)), thr: 1, fire: false };
+  const me = w.me, h = sky(o); b.jt -= dt; if (b.jt <= 0) { b.jt = .9 + 1.1 * Math.random(); b.js = -b.js; b.jk = .25 + .75 * Math.random(); } const d = to || horiz(add(mul(horiz(o.f), 1.4), horiz(sub(o.pos, me.pos)))), near = apart(o, me) < 1300, D = norm(add(d, add(mul(cross(d, UP), near ? b.js * b.jk * (b.flee ? .20 : b.calm ? .10 : .55) : 0), [0, clamp((y - h) / 520 - o.f[1] * .7, -.45, .30), 0])));
+  return { L: toward(o, D, h < 260 && o.f[1] < -.12 ? o.nAv : near ? Math.min(o.nAv, b.flee ? 2.6 : b.calm ? 3.4 : o.nSus + 2.2) : Math.max(2.5, o.nSus)), thr: 1, fire: false };
 }
 /* 追われている側の、ふだんの飛び方。相手の方へゆるく回り続ける。回る速さ(rad/s)を決めて、そのぶんのGしか引かない。力を失わないので、こちらは無理をせずにうしろへ回り込める
    うしろの遠くにいる間は見えていないので、もっとゆるい */
@@ -96,5 +96,5 @@ function shaken(o) { if (S.w !== fight || !o.team) return; quit_(o, 7 + 5 * Math
 function take(w, { on = null, line = -9800, home = [0, 0, -1], gap = [10, 16], calm = 8 } = {}) { Object.assign(S, { w, on, line, home, gap, calm, t: 0, hunter: null, go: 0, since: 0, hold: 0, runs: 0 }); }
 /* 隣が撃たれたのを見て、すぐに強く曲がり、まだ追われていれば、続けて自分のくせで逃げる */
 const spook = (w, o) => { if (!o.alive || o.b_?.m) return; const h = o.habit; o.habit = 'turn'; begin(w, o, brain(o)); o.habit = h; brain(o).more = 1; };
-return { S, take, step, shaken, spook, fly: fly_, low, brain, begin, drill, pressed, stalk, creep };
+return { S, take, step, shaken, spook, fly: fly_, low, brain, begin, drill, pressed, stalk, creep, breathe };
 })();

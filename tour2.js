@@ -178,7 +178,7 @@ const D2R = Math.PI / 180, STOOP_ = [() => '머리 위요! 수송기로 가요!'
       /* 사곶 を走り出したところ。こちらは南西から近づく。最初の1機は、自機の真上から、目の前へ降りてきて輸送機へ向かう */
       const bite = by => (by.b_?.dose || 0) < 14 ? .5 : 0; { const v = again ? 9 : 2.5; put(W, [SAND.p[0], 5, SAND.p[2]], f, v, { guard: bite, pin: 1, tough: 3 }); W.rail = haul(v); } const near = d => { const p = add(W.pos, mul(dirOf(228), d)); p[1] = 820; put(me, p, dirOf(47), 246); }; near(5100); if (tank) { me.push = 1.07; me.p.CD0 -= .0014; }
       const call = o => { const h = LOOKOUT.hourOf(me, o), n = got.calls = (got.calls || 0) + 1; say(['L', STOOP_[n === 1 ? 0 : n % 4](h)], { cut: 1, keep: 1.6 }); };
-      sortie_(w, P, on => { STOOP.take(w, { ward: W, on, home: NORTH, high: 1900, far: 2500, gap: [3, 6.5], prey: [13, 20], hunt: 9 }); P.think = STOOP.fly; P.shaken = STOOP.shaken; return dt => STOOP.step(w, P, dt); }, tank ? { kg: BINGO.FULL + 1100, gun: false } : {}, {
+      sortie_(w, P, on => { STOOP.take(w, { ward: W, on, home: NORTH, high: 1900, far: 2500, gap: [3, 6.5], prey: [15, 24], hunt: 26 }); P.think = STOOP.fly; P.shaken = STOOP.shaken; return dt => STOOP.step(w, P, dt); }, tank ? { kg: BINGO.FULL + 1100, gun: false } : {}, {
         call: x => { const first = x.o === M && once('spot'); say(['L', first ? `${TEXT.b5[1]} ${x.s}` : x.s], { cut: first, keep: 2 }); },
         stoop: ({ o, t }) => { if (t !== me && !P.hushed) { LOOKOUT.show(o, 6); call(o); } },
         strafe: ({ o }) => { T_.ward++; const h = W.hp; if (o !== M || got.spot) say(h > 75 ? 's1' : h > 58 ? 's2' : h > 40 ? 's3' : 's4', { cut: 1, keep: 2.5 }); },
