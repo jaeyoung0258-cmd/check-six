@@ -11,7 +11,7 @@ const now = () => typeof window !== 'undefined' && window.__clock ? window.__clo
 
 /* ---------- 机。1つの部屋に座った状態 ---------- */
 function desk(line) {
-  const C = {}, D = { line, id: '', list: [], put, hear, off: id => C[id]?.off || 0, rtt: id => C[id]?.rtt ?? 0, sure: id => (C[id]?.s.length || 0) >= 3, quiet: id => now() - (C[id]?.got || 0), up: () => line.up(), leave: () => line.leave() };
+  const C = {}, D = { line, id: '', list: [], put, hear, off: id => C[id]?.off || 0, rtt: id => C[id]?.rtt ?? 0, sure: id => (C[id]?.s.length || 0) >= 3, quiet: id => now() - (C[id]?.got || 0), bye: id => line.bye?.(id) ?? true, up: () => line.up(), leave: () => line.leave() };      // bye: 自分で出て行った人か(false なら、線が切れただけかもしれない)
   /* 届いている状態を読み直す。毎フレーム呼んでよい */
   function hear() {
     const L = line.peers(), t = now(); D.list = []; for (const p of L) {

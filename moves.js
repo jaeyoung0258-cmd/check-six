@@ -37,6 +37,12 @@ function safeDive(o, room, D) {
   const q = Math.min(y, Math.max(.1, -D[1])); return norm(add(mul(far ? spin(H, UP, 1.1 * (Math.sign(cross(H, E)[1]) || 1)) : E, Math.sqrt(1 - q * q)), [0, -q, 0]));
 }
 
+/* レーダーミサイルに狙われている時の 브레이크。ミサイルに対して真横を向き、そのまま飛ぶ(radar.js の避け方)。追うのをやめたら終わる */
+function notch(o, q, m, dt) {
+  if (q && q.m.K.radar) { m.beam = RADAR.beam(o, q.m, m.way ||= Math.sign(m.held?.x || 0) || Math.sign(dot(o.f, cross(horiz(sub(q.m.pos, o.pos)), UP))) || 1); m.calm = 0; } else if ((m.calm += dt) > .7) return null; if (o.V < o.Vs * 1.2) return null;
+  const a = between(o.f, m.beam); return { L: a < .03 ? mad(UP, o.f, -o.f[1]) : bend(o, mad(m.beam, o.f, -dot(m.beam, o.f)), lerp(1.1, o.nAv, clamp(a / .4, 0, 1))), thr: 1 };
+}
+
 /* 1ステップぶんの操縦を返す。終わったら null。m = { id, t, st, s, side, h0, r0 } */
 function flyMove(o, t, m, w, dt) {
   if (m.pair) return pairMine(w, o, m, dt); if (m.tight) return w.play.tight(o, m, dt);      // tight: 狭い谷での短い形(ace.js)
@@ -44,7 +50,7 @@ function flyMove(o, t, m, w, dt) {
   const yp = mad(UP, f, -f[1]), chasing = s.r < 1300 ? s.a : s.dir, on = t.alive;
   switch (m.id) {
     case 'break': {
-      const q = w && inbound(w, o), turned = between(horiz(f), m.h0); if ((!q && ((turned > (m.ahead ? 1.65 : 2.9) && m.t > 1.5) || (on && s.off < .45 && m.t > 1 && !m.ahead))) || m.t > 8 || o.V < o.Vs * 1.2) return null;
+      const q = w && inbound(w, o); if (m.beam || q && q.m.K.radar) return notch(o, q, m, dt); const turned = between(horiz(f), m.h0); if ((!q && ((turned > (m.ahead ? 1.65 : 2.9) && m.t > 1.5) || (on && s.off < .45 && m.t > 1 && !m.ahead))) || m.t > 8 || o.V < o.Vs * 1.2) return null;
       return { L: bend(o, add(mul(r, m.side), [0, clamp(.04 - f[1] * 1.6, -.5, .6), 0]), o.nAv), thr: q && q.r > 450 && o.V > R.vs * .7 ? .15 : 1 };
     }
     case 'hiyo': {
@@ -146,8 +152,8 @@ function startMove(w, o, t, id, held, way) {       // way: 曲がる側を先に
   if (MOVE[id]?.pair) return startPair(w, o, t, id, held);
   const s = aimAt(o, t, 0); if (!o.alive || o.stall || !MOVE[id]) return { no: 'stall' };
   if ((id === 'hiyo' || id === 'loyo') && (!t.alive || s.off > 1.75)) return { no: 'target' };
-  const lean = dot(o.u, cross(horiz(o.f), UP)), dodge_ = w && w.rush && w.rush.hunter && o === w.me && Math.abs(lean) > .2 && (id === 'break' || id === 'spiral' || id === 'scissors' || id === 'barrel') ? -Math.sign(lean) : 0;      // 狙われている時は、今の旋回と逆へ切り返す
-  const q0 = id === 'break' && w ? inbound(w, o) : null, side = way || (held && held.x && (id === 'break' || id === 'spiral' || id === 'barrel' || id === 'scissors') ? Math.sign(held.x) : dodge_ && !q0 ? dodge_ : q0 ? Math.sign(dot(q0.dir, cross(horiz(o.f), UP))) || 1 : 0), m = makeMove(o, t, id, side);
+  const lean = dot(o.u, cross(horiz(o.f), UP)), dodge_ = w && w.rush && w.rush.hunter && o === w.me && Math.abs(lean) > .2 && (id === 'break' || id === 'spiral' || id === 'scissors' || id === 'barrel') ? -Math.sign(lean) : 0;      // 狙われている時は、今の旋回と逆へ切り返す。1970년대 のミサイルからも(missile.js の shrug)
+  const q0 = id === 'break' && w ? inbound(w, o) : null, side = way || (q0?.m.K.balk && Math.abs(lean) > .35 && o.n > 2 ? -Math.sign(lean) : 0) || (held && held.x && (id === 'break' || id === 'spiral' || id === 'barrel' || id === 'scissors') ? Math.sign(held.x) : dodge_ && !q0 ? dodge_ : q0 ? Math.sign(dot(q0.dir, cross(horiz(o.f), UP))) || 1 : 0), m = makeMove(o, t, id, side);
   if (id === 'boom' && !t.alive) return { no: 'target' };
   if (id !== 'break' && id !== 'scissors' && id !== 'boom') {
     const q = rehearse(o, t, id, side);

@@ -39,7 +39,7 @@ addEventListener('keyup', e => { held.delete(e.code); if (mode === 'end' && e.co
 addEventListener('blur', () => { held.clear(); adrift(); if (mode === 'fight' && !fight.over) pause(true); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) adrift(); if (document.hidden && mode === 'fight' && !fight.over) pause(true); });
 addEventListener('contextmenu', e => { if (mode === 'fight') e.preventDefault(); });
-addEventListener('pointerdown', e => { if (e.pointerType) touch = e.pointerType === 'touch'; if (touch && mode === 'fight') $('pad').hidden = false; if (!$('orders').hidden && !e.target.closest?.('#orders,#order')) openOrders(false); }, true);
+addEventListener('pointerdown', e => { if (e.pointerType) touch = e.pointerType === 'touch'; if (touch && mode === 'fight' && (!fight.net || fight.me.alive)) $('pad').hidden = false; if (!$('orders').hidden && !e.target.closest?.('#orders,#order')) openOrders(false); }, true);
 
 const pad = $('stick'), place = (el, x, y) => { const r = PAGE.box(pad); el.hidden = false; el.style.left = x - r.left + 'px'; el.style.top = y - r.top + 'px'; };
 const grab = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); };
@@ -138,8 +138,8 @@ $('boom').addEventListener('pointerdown', e => { grab($('boom'), e); doMove('boo
 /* 残りの数と、今押してよいかをボタンに出す。go もうすぐ、または撃てる  now いま  late まだ撃てない  out 使えない。미사일 は、押して待つ間は 조준 중、捉えたら 락온、当たる見込みが高ければ 지금 */
 let armShown = ''; const stateOf = (b, on) => { for (const c of ['lock', 'go', 'now', 'late', 'out']) b.classList.toggle(c, c === on); };
 function showArms(me) {
-  const A = me.msl, G = GROUND.aiming() ? GROUND.button(me) : null, [word, n, on] = G ? [G[1], G[2], G[3]] : A ? [A.on && A.n ? cue.ok === 2 ? $t('input_25') : $t('input_30') : once.msl > 0 && A.n ? $t('input_28') : $t('input_23'), A.n, !A.n ? 'out' : !fight.hot || holdT(fight) ? 'late' : A.on ? ['lock', 'go', 'now'][cue.ok] : once.msl > 0 ? 'go' : ''] : [$t('input_23'), 0, 'out'], late = A && A.n && !G ? holdT(fight) : 0, F = !me.flares ? 'out' : ALERT.st === 'now' ? 'now' : ALERT.st && ALERT.flare && !ALERT.done ? 'go' : '', s = [word, n, on, late, me.flares, F].join(); if (s === armShown) return; armShown = s;
-  $('mslWord').textContent = word; $('mslN').textContent = late ? $t('input_29', late) : n ? `×${n}` : $t('input_24'); stateOf($('msl'), on); $('flareN').textContent = me.flares || $t('input_24'); stateOf($('flare'), F); label($('flare'), F === 'now' ? $t('input_25') : F === 'go' ? $t('input_27') : $t('input_26'));      // 락온 で 준비、まき時に 지금
+  const A = me.msl, G = GROUND.aiming() ? GROUND.button(me) : null, [word, n, on] = G ? [G[1], G[2], G[3]] : A ? [A.on && A.n ? cue.ok === 2 ? $t('input_25') : $t('input_30') : once.msl > 0 && A.n ? $t('input_28') : $t('input_23'), A.n, !A.n ? 'out' : !fight.hot || holdT(fight) ? 'late' : A.on ? ['lock', 'go', 'now'][cue.ok] : once.msl > 0 ? 'go' : ''] : [$t('input_23'), 0, 'out'], late = A && A.n && !G ? holdT(fight) : 0, foil = !SLIM && (ALERT.st ? !!ALERT.radar : SCOPE.on), F = !me.flares ? 'out' : ALERT.st === 'now' ? 'now' : ALERT.st && ALERT.flare && !ALERT.done ? 'go' : '', s = [word, n, on, late, me.flares, F, foil].join(); if (s === armShown) return; armShown = s;
+  $('mslWord').textContent = word; $('mslN').textContent = late ? $t('input_29', late) : n ? `×${n}` : $t('input_24'); stateOf($('msl'), on); $('flareN').textContent = me.flares || $t('input_24'); stateOf($('flare'), F); label($('flare'), F === 'now' ? $t('input_25') : F === 'go' ? $t('input_27') : foil ? $t('scope_20') : $t('input_26'));      // 락온 で 준비、まき時に 지금
 }
 
 /* 続けて触っても、画面が拡大されないようにする。戦いの間は、触った瞬間にブラウザの仕事を止める(ポインターの知らせはその前に届いている)。
