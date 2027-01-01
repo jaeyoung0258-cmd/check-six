@@ -9,6 +9,7 @@ permissions:
 concurrency: ear-1950
 jobs:
   ear:
+    continue-on-error: true      # 실패해도 메일이 가지 않게. 됐는지는 결과 파일로 확인한다
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

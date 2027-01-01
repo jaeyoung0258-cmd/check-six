@@ -19,6 +19,7 @@ jobs:
         run: python3 -c "import json,math;q=json.load(open('voice/film.json'));n=q['parts'];d=(q['to']-q['from'])/n;print('parts='+json.dumps([[round(q['from']+d*i,4),round(q['from']+d*(i+1),4),i] for i in range(n)]));print('game='+q['game'])" >> "$GITHUB_OUTPUT"
   draw:
     needs: plan
+    continue-on-error: true      # 실패해도 메일이 가지 않게. 됐는지는 결과 파일로 확인한다
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
