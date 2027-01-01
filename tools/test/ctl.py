@@ -3,8 +3,9 @@
   python3 ctl.py msl              미사일 の釦。軽く1回、2回、押したまま、まだ撃てない時、横へ離れ過ぎた時
   python3 ctl.py size [名前,名前]  小さい携帯からタブレット、回転を止めた携帯まで。方向板、一覧、レバーが画面に収まり、向きが合っているか。名前は SIZES
   python3 ctl.py pc               キーボード、マウス、ホイール
+  python3 ctl.py hand             手だけで飛ぶ 맞대결(직접 조종)。따라가기、기동、급강하、自動 사격 がどこからも動かず、弾の補充もないこと。연습 상대 と始める
   python3 ctl.py safari           Safari と同じエンジン(WebKit)。playwright install webkit が要る
-  何も付けなければ phone, msl, size, pc を続けて。URL=… を前に付けると、ネットに上げた版で確かめる。1つでも 틀림 があれば RESULT FAIL"""
+  何も付けなければ phone, msl, size, pc, hand を続けて。URL=… を前に付けると、ネットに上げた版で確かめる。1つでも 틀림 があれば RESULT FAIL"""
 from pad import *
 SIZES = {'se': (667, 375, (0, 0, 0)), 'android': (640, 360, (24, 0, 0)), 'tiny': (568, 320, (0, 0, 0)), 'max': (932, 430, (59, 59, 21)), 'browser': (874, 340, (62, 62, 21)), 'locked': (402, 874, (0, 0, 34, 62)), 'tablet': (1180, 820, (0, 0, 20)), 'tabletup': (820, 1180, (0, 0, 20))}
 KEYS = ('fire', 'msl', 'flare', 'move', 'look', 'boom', 'swap', 'order', 'chase'); MOVE, LIST, WHEEL = '[fight.me.move?.id, fight.me.move?.side]', "!$('moves').hidden", "!$('wheel').hidden"
@@ -60,8 +61,27 @@ def safari():
         for k in KEYS: ok(all(q == k for q in p.around(k, -2)), f'{k} 보이는 원 안은 자기 것')
         x, y, w, _ = p.at('fire'); n = ev('fight.me.ammo'); p.g.touchscreen.tap(x - 8, y - w / 2 - 8); p.wait(300); ok(ev('GRIP.S.p') == 1, '사격 바로 위를 톡 쳐도 추력은 그대로', f"쏜 탄 {n - ev('fight.me.ammo')}"); x, y, w, _ = p.at('move'); p.g.touchscreen.tap(x - w / 2 - 8, y); p.wait(500); ok(ev(LIST), '기동 8px 옆을 톡 치면 목록이 열림'); ev('openMoves(false); 0')
         ev(f"(() => {{ const q = (t, x, y) => $('move').dispatchEvent(new PointerEvent(t, {{ pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: x, clientY: y }})); window.__q = q; q('pointerdown', {x}, {y}); }})()"); p.wait(400); ev(f"__q('pointermove', {x - 24}, {y - 24})"); p.wait(300); a = ev(WHEEL); p.shot('ctl_safari'); ev(f"__q('pointerup', {x - 24}, {y - 24})"); p.wait(200); ok(a and ev(MOVE)[0] == 'hiyo', '누르고 있으면 방향판, 왼쪽 위로 밀면 하이 요요', ev(MOVE)); BAD.extend(p.errs)
+def hand():
+    with Pad() as p:
+        ev = p.ev; ev("MEET.own.era = 3; MEET.own.mode = 1; MEET.own.duo = 0; MEET.own.arms = 1; prefs.auto = true; $('cvVs').click(); 0"); p.wait(900); ev("$('mtSpar').click(); 0"); p.until("$('meet').classList.contains('ride') && !PICKUI.busy"); ev("$('mtGo').click(); 0"); p.until("mode === 'fight' && !!fight?.net && fight.t > 3.2", 120000)
+        ok(ev('byHand(fight) && fight.limit') == ev('DUEL.MODES[1].T'), '직접 조종으로 시작', ev('fight.limit')); gone = ev("['chase', 'move', 'boom', 'tip', 'duo', 'moves', 'wheel'].filter(k => $(k).getBoundingClientRect().width > 0)"); ok(not gone, '따라가기, 기동, 급강하 버튼이 화면에 없음', gone); ok(ev("['fire', 'msl', 'flare', 'look', 'thr'].every(k => $(k).getBoundingClientRect().width > 0)"), '사격, 미사일, 플레어, 적 보기, 추력은 그대로')
+        # 연습 상대의 세계까지 함께 옮겨, 적 바로 뒤에 놓는다
+        ev("""window.__put = (r, v = 1) => { const A = fight.me, B = MEET.S.bot.foe.T.w.me, f = [0, 0, -1]; for (const [o, p, V] of [[A, [0, 3000, 0], A.best.vs * v], [B, [0, 3000, -r], A.best.vs * .9]]) Object.assign(o, { pos: p, f, nose: f, u: UP, cu: UP, V, n: 1, w: 0, trace: [], strain: 0, hp: 100 }); for (const w of [fight, MEET.S.bot.foe.T.w]) w.hot = true; }; 0""")
+        n = ev("__put(320), fight.me.ammo"); lit = 0
+        for _ in range(12): ev('__put(320); 0'); p.down(1, 200, 300); p.move(1, 201, 300); p.wait(90); lit += ev('aimAt(fight.me, fight.foe, 0).err < .05'); p.up(1)
+        ok(lit > 3 and ev('fight.me.ammo') == n, '자동 사격을 켜 두어도 저절로 쏘지 않음', f'조준이 맞은 때 {lit}/12'); x, y = p.at('fire')[:2]; ev('__put(320); 0'); p.down(3, x, y); p.wait(300); p.up(3); ok(ev('fight.me.ammo') < n, '사격 버튼을 누르면 나감', n - ev('fight.me.ammo'))
+        ev('__put(900); 0'); p.down(1, 200, 300); p.move(1, 262, 300); p.wait(60); k = ev('[keys().x, keys().help]'); p.wait(500); ok(k[0] > .5 and k[1] == 0 and abs(ev('fight.me.n')) > 2.5, '스틱을 밀면 그쪽으로 꺾고, 따라가는 도움은 0', k); p.up(1)
+        for c in ('Shift', 'b', '1', '4', '7', 'y'): p.g.keyboard.press(c, delay=30)
+        p.wait(80); ok(ev('GRIP.S.chase') == 0 and not ev('!!fight.me.move'), '키보드 Shift, B, 숫자로도 시작되지 않음'); ev("touch = true; $('pad').hidden = false; 0")
+        ev("prefs.thr = 'hand'; GRIP.S.p = 1; 0"); cue = ev("(() => { const f = [0, 0, -1], q = (V, r, W_) => GRIP.heed({ ...fight.me, move: null, pos: [0, 3000, 0], f, nose: f, V: fight.me.best.vs * V }, { ...fight.foe, alive: true, pos: [0, 3000, -r], f, V: fight.me.best.vs * W_ }); const h = fight.rush.hunter; fight.rush.hunter = null; const a = [q(1.3, 300, .9), (GRIP.S.p = .2, q(.8, 600, 1.05))]; fight.rush.hunter = h; GRIP.S.p = 1; return a; })()"); ok(cue == ['less', 'more'], '너무 빨리 다가가면 줄이라고, 멀어지면 올리라고 레버 옆에 표시', cue)
+        ev('pause(true); 0'); p.wait(900); k = ev('[MEET.S.away, fight.me.firing]'); g_ = []
+        for _ in range(8): p.wait(150); g_.append(ev('fight.me.n'))
+        ok(k == [True, False] and max(g_) < 3, '쉬는 동안은 수평으로만 낢', [round(v, 1) for v in g_]); ev('pause(false); 0'); p.wait(200)
+        ev("fight.me.ammo = 0; for (const G of fight.me.guns) G.ammo = 0; 0"); p.wait(300); a = ev('[!!fight.dry, fight.dry?.left, GRIP.dryLine()?.[0]]'); t = ev('fight.t')
+        while ev('fight.t') < t + 8 and ev("mode === 'fight' && !fight.over"): ev("{ const B = MEET.S.bot.foe.T.w.me, A = fight.me; A.hp = B.hp = 100; } 0"); p.wait(120)
+        ok(a[0] and not a[1] and ev('fight.me.ammo') == 0, '탄이 떨어져도 다시 채워지지 않음', a); BAD.extend(e for e in p.errs if 'peerjs' not in e)      # 연습 상대 とは線を使わないので、仲介につながらないことは数えない
 pos, _ = args(); kind = pos[0] if pos else 'all'; names = pos[1].split(',') if len(pos) > 1 else list(SIZES)
-if kind not in ('all', 'phone', 'msl', 'size', 'pc', 'safari'): sys.exit(__doc__)
-for k, f in (('phone', phone), ('msl', msl), ('size', lambda: sizes(names)), ('pc', pc), ('safari', safari)):
+if kind not in ('all', 'phone', 'msl', 'size', 'pc', 'hand', 'safari'): sys.exit(__doc__)
+for k, f in (('phone', phone), ('msl', msl), ('size', lambda: sizes(names)), ('pc', pc), ('hand', hand), ('safari', safari)):
     if kind == k or kind == 'all' and k != 'safari': print(f'-- {k}'); f()
 sys.exit(result())
