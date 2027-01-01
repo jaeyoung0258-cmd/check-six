@@ -1,42 +1,68 @@
 [
  {
-  "job": "f21",
+  "job": "b31",
   "ok": true,
-  "bytes": 2380400,
-  "took": 16.3
+  "bytes": 5004046,
+  "took": 37.6
  },
  {
-  "job": "g21",
+  "job": "b32",
   "ok": true,
-  "bytes": 1970000,
-  "took": 8.1
+  "bytes": 8965006,
+  "took": 81.8
  },
  {
-  "job": "f22",
+  "job": "b33",
   "ok": true,
-  "bytes": 2062640,
-  "took": 15.6
+  "bytes": 3387406,
+  "took": 33.4
  },
  {
-  "job": "g22",
+  "job": "b34",
   "ok": true,
-  "bytes": 2150480,
-  "took": 8.1
+  "bytes": 16531726,
+  "took": 87.8
  },
  {
-  "job": "f23",
-  "model": "gemini-3.8-flash-tts",
-  "error": "429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 23h3m47s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
- },
- {
-  "job": "g23",
+  "job": "b35",
   "ok": true,
-  "bytes": 1888400,
-  "took": 7.6
+  "bytes": 1730446,
+  "took": 14.3
  },
  {
-  "job": "g24",
-  "model": "gemini-3.8-flash-lite-tts",
-  "error": "429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash-lite-tts (limit: 10 requests per day on Free Tier). Please retry in 23h3m37s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+  "job": "a31",
+  "ok": true,
+  "bytes": 6092160,
+  "took": 39.0
+ },
+ {
+  "job": "a32",
+  "ok": true,
+  "bytes": 10035840,
+  "took": 63.1
+ },
+ {
+  "job": "a33",
+  "ok": true,
+  "bytes": 3621120,
+  "took": 23.7
+ },
+ {
+  "job": "a34",
+  "ok": true,
+  "bytes": 3350400,
+  "took": 22.1
+ },
+ {
+  "job": "a35",
+  "ok": true,
+  "bytes": 3152640,
+  "took": 20.9
+ },
+ {
+  "job": "a36",
+  "ok": true,
+  "bytes": 2110080,
+  "took": 14.6
  }
 ]
