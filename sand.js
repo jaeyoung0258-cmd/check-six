@@ -60,5 +60,5 @@ function* go(w, P, q) {
 /* 途中でやめた時 */
 function stop() { if (S.G) S.G.removeFromParent(); if (S.legs) { S.legs.removeFromParent(); S.legs = null; } roar(0); S.sky?.(); }
 window.SANDS_ = stop;
-return { S, go, stop };
+return { roar, S, go, stop };
 })();

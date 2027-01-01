@@ -40,7 +40,7 @@ function lit(m) {
 const flash0 = GLIM.flash; GLIM.flash = (p, v, k) => { if (!S.on) return flash0(p, v, k); S.hot.push({ p, v: v || [0, 0, 0], t: 0, k }); if (S.hot.length > 10) S.hot.shift(); };
 const frame0 = GLIM.frame; let was = 0; GLIM.frame = () => { frame0(); const dt = clamp(clock - was, 0, .1); was = clock; if (S.on) lamps(dt); };
 function lamps(dt) {
-  if (!airU.uNight.value && S.K) night(S.K); const eye = view.pos, Q = []; for (const q of S.L) if (q.e > .01) Q.push([q.p, 1.35e6 * q.e * q.k, [1, .90, .74], 1500, 1]);
+  if (!airU.uNight.value && S.K) night(S.K); const eye = view.pos, Q = []; for (const q of S.L) if (q.e > .01) Q.push([q.p, 1.35e6 * q.e * q.k, [1, .90, .74], 1500, q.sea ?? 1]);
   for (let i = S.hot.length - 1; i >= 0; i--) { const h = S.hot[i]; h.t += dt; if (h.t > 1.5) { S.hot.splice(i, 1); continue; } h.p = mad(h.p, h.v, dt * .7); const e = h.t < .09 ? 1 : .5 * Math.exp(-(h.t - .09) * 3) * (.85 + .15 * Math.sin(h.t * 47)); Q.push([h.p, 2.4e5 * h.k * e, [1, .58, .27], 420 * h.k + 30]); }
   for (const f of S.lamps) if (f.e > 0) Q.push([f.p, f.e, f.c, f.r, f.sea ?? 1]);
   for (const f of S.fires) Q.push([f.p, 1.5e4 * f.k * (.78 + .44 * Math.random()), [1, .47, .16], 260]);

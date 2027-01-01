@@ -295,5 +295,5 @@ SCENE.open = () => open();
 $('ffNew').onclick = () => { wake(); $('ffStop').hidden = true; paused = false; TOUR.S.on = false; SCENE.open(); }; $('ffAgain').onclick = () => { wake(); SCENE.open(); };
 /* ほかのファイルの任務(squid.js から)を足す。q = { at: [表紙の名, 時と所], text: 報告書で使う言葉だけ(名前が重なると、ほかの任務の言葉を消してしまう), paper: 報告書, fact: 事実の1枚, line: 画と戦いの並び } */
 function add_(id, q) { LIST.push([id, ...q.at]); for (const k in q.text) { if (TEXT[k]) console.warn('TOUR2.add: 이미 있는 말', k); else TEXT[k] = q.text[k]; } PAPER[id] = q.paper; FACT2[id] = q.fact; CODA.SHOTS['fact' + id] = { in() { this.ok = 0; fact(id).then(() => { this.ok = 1; }); }, done() { return this.ok; }, draw: CODA.SHOTS.black.draw }; TOUR.M[id] = { line: q.line }; }
-return { DAY, N1, N2, COVER, T: T_, TEXT, TIMES, LOUD, SAFE, TOUGH, MATE, open, add: add_, say, hush, live, tagOf, film, show, aside, ease, sortie: sortie_, sumOf, won, homeward, report, toned, north, flyAt: id => TOUR.M[id].line.findIndex(q => q.fly) };
+return { DAY, N1, N2, COVER, T: T_, TEXT, TIMES, LOUD, SAFE, TOUGH, MATE, open, add: add_, say, hush, live, tagOf, film, show, aside, ease, sortie: sortie_, sumOf, won, homeward, report, toned, north, paint54, guardHome, STOOP: STOOP_, flyAt: id => TOUR.M[id].line.findIndex(q => q.fly) };
 })();
