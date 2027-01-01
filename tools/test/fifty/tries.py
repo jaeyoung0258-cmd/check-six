@@ -15,8 +15,8 @@ for k in range(q['times']):
     while t < q['cap']:
         L.step(15, 60); t += .25; s = L.ev("() => { const w = fight, P = w?.play; if (P && P.kills > T_.k) { T_.k = P.kills; T_.kills.push([+P.t.toFixed(0), P.mine]); } return { i: TOUR.S.i, n: WAR.S.n, on: WAR.S.on, hp: w?.me?.hp | 0, dead: !!WAR.S.dead, bad: T_.bad, same: WAR.S.same, left: COMM.S.goal?.left | 0, K: T_.kills }; }")
         if q['trace'] and abs(t / q['trace'] - round(t / q['trace'])) < .01: print('  ', round(t), L.ev("() => { const w = fight, P = w.play, e = w.foe, me = w.me, r = e && WAR.rel(me, e); return [e?.slot, e?.alive && !e.sunk ? e.hp | 0 : 'x', r ? Math.round(r[3] ?? len(sub(e.pos, me.pos))) : 0, r ? Math.round(r[0]) : 0, P.h ? P.h.mode + ' ' + P.h.o.slot : '-', me.hp | 0, Math.round(me.V), COMM.S.goal?.left | 0, GRIP.S.chase, me.move?.id || '', w.them.filter(o => o.alive && !o.sunk).map(o => o.slot + ':' + Math.round(len(sub(o.pos, me.pos)))).join(' ')].join(' | '); }"), flush=True)
+        if L.errs: end = '오류 ' + str(L.errs[0])[:1500]; L.errs.clear(); break
         if s['bad'] or s['dead']: end = '실패 ' + (s['bad'] or '떨어짐'); break
         if s['i'] != i or s['n'] > p: end = '넘어감'; ok += 1; break
-        if L.errs: end = '오류 ' + str(L.errs[:2]); L.errs.clear(); break
     R.append(t); print(k + 1, end, round(t), '초', 'hp', s['hp'], '남은', s['left'], '격추', s['K'], flush=True)
 print(q['at'], q['kind'], f"{ok}/{q['times']}", '평균', round(sum(R) / len(R)), '초'); L.close()
