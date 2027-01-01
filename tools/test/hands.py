@@ -3,7 +3,7 @@
   U = here()          リポジトリをそのまま配る小さなサーバー。試験が終われば一緒に消える。BASE=https://... を付けると、そちらを見る
   A = Phone(b)        横に持った携帯。A.tap('#cvSolo')  A.until("page === 'free'")  A.shot('名前')
 絵は OUT(CS_OUT、無ければ work/out)に置く。クロムの場所は CS_CHROME、npm の置き場は CS_LIB で変えられる"""
-import atexit, glob, http.server, json, math, os, random, re, shutil, socket, socketserver, subprocess, sys, threading, time
+import glob, http.server, json, math, os, random, re, shutil, socket, socketserver, subprocess, sys, threading, time
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); OUT = os.path.join(os.environ.get('CS_OUT') or os.path.join(ROOT, 'work', 'out'), ''); os.makedirs(OUT, exist_ok=True)
 LIB = os.environ.get('CS_LIB') or next((d for d in (os.path.join(ROOT, 'node_modules'), '/home/claude/type/node_modules') if os.path.isdir(d)), 'node_modules'); PUB = 'https://jaeyoung0258-cmd.github.io/check-six/'
@@ -21,13 +21,17 @@ def here(root=ROOT):
     t = T(('127.0.0.1', 0), H); threading.Thread(target=t.serve_forever, daemon=True).start(); return f'http://127.0.0.1:{t.server_address[1]}/'
 # ふたり用の仲介は手元に立てる。外の仲介につながらない所でも試せる
 GOOD = {'host': '127.0.0.1', 'port': 9010, 'path': '/', 'secure': False, 'lines': [['ws://127.0.0.1:9011', 100]]}
-def relay():
+HOLD = []
+def relay():      # 先に呼んだ試験が立て、並んで回る試験はいっしょに使う。つないでいる試験(HOLD)がいなくなれば、自分で終わる(relay.mjs の auto)
     def up():
         with socket.socket() as s: s.settimeout(.5); return s.connect_ex(('127.0.0.1', 9011)) == 0
-    if up(): return
-    q = subprocess.Popen(['node', os.path.join(ROOT, 'tools/test/relay.mjs')], env={**os.environ, 'CS_LIB': os.path.abspath(LIB)}, stdout=subprocess.DEVNULL); atexit.register(q.kill)
+    q = None
     for _ in range(60):
-        if up(): return
+        if up():
+            try: HOLD.append(socket.create_connection(('127.0.0.1', 9012), 2)); return
+            except OSError:
+                if up(): return      # 手で立てた物
+        elif not q: q = subprocess.Popen(['node', os.path.join(ROOT, 'tools/test/relay.mjs'), 'auto'], env={**os.environ, 'CS_LIB': os.path.abspath(LIB)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         time.sleep(.25)
     sys.exit('手元の仲介サーバーが立たない。npm i peer ws aedes と CS_LIB を見る')
 READY = "document.body.classList.contains('ready') && (TALE || craft.me && craft.foe)"
