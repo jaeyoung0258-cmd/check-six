@@ -96,7 +96,7 @@ function sortie_(w, P, foes, load = {}, more, tally) {
   fresh_(); P.prowl = 0; WAR.S.tags = w.lead.alive ? [tagOf(w.lead)] : []; HUMMER.S.vol = 1; const on = cues(w, P, more);
   JETS.take(w, P, { on }); BINGO.begin(w, P, { on, ...load }); const go = foes(on); P.each = dt => { BINGO.step(w, P, dt); go(dt); }; barks(w, P, tally);
 }
-const dogs = (w, P) => on => { P.arena = [ISLE[0], 1500, ISLE[2], 8200]; BANDIT.take(w, { on, line: LINE, home: NORTH, gap: [7, 12], calm: 5 }); return dt => BANDIT.step(w, P, dt); };
+const dogs = (w, P) => on => { P.arena = [ISLE[0], 1500, ISLE[2], 8200]; BANDIT.take(w, { on, line: LINE, home: NORTH, gap: [22, 32], calm: 7 }); return dt => BANDIT.step(w, P, dt); };
 /* 後ろの席、燃料、敵の出来事を、言葉にする */
 function cues(w, P, more) {
   const free = () => !COMM.busy() && !LOOKOUT.busy, mark = k => T_.seen[k] = (T_.seen[k] || 0) + 1, K = {

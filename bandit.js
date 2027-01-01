@@ -41,13 +41,14 @@ function wary(w, o, b) {
 /* 息をつく。まっすぐ、機首を少し下げて速さを取り戻す。機動で速さを失うほど長くかかる。いちばんの狙い目 */
 const breathe = (w, o) => ctl(w, o, add(horiz(o.f), [0, sky(o) > 900 ? -.13 : sky(o) < 500 ? .08 : .0, 0]), 1.5), weary = o => clamp((o.best.vs * .98 - o.V) / 9, 2, 5.5);
 /* 遠くへ抜けて、向き直る支度をする */
-function away(w, o, b) { const me = w.me, d = horiz(sub(o.pos, me.pos)), r = apart(o, me); return ctl(w, o, add(mul(horiz(o.f), 1.3), add(mul(d, r < 2600 ? 1 : .2), [0, clamp((1900 - o.pos[1]) / 2600, -.12, .16), 0])), Math.max(2.4, o.nSus)); }
+function away(w, o, b) { const me = w.me, d = horiz(sub(o.pos, me.pos)), r = apart(o, me); return ctl(w, o, add(mul(horiz(o.f), 1.3), add(mul(d, r < 2600 ? 1 : .2), [0, clamp((1900 - o.pos[1]) / 2600, -.12, .16), 0])), 2.4, clamp(.72 + (222 - o.V) / 30, .2, 1)); }
 
 /* ---------- 自機のうしろへ回る ---------- */
-/* 間合いを待つ所。自機のうしろ上、1.3km ほど */
+/* 間合いを待つ所。自機のうしろ上、1.5km、高さは 600m ほど上。MiG-17 は F-4 より力が弱いので、まず速さと高さを取ってから、降りる勢いで詰める */
 function stalk(w, o) {
-  const me = w.me, f = horiz(me.f), P = add(me.pos, add(mul(f, -1250), [0, 220, 0])), d = sub(P, o.pos), D = len(d), V = me.V + clamp((dot(d, f) + 200) / 12, -35, 90); if (P[1] < me.ground + 300) P[1] = me.ground + 300;
-  const slow = o.V < o.best.vs * 1.18; return ctl(w, o, sub(add(P, mul(f, me.V * 4)), o.pos), slow ? Math.max(2, o.nSus) : D > 2500 ? 4.6 : 3.8, slow ? 1 : clamp(.7 + (V - o.V) / 24, .15, 1));
+  const me = w.me, f = horiz(me.f), P0 = add(me.pos, mul(f, -1500)), P = [P0[0], clamp(me.pos[1] + 560, me.ground + 400, Math.max(2500, me.pos[1] + 120)), P0[2]], d = sub(P, o.pos), D = len(d); 
+  if (o.V < o.best.vs * 1.10) return ctl(w, o, add(mul(horiz(o.f), 1.2), add(mul(horiz(d), .8), [0, sky(o) > 700 ? -.10 : .0, 0])), 2, 1);
+  const V = Math.max(o.best.vs * 1.25, me.V + clamp((dot(d, f) + 200) / 12, -20, 90)); return ctl(w, o, sub(add(P, mul(f, me.V * 4)), o.pos), D > 2500 ? 4.2 : 3.4, clamp(.7 + (V - o.V) / 24, .15, 1));
 }
 /* 詰める。自機の通った跡を追い、1km を切ったら前を狙って、短く区切って撃つ。遠くからの曳光弾は、まず当たらず、脇を抜けていく */
 function creep(w, o, dt) {
@@ -81,19 +82,21 @@ function fly_(w, o, dt) {
 /* ---------- 役目 ---------- */
 /* うしろへ回るのは、いつも1機だけ。まず待ち場所へ寄り、間が空いて、うしろに入れた時に詰める。振り切られたら抜けて、また間を置く
    残りは、追われているか、大隊長の相手をしている。最後の1機は、追われながらも隙があれば向かってくる */
-function quit_(o, sec) { brain(o).spent = sec; if (S.hunter === o) S.hunter = null; S.go = 0; S.calm = S.gap[0] + (S.gap[1] - S.gap[0]) * Math.random(); }
+function quit_(o, sec, near) { brain(o).spent = sec; if (S.hunter === o) S.hunter = null; S.go = 0; S.calm = (S.gap[0] + (S.gap[1] - S.gap[0]) * Math.random()) * (near ? 1 : .45); }      // 本当にうしろまで来た時(near)は、次まで長く空ける
 function step(w, P, dt) {
   const me = w.me, h = S.hunter, mate = w.us.find(o => o !== me && o.alive); S.calm = Math.max(0, S.calm - dt);
   if (h && (!h.alive || h.sunk || h.b_?.flee || h.b_?.spent > 0 || h.b_?.m)) { S.hunter = null; S.go = 0; } else if (h && S.go) {
-    S.since += dt; const on = LOOKOUT.S.th === h; S.hold = on ? (S.hold || 0) + dt : 0; if (S.hold > 7.5) { const near = mate && apart(mate, h) < 4200; quit_(h, 9); if (near) S.on?.('relief', h); } else if (S.since > 26 && !on) quit_(h, 5);
+    S.since += dt; const on = LOOKOUT.S.th === h; S.hold = on ? (S.hold || 0) + dt : 0; if (S.hold > 7.5) { const near = mate && apart(mate, h) < 4200; quit_(h, 9, 1); if (near) S.on?.('relief', h); } else if (!on && S.since > 11) { const q = LOOKOUT.aimOn(me, h); if (S.since > 30 || q.tail > 1.0 || q.r > 1700 || q.r > 1000 && q.vc < 4) quit_(h, 6); }      // うしろに入れないまま、ぐるぐる回り続けない
   }
+  /* 間合いを待っているうちに、自機に追われ始めたら、その役は別の1機に譲る */
+  S.eyed = h && !S.go && w.foe === h && apart(me, h) < 3000 ? (S.eyed || 0) + dt : 0; if (S.eyed > 2.5) { S.hunter = null; S.ripe = S.eyed = 0; S.calm = Math.max(S.calm, 3); }
   if ((S.t -= dt) > 0) return; S.t = .4; const L = live(w).filter(o => !o.b_?.flee), prey = L.includes(w.foe) ? w.foe : null; if (!L.length) return;
   if (!S.hunter && !P.peace) { const A = L.filter(o => { const b = brain(o); return !b.m && b.deck <= 0 && b.spent <= 0 && (o !== prey || L.length === 1 && b.press <= 0 && S.calm <= 0); }), score = o => { const q = LOOKOUT.aimOn(me, o); return -q.r / 2600 - q.nose * .4 - q.tail * .5; }; if (A.length) { S.hunter = A.reduce((a, o) => score(o) > score(a) ? o : a); S.since = S.go = 0; S.hunter.ai.plan = null; } }
-  if (S.hunter && !S.go && S.calm <= 0) { const q = LOOKOUT.aimOn(me, S.hunter); if (q.r < 2400 && q.tail < 1.25 || L.length === 1) { S.go = 1; S.since = S.hold = 0; S.runs++; S.hunter.ai.plan = null; } }
+  if (S.hunter && !S.go && S.calm <= 0) { const q = LOOKOUT.aimOn(me, S.hunter); S.ripe = (S.ripe || 0) + .4; if (q.r < 2700 && q.tail < 1.1 && S.hunter.V > me.V - 14 && (S.hunter.pos[1] > me.pos[1] + 120 || S.hunter.V > me.V + 24) || S.ripe > 15 && q.r < 2400 && q.tail < 1.25 || L.length === 1 && S.ripe > 12) { S.go = 1; S.ripe = S.since = S.hold = 0; S.runs++; S.hunter.ai.plan = null; } }
   for (const o of L) { const t = o === S.hunter || o === prey || !mate ? me : mate; if (o.tgt !== t) setMark(o, t); o.ai.pickT = 1.2; o.ai.rest_ = 0; if (t === me) o.ai.mode = 'fight'; }
 }
-function shaken(o) { if (S.w !== fight || !o.team) return; quit_(o, 7 + 5 * Math.random()); }
-function take(w, { on = null, line = -9800, home = [0, 0, -1], gap = [10, 16], calm = 8 } = {}) { Object.assign(S, { w, on, line, home, gap, calm, t: 0, hunter: null, go: 0, since: 0, hold: 0, runs: 0 }); }
+function shaken(o) { if (S.w !== fight || !o.team) return; quit_(o, 7 + 5 * Math.random(), 1); }
+function take(w, { on = null, line = -9800, home = [0, 0, -1], gap = [13, 20], calm = 8 } = {}) { Object.assign(S, { w, on, line, home, gap, calm, t: 0, hunter: null, go: 0, since: 0, hold: 0, runs: 0 }); }
 /* 隣が撃たれたのを見て、すぐに強く曲がり、まだ追われていれば、続けて自分のくせで逃げる */
 const spook = (w, o) => { if (!o.alive || o.b_?.m) return; const h = o.habit; o.habit = 'turn'; begin(w, o, brain(o)); o.habit = h; brain(o).more = 1; };
 return { S, take, step, shaken, spook, fly: fly_, low, brain, begin, drill, pressed, stalk, creep, breathe };
