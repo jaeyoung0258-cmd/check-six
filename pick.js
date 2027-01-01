@@ -35,11 +35,11 @@ function through(f) { if (still() || document.hidden) return f(); if (cut && !cu
 /* 白い所から始めて、晴れていく */
 function dawn() { if (still()) return; cut = { t: 0, done: true }; const m = $('mist'); m.style.background = tintOf(S.map); m.style.opacity = 1; }
 function where(era, map, duo) {
-  const first = S.step !== 'where', m = map !== S.map; S.duo = !!duo; if (first) { S.step = 'where'; T.step = 0; S.ride = S.mate = ''; S.hot = S.hotTo = 0; S.vs = null; turn = { a: 0, e: 0, rest: 0 }; }
+  const first = S.step !== 'where', m = map !== S.map; S.duo = !!duo; S.arms = duo ? ERAS[era].arms : TABLE.HALLS[era].load; if (first) { S.step = 'where'; T.step = 0; S.ride = S.mate = ''; S.hot = S.hotTo = 0; S.vs = null; turn = { a: 0, e: 0, rest: 0 }; }
   const go = () => { if (S.map !== map) world_(map); setYear(era, first || m); pair_(era); }; if (m && S.map >= 0) { S.next = map; through(() => { if (S.next === map) go(); }); } else go();
 }
 /* その時代を代表する2機。離れてから、次の2機が入ってくる */
-function pair_(era) { const E = ERAS[era] || ERAS[2], L = [E.me === 'f16c' ? 'f15k' : E.me, E.foe]; if (S.step === 'where' && L.join() === S.pair.join()) return; const was = S.pair[0]; S.pair = L; bring('me', L[0], was ? 'pair' : ''); bring('foe', L[1], was ? 'pair' : ''); }
+function pair_(era) { const E = ERAS[era], [a, b] = S.duo ? [E.me, E.foe] : TABLE.HALLS[era].L, L = [a === 'f16c' ? 'f15k' : a, b]; if (S.step === 'where' && L.join() === S.pair.join()) return; const was = S.pair[0]; S.pair = L; bring('me', L[0], was ? 'pair' : ''); bring('foe', L[1], was ? 'pair' : ''); }
 /* 機体を替える。いまの機体が抜けるのを待ってから、読み終えた形を並べる。もう並んでいる機体に戻した時は、読んでいる途中の別の機体が後から割り込まないように、wanted(game.js)も戻す。gone: 抜け始めてからの秒数(9 は、抜けていない) */
 const gone = { me: 9, foe: 9 }, want = { me: '', foe: '' }, clockOf = side => S.step === 'where' ? 'pair' : side === S.hero ? 'ride' : 'mate';
 async function bring(side, id, leaving) {
@@ -128,7 +128,7 @@ function steer(M, R, v, t, dt) {
 /* 夜の灯りは暗い機体に合わせて強くしてある。銀や明るい灰色の機体では白く飛ぶので、その分だけ弱める */
 const GLARE = { p51: .34, f86: .58, f5a: .60, mig15: .55, mig17: .58, mig19s: .60, su7: .66, f16c: .60, kf21: .78, fa50: .80, mig29: .85, a5: .75 };
 function shine(P, K, id, V = view) { light(P); const [x, y, z, mix, k0, r, g_, b] = K, g0 = GLARE[id] || 1, k = k0 * (hourNow === 'night' ? g0 : 1 - (1 - g0) * .45), E = air.sunAt(P[1]), d = norm(add(mul([SUN.x, SUN.y, SUN.z], mix), add(mul(V.r, x), add(mul(V.up, y), mul(V.fwd, -z))))); sunLight.color.setRGB(E[0] * k * r, E[1] * k * g_, E[2] * k * b); sunLight.target.position.fromArray(P); sunLight.position.set(P[0] + d[0] * 40, P[1] + d[1] * 40, P[2] + d[2] * 40); }
-function put(side, P, n, u, t, thr, fly) { const c = craft[side], v = seen[side]; setSeat(c, false); v.pos = P; v.n = n; v.u = flat(u, n); v.r = cross(v.n, v.u); v.k = 1; c.root.visible = true; c.root.scale.setScalar(1); c.root.position.fromArray(P); orient(c.root, v.n, v.u, v.r); if (fly) c.surfaces(clamp(fly.G / 9, -1, 1) * .8 + .1, clamp(fly.w / 3.2, -1, 1) * .8, 0, .1); else c.surfaces(.12 + .08 * Math.sin(t * .8), .16 * Math.cos(t * .55), 0, .1); if (c.disc) c.disc.uT.value = t * 23; stores(side, S.arms && LOADOUT[c.id] ? LOADOUT[c.id].n : -1); v.thr = thr; }
+function put(side, P, n, u, t, thr, fly) { const c = craft[side], v = seen[side]; setSeat(c, false); v.pos = P; v.n = n; v.u = flat(u, n); v.r = cross(v.n, v.u); v.k = 1; c.root.visible = true; c.root.scale.setScalar(1); c.root.position.fromArray(P); orient(c.root, v.n, v.u, v.r); if (fly) c.surfaces(clamp(fly.G / 9, -1, 1) * .8 + .1, clamp(fly.w / 3.2, -1, 1) * .8, 0, .1); else c.surfaces(.12 + .08 * Math.sin(t * .8), .16 * Math.cos(t * .55), 0, .1); if (c.disc) c.disc.uT.value = t * 23; { const L = loadBy(S.arms, c.id); stores(side, L ? 9 : -1, L || undefined); } v.thr = thr; }
 /* すぐ横を流れる筋。止まって見える背景の前で、速さを見せる */
 const DUST = Array.from({ length: 30 }, (_, i) => [Math.sin(i * 12.9898) * .5 + .5, Math.sin(i * 78.233) * .5 + .5, Math.sin(i * 37.719) * .5 + .5]);
 function rush_(P, n, t, k) {

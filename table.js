@@ -3,23 +3,21 @@
    맞대결の卓。集まった人、条件、準備、何判目か、勝ち数。画面には依存しない(tools/table.js で、卓を2つ並べて確かめられる)
    それぞれが自分の分を机(wire.js の desk)に載せ、全員が同じ決まりで同じ物を読む
      b 別の戦い(혼자 이어서, 연습 상대)の途中
-     a [版, 名前, 機体, 塗装, 座った順]   o [時代, ミサイル, 何度目に決めたか, 함께 출격, 링크で来た人, 맵, 段, くじ, 맞대결の種類] いちばん新しい物が卓の条件   r 準備した時の o の時刻(条件が変われば取り消し)
+     a [版, 名前, 機体, 塗装, 座った順]   o [時代(halls.js の番号), いつも1(前はミサイルの有無), 何度目に決めたか, 함께 출격, 링크で来た人, 맵, 段, くじ, 맞대결の種類] いちばん新しい物が卓の条件   r 準備した時の o の時刻(条件が変われば取り消し)
      v [時代, 맵] 自分が選んでいる物
      段 0 は시대와 맵を選ぶ所、1 は기종を選ぶ所。どちらも、ふたりとも「결정」(r)を押せば次へ進む。0 では、host がふたりの v を合わせて条件に決める。食い違っていれば、どちらかをくじで決め、くじの中身 [時代 a, 時代 b, 맵 a, 맵 b] も載せる
      l 用意の済んだ試合   f 飛んでいる姿(versus.js の pack)   M 試合の進み。いちばん先に座った人(host)の物だけを使う
    함께 출격(m: 1)も同じ卓を使う。n は通しの組の番号(run.js の R.no)、E は敵の置き場所(duo.js の layout)。強化を選び終えた人は l に「試合/組:機体」を載せ、ふたりそろえば host が次の組を作る
-   M = { i 試合, p 맵, st: load 用意中 / go 飛ぶ / over 終わり, n 何判目, r0: その判の始まり(host の時計 ms), S 顔ぶれ, w 勝ち数, L [何判目, 勝った隊(-1 引き分け), 訳], e 時代, a ミサイル, c 場所, seed, mode 맞대결の種類(versus.js の MODES の番号) }
+   M = { i 試合, p 맵, st: load 用意中 / go 飛ぶ / over 終わり, n 何判目, r0: その判の始まり(host の時計 ms), S 顔ぶれ, w 勝ち数, L [何判目, 勝った隊(-1 引き分け), 訳], e 時代(halls.js), a 武装を積むか, c 場所, seed, mode 맞대결の種類(versus.js の MODES の番号) }
    ================================================================== */
 const TABLE = (() => {
-const V = 9, SEATS = 2, known = id => typeof id === 'string' && Object.hasOwn(AIRCRAFT, id);
-/* 時代ごとに乗れる機体 */
-const HALLS = [
-  { y: 1950, L: ['p51', 'yak9p', 'il10'], alt: 1700, arms: 0 }, { y: 1953, L: ['f86', 'mig15'], alt: 2600, arms: 0 }, { y: 1986, L: ['f5e', 'mig21', 'f4e', 'mig23', 'f4d', 'su7', 'f5a', 'a5', 'mig19s', 'mig17', 'a37'], alt: 2300, arms: 1 }, { y: 2015, L: ['f16c', 'mig29', 'f15k', 'fa50', 'su25'], alt: 2500, arms: 1 }, { y: 2026, L: ['kf21', 'mig29', 'f35a', 'f15k', 'f16c'], alt: 2600, arms: 1 }
-].map(E => ({ ...E, L: E.L.filter(id => AIRCRAFT[id]) })).filter(E => E.L.length > 1);
+const V = 10, SEATS = 2, known = id => typeof id === 'string' && Object.hasOwn(AIRCRAFT, id);
 /* 先に何判取れば終わるか */
-const winsOf = M => DUEL.modeOf(M).wins;
-/* 始める高さ。맵が決めていれば、その高さ */
-const altOf = M => MAPS[M.p]?.alt || HALLS[M.e].alt;
+const winsOf = M => DUEL.ruleOf(M).wins;
+/* 始める高さ。맵が決めていれば、その高さ。遠くから始まる時代は、いつもその時代の高さ */
+const altOf = M => HALLS[M.e].rule?.gap ? HALLS[M.e].alt : MAPS[M.p]?.alt || HALLS[M.e].alt;
+/* 送られてきた、または前に覚えた時代の番号。無い番号は近い方に合わせる */
+const hallOf = v => clamp(v | 0, 0, HALLS.length - 1);
 /* 함께 출격で、その時代に乗れる機体 */
 const rides = e => ERAS[e] ? [ERAS[e].me, ...ERAS[e].or] : [], listOf = o => o[3] ? rides(o[0]) : HALLS[o[0]].L;
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff<>&]/g, '').trim().slice(0, n);
@@ -31,12 +29,12 @@ function sit(D, who, hooks) {
   const T = { D, who, opt: [who.era ?? 2, 1, 0, who.duo ? 1 : 0, 0, who.map ?? 0, 0, null, who.mode || 0], vote: [who.era ?? 2, who.map ?? 0], ready: 0, R: null, turn: false, goneAt: 0, M: null, w: null, start: 0, launched: '', loaded: '', joined: 0, born: WIRE.now(), since: 0, sent: 0, order: 0, overAt: 0, said: '', mine: null, held: null, closed: false }, put = p => D.put(p);
   const card = () => [V, clean(T.who.name, 10) || $t('table_1'), T.who.plane, clean(T.who.paint, 12), T.order], tell = () => put({ a: card(), o: T.opt, v: T.vote, r: T.ready, l: T.loaded, M: T.mine, x: T.quitOf || null, b: hooks.busy?.() ? 1 : null });
   /* 座っている人。座った順 */
-  function roster() { const L = [{ id: D.id, me: true, a: card(), o: T.opt, v: T.vote, r: T.ready, l: T.loaded, x: T.quitOf || '' }], pickOf = q => Array.isArray(q.v) ? [clamp(q.v[0] | 0, 0, HALLS.length - 1), clamp(q.v[1] | 0, 0, MAPS.length - 1)] : [2, 0]; for (const q of D.list) { const a = q.p.a; if (Array.isArray(a) && a[0] === V && a[4] > 0 && known(a[2])) L.push({ id: q.id, me: false, a: [V, clean(a[1], 10) || $t('table_1'), a[2], clean(a[3], 12), +a[4]], o: Array.isArray(q.p.o) ? q.p.o : [0, 0, -1], v: pickOf(q.p), r: q.p.r || 0, l: q.p.l || '', x: q.p.x || '', b: q.p.b ? 1 : 0, M: q.p.M, p: q.p }); } const Q = L.filter(q => q.a[4] > 0).sort((a, b) => a.a[4] - b.a[4] || (a.id < b.id ? -1 : 1)); Q.forEach((q, i) => { if (Q.slice(0, i).some(p => p.a[1] === q.a[1])) q.a[1] = clean(q.a[1], 9) + '2'; }); return Q; }      // 同じ名前(同じ端末で2つ開いた時など)は、後の人に2を付ける
+  function roster() { const L = [{ id: D.id, me: true, a: card(), o: T.opt, v: T.vote, r: T.ready, l: T.loaded, x: T.quitOf || '' }], pickOf = q => Array.isArray(q.v) ? [hallOf(q.v[0]), clamp(q.v[1] | 0, 0, MAPS.length - 1)] : [2, 0]; for (const q of D.list) { const a = q.p.a; if (Array.isArray(a) && a[0] === V && a[4] > 0 && known(a[2])) L.push({ id: q.id, me: false, a: [V, clean(a[1], 10) || $t('table_1'), a[2], clean(a[3], 12), +a[4]], o: Array.isArray(q.p.o) ? q.p.o : [0, 0, -1], v: pickOf(q.p), r: q.p.r || 0, l: q.p.l || '', x: q.p.x || '', b: q.p.b ? 1 : 0, M: q.p.M, p: q.p }); } const Q = L.filter(q => q.a[4] > 0).sort((a, b) => a.a[4] - b.a[4] || (a.id < b.id ? -1 : 1)); Q.forEach((q, i) => { if (Q.slice(0, i).some(p => p.a[1] === q.a[1])) q.a[1] = clean(q.a[1], 9) + '2'; }); return Q; }      // 同じ名前(同じ端末で2つ開いた時など)は、後の人に2を付ける
   /* 卓の条件。いちばん新しく決めた物。まだ誰も決めていなければ、部屋を開いた人の物、それも並ぶ時は先に座った人の物(o の5つ目は、링크로 온 사람の印)。両方の画面で同じ答えになるように、自分の物を特別に扱わない */
-  const rank = q => q.o[2] * 2 + (q.o[4] ? 0 : 1), options = (L = roster()) => { const b = L.length ? L.reduce((a, q) => rank(q) > rank(a) ? q : a).o : T.opt; return [clamp(b[0] | 0, 0, HALLS.length - 1), b[1] ? 1 : 0, b[2], b[3] && ERAS[b[0] | 0] ? 1 : 0, clamp(b[5] | 0, 0, MAPS.length - 1), b[6] ? 1 : 0, Array.isArray(b[7]) && b[7].length === 4 ? b[7].map(v => v | 0) : null, clamp(b[8] | 0, 0, DUEL.MODES.length - 1)]; };
+  const rank = q => q.o[2] * 2 + (q.o[4] ? 0 : 1), options = (L = roster()) => { const b = L.length ? L.reduce((a, q) => rank(q) > rank(a) ? q : a).o : T.opt; return [hallOf(b[0]), 1, b[2], b[3] && ERAS[b[0] | 0] ? 1 : 0, clamp(b[5] | 0, 0, MAPS.length - 1), b[6] ? 1 : 0, Array.isArray(b[7]) && b[7].length === 4 ? b[7].map(v => v | 0) : null, clamp(b[8] | 0, 0, DUEL.MODES.length - 1)]; };
   const fits = () => { const o = options(), L = listOf(o); if (!L.includes(T.who.plane)) { const i = roster().findIndex(q => q.me), id = hooks.last?.(o[0], o[3]); T.who.plane = L.includes(id) ? id : L[o[3] ? 0 : Math.max(0, i) % 2]; if (o[5]) T.ready = 0; } };      // last: その時代で前に乗った機体
   /* 条件と、自分の分を変える */
-  function setOpt(q) { const o = options(), d = { era: o[0], arms: o[1], duo: o[3], map: o[4], step: o[5], deal: null, mode: o[7], ...q }; T.opt = [d.era, d.arms ? 1 : 0, Math.max(o[2], ...D.list.map(q => +q.p.o?.[2] || 0)) + 1, d.duo ? 1 : 0, 0, d.map, d.step ? 1 : 0, d.deal, d.mode]; T.ready = 0; fits(); tell(); hooks.change?.(); }
+  function setOpt(q) { const o = options(), d = { era: o[0], duo: o[3], map: o[4], step: o[5], deal: null, mode: o[7], ...q }; T.opt = [d.era, 1, Math.max(o[2], ...D.list.map(q => +q.p.o?.[2] || 0)) + 1, d.duo ? 1 : 0, 0, d.map, d.step ? 1 : 0, d.deal, d.mode]; T.ready = 0; fits(); tell(); hooks.change?.(); }
   /* 시대와 맵を選び直す。決めた後なら、取り消しになる */
   function setVote(era, map) { if (T.vote[0] === era && T.vote[1] === map) return; T.vote = [era, map]; if (!options()[5]) T.ready = 0; tell(); hooks.change?.(); }
   function setWho(q) { Object.assign(T.who, q); if ('plane' in q) T.ready = 0; tell(); hooks.change?.(); }
@@ -51,7 +49,7 @@ function sit(D, who, hooks) {
   function startMatch(L, o) {
     if (o[3]) { const K = rides(o[0]), S = L.slice(0, 2).map((q, i) => [q.id, q.a[1], K.includes(q.a[2]) ? q.a[2] : K[0], i, q.a[3]]); return publish({ i: newId(), m: 1, p: 0, st: 'load', n: -1, r0: 0, hb: D.id, S, w: [0, 0], L: null, e: o[0], a: 1, c: [0, 0, 0, 0], k: '', seed: Math.floor(Math.random() * 1e6), t: WIRE.now(), E: null }); }
     const E = HALLS[o[0]], S = L.slice(0, SEATS).map((q, i) => [q.id, q.a[1], E.L.includes(q.a[2]) ? q.a[2] : E.L[i % 2], i % 2, q.a[3]]);
-    publish({ i: newId(), p: o[4], st: 'load', n: 0, r0: 0, hb: D.id, S, w: [0, 0], L: null, e: o[0], a: o[1] && E.arms ? 1 : 0, c: [0, altOf({ e: o[0], p: o[4] }), 1500, 0], seed: 1, t: WIRE.now(), mode: o[7] });
+    publish({ i: newId(), p: o[4], st: 'load', n: 0, r0: 0, hb: D.id, S, w: [0, 0], L: null, e: o[0], a: E.load ? 1 : 0, c: [0, altOf({ e: o[0], p: o[4] }), 1500, 0], seed: 1, t: WIRE.now(), mode: o[7] });
   }
   function nextRound(M, wait, more) { const n = M.n + 1, P = hooks.place?.(M, n) || [0, 1500, Math.random() * 6.283]; publish({ ...M, ...more, st: 'go', n, r0: Math.round(WIRE.now() + wait), hb: D.id, c: [Math.round(P[0]), altOf(M) + Math.round(P[3] || 0), Math.round(P[1]), Math.round(P[2] * 1000) / 1000], seed: Math.floor(Math.random() * 1e6) }); }
   /* 決着。自分の世界で見えている生き死にで決める。ほとんど同時なら引き分け */
@@ -140,5 +138,5 @@ function pal(D, who, q) {
     lag += dt; let n = 0; while (lag >= STEP && n++ < 40) { stepFight(w, pilot(w.me, w.foe, w.over ? { x: 0, y: 0 } : DUEL.brain(w, m, q, STEP), 'auto', STEP, w), STEP); lag -= STEP; } w.fx.length = 0;
   } };
 }
-return { sit, spar, pal, rides, altOf, winsOf, HALLS, SEATS, V, clean };
+return { sit, spar, pal, rides, altOf, winsOf, hallOf, HALLS, AGES, SEATS, V, clean };
 })();

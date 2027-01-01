@@ -20,7 +20,7 @@ let seatKey = ''; const seats = (key, make) => { if (key === seatKey) return; se
 /* ---------- 자유 대전 ---------- */
 $('hgFlag').append(...[['rok', $t('pick_35')], ['red', $t('pick_36')]].map(([v, s]) => { const b = el('button', '', s); b.type = 'button'; b.dataset.v = v; b.onclick = () => { S.flag = v; S.where = false; free(S.q); }; return b; }));
 $('hgMaps').append(...MAPS.map((M, i) => PICKUI.mapCard(i, FREE.place))); $('hgMap').onclick = () => { if (S.busy) return; S.where = !S.where; shot(1500, .04, .3); free(S.q); if (!touch) $('hgMaps').querySelector('[aria-pressed=true]')?.focus({ preventScroll: true }); };
-function row() { const id = prefs[S.side], far = land_() ? '' : prefs[S.side === 'me' ? 'foe' : 'me'], L = BAY.filter(k => AIRCRAFT[k].side === S.flag); for (const b of $('hgFlag').children) b.setAttribute('aria-pressed', !S.where && b.dataset.v === S.flag); const load = S.q.load; line.show(L, id, far, S.q.arms, true, load && (k => load(k).slice(0, 1).map(PICKUI.loadTick).join(''))); }
+function row() { const id = prefs[S.side], far = land_() ? '' : prefs[S.side === 'me' ? 'foe' : 'me'], L = BAY.filter(k => AIRCRAFT[k].side === S.flag); for (const b of $('hgFlag').children) b.setAttribute('aria-pressed', !S.where && b.dataset.v === S.flag); const load = S.q.load; line.show(L, id, far, S.q.arms, load && (k => load(k).slice(0, 1).map(PICKUI.loadTick).join(''))); }
 function turn(side) { if (S.busy || land_() || S.side === side && !S.where) return; if (S.side !== side) S.flag = ''; S.side = side; S.where = false; shot(1500, .04, .3); free(S.q); }
 /* いまの맵。釦の小さな絵と名前、맵を選んでいる間は、下の列と、その場所の一言 */
 let place_ = ''; function spot_(q) {
@@ -34,7 +34,7 @@ function free(q) {
   if (q.land) { PICK.leave(); sameHour(); } else { const m = skyOf(prefs.map, prefs.hour); if (!PICK.S.on) PICK.enter('hgStage', true); if (PICK.S.map < 0) PICK.world(m); else if (PICK.S.map !== m) PICK.through(() => PICK.world(skyOf(prefs.map, prefs.hour))); PICK.ride(id, far, false, q.arms, S.side); }
   set($('hgTitle'), $t('html_43')); $('hgHome').disabled = false; set($('hgSet'), ''); spot_(q); set($('hgSay'), q.rules); $('hgCount').hidden = true; row();
   seats(['free', S.side, prefs.me, prefs.foe, prefs.goal].join(), () => [seat('me', $t('pick_5'), wa(AIRCRAFT[prefs.me].name), mine && !q.land, q.land ? null : () => turn('me')), q.land ? seat('foe', $t('solo_2'), SORTIES[prefs.goal]) : seat('foe', $t('html_60'), wa(AIRCRAFT[prefs.foe].name), !mine, () => turn('foe'))]);
-  PICKUI.card($('hgCard'), id, q.land ? '' : far, q.arms, true, { load: q.load?.(id) }); ready();
+  PICKUI.card($('hgCard'), id, q.land ? '' : far, q.arms, { load: q.load?.(id) }); ready();
 }
 /* 後燃器を入れて、白く抜けてから飛び始める */
 async function launch() { if (S.busy) return; wake(); sameHour(); if (land_() || calm.matches || !PICK.S.on) return start(); S.busy = true; PICK.hot(true); root.classList.add('dash'); shot(700, .10, .5); await nap(640); if (page !== 'free' || mode !== 'menu') return; PICK.through(() => { start(); if (mode === 'menu') { S.busy = false; root.classList.remove('dash'); PICK.hot(false); } }); }
@@ -46,7 +46,7 @@ function ride(q) {
   const at = performance.now(), was = { me: craft.me?.id, foe: craft.foe?.id, hour: prefs.hour }, mist = $('mist'); let cur = q.cur, open = false;
   return new Promise(ok => {
     const show = id => {
-      cur = id; if (open) PICK.ride(id, q.foe, false, q.arms); line.show(q.L, id, '', q.arms, true); PICKUI.card($('hgCard'), id, q.foe, q.arms, true, { tx: q.tip[id] }); set($('hgGo'), $t('runui_159', wa(AIRCRAFT[id].name))); };
+      cur = id; if (open) PICK.ride(id, q.foe, false, q.arms); line.show(q.L, id, '', q.arms); PICKUI.card($('hgCard'), id, q.foe, q.arms, { tx: q.tip[id] }); set($('hgGo'), $t('runui_159', wa(AIRCRAFT[id].name))); };
     const leave = () => { S.run = RU.ride = RU.pick = RU.quit = RU.drop = RU.sure = null; document.body.classList.remove('picking', 'riding'); };
     const done = async () => { if (!open || S.busy || performance.now() - at < 450) return; S.busy = true; PICK.hot(true); root.classList.add('dash'); shot(700, .10, .5); shot(1400, .16, .4); await nap(calm.matches ? 0 : 640); if (!S.run) return; leave(); ok(cur); };
     const quit = () => { if (!open || S.busy) return; leave(); swipe(() => undo(was)); RU.R = fight?.run || null; ok(null); };

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ふたり用を、窓を2つ開いて確かめる。仲介サーバーは手元に立てる(npm の peer)
 
-  python3 two_win.py duo|versus [時代 0-4] [進める組の数] [型=遮る回数]      例: python3 two_win.py duo 0 5 p51=2
+  python3 two_win.py duo|versus [時代 0-3] [進める組の数] [型=遮る回数]      例: python3 two_win.py duo 0 5 p51=2
 
 片方は携帯、片方はパソコンの大きさ。敵はそれぞれの窓で自分の預かりを落としたことにして先へ進め、組ごとに「見た目の型と中身の型」が合っているかを見る。
 最後にふたりとも落ちて「다시 출격」を押し、始めの機体で始まるかを見る。型=回数 を付けると、出直す時にその型のファイルをその回数だけ落とす
@@ -25,7 +25,7 @@ with sync_playwright() as p:
     A.goto(U); ready(A); A.evaluate(fast); A.evaluate("$('cvVs').click(); 0"); A.wait_for_function("P2P.state === 'wait'", timeout=30000); code = A.evaluate('P2P.code'); note('방', code)
     B.goto(U + '#' + code); ready(B); B.evaluate(fast); B.wait_for_function("page === 'meet'", timeout=30000)
     for g in P: g.wait_for_function("P2P.state === 'on'", timeout=40000)
-    A.wait_for_timeout(1500); A.evaluate(f"document.querySelector('#mtMode button[data-v=\"{-1 if KIND == 'duo' else 0}\"]').click(); 0"); A.wait_for_timeout(600); A.evaluate(f"document.querySelector('#mtEra button[data-v=\"{ERA}\"]').click(); 0"); A.wait_for_timeout(1200)
+    A.wait_for_timeout(1500); A.evaluate(f"document.querySelector('#mtMode button[data-v=\"{-1 if KIND == 'duo' else 0}\"]').click(); 0"); A.wait_for_timeout(600); A.evaluate(f"PICKUI.on.vote({ERA}, null); 0"); A.wait_for_timeout(1200)
     note('방식', [g.evaluate("S_ = [...document.querySelectorAll('#mtMode [aria-pressed=true], #mtEra [aria-pressed=true]')].map(e => e.textContent).join(' ')") for g in P])
     for _ in range(2):      # 1번째는 시대와 맵의 결정, 2번째는 기종을 고른 뒤의 준비
         for g in P: g.evaluate("$('mtGo').click(); 0")
