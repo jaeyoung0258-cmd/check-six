@@ -48,7 +48,8 @@ const SAY = {
   o1: ['G', '그 노래, 제목이 뭔가?'], o2: ['L', '‘불을 켜 두세요’요.'], o3: ['G', '뭘 켜?'], o4: ['L', '제목이요. 등화관제에 방해된다고 금지됐어요.'], o5: ['G', '조명탄.'], o6: ['L', '네, 불 켭니다.'], o7: ['L', '불 켤게요!'],
   k1: ['K', '누가 불 켰나!'], k2: ['J', '하늘입니다!'], see: ['L', '셋이요! 가운데 배에 날개 있어요!'], see2: ['G', '저거군.'],
   aa: ['L', '올라와요! 꺾으면서 가요!'], p3: ['L', '한 통 나갔어요. 세 통 남았어요.'], p2: ['L', '두 통 남았어요.'], p1: ['L', '마지막 한 통이요.'], p0: ['L', '로켓 끝이요. 기관포만 남았어요.'],
-  r0: ['L', '바다만 팼어요.'], r1: ['L', '스쳤어요.'], r2: ['L', '맞았어요!'], r3: ['L', '거의 다 맞았어요!'], burn: ['L', '불붙었어요. 저건 놔둬도 가라앉아요.'], mig: ['L', '미그 실은 배요! 기울어요!'], turn: ['L', '배가 꺾어요!'],
+  c1: ['L', '불 켜니까 진짜 잘 보이네요.'], c2: ['G', '금지할 만하군.'], c3: ['G', '그 노래, 2절도 있나?'], c4: ['L', '있죠.'], c5: ['G', '부르지 마라.'],
+  r0: ['L', '바다만 팼어요.'], r1: ['L', '스쳤어요.'], r2: ['L', '명중이요!'], r3: ['L', '거의 다 들어갔어요!'], burn: ['L', '불붙었어요. 저건 놔둬도 가라앉아요.'], mig: ['L', '미그 실은 배요! 기울어요!'], turn: ['L', '배가 꺾어요!'],
   next: ['L', '다음 배요!'], next0: ['L', '다음, 미그 실은 배요!'], half: ['L', '선까지 반 왔어요.'], near: ['L', '선 넘어가요! 500미터요!'], dim: ['L', '조명탄 꺼져 가요.'], dark: ['L', '꺼졌어요. 아무것도 안 보여요.'], dark2: ['G', '쏘는 데를 쏜다.'], dark3: ['L', '저기요! 저기서 쏴요!'], up: ['L', '바다요! 당겨요!'],
   e1: ['L', '다 가라앉았어요. 미그도요.'], e2: ['Y', '거기 깊나?'], e3: ['L', '얕아요. 날개 끝이 보여요.'], e4: ['Y', '그럼 이번엔 우리가 건진다.'],
   air3: ['R', '어젯밤 서해의 불빛은 오징어잡이 배로 밝혀졌습니다.'], squid: ['L', '오징어는 동해인데요.']
@@ -129,6 +130,8 @@ const lives = w => w.boats.filter(o => o.alive), onDuty = () => fight?.boats && 
 { const s0 = swapFoe; swapFoe = () => { if (!onDuty()) return s0(); const L = lives(fight), i = L.indexOf(fight.foe); if (L.length > 1) { X.pick = fight.play.T; setFoe(fight, L[(i + 1) % L.length], 9); shot(1600, .06, .4); } }; const t0 = WAR.tap; WAR.tap = (x, y) => { if (!onDuty()) return t0(x, y); if (!fight.play.swap?.()) return; let b = null, top = 64; for (const o of lives(fight)) { const p = spot(vis(o).pos || o.pos), d = p.on ? Math.hypot(p.x - x, p.y - y) : 1e9; if (o !== fight.foe && d < top) { top = d; b = o; } } if (b) { X.pick = fight.play.T; setFoe(fight, b, 9); shot(1600, .06, .4); } }; }
 /* ロケットの釦。1度押せば 한 통 */
 { const K0 = WAR.keys; WAR.keys = () => { const ask = once.msl > 0, k = K0(), w = fight, P = w?.play; if (onDuty() && ask && w.me.ord && !P.mute && !P.hold && !WAR.S.shot && !WAR.S.dead) k.msl = true; if (onDuty() && !P.hold && !P.mute && !GRIP.read()) { const V = X.turn ? 236 : 226; k.thr = clamp((X.turn ? 1 : .78) + (V - w.me.V) / 30, .1, 1); if (w.me.V > V + 34) k.brake = true; } return k; }; }
+/* 돌아서 나가는 동안은, 불 켜진 바다와 배 쪽을 본다。손을 대면 앞을 본다 */
+{ const f0 = SCENE.follow; SCENE.follow = (dt, snap) => { if (onDuty()) { const P = fight.play, on = X.away > .5 && !P.mute && !P.hold && !GRIP.read() && fight.foe.alive; X.lk = snap ? 0 : clamp((X.lk || 0) + (on ? dt / 1.5 : -dt / .9), 0, 1); if (X.lk > 0) view.look = Math.max(view.look, X.lk) + 4 * dt; } return f0(dt, snap); }; }
 /* 따라가기 で배を襲う道筋。ふだんの道筋(ground.js の runIn)は3km近く離れてから戻るので、1回に35秒かかる。ここでは近くで速さを落として急に回り、すぐまた배の前に立つ。撃ち終われば、배の真上へは行かずに離れる */
 { const r0 = runIn; runIn = (w, o, t, s) => {
   if (!w.boats || o !== w.me || !w.boats.includes(t)) return r0(w, o, t, s); const G = o.guide, P = sub(t.pos, o.pos), h = -P[1], d = Math.hypot(P[0], P[2]), to = horiz(P), f = horiz(o.f), face = between(f, to), n = ordLeft(o), near = n > 0 ? 470 : 330, g = Math.min(5.9, (o.nAv || 6) * .97);
@@ -214,7 +217,9 @@ function aside(w, P, got, once_, t, left, dt) {
   const me = w.me, L = lives(w), lit = Math.max(...w.boats.map(o => LUMEN.at(o.pos))), free = !COMM.busy(); X.sung = 1;
   if (!P.onVol) { P.onVol = v => { const n = 4 - v.id; say(['p0', 'p1', 'p2', 'p3'][clamp(n, 0, 3)], { keep: 3 }); }; P.onLand = v => { if (!v.aim?.alive && v.hit) return; say(v.hit > 9 ? 'r3' : v.hit > 3 ? 'r2' : v.hit ? 'r1' : 'r0', { cut: 1, keep: 1.5 }); }; P.onDown = (d0 => (o, mine) => { if (o.vols && mine && o.vols.size === 1 && !o.gun_) X.one++; d0(o, mine); })(P.onDown); }
   if (X.hot === 0 && once_('aa')) say('aa', { cut: 1, keep: 2 }); if (free && w.foe.fear > .8 && len(sub(w.foe.pos, me.pos)) < 1700 && once_('turn')) say('turn', { keep: 1 }); for (const o of L) if (o.fire && !o.burn_) { o.burn_ = 1; if (o.hp < 42 && free && once_('burn')) say('burn', { keep: 3 }); }
-  if (me.save && P.T > (got.up || 0)) { got.up = P.T + 11; say('up', { cut: 1, keep: .8 }); } if (left < (GO[2] - END) / 2 && once_('half')) say('half', { keep: 5 }); if (left < 520 && once_('near')) say('near', { cut: 1, keep: 4 });
+  if (me.save && P.T > (got.up || 0)) { got.ups = (got.ups || 0) + 1; got.up = P.T + (got.ups < 3 ? 14 : 50); say('up', { cut: 1, keep: .8 }); }
+  /* 도는 동안。배가 어느 쪽인지 알려 주고, 틈이 길면 두 사람이 몇 마디 한다 */
+  const o = w.foe, r_ = len(sub(o.pos, me.pos)); X.away = X.turn && r_ > 700 ? (X.away || 0) + dt : 0; if (X.away > 2.6 && free && L.length && P.T > (got.talk || 0)) { const n = got.n = (got.n || 0) + 1; got.talk = P.T + 13; if (n === 1 && X.vol) { say('c1', { keep: 3 }); say('c2', { keep: 5 }); } else if (n === 4) { say('c3', { keep: 3 }); say('c4', { keep: 5 }); say('c5', { keep: 6 }); } else say(['L', `${o === w.boats[0] ? '미그 실은 배' : '배'}, ${LOOKOUT.hourOf(me, o).split(' ').slice(0, 2).join(' ')}요.`], { keep: 1.5 }); } if (left < (GO[2] - END) / 2 && once_('half')) say('half', { keep: 5 }); if (left < 520 && once_('near')) say('near', { cut: 1, keep: 4 });
   const q = LUMEN.S.L; if (t > 60 && q.length && q.every(l => l.t > l.T - 14) && once_('dim')) say('dim', { keep: 4 }); if (t > 20 && !q.length && once_('dark')) { say('dark', { keep: 5 }); say('dark2', { keep: 6 }); got.dark = t; }
   for (const o of w.boats) o.dim_ = lit < .08 && !o.fire && P.T - (o.shot_ ?? -9) > 1.6; if (got.dark && X.hot === 0 && t > got.dark + 2 && free && once_('dark3')) say('dark3', { keep: 1 });
 }
@@ -244,7 +249,7 @@ function* shoal(w, P, B) {
 function tidy() { const w = fight; GROUND.clear(); LUMEN.clear(); for (const q of w?.wake || []) q.free(); if (w) w.wake = []; }
 
 TOUR2.add(103, {
-  at: ['임무 3', '1975년 10월, 백령도 앞바다'], text: SAY, line: [{ shots: ['raise'] }, { fly: N3 }, DOOR.line(103, ['fact103'])],
+  at: ['임무 3', '1975년 10월, 백령도 앞바다'], text: { air3: SAY.air3, squid: SAY.squid }, line: [{ shots: ['raise'] }, { fly: N3 }, DOOR.line(103, ['fact103'])],
   paper: { mark: 1, date: '1975년 10월 5일', air: 'air3', num: n => `모두 ${TOUR2.TIMES[n]} 척입니다.`, joke: 'squid', note: '후방석이 부른 노래는 금지곡으로 확인됨.', dare: () => ['로켓 한 통으로 한 척', X.one ? '성공' : '못 함', X.one > 0], log: () => ({ n: 3, word: '격침', unit: '척', kill: '포함 2척, 운반선 1척', ammo: X.vol ? `로켓 ${Math.min(76, X.vol * 19)}발` : '' }) },
   fact: '1975년, 나온 노래를 모두 다시 심사해서 222곡을 방송 금지했다. 사유로는 ‘왜색’, ‘저속’, ‘퇴폐’, ‘비탄’ 같은 말이 쓰였다.'
 });

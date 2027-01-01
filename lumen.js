@@ -27,7 +27,7 @@ function dome(W) {
 /* 海は、灯の照り返しの道と、灯の下の明るい水面。泡も同じ灯で光る */
 const HEAD = `uniform vec4 uFlr[${MAX}]; uniform vec3 uFlrC[${MAX}];\n`, SEA_ = `
     { vec3 LI=vec3(0.); for(int i=0;i<${MAX};i++) if(uFlr[i].w>0.){ vec3 l=uFlr[i].xyz-vec3(p.x,0.,p.y); float q=dot(l,l); l/=sqrt(q); vec3 I=uFlrC[i]/(q+uFlr[i].w),g=normalize(l-V); float gh=max(dot(N,g),.02),gn=(1.-gh*gh)/(gh*gh),vv=v2*1.25; LI+=I*max(l.y,0.);
-      vec3 sp=I*(.02+.98*pow(clamp(1.-dot(g,-V),0.,1.),5.))*exp(-gn/vv)/(3.1416*vv*pow(gh,4.)*4.*max(cv,.10))*(.45+1.1*n3.a*n2.a*2.); float sm=max(sp.r,max(sp.g,sp.b)); S+=body*.3183*I*max(l.y,0.)*(.62+1.35*clamp(.5+(dot(N,l)-l.y)*2.4*exp(-D/2600.)+(n3.a*n2.a*4.-1.)*.50*exp(-D/900.)+(n1.b*n2.b*4.-1.)*.42,0.,1.))+sp*.55/(1.+sm*.55/.95); } sunH+=LI; }
+      vec3 sp=I*(.02+.98*pow(clamp(1.-dot(g,-V),0.,1.),5.))*exp(-gn/vv)/(3.1416*vv*pow(gh,4.)*4.*max(cv,.10))*(.45+1.1*n3.a*n2.a*2.); float sm=max(sp.r,max(sp.g,sp.b)); S+=body*.3183*I*max(l.y,0.)*(.62+1.35*clamp(.5+(dot(N,l)-l.y)*2.4*exp(-D/2600.)+(n3.a*n2.a*4.-1.)*.20*exp(-D/900.)+(n1.b*n2.b*4.-1.)*.16,0.,1.))+sp*.55/(1.+sm*.55/.95); } sunH+=LI; }
     float cap=`, LAND_ = `for(int i=0;i<${MAX};i++) if(uFlr[i].w>0.){ vec3 l=uFlr[i].xyz-vW; float q=dot(l,l); c+=A*.3183*uFlrC[i]*max(dot(N,l)/sqrt(q),0.)/(q+uFlr[i].w); }
       if(sn>0.) c+=`;
 function lit(m) {
