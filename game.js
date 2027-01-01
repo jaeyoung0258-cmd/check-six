@@ -319,11 +319,11 @@ const EXPO = { noon: 1.0, late: 1.25, dusk: 2.3, night: 2.2, morn52: 1.28 };
 function paint() { if (!FIFTY || !CODA.plate()) skyPaint(); }      // 1950年代の編の、室内の絵(plate.js)の間は、景色を描かない
 function skyPaint() {                         // 景色・雲・効果・操縦席の順に重ねる
   camera.near = 1.2; camera.far = 130000; camera.updateProjectionMatrix();
-  post.draw(scene, camera, fxScene, cam.pit ? inner : null, { sun: SUN, sunE: mul(air.sunAt(view.pos[1]), coverOn ? FRONT.S.sun : prefs.hour === 'night' ? .34 : 1), exp: coverOn ? FRONT.EXP : EXPO[prefs.hour] * (FIFTY && SCENE.S.expo || 1), dazzle: coverOn ? FRONT.S.haze : null, blur: (mode === 'fight' || mode === 'reel') && !few && !paused && !calm.matches && !KC.far ? .40 : 0, wet, rays: FIFTY ? (APRON.S.on ? .14 : .3) : 1, warp: burn.hot && !calm.matches ? burn.warp : null, rush: rushNow(), deep: fx.deep, glare: FIFTY ? SCENE.S.glare : 1, ghost: FIFTY ? (CODA.S.on ? 0 : .40) : 1, star: FIFTY ? 1 : 0, to: FIFTY ? SCENE.S.to : null });
+  post.draw(scene, camera, fxScene, cam.pit ? inner : null, { sun: SUN, sunE: mul(air.sunAt(view.pos[1]), coverOn ? FRONT.S.sun : prefs.hour === 'night' ? .34 : 1), exp: coverOn ? FRONT.EXP : EXPO[prefs.hour] * (FIFTY && SCENE.S.expo || 1), dazzle: coverOn ? FRONT.S.haze : null, blur: !SLIM && PICK.S.gust ? PICK.S.gust.blur : (mode === 'fight' || mode === 'reel') && !few && !paused && !calm.matches && !KC.far ? .40 : 0, wet, rays: FIFTY ? (APRON.S.on ? .14 : .3) : 1, warp: burn.hot && !calm.matches ? burn.warp : null, rush: rushNow(), deep: fx.deep, glare: FIFTY ? SCENE.S.glare : 1, ghost: FIFTY ? (CODA.S.on ? 0 : .40) : 1, star: FIFTY ? 1 : 0, to: FIFTY ? SCENE.S.to : null });
 }
 /* 景色の流れ(post.js)。[進む先の画面の位置, 強さ]。速いほど、低いほど、後燃器を入れた瞬間ほど強い */
 function rushNow() {
-  const me = fight?.me; if (mode !== 'fight' || paused || calm.matches || !me?.alive || fight.over || KC.on || view.open > 0 || view.look > .3) return null; const q = spot(mad(view.pos, me.f, 4000)); if (!q.on) return null;
+  if (!SLIM && PICK.S.gust) return PICK.S.gust.rush; const me = fight?.me; if (mode !== 'fight' || paused || calm.matches || !me?.alive || fight.over || KC.on || view.open > 0 || view.look > .3) return null; const q = spot(mad(view.pos, me.f, 4000)); if (!q.on) return null;
   const v = smooth((me.V - 150) / 210), low = v * (1 - smooth((me.pos[1] - Math.max(0, me.ground || 0) - 60) / 700)), z = (.018 * v + .010 * low + .032 * view.kick) * (cam.zoom ? .4 : 1); return z > .003 ? [clamp(q.x / W, -.2, 1.2), clamp(1 - q.y / H, -.2, 1.2), z] : null;
 }
 function veils() {                            // 強いGで端から暗く、被弾で赤く
