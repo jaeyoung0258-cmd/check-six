@@ -19,5 +19,5 @@ function step(w, P, dt) {
   const t = me.thr, rate = t > .92 ? AB : lerp(IDLE, MIL, clamp(t / .9, 0, 1)); if (!P.mute && !P.hold && !P.peace) { S.kg = Math.max(0, S.kg - (rate + S.leak) * dt); S.used += rate * dt; }
   if (me.hp < 62 && !S.leak) { S.leak = 2.2; tell('leak'); } if (S.kg < HOME) tell('bingo'); if (S.kg < HOME * .55) tell('low'); if (S.kg <= 0) tell('dry'); if ((S.tick -= dt) <= 0) { S.tick = .25; show(); box.style.opacity = P.peace || P.mute || WAR.S.shot || WAR.S.black > .2 ? 0 : 1; }
 }
-return { S, begin, step, FULL, HOME };
+return { S, begin, step, hide() { box.style.opacity = 0; }, FULL, HOME };
 })();

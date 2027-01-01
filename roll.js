@@ -32,6 +32,14 @@ function grab(tex) {
   if (!S.card || S.i >= MAX) return; kit(); if (!S.cv) { S.cv = document.createElement('canvas'); S.cv.width = CW * COLS; S.cv.height = CH * Math.ceil(MAX / COLS); S.q = S.cv.getContext('2d', { willReadFrequently: true }); }
   const c = S.i % COLS, k = Math.max(1.10, 1.3334 * 1.06 * H / W), auto = renderer.autoClear; mat_.uniforms.uF.value = tex; mat_.uniforms.uTn.value.set(...PLATE.toneOf()); mat_.uniforms.uC.value.set(1.3334 * H / W / k, 1 / k); renderer.autoClear = false; rt.viewport.set(c * CW, 0, CW, CH); rt.scissor.set(c * CW, 0, CW, CH); rt.scissorTest = true; renderer.setRenderTarget(rt); renderer.render(box, cam_); renderer.setRenderTarget(null); renderer.autoClear = auto; S.i++; if (c === COLS - 1) flush();
 }
+/* 1枚だけ、白黒の紙焼きにする(정찰 사진)。画面の字(2D)にも、机の上の写真(desk.js の pic)にも使えるよう、canvas で返す */
+function print(tex, w = 576, h = 432) {
+  kit(); const T = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false, generateMipmaps: false }), c = document.createElement('canvas'), q = c.getContext('2d'), b = new Uint8Array(w * h * 4), auto = renderer.autoClear, k = Math.max(1.10, 1.3334 * 1.06 * H / W); c.width = w; c.height = h; const im = q.createImageData(w, h);
+  mat_.uniforms.uF.value = tex; mat_.uniforms.uTn.value.set(...PLATE.toneOf()); mat_.uniforms.uC.value.set(1.3334 * H / W / k, 1 / k); renderer.autoClear = false; renderer.setRenderTarget(T); renderer.render(box, cam_); renderer.readRenderTargetPixels(T, 0, 0, w, h, b); renderer.setRenderTarget(null); renderer.autoClear = auto; T.dispose();
+  /* 空の上の紙焼きは眠いので、明るさの幅を広げる */
+  const n = new Uint32Array(256); for (let i = 0; i < b.length; i += 4) n[b[i]]++; let lo = 0, hi = 255, a = 0; while (lo < 255 && (a += n[lo]) < w * h * .01) lo++; a = 0; while (hi > 0 && (a += n[hi]) < w * h * .004) hi--; const z = 226 / Math.max(40, hi - lo);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, v = clamp((b[((h - 1 - y) * w + x) * 4] - lo) * z + 14 + (Math.random() - .5) * 15, 0, 255); im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } q.putImageData(im, 0, 0); return c;
+}
 /* 1列(12コマ)がそろったら、読み戻して、上下を直して貼る */
 function flush() { const w = CW * COLS, r = Math.ceil(S.i / COLS) - 1, im = S.q.createImageData(w, CH), d = im.data, b = S.buf; renderer.readRenderTargetPixels(rt, 0, 0, w, CH, b); for (let y = 0; y < CH; y++) d.set(b.subarray((CH - 1 - y) * w * 4, (CH - y) * w * 4), y * w * 4); for (let i = 3; i < d.length; i += 4) d[i] = 255; S.q.putImageData(im, 0, r * CH); }
 function shut() {
@@ -61,5 +69,5 @@ SHOTS.roll = { need: FILMS.map(q => q[0]), load: async () => { S.off = 0; await 
     const on = !q?.t ? 0 : last ? t > OUT() ? 0 : 1 : u > T + .42 ? 0 : 1, white = u < 0 ? 0 : u < .07 ? 1 : u > T ? soft_(0, .14, u - T) : 0, K = .78; PLATE.film(any, { n, cell: (q?.from || 0) + clamp(Math.floor(u * 16), 0, (q?.n || 1) - 1), on: on * smooth((u + LEAD_) / .10), white, slip: u > T ? .06 * Math.sin(n * 2.1) * soft_(0, .3, u - T) * (1 - soft_(.4, 1.2, u - T)) : 0, lead: u < 0 && k >= 0 ? PLATE.T[FILMS[k][0]] : null, k: K, x: .185 * W / H * 1.10 / K });
   }, mark() { names(Q.t - IN); }, out() { S.off = 1; for (const k in S.tex) drop(k); S.k = -1; } };
 const soft_ = (a, b, x) => smooth((x - a) / (b - a));
-return { S, FILMS, BASE_N, DB, open, grab, shut, fetch: fetch_ };
+return { S, FILMS, BASE_N, DB, open, grab, print, shut, fetch: fetch_ };
 })();
