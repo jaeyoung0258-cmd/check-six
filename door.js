@@ -46,7 +46,7 @@ function tink() { if (!ac || !prefs.loud) return; const t = ac.currentTime + .02
 
 Object.assign(CODA.SHOTS, {
   door: {
-    need: ['door_a', 'door_b', 'door_t'], get talk() { return talk(); }, T: () => S.at + (S.now - S.old) * S.each + 2.6,
+    need: ['door_a', 'door_b', 'door_t'], cap: '그날 저녁, 격납고. 바퀴 덮개 안쪽', get talk() { return talk(); }, T: () => S.at + (S.now - S.old) * S.each + 2.6,
     in() { const n = S.now - S.old; S.each = clamp(5.4 / Math.max(1, n), .5, 1.25); S.n = 0; S.tink = .9; S.seen = (S.seen || 0) + 1; FOLEY.wind(.16, .8); },
     step(dt) { const k = (CODA.S.t - S.at) / S.each, n = Math.floor(k * 5 + .15); if (k > -.1 && n >= S.n && S.n < (S.now - S.old) * 5) { stroke(.01, S.each * .17, .8 + .4 * Math.random()); S.n = n + 1; } if ((S.tink -= dt) <= 0) { S.tink = .5 + 2.4 * Math.random() ** 1.6; tink(); } },
     draw() { const t = CODA.S.t, n = S.now - S.old, k = S.old + clamp((t - S.at) / S.each, 0, n), a = spotOf(S.old), b = spotOf(Math.max(S.old, S.now - 1)), x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, wide = Math.abs(a[0] - b[0]) + .30, z = clamp(.86 / wide, 1.16, 1.62) * (1 + .018 * clamp(t / 12, 0, 1)); paint(k, z, x + .05, y + .07, smooth(clamp(t / .5, 0, 1)), t); },

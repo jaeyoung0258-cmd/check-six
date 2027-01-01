@@ -9,13 +9,15 @@ const TOUR2 = (() => {
 const { wait, till, put, from, rel, axes, far, dirOf, form, head } = WAR, { fade } = TOUR, root = document.documentElement;
 const ISLE = [-900, 0, 900], NORTH = dirOf(352), LINE = -9800;      // LINE: 여기서 더 북으로 달아나면 쫓지 않는다
 REALM.WHERE.baeng75 = { land: 'bng', sea: 'bng_feb', lit: 'morn75', sun: [107, 7.5], snow: 0, exp: 1.05, wx: 'clear', cloud: { base: 3300, amp: 620, deep: -330, thick: .040, gap: [0, -60000, 0, -60000, 100] }, unit: .05 };
+/* 봄날의 낮。같은 섬 */
+const DAY = 'spring75'; REALM.WHERE[DAY] = { land: 'bng', sea: 'bng_apr', lit: 'spr75', sun: [228, 38], snow: 0, exp: .96, wx: 'clear', cloud: { base: 2900, amp: 640, deep: -330, thick: .038, gap: [0, -60000, 0, -60000, 100] }, unit: .05 };
 /* 上がる場面だけに使う滑走路(scramble.js)。島の平らな所に敷くが、場面が終わると消える。滑走路の向こうに、低い日が出ている */
 REALM.STRIP.baeng75 = [1000, 600, 280, 4, 23];
 BASE.PLAN.baeng75 = { plane: 'f4d', L: [['hangar', 60, 128, -90, 1.25], ['hangar', 104, 128, -90, 1.25], ['hut', 150, 100, 0], ['tower', 14, 84, 0, 1.3], ['sock', 262, 44, 200], ['plane', 172, 66, -60], ['plane', 192, 66, -60], ['plane', 212, 66, -60], ['tanker', 148, 60, 178], ['truck', 236, 62, 186], ['hut', 120, -96, 0], ['hut', 142, -96, 0], ['drums', 250, 58, 0]] };
 
 /* ---------- 言葉 ---------- */
 /* G 규정(自分。前の席)  L 허락(後ろの席)  Y 윤재근(大隊長。もう1機)  R 라디오。二人の話は機内なので、押釦の音を付けない。押釦の音は 윤재근 との無線だけ */
-Object.assign(LINES.WHO, { G: ['규정', '#cfe3ff'], L: ['허락', '#ffd98a'], Y: ['윤재근', '#b8e0b8'], R: ['라디오', '#c8d0da'], M: ['정비사', '#d9d2c4'], B: ['스피커', '#ffb9a6'], T: ['수송기', '#ffc9ae'] });
+Object.assign(LINES.WHO, { G: ['규정', '#cfe3ff'], L: ['허락', '#ffd98a'], Y: ['윤재근', '#b8e0b8'], R: ['라디오', '#c8d0da'], M: ['정비사', '#d9d2c4'], B: ['스피커', '#ffb9a6'], N: ['갑판장', '#c4d4e8'], S: ['수병', '#c4d4e8'], T: ['수송기', '#ffc9ae'] });
 const TEXT = {
   /* 처음 */
   c3: ['L', '앞에 넷이요. 이번엔 안 돌아가요. 섬으로 와요.'], c4: ['Y', '선 넘었다. 쏴.'],
@@ -168,7 +170,7 @@ function haul(v = 9) {
   } };
 }
 const D2R = Math.PI / 180, STOOP_ = [() => '머리 위요! 수송기로 가요!', h => `${h}, 또 내려와요!`, h => `${h}! 내려와요!`, h => `이번엔 ${h}요!`], N2 = {
-  me: 'f4d', foe: 'mig21', types: [], realm: 'baeng75', reins: 6.5, free: false, nodive: true, kit: 'gun',
+  me: 'f4d', foe: 'mig21', types: [], realm: DAY, reins: 6.5, free: false, nodive: true, kit: 'gun',
   cast(w) { kitNow.c54 ||= paint54(heavyKit('c54')); w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.ward = WAR.join(w, 'c54', 0, { pin: 1 }); w.a = [w.foe, ...Array.from({ length: 2 }, () => WAR.join(w, 'mig21', 1))]; w.mole = WAR.join(w, 'mig21', 1); [...w.a, w.mole].forEach((o, i) => { o.habit = ['turn', 'up', 'down', 'turn'][i]; o.guard = TOUGH; }); },
   parts: [
     function* (w, P) {
@@ -272,11 +274,11 @@ const LIST = [[101, '임무 1', '1975년 2월, 백령도'], [102, '임무 2', '1
 function cover() { const l = $('ffList'); l.hidden = false; l.className = ''; l.innerHTML = '<h1>2편 시험판</h1>'; for (const [id, no, at] of LIST) { const b = document.createElement('button'); b.type = 'button'; b.className = 'big'; b.innerHTML = `<b>${no}</b><i>${at}</i>`; b.onclick = e => { e.stopPropagation(); wake(); if (SCENE.S.state !== 'cover') return; b.classList.add('wait'); HUMMER.load(); TOUR.start(id); }; l.append(b); } }
 
 /* ---------- 1편の仕組みにつなぐ ---------- */
-for (const k in TOUR.M) delete TOUR.M[k]; TOUR.M[101] = { line: [{ shots: ['tally'], load: async () => { needKit('mig17').catch(() => {}); await CODA.ready(['tally']); } }, { fly: N1 }, DOOR.line(101, ['fact101'])] }; TOUR.M[102] = { line: [{ fly: N2 }, DOOR.line(102, ['fact102'])] };
+for (const k in TOUR.M) delete TOUR.M[k]; TOUR.M[101] = { line: [{ shots: ['tally'], load: async () => { needKit('mig17').catch(() => {}); await CODA.ready(['tally']); } }, { fly: N1 }, DOOR.line(101, ['fact101'])] }; TOUR.M[102] = { line: [{ shots: ['salvage'] }, { fly: N2 }, DOOR.line(102, ['fact102'])] };
 Object.assign(SAGA, { mark() {}, clear() {}, finished() {}, cover }); COMM.load = async () => {};      // 1편の続きの場所と、1편の声には触らない
 { const P0 = SCORE.play; SCORE.play = (k, ...a) => k === 'fail' ? P0(k, ...a) : undefined; }      // 戦いの間は音楽を鳴らさない。歌が切れたのが聞こえるように
 SCENE.first = () => { Object.assign(prefs, { me: 'f4d', foe: 'mig21', hour: 'morn52', view: 'out', thr: 'auto' }); return ['f4d', 'mig21']; };
 SCENE.open = () => open();
 $('ffNew').onclick = () => { wake(); $('ffStop').hidden = true; paused = false; TOUR.S.on = false; SCENE.open(); }; $('ffAgain').onclick = () => { wake(); SCENE.open(); };
-return { N1, N2, COVER, T: T_, TEXT, open, flyAt: id => TOUR.M[id].line.findIndex(q => q.fly) };
+return { DAY, N1, N2, COVER, T: T_, TEXT, open, flyAt: id => TOUR.M[id].line.findIndex(q => q.fly) };
 })();
