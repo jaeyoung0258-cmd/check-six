@@ -2,7 +2,8 @@
 /* ==================================================================
    고르는 화면の文字と釦。空(3D)は pick.js、部屋の進み方は meet.js
    PICKUI.draw(q)   いまの様子を画面に出す。何度呼んでもよい
-     q = { step 'where' | 'ride', duo, mode 맞대결の種類(versus.js の MODES), on 席に着いたか, era, map 自分が選んでいる物, set [決まった時代, 決まった맵], me, foe 相手(いなければ null), say, bad, lock 時代は決まっていて選べない, ... }
+     q = { step 'where' | 'ride', duo, mode 맞대결の種類(versus.js の MODES), on 席に着いたか, era, map 自分が選んでいる物, set [決まった時代, 決まった맵], me, foe 先に座っているほかの人(いなければ null), others ほかの人全員, say, bad, lock 시대와 맵は決まっていて選べない, tied 種類も変えられない, mark 比べる相手の型,
+           size 1つの隊の人数, sizes { most, least } 選べる人数(null なら選べない), cols 隊の戦いの席 [隊0, 隊1](空きは null。컴퓨터が座る), side 自分の隊, spare 人の入れる席が残っているか, open 방 목록に載せるか(null なら切り替えを出さない), ... }
      時代は halls.js の番号。釦は年代(AGES)で並べ、1つの年代に2つある時は、右の列の切り替え(mtArms)で選ぶ
      席 = { name, plane, vote [時代, 맵], ok 決めたか, busy }
    PICKUI.deal(くじ, 時代, 맵, 次)   食い違った2つを行き来させて、決まった方で止める
@@ -57,7 +58,14 @@ const eraName = (e, duo) => duo ? String(ERAS[e].year) : $t(TABLE.HALLS[e].name)
 const photo = i => `${i * 100 / (MAPS.length - 1)}% 0`, mapCard = (i, f) => { const b = make('button'), p = make('i'); b.type = 'button'; b.dataset.v = i; p.style.backgroundPosition = photo(i); b.append(p, make('b', '', $t('pick_m' + i)), make('small', '', $t('pick_h' + i))); b.onclick = () => f(i); return b; };
 maps.append(...MAPS.map((M, i) => { const b = mapCard(i, k => on.vote?.(null, k)); b.append(make('u', 'mi', $t('pick_5')), make('u', 'fo')); return b; }));
 const bay = strip($('mtBay').lastElementChild, id => on.ride?.(id));
-$('mtMode').append(...[...DUEL.MODES.map((R, m) => [0, m, $t(R.name)]), [1, -1, $t('meet_85')]].map(([v, m, s]) => { const b = make('button', '', s); b.type = 'button'; b.dataset.v = m; b.onclick = () => on.mode?.(v, m); return b; }));      // data-v: 맞대결の種類。함께 출격 は -1
+$('mtMode').append(...[...DUEL.MODES.map((R, m) => [0, m, $t(m ? R.name : 'lobby_17')]), [1, -1, $t('meet_85')]].map(([v, m, s]) => { const b = make('button', '', s); b.type = 'button'; b.dataset.v = m; b.onclick = () => on.mode?.(v, m); return b; }));      // data-v: 맞대결の種類。함께 출격 は -1
+/* 部屋の決まり。1つの隊の人数と、だれが入れるか(1 누구나、0 링크로만) */
+$('mtSize').append(...Array.from({ length: TABLE.SIDE }, (_, i) => { const b = make('button', '', $t('meet_139', i + 1)); b.type = 'button'; b.dataset.v = i + 1; b.onclick = () => on.size?.(i + 1); return b; }));
+$('mtOpen').append(...[[1, $t('rooms_4')], [0, $t('rooms_5')]].map(([v, s]) => { const b = make('button', '', s); b.type = 'button'; b.dataset.v = v; b.onclick = () => on.open?.(v); return b; }));
+function desk(q) {
+  const ride = q.step === 'ride', Z = ride ? null : q.sizes, O = ride ? null : q.open; $('mtRoom').hidden = !Z && O === null; $('mtSize').hidden = !Z; $('mtOpen').hidden = O === null;
+  if (Z) for (const b of $('mtSize').children) { const v = +b.dataset.v; b.hidden = v > Z.most; b.disabled = v < Z.least; press(b, v === q.size); } if (O !== null) for (const b of $('mtOpen').children) press(b, +b.dataset.v === O);
+}
 const kinds = $('mtArms'); kinds.append(...TABLE.HALLS.flatMap((E, i) => { if (!E.sub) return []; const b = make('button', '', $t(E.sub)); b.type = 'button'; b.dataset.v = i; b.append(make('u', 'fo')); b.onclick = () => on.vote?.(i, null); return [b]; }));
 
 /* ---------- 機体の札 ---------- */
@@ -82,28 +90,36 @@ function lineup(era, duo) {
 }
 
 /* ---------- 席 ---------- */
-/* open: 빈자리に、だれが入れるかの切り替えを出す(1 누구나、0 링크로만)。null なら出さない */
-function seat(q, mine, step, duo, open) {
-  const li = make('li', q ? (mine ? 'me' : duo ? 'pal' : 'foe') + (q.ok ? ' ok' : '') : 'empty'); if (!q) { li.append(make('b', '', $t('pick_8'))); if (open !== null) { const p = make('div', 'pick'); p.setAttribute('role', 'group'); p.setAttribute('aria-label', $t('rooms_16')); p.append(...[[1, $t('rooms_4')], [0, $t('rooms_5')]].map(([v, s]) => { const b = make('button', '', s); b.type = 'button'; press(b, v === open); b.onclick = () => on.open?.(v); return b; })); li.append(p); } return li; }
-  const b = make('b', '', q.name), s = make('span', '', q.ok ? step === 'ride' ? $t('meet_106') : $t('pick_7') : q.away ? $t('pick_33') : q.off ? $t('rooms_15') : q.busy ? $t('meet_107') : step === 'ride' ? mine ? '' : wa(AIRCRAFT[q.plane].name) : $t('pick_6')); li.append(b, s); if (mine) { li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-label', `${q.name}, ${$t('pick_24')}`); li.insertAdjacentHTML('beforeend', '<svg class="pen" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 13.500l.8-3.200 7.600-7.600 2.400 2.400-7.600 7.600zM9.300 4.300l2.400 2.400"/></svg>'); li.onclick = () => call(true); li.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); call(true); } }; } return li;
+function seat(q, mine, step, duo) {
+  const li = make('li', q ? (mine ? 'me' : duo ? 'pal' : 'foe') + (q.ok ? ' ok' : '') : 'empty'); if (!q) { li.append(make('b', '', $t('pick_8'))); return li; }
+  const b = make('b', '', q.name), s = make('span', '', q.ok ? step === 'ride' ? $t('meet_106') : $t('pick_7') : q.away ? $t('pick_33') : q.off ? $t('lobby_15') : q.busy ? $t('meet_107') : step === 'ride' ? mine ? '' : wa(AIRCRAFT[q.plane].name) : $t('pick_6')); li.append(b, s); if (mine) { li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-label', `${q.name}, ${$t('pick_24')}`); li.insertAdjacentHTML('beforeend', '<svg class="pen" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 13.500l.8-3.200 7.600-7.600 2.400 2.400-7.600 7.600zM9.300 4.300l2.400 2.400"/></svg>'); li.onclick = () => call(true); li.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); call(true); } }; } return li;
 }
+/* 隊の戦いの席。左右に1列ずつ。向かいの列に空きがあれば、列を押して移る */
+const OKAY = '<svg class="ok_" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.500l3.400 3.400L13 4.800"/></svg>', PEN = '<svg class="pen" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 13.500l.8-3.200 7.600-7.600 2.400 2.400-7.600 7.600zM9.300 4.300l2.400 2.400"/></svg>';
+function cell(q, ride, go, n) {
+  const li = make('li', q ? [q.me && 'me', q.ok && 'ok', (q.off || q.busy) && 'off'].filter(Boolean).join(' ') : 'bot'); if (!q) { li.append(make('b', '', $t('rooms_24') + (n > 1 ? ` ×${n}` : ''))); if (go) { const b = make('button', '', $t('pick_49')); b.type = 'button'; b.onclick = e => { e.stopPropagation(); go(); }; li.append(b); } return li; }
+  li.append(make('b', '', q.name), make('span', '', q.off ? $t('lobby_15') : q.busy ? $t('meet_107') : ride ? wa(AIRCRAFT[q.plane].name) : '')); if (q.ok) li.insertAdjacentHTML('beforeend', OKAY); li.setAttribute('aria-label', `${q.name}, ${$t(q.ok ? ride ? 'meet_106' : 'pick_7' : 'pick_6')}`); if (q.me) { if (!q.ok) li.insertAdjacentHTML('beforeend', PEN); li.onclick = e => { e.stopPropagation(); call(true); }; } return li;
+}
+const teams = q => q.cols.map((Q, s) => {
+  const mine = s === q.side, go = !mine && Q.includes(null) ? () => on.side?.(s) : null, ride = q.step === 'ride', bots = Q.filter(p => !p).length, free = Q.indexOf(null), ul = make('ul', (mine ? 'us' : 'foe') + (go ? ' go' : '')); ul.append(...(ride && bots ? Q.slice(0, free + 1) : Q).map((p, i) => cell(p, ride, i === free && go, ride ? bots : 1))); ul.setAttribute('aria-label', $t(mine ? 'meet_149' : 'meet_150')); ul.onclick = go; return ul;
+});
 let whoKey = '';
 
 /* ---------- 全体 ---------- */
 let busy_ = false, hand_ = false;      // hand_: 選んでいる種類が、手だけで飛ぶ 맞대결か(rule)
 function draw(q) {
   const root = $('meet'), ride = q.step === 'ride'; if (busy_) return; root.classList.toggle('ride', ride); root.classList.toggle('duo', !!q.duo); root.classList.toggle('alone', !q.foe); root.classList.toggle('bad', !!q.bad); $('mtHow').textContent = $t(q.duo ? 'html_51' : 'html_54'); $('mtTitle').textContent = ride ? $t(q.duo ? 'html_7' : 'pick_1') : $t('html_39'); for (const b of $('mtMode').children) press(b, +b.dataset.v === (q.duo ? -1 : q.mode)); hand_ = !q.duo && !!DUEL.MODES[q.mode]?.hand;
-  { const key = JSON.stringify([q.me, q.foe, q.step, q.duo, q.open]); if (key !== whoKey) { whoKey = key; $('mtWho').replaceChildren(seat(q.me, true, q.step, q.duo), seat(q.foe, false, q.step, q.duo, q.open)); } }
-  lineup(q.era, !!q.duo); const age = ageOf(q.era), foe = q.foe ? q.foe.vote[0] : -1; last[age] = q.era; twin(ride ? -1 : q.era); for (const b of kinds.children) { const v = +b.dataset.v; b.disabled = !!q.lock; b.classList.toggle('fo', foe === v); }
+  { const key = JSON.stringify([q.me, q.foe, q.step, q.duo, q.cols, q.side]); root.classList.toggle('team', !!q.cols); root.classList.toggle('crowd', q.size > 2); root.classList.toggle('spare', !!q.spare); if (key !== whoKey) { whoKey = key; $('mtWho').hidden = !!q.cols; $('mtTeam').hidden = !q.cols; if (q.cols) $('mtTeam').replaceChildren(...teams(q)); else $('mtWho').replaceChildren(seat(q.me, true, q.step, q.duo), seat(q.foe, false, q.step, q.duo)); } } desk(q); for (const b of $('mtMode').children) b.disabled = !!q.tied;
+  lineup(q.era, !!q.duo); const age = ageOf(q.era), V = q.others || [], by = (i, v) => V.filter(p => p.vote[i] === v); last[age] = q.era; twin(ride ? -1 : q.era); for (const b of kinds.children) { const v = +b.dataset.v; b.disabled = !!q.lock; b.classList.toggle('fo', by(0, v).length > 0); }
   if (!ride) {
-    for (const b of eras.children) { const v = +b.dataset.v, s = $t(q.duo && ages[v].duo || ages[v].name); if (b.firstChild.textContent !== s) b.firstChild.textContent = s; press(b, v === age); b.disabled = !!q.lock; b.classList.toggle('fo', ageOf(foe) === v); b.classList.toggle('fok', !!q.foe && q.foe.ok); } for (const b of maps.children) { const v = +b.dataset.v; press(b, v === q.map); b.classList.toggle('fo', !!q.foe && q.foe.vote[1] === v); b.lastElementChild.textContent = q.foe ? q.foe.name : ''; }
+    for (const b of eras.children) { const v = +b.dataset.v, s = $t(q.duo && ages[v].duo || ages[v].name); if (b.firstChild.textContent !== s) b.firstChild.textContent = s; press(b, v === age); b.disabled = !!q.lock; { const P = V.filter(p => ageOf(p.vote[0]) === v); b.classList.toggle('fo', P.length > 0); b.classList.toggle('fok', P.some(p => p.ok)); } } for (const b of maps.children) { const v = +b.dataset.v, P = by(1, v); press(b, v === q.map); b.disabled = !!q.lock; b.classList.toggle('fo', P.length > 0); b.lastElementChild.textContent = P.length ? P.length > 1 ? `${P[0].name} +${P.length - 1}` : P[0].name : ''; }
     $('mtLand').textContent = q.duo ? '' : $t('pick_m' + q.map); $('mtHour').textContent = q.duo ? '' : $t('pick_h' + q.map); $('mtLine').textContent = q.duo ? $t('pick_e' + q.era) : $t('pick_l' + q.map);
   } else {
-    const L = q.duo ? TABLE.rides(q.set[0]) : TABLE.HALLS[q.set[0]].L, H = q.duo ? ERAS[q.set[0]] : TABLE.HALLS[q.set[0]], arms = q.duo ? H.arms : H.load || false; bay.show(L, q.me.plane, q.duo ? '' : q.foe?.plane, arms, { hall: q.duo ? null : H });
-    card($('mtCard'), q.me.plane, q.duo ? H.foe : q.foe?.plane || '', arms, { hall: q.duo ? null : H }); $('mtWhere').hidden = false;
+    const L = q.duo ? TABLE.rides(q.set[0]) : TABLE.HALLS[q.set[0]].L, H = q.duo ? ERAS[q.set[0]] : TABLE.HALLS[q.set[0]], arms = q.duo ? H.arms : H.load || false; bay.show(L, q.me.plane, q.duo || q.cols ? '' : q.foe?.plane, arms, { hall: q.duo ? null : H });
+    card($('mtCard'), q.me.plane, q.duo ? H.foe : q.mark || '', arms, { hall: q.duo ? null : H }); $('mtWhere').hidden = false;
     $('mtSet').textContent = eraName(q.set[0], q.duo) + (q.duo ? '' : `  ${$t('pick_m' + q.set[1])}`);
   }
-  const say = $('mtSay'); say.textContent = q.say; say.hidden = !q.say; say.classList.toggle('bad', !!q.bad); $('mtNew').hidden = !q.fresh; const go = $('mtGo'); go.disabled = !q.on || q.busy || !q.foe; go.textContent = q.go; go.classList.toggle('sub', !!q.me.ok); go.classList.toggle('wait', !!q.wait); go.hidden = !q.foe && !q.off; $('mtSpar').hidden = !!q.foe; $('mtSpar').textContent = q.duo ? $t('meet_116') : $t('meet_117');
+  const say = $('mtSay'); say.textContent = q.say; say.hidden = !q.say; say.classList.toggle('bad', !!q.bad); $('mtNew').hidden = !q.fresh; const go = $('mtGo'); const solo = !q.foe, begin = solo && !!q.cols && ride; go.disabled = !q.on || q.busy || solo && !begin || !ride && !!q.lock; go.textContent = q.go; go.classList.toggle('sub', !!q.me.ok); go.classList.toggle('wait', !!q.wait); go.hidden = solo && !begin && !q.off; $('mtAsk').classList.toggle('sub', !go.hidden && !q.off); $('mtSpar').hidden = !solo || begin; $('mtSpar').textContent = $t(q.duo ? 'meet_116' : q.cols ? 'meet_141' : 'meet_117');
 }
 /* 年代の中の2つ(プロペラ機とジェット機)の切り替え。e がそういう年代の時だけ出す */
 function twin(e) { const A = ages[ageOf(e)], two = A?.in.length > 1; $('mtArm').hidden = !two; if (two) for (const b of kinds.children) press(b, +b.dataset.v === e); }

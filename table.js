@@ -34,10 +34,12 @@ function share(S, H) {
   const c = new Map(H.map(id => [id, 0])); for (const q of S) { const o = ownerOf(q[0]); if (isBot(q[0]) && c.has(o)) c.set(o, c.get(o) + 1); }
   return S.map((q, i) => { if (!isBot(q[0]) || c.has(ownerOf(q[0]))) return q; const id = H.reduce((a, b) => c.get(b) < c.get(a) ? b : a); c.set(id, c.get(id) + 1); return [`${id}~${i}`, ...q.slice(1)]; });
 }
+/* 型 id に向き合わせる型。L 乗れる機体。好敵手(bay.js)がその時代にいなければ、ほかの国の最初の型 */
+const foeOf = (L, id) => L.includes(RIVAL[id]) ? RIVAL[id] : L.find(v => AIRCRAFT[v].side !== AIRCRAFT[id].side) || L[0];
 /* 顔ぶれ。P 出る人と隊 [[roster の1人分, 隊]…]  L 乗れる機体  n 1つの隊の人数。컴퓨터は、味方の人と同じ機体に乗る。その隊に人がいなければ、向かいの人の好敵手に */
 function crewOf(P, L, n) {
-  const rode = (q, s) => L.includes(q.a[2]) ? q.a[2] : L[s], of = s => P.filter(q => q[1] === s).slice(0, n).map(q => q[0]), top = [0, 1].map(s => of(s)[0] && rode(of(s)[0], s)), foe = id => L.includes(RIVAL[id]) ? RIVAL[id] : L.find(v => AIRCRAFT[v].side !== AIRCRAFT[id].side) || L[0], S = [];
-  for (const s of [0, 1]) for (let k = 0, Q = of(s); k < n; k++) S.push(Q[k] ? [Q[k].id, Q[k].a[1], rode(Q[k], s), s, Q[k].a[3]] : ['~', '', top[s] || foe(top[1 - s]), s, '']); return share(S, P.map(q => q[0].id));
+  const rode = (q, s) => L.includes(q.a[2]) ? q.a[2] : L[s], of = s => P.filter(q => q[1] === s).slice(0, n).map(q => q[0]), top = [0, 1].map(s => of(s)[0] && rode(of(s)[0], s)), S = [];
+  for (const s of [0, 1]) for (let k = 0, Q = of(s); k < n; k++) S.push(Q[k] ? [Q[k].id, Q[k].a[1], rode(Q[k], s), s, Q[k].a[3]] : ['~', '', top[s] || foeOf(L, top[1 - s]), s, '']); return share(S, P.map(q => q[0].id));
 }
 /* 顔ぶれが S に替わった時の、席ごとの撃墜数。飛ばす人が替わった席は 0 から */
 const pilotOf = q => !isBot(q[0]) ? q[0] : ownerOf(q[0]) ? '~' : '', reseat = (M, S) => ({ S, K: S.map((q, i) => pilotOf(q) === pilotOf(M.S[i]) ? M.K?.[i] || 0 : 0) });
@@ -62,7 +64,7 @@ function sit(D, who, hooks) {
   const T = { D, who, opt: [who.era ?? 2, clamp(who.size || 1, 1, SIDE), 0, who.duo ? 1 : 0, 0, who.map ?? 0, 0, null, who.mode || 0], vote: [who.era ?? 2, who.map ?? 0], ready: 0, R: null, turn: false, goneAt: 0, M: null, w: null, start: 0, launched: '', loaded: '', joined: 0, born: WIRE.now(), since: 0, sent: 0, order: 0, overAt: 0, said: '', mine: null, held: null, at: 0, crew: [], side: 0, sided: 0, size: 0, solo: false, open: 0, redo: 0, cutAt: 0, away: {}, closed: false }, put = p => D.put(p);
   const card = () => [V, clean(T.who.name, 10) || $t('table_1'), T.who.plane, clean(T.who.paint, 12), T.order, T.side], tell = () => put({ a: card(), o: T.opt, v: T.vote, r: T.ready, l: T.loaded, M: T.mine, x: T.quitOf || null, b: hooks.busy?.() || null, h: T.held });
   /* 座っている人。座った順 */
-  function roster() { const L = [{ id: D.id, me: true, a: card(), o: T.opt, v: T.vote, r: T.ready, l: T.loaded, x: T.quitOf || '', g: T.open, h: T.held }], pickOf = q => Array.isArray(q.v) ? [hallOf(q.v[0]), clamp(q.v[1] | 0, 0, MAPS.length - 1)] : [2, 0]; for (const q of D.list) { const a = q.p.a; if (Array.isArray(a) && a[0] === V && a[4] > 0 && known(a[2])) L.push({ id: q.id, me: false, a: [V, clean(a[1], 10) || $t('table_1'), a[2], clean(a[3], 12), +a[4], a[5] ? 1 : 0], o: Array.isArray(q.p.o) ? q.p.o : [0, 0, -1], v: pickOf(q.p), r: q.p.r || 0, l: q.p.l || '', x: q.p.x || '', b: q.p.b | 0, g: q.p.g ? 1 : 0, h: +q.p.h || 0, z: q.p.z ? 1 : 0, M: q.p.M, p: q.p }); } const Q = L.filter(q => q.a[4] > 0).sort((a, b) => a.a[4] - b.a[4] || (a.id < b.id ? -1 : 1)); Q.forEach((q, i) => { if (Q.slice(0, i).some(p => p.a[1] === q.a[1])) q.a[1] = clean(q.a[1], 9) + '2'; }); return Q; }      // 同じ名前(同じ端末で2つ開いた時など)は、後の人に2を付ける
+  function roster() { const L = [{ id: D.id, me: true, a: card(), o: T.opt, v: T.vote, r: T.ready, l: T.loaded, x: T.quitOf || '', g: T.open, h: T.held }], pickOf = q => Array.isArray(q.v) ? [hallOf(q.v[0]), clamp(q.v[1] | 0, 0, MAPS.length - 1)] : [2, 0]; for (const q of D.list) { const a = q.p.a; if (Array.isArray(a) && a[0] === V && a[4] > 0 && known(a[2])) L.push({ id: q.id, me: false, a: [V, clean(a[1], 10) || $t('table_1'), a[2], clean(a[3], 12), +a[4], a[5] ? 1 : 0], o: Array.isArray(q.p.o) ? q.p.o : [0, 0, -1], v: pickOf(q.p), r: q.p.r || 0, l: q.p.l || '', x: q.p.x || '', b: q.p.b | 0, g: q.p.g ? 1 : 0, h: +q.p.h || 0, z: q.p.z ? 1 : 0, M: q.p.M, p: q.p }); } const Q = L.filter(q => q.a[4] > 0).sort((a, b) => a.a[4] - b.a[4] || (a.id < b.id ? -1 : 1)); Q.forEach((q, i) => { const n = q.a[1]; for (let k = 2; Q.slice(0, i).some(p => p.a[1] === q.a[1]); k++) q.a[1] = clean(n, 9) + k; }); return Q; }      // 同じ名前(同じ端末で2つ開いた時など)は、後の人に2, 3…を付ける
   /* 卓の条件。いちばん新しく決めた物。まだ誰も決めていなければ、部屋を開いた人の物、それも並ぶ時は先に座った人の物(o の5つ目は、링크로 온 사람の印)。両方の画面で同じ答えになるように、自分の物を特別に扱わない */
   const rank = q => q.o[2] * 2 + (q.o[4] ? 0 : 1), options = (L = roster()) => { const b = L.length ? L.reduce((a, q) => rank(q) > rank(a) ? q : a).o : T.opt; return [hallOf(b[0]), b[3] ? 1 : clamp(b[1] | 0, 1, SIDE), b[2], b[3] && ERAS[b[0] | 0] ? 1 : 0, clamp(b[5] | 0, 0, MAPS.length - 1), b[6] ? 1 : 0, Array.isArray(b[7]) && b[7].length === 4 ? b[7].map(v => v | 0) : null, clamp(b[8] | 0, 0, DUEL.MODES.length - 1)]; };
   const fits = () => { const o = options(), L = listOf(o); if (!L.includes(T.who.plane)) { const i = roster().findIndex(q => q.me), id = hooks.last?.(o[0], o[3]); T.who.plane = L.includes(id) ? id : L[o[3] ? 0 : Math.max(0, i) % 2]; if (o[5]) T.ready = 0; } };      // last: その時代で前に乗った機体
@@ -226,5 +228,5 @@ function pal(D, who, q) {
     lag += dt; let n = 0; while (lag >= STEP && n++ < 40) { stepFight(w, pilot(w.me, w.foe, w.over ? { x: 0, y: 0 } : DUEL.brain(w, m, q, STEP), 'auto', STEP, w), STEP); lag -= STEP; } w.fx.length = 0;
   } };
 }
-return { sit, spar, pal, rides, altOf, winsOf, hallOf, sizeOf, roomOf, sidesOf, isBot, ownerOf, isTeam, witOf, HALLS, AGES, SIDE, V, clean };
+return { sit, spar, pal, rides, altOf, winsOf, hallOf, sizeOf, roomOf, sidesOf, isBot, ownerOf, isTeam, witOf, foeOf, HALLS, AGES, SIDE, V, clean };
 })();

@@ -40,7 +40,8 @@ function orderTeam(k) {
 }
 /* 助けを呼んでいて、まだ追われている僚機 */
 const caller = () => { const o = cry && fight.now - cry.t < 8 ? cry.o : null; return o && o.alive && o !== fight.me && fight.all.includes(o) && hunterOf(o)?.alive ? o : null; }, hunterOf = o => o.ward ? cry?.on : o.net ? o.hunted : o.chaser;
-function swapFoe() {                           // 僚機が助けを呼んだ直後なら、その後ろの相手を選ぶ
+function swapFoe() {                           // 僚機が助けを呼んだ直後なら、その後ろの相手を選ぶ。落とされて見守っている間は、見る機体を替える
+  if (mode === 'fight' && fight.net && !fight.me.alive && MEET.peek()) return;
   if (mode !== 'fight' || !many() || fight.over || fight.cleared || !fight.me.alive) return; const o = caller(), e = o && hunterOf(o); cry = null;
   if (e && e.alive && e !== fight.foe) voice('me', 'coming', { pri: 2, ttl: 1.2 });
   if (e && e.alive && e !== fight.foe) { setFoe(fight, e, 9); return tellFeed($t('squad_28', o.ward ? o.p.name : whoIs(fight, o)), INK, 2.8); }
@@ -56,7 +57,7 @@ function drawTeam(me, foe) {                   // 表的以外の機体。味方
   for (const o of nearFirst(fight.all)) {
     if (o === me || o === foe || o.ward || !o.alive) continue; const v = vis(o), p = spot(v.pos), d = len(sub(o.pos, me.pos)), sos = !o.team && (o.net ? o.huntT > 0 : o.chaser && o.chaseT > 1), c = o.team ? RED : sos ? GOLD : SKY; if (!p.on || p.x < 12 || p.x > W - 12 || p.y < 50 || p.y > low) continue;
     const size = extentOf(o) * focal() / p.z, z = clamp(size * .66, 8, 90);
-    if (o.team) { if (size < 70) { corners(p.x, p.y, z, z * .42, 3, 'rgba(4,14,32,.32)'); corners(p.x, p.y, z, z * .42, 1.1, c); } if (d < 3000 && clear(p.x, p.y + z + 11, 27) && free(p.x, p.y + z + 11, 27, 13)) text(`${o.no}  ${U.dist(d)}`, p.x, p.y + z + 11, 12, { c: '#ffc2c9', h: .5 }); continue; }
+    if (o.team) { if (size < 70) { corners(p.x, p.y, z, z * .42, 3, 'rgba(4,14,32,.32)'); corners(p.x, p.y, z, z * .42, 1.1, c); } const s = `${o.nick || o.no}  ${U.dist(d)}`; let n = 27; if (o.nick) { g.font = `700 12px ${KR}`; n = g.measureText(s).width / 2 + 4; } if (d < 3000 && clear(p.x, p.y + z + 11, n) && free(p.x, p.y + z + 11, n, 13)) text(s, p.x, p.y + z + 11, 12, { c: '#ffc2c9', h: .5, ...(o.nick && { f: KR }) }); continue; }
     const y = p.y - clamp(size * .36, 8, 70) - 7, blink = sos && !calm.matches && Math.sin(clock * 11) < -.2; g.beginPath(); g.moveTo(p.x, y + 5); g.lineTo(p.x - 6.5, y - 5); g.lineTo(p.x + 6.5, y - 5); g.closePath(); g.lineWidth = 3; g.strokeStyle = 'rgba(4,16,52,.55)'; g.stroke(); if (!blink) { g.fillStyle = c; g.fill(); }
     if (d > 4500) continue; const put = (s, w, big, f) => { const q = [y - 15, p.y + clamp(size * .36, 8, 70) + 14].find(q => clear(p.x, q, w) && free(p.x, q, w, 14)); if (q) text(s, p.x, q, big, { c, f }); return q; }; if (o.net) { g.font = `700 14px ${KR}`; put(sos ? $t('squad_32', o.nick) : o.nick, g.measureText(o.nick).width / 2 + (sos ? 26 : 6), 14, KR); continue; } if (!sos || !put($t('squad_33', o.no), 42, 13, KR)) put(o.no, 9, 14, NUM);
   }
@@ -94,7 +95,7 @@ function icon(x, y, c, dead, big = 1) {
 }
 const rosterY = () => fight.run ? slimW() || H < 480 ? 71 : 92 : slimW() ? 52 : 30;
 function drawRoster() {
-  const w = fight, slim = W < 520; if (slim && w.drill) return; const tint = o => o === w.me ? '#fff' : o.team ? RED : o.hp < 45 ? GOLD : SKY, k = slim ? .82 : 1, gap = 19 * k, y = rosterY(); let x = SL + (slim ? 21 : 34); for (const L of shadowOn() ? [w.us] : GROUND.on() && !w.run ? [w.us, w.wards.filter(o => o.key)] : [w.us, w.them]) { for (const o of L) { onSurf(o) ? GROUND.icon(x, y, o, tint(o), k) : icon(x, y, tint(o), !o.alive, k); if (o === w.foe && o.alive && L.length > 1) board_(x - 5, x + 5, y + 13 * k, 1.8, RED); x += gap; } x += 9; }
+  const w = fight, slim = W < 520; if (slim && w.drill || faceoff(w)) return; const tint = o => o === w.me ? '#fff' : o.team ? RED : o.hp < 45 ? GOLD : SKY, k = slim ? .82 : 1, gap = 19 * k, y = rosterY(); let x = SL + (slim ? 21 : 34); for (const L of shadowOn() ? [w.us] : GROUND.on() && !w.run ? [w.us, w.wards.filter(o => o.key)] : [w.us, w.them]) { for (const o of L) { onSurf(o) ? GROUND.icon(x, y, o, tint(o), k) : icon(x, y, tint(o), !o.alive, k); if (o === w.foe && o.alive && L.length > 1) board_(x - 5, x + 5, y + 13 * k, 1.8, RED); x += gap; } x += 9; }
 }
 let feedBox = null;                             // 無線の文が出ている所。hud.js の keepOff が避ける
 function drawFeed() {
