@@ -18,7 +18,7 @@ def stamp(path, s):
     im = Image.open(path).convert('RGB'); d = ImageDraw.Draw(im); d.rectangle([0, im.height - 15, 8 + 6.2 * len(s), im.height], fill=(0, 0, 0)); d.text((4, im.height - 13), s, fill=(255, 220, 90)); im.save(path, quality=86)
 def main():
     out = os.environ.get('CS_OUT', 'work/out/'); os.makedirs(out, exist_ok=True); L = Lab(q['port'], '?1950&test', w=q['w'], h=q['h'], dpr=q['dpr'], ios=True, out=out, ls={'check-six-1950': {'gfx': str(q['gfx'])}}); L.g.set_default_timeout(600000); L.ready(t=600000); L.hold()
-    L.ev("() => { window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; draw_(false); }"); (L.ev(play1.AUTO), L.ev("() => { AP.dodge = 1; AP.skill = 1; }")) if q['duel'] else 0; L.ev(mis.BOT, mis.KIND[q['kind']]); L.ev(HOOK)
+    L.ev("() => { window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; draw_(false); const t = WAR.take; WAR.take = () => { const o = post.draw; post.draw = R0; try { t(); } finally { post.draw = o; } }; }"); (L.ev(play1.AUTO), L.ev("() => { AP.dodge = 1; AP.skill = 1; }")) if q['duel'] else 0; L.ev(mis.BOT, mis.KIND[q['kind']]); L.ev(HOOK)
     if q['js']: L.ev(q['js'])
     L.step(2); L.ev("([n, i, p]) => TOUR.start(n, i, p)", q['at']); t0 = time.time(); P = []; nxt = .6; done_cut = 0; shown = 0; idle = 0; ends = ''
     F = open(f"{out}{q['name']}.log", 'w')
