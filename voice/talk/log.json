@@ -1,45 +1,74 @@
 [
  {
-  "job": "f1",
-  "model": "gemini-3.8-flash-tts",
-  "error": "400 {\"error\":{\"message\":\"Unknown parameter 'mode' at 'generation_config.speech_config'.\",\"code\":\"invalid_request\"}}"
- },
- {
-  "job": "g1",
-  "model": "gemini-3.8-flash-lite-tts",
-  "error": "400 {\"error\":{\"message\":\"Unknown parameter 'mode' at 'generation_config.speech_config'.\",\"code\":\"invalid_request\"}}"
- },
- {
-  "job": "a1",
+  "job": "b11",
   "ok": true,
-  "bytes": 2881920,
-  "took": 19.4
+  "bytes": 1914766,
+  "took": 46.4
  },
  {
-  "job": "b1",
+  "job": "a11",
   "ok": true,
-  "bytes": 1578766,
-  "took": 15.4
+  "bytes": 3903360,
+  "took": 25.7
  },
  {
-  "job": "f2",
-  "model": "gemini-3.8-flash-tts",
-  "error": "400 {\"error\":{\"message\":\"Unknown parameter 'mode' at 'generation_config.speech_config'.\",\"code\":\"invalid_request\"}}"
- },
- {
-  "job": "g2",
-  "model": "gemini-3.8-flash-lite-tts",
-  "error": "400 {\"error\":{\"message\":\"Unknown parameter 'mode' at 'generation_config.speech_config'.\",\"code\":\"invalid_request\"}}"
- },
- {
-  "job": "a2",
+  "job": "f11",
   "ok": true,
-  "bytes": 2730240,
-  "took": 18.7
+  "bytes": 2324720,
+  "took": 16.5
  },
  {
-  "job": "f3",
-  "model": "gemini-3.8-flash-tts",
-  "error": "400 {\"error\":{\"message\":\"Unknown parameter 'mode' at 'generation_config.speech_config'.\",\"code\":\"invalid_request\"}}"
+  "job": "f12",
+  "ok": true,
+  "bytes": 2335760,
+  "took": 16.6
+ },
+ {
+  "job": "f13",
+  "ok": true,
+  "bytes": 2720720,
+  "took": 17.3
+ },
+ {
+  "job": "g11",
+  "ok": true,
+  "bytes": 2229200,
+  "took": 12.0
+ },
+ {
+  "job": "g12",
+  "ok": true,
+  "bytes": 2027600,
+  "took": 8.8
+ },
+ {
+  "job": "g13",
+  "ok": true,
+  "bytes": 2158160,
+  "took": 7.1
+ },
+ {
+  "job": "b12",
+  "ok": true,
+  "bytes": 31446286,
+  "took": 151.7
+ },
+ {
+  "job": "b13",
+  "ok": true,
+  "bytes": 1776526,
+  "took": 48.8
+ },
+ {
+  "job": "b14",
+  "ok": true,
+  "bytes": 2112526,
+  "took": 73.2
+ },
+ {
+  "job": "a12",
+  "ok": true,
+  "bytes": 3720960,
+  "took": 24.7
  }
 ]
