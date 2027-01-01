@@ -128,7 +128,7 @@ done(A.errs + A.bad)
 - `node even.js 0 1 n=30`: 맞대결의 기종 균형을 화면 없이 봅니다. 숫자는 시대(0~4), `n`은 짝마다 붙이는 판 수. `versus.js`의 시작 방식이나 `EVEN`을 바꾸면 돌립니다. `node even.js f5e:mig23 n=100`처럼 한 짝만 볼 수도 있습니다.
 - `node names.js`: 스크립트끼리 이름이 겹치거나 없는 이름을 쓰지 않는지 봅니다.
 - `python3 walk1.py en phone 11`: 메뉴 화면을 모두 열어 다른 말이 섞였는지, 글이 칸을 넘치는지, 11px보다 작은 글씨가 있는지 봅니다. 크기는 phone(800×450), tab, pc, small, mid.
-- `python3 walk2.py en phone duty,free,meet`: 임무, 모의전과 리뷰, 멀티플레이, 훈련(`drill`, `try`), 지상 공격(`ground`), 임무 실전(`dutyrun`)을 같은 눈으로 봅니다.
+- `python3 walk2.py en phone duty,free,meet`: 임무, 모의전과 리뷰, 멀티플레이, 훈련(`drill`, `try`), 지상 공격(`ground`), 임무 실전(`dutyrun`)을 같은 눈으로 봅니다. 숨겨 둔 예전 임무는 일본어로 옮긴 적이 없어서, 일본어는 `duty`와 `dutyrun`을 빼고 돌립니다.
 - `python3 crawl.py en phone aim 120 0 8130 11`: 자동 조종으로 놀면서 화면에 뜨는 글을 모두 살핍니다. `look.py`는 셋이 함께 쓰는 도구입니다.
 - `python3 stick.py 700 .25`: 조이스틱과 누르고 있는 버튼이 굳지 않는지 봅니다. 손가락 셋으로 아무 데나 누르고, 떼거나 닿는 신호를 넷에 하나꼴로 버립니다. 아이폰은 손가락 하나를 떼는 순간 다른 손가락이 닿으면 신호 하나를 빠뜨립니다.
 - `python3 tall.py`: 홈 화면에서 연 아이폰이 화면 길이를 시계 띠만큼 길게 알려 줘도 화면이 잘리지 않는지 봅니다. 아이폰은 세웠다 눕혔다 한 뒤에 가끔 이렇게 알려 줍니다.

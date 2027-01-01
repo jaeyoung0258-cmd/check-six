@@ -3415,7 +3415,7 @@ reel_5b: 'Climbed {0} and reversed',
 /* rooms.js, lobby.js */
 rooms_3: 'Stand by',
 rooms_4: 'Anyone',
-rooms_5: 'Friends only',
+rooms_5: 'Friends',
 rooms_6: 'No Chase, no Moves, hands only',
 rooms_7: 'Devices connect directly, so other players may be able to see your IP address.',
 rooms_8: 'You are standing by. You will hear a tone when someone joins.',
