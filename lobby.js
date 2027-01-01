@@ -3,7 +3,7 @@
    온라인 방の一覧をやり取りする所。画面は rooms.js、部屋の中は meet.js と p2p.js
    自前のサーバーも名簿も無い。中継(relay.js)と同じ公開の伝言板に、みんなが知っている部屋を1つ置き、そこで声を掛け合う
      見る人    入った時と、ASK ごとに「どこにありますか」(ask)と全員へ聞く。GONE のあいだ返事の無い部屋は、消えた物として外す
-     開いた人  聞かれたら、その人へ札(ad)を返す。様子が変わった時だけ、自分から全員へ送る。だれも見ていなければ、何も流れない
+     開いた人  来たばかりの人(f)には、すぐその人へ札(ad)を返す。見続けている人の分は、EACH に1度、全員へ1枚だけ。見る人が増えても、送る数は増えない。様子が変われば、聞かれなくても全員へ送る。だれも見ていなければ、何も流れない
    札 = { c 部屋の番号, m 맞대결の種類(versus.js の MODES、함께 출격 は -1), e 時代, p 맵, a ミサイル, s 0 待っている / 1 ふたりで選んでいる / 2 戦っている, n 開いた人の名前, g 相手の名前, w [勝ち数, 勝ち数] }
    だれでも読める場所なので、画面に出す物のほかは載せない。届いた札は、よその人が書いた物として、形を確かめてから使う(read)
    LOBBY.watch(f)  見始める。一覧か state が変わるたびに f()。返り値を呼ぶと、見るのをやめる
@@ -13,7 +13,7 @@
    版(TABLE.V)ごとに場所を分けてあるので、いっしょに遊べない版の部屋は見えない。試験は window.__p2p.hall で別の場所を使い、本物の一覧に紛れ込まない
    ================================================================== */
 const LOBBY = (() => {
-const ASK = 5000, GONE = 11500, LATE = 9000, REST = 15000, MAX = 60, now = () => performance.now(), int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+const ASK = 5000, EACH = 3500, GONE = 11500, LATE = 9000, REST = 15000, MAX = 60, now = () => performance.now(), int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 const S = { on: RELAY.on, state: '', watch, post, list, again }, rooms = new Map(), eyes = new Set(), pend = new Set(), heeded = new Map();
 let uid = '', R = null, mine = null, said = '', t0 = 0, ups = 0, first = 0, asked = 0, count = 0, sent = -1e9, idle = 0, beat = 0, telling = 0, replying = 0, calling = 0;
 
@@ -24,7 +24,7 @@ function read(q) {
 }
 /* 伝言板は2つあるので、同じ物が2度届く。ask は番号で、札は中身で見分ける */
 function heard(d) {
-  const u = d.u; if (d.ask) { if (!mine || heeded.get(u) === d.ask) return; if (heeded.size > 300) heeded.clear(); heeded.set(u, d.ask); pend.add(u); if (document.hidden) reply(); else replying = replying || setTimeout(reply, 60 + Math.random() * 240); return; }      // 一斉に返さないよう、少しずらす。裏のタブでは時計が遅いので、すぐ返す
+  const u = d.u; if (d.ask) { if (!mine || heeded.get(u) === d.ask) return; if (heeded.size > 300) heeded.clear(); heeded.set(u, d.ask); if (!d.f) { if (now() - sent > EACH) tell(); return; } pend.add(u); if (document.hidden) reply(); else replying = replying || setTimeout(reply, 60 + Math.random() * 240); return; }      // 一斉に返さないよう、少しずらす。裏のタブでは時計が遅いので、すぐ返す
   if (!eyes.size) return; if (d.x) { if (rooms.get(d.x)?.u === u) { rooms.delete(d.x); changed(); } return; }
   const q = read(d.ad), was = q && rooms.get(q.c); if (!q || was && was.u !== u && now() - was.at < GONE * .7 || !was && rooms.size >= MAX) return;      // 人の部屋の札を、ほかの人が書き替えることはできない。部屋を受け継いだ人の分は、前の人の札が下りてから
   const key = JSON.stringify(q); if (was?.key !== key) changed(); rooms.set(q.c, { ...q, u, key, at: now() });
@@ -33,10 +33,11 @@ function heard(d) {
 function changed() { calling = calling || setTimeout(() => { calling = 0; for (const f of eyes) f(); }, 50); }
 
 /* ---------- 送る物 ---------- */
-function ask() { asked = now(); R.all({ ask: ++count }); }
+function ask(f) { asked = now(); R.all(f ? { ask: ++count, f: 1 } : { ask: ++count }); }      // f: いま見始めた(つなぎ直した)ので、すぐに返してほしい
 /* 聞いた人がひとりならその人へ、重なっていれば全員へ1度で */
-function reply() { clearTimeout(replying); replying = 0; if (R && mine && pend.size) pend.size > 1 ? R.all({ ad: mine }) : R.to([...pend][0], { u: uid, ad: mine }); pend.clear(); }
-function tell() { telling = telling || setTimeout(() => { telling = 0; sent = now(); if (R && mine) R.all({ ad: mine }); }, Math.max(0, 600 - (now() - sent))); }
+function reply() { clearTimeout(replying); replying = 0; const n = pend.size, u = [...pend][0]; pend.clear(); if (n > 1) send(); else if (n && R && mine) R.to(u, { u: uid, ad: mine }); }
+function send() { clearTimeout(telling); telling = 0; sent = now(); if (R && mine) R.all({ ad: mine }); }
+function tell() { if (document.hidden) send(); else telling = telling || setTimeout(send, Math.max(0, 600 - (now() - sent))); }
 function post(q) {
   const s = q ? JSON.stringify(q) : ''; if (s === said) return; const was = mine; mine = q; said = s; if (was && was.c !== q?.c) R?.all({ x: was.c }); if (q) { enter(); tell(); }
 }
@@ -47,15 +48,15 @@ function enter() {
 }
 function leave() { clearInterval(beat); R.leave(); R = null; rooms.clear(); pend.clear(); heeded.clear(); S.state = ''; }
 function tick() {
-  const t = now(), n = R.info().filter(q => q.up).length; if (n > ups) { if (!ups) first = t; if (eyes.size) ask(); if (mine) tell(); } else if (!n && ups) t0 = t; ups = n;      // 2つ目の伝言板が遅れてつながった時も、聞き直して、知らせ直す
+  const t = now(), n = R.info().filter(q => q.up).length; if (n > ups) { if (!ups) first = t; if (eyes.size) ask(1); if (mine) tell(); } else if (!n && ups) t0 = t; ups = n;      // 2つ目の伝言板が遅れてつながった時も、聞き直して、知らせ直す
   for (const [c, q] of rooms) if (t - q.at > GONE) { rooms.delete(c); changed(); } if (eyes.size && n && t - asked > ASK) ask();
   const s = !n ? t - t0 < LATE ? 'find' : 'down' : rooms.size || !eyes.size || t - first > 1100 ? 'on' : 'find'; if (s !== S.state) { S.state = s; changed(); }      // つながってすぐは、返事を待っている所。「部屋が無い」とは、まだ言わない
   if (eyes.size || mine) idle = 0; else { idle = idle || t; if (t - idle > REST) leave(); }
 }
-function watch(f) { if (!eyes.size) rooms.clear(); eyes.add(f); enter(); if (!R) S.state = 'down'; else if (ups) { S.state = 'find'; first = now(); ask(); } changed(); return () => { eyes.delete(f); }; }
+function watch(f) { if (!eyes.size) rooms.clear(); eyes.add(f); enter(); if (!R) S.state = 'down'; else if (ups) { S.state = 'find'; first = now(); ask(1); } changed(); return () => { eyes.delete(f); }; }
 function list() { const L = [...rooms.values()].filter(q => q.c !== mine?.c); return [...L.filter(q => !q.s), ...L.filter(q => q.s)]; }
 function again() { if (!R) return enter(); t0 = now(); if (!ups) S.state = 'find'; R.kick(); changed(); }
 /* ほかのアプリから戻った時は、線が切れていることがある */
-if (S.on) { document.addEventListener('visibilitychange', () => { if (document.hidden || !R) return; R.kick(); if (eyes.size) ask(); if (mine) tell(); }); addEventListener('pagehide', () => { if (mine) R?.all({ x: mine.c }); }); }
+if (S.on) { document.addEventListener('visibilitychange', () => { if (document.hidden || !R) return; R.kick(); if (eyes.size) ask(1); if (mine) tell(); }); addEventListener('pagehide', () => { if (mine) R?.all({ x: mine.c }); }); }
 return S;
 })();

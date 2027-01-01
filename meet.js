@@ -5,7 +5,7 @@
    S.net 人の卓  S.bot 연습 상대との卓  S.T いま見ている方の卓
    ================================================================== */
 const MEET = (() => {
-const S = { net: null, bot: null, T: null, state: '', share: null, away: false, auto: {}, end: null, seen: '', tip: 0, asked: 0, rounds: 0, picked: null, spec: 0, askAt: 0, askN: 0, head: '', note: '', bad: '', step: 0, touched: 0, lone: 0, open: 0, home: 0, met: 0, here: 0, came: 0, door: 0 };      // step: 画面が見せている段(0 시대와 맵、1 기종)  open: 방 목록に載せる部屋か  home: 방 목록から来たか(戻る先)  met: この部屋で、だれかに会ったか
+const S = { net: null, bot: null, T: null, state: '', share: null, away: false, auto: {}, end: null, seen: '', tip: 0, asked: 0, rounds: 0, picked: null, spec: 0, askAt: 0, askN: 0, head: '', note: '', bad: '', step: 0, touched: 0, lone: 0, open: 0, home: 0, met: 0, here: 0, came: 0, anew: 0, due: 0, door: 0 };      // step: 画面が見せている段(0 시대와 맵、1 기종)  open: 방 목록に載せる部屋か  home: 방 목록から来たか(戻る先)  met: この部屋で、だれかに会ったか  here 相手が来ている  anew 戦いや結果の画面の間に来た人がいる  due 대기실へ戻る時刻
 const CALLS = [$t('meet_1'), $t('meet_2'), $t('meet_3'), $t('meet_4'), $t('meet_5'), $t('meet_6'), $t('meet_7'), $t('meet_8'), $t('meet_9'), $t('meet_10'), $t('meet_11'), $t('meet_12')], BOTS = [$t('meet_13'), $t('meet_14')], PALS = [$t('meet_15')];
 const own = { name: '', no: -1, era: 2, map: 2, arms: 1, ride: {}, duo: 0, mode: 0, wing: {}, best: 0, pick: 0 }; try { const d = JSON.parse(localStorage.getItem('dogfight-meet') || '{}'); if (typeof d.name === 'string') own.name = TABLE.clean(d.name, 8); if (CALLS[d.no]) own.name = CALLS[own.no = d.no]; if (TABLE.HALLS[d.era]) own.era = d.era; if (MAPS[d.map]) own.map = d.map; if (d.ride && typeof d.ride === 'object') for (const [e, id] of Object.entries(d.ride)) if (TABLE.HALLS[e]?.L.includes(id)) own.ride[e] = id; own.arms = d.arms === 0 ? 0 : 1; own.duo = d.duo ? 1 : 0; if (DUEL.MODES[d.mode]) own.mode = d.mode; own.best = +d.best || 0; own.pick = d.pick ? 1 : 0; if (d.wing && typeof d.wing === 'object') for (const [e, id] of Object.entries(d.wing)) if (TABLE.rides(e).includes(id)) own.wing[e] = id; } catch {}
 const keep = () => { try { localStorage.setItem('dogfight-meet', JSON.stringify(own)); } catch {} }; if (!own.name) { own.no = Math.floor(Math.random() * CALLS.length); own.name = CALLS[own.no]; keep(); }      // 1度付けた名前は、次に開いた時も同じ。no: 自分で付けていない時の番号(言語を替えると、呼び名もその言語になる)
@@ -32,20 +32,33 @@ function setOpen(v) { S.open = v ? 1 : 0; S.net?.D.put({ g: S.open || null }); t
 /* 목록に出す札。載せない時は null */
 function card() {
   const T = S.net; if (!S.open || !T?.order || !/^(wait|on)$/.test(P2P.state)) return null; const L = T.roster(), q = L[1]; if (!L[0].me) return null;
-  const o = T.options(L), M = q && T.M && T.M.st !== 'over' && T.seat() >= 0 ? T.M : null, v = L[0].v; return { c: P2P.code, m: o[3] ? -1 : o[7], e: o[5] ? o[0] : v[0], p: o[5] ? o[4] : v[1], a: o[1], s: M ? 2 : q ? 1 : 0, n: T.who.name, g: q ? q.a[1] : '', w: M && !M.m ? M.w : null };
+  const o = T.options(L), M = q && T.M && T.M.st !== 'over' && T.seat() >= 0 ? T.M : null, v = L[0].v, solo = !S.bot && mode === 'fight' && !!fight?.net; return { c: P2P.code, m: o[3] ? -1 : o[7], e: o[5] ? o[0] : v[0], p: o[5] ? o[4] : v[1], a: o[1], s: M || solo ? 2 : q ? 1 : 0, n: T.who.name, g: q ? q.a[1] : '', w: M && !M.m ? M.w : null };
 }
 /* 部屋の戸口。목록の札を新しくし、人が来たのを見つける。描く輪とは別に、裏のタブでも1秒に1度は通る */
 function door() {
   const t = performance.now(); if (!S.net?.order || t - S.door < 200) return; S.door = t; const L = S.net.roster(), q = L.find(q => !q.me); if (!L[0].me) S.open = L[0].p?.g ? 1 : 0; LOBBY.post(card());
   if (S.home && P2P.invited) { if (q) S.met = 1; else if (S.met && !S.bot) { P2P.heir(); setOpen(S.open); S.note = $t('rooms_13'); show(); } }      // 목록から来た部屋で、先の人が抜けた。残った人が、この部屋で次の人を待つ
-  if (!q) { S.here = S.came = 0; return; } if (!S.came) S.came = t; if (!S.here && t - S.came > 500) { S.here = 1; if (L[0].me) greet(q.a[1]); }
+  if (!q) { if (S.here && mode === 'end' && S.net.options()[5]) S.net.setOpt({ step: 0 }); S.here = S.came = S.anew = 0; return; }      // 結果の画面の間に相手が抜けた。次に来る人が、前の人と決めた所から始まらないように、시대와 맵へ戻しておく
+  if (!S.came) S.came = t; if (!S.here && t - S.came > 500) { S.here = 1; if (L[0].me) greet(q.a[1]); }
+}
+/* 人が来たら、대기실へ戻る。연습の間と、前の相手が抜けた結果の画面から。知らせを読む間だけ待つ。ひとりで続けている함께 출격は、終わってから */
+function fetch_() {
+  if (!S.here || !(S.bot ? /^(menu|fight|end)$/.test(mode) : S.anew && mode === 'end')) { S.due = 0; return; } const t = performance.now(), name = S.net.roster().find(q => !q.me)?.a[1] || '';
+  if (!S.due) { S.due = t + (mode === 'menu' ? 1300 : 4000); if (mode !== 'menu') UI.notice($t('rooms_14', name), 4); return; } if (t < S.due) return;
+  if (mode === 'menu') quit(); else toMenu(); curtain(false); RU.busy = false; RU.R = null; stopSpar(); S.due = S.anew = S.step = 0; S.note = name && $t('pick_32', name); show();
 }
 /* 待っていた部屋に、人が来た。よそを見ている時は、タブの題でも知らせる */
 const TITLE = document.title; function greet(name) {
-  const ring = () => { shot(1480, .10, .55); setTimeout(() => shot(2220, .16, .6), 130); }; try { navigator.vibrate?.([40, 70, 40]); } catch {} if (!document.hidden) { wake(); ring(); return S.bot && mode !== 'menu' && UI.notice($t('rooms_14', name), 4); }
+  S.anew = mode === 'menu' ? 0 : 1; S.net.tell();      // いま何をしているかを、来た人の画面にすぐ出す
+  const ring = () => { shot(1480, .10, .55); setTimeout(() => shot(2220, .16, .6), 130); }; try { navigator.vibrate?.([40, 70, 40]); } catch {} if (!document.hidden) { wake(); return ring(); }
   document.title = $t('pick_32', name); if (ac && prefs.loud) ac.resume().then(() => { ring(); setTimeout(() => { if (document.hidden) ac.suspend().catch(() => {}); }, 1200); }).catch(() => {});
 }
-document.addEventListener('visibilitychange', () => { S.net?.D.put({ z: document.hidden ? 1 : null }); if (!document.hidden) document.title = TITLE; });
+document.addEventListener('visibilitychange', () => { S.net?.D.put({ z: document.hidden ? 1 : null }); if (!document.hidden) document.title = TITLE; awake(document.hidden && !!S.net && page === 'meet'); });
+/* Chrome は、裏に5分いる頁の時計を、1分に1度まで遅くする。部屋が一覧から出たり入ったりし、来た人も待たされる。開いた RTCDataChannel のある頁は遅くしない決まりなので、裏にいる間だけ、自分から自分への線を1本つないでおく(2027-01-01、Chromium 159 で確かめた) */
+let loop = null; async function awake(on) {
+  if (!on) { for (const p of loop || []) p.close(); loop = null; return; } if (loop || !window.RTCPeerConnection) return;
+  try { const [a, b] = loop = [new RTCPeerConnection(), new RTCPeerConnection()]; for (const [p, q] of [[a, b], [b, a]]) p.onicecandidate = e => q.addIceCandidate(e.candidate).catch(() => {}); a.createDataChannel('wait'); await a.setLocalDescription(); await b.setRemoteDescription(a.localDescription); await b.setLocalDescription(); await a.setRemoteDescription(b.localDescription); } catch {}
+}
 /* 描く輪(game.js の beat)は、裏のタブでは止まる。部屋で相手を待っている間だけ、ここで卓を進めて、席に居続ける。準備を押した後と試合の間は、これまで通り戻るまで止まる */
 setInterval(() => { if (document.hidden && S.net && !S.bot && mode === 'menu' && page === 'meet' && !S.net.ready && (!S.net.M || S.net.M.st === 'over')) { S.net.frame(); door(); } }, 1000);
 /* 연습 상대。同じページの中に、もう1人を座らせる */
@@ -66,9 +79,7 @@ function retry(newRoom) { S.note = ''; if (S.bad === 'odd') return location.relo
 /* 기종を選んでいる間に相手の便りが途切れたら、すぐには戻らず、これだけ待つ(ms)。別のアプリを少し見て戻ることがある */
 const LONE = 12000;
 function frame() {
-  door(); if (S.bot && S.here && /^(menu|fight|end)$/.test(mode) && performance.now() - S.came > (mode === 'menu' ? 1800 : 4000)) {      // 연습の間に、待っていた人が来た。戦いの途中なら、知らせを読む間だけ待ってから戻る
-    const q = S.net.roster().find(q => !q.me); if (mode === 'menu') quit(); else toMenu(); curtain(false); RU.busy = false; RU.R = null; stopSpar(); S.step = 0; S.note = q ? $t('pick_32', q.a[1]) : ''; show();
-  }
+  door(); fetch_();
   if (page === 'meet' && mode === 'menu') {
     const T = S.T, q = rival(), o = T?.order ? T.options() : null; if (o && !o[5] && q && P2P.on && P2P.invited && !S.touched && !S.bot && q.v.join() !== T.vote.join()) T.setVote(q.v[0], q.v[1]);      // 呼ばれて来た人は、自分で触るまで、呼んだ人の選んだ物に合わせておく
     if (o && o[5] && !q) { S.lone = S.lone || performance.now(); if (performance.now() - S.lone > LONE) { S.lone = 0; S.note = S.with ? $t('pick_31', S.with.name) : ''; T.setOpt({ step: 0 }); } } else S.lone = 0;

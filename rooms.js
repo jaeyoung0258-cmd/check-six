@@ -2,7 +2,7 @@
 /* ==================================================================
    온라인 방の画面。左に、いま開いている部屋。右に、新しい部屋を作る板。待合室から先は meet.js、一覧のやり取りは lobby.js
    ROOMS.open(say)  表紙の上に開く。say: 部屋に入れずに戻された時の一言    ROOMS.draw()  書き直す。閉じている間は何もしない
-   いちばん下の行は、いつもある연습 상대(컴퓨터)。自分の部屋を一覧に載せたまま練習を始め、人が入れば待合室へ戻る。だれもいない時間でも、押せば遊べる
+   いちばん下の行は、いつもある연습 상대(컴퓨터)。自分の部屋を一覧に載せたまま練習を始め、人が入れば待合室へ戻る(링크로만にしてあれば、載せない)。だれもいない時間でも、押せば遊べる
    見た目は index.html の #rooms。ほかの画面から呼ぶ時は ROOMS.open() だけでよい
    ================================================================== */
 const ROOMS = (() => {
@@ -27,10 +27,10 @@ function draw() {
   const want = [...S.order.map(c => rows.get(c).li), bot]; for (const li of [...list.children]) if (!want.includes(li)) li.remove(); want.forEach((li, i) => { if (list.children[i] !== li) list.insertBefore(li, list.children[i] || null); });
   const st = LOBBY.state, none = $('rmNone'); none.hidden = L.length > 0; none.classList.toggle('wait', st === 'find'); $('rmHead').textContent = st === 'on' ? $t('rooms_18') : st === 'down' ? $t('rooms_21') : $t('rooms_20'); $('rmText').textContent = st === 'on' ? $t('rooms_19') : st === 'down' ? $t('rooms_22') : ''; $('rmAgain').hidden = st !== 'down' || !LOBBY.on; $('rmName').querySelector('b').textContent = MEET.own.name;
 }
-let bot = null; const sparRow = () => { const o = MEET.own; return row({ photo: o.map, head: [$t('rooms_23')], m: o.mode, tag: $t('rooms_24'), tx: [$t('rooms_25')], act: $t('rooms_26'), f: () => go(async () => { await MEET.room(o.mode, 1); MEET.spar(); }) }); };
+let bot = null; const sparRow = () => { const o = MEET.own; return row({ photo: o.map, head: [$t('rooms_23')], m: o.mode, tag: $t('rooms_24'), tx: S.pub ? [$t('rooms_25')] : [], act: $t('rooms_26'), f: () => go(async () => { await MEET.room(o.mode, S.pub); MEET.spar(); }) }); };
 
 /* ---------- 새 방 ---------- */
-$('rmWho').append(...[[1, $t('rooms_4')], [0, $t('rooms_5')]].map(([v, s]) => { const b = make('button', '', s); b.type = 'button'; b.dataset.v = v; b.onclick = () => { S.pub = v; face(); }; return b; }));
+$('rmWho').append(...[[1, $t('rooms_4')], [0, $t('rooms_5')]].map(([v, s]) => { const b = make('button', '', s); b.type = 'button'; b.dataset.v = v; b.onclick = () => { S.pub = v; face(); bot = sparRow(); draw(); }; return b; }));
 $('rmModes').append(...[...DUEL.MODES.keys(), -1].map(m => { const b = make('button'); b.type = 'button'; b.dataset.v = m; b.append(make('b', '', nameOf(m)), make('small', '', sayOf(m))); b.insertAdjacentHTML('beforeend', pic('go')); b.onclick = () => go(() => MEET.room(m, S.pub)); return b; }));
 function face() { for (const b of $('rmWho').children) b.setAttribute('aria-pressed', +b.dataset.v === S.pub); $('rmSay').hidden = !S.pub; }
 

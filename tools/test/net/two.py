@@ -8,13 +8,20 @@
     lines=0      공개 중계(relay.js)를 쓰지 않는다
     limit=900    끝날 때까지 기다리는 초
     stay=90      싸우지 않고 대기실에 90초 있으면서 이어진 상태만 본다
+    via=rooms    링크 대신 온라인 방으로 만난다. 방장은 목록 화면에서 방을 만들고, 손님은 목록에서 그 방을 찾아 누른다. mode=1 이면 직접 조종 방
     to=3         함께 출격에서 시대가 3번(2015)으로 바뀌어 싸움이 이어질 때까지만 본다. 거기까지 가도록 맞아도 떨어지지 않게 한다
     peer=127.0.0.1:9010 mqtt=ws://127.0.0.1:9011   내 컴퓨터 안의 서버로 시험할 때
+주소 자리에 local 이라고 쓰면, 이 저장소를 그 컴퓨터에서 바로 연다. 아직 올리지 않은 판을 볼 때 쓴다
 RESULT 의 quiet_ms 는 상대 소식이 끊겨 있던 시간, own_stall_ms 는 이 컴퓨터가 느려서 멈춘 시간이다. 싸우는 동안 0.1초마다 잰다
 조종은 게임의 자동 조종(쉬는 중에 대신 나는 것)에 맡긴다. 화면은 필요할 때만 그려서 느린 컴퓨터에서도 제 속도로 난다"""
 import json, os, sys, time
 from playwright.sync_api import sync_playwright
-WHO, KIND, URL, CODE = sys.argv[1:5]; O = dict(a.split('=', 1) for a in sys.argv[5:] if '=' in a); LIMIT = float(O.get('limit', 900)); OUT = os.environ.get('OUT', '.'); os.makedirs(OUT, exist_ok=True); T0 = time.time()
+WHO, KIND, URL, CODE = sys.argv[1:5]
+if URL == 'local':
+    import functools, http.server, threading
+    class Quiet(http.server.SimpleHTTPRequestHandler): log_message = lambda *a: None
+    web = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..')))); threading.Thread(target=web.serve_forever, daemon=True).start(); URL = f'http://127.0.0.1:{web.server_address[1]}/'
+O = dict(a.split('=', 1) for a in sys.argv[5:] if '=' in a); LIMIT = float(O.get('limit', 900)); OUT = os.environ.get('OUT', '.'); os.makedirs(OUT, exist_ok=True); T0 = time.time()
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] + (['--disable-features=WebRtcHideLocalIpsWithMdns'] if 'peer' in O else [])
 note = lambda *a: print(f'[{WHO} {time.time() - T0:6.1f}]', *a, flush=True)
 P = {}
@@ -22,6 +29,7 @@ if O.get('ice') == 'relay': P['config'] = {'iceServers': [{'urls': 'stun:stun.l.
 if O.get('lines') == '0': P['relay'] = False
 if 'peer' in O: h, p_ = O['peer'].split(':'); P.update(host=h, port=int(p_), path='/', secure=False)
 if 'mqtt' in O: P['lines'] = [[O['mqtt'], 100]]
+ROOMS = O.get('via') == 'rooms'; P['hall'] = CODE      # 시험하는 방이 진짜 목록에 섞이지 않도록 따로 둔다
 # PeerJS 가 무슨 일을 겪었는지 적어 둔다. 직접 잇는 길이 왜 안 됐는지 볼 때 쓴다
 LOG = "(() => { window.__ev = []; let P; const t = () => Math.round(performance.now() / 100) / 10; Object.defineProperty(window, 'Peer', { configurable: true, set(v) { P = class extends v { constructor(id, o) { super(id, o); const n = id.split('-').pop().slice(0, 6); __ev.push([t(), 'new', n]); for (const k of ['open', 'disconnected', 'close', 'connection']) this.on(k, () => __ev.push([t(), k, n])); this.on('error', e => __ev.push([t(), 'error ' + e.type, n, String(e.message).slice(0, 80)])); } }; }, get() { return P; } }); })();"
 SEE = """(() => { const w = fight, T = MEET.S.T, q = T?.roster().find(q => !q.me); return { mode, page, st: P2P.state, via: P2P.via, seats: T?.roster().length || 0, rtt: q ? Math.round(T.D.rtt(q.id)) : 0, quiet: q ? Math.round(T.D.quiet(q.id)) : -1, M: T?.M ? { st: T.M.st, n: T.M.n, w: T.M.w, L: T.M.L } : null, t: w ? +w.t.toFixed(1) : 0, me: w?.me ? [w.me.type, Math.round(w.me.hp)] : 0, foe: w?.net && !w.net.duo ? Math.round(w.foe.hp) : undefined, wave: w?.run ? `${w.run.era}/${w.run.wave}` : undefined, them: w?.run ? w.them.filter(o => o.alive).length : undefined, mate: w?.net?.mate ? [w.net.mate.alive, Math.round(w.net.mate.hp)] : undefined }; })()"""
@@ -35,9 +43,13 @@ with sync_playwright() as p:
     def until(js, sec, what):
         try: g.wait_for_function(js, timeout=sec * 1000); return True
         except Exception: note('못 기다림:', what, g.evaluate(SEE), g.evaluate("$('mtSay')?.textContent"), errs[:4]); shot('stuck'); return False
-    go = URL if WHO == 'host' else f'{URL}#{CODE}'; g.goto(go, wait_until='domcontentloaded', timeout=120000); g.wait_for_function("document.body.classList.contains('ready')", timeout=240000); note('열림', go)
+    go = URL if WHO == 'host' or ROOMS else f'{URL}#{CODE}'; g.goto(go, wait_until='domcontentloaded', timeout=120000); g.wait_for_function("document.body.classList.contains('ready')", timeout=240000); note('열림', go)
     g.evaluate("(() => { const r = renderer.render.bind(renderer); window.__see = 1; renderer.render = (...a) => window.__see ? r(...a) : undefined; })()"); ok = True
-    if WHO == 'host':
+    if ROOMS:
+        g.wait_for_timeout(600); g.evaluate("n => { Object.assign(MEET.own, { name: n, no: -1, pick: 1 }); 0; }", CODE if WHO == 'host' else 'guest'); tap('#cvMulti'); g.wait_for_timeout(500); t = time.time(); tap('#cvRooms'); ok = until("LOBBY.state === 'on'", 40, '방 목록'); note('방 목록이 열리는 데', round(time.time() - t, 1), '초', g.evaluate("$('rmHead').textContent"))
+        if WHO == 'host': shot('rooms'); tap('#rmModes button[data-v="%s"]' % (-1 if KIND == 'duo' else O.get('mode', 0))); ok = ok and until("page === 'meet' && P2P.state && P2P.state !== 'find' && LOBBY.state === 'on'", 40, '대기실'); note('만든 방', g.evaluate("[P2P.code, $('mtSay').textContent]"))
+        else: t = time.time(); ok = ok and until("[...$('rmList').querySelectorAll('button:enabled b')].some(e => e.textContent === '%s')" % CODE, 420, '목록에 방'); note('방이 보이기까지', round(time.time() - t, 1), '초', g.evaluate("$('rmList').firstChild?.innerText")); shot('rooms'); g.evaluate("n => { [...$('rmList').querySelectorAll('button')].find(e => e.querySelector('b').textContent === n)?.click(); }", CODE); ok = ok and until("page === 'meet'", 20, '목록에서 대기실로')
+    elif WHO == 'host':
         g.wait_for_timeout(600); shot('cover'); g.evaluate(f"P2P.code = '{CODE}'; sessionStorage.setItem('dogfight-room', '{CODE}'); 0"); tap('#cvMulti'); g.wait_for_timeout(500); tap('#cvVs' if KIND == 'versus' else '#cvDuo'); ok = until("page === 'meet' && P2P.state && P2P.state !== 'find'", 40, '대기실'); note('보낼 링크', g.evaluate('P2P.link()'), g.evaluate("$('mtAsk').textContent"))
     else: ok = until("page === 'meet'", 20, '링크로 바로 대기실'); note('링크로 들어온 화면', g.evaluate('page'))
     t = time.time(); ok = ok and until("(MEET.S.T?.roster().length || 0) > 1", 420, '상대'); note('상대를 만남', round(time.time() - t, 1), '초', g.evaluate(SEE)); g.wait_for_timeout(9000); note('9초 뒤', g.evaluate('({ via: P2P.via, say: $("mtSay").textContent })')); shot('lobby')
