@@ -20,7 +20,7 @@ const ZONE = ['engine', 'pilot', 'body', 'tail', 'wingL', 'wingR'], READY = 2.3,
 /* 撃ち合いの決まりの、もとの値
    ring 輪が閉じるまで(秒)  burst 弾が効く間  rest 次に狙えるまで  cap 1回の傷の上限  far 狙える遠さ(m)  lean 輪が閉じた後、弾が相手の方へ寄る幅(ラジアン)
    loose 輪の外で当てた弾の効き目  spill 輪の外の弾で1秒に与えられる傷の上限  hold 後ろに付いた相手の粘り  edge 後ろ寄りにいる側が、切り込む力をため切るまでの秒  inside その力がたまり始める間合い(m。cut)  refit 1判で弾を受け取れる回数(ammo.js)
-   gap 始まりの、ふたりの間の距離(m)。無ければ、MEET 秒後に出会う距離  hot 始めから撃ってよいか(どちらも halls.js)  tame ミサイル1発の重さ。.24 で無傷の機体の4割ほど、.6 でたいてい1発 */
+   gap 始まりの、ふたりの間の距離(m)。無ければ、MEET 秒後に出会う距離  hot 始めから撃ってよいか  pure 相手の後ろで、これより離れていれば、따라가기 が機銃の狙いではなく相手そのものへ機首を向ける(m)。ミサイルは機首の先の物しか捉えないので(どれも halls.js)  tame ミサイル1発の重さ。.24 で無傷の機体の4割ほど、.6 でたいてい1発 */
 const RULE = { ring: 1.3, burst: 1.1, rest: 1.6, cap: 28, far: 900, lean: .15, loose: .30, spill: 5, hold: 3.5, edge: 7, inside: 800, refit: 1, tame: .24 };
 /* 맞대결の種類。卓(table.js)の mode の番号が、そのままここの番号。足す時は後ろへ。書いていない決まりは RULE のまま
    name 名前の文(lang/)の鍵  T 1判の長さ(秒)  wins 先に何判取れば終わるか  hand 自分の手だけで飛ぶ
@@ -206,7 +206,7 @@ function posed(s) {
 }
 const wear = (o, s) => { FITS.forEach((k, i) => { o.fit[k] = clamp(s[20 + i] / 100, 0, 1); }); o.fire = s[17] & 4 ? 1 : 0; };
 function pack(w) {
-  const N = w.net, o = w.me, O = N.out; o.refit_ = !!(w.dry && w.dry.left && w.dry.k > .04); const F = { r: N.key, q: ++N.sent, s: state(o, w.now) }; if (o.move) F.v = o.move.id;
+  const N = w.net, o = w.me, O = N.out; o.refit_ = !!(w.dry && w.dry.left && w.dry.k > .04); const F = { r: N.key, q: ++N.sent, s: state(o, w.now) }; if (o.move) F.v = o.move.id; { const T = RADAR.of(o); if (T && T.trk && T.of) F.g = T.of.seat; }      // g: レーダーで捉えている相手の席
   const L = N.lock; if (L) F.a = [L.o.seat, L.id, ms(L.Tf), ms(L.B)]; if (Object.keys(N.give).length) F.d = Object.fromEntries(Object.entries(N.give).map(([k, D]) => [k, D.map(r1)]));
   for (const m of w.missiles) if (m.by === o && !m.sent) { m.sent = 1; O.m.push([m.id, m.K.id, m.prey.seat, ms(w.now), vec(m.pos, r1), vec(m.v, r1), m.side]); if (O.m.length > 3) O.m.shift(); }
   const now = ms(w.now), M = O.m.filter(q => now - q[3] < 3000), X = O.x.filter(q => now - q[3] < 3000); if (M.length) F.m = M; if (X.length) F.x = X; { const E = O.e.filter(q => now - q[1] < 2000); if (E.length) F.e = E; } if (O.l && now - O.lT < 2000) F.l = [O.l, O.lT]; if (N.dead) F.k = N.dead; return F;
@@ -216,7 +216,7 @@ function read(w, id, F) {
   const N = w.net, o = N.by.find(q => q && q.net === id), s = F && F.s; if (!o || F.r !== N.key || !(F.q > (o.heard || 0))) return false; const T = s?.[0] / 1000, R = posed(s); if (!R) return false; o.heard = F.q;
   if (o.alive && !w.over) { for (let k = clamp(w.now - T, 0, .6); k > 1e-4; k -= .02) drift(R, Math.min(k, .02) * R.tk); const d = sub(o.pos, R.pos); o.ref = R; o.off = len(d) > 160 ? [0, 0, 0] : d; o.gap_ = len(d); }
   { const v = clamp(w.now - T, 0, .6); o.wire = o.wire === undefined ? v : lerp(o.wire, v, .08); }      // wire: 相手の姿が届くまでの遅れ。その分だけ輪をゆっくり閉じれば、相手の画面で見えている長さは、線の速さによらず同じになる
-  o.hp = o.alive ? Math.max(.1, s[18]) : 0; o.bits_ = R.bits; wear(o, s);
+  o.hp = o.alive ? Math.max(.1, s[18]) : 0; o.bits_ = R.bits; o.eye_ = F.g; wear(o, s);
   { const v = !!(R.bits & 32) && o.alive && !w.over; if (v && !o.refit_ && !(w.now - o.refitT < 4)) { o.refitT = w.now; w.fx.push({ k: 'net', what: 'refit', o }); } o.refit_ = v; }      // 弾を受け取っている相手。いまは避けられないので、狙い時
   const a = F.a; o.aim_ = Array.isArray(a) && a.length > 3 ? { to: a[0], id: a[1], Tf: a[2] / 1000, B: clamp(a[3] / 1000, 0, 3) } : null;
   if (F.v !== o.move_) { o.move_ = F.v; if (typeof F.v === 'string' && Object.hasOwn(MOVE, F.v) && o === w.foe && !w.over && (s => s.off < 1 && s.r < 1500)(aimAt(w.me, o, 0))) fxr(w, 'ploy', { o, id: F.v }); }      // 追っている相手が始めた機動の名前を出す
@@ -231,6 +231,9 @@ function read(w, id, F) {
 /* フレアをまいた、避けた、などを次に送る物へ載せる(missile.js と juke.js から) */
 const popped = w => { const O = w.net.out; O.l++; O.lT = ms(w.now); };
 
+/* 後ろからしか捉えられないミサイルを、いま撃つ値打ちがあるか。相手がいまの旋回を続けるなら当たるか、すぐ脇を抜ける時。画面の知らせ(arms.js の cue)も、人の代わりに撃つ時も、これを見る */
+const apt = (me, t, K) => { const f = flyout(me, t, K, 0); return f.hit || f.why === 'gimbal' && f.miss < 25; };
+function ripe(w, m, dt) { const me = w.me, A = me.msl; if (!A || !A.on || A.K.front || A.r < 400 || w.missiles.some(a => a.by === me && a.live && a.tgt)) { m.ripe = 0; return false; } if ((m.cue = (m.cue || 0) - dt) <= 0) { m.cue = .15; m.good = apt(me, w.foe, A.K); } m.ripe = clamp((m.ripe || 0) + (m.good ? dt : -dt), 0, .6); return m.ripe > .3 && m.rnd() < dt * 3; }
 /* ------------------------------------------------------------------
    人の代わりに飛ばす相手(연습 상대)と、席を外した間の操縦。使う物は人と同じで、따라가기、스틱、기동、플레어、추력だけ
    q: { wit 狙われたことに気付いて動ける割合, move そのうち기동を使う割合, fit 追われ方に合う기동を選べる割合, seed }
@@ -239,7 +242,7 @@ function brain(w, m, q, dt) {
   if (byHand(w)) return hands(w, m, q.hand || q, dt); const me = w.me, e = w.foe, X = w.rush, N = w.net, rnd = m.rnd || (m.rnd = seeded(q.seed || 7)); if (!me.alive || w.over) return { x: 0, y: 0 }; const H = X && X.hunter, A = X && X.atk, mis = inbound(w, me), key = A && (A.st === 'wind' || A.st === 'fire') ? 'g' + A.id : mis && mis.eta < 2.6 ? 'm' + mis.m.id : ''; m.t = (m.t || 0) + dt;
   if (key && m.key !== key) { m.key = key; m.t = 0; m.when = rnd() < (q.wit ?? .6) ? .28 + .34 * rnd() : 99; m.how = rnd() < (q.move ?? .4) ? 'move' : 'hand'; m.done = 0; const r = cross(me.f, roofed(me)); m.side = -Math.sign(dot(me.u, r)) || (rnd() < .5 ? -1 : 1); }      // 切り返す向き。今の傾きと逆
   if (N?.rule.gap) { const k = RADAR.fly(w, m, q, dt); if (k) return k; }
-  let flare = false; if (key && !m.done && m.t > m.when) { m.done = 1; m.hand = 0; if (key[0] === 'm') { flare = true; m.hand = 1.1; } else if (m.how === 'hand' || me.move && HUNT.WEAR[me.move.id]) m.hand = Math.max(.6, A.left + .3); else { const ids = Object.keys(HUNT.WEAR), id = H && rnd() < (q.fit ?? .5) ? HUNT.BOOK[H.shape] : H ? ids[Math.floor(rnd() * ids.length)] : 'break'; if (!startMove(w, me, H ? H.o : e, id, { x: 0, y: 0 }).ok) m.hand = Math.max(.6, A.left + .3); } }
+  let flare = false; if (key && !m.done && m.t > m.when) { m.done = 1; m.hand = 0; if (key[0] === 'm') { if (me.flares > 0) { flare = true; m.hand = 1.1; } else if (!startMove(w, me, mis.m.by, 'break', { x: 0, y: 0 }).ok) m.hand = mis.eta + .2; } else if (m.how === 'hand' || me.move && HUNT.WEAR[me.move.id]) m.hand = Math.max(.6, A.left + .3); else { const ids = Object.keys(HUNT.WEAR), id = H && rnd() < (q.fit ?? .5) ? HUNT.BOOK[H.shape] : H ? ids[Math.floor(rnd() * ids.length)] : 'break'; if (!startMove(w, me, H ? H.o : e, id, { x: 0, y: 0 }).ok) m.hand = Math.max(.6, A.left + .3); } }
   if (m.hand > 0) { m.hand -= dt; return { x: m.side, y: .3, quick: 10, help: 0, thr: 1, flare }; }
   /* 追う。推力は、近付き過ぎたら緩め、離されたら開く */
   const s = e.alive ? aimAt(me, e, 0) : null, k = HUNT.wide(me); if (s && (m.look = (m.look || 0) - dt) <= 0) { m.look = .45; const want = clamp((s.r - 260 * k) * .11, -6, 60); m.thr = s.off > .9 || s.r > 800 * k || s.tail < 1.4 ? 1 : s.vc > want + 14 ? .25 : s.vc < want - 14 ? 1 : m.thr ?? 1; m.cut = s.tail >= 1.4 && s.vc > want + 40 && s.off < .9; }
@@ -247,7 +250,7 @@ function brain(w, m, q, dt) {
   if (s && N && !key && !w.hot && s.off < 1.4) { m.way ??= Math.floor(w.rnd() * 3); if (m.way === 1 || m.way && s.r > 1200) { const right = dot(s.dir, cross(horiz(me.f), UP)), side = m.way > 1 ? m.off ??= w.rnd() < .5 ? -.5 : .5 : 0, p = Math.min(m.way > 1 ? .08 : me.p.engine === 'prop' ? .26 : .36, (me.V / me.best.vs - .85) * 2); return { x: clamp((right - side) * 1.6, -.45, .45), y: clamp((p - me.f[1]) * 3, -.35, .45), quick: 10, help: 0, thr: 1, flare }; } }
   if (N && N.lost > w.now && s) { if ((m.aim = (m.aim || 0) - dt) <= 0) { m.aim = .25; const r = cross(me.f, me.cu), x = dot(s.dir, r), y = dot(s.dir, me.cu), a = Math.round((Math.atan2(y, x) + (rnd() - .5) * .7) / (PI / 4)) * PI / 4; m.c = s.off > .12 ? { x: Math.cos(a), y: Math.sin(a) } : { x: 0, y: 0 }; } return { ...m.c, quick: 10, help: 0, thr: m.thr ?? 1, brake: !!m.cut, fire: autoGun(w) }; }      // 따라가기 が外れている間は、親指で大まかに向ける
   if (s && !key && !me.move && !(H && H.grip < H.top) && (m.plan = (m.plan ?? 2) - dt) <= 0) { m.plan = 1.6 + 1.6 * rnd(); if (rnd() < (q.wise ?? 0)) { const id = advise(w, me, e); if (id) startMove(w, me, e, id, { x: 0, y: 0 }); } }      // 互いに回り合っている時は、요요などで崩す
-  const S = me.msl; return { x: 0, y: 0, quick: 10, help: 1, thr: m.thr ?? 1, brake: !!m.cut, fire: autoGun(w), flare, msl: !!(S && S.on && s && s.r > 350 && (s.tail > 1.2 || N?.rule.gap && S.K.front && s.r > 1100) && rnd() < dt * .8) };
+  const S = me.msl; const back = N?.rule.pure && S && S.n && s && s.tail > 1.5 && s.r > N.rule.pure && s.r < 3200 && !(w.quiet > w.t); return { x: 0, y: 0, quick: 10, help: 1, thr: m.thr ?? 1, brake: !!m.cut, fire: autoGun(w), flare, seek: !!back, msl: N?.rule.pure ? ripe(w, m, dt) : !!(S && S.on && s && s.r > 350 && (s.tail > 1.2 || N?.rule.gap && S.K.front && s.r > 1100) && rnd() < dt * .8) };
 }
 const roofed = o => JUKE.roof(o, o.f);
 /* 手だけで飛ぶ相手(MODES の hand)。人の目と親指をまねる: 見えた物には少し遅れて応じ、倒す向きも強さも少しずれ、狙われても気付かないことがある。따라가기 も 기동 も使わない
@@ -256,7 +259,7 @@ function hands(w, m, q, dt) {
   const me = w.me, e = w.foe, X = w.rush, N = w.net, room = me.pos[1] - me.ground; if (!me.alive || w.over) return { x: 0, y: 0 }; if (q.away) return { x: 0, y: clamp((room < 700 ? .12 : 0) - me.f[1], -.3, .5), help: 0, thr: .9 };
   const rnd = m.rnd || (me.assist = .62, me.aid = .6, m.rnd = seeded(q.seed || 7)), slip = (q.slop ?? .3) * 2, A = X && X.atk, mis = inbound(w, me), key = A && (A.st === 'wind' || A.st === 'fire') ? 'g' + A.id : mis && mis.eta < 2.6 ? 'm' + mis.m.id : ''; m.t = (m.t || 0) + dt;
   if (key && m.key !== key) { m.key = key; m.t = 0; m.when = rnd() < (q.wit ?? .5) ? (key[0] === 'g' ? Math.max(.25, A.left - .75) : .28) + .34 * rnd() : 99; m.done = 0; m.side = -Math.sign(dot(me.u, cross(me.f, roofed(me)))) || (rnd() < .5 ? -1 : 1); }      // 輪が閉じる少し前に、今の傾きと逆へ切り返す
-  let flare = false; if (key && !m.done && m.t > m.when) { m.done = 1; flare = key[0] === 'm'; m.hand = flare ? 1.1 : Math.max(.5, A.left + .25); }
+  let flare = false; if (key && !m.done && m.t > m.when) { m.done = 1; flare = key[0] === 'm' && me.flares > 0; m.hand = flare ? 1.1 : key[0] === 'm' ? mis.eta + .2 : Math.max(.5, A.left + .25); }
   if (N.rule.gap) { const k = RADAR.fly(w, m, q, dt); if (k) return k; }
   /* 輪の無い種類では、後ろから機首を向けられたのを見て、間を置いて切り返す */
   if (!N.rule.ring && w.hot && e.alive && !(m.cool > w.t)) { const th = aimAt(e, me, 0), on = th.r < 800 * HUNT.wide(me) && th.off < .3 && th.tail > 1.2; if (!on) m.due = 0; else if (!m.due) { m.due = w.t + .3 + .6 * rnd(); if (rnd() > (q.wit ?? .5)) { m.due = 0; m.cool = w.t + 1.4; } } else if (w.t > m.due) { m.due = 0; m.cool = w.t + 1.5 + rnd(); m.hand = .6 + .5 * rnd(); m.side = -Math.sign(dot(me.u, cross(me.f, roofed(me)))) || 1; } }
@@ -282,5 +285,5 @@ function hands(w, m, q, dt) {
   const S = me.msl, ask = S && S.n > 0 && w.hot && !(w.quiet > w.t) && s.r > 450 && s.r < (S.K.front ? 6500 : 2600 * k) && s.off < .7 && (S.K.front ? s.r > 1100 || s.tail > 1 : s.tail > 1) && !(m.wait > w.t) && !w.missiles.some(a => a.by === me && a.live); m.hold = ask && S.on ? (m.hold || 0) + dt : 0; const shot = m.hold > .5; if (shot) m.wait = w.t + 9 + 8 * rnd(); return go(m.c, { fire: !!m.trig, msl: shot, seek: !!ask && s.off < .5 });
 }
 
-return { bulk, far, met, drift, drop, snap, state, posed, wear, spark: sting_, ZONE, vec, r1, r2, r3, ms, auto, bore, due, make, step, drive, cmd, evading, guard, stalked, shake, hit, flung, verdict, pack, read, popped, open, outrun, diving, brain, MODES, modeOf, ruleOf, READY, MEET, EVEN };
+return { bulk, far, met, drift, drop, snap, state, posed, wear, spark: sting_, ZONE, vec, r1, r2, r3, ms, auto, bore, due, make, step, drive, cmd, evading, guard, stalked, shake, hit, flung, verdict, pack, read, popped, open, outrun, diving, apt, brain, MODES, modeOf, ruleOf, READY, MEET, EVEN };
 })();

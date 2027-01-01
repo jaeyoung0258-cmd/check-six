@@ -42,7 +42,7 @@ const REAL = {
   rc135: 'RC-135S', rc135_full: { ko: 'RC-135S 코브라 볼', en: 'RC-135S Cobra Ball', ja: 'RC-135S コブラボール' },
   /* ミサイル、ロケット、爆弾 */
   aim9p: 'AIM-9P', pl2: 'PL-2', r3s: 'R-3S', aim9m: 'AIM-9M', r60m: 'R-60M', r73: 'R-73', aim9x: 'AIM-9X', irist: 'IRIS-T',
-  aim120c: 'AIM-120C', meteor: { ko: '미티어', en: 'Meteor', ja: 'ミーティア' }, nkmrm: { ko: '신형 중거리 미사일', en: 'New MRAAM', ja: '新型中距離ミサイル' },
+  aim120c: 'AIM-120C', meteor: { ko: '미티어', en: 'Meteor', ja: 'ミーティア' }, nkmrm: { ko: '신형 중거리 미사일', en: 'New MRAAM', ja: '新型中距離ミサイル' }, nkmrm_: { ko: '신형 중거리', en: 'New MRAAM', ja: '新型中距離' },
   hvar: 'HVAR', s5: 'S-5', s8: 'S-8', rs132: 'RS-132', fab250: 'FAB-250', fab100: 'FAB-100',
   /* 機関銃と機関砲(g_ 機体) */
   g_p51: 'AN/M2 ×6', g_ki9: '사진총', g_t6: '', g_yak9p: 'B-20 ×3', g_f86: 'AN/M3 ×6', g_mig15: 'NR-23 N-37', g_mig17: 'NR-23 N-37', g_mig19s: 'NR-30 ×3', g_f4e: 'M61A1', g_f5e: 'M39A2 ×2', g_mig21: 'GSh-23', g_mig23: 'GSh-23L', g_f16c: 'M61A1', g_f15k: 'M61A1', g_fa50: 'M197', g_kf21: 'M61A2', g_mig29: 'GSh-30-1', g_su25: 'GSh-30-2', g_il10: 'NS-23 ×2', g_f5a: 'M39A2 ×2', g_f4d: 'SUU-23/A', g_a37: 'GAU-2B/A', g_su7: 'NR-30 ×2', g_a5: '23-2 ×2', g_f35a: 'GAU-22/A',
@@ -56,7 +56,7 @@ const ALIAS = {
   p51: 'Dirk', f86: 'Foil', f86_nick: 'Foil', f5e: 'Rondel', f5e_nick: 'Rondel', f16c: 'Epee', f4e: 'Halberd', f4_nick: 'Halberd', fa50: 'Kris', f15k: 'Glaive', kf21: 'Flamberge', f5a: 'Estoc', f4d: 'Billhook', a37: 'Falx', f35a: 'Falchion',
   yak9p: 'Fable', il10: 'Furrow', mig15: 'Flint', mig17: 'Flail', mig19s: 'Ferret', mig21: 'Fuse', mig23: 'Flux', mig29: 'Fathom', su7: 'Flume', a5: 'Fallow', su25: 'Foundry', mig19: 'Ferret',
   c54: 'Bellows', b29: 'Bastion', rb47: 'Beacon', b52: 'Bulwark', rc135: 'Belfry', tu2: 'Barrow', an2: 'Bobbin', tu16: 'Basalt', il28: 'Brine',
-  aim9p: 'SR-1', pl2: 'SR-2', aim9m: 'SR-3', r60m: 'SR-4', r73: 'SR-5', aim9x: 'SR-6', irist: 'SR-7', r3s: 'SR-8', aim120c: 'MR-1', meteor: 'MR-2', nkmrm: 'MR-3', hvar: '127mm', s5: '57mm', s8: '80mm', rs132: '132mm', fab250: '250kg', fab100: '100kg',
+  aim9p: 'SR-1', pl2: 'SR-2', aim9m: 'SR-3', r60m: 'SR-4', r73: 'SR-5', aim9x: 'SR-6', irist: 'SR-7', r3s: 'SR-8', aim120c: 'MR-1', meteor: 'MR-2', nkmrm: 'MR-3', nkmrm_: 'MR-3', hvar: '127mm', s5: '57mm', s8: '80mm', rs132: '132mm', fab250: '250kg', fab100: '100kg',
   g_p51: '12.7mm ×6', g_yak9p: '20mm ×3', g_f86: '12.7mm ×6', g_mig15: '23mm 37mm', g_mig17: '23mm 37mm', g_mig19s: '30mm ×3', g_f4e: '20mm', g_f5e: '20mm ×2', g_mig21: '23mm', g_mig23: '23mm', g_f16c: '20mm', g_f15k: '20mm', g_fa50: '20mm', g_kf21: '20mm', g_mig29: '30mm', g_su25: '30mm', g_il10: '23mm ×2', g_f5a: '20mm ×2', g_f4d: '20mm', g_a37: '7.62mm', g_su7: '30mm ×2', g_a5: '23mm ×2', g_f35a: '25mm',
   rokaf: { ko: '청군', en: 'Blue', ja: '青軍' }, kpaf: { ko: '홍군', en: 'Red', ja: '紅軍' }, dprk: { ko: '홍군', en: 'Red', ja: '紅軍の' }, chaho: '', kongbang: '', sungho: '', gaz51: '', zpu4: '', t34: '', t34_full: ''
 };

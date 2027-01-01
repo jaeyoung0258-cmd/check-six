@@ -406,6 +406,7 @@ function advance(dt) {
     if (e.k === 'call' || e.k === 'down' || e.k === 'mark') { radio(e); continue; }
     if (e.k === 'flash') { const v = vis(e.of), a = local(v, [e.at[0] + .25, e.at[1], e.at[2]]); bit({ p: a, v: mul(e.of.f, e.of.V), r: rand(.9, 1.5) * e.big * (e.of === me ? 3.4 : 2.2), grow: .3, life: .035, col: [1, .74, .38], a: .9, glow: 1 }); if (e.of === me && !cam.pit) bit({ p: a, v: mul(e.of.f, e.of.V * .82), r: .16, grow: 1.3, life: rand(.22, .40), col: [.80, .80, .80], a: .30, drag: .6 }); continue; }
     if (e.k === 'boom') { blast(e.pos, mul(me.f, 60), 1.6); continue; }
+    if (e.k === 'awake') { SCOPE.awake(e.m); continue; }
     if (e.k === 'burst') HITFX.burst(e);
     if (e.k === 'fox' || e.k === 'flare' || e.k === 'burst') { tellArms(e); continue; }
     if (onSurf(e.on)) { sparkAt(e.pos, e.he, [0, 4, 0]); if (e.on.p.surf === 'land' && Math.random() < .4) splashAt(e.pos, false, 1); if (e.by === me) { hitMark = .3; HITFX.S.kind = Math.max(HITFX.S.mark > 0 ? HITFX.S.kind : 0, e.he > 1.2 ? 1 : 0); HITFX.S.mark = HITFX.S.span = .24; } continue; }
@@ -418,7 +419,7 @@ function advance(dt) {
   for (const o of planes) if (!o.alive && !o.popped && o.p.surf) GROUND.fell(o); for (const o of planes) if (!o.alive && !o.popped) { HITFX.kill(o); WRECK.kill(o); KC.fell(o); }      // 壊れ方の用意がある機体は、ここで popped になる
   for (const o of planes) if (!o.alive && !o.popped) { o.popped = 1; if (o.sunk) continue; const q = loud(o.pos); blast(vis(o).pos || o.pos, mul(o.f, o.V), o.why === 'pilot' ? .35 : .9); view.shake = o === me ? 1 : Math.max(view.shake, .4 * q); shot(420, 1.2, 2.2 * q, 'lowpass'); shot(120, 1.9, 3.6 * q, 'lowpass'); }
   if (shadowOn() && (k.fire || once.msl > 0)) { once.msl = 0; if (!note) say($t('game_33'), GOLD, 2); }
-  askArms(dt); if (!fight.play) tellMiss(); cueAlert(dt); if (!fight.over && !fight.play) { aimCue(dt); if (!D && !shadowOn() && !onSurf(foe)) { coach(dt); cueDive(dt); if (fight.team) coachPair(dt); } } if (touch) showArms(me);
+  askArms(dt); if (!fight.play) tellMiss(); cueAlert(dt); if (!SLIM) SCOPE.tick(dt); if (!fight.over && !fight.play) { aimCue(dt); if (!D && !shadowOn() && !onSurf(foe)) { coach(dt); cueDive(dt); if (fight.team) coachPair(dt); } } if (touch) showArms(me);
   flash = Math.max(0, flash - dt * 2.6); hitMark = Math.max(0, hitMark - dt); markT = Math.max(0, markT - dt); feed = feed.filter(f => (f.t -= dt) > 0); if (note && (note.t -= dt) < 0) note = null;
   const t = dt * slow; if (world.coast) world.coast.guests.length = 0; for (const o of planes) showPlane(o.slot, o, t); if (GROUND.on()) GROUND.step(t); if (fight.over) overT += dt; FLAIR.step(dt, t);
   KC.ghost(t); HITFX.step(t, dt); WRECK.step(t); BAIL.step(t); WRECK.idle();

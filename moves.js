@@ -152,8 +152,8 @@ function startMove(w, o, t, id, held, way) {       // way: 曲がる側を先に
   if (MOVE[id]?.pair) return startPair(w, o, t, id, held);
   const s = aimAt(o, t, 0); if (!o.alive || o.stall || !MOVE[id]) return { no: 'stall' };
   if ((id === 'hiyo' || id === 'loyo') && (!t.alive || s.off > 1.75)) return { no: 'target' };
-  const lean = dot(o.u, cross(horiz(o.f), UP)), dodge_ = w && w.rush && w.rush.hunter && o === w.me && Math.abs(lean) > .2 && (id === 'break' || id === 'spiral' || id === 'scissors' || id === 'barrel') ? -Math.sign(lean) : 0;      // 狙われている時は、今の旋回と逆へ切り返す
-  const q0 = id === 'break' && w ? inbound(w, o) : null, side = way || (held && held.x && (id === 'break' || id === 'spiral' || id === 'barrel' || id === 'scissors') ? Math.sign(held.x) : dodge_ && !q0 ? dodge_ : q0 ? Math.sign(dot(q0.dir, cross(horiz(o.f), UP))) || 1 : 0), m = makeMove(o, t, id, side);
+  const lean = dot(o.u, cross(horiz(o.f), UP)), dodge_ = w && w.rush && w.rush.hunter && o === w.me && Math.abs(lean) > .2 && (id === 'break' || id === 'spiral' || id === 'scissors' || id === 'barrel') ? -Math.sign(lean) : 0;      // 狙われている時は、今の旋回と逆へ切り返す。1970년대 のミサイルからも(missile.js の shrug)
+  const q0 = id === 'break' && w ? inbound(w, o) : null, side = way || (q0?.m.K.balk && Math.abs(lean) > .35 && o.n > 2 ? -Math.sign(lean) : 0) || (held && held.x && (id === 'break' || id === 'spiral' || id === 'barrel' || id === 'scissors') ? Math.sign(held.x) : dodge_ && !q0 ? dodge_ : q0 ? Math.sign(dot(q0.dir, cross(horiz(o.f), UP))) || 1 : 0), m = makeMove(o, t, id, side);
   if (id === 'boom' && !t.alive) return { no: 'target' };
   if (id !== 'break' && id !== 'scissors' && id !== 'boom') {
     const q = rehearse(o, t, id, side);
