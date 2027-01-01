@@ -56,16 +56,21 @@ function creep(w, o, dt) {
   return command(o, { D: wobble(o, s.a, sway, dt, w.rnd), top: slow ? Math.max(3, o.nSus + 1) : 99, thr, track: s.off < .35, brake: q.vc > 60 && q.r < 420 ? 1 : 0 }, on, s, k, me);
 }
 
+/* 始めたくせの機動と、そのあとの海面すれすれを続ける。していなければ null */
+function drill(w, o, b, dt) {
+  if (b.m) {
+    const q = flyMove(o, w.me, b.m, w, dt); if (q && b.m.t < 9 && !o.stall) { const up = saveFrom(o, .70); return { L: up || q.L, thr: q.thr, brake: up ? 0 : q.brake, fine: up ? null : q.fine, top: up ? null : q.top, fire: false }; }
+    const was = b.m.id; b.m = null; o.ai.plan = null; if (was === 'splits') b.deck = 4 + 3 * Math.random(); else b.rest = 2.8 + 1.8 * Math.random();
+  }
+  if (b.deck > 0) { b.deck -= dt; if (b.deck <= 0) b.rest = 2.5 + 1.5 * Math.random(); return low(w, o, b, dt); } return null;
+}
+
 /* ---------- 1歩 ---------- */
 function fly_(w, o, dt) {
   const b = brain(o), me = w.me; b.rest = Math.max(0, b.rest - dt); b.spent = Math.max(0, b.spent - dt);
   if (!b.flee && o.hp < 62 && o.hitBy?.by?.team === 0) { b.flee = 1; b.m = null; b.deck = 0; o.ai.plan = null; S.on?.('smoke', o); } if (b.flee) { if (o.pos[2] < S.line) { WAR.park(o); S.on?.('lost', o); } return low(w, o, b, dt, S.home); }
   if (inbound(w, o)) { b.m = null; return wingPilot(o, w, dt); }      // ミサイルは、ai.js の避け方で避ける
-  if (b.m) {
-    const q = flyMove(o, me, b.m, w, dt); if (q && b.m.t < 9 && !o.stall) { const up = saveFrom(o, .70); return { L: up || q.L, thr: q.thr, brake: up ? 0 : q.brake, fine: up ? null : q.fine, top: up ? null : q.top, fire: false }; }
-    const was = b.m.id; b.m = null; o.ai.plan = null; if (was === 'splits') b.deck = 4 + 3 * Math.random(); else b.rest = 2.8 + 1.8 * Math.random();
-  }
-  if (b.deck > 0) { b.deck -= dt; if (b.deck <= 0) b.rest = 2.5 + 1.5 * Math.random(); return low(w, o, b, dt); }
+  const trick = drill(w, o, b, dt); if (trick) return trick;
   if (o.tgt !== me) return wingPilot(o, w, dt);
   if ((o !== S.hunter || !S.go) && pressed(w, o, b, dt)) { begin(w, o, b); return fly_(w, o, 0); }
   if (b.rest > 0) return breathe(w, o); if (b.spent > 0) return away(w, o, b); return o === S.hunter ? S.go ? creep(w, o, dt) : stalk(w, o) : wary(w, o, b);
@@ -89,5 +94,5 @@ function shaken(o) { if (S.w !== fight || !o.team) return; quit_(o, 7 + 5 * Math
 function take(w, { on = null, line = -9800, home = [0, 0, -1], gap = [10, 16], calm = 8 } = {}) { Object.assign(S, { w, on, line, home, gap, calm, t: 0, hunter: null, go: 0, since: 0, hold: 0, runs: 0 }); }
 /* 隣が落ちたのを見て、すぐに跳ねる */
 const spook = (w, o) => { if (o.alive && !o.b_?.m) begin(w, o, brain(o)); };
-return { S, take, step, shaken, spook, fly: fly_, low };
+return { S, take, step, shaken, spook, fly: fly_, low, brain, begin, drill, pressed };
 })();

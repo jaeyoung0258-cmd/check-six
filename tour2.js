@@ -75,10 +75,12 @@ function* brawl(w, P, L, { calm = 20, T = 300, each } = {}) {
 /* ---------- 임무 1. 1975년 2월, 백령도 ---------- */
 /* got 自分が落とした数(型ごと)  all 二人で落とした数  early 叫ぶ前に曲がった回数  seen くせを見た回数 */
 const T_ = {}, fresh_ = () => Object.assign(T_, { early: 0, fox: 0, hit: 0, hurt: 0, got: {}, all: 0, smoke: 0, lost: 0, seen: {} }), sumOf = () => Object.values(T_.got).reduce((a, b) => a + b, 0); fresh_();
-function sortie_(w, P) {
-  fresh_(); P.arena = [ISLE[0], 1500, ISLE[2], 8200]; P.prowl = 0; WAR.S.tags = [tagOf(w.lead)]; HUMMER.S.vol = 1; const on = cues(w, P);
-  JETS.take(w, P, { on }); BINGO.begin(w, P, { on }); BANDIT.take(w, { on, line: LINE, home: NORTH }); P.each = dt => { BINGO.step(w, P, dt); BANDIT.step(w, P, dt); }; barks(w, P);
+/* foes(on) は、その任務の敵の支度をして、毎歩の仕事を返す */
+function sortie_(w, P, foes, load = {}) {
+  fresh_(); P.prowl = 0; WAR.S.tags = w.lead.alive ? [tagOf(w.lead)] : []; HUMMER.S.vol = 1; const on = cues(w, P);
+  JETS.take(w, P, { on }); BINGO.begin(w, P, { on, ...load }); const go = foes(on); P.each = dt => { BINGO.step(w, P, dt); go(dt); }; barks(w, P);
 }
+const dogs = (w, P) => on => { P.arena = [ISLE[0], 1500, ISLE[2], 8200]; BANDIT.take(w, { on, line: LINE, home: NORTH }); return dt => BANDIT.step(w, P, dt); };
 /* 後ろの席、燃料、敵の出来事を、言葉にする */
 function cues(w, P) {
   const free = () => !COMM.busy() && !LOOKOUT.busy, mark = k => T_.seen[k] = (T_.seen[k] || 0) + 1, K = {
@@ -115,7 +117,7 @@ const N1 = {
   parts: [
     /* 일출을 등지고 들어간다. 둘은 바로 앞, 둘은 오른쪽 위 */
     function* (w, P) {
-      const me = w.me, L = w.lead, again = P.same; sortie_(w, P); P.mute = 0; P.sing = again ? 1 : 0; P.quiet = 0;
+      const me = w.me, L = w.lead, again = P.same; sortie_(w, P, dogs(w, P)); WAR.S.tags = [tagOf(L)]; P.mute = 0; P.sing = again ? 1 : 0; P.quiet = 0;
       const f = dirOf(290); put(me, add(ISLE, add(mul(f, again ? -6600 : -7600), [0, 1560, 0])), f, 262); put(L, from(me, [-60, 20, 190]), f, 262, { guard: SAFE }); L.rail = form(me, [190, 20, 60]);
       const d = again ? 3300 : 4300; w.a.forEach((o, i) => { put(o, from(me, [[d, -60, 20], [d + 160, 10, 190], [d + 400, 330, 1250], [d + 570, 370, 1420]][i]), f, 195); o.rail = cool(head(f, 195)); }); setFoe(w, w.a[0], 1); show(w); moveCamera(0, true); post.cut(); Object.assign(WAR.S, { black: again ? 0 : 1, lift: 1 });      // 表紙が明るくなりきる前に押されると、暗さが残ったまま釦が出なくなるので、ここで必ず明ける
       const talk = again ? null : aside(intro(P)), tone = toned(); let free_ = 0;
@@ -124,6 +126,35 @@ const N1 = {
     }
   ]
 };
+
+/* ---------- 임무 2. 1975년 봄, 백령도 사곶 ---------- */
+/* 사곶 の砂浜は固くて、滑走路の代わりになる。そこを走って上がった輸送機が、右へ回って 대청도 の方へ南に下りていく。AWAY まで下りれば、もう追ってこない */
+const SAND = { p: [1180, 0, 1745], az: 47.5 }, AWAY = 11200;
+Object.assign(AIRCRAFT.c54, { P: [[0, 4000], [3000, 3800], [8000, 2000]], eta: .8, Tstat: 150, jet: 0, CD0: .024, K: .045, wave: [.6, .9, .08], CL: [[0, 1.6], [.4, 1.5], [.8, .5]], buf: [.8, .9], aMax: 15 });      // 決めた道を飛ぶだけだが、戦いに加えるには性能の数が要る
+function haul() {
+  let az = SAND.az, v = 24, vy = 0, up = 0, bank = 0; return { k: 'haul', fly(o, w, dt) {
+    const g0 = Math.max(0, groundAt(o.pos[0], o.pos[2])) + 3.2; o.thr = 1; if (!up) { v += 2.1 * dt; if (v > 51) up = o.up_ = 1; } else { v += clamp((o.pos[1] < 60 ? 62 : 80) - v, -1, 1.3) * dt; vy += clamp((o.pos[1] > 820 ? 0 : 4.4) - vy, -.8, .9) * dt; }
+    const want = up && o.pos[1] > 42 ? clamp((171 - az) / 12, 0, 1) * 21 * D2R : 0; bank += clamp(want - bank, -.12 * dt, .12 * dt); az += G0 * Math.tan(bank) / v / D2R * dt; const f = dirOf(az), R = cross(f, UP), y = up ? o.pos[1] + vy * dt : g0, F = norm([f[0], up ? vy / v : 0, f[2]]), nose = norm(add(F, [0, up ? .07 : .01, 0]));
+    Object.assign(o, { pos: [o.pos[0] + f[0] * v * dt, Math.max(y, g0), o.pos[2] + f[2] * v * dt], f: F, V: v, n: 1 / Math.cos(bank), nose, u: flat(add(mul(UP, Math.cos(bank)), mul(R, Math.sin(bank))), nose), w: 0 }); o.cu = o.u; o.ground = g0 - 3.2;
+  } };
+}
+const D2R = Math.PI / 180, N2 = {
+  me: 'f4d', foe: 'mig21', types: [], realm: 'baeng75', reins: 6.5, free: false,
+  cast(w) { kitNow.c54 ||= heavyKit('c54'); w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.ward = WAR.join(w, 'c54', 0, { pin: 1 }); w.a = [w.foe, ...Array.from({ length: 2 }, () => WAR.join(w, 'mig21', 1))]; w.mole = WAR.join(w, 'mig21', 1); [...w.a, w.mole].forEach((o, i) => { o.habit = ['turn', 'up', 'down', 'turn'][i]; o.guard = TOUGH; }); },
+  parts: [
+    function* (w, P) {
+      const me = w.me, W = w.ward, again = P.same, f = dirOf(SAND.az); W.guard = by => (by.b_?.dose || 0) < 17 ? .5 : 0;
+      put(W, [SAND.p[0], 5, SAND.p[2]], f, 24, { guard: W.guard, pin: 1, tough: 3 }); W.rail = haul(); put(me, [-900, 1250, 3500], dirOf(38), 240);
+      sortie_(w, P, on => { STOOP.take(w, { ward: W, on, home: NORTH }); P.think = STOOP.fly; P.shaken = STOOP.shaken; return dt => STOOP.step(w, P, dt); }); P.mute = 0; P.sing = 0; P.quiet = 0; P.cruise = 262;
+      [[216, 3900, 2500], [20, 4200, 3100], [300, 4600, 3200]].forEach(([az, d, y], i) => { const o = w.a[i], p = add(W.pos, mul(dirOf(az), d)); p[1] = y; put(o, p, i ? dirOf(az + 90) : dirOf(az + 180), i ? 250 : 280); });
+      setFoe(w, w.a[0], 1); show(w); moveCamera(0, true); post.cut(); Object.assign(WAR.S, { black: again ? 0 : 1, lift: 1 }); yield; STOOP.send(w, w.a[0], W);
+      const tone = toned(); let t = 0; window.ENDED = ''; while (true) { const dt = yield; t += dt; tone(); guardHome(w, W, dt); COMM.goal('수송기를 지킨다', { bar: W.hp / 100 }); if (W.hp <= 3.5) { W.tough = 0; W.hp = 0; W.why = 'fire'; window.ENDED = 'ward'; WAR.fail('수송기를 잃었다'); while (true) yield; } if (W.pos[2] > AWAY || !live(w, w.a).length) break; }
+      window.ENDED = 'clear'; while (true) yield;
+    }
+  ]
+};
+/* 守る機体から離れすぎたら、操縦桿に触れていない間だけ、そちらへ寄せる */
+function guardHome(w, W, dt, R = 2600) { const me = w.me, d = [W.pos[0] + W.f[0] * 500 - me.pos[0], 0, W.pos[2] + W.f[2] * 500 - me.pos[2]], D = Math.hypot(d[0], d[2]), o = w.foe, q = w.play.off(o) ? 1 : smooth((far(o, me) - 2600) / 900); if (D > R && q > 0) ease(w, [d[0] / D, 0, d[2] / D], clamp((W.pos[1] + 850 - me.pos[1]) / 1600, -.25, .25), 3.6 * q * smooth((D - R) / 900), dt); }
 
 /* ---------- 라디오 ---------- */
 /* 시보 と、中波の薄い雑音。T 秒で消える */
@@ -162,11 +193,11 @@ async function open() {
 function cover() { const l = $('ffList'); l.hidden = false; l.className = ''; l.innerHTML = '<h1>2편 시험판</h1>'; const b = document.createElement('button'); b.type = 'button'; b.className = 'big'; b.innerHTML = '<b>임무 1</b><i>1975년 2월, 백령도</i>'; b.onclick = e => { e.stopPropagation(); wake(); if (SCENE.S.state !== 'cover') return; b.classList.add('wait'); HUMMER.load(); TOUR.start(101); }; l.append(b); }
 
 /* ---------- 1편の仕組みにつなぐ ---------- */
-for (const k in TOUR.M) delete TOUR.M[k]; TOUR.M[101] = { line: [{ fly: N1 }] };
+for (const k in TOUR.M) delete TOUR.M[k]; TOUR.M[101] = { line: [{ fly: N1 }] }; TOUR.M[102] = { line: [{ fly: N2 }] };
 Object.assign(SAGA, { mark() {}, clear() {}, finished() {}, cover }); COMM.load = async () => {};      // 1편の続きの場所と、1편の声には触らない
 { const P0 = SCORE.play; SCORE.play = (k, ...a) => k === 'fail' ? P0(k, ...a) : undefined; }      // 戦いの間は音楽を鳴らさない。歌が切れたのが聞こえるように
 SCENE.first = () => { Object.assign(prefs, { me: 'f4d', foe: 'mig21', hour: 'morn52', view: 'out', thr: 'auto' }); return ['f4d', 'mig21']; };
 SCENE.open = async () => { const id = TOUR.S.on ? TOUR.S.id : 0; if (id && TOUR.S.key === null && WAR.S.w === null) { SCENE.S.dark = 1; await fact(id); } return open(); };
 $('ffNew').onclick = () => { wake(); $('ffStop').hidden = true; paused = false; TOUR.S.on = false; SCENE.open(); }; $('ffAgain').onclick = () => { wake(); SCENE.open(); };
-return { N1, COVER, T: T_, TEXT, open };
+return { N1, N2, COVER, T: T_, TEXT, open };
 })();

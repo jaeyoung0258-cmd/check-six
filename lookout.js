@@ -33,14 +33,14 @@ function eyes(w, dt) {
 /* 手の空いた時に、まだ見えていない敵を言う。近い物から、まとまっている物は一緒に。うしろへ回ってくる相手は、くり返し言う */
 function calls(w, P, dt) {
   const me = w.me; if (P.hushed || P.mute || S.th || (S.call -= dt) > 0) return; if (COMM.busy()) { S.call = .4; return; }
-  const L = live(w).filter(o => { if (!o.hide || w.t - eye(o).told < (o === BANDIT.S.hunter ? 7 : 16)) return false; const r = far(o, me); return r < 5200 || radar(me, o, r); }); if (!L.length) { S.call = .5; return; }
+  const L = live(w).filter(o => { if (!o.hide || o.sly || w.t - eye(o).told < (o === BANDIT.S.hunter ? 7 : 16)) return false; const r = far(o, me); return r < 5200 || radar(me, o, r); }); if (!L.length) { S.call = .5; return; }
   const o = L.reduce((a, b) => far(a, me) < far(b, me) ? a : b), G = L.filter(q => far(q, o) < 1100), r = far(o, me), n = MANY[Math.min(G.length, 8)]; for (const q of G) { const e = eye(q); e.hold = r > 5000 ? 9 : 4.5; e.k = 1; e.told = w.t; q.hide = false; }
   S.call = 5.5 + 3 * Math.random(); S.on?.('call', { o, n: G.length, r, s: `${hourOf(me, o)}, ${r > 5000 ? `${Math.round(r / 1000)}킬로, ` : ''}${n}${G.length === 1 ? '요' : '이요'}.` });
 }
 /* 狙う相手。見えている中から、機首に近い物へ。自分で選んだ直後は動かさない(team.js の aimNext と同じ考え) */
 function pickFoe(w, dt) {
   const me = w.me; w.pin = Math.max(w.pin || 0, 1); w.gone = 0; if (w.pin > 1.05 && w.foe.alive && !w.foe.hide) return; const A = live(w).filter(o => !o.hide); if (!A.length) return;
-  const cost = o => between(me.nose, norm(sub(o.pos, me.pos))) + far(o, me) / 1700 - (o === S.th && S.st === 'shout' ? .1 : 0), b = A.reduce((x, o) => cost(o) < cost(x) ? o : x), f = w.foe, bad = !f.alive || f.sunk || f.hide;
+  const cost = o => between(me.nose, norm(sub(o.pos, me.pos))) + far(o, me) / 1700 - (o === S.th && S.st === 'shout' ? .1 : 0) - (o.b_?.leg === 'dive' && o.b_.at !== me ? 1.4 : 0), b = A.reduce((x, o) => cost(o) < cost(x) ? o : x), f = w.foe, bad = !f.alive || f.sunk || f.hide;
   if (b === f || !bad && (cost(b) > cost(f) - (far(f, me) < 1800 ? 1.3 : .8) || me.msl?.lock > .3 && between(me.nose, norm(sub(f.pos, me.pos))) < .3)) { S.mark = 0; return; } S.mark += dt; if (S.mark > (bad ? .25 : .8)) { S.mark = 0; setFoe(w, b, 1); }
 }
 
@@ -48,14 +48,14 @@ function pickFoe(w, dt) {
 const reach = (o, q) => (o.msl?.n > 0 ? 2100 : 850) + 2.2 * Math.max(0, q.vc), onTail = (o, q) => q.r < reach(o, q) && q.tail < 1.12 && q.nose < .34;
 function tail(w, P, dt) {
   const me = w.me; if (!me.alive || P.mute || me.rail) { if (S.th) drop(); return; }
-  if (!S.th) { let best = null, top = 1e9; for (const o of live(w)) { if (o.tgt !== me || o.rail) continue; const q = aimOn(me, o); if (onTail(o, q) && q.r < top) { top = q.r; best = o; } } S.near = best ? (S.near || 0) + dt : 0; if (!best || S.near < .12) return; Object.assign(S, { th: best, st: 'hush', t: 0, lost: 0, held: 0, s0: JETS.S.stick.slice(), near: 0 }); S.cuts++; HUMMER.cut(); S.on?.('cut', best); return; }
+  if (!S.th) { let best = null, top = 1e9; for (const o of live(w)) { if (o.tgt !== me || o.rail || o.sly) continue; const q = aimOn(me, o); if (onTail(o, q) && q.r < top) { top = q.r; best = o; } } S.near = best ? (S.near || 0) + dt : 0; if (!best || S.near < .12) return; Object.assign(S, { th: best, st: 'hush', t: 0, lost: 0, held: 0, s0: JETS.S.stick.slice(), near: 0 }); S.cuts++; HUMMER.cut(); S.on?.('cut', best); return; }
   const o = S.th, q = aimOn(me, o), gone = !o.alive || o.sunk || o.tgt !== me; S.t += dt; S.lost = gone || q.r > reach(o, q) * 1.35 || q.tail > 1.5 || q.nose > .8 ? S.lost + dt : 0; if (gone || S.lost > (S.st === 'hush' ? .35 : 1.1)) return drop(1);
   if (S.st === 'early' && w.t > o.wait_ - .2) return drop(1);      // 叫ぶ前に曲がれば、相手は勢い余って抜けていく
   if (S.st === 'hush') { if (turned(me, dt)) return dodged(w, o); if (S.t >= HUSH) { S.st = 'shout'; S.again = 0; S.shouts++; shown(o); S.on?.('shout', { o, s: hourOf(me, o), n: S.shouts, r: q.r }); } return; }
   shown(o); if (S.st === 'shout' && (S.again += dt) > AGAIN && !COMM.busy()) { S.again = 0; S.on?.('still', { o, s: hourOf(me, o), r: q.r }); }
 }
 const shown = o => { const e = eye(o); e.k = 1; e.hold = Math.max(e.hold, 2.5); o.hide = false; };
-function drop(tell) { const o = S.th, st = S.st; S.th = null; S.st = ''; S.t = 0; if (o.alive) BANDIT.shaken(o); if (tell && st !== 'hush') S.on?.('clear', o); }
+function drop(tell) { const o = S.th, st = S.st; S.th = null; S.st = ''; S.t = 0; if (o.alive) { BANDIT.shaken(o); fight.play.shaken?.(o); } if (tell && st !== 'hush') S.on?.('clear', o); }
 /* 歌が切れてから叫ぶまでの間に、機動を始めるか、操縦桿を大きく倒し直したか */
 function turned(me, dt) { if (S.t < .10) return false; const m = me.move, [x, y] = JETS.S.stick, n = Math.hypot(x, y), n0 = Math.hypot(...S.s0), flip = n > .72 && (n0 < .38 || (x * S.s0[0] + y * S.s0[1]) / (n * n0) < .64); S.held = flip ? S.held + dt : 0; return !!m && !!DODGE[m.id] && m.t < S.t && m.t > .05 || S.held > .15; }
 function dodged(w, o) { S.st = 'early'; S.early++; shown(o); o.wait_ = w.t + 2.4; o.ai.lock = 0; SCENE.S.pop = { t: 0, ok: 1, r: 0 }; view.shake = Math.max(view.shake, .35); try { navigator.vibrate?.([14, 40, 14]); } catch {} S.on?.('early', o); }
@@ -67,8 +67,8 @@ const stray = (w, o) => { const A = w.play.arena; if (!A) return false; const d 
 function mind(w, o, dt) {
   if (o.rail || !o.alive) return { L: UP, thr: 1, fire: !!o.trigger }; let c;
   if (o.away) { const d = o.away, low = o.pos[1] - o.ground; c = { L: toward(o, norm([d[0], clamp((700 - low) / 900, -.25, .2), d[2]]), Math.max(2.5, o.nSus)), thr: 1, fire: false }; return c; }
-  if (stray(w, o)) { const A = w.play.arena, d = sub(A, o.pos), h = Math.hypot(d[0], d[2]); c = { L: toward(o, norm([d[0], clamp(d[1] / h, -.2, .2) * h, d[2]]), Math.max(2.5, o.nSus)), thr: 1, fire: false }; }
-  else c = o.team && BANDIT.S.w === w ? BANDIT.fly(w, o, dt) : wingPilot(o, w, dt); if (o.peace) c.fire = c.msl = 0; if (o.team && o.tgt === w.me && (c.fire || c.msl) && !mayFire(w, o)) c.fire = c.msl = 0; return c;
+  const think = w.play.think; if (!think && stray(w, o)) { const A = w.play.arena, d = sub(A, o.pos), h = Math.hypot(d[0], d[2]); c = { L: toward(o, norm([d[0], clamp(d[1] / h, -.2, .2) * h, d[2]]), Math.max(2.5, o.nSus)), thr: 1, fire: false }; }
+  else c = o.team && think ? think(w, o, dt) : o.team && BANDIT.S.w === w ? BANDIT.fly(w, o, dt) : wingPilot(o, w, dt); if (o.peace) c.fire = c.msl = 0; if (o.team && o.tgt === w.me && (c.fire || c.msl) && !mayFire(w, o)) c.fire = c.msl = 0; return c;
 }
 /* 毎歩。P.look から */
 function step(w, P, dt) {

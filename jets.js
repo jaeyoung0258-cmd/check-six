@@ -12,7 +12,9 @@ root.classList.add('part2');
 
 /* ---------- ミサイル ---------- */
 /* 撃てる時だけ、釦と鍵盤の F を通す。操縦桿の生の倒し方も、ここで覚えておく(따라가기 が動かした分は数えない) */
-{ const K0 = WAR.keys; WAR.keys = () => { const k = K0(), w = fight, P = w.play, A = w.me.msl; S.stick = [k.x || 0, k.y || 0]; if (!P.hold && !WAR.S.shot && !GRIP.read()) k.thr = undefined; if (!A || P.hold || P.mute || WAR.S.shot || WAR.S.dead || WAR.S.state !== 'fly') { once.msl = once.keep = 0; return k; } k.msl = once.msl > 0; k.seek = once.msl > 0 && A.n > 0; return k; }; }
+{ const K0 = WAR.keys; WAR.keys = () => { const k = K0(), w = fight, P = w.play, A = w.me.msl; S.stick = [k.x || 0, k.y || 0]; if (!P.hold && !WAR.S.shot && !GRIP.read()) k.thr = P.cruise && loaf(w, P) ? clamp(.6 + (P.cruise - w.me.V) / 45, .1, .9) : undefined; if (!A || P.hold || P.mute || WAR.S.shot || WAR.S.dead || WAR.S.state !== 'fly') { once.msl = once.keep = 0; return k; } k.msl = once.msl > 0; k.seek = once.msl > 0 && A.n > 0; return k; }; }
+/* 追う相手がいない間は、後燃器を切って P.cruise の速さで待つ。燃料が減らず、守る機体から離れすぎない */
+const loaf = (w, P) => !LOOKOUT.busy && !w.me.move && (P.off(w.foe) || WAR.far(w.foe, w.me) > 3600);
 /* 当たれば必ず落ちる。1970年代の薄い機体に、弾頭 11kg */
 function birds_(w, dt) {
   const me = w.me; for (const m of w.missiles) { if (m.by !== me || m.seen_) continue; const t = m.tgt; if (!t?.p) continue; if (!S.slow && m.t > .8 && len(sub(t.pos, m.pos)) < 150 && dot(sub(m.v, mul(t.f, t.V)), sub(t.pos, m.pos)) > 0) { m.seen_ = 1; S.slow = 1; WAR.slowTo(.34, .62, .6); } }

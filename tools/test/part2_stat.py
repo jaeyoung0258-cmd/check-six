@@ -15,9 +15,9 @@ FAST = """() => {
 LOOK = "() => { const w = fight, P = w.play, me = w.me, r = Math.round; return { dead: !me.alive, why: me.why, kg: r(BINGO.S.kg), hp: r(me.hp), T: r(P.T), ended: window.ENDED, live: w.them.filter(o => o.alive && !o.sunk).length, V: r(me.V), h: r(me.pos[1]), ammo: me.ammo, early: LOOKOUT.S.early, shouts: LOOKOUT.S.shouts, us: w.us.filter(o => o.alive).length } }"
 if __name__ == '__main__':
     a = sys.argv; part = int(a[1]) if len(a) > 1 else 0; kind = a[2] if len(a) > 2 else 'mid'; cap = float(a[3]) if len(a) > 3 else 200; n = int(a[4]) if len(a) > 4 else 3; R = []
-    L = lab(); L.g.set_default_timeout(400000); L.ready(t=300000); L.ev("() => new Promise(r => { const t = setInterval(() => { if (SCENE.S.state === 'cover' && WAR.S.on && !SCENE.S.dark) { clearInterval(t); r(); } }, 200); })"); L.hold(); L.ev(BOT, KIND[kind]); L.ev(FAST); L.ev("() => { post.draw = () => {}; }")
+    L = lab(); L.g.set_default_timeout(400000); L.ready(t=300000); L.ev("() => new Promise(r => { const t = setInterval(() => { if (SCENE.S.state === 'cover' && WAR.S.on && !SCENE.S.dark) { clearInterval(t); r(); } }, 200); })"); L.hold(); L.ev(BOT, KIND[kind]); L.ev(FAST); L.ev("m => { post.draw = () => {}; window.MIS_ = m; }", int(os.environ.get('MIS', 101)))
     for i in range(n):
-        L.ev("p => { window.ENDED = ''; return TOUR.start(101, 0, p); }", part); L.step(2); t0 = time.time(); t = 0; s = {}
+        L.ev("p => { window.ENDED = ''; return TOUR.start(MIS_, 0, p); }", part); L.step(2); t0 = time.time(); t = 0; s = {}
         while t < cap:
             L.ev("() => fast_(60)"); t += 1; s = L.ev(LOOK)
             if s['dead'] or s['ended'] or L.errs: break
