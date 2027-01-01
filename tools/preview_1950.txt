@@ -111,6 +111,7 @@ plate.js
 polar.js
 portal.js
 post.js
+poster_50.webp
 power.js
 realm.js
 roll.js

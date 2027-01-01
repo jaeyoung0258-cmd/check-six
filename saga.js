@@ -20,7 +20,7 @@ const go = f => e => { e.stopPropagation(); wake(); if (SCENE.S.state !== 'cover
 function cover() {
   const L = $('ffList'), d = read(), done = Object.keys(d.done).map(Number).sort((a, b) => a - b), at = d.at && NAME[d.at[0]] ? d.at : null; S.solo = 0; L.hidden = false; L.className = ''; L.innerHTML = '<h1>1950년대 편</h1>';
   const add_ = (cls, html, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; b.onclick = go(f); L.append(b); return b; }, first = () => { S.solo = 0; TOUR.start('0', 0); };
-  if (at && !(at[0] === 1 && !at[1])) { add_('big', `<b>이어하기</b><i>${at[0]}. ${NAME[at[0]]}</i>`, () => { S.solo = 0; TOUR.start(at[0], TOUR.safe(at[0], at[1])); }); add_('mid', '<b>처음부터</b>', first); } else add_('big', '<b>처음부터</b>', first);
+  if (at && !(at[0] === 1 && !at[1])) { add_('big', `<b>이어하기</b><i>${at[0]}. ${NAME[at[0]]}</i>`, () => { S.solo = 0; TOUR.start(at[0], TOUR.safe(at[0], at[1])); }); add_('mid', '<b>처음부터</b>', first); } else add_('big', done.length ? '<b>처음부터</b>' : `<b>시작</b><i>임무 ${Object.keys(NAME).length}개</i>`, first);
   if (done.length) add_('mid', '<b>깬 임무 다시 하기</b>', () => list(done));
 }
 function list(done) {

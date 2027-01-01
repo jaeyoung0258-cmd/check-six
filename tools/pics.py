@@ -3,6 +3,7 @@
 
   python3 tools/test/serve.py 8130 . &
   python3 tools/pics.py cover           読み込み中の表紙 poster.webp、poster_pad.webp、poster_tall.webp と、リンクを送った時に出る絵 og.jpg
+  python3 tools/pics.py fifty           1950年代の編(?1950)の、読み込み中の絵 poster_50.webp
   python3 tools/pics.py icons           ホーム画面とタブの絵 icon/*.png
   python3 tools/pics.py shots           ホーム画面に加える時に Android と PC の Chrome が見せる画面の写真 icon/shot*.webp(site.webmanifest)
   python3 tools/pics.py maps            멀티플레이で맵を選ぶ札の絵 maps.webp。maps.js の MAPS の順に横へ並べる
@@ -32,6 +33,11 @@ def card():
     """リンクの絵。題を真ん中に置く。上下や左右を切って見せる所でも、題が欠けないように周りを空ける"""
     scene(1200, 630, 1, 'og.jpg', 560, 600 - .1435 * 560, 315 + .08 * 560, 99)
     sub = re.search(r"^const SUBTITLE = '([^']+)';", open(ROOT + '/cover.js', encoding='utf8').read(), re.M)[1]; p = ROOT + '/index.html'; s = open(p, encoding='utf8').read(); s, n = re.subn(r'(<meta property="og:image:alt" content=")[^"]*(">)', lambda m: f'{m[1]}CHECK SIX: {sub}{m[2]}', s); assert n == 1; open(p, 'w', encoding='utf8').write(s)
+def fifty():
+    """1950年代の編の、読み込み中の絵。その編の最初の画面(fifty.js の orbit)を、回り始めの所で撮る。縦の画角はどの横長の画面でも同じなので、高さを合わせて真ん中に敷けば、本物に替わってもずれない"""
+    sys.path.insert(0, ROOT + '/tools/test/fifty'); from lab2 import Lab as Film
+    L = Film(8132, '?1950', w=1960, h=820, dpr=1, ls={'check-six-1950': {'gfx': '2'}}); g = L.g; g.set_default_timeout(900000); L.ready(t=900000)
+    L.ev("() => { const s = document.createElement('style'); s.textContent = 'body>:not(#gl){visibility:hidden!important}'; document.head.append(s); window.drawn_ = 0; const f = () => { SCENE.S.a = 0; window.drawn_++; requestAnimationFrame(f); }; requestAnimationFrame(f); }"); g.wait_for_function('window.drawn_ > 14'); im = cv2.imdecode(np.frombuffer(g.screenshot(type='png'), np.uint8), 1); print('errors', L.errs[:3]); L.close(); cv2.imwrite(ROOT + '/poster_50.webp', im, [cv2.IMWRITE_WEBP_QUALITY, 74]); print('poster_50.webp', im.shape, os.path.getsize(ROOT + '/poster_50.webp') // 1024, 'KB')
 def icons():
     """ホーム画面の絵。真上から見た題(cover.js の topScene)から SIX だけを、機体を I にしたまま、島のない海の上で正方形に撮る。512m は Android が丸や角丸に切る物で、まわりを広めに空ける。32 はこの大きさでは字が潰れるので、前からの機体の形の絵のまま"""
     for name, cap, long, sizes in (('512', 280, 364, (512, 192, 180)), ('512m', 226, 300, (512,))):
@@ -82,6 +88,7 @@ if 'maps' in sys.argv: maps()
 if 'cover' in sys.argv or PLAIN: scene(2856, 1092, 1, 'poster.webp', 700, 2.04 * 700, .68 * 700, see=1.38); scene(1568, 1568, 1, 'poster_pad.webp', 560, 1.4 * 560, 1.24 * 560, see=1.75); scene(885, 1150, 1.15, 'poster_tall.webp', 500, .7415 * 500, .71 * 500, see=2.08)
 if 'cover' in sys.argv or 'haze' in sys.argv: haze()
 if 'cover' in sys.argv: card()
+if 'fifty' in sys.argv: fifty()
 if 'icons' in sys.argv: icons()
 if 'shots' in sys.argv: shots()
 if PLAIN: thumbs('thumbs.webp')
