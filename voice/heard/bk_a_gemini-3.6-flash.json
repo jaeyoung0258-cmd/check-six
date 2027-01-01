@@ -1,0 +1,25 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "bk_a_g23"
+  },
+  "B": {
+   "src": "bk_a_g21"
+  },
+  "C": {
+   "src": "bk_a_f22"
+  },
+  "D": {
+   "src": "bk_a_g22"
+  },
+  "E": {
+   "src": "bk_a_f21"
+  }
+ },
+ "said": "{\"rank\":[\"A\",\"B\",\"E\",\"D\",\"C\"],\"notes\":{\"A\":\"낮고 굵은 목소리로 대사 전달이 명확하며 무전 교신의 긴박함과 톤을 일정하게 유지합니다.\",\"B\":\"전투 상황의 긴장감은 있으나 일부 대사에서 음도가 높아져 군인다운 묵직함이 감소합니다.\",\"C\":\"후반부 대사에서 거친 호흡이 과도하게 들어가 실전 무전이라기보다 겁에 질린 소리로 느껴집니다.\",\"D\":\"'안 떨어진다' 대사에서 순간적으로 연기 에너지가 빠지며 조용히 책을 읽는 듯 들립니다.\",\"E\":\"지르는 대사 구간에서 음성이 얇아지고 새된 소리가 섞여 낮고 굵은 군인 목소리 조건에 미달합니다.\"}}",
+ "why": [
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

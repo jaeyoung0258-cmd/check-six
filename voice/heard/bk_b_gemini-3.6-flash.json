@@ -1,0 +1,24 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "bk_b_g21"
+  },
+  "B": {
+   "src": "bk_b_f22"
+  },
+  "C": {
+   "src": "bk_b_g22"
+  },
+  "D": {
+   "src": "bk_b_g23"
+  },
+  "E": {
+   "src": "bk_b_f21"
+  }
+ },
+ "said": "{\"rank\":[\"A\",\"C\",\"B\",\"D\",\"E\"],\"notes\":{\"A\":\"전투 무전 특유의 억눌린 톤과 긴장감이 잘 살아있으나 마지막 이름 호령의 음압이 약간 아쉽습니다.\",\"B\":\"미쳤냐 부분에서 음높이가 위로 튀고 마지막 심덕수 외침이 길게 늘어져 연극조로 들립니다.\",\"C\":\"낮고 거친 음색은 좋으나 미쳤냐 구간에서 호흡이 빠지며 대사 전달이 다소 뭉개집니다.\",\"D\":\"나 믿고 밟아 구간의 억양이 밋밋하여 긴박한 상황임에도 대본을 읽는 것처럼 느껴집니다.\",\"E\":\"대사 전반에 새된 소리가 섞여 있고 마지막 외침이 만화 더빙처럼 들려 긴장감이 떨어집니다.\"}}",
+ "why": [
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

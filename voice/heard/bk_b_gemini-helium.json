@@ -1,0 +1,25 @@
+{
+ "model": "gemini-helium",
+ "clips": {
+  "A": {
+   "src": "bk_b_g22"
+  },
+  "B": {
+   "src": "bk_b_g21"
+  },
+  "C": {
+   "src": "bk_b_f21"
+  },
+  "D": {
+   "src": "bk_b_g23"
+  },
+  "E": {
+   "src": "bk_b_f22"
+  }
+ },
+ "said": "{\n  \"rank\": [\"D\", \"A\", \"C\", \"B\", \"E\"],\n  \"notes\": {\n    \"A\": \"전반적으로 낮기보다 중간 음역의 빠른 톤으로 짧게 받아치지만, '간다! 그대로 쭉 가!'와 '못 비켜, 인마!'는 굵직한 맛이 덜하고 마지막 '심덕수!'는 울림이 얇고 밋밋하게 끊긴다.\",\n    \"B\": \"전체 대사가 빠르고 좁게 눌린 얇은 음색으로 들리며, 특히 '비켜!'와 마지막 '심덕수!'가 새된 고음으로 치솟는다.\",\n    \"C\": \"발음이 또렷하고 템포가 일정하지만 덕수의 '간다! 그대로 쭉 가!'가 다소 읽는 듯 들리고, 원호의 '쭉 가면 죽어!'는 끝이 늘어져 과장되며 '심덕수!'는 목이 갈라지듯 길게 찢어진다.\",\n    \"D\": \"전체적으로 낮고 굵은 음색이 유지되지만, '야! 너 어디로 들어와! 비켜!'의 끝음이 숨차고 조급하게 튀며 마지막 '심덕수!'는 목이 잠긴 듯 짧고 눌려 들린다.\",\n    \"E\": \"덕수의 '간다! 그대로 쭉 가!'가 느리고 늘어지며 원호의 '미쳤냐! 쭉 가면 죽어!'는 억양이 과장돼 만화 더빙 같고, 마지막 '심덕수!'는 '심'이 뭉개진 채 '덕수'만 흐느끼듯 길게 끌린다.\"\n  }\n}",
+ "why": [
+  "gemini-helium 503 {\"error\":{\"message\":\"gemini-helium is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 21h44m or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

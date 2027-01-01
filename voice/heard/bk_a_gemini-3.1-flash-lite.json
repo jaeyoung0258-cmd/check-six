@@ -1,0 +1,24 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "clips": {
+  "A": {
+   "src": "bk_a_g21"
+  },
+  "B": {
+   "src": "bk_a_f21"
+  },
+  "C": {
+   "src": "bk_a_g23"
+  },
+  "D": {
+   "src": "bk_a_f22"
+  },
+  "E": {
+   "src": "bk_a_g22"
+  }
+ },
+ "said": "{\n  \"rank\": [\n    \"C\",\n    \"B\",\n    \"D\",\n    \"A\",\n    \"E\"\n  ],\n  \"notes\": {\n    \"A\": \"전반적으로 톤이 너무 높고 감정이 격해져 있어 실전 상황의 긴박함보다는 연극 같은 느낌을 줍니다.\",\n    \"B\": \"목소리 톤이 적당하고 호흡이 잘 조절되어 있으나 감정 표현이 조금 평이합니다.\",\n    \"C\": \"가장 실전적이고 낮고 굵은 톤을 유지하며 긴박한 상황을 잘 표현했습니다.\",\n    \"D\": \"긴장감은 느껴지지만 중간에 호흡이 약간 흔들리며 다소 과장된 느낌이 듭니다.\",\n    \"E\": \"대사 처리 과정에서 단어 사이의 간격이 너무 넓어 긴박한 전투 상황과 어울리지 않습니다.\"\n  }\n}",
+ "why": [
+  "gemini-3.1-flash-lite 503 {\"error\":{\"message\":\"gemini-3.1-flash-lite is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}
