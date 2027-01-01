@@ -1,5 +1,5 @@
-"""公開の前に回す試験を、続けて全部。1つが1行。だめな物は最後の数行も出る。全部で30分ほど
-  python3 all.py [halt endflow ...]      名前を書けばそれだけ。fit と書けば字のはみ出しの6つ(25分ほど)
+"""公開の前に回す試験を、続けて全部。1つが1行。だめな物は最後の数行も出る。全部で35分ほど
+  python3 all.py [halt endflow ...]      名前を書けばそれだけ。fit と書けば字のはみ出しの6つ(35分ほど)
 くわしい記録は work/out/all_名前.txt"""
 import os, subprocess, sys, time
 T = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get('CS_OUT') or os.path.join(T, '../../work/out'); os.makedirs(OUT, exist_ok=True)

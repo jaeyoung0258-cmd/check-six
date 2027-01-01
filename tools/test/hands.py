@@ -50,6 +50,8 @@ class Phone:
         if not q[2]: note('가려짐', sel, q); s.bad.append('가려짐 ' + sel)
         s.g.touchscreen.tap(q[0], q[1])
     def shot(s, n, ms=900): s.js('window.__see = 1; dirty = true; 0'); s.wait(ms); s.g.screenshot(path=f'{OUT}{n}.jpg', type='jpeg', quality=85); s.js('window.__see = 0; 0')
+def resize(g, z, ms=250):      # 開いたまま大きさを替える。z は '844x390'、後ろの n は iPhone の欠けた角。ゲームの側が新しい大きさに追い付くのを待つ
+    w, h = map(int, z.rstrip('n').split('x')); g.set_viewport_size({'width': w, 'height': h}); g.evaluate("s => { const e = document.documentElement; e.style.cssText = e.style.cssText.replace(/--s[lrb]:[^;]*;?/g, '') + s; dispatchEvent(new Event('resize')); }", ';--sl:47px;--sr:47px;--sb:21px' if z.endswith('n') else ''); g.wait_for_function(f"Math.round(Math.max(W, H)) === {max(w, h)} && Math.round(Math.min(W, H)) === {min(w, h)}", timeout=20000); g.wait_for_timeout(ms)
 # 時計を手で回す。遅いパソコンでも実際の速さのまま1枚ずつ撮れる。__one(秒) で1歩。setTimeout もこの時計で鳴る
 CLOCK = """(() => { const b0 = beat, ct0 = window.clearTimeout; let now = lastT, Q = [], R = [], id = 1e6; window.requestAnimationFrame = f => { if (f !== b0) R.push(f); return 1; }; window.setTimeout = (f, ms = 0, ...a) => { Q.push([now + ms, f, a, ++id]); return id; }; window.clearTimeout = i => { if (i > 1e6) Q = Q.filter(q => q[3] !== i); else ct0(i); };
   window.__one = dt => { now += dt * 1000; const go = Q.filter(q => q[0] <= now); Q = Q.filter(q => q[0] > now); for (const q of go) try { q[1](...q[2]); } catch (e) { console.error(e); } const r = R; R = []; for (const f of r) try { f(now); } catch (e) { console.error(e); } dirty = true; b0(now); }; })(); 0"""

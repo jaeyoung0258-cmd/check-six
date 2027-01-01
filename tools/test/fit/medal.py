@@ -13,7 +13,7 @@ with sync_playwright() as p:
             for k in (long_, 'thirty'):
                 g.evaluate(f"MEDPAGE.hang('{k}'); 0"); g.wait_for_function("MEDPAGE.S.cur?.ready && MEDPAGE.S.t > 1.4 && !MEDPAGE.S.old", timeout=60000)
                 for z in SZ:
-                    n = z.endswith('n'); w, h = map(int, z.rstrip('n').split('x')); g.set_viewport_size({'width': w, 'height': h}); g.evaluate(f"document.documentElement.style.cssText = document.documentElement.style.cssText.replace(/--s[lrb]:[^;]*;?/g, '') + {json.dumps(';--sl:47px;--sr:47px;--sb:21px' if n else '')}; window.dispatchEvent(new Event('resize')); 0"); g.wait_for_timeout(300); q = g.evaluate(CHECK); bad += [f'{lang[:2]} {k} {z} {t}' for t in q['out']]; note(lang[:2], k, z, q['stage'], 'text', q['text'], 'cell', q['cell'], 'cols', q['cols'], q['out'] or 'ok') if q['out'] or k != 'thirty' else None
+                    resize(g, z, 300); q = g.evaluate(CHECK); bad += [f'{lang[:2]} {k} {z} {t}' for t in q['out']]; note(lang[:2], k, z, q['stage'], 'text', q['text'], 'cell', q['cell'], 'cols', q['cols'], q['out'] or 'ok') if q['out'] or k != 'thirty' else None
                     if q['out'] or lang == 'en-US' and k != 'thirty' and z in ('568x320', '820x1180', '1440x900', '667x375', '1180x820'): g.evaluate('window.__see = 1; dirty = true; 0'); g.wait_for_timeout(900); g.screenshot(path=f'{OUT}mfit_{lang[:2]}_{z}.jpg', type='jpeg', quality=84); g.evaluate('window.__see = 0; 0')
             bad += E; c.close()
     b.close()

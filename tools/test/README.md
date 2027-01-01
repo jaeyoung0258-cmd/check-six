@@ -34,7 +34,7 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 ## 한 번에 돌리기
 
 - `python3 tools/test/all.py`: 아래 열네 가지를 차례로 돌리고 하나에 한 줄씩 적습니다. 그래픽 카드가 없는 컴퓨터에서 35분쯤 걸립니다.
-- `python3 tools/test/all.py halt endflow`: 고른 것만 돌립니다. `fit`이라고 쓰면 글 넘침 여섯 가지를 돌립니다.
+- `python3 tools/test/all.py halt endflow`: 고른 것만 돌립니다. `fit`이라고 쓰면 글 넘침 여섯 가지를 돌립니다(35분쯤).
 - 자세한 기록은 `work/out/all_이름.txt`에 있습니다.
 - 느린 컴퓨터에서 여럿을 나란히 돌리면 기다리는 시간을 넘겨 실패하기도 합니다. 실패한 것은 혼자 다시 돌려 봅니다.
 
@@ -60,7 +60,7 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 
 | 이름 | 파일 | 화면 |
 | --- | --- | --- |
-| `fit_free` | `fit/free.py ko-KR` | 자유 대전과 연속 출격의 기종 화면. 모든 기체를 다 봐서 세 언어에 16분쯤 걸립니다. `ONLY=844x390,667x375`를 앞에 붙이면 그 크기만 봅니다 |
+| `fit_free` | `fit/free.py ko-KR` | 자유 대전과 연속 출격의 기종 화면. 모든 기체를 다 봐서 세 언어에 17분쯤 걸립니다. `ONLY=844x390,667x375`를 앞에 붙이면 그 크기만 봅니다 |
 | `fit_end` | `fit/end.py ko-KR 844x390n,667x375 win,run` | 결과. 크기 뒤의 `n`은 아이폰의 둥근 모서리 |
 | `fit_medal` | `fit/medal.py` | 훈장 |
 | `fit_drill` | `fit/drill.py` | 훈련 목록 |
@@ -73,6 +73,7 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 
 ```
 python3 tools/test/film.py ride 이름 f5e f16c,f15k,p51 sec=2.1 fps=30 dpr=1.5 mp4
+python3 tools/test/film.py ride 이름 f5e how=flip
 python3 tools/test/film.py cover 이름 fps=30 dpr=1.5 mp4
 python3 tools/test/film.py cover 이름 at=1,2.4,3.2,99 gfx=0
 ```

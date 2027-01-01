@@ -13,7 +13,7 @@ with sync_playwright() as p:
             for k in ('gold', 'night'):
                 g.evaluate(f"document.querySelector('#ptList [data-id={k}]').click(); 0")
                 for z in SZ:
-                    n = z.endswith('n'); w, h = map(int, z.rstrip('n').split('x')); g.set_viewport_size({'width': w, 'height': h}); g.evaluate(f"document.documentElement.style.cssText = document.documentElement.style.cssText.replace(/--s[lrb]:[^;]*;?/g, '') + {json.dumps(';--sl:47px;--sr:47px;--sb:21px' if n else '')}; window.dispatchEvent(new Event('resize')); 0"); g.wait_for_timeout(250); q = g.evaluate(CHECK); bad += [f'{lang[:2]} {k} {z} {t}' for t in q['out']]; note(lang[:2], k, z, q['stage'], 'text', q['text'], 'card', q['card'], q['out'] or 'ok') if k == 'night' or q['out'] else None
+                    resize(g, z); q = g.evaluate(CHECK); bad += [f'{lang[:2]} {k} {z} {t}' for t in q['out']]; note(lang[:2], k, z, q['stage'], 'text', q['text'], 'card', q['card'], q['out'] or 'ok') if k == 'night' or q['out'] else None
                     if q['out'] or z in ('568x320', '390x844', '820x1180') and k == 'night' and lang == 'en-US': g.wait_for_timeout(1500); g.screenshot(path=f'{OUT}dfit_{lang[:2]}_{z}.jpg', type='jpeg', quality=84)
             bad += E; c.close()
     b.close()

@@ -1,11 +1,12 @@
 """画面の動きを、実際の速さのまま1枚ずつ撮る。時計を手で回すので、遅いパソコンでも抜けない
-  python3 film.py ride 名前 前の機体 機体,機体,...      機体を次々に選ぶ。how=flip は自分と相手の入れ替え、how=coat は塗装の画面、how=enter は表紙から入る所
+  python3 film.py ride 名前 前の機体 機体,機体,...      機体を次々に選ぶ
+  python3 film.py ride 名前 機体 how=flip              自分と相手の入れ替え。how=coat は塗装の画面、how=enter は表紙から入る所
   python3 film.py cover 名前                           表紙の飛行を始めから止まるまで。at=1,2.4,99 を付けると、その時刻だけ(99 は止まった後)
   sec=秒(ride は機体1つ分)  fps=15  dpr=1  size=844x390  gfx=2  hour=late  map=0  foe=mig21  lang=ko-KR  pc  calm  mp4
 絵は film_名前/0000.jpg から順に。並べた1枚が film_名前.jpg、mp4 を付けると film_名前.mp4(ffmpeg が要る)。gfx=2 では1枚に3秒ほどかかる"""
 from hands import *
 A = [a for a in sys.argv[1:] if '=' not in a and a not in ('pc', 'calm', 'mp4')]; O = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); PC = 'pc' in sys.argv
-if len(A) < 2 or A[0] not in ('ride', 'cover') or A[0] == 'ride' and len(A) < 4: sys.exit(__doc__)
+if len(A) < 2 or A[0] not in ('ride', 'cover') or A[0] == 'ride' and len(A) < (4 if O.get('how', 'tap') == 'tap' else 3): sys.exit(__doc__)
 kind, name = A[:2]; fps = int(O.get('fps', 15)); w, h = map(int, O.get('size', '844x390').split('x')); D = f'{OUT}film_{name}'; shutil.rmtree(D, ignore_errors=True); os.makedirs(D); L = []; N = []; errs = []
 prefs = {'gfx': O.get('gfx', '2'), **({'me': A[2], 'foe': O.get('foe', 'mig21'), 'hour': O.get('hour', 'late'), 'map': int(O.get('map', 0))} if kind == 'ride' else {})}
 with sync_playwright() as p:
@@ -23,7 +24,7 @@ with sync_playwright() as p:
         if at and max(at) > t: snap(t)
         note(len(L), '장', errs[:3])
     else:
-        how = O.get('how', 'tap'); ids = A[3].split(','); sec = float(O.get('sec', 1.6)); tap = lambda k: g.evaluate(f"($('hgBay').querySelector('button[data-id=\"{k}\"]').click(), 0)"); g.evaluate("(FRONT.S.hold = 99, $('cvSolo').click(), 0)")
+        how = O.get('how', 'tap'); ids = A[3].split(',') if len(A) > 3 else []; sec = float(O.get('sec', 1.6)); tap = lambda k: g.evaluate(f"($('hgBay').querySelector('button[data-id=\"{k}\"]').click(), 0)"); g.evaluate("(FRONT.S.hold = 99, $('cvSolo').click(), 0)")
         if how == 'enter': g.wait_for_function("!!craft.me && !!craft.foe", timeout=120000); g.wait_for_timeout(1500); g.evaluate(CLOCK); g.evaluate("(__one(1 / 60), $('cvFree').click(), 0)"); roll(sec)
         else:
             g.evaluate("($('cvFree').click(), 0)"); g.wait_for_function("page === 'free' && PICK.S.step === 'ride' && craft.me && PICK.T.ride > 1.6", timeout=120000); [g.evaluate(f"needKit('{k}').then(() => 1, () => 0)") for k in ids]; g.wait_for_timeout(1500); g.evaluate(CLOCK); roll(.3)

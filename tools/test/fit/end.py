@@ -24,7 +24,7 @@ with sync_playwright() as p:
                 g.evaluate("goPage('cover'); RUNLOG.best = 900; startRun(3); 0"); g.wait_for_function("mode === 'fight' && !!fight.run && !RU.busy || !$('hang').hidden && RU.pick && !$('hgGo').disabled", timeout=90000); g.wait_for_timeout(600); g.evaluate("mode === 'fight' && !RU.pick ? 0 : ($('hgGo').click(), 0)"); g.wait_for_function("mode === 'fight' && !!fight.run && !RU.busy && !RU.pick", timeout=90000); g.wait_for_timeout(900); g.evaluate("(() => { const R = fight.run; R.score = 128455; R.kills = 31; R.wave = 2; R.no = 14; R.best = 6; R.order = Object.keys(CARD_TEXT).slice(0, 9); R.time = 1214; })(); 0"); g.evaluate(LOSE)
             g.wait_for_function("mode === 'end' && FINALE.S.st === 2 && PICK.T.ride > 1.5", timeout=120000)
             for z in SIZES:
-                n = z.endswith('n'); w, h = map(int, z.rstrip('n').split('x')); g.set_viewport_size({'width': w, 'height': h}); g.evaluate(f"document.documentElement.style.cssText = document.documentElement.style.cssText.replace(/--s[lrb]:[^;]*;?/g, '') + {json.dumps(';--sl:47px;--sr:47px;--sb:21px' if n else '')}; window.dispatchEvent(new Event('resize')); 0"); g.wait_for_timeout(700); q = g.evaluate(CHECK)
+                resize(g, z, 700); q = g.evaluate(CHECK)
                 bad += [f'{lang[:2]} {kind} {z} {t}' for t in q['out']]
                 note(lang[:2], kind, z, 'laid' if g.evaluate('PAGE.laid') else '', q['stage'], 'track', q['track'], 'say', q['say'], q['out'] or 'ok')
                 if q['out'] or z in ('844x390n', '568x320'): g.evaluate('window.__see = 1; dirty = true; 0'); g.wait_for_timeout(900); g.screenshot(path=f'{OUT}fit_{lang[:2]}_{kind}_{z}.jpg', type='jpeg', quality=84); g.evaluate('window.__see = 0; 0')
