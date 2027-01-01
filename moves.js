@@ -167,7 +167,7 @@ function startMove(w, o, t, id, held, way) {       // way: 曲がる側を先に
 }
 /* 機動の前後を比べるための値 */
 function frameOf(o, t) { const s = aimAt(o, t, 0); return { off: s.off, tail: s.tail, r: s.r, vc: s.vc, V: o.V, h: o.pos[1], E: o.pos[1] + o.V * o.V / (2 * G0) }; }
-function endMove(w, o, t, how) { const m = o.move; o.move = null; if (m && m.ev) { m.ev.t1 = w ? w.t : m.ev.t; m.ev.b = frameOf(o, t); m.ev.end = how; } }
+function endMove(w, o, t, how) { const m = o.move; o.move = null; if (m && m.ev) { m.ev.t1 = w ? w.t : m.ev.t; m.ev.b = t ? frameOf(o, t) : m.ev.a; m.ev.end = how; } }
 
 /* いまの状況に合う機動。教本どおりの条件に合い、先に飛ばしてみて「このまま追う」より良くなる時だけ返す
    画面の番号を光らせるためのもので、勝手には始めない */

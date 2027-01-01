@@ -314,6 +314,19 @@ function nose(w, o_ = w.foe) {
   const was = c.coat ? c.coat.mat : c.kit.skin; if (was === red.mat) return; c.coat = red; c.root.traverse(o => { if (o.isMesh && o.material === was) o.material = red.mat; });
 }
 
+/* ほかの미그。元の塗りは、どれも機首の輪と尾翼の先が赤く、番号も 325。この編では 赤い機首 は 함원섭 だけの印なので、地の金属に戻して番号を変える。金属の図も、機首の輪の所だけ塗装から金属へ
+   座標は 2048 の図のもの。k 番号の種類(0 がいちばん細かい図) */
+const BARE = ['608', '417', '922'], bare_ = []; let bareM = null;
+function bareOf(kit, i = 0) {
+  if (bare_[i]?.kit === kit) return bare_[i];
+  const k = kit.skin, im = k.map.image, mk = (src, n) => { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), a = src.width / 2048; x.drawImage(src, 0, 0, n, n); x.scale(n / 2048, n / 2048); return [c, x, (X, Y, W_, H_, u, v, w = W_, h = H_) => x.drawImage(src, X * a, Y * a, W_ * a, H_ * a, u, v, w, h)]; }, lip = f => { f(1896, 0, 70, 338, 1968, 0, 74, 338); f(80, 342, 70, 340, 6, 342, 74, 340); };
+  const [cv_, x, cp] = mk(im, few || i ? 1024 : 2048); lip(cp); cp(0, 1354, 1028, 30, 0, 1317, 1028, 36); x.fillStyle = '#b6b8b8'; x.fillRect(575, 1965, 66, 43);      // 吸気口の縁は、下の色見本の1ますを見ている
+  for (const [X, Y, sx, line] of [[1534, 112, 1376, 1620], [282, 450, 548, 428]]) { for (const q of [0, 1]) cp(sx, Y, 124, 98, X + q * 117, Y, 118, 98); x.fillStyle = 'rgba(60,62,62,.55)'; x.fillRect(line - 1, Y, 2, 98); x.fillStyle = '#ab241b'; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.font = `700 100px ${NUM}`; const s = BARE[i], m = x.measureText(s), L_ = m.actualBoundingBoxLeft || 0, w = (m.actualBoundingBoxRight || m.width) + L_, h = m.actualBoundingBoxAscent || 72; x.save(); x.translate(X + 7, Y + 88); x.scale(220 / w, 79 / h); x.fillText(s, L_, 0); x.restore(); }
+  if (!bareM || bareM.kit !== kit) { const [c, , f] = mk(k.roughnessMap.image, 1024); lip(f); const t = new THREE.CanvasTexture(c); t.flipY = false; t.anisotropy = k.roughnessMap.anisotropy; bareM = { kit, t }; }
+  const t = new THREE.CanvasTexture(cv_); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; return bare_[i] = { n: 0, kit, mat: skinMat('mig15', t, bareM.t, k.bumpMap), map: t, orm: bareM.t, tint: 1, free() { } };
+}
+function bare(w, o, i = 0) { const c = craft[o.slot]; if (c?.id !== 'mig15' || !c.kit.skin.map?.image || c.coat && c.coat === red) return; const q = bareOf(c.kit, i), was = c.coat ? c.coat.mat : c.kit.skin; if (was === q.mat) return; c.coat = q; c.root.traverse(o => { if (o.isMesh && o.material === was) o.material = q.mat; }); }
+
 /* 일대일 의 무전과 할 일。단계가 바뀔 때 한 번씩만 말한다 */
 const CALL = { in: [[.6, 'r510'], [3.6, 'r511']], gorge: [[.8, 'r512'], [12, 'r513']], last: [[1.6, 'r514']] }, AIM_ = { in: '빨간 코를 상대한다' };
 function call_(P) { const b = P.beat, K = S.told; if (P.said_ !== b) { P.said_ = b; if (AIM_[b] && !K['g' + b]) { K['g' + b] = 1; COMM.goal(AIM_[b], { head: '임무 변경' }); COMM.S.goal = null; } } for (const [t, id] of CALL[b] || []) if (P.t > t && !K[id]) { K[id] = 1; COMM.say(id, { keep: 4 }); } }
@@ -334,7 +347,7 @@ function blue(w, o_ = w.me) {
 }
 /* 物語の1区切りが終わった。黒い画面に、もう1度の釦だけ */
 function finish(all) { S.state = 'end'; S.dark = 1; $('ffTail').hidden = !!all; setTimeout(() => { if (S.state === 'end') $('ffEnd').hidden = false; }, all ? 1200 : 2400); }
-return { S, SAY, first, open, start, again, finish, fresh, struck, put, follow, level, duel, passBy, nose, blue, get skip() { return skip; }, ui: { sight, point, ring, line: line_, arrow }, hud, cam: cam_, keys: keys_, pace, event, after, pause: pause_, mood: () => 'off', mayChase: () => S.state === 'fly' && !!fight.play.chase?.(), tap: (x, y) => WAR.S.on ? WAR.tap(x, y) : undefined, hurt, smash, red: () => red, redMap: () => kitNow.mig15?.skin.map?.image ? redOf(kitNow.mig15, AIRCRAFT.mig15.hull).map : null, blueMap: () => { const k = kitNow.p51; return k?.skin.map?.image ? blueOf(sky_?.kit === k ? { kit: k } : { ...makeAircraft(k), kit: k }).map : null; } };
+return { S, SAY, first, open, start, again, finish, fresh, struck, put, follow, level, duel, passBy, nose, blue, bare, bareOf, get skip() { return skip; }, ui: { sight, point, ring, line: line_, arrow }, hud, cam: cam_, keys: keys_, pace, event, after, pause: pause_, mood: () => 'off', mayChase: () => S.state === 'fly' && !!fight.play.chase?.(), tap: (x, y) => WAR.S.on ? WAR.tap(x, y) : undefined, hurt, smash, red: () => red, redMap: () => kitNow.mig15?.skin.map?.image ? redOf(kitNow.mig15, AIRCRAFT.mig15.hull).map : null, bareMap: () => kitNow.mig15?.skin.map?.image ? bareOf(kitNow.mig15).map : null, blueMap: () => { const k = kitNow.p51; return k?.skin.map?.image ? blueOf(sky_?.kit === k ? { kit: k } : { ...makeAircraft(k), kit: k }).map : null; } };
 })();
 /* 任務(war.js)の間は、同じ呼び口を war.js が受ける */
 if (typeof WAR !== 'undefined') { const D = { ...SCENE }; for (const k of ['hud', 'keys', 'pace', 'event', 'after']) SCENE[k] = (...a) => WAR.S.on ? WAR[k](...a) : D[k](...a); SCENE.cam = (...a) => WAR.S.on && !SCENE.skip ? WAR.cam(...a) : D.cam(...a); SCENE.mayChase = () => WAR.S.on ? WAR.S.state === 'fly' && !!fight.play.chase?.() : D.mayChase(); }
