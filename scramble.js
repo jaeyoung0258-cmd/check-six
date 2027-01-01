@@ -49,11 +49,13 @@ function* light(w, L, q) {
 }
 /* q: { L 上がる機体(手前が先頭), title, place() 空での並び, join 空の画, say } */
 function* go(w, P, q) {
-  const L = q.L || [w.me], R = RISE.S, dim = (t, T, a = .25, b = .16) => { WAR.S.black = t > T - b ? ss(T - b, T - .02, t) : 1 - ss(0, a, t); }; WAR.S.black = 1; WAR.S.lift = 0; P.hold = { thr: .8 }; P.mute = 1; BINGO.hide(); R.on = true; R.skip = false; pad(1); BASE.on(REALM.S.on); wheels(L, 1);
+  const L = q.L || [w.me], R = RISE.S, dim = (t, T, a = .25, b = .16) => { WAR.S.black = t > T - b ? ss(T - b, T - .02, t) : 1 - ss(0, a, t); }; WAR.S.black = 1; WAR.S.lift = 0; P.hold = { thr: .8 }; P.mute = 1; BINGO.hide(); R.on = true; R.skip = false; pad(1); BASE.on(REALM.S.on); wheels(L, 1); S.out = 1;
   const run = function* (G) { let d = 0; while (true) { const n = G.next(d); if (n.done) return; d = yield; } };
   yield* run(light(w, L, { T: 3.7, each: t => dim(t, 3.7, .3) })); WAR.S.black = 1; if (!R.skip) yield* run(RISE.pass(w, L, { at: BASE.spot(330, 0), T: 3.35, first: 2.1, gap: .62, wide: 1.25, fov: 23, low: 2.6, el: 3.0, tilt: 12, ...(q.pass || {}), each: t => dim(t, 3.35, .18) })); WAR.S.black = 1;
-  const cut = R.skip; BASE.off(); wheels(L, 0); pad(0); hang(); for (const p of w.all) p.unseen = 0; for (const o of L) o.ground = 0;
+  const cut = R.skip; BASE.off(); wheels(L, 0); pad(0); hang(); S.out = 0; for (const p of w.all) p.unseen = 0; for (const o of L) o.ground = 0;
   if (cut) { R.title = q.title ? { ...q.title, t: 0 } : null; q.place?.(); WAR.S.shot = null; WAR.S.black = 1; post.cut(); moveCamera(0, true); R.on = R.skip = false; P.hold = null; } else yield* RISE.go(w, P, { title: q.title, place: q.place, join: q.join, say: q.say, score: 0, always: 1 }); WAR.S.lift = 1; P.hold = null; P.mute = 0;
 }
+/* 途中でやめた時(다시 하기、표지로)。鐘も、塗った滑走路も、脚も残さない */
+{ const stop0 = RISE.stop; RISE.stop = () => { stop0(); hang(); if (S.out) { S.out = 0; for (const k in craft) if (craft[k]?.legs_) { craft[k].legs_.removeFromParent(); craft[k].legs_ = null; } pad(0); } if (window.SANDS_) SANDS_(); }; }
 return { S, go, pad, bell, hang, chalk };
 })();
