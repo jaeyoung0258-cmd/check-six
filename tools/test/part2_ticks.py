@@ -1,6 +1,7 @@
 """2편의 임무를 그림만 빼고 모두 움직이며(카메라, 글자, 연기까지) 끝까지 여러 번 돌려서 오류를 찾는다
   python3 tools/test/part2_ticks.py 임무 [솜씨 mid|poor|good] [몇 번]
  fast_() 로 돌리는 시험은 카메라가 멈춰 있어서, 보고 있을 때만 나는 오류를 못 잡는다. 이쪽은 게임 1분에 3초쯤 걸린다
+  AGAIN=2 는 두 번 지고 다시 하는 판부터 돌린다
  환경 변수 MASH=씨앗 마구 누르기, GOD=1 안 떨어짐, CAP=한 번에 돌릴 게임 초(480), LIMIT=벽시계 초(600)"""
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -14,6 +15,7 @@ def main():
     L.ev("() => new Promise(r => { const t = setInterval(() => { if (SCENE.S.state === 'cover' && WAR.S.on && !SCENE.S.dark) { clearInterval(t); r(); } }, 200); })"); L.hold(); L.ev(BOT, KIND[kind])
     L.ev("() => { addEventListener('error', e => { window.STACK = (e.error?.stack || '').slice(0, 1200); }); addEventListener('unhandledrejection', e => { window.STACK = (e.reason?.stack || String(e.reason)).slice(0, 1200); }); post.draw = () => {}; }")
     if os.environ.get('MASH'): L.ev(MASH, [int(os.environ['MASH']), int(os.environ.get('GOD', 0))])
+    if os.environ.get('AGAIN'): L.ev("([m, k]) => { const N = TOUR.M[m].line.find(q => q.fly).fly, g0 = N.parts[0]; N.parts[0] = function* (w, P) { P.same = Math.max(P.same || 0, k); yield* g0(w, P); }; }", [mis, int(os.environ['AGAIN'])])
     for i in range(n):
         L.ev("m => { window.ENDED = ''; window.fight0 = window.fight; TOUR.start(m, TOUR2.flyAt(m), 0); }", mis); sim = 0; s = []; end = 0; was = []
         while sim < cap and time.time() - t0 < limit and not L.errs:
