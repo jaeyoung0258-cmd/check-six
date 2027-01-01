@@ -75,7 +75,7 @@ function keyRow(L, y, z = 14) {
   const cap = k => { g.font = `400 ${z * .88}px ${HUD}`; if (wordy(k)) g.font = `600 ${z * .9}px ${KR}`; return Math.max(z * 1.55, g.measureText(k).width + z * .8); }, Q = L.map(([k, s]) => { const a = cap(k); g.font = `600 ${z}px ${KR}`; return [k, s, a, s ? g.measureText(s).width + 6 : 0]; }), gap = z * 1.15, wide = R => R.reduce((n, q) => n + q[2] + q[3] + (q[1] ? gap : 4), -gap), rows = wide(Q) < W - 60 ? [Q] : [Q.slice(0, Math.ceil(Q.length / 2)), Q.slice(Math.ceil(Q.length / 2))];
   rows.forEach((R, i) => { let x = W / 2 - wide(R) / 2; const yy = y - (rows.length - 1 - i) * z * 2; for (const [k, s, a, b] of R) { g.beginPath(); g.roundRect ? g.roundRect(x, yy - z * .78, a, z * 1.56, 3) : g.rect(x, yy - z * .78, a, z * 1.56); g.fillStyle = 'rgba(6,16,34,.58)'; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(242,255,244,.55)'; g.stroke(); const kr = wordy(k); text(k, x + a / 2, yy + .5, kr ? z * .9 : z * 1.1, { f: kr ? KR : undefined, h: 0 }); if (s) text(s, x + a + 6, yy, z, { a: 'left', f: KR }); x += a + b + (s ? gap : 4); } });
 }
-let hitMark = 0, note = null, sayBox = null, foeTagBox = null, boardBox = null, shootY = null;      // sayBox: 上の知らせが出ている所。相手の札が避ける
+let hitMark = 0, note = null, sayBox = null, foeTagBox = null, foeTagWas = null, boardBox = null, shootY = null;      // sayBox: 上の知らせが出ている所。相手の札が避ける  foeTagWas: 1コマ前の相手の札。それより先に置く僚機の名前が避ける
 
 const gaugeR = () => clamp(Math.min(W * .235, H * .345), 88, 290);
 const flat_ = () => touch && !slimW() && H < 480;      // 横にした電話。左右の端は親指の物なので、計器は内側に寄せる
@@ -229,7 +229,7 @@ let ammoShown = -1;
 const inside = () => cam.pit > .5;
 const say = (s, c, t = 2.2) => { note = { s: wayOf(s), c, t }; };
 function drawHud() {
-  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); tagBox = []; foeTagBox = shootY = null; if (!fight?.net) boardBox = null; if (mode === 'review') return labelReview(); if (mode === 'drill') return labelCase(); if (mode === 'demo') return labelDemo(); if (mode === 'reel') return REEL.hud(); if (mode !== 'fight' || paused || RU.pick || !SLIM && PICK.S.over) return; if (fight.play) return SCENE.hud();
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); tagBox = []; foeTagWas = foeTagBox; foeTagBox = shootY = null; if (!fight?.net) boardBox = null; if (mode === 'review') return labelReview(); if (mode === 'drill') return labelCase(); if (mode === 'demo') return labelDemo(); if (mode === 'reel') return REEL.hud(); if (mode !== 'fight' || paused || RU.pick || !SLIM && PICK.S.over) return; if (fight.play) return SCENE.hud();
   if (KC.on && KC.K.full) return KC.hud();
   if (ACEIN.on) return ACEIN.hud();
   if (RUSH.cut) return RUSH.hud();
