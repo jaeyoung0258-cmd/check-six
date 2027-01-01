@@ -3,7 +3,8 @@
 
   python3 tools/test/serve.py 8130 . &
   python3 tools/title.py skies       era/noon.webp late dusk night    時刻ごとの空。機体も字も入れない
-  python3 tools/title.py years       era/1950-noon.webp など            空に立つ年。時刻ごとに色が違う。背景は透ける
+  python3 tools/title.py years       era/1950-noon.webp など            空に立つ年。時刻ごとに色が違う。背景は透ける。run.js の ERAS と halls.js の HALLS にある年を全部
+  python3 tools/title.py years 1970  1つだけ
   python3 tools/title.py planes      side/f86.webp など                 斜め前から見て、背中をこちらへ傾けた機体。背景は透ける。국군 は右、北は左を向く。逆を向いた物は f86-l.webp、mig15-r.webp(polar.js の比べ)
   python3 tools/title.py planes f86  1つだけ
   python3 tools/title.py dyes        dyes.webp                        塗装が開いた知らせの絵。stock を除いた塗装を、LIVERY の順に横4つずつ
@@ -53,10 +54,10 @@ def dyes(id='kf21', W=200, H=120):
     rows = -(-len(T) // 4); A = np.zeros((rows * H, 4 * W, 4), np.uint8)
     for i, t in enumerate(T): A[i // 4 * H:i // 4 * H + H, i % 4 * W:i % 4 * W + W] = t
     save('dyes.webp', A, 82); print('errors', L.errs[:3]); L.close()
-def years():
+def years(only=None):
     L = lab(); L.ev('window.requestAnimationFrame = () => 0; 0')
     for h in VIEW:
-        for y in L.ev('ERAS.map(e => e.year)'): s, *_ = L.g.evaluate(YEAR, [str(y), h, 1100, 520, 2]); save(f'era/{y}-{h}.webp', trim(rgba(s, 1100, 520, 2)), 82)
+        for y in only or L.ev('[...new Set([...ERAS.map(e => e.year), ...HALLS.map(H => H.y)])]'): s, *_ = L.g.evaluate(YEAR, [str(y), h, 1100, 520, 2]); save(f'era/{y}-{h}.webp', trim(rgba(s, 1100, 520, 2)), 82)
     print('errors', L.errs[:3]); L.close()
 def skies(only=None):
     for k, v in VIEW.items():
@@ -64,4 +65,4 @@ def skies(only=None):
         L = lab(1600, 800); a = cv2.imdecode(np.frombuffer(base64.b64decode(L.g.evaluate(SKY, [k, v])), np.uint8), 1); L.close(); save(f'era/{k}.webp', a, 66)
 if __name__ == '__main__':
     A = sys.argv[1:]; K = A[0] if A else ''
-    {'planes': lambda: planes(A[1:]), 'dyes': dyes, 'years': years, 'skies': lambda: skies(A[1:])}[K]()
+    {'planes': lambda: planes(A[1:]), 'dyes': dyes, 'years': lambda: years(A[1:]), 'skies': lambda: skies(A[1:])}[K]()

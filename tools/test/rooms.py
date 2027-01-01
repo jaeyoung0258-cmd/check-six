@@ -14,8 +14,7 @@ class P:
     def ready(s): s.g.wait_for_function(READY, timeout=240000); s.g.evaluate(DARK)
     def tap(s, sel): q = s.g.evaluate("s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; }", sel); assert q[2] > 0, sel + ' 안 보임'; s.g.touchscreen.tap(q[0], q[1])
     def host(s, code=None):
-        if code: s.g.evaluate(f"P2P.code = '{code}'; sessionStorage.setItem('dogfight-room', '{code}'); 0")
-        s.g.evaluate("MEET.own.duo = 0; MEET.open(); 0"); return s
+        s.g.evaluate(f"MEET.room(0, 0, '{code}'); P2P.invited = false; sessionStorage.setItem('dogfight-room', '{code}'); 0" if code else "MEET.room(0, 0); 0"); return s
     def see(s, tag=''): q = s.g.evaluate("({ page, st: P2P.state, via: P2P.via, inv: P2P.invited, hash: location.hash, bad: MEET.S.bad, seats: MEET.S.T?.roster().length || 0, say: $('mtSay').textContent, ask: $('mtAsk').textContent, askShown: !!$('mtAsk').offsetWidth, neu: !!$('mtNew').offsetWidth && $('mtNew').textContent, go: $('mtGo').textContent + ($('mtGo').disabled ? ' (꺼짐)' : '') })"); note(s.name, tag, json.dumps(q, ensure_ascii=False)); return q
     def until(s, js, sec=30, what=''):
         try: s.g.wait_for_function(js, timeout=sec * 1000); return True

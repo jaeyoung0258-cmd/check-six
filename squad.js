@@ -40,7 +40,8 @@ function orderTeam(k) {
 }
 /* 助けを呼んでいて、まだ追われている僚機 */
 const caller = () => { const o = cry && fight.now - cry.t < 8 ? cry.o : null; return o && o.alive && o !== fight.me && fight.all.includes(o) && hunterOf(o)?.alive ? o : null; }, hunterOf = o => o.ward ? cry?.on : o.net ? o.hunted : o.chaser;
-function swapFoe() {                           // 僚機が助けを呼んだ直後なら、その後ろの相手を選ぶ
+function swapFoe() {                           // 僚機が助けを呼んだ直後なら、その後ろの相手を選ぶ。落とされて見守っている間は、見る機体を替える
+  if (mode === 'fight' && fight.net && !fight.me.alive && MEET.peek()) return;
   if (mode !== 'fight' || !many() || fight.over || fight.cleared || !fight.me.alive) return; const o = caller(), e = o && hunterOf(o); cry = null;
   if (e && e.alive && e !== fight.foe) voice('me', 'coming', { pri: 2, ttl: 1.2 });
   if (e && e.alive && e !== fight.foe) { setFoe(fight, e, 9); return tellFeed($t('squad_28', o.ward ? o.p.name : whoIs(fight, o)), INK, 2.8); }
@@ -50,13 +51,13 @@ function showOrder() { const m = (mates().length > 0 || AMMO.lends(fight)) && !f
 /* ---------- 印 ---------- */
 const corners = (x, y, z, q, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { g.moveTo(x + a * z, y + b * (z - q)); g.lineTo(x + a * z, y + b * z); g.lineTo(x + a * (z - q), y + b * z); } g.stroke(); };
 function drawTeam(me, foe) {                   // 表的以外の機体。味方は青い三角と番号、相手は細い角かっこ
-  const low = H - (touch ? H > W ? 230 : 40 : 60), used = [], glass = inside() && LOOK[me.type].pit.sight === 'hud'; { const p = spot(vis(foe).pos), z = clamp(extentOf(foe) * focal() / p.z * .72, 13, 130); if (p.on && foe.alive) used.push([clamp(p.x, 62, W - 62), p.y - z > 150 ? p.y - z - 28 : p.y + z + 32, 62, 46]); const T = titleBox(); if (T) used.push(T); }
+  const low = H - (touch ? H > W ? 230 : 40 : 60), used = [], glass = inside() && LOOK[me.type].pit.sight === 'hud'; { const p = spot(vis(foe).pos), z = clamp(extentOf(foe) * focal() / p.z * .72, 13, 130); if (p.on && foe.alive) used.push([clamp(p.x, 62, W - 62), p.y - z > 150 ? p.y - z - 28 : p.y + z + 32, 62, 46]); const T = faceoff(fight) ? MEET.title() : titleBox(); if (T) used.push(T); }
   const free = (x, y, w, h) => { if (used.some(q => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < q[3] / 2 + h / 2)) return false; used.push([x, y, w, h]); return true; };      // 文字が重なる時は、近い機体の分だけ出す
   const clear = (x, y, w) => x - w > 4 && x + w < W - 4 && !onPad(x - w, y - 8, x + w, y + 8) && !underPop(x, y) && (glass || Math.abs(Math.abs(x - CX) - tapeX()) > 56 + w || y < CY - tapeH() - 26 || y > CY + tapeH() + (x < CX ? 80 : 50));      // 速さと高さの数字、ボタン、撃墜の字の上には書かない
   for (const o of nearFirst(fight.all)) {
     if (o === me || o === foe || o.ward || !o.alive) continue; const v = vis(o), p = spot(v.pos), d = len(sub(o.pos, me.pos)), sos = !o.team && (o.net ? o.huntT > 0 : o.chaser && o.chaseT > 1), c = o.team ? RED : sos ? GOLD : SKY; if (!p.on || p.x < 12 || p.x > W - 12 || p.y < 50 || p.y > low) continue;
     const size = extentOf(o) * focal() / p.z, z = clamp(size * .66, 8, 90);
-    if (o.team) { if (size < 70) { corners(p.x, p.y, z, z * .42, 3, 'rgba(4,14,32,.32)'); corners(p.x, p.y, z, z * .42, 1.1, c); } if (d < 3000 && clear(p.x, p.y + z + 11, 27) && free(p.x, p.y + z + 11, 27, 13)) text(`${o.no}  ${U.dist(d)}`, p.x, p.y + z + 11, 12, { c: '#ffc2c9', h: .5 }); continue; }
+    if (o.team) { if (size < 70) { corners(p.x, p.y, z, z * .42, 3, 'rgba(4,14,32,.32)'); corners(p.x, p.y, z, z * .42, 1.1, c); } const s = `${o.nick || o.no}  ${U.dist(d)}`; let n = 27; if (o.nick) { g.font = `700 12px ${KR}`; n = g.measureText(s).width / 2 + 4; } if (d < 3000 && clear(p.x, p.y + z + 11, n) && free(p.x, p.y + z + 11, n, 13)) text(s, p.x, p.y + z + 11, 12, { c: '#ffc2c9', h: .5, ...(o.nick && { f: KR }) }); continue; }
     const y = p.y - clamp(size * .36, 8, 70) - 7, blink = sos && !calm.matches && Math.sin(clock * 11) < -.2; g.beginPath(); g.moveTo(p.x, y + 5); g.lineTo(p.x - 6.5, y - 5); g.lineTo(p.x + 6.5, y - 5); g.closePath(); g.lineWidth = 3; g.strokeStyle = 'rgba(4,16,52,.55)'; g.stroke(); if (!blink) { g.fillStyle = c; g.fill(); }
     if (d > 4500) continue; const put = (s, w, big, f) => { const q = [y - 15, p.y + clamp(size * .36, 8, 70) + 14].find(q => clear(p.x, q, w) && free(p.x, q, w, 14)); if (q) text(s, p.x, q, big, { c, f }); return q; }; if (o.net) { g.font = `700 14px ${KR}`; put(sos ? $t('squad_32', o.nick) : o.nick, g.measureText(o.nick).width / 2 + (sos ? 26 : 6), 14, KR); continue; } if (!sos || !put($t('squad_33', o.no), 42, 13, KR)) put(o.no, 9, 14, NUM);
   }
@@ -72,11 +73,13 @@ function besideFoe(x, y, foe, bottom) {
   const q = spot(vis(foe).pos), side = Math.abs(x - CX) > W / 2 - 60; if (!foe.alive || q.on && q.x > 40 && q.x < W - 40 && q.y > 84 && q.y < bottom) return [x, y]; const e = edgeOf(q, slimW() ? 24 : 46, 100, bottom), d = side ? y - e.y : x - e.x;
   if (Math.abs(x - e.x) < 130 && Math.abs(y - e.y) < 74) side ? y = e.y + (d < 0 && e.y > 190 || e.y > bottom - 90 ? -74 : 74) : x = e.x + (d < 0 ? -130 : 130); return [x, y];
 }
-/* 編隊の機動の間と編隊の訓練では、画面の外にいる僚機の方向も出す */
+/* 編隊の機動の間と編隊の訓練、동반 출격 では、画面の外にいる僚機の方向も出す。何人もいれば、名前と距離はいちばん近い1人だけに付け、ほかは小さな矢印だけ */
 function drawMate(me, foe) {
-  const o = fight.net?.duo ? fight.net.mate : fight.pair?.b || (fight.drill?.pair ? fight.us.find(o => o !== me) : null); if (!o || !o.alive || caller() === o) return; const bottom = H - (touch && H > W ? 230 : 60), p = spot(vis(o).pos); if (p.on && p.x > 12 && p.x < W - 12 && p.y > 50 && p.y < bottom) return;
-  let { a, x, y } = edgeOf(p, slimW() ? 20 : 36, 100, bottom); [x, y] = keepOff(...besideFoe(x, y, foe, bottom), 13, 13); g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = SKY; g.strokeStyle = 'rgba(4,16,52,.6)'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(13, 0); g.lineTo(-7, -10); g.lineTo(-2, 0); g.lineTo(-7, 10); g.closePath(); g.stroke(); g.fill(); g.restore();
-  const X = clamp(x - Math.cos(a) * 50, 50, W - 50), [tx, ty] = keepOff(X, offGauge(X, clamp(y - Math.sin(a) * 32, 104, bottom)), 26, 17, true); text(o.net ? o.nick : $t('squad_23'), tx, ty - 8, 14, { f: KR, c: SKY }); text(U.dist(len(sub(o.pos, me.pos))), tx, ty + 8, 13, { c: SKY });
+  const bottom = H - (touch && H > W ? 230 : 60), far = o => len(sub(o.pos, me.pos)), L = (fight.net?.duo ? fight.net.mates : [fight.pair?.b || (fight.drill?.pair ? fight.us.find(o => o !== me) : null)]).filter(o => o?.alive && caller() !== o).map(o => ({ o, p: spot(vis(o).pos), d: far(o) })).filter(({ p }) => !(p.on && p.x > 12 && p.x < W - 12 && p.y > 50 && p.y < bottom)).sort((a, b) => b.d - a.d);
+  L.forEach(({ o, p, d }, i) => {
+    const near = i === L.length - 1, k = near ? 1 : .72; let { a, x, y } = edgeOf(p, slimW() ? 20 : 36, 100, bottom); [x, y] = keepOff(...besideFoe(x, y, foe, bottom), 13, 13); g.save(); g.translate(x, y); g.rotate(a); g.scale(k, k); g.globalAlpha = near ? 1 : .8; g.fillStyle = SKY; g.strokeStyle = 'rgba(4,16,52,.6)'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(13, 0); g.lineTo(-7, -10); g.lineTo(-2, 0); g.lineTo(-7, 10); g.closePath(); g.stroke(); g.fill(); g.restore(); if (!near) return;
+    const s = o.net ? o.nick : $t('squad_23'); g.font = `700 14px ${KR}`; const n = Math.max(26, g.measureText(s).width / 2 + 2), X = clamp(x - Math.cos(a) * (24 + n), 24 + n, W - 24 - n), [tx, ty] = keepOff(X, offGauge(X, clamp(y - Math.sin(a) * 32, 104, bottom)), n, 17, true), F = foeTagWas; if (F && tx + n > F[0] && tx - n < F[2] && ty + 17 > F[1] && ty - 17 < F[3]) return; text(s, tx, ty - 8, 14, { f: KR, c: SKY }); text(U.dist(d), tx, ty + 8, 13, { c: SKY });      // 相手の札に重なる時は矢印だけ
+  });
 }
 /* 画面の外で助けを呼んでいる僚機。その間は표적の釦が灯り、押すと追っている敵が表的になる */
 let crying = false;
@@ -94,12 +97,12 @@ function icon(x, y, c, dead, big = 1) {
 }
 const rosterY = () => fight.run ? slimW() || H < 480 ? 71 : 92 : slimW() ? 52 : 30;
 function drawRoster() {
-  const w = fight, slim = W < 520; if (slim && w.drill) return; const tint = o => o === w.me ? '#fff' : o.team ? RED : o.hp < 45 ? GOLD : SKY, k = slim ? .82 : 1, gap = 19 * k, y = rosterY(); let x = SL + (slim ? 21 : 34); for (const L of shadowOn() ? [w.us] : GROUND.on() && !w.run ? [w.us, w.wards.filter(o => o.key)] : [w.us, w.them]) { for (const o of L) { onSurf(o) ? GROUND.icon(x, y, o, tint(o), k) : icon(x, y, tint(o), !o.alive, k); if (o === w.foe && o.alive && L.length > 1) board_(x - 5, x + 5, y + 13 * k, 1.8, RED); x += gap; } x += 9; }
+  const w = fight, slim = W < 520; if (slim && w.drill || faceoff(w)) return; const tint = o => o === w.me ? '#fff' : o.team ? RED : o.hp < 45 ? GOLD : SKY, k = slim ? .82 : 1, gap = 19 * k, y = rosterY(); let x = SL + (slim ? 21 : 34); for (const L of shadowOn() ? [w.us] : GROUND.on() && !w.run ? [w.us, w.wards.filter(o => o.key)] : [w.us, w.them]) { for (const o of L) { onSurf(o) ? GROUND.icon(x, y, o, tint(o), k) : icon(x, y, tint(o), !o.alive, k); if (o === w.foe && o.alive && L.length > 1) board_(x - 5, x + 5, y + 13 * k, 1.8, RED); x += gap; } x += 9; }
 }
 let feedBox = null;                             // 無線の文が出ている所。hud.js の keepOff が避ける
 function drawFeed() {
   const slim = W < 520, x = SL + (touch && H < 480 && mates().length ? 130 : 16), D = fight.drill; if (tiny() && !D) { feedBox = null; return; }      // 狭い画面では hud.js が知らせの行に出す
-  let y = D && (D.wait || !slim) ? slim ? 206 : D.wait ? 130 : 76 : slim ? fight.run ? 128 + runTop() : fight.duty ? 146 : 118 : fight.run ? fight.net ? 182 : 156 : 62; if (!touch && mates().length && prefs.hud && !D && !shadowOn()) { text(`${wing()}: ${ORDER[fight.order].name}`, x, y, 16, { a: 'left', f: KR, c: SKY }); text($t('squad_37'), x, y + 21, 13.5, { a: 'left', f: KR, w: 600, c: '#e8eeff' }); y += 45; }
+  let y = D && (D.wait || !slim) ? slim ? 206 : D.wait ? 130 : 76 : slim ? fight.run ? 128 + runTop() + MEET.rowsH() : fight.duty ? 146 : 118 : fight.run ? fight.net ? 182 + MEET.rowsH() / 5 : 156 : 62; if (!touch && mates().length && prefs.hud && !D && !shadowOn()) { text(`${wing()}: ${ORDER[fight.order].name}`, x, y, 16, { a: 'left', f: KR, c: SKY }); text($t('squad_37'), x, y + 21, 13.5, { a: 'left', f: KR, w: 600, c: '#e8eeff' }); y += 45; }
   feedBox = feed.length ? [x - 16, y - 12, 0, y + 21 * feed.length - 9] : null;
   for (const f of feed) { g.globalAlpha = clamp(f.t / .6, 0, 1); { const z = slim ? 12.5 : 14.5; g.font = `600 ${z}px ${KR}`; const w_ = g.measureText(f.s).width; feedBox[2] = Math.max(feedBox[2], x + w_ + 8); board_(x - 7, x + w_ + 8, y, z * 1.62, 'rgba(6,16,34,.42)'); if (f.c !== INK) board_(x - 7, x - 5, y, z * 1.62, f.c); } text(f.s, x, y + .5, slim ? 12.5 : 14.5, { a: 'left', f: KR, w: 600, c: f.c === '#ff8a96' ? '#ffc4ca' : f.c, h: 0 }); g.globalAlpha = 1; y += slim ? 21 : 24; }
 }

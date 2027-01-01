@@ -13,7 +13,7 @@ const slots = L => L.filter(o => !o.p.surf && craft[o.slot]).map(o => o.slot), u
 /* 何を立てて、誰を飛ばすか */
 function plan() {
   const w = fight, me = w.me, R = w.run, N = w.net, lost = root.classList.contains('lost'), first = L => [...new Set([me, ...L])], wing = slots(first(up(w.us)).filter(o => o.alive));
-  if (R) { const k = R.kills + (N?.mate?.tally?.[1] || 0); return { word: num(+$('verdict').dataset.sum || 0), lead: slots(N ? [me, N.mate] : [me]), whole: true, fall: Math.min(3, k), gold: root.classList.contains('fresh') }; }
+  if (R) { const k = (N?.mates || []).reduce((s, m) => s + (m.tally?.[1] || 0), R.kills); return { word: num(+$('verdict').dataset.sum || 0), lead: slots(N ? [me, ...N.mates.filter(m => !m.gone)] : [me]), whole: true, fall: Math.min(3, k), gold: root.classList.contains('fresh') }; }
   if (N) { const M = MEET.S.end, t = M.S[MEET.S.T.seat()][3], a = M.w[t], b = M.w[1 - t]; return { word: `${a}:${b}`, foe: lost, lead: slots(lost ? w.them : [me]), whole: true, fall: +(M.L[2] !== 'left') }; }
   if (w.duty?.kind === 'strike') return { word: `${Math.min(struck(w), w.duty.need)}/${w.duty.need}`, lead: wing, fall: wing.length ? 0 : 1 };
   const got = w.team ? w.kills.filter(k => k.of.team && !k.ward).length : +!w.foe.alive, gone = w.team ? down(w.us) : +!me.alive, by = me.hitBy?.by, foe = !wing.length;
