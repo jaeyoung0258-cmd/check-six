@@ -69,5 +69,7 @@ SHOTS.roll = { need: FILMS.map(q => q[0]), load: async () => { S.off = 0; await 
     const on = !q?.t ? 0 : last ? t > OUT() ? 0 : 1 : u > T + .42 ? 0 : 1, white = u < 0 ? 0 : u < .07 ? 1 : u > T ? soft_(0, .14, u - T) : 0, K = .78; PLATE.film(any, { n, cell: (q?.from || 0) + clamp(Math.floor(u * 16), 0, (q?.n || 1) - 1), on: on * smooth((u + LEAD_) / .10), white, slip: u > T ? .06 * Math.sin(n * 2.1) * soft_(0, .3, u - T) * (1 - soft_(.4, 1.2, u - T)) : 0, lead: u < 0 && k >= 0 ? PLATE.T[FILMS[k][0]] : null, k: K, x: .185 * W / H * 1.10 / K });
   }, mark() { names(Q.t - IN); }, out() { S.off = 1; for (const k in S.tex) drop(k); S.k = -1; } };
 const soft_ = (a, b, x) => smooth((x - a) / (b - a));
-return { S, FILMS, BASE_N, DB, open, grab, print, shut, fetch: fetch_ };
+/* 縮める手順を、暗いうちに1度動かしておく。初めの1枚を撮った時に止まらないように */
+function ready() { if (rt) return; kit(); const t = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.render(box, cam_); renderer.setRenderTarget(t); }
+return { S, FILMS, BASE_N, DB, open, grab, print, shut, ready, fetch: fetch_ };
 })();
