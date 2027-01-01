@@ -114,7 +114,7 @@ def look_en(b): look(b, 'en')
 def look_ja(b): look(b, 'ja')
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CH, headless=True, args=ARGS)
-    for k in sys.argv[1:] or ['four', 'friends', 'eight', 'wing', 'look', 'look_en', 'look_ja']:
+    for k in sys.argv[1:] or ['four', 'friends', 'eight', 'idle', 'wing', 'look', 'look_en', 'look_ja']:
         note('=====', k)
         try: globals()[k](b)
         except Exception as e: note('실패', repr(e)[:600]); BAD.append(f'{k} {repr(e)[:160]}')
