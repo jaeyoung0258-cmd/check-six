@@ -1,1256 +1,200 @@
 [
  {
-  "job": "x1d_a00",
+  "job": "x2o_p0",
   "model": "gemini-4-live",
-  "id": "r433a",
+  "id": "op",
   "take": 0,
-  "sec": 2.84,
-  "said": "“더! 더꺾어! 안떨어져!”",
-  "tokens": 2242
+  "sec": 1.36,
+  "said": "“대위님….”",
+  "tokens": 1877
  },
  {
-  "job": "x1w_a00",
+  "job": "x2o_p1",
   "model": "gemini-4-live",
-  "id": "r451a",
+  "id": "op",
   "take": 0,
-  "sec": 3.28,
-  "said": "",
-  "tokens": 2360
+  "sec": 1.56,
+  "said": "“대위님….”",
+  "tokens": 1863
  },
  {
-  "job": "x1w_c00",
+  "job": "x2o_q0",
   "model": "gemini-4-live",
-  "id": "r451c",
+  "id": "oq",
   "take": 0,
-  "sec": 3.33,
-  "said": "“전원, 남쪽으로. … 돌아간다.”",
-  "tokens": 2483
+  "sec": 2.52,
+  "said": "“대위님. 심 대위님은요?”",
+  "tokens": 2095
  },
  {
-  "job": "x1w_b00",
+  "job": "x2o_p0",
   "model": "gemini-4-live",
-  "id": "r451b",
-  "take": 0,
-  "sec": 3.46,
-  "said": "",
-  "tokens": 2385
+  "id": "op",
+  "take": 1,
+  "sec": 1.05,
+  "said": "“대위님….”",
+  "tokens": 2073
  },
  {
-  "job": "x1w_d00",
+  "job": "x2o_p1",
   "model": "gemini-4-live",
-  "id": "r451d",
-  "take": 0,
-  "sec": 3.56,
-  "said": "“전원, 남쪽으로. 돌아간다.”",
-  "tokens": 2768
+  "id": "op",
+  "take": 1,
+  "sec": 1.52,
+  "said": "“대위님….”",
+  "tokens": 2071
  },
  {
-  "job": "x1w_e00",
+  "job": "x2o_q0",
   "model": "gemini-4-live",
-  "id": "r451e",
-  "take": 0,
-  "sec": 3.62,
-  "said": "",
+  "id": "oq",
+  "take": 1,
+  "sec": 2.48,
+  "said": "“대위님. 심 대위님은요?”",
   "tokens": 2375
  },
  {
-  "job": "x1d_a00",
+  "job": "x2o_p0",
   "model": "gemini-4-live",
-  "id": "r433a",
-  "take": 1,
-  "sec": 2.86,
-  "said": "“더! 더꺾어!안떨어져!”",
-  "tokens": 2442
- },
- {
-  "job": "x1w_c00",
-  "model": "gemini-4-live",
-  "id": "r451c",
-  "take": 1,
-  "sec": 3.46,
-  "said": "“전원, 남쪽으로. … 돌아간다.”",
-  "tokens": 2973
- },
- {
-  "job": "x1w_b00",
-  "model": "gemini-4-live",
-  "id": "r451b",
-  "take": 1,
-  "sec": 3.38,
-  "said": "전원, 남쪽으로. 돌아간다.",
-  "tokens": 2907
- },
- {
-  "job": "x1w_d00",
-  "model": "gemini-4-live",
-  "id": "r451d",
-  "take": 1,
-  "sec": 3.76,
-  "said": "“전원, 남쪽으로. 돌아간다.”",
-  "tokens": 2944
- },
- {
-  "job": "x1w_e00",
-  "model": "gemini-4-live",
-  "id": "r451e",
-  "take": 1,
-  "sec": 3.84,
-  "said": "„전원. 남쪽으로. 돌아간다.“",
-  "tokens": 2904
- },
- {
-  "job": "x1d_a00",
-  "model": "gemini-4-live",
-  "id": "r433a",
+  "id": "op",
   "take": 2,
-  "sec": 2.85,
-  "said": "“더! 더꺾어!안떨어져!”",
-  "tokens": 2782
+  "sec": 1.16,
+  "said": "“대위님….”",
+  "tokens": 2273
  },
  {
-  "job": "x1w_b00",
+  "job": "x2o_p0",
   "model": "gemini-4-live",
-  "id": "r451b",
+  "done": 3,
+  "took": 7.2
+ },
+ {
+  "job": "x2o_p1",
+  "model": "gemini-4-live",
+  "id": "op",
   "take": 2,
-  "sec": 3.6,
-  "said": "전원, 남쪽으로. 돌아간다.",
-  "tokens": 3343
+  "sec": 1.56,
+  "said": "“대위님….”",
+  "tokens": 2281
  },
  {
-  "job": "x1w_d00",
+  "job": "x2o_p1",
   "model": "gemini-4-live",
-  "id": "r451d",
-  "take": 2,
-  "sec": 3.55,
-  "said": "“전원, 남쪽으로. 돌아간다.”",
-  "tokens": 3534
+  "done": 3,
+  "took": 7.8
  },
  {
-  "job": "x1w_c00",
+  "job": "x2o_r0",
   "model": "gemini-4-live",
-  "id": "r451c",
-  "take": 2,
-  "sec": 5.04,
-  "said": "“전원, 남쪽으로. … 돌아간다.”",
-  "tokens": 3445
- },
- {
-  "job": "x1w_e00",
-  "model": "gemini-4-live",
-  "id": "r451e",
-  "take": 2,
-  "sec": 4.12,
-  "said": "„전원. 남쪽으로. 돌아간다.“",
-  "tokens": 3336
- },
- {
-  "job": "x1d_a00",
-  "model": "gemini-4-live",
-  "id": "r433a",
-  "take": 3,
-  "sec": 2.94,
-  "said": "“더!더꺾어안떨어져!”",
-  "tokens": 3063
- },
- {
-  "job": "x1d_a00",
-  "model": "gemini-4-live",
-  "done": 4,
-  "took": 15.2
- },
- {
-  "job": "x1d_b00",
-  "model": "gemini-4-live",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_a00",
-  "model": "gemini-4-live",
-  "id": "r451a",
-  "take": 1,
-  "sec": 11.64,
-  "said": "(낮고 거칠게 가라앉은 목소리로 간신히 쥐어짜듯) 전원, 남쪽으로. (2초간 침묵, 울컥이는 숨을 삼키고) 돌아간다.",
-  "tokens": 3306
- },
- {
-  "job": "x1w_b00",
-  "model": "gemini-4-live",
-  "id": "r451b",
-  "take": 3,
-  "sec": 3.6,
-  "said": "전원, 남쪽으로. 돌아간다.",
-  "tokens": 3765
- },
- {
-  "job": "x1w_d00",
-  "model": "gemini-4-live",
-  "id": "r451d",
-  "take": 3,
-  "sec": 3.68,
-  "said": "“전원, 남쪽으로. 돌아간다.”",
-  "tokens": 3944
- },
- {
-  "job": "x1w_b00",
-  "model": "gemini-4-live",
-  "done": 4,
-  "took": 17.7
- },
- {
-  "job": "x1w_a01",
-  "model": "gemini-4-live",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_d00",
-  "model": "gemini-4-live",
-  "done": 4,
-  "took": 17.9
- },
- {
-  "job": "x1w_c00",
-  "model": "gemini-4-live",
-  "id": "r451c",
-  "take": 3,
-  "sec": 3.64,
-  "said": "“전원, 남쪽으로. … 돌아간다.”",
-  "tokens": 3871
- },
- {
-  "job": "x1w_c00",
-  "model": "gemini-4-live",
-  "done": 4,
-  "took": 19.0
- },
- {
-  "job": "x1d_c00",
-  "model": "gemini-4-live",
-  "id": "r433c",
+  "id": "or",
   "take": 0,
-  "sec": 3.29,
-  "said": "“더꺾어!안떨어져!더!”",
-  "tokens": 1994
+  "sec": 0.99,
+  "said": "“대위님.”",
+  "tokens": 1868
  },
  {
-  "job": "x1w_e00",
+  "job": "x2o_q0",
   "model": "gemini-4-live",
-  "id": "r451e",
-  "take": 3,
-  "sec": 4.24,
-  "said": "„전원. 남쪽으로. 돌아간다.“",
-  "tokens": 3814
+  "id": "oq",
+  "take": 2,
+  "sec": 2.59,
+  "said": "“대위님. 심 대위님은요?”",
+  "tokens": 2663
  },
  {
-  "job": "x1w_e00",
+  "job": "x2o_q1",
   "model": "gemini-4-live",
-  "done": 4,
-  "took": 20.0
- },
- {
-  "job": "x1w_e01",
-  "model": "gemini-4-live",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1d_a01",
-  "model": "gemini-4-live",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_b01",
-  "model": "gemini-4-live",
-  "id": "r451b",
+  "id": "oq",
   "take": 0,
-  "sec": 2.6,
-  "said": "",
-  "tokens": 2329
+  "sec": 2.41,
+  "said": "대위님. 심 대위님은요?",
+  "tokens": 2328
  },
  {
-  "job": "x1w_c01",
+  "job": "x2o_q0",
   "model": "gemini-4-live",
-  "id": "r451c",
+  "done": 3,
+  "took": 10.5
+ },
+ {
+  "job": "x2o_r0",
+  "model": "gemini-4-live",
+  "id": "or",
+  "take": 1,
+  "sec": 0.98,
+  "said": "“대위님.”",
+  "tokens": 2056
+ },
+ {
+  "job": "x2o_r1",
+  "model": "gemini-4-live",
+  "id": "or",
   "take": 0,
-  "sec": 3.84,
-  "said": "",
-  "tokens": 2383
+  "sec": 1.16,
+  "said": "“대위님.”",
+  "tokens": 1852
  },
  {
-  "job": "x1d_c00",
+  "job": "x2o_r0",
   "model": "gemini-4-live",
-  "id": "r433c",
+  "id": "or",
+  "take": 2,
+  "sec": 1.24,
+  "said": "“대위님.”",
+  "tokens": 2246
+ },
+ {
+  "job": "x2o_q1",
+  "model": "gemini-4-live",
+  "id": "oq",
   "take": 1,
-  "sec": 3.59,
-  "said": "“더 꺾어! 안 떨어져! 더!”",
-  "tokens": 2473
+  "sec": 2.68,
+  "said": "대위님. 심 대위님은요?",
+  "tokens": 2300
  },
  {
-  "job": "x1w_d01",
+  "job": "x2o_r0",
   "model": "gemini-4-live",
-  "id": "r451d",
-  "take": 0,
-  "sec": 4.08,
-  "said": "“전원, 남쪽으로. 돌아간다.”",
-  "tokens": 2490
+  "done": 3,
+  "took": 5.9
  },
  {
-  "job": "x1d_b01",
+  "job": "x2o_r1",
   "model": "gemini-4-live",
-  "id": "r433b",
-  "take": 0,
-  "sec": 3.37,
-  "said": "“더! 더! 안 떨어져! 더 꺾어!”",
-  "tokens": 2163
- },
- {
-  "job": "x1w_b01",
-  "model": "gemini-4-live",
-  "id": "r451b",
+  "id": "or",
   "take": 1,
-  "sec": 3.84,
-  "said": "전원, 남쪽으로. 돌아간다.",
-  "tokens": 2869
+  "sec": 0.96,
+  "said": "“대위님.”",
+  "tokens": 2040
  },
  {
-  "job": "x1w_c01",
+  "job": "x2o_r1",
   "model": "gemini-4-live",
-  "id": "r451c",
-  "take": 1,
-  "sec": 3.92,
-  "said": "“……전원, 남쪽으로.……돌아간다.”",
-  "tokens": 2971
- },
- {
-  "job": "x1d_c00",
-  "model": "gemini-4-live",
-  "id": "r433c",
+  "id": "or",
   "take": 2,
-  "sec": 4.08,
-  "said": "“더꺾어!안떨어져!더!”",
-  "tokens": 2726
+  "sec": 0.8,
+  "said": "“대위님.”",
+  "tokens": 2322
  },
  {
-  "job": "x1d_b01",
+  "job": "x2o_r1",
   "model": "gemini-4-live",
-  "id": "r433b",
-  "take": 1,
-  "sec": 3.42,
-  "said": "“더! 더! 안 떨어져! 더 꺾어!”",
-  "tokens": 2521
+  "done": 3,
+  "took": 5.8
  },
  {
-  "job": "x1w_d01",
+  "job": "x2o_q1",
   "model": "gemini-4-live",
-  "id": "r451d",
-  "take": 1,
-  "sec": 4.75,
-  "said": "“전원, 남쪽으로.",
-  "tokens": 2981
- },
- {
-  "job": "x1w_a00",
-  "model": "gemini-4-live",
-  "id": "r451a",
+  "id": "oq",
   "take": 2,
-  "sec": 12.64,
-  "said": "(더욱 메마르고 갈라진 목소리로, 억지로 감정을 짓누르며) 전원, 남쪽으로. (짧은 침묵, 삼켜지지 않는 울음을 억누르고) 돌아간다.",
-  "tokens": 4327
+  "sec": 2.72,
+  "said": "대위님. 심 대위님은요?",
+  "tokens": 2632
  },
  {
-  "job": "x1w_b01",
+  "job": "x2o_q1",
   "model": "gemini-4-live",
-  "id": "r451b",
-  "take": 2,
-  "sec": 3.56,
-  "said": "전원, 남쪽으로. 돌아간다.",
-  "tokens": 3353
- },
- {
-  "job": "x1w_c01",
-  "model": "gemini-4-live",
-  "id": "r451c",
-  "take": 2,
-  "sec": 4.12,
-  "said": "“………전원, 남쪽으로.………돌아간다.”",
-  "tokens": 3379
- },
- {
-  "job": "x1d_b01",
-  "model": "gemini-4-live",
-  "id": "r433b",
-  "take": 2,
-  "sec": 3.28,
-  "said": "“더! 더! 안 떨어져! 더 꺾어!”",
-  "tokens": 2919
- },
- {
-  "job": "x1d_c00",
-  "model": "gemini-4-live",
-  "id": "r433c",
-  "take": 3,
-  "sec": 3.76,
-  "said": "“더꺾어!안떨어져!더!”",
-  "tokens": 3068
- },
- {
-  "job": "x1d_c00",
-  "model": "gemini-4-live",
-  "done": 4,
-  "took": 18.4
- },
- {
-  "job": "x1w_d01",
-  "model": "gemini-4-live",
-  "id": "r451d",
-  "take": 2,
-  "sec": 4.36,
-  "said": "“전원, 남쪽으로. 돌아간다.”",
-  "tokens": 3412
- },
- {
-  "job": "x1w_b01",
-  "model": "gemini-4-live",
-  "id": "r451b",
-  "take": 3,
-  "sec": 3.88,
-  "said": "전원, 남쪽으로. 돌아간다.",
-  "tokens": 3727
- },
- {
-  "job": "x1w_b01",
-  "model": "gemini-4-live",
-  "done": 4,
-  "took": 17.8
- },
- {
-  "job": "x1d_c01",
-  "model": "gemini-4-live",
-  "id": "r433c",
-  "take": 0,
-  "sec": 2.88,
-  "said": "“더꺾어!안떨어져!더!”",
-  "tokens": 1974
- },
- {
-  "job": "x1w_c01",
-  "model": "gemini-4-live",
-  "id": "r451c",
-  "take": 3,
-  "sec": 4.12,
-  "said": "“………전원, 남쪽으로.",
-  "tokens": 3850
- },
- {
-  "job": "x1d_b01",
-  "model": "gemini-4-live",
-  "id": "r433b",
-  "take": 3,
-  "sec": 3.4,
-  "said": "“더! 더! 안 떨어져! 더 꺾어!”",
-  "tokens": 3283
- },
- {
-  "job": "x1w_c01",
-  "model": "gemini-4-live",
-  "done": 4,
-  "took": 20.0
- },
- {
-  "job": "x1d_b01",
-  "model": "gemini-4-live",
-  "done": 4,
-  "took": 18.0
- },
- {
-  "job": "x1w_c10",
-  "model": "gemini-3.8-live",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_d10",
-  "model": "gemini-3.8-live",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_e10",
-  "model": "gemini-3.8-live",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_d01",
-  "model": "gemini-4-live",
-  "id": "r451d",
-  "take": 3,
-  "sec": 4.79,
-  "said": "“전원,남쪽으로. 돌아간다.”",
-  "tokens": 3940
- },
- {
-  "job": "x1w_d01",
-  "model": "gemini-4-live",
-  "done": 4,
-  "took": 21.5
- },
- {
-  "job": "x1d_c01",
-  "model": "gemini-4-live",
-  "id": "r433c",
-  "take": 1,
-  "sec": 2.92,
-  "said": "“더꺾어..안떨어져..더!”",
-  "tokens": 2296
- },
- {
-  "job": "x1w_a00",
-  "model": "gemini-4-live",
-  "id": "r451a",
-  "take": 3,
-  "sec": 11.59,
-  "said": "(가슴을 쥐어짜듯 낮게 깔리는 거친 소리) 전원, 남쪽으로. (2초간 숨이 멎은 듯한 침묵, 참아낸 울음을 삼키며) 돌아간다.",
-  "tokens": 5240
- },
- {
-  "job": "x1w_b10",
-  "model": "gemini-3.8-live",
-  "id": "r451b",
-  "take": 0,
-  "sec": 3.5,
-  "said": "",
-  "tokens": 2846
- },
- {
-  "job": "x1w_a10",
-  "model": "gemini-3.8-live",
-  "id": "r451a",
-  "take": 0,
-  "sec": 5.5,
-  "said": "",
-  "tokens": 3146
- },
- {
-  "job": "x1w_a00",
-  "model": "gemini-4-live",
-  "done": 4,
-  "took": 42.9
- },
- {
-  "job": "x1d_a10",
-  "model": "gemini-3.8-live",
-  "id": "r433a",
-  "take": 0,
-  "sec": 3.23,
-  "said": " 더 꺾어! 안 떨어져!",
-  "tokens": 2268
- },
- {
-  "job": "x1d_c01",
-  "model": "gemini-4-live",
-  "id": "r433c",
-  "take": 2,
-  "sec": 3.0,
-  "said": "“더꺾어!안떨어져!더!”",
-  "tokens": 2606
- },
- {
-  "job": "x1d_b10",
-  "model": "gemini-3.8-live",
-  "id": "r433b",
-  "take": 0,
-  "sec": 3.72,
-  "said": "더! 더! 안 떨어져! 더 꺾어!",
-  "tokens": 2283
- },
- {
-  "job": "x1w_b10",
-  "model": "gemini-3.8-live",
-  "id": "r451b",
-  "take": 1,
-  "sec": 3.66,
-  "said": "전원, 남쪽으로. 돌아간다.",
-  "tokens": 3156
- },
- {
-  "job": "x1d_a10",
-  "model": "gemini-3.8-live",
-  "id": "r433a",
-  "take": 1,
-  "sec": 3.39,
-  "said": " 더 꺾어! 안 떨어져!",
-  "tokens": 2556
- },
- {
-  "job": "x1d_c10",
-  "model": "gemini-3.8-live",
-  "id": "r433c",
-  "take": 0,
-  "sec": 3.42,
-  "said": "“더 꺾어! 안 떨어져! 더!”",
-  "tokens": 2373
- },
- {
-  "job": "x1d_c01",
-  "model": "gemini-4-live",
-  "id": "r433c",
-  "take": 3,
-  "sec": 3.08,
-  "said": "“더꺾어!안떨어져!더!”",
-  "tokens": 2916
- },
- {
-  "job": "x1w_a10",
-  "model": "gemini-3.8-live",
-  "id": "r451a",
-  "take": 1,
-  "sec": 5.52,
-  "said": "",
-  "tokens": 3271
- },
- {
-  "job": "x1d_c01",
-  "model": "gemini-4-live",
-  "done": 4,
-  "took": 15.6
- },
- {
-  "job": "x1w_a20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1d_b10",
-  "model": "gemini-3.8-live",
-  "id": "r433b",
-  "take": 1,
-  "sec": 3.49,
-  "said": "도! 도! 안 떨어져! 더 꺾어!",
-  "tokens": 2659
- },
- {
-  "job": "x1w_b20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1w_c20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_d20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1w_e20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1d_a20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1d_b20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1d_c20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_b10",
-  "model": "gemini-3.8-live",
-  "id": "r451b",
-  "take": 2,
-  "sec": 3.3,
-  "said": "전원, 남쪽으로. 돌아간다.",
-  "tokens": 3504
- },
- {
-  "job": "x1d_c10",
-  "model": "gemini-3.8-live",
-  "id": "r433c",
-  "take": 1,
-  "sec": 3.55,
-  "said": "“더 꺾어! 안 떨어져! 더!”",
-  "tokens": 2560
- },
- {
-  "job": "x1d_a10",
-  "model": "gemini-3.8-live",
-  "id": "r433a",
-  "take": 2,
-  "sec": 3.49,
-  "said": "더! 더 꺾어! 안 떨어져!",
-  "tokens": 2910
- },
- {
-  "job": "x1w_a10",
-  "model": "gemini-3.8-live",
-  "id": "r451a",
-  "take": 2,
-  "sec": 2.81,
-  "said": "전원, 남쪽으로.",
-  "tokens": 3553
- },
- {
-  "job": "x1d_b10",
-  "model": "gemini-3.8-live",
-  "id": "r433b",
-  "take": 2,
-  "sec": 3.78,
-  "said": "더! 더! 안 떨어져! 더 꺾어!",
-  "tokens": 2926
- },
- {
-  "job": "x1d_b00",
-  "model": "gemini-4-live",
-  "id": "r433b",
-  "take": 0,
-  "sec": 3.17,
-  "said": "더! 더! 안 떨어져! 더 꺾어!",
-  "tokens": 2112
- },
- {
-  "job": "x1w_b10",
-  "model": "gemini-3.8-live",
-  "id": "r451b",
-  "take": 3,
-  "sec": 3.3,
-  "said": "전원, 남쪽으로. 돌아간다.",
-  "tokens": 3829
- },
- {
-  "job": "x1w_b10",
-  "model": "gemini-3.8-live",
-  "done": 4,
-  "took": 18.5
- },
- {
-  "job": "x1w_a10",
-  "model": "gemini-3.8-live",
-  "id": "r451a",
-  "take": 3,
-  "sec": 3.0,
-  "said": "전원, 남쪽으로.",
-  "tokens": 3873
- },
- {
-  "job": "x1d_c10",
-  "model": "gemini-3.8-live",
-  "id": "r433c",
-  "take": 2,
-  "sec": 3.81,
-  "said": "“더 꺾어! 안 떨어져! 더!”",
-  "tokens": 2769
- },
- {
-  "job": "x1w_a10",
-  "model": "gemini-3.8-live",
-  "done": 4,
-  "took": 21.8
- },
- {
-  "job": "x1d_a10",
-  "model": "gemini-3.8-live",
-  "id": "r433a",
-  "take": 3,
-  "sec": 3.57,
-  "said": "더! 더 꺾어! 안 떨어져!",
-  "tokens": 3259
- },
- {
-  "job": "x1d_a10",
-  "model": "gemini-3.8-live",
-  "done": 4,
-  "took": 19.1
- },
- {
-  "job": "x1d_b00",
-  "model": "gemini-4-live",
-  "id": "r433b",
-  "take": 1,
-  "sec": 3.4,
-  "said": "더! 더! 안 떨어져! 더 꺾어!",
-  "tokens": 2500
- },
- {
-  "job": "x1d_b10",
-  "model": "gemini-3.8-live",
-  "id": "r433b",
-  "take": 3,
-  "sec": 4.06,
-  "said": "더! 더! 안 떨어져! 더 꺾어!",
-  "tokens": 3284
- },
- {
-  "job": "x1d_b10",
-  "model": "gemini-3.8-live",
-  "done": 4,
-  "took": 20.4
- },
- {
-  "job": "x1w_a01",
-  "model": "gemini-4-live",
-  "id": "r451a",
-  "take": 0,
-  "sec": 4.32,
-  "said": "",
-  "tokens": 2563
- },
- {
-  "job": "x1d_a01",
-  "model": "gemini-4-live",
-  "id": "r433a",
-  "take": 0,
-  "sec": 3.04,
-  "said": "“더! 더 꺾어! 안 떨어져!”",
-  "tokens": 2165
- },
- {
-  "job": "x1d_c10",
-  "model": "gemini-3.8-live",
-  "id": "r433c",
-  "take": 3,
-  "sec": 4.09,
-  "said": "“더 꺾어! 안 떨어져! 더!”",
-  "tokens": 3157
- },
- {
-  "job": "x1w_e01",
-  "model": "gemini-4-live",
-  "id": "r451e",
-  "take": 0,
-  "sec": 4.56,
-  "said": "",
-  "tokens": 2421
- },
- {
-  "job": "x1d_c10",
-  "model": "gemini-3.8-live",
-  "done": 4,
-  "took": 19.9
- },
- {
-  "job": "x1w_d10",
-  "model": "gemini-3.8-live",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_e10",
-  "model": "gemini-3.8-live",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_a20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1w_b20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1d_b00",
-  "model": "gemini-4-live",
-  "id": "r433b",
-  "take": 2,
-  "sec": 3.37,
-  "said": "더! 더! 안 떨어져! 더 꺾어!",
-  "tokens": 2898
- },
- {
-  "job": "x1w_c20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1w_d20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_e20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1d_a20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1d_b20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1d_c20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1d_a01",
-  "model": "gemini-4-live",
-  "id": "r433a",
-  "take": 1,
-  "sec": 2.92,
-  "said": "“더! 더꺾어!안떨어져!”",
-  "tokens": 2410
- },
- {
-  "job": "x1w_c10",
-  "model": "gemini-3.8-live",
-  "id": "r451c",
-  "take": 0,
-  "sec": 3.34,
-  "said": " “전원, 남쪽으로. 돌아간다.”",
-  "tokens": 3050
- },
- {
-  "job": "x1w_a01",
-  "model": "gemini-4-live",
-  "id": "r451a",
-  "take": 1,
-  "sec": 4.36,
-  "said": "전원 남쪽으로. 돌아간다.",
-  "tokens": 2928
- },
- {
-  "job": "x1d_b00",
-  "model": "gemini-4-live",
-  "id": "r433b",
-  "take": 3,
-  "sec": 3.84,
-  "said": "더! 더! 안 떨어져! 더 꺾어!",
-  "tokens": 3437
- },
- {
-  "job": "x1w_e01",
-  "model": "gemini-4-live",
-  "id": "r451e",
-  "take": 1,
-  "sec": 5.02,
-  "said": "..전원.. 남쪽으로.. 돌아간다.",
-  "tokens": 3054
- },
- {
-  "job": "x1d_b00",
-  "model": "gemini-4-live",
-  "done": 4,
-  "took": 17.6
- },
- {
-  "job": "x1d_a01",
-  "model": "gemini-4-live",
-  "id": "r433a",
-  "take": 2,
-  "sec": 3.07,
-  "said": "“더! 더꺾어!안떨어져!”",
-  "tokens": 3110
- },
- {
-  "job": "x1w_c10",
-  "model": "gemini-3.8-live",
-  "id": "r451c",
-  "take": 1,
-  "sec": 3.68,
-  "said": " “전원, 남쪽으로. 돌아간다.”",
-  "tokens": 3324
- },
- {
-  "job": "x1w_a01",
-  "model": "gemini-4-live",
-  "id": "r451a",
-  "take": 2,
-  "sec": 4.92,
-  "said": " 남쪽으로. 돌아간다...",
-  "tokens": 3448
- },
- {
-  "job": "x1d_a01",
-  "model": "gemini-4-live",
-  "id": "r433a",
-  "take": 3,
-  "sec": 2.88,
-  "said": "“더! 더꺾어! 안떨어져!”",
-  "tokens": 3368
- },
- {
-  "job": "x1d_a01",
-  "model": "gemini-4-live",
-  "done": 4,
-  "took": 15.5
- },
- {
-  "job": "x1w_e01",
-  "model": "gemini-4-live",
-  "id": "r451e",
-  "take": 2,
-  "sec": 5.28,
-  "said": "…전원… 남쪽으로… 돌아간다.",
-  "tokens": 3522
- },
- {
-  "job": "x1w_a20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_b20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_c20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_c10",
-  "model": "gemini-3.8-live",
-  "id": "r451c",
-  "take": 2,
-  "sec": 3.78,
-  "said": " “전원, 남쪽으로. 돌아간다.”",
-  "tokens": 3892
- },
- {
-  "job": "x1w_d20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_e20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1d_a20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1d_b20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1d_c20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_a01",
-  "model": "gemini-4-live",
-  "id": "r451a",
-  "take": 3,
-  "sec": 4.8,
-  "said": " 남쪽으로. 돌아간다...",
-  "tokens": 3900
- },
- {
-  "job": "x1w_a01",
-  "model": "gemini-4-live",
-  "done": 4,
-  "took": 22.1
- },
- {
-  "job": "x1w_d10",
-  "model": "gemini-3.8-live",
-  "id": "r451d",
-  "take": 0,
-  "sec": 3.65,
-  "said": "",
-  "tokens": 2595
- },
- {
-  "job": "x1w_c10",
-  "model": "gemini-3.8-live",
-  "id": "r451c",
-  "take": 3,
-  "sec": 3.82,
-  "said": " “전원, 남쪽으로. 돌아간다.”",
-  "tokens": 3952
- },
- {
-  "job": "x1w_e10",
-  "model": "gemini-3.8-live",
-  "id": "r451e",
-  "take": 0,
-  "sec": 4.66,
-  "said": " 남쪽으로. 돌아간다.",
-  "tokens": 2840
- },
- {
-  "job": "x1w_c10",
-  "model": "gemini-3.8-live",
-  "done": 4,
-  "took": 20.3
- },
- {
-  "job": "x1w_e01",
-  "model": "gemini-4-live",
-  "id": "r451e",
-  "take": 3,
-  "sec": 6.0,
-  "said": "…전원… 남쪽으로… 돌아간다.",
-  "tokens": 4068
- },
- {
-  "job": "x1w_e01",
-  "model": "gemini-4-live",
-  "done": 4,
-  "took": 24.4
- },
- {
-  "job": "x1w_d10",
-  "model": "gemini-3.8-live",
-  "id": "r451d",
-  "take": 1,
-  "sec": 3.72,
-  "said": "전원, 남쪽으로. 돌아간다.",
-  "tokens": 3003
- },
- {
-  "job": "x1w_e10",
-  "model": "gemini-3.8-live",
-  "id": "r451e",
-  "take": 1,
-  "sec": 4.67,
-  "said": "전원. 남쪽으로. 돌아간다.",
-  "tokens": 3111
- },
- {
-  "job": "x1w_d10",
-  "model": "gemini-3.8-live",
-  "id": "r451d",
-  "take": 2,
-  "sec": 3.76,
-  "said": "전원, 남쪽으로. 돌아간다.",
-  "tokens": 3389
- },
- {
-  "job": "x1w_e10",
-  "model": "gemini-3.8-live",
-  "id": "r451e",
-  "take": 2,
-  "sec": 4.49,
-  "said": "전원. 남쪽으로. 돌아간다.",
-  "tokens": 3881
- },
- {
-  "job": "x1w_d10",
-  "model": "gemini-3.8-live",
-  "id": "r451d",
-  "take": 3,
-  "sec": 3.66,
-  "said": "전원, 남쪽으로. 돌아간다.",
-  "tokens": 3794
- },
- {
-  "job": "x1w_a20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_b20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1011 None. You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: h"
- },
- {
-  "job": "x1w_d10",
-  "model": "gemini-3.8-live",
-  "done": 4,
-  "took": 19.0
- },
- {
-  "job": "x1w_c20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1w_d20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1w_e20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1d_a20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1d_b20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1d_c20",
-  "model": "gemini-3.8-live-extended-thinking",
-  "done": 0,
-  "error": "APIError 1007 None. Thinking level must be specified for this model."
- },
- {
-  "job": "x1w_e10",
-  "model": "gemini-3.8-live",
-  "id": "r451e",
-  "take": 3,
-  "sec": 4.38,
-  "said": "전원. 남쪽으로. 돌아간다.",
-  "tokens": 4175
- },
- {
-  "job": "x1w_e10",
-  "model": "gemini-3.8-live",
-  "done": 4,
-  "took": 23.4
+  "done": 3,
+  "took": 10.5
  }
 ]
