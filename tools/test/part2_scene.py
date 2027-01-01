@@ -12,7 +12,7 @@ if os.environ.get('STARS'): ls['check-six-1975-stars'] = {'1': int(os.environ['S
 L = Lab(8130, '?1975', w=w, h=h, dpr=float(os.environ.get('DPR', 1)), ios=True, ls=ls); L.g.set_default_timeout(400000); L.ready(t=300000)
 L.ev("() => new Promise(r => { const t = setInterval(() => { if (SCENE.S.state === 'cover' && WAR.S.on && !SCENE.S.dark) { clearInterval(t); r(); } }, 200); })")
 if os.environ.get('PRE'): L.ev('() => { ' + os.environ['PRE'] + ' }')
-L.hold(); L.ev("() => { window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; draw_(false); }"); L.ev("([m, i]) => TOUR.start(m, i, 0)", [mis, at]); t, P, FPS = 0, [], 30; do = sorted((float(k), v) for k, v in json.loads(os.environ.get('DO', '{}')).items())
+L.hold(); L.ev("() => { { const d = post.draw; window.DRAW = true; post.draw = (...a) => DRAW ? d.apply(post, a) : undefined; window.draw_ = on => { window.DRAW = on; }; } draw_(false); }"); L.ev("([m, i]) => TOUR.start(m, i, 0)", [mis, at]); t, P, FPS = 0, [], 30; do = sorted((float(k), v) for k, v in json.loads(os.environ.get('DO', '{}')).items())
 for x in ts:
     n = max(0, round((x - t) * FPS) - 4)
     while n > 0:
