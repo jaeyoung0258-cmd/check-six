@@ -86,7 +86,7 @@ async function fitModels() {
   try {
     await Promise.all([...new Set(L.map(o => o.type))].map(needKit)); if (fight !== w || RU.busy) return;
     for (const s of ['me', 'foe']) { const o = w.all.find(o => o.slot === s); if (!o || o.p.surf || craft[s]?.id === o.type) continue; if (LOAN.own) prefs[s] = o.type; await board(s, o.type); if (fight !== w) return; }
-    fleet([w.us.length, w.them.length]); for (const o of w.all) { stores(o.slot, o.msl ? o.msl.n : -1); showPlane(o.slot, o, 0, true); } tuneSound(w.us[0].type, w.them[0].type);
+    fleet([w.us.length, w.them.length]); for (const o of w.all) { shelve(o); showPlane(o.slot, o, 0, true); } tuneSound(w.us[0].type, w.them[0].type);
   } catch (e) { console.error(e); } finally { fitOn = false; }
 }
 /* 操縦席は1つだけ作り、乗り換えた機体へ移す */
@@ -351,7 +351,7 @@ function clearStart(w) {
 function begin(w) {                           // 用意した場面から戦闘を始める。訓練もここを通る
   hideTitle(); if (!SLIM) FRONT.drop(); GUIDE.hide(); SETUP.close(); MANUAL.close(); for (const id of ['medals', 'sources', 'pass', 'specs']) if ($(id)) $(id).hidden = true;      // 形を読み込む間に開いた画面が、戦いの上に残らないように
   post.hole.w = 0; if (!SLIM) skyFor(w); clearStart(w); CLIP.reset(); REEL.begin(w); if (!w.run) SNAP.reset(); if (!SLIM) $('share').hidden = $('homeTip').hidden = true; fight = w; know = w.know; RUSH.begin(w); STAT(w.net ? 'meet' : w.run ? w.run.daily ? 'daily' : 'run' : w.op ? 'duty' : w.drill ? 'drill' : 'free');
-  for (const o of w.all) o.p.sight.gate = 1.3; fleet([w.us.length, w.them.length]); for (const s of WARDS) if (craft[s]?.surf) scrap(s); convoy(w.wards || []); STANCE.ready(); HALO.warm(1e9); if (craft.me) markSpots(craft.me.kit); world.low.ready(); GROUND.begin(w); mode = 'fight'; overT = lag = flash = hitMark = downT = newT = markT = 0; RU.pops = []; note = null; feed = []; bits = []; trails = {}; soot = {}; paths = {}; fitWas = { ...fight.me.fit }; ammoShown = -1; armShown = ''; duo = duoWas = ''; duoT = 1; band = bandHome(); showDuo(); cue = { ok: 0, why: '', t: 0 }; hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; Object.assign(once, { msl: 0, keep: 0, flare: 0 }); openMoves(false); openOrders(false); sweepBirds(); for (const o of w.all) stores(o.slot, o.msl ? o.msl.n : -1); showOrder();
+  for (const o of w.all) o.p.sight.gate = 1.3; fleet([w.us.length, w.them.length]); for (const s of WARDS) if (craft[s]?.surf) scrap(s); convoy(w.wards || []); STANCE.ready(); HALO.warm(1e9); if (craft.me) markSpots(craft.me.kit); world.low.ready(); GROUND.begin(w); mode = 'fight'; overT = lag = flash = hitMark = downT = newT = markT = 0; RU.pops = []; note = null; feed = []; bits = []; trails = {}; soot = {}; paths = {}; fitWas = { ...fight.me.fit }; ammoShown = -1; armShown = ''; duo = duoWas = ''; duoT = 1; band = bandHome(); showDuo(); cue = { ok: 0, why: '', t: 0 }; hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; Object.assign(once, { msl: 0, keep: 0, flare: 0 }); openMoves(false); openOrders(false); sweepBirds(); for (const o of w.all) shelve(o); showOrder();
   leaveReview(); shrink(); held.clear(); letGo({ pointerId: stick.id }); release(); GRIP.fresh(); wake(); stingReady(); tuneSound(prefs.me, prefs.foe);
   document.body.classList.remove('menu', 'cine'); for (const id of ['cover', 'ops', 'end', 'quit', 'redo']) if ($(id)) $(id).hidden = true; if (!SLIM) { FINALE.drop(); SOLO.off(false, true); medalWarm(); } $('hold').hidden = $('eye').hidden = false; $('pad').hidden = !touch;
   document.body.classList.toggle('escort', shadowOn()); if (!SLIM) $('replay').hidden = false; label($('look'), shadowOn() ? $t('game_3') : $t('game_4')); BESIDE.k = 0; for (const o of w.all) showPlane(o.slot, o, 0, true); view.open = w.start === 'front' && !w.drill && prefs.view !== 'pit' && !calm.matches && !w.play ? OPEN : 0; view.look = 0; view.d = chaseD(fight.me.p.len); view.h = view.d * .25; view.shake = 0; view.fov = wideFov(60); moveCamera(0, true); world.uni.uTime.value %= 600; pause(false); cv.focus({ preventScroll: true });
@@ -406,6 +406,7 @@ function advance(dt) {
     if (e.k === 'call' || e.k === 'down' || e.k === 'mark') { radio(e); continue; }
     if (e.k === 'flash') { const v = vis(e.of), a = local(v, [e.at[0] + .25, e.at[1], e.at[2]]); bit({ p: a, v: mul(e.of.f, e.of.V), r: rand(.9, 1.5) * e.big * (e.of === me ? 3.4 : 2.2), grow: .3, life: .035, col: [1, .74, .38], a: .9, glow: 1 }); if (e.of === me && !cam.pit) bit({ p: a, v: mul(e.of.f, e.of.V * .82), r: .16, grow: 1.3, life: rand(.22, .40), col: [.80, .80, .80], a: .30, drag: .6 }); continue; }
     if (e.k === 'boom') { blast(e.pos, mul(me.f, 60), 1.6); continue; }
+    if (e.k === 'awake') { SCOPE.awake(e.m); continue; }
     if (e.k === 'burst') HITFX.burst(e);
     if (e.k === 'fox' || e.k === 'flare' || e.k === 'burst') { tellArms(e); continue; }
     if (onSurf(e.on)) { sparkAt(e.pos, e.he, [0, 4, 0]); if (e.on.p.surf === 'land' && Math.random() < .4) splashAt(e.pos, false, 1); if (e.by === me) { hitMark = .3; HITFX.S.kind = Math.max(HITFX.S.mark > 0 ? HITFX.S.kind : 0, e.he > 1.2 ? 1 : 0); HITFX.S.mark = HITFX.S.span = .24; } continue; }
@@ -418,7 +419,7 @@ function advance(dt) {
   for (const o of planes) if (!o.alive && !o.popped && o.p.surf) GROUND.fell(o); for (const o of planes) if (!o.alive && !o.popped) { HITFX.kill(o); WRECK.kill(o); KC.fell(o); }      // 壊れ方の用意がある機体は、ここで popped になる
   for (const o of planes) if (!o.alive && !o.popped) { o.popped = 1; if (o.sunk) continue; const q = loud(o.pos); blast(vis(o).pos || o.pos, mul(o.f, o.V), o.why === 'pilot' ? .35 : .9); view.shake = o === me ? 1 : Math.max(view.shake, .4 * q); shot(420, 1.2, 2.2 * q, 'lowpass'); shot(120, 1.9, 3.6 * q, 'lowpass'); }
   if (shadowOn() && (k.fire || once.msl > 0)) { once.msl = 0; if (!note) say($t('game_33'), GOLD, 2); }
-  askArms(dt); if (!fight.play) tellMiss(); cueAlert(dt); if (!fight.over && !fight.play) { aimCue(dt); if (!D && !shadowOn() && !onSurf(foe)) { coach(dt); cueDive(dt); if (fight.team) coachPair(dt); } } if (touch) showArms(me);
+  askArms(dt); if (!fight.play) tellMiss(); cueAlert(dt); if (!SLIM) SCOPE.tick(dt); if (!fight.over && !fight.play) { aimCue(dt); if (!D && !shadowOn() && !onSurf(foe)) { coach(dt); cueDive(dt); if (fight.team) coachPair(dt); } } if (touch) showArms(me);
   flash = Math.max(0, flash - dt * 2.6); hitMark = Math.max(0, hitMark - dt); markT = Math.max(0, markT - dt); feed = feed.filter(f => (f.t -= dt) > 0); if (note && (note.t -= dt) < 0) note = null;
   const t = dt * slow; if (world.coast) world.coast.guests.length = 0; for (const o of planes) showPlane(o.slot, o, t); if (GROUND.on()) GROUND.step(t); if (fight.over) overT += dt; FLAIR.step(dt, t);
   KC.ghost(t); HITFX.step(t, dt); WRECK.step(t); BAIL.step(t); WRECK.idle();

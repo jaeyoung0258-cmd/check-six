@@ -1,7 +1,7 @@
 """窓を2つ開いて本物の맞대결をしながら、ミサイルとフレアのやり取りを見る。仲介サーバーは手元に立てる(npm の peer、CS_LIB)
   python3 two_msl.py press mig23:f5e [era=2] [sec=150] [flare=0] [hold=90]     A が 따라가기 をつけたまま、敵が前に見えるたびに本物の指で 미사일 を押す。押して出た割合と、出なかった時の様子
   python3 two_msl.py flare f16c:mig29 [era=3] [n=4]                            B が A をロックオンして撃ち、A は '지금' が出たら 플레어 を押す。A に出た知らせの順と、ふたりの窓で結果が合うか
-  機体は A:B。era は時代(0~4)で、両方がその時代の機体であること。flare=1 なら B はロックオンされるとフレアをまく。hold は押している長さ(ミリ秒)
+  機体は A:B。era は時代(halls.js の並び、0~3)で、両方がその時代の機体であること。flare=1 なら B はロックオンされるとフレアをまく。hold は押している長さ(ミリ秒)
   two_win.py は通信と進み方を見る物。パソコン1台の中の2つの窓なので、通信の遅れはほとんどない"""
 from pad import *
 pos, o = args(era=-1, sec=150, flare=0, hold=90, n=4); kind, pair = pos[0] if pos else 'press', pos[1] if len(pos) > 1 else ''
@@ -19,7 +19,7 @@ try:
             g.add_init_script(f"window.__p2p = {{ host: '127.0.0.1', port: {peer}, path: '/', secure: false, config: {{ iceServers: [] }} }}; localStorage.setItem('dogfight-meet', JSON.stringify({{ era: {era}, arms: 1, ride: {{ {era}: '{id}' }} }}));")
         A, B = P; both = lambda js, t=120000: [g.wait_for_function(js, timeout=t) for g in P]; ready = "document.body.classList.contains('ready')"
         A.goto(url); A.wait_for_function(ready, timeout=240000); A.evaluate(FAST); A.evaluate("MEET.own.duo = 0; MEET.open(); 0"); A.wait_for_function("P2P.state === 'wait'", timeout=30000); B.goto(url + '#' + A.evaluate('P2P.code')); B.wait_for_function(ready, timeout=240000); B.evaluate(FAST); both("P2P.state === 'on'", 40000)
-        A.wait_for_timeout(1500); A.evaluate("document.querySelector('#mtMode button[data-v=\"0\"]').click(); 0"); A.wait_for_timeout(600); A.evaluate(f"document.querySelector('#mtEra button[data-v=\"{era}\"]').click(); 0"); A.wait_for_timeout(1500)
+        A.wait_for_timeout(1500); A.evaluate("document.querySelector('#mtMode button[data-v=\"0\"]').click(); 0"); A.wait_for_timeout(600); A.evaluate(f"PICKUI.on.vote({era}, null); 0"); A.wait_for_timeout(1500)
         for k in range(2):      # 1回目は時代と空の決定、2回目は機体を選んだ後の準備
             [g.evaluate("$('mtGo').click(); 0") for g in P]; both("mode === 'fight' && !!fight?.net" if k else "$('meet').classList.contains('ride') && !PICKUI.busy")
             if not k: [g.evaluate("id => { document.querySelector(`#mtRide [data-id=\"${id}\"], [data-id=\"${id}\"]`)?.click(); }", id) for g, id in zip(P, pair)]
