@@ -12,7 +12,7 @@
 const LOOKOUT = (() => {
 const { rel, far } = WAR, HUSH = 1.0, GRACE = .55, AGAIN = 2.3, DODGE = { break: 1, barrel: 1, scissors: 1, spiral: 1, splits: 1, immel: 1 };
 /* 自機の受ける傷。機関砲は 0.065 倍、ミサイルは 0.45 倍。落とされてやり直すたびに、少しずつ軽くする */
-const HURT = (by, msl) => (msl ? .45 : .065) * (1 - .18 * Math.min(3, fight?.play?.same || 0));
+const HURT = (by, msl) => (msl ? .45 : .11) * (1 - .18 * Math.min(3, fight?.play?.same || 0));
 const HOUR = ['열두', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한'], MANY = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟'];
 const S = { w: null, on: null, th: null, st: '', t: 0, lost: 0, again: 0, held: 0, s0: [0, 0], early: 0, cuts: 0, shouts: 0, call: 3, mark: 0, hp: 100, tick: 0, birds: [] };
 const live = w => w.them.filter(o => o.alive && !o.sunk), eye = o => o.eye ||= { k: 0, hold: 0, told: -99 };
@@ -75,6 +75,7 @@ function mind(w, o, dt) {
 }
 /* 毎歩。P.look から */
 function step(w, P, dt) {
+  if (!P.peace && !w.me.guard) w.me.guard = HURT;      // 始まりの画で機体を置き直すと(war.js の put)、受ける傷が 0 に戻っている
   if (!w.me.alive || WAR.failed || S.w !== w) return;      // 落ちた後は何も言わない。言いかけの声が、やり直しの頭に残るため
   eyes(w, dt); pickFoe(w, dt); tail(w, P, dt); calls(w, P, dt); const me = w.me; if (me.hp < S.hp - .01) { const by = me.hitBy?.by; S.hurt = (S.hurt || 0) + S.hp - me.hp; if (!(S.sore > 0)) { S.on?.('hurt', { o: by, hp: me.hp }); S.sore = 1.6; } } S.sore = Math.max(0, (S.sore || 0) - dt); S.hp = me.hp;
   for (const m of w.missiles) if (m.prey === me && !m.told_) { m.told_ = 1; S.birds.push(m); S.on?.('bird', { m, o: m.by }); } S.birds = S.birds.filter(m => { if (m.live && m.tgt) return true; if (!m.dmg && !(m.best < 12)) S.on?.('slip', m); return false; });

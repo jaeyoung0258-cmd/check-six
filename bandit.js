@@ -19,7 +19,7 @@ const ctl = (w, o, D, top, thr = 1, more) => { const k = SKILL.vet, t = o.tgt?.p
 
 /* ---------- うしろに付かれた時 ---------- */
 /* 真うしろは、座席と胴体の陰になって見えない。横へ出るほど、近いほど早く気付く。1度逃げた後は用心深い。曳光弾が脇を抜ければ、すぐに跳ねる */
-function pressed(w, o, b, dt) { const q = LOOKOUT.aimOn(o, w.me), on = w.me.alive && q.r < 1150 && q.tail < 1.0 && q.nose < .30, k = (q.tail < .5 ? .30 : .30 + 1.1 * smooth((q.tail - .5) / .4)) * (q.r < 450 ? 1.7 : 1) * (b.n ? 1.3 : 1) + (w.me.firing && q.r < 1100 && q.nose < .14 ? 1.3 : 0); b.press = on ? b.press + dt * k : Math.max(0, b.press - dt * .5); return b.press > b.see; }
+function pressed(w, o, b, dt) { const q = LOOKOUT.aimOn(o, w.me), on = w.me.alive && q.r < (b.n ? 920 : 800) && q.tail < 1.0 && q.nose < .30, k = (q.tail < .5 ? .30 : .30 + 1.1 * smooth((q.tail - .5) / .4)) * (q.r < 450 ? 1.7 : 1) * (b.n ? 1.3 : 1) + (w.me.firing && q.r < 1100 && q.nose < .14 ? 1.3 : 0); b.press = on ? b.press + dt * k : Math.max(0, b.press - dt * .5); return b.press > b.see; }
 /* くせの機動を始める。高さや速さが足りなければ、急旋回に替える */
 function begin(w, o, b) {
   const me = w.me, side = o.habit === 'turn' ? (o.side_ ||= Math.random() < .5 ? -1 : 1) : 0; let id = MOVE_OF[o.habit] || 'break'; if (id === 'splits' && sky(o) < 900) id = 'deck';
@@ -50,11 +50,11 @@ function stalk(w, o) {
   if (o.V < o.best.vs * 1.10) return ctl(w, o, add(mul(horiz(o.f), 1.2), add(mul(horiz(d), .8), [0, sky(o) > 700 ? -.10 : .0, 0])), 2, 1);
   const V = Math.max(o.best.vs * 1.25, me.V + clamp((dot(d, f) + 200) / 12, -20, 90)); return ctl(w, o, sub(add(P, mul(f, me.V * 4)), o.pos), D > 2500 ? 4.2 : 3.4, clamp(.7 + (V - o.V) / 24, .15, 1));
 }
-/* 詰める。自機の通った跡を追い、1km を切ったら前を狙って、短く区切って撃つ。遠くからの曳光弾は、まず当たらず、脇を抜けていく */
+/* 詰める。自機の通った跡を追い、1km を切ったら前を狙って、短く区切って撃つ。初めの曳光弾は、まず当たらず、脇を抜けていく。叫ばれても曲がらずにいると(bite)、狙いが定まって当たり始める */
 function creep(w, o, dt) {
   const me = w.me, k = SKILL.vet, q = LOOKOUT.aimOn(me, o), b = brain(o), slow = o.V < o.best.vs * 1.08, V = me.V + clamp((q.r - 420) / 8, 2, 95), thr = slow ? 1 : clamp(.8 + (V - o.V) / 22, .1, 1); if (q.r < 260 && q.vc > 20 || q.tail > 1.9 && q.r < 1500) return wingPilot(o, w, dt);
   if (q.r > 1000 || q.nose > .6) { const T = clamp((q.r - 600) / 420, 0, 2.2), P = add(me.pos, mul(me.f, me.V * T * .55 - 260)); b.aim = 0; return ctl(w, o, sub(P, o.pos), slow ? Math.max(2.4, o.nSus + .6) : 99, thr); }
-  const s = aimAt(o, me, k.lag); b.aim = s.off < .3 ? (b.aim || 0) + dt : 0; b.cool = Math.max(0, (b.cool || 0) - dt); const sway = k.wob * (1.1 + s.r / 800) * (1 + 1.6 * Math.exp(-b.aim / 1.1)), on = !b.cool && s.r < 980 && s.err < me.p.len * .30 / s.r * 1.3 + sway + (s.r > 560 ? .012 : 0);
+  const s = aimAt(o, me, k.lag); b.aim = s.off < .3 ? (b.aim || 0) + dt : 0; b.cool = Math.max(0, (b.cool || 0) - dt); const near = LOOKOUT.S, bite = near.th === o && near.st === 'shout' ? smooth((near.t - 2.3) / 2) : 0, sway = k.wob * (1.1 + s.r / 800) * (1 + 1.6 * Math.exp(-b.aim / 1.1)) * (1 - .8 * bite), on = !b.cool && s.r < 980 && s.err < me.p.len * .30 / s.r * 1.3 + sway + (s.r > 560 ? .012 : 0);
   b.burst = on ? (b.burst || 0) + dt : Math.max(0, (b.burst || 0) - dt); if (b.burst > .8) { b.burst = 0; b.cool = s.r > 560 ? 1.1 : .7; }
   return command(o, { D: wobble(o, s.a, sway, dt, w.rnd), top: slow ? Math.max(3, o.nSus + 1) : 99, thr, track: s.off < .35, brake: q.vc > 60 && q.r < 420 ? 1 : 0 }, on, s, k, me);
 }
