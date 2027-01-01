@@ -9,7 +9,7 @@
 const JETS = (() => {
 const root = document.documentElement, S = { w: null, stick: [0, 0], rest: 0, on: null, lock: 0, slow: 0, foxes: 0, hits: 0 };
 root.classList.add('part2');
-{ const c = document.createElement('style'); c.textContent = `.part2.fifty #pad>#msl{display:grid!important}.part2.fifty:not(.armed) #pad>#msl{display:none!important}.part2.fifty #mslN{font-variant-numeric:tabular-nums}`; document.head.append(c); }
+{ const c = document.createElement('style'); c.textContent = `.part2.fifty #pad>#msl{display:grid!important}.part2.fifty:not(.aam) #pad>#msl{display:none!important}.part2.fifty #mslN{font-variant-numeric:tabular-nums}`; document.head.append(c); }
 
 /* ---------- ミサイル ---------- */
 /* 撃てる時だけ、釦と鍵盤の F を通す。操縦桿の生の倒し方も、ここで覚えておく(따라가기 が動かした分は数えない) */
@@ -54,12 +54,12 @@ const R3S = { kind: 'r3s', n: 2, flares: 0, at: [-1.38, -.50, 2.20, .42] };
 const pods = (o, n = 2) => { arm(o, true, R3S); if (o.msl) Object.assign(o.msl, { K: MISSILES.r3s_75, n }); o.flares = 0; stores(o.slot, n, R3S); };
 const load_ = o => { if (!o.msl) arm(o, true); if (o.msl && o.type === 'f4d') o.msl.K = MISSILES.aim9_75; };
 function take(w, P, { on = null, keep = false } = {}) {
-  load_(w.me); stores(w.me.slot, w.me.msl ? w.me.msl.n : -1); root.classList.add('armed'); if (S.w !== w) { Object.assign(S, { w, rest: 0, lock: 0, ev: w.events.length }); HUMMER.stop(); } if (!keep) Object.assign(S, { foxes: 0, hits: 0, slow: 0 }); S.on = on; LOOKOUT.take(w, P, on, keep);
+  load_(w.me); stores(w.me.slot, w.me.msl ? w.me.msl.n : -1); root.classList.add('aam'); if (S.w !== w) { Object.assign(S, { w, rest: 0, lock: 0, ev: w.events.length }); HUMMER.stop(); } if (!keep) Object.assign(S, { foxes: 0, hits: 0, slow: 0 }); S.on = on; LOOKOUT.take(w, P, on, keep);
   P.track ||= track; P.look = dt => { LOOKOUT.step(w, P, dt); birds_(w, dt); P.each?.(dt); }; P.draw = (_, dt) => { draw(w, P, dt); P.over?.(w, dt); };
 }
 /* 歌の時計は、画の時計(遅くしている間も、歌は遅くならない)。毎コマ、after から */
 { const A0 = WAR.after; WAR.after = dt => { A0(dt); const w = WAR.S.w; if (!w || w !== S.w) return; if (paused) return HUMMER.hold(true); { const c = COMM.S.cur; if (c && c !== S.air_ && !c.room && !COMM.S.node) WAR.hiss(Math.min(c.T, 7), .045); S.air_ = c; } sing(w, w.play, Math.min(dt, .1)); }; }
 /* 表紙の支度ができるまで、元の戦いはしばらく動き続ける。台本を止めておかないと、残りの台詞が表紙で流れる */
-{ const L0 = WAR.leave; WAR.leave = () => { const P = WAR.S.w?.play; if (P) P.run = P.each = P.paint = P.over = null; HUMMER.stop(); S.w = S.on = LOOKOUT.S.w = LOOKOUT.S.th = null; root.classList.remove('armed'); L0(); }; }
+{ const L0 = WAR.leave; WAR.leave = () => { const P = WAR.S.w?.play; if (P) P.run = P.each = P.paint = P.over = null; HUMMER.stop(); S.w = S.on = LOOKOUT.S.w = LOOKOUT.S.th = null; root.classList.remove('aam'); L0(); }; }
 return { S, take, pods };
 })();
