@@ -84,7 +84,7 @@ const DUSTY = () => ({ kit: 'morn', T: 21.5, mom: 'walk', press: 1, mark: 1, shi
 let K_ = null;
 async function ready(o) { const q = o || { kit: 'morn' }; K_ = await load(q.kit); return K_; }
 function enter(o) {
-  const q = S.q = { ...DUSTY(), ...o }, k = S.k = K_, w = fight; Object.assign(S, { on: true, t: 0, press: 0, rock: 0, out: 0, s: 0, smoke: 0, foot: 0, flush: 0, T: q.T, cyc: 13, pass: Math.min(...q.ships.map(s => s.at)), fell: 0, shook: 0 }); REALM.show(k.realm); scene.add(group); group.visible = true; dress(k); birds.mesh.visible = true; flight(0); ma.visible = false; bits.length = 0;
+  const q = S.q = { ...DUSTY(), ...o }, k = S.k = K_, w = fight; Object.assign(S, { on: true, t: 0, press: 0, rock: 0, out: 0, s: 0, smoke: 0, foot: 0, flush: 0, T: q.T, cyc: 13, pass: Math.min(...q.ships.map(s => s.at)), fell: 0, shook: 0 }); REALM.show(k.realm); BASE.hush(); scene.add(group); group.visible = true; dress(k); birds.mesh.visible = true; flight(0); ma.visible = false; bits.length = 0;
   for (const s of q.ships) { const c = s.o; c.sunk = false; c.alive = true; c.hp = 100; c.fire = 0; c.took = {}; for (const f in c.fit) c.fit[f] = 1; c.keep = c.rail; c.rail = { fly() {} }; s.rk = 0; fly(s); SCENE.fresh(c); } S.rest = w.all.filter(p => !q.ships.some(s => s.o === p)); if (q.press) btn(true, 2.0); post.cut();
 }
 function leave() { S.on = false; group.visible = false; scene.remove(group); airU.uOver.value[0].w = 0; REALM.off(); fight.me.dop = 1; FOLEY.wind(0); btn(false); post.cut(); }

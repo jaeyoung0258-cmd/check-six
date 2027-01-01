@@ -125,7 +125,7 @@ function haze(dt) { const L = airU.uSunE.value, K = airU.uSkyE.value, col = [0, 
 /* ---------- 進行 ---------- */
 const eye = () => world_(...C);
 function enter() {
-  const w = fight, F = [w.me, ...w.all.filter(o => o !== w.me && o.type === 'f86'), ...w.all.filter(o => o !== w.me && o.type !== 'f86')].slice(0, 4); Object.assign(S, { on: true, t: 0, press: 0, shed: .4, shook: 0, asked: 0, acc: 0 }); ships = F.map(o => ({ o, go: 0, rk: 0, T: [] })); REALM.show(REALM_); scene.add(group); group.visible = true; bits.length = 0; for (const b of leaves.L) b.on = 0; for (let i = 0; i < 5; i++) { shed(leaves.L[i]); leaves.L[i].p[1] = LEVEL + rand(1, 5); }
+  const w = fight, F = [w.me, ...w.all.filter(o => o !== w.me && o.type === 'f86'), ...w.all.filter(o => o !== w.me && o.type !== 'f86')].slice(0, 4); Object.assign(S, { on: true, t: 0, press: 0, shed: .4, shook: 0, asked: 0, acc: 0 }); ships = F.map(o => ({ o, go: 0, rk: 0, T: [] })); REALM.show(REALM_); BASE.hush(); scene.add(group); group.visible = true; bits.length = 0; for (const b of leaves.L) b.on = 0; for (let i = 0; i < 5; i++) { shed(leaves.L[i]); leaves.L[i].p[1] = LEVEL + rand(1, 5); }
   ships.forEach((s, i) => { const c = s.o; c.sunk = false; c.alive = true; c.hp = 100; c.fire = 0; c.took = {}; for (const f in c.fit) c.fit[f] = 1; c.rail = { fly() {} }; fly(i); SCENE.fresh(c); }); rest_ = w.all.filter(p => !F.includes(p)); for (const c of cloths) { face(c); c.A.needsUpdate = c.B.needsUpdate = true; } drift(0); draw_(0); FOLEY.fly(); post.cut();
 }
 function rock() { if (S.press || !S.on) return; S.press = S.t; WAR.hide('rock'); ships.forEach((s, i) => { s.go = S.t + .04 + i * .40; }); }

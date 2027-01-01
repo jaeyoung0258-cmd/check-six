@@ -68,7 +68,8 @@ function* go(w, P, q) {
   const run = function* (g_) { let d = 0; while (true) { const n = g_.next(d); if (n.done) return; d = yield; each(d); } };
   if (q.ignite || q.pass) BASE.on(REALM.S.on, craft.me?.coat?.mat); if (q.ignite && !S.skip) { const T = q.ignite.T || 4.6; yield* run(ignite(w, q.ignite.o || w.me, { ...q.ignite, each: t => { lift(t, .15, .7); dark(t, T); } })); WAR.S.black = 1; { let u = 0; while (u < .12 && !S.skip) u += yield; } }
   if (q.pass && !S.skip) { const T = q.pass.T || 4.4; yield* run(pass(w, q.pass.L || [w.me], { ...q.pass, each: t => { lift(t, 0, .22); dark(t, T); } })); WAR.S.black = 1; }
-  BASE.off(); bare(); shades(); if (q.join !== 0) { if (S.skip) { S.title = q.title ? { ...q.title, t: 0 } : null; q.place?.(); for (const o of w.all) showPlane(o.slot, o, 0, true); wipe(); WAR.S.shot = null; WAR.S.black = 1; WAR.S.lift = 1; post.cut(); moveCamera(0, true); } else yield* run(join_(w, P, { title: q.title, place: q.place, ...(q.join || {}), each: t => lift(t, 0, .45) })); } else q.place?.();
+  BASE.off(); bare(); shades(); if (q.place_ && !S.skip) { const T = q.place_.T; yield* run((function* () { let t = 0; q.place_.in?.(); while (t < T && !S.skip) { const dt = yield; t += dt; lift(t, 0, .45); dark(t, T); } q.place_.out?.(); })()); WAR.S.shot = null; WAR.S.black = 1; }      // 지킬 곳을, 날아오르기 전에 먼저 보여 준다
+  if (q.join !== 0) { if (S.skip) { S.title = q.title ? { ...q.title, t: 0 } : null; q.place?.(); for (const o of w.all) showPlane(o.slot, o, 0, true); wipe(); WAR.S.shot = null; WAR.S.black = 1; WAR.S.lift = 1; post.cut(); moveCamera(0, true); } else yield* run(join_(w, P, { title: q.title, place: q.place, ...(q.join || {}), each: t => lift(t, 0, .45) })); } else q.place?.();
   WAR.S.black = S.skip ? WAR.S.black : 0; P.hold = null; S.on = false; S.skip = false; mute(.05); $('ffSkip').hidden = true;
 }
 /* 題。左の下に、番号と名前と、時と所 */
