@@ -28,7 +28,7 @@ const LEG = {
   /* 守る機体のまわりを、高く遠く回る */
   perch(w, o, b) {
     const d = sub(o.pos, S.ward.pos), r = Math.hypot(d[0], d[2]), out = horiz(d), t = mul(cross(UP, out), b.side), y = clamp((S.high + (b.lift ||= 500 * (Math.random() - .5)) - o.pos[1]) / 900, -.25, .55) * clamp((o.V - 150) / 70, .1, 1);
-    return steer(o, norm(add(add(t, mul(out, clamp((S.far - r) / 1400, -1.3, 1.3))), [0, y, 0])), 2.6, 1, hold(o, 228));
+    return steer(o, norm(add(add(t, mul(out, clamp((S.far - r) / 1400, -1.3, 1.3))), [0, y, 0])), 2.3, 1, hold(o, 218));
   },
   /* まず、相手のうしろ上 2.3km の点へ急に降りる。そこからは浅く、まっすぐ狙う */
   dive(w, o, b, dt) {
