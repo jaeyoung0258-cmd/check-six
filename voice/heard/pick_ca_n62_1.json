@@ -1,0 +1,10 @@
+{
+ "model": "gemini-4-live",
+ "clips": {
+  "첫 번째": "live/u2_s6/n62_6.flac",
+  "두 번째": "clip/pub_n62.flac"
+ },
+ "said": "첫 번째. 감정이 메말라 읽는 티가 나거든.",
+ "tokens": 2392,
+ "took": 5.1
+}

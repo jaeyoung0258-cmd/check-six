@@ -1,0 +1,10 @@
+{
+ "model": "gemini-4-live",
+ "clips": {
+  "첫 번째": "live/vc_r4s/r421_1.flac",
+  "두 번째": "clip/pub_r421.flac"
+ },
+ "said": "첫 번째. 감정이 메마르고 딱딱하잖아.",
+ "tokens": 2174,
+ "took": 4.5
+}

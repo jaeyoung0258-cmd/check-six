@@ -1,0 +1,10 @@
+{
+ "model": "gemini-4-live",
+ "clips": {
+  "첫 번째": "clip/pub_r416.flac",
+  "두 번째": "live/vc_r4s/r416_1.flac"
+ },
+ "said": "첫 번째요. 감정이 메말라 있잖아.",
+ "tokens": 2094,
+ "took": 4.4
+}
