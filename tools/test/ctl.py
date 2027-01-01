@@ -1,0 +1,67 @@
+"""操作の決まりが壊れていないかを、本物の指とキーで一通り確かめる。釦の大きさや場所、レバー、기동 のはじき、ミサイルの釦、キーボードを直したら走らせる
+  python3 ctl.py phone            レバー、따라가기 と 적 보기、사격 개시 の前のミサイル、釦のまわり、はじき、方向板と一覧(40 秒ほど)
+  python3 ctl.py msl              미사일 の釦。軽く1回、2回、押したまま、まだ撃てない時、横へ離れ過ぎた時
+  python3 ctl.py size [名前,名前]  小さい携帯からタブレット、回転を止めた携帯まで。方向板、一覧、レバーが画面に収まり、向きが合っているか。名前は SIZES
+  python3 ctl.py pc               キーボード、マウス、ホイール
+  python3 ctl.py safari           Safari と同じエンジン(WebKit)。playwright install webkit が要る
+  何も付けなければ phone, msl, size, pc を続けて。URL=… を前に付けると、ネットに上げた版で確かめる。1つでも 틀림 があれば RESULT FAIL"""
+from pad import *
+SIZES = {'se': (667, 375, (0, 0, 0)), 'android': (640, 360, (24, 0, 0)), 'tiny': (568, 320, (0, 0, 0)), 'max': (932, 430, (59, 59, 21)), 'browser': (874, 340, (62, 62, 21)), 'locked': (402, 874, (0, 0, 34, 62)), 'tablet': (1180, 820, (0, 0, 20)), 'tabletup': (820, 1180, (0, 0, 20))}
+KEYS = ('fire', 'msl', 'flare', 'move', 'look', 'boom', 'swap', 'order', 'chase'); MOVE, LIST, WHEEL = '[fight.me.move?.id, fight.me.move?.side]', "!$('moves').hidden", "!$('wheel').hidden"
+def fast(p): p.ev('fight.me.V = fight.me.best.vs * 1.5; 0')      # どの機動も始められる速さ
+def phone():
+    with Pad() as p:
+        ev = p.ev
+        def flick(a, d=46, ms=70):
+            x, y = p.at('move')[:2]; p.down(1, x, y)
+            for i in range(4): p.move(1, x + d * (i + 1) / 4 * math.cos(math.radians(a)), y - d * (i + 1) / 4 * math.sin(math.radians(a))); p.wait(ms // 4)
+            p.up(1); p.wait(30)
+        p.start(start='behind'); p.wait(700); ev('GRIP.S.p = .03; 0'); p.start(); p.wait(1200); ok(ev('GRIP.S.p') == 1 and ev('fight.me.brk') == 0, '줄여 둔 레버가 다음 싸움까지 남지 않음')
+        p.start(start='behind'); p.wait(700); x, y, w, h = p.at('thr'); fx, fy, fw, _ = p.at('fire'); p.tap(x, y + h / 2 - 6, ms=80); ok(ev('GRIP.S.p') == 1, '레버 아래쪽을 건드리기만 하면 그대로'); p.tap(fx + 10, fy - fw / 2 - 10, ms=80); ok(ev('GRIP.S.p') == 1, '사격 바로 위를 스쳐도 추력은 그대로')
+        p.down(1, x, y - 40); [(p.move(1, x, y - 40 + 10 * i), p.wait(16)) for i in range(1, 9)]; q = ev('GRIP.S.p'); ok(.35 < q < .62, '레버를 80px 내리면 그만큼', round(q, 2))
+        [(p.move(1, x, y + 40 + 10 * i), p.wait(8)) for i in range(1, 31)]; a = ev('GRIP.word(GRIP.S.p)'); p.move(1, x, y + 300); p.wait(20); ok(a == 'S/B' and ev('GRIP.S.p') > .2, '끝까지 내린 뒤 되밀면 바로 올라옴', a); p.up(1)
+        p.start(start='behind'); p.wait(700); p.tap('chase', ms=70); p.tap('look', ms=70); p.wait(80); ev('pause(true); pause(true); 0'); p.wait(200); ev('pause(false); 0'); p.wait(200); ok(ev('GRIP.S.chase') == 2 and ev('GRIP.S.latch'), '멈췄다 이어 하면 따라가기와 적 보기가 그대로'); p.start(start='behind'); p.wait(300); ok(ev('GRIP.S.chase') == 0, '새 싸움에는 넘어가지 않음')
+        p.start(); lit = n = 0
+        while n < 70 and not ev('!!fight.hot'): n += 1; lit += ev("$('msl').classList.contains('now') || $('msl').classList.contains('go')"); p.wait(90)
+        ok(not lit and n > 5, '사격 개시 전에는 미사일 버튼이 켜지지 않음', f'{lit}/{n}'); p.start(); p.wait(1500); p.tap('msl', ms=80); p.wait(700); ok(ev('fight.me.msl.n') == 2 and ev('!!(note && note.s)'), '그때 누르면 나가지 않고 이유가 뜸', ev('note && note.s'))
+        p.start(start='behind', us=2, them=2); p.wait(900)
+        for k in KEYS: L = p.around(k, 6 if k == 'chase' else 11); ok(all(q == k for q in p.around(k, -2)), f'{k} 보이는 원 안은 전부 자기 것', '원 밖 둘레 24곳은 ' + str({q: L.count(q) for q in set(L)}))
+        p.down(1, 600, 200); p.move(1, 640, 160); p.wait(60); ok(ev('[keys().x, keys().y]') == [0, 0], '오른쪽에서 빗나간 엄지를 굴려도 기체는 그대로'); p.down(2, 200, 300); p.move(2, 232, 300); p.wait(60); ok(ev('Math.round(stick.dx)') == 32, '그대로 왼손을 대면 바로 스틱'); p.up(2); p.up(1)
+        for a, id, side in ((0, 'break', 1), (180, 'break', -1), (90, 'immel', 0), (135, 'hiyo', 0), (225, 'loyo', 0), (270, 'splits', 0), (45, 'barrel', 0), (315, 'spiral', 0)): p.start(start='behind', alt=5000); p.wait(500); fast(p); flick(a); q = ev(MOVE); ok(q[0] == id and (not side or q[1] == side) and not ev(WHEEL), f'{a}도로 튕기면 {id}', q)
+        flick(0); a = ev(MOVE); flick(180); ok([a, ev(MOVE)] == [['break', 1], ['break', -1]], '좌우로 번갈아 튕기면 이어서 뒤집어 꺾음'); p.tap('move'); p.wait(40); ok(not ev('!!fight.me.move') and not ev(LIST), '기동 중에 짧게 누르면 멈춤'); p.tap('move'); p.wait(60); ok(ev(LIST), '평소에 짧게 누르면 목록'); p.tap('move'); p.wait(60); ok(not ev(LIST), '한 번 더 누르면 닫힘')
+        x, y = p.at('move')[:2]; p.down(1, x, y); p.wait(260); a = ev(WHEEL); p.move(1, x - 30, y - 30); p.wait(40); b = ev("document.querySelector('#wheel .over')?.textContent === MOVE.hiyo.short"); p.wait(300); p.move(1, x + 3, y + 2); p.wait(40); p.up(1); p.wait(60); ok(a and b and not ev('!!fight.me.move') and not ev(WHEEL) and not ev(LIST), '누르고 있으면 방향판, 가운데로 돌아와 떼면 취소'); BAD.extend(p.errs)
+def msl():
+    with Pad() as p:
+        ev, N = p.ev, 'fight.me.msl.n'
+        def fresh(off, r, quiet=0, chase=2): p.start('mig23:f5e', start='behind', alt=3500); ev(f'GRIP.S.chase = {chase}; GRIP.S.of = fight.foe; 0'); p.ahead(off, r); quiet and ev(f'fight.quiet = fight.t + {quiet}; 0'); return p.at('msl')[:2]      # 1発で落ちて戦いが終わるので、毎回やり直す
+        x, y = fresh(12, 620); p.tap(x, y, ms=80); n = ev(N); p.wait(1900); ok(n == 2 and ev(N) == 1, '락온 전에 톡 누르면, 잡히는 순간 나감'); fresh(3, 2400); p.down(3, x, y); p.wait(3500); ok(ev(N) == 1, '3.5초를 누르고 있어도 한 발만'); p.up(3)
+        fresh(3, 2400); p.down(3, x, y); p.wait(1800); p.up(3); p.wait(120); p.down(3, x, y); p.wait(1500); ok(ev(N) == 0, '두 번 누르면 두 발'); p.up(3)
+        fresh(3, 900, 2.5); p.tap(x, y, ms=80); p.wait(200); a = ev('note && note.s'); p.wait(3500); ok(ev(N) == 2 and a, '아직 못 쏠 때 톡 누르면 나가지 않고 남은 초가 뜸', a)
+        fresh(3, 900, 2); p.down(3, x, y); p.wait(700); n = ev(N); p.wait(3000); ok(n == 2 and ev(N) == 1, '그때 누르고 있으면 풀리는 순간 나감'); p.up(3)
+        fresh(100, 1500, chase=0); p.tap(x, y, ms=80); p.wait(2200); ok(ev(N) == 2 and ev('once.msl') <= 0, '옆 100도에서는 나가지 않고 그만둠', ev('note && note.s')); fresh(60, 1500); p.down(3, x, y); t = time.time()
+        while time.time() - t < 12 and ev(N) == 2: p.wait(30)
+        ok(ev(N) == 1, '옆 60도에서도 누르고 있으면 돌아가서 나감', f'{time.time() - t:.1f}초'); p.up(3); BAD.extend(p.errs)
+def sizes(names):
+    for name in names:
+        w, h, inset = SIZES[name]
+        with Pad(w, h, inset=inset) as p:
+            ev = p.ev; p.start(start='behind', us=2, them=2, alt=5000); p.wait(900); laid, (W, H) = ev('PAGE.laid'), ev('[W, H]'); turn = lambda x, y: (y, -x) if laid else (x, y); box = lambda k: ev(f"(() => {{ const r = PAGE.box($('{k}')); return [r.left, r.top, r.right, r.bottom].map(Math.round); }})()"); inside = lambda b: b[0] >= 0 and b[1] >= 0 and b[2] <= W and b[3] <= H
+            print('==', name, w, h, '눕혀서 그림' if laid else ''); ok(box('thr')[1] >= box('hold')[3] + 4, '레버가 위쪽 버튼에 안 닿음'); x, y = p.at('move')[:2]; p.down(1, x, y); p.wait(350); a, b = turn(-26, 26); p.move(1, x + a, y + b); p.wait(200); ok(inside(box('wheel')) and box('wheel')[2] <= box('move')[0] - 8, '방향판이 화면 안, 기동 버튼 왼쪽', box('wheel')); ok(ev("document.querySelector('#wheel .over')?.textContent === MOVE.loyo.short"), '왼쪽 아래가 로우 요요'); p.move(1, x, y); p.up(1); p.wait(80)
+            for (ax, ay), want in {(40, 0): ['break', 1], (-40, 0): ['break', -1], (0, -40): ['immel'], (0, 40): ['splits'], (30, -30): ['barrel'], (30, 30): ['spiral']}.items(): p.start(start='behind', alt=5000); p.wait(350); fast(p); x, y = p.at('move')[:2]; a, b = turn(ax, ay); p.down(1, x, y); p.move(1, x + a / 2, y + b / 2); p.move(1, x + a, y + b); p.up(1); p.wait(30); ok(ev(MOVE)[:len(want)] == want, f'{ax}, {ay} 로 튕기면 {want[0]}', ev(MOVE))
+            x, y = p.at('thr')[:2]; p.down(1, x, y); [(p.move(1, x + turn(0, 10 * i)[0], y + turn(0, 10 * i)[1]), p.wait(12)) for i in range(1, 7)]; ok(ev('GRIP.S.p') < .8, '레버를 아래로 내리면 줄어듦'); p.up(1); p.start(start='behind', us=2, them=2); p.wait(500); p.tap('move'); p.wait(350); ok(inside(box('moves')), '기동 목록이 화면 안', box('moves')); BAD.extend(p.errs)
+def pc():
+    with Pad(1366, 768, touch=False) as p:
+        ev, k, m = p.ev, p.g.keyboard, p.g.mouse; p.start(start='behind', alt=5000); p.wait(900); k.press('Shift', delay=60); p.wait(100); a = ev('GRIP.S.chase'); k.press('Escape'); p.wait(1200); b = ev('paused'); k.press('Escape'); p.wait(1500); ok(a == 2 and b and ev('GRIP.S.chase') == 2 and not ev('paused'), 'Shift 로 켠 따라가기가 Esc 로 멈췄다 이어도 남음')
+        k.down('Minus'); p.wait(900); k.up('Minus'); ok(ev('GRIP.S.p') < .8, '- 로 추력을 줄임'); p.start(start='behind', alt=5000); p.wait(900); ok(ev('GRIP.S.p') == 1, '새 싸움은 전개에서 시작'); ev('GRIP.drop(); 0'); m.move(683, 300); m.down(); m.move(733, 300, steps=5); p.wait(150); ok(ev('stick.id') == 'mouse' and ev('keys().x') > .5, '마우스로 끌면 돎'); m.up()
+        k.press('Digit4'); p.wait(80); a = ev(MOVE)[0]; k.press('Digit4'); p.wait(80); ok(a and not ev('!!fight.me.move'), '숫자 키로 기동을 시작하고, 같은 키로 멈춤', a); m.wheel(0, 300); p.wait(100); ok(ev('GRIP.S.p') < 1, '휠로 추력'); p.start('mig23:f5e', start='behind', alt=3500); ev('GRIP.S.chase = 2; GRIP.S.of = fight.foe; 0'); p.ahead(12, 620); k.press('f', delay=80); p.wait(1900); ok(ev('fight.me.msl.n') == 1, 'F 로 미사일'); BAD.extend(p.errs)
+def safari():
+    with Pad(engine='webkit', draw=True) as p:
+        ev = p.ev; print(ev("navigator.userAgent.split(' ').slice(-2).join(' ')")); p.start(start='behind', us=2, them=2); p.wait(3000)
+        for k in KEYS: ok(all(q == k for q in p.around(k, -2)), f'{k} 보이는 원 안은 자기 것')
+        x, y, w, _ = p.at('fire'); n = ev('fight.me.ammo'); p.g.touchscreen.tap(x - 8, y - w / 2 - 8); p.wait(300); ok(ev('GRIP.S.p') == 1, '사격 바로 위를 톡 쳐도 추력은 그대로', f"쏜 탄 {n - ev('fight.me.ammo')}"); x, y, w, _ = p.at('move'); p.g.touchscreen.tap(x - w / 2 - 8, y); p.wait(500); ok(ev(LIST), '기동 8px 옆을 톡 치면 목록이 열림'); ev('openMoves(false); 0')
+        ev(f"(() => {{ const q = (t, x, y) => $('move').dispatchEvent(new PointerEvent(t, {{ pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: x, clientY: y }})); window.__q = q; q('pointerdown', {x}, {y}); }})()"); p.wait(400); ev(f"__q('pointermove', {x - 24}, {y - 24})"); p.wait(300); a = ev(WHEEL); p.shot('ctl_safari'); ev(f"__q('pointerup', {x - 24}, {y - 24})"); p.wait(200); ok(a and ev(MOVE)[0] == 'hiyo', '누르고 있으면 방향판, 왼쪽 위로 밀면 하이 요요', ev(MOVE)); BAD.extend(p.errs)
+pos, _ = args(); kind = pos[0] if pos else 'all'; names = pos[1].split(',') if len(pos) > 1 else list(SIZES)
+if kind not in ('all', 'phone', 'msl', 'size', 'pc', 'safari'): sys.exit(__doc__)
+for k, f in (('phone', phone), ('msl', msl), ('size', lambda: sizes(names)), ('pc', pc), ('safari', safari)):
+    if kind == k or kind == 'all' and k != 'safari': print(f'-- {k}'); f()
+sys.exit(result())
