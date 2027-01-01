@@ -2,7 +2,7 @@
 /* ==================================================================
    고르는 화면の文字と釦。空(3D)は pick.js、部屋の進み方は meet.js
    PICKUI.draw(q)   いまの様子を画面に出す。何度呼んでもよい
-     q = { step 'where' | 'ride', duo, on 席に着いたか, era, map 自分が選んでいる物, set [決まった時代, 決まった맵], arms, me, foe 相手(いなければ null), say, bad, ... }
+     q = { step 'where' | 'ride', duo, mode 맞대결の種類(versus.js の MODES), on 席に着いたか, era, map 自分が選んでいる物, set [決まった時代, 決まった맵], arms, me, foe 相手(いなければ null), say, bad, ... }
      席 = { name, plane, vote [時代, 맵], ok 決めたか, busy }
    PICKUI.deal(くじ, 時代, 맵, 次)   食い違った2つを行き来させて、決まった方で止める
    釦を押した時は on に入れた関数を呼ぶ(meet.js が入れる)
@@ -50,7 +50,7 @@ eras.append(...TABLE.HALLS.map((E, i) => { const b = make('button'); b.type = 'b
 const photo = i => `${i * 100 / (MAPS.length - 1)}% 0`, mapCard = (i, f) => { const b = make('button'), p = make('i'); b.type = 'button'; b.dataset.v = i; p.style.backgroundPosition = photo(i); b.append(p, make('b', '', $t('pick_m' + i)), make('small', '', $t('pick_h' + i))); b.onclick = () => f(i); return b; };
 maps.append(...MAPS.map((M, i) => { const b = mapCard(i, k => on.vote?.(null, k)); b.append(make('u', 'mi', $t('pick_5')), make('u', 'fo')); return b; }));
 const bay = strip($('mtBay').lastElementChild, id => on.ride?.(id));
-$('mtMode').append(...[[0, $t('meet_84')], [1, $t('meet_85')]].map(([v, s]) => { const b = make('button', '', s); b.type = 'button'; b.dataset.v = v; b.onclick = () => on.mode?.(v); return b; }));
+$('mtMode').append(...[...DUEL.MODES.map((R, m) => [0, m, $t(R.name)]), [1, -1, $t('meet_85')]].map(([v, m, s]) => { const b = make('button', '', s); b.type = 'button'; b.dataset.v = m; b.onclick = () => on.mode?.(v, m); return b; }));      // data-v: 맞대결の種類。함께 출격 は -1
 $('mtArms').append(...[[1, $t('pick_17')], [0, $t('pick_18')]].map(([v, s]) => { const b = make('button', '', s); b.type = 'button'; b.dataset.v = v; b.onclick = () => on.arms?.(v); return b; }));
 
 /* ---------- 機体の札 ---------- */
@@ -75,17 +75,18 @@ function lineup(era, duo) {
 }
 
 /* ---------- 席 ---------- */
-function seat(q, mine, step, duo) {
-  const li = make('li', q ? (mine ? 'me' : duo ? 'pal' : 'foe') + (q.ok ? ' ok' : '') : 'empty'); if (!q) { li.append(make('b', '', $t('pick_8'))); return li; }
-  const b = make('b', '', q.name), s = make('span', '', q.ok ? step === 'ride' ? $t('meet_106') : $t('pick_7') : q.away ? $t('pick_33') : q.busy ? $t('meet_107') : step === 'ride' ? mine ? '' : wa(AIRCRAFT[q.plane].name) : $t('pick_6')); li.append(b, s); if (mine) { li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-label', `${q.name}, ${$t('pick_24')}`); li.insertAdjacentHTML('beforeend', '<svg class="pen" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 13.500l.8-3.200 7.600-7.600 2.400 2.400-7.600 7.600zM9.300 4.300l2.400 2.400"/></svg>'); li.onclick = () => call(true); li.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); call(true); } }; } return li;
+/* open: 빈자리に、だれが入れるかの切り替えを出す(1 누구나、0 링크로만)。null なら出さない */
+function seat(q, mine, step, duo, open) {
+  const li = make('li', q ? (mine ? 'me' : duo ? 'pal' : 'foe') + (q.ok ? ' ok' : '') : 'empty'); if (!q) { li.append(make('b', '', $t('pick_8'))); if (open !== null) { const p = make('div', 'pick'); p.setAttribute('role', 'group'); p.setAttribute('aria-label', $t('rooms_16')); p.append(...[[1, $t('rooms_4')], [0, $t('rooms_5')]].map(([v, s]) => { const b = make('button', '', s); b.type = 'button'; press(b, v === open); b.onclick = () => on.open?.(v); return b; })); li.append(p); } return li; }
+  const b = make('b', '', q.name), s = make('span', '', q.ok ? step === 'ride' ? $t('meet_106') : $t('pick_7') : q.away ? $t('pick_33') : q.off ? $t('rooms_15') : q.busy ? $t('meet_107') : step === 'ride' ? mine ? '' : wa(AIRCRAFT[q.plane].name) : $t('pick_6')); li.append(b, s); if (mine) { li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-label', `${q.name}, ${$t('pick_24')}`); li.insertAdjacentHTML('beforeend', '<svg class="pen" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 13.500l.8-3.200 7.600-7.600 2.400 2.400-7.600 7.600zM9.300 4.300l2.400 2.400"/></svg>'); li.onclick = () => call(true); li.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); call(true); } }; } return li;
 }
 let whoKey = '';
 
 /* ---------- 全体 ---------- */
-let busy_ = false;
+let busy_ = false, hand_ = false;      // hand_: 選んでいる種類が、手だけで飛ぶ 맞대결か(rule)
 function draw(q) {
-  const root = $('meet'), ride = q.step === 'ride'; if (busy_) return; root.classList.toggle('ride', ride); root.classList.toggle('duo', !!q.duo); root.classList.toggle('alone', !q.foe); root.classList.toggle('bad', !!q.bad); $('mtHow').textContent = $t(q.duo ? 'html_51' : 'html_54'); $('mtTitle').textContent = ride ? $t(q.duo ? 'html_7' : 'pick_1') : $t('html_39'); for (const b of $('mtMode').children) press(b, +b.dataset.v === (q.duo ? 1 : 0));
-  { const key = JSON.stringify([q.me, q.foe, q.step, q.duo]); if (key !== whoKey) { whoKey = key; $('mtWho').replaceChildren(seat(q.me, true, q.step, q.duo), seat(q.foe, false, q.step, q.duo)); } }
+  const root = $('meet'), ride = q.step === 'ride'; if (busy_) return; root.classList.toggle('ride', ride); root.classList.toggle('duo', !!q.duo); root.classList.toggle('alone', !q.foe); root.classList.toggle('bad', !!q.bad); $('mtHow').textContent = $t(q.duo ? 'html_51' : 'html_54'); $('mtTitle').textContent = ride ? $t(q.duo ? 'html_7' : 'pick_1') : $t('html_39'); for (const b of $('mtMode').children) press(b, +b.dataset.v === (q.duo ? -1 : q.mode)); hand_ = !q.duo && !!DUEL.MODES[q.mode]?.hand;
+  { const key = JSON.stringify([q.me, q.foe, q.step, q.duo, q.open]); if (key !== whoKey) { whoKey = key; $('mtWho').replaceChildren(seat(q.me, true, q.step, q.duo), seat(q.foe, false, q.step, q.duo, q.open)); } }
   lineup(q.era, !!q.duo); const E = TABLE.HALLS[q.era], canArm = E.arms && !q.duo; $('mtArm').hidden = ride || !canArm; for (const b of $('mtArms').children) press(b, +b.dataset.v === (q.arms ? 1 : 0));
   if (!ride) {
     for (const b of eras.children) { const v = +b.dataset.v; press(b, v === q.era); b.classList.toggle('fo', !!q.foe && q.foe.vote[0] === v); b.classList.toggle('fok', !!q.foe && q.foe.ok); } for (const b of maps.children) { const v = +b.dataset.v; press(b, v === q.map); b.classList.toggle('fo', !!q.foe && q.foe.vote[1] === v); b.lastElementChild.textContent = q.foe ? q.foe.name : ''; }
@@ -114,8 +115,8 @@ async function deal(D, era, map, duo, then) {
 function call(v) { const b = $('mtCall'); b.hidden = !v; if (!v) return; const L = $('mtCalls'); if (!L.children.length) L.append(...on.calls().map((s, i) => { const e = make('button', '', s); e.type = 'button'; e.onclick = () => { on.name?.(s, i); call(false); }; return e; })); for (const e of L.children) press(e, e.textContent === on.mine()); $('mtName').value = on.mine(); if (!touch) L.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true }); }
 $('mtCallX').onclick = () => call(false); $('mtCall').onclick = e => { if (e.target === $('mtCall')) call(false); };
 $('mtName').onchange = () => { on.name?.($('mtName').value, -1); $('mtName').value = on.mine(); }; $('mtName').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { $('mtName').blur(); call(false); } };
-/* 싸우는 법。맞대결と함께 출격で中身が違う */
-function rule(v) { const b = $('mtRule'); b.hidden = !v; if (!v) return; const duo = $('meet').classList.contains('duo'); $('mtRuleHead').textContent = $t(duo ? 'html_51' : 'html_54'); $('mtRuleTx').innerHTML = Object.entries(duo ? { mate: 'html_1', armor: 'html_52', rally: 'html_53' } : { rally: 'meet_100', tail: 'html_2', mirror: 'html_3', deep: 'meet_128', head: 'html_55' }).map(([k, s]) => `<div>${picture(k)}<p>${$t(s)}</p></div>`).join(''); b.firstElementChild.scrollTop = 0; if (!touch) $('mtRuleX').focus({ preventScroll: true }); }
+/* 싸우는 법。맞대결、手だけで飛ぶ 맞대결、함께 출격で中身が違う */
+function rule(v) { const b = $('mtRule'); b.hidden = !v; if (!v) return; const duo = $('meet').classList.contains('duo'); $('mtRuleHead').textContent = $t(duo ? 'html_51' : 'html_54'); $('mtRuleTx').innerHTML = Object.entries(duo ? { mate: 'html_1', armor: 'html_52', rally: 'html_53' } : hand_ ? { rally: 'meet_131', sight: 'meet_132', mirror: 'meet_134', rate: 'meet_133', head: 'meet_135' } : { rally: 'meet_100', tail: 'html_2', mirror: 'html_3', deep: 'meet_128', head: 'html_55' }).map(([k, s]) => `<div>${picture(k)}<p>${$t(s)}</p></div>`).join(''); b.firstElementChild.scrollTop = 0; if (!touch) $('mtRuleX').focus({ preventScroll: true }); }
 $('mtHow').onclick = () => rule(true); $('mtRuleX').onclick = () => rule(false); $('mtRule').onclick = e => { if (e.target === $('mtRule')) rule(false); };
 /* 横へ払うと、隣の時代へ */
 { const v = $('mtStage'); let at = null; v.addEventListener('pointerdown', e => { at = $('meet').classList.contains('ride') || at && !e.isPrimary ? null : { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e) }; }); v.addEventListener('pointerup', e => { if (at?.id !== e.pointerId) return; const d = PAGE.x(e) - at.x, h = PAGE.y(e) - at.y; at = null; if (Math.abs(d) > 46 && Math.abs(d) > Math.abs(h) * 1.4) on.vote?.(clamp(+eras.querySelector('[aria-pressed=true]').dataset.v + (d < 0 ? 1 : -1), 0, eras.children.length - 1), null); }); v.addEventListener('pointercancel', () => { at = null; }); }

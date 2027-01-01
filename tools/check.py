@@ -31,7 +31,7 @@ for (const f of process.argv.slice(1)) {
   out[f] = { names, notes };
 }
 console.log(JSON.stringify(out));"""
-bad = []; html = open('index.html', encoding='utf8').read(); order = re.findall(r"'(\w+)'", re.search(r'const CODE = \[(.*?)\];', html, re.S)[1]) + re.findall(r"'(\w+)'", re.search(r'const FIFTY_ONLY = \[(.*?)\];', html, re.S)[1]); files = [m + '.js' for m in order]
+bad = []; html = open('index.html', encoding='utf8').read(); order = re.findall(r"'(\w+)'", re.search(r'const CODE = \[(.*?)\];', html, re.S)[1]) + re.findall(r"'(\w+)'", re.search(r'const FIFTY_ONLY = \[(.*?)\];', html, re.S)[1]) + re.findall(r"'(\w+)'", re.search(r'const SECOND_ONLY = \[(.*?)\];', html, re.S)[1]); files = [m + '.js' for m in order]
 for f in subprocess.run(['git', 'grep', '-lE', '^(<{7}|>{7}) '], capture_output=True, text=True).stdout.split(): bad.append(f'{f}: 合流の印が残っている')
 for f in files:
     if not os.path.exists(f): bad.append(f'{f} が無い')

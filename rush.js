@@ -30,7 +30,7 @@ function frame(dt) {
   if (S.hold) { const k = keys(); if (Math.hypot(k.x, k.y) > .55 || w.me.move) { S.hold.done = 1; learned(); } }
   if (live && !S.hold && A.st === 'wind' && A.left <= Math.min(1.35, A.T - .15) && (first() && !S.taught || w.run && RUNLOG.runs < 3 && X.keep.skip >= 2 && !S.again) && !faceoff(w) && !w.me.move && JUKE.sway(w.me) < .4) { S.hold = { t: 0 }; if (S.taught || !first()) S.again = 1; S.taught = 1; }      // 輪が閉じる前に止めて、手で進路を変えさせる
   if (S.ploy && (S.ploy.t += dt) > 1.9) S.ploy = null;
-  if (A || X.hunter || inbound(w, w.me)) { const id = X.hunter && !touch && prefs.tips && !w.me.move && HUNT.BOOK[X.hunter.shape] || ''; if (hint.id !== id) setHint(id); hint.t = .4; hint.jobs = null; }      // 後ろに付かれている間は、その形の定石だけを、番号の帯に光らせる(触る時は、自分の機体の下に出る形の名前と、一覧の言葉で選ぶ)
+  if (A || X.hunter || inbound(w, w.me)) { const id = X.hunter && !touch && prefs.tips && !byHand(w) && !w.me.move && HUNT.BOOK[X.hunter.shape] || ''; if (hint.id !== id) setHint(id); hint.t = .4; hint.jobs = null; }      // 後ろに付かれている間は、その形の定石だけを、番号の帯に光らせる(触る時は、自分の機体の下に出る形の名前を見て弾く。기동 を押し続ければ、板の上で光る)
   sing(live && !S.hold ? 1 - clamp(A.left / A.T, 0, 1) : -1, dt);
 }
 
@@ -84,12 +84,12 @@ function ring(w, X) {
   if (live && !pit && !S.hold && !(T_ && T_.o === A.o)) { const s = spot(vis(A.o).pos), a = s.on && s.x > 0 && s.x < W && s.y > 0 && s.y < H ? Math.atan2(s.y - p.y, s.x - p.x) : Math.atan2(-s.vy, s.vx), R = r1 + span_ + 16; g.save(); g.translate(p.x + Math.cos(a) * R, p.y + Math.sin(a) * R); g.rotate(a + PI); g.fillStyle = THEIRS(); g.strokeStyle = shade; g.lineWidth = 3; g.beginPath(); g.moveTo(13, 0); g.lineTo(-8, -12); g.lineTo(-3, 0); g.lineTo(-8, 12); g.closePath(); g.stroke(); g.fill(); g.restore(); }
   g.globalAlpha = 1;
 }
-/* 後ろに付かれている間。どんな付かれ方かと、距離と、相手の粘りを、自分の機体のすぐ下に出す。言葉は、機動の一覧に添えた「いつ使うか」と同じ */
+/* 後ろに付かれている間。どんな付かれ方かと、距離と、相手の粘りを、自分の機体のすぐ下に出す。言葉は、機動の一覧に添えた「いつ使うか」と同じ。手だけで飛ぶ 맞대결では、기동 も粘りも無いので、距離だけ */
 const SHAPES = { fast: $t('rush_14'), slow: $t('rush_15'), near: $t('rush_16'), far: $t('rush_17') };
 function tailed(w, T, p, r1, pit, a) {      // a: 閉じてくる輪が字に掛かる間は薄くする
   if (S.word && S.word.kind || a <= 0) return;      // 大きな字と同じ所なので、消えるまで待つ
   g.globalAlpha = a;  const slim = slimW(), z = slim || H < 480 ? 14 : 16, x = clamp(p.x, 90, W - 90), y = GUIDE.clear(x - 70, x + 70, Math.min(p.y + r1 + (pit ? 60 : 30), H * (H > W ? .70 : .80)), z * 1.4), k = clamp(T.grip / T.top, 0, 1), bw = 92; g.save(); g.translate(x, y - z - 9); g.fillStyle = THEIRS(); g.strokeStyle = 'rgba(4,14,32,.5)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -7); g.lineTo(9, 5); g.lineTo(0, 1); g.lineTo(-9, 5); g.closePath(); g.stroke(); g.fill(); g.restore();
-  text(`${SHAPES[T.shape] || SHAPES.far}  ${U.dist(T.r || 0)}`, x, y, z, { f: KR, w: 700, c: '#ffd0d4' }); S.box = [x - 66, y - z - 18, x + 66, y + z * 1.2]; board_(x - bw / 2 - 1, x + bw / 2 + 1, y + z * .95, 5, DIM); board_(x - bw * k / 2, x + bw * k / 2, y + z * .95, 3, THEIRS()); g.globalAlpha = 1;
+  const bare = byHand(w); text(bare ? U.dist(T.r || 0) : `${SHAPES[T.shape] || SHAPES.far}  ${U.dist(T.r || 0)}`, x, y, z, { f: KR, w: 700, c: '#ffd0d4' }); S.box = [x - 66, y - z - 18, x + 66, y + z * 1.2]; if (bare) { g.globalAlpha = 1; return; } board_(x - bw / 2 - 1, x + bw / 2 + 1, y + z * .95, 5, DIM); board_(x - bw * k / 2, x + bw * k / 2, y + z * .95, 3, THEIRS()); g.globalAlpha = 1;
 }
 function drawWord() {
   const q = S.word; if (!q) return; const slim = slimW(), low = H < 480, x = midX(), y = GUIDE.clear(x - 80, x + 80, spotY(), low ? 24 : 36), a = clamp(Math.min(q.t / .05, (q.life - q.t) / .22), 0, 1), pop_ = calm.matches ? 1 : 1 + .28 * (1 - smooth(q.t / .12)), size = (q.kind ? slim ? 42 : low ? 38 : 60 : slim ? 15 : 18) * pop_; { g.font = `800 ${size}px ${KR}`; const hw = g.measureText(q.s).width / 2 + (q.kind ? 8 : 16); S.box = [x - hw, y - size * .7, x + hw, y + size * .7]; } g.globalAlpha = a; if (q.kind) big(q.s, x, y, size, { c: q.c, d: q.d, w: stacked() ? W * .60 : W - 36 }); else plate(q.s, x, y, size); g.globalAlpha = 1;
@@ -113,8 +113,8 @@ function teach() {
   if (touch) { const b = PAGE.box($('rest')), q = b.width ? [b.left + b.width / 2, b.top + b.height / 2] : [W * .16, H * .74], a = calm.matches ? 1 : Math.sin(clock * 3.4), R_ = 52; g.globalAlpha = k; arcAt(q[0], q[1], R_, 0, 6.3, 1.6, GOLD); g.fillStyle = 'rgba(255,200,58,.92)'; g.beginPath(); g.arc(q[0] + a * R_ * .8, q[1], 17, 0, 7); g.fill(); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(q[0] + s * (R_ + 22), q[1]); g.lineTo(q[0] + s * (R_ + 9), q[1] - 9); g.lineTo(q[0] + s * (R_ + 9), q[1] + 9); g.closePath(); g.fill(); } g.globalAlpha = 1; }
   if (low) return plate(`${why}. ${how}`, x, y + 31, W < 720 ? 12.5 : 13.5); plate(why, x, y + (slim ? 40 : 46), slim ? 14.5 : 17); plate(how, x, y + (slim ? 71 : 82), slim ? 14 : 17, { c: GOLD });
 }
-/* 上の知らせの文。狙われている間は、輪が知らせるので消す */
-function retell(m) { if (fight.rush.atk && fight.rush.atk.own && fight.rush.atk.st !== 'come' || m[2] === 'aim') m[0] = ''; }
+/* 上の知らせの文。狙われている間は、輪が知らせるので消す。輪の無い 맞대결(byHand)では残す */
+function retell(m) { if (fight.rush.atk && fight.rush.atk.own && fight.rush.atk.st !== 'come' || m[2] === 'aim' && !byHand(fight)) m[0] = ''; }
 
 return { S, word, get still() { return S.still; }, begin, pace, frame, event, draw, hud, retell, mark: mark_, get cut() { return !!S.hold; } };
 })();
