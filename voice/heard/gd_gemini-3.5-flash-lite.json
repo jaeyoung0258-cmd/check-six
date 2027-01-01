@@ -1,0 +1,15 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "clips": {
+  "A": {
+   "src": "sc_m_MX4"
+  },
+  "B": {
+   "src": "sc_m_G1"
+  }
+ },
+ "said": "{\n  \"A\": {\n    \"cry\": 7,\n    \"soldier\": 6,\n    \"cool\": 6,\n    \"tense\": 7,\n    \"read\": 3,\n    \"human\": 5,\n    \"clear\": 6,\n    \"bad\": [\n      {\n        \"sec\": 17,\n        \"why\": \"심덕수 대사 전달이 뭉개짐\"\n      },\n      {\n        \"sec\": 23,\n        \"why\": \"급박한 상황 대비 톤이 단조로움\"\n      },\n      {\n        \"sec\": 35,\n        \"why\": \"호흡 연기가 인위적이고 작위적임\"\n      },\n      {\n        \"sec\": 44,\n        \"why\": \"마지막 대사의 여운 처리가 다소 아쉬움\"\n      }\n    ],\n    \"fix\": \"전투 중 무전 특유의 노이즈와 공간감을 더 살려야 한다. 위기 상황에서의 호흡과 절박함을 더 거칠게 표현해야 한다.\"\n  },\n  \"B\": {\n    \"cry\": 8,\n    \"soldier\": 7,\n    \"cool\": 7,\n    \"tense\": 9,\n    \"read\": 2,\n    \"human\": 7,\n    \"clear\": 7,\n    \"bad\": [\n      {\n        \"sec\": 4,\n        \"why\": \"추격전 순간의 음향이 너무 작음\"\n      },\n      {\n        \"sec\": 16,\n        \"why\": \"외침의 볼륨이 튀어서 귀가 아픔\"\n      },\n      {\n        \"sec\": 27,\n        \"why\": \"거친 숨소리가 반복되어 몰입을 깸\"\n      },\n      {\n        \"sec\": 41,\n        \"why\": \"비극적 상황에 비해 덤덤한 톤\"\n      }\n    ],\n    \"fix\": \"급박한 전투음과 대사의 밸런스를 재조정해야 한다. 배우의 감정선이 끊기지 않도록 후반부 호흡을 다듬어야 한다.\"\n  },\n  \"better\": \"B\"\n}",
+ "why": [
+  "gemini-3.5-flash-lite 503 {\"error\":{\"message\":\"gemini-3.5-flash-lite is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}
