@@ -20,7 +20,7 @@ function carve() {
     for (let i = 0; i < S.length - 1; i++) { const A = S[i], B = S[i + 1]; K.quad([A[0], A[2] - rim, -A[1] * .96], [A[0], A[2] - rim, A[1] * .96], [B[0], B[2] - rim, B[1] * .96], [B[0], B[2] - rim, -B[1] * .96], deck); }
     const Z = S[0]; K.quad([Z[0], Z[4], -Z[3]], [Z[0], Z[4], Z[3]], [Z[0], Z[2], Z[1]], [Z[0], Z[2], -Z[1]], col); return K;
   };
-  K.wheel = (x, z, r, w, y = r) => { K.rod([x, y, z - w / 2], [x, y, z + w / 2], r, r, 10, C.tyre, C.tyre); return K.rod([x, y, z + Math.sign(z) * w * .5], [x, y, z + Math.sign(z) * (w * .5 + .02)], r * .52, r * .48, 8, C.olive2); };
+  K.wheel = (x, z, r, w, y = r, n = 10, hub = C.olive2) => { K.rod([x, y, z - w / 2], [x, y, z + w / 2], r, r, n, C.tyre, C.tyre); return K.rod([x, y, z + Math.sign(z) * w * .5], [x, y, z + Math.sign(z) * (w * .5 + .02)], r * .52, r * .48, Math.max(8, n * .7 | 0), hub); };
   K.man = (x, y, z, col = C.khaki, sit) => { const h = sit ? .55 : .95; K.block(x - .13, x + .13, y, y + h, z - .20, z + .20, jit(col, .8)); K.block(x - .15, x + .15, y + h, y + h + .55, z - .25, z + .25, col, col, .02, .02, .04); return K.rod([x, y + h + .55, z], [x, y + h + .80, z], .125, .10, 6, C.skin, jit(col, .9)); };
   return K;
 }
