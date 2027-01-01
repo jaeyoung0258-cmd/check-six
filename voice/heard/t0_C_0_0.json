@@ -1,0 +1,17 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "d_C_0_b31"
+  },
+  "B": {
+   "src": "d_C_0_a31"
+  }
+ },
+ "said": "{\"rank\":[\"B\",\"A\"],\"notes\":{\"A\":\"전체적인 호흡이 일정하고 발음이 정돈되어 있어 긴박한 전장의 대화보다는 대본을 낭독하는 내레이션처럼 들립니다.\",\"B\":\"거친 목소리와 변칙적인 속도가 실제 지휘관의 말투와 흡사하나 저음역대에서 일부 단어의 끝처리가 흐릿하게 들립니다.\"}}",
+ "why": [
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}"
+ ]
+}

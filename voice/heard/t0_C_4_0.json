@@ -1,0 +1,15 @@
+{
+ "model": "gemini-4-helium",
+ "clips": {
+  "A": {
+   "src": "d_C_4_a31"
+  },
+  "B": {
+   "src": "d_C_4_b31"
+  }
+ },
+ "said": "{\"rank\":[\"B\",\"A\"],\"notes\":{\"A\":\"전반적으로 소리가 먹먹하고 거칠게 긁히는 숨소리가 과한 데다 '대공포한테'의 '대공'이 통째로 누락돼 '포한테'로만 들리고 '제일'은 '지일'로, '맨 앞에 서'는 '메인 앞에 서'로 어색하게 들린다.\",\"B\":\"대사 전체가 낮고 바람 빠진 속삭임으로만 처리되어 조종사들에게 지시하는 말이라기보다 마이크 가까이서 읊조리는 ASMR 내레이션처럼 들리고, 처음부터 끝까지 빠르기와 힘의 차이가 거의 없어 단조로우며 '사천' 등의 치찰음이 거슬린다.\"}}",
+ "why": [
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 20h5s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "model": "gemini-3-flash-preview",
+ "clips": {
+  "A": {
+   "src": "d_HD_2_b33"
+  },
+  "B": {
+   "src": "d_HD_2_a33"
+  }
+ },
+ "said": "{\"rank\":[\"B\",\"A\"],\"notes\":{\"A\":\"전체적으로 발음이 너무 정확하고 매끄러워 실제 군인의 거친 대화라기보다 정제된 내레이션을 듣는 듯한 느낌이 듭니다.\",\"B\":\"거칠고 쉰 듯한 목소리가 전장의 긴장감을 잘 나타내며 대사 사이의 호흡과 강약 조절이 실제 인물의 말처럼 자연스럽습니다.\"}}",
+ "why": [
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.6-flash 503 {\"error\":{\"message\":\"gemini-3.6-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 19h58m55s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 19h58m55s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 19h58m54s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3-flash-preview 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3-flash (limit: 20 requests per day on Free Tier). Please retry in 19h58m54s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}
