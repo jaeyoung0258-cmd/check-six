@@ -77,13 +77,13 @@ const cool = R => ({ ...R, fly(o, w, dt) { const q = R.fly(o, w, dt); o.thr = .5
 /* 受ける傷。ミサイルの炸裂(missile.js)からも関数として呼ばれるので、0 でない数は書かない */
 const MATE = { n: 0 }, SAFE = () => .06, TOUGH = (by, msl) => msl ? 1 : .5;
 const rouse = o => { if (!o.alive) return; o.rail = null; o.air = null; Object.assign(o.ai, { mode: 'fight', t: 0, pickT: 0, plan: null }); };
-/* 1度の戦い。calm 秒後には気付かれる。こちらの燃料が帰る分だけになるか、T 秒たったら、残りも帰り始める。線を越えた相手は追わない
+/* 1度の戦い。calm 秒後には気付かれる。燃料が帰る分だけになるまで1発も撃たなければ 'idle'(帰ってくれるのを待つだけでは終わらない)。こちらの燃料が帰る分だけになるか、T 秒たったら、残りも帰り始める。線を越えた相手は追わない
    狙われている1機だけは、弾がすぐ前に来るまで気付かない。隣にいた機体は、撃ったのを見てすぐ跳ねる */
 function* brawl(w, P, L, { calm = 20, T = 300, each } = {}) {
   const me = w.me, n0 = L.length; let t = 0, up = 0, gone = 0; while (true) {
     const dt = yield, A = live(w, L); t += dt; each?.(t, dt); stay(w, dt);
     if (!up) { const m = w.missiles.find(m => m.by === me && m.live && m.t > 1.2); for (const o of A) if (m && o !== m.prey && o.rail) { rouse(o); if (far(o, m.prey) < 500) BANDIT.spook(w, o); } if (t > calm || A.length < n0 || A.some(o => far(o, me) < 620) || m && far(m, m.prey) < 260 || T_.fox && !w.missiles.some(m => m.by === me)) { up = 1; for (const o of A) if (o.rail) rouse(o); } }
-    if (!gone && up && (BINGO.S.told.bingo || t > T)) { gone = t; for (const o of A) { o.away = NORTH; o.rail = null; } if (A.length) say('run', { keep: 5 }); }
+    if (!gone && up && (BINGO.S.told.bingo || t > T)) { if (!T_.fox && !sumOf() && (me.fired || 0) < 20) return 'idle'; gone = t; for (const o of A) { o.away = NORTH; o.rail = null; } if (A.length) say('run', { keep: 5 }); }
     for (const o of A) if (o.away && (o.pos[2] < LINE || t - gone > 45)) WAR.park(o); if (!live(w, L).length) return 'clear';
   }
 }
@@ -135,7 +135,8 @@ function coach(w) {
   let n = 9; try { n = +localStorage.getItem('check-six-1975-hands') || 0; if (n < 2) localStorage.setItem('check-six-1975-hands', n + 1); } catch {} if (n > 1 || !matchMedia('(pointer: coarse)').matches) return () => {};
   const me = w.me, K = { t: 0 }, one = (k, s, T) => { if (!K[k]) { K[k] = 1; WAR.tip(s, T); } };
   return dt => { K.t += dt; const [x, y] = JETS.S.stick, o = w.foe, q = o?.alive && !o.hide ? sub(o.pos, me.pos) : null, r = q ? len(q) : 1e9; if (Math.hypot(x, y) > .3) K.stick = 1; if (me.move) K.fling = 1; if (me.ammo < 1195) K.gun = 1;
-    if (K.t > 2) one('stick', '왼쪽 원에 엄지를 대고 끌어서 조종', 3.4); if (LOOKOUT.S.th && LOOKOUT.S.st === 'shout') one('fling', '기동 버튼을 튕겨서 피하기', 2.8); else if (r < 850 && between(me.nose, q) < .11) one('gun', '원 안에 들어오면 사격', 2.6); };
+    if (K.t > 2) one('stick', '왼쪽 원에 엄지를 대고 끌어서 조종', 3.4); if (LOOKOUT.S.th && LOOKOUT.S.st === 'shout') one('fling', '기동 버튼을 튕겨서 피하기', 2.8); else if (r < 850 && between(me.nose, q) < .11) one('gun', '원 안에 들어오면 사격', 2.6);
+    K.far = q && !o.rail && r > 2600 ? (K.far || 0) + dt : 0; if (K.far > 7) one('chase', '따라가기를 짧게 누르면 미그를 쫓아감', 3.4); };
 }
 const SENT = ['예순다섯', '예순여섯', '예순일곱', '예순여덟'], N1 = {
   me: 'f4d', foe: 'mig17', types: [], realm: 'baeng75', reins: 6.5, free: false, nodive: true,
@@ -153,6 +154,7 @@ const SENT = ['예순다섯', '예순여섯', '예순일곱', '예순여덟'], N
       else { const each = P.each; P.each = null; yield* SCRAMBLE.go(w, P, { L: [L, me], title: { no: '임무 1', name: '예순여덟 대', when: '1975년 2월 27일 아침, 백령도' }, place, join: { T: 6.8, cam: [[74, -13, -5], [16, 27, .5], [-24, 9, 5]], fov: [24, 33, 44], lead: 2 }, say: [[1.5, { who: 'L', s: TEXT.c3[1] }]] }); P.each = each; L.rail = form(me, [190, 20, 60]); } WAR.S.tags = [tagOf(L)];
       const talk = again ? null : aside(intro(P)), tone = toned(w), hands = coach(w); let free_ = 0;
       window.ENDED = yield* brawl(w, P, w.a, { calm: 30, each: (t, dt) => { talk?.(dt); tone(); hands(dt); if (t > .6 && !COMM.S.goal) COMM.goal('섬으로 온 미그를 돌려보낸다', { n, of: 68 }); for (const o of w.a) if (o.sunk && !o.cnt_) tally(o, 'gone'); if (!free_ && w.a.some(o => !o.rail && o.alive)) { free_ = 1; P.sing = 1; L.rail = null; L.air = null; } } });
+      if (window.ENDED === 'idle') { try { localStorage.removeItem('check-six-1975-hands'); } catch {} yield* wait(2.8); WAR.fail('미그를 못 돌려보냈다', null, { tip: '따라가기를 짧게 누르면 기체가 미그를 쫓아간다' }); while (true) yield; }
       for (const o of w.a) if (!o.cnt_) tally(o, 'gone'); yield* wait(.5); WAR.S.tags = []; const fly = aside(homeward(w)), end = P.each; P.each = dt => { end(dt); fly(dt); }; yield* won(w, P, sumOf() ? undefined : '미그가 돌아갔다'); yield* wait(5.6); for (const id of ['cnt', 'cnt2']) say(id, { keep: 14 }); yield* hush(14); HUMMER.S.vol = 1; yield* wait(.7); say('none', { keep: 9 }); yield* till(() => COMM.S.cur?.s === TEXT.none[1] && COMM.S.cur.t > 2.4 || !COMM.busy(), 6); yield* twice('none2'); say('iron', { keep: 9 }); say('iron2', { keep: 9 }); yield* hush(9); yield* wait(.8); yield* fade(1, .5); P.each = end; yield* report(w, P, 101);
     }
   ]
@@ -299,7 +301,7 @@ const TIP = {}; { const g0 = COMM.goal; COMM.goal = (s, o) => { if (!s || !(WAR.
 { const f0 = COMM.fail; COMM.fail = (s, tip, T) => f0(s, /^고리가/.test(tip || '') ? TIP[TOUR.S.id] || '콧노래가 끊기면 곧바로 꺾는다' : tip, T); }
 const LIST = [[101, '임무 1', '1975년 2월, 백령도', '예순여덟 대'], [102, '임무 2', '1975년 4월, 사곶', '풍선']];      // 番号, 表紙の字, 時と所, 名
 /* text-ko に無い字は、2편だけの小さな書体から(tools/fonts.py が作り、下の並びもそこで書き直す) */
-{ const MORE = /*two*/'곶껐닥덩딱렌묶뭔밝붓쁜셀쇳씌얕쟤젯징측켠켤켭콧튑튿팼폐'/*end*/, unicodeRange = [...MORE].map(c => 'U+' + c.codePointAt(0).toString(16)).join(); if (MORE) for (const [name, file, weight] of [['Six Text', 'two-ko', '400 800'], ['Six Title', 'twob-ko', '100 900']]) (async () => { const r = await pull(`fonts/${file}.woff2`); if (r.ok) document.fonts.add(await new FontFace(name, await r.arrayBuffer(), { weight, unicodeRange }).load()); })().catch(e => console.warn('書体', e)); }
+{ const MORE = /*two*/'걷곶껐닥덩딱렌묶뭔밝붓쁜셀쇳씌얕쟤젯징측켠켤켭콧튑튿팼폐'/*end*/, unicodeRange = [...MORE].map(c => 'U+' + c.codePointAt(0).toString(16)).join(); if (MORE) for (const [name, file, weight] of [['Six Text', 'two-ko', '400 800'], ['Six Title', 'twob-ko', '100 900']]) (async () => { const r = await pull(`fonts/${file}.woff2`); if (r.ok) document.fonts.add(await new FontFace(name, await r.arrayBuffer(), { weight, unicodeRange }).load()); })().catch(e => console.warn('書体', e)); }
 /* 終えた任務の覚え書き。{ 任務: { n いちばん多く落とした数, d 挑戦をやり遂げたか } } */
 const KEPT = 'check-six-1975-log', kept = () => { try { return JSON.parse(localStorage.getItem(KEPT) || '{}') || {}; } catch { return {}; } };
 function keep(id, n, d) { const B = kept(), q = B[id] || {}; B[id] = { n: Math.max(q.n || 0, n), d: q.d || (d ? 1 : 0) }; try { localStorage.setItem(KEPT, JSON.stringify(B)); } catch {} }

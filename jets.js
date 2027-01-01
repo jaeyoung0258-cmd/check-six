@@ -35,7 +35,7 @@ function birds_(w, dt) {
 /* ---------- 歌 ---------- */
 /* 歌い出す頃合い。うしろの敵が抜けて、本人が話し終え、ひと息ついてから */
 function sing(w, P, dt) {
-  const talk = COMM.S.cur?.who === 'L', busy = LOOKOUT.busy || !w.me.alive || !!WAR.S.failed; S.rest = busy || P.quiet ? Math.max(S.rest, 1.5) : Math.max(0, S.rest - dt); if (P.quiet && HUMMER.live) HUMMER.rest(); if (P.sing && !P.quiet && !HUMMER.live && S.rest <= 0 && !talk) HUMMER.go(); HUMMER.step(dt, { n: w.me.n, talk });
+  const talk = COMM.S.cur?.who === 'L', busy = LOOKOUT.busy || !w.me.alive || !!WAR.S.failed; S.rest = busy || P.quiet ? Math.max(S.rest, 1.5) : Math.max(0, S.rest - dt); if ((P.quiet || WAR.S.failed) && HUMMER.live) HUMMER.rest(); if (P.sing && !P.quiet && !HUMMER.live && S.rest <= 0 && !talk) HUMMER.go(); HUMMER.step(dt, { n: w.me.n, talk });
 }
 
 /* ---------- 画面 ---------- */
@@ -59,6 +59,7 @@ function take(w, P, { on = null, keep = false } = {}) {
 }
 /* 歌の時計は、画の時計(遅くしている間も、歌は遅くならない)。毎コマ、after から */
 { const A0 = WAR.after; WAR.after = dt => { A0(dt); const w = WAR.S.w; if (!w || w !== S.w) return; if (paused) return HUMMER.hold(true); { const c = COMM.S.cur; if (c && c !== S.air_ && !c.room && !COMM.S.node) WAR.hiss(Math.min(c.T, 7), .045); S.air_ = c; } sing(w, w.play, Math.min(dt, .1)); }; }
-{ const L0 = WAR.leave; WAR.leave = () => { HUMMER.stop(); S.w = S.on = LOOKOUT.S.w = LOOKOUT.S.th = null; root.classList.remove('armed'); L0(); }; }
+/* 表紙の支度ができるまで、元の戦いはしばらく動き続ける。台本を止めておかないと、残りの台詞が表紙で流れる */
+{ const L0 = WAR.leave; WAR.leave = () => { const P = WAR.S.w?.play; if (P) P.run = P.each = P.paint = P.over = null; HUMMER.stop(); S.w = S.on = LOOKOUT.S.w = LOOKOUT.S.th = null; root.classList.remove('armed'); L0(); }; }
 return { S, take, pods };
 })();
