@@ -560,18 +560,20 @@ const M = {
   0: { line: [{ fly: M0 }] },
   1: { line: [{ shots: ['n1'] }, { shots: ['br1'] }, { fly: M1 }, { result: { rows: () => [['원호', `${WAR.score?.[0] ?? 2}판`], ['형', `${WAR.score?.[1] ?? 0}판`]], h: '합격', par: 90, realm: 'spring44', acc: 0, marks: () => [['한 판도 안 내줌', !WAR.score?.[1]]], debt: () => 10 * (WAR.score?.[1] || 0) } }, { shots: ['dusk', 'd44', 'd45', 'map'] }] },
   2: { line: [{ shots: ['file', 'let50'] }, { shots: ['br2a'] }, { fly: M2A }, { shots: ['brrep', 'j25'] }, { shots: ['br2b'] }, { fly: M2B }, { result: { rows: () => [...(WAR.photos ? [['사진', `38선 ${WAR.photos}장`]] : []), ['나루', '무사하다']], par: 190, realm: 'july50' } }, { shots: ['gun'], load: async () => { FOLEY.load(); await PLATE.fill(['ld73']); } }] },
-  3: { line: [{ shots: ['br3'] }, { fly: M3 }, { result: { rows: [['고깃배', '무사하다'], ['빨간 코', '쏘지 않고 돌아갔다']], par: 230, realm: 'home52' } }, { shots: ['snap', 'yard3', 'g20'] }] },
+  3: { line: [{ shots: ['br3'] }, { fly: M3 }, { result: { rows: [['고깃배', '무사하다'], ['빨간 코', '쏘지 않고 돌아갔다']], par: 230, realm: 'home52' } }, { shots: ['yard3', 'g20', 'snap'] }] },
   4: { line: [{ shots: ['br4'] }, { fly: M4A }, { fly: M4B }, { result: { h: '다리는 남았다', grade: 0, rows: () => [['폭격조', `4대 중 ${WAR.saved ?? 4}대 귀환`], ['심덕수', '돌아오지 않았다']], par: 230, realm: 'dawn52' } }, { shots: ['spot', 'led', 'g12'] }] },
   5: { line: [{ shots: ['br5'] }, { fly: M5A }, { duel: ['home', 'film', 'board'], load: () => CODA.prep() }, { result: { h: '임무 완료', rows: () => [['철교', WAR.bridge === 0 ? '오기택이 끊음' : '내 폭탄으로 끊음'], ['빨간 코', '격추']], par: 330, realm: 'morn52' } }] },
   6: { line: [{ shots: ['form'], load: () => CODA.prep() }, { shots: ['br6'] }, { shots: ['strip'], load: () => CODA.prep() }, { fly: M6A }, { result: { rows: [['신참', '셋 모두 귀환']], par: 240, realm: 'high51' } }, { fly: M6B }, { shots: ['yardmig'], load: () => YANG.ready() }, { shots: ['f112', 'star'] }, { fly: M6C }] },
-  7: { line: [{ shots: ['let52', 'proj'] }, { shots: ['br7'] }, { fly: M7 }, { result: { rows: [['우리', '넷 모두 귀환']], par: 330, realm: 'july53' } }, { shots: ['snap', 'g27b'] }] },
-  8: { line: [{ shots: ['br8'] }, { fly: M8 }, { result: { rows: [['미그', '4대를 막았다']], par: 230, realm: 'autumn55' } }, { shots: ['snap', 'gam', 'roll'] }] }
+  7: { line: [{ shots: ['let52', 'proj'] }, { shots: ['br7'] }, { fly: M7 }, { result: { rows: [['우리', '넷 모두 귀환']], par: 330, realm: 'july53' } }, { shots: ['g27b', 'snap'] }] },
+  8: { line: [{ shots: ['br8'] }, { fly: M8 }, { result: { rows: [['미그', '4대를 막았다']], par: 230, realm: 'autumn55' } }, { shots: ['gam', 'snap', 'roll'] }] }
 };
 /* i から先で、いきなり始めても分かる所。戦いの途中なら、その브리핑 から */
 const safe = (id, i) => { const L = M[id]?.line; if (!L) return 0; const br = q => q?.shots?.some(s => s.startsWith('br')); let j = Math.min(i, L.length - 1); while (j > 0 && !(L[j].fly || L[j].duel || br(L[j]) || j === 0)) j--; if (L[j].fly && br(L[j - 1])) j--; return j; };
 /* 任務の元になった、実際の出来事。任務が終わるたびに、暗い画面に1つ */
 const FACT = { 1: '1944년 대구에는 일본 다치아라이 육군비행학교의 분교가 있었다.', 2: '남과 북은 1950년 6월 22일까지 편지를 주고받았다. 7월 2일, 한국 공군 조종사 열 명이 F-51 열 대를 몰고 대구에 왔다.', 3: '1951년 10월 11일, 한국 공군이 강릉에서 첫 단독 출격을 했다.', 4: '1952년 1월 12일, 승호리 철교 공격은 아침과 오후 모두 실패했다.', 5: '1952년 1월 15일, 승호리 철교가 끊겼다. 그해 9월 10일에는 미 해병대의 콜세어가 미그-15를 격추했다.', 6: '1948년 12월 말, 소련에 포로로 있던 조선 청년 2,200여 명이 흥남항에 내렸다.', 7: '1953년 7월 27일 밤 10시, 휴전협정이 효력을 냈다.', 8: '1955년 6월 20일, 한국 공군이 F-86F를 처음 받았다.' };
 function fact(id) { const e = $('ffFact'), s = FACT[id]; if (!s) return null; e.innerHTML = `<b>있었던 일</b><p>${s}</p>`; e.hidden = false; e.classList.remove('off'); return new Promise(ok => { let on = 1; const t0 = performance.now(), end = () => { if (!on) return; on = 0; clearTimeout(t); removeEventListener('pointerdown', tap); e.classList.add('off'); setTimeout(() => { e.hidden = true; ok(); }, 420); }, tap = () => { if (performance.now() - t0 > 900) end(); }, t = setTimeout(end, 2600 + s.length * 85); addEventListener('pointerdown', tap); fact.end = end; }); }
+/* 任務の最後に、暗い画面の裏でフィルムを縮めている間(snap)、先に出しておく */
+function factNow() { const L = M[S.id]?.line, q = L?.[S.i]; if (S.on && S.i === L?.length - 1 && q.shots?.[q.shots.length - 1] === 'snap') S.told = { id: S.id, p: fact(S.id) }; }
 /* 次の区切りの物を、先に取り寄せる */
 async function prep(q) { if (!q) return; COMM.load('m' + S.id); COMM.load('g'); if (q.result) return CODA.ready(['brr']); if (q.fly) await WAR.need(q.fly); else if (q.duel) { await Promise.all(['p51', 'mig15'].map(needKit)); } else if (q.load) await q.load(); else if (q.shots) await CODA.ready(q.shots); }
 const root_ = document.documentElement, NOS = () => Object.keys(M).map(Number).sort((a, b) => a - b);
@@ -584,7 +586,7 @@ async function run(part = 0) {
   root_.classList.add('dark'); root_.classList.remove('quiet'); if (q.fly) { WAR.S.then = advance; await WAR.enter(q.fly, part); if (S.key !== key) return; SCENE.S.state = 'tour'; SCENE.S.dark = 0; CODA.quiet(1, .25); } else if (q.duel) { WAR.leave(); REALM.off(); await board('me', 'p51'); await board('foe', 'mig15'); if (S.key !== key) return; CODA.quiet(1, .2); SCENE.duel(q.duel, advance, q.at); } else { SCENE.S.dark = 0; CODA.begin(q.result ? ['brr'] : q.shots, advance); } setTimeout(() => { if (S.key === key) ahead(); }, 9000);
 }
 function advance() { S.i++; run(); }
-function done() { const L = NOS(), k = L.indexOf(+S.id); if (S.id) SAGA.clear(S.id); if (k === L.length - 1 && !SAGA.S.solo) SAGA.finished(); SCENE.S.dark = 1; S.fact = fact(S.id); if (!SAGA.S.solo && k >= 0 && k < L.length - 1) return start(L[k + 1]); S.key = null; const c = S.fact; S.fact = null; root_.classList.add('quiet'); WAR.leave(); REALM.off(); root_.classList.add('quiet'); SCENE.S.dark = 1; Promise.resolve(c).then(() => { if (S.on) SCENE.open(); }); }
+function done() { const L = NOS(), k = L.indexOf(+S.id); if (S.id) SAGA.clear(S.id); if (k === L.length - 1 && !SAGA.S.solo) SAGA.finished(); SCENE.S.dark = 1; S.fact = S.told?.id === S.id ? S.told.p : fact(S.id); S.told = null; if (!SAGA.S.solo && k >= 0 && k < L.length - 1) return start(L[k + 1]); S.key = null; const c = S.fact; S.fact = null; root_.classList.add('quiet'); WAR.leave(); REALM.off(); root_.classList.add('quiet'); SCENE.S.dark = 1; Promise.resolve(c).then(() => { if (S.on) SCENE.open(); }); }
 /* 飛んでいる間に、次に要る物を1つずつ取り寄せておく(電話の控えに置くだけで、開くのは番が来てから)
    次の戦いと、そこまでの画・브리핑・声。番地は pull を通し、本番で使う物とそろえる */
 const got_ = new Set(), W_ = L => L.map(f => 'war/' + f), planeOf = id => id ? [`planes/${id}.${KIT_AS}`, `planes/${id}.webp`, `planes/${id}_m.webp`, `planes/${id}_h.webp`] : [], YARD_ = [...W_(['yard.json', 'pl_yard52_c.webp', 'pl_yard52_d.webp', ...['s', 'l', 'm'].map(k => `mom_m52_${k}.webp`)])];
@@ -597,6 +599,6 @@ async function ahead() {
 }
 async function warm_(f) { got_.add(f); try { const r = await pull(f); if (!r.ok) throw 0; await r.arrayBuffer(); } catch { got_.delete(f); return false; } await new Promise(r => setTimeout(r, 250)); return true; }
 /* 表紙へ戻る時に、任務の物を片付ける */
-function quit() { RISE.stop(); S.on = false; S.key = null; S.fact = null; $('ffFact').hidden = true; busy(false); WAR.leave(); REALM.off(); if (craft.me?.id !== 'p51' && kitNow.p51) { scrap('me'); craft.me = build(kitNow.p51, 'p51'); } if (craft.foe?.id !== 'mig15' && kitNow.mig15) { scrap('foe'); craft.foe = build(kitNow.mig15, 'mig15'); } prefs.me = 'p51'; prefs.foe = 'mig15'; }
-return { S, M, safe, prep, quit, start, run, get first() { return NOS()[0]; }, advance, done, fade, contrails, layTrail, HOME, M1, M2A, M2B, M3, M4A, M4B, M5A, M7, M6A, M6B, M6C, M8 };
+function quit() { RISE.stop(); S.on = false; S.key = null; S.fact = S.told = null; $('ffFact').hidden = true; busy(false); WAR.leave(); REALM.off(); if (craft.me?.id !== 'p51' && kitNow.p51) { scrap('me'); craft.me = build(kitNow.p51, 'p51'); } if (craft.foe?.id !== 'mig15' && kitNow.mig15) { scrap('foe'); craft.foe = build(kitNow.mig15, 'mig15'); } prefs.me = 'p51'; prefs.foe = 'mig15'; }
+return { S, M, safe, factNow, prep, quit, start, run, get first() { return NOS()[0]; }, advance, done, fade, contrails, layTrail, HOME, M1, M2A, M2B, M3, M4A, M4B, M5A, M7, M6A, M6B, M6C, M8 };
 })();

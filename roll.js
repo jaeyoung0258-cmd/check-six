@@ -46,8 +46,8 @@ function shut() {
   const card = S.card, n = S.i; S.card = ''; if (!card || n < 30) return; if (n % COLS) flush(); const c = document.createElement('canvas'); c.width = CW * COLS; c.height = CH * Math.ceil(n / COLS); c.getContext('2d').drawImage(S.cv, 0, 0); S.cv.width = 1; S.cv = null;
   const keep = async b => { if (!b) return; S.got[card] = { b, n }; DB.put(card, { n, type: b.type, data: await b.arrayBuffer() }); }; c.toBlob(b => { if (b && b.type === 'image/webp') return keep(b); c.toBlob(keep, 'image/jpeg', .74); }, 'image/webp', .70);
 }
-/* 暗い画面のうちに撮る。1つの画で1コマずつ進める */
-const G = SHOTS.gun; SHOTS.snap = { sky: 1, hidden: 1, lead: G.lead, tail: 0, in() { G.set(WAR.reel); WAR.reel = null; Q.t = G.lead; open(Q.film); }, pose: G.pose, step(dt) { Q.t += 1 / 16 - dt; G.step(); }, rate: dt => 1 / 16 / Math.max(dt, .001), fire: () => G.fire(), cam: dt => SHOTS.film.lens(Q.film.fov, G.lean(dt)), T: () => G.lead + Math.min(Q.film.T, MAX / 16), look: () => ({ film: 1 }), out: () => G.out() };
+/* 暗い画面のうちに撮る。1つの画で1コマずつ進める。待たせないよう、任務の最後の画の後に置き、その間は '있었던 일' の字を出しておく */
+const G = SHOTS.gun; SHOTS.snap = { sky: 1, hidden: 1, lead: G.lead, tail: 0, in() { G.set(WAR.reel); WAR.reel = null; Q.t = G.lead; open(Q.film); TOUR.factNow?.(); }, pose: G.pose, step(dt) { Q.t += 1 / 16 - dt; G.step(); }, rate: dt => 1 / 16 / Math.max(dt, .001), fire: () => G.fire(), cam: dt => SHOTS.film.lens(Q.film.fov, G.lean(dt)), T: () => G.lead + Math.min(Q.film.T, MAX / 16), look: () => ({ film: 1 }), out: () => G.out() };
 
 /* ---------- 名前 ---------- */
 const NAMES = [['만든 사람', 'JAEYOUNG', 'CLAUDE'], ['나온 사람', '함원호', '함원섭', '심덕수', '양양의 어머니'], ['땅과 하늘', 'Copernicus DEM', 'Copernicus Sentinel-2', 'Natural Earth'], ['악기', 'Sonatina Symphonic Orchestra', 'Mattias Westlund', 'Peter Eastman'], ['엔진과 기총 소리', 'Fight2FlyPhoto', 'Craig Smith, USC', 'qubodup', 'ajhartman42295'], ['글씨', 'Nanum Pen Script', 'Nanum Brush Script', 'Nanum Myeongjo', 'Yomogi', 'Yuji Boku', 'Wanted Sans']], END_ = 'CHECK SIX';

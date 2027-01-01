@@ -17,7 +17,7 @@ def main():
     L = Lab(8130, '?1975', w=int(os.environ.get('W', 844)), h=int(os.environ.get('H', 390)), dpr=1, ios=True, ls={'check-six-1975': {'gfx': os.environ.get('GFX', '1')}}); L.g.set_default_timeout(400000); L.ready(t=300000); t0 = time.time()
     L.ev("() => new Promise(r => { const t = setInterval(() => { if (SCENE.S.state === 'cover' && WAR.S.on && !SCENE.S.dark) { clearInterval(t); r(); } }, 200); })"); L.hold(); L.ev(BOT, KIND[kind]); L.ev('() => { window.sees_ = WAR.VIEW.sees; }'); L.ev(FAST); L.ev(HOOK); L.ev("() => { window.note_ ||= () => {}; window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; draw_(false); }")
     if os.environ.get('FLY'): L.ev('m => { TOUR.start(m, TOUR2.flyAt(m), 0); }', first)
-    else: L.step(2, 30); L.ev("n => { document.querySelectorAll('#ffList .big')[n].click(); }", first - 101)
+    else: L.step(2, 30); L.ev("n => { document.querySelectorAll('#ffList button')[n].click(); }", first - 101)
     P, nxt, shown, idle, card, mic, done, seen, fact, war0, end = [], .5, 0, 0, 0, 0, 0, 0, 0, None, ''
     out = os.environ.get('CS_OUT', '/tmp/part2/'); F = open(f'{out}{name}.log', 'w', encoding='utf8')
     def flush():

@@ -6,14 +6,14 @@ import json, os, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fifty')); os.environ.setdefault('CS_OUT', '/tmp/part2/')
 from lab2 import Lab, sheet
 from mis import INFO, KIND
-KIND = {**KIND, 'early': dict(lag=.32, pd=.9, pr=.7, pm=.7, err=1.0, soon=1)}
+KIND = {**KIND, 'early': dict(lag=.32, pd=.9, pr=.7, pm=.7, err=1.0, soon=1), 'idle': {**KIND['mid'], 'idle': 1}, 'dove': {**KIND['mid'], 'dove': 1}}      # idle 손을 놓고 있다  dove 쫓아는 가는데 한 발도 안 쏜다
 BOT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'part2_bot.js'), encoding='utf8').read()
 MORE = "() => ({ sing: HUMMER.on ? 1 : 0, cuts: LOOKOUT.S.cuts, early: LOOKOUT.S.early, th: LOOKOUT.S.st, kg: BINGO.S.kg | 0, fox: JETS.S.foxes, hit: JETS.S.hits, msl: fight?.me.msl?.n, lock: fight?.me.msl?.on ? 1 : 0, cue: cue.ok, say: COMM.S.cur?.s || '', card: !!document.getElementById('rp75'), goal: COMM.S.goal ? COMM.S.goal.s + ' ' + (COMM.S.goal.n ?? '') : '' })"
 def lab(dpr=1, **k): return Lab(8130, '?1975', w=844, h=390, dpr=dpr, ios=True, ls={'check-six-1975': {'gfx': os.environ.get('GFX', '1')}}, **k)
 DRAW = "() => { window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; }"
 if __name__ == '__main__':
     a = sys.argv; part = int(a[1]) if len(a) > 1 else 0; kind = a[2] if len(a) > 2 else 'mid'; cap = float(a[3]) if len(a) > 3 else 200; every = float(a[4]) if len(a) > 4 else 0; dpr = float(a[5]) if len(a) > 5 else 1
-    L = lab(dpr); L.g.set_default_timeout(400000); L.ready(t=300000); L.ev("() => new Promise(r => { const t = setInterval(() => { if (SCENE.S.state === 'cover' && WAR.S.on && !SCENE.S.dark) { clearInterval(t); r(); } }, 200); })"); L.hold(); L.ev("() => addEventListener('error', e => { window.STACK = (e.error?.stack || '').slice(0, 900); })"); L.ev(DRAW); L.ev(BOT, KIND[kind]); L.step(2); L.ev("() => draw_(false)"); t0 = time.time(); (L.g.locator('#ffList .big').nth(int(os.environ.get('MIS', 101)) - 101).tap(timeout=60000), L.g.wait_for_function('() => TOUR.S.on', timeout=60000)) if os.environ.get('TAP') else L.ev("([m, p]) => TOUR.start(m, TOUR2.flyAt(m), p)", [int(os.environ.get('MIS', 101)), part]); print('준비', round(time.time() - t0, 1), 's', L.errs[:3], flush=True)
+    L = lab(dpr); L.g.set_default_timeout(400000); L.ready(t=300000); L.ev("() => new Promise(r => { const t = setInterval(() => { if (SCENE.S.state === 'cover' && WAR.S.on && !SCENE.S.dark) { clearInterval(t); r(); } }, 200); })"); L.hold(); L.ev("() => addEventListener('error', e => { window.STACK = (e.error?.stack || '').slice(0, 900); })"); L.ev(DRAW); L.ev(BOT, KIND[kind]); L.step(2); L.ev("() => draw_(false)"); t0 = time.time(); (L.g.locator('#ffList button').nth(int(os.environ.get('MIS', 101)) - 101).tap(timeout=60000), L.g.wait_for_function('() => TOUR.S.on', timeout=60000)) if os.environ.get('TAP') else L.ev("([m, p]) => TOUR.start(m, TOUR2.flyAt(m), p)", [int(os.environ.get('MIS', 101)), part]); print('준비', round(time.time() - t0, 1), 's', L.errs[:3], flush=True)
     if os.environ.get('SKIP'):
         from part2_stat import FAST
         L.ev('() => { window.sees_ = WAR.VIEW.sees; }'); L.ev(FAST); L.step(2)
