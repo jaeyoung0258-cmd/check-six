@@ -6,7 +6,7 @@ import json, os, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fifty')); os.environ.setdefault('CS_OUT', '/tmp/part2/')
 from lab2 import Lab, sheet
 from mis import INFO, KIND
-KIND = {**KIND, 'early': dict(lag=.32, pd=.9, pr=.7, pm=.7, err=1.0, soon=1)}
+KIND = {**KIND, 'early': dict(lag=.32, pd=.9, pr=.7, pm=.7, err=1.0, soon=1), 'idle': {**KIND['mid'], 'idle': 1}, 'dove': {**KIND['mid'], 'dove': 1}}      # idle 손을 놓고 있다  dove 쫓아는 가는데 한 발도 안 쏜다
 BOT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'part2_bot.js'), encoding='utf8').read()
 MORE = "() => ({ sing: HUMMER.on ? 1 : 0, cuts: LOOKOUT.S.cuts, early: LOOKOUT.S.early, th: LOOKOUT.S.st, kg: BINGO.S.kg | 0, fox: JETS.S.foxes, hit: JETS.S.hits, msl: fight?.me.msl?.n, lock: fight?.me.msl?.on ? 1 : 0, cue: cue.ok, say: COMM.S.cur?.s || '', card: !!document.getElementById('rp75'), goal: COMM.S.goal ? COMM.S.goal.s + ' ' + (COMM.S.goal.n ?? '') : '' })"
 def lab(dpr=1, **k): return Lab(8130, '?1975', w=844, h=390, dpr=dpr, ios=True, ls={'check-six-1975': {'gfx': os.environ.get('GFX', '1')}}, **k)

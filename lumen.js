@@ -4,7 +4,7 @@
      REALM.WHERE.night75        백령도 の夜。REALM.show で入れ替えると、星空と暗い海になる
      LUMEN.drop(p, v, late, T, k)  照明弾を1つ。p から v で落ち、late 秒後に傘が開いて灯る。T(172)秒燃える。k 明るさ(近くで見せる時は小さく)
      LUMEN.step(dt)             毎コマ。落ちて、燃えて、消える          LUMEN.paint(dt)  光の玉、傘、煙
-     LUMEN.at(p)                その場所の明るさ(0〜1)              LUMEN.clear()
+     LUMEN.at(p)                その場所の明るさ(0〜1)              LUMEN.clear()      LUMEN.snuff()  いま燃えているものが、2秒ほどで消える
      LUMEN.S.lamps              作業灯。{ p, e, c, r } を入れておく間だけ灯る      LUMEN.stars(k)  星の見え方。明るい灯のそばでは見えにくい
      LUMEN.wake(船)             航跡。{ step(p, f, V, dt), free() }
    陸と海を塗る式(realm.js)は太陽しか知らないので、灯を4つまで足した式に差し替える。機体と船は、もとからある2つの灯(airU.uLamp)で照らす
@@ -55,8 +55,8 @@ function drop(p, v = [0, 0, 0], late = 1.4, T = BURN, k = 1) { const q = { p: p.
 function step(dt) {
   for (let i = S.L.length - 1; i >= 0; i--) { const q = S.L[i], was = q.t; q.t += dt; if (q.t < 0) { q.v = [q.v[0] * (1 - dt * .6), q.v[1] - 9.8 * dt, q.v[2] * (1 - dt * .6)]; q.p = mad(q.p, q.v, dt); q.e = 0; continue; }
     if (was < 0) { light_(q); if (!chute) { const g_ = new THREE.SphereGeometry(1, 14, 5, 0, 6.2832, 0, 1.25); chute = [g_, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: .9, depthWrite: false })]; } q.m = new THREE.Mesh(...chute); q.m.scale.set(4.6, 3.6, 4.6); q.m.userData.land = 1; scene.add(q.m); }
-    const k = Math.exp(-dt * 1.7); q.v = [lerp(WIND[0], q.v[0], k), lerp(-3.1, q.v[1], k), lerp(WIND[2], q.v[2], k)]; q.p = mad(q.p, q.v, dt); q.e = smooth(q.t / .7) * (1 - smooth((q.t - q.T + 9) / 9) * .97) * (.94 + .06 * Math.sin(q.t * 29 + q.seed) * Math.sin(q.t * 17)); if (q.m) q.m.position.set(q.p[0] + Math.sin(q.t * .8 + q.seed) * .6, q.p[1] + 11.5, q.p[2] + Math.cos(q.t * .7) * .6);
-    if (q.t > q.T || q.p[1] < 1) { if (q.m) scene.remove(q.m); S.L.splice(i, 1); } }
+    const k = Math.exp(-dt * 1.7); q.v = [lerp(WIND[0], q.v[0], k), lerp(-3.1, q.v[1], k), lerp(WIND[2], q.v[2], k)]; q.p = mad(q.p, q.v, dt); q.e = smooth(q.t / .7) * (1 - smooth((q.t - q.T + 9) / 9) * .97) * (.94 + .06 * Math.sin(q.t * 29 + q.seed) * Math.sin(q.t * 17)) * (q.out ? Math.exp(-(q.t - q.out) * 1.5) : 1); if (q.m) q.m.position.set(q.p[0] + Math.sin(q.t * .8 + q.seed) * .6, q.p[1] + 11.5, q.p[2] + Math.cos(q.t * .7) * .6);
+    if (q.t > q.T || q.p[1] < 1 || q.out && q.t > q.out + 5) { if (q.m) scene.remove(q.m); S.L.splice(i, 1); } }
 }
 /* 光の玉、傘の裏、上へ残る煙 */
 function paint() {
@@ -66,6 +66,8 @@ function paint() {
 }
 /* その場所がどれだけ照らされているか */
 const at = p => { let s = 0; for (const q of S.L) { if (q.e <= 0) continue; const d = sub(q.p, p); s += 1.35e6 * q.e * q.k * Math.max(0, d[1]) / Math.sqrt(dot(d, d)) / (dot(d, d) + 1500); } return clamp(s / 2.2, 0, 1); };
+/* 燃え尽きる。落ちている途中のものは灯らない */
+function snuff() { for (const q of S.L) q.out ||= Math.max(q.t, .001); }
 function clear() { for (const q of S.L) if (q.m) scene.remove(q.m); S.L.length = S.hot.length = S.fires.length = S.lamps.length = 0; uStar.value = 1; for (const v of uF.value) v.w = 0; for (const v of airU.uLamp.value) v.w = 0; }
 /* 灯る音。遠くで、ぽん、しゅう */
 function light_(q) { if (!ac || !prefs.loud) return; const far = len(sub(q.p, view.pos)), k = clamp(600 / far, .12, 1); setTimeout(() => { shot(420, .09, .30 * k, 'lowpass'); const t = ac.currentTime + .05, v = gain(0, bus.sfx), s = loop(bus.noise, filt('bandpass', 2600, .6, v)); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.10 * k, t + .08); v.gain.exponentialRampToValueAtTime(.0008, t + 2.2); s.stop(t + 2.3); s.onended = () => v.disconnect(); }, far / 340 * 1000); }
@@ -86,5 +88,5 @@ function wake(len_ = 30, N = few ? 34 : 54) {
   const draw = (p, f, V) => { const A = [{ p: mad(p, f, len_ * .40), f, t: 0, V }, ...T]; for (let i = 0; i <= N; i++) { const q = A[Math.min(i, A.length - 1)], r = [-q.f[2], 0, q.f[0]], w = 3.4 + q.t * 2.5 * clamp(q.V / 15, .3, 1.2), x = i >= A.length ? 1 : Math.min(1, q.t / LIFE); for (let j = 0; j < 3; j++) { const k = (i * 3 + j) * 3, s = j - 1; P[k] = q.p[0] + r[0] * w * s; P[k + 1] = .22; P[k + 2] = q.p[2] + r[2] * w * s; U[k] = s; U[k + 1] = x; U[k + 2] = clamp(q.V / 12, 0, 1.15); } } pa.needsUpdate = ua.needsUpdate = true; };
   return { m, step(p, f, V, dt) { for (const q of T) q.t += dt; const h = mad(p, f, len_ * .40), l = T[0]; if (!l || Math.hypot(l.p[0] - h[0], l.p[2] - h[2]) > STEP_) T.unshift({ p: [h[0], 0, h[2]], f: f.slice(), t: 0, V }); while (T.length > N || T.length && T[T.length - 1].t > LIFE) T.pop(); draw(p, f, V); }, free() { scene.remove(m); G.dispose(); } };
 }
-return { S, ID, BURN, stars: k => { uStar.value = k; }, drop, step, paint, at, clear, wake, WIND };
+return { S, ID, BURN, stars: k => { uStar.value = k; }, drop, step, paint, at, clear, snuff, wake, WIND };
 })();

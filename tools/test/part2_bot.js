@@ -16,7 +16,7 @@
     if (B.plan && B.t >= B.plan.at) { const q = B.plan, side = R.th ? Math.sign(WAR.rel(me, R.th)[2]) || 1 : 1; B.plan = null; if (q.how === 'move' && !me.move) { const L = ['break', 'barrel', 'scissors', 'spiral', 'splits'], id = Math.random() < B.pr ? 'break' : L[Math.random() * L.length | 0]; B.moves++; doMove(id); } else { B.flicks++; B.flick = { t: 0, s: side, T: 1.4 + .8 * Math.random() }; } }
     if (B.flick) { const q = B.flick; q.t += dt; if (q.t > q.T) B.flick = null; else { k.x = q.s; k.y = .6; k.help = 0; } }
     B.look = (B.look || 0) - dt; if (B.look <= 0 && !B.plan && !B.flick && !me.move) { B.look = .5; if (!P.D?.nodive && !off && R.st !== 'shout' && boomNow(w, me, e) && Math.random() < (B.pb ?? .25)) { B.booms = (B.booms || 0) + 1; doMove('boom'); } }      // 급강하 단추에 불이 들어오면 누른다(한 번 볼 때마다 pb)
-    if (me.msl?.on && (cue.ok === 2 || cue.ok === 1 && (e.b_?.rest > 0 || e.n < 2.2)) && !w.missiles.some(m => m.by === me && m.tgt === e) && B.t - B.last > 1.2) { B.last = B.t; B.foxes++; askMissile(); once.keep = 0; k.msl = true; }
+    if (B.dove) return k; if (me.msl?.on && (cue.ok === 2 || cue.ok === 1 && (e.b_?.rest > 0 || e.n < 2.2)) && !w.missiles.some(m => m.by === me && m.tgt === e) && B.t - B.last > 1.2) { B.last = B.t; B.foxes++; askMissile(); once.keep = 0; k.msl = true; }
     if (front && !me.move && !B.flick) { const s = aimAt(me, e, 0), g8 = me.p.sight.gate / s.r + .003; k.fire = s.r < me.p.sight.v && s.err < g8 * B.err; } return k;
   };
 }

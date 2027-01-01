@@ -81,12 +81,13 @@ function dropOne(W) { const p = add(W.pos, add(mul(W.f, -15), [0, -3, 0])); LUME
 /* ---------- 燈のある間と、無い間 ---------- */
 const isLit = was => LUMEN.S.L.some(q => q.e > (was ? .15 : .26));      // 消えぎわの揺らぎで、付いたり消えたりしないように幅を持たせる
 function lights(w, P, dt) {
-  LUMEN.step(dt); X.due = X.due.map(t => t - dt).filter(t => { if (t > 0) return true; if (w.ward.alive) dropOne(w.ward); return false; }); const was = X.lit, on = isLit(was) || X.free > 0; X.lit = on; X.dark = on ? 0 : X.dark + dt; X.bright = on ? X.bright + dt : 0; STOOP.S.hold = on ? 0 : 1;
+  LUMEN.step(dt); X.due = X.due.map(t => t - dt).filter(t => { if (t > 0) return true; if (w.ward.alive) dropOne(w.ward); return false; }); const was = X.lit, on = isLit(was) || X.free > 0; X.lit = on; X.dark = on ? 0 : X.dark + dt; X.bright = on ? X.bright + dt : 0; Object.assign(STOOP.S, on ? { hold: 0, high: 1950, far: 2500 } : { hold: 1, high: 1450, far: 1500 });
   if (on && !was) { STOOP.S.wait = Math.min(STOOP.S.wait, 1.4); STOOP.S.hunt = Math.max(STOOP.S.hunt, 7); P.onLit?.(); }
   if (!on && was) { let me = 0; for (const o of live(w, w.a)) { const b = BANDIT.brain(o); if (b.flee || b.leg === 'home') continue; if (b.leg === 'hunt') me = 1; if (b.leg !== 'perch') STOOP.go(o, 'out'); } P.onDark?.(me); }
 }
 /* 어두울 때의 적。등 뒤에 붙어도 모르고、총알이 옆을 지나가야 안다 */
-function blind(w, o) { const b = BANDIT.brain(o); if (!(w.me.firing && far(o, w.me) < 1200)) b.press = 0; }
+/* 수송기를 놓치면、낮게 내려와서 천천히 가까이 돌며 찾는다 */
+function blind(w, o, dt) { const b = BANDIT.brain(o); if (!(w.me.firing && far(o, w.me) < 1200)) b.press = 0; const c = STOOP.fly(w, o, dt); if (b.leg === 'perch' && !b.m && !b.flee && c) { c.thr = clamp(.6 + (186 - o.V) / 30, .05, 1); c.brake = o.V > 212 ? 1 : 0; } return c; }
 
 /* ---------- 임무 4 ---------- */
 const N4 = {
@@ -94,9 +95,10 @@ const N4 = {
   cast(w) { kitNow.c54 ||= TOUR2.paint54(heavyKit('c54')); w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.ward = WAR.join(w, 'c54', 0, { pin: 1 }); w.a = [w.foe, ...Array.from({ length: 2 }, () => WAR.join(w, 'mig19s', 1))]; w.a.forEach((o, i) => { o.habit = ['turn', 'up', 'down'][i]; o.guard = TOUGH; }); },
   parts: [function* (w, P) {
     const me = w.me, W = w.ward, again = P.same, got = {}, once = k => got[k] ? 0 : got[k] = 1; Object.assign(X, { lit: false, dark: 0, bright: 0, left: LOT, used: 0, due: [], k: 0, free: 0, btn: 0, t: 0, lamp: 0 }); LUMEN.clear(); raise(); pose(0, 0, 0); w.free_ = tidy;
-    const ease_ = .82 * (1 - .14 * Math.min(3, again || 0)), bite = by => (by.b_?.dose || 0) < STOOP.toll(by) * ease_ ? .5 : 0, circle = az => { const q = ring(az); put(W, q.p, q.f, PV, { guard: bite, pin: 1, tough: 3 }); W.rail = pylon(); };
+    /* 미그가 셋이면 쉴 틈 없이 차례로 내려오고、줄어들수록 뜸해진다。쫓아내기만 해서는 수송기가 못 버틴다 */
+    const ease_ = 1 - .14 * Math.min(3, again || 0), rush = () => Math.min(3, live(w, w.a).length), bite = by => (by.b_?.dose || 0) < (13 + 4 * Math.min(2, by.b_?.easy || 0)) * ease_ * [.6, .6, .85, 1.02][rush()] ? .5 : 0, circle = az => { const q = ring(az); put(W, q.p, q.f, PV, { guard: bite, pin: 1, tough: 3 }); W.rail = pylon(); };
     const call = o => { const h = LOOKOUT.hourOf(me, o), n = got.calls = (got.calls || 0) + 1; say(['L', TOUR2.STOOP[n === 1 ? 0 : n % 4](h)], { cut: 1, keep: 1.6 }); };
-    TOUR2.sortie(w, P, on => { STOOP.take(w, { ward: W, on, home: dirOf(352), high: 1950, far: 2500, gap: [2.5, 5.5], prey: [15, 23], hunt: 24 }); P.think = (w_, o, dt) => { if (!X.lit) blind(w_, o); return STOOP.fly(w_, o, dt); }; P.shaken = STOOP.shaken; return dt => STOOP.step(w, P, dt); }, {}, {
+    TOUR2.sortie(w, P, on => { STOOP.take(w, { ward: W, on, home: dirOf(352), high: 1950, far: 2500, gap: [1, 2], prey: [11, 17], hunt: 17 }); P.think = (w_, o, dt) => X.lit ? STOOP.fly(w_, o, dt) : blind(w_, o, dt); P.shaken = STOOP.shaken; return dt => STOOP.step(w, P, dt); }, {}, {
       call: x => say(['L', x.s], { keep: 2 }), stoop: ({ o, t }) => { if (t !== me && !P.hushed) { LOOKOUT.show(o, 6); call(o); } },
       strafe: () => { TOUR2.T.ward++; const h = W.hp; say(h > 75 ? 's1' : h > 58 ? 's2' : h > 40 ? 's3' : 's4', { cut: 1, keep: 2.5 }); }, foiled: () => { const n = got.foil = (got.foil || 0) + 1; if (n < 4 && !COMM.busy()) say('k' + n, { keep: 1 }); }, empty: () => say('emp', { keep: 4 }), lost: () => {}
     });
@@ -113,7 +115,9 @@ const N4 = {
     Object.assign(V3, { black: 0, lift: 1 }); P.mute = 0; P.hold = null; P.sing = 1; P.quiet = 0; V3.tags = [{ o: W, s: '수송기', a: .85 }]; arrive(); setFoe(w, w.a[0], 1); yield; STOOP.send(w, w.a[0], W); for (const o of w.a.slice(1)) STOOP.go(o, 'perch'); talk(w, P, got, once);
     P.over = () => { LOOKOUT.edge(W, '#a9d3ff', .8); gauge(W); }; let t = 0; window.ENDED = ''; say('c1', { cut: 1, keep: 6 }); if (!again) say('c2', { keep: 8 });
     while (true) {
-      const dt = yield; t += dt; X.t = t; const L = live(w, w.a); TOUR2.guardHome(w, W, dt, 2300); if (t > 3 && once('go')) P.hushed = 0; for (const o of L) if (o.b_?.leg === 'dive' && o.b_.at === W && !P.hushed) LOOKOUT.show(o, 1);
+      const dt = yield; t += dt; X.t = t; const L = live(w, w.a); STOOP.S.gap = [[5, 8], [5, 8], [2.5, 5], [.6, 1.8]][Math.min(3, L.length)];
+      /* 셋이 다 살아 있는 동안은、하나가 쏘러 들어가면 다음이 벌써 내려온다 */
+      if (X.lit && L.length > 2 && !P.hushed) { const A = L.filter(o => o.b_?.leg === 'dive'), R = L.filter(o => o.b_?.leg === 'perch' && o.b_.t > 1.5 && !o.b_.m && !(o.b_.deck > 0) && o.pos[1] > 1200); if (A.length === 1 && A[0].b_.t > 6 && R.length) STOOP.send(w, R.reduce((a, o) => far(o, W) > far(a, W) ? o : a), W); } TOUR2.guardHome(w, W, dt, 2300); if (t > 3 && once('go')) P.hushed = 0; for (const o of L) if (o.b_?.leg === 'dive' && o.b_.at === W && !P.hushed) LOOKOUT.show(o, 1);
       if (X.lit && X.k < 1) X.k = Math.min(1, X.k + dt / NEED * (X.free ? 8 : 1)); pose(X.k, w.t, X.k > .04 ? 1 : 0);
       if (!COMM.S.goal) COMM.goal('미그를 다 건질 때까지 수송기를 지킨다'); else if (COMM.S.goal.t > 3.6) COMM.S.goal.s = X.lit ? `미그 인양 ${Math.floor(X.k * 100)}%` : `미그 인양 ${Math.floor(X.k * 100)}% 멈춤`;
       if (W.hp <= 3.5) { W.tough = 0; W.hp = 0; W.why = 'fire'; window.ENDED = 'ward'; WAR.fail('수송기를 못 지켰다'); while (true) yield; }
@@ -121,7 +125,7 @@ const N4 = {
       if (!got.all) press(w, P, got); aside(w, P, got, once, t);
       if (!X.left && !X.lit && !X.due.length && !LUMEN.S.L.length && !got.all) { window.ENDED = 'dark'; WAR.fail('조명탄이 다 떨어졌다'); while (true) yield; }
     }
-    window.ENDED = 'clear'; WAR.hide('lume'); for (const o of live(w)) STOOP.go(o, 'home'); STOOP.S.hold = 1; W.tough = 30; P.over = null; V3.tags = []; yield* TOUR2.won(w, P); yield* wait(2.2); yield* lift(w, P); HUMMER.S.vol = 1; yield* till(() => V3.black >= 1, 2); strike(); LUMEN.clear(); yield* TOUR2.report(w, P, 104);
+    window.ENDED = 'clear'; P.onLit = P.onDark = null; WAR.hide('lume'); for (const o of live(w)) STOOP.go(o, 'home'); STOOP.S.hold = 1; W.tough = 30; P.over = null; V3.tags = []; yield* TOUR2.won(w, P); yield* wait(2.2); yield* lift(w, P); HUMMER.S.vol = 1; yield* till(() => V3.black >= 1, 2); strike(); LUMEN.clear(); yield* TOUR2.report(w, P, 104);
   }]
 };
 /* 처음의 어둠。수송기를 따라 배 위로 간다。말이 끝나면 조명탄 단추 */
@@ -140,7 +144,7 @@ function* bloom(w, P, then) {
 /* ---------- 단추와 말 ---------- */
 function press(w, P, got) {
   const want = X.left > 0 && !X.due.length && !X.lit && X.dark > .7 && !LUMEN.S.L.some(q => q.t < 0); if (want) WAR.btn('lume', `조명탄 ×${X.left}`, { icon: 'bomb', at: 'mid', key: 'KeyT', hot: true, go: () => { if (!X.due.length && X.left > 0) light(w, P, 'hand'); } }); else WAR.hide('lume');
-  if (!X.lit && X.left > 0 && !X.due.length && X.dark > 16) light(w, P, 'auto');
+  if (!X.lit && X.left > 0 && !X.due.length && X.dark > 28) light(w, P, 'auto');
 }
 function talk(w, P, got, once) {
   P.onLit = () => { if (X.k > 0 && got.darks) say('back', { keep: 3 }); };
@@ -169,13 +173,13 @@ function gauge(T) {
 }
 /* 끝。조명탄 아래、미그가 물을 흘리며 매달려 있다。끄라는 말에 불이 모두 꺼지고 별이 남는다 */
 function* lift(w, P) {
-  const run = SQUID.runs(); LUMEN.clear(); scene.add(run); LUMEN.drop(at_([120, 300, -420]), [0, 0, 0], 0, 90, .17); LUMEN.drop(at_([-60, 250, -360]), [0, 0, 0], 0, 90, .11); let off = 0, wet = 0; P.hold = { thr: .8 }; FOLEY.wind(.05, .3); SALVAGE.sea(1); bits.length = 0; X.free = 1; const M = () => K.mig.root.matrixWorld, lit = p => .16 + .5 * clamp(1 - (p[1] - 1) / 14, 0, 1);
+  const run = SQUID.runs(); LUMEN.clear(); scene.add(run); for (const o of w.a) o.unseen = 1; LUMEN.drop(at_([120, 300, -420]), [0, 0, 0], 0, 90, .17); LUMEN.drop(at_([-60, 250, -360]), [0, 0, 0], 0, 90, .11); let off = 0, wet = 0; P.hold = { thr: .8 }; FOLEY.wind(.05, .3); SALVAGE.sea(1); bits.length = 0; X.free = 1; const M = () => K.mig.root.matrixWorld, lit = p => .16 + .5 * clamp(1 - (p[1] - 1) / 14, 0, 1);
   film(t => {
-    const dt = Math.min(.05, V3.real || .016); pose(1, t + 3); if (off) { off += dt; for (const q of LUMEN.S.L) q.k *= Math.exp(-dt * 1.5); X.free = 0; LUMEN.stars(lerp(.5, 1.25, ss(.3, 3, off))); } const on = off ? Math.exp(-off * 1.5) : 1; SQUID.runFlow(M(), p => lit(p) * on, 1.05 * (1 - ss(6, 16, t)), t); wet += dt * 60 * (1 - ss(3, 14, t)) * (few ? .5 : 1);
+    const dt = Math.min(.05, V3.real || .016); pose(1, t + 3); if (off) { off += dt; X.free = 0; LUMEN.stars(lerp(.5, 1.25, ss(.3, 3, off))); } const on = off ? Math.exp(-off * 1.5) : 1; SQUID.runFlow(M(), p => lit(p) * on, 1.05 * (1 - ss(6, 16, t)), t); wet += dt * 60 * (1 - ss(3, 14, t)) * (few ? .5 : 1);
     while (wet > 1) { wet--; const q = new THREE.Vector3(-5.9 + 11.6 * Math.random(), -.5, (Math.random() - .5) * 1.4).applyMatrix4(M()).toArray(), k = lit(q) * on; bit({ p: q, v: [rand(-.2, .2), rand(-1, 0), rand(-.2, .2)], r: rand(.03, .07), grow: rand(.02, .12), life: Math.sqrt(q[1] / 5), col: [.95 * k, .92 * k, .82 * k], a: rand(.4, .9), fall: 10, drag: .1 }); if (Math.random() < .5) bit({ p: [q[0] + rand(-.3, .3), rand(.04, .12), q[2] + rand(-.3, .3)], v: [rand(-.4, .4), rand(0, .5), rand(-.4, .4)], r: rand(.10, .3), grow: rand(.4, 1), life: rand(.4, 1), col: [.8 * k, .84 * k, .80 * k], a: rand(.10, .30), drag: 1.5 }); }
     const e = at_([-41 + .5 * t / 3, 1.7, 33 - .4 * t / 3]), a = at_([-17.5, 6.0, 9]); e[1] = 1.7 + .07 * Math.sin(t * .8); a[1] = 6.0 + .05 * t; return { p: e, f: norm(sub(a, e)), u: UP, fov: wideFov(33), lo: 1 };
   }, 60);
-  yield* wait(1.2); say('e1', { cut: 1, keep: 20 }); yield* hush(6); yield* wait(.7); say('e2', { keep: 20 }); yield* wait(.35); HUMMER.cut(); P.sing = 0; off = .001; shot(2300, .025, .5); yield* hush(5); yield* wait(1.5); for (const id of ['e3', 'e4', 'e5', 'e6']) say(id, { keep: 20 }); yield* hush(16); yield* wait(1.3); yield* TOUR.fade(1, 1.0); SALVAGE.sea(0); FOLEY.wind(0); scene.remove(run);
+  yield* wait(1.2); say('e1', { cut: 1, keep: 20 }); yield* hush(6); yield* wait(.7); say('e2', { keep: 20 }); yield* wait(.35); HUMMER.cut(); P.sing = 0; off = .001; LUMEN.snuff(); X.due.length = 0; shot(2300, .025, .5); yield* hush(5); yield* wait(1.5); for (const id of ['e3', 'e4', 'e5', 'e6']) say(id, { keep: 20 }); yield* hush(16); yield* wait(1.3); yield* TOUR.fade(1, 1.0); SALVAGE.sea(0); FOLEY.wind(0); scene.remove(run);
 }
 function tidy() { strike(); LUMEN.clear(); SALVAGE.sea(0); WAR.hide('lume'); }
 
