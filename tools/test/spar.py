@@ -1,6 +1,6 @@
 """멀티를 연습 상대와 한 판씩: 종류와 시대마다 대기실에서 시작해, 시계를 빨리 돌려 끝까지 가 본다. 도중의 오류와 멈춤을 찾는다.
   python3 spar.py [종류 0 기본, 1 직접 조종, 2 함께 출격. 안 쓰면 셋 다] [한 판에서 볼 시간(초) 75]
-사람 쪽은 자리를 비운 것으로 두어 연습 상대와 같은 손이 난다(versus.js 의 brain). 창을 셋까지 나란히 돌려도 된다"""
+사람 쪽은 자리를 비운 것으로 두어 연습 상대와 같은 손이 난다(versus.js 의 brain). 창을 셋까지 나란히 돌려도 된다. 공개한 판은 앞에 URL=https://... 을 붙인다"""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lab import Lab
@@ -10,7 +10,7 @@ FAST = """(() => { const real = performance.now.bind(performance), t0 = real(), 
   window.requestAnimationFrame = f => setTimeout(() => f(run()), 3); window.cancelAnimationFrame = clearTimeout; })();""" % RATE
 class Fast(Lab):
     def page(s): g = super().page(); s.c.add_init_script(FAST); return g
-L = Fast(844, 390, True, dpr=1, lang='ko-KR', url=f"http://127.0.0.1:{os.environ.get('CS_PORT', '8130')}/index.html"); L.open(); L.wait(300)
+L = Fast(844, 390, True, dpr=1, lang='ko-KR', url=os.environ.get('URL') or f"http://127.0.0.1:{os.environ.get('CS_PORT', '8130')}/index.html"); L.open(); L.wait(300)
 L.ev("window.ERR = []; addEventListener('error', e => ERR.push(String(e.error?.stack || e.message).slice(0, 500))); { const ce = console.error; console.error = (...a) => { ERR.push(a.map(x => String(x?.stack || x)).join(' ').slice(0, 500)); ce(...a); }; } renderer.render = () => {}; 0")
 SEE = "({ mode, t: fight ? +fight.t.toFixed(1) : null, me: fight?.me?.type, foe: (fight?.them || []).map(o => o.type).join(), over: !!fight?.over, m: MEET.S.T?.M?.n, hp: fight ? [Math.round(fight.me.hp), Math.round(fight.foe?.hp)] : null, err: ERR.slice(0, 2) })"
 for k in KINDS:
