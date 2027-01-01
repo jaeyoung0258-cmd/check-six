@@ -240,7 +240,7 @@ PITS.mig23 = function* (K) {
 function sivAt(c, S, me, L) {
   const w = c.canvas.width, h = c.canvas.height, G = 'rgba(176,255,120,.86)', u = w / 100; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.translate(w / 2, h / 2); c.strokeStyle = c.fillStyle = G; c.lineWidth = u * 1.3; c.beginPath(); c.moveTo(-u * 44, -h * .40); c.lineTo(-u * 44, h * .36); for (let i = 0; i <= 4; i++) { const y = h * (.36 - i * .19); c.moveTo(-u * 44, y); c.lineTo(-u * (i & 1 ? 41 : 39), y); } for (let i = -3; i <= 3; i++) { c.moveTo(i * u * 12, h * .42); c.lineTo(i * u * 12, h * (i ? .395 : .37)); } c.stroke();
   c.save(); c.rotate(-S.roll); c.beginPath(); c.moveTo(-u * 34, S.pitch * u * 60); c.lineTo(-u * 22, S.pitch * u * 60); c.moveTo(u * 22, S.pitch * u * 60); c.lineTo(u * 34, S.pitch * u * 60); c.stroke(); c.restore();
-  const Y = r => h * (.36 - .76 * clamp(r / 9000, 0, 1)); for (const e of S.foes || []) if (Math.abs(e.az) < .55) c.fillRect(e.az / .55 * u * 36 - u * 2.5, Y(e.r), u * 5, u * 1.2);
+  const far = pitFar(S, 9000), Y = r => h * (.36 - .76 * clamp(r / far, 0, 1)); for (const e of S.foes || []) if (Math.abs(e.az) < .55) c.fillRect(e.az / .55 * u * 36 - u * 2.5, Y(e.r), u * 5, u * 1.2);
   if (S.foe && Math.abs(S.foe.az) < .55) { const x = S.foe.az / .55 * u * 36, y = Y(S.foe.r); c.fillStyle = 'rgba(222,255,180,.95)'; c.fillRect(x - u * 4.5, y - u * 1.1, u * 9, u * 2.4); c.beginPath(); c.moveTo(-u * 44, y); c.lineTo(-u * 49, y - u * 2.4); c.lineTo(-u * 49, y + u * 2.4); c.closePath(); c.fill(); if (me.msl && me.msl.on) { word_(c, cue.ok ? 'ПР' : 'ЗАХВ', u * 36, h * .34, u * 9, cue.ok === 2 && clock % .22 > .12 ? '#000' : 'rgba(214,255,170,.8)'); } } void L;
 }
 
