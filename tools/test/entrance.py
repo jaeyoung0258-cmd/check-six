@@ -1,7 +1,7 @@
 """기종 고르기で、選んだ機体が現れる場面(arrive.js)を撮る
   python3 entrance.py 機体,機体,...                 時刻ごとに止めて1枚に並べる。entrance_機体.jpg      all で23機すべて
        [n=12] [cols=3] [width=620] [at=.2,.5,.8]
-  python3 entrance.py 機体,機体,... mp4 [fps=24]    音の入った動画。entrance_機体.mp4。音は、絵を描かずに実際の速さで流して録り、現れ始めた時に合わせて重ねる
+  python3 entrance.py 機体,機体,... mp4 [fps=24]    音の入った動画。entrance_機体.mp4。音は、絵を描かずに実際の速さで流して録り、現れ始めた時に合わせて重ねる(sound で先に録ってあれば、それを使う)
   python3 entrance.py 機体,機体,... sound           音だけ録り(entrance_機体.wav)、すぐ横を抜ける時(hit)に音が大きくなるかを見る
   python3 entrance.py 機体,機体,... join name=名前  撮ってある動画を順につなぐ
   size=844x390  dpr=1  gfx=1  hour=late  map=0  foe=mig21  lang=ko-KR  bare(文字と釦を隠す)
@@ -40,7 +40,7 @@ with sync_playwright() as p:
         if g.evaluate("PICK.S.ride") != k: errs.append(f'{k} 을 고르지 못함 ({g.evaluate("PICK.S.ride")})'); continue
         T = g.evaluate(f"ARRIVE.sec('{k}')"); snap = lambda: (g.wait_for_timeout(12), L.append(f'{D}/{len(L):04d}.jpg'), g.screenshot(path=L[-1], type='jpeg', quality=93))
         if 'mp4' in sys.argv:
-            for i in range(round((T + TAIL) * fps)): i and g.evaluate(f"(__one({1 / fps / 2}), __one({1 / fps / 2}), 0)"); snap()
+            for i in range(round((T + TAIL) * fps)): g.evaluate(f"(__one({1 / fps / 2}), __one({1 / fps / 2}), 0)"); snap()
             note(k, len(L), '장')
         else:
             n = int(O.get('n', 12)); at = [float(x) for x in O['at'].split(',')] if 'at' in O else [T * i / (n - 1) for i in range(n)]
@@ -48,9 +48,9 @@ with sync_playwright() as p:
             note(sheet(L, f'{D}.jpg', int(O.get('cols', 3)), int(O.get('width', 620)), [f'{k} {t:.2f}' for t in at]))
     g.context.close()
     if 'mp4' in sys.argv:
-        sounds(b)
+        film, ids = ids, [k for k in ids if not os.path.exists(f'{OUT}entrance_{k}.wav')]; ids and sounds(b); ids = film
         for k in ids:
             D = f'{OUT}entrance_{k}'
-            ff('-framerate', str(fps), '-i', f'{D}/%04d.jpg', '-i', D + '.wav', '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2', '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', D + '.mp4'); note(D + '.mp4')
+            ff('-framerate', str(fps), '-i', f'{D}/%04d.jpg', '-ss', str(1 / fps), '-i', D + '.wav', '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2', '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', D + '.mp4'); note(D + '.mp4')
     b.close()
 done(errs)
