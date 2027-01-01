@@ -18,7 +18,8 @@ const guess = s => clamp(.85 + s.replace(/\s/g, '').length * .108 + (s.match(/[.
 const can = () => ac && ac.state === 'running' && prefs.loud && prefs.talk !== false && !(prefs.vt === 0);
 
 /* ---------- 声。任務ごとに1つのファイルを、要る時に取り寄せて開く ---------- */
-async function load(k) { if (!k || S.pack[k] || !Object.values(TAB).some(q => q[0] === k)) return; S.pack[k] = 1; try { const raw = await (await pull(`war/vox/${k}.mp3`)).arrayBuffer(), O = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new O(1, 1, 32000); S.buf[k] = await new Promise((ok, no) => { const p = oc.decodeAudioData(raw, ok, no); p?.catch?.(no); }); } catch (e) { delete S.pack[k]; console.warn('vox', k, e.message || e); } }
+/* 受け取り中なら、同じ約束を返す。待ちたい所では await できる */
+async function load(k) { if (!k || !Object.values(TAB).some(q => q[0] === k)) return; return S.pack[k] ||= (async () => { try { const raw = await (await pull(`war/vox/${k}.mp3`)).arrayBuffer(), O = window.OfflineAudioContext || window.webkitOfflineAudioContext, oc = new O(1, 1, 32000); S.buf[k] = await new Promise((ok, no) => { const p = oc.decodeAudioData(raw, ok, no); p?.catch?.(no); }); } catch (e) { delete S.pack[k]; console.warn('vox', k, e.message || e); } })(); }
 function voice(id, room, n) { const q = TAB[id], b = q && S.buf[q[0]]; if (!b || !can()) return null; const [at, T] = n ? q[3][n - 1] : [q[1], q[2]]; const s = ac.createBufferSource(), v = gain(room ? 1.25 : 1.2, bus.talk); s.buffer = b; s.connect(v); s.start(ac.currentTime + .02, at, T + .12); s.onended = () => v.disconnect(); return { s, v }; }
 function hushVoice(t = .04) { const n = S.node; S.node = null; if (n) try { n.v.gain.setTargetAtTime(0, ac.currentTime, t); n.s.stop(ac.currentTime + t * 6); } catch {} }
 /* 押釦の音と、話している間の薄い雑音 */

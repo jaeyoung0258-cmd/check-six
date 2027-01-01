@@ -74,7 +74,7 @@ function shade() {
   return c;
 }
 function salvo(o) { const n = 3 + (Math.random() * 2 | 0); let t = 0; for (let i = 0; i < n; i++) { FLAK.list.push({ o, at: fight.t + t, p: null, s: rand(.8, 1.2) }); t += rand(.26, .5); } }
-function flak(w, dt, tgt, rt, once) {
+function ack(w, dt, tgt, rt, once) {      // flak 은 ground.js 의 꼬리 기관포。이름이 겹치면 폭격기가 못 쏜다
   if ((FLAK.wait -= dt) <= 0) { if (X.in && tgt && !open_(tgt, w) && rt > 270 && rt < 3000) { FLAK.wait = rand(6, 8.5); salvo(tgt); } else FLAK.wait = .5; }
   for (const b of FLAK.list) if (!b.p && w.t >= b.at) { const r = far(b.o, w.me), d = norm(sub(b.o.pos, view.pos)), s = norm(cross(d, UP)), a = rand(0, 6.283), q = rand(30, 110); b.p = add(b.o.pos, add(mul(d, rand(60, 150)), add(mul(s, Math.cos(a) * q), [0, Math.sin(a) * q * .7, 0]))); snd('boom2', { v: clamp(.85 - r / 3600, .16, .7), rate: rand(.7, .95), cut: clamp(2400 - r * .75, 320, 2400), wait: Math.min(.9, r / 1400) }); if (between(view.fwd, d) < .5 && once('flak')) say('f1', { cut: 1, keep: 2 }); }
   FLAK.list = FLAK.list.filter(b => w.t - b.at < 1.3);
@@ -171,7 +171,7 @@ const N5 = {
     if (!again) { yield* hello(w, P); } else { X.mic_ = .01; yield* wait(.5); say('a6', { cut: 1, keep: 4 }); yield* hush(3); }
     yield; let t = 0; X.say = .2; X.upAt = X.t + 12;
     while (true) {
-      const dt = yield; t += dt; if (!COMM.S.goal) COMM.goal('기지에 닿기 전에 폭격기 셋을 막는다'); fly(w, P, dt, got, once); guide(w, P, dt); guns(w, dt); { const T = next(w); flak(w, dt, T, T ? far(T, me) : 0, once); if (X.n === 1 && !got.calm && (X.lull = (X.lull || 0) + dt) > 5 && !COMM.busy() && T && !T.q.in && far(T, me) > 900) { got.calm = 1; say('f2', { keep: 2 }); say('f3', { keep: 4 }); } } if (!me.guard || me.guard === 1 || !me.guard.tail) me.guard = TAIL;
+      const dt = yield; t += dt; if (!COMM.S.goal) COMM.goal('기지에 닿기 전에 폭격기 셋을 막는다'); fly(w, P, dt, got, once); guide(w, P, dt); guns(w, dt); { const T = next(w); ack(w, dt, T, T ? far(T, me) : 0, once); if (X.n === 1 && !got.calm && (X.lull = (X.lull || 0) + dt) > 5 && !COMM.busy() && T && !T.q.in && far(T, me) > 900) { got.calm = 1; say('f2', { keep: 2 }); say('f3', { keep: 4 }); } } if (!me.guard || me.guard === 1 || !me.guard.tail) me.guard = TAIL;
       if (!lives(w).length) break; const hit = lives(w).find(o => left(o) < HIT); if (hit) { window.ENDED = 'base'; WAR.fail('기지가 맞았다', null, { tip: '콧노래가 나는 쪽으로 계속 가면 폭격기가 나온다', cam: bombs(w, hit) }); while (true) yield; }
     }
     window.ENDED = 'clear'; HUMMER.S.vol = 1; P.over = () => lamp(); P.loaf = P.floor = P.slam = 0; yield* TOUR2.won(w, P); yield* wait(.5); say('n3', { keep: 4 }); yield* wait(2.4); yield* over(w, P); yield* TOUR2.report(w, P, 105);
@@ -250,7 +250,7 @@ TOUR2.TIP[105] = '꼬리 총은 아래로는 못 쏜다. 밑으로 들어가서 
 TOUR2.add(105, {
   at: ['임무 5', '1976년 1월, 대구', '민방위 훈련'], text: { air5: SAY.air5, drill5: SAY.drill5 }, line: [{ shots: ['drill'] }, { fly: N5 }, DOOR.line(105, ['fact105'])],
   paper: { date: '1976년 1월 15일', air: 'air5', num: n => `모두 ${TOUR2.TIMES[n]} 번 울렸습니다.`, joke: 'drill5', solo: 1, note: '후방석의 노래가 전 기지에 방송됨. 송신 단추 고장.', dare: () => ['콧노래 놓친 것', X.cuts ? `${X.cuts}번` : '없음', X.cuts < 6], log: () => { const n = TOUR2.sumOf(), T = TOUR2.T; return { n, word: '격추', unit: '대', kill: n ? `폭격기 ${n}대` : '', ammo: T.fox ? `미사일 ${T.fox}발` : '' }; } },
-  fact: '민방위대는 1975년 9월에 만들어졌다. 매달 15일이 민방위의 날이어서, 사이렌이 울리면 차가 서고 사람들은 건물 안으로 들어갔다.'
+  fact: '민방위대는 1975년 9월에 만들어졌다. 매달 15일이 민방위의 날이어서, 사이렌이 울리면 거리의 차가 멈추고 걷던 사람도 그 자리에 섰다.'
 });
 return { N5, X, FLAK, salvo, lane, left, sky, IN, UNDER };
 })();
