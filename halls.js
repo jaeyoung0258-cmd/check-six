@@ -31,7 +31,7 @@ return [
     f35a: { kind: 'aim120c', n: 4, flares: FL, at: [.60, -.95, .62, 0], more: [[.60, -.95, .62, 0]], bay: 1 },
     kf21: { kind: 'irist', n: 2, flares: FL, at: LOADOUT.kf21.at, far: { kind: 'meteor', n: 4, at: [2.30, -1.10, .62, .02], more: [[-1.70, -1.10, .62, .02]] } },
     mig29: { kind: 'r73', n: 2, flares: FL, at: LOADOUT.mig29.at, far: { kind: 'nkmrm', n: 4, at: [-.25, -.50, 2.70, .42], more: [[-1.17, -.45, 3.60, .36]] } }
-  }, rule: { T: 300, wins: 2, gap: 40000, hot: 1, tame: .6 } }
+  }, rule: { T: 300, more: 0, wins: 2, gap: 40000, hot: 1, tame: .6 } }
 ].map(E => ({ ...E, L: E.L.filter(id => AIRCRAFT[id]) }));
 })();
 /* 고르는 화면に並べる年代。in はその中の HALLS の番号  duo 함께 출격の時の名前(run.js の ERAS は 1986年) */

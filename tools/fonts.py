@@ -29,6 +29,11 @@ LANGS = ['ko', 'en', 'ja']
 FIFTY = 'tour orders lines saga comm desk rise fifty war coda roll yang gam strip apron'.split()
 def fifty(): return ''.join(re.findall('[\uac00-\ud7a3]', ''.join(re.sub(r'/\*.*?\*/|(?m://[^\n]*$)', '', open(f'{SITE}/{f}.js', encoding='utf8').read(), flags=re.S) for f in FIFTY if os.path.exists(f'{SITE}/{f}.js'))))
 
+# 2편(?1975)も、文を自分のファイルに持っている。text-ko に無い字だけを two-ko に入れ、その編を開いた時だけ読む(tour2.js)。これだけ作るなら python3 tools/fonts.py node_modules two
+SECOND = 'tour2 squid moon eleven jets fuel hum lookout bandit stoop door scramble salvage sand lumen'.split()
+TWO = re.compile(r"/\*two\*/'[^']*'/\*end\*/")      # tour2.js の中の、字の並び
+def second(): return set(re.findall('[\uac00-\ud7a3]', ''.join(re.sub(r'/\*.*?\*/|(?m://[^\n]*$)', '', TWO.sub('', open(f'{SITE}/{f}.js', encoding='utf8').read()), flags=re.S) for f in SECOND if os.path.exists(f'{SITE}/{f}.js')))) - {chr(c) for c in TTFont(f'{SITE}/fonts/text-ko.woff2').getBestCmap()}
+
 def words(lang):      # その言語の文に出る、ASCII の外の字
     s = open(f'{SITE}/lang/{lang}.js', encoding='utf8').read() + ''.join(re.findall(rf"\b{lang}: '([^']*)'", open(SITE + '/names.js', encoding='utf8').read())) + (fifty() if lang == 'ko' else '')
     s = re.sub(r'/\*.*?\*/|//[^\n]*', '', s, flags=re.S); return {c for c in s if ord(c) > 0x7e and not c.isspace()}
@@ -44,9 +49,13 @@ def make(font, chars, out, family, tight=0):      # tight: 字の間を詰める
 
 W = NM + '/wanted-sans/fonts/'
 v = TTFont(W + 'variable/WantedSansVariable.ttf'); v = instancer.instantiateVariableFont(v, {'wght': (400, 500, 800)}); v.recalcTimestamp = False; b = io.BytesIO(); v.save(b)
-for lang in ('ko', 'en'):
+only = 'two' in sys.argv[2:]
+for lang in () if only else ('ko', 'en'):
     used = ASCII + EXTRA + ''.join(sorted(words(lang)))
     b.seek(0); make(TTFont(b), used, f'text-{lang}', 'Six Text'); make(TTFont(W + 'ttf/WantedSans-Bold.ttf'), used, f'title-{lang}', 'Six Title', 20)
+b.seek(0); two = ''.join(sorted(second())); make(TTFont(b), two, 'two-ko', 'Six Text'); make(TTFont(W + 'ttf/WantedSans-Bold.ttf'), two, 'twob-ko', 'Six Title', 20); print(two)
+q = f'{SITE}/tour2.js'; t = open(q, encoding='utf8').read(); open(q, 'w', encoding='utf8').write(TWO.sub(f"/*two*/'{two}'/*end*/", t))
+if only: sys.exit()
 for w, out in ((400, 'hud'), (700, 'hudb')): make(TTFont(f'{NM}/@fontsource/b612/files/b612-latin-{w}-normal.woff2'), ASCII + '°±·×−–', out, 'Six Hud')
 # 비행 일지 の書体: 名前の頭 = (元のファイル, 書体の名前, 使う鍵の頭)
 G = NM + '/@expo-google-fonts/'
