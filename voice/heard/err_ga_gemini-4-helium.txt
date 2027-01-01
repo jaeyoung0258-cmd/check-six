@@ -1,0 +1,1 @@
+gemini-4-helium 503 {"error":{"message":"gemini-4-helium is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.","code":"service_unavailable"}} | gemini-4-helium TimeoutError
