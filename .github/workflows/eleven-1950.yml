@@ -1,0 +1,25 @@
+# 일레븐랩스로 1950년대 편 목소리를 만드는 작업. 이 가지(voice-1950)에서만 돌고, 게임이 있는 가지는 건드리지 않는다. 열쇠는 저장소 비밀 ELEVENLABS_API_KEY
+name: eleven-1950
+on:
+  push:
+    branches: [voice-1950]
+    paths: ['voice/eleven.json']
+permissions:
+  contents: write
+concurrency: eleven-1950
+jobs:
+  make:
+    continue-on-error: true      # 실패해도 메일이 가지 않게. 됐는지는 voice/eleven/last.json 으로 확인한다
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 voice/eleven.py
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      - if: always()
+        run: |
+          git config user.name voice-1950
+          git config user.email voice-1950@users.noreply.github.com
+          git add -A voice/eleven && git commit -q -m "일레븐랩스에서 받아 옴" || exit 0
+          for i in 1 2 3 4 5; do git push -q && break; git pull -q --rebase --autostash; done
