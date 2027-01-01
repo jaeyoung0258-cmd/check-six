@@ -13,7 +13,7 @@ root.classList.add('part2');
 
 /* ---------- ミサイル ---------- */
 /* 撃てる時だけ、釦と鍵盤の F を通す。操縦桿の生の倒し方も、ここで覚えておく(따라가기 が動かした分は数えない) */
-{ const K0 = WAR.keys; WAR.keys = () => { const k = K0(), w = fight, P = w.play, A = w.me.msl; S.stick = [k.x || 0, k.y || 0]; if (!P.hold && !WAR.S.shot && !GRIP.read()) { const V = P.cruise && (P.loaf || loaf(w, P)) ? P.cruise : 0, top = V ? 0 : pace(w, P); k.thr = V ? clamp(.6 + (V - w.me.V) / 45, .1, .9) : top && w.me.V > top ? clamp(.72 - (w.me.V - top) / 28, .05, 1) : undefined; if (top && w.me.V > top + 40) k.brake = true; } if (!A || P.hold || P.mute || WAR.S.shot || WAR.S.dead || WAR.S.state !== 'fly') { once.msl = once.keep = 0; return k; } k.msl = once.msl > 0; k.seek = once.msl > 0 && A.n > 0; return k; }; }
+{ const K0 = WAR.keys; WAR.keys = () => { const k = K0(), w = fight, P = w.play, A = w.me.msl; S.stick = [k.x || 0, k.y || 0]; if (!P.hold && !WAR.S.shot && !GRIP.read()) { const V = P.cruise && (P.loaf || loaf(w, P)) ? P.cruise : 0, top = V ? 0 : pace(w, P); k.thr = V ? clamp(.6 + (V - w.me.V) / 45, .1, .9) : top && w.me.V > top ? clamp(.72 - (w.me.V - top) / 28, .05, 1) : undefined; if (top && w.me.V > top + (P.slam || 40) || V && P.slam && w.me.V > V + P.slam) k.brake = true; } if (!A || P.hold || P.mute || WAR.S.shot || WAR.S.dead || WAR.S.state !== 'fly') { once.msl = once.keep = 0; return k; } k.msl = once.msl > 0; k.seek = once.msl > 0 && A.n > 0; return k; }; }
 /* 追う相手がいない間(P.loaf なら、いつも)は、後燃器を切って P.cruise の速さで待つ。燃料が減らず、守る機体から離れすぎない */
 const loaf = (w, P) => !LOOKOUT.busy && !w.me.move && (P.off(w.foe) || WAR.far(w.foe, w.me) > 3600);
 /* 追い詰める速さの上限。近いほど相手の速さに合わせる。速すぎると、撃つ間もなく追い越して、向き直るのに何十秒もかかる。相手が横や前を向いている間は決めない(0) */
