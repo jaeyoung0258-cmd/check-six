@@ -16,8 +16,8 @@ Object.assign(MISSILES, {
 for (const k of ['aim120c', 'meteor', 'nkmrm']) MISSILES[k].id = k;
 
 const RADAR = (() => {
-/* GIM レーダーの首振り(度)  LOCK 捉えるまで(秒)  KEEP 見えなくなっても覚えている間(秒)  HIDE 真横を向いた相手が消える、近付く速さ(m/s)  MEMO ミサイルが、見失った相手を探し続ける秒 */
-const GIM = 60, LOCK = 1.3, KEEP = .8, HIDE = 52, MEMO = 2.2;
+/* GIM レーダーの首振り(度)  LOCK 捉えるまで(秒)  KEEP 見えなくなっても覚えている間(秒)  HIDE 真横を向いた相手が消える、近付く速さ(m/s)  MEMO ミサイルが、見失った相手を探し続ける秒  NEAR これより近ければ、いつもの近い戦い(m) */
+const GIM = 60, LOCK = 1.3, KEEP = .8, HIDE = 52, MEMO = 2.2, NEAR = 6500;
 /* 機体ごとの [5m² の物を見付ける距離(m), 自分が正面から見える大きさ(m²)] */
 const SETS = { f16c: [78000, 3], f15k: [95000, 12], fa50: [58000, 2.5], f35a: [92000, .05], kf21: [84000, .8], mig29: [66000, 5] }, setOf = id => SETS[id] || [60000, 5], big = id => Math.pow(setOf(id)[1] / 5, .25);
 const sight = (by, t) => setOf(by)[0] * big(t);      // by のレーダーが t を見付ける距離
@@ -26,6 +26,10 @@ const of = o => o.rack ? o.rack.find(A => A.K.radar) || null : o.msl && o.msl.K.
 /* o が、だれかのレーダーに捉えられているか。by(撃った側)が o を捉えているか */
 const tracks = (by, o) => { if (!by.alive) return false; if (by.net) return !!(by.bits_ & 256) && (!o || by.eye_ === undefined || by.eye_ === o.seat); const A = of(by); return !!(A && A.trk && (!o || A.of === o)); };
 const spiked = (w, o) => w.all.filter(e => e.team !== o.team && e.alive && tracks(e, o));
+/* o が、警報の鳴ったレーダーミサイルに追われているか */
+const chased = (w, o) => w.missiles.some(m => m.K.radar && m.awake && m.tgt === o);
+/* いままく物がチャフか(釦の名前と、飛び出す物の見た目)。熱を追うミサイルが来ていれば、いつでもフレア */
+const foil = (w, o) => !w.missiles.some(m => m.tgt === o && !m.K.radar) && (chased(w, o) || w.all.every(e => e.team === o.team || !e.alive || len(sub(e.pos, o.pos)) > NEAR));
 /* pos から見た t が、真横を向いて地面と見分けられなくなっているか。見上げる時は後ろが空なので、ほとんど消えない */
 const gate = (pos, t) => HIDE * (t.pos[1] < pos[1] + 250 ? 1 : .35), slide = (t, dir) => Math.abs(dot(t.f, dir) * t.V), hidden = (pos, t, dir) => slide(t, dir) < gate(pos, t);
 
@@ -89,5 +93,5 @@ function fly(w, m, q, dt) {
   if (mine.some(a => !a.awake)) { B.way ||= rnd() < .5 ? -1 : 1; const d = spin(horiz(s.dir), UP, -B.way * 46 * DEG); return go([d[0], up, d[2]]); } B.way = 0;
   B.nerve ||= clamp(1.02 - .62 * wit + .2 * (rnd() - .5), .45, .97); const shot = A.on && s.r < A.max * B.nerve && w.t - B.shot > 6 && (!mine.length || s.r < A.sure); if (shot) { B.shot = w.t; B.nerve = 0; } return go([s.dir[0], up + (s.r > 20000 ? .05 : 0), s.dir[2]], { msl: shot });
 }
-return { GIM, SETS, sight, of, tracks, spiked, slide, gate, hidden, reach, table, seek, guide, beam, fly };
+return { GIM, NEAR, SETS, sight, of, tracks, spiked, chased, foil, slide, gate, hidden, reach, table, seek, guide, beam, fly };
 })();

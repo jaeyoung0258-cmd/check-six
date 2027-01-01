@@ -9,6 +9,8 @@ Object.assign(SHAPE, {
   nkmrm: { body: [[0, 0, 'nose'], [.012, .18, 'nose'], [.045, .50, 'nose'], [.09, .80, 'nose'], [.14, 1, 'nose'], [.141, 1, 'skin'], [.43, 1, 'skin'], [.431, 1.01, 'dark'], [.441, 1.01, 'dark'], [.442, 1, 'skin'], [.985, 1, 'skin'], [1, .80, 'burnt']], fins: [[.49, .610, .575, .610, .94, 'skin'], [.89, .985, .940, .985, 1, 'skin']] }
 });
 
+for (const K of Object.values(MISSILES)) if (K.form) SHAPE[K.id] = SHAPE[K.form];      // 1970년대 の物(halls.js の OLD)は、形は元の物のまま
+
 /* ==================================================================
    遠い戦いの画面。2010~20년대 の맞대결で、まだ離れている間だけ出る(近付いたら消えて、いつもの画面に戻る)
      左の扇  自機が下の真ん中、扇の幅がレーダーの首振り(±RADAR.GIM)。破線の弧までなら届く、黄色い弧の中なら、背を向けて逃げても届く
@@ -18,8 +20,8 @@ Object.assign(SHAPE, {
    ================================================================== */
 Object.assign(WHY_MISS, { notch: $t('scope_15'), chaff: $t('scope_16'), link: $t('scope_17'), gone: $t('scope_18') });
 const SCOPE = (() => {
-const S = { w: null, on: false, k: 0, R: 44000, zone: 0, lock: false, told: {} }, IN = 8500, OUT = 6500, STEPS = [12000, 24000, 44000], THEIR = '#ffb3bb';
-const flying = (w, by) => w.missiles.filter(m => m.K.radar && m.by === by && m.tgt), chased = (w, o) => w.missiles.some(m => m.K.radar && m.awake && m.tgt === o);
+const S = { w: null, on: false, k: 0, R: 44000, zone: 0, lock: false, told: {} }, IN = 8500, OUT = RADAR.NEAR, STEPS = [12000, 24000, 44000], THEIR = '#ffb3bb';
+const flying = (w, by) => w.missiles.filter(m => m.K.radar && m.by === by && m.tgt), { chased } = RADAR;
 const ping = (...F) => F.forEach((f, i) => setTimeout(() => shot(f, .05, .42), i * 90));
 /* ミサイルが自分で探し始めるまでの秒。出たばかりは遅いので、乗った後の速さで見込む */
 const until = m => { const I = m.idea || { p: m.prey.pos, v: mul(m.prey.f, m.prey.V) }, D = sub(I.p, m.pos), d = len(D); return Math.max(0, d - m.K.live) / Math.max(1050, dot(sub(m.v, I.v), mul(D, 1 / (d || 1)))); };
@@ -43,8 +45,6 @@ function state(me, asked) {
 /* レーダーミサイルに追われている時の1行。k は、真横を向けた度合い(0〜1)で、플레어 の釦の縁が満ちていく */
 const side = (me, m) => { const d = norm(sub(me.pos, m.pos)), lim = RADAR.gate(m.pos, me) * 2.4; return clamp(1 - (RADAR.slide(me, d) - lim) / Math.max(40, me.V - lim), 0, 1); };
 const warn = (me, m) => m.hid ? [$t('scope_13'), GOLD] : ALERT.st === 'now' ? [wayOf($t('scope_14')), NOWC] : side(me, m) > .97 ? [$t('scope_21', dot(ALERT.dir, cross(horiz(me.f), UP)) > 0 ? 3 : 9), GOLD] : [$t('scope_10', clockOf(me, ALERT.dir)), '#ff8a96'];
-/* いままく物がチャフか(釦の名前と、飛び出す物の見た目) */
-const foil = (w, o) => !w.missiles.some(m => m.tgt === o && !m.K.radar) && (chased(w, o) || w.all.every(e => e.team === o.team || !e.alive || len(sub(e.pos, o.pos)) > OUT));
 function awake(m) { if (!m.K.radar) return; if (m.by === fight.me) ping(2100, 2500); else if (m.prey === fight.me) { vibe_([40, 40, 60]); S.told.spike = S.told.reach = 1; } }
 
 /* ---------- 扇 ---------- */
@@ -68,5 +68,5 @@ function draw(me) {
 function glint(p, t, now, seed) {
   const far = len(sub(p, view.pos)), a = clamp(1.6 - t / 2.2, 0, 1) * Math.min(1, t * 9); if (a < .02) return; fx.puff(p, Math.max(1.6 + t * 3.2, far * .006), 0, 0, [.82, .87, .92], .16 * a, 0, 0); for (let i = 0; i < 6; i++) { const b = seed * 2.3 + i * 1.7, R = .5 + t * (1.6 + i * .5), q = add(p, [Math.sin(b * 3.1) * R, Math.sin(b * 5.3) * R * .7, Math.cos(b * 4.7) * R]), s = Math.sin(now * (23 + i * 7) + b * 9); if (s > .1) fx.puff(q, Math.max(.16, far * .0016), 0, 0, [.95, .98, 1], a * s, 1, 1); }
 }
-return { S, get on() { return S.on; }, tick, draw, cue: cue_, state, warn, side, foil, awake, glint, flying };
+return { S, get on() { return S.on; }, tick, draw, cue: cue_, state, warn, side, awake, glint, flying };
 })();

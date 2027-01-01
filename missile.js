@@ -103,7 +103,7 @@ function fox(w, o, t) {                       // 発射
   w.missiles.push(m); w.tape.missiles.push(m); w.events.push({ t: w.t, k: 'fox', by: o.tag, m }); w.fx.push({ k: 'fox', of: o, m }); return m;
 }
 function popFlare(w, o) {                     // 左右に1発ずつ。下と外へ飛ばす
-  if (!(o.flares > 0) || o.flareT > 0 || !o.alive) return false; o.flareT = .22; const z = cross(o.nose, o.u), ripe = o === w.me ? w.missiles.find(m => m.tgt === o && (m.ripe || m.eta < FLARE.open + FLARE.slack)) : null, key = ripe ? 1 : 0, foil = w.net?.rule?.gap && SCOPE.foil(w, o) ? 1 : 0; if (ripe) ripe.keyT = w.t;      // key: まき時にまいた物  foil: レーダーを惑わすチャフ。見た目だけが違う
+  if (!(o.flares > 0) || o.flareT > 0 || !o.alive) return false; o.flareT = .22; const z = cross(o.nose, o.u), ripe = o === w.me ? w.missiles.find(m => m.tgt === o && (m.ripe || m.eta < FLARE.open + FLARE.slack)) : null, key = ripe ? 1 : 0, foil = w.net?.rule?.gap && RADAR.foil(w, o) ? 1 : 0; if (ripe) ripe.keyT = w.t;      // key: まき時にまいた物  foil: レーダーを惑わすチャフ。見た目だけが違う
   for (const s of [-1, 1]) if (o.flares > 0) { o.flares--; w.flares.push({ by: o, pos: mad(mad(o.pos, o.nose, -o.p.len * .32), z, s * 1.1), v: add(mul(o.f, o.V), add(mul(z, s * (26 + 10 * w.rnd())), mul(o.u, -(20 + 8 * w.rnd())))), t: 0, life: 4.2, ask: {}, key, foil }); w.tape.flares.push({ t: w.now, by: o.tag, foil, p: w.flares[w.flares.length - 1].pos, v: w.flares[w.flares.length - 1].v }); }
   w.events.push({ t: w.t, k: 'flare', by: o.tag, who: o, key }); w.fx.push({ k: 'flare', of: o }); if (w.net && o === w.me) w.net.on.popped(w); return true;
 }
@@ -115,6 +115,11 @@ function burst(w, m, t, d) {                  // 弾頭の炸裂。近いほど�
   F[z] = Math.max(0, F[z] - dmg / 60); F.engine = Math.max(0, F.engine - dmg / 260); t.took[z] = (t.took[z] || 0) + 1; if (w.rnd() < dmg / 90) t.fire = 1; t.blown = { by: me, m, t: w.t }; if (t.hp <= 0) { t.hp = 0; t.why = 'msl'; }
 }
 
+/* フレアの無い頃の避け方(K.balk のあるミサイルだけ。halls.js)。首振りの遅い目は、狙った相手が急に進路を変えると付いて来られない。物差しは、機銃の狙いを外す時と同じ(juke.js の sway。この1秒で、回り続けた時の道筋からどれだけそれたか)
+   着くまでの残りが SHRUG[0] 秒から SHRUG[1] 秒の間に、それていなければならない。早過ぎれば追い直され、遅ければ間に合わない。同じ旋回を続けているだけでは外れない */
+const SHRUG = [.2, 2.1];
+const veered = t => { const M = t.move; return M && HUNT.WEAR[M.id] && M.t > .5 && M.t < 2.6 ? 1 : clamp((JUKE.sway(t) - .7) / .35, 0, 1); };      // どれだけそれたか(0〜1)。守りの機動(hunt.js の WEAR)は、効き始めていれば 1
+function shrug(w, m, t, eta) { if (eta < SHRUG[0] || eta > SHRUG[1]) return; m.luck ??= w.rnd(); if (m.luck < m.K.balk * veered(t)) lose(m, 'rate'); }
 /* 1ステップぶん:捕捉、発射、フレア、飛行中のミサイル */
 const markOf = (w, o) => o === w.me ? w.foe : o.tgt || w.me;              // いま狙っている相手
 function rocketry(w, dt) {
@@ -134,6 +139,7 @@ function rocketry(w, dt) {
         want = chase(m, K, add(P, m.jit), tv); m.cold = isPlane && r > K.range * Math.sqrt(heat(t, mul(P, -1 / r), K.front)) ? (m.cold || 0) + dt : 0; m.slip = m.rate > K.slew * DEG && r > 130 ? (m.slip || 0) + dt : 0;
         if (off > K.gim * DEG) lose(m, 'gimbal'); else if (m.slip > .15) lose(m, 'rate'); else if (m.cold > .25) lose(m, 'cold'); else if (!isPlane && t.t > t.life) lose(m, 'flare'); else if (isPlane && groundBetween(m.pos, t.pos)) lose(m, 'ground');
       }
+      if (K.balk && isPlane && !t.net) shrug(w, m, t, r / Math.max(40, dot(sub(m.v, tv), mul(P, 1 / r))));
       if (isPlane) for (const f of w.flares) if (f.by === t && f.t < 1.4 && !f.ask[m.id] && m.tgt === t && apart(m.pos, t.pos, f.pos) < K.fov * .55 * DEG && apart(m.pos, t.pos, f.pos) > .0004) {       // 視野の中にフレアが見えたら、明るさ次第でそちらへ向く
         f.ask[m.id] = 1; const I = heat(t, norm(sub(m.pos, t.pos)), K.front); const p = K.fool * 6 / (6 + 1.6 * I) * Math.pow(.6, m.tried++); if (w.rnd() < (f.key ? 1 - Math.pow(1 - p, FLARE.key) : p)) { m.tgt = f; m.why = 'flare'; m.fooled = w.t; }
       }
