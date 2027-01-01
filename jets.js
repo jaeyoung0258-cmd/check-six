@@ -57,7 +57,7 @@ function take(w, P, { on = null, keep = false } = {}) {
   P.track ||= track; P.look = dt => { LOOKOUT.step(w, P, dt); birds_(w, dt); P.each?.(dt); }; P.draw = (_, dt) => { draw(w, P, dt); P.over?.(w, dt); };
 }
 /* 歌の時計は、画の時計(遅くしている間も、歌は遅くならない)。毎コマ、after から */
-{ const A0 = WAR.after; WAR.after = dt => { A0(dt); const w = WAR.S.w; if (!w || w !== S.w) return; if (paused) return HUMMER.hold(true); sing(w, w.play, Math.min(dt, .1)); }; }
+{ const A0 = WAR.after; WAR.after = dt => { A0(dt); const w = WAR.S.w; if (!w || w !== S.w) return; if (paused) return HUMMER.hold(true); { const c = COMM.S.cur; if (c && c !== S.air_ && !c.room && !COMM.S.node) WAR.hiss(Math.min(c.T, 7), .045); S.air_ = c; } sing(w, w.play, Math.min(dt, .1)); }; }
 { const L0 = WAR.leave; WAR.leave = () => { HUMMER.stop(); S.w = S.on = LOOKOUT.S.w = LOOKOUT.S.th = null; root.classList.remove('armed'); L0(); }; }
 return { S, take, pods };
 })();

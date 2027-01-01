@@ -4,6 +4,7 @@
      STOOP.take(w, { ward, on, gap, high, far, prey, hunt })   任務の頭で1度。ward 守る機体  gap 次に降りるまでの秒  high, far 待つ高さと遠さ  prey 自機のうしろへ回る間隔  hunt その最初まで
      STOOP.step(w, P, dt)     毎歩。次に誰が降りるか、誰を狙うか
      STOOP.fly(w, o, dt)      lookout.js の mind から。敵の1歩
+     STOOP.toll(o)            その1度で守る機体に負わせられる傷の上限。こちらに邪魔されずに撃てた回数(S.easy)が続くほど、次は深く当ててくる
      STOOP.under(w, o, t)     1機が水面に張り付いて寄り、t の腹の下から突き上げて撃つ。撃ち落とすか、t が逃げ切るまで、何度でも来る
    1機の流れ
      perch 高い所を回って待つ → dive 降りて、浅い角度に直してから、近づいて短く撃つ → out 速さを使って上へ抜ける → perch
@@ -35,12 +36,12 @@ const LEG = {
     const t = b.at, tv = mul(t.f, t.V), s = aimAt(o, t, K.lag), flat_ = Math.hypot(t.pos[0] - o.pos[0], t.pos[2] - o.pos[2]);
     if (!b.run) { const P = mad(t.pos, tv, clamp((s.r - 2300) / 300, 0, 9)), Q = add(P, add(mul(horiz(sub(o.pos, P)), 2300), [0, 800, 0])), d = sub(Q, o.pos); if (len(d) < 620 || flat_ < 2500) { b.run = 1; b.burst = b.aim = 0; } else return steer(o, level(o, norm(d), clamp((S.high - o.pos[1]) / 900, -.35, .15)), between(horiz(o.f), horiz(d)) > .6 ? 4.2 : 2.4, 1, hold(o, 305)); }
     b.aim = s.off < .3 ? (b.aim || 0) + dt : 0; const near = s.r < 1150, D0 = near ? s.a : norm(sub(mad(t.pos, tv, (s.r - 700) / (o.V + 60)), o.pos)), sway = K.wob * (1.2 + s.r / 800) * (1 + 1.4 * Math.exp(-b.aim / 1.1)), on = s.r < 930 && s.err < t.p.len * .30 / s.r * 1.2 + sway && b.burst < 1.3, D = near ? wobble(o, D0, sway, dt, w.rnd) : D0;
-    if (on) { b.burst += dt; b.shot += dt; } if (s.r < 330 || b.burst >= 1.3 || s.off > 1.1 && s.r < 1600 || b.t > 34 || sky(o) < 70 - o.f[1] * o.V * 1.15) { leave(o, b); return LEG.out(w, o, b); }
+    if (on) { b.burst += dt; b.shot += dt; } if (s.r < 330 || b.burst >= 1.3 || s.off > 1.1 && s.r < 1600 || b.t > (b.run && s.off < .5 && s.r < 3400 ? 50 : 34) || sky(o) < 70 - o.f[1] * o.V * 1.15) { leave(o, b); return LEG.out(w, o, b); }
     const up = saveFrom(o, .9, -40, 2.2); return { L: up && !near ? up : toward(o, D, near ? 99 : 5, near ? losRate(o, t, s) : null), ...hold(o, near ? 285 : 300), fine: between(D, o.nose) < .14 ? trim(o, D, 2.4, K.trim) : null, fire: on };
   },
   /* 自機のうしろへ回る。待ち場所に入れたら詰めて、短く撃ったら抜ける。曲がり負けても、長く付けなくても抜ける */
   hunt(w, o, b, dt) {
-    const me = w.me, q = LOOKOUT.aimOn(me, o), on = LOOKOUT.S.th === o, out = () => { leave(o, b); return LEG.out(w, o, b); }; if (!b.run) { if (q.r < 2600 && q.tail < 1.15 && q.nose < 1 || q.r < 1700 && q.nose < .5) { b.run = 1; b.t = b.fox = 0; b.burst = b.aim = b.cool = 0; b.from = b.shot; } else if (b.t > 16) return out();
+    const me = w.me, q = LOOKOUT.aimOn(me, o), on = LOOKOUT.S.th === o, out = () => { leave(o, b); return LEG.out(w, o, b); }; if (!b.run) { if (q.r < 2600 && q.tail < 1.15 && q.nose < 1 || q.r < 1700 && q.nose < .5) { b.run = 1; b.t = b.fox = 0; b.burst = b.aim = b.cool = 0; b.from = b.shot; } else if (b.t > 24) return out();
       /* 相手が強く回っている間は、うしろの点を追っても届かない。まっすぐ寄って、相手の尾がこちらへ回ってくるのを待つ */
       if (q.nose > .9 || me.n > 3 && q.r > 1700) return steer(o, norm(sub(add(mad(me.pos, mul(me.f, me.V), q.r > 3200 ? 2 : -.8), [0, 160, 0]), o.pos)), q.nose > .7 ? 7 : 5, 1, hold(o, q.r > 2000 ? 345 : me.V + 60)); return stalk(w, o); }
     if (b.shot - b.from > 1.5 || q.tail > 1.8 && q.r < 1800 || q.r < 250 && q.vc > 10 || b.t > (on ? 15 : 12)) return out();
@@ -67,13 +68,13 @@ const LEG = {
       const s = aimAt(o, t, K.lag), near = s.r < 1150; b.aim = s.off < .3 ? (b.aim || 0) + dt : 0; const sway = K.wob * (1.1 + s.r / 900) * (1 + 1.2 * Math.exp(-b.aim / .8)), on = s.r < 900 && s.err < t.p.len * .30 / s.r * 1.2 + sway && b.burst < 1.2; if (on) { if (!b.burst) S.on?.('belly', { o, n: b.runs = (b.runs || 0) + 1 }); b.burst += dt; b.shot += dt; }
       if (s.r < 340 || b.burst >= 1.2 || s.off > 1 && s.r < 1500 || b.t > 9) leave(o, b); return { L: toward(o, near ? wobble(o, s.a, sway, dt, w.rnd) : norm(sub(mad(t.pos, tv, s.r / 420), o.pos)), near ? 99 : 7, near ? losRate(o, t, s) : null), ...hold(o, 250), fine: between(s.a, o.nose) < .14 ? trim(o, s.a, 2.4, K.trim) : null, fire: on };
     }
-    if (b.shot > 4.3) { go(o, 'home'); S.on?.('empty', o); } else if (b.t > 2 && h > 1650 || b.t > 18) { b.step = 1; b.t = b.dose = 0; } const f = horiz(o.f); return sky(o) > 250 ? steer(o, norm([f[0], -.62, f[2]]), 6, 1, hold(o, 262)) : hug(w, o, b, dt, f, 244);
+    if (b.shot > 4.3) { go(o, 'home'); S.on?.('empty', o); } else if (b.t > 2 && h > 1650 || b.t > 18) { b.step = 1; b.t = b.dose = 0; b.easy = S.easy; } const f = horiz(o.f); return sky(o) > 250 ? steer(o, norm([f[0], -.62, f[2]]), 6, 1, hold(o, 262)) : hug(w, o, b, dt, f, 244);
   }
 };
 /* 水面を這って d の向きへ。先に島の斜面があれば、何より先に越える */
 function hug(w, o, b, dt, d, V) { for (const t of [.7, 1.5, 2.6, 4]) { const q = mad(o.pos, o.f, o.V * t), g_ = groundAt(q[0], q[2]); if (g_ > 2 && q[1] - g_ < 55) return { L: mul(flat(UP, o.f), Math.max(2, o.nAv * .9)), thr: 1, fire: false }; } b.calm = 1; const c = low(w, o, b, dt, d, 62); b.calm = 0; return { ...c, ...hold(o, V) }; }
 /* 抜ける。撃って当てたか、撃てなかったかを知らせて、次までの間を置く */
-function leave(o, b) { if (b.leg === 'hunt') { go(o, 'out'); S.hunt = S.prey[0] + (S.prey[1] - S.prey[0]) * Math.random(); return; } if (b.leg === 'under') { if (b.step === 2) S.late.push({ o, t: 1.1 }); b.step = 3; b.t = 0; return; } if (b.leg !== 'dive') return; go(o, 'out'); S.wait = S.gap[0] + (S.gap[1] - S.gap[0]) * Math.random(); S.late.push({ o, t: 1.1 }); }
+function leave(o, b) { if (b.leg === 'hunt') { go(o, 'out'); S.hunt = S.prey[0] + (S.prey[1] - S.prey[0]) * Math.random(); return; } if (b.leg === 'under') { if (b.step === 2) { S.late.push({ o, t: 1.1 }); S.easy++; } b.step = 3; b.t = 0; return; } if (b.leg !== 'dive') return; S.easy++; go(o, 'out'); S.wait = S.gap[0] + (S.gap[1] - S.gap[0]) * Math.random(); S.late.push({ o, t: 1.1 }); }
 
 /* すぐ脇を曳光弾が抜ければ、どの向きから撃たれても、撃つのをやめて逃げる */
 function flinch(w, o, b, dt) { const q = LOOKOUT.aimOn(o, w.me); b.near = w.me.firing && q.r < 1100 && q.nose < .05 + 14 / q.r ? (b.near || 0) + dt : Math.max(0, (b.near || 0) - dt); return b.near > .28; }
@@ -83,11 +84,11 @@ function flinch(w, o, b, dt) { const q = LOOKOUT.aimOn(o, w.me); b.near = w.me.f
 /* ミサイルに気付くかどうか。MiG-21 は、うしろがほとんど見えない。最初の1発は、まず気付かない。振り切ろうとした直後は、うしろを気にしている */
 function fly_(w, o, dt) {
   const b = brain(o), me = w.me; b.t = (b.t || 0) + dt; b.leg ||= 'perch'; b.shot ||= 0;
-  if (!b.flee && o.hp < 60 && o.hitBy?.by?.team === 0) { leave(o, b); b.flee = 1; b.m = null; b.deck = 0; b.t = 0; S.on?.('smoke', o); } if (b.flee) { if (b.t > 20 && apart(o, me) > 4200) { WAR.park(o); S.on?.('lost', o); } const c = low(w, o, b, dt, S.home); c.thr = LAME; c.brake = clamp((o.V - 228) / 40, 0, .6); return c; }
-  const m = inbound(w, o); if (m) { if (b.saw !== m.m.id) { b.saw = m.m.id; b.sees = Math.random() < (S.foxes++ ? b.n && b.t < 9 ? .75 : .45 : .2); } const away = b.sees ? dodge(o, w, dt, true, {}) : null; if (away) { leave(o, b); b.m = null; return command(o, away, false, aimAt(o, me, K.lag), K, me); } }
+  if (!b.flee && o.hp < 60 && o.hitBy?.by?.team === 0) { leave(o, b); S.easy = 0; b.flee = 1; b.m = null; b.deck = 0; b.t = 0; S.on?.('smoke', o); } if (b.flee) { if (b.t > 20 && apart(o, me) > 4200) { WAR.park(o); S.on?.('lost', o); } const c = low(w, o, b, dt, S.home); c.thr = LAME; c.brake = clamp((o.V - 228) / 40, 0, .6); return c; }
+  const m = inbound(w, o); if (m) { if (b.saw !== m.m.id) { b.saw = m.m.id; b.sees = Math.random() < (S.foxes++ ? b.n && b.t < 9 ? .75 : .45 : .2); } const away = b.sees ? dodge(o, w, dt, true, {}) : null; if (away) { leave(o, b); S.easy = 0; b.m = null; return command(o, away, false, aimAt(o, me, K.lag), K, me); } }
   const low_ = b.leg === 'under'; b.bold = Math.max(0, (b.bold || 0) - dt); if (low_ && b.m?.t > 5) { b.m = null; o.ai.plan = null; } if (low_) b.deck = 0;
   const trick = drill(w, o, b, dt); if (trick) return trick; if (b.rest > 0) { b.rest -= dt; const c = breathe(w, o); return low_ ? { ...c, ...hold(o, 262) } : c; }      // くせの機動で速さを使い切った後は、まっすぐ飛んで取り戻す。いちばんの狙い目
-  if ((b.leg === 'dive' || b.leg === 'out' || b.leg === 'under' || b.leg === 'hunt' && b.t > 1) && (pressed(w, o, b, dt) && !b.bold || flinch(w, o, b, dt))) { leave(o, b); begin(w, o, b); if (low_) b.bold = 12; return fly_(w, o, 0); }
+  if ((b.leg === 'dive' || b.leg === 'out' || b.leg === 'under' || b.leg === 'hunt' && b.t > 1) && (pressed(w, o, b, dt) && !b.bold || flinch(w, o, b, dt))) { leave(o, b); S.easy = 0; begin(w, o, b); if (low_) b.bold = 12; return fly_(w, o, 0); }
   return LEG[b.leg](w, o, b, dt);
 }
 
@@ -98,17 +99,18 @@ function step(w, P, dt) {
   for (const q of S.late) if ((q.t -= dt) <= 0) { const d = q.o.b_.dose; S.on?.(d > 1 ? 'strafe' : 'foiled', { o: q.o, dose: d }); } S.late = S.late.filter(q => q.t > 0);
   const L = live(w).filter(o => { const b = brain(o); return !b.flee && b.leg !== 'home' && b.leg !== 'under'; }); S.at = L.find(o => o.b_.leg === 'dive') || null; const H = L.find(o => o.b_.leg === 'hunt'); for (const o of L) { const b = o.b_; if (b.shot > 4.4 && b.leg === 'perch') { go(o, 'home'); S.on?.('empty', o); } }
   if (S.hold || P.peace || !W?.alive) return; if (!H) S.hunt -= dt; if (!S.at) S.wait -= dt;
-  if (!H && S.hunt <= 0 && me.alive && !LOOKOUT.busy) { let a = null, top = 9; for (const o of L) { const b = o.b_; if (b.m || b.deck > 0 || !(b.leg === 'perch' || b.leg === 'out' && b.t > 4)) continue; const q = LOOKOUT.aimOn(me, o), k = q.tail + q.r / 3000 + q.nose * .7; if (q.r < 3600 && q.tail < 1.45 && k < top) { top = k; a = o; } } if (a) { stealth(w, a); return; } }
+  if (!H && S.hunt <= 0 && me.alive && !LOOKOUT.busy) { let a = null, top = 9; for (const o of L) { const b = o.b_; if (b.m || b.deck > 0 || !(b.leg === 'perch' || b.leg === 'out' && b.t > 4)) continue; const q = LOOKOUT.aimOn(me, o), k = q.tail + q.r / 3000 + q.nose * .7; if (q.r < 4200 && q.tail < 1.6 && k < top) { top = k; a = o; } } if (a) { stealth(w, a); return; } }
   const A = L.filter(o => o.b_.leg === 'perch' && o.b_.t > 1.5 && o.pos[1] > S.high * .6 && !o.b_.m); if (!A.length) return; if (S.at || S.wait > 0 || H && L.length < 2 || LOOKOUT.busy) return;
   const m = horiz(sub(me.pos, W.pos)), score = o => -Math.abs(between(horiz(sub(o.pos, W.pos)), m) - 1.35) + Math.random() * .6 - Math.abs(apart(o, W) - S.far) / 3000; send(w, A.reduce((a, o) => score(o) > score(a) ? o : a), W);
 }
-function send(w, o, t) { const b = brain(o); go(o, 'dive'); b.at = t; b.dose = 0; b.burst = 0; b.press = 0; b.run = 0; S.runs++; S.at = o; setMark(o, t); S.on?.('stoop', { o, t, n: S.runs }); }
+function send(w, o, t) { const b = brain(o); go(o, 'dive'); b.at = t; b.dose = 0; b.burst = 0; b.press = 0; b.run = 0; b.easy = S.easy; S.runs++; S.at = o; setMark(o, t); S.on?.('stoop', { o, t, n: S.runs }); }
 /* 自機のうしろへ1機をやる。もともとうしろ半分にいて、近い者だけ */
 function stealth(w, o) { const b = brain(o); go(o, 'hunt'); b.at = w.me; b.press = 0; o.ai.plan = null; setMark(o, w.me); S.on?.('hunt', { o }); }
 /* o.deep: 水面にいる間は、上からは見えない  o.sly: 最初の1度を撃つまで、後ろの席は何も言わない(lookout.js) */
-function under(w, o, t) { const b = brain(o); go(o, 'under'); Object.assign(b, { at: t, step: 1, m: null, deck: 0, press: 0, dose: 0, runs: 0 }); o.deep = o.sly = 1; setMark(o, t); }
+function under(w, o, t) { const b = brain(o); go(o, 'under'); Object.assign(b, { at: t, step: 1, m: null, deck: 0, press: 0, dose: 0, runs: 0, easy: S.easy }); o.deep = o.sly = 1; setMark(o, t); }
 /* 自機のうしろに付いたのに振り切られた(lookout.js から) */
 function shaken(o) { const b = o.b_; if (S.w !== fight || !b) return; leave(o, b); }
-function take(w, { ward, on = null, gap = [1.5, 4], high = 2600, far = 3400, home = [0, 0, -1], wait = 4, prey = [15, 24], hunt = 19 } = {}) { Object.assign(S, { w, ward, on, gap, high, far, home, wait, prey, hunt, runs: 0, hold: 0, at: null, late: [], foxes: 0, hp: ward?.hp ?? 100 }); }
-return { S, take, step, fly: fly_, send, stealth, under, shaken, go };
+function take(w, { ward, on = null, gap = [1.5, 4], high = 2600, far = 3400, home = [0, 0, -1], wait = 4, prey = [15, 24], hunt = 19 } = {}) { Object.assign(S, { w, ward, on, gap, high, far, home, wait, prey, hunt, runs: 0, hold: 0, at: null, late: [], foxes: 0, easy: 0, hp: ward?.hp ?? 100 }); }
+const toll = o => 14 + 8 * Math.min(3, o.b_?.easy || 0);
+return { S, toll, take, step, fly: fly_, send, stealth, under, shaken, go };
 })();
