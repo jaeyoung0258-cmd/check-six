@@ -1,5 +1,5 @@
 /* 동반 출격(duo.js)の卓を人数分並べて、組から組へ飛ばしてみる。画面も回線も使わない
-     node tools/test/wing.js [名前…]      名前を付けなければ全部。two three four leave lead last cut away late down
+     node tools/test/wing.js [名前…]      名前を付けなければ全部。two three four leave lead last cut away late down join refill slow
      node tools/test/wing.js time 人数 [時代 [種]]      1組ずつの長さと、落とされた数だけを出す(釣り合いを見る時)
    人の代わりに、동반 출격 の相手役(table.js の pal)を座らせる */
 'use strict';
@@ -65,6 +65,20 @@ const CASE = {
   /* 3人のうち2人だけ準備。30秒(링크)待って始める。残りの1人は待合室のまま */
   async late() {
     const N = net(), A = dev(N, 'A'); await run([A], 1700); const B = dev(N, 'B'); await run([A, B], 1700); const line = N.join(), D = WIRE.desk(line), T = TABLE.sit(D, { name: 'C', plane: 'p51', paint: '', era: 0, map: 0, duo: 1, guest: 1 }, {}), C = { name: 'C', T, D, on: true, frame: () => T.frame() }, L = [A, B, C]; await run(L, 1700); A.T.setReady(true); await run(L, 1000); ok(!A.T.options()[5] && A.T.rush() > 20, `둘이 결정, 셋째를 기다림 ${A.T.rush()?.toFixed(0)}초`); T.setReady(true); await run(L, 800); ok(A.T.options()[5] === 1, '셋이 결정하면 기종으로'); A.T.setReady(true); await run(L, 1000); ok(A.T.M === null || A.T.M.st === 'over', '둘만 준비하면 바로 시작하지 않음'); ok(await run(L, 32000, flying([A, B], 0)), '기다린 뒤 둘이 시작 ' + seats(A)); ok(!T.w && T.M?.st === 'go' && T.seat() === -1, 'C는 대기실에 남음'); await run(L, 9000); ok(T.M.st === 'go' && A.T.M.st === 'go', '대기실에 있는 사람이 출격을 끝내지 않음');
+  },
+  /* 2人で飛んでいる所へ、3人目と4人目が来て準備を押す。次の組から加わり、敵も札も同じ。押さない人は待合室のまま */
+  async join() {
+    const [N, L] = await room(2); L[0].T.setReady(true); await run(L, 2500); L[0].T.setReady(true); await run(L, 6000, flying(L, 0)); await run(L, 3000); const C = dev(N, 'C', 0, { seed: 5 }), D = dev(N, 'D', 0, { seed: 6 }), A = [...L, C, D]; await run(A, 2500); ok(!C.T.w && C.T.seat() === -1 && C.T.M?.st === 'go', '온 사람은 대기실에서 기다림'); C.T.setReady(true); await run(A, 1500); ok(!C.T.w && (!C.T.coming || w_(L[0]).cleared), '싸우는 동안에는 부르지 않음');
+    ok(await run(A, 240000, flying([...L, C], 1)), '다음 편대에 셋이 ' + seats(L[0])); ok(seats(C) === 'A B C' && all([...L, C], P => w_(P).us.length === 3 && w_(P).net.mates.length === 2), '모두 세 대로'); ok(same([...L, C], P => w_(P).net.bots.map(o => `${o.type}${o.own}${o.skill[0]}`).join()), '같은 적 ' + w_(C).net.bots.map(o => o.type + o.own)); ok(w_(L[1]).net.by[2].newly && !w_(L[1]).net.by[0].newly, '새로 온 사람으로 알림'); ok(Object.values(C.T.R.cards).reduce((a, b) => a + b, 0) === 1, '지나온 만큼 강화를 받음 ' + Object.keys(C.T.R.cards)); ok(!D.T.w, '준비하지 않은 사람은 그대로'); const X = watch([...L, C]); await run(A, 6000, null, X.look); ok(X.none + X.twice < 3 && X.far < 4, tell(X)); ok(w_(C).net.mates.every(m => m.still < .5) && w_(L[0]).net.by[2].still < .5, '서로의 기체가 보임');
+    D.T.setReady(true); ok(await run(A, 240000, flying(A, 2)), '그다음 편대에는 넷이 ' + seats(D)); ok(D.T.R.no === 2 && D.T.R.era === 0 && D.T.R.wave === 2 && same(A, P => w_(P).net.key), '같은 편대'); for (const P of A) P.T.R && (P.T.R.score = 100); ok(await run(A, 300000, flying(A, 4)), '시대가 바뀌어도 넷이 이어짐 ' + same(A, P => w_(P).net.bots.map(o => o.type).join()));
+  },
+  /* 4人のうち1人が抜けた席に、次の人が座る。時代が替わった後でも、その時代の機体で */
+  async refill() {
+    const N = net(), L = []; for (const k of 'ABCD') { L.push(dev(N, k, 1)); await run(L, 1700); } L[0].T.setReady(true); await run(L, 2500); L[0].T.setReady(true); await run(L, 6000, flying(L, 4)); await run(L, 2000); const E = dev(N, 'E', 1, { seed: 9 }); await run([...L, E], 2500); E.T.setReady(true); await run([...L, E], 1200); ok(!E.T.coming && E.T.seat() < 0, '넷이 차 있으면 기다림'); L[1].leave(); const R = [L[0], L[2], L[3], E]; ok(await run(R, 240000, flying(R, 5)), '빈자리에 앉음 ' + seats(E)); ok(seats(L[0]) === 'A E C D', '자리 ' + R.map(seats)); ok(E.T.R.era === 1 && E.T.R.wave === 1 && w_(E).me.type === w_(L[0]).net.by[1].type, '기체 ' + w_(E).me.type); ok(Object.values(E.T.R.cards).reduce((a, b) => a + b, 0) === 3, '강화 셋'); ok(await run(R, 400000, flying(R, 8)), '다음 시대까지 ' + seats(E));
+  },
+  /* 形を読むのが遅い人。15秒待って先に始め、その人はその次の組から */
+  async slow() {
+    const [N, L] = await room(2); L[0].T.setReady(true); await run(L, 2500); L[0].T.setReady(true); await run(L, 6000, flying(L, 0)); let hold = [], missed = 0, paved = 0, wave = 0; const D = WIRE.desk(N.join()), T = TABLE.sit(D, { name: 'S', plane: W.ERAS[0].me, paint: '', era: 0, map: 0, duo: 1 }, { spot: () => [0, 1500], pave: () => { paved++; return paved < 2 ? new Promise(r => hold.push(r)) : null; }, missed: () => missed++, wave: () => wave++ }), S = { name: 'S', T, D, on: true, frame() { T.frame(); } }, A = [...L, S]; await run(A, 2500); T.setReady(true); ok(await run(A, 240000, () => paved === 1), '불러서 준비를 시작'); const t = now; ok(await run(A, 60000, flying(L, 1)), `먼저 시작 ${((now - t) / 1000).toFixed(0)}초 뒤`); await run(A, 1000); ok(missed === 1 && !T.coming && T.seat() < 0 && T.ready > 0, '늦은 사람은 대기실로, 준비는 켜진 채'); hold.forEach(r => r()); await run(A, 1000); ok(!T.w && missed === 1, '늦게 다 읽어도 들어가지 않음'); ok(await run(A, 240000, flying(A, 2)), '그다음 편대에 합류 ' + seats(S)); ok(wave === 1 && paved === 2, '한 번만 시작');
   },
   /* みんな落とされたら、全員の画面で終わる。もう1度押せば、初めから */
   async down() {

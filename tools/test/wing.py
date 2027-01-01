@@ -1,0 +1,46 @@
+"""동반 출격の画面を、1つの窓で見る。いっしょに飛ぶのは、同じ頁に座らせた컴퓨터
+  python3 wing.py [pics pics_en pics_ja tall]      絵は wing_*.jpg
+  대기실に1人ずつ増えるところ、싸우는 중、ひとりが抜けた時、落とされて見守る時、札を選んだ後、途中から1人来た時、結果。tall は縦に持った時と PC
+本物の窓をいくつも並べるのは teamroom.py の wing、計算だけの確かめは wing.js"""
+from hands import *
+U = here(); BAD = []; ok = lambda c, w: (note('  확인' if c else '  틀림', w), BAD.append(w) if not c else None)
+CALL = {'ko': ['송골매', '보라매', '가나다라마바사아', '번개'], 'en': ['Falcon', 'Hawk', 'Maverick', 'NightSky'], 'ja': ['ハヤブサ', 'オオタカ', 'マーベリック7', 'イナズマ']}
+SIZES = ('844x390', '667x375', '568x320')
+CUT = "[...document.querySelectorAll('#meet :is(b,small,span,button,p), #end :is(b,span,button,p), #cards :is(b,p,button,h2)')].filter(e => e.offsetWidth && e.children.length === 0 && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)"
+FIGHT = "mode === 'fight' && !!fight?.net?.duo && !fight.over"; RIDE = "$('meet').classList.contains('ride') && !PICKUI.busy && MEET.S.step === 1"
+STATE = "JSON.stringify((() => { const T = MEET.S.T, M = T?.M, w = fight; return { mode, page, step: MEET.S.step, n: T?.order ? T.roster().length : 0, M: M && [M.st, M.n, M.S.map(q => q[1]), M.L], t: w && +w.t.toFixed(1), me: w?.me && [+w.me.alive, Math.round(w.me.hp)], mates: w?.net?.mates?.map(m => [m.nick, +m.alive, Math.round(m.hp), +m.gone, m.tally, +m.still.toFixed(1)]), them: w?.them.map(o => o.alive ? Math.round(o.hp) : 0), score: w?.run && Math.round(w.run.score), cleared: w?.cleared, pick: !!RU.pick, spec: MEET.S.spec }; })())"
+# この頁の中だけの部屋。相手は同じ頁で飛ぶ컴퓨터
+HUB = "(() => { const H = window.__hub = WIRE.hub(45); window.__pals = []; WIRE.open = async () => true; WIRE.enter = async () => H.join(); setInterval(() => { for (const q of __pals) q.frame(); }, 16); window.__add = (name, k) => { const e = MEET.S.net.options()[0], L = TABLE.rides(e), q = TABLE.pal(WIRE.desk(H.join()), { name, plane: L[k % L.length], era: e, duo: 1 }, { wit: .8, fit: .7, seed: 11 * k + 3, spot: R => PLACES[eraOf(R).at] }); __pals.push(q); }; })(); 0"
+
+def start(b, lang, size=(844, 390), **kw):
+    A = Phone(b, 'A', size, U, DIM + keep(VET), dark=False, locale={'ko': 'ko-KR', 'en': 'en-US', 'ja': 'ja-JP'}[lang], **kw); N = CALL[lang]; A.js(HUB); A.js(f"Object.assign(MEET.own, {{ name: {json.dumps(N[0])}, no: -1, pick: 1, era: 1 }}); MEET.room(-1, 1); 0"); A.until("page === 'meet' && !!MEET.S.net?.order", 30); A.wait(900); return A, N
+def pen(A, lang):
+    def pic(n, sizes=SIZES, ms=700):
+        for z in sizes:
+            z != '844x390' and resize(A.g, z); A.js('window.__see = 1; dirty = true; 0'); A.wait(ms); A.g.screenshot(path=f'{OUT}wing_{lang}_{n}_{z}.jpg', type='jpeg', quality=88); A.js('window.__see = 0; 0'); cut = A.js(CUT); cut and note(n, z, '넘치는 글', cut)
+        len(sizes) > 1 and resize(A.g, '844x390')
+    return pic
+ONE = SIZES[:1]; STEEL = "for (const P of [fight, ...__pals.map(q => q.T.w).filter(Boolean)]) for (const o of P.all) { o.soft = .002; o.hp = Math.max(o.hp, 60); } 0"      # だれも落ちないようにして、ゆっくり撮る
+CLEAR = "for (const P of [fight, ...__pals.map(q => q.T.w).filter(Boolean)]) for (const o of P.net.bots) if (!o.net && o.alive) { o.hp = 0; o.why = 'fire'; o.hitBy = { by: P.me, how: 'gun', t: P.t }; } 0"
+def pics(b, lang='ko'):
+    A, N = start(b, lang); pic = pen(A, lang); pic('room1'); A.js(f'__add({json.dumps(N[1])}, 1); 0'); A.until(RIDE, 30); A.wait(900); pic('room2', ONE); [(A.js(f'__add({json.dumps(N[k])}, {k}); 0'), A.wait(1500)) for k in (2, 3)]; note(A.js(STATE)); pic('room4')
+    A.js('for (const q of __pals) q.T.setReady(true); 0'); A.wait(600); pic('ready', ONE); A.tap('#mtGo'); A.until(FIGHT, 90); A.js(STEEL); A.wait(3000); note('싸움', A.js(STATE)); ok(A.js('fight.net.mates.length') == 3, '셋과 함께 시작'); pic('fight1'); A.js('MEET.S.away = true; 0'); A.until('fight.t > 14', 60); pic('fight2'); note(A.js(STATE))
+    A.js("__pals[2].T.leave(); __pals.splice(2, 1); 0"); A.until('fight.net.mates.filter(m => m.gone).length === 1', 20); A.wait(500); pic('left', ONE); ok(A.js(FIGHT), '한 사람이 나가도 계속'); A.js("fight.me.hp = 0; fight.me.why = 'fire'; 0"); A.wait(1100); pic('down', ONE); A.until('MEET.S.spec === 1', 14); A.wait(700); pic('spec'); note(A.js(STATE)); was = A.js('MEET.S.spy'); A.g.touchscreen.tap(430, 200); A.wait(700); pic('spec2', ONE); ok(A.js('MEET.S.spy') != was, '누르면 다른 동료를 봄')
+    A.js(f'__add({json.dumps(N[3])}, 3); 0'); A.wait(2600); A.js('__pals[2].T.setReady(true); 0'); A.wait(900); A.js(CLEAR); A.until('!!RU.pick', 30); A.wait(700); pic('cards', ONE); ok(A.js('!!RU.pick'), '강화를 고르는 화면'); A.js('RU.pick && takeCard(RU.pick[0]); 0'); A.wait(1500); pic('wait', ONE); A.until('MEET.S.T.launched === MEET.S.T.M.i + "/5" && ' + FIGHT, 60); A.js(STEEL); A.wait(1500); note('다음 편대', A.js(STATE)); ok(A.js('fight.net.mates.length') == 3 and A.js('fight.me.alive'), '새로 온 사람까지 셋과 함께, 나도 다시 뜸'); pic('next', ONE)
+    A.js("for (const q of __pals) if (q.T.w?.me.alive) { q.T.w.me.hp = 0; q.T.w.me.why = 'fire'; } fight.me.hp = 0; fight.me.why = 'fire'; 0"); A.until("mode === 'end'", 60); A.wait(2600); note('끝', A.js(STATE), A.js("$('tally').innerText.replace(/\\n/g, ' | ')"), A.js("$('why').textContent"), A.js("$('again').textContent")); pic('end'); BAD.extend(A.errs + A.bad); A.c.close()
+def tall(b):      # 縦に持った時と PC。横と並び方が違う
+    for z, kw in (('390x844', {}), ('1280x720', {'has_touch': False, 'is_mobile': False})):
+        A, N = start(b, 'ko', tuple(map(int, z.split('x'))), **kw); pic = pen(A, 'ko'); [(A.js(f'__add({json.dumps(N[k])}, {k}); 0'), A.wait(1500)) for k in (1, 2, 3)]; A.until(RIDE, 30); A.wait(900); A.js("for (const q of __pals) q.T.setReady(true); MEET.S.T.setReady(true); 0"); A.until(FIGHT, 90); A.js(STEEL); A.js('MEET.S.away = true; 0'); A.until('fight.t > 8', 60)
+        def shot(n): A.js('window.__see = 1; dirty = true; 0'); A.wait(900); A.g.screenshot(path=f'{OUT}wing_ko_{n}_{z}.jpg', type='jpeg', quality=88); A.js('window.__see = 0; 0')
+        shot('fight'); A.js("fight.me.hp = 0; fight.me.why = 'fire'; 0"); A.until('MEET.S.spec === 1', 14); A.wait(700); shot('spec'); BAD.extend(A.errs + A.bad); A.c.close()
+def pics_en(b): pics(b, 'en')
+def pics_ja(b): pics(b, 'ja')
+if __name__ == '__main__':
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=CH, headless=True, args=ARGS)
+        for k in sys.argv[1:] or ['pics', 'pics_en', 'pics_ja']:
+            note('=====', k)
+            try: globals()[k](b)
+            except Exception as e: note('실패', repr(e)[:600]); BAD.append(f'{k} {repr(e)[:160]}')
+        b.close()
+    done(BAD)

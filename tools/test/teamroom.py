@@ -1,7 +1,8 @@
-"""편대전을 여러 창으로. 목록과 링크로 모여 편을 나누고, 같이 싸우고, 빠지고, 뒤늦게 들어온다
-  python3 teamroom.py [four friends eight look look_en look_ja]      絵は teamroom_*.jpg
+"""편대전과 동반 출격을 여러 창으로. 목록과 링크로 모여 편을 나누고, 같이 싸우고, 빠지고, 뒤늦게 들어온다
+  python3 teamroom.py [four friends eight wing look look_en look_ja]      絵は teamroom_*.jpg
   four 넷이 2대2. 席と편、機体の位置が全部の窓で合うか、途中で抜けた席に컴퓨터が入るか、途中で来た人が次の判から加わるか、結果が同じか
   friends 친구만。링크で来た二人が同じ편で컴퓨터二人と  eight 4대4 を여섯 사람と컴퓨터 둘で最後まで(重いので、時計は少し遅れてもよい)  look 대기실に何人もいる時の絵
+  wing 동반 출격。셋이 시작하고, 넷째가 출격 중에 와서 다음 편대부터 합류하고, 하나가 창을 닫고, 모두 떨어져 끝난 뒤 다시 출격
 描かずに進めるので、絵の要る所だけ描く。仲介サーバーは自分で立てる"""
 from hands import *
 U = here(); relay(); BAD = []; ok = lambda c, w: (note('  확인' if c else '  틀림', w), BAD.append(w) if not c else None)
@@ -14,7 +15,7 @@ def open_(b, hall, *names, **kw): L = [Seat(b, hall, n, **kw) for n in names]; [
 def named(A, n): A.js(f"Object.assign(MEET.own, {{ name: {json.dumps(n)}, no: -1, pick: 1 }}); MEET.S.net?.setWho({{ name: {json.dumps(n)} }}); 0"); return A
 def snap(A, n): A.g.screenshot(path=f'{OUT}teamroom_{n}.jpg', type='jpeg', quality=85)      # 後ろの景色は黒いまま、字と釦だけ。景色ごと撮るのは look
 def list_(A): A.js("$('cvMulti').click(); 0"); A.until("!$('rooms').hidden", 10); return A
-def make(A, n, pub=1): A.wait(1600); pub or A.tap('#rmWho button[data-v="0"]'); A.tap('#rmModes button[data-v="1"]'); A.until("page === 'meet' && !!MEET.S.net?.order", 30); A.wait(300); A.js('MEET.own.size[MEET.S.open]') != n and A.tap(f'#mtSize button[data-v="{n}"]'); return A
+def make(A, n, pub=1, k=1): A.wait(1600); pub or A.tap('#rmWho button[data-v="0"]'); A.tap(f'#rmModes button[data-v="{k}"]'); A.until("page === 'meet' && !!MEET.S.net?.order", 30); A.wait(300); k > 0 and A.js('MEET.own.size[MEET.S.open]') != n and A.tap(f'#mtSize button[data-v="{n}"]'); return A
 CAN = "!!$('rmList').querySelector('button:enabled b')?.textContent && [...$('rmList').querySelectorAll('button:enabled')].length > 1"
 def join(A, what='합류'): A.until(CAN, 15); q = A.js("$('rmList').firstElementChild.innerText.replace(/\\n+/g, ' | ')"); note(A.name, '목록 첫 줄', q); ok(what in q, f'들어가는 단추가 {what}'); A.tap('#rmList button'); A.until("page === 'meet' && !!MEET.S.net?.order", 20); return A
 def seats(L, n, sec=30): [q.until(f'MEET.S.net?.order && MEET.S.net.roster().length === {n}', sec) for q in L]
@@ -81,6 +82,20 @@ def eight(b):
         n = H.js('MEET.S.T.M.n'); knock(A, 1); next_round(A, n); H.wait(1500); H.js('mode') == 'fight' and agree(A, f'{n}판 뒤')
     [q.until("mode === 'end'", 60) for q in A]; H.wait(1500); agree(A, '끝'); snap(H, 'eight_end'); close(A)
 
+CREW_AT = "(() => { const T = MEET.S.T, w = fight; return [T.M.n, T.M.S.map(q => q[0][0] === '~' ? '-' : q[1]), w.net.key, w.net.bots.map(o => o.type + o.own + (o.alive ? '' : 'x')), w.us.length]; })()"
+CLEAR = "for (const o of fight.net.bots) if (!o.net && o.alive) { o.hp = 0; o.why = 'fire'; o.hitBy = { by: fight.me, how: 'gun', t: fight.t }; } 0"      # この窓が預かっている敵を落とす
+def wing(b):
+    H, L, X = open_(b, 'wing', 'H', 'L', 'X'); [list_(named(q, t)) for q, t in zip((H, L, X), ('하나', '둘이', '셋이'))]; make(H, 1, k=-1); A = [H]
+    for q in (L, X): join(q); A.append(q); seats(A, len(A)); q.wait(500)
+    snap(H, 'wing_H'); H.js('MEET.S.step') or [q.tap('#mtGo') for q in A]; [q.until(RIDE, 40) for q in A]; H.wait(1200); [q.tap('#mtGo') for q in A]; go = FIGHT + ' && !!fight.net.duo && !fight.cleared'; [q.until(go, 90) for q in A]; H.wait(2500)
+    def crew(A, what): Q = [q.js(CREW_AT) for q in A]; ok(all(q == Q[0] for q in Q), f'{what}: 모두 같은 얼굴과 적 {json.dumps(Q[0], ensure_ascii=False)}'); all(q == Q[0] for q in Q) or note(Q); return Q[0]
+    q = crew(A, '셋이 시작'); ok(q[4] == 3, '세 대'); soft = "for (const o of fight.all) o.soft = .002; 0"; [a.js(soft) for a in A]; N = named(open_(b, 'wing', 'N'), '넷이'); list_(N); row = N.js("$('rmList').innerText.replace(/\\n+/g, ' | ')"); note('목록', row); join(N); N.wait(1800); note('넷째의 대기실', N.js("[mode, page, $('mtSay').textContent, $('mtGo').textContent, $('mtGo').disabled, MEET.S.T.roster().length, [...document.querySelectorAll('#mtBay button')].filter(b => !b.hidden).map(b => b.dataset.id)]")); snap(N, 'wing_late'); N.tap('#mtGo'); N.wait(900); note('준비한 뒤', N.js("[$('mtSay').textContent, $('mtGo').textContent]")); snap(N, 'wing_late2')
+    def onward(A, n, more=[]):      # 敵を片付けて、札を選び、次の組へ
+        [q.js(CLEAR) for q in A]; [q.until('!!RU.pick', 40) for q in A]; H.wait(600); [q.js('RU.pick && takeCard(RU.pick[0]); 0') for q in A]; [q.until(f"MEET.S.T.M?.n === {n} && {go}", 60) for q in A + more]; H.wait(2200)
+    n = q[0]; onward(A, n + 1, [N]); A.append(N); q = crew(A, '넷째가 합류'); ok(q[1] == ['하나', '둘이', '셋이', '넷이'] and q[4] == 4, '넷이 함께'); snap(N, 'wing_in'); snap(H, 'wing_in_H'); D = apart(A, 4); [a.js(soft) for a in A]
+    note('둘이 가 창을 닫음'); BAD.extend(f'L {e}' for e in L.bad + L.errs); L.c.close(); A.remove(L); [q.until("fight.net.mates.some(m => m.gone)", 20) for q in A]; H.wait(700); snap(H, 'wing_left'); onward(A, n + 2); q = crew(A, '하나가 나간 뒤'); ok(q[1] == ['하나', '-', '셋이', '넷이'] and q[4] == 3, '자리가 빔')
+    [a.js("fight.me.hp = 0; fight.me.why = 'fire'; 0") for a in A]; [a.until("mode === 'end'", 60) for a in A]; H.wait(2500); [note(a.name, a.js("[$('verdict').textContent, $('why').textContent, $('tally').innerText.replace(/\\n+/g, ' '), $('again').textContent]")) for a in A]; ok(len({a.js("$('verdict').textContent") for a in A}) == 1, '모두 같은 점수'); snap(H, 'wing_end'); [a.js("$('again').click(); 0") for a in A]; [a.until(f"{go} && MEET.S.T.M.S.length === 3", 90) for a in A]; H.wait(1500); q = crew(A, '다시 출격'); close(A)
+
 def look(b, lang='ko'):      # 대기실に人が増えていくところ
     kw = {'locale': {'ko': 'ko-KR', 'en': 'en-US', 'ja': 'ja-JP'}[lang]}; N = {'ko': ['송골매', '보라매', '가나다라마바사아', '바람', '번개', '밤하늘'], 'en': ['Falcon', 'Hawk', 'Maverick', 'Wind', 'Bolt', 'NightSky'], 'ja': ['ハヤブサ', 'オオタカ', 'マーベリック7', 'カゼ', 'イナズマ', 'ヨゾラノホシ']}[lang]; P = open_(b, 'look' + lang, *[f'P{k}' for k in range(6)], **kw); [list_(named(q, t)) for q, t in zip(P, N)]; H = make(P[0], 2); A = [H]
     def pic(n):      # 描くのは撮る間だけ。描きっぱなしだと、遅いパソコンでは H の卓が進まない
@@ -95,7 +110,7 @@ def look_en(b): look(b, 'en')
 def look_ja(b): look(b, 'ja')
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CH, headless=True, args=ARGS)
-    for k in sys.argv[1:] or ['four', 'friends', 'eight', 'look', 'look_en', 'look_ja']:
+    for k in sys.argv[1:] or ['four', 'friends', 'eight', 'wing', 'look', 'look_en', 'look_ja']:
         note('=====', k)
         try: globals()[k](b)
         except Exception as e: note('실패', repr(e)[:600]); BAD.append(f'{k} {repr(e)[:160]}')

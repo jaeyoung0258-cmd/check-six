@@ -4,7 +4,7 @@
    画面の言葉は「출격 대기」(部屋を作る)と「도전」「합류」(1대1 と、そのほかの部屋に入る)。「방」とは書かない。この説明と変数の名前では、部屋と呼ぶ
    ROOMS.open(say)  表紙の上に開く。say: 部屋に入れずに戻された時の一言    ROOMS.draw()  書き直す。閉じている間は何もしない
    種類 k は 0 1대1、1 편대전、-1 동반 출격。部屋の中では、人数(MEET.own.size)と 手だけで飛ぶか(MEET.own.mode)と 동반 출격 か(-1)に分けて持つ
-   いちばん下の行は、いつもある가상 적기(컴퓨터)。自分の部屋を一覧に載せたまま始める(친구만 にしてあれば、載せない)。1대1 と 동반 출격 は人が入れば待合室へ戻り、편대전 は次の判から加わる。だれもいない時間でも、押せば遊べる
+   いちばん下の行は、いつもある가상 적기(컴퓨터)。自分の部屋を一覧に載せたまま始める(친구만 にしてあれば、載せない)。1대1 と 동반 출격 の練習は、人が入れば待合室へ戻り、편대전 は次の判から加わる。だれもいない時間でも、押せば遊べる
    見た目は index.html の #rooms。ほかの画面から呼ぶ時は ROOMS.open() だけでよい
    ================================================================== */
 const ROOMS = (() => {
@@ -22,7 +22,7 @@ function row({ photo, year, head, k, a, hand, n, tag, tx, act, f }) {
 }
 function rowOf(q) {
   const k = kindOf(q), duo = k < 0, E = TABLE.HALLS[q.e], free = LOBBY.free(q), now = $t(q.s === 2 ? 'meet_107' : 'pick_6');      // now: 入れない部屋では右端に、戦いの途中から入れる部屋では下の段に出す
-  return row({ photo: duo ? ERA_MAP[q.e] : q.p, year: String(duo ? ERAS[q.e].year : E.y), head: q.g ? q.w ? [q.n, q.w, q.g] : [q.n, q.g] : [q.n], k, a: q.a, hand: q.m > 0, n: k ? [q.k, 2 * q.a] : null, tx: duo ? [] : [`${$t('pick_m' + q.p)}, ${$t('pick_h' + q.p)}`, E.sub && $t(E.sub), free && q.s === 2 && now].filter(Boolean), act: free ? $t(k ? 'rooms_27' : 'rooms_17') : now, f: free ? () => go(() => MEET.room(q.m, 0, q.c)) : null });
+  return row({ photo: duo ? ERA_MAP[q.e] : q.p, year: String(duo ? ERAS[q.e].year : E.y), head: q.g ? q.w ? [q.n, q.w, q.g] : [q.n, q.g] : [q.n], k, a: q.a, hand: q.m > 0, n: k ? [q.k, LOBBY.room(q)] : null, tx: [...(duo ? [] : [`${$t('pick_m' + q.p)}, ${$t('pick_h' + q.p)}`, E.sub && $t(E.sub)]), free && q.s === 2 && now].filter(Boolean), act: free ? $t(k ? 'rooms_27' : 'rooms_17') : now, f: free ? () => go(() => MEET.room(q.m, 0, q.c)) : null });
 }
 /* 押そうとした行が指の下で入れ替わらないように、並びは開いた時のまま。後から開いた部屋は、入れない部屋の手前に足す */
 function draw() {

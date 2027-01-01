@@ -7,8 +7,8 @@
    ほかの人に掛かった敵を撃てば、その攻撃は途切れる(foil)。いっしょに飛ぶ意味はここにある
    時計は合わせない。届いた物が何ミリ秒前の姿かだけを使う
    組の顔ぶれは、どの端末でも同じ種から作る。始めの置き場所だけは、進みを書く人(table.js の host)が作って送る(E)
-   w.net = N { duo, mine 自分の席, by 席ごとの機体(抜けた席は null), mates ほかの人の機体, mate そのうち見守る1機, bots 敵と爆撃機の並び(番号で呼ぶ。o.net が空なら自分の預かり。o.own は持ち主の席), lone ほかの人がみな抜けた, cut 自分の置き場所が飛んだ }
-     人の機体には seat 席, net その人の番号, still この組の便りが最後に届いてからの秒(table.js の fly が書く), gone 抜けた, apart 落とされていたか、離れすぎていた, got その人から届いた傷の合計 が付く
+   w.net = N { duo, mine 自分の席, by 席ごとの機体(抜けた席は null), mates ほかの人の機体, mate そのうち見守る1機, bots 敵と爆撃機の並び(番号で呼ぶ。o.net が空なら自分の預かり。o.own は持ち主の席), lone ほかの人がみな抜けた, last いちばん後に抜けた人の機体, cut 自分の置き場所が飛んだ }
+     人の機体には seat 席, net その人の番号, still この組の便りが最後に届いてからの秒(table.js の fly が書く), gone 抜けた, apart 落とされていたか、離れすぎていた, newly この組から加わった, got その人から届いた傷の合計 が付く
    ================================================================== */
 const DUO = (() => {
 const { vec, r1, r2, r3, ms, ZONE } = DUEL, call_ = (w, k, who, more) => w.fx.push({ k: 'call', what: k, who, t: w.t, ...more });
@@ -25,8 +25,8 @@ function build(R, M, prev, at, mine) {
   seedFor(R, M); const w = nextWave(R, me0 && { me: me0, us: [me0] }, at), me = w.me, P = here(M); R.rnd = seeded((M.seed | 0) + R.no * 131 + mine * 977 + 5);      // 配る札は、それぞれ別に引く
   const N = w.net = { duo: true, on: DUO, M, key: `${M.i}/${R.no}`, mine, by: M.S.map(() => null), mates: [], bots: [...w.them, ...w.wards], give: {}, out: { m: [], x: [], l: 0, lT: 0 }, sent: 0, seen: {}, gifts: [], thanks: [], passed: false, lone: false, cry: 0, rate: 1, tick: 0, cut: back, get mate() { return this.mates.find(m => m.alive) || this.mates[0]; } }; N.by[mine] = me;
   for (const i of P) {
-    if (i === mine) continue; const q = M.S[i], was = old[i]?.alive ? old[i] : null; let m = w.us[N.mates.length + 1]; if (m.type !== q[2]) m = swap(w, R, m, q[2]); if (was) carry(m, was); puppet(m, q[0]);
-    Object.assign(m, { seat: i, nick: q[1], paint: q[4], still: 0, heard: 0, got: {}, gone: false, apart: !!prev && (!was || len(sub(m.pos, me.pos)) > 900) }); N.by[i] = m; N.mates.push(m);
+    if (i === mine) continue; const q = M.S[i], same = prev?.net.M.S[i]?.[0] === q[0], was = same && old[i]?.alive ? old[i] : null; let m = w.us[N.mates.length + 1]; if (m.type !== q[2]) m = swap(w, R, m, q[2]); if (was) carry(m, was); puppet(m, q[0]);
+    Object.assign(m, { seat: i, nick: q[1], paint: q[4], still: 0, heard: 0, got: {}, gone: false, newly: !!prev && !same, apart: !!prev && (!was || len(sub(m.pos, me.pos)) > 900) }); N.by[i] = m; N.mates.push(m);
   }
   N.bots.forEach((o, i) => { o.bot = i; o.ep = 0; o.own = o.ward ? P[0] : P[(i + R.no + R.era) % P.length]; if (o.own !== mine) puppet(o, N.by[o.own].net); else o.tgt = me; }); if (w.foe.net) w.foe = N.bots.find(o => !o.net) || w.foe; return w;
 }
@@ -110,9 +110,9 @@ function launch(w, s, D) {
 const ended = (w, m, hit_) => { if (m.from !== undefined) return; const X = w.net.out.x; X.push([m.id, ms(w.now), hit_]); if (X.length > 6) X.shift(); };
 const popped = w => { const O = w.net.out; O.l++; O.lT = ms(w.now); };
 /* 自分が止まっている間に、ほかの人がこの組を片付けていた。残りの敵を音もなく消して、すぐ札を選べるようにする */
-function hurry(w) { for (const o of w.net.bots) if (o.alive) { o.alive = false; o.hp = 0; o.net = o.net || '-'; o.crashed = o.sunk = true; o.popped = 1; o.fell = [o.bot, 'blast', 'ground', -1, 1]; } w.net.passed = true; }
+function hurry(w) { for (const o of w.net.bots) if (o.alive) { if (!o.net) puppet(o, '-'); o.alive = false; o.hp = 0; o.crashed = o.sunk = true; o.popped = 1; o.fell = [o.bot, 'blast', 'ground', -1, 1]; } w.net.passed = true; }
 /* 席 s の人が抜けた。機体は消し、敵は残った人が引き取る(step)。初めて知った時だけ true */
-function gone(w, s) { const N = w.net, m = N.by[s]; if (!m || m === w.me || m.gone) return false; m.gone = true; if (m.alive) { m.alive = false; m.hp = 0; m.down = .01; m.crashed = m.sunk = true; m.popped = 1; } N.lone = N.mates.every(m => m.gone); return true; }
+function gone(w, s) { const N = w.net, m = N.by[s]; if (!m || m === w.me || m.gone) return false; m.gone = true; N.last = m; if (m.alive) { m.alive = false; m.hp = 0; m.down = .01; m.crashed = m.sunk = true; m.popped = 1; } N.lone = N.mates.every(m => m.gone); return true; }
 /* ほかの人がみな抜けた。残りの敵は、すぐに引き取る */
 function alone(w) { const N = w.net; for (const m of N.mates) gone(w, m.seat); if (w.me.alive) for (const o of N.bots) if (o.net && o.alive) adopt(w, o); }
 return { build, seedFor, layout, settle: settle_, step, hit, blast, ended, popped, pack, read, gone, alone, adopt, hurry };

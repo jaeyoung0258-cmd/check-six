@@ -4,24 +4,25 @@
    自前のサーバーも名簿も無い。中継(relay.js)と同じ公開の伝言板に、みんなが知っている部屋を1つ置き、そこで声を掛け合う
      見る人    入った時と、ASK ごとに「どこにありますか」(ask)と全員へ聞く。GONE のあいだ返事の無い部屋は、消えた物として外す
      開いた人  来たばかりの人(f)には、すぐその人へ札(ad)を返す。見続けている人の分は、EACH に1度、全員へ1枚だけ。見る人が増えても、送る数は増えない。様子が変われば、聞かれなくても全員へ送る。だれも見ていなければ、何も流れない
-   札 = { c 部屋の番号, m 맞대결の種類(versus.js の MODES、함께 출격 は -1), e 時代, p 맵, a 1つの隊の人数, k いる人の数, s 0 待っている / 1 選んでいる / 2 戦っている, n 開いた人の名前, g 1대1 の相手の名前, w [勝ち数, 勝ち数] }
+   札 = { c 部屋の番号, m 맞대결の種類(versus.js の MODES、함께 출격 は -1), e 時代, p 맵, a 1つの隊の人数, k いる人の数(1대1 は 2、편대전 は a の倍、동반 출격 は TABLE.CREW まで), s 0 待っている / 1 選んでいる / 2 戦っている, n 開いた人の名前, g 1대1 の相手の名前, w [勝ち数, 勝ち数] }
    だれでも読める場所なので、画面に出す物のほかは載せない。届いた札は、よその人が書いた物として、形を確かめてから使う(read)
    LOBBY.watch(f)  見始める。一覧か state が変わるたびに f()。返り値を呼ぶと、見るのをやめる
    LOBBY.post(札)   自分の部屋を載せる。null なら下ろす。同じ物なら何もしないので、何度呼んでもよい
    LOBBY.list()     いま見えている部屋。入れる部屋が先
-   LOBBY.free(札)   いま入れるか。1대1 と 함께 출격 は、待っている間だけ。隊の戦いは、戦っている途中でも、人の席が空いていれば入れる
+   LOBBY.free(札)   いま入れるか。1대1 は、相手を待っている間だけ。편대전 と 동반 출격 は、戦っている途中でも、人の席が空いていれば入れる。동반 출격 で、ほかの人が抜けてひとりで飛んでいる間(k が 1)は入れない
    LOBBY.warm()     もうすぐ見そうな時に、線だけ先につないでおく。見なければ15秒で切れる
    LOBBY.state      '' 使っていない / find つないでいる / on / down つながらない
    版(TABLE.V)ごとに場所を分けてあるので、いっしょに遊べない版の部屋は見えない。試験は window.__p2p.hall で別の場所を使い、本物の一覧に紛れ込まない
    ================================================================== */
 const LOBBY = (() => {
 const ASK = 5000, EACH = 3500, GONE = 11500, LATE = 9000, REST = 15000, MAX = 60, now = () => performance.now(), int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
-const S = { on: RELAY.on, state: '', watch, post, list, free, again, warm: () => { enter(); idle = 0; } }, rooms = new Map(), eyes = new Set(), pend = new Set(), heeded = new Map();
+const S = { on: RELAY.on, state: '', watch, post, list, free, room: q => room(q), again, warm: () => { enter(); idle = 0; } }, rooms = new Map(), eyes = new Set(), pend = new Set(), heeded = new Map();
 let uid = '', R = null, mine = null, said = '', t0 = 0, ups = 0, first = 0, asked = 0, count = 0, sent = -1e9, idle = 0, beat = 0, telling = 0, replying = 0, calling = 0;
 
 /* ---------- 届いた物 ---------- */
+const room = q => q.m < 0 ? TABLE.CREW : 2 * q.a;
 function read(q) {
-  if (!q || typeof q !== 'object' || typeof q.c !== 'string' || !/^[2-9a-hjkmnp-z]{6}$/.test(q.c) || !int(q.m, -1, DUEL.MODES.length - 1) || !int(q.e, 0, (q.m < 0 ? ERAS : TABLE.HALLS).length - 1) || !int(q.p, 0, MAPS.length - 1) || !int(q.a, 1, q.m < 0 ? 1 : TABLE.SIDE) || !int(q.k, 1, 2 * q.a) || !int(q.s, 0, 2)) return null;
+  if (!q || typeof q !== 'object' || typeof q.c !== 'string' || !/^[2-9a-hjkmnp-z]{6}$/.test(q.c) || !int(q.m, -1, DUEL.MODES.length - 1) || !int(q.e, 0, (q.m < 0 ? ERAS : TABLE.HALLS).length - 1) || !int(q.p, 0, MAPS.length - 1) || !int(q.a, 1, q.m < 0 ? 1 : TABLE.SIDE) || !int(q.k, 1, room(q)) || !int(q.s, 0, 2)) return null;
   return { c: q.c, m: q.m, e: q.e, p: q.p, a: q.a, k: q.k, s: q.s, n: TABLE.clean(q.n, 10) || $t('table_1'), g: TABLE.clean(q.g, 10), w: Array.isArray(q.w) && q.w.length === 2 && q.w.every(v => int(v, 0, 99)) ? [q.w[0], q.w[1]] : null };
 }
 /* 伝言板は2つあるので、同じ物が2度届く。ask は番号で、札は中身で見分ける */
@@ -56,7 +57,7 @@ function tick() {
   if (eyes.size || mine) idle = 0; else { idle = idle || t; if (t - idle > REST) leave(); }
 }
 function watch(f) { if (!eyes.size) rooms.clear(); eyes.add(f); enter(); if (!R) S.state = 'down'; else if (ups) { S.state = 'find'; first = now(); ask(1); } changed(); return () => { eyes.delete(f); }; }
-function free(q) { return q.a > 1 ? q.k < 2 * q.a : !q.s; }
+function free(q) { return q.k < room(q) && (q.a > 1 || (q.m < 0 ? q.s < 2 || q.k > 1 : !q.s)); }
 function list() { const L = [...rooms.values()].filter(q => q.c !== mine?.c); return [...L.filter(free), ...L.filter(q => !free(q))]; }
 function again() { if (!R) return enter(); t0 = now(); if (!ups) S.state = 'find'; R.kick(); changed(); }
 /* ほかのアプリから戻った時は、線が切れていることがある */
