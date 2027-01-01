@@ -72,5 +72,5 @@ CODA.SHOTS.salvage = {
   cam() { const t = CODA.S.t, k = t / 12, e = world_([-34 + 3.4 * k, 1.5 + .5 * k, 33 - 3.0 * k], .10 * Math.sin(t * .6)), at = world_([-16.6 + .3 * k, 3.7 + 2.1 * k, 9.5]), f = norm(sub(at, e)); cam.pit = 0; CX = W / 2; CY = H / 2; view.look = 0; view.shake = 0; view.f = f; view.u = norm(add(UP, mul(cross(f, UP), .006 * Math.sin(t * .5)))); view.fov = wideFov(23); aimCamera(e, f, view.u, view.fov, true); return true; },
   out() { scene.remove(S.G); for (const o of S.hide) o.unseen = 0; S.hide = []; sea(0); FOLEY.wind(0); CODA.quiet(1, .2); bits.length = 0; }
 };
-return { S };
+return { S, sea, clank };
 })();
