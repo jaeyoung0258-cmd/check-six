@@ -24,7 +24,7 @@ with sync_playwright() as p:
         if at and max(at) > t: snap(t)
         note(len(L), '장', errs[:3])
     else:
-        how = O.get('how', 'tap'); ids = A[3].split(',') if len(A) > 3 else []; sec = float(O.get('sec', 1.6)); tap = lambda k: g.evaluate(f"($('hgBay').querySelector('button[data-id=\"{k}\"]').click(), 0)"); g.evaluate("(FRONT.S.hold = 99, $('cvSolo').click(), 0)")
+        how = O.get('how', 'tap'); ids = A[3].split(',') if len(A) > 3 else []; sec = float(O.get('sec', 1.6)); tap = lambda k: g.evaluate(f"($('hgBay').querySelector('button[data-id=\"{k}\"]').click(), 0)"); g.evaluate("(FRONT.S.hold = 99, 0)")
         if how == 'enter': g.wait_for_function("!!craft.me && !!craft.foe", timeout=120000); g.wait_for_timeout(1500); g.evaluate(CLOCK); g.evaluate("(__one(1 / 60), $('cvFree').click(), 0)"); roll(sec)
         else:
             g.evaluate("($('cvFree').click(), 0)"); g.wait_for_function("page === 'free' && PICK.S.step === 'ride' && craft.me && PICK.T.ride > 1.6", timeout=120000); [g.evaluate(f"needKit('{k}').then(() => 1, () => 0)") for k in ids]; g.wait_for_timeout(1500); g.evaluate(CLOCK); roll(.3)

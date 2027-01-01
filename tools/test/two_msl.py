@@ -18,7 +18,7 @@ try:
             c = b.new_context(viewport={'width': w, 'height': h}, has_touch=t, is_mobile=t, locale='ko-KR', service_workers='block'); g = c.new_page(); listen(g, errs); P.append(g)
             g.add_init_script(f"window.__p2p = {{ host: '127.0.0.1', port: {peer}, path: '/', secure: false, config: {{ iceServers: [] }} }}; localStorage.setItem('dogfight-meet', JSON.stringify({{ era: {era}, arms: 1, ride: {{ {era}: '{id}' }} }}));")
         A, B = P; both = lambda js, t=120000: [g.wait_for_function(js, timeout=t) for g in P]; ready = "document.body.classList.contains('ready')"
-        A.goto(url); A.wait_for_function(ready, timeout=240000); A.evaluate(FAST); A.evaluate("$('cvVs').click(); 0"); A.wait_for_function("P2P.state === 'wait'", timeout=30000); B.goto(url + '#' + A.evaluate('P2P.code')); B.wait_for_function(ready, timeout=240000); B.evaluate(FAST); both("P2P.state === 'on'", 40000)
+        A.goto(url); A.wait_for_function(ready, timeout=240000); A.evaluate(FAST); A.evaluate("MEET.own.duo = 0; MEET.open(); 0"); A.wait_for_function("P2P.state === 'wait'", timeout=30000); B.goto(url + '#' + A.evaluate('P2P.code')); B.wait_for_function(ready, timeout=240000); B.evaluate(FAST); both("P2P.state === 'on'", 40000)
         A.wait_for_timeout(1500); A.evaluate("document.querySelector('#mtMode button[data-v=\"0\"]').click(); 0"); A.wait_for_timeout(600); A.evaluate(f"document.querySelector('#mtEra button[data-v=\"{era}\"]').click(); 0"); A.wait_for_timeout(1500)
         for k in range(2):      # 1回目は時代と空の決定、2回目は機体を選んだ後の準備
             [g.evaluate("$('mtGo').click(); 0") for g in P]; both("mode === 'fight' && !!fight?.net" if k else "$('meet').classList.contains('ride') && !PICKUI.busy")

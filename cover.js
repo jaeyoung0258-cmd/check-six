@@ -1,7 +1,7 @@
 'use strict';
 /* ==================================================================
-   表紙の一覧と、画面の行き来。題と空は front.js
-   大きく見せるのは4つだけ(싱글플레이、멀티플레이、훈련、임무)。싱글플레이 と멀티플레이 を押すと、同じ所がその中身の一覧に替わる
+   表紙の入口と、画面の行き来。題と空は front.js、置き方は index.html の #cover
+   大きな入口は2つ。左の絵が임무(duty.js)、右の絵が맞대결(rooms.js)。真ん中の下に자유 대전と기동 훈련
    page: 'cover' 表紙、'free' 自由対戦、'duty' 任務(duty.js)
    ================================================================== */
 /* 副題。字を決めるのはここだけ。CHECK の上に立つ。替えたら tools/pics.py で絵も撮り直す */
@@ -49,15 +49,13 @@ let swiping = 0, queued = 0; function swipe(f) {
   if (!craft.me || !craft.foe) { if (queued) return; queued = 1; const t = setTimeout(() => UI.notice($t('menu_30')), 400), end = g => () => { clearTimeout(t); queued = 0; g(); }; return void crew().then(end(() => swipe(f)), end(() => UI.notice(NO_KIT))); }
   if (calm.matches || document.hidden) return f(); if (swiping) return; const b = $('swipe'), end = () => { if (!swiping) return; b.className = ''; swiping = 0; }; swiping = 1; b.className = 'in'; setTimeout(() => { try { f(); } finally { requestAnimationFrame(() => requestAnimationFrame(end)); setTimeout(end, 900); } }, 170); }
 
-/* ---------- 表紙の一覧 ---------- */
-/* main 4つの入口  solo 싱글플레이の中身  multi 멀티플레이の中身。よその画面から表紙へ戻った時は、入った時の一覧のまま */
-const DECKS = { main: 'cvMain', solo: 'cvSoloList', multi: 'cvMultiList' }; let deck = 'main';
-const firstOf = () => $(DECKS[deck])?.querySelector('button') || $('cvRun');
-function openDeck(k) {
-  if (!SLIM) crewSoon(); const e = $(DECKS[k]), back = k === 'main', was = deck; deck = k; for (const q in DECKS) $(DECKS[q]).hidden = q !== k; e.classList.remove('in', 'out'); void e.offsetWidth; e.classList.add(back ? 'out' : 'in'); $('cvBack').hidden = back; $('cvBackName').textContent = back ? '' : $t(k === 'solo' ? 'html_125' : 'html_39'); coverRun();
-  if (!touch) (back ? $(was === 'multi' ? 'cvMulti' : 'cvSolo') : firstOf()).focus({ preventScroll: true });
-}
+/* ---------- 表紙の入口 ---------- */
+/* 연속 출격と오늘의 출격は、表紙に出していない。遊ぶコードと記録はそのままで、番地に ?run を付けた時だけ、真ん中の2つの上に出る。そこでしか取れない勲章と塗装も、もう取った人のほかには出さない(medals.js、paintui.js) */
+const RUN_OPEN = SLIM || /[?&]run(?=[=&#]|$)/.test(location.search);
+/* よその画面から戻った時に枠を置く釦。最後に押した入口 */
+let came = 'cvDuty'; const firstOf = () => $(came) || $('cvRun');
 if (!SLIM) {
-  $('cvSolo').onclick = () => { wake(); openDeck('solo'); warmEra(ERAS[0], [ERAS[0].me, ...ERAS[0].mix[0]]); { const q = DAILY.plan(DAILY.today()); warmEra({ ...ERAS[q.era || 0], hour: q.hour }, [q.ride]); } }; $('cvMulti').onclick = () => { wake(); openDeck('multi'); }; $('cvBack').onclick = () => openDeck('main');
-  $('cvFree').onclick = () => swipe(() => goPage('free')); $('cvTrain').onclick = () => swipe(openDrill); 
+  $('cvRuns').hidden = !RUN_OPEN; $('cvNav').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.id !== 'cvNew') came = b.id; }, true);
+  for (const b of $('cvNav').querySelectorAll('button')) b.addEventListener('pointerenter', () => crewSoon(), { once: true });      // 指や矢印が来たら、次の画面に出る2機を組み立て始める
+  $('cvFree').onclick = () => swipe(() => goPage('free')); $('cvTrain').onclick = () => swipe(openDrill);
 }

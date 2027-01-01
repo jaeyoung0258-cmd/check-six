@@ -20,9 +20,9 @@
   "screenshots": [
     { "src": "icon/shot1.webp", "sizes": "1266x585", "type": "image/webp", "label": "표지" },
     { "src": "icon/shot2.webp", "sizes": "1266x585", "type": "image/webp", "label": "기체 고르기" },
-    { "src": "icon/shot3.webp", "sizes": "1266x585", "type": "image/webp", "label": "연속 출격" },
+    { "src": "icon/shot3.webp", "sizes": "1266x585", "type": "image/webp", "label": "공중전" },
     { "src": "icon/shot1.webp", "sizes": "1266x585", "type": "image/webp", "form_factor": "wide", "label": "표지" },
     { "src": "icon/shot2.webp", "sizes": "1266x585", "type": "image/webp", "form_factor": "wide", "label": "기체 고르기" },
-    { "src": "icon/shot3.webp", "sizes": "1266x585", "type": "image/webp", "form_factor": "wide", "label": "연속 출격" }
+    { "src": "icon/shot3.webp", "sizes": "1266x585", "type": "image/webp", "form_factor": "wide", "label": "공중전" }
   ]
 }

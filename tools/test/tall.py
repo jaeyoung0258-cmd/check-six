@@ -20,7 +20,7 @@ with sync_playwright() as p:
         return g.evaluate(SEE)
     fits = lambda q, w, h: q == [w, h, True, w, h, w, w]
     g = start(402, 812, 874); ok(fits(size(g), 812, 402), '正しく答えた時'); q = size(g, 874, 402); ok(q[:3] == [874, 402, False], '横に持った時', q); q = size(g, 402, 874); ok(fits(q, 812, 402), '縦に戻して 874 と答えた時', q)
-    g.touchscreen.tap(*g.evaluate("(() => { const r = $('cvSolo').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()")); g.wait_for_timeout(600); ok(g.evaluate("!$('cvSoloList').hidden"), '触った所が合う')
+    g.touchscreen.tap(*g.evaluate("(() => { const r = $('cvMulti').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()")); g.wait_for_timeout(600); ok(g.evaluate("!$('rooms').hidden"), '触った所が合う')
     g.evaluate("Object.defineProperty(window, 'innerHeight', { get: () => 700, configurable: true }); 0"); g.wait_for_timeout(1600); q = size(g); ok(q[0] == 700, '知らせなしに変わった時', q); ok(not g.bad, 'エラーなし', g.bad); g.context.close()
     g = start(402, 874, 874); q = size(g); ok(fits(q, 812, 402), '初めから 874 と答えた時', q); g.context.close()
     g = start(402, 874, 874, q='?1950'); q = size(g); ok(fits(q, 812, 402), '1950年代の編', q); g.context.close()

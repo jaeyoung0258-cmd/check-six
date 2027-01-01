@@ -1,12 +1,13 @@
 """試験がみんなで使う道具。ゲームを開く、触る、時計を手で回す、絵を並べる
   from hands import *
   U = here()          リポジトリをそのまま配る小さなサーバー。試験が終われば一緒に消える。BASE=https://... を付けると、そちらを見る
-  A = Phone(b)        横に持った携帯。A.tap('#cvSolo')  A.until("page === 'free'")  A.shot('名前')
+  A = Phone(b)        横に持った携帯。A.tap('#cvFree')  A.until("page === 'free'")  A.shot('名前')
 絵は OUT(CS_OUT、無ければ work/out)に置く。クロムの場所は CS_CHROME、npm の置き場は CS_LIB で変えられる"""
 import glob, http.server, json, math, os, random, re, shutil, socket, socketserver, subprocess, sys, threading, time
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); OUT = os.path.join(os.environ.get('CS_OUT') or os.path.join(ROOT, 'work', 'out'), ''); os.makedirs(OUT, exist_ok=True)
 LIB = os.environ.get('CS_LIB') or next((d for d in (os.path.join(ROOT, 'node_modules'), '/home/claude/type/node_modules') if os.path.isdir(d)), 'node_modules'); PUB = 'https://jaeyoung0258-cmd.github.io/check-six/'
+VS, DUO = 'MEET.own.duo = 0; MEET.open(); 0', 'MEET.own.duo = 1; MEET.open(); 0'      # 一覧を通らずに、1대1か동반 출격の대기실へ。先に P2P.code を入れておけば、その部屋になる
 T0 = time.time(); note = lambda *a: print(f'{time.time() - T0:6.1f}', *a, flush=True)
 CH = os.environ.get('CS_CHROME') or next(iter(glob.glob('/usr/bin/google-chrome') + glob.glob('/opt/pw-browsers/chromium-*/chrome-linux*/chrome') + glob.glob(os.path.expanduser('~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome'))), None)
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-features=WebRtcHideLocalIpsWithMdns']

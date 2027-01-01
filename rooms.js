@@ -1,8 +1,9 @@
 'use strict';
 /* ==================================================================
-   온라인 방の画面。左に、いま開いている部屋。右に、新しい部屋を作る板。待合室から先は meet.js、一覧のやり取りは lobby.js
+   맞대결の入口。左に、いま待っている人(開いている部屋)。右に、自分が待つ板(출격 대기。新しい部屋)。待合室から先は meet.js、一覧のやり取りは lobby.js
+   画面の言葉では「部屋」と言わない。待つ(출격 대기)、挑む(도전)、2人で組む方は合流(합류)。コードと説明では部屋と呼ぶ
    ROOMS.open(say)  表紙の上に開く。say: 部屋に入れずに戻された時の一言    ROOMS.draw()  書き直す。閉じている間は何もしない
-   いちばん下の行は、いつもある연습 상대(컴퓨터)。自分の部屋を一覧に載せたまま練習を始め、人が入れば待合室へ戻る(링크로만にしてあれば、載せない)。だれもいない時間でも、押せば遊べる
+   いちばん下の行は、いつもある가상 적기(컴퓨터)。自分の部屋を一覧に載せたまま練習を始め、人が入れば待合室へ戻る(친구만にしてあれば、載せない)。だれもいない時間でも、押せば遊べる
    見た目は index.html の #rooms。ほかの画面から呼ぶ時は ROOMS.open() だけでよい
    ================================================================== */
 const ROOMS = (() => {
@@ -18,7 +19,7 @@ function row({ photo, year, head, m, tag, tx, act, f }) {
 }
 function rowOf(q) {
   const E = TABLE.HALLS[q.e], duo = q.m < 0, map = duo ? '' : `${$t('pick_m' + q.p)}, ${$t('pick_h' + q.p)}`, arms = duo || !E.arms ? '' : `${$t('pick_16')} ${q.a ? $t('pick_17') : $t('pick_18')}`;
-  return row({ photo: duo ? ERA_MAP[q.e] : q.p, year: String(E.y), head: q.g ? q.w ? [q.n, q.w, q.g] : [q.n, q.g] : [q.n], m: q.m, tx: [map, arms].filter(Boolean), act: q.s ? q.s === 1 ? $t('pick_6') : $t('meet_107') : $t('rooms_17'), f: q.s ? null : () => go(() => MEET.room(q.m, 0, q.c)) });
+  return row({ photo: duo ? ERA_MAP[q.e] : q.p, year: String(E.y), head: q.g ? q.w ? [q.n, q.w, q.g] : [q.n, q.g] : [q.n], m: q.m, tx: [map, arms].filter(Boolean), act: q.s ? q.s === 1 ? $t('pick_6') : $t('meet_107') : duo ? $t('rooms_27') : $t('rooms_17'), f: q.s ? null : () => go(() => MEET.room(q.m, 0, q.c)) });
 }
 /* 押そうとした行が指の下で入れ替わらないように、並びは開いた時のまま。後から開いた部屋は、入れない部屋の手前に足す */
 function draw() {
@@ -41,6 +42,6 @@ function open(say) {
   wake(); rows.clear(); S.order = []; S.out = 0; bot = sparRow(); list.replaceChildren(); box.hidden = false; face(); S.stop?.(); S.stop = LOBBY.watch(draw); draw(); box.querySelector('.bd').scrollTop = 0; if (say) UI.notice(say); if (!touch) ($('rmList').querySelector('button:enabled') || $('rmBack')).focus({ preventScroll: true });
 }
 function shut() { box.hidden = true; S.stop?.(); S.stop = null; }
-$('cvMulti').addEventListener('click', LOBBY.warm); $('cvRooms').onclick = () => open(); $('rmBack').onclick = () => { shut(); if (!touch) $('cvRooms').focus({ preventScroll: true }); }; $('rmName').onclick = () => PICKUI.call(true); $('rmAgain').onclick = () => LOBBY.again();
+$('cvMulti').addEventListener('pointerenter', () => LOBBY.warm()); $('cvMulti').onclick = () => open(); $('rmBack').onclick = () => { shut(); if (!touch) $('cvMulti').focus({ preventScroll: true }); }; $('rmName').onclick = () => PICKUI.call(true); $('rmAgain').onclick = () => LOBBY.again();
 return { open, shut, draw };
 })();
