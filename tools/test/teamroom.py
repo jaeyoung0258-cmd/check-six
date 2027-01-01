@@ -1,7 +1,8 @@
 """편대전과 동반 출격을 여러 창으로. 목록과 링크로 모여 편을 나누고, 같이 싸우고, 빠지고, 뒤늦게 들어온다
-  python3 teamroom.py [four friends eight wing look look_en look_ja]      絵は teamroom_*.jpg
+  python3 teamroom.py [four friends eight idle wing look look_en look_ja]      絵は teamroom_*.jpg
   four 넷이 2대2. 席と편、機体の位置が全部の窓で合うか、途中で抜けた席に컴퓨터が入るか、途中で来た人が次の判から加わるか、結果が同じか
   friends 친구만。링크で来た二人が同じ편で컴퓨터二人と  eight 4대4 を여섯 사람と컴퓨터 둘で最後まで(重いので、時計は少し遅れてもよい)  look 대기실に何人もいる時の絵
+  idle 혼자 컴퓨터 셋과. 내가 떨어져 컴퓨터만 남으면 20초 뒤에 판정하는가
   wing 동반 출격。셋이 시작하고, 넷째가 출격 중에 와서 다음 편대부터 합류하고, 하나가 창을 닫고, 모두 떨어져 끝난 뒤 다시 출격
 描かずに進めるので、絵の要る所だけ描く。仲介サーバーは自分で立てる"""
 from hands import *
@@ -47,6 +48,9 @@ def knock(L, side):      # その편の人と컴퓨터を、全員落とす
         if q.js("fight.net.S[fight.net.mine].team") == side: q.js(DOWN)
 def close(L): [BAD.extend([f'{q.name} {e}' for e in q.bad + q.errs]) for q in L]; [q.c.close() for q in L]
 
+def idle(b):
+    H = named(open_(b, 'idle', 'H'), '하나'); list_(H); make(H, 2); H.wait(1500); H.tap('#mtSpar'); H.until(RIDE, 40); H.wait(1200); H.tap('#mtGo'); H.until(FIGHT, 60); H.wait(2500); ok(H.js('fight.limit') == 140, f"2대2 한 판의 길이 {H.js('fight.limit')}"); H.js("MEET.S.T.crew.forEach(B => { const f = B.w.me; Object.defineProperty(f, 'hp', { get: () => 100, set() {} }); }); 0")      # 컴퓨터が先に落ちると、その前に終わってしまう
+    H.js(DOWN); H.until('fight.net.idle === 2', 5); q = H.js('fight.limit - fight.t'); ok(18 < q <= 20, f'남은 시간이 20초로 {q:.1f}'); H.until('MEET.S.spec === 1', 14); H.wait(700); snap(H, 'idle'); H.until('!!fight.over', 25); H.wait(1400); ok(H.js('fight.over.t >= fight.limit'), '시간으로 끝남'); snap(H, 'idle_over'); H.until("!!MEET.S.T.M?.L", 8); ok(H.js('MEET.S.T.M.L[2]') == 'time', f"판정 {H.js('MEET.S.T.M.L')}"); state(H, '끝'); close([H])
 def four(b):
     H, L, X = open_(b, 'four', 'H', 'L', 'X'); [list_(named(q, t)) for q, t in zip((H, L, X), ('하나', '둘이', '셋이'))]; make(H, 2); code = H.js('P2P.code'); join(L); seats([H, L], 2); L.wait(700); join(X); seats([H, L, X], 3); G = named(open_(b, 'four', 'G', url=f'{U}#{code}'), '넷이'); A = [H, L, X, G]; seats(A, 4, 40); H.wait(900);
     q = same(A, '네 사람'); ok(sorted(q.values()) == [0, 0, 1, 1], '둘씩 나뉨'); snap(H, 'four_H'); snap(G, 'four_G')

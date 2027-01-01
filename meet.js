@@ -183,7 +183,7 @@ function target(w) {
 }
 /* 判の決着と、次の判までの間 */
 function verdict_(w, M, done) {
-  const N = w.net, t = N.S[N.mine].team, L = M.L, slim = slimW(), low = H < 480, v = done ? L[1] < 0 ? $t('meet_25') : L[1] === t ? $t('meet_24') : $t('meet_26') : w.over.both ? $t('meet_25') : w.over.win ? $t('meet_24') : w.over.lose ? $t('meet_26') : $t(N.bare > 3 ? 'meet_138' : 'meet_50'), z = slim ? 52 : low ? 44 : 84, y = low ? 84 : H * (slim ? .17 : .22); if (KC.on && KC.K.full && overT < 2.2) return;
+  const N = w.net, t = N.S[N.mine].team, L = M.L, slim = slimW(), low = H < 480, v = done ? L[1] < 0 ? $t('meet_25') : L[1] === t ? $t('meet_24') : $t('meet_26') : w.over.both ? $t('meet_25') : w.over.win ? $t('meet_24') : w.over.lose ? $t('meet_26') : $t(N.bare > 3 || N.idle > 1 ? 'meet_138' : 'meet_50'), z = slim ? 52 : low ? 44 : 84, y = low ? 84 : H * (slim ? .17 : .22); if (KC.on && KC.K.full && overT < 2.2) return;
   big(v, W / 2, y, z, { w: W - 40, d: (done ? L[1] >= 0 && L[1] !== t : w.over.lose) ? REDD : BLU }); if (!done) return; big(`${M.w[t]} : ${M.w[1 - t]}`, W / 2, y + z * 1.02, z * .8, { c: GOLD }); if (M.st === 'go' && M.n > N.M.n) { const s = (S.T.at - WIRE.now()) / 1000; if (s > 0 && s < 9) text($t('meet_51', Math.ceil(s)), W / 2, y + z * 1.72, slim ? 16 : 20, { f: KR, h: .8 }); }
 }
 
@@ -233,7 +233,7 @@ addEventListener('pointerdown', e => { if (S.spec && !e.target.closest?.('button
 /* 落とされた後の上の字。初めの数秒は知らせ、見守り始めたら、見ている機体の名前と体力だけ */
 function watching(y) {
   const m = mate(), slim = slimW(), z = slim ? 16 : 19; if (!m?.alive) return; if (!S.spec) return lines2($t('hud_3', m.nick), W / 2, y, z, { c: PINK });
-  text(m.nick, W / 2, y - 6, z, { f: KR, c: SKY }); const v = clamp(m.hp / 100, 0, 1); board_(W / 2 - 31.5, W / 2 + 31.5, y + 10, 7, 'rgba(4,16,52,.6)'); if (v > .02) board_(W / 2 - 30, W / 2 - 30 + 60 * v, y + 10, 4, v < .45 ? GOLD : SKY); if (alive_(fight).length > 1) text(wayOf($t('meet_151')), W / 2, y + 27, 13, { f: KR, w: 600, h: .7 });
+  text(m.nick, W / 2, y - 6, z, { f: KR, c: SKY }); const v = clamp(m.hp / 100, 0, 1); board_(W / 2 - 31.5, W / 2 + 31.5, y + 10, 7, 'rgba(4,16,52,.6)'); if (v > .02) board_(W / 2 - 30, W / 2 - 30 + 60 * v, y + 10, 4, v < .45 ? GOLD : SKY); if (fight.net.idle > 1) text($t('lobby_28', Math.max(0, Math.ceil(fight.limit - fight.t))), W / 2, y + 28, 14, { f: KR, c: GOLD }); else if (alive_(fight).length > 1) text(wayOf($t('meet_151')), W / 2, y + 27, 13, { f: KR, w: 600, h: .7 });      // idle: 人がみな落ちて、残りは 컴퓨터 だけ
 }
 function cam_(dt) {
   const w = fight, m = mate(); if (w.me.alive || w.over || !m?.alive || downT < 3.2 || KC.on || ACEIN.on) { S.spec = 0; return false; } if (S.spy !== m.slot) { S.spy = m.slot; S.spec = 0; }

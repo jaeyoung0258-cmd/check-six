@@ -3,7 +3,7 @@
    組を付けなければ、その時代の機体すべてを、人が選んだ時に向かいに来る機体(table.js の foeOf)と組ませる。1判ごとに隊を入れ替える
    左の機体が勝った割合、時間切れの割合、1判の長さ、落とした数の比を出す。versus.js の EVEN や、隊の時の重さを変えたら走らせる。4대4 の1判は 7 秒ほど */
 'use strict';
-const { world, args } = require('./headless.js'), { TABLE, DUEL, JUKE, STEP, pilot, stepFight, HALLS } = world('TABLE, DUEL, JUKE, STEP, pilot, stepFight, HALLS', ['maps', 'wire', 'table'], process.env.POW ? { __pow: +process.env.POW } : {});
+const { world, args } = require('./headless.js'), { TABLE, DUEL, JUKE, STEP, pilot, stepFight, HALLS } = world('TABLE, DUEL, JUKE, STEP, pilot, stepFight, HALLS', ['maps', 'wire', 'table']);
 const [pos, { n: most, seed: first, mode, T, sec }] = args({ n: 12, seed: Date.now() % 1e6 | 0, mode: 0, T: 0, sec: 1e9 }), era = +pos[0], size = +pos[1] || 2, pairs = pos.slice(2).filter(a => a.includes(':')).map(a => a.split(':')); if (T) DUEL.MODES[mode].T = T;
 function round(a, b, seed) {
   const flip = seed % 2, S = Array.from({ length: size * 2 }, (_, i) => { const s = i < size ? 0 : 1; return [`p${i}`, `${i}`, s === flip ? a : b, s, '']; }), M = { i: 'v' + seed, n: 1, seed: seed * 7919 % 1e6 | 0, mode, c: [0, HALLS[era].alt, 1500, seed * 2.399 % 6.283], e: era, a: HALLS[era].load ? 1 : 0, S, w: [0, 0] };
