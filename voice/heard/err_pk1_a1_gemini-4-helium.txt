@@ -1,0 +1,1 @@
+gemini-4-helium 429 {"error":{"message":"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 13m48s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}

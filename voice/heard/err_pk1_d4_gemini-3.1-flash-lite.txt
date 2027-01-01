@@ -1,0 +1,1 @@
+gemini-3.1-flash-lite 429 {"error":{"message":"Rate limit exceeded for model gemini-3.1-flash-lite (limit: 15 requests per minute on Free Tier). Please retry in 16s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
