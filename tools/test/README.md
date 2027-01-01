@@ -28,7 +28,7 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 | 기종 고르는 화면 | `film_cover.py ride`, `taps.py`, `mash.py`, `keys.py` |
 | 기체 등장 장면(`arrive.js`) | `arrive.js`, `entrance.py` |
 | 맵과 날씨 | `maps.py`, `skies.py` |
-| 맞대결 | `pair.py`, `rooms.py`, `lobby.py`, `teamroom.py`, `votes.js`, `teams.js`, 컴퓨터 여러 대(맨 아래) |
+| 맞대결 | `pair.py`, `rooms.py`, `lobby.py`, `teamroom.py`, `spar.py`, `votes.js`, `teams.js`, 컴퓨터 여러 대(맨 아래) |
 | 조이스틱과 버튼 | `stick.py`, `halt.py` |
 | 2편(`?1975`)의 임무 | `part2.py`, `part2_stat.py` |
 | 공개한 뒤 | `live_files.py pub`, `live_play.py` |
@@ -137,6 +137,7 @@ done(A.errs + A.bad)
 - `node arrive.js`: 기체 등장 장면 23개를 화면 없이 돌려, 기체나 카메라가 튀는 곳, 끝 자세와 어긋나는 곳, 기체가 화면에 오래 없는 곳을 찾습니다.
 - `node votes.js`: 맞대결에서 시대와 맵을 고르고 제비를 뽑고 되돌아가는 순서를 화면 없이 봅니다.
 - `node teams.js`: 편대전의 진행을 화면 없이 여덟 명까지 봅니다. 편 나누기, 컴퓨터 채우기, 나간 자리, 뒤늦게 온 사람, 이어받기가 모두의 화면에서 같은지 맞춰 봅니다.
+- `python3 spar.py 0 60`: 대기실에서 가상 적기와 시작해, 시대마다 한 판씩 시계를 빨리 돌려 60초까지 날려 봅니다. 숫자는 종류(0 기본, 1 수동 조종, 2 동반 출격)이고, 안 쓰면 셋 다 합니다. 한 종류에 1분쯤 걸립니다.
 - `python3 two_win.py duo 0 5`: 창 두 개로 동반 출격을 실제로 돌립니다. `versus`는 맞대결. 교전마다 겉모습과 속의 기종이 같은지, 다시 출격하면 첫 기체로 시작하는지 봅니다. 끝에 `p51=2`를 붙이면 그 기체의 파일을 두 번 끊어 봅니다.
 - `python3 portal_run.py poki phone ko-KR`: `tools/portal.py`로 묶은 판을 실제로 열어 하늘이 보일 때까지와 날기 시작할 때까지 받는 크기, 포털에 보내는 신호, 바깥으로 나가는 요청, 오류를 봅니다. `plain`, `crazygames`, `offline`(file://로 열고 통신은 모두 막음)도 있습니다.
 - `python3 count.py`: 방문 세기가 언제 무엇을 보내는지 봅니다. 실제로 보내지는 않습니다.
@@ -165,7 +166,7 @@ done(A.errs + A.bad)
 | 미사일이나 플레어의 규칙 | `flare.py`, `mslask.js`, `even.js`, 그다음 `mslrow.py` |
 | 미사일과 플레어의 표시, 버튼 글자 | `armsee.py`, `ctl.py msl` |
 | 맞대결에서 주고받는 미사일 | `two_msl.py` |
-| 맞대결의 시대, 레이더 미사일(`halls.js`, `radar.js`, `scope.js`) | `flow.js`, `even.js`, `pair.py versus` |
+| 맞대결의 시대, 레이더 미사일(`halls.js`, `radar.js`, `scope.js`) | `flow.js`, `even.js`, `spar.py`, `pair.py versus` |
 | 여러 판이 함께 쓰는 파일 | `slim.py` |
 | 시험판이나 공개판을 올린 뒤 | `live_files.py`, `URL=… python3 ctl.py msl` |
 

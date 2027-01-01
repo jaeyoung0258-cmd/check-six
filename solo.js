@@ -20,7 +20,7 @@ let seatKey = ''; const seats = (key, make) => { if (key === seatKey) return; se
 /* ---------- 자유 대전 ---------- */
 $('hgFlag').append(...[['rok', $t('pick_35')], ['red', $t('pick_36')]].map(([v, s]) => { const b = el('button', '', s); b.type = 'button'; b.dataset.v = v; b.onclick = () => { S.flag = v; S.where = false; free(S.q); }; return b; }));
 $('hgMaps').append(...MAPS.map((M, i) => PICKUI.mapCard(i, FREE.place))); $('hgMap').onclick = () => { if (S.busy) return; S.where = !S.where; shot(1500, .04, .3); free(S.q); if (!touch) $('hgMaps').querySelector('[aria-pressed=true]')?.focus({ preventScroll: true }); };
-function row() { const id = prefs[S.side], far = land_() ? '' : prefs[S.side === 'me' ? 'foe' : 'me'], L = BAY.filter(k => AIRCRAFT[k].side === S.flag); for (const b of $('hgFlag').children) b.setAttribute('aria-pressed', !S.where && b.dataset.v === S.flag); const load = S.q.load; line.show(L, id, far, S.q.arms, load && (k => load(k).slice(0, 1).map(PICKUI.loadTick).join(''))); }
+function row() { const id = prefs[S.side], far = land_() ? '' : prefs[S.side === 'me' ? 'foe' : 'me'], L = BAY.filter(k => AIRCRAFT[k].side === S.flag); for (const b of $('hgFlag').children) b.setAttribute('aria-pressed', !S.where && b.dataset.v === S.flag); const load = S.q.load; line.show(L, id, far, S.q.arms, { note: load && (k => load(k).slice(0, 1).map(PICKUI.loadTick).join('')) }); }
 function turn(side) { if (S.busy || land_() || S.side === side && !S.where) return; if (S.side !== side) S.flag = ''; S.side = side; S.where = false; shot(1500, .04, .3); free(S.q); }
 /* いまの맵。釦の小さな絵と名前、맵を選んでいる間は、下の列と、その場所の一言 */
 let place_ = ''; function spot_(q) {
