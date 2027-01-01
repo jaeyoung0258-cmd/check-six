@@ -24,6 +24,7 @@ Object.assign(LINES.WHO, { C: ['관제', '#d8e6d2'] });
 const SAY = {
   r1: ['C', '폭격기 셋, 기지로 온다. 3분이면 닿는다.'], r2: ['G', '격납고의 그놈 때문이군.'], r3: ['L', '보름달이요.'],
   a1: ['G', '이륙했다. 구름 속이다.'], a2: ['G', '관제가 왜 조용하지?'], a3: ['L', '바쁜가 보죠. 레이더에 셋, 바로 앞이요.'], a4: ['G', '하나도 안 보인다.'], a6: ['L', '맞게 가면 부르고, 틀리면 그만 부를게요.'], a7: ['G', '뭘?'],
+  f1: ['L', '우리 고사포요! 번쩍할 때 보여요!'], f2: ['G', '고사포가 우리는 안 쏘는군.'], f3: ['L', '그러게요.'],
   L: ['L', '왼쪽이요.'], L2: ['L', '더 왼쪽이요.'], over: ['L', '지나쳤어요! 늦춰요!'], stay: ['L', '그대로요. 곧 앞으로 나와요.'], L3: ['L', '뒤쪽이요! 왼쪽으로 크게요!'], R3: ['L', '뒤쪽이요! 오른쪽으로 크게요!'], M: ['L', '더, 더요.'], R: ['L', '오른쪽이요.'], R2: ['L', '더 오른쪽이요.'], U: ['L', '위로요.'], D: ['L', '아래로요.'], X: ['L', '반대요, 반대!'], ok: ['L', '네, 거기요.'],
   k4: ['L', '4킬로요.'], k3: ['L', '3킬로요.'], k2: ['L', '2킬로요.'], k1: ['L', '1킬로요.'], k0: ['L', '곧 보여요.'], see: ['L', '앞에 불 두 개, 저거요!'], big: ['G', '뭐가 이렇게 커!'], gun: ['L', '꼬리에서 쏴요! 밑으로요!'], nigh: ['L', '멀어요. 더 붙어요!'], low: ['L', '밑에선 못 쏘네요.'],
   turn: ['L', '꺾어요! 놓치지 마요!'], gone: ['L', '안 보여요? 저만 믿어요.'], smoke: ['L', '연기 나요!'], one: ['L', '엔진 하나 꺼졌어요! 아직 날아요!'],
@@ -44,7 +45,7 @@ function sky(on) { if (X.in === on) return; X.in = on; SCENE.S.expo = on ? 1 : 1
 function murk(dt) {
   const y = view.pos[1], W = WX.S.now; if (X.in === undefined || X.done) return; if (X.in && y < DECK - 6) sky(0); else if (!X.in && y > DECK + 6) sky(1);
   const t = X.t, n = .5 + .5 * Math.sin(t * .29 + 1) * Math.sin(t * .083 + 2), k = ss(8, 120, Math.abs(y - DECK)); if (X.in) { X.close = (X.close || 0) + ((fight?.b ? Math.max(0, ...fight.b.map(o => o.alive && !o.sunk && !o.unseen ? ss(420, 130, len(sub(o.pos, view.pos))) : 0)) : 0) - (X.close || 0)) * Math.min(1, dt * 1.5); X.far = lerp(240, 430, n) + 620 * X.close;      // 가까이 붙으면 그 둘레만 엷어져, 큰 그림자가 드러난다
-    W.fog = lerp(34, X.far, k); wxU.uWfc.value.copy(pale).multiplyScalar(lerp(.84, 1.12, n) * lerp(.7, 1, k)); } else W.fog = k > .995 ? 0 : lerp(34, 9000, k ** 3), W.fogTop = DECK + 40;
+    W.fog = lerp(34, X.far, k); wxU.uWfc.value.copy(pale).multiplyScalar(lerp(.84, 1.12, n) * lerp(.7, 1, k) * (1 + .5 * clamp(view.fwd?.[1] ?? 0, -.5, .5)) * (1 + .30 * lit())); } else W.fog = k > .995 ? 0 : lerp(34, 9000, k ** 3), W.fogTop = DECK + 40;
   /* 폭격기 뒤에 붙으면 화각을 좁혀, 눈앞의 큰 꼬리를 본다 */
   { const o = fight?.foe, me = fight?.me, on = o?.q?.in && o.alive && !o.sunk && !V3.shot && !view.look && !me.move, d = on ? sub(o.pos, me.pos) : null, r = on ? len(d) : 0, want = on && between(me.nose, mul(d, 1 / (r || 1))) < .42 ? ss(460, 210, r) * ss(36, 74, r) : 0; X.eye = (X.eye || 0) + (want - (X.eye || 0)) * Math.min(1, dt * 1.8); }
   if (X.in && dt > 0) wisps(dt);
@@ -52,15 +53,40 @@ function murk(dt) {
 /* 흘러가는 구름 조각。아무것도 안 보이는 속에서、얼마나 빠른지 알려 준다 */
 function wisps(dt) {
   X.puff = (X.puff || 0) + dt * (few ? 4 : 9); const c = wxU.uWfc.value, f = view.f, r = norm(cross(f, UP)); while (X.puff > 1) { X.puff--; const a = rand(0, 6.283), q = rand(26, 110), z = rand(200, 330), k = rand(1.10, 1.34); bit({ p: add(add(view.pos, mul(f, z)), add(mul(r, Math.cos(a) * q * 1.8), [0, Math.sin(a) * q * .8, 0])), v: [0, 0, 0], r: rand(34, 70), grow: 6, life: rand(1.3, 1.9), col: [c.x * k, c.y * k, c.z * k], a: rand(.05, .13) }); }
+  X.dusk = (X.dusk || 0) + dt * (few ? 1.6 : 3.2); while (X.dusk > 1) { X.dusk--; const a = rand(0, 6.283), q = rand(50, 170), k = rand(.56, .78); bit({ p: add(add(view.pos, mul(f, rand(300, 430))), add(mul(r, Math.cos(a) * q * 1.9), [0, Math.sin(a) * q * .8, 0])), v: [0, 0, 0], r: rand(70, 130), grow: 10, life: rand(1.9, 2.6), col: [c.x * k, c.y * k, c.z * k], a: rand(.10, .20) }); }      // 짙은 덩이
 }
 /* 구름 속에서는 해가 둥글게 번질 뿐、빛줄기도 렌즈의 반짝임도 없다 */
 const soft = () => { if (soft.on) return; soft.on = 1; const sun0 = WX.sun; WX.sun = p => X.in && !X.sea ? .08 : sun0(p); const zoom0 = zoomTo; zoomTo = (me, o, base) => Math.min(zoom0(me, o, base), lerp(base, 35, X.eye || 0)); const D0 = post.draw; post.draw = function (a, b, c, d, o) { return D0.call(post, a, b, c, d, X.in && !X.sea ? { ...o, glare: 0, rays: 0, ghost: 0 } : o); }; };
 /* 폭격기의 배기구 둘。안개 너머로 불빛이 먼저 번져 보인다 */
 function glow() {
-  for (const o of fight.b) { if (!o.alive || o.sunk) continue; const v = vis(o); if (!v.pos) continue; const d = sub(v.pos, view.pos), r = len(d), T = X.in ? Math.exp(-r / (X.far || 300)) * (1 - ss(620, 860, r)) : Math.exp(-r / 9000), back = smooth((dot(v.n, mul(d, 1 / r)) + .2) / .9); if (back * T < .01) continue; for (const s of [1, -1]) { const p = local(v, [-4.6, -.24, s * 3.25]), q = Math.max(.34, r * pxSize() * 1.2); fx.puff(p, q, 0, 0, [1, .50, .20], .9 * back * Math.min(1, T * 2.2), 1, 1); if (X.in) fx.puff(p, 2.6 + r * .010, 0, 0, [1, .44, .20], .20 * back * Math.min(1, T * 3) * (.25 + .75 * ss(90, 380, r)), 1, 1); } }
+  for (const o of fight.b) { if (!o.alive || o.sunk) continue; const v = vis(o); if (!v.pos) continue; const d = sub(v.pos, view.pos), r = len(d), T = X.in ? Math.exp(-r / (X.far || 300)) * (1 - ss(620, 860, r)) : Math.exp(-r / 9000), back = smooth((dot(v.n, mul(d, 1 / r)) + .2) / .9); if (X.in) fx.puff(v.pos, 10 + r * .020, 0, 0, [1, .50, .26], .17 * back * ss(1900, 1000, r) * ss(330, 620, r), 1, 1); if (back * T >= .01) for (const s of [1, -1]) { const p = local(v, [-4.6, -.24, s * 3.25]), q = Math.max(.34, r * pxSize() * 1.2); fx.puff(p, q, 0, 0, [1, .50, .20], .9 * back * Math.min(1, T * 2.2), 1, 1); if (X.in) fx.puff(p, 2.6 + r * .010, 0, 0, [1, .44, .20], .20 * back * Math.min(1, T * 3) * (.25 + .75 * ss(90, 380, r)), 1, 1); } }
 }
 
 /* ---------- 爆撃機 ---------- */
+/* ---------- 고사포 ---------- */
+/* 기지의 고사포가 구름 속 폭격기를 쏜다。터질 때마다 구름이 번쩍하고、이쪽 구름에 폭격기의 그림자가 비친다。소리로 찾아가다가、그 순간만 눈으로 본다
+   빛이 폭격기 너머에서 오므로、그림자는 제 크기보다 커진다。이쪽으로는 한 발도 오지 않는다(까닭은 끝에서 안다) */
+const FLAK = { wait: 5, list: [], cv: null }, kOf = b => { const t = b.p ? fight.t - b.at : -1; return t < 0 ? 0 : t < .05 ? 1 : Math.exp(-(t - .05) * 4.2); }, lit = () => { let k = 0; for (const b of FLAK.list) if (b.p) k += kOf(b) * lerp(.25, 1, ss(2600, 400, len(sub(b.p, view.pos)))); return Math.min(1.2, k); };
+function shade() {
+  if (FLAK.cv) return FLAK.cv; const c = FLAK.cv = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'), X0 = 256 - 2000, Y0 = 150, poly = P => { x.beginPath(); P.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](X0 + a, Y0 + b)); x.closePath(); x.fill(); }, disc = (a, b, q) => { x.beginPath(); x.arc(X0 + a, Y0 + b, q, 0, 7); x.fill(); };
+  x.fillStyle = '#000'; x.shadowOffsetX = 2000;      // 흐린 그림자만 남기려고、본체는 그림 밖에 그린다
+  for (const [blur, al] of [[26, .55], [9, .62]]) { x.shadowBlur = blur; x.shadowColor = `rgba(15,17,30,${al})`; for (const s of [1, -1]) { poly([[0, -17], [s * 180, -13], [s * 180, -9], [0, -2]]); disc(s * 55, -2, 13); poly([[0, -36], [s * 60, -41], [s * 60, -37], [0, -28]]); } disc(0, 0, 17); poly([[-4, -10], [-2.5, -74], [2.5, -74], [4, -10]]); }
+  return c;
+}
+function salvo(o) { const n = 3 + (Math.random() * 2 | 0); let t = 0; for (let i = 0; i < n; i++) { FLAK.list.push({ o, at: fight.t + t, p: null, s: rand(.8, 1.2) }); t += rand(.26, .5); } }
+function flak(w, dt, tgt, rt, once) {
+  if ((FLAK.wait -= dt) <= 0) { if (X.in && tgt && !open_(tgt, w) && rt > 270 && rt < 3000) { FLAK.wait = rand(6, 8.5); salvo(tgt); } else FLAK.wait = .5; }
+  for (const b of FLAK.list) if (!b.p && w.t >= b.at) { const r = far(b.o, w.me), d = norm(sub(b.o.pos, view.pos)), s = norm(cross(d, UP)), a = rand(0, 6.283), q = rand(30, 110); b.p = add(b.o.pos, add(mul(d, rand(60, 150)), add(mul(s, Math.cos(a) * q), [0, Math.sin(a) * q * .7, 0]))); snd('boom2', { v: clamp(.85 - r / 3600, .16, .7), rate: rand(.7, .95), cut: clamp(2400 - r * .75, 320, 2400), wait: Math.min(.9, r / 1400) }); if (between(view.fwd, d) < .5 && once('flak')) say('f1', { cut: 1, keep: 2 }); }
+  FLAK.list = FLAK.list.filter(b => w.t - b.at < 1.3);
+}
+/* 번쩍임은 효과와 함께、그림자는 화면 글자와 함께 그린다 */
+function bursts() { if (X.in) for (const b of FLAK.list) if (b.p) { const r = len(sub(b.p, view.pos)), a = kOf(b) * lerp(.34, 1, ss(2600, 500, r)); fx.puff(b.p, 34 * b.s + r * .012, 0, 0, [1, .80, .55], .85 * a, 1, 1); fx.puff(b.p, 120 * b.s + r * .045, 0, 0, [1, .70, .45], .34 * a, 1, 1); } }
+function shadows() {
+  if (!X.in || V3.shot || !FLAK.list.length) return; const S_ = new Map(); for (const b of FLAK.list) if (b.p && b.o.alive) S_.set(b.o, (S_.get(b.o) || 0) + kOf(b)); const cv = shade();
+  for (const [o, k] of S_) { const v = vis(o), at = v.pos || o.pos, r = len(sub(at, view.pos)), p = spot(at), side = v.r || cross(o.f, UP), a = spot(mad(at, side, 10)), b = spot(mad(at, side, -10)), al = Math.min(1, k) * lerp(.5, .95, ss(2600, 600, r)) * ss(190, 330, r); if (!p.on || al < .02) continue;
+    const real = focal() * 21.4 / r, span = Math.max(real * 1.1, lerp(54, 104, ss(2500, 450, r)) * Math.sqrt(H / 390)), dx = a.x - b.x, dy = a.y - b.y, thin = clamp(Math.hypot(dx, dy) / Math.max(1e-3, focal() * 20 / r), .42, 1), W_ = span * 512 / 360; g.save(); g.translate(p.x, p.y); g.rotate(Math.atan2(dy, dx) + (dx < 0 ? PI : 0)); g.globalAlpha = al; g.drawImage(cv, -W_ / 2 * thin, -W_ / 2 * 150 / 256, W_ * thin, W_ / 2); g.restore(); }
+}
+
 const DIVE = [10600, 10300, 10000], lives = w => w.b.filter(o => o.alive && !o.sunk), go = (o, leg, T = 0) => { Object.assign(o.q, { leg, t: 0, T }); };
 /* leg: lane 줄을 맞춰 간다  turn 들켜서 꺾는다  dive 구름 밑으로  low 밑에서 기지로 */
 function steer(o, w) {
@@ -133,19 +159,19 @@ const N5 = {
   me: 'f4d', foe: 'f4d', types: [], realm: ID, reins: 6.5, free: false, nodive: true,
   cast(w) { soft(); if (!kitNow.il28) { const K = kitNow.il28 = heavyKit('il28'); K.skin.color.setRGB(.075, .088, .078); K.skin.metalness = .1; K.skin.roughness = .8; } w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.b = [0, 1, 2].map(() => WAR.join(w, 'il28', 1)); w.a = w.b; },
   parts: [function* (w, P) {
-    const me = w.me, again = P.same, got = {}, once = k => got[k] ? 0 : got[k] = 1; Object.assign(X, { t: 0, on: 0, sure: 0, off: 0, last: '', rep: 0, back: 0, wait: 0, say: 0, in: undefined, n: 0, oks: 0, cuts: 0, sung: 0, asked: 0, kmo: null, kmn: 9, msl: null, under: 0, under_: 0, mic_: 0, mic: 0, km: 1e5, ease: 1 - .05 * Math.min(3, again || 0), ac: 0, done: 0, sea: 0, upAt: 0, far: 300, spray: 0, close: 0, eye: 0 }); w.free_ = tidy; Object.assign(w.foe, { alive: false, sunk: true, hide: true, unseen: 1 });
+    const me = w.me, again = P.same, got = {}, once = k => got[k] ? 0 : got[k] = 1; Object.assign(X, { t: 0, on: 0, sure: 0, off: 0, last: '', rep: 0, back: 0, wait: 0, say: 0, in: undefined, n: 0, oks: 0, cuts: 0, sung: 0, asked: 0, kmo: null, kmn: 9, msl: null, under: 0, under_: 0, mic_: 0, mic: 0, km: 1e5, ease: 1 - .05 * Math.min(3, again || 0), ac: 0, done: 0, sea: 0, upAt: 0, far: 300, lull: 0, spray: 0, close: 0, eye: 0 }); w.free_ = tidy; Object.assign(w.foe, { alive: false, sunk: true, hide: true, unseen: 1 });
     TOUR2.sortie(w, P, on => dt => {}, {}, { call() {}, shout() {}, cut() {}, clear() {}, early() {}, still() {} }, o => { X.n++; if (X.n < 3) say('n' + X.n, { cut: 1, keep: 2 }); X.kmo = null; X.a0 = undefined; });
     P.mute = 0; P.sing = 0; P.quiet = 0; P.cruise = 300; P.floor = 165; P.hushed = 1; V3.tags = []; for (const o of w.b) put(o, [0, 9000, 30000], F0, 148); for (const o of w.b) { o.unseen = 1; o.rail = head(F0, 148); o.eye = { k: 0, hold: 0, told: 1e9 }; }
-    const step = P.each, tick = dt => { X.t += dt; murk(dt); if (X.mic_) { X.mic_ = Math.min(1, X.mic_ + dt); X.mic += dt; } }; P.paint = () => glow(); w.prey = [w.them, [me]]; w.hot = true; window.ENDED = '';
+    const step = P.each, tick = dt => { X.t += dt; murk(dt); if (X.mic_) { X.mic_ = Math.min(1, X.mic_ + dt); X.mic += dt; } }; P.paint = () => { glow(); bursts(); }; Object.assign(FLAK, { wait: 5, list: [] }); w.prey = [w.them, [me]]; w.hot = true; window.ENDED = '';
     const line = () => { w.b.forEach((o, i) => { bomber(o, i, S0 + 900 * Math.min(3, again || 0) + GAP * i, [0, 260, -240][i], HIGH + [0, 90, -60][i], w); showPlane(o.slot, o, 0, true); }); const T = w.b[2], u = spin(F0, UP, (again ? 16 : 4) * D2), D = again ? 2300 : 4300; put(me, add(T.pos, mul(u, -D)), F0, 285); me.pos[1] = T.pos[1] + 70; me.ground = 0; trails = {}; paths = {}; setFoe(w, T, 1); moveCamera(0, true); };
     if (!again) {
       P.each = tick; sky(0); yield* SCRAMBLE.go(w, P, { L: [me], title: { no: '임무 5', name: '민방위 훈련', when: '1976년 1월 15일 새벽, 대구' }, place: () => { const q = BASE.at(900, 0), u = dirOf(225); put(me, [q.p[0], q.p[1] + 330, q.p[2]], norm([u[0], .17, u[2]]), 205); me.rail = head(norm([u[0], .23, u[2]]), 225); show(w); }, join: { T: 7.4, cam: [[-34, -7, 21], [-30, 2, 12], [-25, 6, 3]], fov: [30, 36, 46], lead: 6 }, say: [[.5, { who: 'C', s: SAY.r1[1] }], [.2, { who: 'G', s: SAY.r2[1] }], [.1, { who: 'L', s: SAY.r3[1] }]] }); me.rail = null; me.air = null;
     }
-    line(); sky(1); show(w); moveCamera(0, true); post.cut(); Object.assign(V3, { black: 0, lift: 1 }); P.hold = null; P.mute = 0; arms(w, 0); P.each = dt => { step(dt); tick(dt); }; P.over = () => { lamp(); gauge(w); };
+    line(); sky(1); show(w); moveCamera(0, true); post.cut(); Object.assign(V3, { black: 0, lift: 1 }); P.hold = null; P.mute = 0; arms(w, 0); P.each = dt => { step(dt); tick(dt); }; P.over = () => { shadows(); lamp(); gauge(w); };
     if (!again) { yield* hello(w, P); } else { X.mic_ = .01; yield* wait(.5); say('a6', { cut: 1, keep: 4 }); yield* hush(3); }
     yield; let t = 0; X.say = .2; X.upAt = X.t + 12;
     while (true) {
-      const dt = yield; t += dt; if (!COMM.S.goal) COMM.goal('기지에 닿기 전에 폭격기 셋을 막는다'); fly(w, P, dt, got, once); guide(w, P, dt); guns(w, dt); if (!me.guard || me.guard === 1 || !me.guard.tail) me.guard = TAIL;
+      const dt = yield; t += dt; if (!COMM.S.goal) COMM.goal('기지에 닿기 전에 폭격기 셋을 막는다'); fly(w, P, dt, got, once); guide(w, P, dt); guns(w, dt); { const T = next(w); flak(w, dt, T, T ? far(T, me) : 0, once); if (X.n === 1 && !got.calm && (X.lull = (X.lull || 0) + dt) > 5 && !COMM.busy() && T && !T.q.in && far(T, me) > 900) { got.calm = 1; say('f2', { keep: 2 }); say('f3', { keep: 4 }); } } if (!me.guard || me.guard === 1 || !me.guard.tail) me.guard = TAIL;
       if (!lives(w).length) break; const hit = lives(w).find(o => left(o) < HIT); if (hit) { window.ENDED = 'base'; WAR.fail('기지가 맞았다', null, { tip: '콧노래가 나는 쪽으로 계속 가면 폭격기가 나온다', cam: bombs(w, hit) }); while (true) yield; }
     }
     window.ENDED = 'clear'; HUMMER.S.vol = 1; P.over = () => lamp(); P.loaf = P.floor = P.slam = 0; yield* TOUR2.won(w, P); yield* wait(.5); say('n3', { keep: 4 }); yield* wait(2.4); yield* over(w, P); yield* TOUR2.report(w, P, 105);
@@ -226,5 +252,5 @@ TOUR2.add(105, {
   paper: { date: '1976년 1월 15일', air: 'air5', num: n => `모두 ${TOUR2.TIMES[n]} 번 울렸습니다.`, joke: 'drill5', solo: 1, note: '후방석의 노래가 전 기지에 방송됨. 송신 단추 고장.', dare: () => ['콧노래 놓친 것', X.cuts ? `${X.cuts}번` : '없음', X.cuts < 6], log: () => { const n = TOUR2.sumOf(), T = TOUR2.T; return { n, word: '격추', unit: '대', kill: n ? `폭격기 ${n}대` : '', ammo: T.fox ? `미사일 ${T.fox}발` : '' }; } },
   fact: '민방위대는 1975년 9월에 만들어졌다. 매달 15일이 민방위의 날이어서, 사이렌이 울리면 차가 서고 사람들은 건물 안으로 들어갔다.'
 });
-return { N5, X, lane, left, sky, IN, UNDER };
+return { N5, X, FLAK, salvo, lane, left, sky, IN, UNDER };
 })();

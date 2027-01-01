@@ -106,7 +106,7 @@ function cues(w, P, more) {
     early: () => { T_.early++; say('e' + Math.min(T_.early, 3), { cut: 1, keep: 2 }); },
     still: () => say(['still', 'still2', 'still3'][mark('still') % 3], { keep: .8 }), clear: () => { if (Math.random() < .6) say(mark('clear') % 2 ? 'clear' : 'clear2', { keep: 1 }); },
     hurt: () => { if (++T_.hurt === 1) { say('h1', { cut: 1, keep: 2 }); say('h1b', { keep: 4 }); } else if (Math.random() < .5) say('h2', { keep: 1.2 }); },
-    bird: () => say(mark('bird') < 3 ? 'bird1' : 'bird2', { cut: 1, keep: 1 }), slip: () => { if (free() || Math.random() < .5) say(mark('slip') === 1 ? 'slip1' : 'slip2', { keep: 1.5 }); }, fox: () => T_.fox++, hit: () => T_.hit++, miss: () => { if (w.play.peace) return; const n = mark('miss'); say(n === 2 ? 'sea' : n % 2 ? 'wide' : 'wide2', { keep: 2 }); if (!w.me.msl.n) { say('dry', { keep: 5 }); say(w.me.ammo > 0 ? 'gun' : 'bare', { keep: 7 }); } },
+    bird: () => say(mark('bird') < 3 ? 'bird1' : 'bird2', { cut: 1, keep: 1 }), slip: () => { if (free() || Math.random() < .5) say(mark('slip') === 1 ? 'slip1' : 'slip2', { keep: 1.5 }); }, fox: () => T_.fox++, hit: () => T_.hit++, miss: () => { if (w.play.peace) return; const n = mark('miss'); say(n === 2 ? 'sea' : n % 2 ? 'wide' : 'wide2', { keep: 2 }); if (!w.me.msl.n && mark('dry') === 1) { say('dry', { keep: 5 }); say(w.me.ammo > 0 ? 'gun' : 'bare', { keep: 7 }); } },
     leak: () => say('leak', { cut: 1, keep: 3 }), bingo: () => say('bingo', { keep: 6 }), low: () => say('low', { keep: 6 }),
     trick: ({ o, id }) => { if (o !== w.foe || o.hide || far(o, w.me) > 1600) return; const n = mark(id); if (!free() || n > 3 && Math.random() < .5) return; if (n > 1 && id === 'turn' && o.habit !== 'turn') return; say(n === 1 ? id + '1' : id === 'turn' ? o.side_ > 0 ? 'turnR' : 'turnL' : id + '2', { keep: .8 }); },
     smoke: () => { if (++T_.smoke < 3) say('sm' + T_.smoke, { keep: 1.5 }); }, lost: () => { if (w.them.some(o => o.away) || ++T_.lost > 2) return; say('lost', { keep: 4 }); if (T_.lost === 1) say('over', { keep: 6 }); }, relief: () => say(mark('relief') % 2 ? 'rel' : 'rel2', { keep: 2 }), ...more
@@ -130,6 +130,13 @@ const LOUD = 1.9;
 /* 撃ってよい音になった最初の1度だけ、後ろの席が教える */
 const toned = w => { let on = 1; return () => { if (T_.fox) on = 0; if (on && cue.ok && far(w.foe, w.me) < 2100 && (!COMM.busy() || cue.ok === 2)) { on = 0; say('tone', { cut: 1, keep: 1 }); } }; };
 
+/* 처음 뜨는 사람에게만、지금 막 필요한 조작을 한 줄씩。스스로 해내면 나오지 않는다。손가락으로 하는 기기에서만 */
+function coach(w) {
+  let n = 9; try { n = +localStorage.getItem('check-six-1975-hands') || 0; if (n < 2) localStorage.setItem('check-six-1975-hands', n + 1); } catch {} if (n > 1 || !matchMedia('(pointer: coarse)').matches) return () => {};
+  const me = w.me, K = { t: 0 }, one = (k, s, T) => { if (!K[k]) { K[k] = 1; WAR.tip(s, T); } };
+  return dt => { K.t += dt; const [x, y] = JETS.S.stick, o = w.foe, q = o?.alive && !o.hide ? sub(o.pos, me.pos) : null, r = q ? len(q) : 1e9; if (Math.hypot(x, y) > .3) K.stick = 1; if (me.move) K.fling = 1; if (me.ammo < 1195) K.gun = 1;
+    if (K.t > 2) one('stick', '왼쪽 원에 엄지를 대고 끌어서 조종', 3.4); if (LOOKOUT.S.th && LOOKOUT.S.st === 'shout') one('fling', '기동 버튼을 튕겨서 피하기', 2.8); else if (r < 850 && between(me.nose, q) < .11) one('gun', '원 안에 들어오면 사격', 2.6); };
+}
 const SENT = ['예순다섯', '예순여섯', '예순일곱', '예순여덟'], N1 = {
   me: 'f4d', foe: 'mig17', types: [], realm: 'baeng75', reins: 6.5, free: false, nodive: true,
   cast(w) { w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE, punch: o => o.hp > 70 && !MATE.n ? .3 : .02 }); w.a = [w.foe, ...Array.from({ length: 3 }, () => WAR.join(w, 'mig17', 1))]; w.a.forEach((o, i) => { o.habit = ['turn', 'up', 'down', 'stop'][i]; o.guard = TOUGH; }); },
@@ -144,8 +151,8 @@ const SENT = ['예순다섯', '예순여섯', '예순일곱', '예순여덟'], N
       const f = dirOf(290), place = () => { put(me, add(ISLE, add(mul(f, again ? -6600 : -8000), [0, 1560, 0])), f, 262); put(L, from(me, again ? [-60, 20, 190] : [6, 2.5, -22]), f, 262, { guard: SAFE }); L.rail = form(me, again ? [190, 20, 60] : [6, 2.5, -22]); const d = again ? 3300 : 4700; w.a.forEach((o, i) => { put(o, from(me, [[d, -60, 20], [d + 160, 10, 190], [d + 400, 330, 1250], [d + 570, 370, 1420]][i]), f, 195); o.rail = cool(head(f, 195)); }); setFoe(w, w.a[0], 1); show(w); };
       if (again) { place(); moveCamera(0, true); post.cut(); Object.assign(WAR.S, { black: 0, lift: 1 }); }      // 表紙が明るくなりきる前に押されると、暗さが残ったまま釦が出なくなるので、ここで必ず明ける
       else { const each = P.each; P.each = null; yield* SCRAMBLE.go(w, P, { L: [L, me], title: { no: '임무 1', name: '예순여덟 대', when: '1975년 2월 27일 아침, 백령도' }, place, join: { T: 6.8, cam: [[74, -13, -5], [16, 27, .5], [-24, 9, 5]], fov: [24, 33, 44], lead: 2 }, say: [[1.5, { who: 'L', s: TEXT.c3[1] }]] }); P.each = each; L.rail = form(me, [190, 20, 60]); } WAR.S.tags = [tagOf(L)];
-      const talk = again ? null : aside(intro(P)), tone = toned(w); let free_ = 0;
-      window.ENDED = yield* brawl(w, P, w.a, { calm: 30, each: (t, dt) => { talk?.(dt); tone(); if (t > .6 && !COMM.S.goal) COMM.goal('섬으로 온 미그를 돌려보낸다', { n, of: 68 }); for (const o of w.a) if (o.sunk && !o.cnt_) tally(o, 'gone'); if (!free_ && w.a.some(o => !o.rail && o.alive)) { free_ = 1; P.sing = 1; L.rail = null; L.air = null; } } });
+      const talk = again ? null : aside(intro(P)), tone = toned(w), hands = coach(w); let free_ = 0;
+      window.ENDED = yield* brawl(w, P, w.a, { calm: 30, each: (t, dt) => { talk?.(dt); tone(); hands(dt); if (t > .6 && !COMM.S.goal) COMM.goal('섬으로 온 미그를 돌려보낸다', { n, of: 68 }); for (const o of w.a) if (o.sunk && !o.cnt_) tally(o, 'gone'); if (!free_ && w.a.some(o => !o.rail && o.alive)) { free_ = 1; P.sing = 1; L.rail = null; L.air = null; } } });
       for (const o of w.a) if (!o.cnt_) tally(o, 'gone'); yield* wait(.5); WAR.S.tags = []; const fly = aside(homeward(w)), end = P.each; P.each = dt => { end(dt); fly(dt); }; yield* won(w, P, sumOf() ? undefined : '미그가 돌아갔다'); yield* wait(5.6); for (const id of ['cnt', 'cnt2']) say(id, { keep: 14 }); yield* hush(14); HUMMER.S.vol = 1; yield* wait(.7); say('none', { keep: 9 }); yield* till(() => COMM.S.cur?.s === TEXT.none[1] && COMM.S.cur.t > 2.4 || !COMM.busy(), 6); yield* twice('none2'); say('iron', { keep: 9 }); say('iron2', { keep: 9 }); yield* hush(9); yield* wait(.8); yield* fade(1, .5); P.each = end; yield* report(w, P, 101);
     }
   ]
@@ -170,6 +177,8 @@ function haul(v = 9) {
     Object.assign(o, { pos: [o.pos[0] + f[0] * v * dt, Math.max(y, g0), o.pos[2] + f[2] * v * dt], f: F, V: v, n: 1 / Math.cos(bank), nose, u: flat(add(mul(UP, Math.cos(bank + wag)), mul(R, Math.sin(bank + wag))), nose), w: 0 }); o.cu = o.u; o.ground = g0 - 3.2;
   } };
 }
+/* 飛ぶ道のりを先に数えておく。離陸してから南へ向き直るまでは南北に進まないので、位置で測ると目盛りが止まって見える */
+function trip(v, now) { const q = { pos: [SAND.p[0], 5, SAND.p[2]] }, r = haul(v); let s = 0, s0 = 0, best = 1e9; for (let i = 0; i < 1600 && q.pos[2] < AWAY; i++) { const p = q.pos; r.fly(q, null, .25); s += len(sub(q.pos, p)); const d = len(sub(q.pos, now)); if (d < best) { best = d; s0 = s; } } return Math.max(1000, s - s0); }
 const D2R = Math.PI / 180, STOOP_ = [() => '머리 위요! 수송기로 가요!', h => `${h}, 또 내려와요!`, h => `${h}! 내려와요!`, h => `이번엔 ${h}요!`], N2 = {
   me: 'f4d', foe: 'mig21', types: [], realm: DAY, reins: 6.5, free: false, nodive: true, kit: 'gun',
   cast(w) { kitNow.c54 ||= paint54(heavyKit('c54')); w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.ward = WAR.join(w, 'c54', 0, { pin: 1 }); w.a = [w.foe, ...Array.from({ length: 2 }, () => WAR.join(w, 'mig21', 1))]; w.mole = WAR.join(w, 'mig21', 1); [...w.a, w.mole].forEach((o, i) => { o.habit = ['turn', 'up', 'down', 'turn'][i]; o.guard = TOUGH; }); },
@@ -193,9 +202,9 @@ const D2R = Math.PI / 180, STOOP_ = [() => '머리 위요! 수송기로 가요!'
       else { put(w.lead, [600, 3400, -6200], dirOf(90), 250, { guard: SAFE }); north(w.lead);  }
       [[228.6, 4800, 2250], [20, 4200, 3100], [300, 4600, 3200]].forEach(([az, d, y], i) => { const o = w.a[i], p = add(W.pos, mul(dirOf(az), d)); p[1] = y; put(o, p, i ? dirOf(az + 90) : norm([...dirOf(az + 180)].map((v, k) => k === 1 ? -.42 : v)), i ? 250 : 312); BANDIT.brain(o).side = 1; JETS.pods(o); showPlane(o.slot, o, 0, true); }); BANDIT.brain(w.a[0]).see = 5;
       setFoe(w, w.a[0], 1); if (again) { show(w); moveCamera(0, true); post.cut(); } Object.assign(WAR.S, { black: 0, lift: 1 }); WAR.S.tags = [{ o: W, s: '수송기', a: .85 }]; P.over = () => { LOOKOUT.edge(W, '#a9d3ff', .8); road(W, got.way || 0); }; yield; STOOP.send(w, w.a[0], W);
-      const tone = toned(w); let t = 0, away = 0, last = 0; window.ENDED = '';
+      const tone = toned(w), all = trip(again ? 9 : 2.5, W.pos); let t = 0, away = 0, last = 0; window.ENDED = '';
       while (true) {
-        const dt = yield; t += dt; tone(); guardHome(w, W, dt); got.way = Math.max(got.way || 0, clamp((W.pos[2] - SAND.p[2]) / (AWAY - SAND.p[2]), 0, 1)); if (!COMM.S.goal) COMM.goal('수송기를 대청도까지 보낸다'); else if (COMM.S.goal.t > 3) COMM.S.goal.s = `대청도까지 ${((1 - got.way) * 9.5).toFixed(1)}km`;
+        const dt = yield; t += dt; tone(); guardHome(w, W, dt); got.s = (got.s || 0) + W.V * dt; got.way = Math.min(.99, got.s / all); if (!COMM.S.goal) COMM.goal('수송기를 대청도까지 보낸다'); else if (COMM.S.goal.t > 3) COMM.S.goal.s = `대청도까지 ${((1 - got.way) * 9.5).toFixed(1)}km`;
         for (const o of w.a) if (o.alive && !P.hushed && ours(o)) LOOKOUT.show(o, 1);
         if (W.hp <= 3.5) { W.tough = 0; W.ward = 1; W.hp = 0; W.why = 'fire'; window.ENDED = 'ward'; WAR.fail('수송기를 못 지켰다', null, { tip: '수송기로 내려오는 놈부터 쫓아낸다', cam: fallCam(W) }); while (true) yield; }
         if (t > 1 && once('go')) { P.hushed = 0; P.sing = 1; const o = w.a[0]; if (o.alive && ours(o)) { LOOKOUT.show(o, 6); call(o); } if (again) say('w4', { keep: 9 }); }
@@ -256,7 +265,7 @@ const PAPER = {
 #rp75 .pp{position:relative;width:min(440px,57vw);padding:20px 24px 18px;background:#ece7da;color:#22262c;font:500 15px/1.5 var(--kr);box-shadow:0 18px 46px rgba(0,0,0,.42);animation:rpin .55s cubic-bezier(.2,.8,.3,1) both}@keyframes rpin{from{transform:translateY(26px);opacity:0}}
 #rp75 h2{margin:0 0 10px;padding:0 0 9px;border-bottom:1.5px solid #22262c;font:700 19px/1 var(--kr);display:flex;justify-content:space-between;align-items:flex-end}#rp75 h2 small{font:500 13px/1 var(--kr)}#rp75 dl{margin:0;display:grid;grid-template-columns:78px 1fr}#rp75 dt,#rp75 dd{margin:0;padding:5.5px 0;border-bottom:1px solid rgba(34,38,44,.2)}#rp75 dt{color:#5d615f;font-size:13.5px;line-height:1.67}#rp75 dd{position:relative;word-break:keep-all}
 #rp75 dd s{text-decoration:none;position:relative;display:inline-block}#rp75 dd s::after{content:'';position:absolute;left:-5px;right:-8px;top:4%;bottom:6%;background:#0d0e10;border-radius:1px 3px 2px 2px;transform:scaleX(0) rotate(-.35deg);transform-origin:0 50%}#rp75.cut dd s::after{transform:scaleX(1) rotate(-.35deg);transition:transform .42s cubic-bezier(.5,0,.4,1)}#rp75.cut dd+dt+dd s::after{transition-delay:.62s}#rp75.bare .kl s::after{transform:scaleX(0) rotate(-.35deg)!important;transform-origin:100% 50%;transition:transform .5s cubic-bezier(.6,0,.3,1)!important;transition-delay:0s!important}#rp75 .no{font-weight:700}
-#rp75 .seal75{position:absolute;right:18px;bottom:46px;top:auto;height:auto;width:auto;padding:5px 11px 6px;border:2.6px solid #b3201c;color:#b3201c;font:800 21px/1 var(--kr);letter-spacing:.14em;transform:rotate(-9deg) scale(1.5);opacity:0;mix-blend-mode:multiply}#rp75.cut .seal75{opacity:.86;transform:rotate(-9deg);transition:transform .13s 1.5s ease-in,opacity .05s 1.5s}
+#rp75 .seal75{position:absolute;right:18px;bottom:62px;top:auto;height:auto;width:auto;padding:5px 11px 6px;border:2.6px solid #b3201c;color:#b3201c;font:800 21px/1 var(--kr);letter-spacing:.14em;transform:rotate(-9deg) scale(1.5);opacity:0;mix-blend-mode:multiply}#rp75.cut .seal75{opacity:.86;transform:rotate(-9deg);transition:transform .13s 1.5s ease-in,opacity .05s 1.5s}
 #rp75 .rs{width:168px;color:#fff;font:500 14px/1.35 var(--kr);text-shadow:0 1px 8px rgba(0,0,0,.6)}#rp75 .rs p{margin:0 0 9px}#rp75 .rs b{display:block;font:700 21px/1.2 var(--kr)}#rp75 .rs .ok b{color:#ffd34d}#rp75 button{width:100%;min-height:48px;margin-top:4px;border:0;border-radius:var(--r,4px);background:#f3efe6;color:#10203a;font:700 16px/1 var(--kr);text-shadow:none}#rp75 button.re{min-height:40px;margin-top:8px;background:rgba(10,20,34,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.42);color:#fff;font-weight:500;font-size:15px}#ff2k{position:absolute;inset:0;background:#05070a}`; document.head.append(c); }
 const clock_ = t => { const s = Math.round(t); return `${s / 60 | 0}분 ${String(s % 60).padStart(2, '0')}초`; };
 /* 라디오 が別の話として知らせる。数だけは本当。そのあと、규정 が書いた紙の、撃った数の上に黒い線が引かれて、歌のことだけが残る */
