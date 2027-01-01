@@ -14,8 +14,12 @@
    送る物は「今の状態」だけ。出来事は、しばらくの間ずっと載せておき、受けた側が番号で1度だけ効かせる
    ================================================================== */
 const faceoff = w => !!w?.net && !w.net.duo;      // 人どうしで撃ち合う戦いか。ふたりで組む方(duo.js)は false
+const byHand = w => !!w?.net?.hand;               // 그 가운데、따라가기、기동、급강하、자동 사격 が無く、自分の手だけで飛ぶ種類(DUEL.MODES)か
 const DUEL = (() => {
-const ZONE = ['engine', 'pilot', 'body', 'tail', 'wingL', 'wingR'], ROUND_T = 120, READY = 2.3, MEET = 12, PASS = 1500;      // READY: 始めの、まだ操縦できない秒数  MEET: ふたりともまっすぐ飛べば、この秒に出会う  PASS: すれ違ったと見なす間合い(m)
+const ZONE = ['engine', 'pilot', 'body', 'tail', 'wingL', 'wingR'], READY = 2.3, MEET = 12, PASS = 1500;      // READY: 始めの、まだ操縦できない秒数  MEET: ふたりともまっすぐ飛べば、この秒に出会う  PASS: すれ違ったと見なす間合い(m)
+/* 맞대결の種類。卓(table.js)の mode の番号が、そのままここの番号。足す時は後ろへ
+   name 名前の文(lang/)の鍵  T 1判の長さ(秒)  wins 先に何判取れば終わるか  hand 自分の手だけで飛ぶ */
+const MODES = [{ name: 'meet_84', T: 120, wins: 3 }, { name: 'meet_129', T: 180, wins: 2, hand: 1 }], modeOf = M => MODES[M.mode | 0] || MODES[0];
 /* RING 輪が閉じるまで  BURST 弾が効く間  REST 次に狙えるまで  CAP 1回の傷の上限  LOOSE 輪の外で当てた弾の効き目
    HOLD 後ろに付いた相手の粘り  NEAR これより近くで粘りがなくなると、前へ出てしまう(m)  LOST その後、따라가기 を使えない秒 */
 const RING = 1.3, BURST = 1.1, REST = 1.6, CAP = 28, GAIN = 1.55, LOOSE = .30, SPILL = 5, FAR = 900, HOLD = 3.5, NEAR = 330, LOST = 2.2;      // SPILL: 輪の外の弾で1秒に与えられる傷の上限
@@ -35,7 +39,7 @@ const V0 = (type, alt) => { const A = AIRCRAFT[type], k = perfAt(A, alt, 4, A.to
 function make(M, mine) {
   const S = M.S.map((q, i) => ({ seat: i, id: q[0], name: q[1], type: q[2], team: q[3], paint: q[4] })), I = S.find(q => q.id === mine), us = [I, ...S.filter(q => q.team === I.team && q !== I)], them = S.filter(q => q.team !== I.team), [x, alt, z, th] = M.c;
   const w = newFight({ me: I.type, foe: them[0].type, us: us.length, them: them.length, skill: 'vet', start: 'front', alt, arms: !!M.a, seed: (M.seed | 0) + 7919 * I.seat, at: [x, z], assist: true });
-  const N = w.net = { on: DUEL, M, key: `${M.i}/${M.n}`, mine: I.seat, S, by: [], foes: [], sent: 0, lock: null, lockN: 0, past: null, spill: SPILL, rest: 0, give: {}, took: {}, safe: [], lost: 0, out: { m: [], x: [], e: [], n: 0, l: 0, lT: 0 }, dead: null };
+  const rule = modeOf(M), N = w.net = { on: DUEL, M, rule, hand: !!rule.hand, key: `${M.i}/${M.n}`, mine: I.seat, S, by: [], foes: [], sent: 0, lock: null, lockN: 0, past: null, spill: SPILL, rest: 0, give: {}, took: {}, safe: [], lost: 0, out: { m: [], x: [], e: [], n: 0, l: 0, lT: 0 }, dead: null };
   const seat = (L, Q, side) => Q.forEach((q, i) => {
     let o = L[i]; if (o.type !== q.type) { const p = makePlane(q.type, o.pos, o.f, o.V); for (const k of ['team', 'no', 'skill', 'slot', 'tag', 'tgt', 'soft', 'assist']) p[k] = o[k]; Object.assign(p.ai, o.ai); arm(p, !!M.a); w.all[w.all.indexOf(o)] = p; L[i] = p; for (const e of w.all) if (e.tgt === o) e.tgt = p; o = p; }
     if (q !== I) { for (const G of o.guns) G.ammo = 1e7; o.ammo = 1e7; } o.net = q === I ? '' : q.id; o.seat = q.seat; o.nick = q === I ? '' : q.name; o.paint = q.paint; o.soft = 1; o.hardy = 2.8; if (q !== I) { o.know = perfAt(o.p, alt, 4, o.p.tol); if (side) N.foes.push(o); } N.by[q.seat] = o;
@@ -47,7 +51,7 @@ function make(M, mine) {
     o.V = V; o.pos = add(C, add(mul(f, -V * MEET - no * 60), mul(cross(f, UP), 55 + no * 90))); o.f = o.nose = f; o.u = o.cu = UP; o.n = 1; o.w = 0; o.trace = []; o.ground = groundAt(o.pos[0], o.pos[2]);
     if (o !== w.me) { o.ref = snap(o); o.off = [0, 0, 0]; }
   }
-  w.alt = alt; w.limit = ROUND_T; w.hot = false; w.gap = 1e9; return w;
+  w.alt = alt; w.limit = N.rule.T; w.hot = false; w.gap = 1e9; return w;
 }
 /* すれ違ったか。ここから撃てる。どちらかが、相手の真横より後ろへ回った時。いつまでも出会わない時も始まる */
 function met(w) { const d = sub(w.foe.pos, w.me.pos), r = len(d) || 1, u = mul(d, 1 / r); return r < PASS && (dot(w.me.f, u) < -.17 || dot(w.foe.f, u) > .17) || w.t > MEET + 12; }
@@ -231,5 +235,5 @@ function brain(w, m, q, dt) {
 }
 const roofed = o => JUKE.roof(o, o.f);
 
-return { far, met, drift, snap, state, posed, wear, spark: sting_, ZONE, vec, r1, r2, r3, ms, auto, bore, due, make, step, drive, cmd, evading, guard, stalked, shake, hit, flung, verdict, pack, read, popped, open, outrun, diving, brain, READY, MEET, ROUND_T, RING, EVEN };
+return { far, met, drift, snap, state, posed, wear, spark: sting_, ZONE, vec, r1, r2, r3, ms, auto, bore, due, make, step, drive, cmd, evading, guard, stalked, shake, hit, flung, verdict, pack, read, popped, open, outrun, diving, brain, MODES, modeOf, READY, MEET, RING, EVEN };
 })();

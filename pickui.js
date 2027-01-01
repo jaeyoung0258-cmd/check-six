@@ -2,7 +2,7 @@
 /* ==================================================================
    고르는 화면の文字と釦。空(3D)は pick.js、部屋の進み方は meet.js
    PICKUI.draw(q)   いまの様子を画面に出す。何度呼んでもよい
-     q = { step 'where' | 'ride', duo, on 席に着いたか, era, map 自分が選んでいる物, set [決まった時代, 決まった맵], arms, me, foe 相手(いなければ null), say, bad, ... }
+     q = { step 'where' | 'ride', duo, mode 맞대결の種類(versus.js の MODES), on 席に着いたか, era, map 自分が選んでいる物, set [決まった時代, 決まった맵], arms, me, foe 相手(いなければ null), say, bad, ... }
      席 = { name, plane, vote [時代, 맵], ok 決めたか, busy }
    PICKUI.deal(くじ, 時代, 맵, 次)   食い違った2つを行き来させて、決まった方で止める
    釦を押した時は on に入れた関数を呼ぶ(meet.js が入れる)
@@ -50,7 +50,7 @@ eras.append(...TABLE.HALLS.map((E, i) => { const b = make('button'); b.type = 'b
 const photo = i => `${i * 100 / (MAPS.length - 1)}% 0`, mapCard = (i, f) => { const b = make('button'), p = make('i'); b.type = 'button'; b.dataset.v = i; p.style.backgroundPosition = photo(i); b.append(p, make('b', '', $t('pick_m' + i)), make('small', '', $t('pick_h' + i))); b.onclick = () => f(i); return b; };
 maps.append(...MAPS.map((M, i) => { const b = mapCard(i, k => on.vote?.(null, k)); b.append(make('u', 'mi', $t('pick_5')), make('u', 'fo')); return b; }));
 const bay = strip($('mtBay').lastElementChild, id => on.ride?.(id));
-$('mtMode').append(...[[0, $t('meet_84')], [1, $t('meet_85')]].map(([v, s]) => { const b = make('button', '', s); b.type = 'button'; b.dataset.v = v; b.onclick = () => on.mode?.(v); return b; }));
+$('mtMode').append(...[...DUEL.MODES.map((R, m) => [0, m, $t(R.name)]), [1, -1, $t('meet_85')]].map(([v, m, s]) => { const b = make('button', '', s); b.type = 'button'; b.dataset.v = m; b.onclick = () => on.mode?.(v, m); return b; }));      // data-v: 맞대결の種類。함께 출격 は -1
 $('mtArms').append(...[[1, $t('pick_17')], [0, $t('pick_18')]].map(([v, s]) => { const b = make('button', '', s); b.type = 'button'; b.dataset.v = v; b.onclick = () => on.arms?.(v); return b; }));
 
 /* ---------- 機体の札 ---------- */
@@ -84,7 +84,7 @@ let whoKey = '';
 /* ---------- 全体 ---------- */
 let busy_ = false;
 function draw(q) {
-  const root = $('meet'), ride = q.step === 'ride'; if (busy_) return; root.classList.toggle('ride', ride); root.classList.toggle('duo', !!q.duo); root.classList.toggle('alone', !q.foe); root.classList.toggle('bad', !!q.bad); $('mtHow').textContent = $t(q.duo ? 'html_51' : 'html_54'); $('mtTitle').textContent = ride ? $t(q.duo ? 'html_7' : 'pick_1') : $t('html_39'); for (const b of $('mtMode').children) press(b, +b.dataset.v === (q.duo ? 1 : 0));
+  const root = $('meet'), ride = q.step === 'ride'; if (busy_) return; root.classList.toggle('ride', ride); root.classList.toggle('duo', !!q.duo); root.classList.toggle('alone', !q.foe); root.classList.toggle('bad', !!q.bad); $('mtHow').textContent = $t(q.duo ? 'html_51' : 'html_54'); $('mtTitle').textContent = ride ? $t(q.duo ? 'html_7' : 'pick_1') : $t('html_39'); for (const b of $('mtMode').children) press(b, +b.dataset.v === (q.duo ? -1 : q.mode));
   { const key = JSON.stringify([q.me, q.foe, q.step, q.duo]); if (key !== whoKey) { whoKey = key; $('mtWho').replaceChildren(seat(q.me, true, q.step, q.duo), seat(q.foe, false, q.step, q.duo)); } }
   lineup(q.era, !!q.duo); const E = TABLE.HALLS[q.era], canArm = E.arms && !q.duo; $('mtArm').hidden = ride || !canArm; for (const b of $('mtArms').children) press(b, +b.dataset.v === (q.arms ? 1 : 0));
   if (!ride) {

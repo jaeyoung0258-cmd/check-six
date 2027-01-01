@@ -1,8 +1,8 @@
 """ふたり用を窓2つで初めから終わりまで。部屋を作る → リンクで入る → 時代と地図 → 機体 → 向き合い → 戦い → もう一度 → 出る
-  python3 pair.py versus|duo
+  python3 pair.py versus|duo [맞대결の種類の番号。versus.js の MODES]
 仲介サーバーは自分で立てる。絵は pair_*.jpg"""
 from hands import *
-KIND = sys.argv[1] if len(sys.argv) > 1 else 'versus'; U = here(); relay(); BAD = []
+KIND = sys.argv[1] if len(sys.argv) > 1 else 'versus'; MODE = int(sys.argv[2]) if len(sys.argv) > 2 else 0; U = here(); relay(); BAD = []
 SEE = "(() => { const T = MEET.S.T; return { mode, page, cls: $('meet').className, step: MEET.S.step, opt: T?.order ? T.options() : null, vote: T?.vote, seats: T?.roster().length || 0, say: $('mtSay').hidden ? '' : $('mtSay').textContent, go: $('mtGo').textContent, who: [...$('mtWho').children].map(e => e.textContent), M: T?.M ? { st: T.M.st, p: T.M.p, e: T.M.e, n: T.M.n, w: T.M.w } : null, hour: prefs.hour, wx: WX.S.name, map: PICK.S.map, pstep: PICK.S.step }; })()"
 class P:
     def __init__(s, b, name, size=(844, 390)):
@@ -23,8 +23,8 @@ ok_ = lambda c, w: (note('  확인' if c else '  틀림', w), BAD.append(w) if n
 RIDE = "$('meet').classList.contains('ride') && !PICKUI.busy && MEET.S.step === 1"
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CH, headless=True, args=ARGS); H = P(b, 'H').go(U); H.g.evaluate("P2P.code = 'dww234'; sessionStorage.setItem('dogfight-room', 'dww234'); 0"); H.tap('#cvMulti'); H.wait(400); H.tap('#cvVs' if KIND == 'versus' else '#cvDuo'); H.until("page === 'meet' && !!MEET.S.net?.order", 30, '방')
-    H.wait(600); H.tap('#mtEra button[data-v="3"]'); H.wait(300); KIND == 'versus' and H.tap('#mtMap button[data-v="4"]'); H.wait(1500); H.see('방장이 고름')
-    G = P(b, 'G', (800, 360)).go(U + '#dww234'); G.until("page === 'meet'", 30, '링크로 바로'); [q.until("(MEET.S.T?.roster().length || 0) > 1", 40, '만남') for q in (H, G)]; G.wait(1800); q = G.see('손님 화면'); ok_(q['vote'][0] == 3, '손님이 방장의 시대를 따라감'); KIND == 'versus' and ok_(q['vote'][1] == 4, '손님이 방장의 맵을 따라감'); G.shot('1where'); H.shot('1where')
+    H.wait(600); MODE and (H.tap(f'#mtMode button[data-v="{MODE}"]'), H.wait(300)); H.tap('#mtEra button[data-v="3"]'); H.wait(300); KIND == 'versus' and H.tap('#mtMap button[data-v="4"]'); H.wait(1500); H.see('방장이 고름')
+    G = P(b, 'G', (800, 360)).go(U + '#dww234'); G.until("page === 'meet'", 30, '링크로 바로'); [q.until("(MEET.S.T?.roster().length || 0) > 1", 40, '만남') for q in (H, G)]; G.wait(1800); q = G.see('손님 화면'); ok_(q['vote'][0] == 3, '손님이 방장의 시대를 따라감'); ok_(q['opt'][7] == MODE, '손님 화면에도 방장이 고른 종류'); KIND == 'versus' and ok_(q['vote'][1] == 4, '손님이 방장의 맵을 따라감'); G.shot('1where'); H.shot('1where')
     if KIND == 'versus': G.tap('#mtMap button[data-v="1"]'); G.wait(700); q = G.see('손님이 맵만 바꿈'); ok_(q['vote'] == [3, 1], '시대는 따라간 그대로')
     G.tap('#mtEra button[data-v="2"]'); G.wait(500); KIND == 'versus' and G.tap('#mtMap button[data-v="2"]'); G.wait(1500); q = H.see('손님이 다르게 고름'); H.shot('2differ'); H.tap('#mtGo'); H.wait(900); G.see('방장이 결정'); G.shot('3hostok'); G.tap('#mtGo'); H.wait(900); H.shot('4deal', 300)
     [q.until(RIDE, 25, '기종 화면') for q in (H, G)]; G.wait(2500); a, c = H.see('기종'), G.see('기종'); ok_(a['opt'][0] == c['opt'][0] and a['opt'][4] == c['opt'][4], '둘의 시대와 맵이 같음'); ok_(a['map'] == c['map'], '둘의 하늘이 같음'); H.shot('5ride'); G.shot('5ride')
