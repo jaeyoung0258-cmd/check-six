@@ -25,7 +25,7 @@ with sync_playwright() as p:
     A.goto(U); ready(A); A.evaluate(fast); A.evaluate("$('cvVs').click(); 0"); A.wait_for_function("P2P.state === 'wait'", timeout=30000); code = A.evaluate('P2P.code'); note('방', code)
     B.goto(U + '#' + code); ready(B); B.evaluate(fast); B.wait_for_function("page === 'meet'", timeout=30000)
     for g in P: g.wait_for_function("P2P.state === 'on'", timeout=40000)
-    A.wait_for_timeout(1500); A.evaluate(f"document.querySelector('#mtMode button[data-v=\"{1 if KIND == 'duo' else 0}\"]').click(); 0"); A.wait_for_timeout(600); A.evaluate(f"document.querySelector('#mtEra button[data-v=\"{ERA}\"]').click(); 0"); A.wait_for_timeout(1200)
+    A.wait_for_timeout(1500); A.evaluate(f"document.querySelector('#mtMode button[data-v=\"{-1 if KIND == 'duo' else 0}\"]').click(); 0"); A.wait_for_timeout(600); A.evaluate(f"document.querySelector('#mtEra button[data-v=\"{ERA}\"]').click(); 0"); A.wait_for_timeout(1200)
     note('방식', [g.evaluate("S_ = [...document.querySelectorAll('#mtMode [aria-pressed=true], #mtEra [aria-pressed=true]')].map(e => e.textContent).join(' ')") for g in P])
     for _ in range(2):      # 1번째는 시대와 맵의 결정, 2번째는 기종을 고른 뒤의 준비
         for g in P: g.evaluate("$('mtGo').click(); 0")

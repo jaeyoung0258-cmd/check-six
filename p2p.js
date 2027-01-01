@@ -6,14 +6,14 @@
            先に来た人(host)が番号を自分の呼び名として取り、後の人はそこへつなぐ。先の人が抜けたら、残った人が番号を取り直して待つので、同じリンクでまた会える
      中継  公開の伝言板を通す(relay.js)。携帯の回線どうしなど、直接つなげない時の道。直接の道が通れば黙り、切れればまた引き受ける
    P2P.state: find 探している / wait 待っている / on つながった(via: direct か relay) / full もう2人いる / down どちらの道も使えない / stuck 相手はいるのにつながらない
-   P2P.at: いまの state になった時刻  invited: リンクで来た人(自分で作った部屋を開き直した時は false)  again(): 初めからつなぎ直す
+   P2P.at: いまの state になった時刻  invited: リンクで来た人(自分で作った部屋を開き直した時は false)  again(): 初めからつなぎ直す  heir(): 入った部屋を、自分の部屋として受け継ぐ(先の人が抜けた時)
    ================================================================== */
 const P2P = (() => {
 /* 相手から見える自分の番地を調べる所と、直接つなげない時に間に立つ所(TURN)。PeerJS に付いてくる TURN は、もう無い(2026-12-29)。借りた物があれば TURN に { urls, username, credential } を足す */
 const STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }], TURN = [];
 const W_ = typeof window === 'undefined' ? null : window, on = !!W_ && /^https?:$/.test(location.protocol), HEAD = 'check-six-1-', ABC = '23456789abcdefghjkmnpqrstuvwxyz', MINE = 'dogfight-room', KEEP = 7000, now = () => performance.now(), codeIn = h => (/^#([2-9a-hjkmnp-z]{6})$/.exec(h) || [])[1] || '';
 const pick = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), v => ABC[v % ABC.length]).join(''), made = () => { try { return sessionStorage.getItem(MINE) || ''; } catch { return ''; } };
-const S = { on, state: '', via: '', at: 0, code: on ? codeIn(location.hash) : '', invited: false, tell: null, again: () => {}, open, enter, link: () => `${location.origin}${location.pathname}#${S.code}` }; S.invited = !!S.code && S.code !== made();
+const S = { on, state: '', via: '', at: 0, code: on ? codeIn(location.hash) : '', invited: false, tell: null, again: () => {}, open, enter, link: () => `${location.origin}${location.pathname}#${S.code}`, heir() { S.invited = false; try { sessionStorage.setItem(MINE, S.code); } catch {} } }; S.invited = !!S.code && S.code !== made();
 if (on) addEventListener('hashchange', () => { const c = codeIn(location.hash); if (c && c !== S.code || /^#(save|log)=/.test(location.hash)) location.reload(); });      // もう開いている頁に、別のリンクを開いた時
 let lib = null; const load = () => lib || (lib = new Promise((ok, no) => { const s = document.createElement('script'), bad = () => { lib = null; no(new Error('peerjs')); }; s.src = at('peerjs.min.js'); s.onload = () => W_.Peer ? ok(W_.Peer) : bad(); s.onerror = bad; document.head.append(s); }));
 /* 使えるか。中継があれば、PeerJS のファイルは待たない */

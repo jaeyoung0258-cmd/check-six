@@ -4,7 +4,7 @@
   python3 tools/words.py
 
 見る事: どの言語にも同じ鍵があるか、使っていない鍵や無い鍵を呼んでいないか、値の入る所({0} など)の数が合うか、
-        {@名前} が names.js にあるか、別の言語の字が混ざっていないか。問題があれば 1 で終わる
+        {@名前} が names.js にあるか、別の言語の字が混ざっていないか、使わないと決めた言葉(BAN)が残っていないか。問題があれば 1 で終わる
 任務の文(MISSION)は、任務を閉めている間(missions.js の DUTY_OPEN)、日本語に無くてもよい。開けたら、日本語にも要る
 """
 import glob, os, re, sys
@@ -23,6 +23,8 @@ for p in set(re.findall(r"\$t\('(\w+)' \+", code)) - {'lang_'}: used |= {k for k
 names = set(re.findall(r'(?:^|[ {,])(\w+): (?:\'|\{ ko)', open('names.js', encoding='utf8').read(), re.M))
 tell('無い鍵を呼んでいる', sorted(used - set(base))); tell('どこからも呼んでいない鍵', [k for k in base if k not in used and not k.endswith('_p')], 1)
 holes = lambda v: set(re.findall(r'\{(\d)', v))
+BAN = ['알아서']      # 勝手にやってくれる、簡単そう、と読める
+tell('ko: 쓰지 않기로 한 말', [f'{k} {v[:60]}' for k, v in base.items() if any(w in v for w in BAN)])
 for l, D in L.items():
     tell(f'{l}: 足りない鍵', [k for k in base if k not in D and not k.endswith('_p') and (l != 'ja' or not MISSION(k))]); tell(f'{l}: 余っている鍵', [k for k in D if k not in base and not k.endswith('_p')])
     tell(f'{l}: names.js に無い名前', sorted({n for v in D.values() for n in re.findall(r'\{@(\w+)', v)} - names))
