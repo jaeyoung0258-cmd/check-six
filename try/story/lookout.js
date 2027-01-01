@@ -7,7 +7,7 @@
    見え方
      見えていない敵(o.hide)には、印も矢印も出さない。前にいて近ければ自分で見つかる。ほかは 허락 が時計の向きで言い、しばらく印が出る
    うしろに付かれた時
-     機首を向けられる → 歌が切れる → HUSH 秒で叫ぶ → GRACE 秒たってから、相手は撃てる。叫ぶ前に曲がり始めれば、相手は狙い直しになる
+     機首を向けられる → 歌が切れる → HUSH 秒で叫ぶ → GRACE 秒たってから、相手は撃てる。叫ぶ前に曲がり始めれば、撃てないまま抜けていく
    ================================================================== */
 const LOOKOUT = (() => {
 const { rel, far } = WAR, HUSH = 1.0, GRACE = .55, AGAIN = 2.3, DODGE = { break: 1, barrel: 1, scissors: 1, spiral: 1, splits: 1, immel: 1 };
@@ -50,6 +50,7 @@ function tail(w, P, dt) {
   const me = w.me; if (!me.alive || P.mute || me.rail) { if (S.th) drop(); return; }
   if (!S.th) { let best = null, top = 1e9; for (const o of live(w)) { if (o.tgt !== me || o.rail) continue; const q = aimOn(me, o); if (onTail(o, q) && q.r < top) { top = q.r; best = o; } } S.near = best ? (S.near || 0) + dt : 0; if (!best || S.near < .12) return; Object.assign(S, { th: best, st: 'hush', t: 0, lost: 0, held: 0, s0: JETS.S.stick.slice(), near: 0 }); S.cuts++; HUMMER.cut(); S.on?.('cut', best); return; }
   const o = S.th, q = aimOn(me, o), gone = !o.alive || o.sunk || o.tgt !== me; S.t += dt; S.lost = gone || q.r > reach(o, q) * 1.35 || q.tail > 1.5 || q.nose > .8 ? S.lost + dt : 0; if (gone || S.lost > (S.st === 'hush' ? .35 : 1.1)) return drop(1);
+  if (S.st === 'early' && w.t > o.wait_ - .2) return drop(1);      // 叫ぶ前に曲がれば、相手は勢い余って抜けていく
   if (S.st === 'hush') { if (turned(me, dt)) return dodged(w, o); if (S.t >= HUSH) { S.st = 'shout'; S.again = 0; S.shouts++; shown(o); S.on?.('shout', { o, s: hourOf(me, o), n: S.shouts, r: q.r }); } return; }
   shown(o); if (S.st === 'shout' && (S.again += dt) > AGAIN && !COMM.busy()) { S.again = 0; S.on?.('still', { o, s: hourOf(me, o), r: q.r }); }
 }
