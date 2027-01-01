@@ -1,8 +1,8 @@
 """表紙が開いた瞬間に押しても、見せる飛行が終わる前に、どの画面へも入れるか
-  python3 early.py [cvRun cvDaily cvFree cvVs cvDuo cvTrain cvMedal cvPaint cvManual set]"""
+  python3 early.py [cvRun cvDaily cvFree cvRooms cvVs cvDuo cvTrain cvMedal cvPaint cvManual set]"""
 from hands import *
-url = here(); BAD = []; PAR = {'cvRun': 'cvSolo', 'cvDaily': 'cvSolo', 'cvFree': 'cvSolo', 'cvVs': 'cvMulti', 'cvDuo': 'cvMulti'}
-GOAL = {'cvRun': "mode === 'fight' && fight.t > .3", 'cvDaily': "mode === 'fight' && fight.t > .3", 'cvFree': "page === 'free' && !!craft.me", 'cvVs': "page === 'meet'", 'cvDuo': "page === 'meet'", 'cvTrain': "mode === 'drill'", 'cvMedal': "page === 'medal'", 'cvPaint': "page === 'paint'", 'cvManual': "[...document.querySelectorAll('.full')].some(e => e.getClientRects().length > 0)", 'set': "[...document.querySelectorAll('.full')].some(e => e.getClientRects().length > 0)"}
+url = here(); BAD = []; PAR = {'cvRun': 'cvSolo', 'cvDaily': 'cvSolo', 'cvFree': 'cvSolo', 'cvRooms': 'cvMulti', 'cvVs': 'cvMulti', 'cvDuo': 'cvMulti'}
+GOAL = {'cvRun': "mode === 'fight' && fight.t > .3", 'cvDaily': "mode === 'fight' && fight.t > .3", 'cvFree': "page === 'free' && !!craft.me", 'cvRooms': "!$('rooms').hidden && $('rmList').children.length > 0", 'cvVs': "page === 'meet'", 'cvDuo': "page === 'meet'", 'cvTrain': "mode === 'drill'", 'cvMedal': "page === 'medal'", 'cvPaint': "page === 'paint'", 'cvManual': "[...document.querySelectorAll('.full')].some(e => e.getClientRects().length > 0)", 'set': "[...document.querySelectorAll('.full')].some(e => e.getClientRects().length > 0)"}
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CH, args=ARGS)
     for k in (sys.argv[1:] or GOAL):

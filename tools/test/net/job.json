@@ -1,8 +1,9 @@
 {
-  "no": 17,
-  "url": "https://jaeyoung0258-cmd.github.io/check-six/",
+  "no": 21,
+  "url": "https://jaeyoung0258-cmd.github.io/check-six/try/net/",
   "cases": [
-    { "name": "versus", "kind": "versus" },
-    { "name": "duo", "kind": "duo" }
+    { "name": "manual", "kind": "versus", "more": "via=rooms mode=1 fall=25" },
+    { "name": "roomsduo", "kind": "duo", "more": "via=rooms stay=20" },
+    { "name": "link", "kind": "versus", "more": "stay=20" }
   ]
 }

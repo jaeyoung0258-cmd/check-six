@@ -187,23 +187,23 @@ const setHint = (id, kase = '') => { if (id !== hint.id) { hint.id = id; hint.ka
 /* 状況に合う機動を探す。先読みは重いので、候補を1つずつ別のフレームで計算する */
 function coach(dt) {
   hint.t -= dt; hint.since += dt; if (hint.t > 0) return; const { me } = fight, foe = rival(); hint.t = few ? .16 : .08;
-  if (fight.over || me.move || !prefs.tips || fight.run && touch || !me.alive || !foe.alive || me.stall || !fight.hot) { hint.jobs = null; return setHint(''); }
+  if (fight.over || me.move || !prefs.tips || byHand(fight) || fight.run && touch || !me.alive || !foe.alive || me.stall || !fight.hot) { hint.jobs = null; return setHint(''); }
   const k = caseNow(fight, me, foe); if (k === 'msl') { hint.jobs = null; return setHint(choices(fight, me, foe, k)[0], k); }
   if (!hint.jobs) { const list = choices(fight, me, foe, k); if (!list.length) return setHint(''); hint.jobs = { list, k, base: foresee(me, foe, '') + EDGE, top: 0, best: '' }; return; }
   const J = hint.jobs, id = J.list.shift(); if (id) { const v = merit(foresee(me, foe, id) - J.base, prior(fight, me, foe, J.k, id), J.k); if (v > J.top) { J.top = v; J.best = id; } } if (!J.list.length) { hint.jobs = null; hint.t = .2; setHint(J.best, J.k); }
 }
-/* タッチの時は、番号の帯の代わりにボタンで勧める。機動の最中は出さない。やめる時はスティックを倒すか、機動の一覧で同じ物を押す(grip.js, input.js) */
+/* タッチの時は、番号の帯の代わりにボタンで勧める。機動の最中は出さない。やめる時はスティックを倒すか、기동 を軽く押す(grip.js, input.js)。弾く向きの矢印を頭に付ける */
 function showHint() {
   const b = $('tip'), me = fight?.me, on = mode === 'fight' && (prefs.tips || fight.drill) && me && !fight.over, id = on && !me.move ? hint.id : ''; b.hidden = !id; if (!id) return;
-  b.innerHTML = `${hint.kase ? `<small>${DRILL[hint.kase].name}</small>` : ''}${MOVE[id].name}`; b.dataset.id = id;
+  const s = `${hint.kase ? `<small>${DRILL[hint.kase].name}</small>` : ''}${MOVE[id].name}`; b.innerHTML = PICKS ? s : `${wayArt(id)}<span>${s}</span>`; b.dataset.id = id;
 }
 /* 番号の帯。ふだんは一人の機動で、編隊の訓練の間と Tab を押した後は編隊の機動になる */
 let band = 'solo', duo = '', duoT = 0, duoWas = '';
-const bandHome = () => fight?.drill?.D.pair ? 'pair' : 'solo', bandList = () => band === 'pair' ? PAIRS : MOVES, canPair = () => mode === 'fight' && fight?.team && fight.me.alive && mates().length > 0;
+const bandHome = () => fight?.drill?.D.pair ? 'pair' : 'solo', bandList = () => band === 'pair' ? PAIRS : MOVES, canPair = () => mode === 'fight' && fight?.team && !byHand(fight) && fight.me.alive && mates().length > 0;
 function setBand(k) { band = k === 'pair' && !canPair() ? 'solo' : k; fillMoves(); }
 const flipBand = () => { if (!canPair()) return; setBand(band === 'pair' ? 'solo' : 'pair'); shot(1700, .04, .3); };
 /* 급강하 の押し時か。ちらつかないよう、続けて2回同じ答えが出た時だけ替える。釦(grip.js)と番号の帯が光る */
-const dive = { on: false, was: false, t: 0 }, mayDive = () => mode === 'fight' && !!fight && !fight.over && (!fight.play || !!fight.play.dive?.()) && !fight.drill && fight.me.alive && !shadowOn() && !onSurf(fight.foe);
+const dive = { on: false, was: false, t: 0 }, mayDive = () => mode === 'fight' && !!fight && !fight.over && !byHand(fight) && (!fight.play || !!fight.play.dive?.()) && !fight.drill && fight.me.alive && !shadowOn() && !onSurf(fight.foe);
 function cueDive(dt) { if ((dive.t -= dt) > 0) return; dive.t = few ? .25 : .15; const v = mayDive() && prefs.tips && boomNow(fight, fight.me, fight.foe); if (v === dive.was) dive.on = v; dive.was = v; }
 /* いま合う編隊の機動を1つだけ勧める。2回続けて同じ答えが出た時に見せ、Y かボタンで始める */
 function coachPair(dt) {
@@ -212,13 +212,13 @@ function coachPair(dt) {
 function showDuo() { const b = $('duo'); b.hidden = !(duo && mode === 'fight'); if (!b.hidden) { b.innerHTML = `<small>${$t('arms_29')}</small>${MOVE[duo].name}`; b.dataset.id = duo; } }
 const STUCK = { mate: $t('arms_30'), speed: $t('arms_31'), height: $t('arms_32'), target: $t('arms_33'), stall: $t('arms_34') };
 function doMove(id, side) {                   // side: 曲がる側を決めて始める(右 1、左 -1)。기동 を弾いた時
-  if (!fight || fight.over || mode !== 'fight' || !fight.me.alive || shadowOn()) return; const { me } = fight, foe = id === 'hiyo' || id === 'loyo' || id === 'boom' ? fight.foe : fight.rush?.hunter?.o || rival(), M = MOVE[id]; if (paused) pause(false); if (me.move && me.move.id === id && !side) { endMove(fight, me, foe, 'hand'); return say($t('arms_36', M.name), INK, 1.2); } if (fight.play?.move && !fight.play.move(id)) return;      // 場面ごとに、使える機動が違う(ace.js)
+  if (!fight || fight.over || mode !== 'fight' || !fight.me.alive || shadowOn() || byHand(fight)) return; const { me } = fight, foe = id === 'hiyo' || id === 'loyo' || id === 'boom' ? fight.foe : fight.rush?.hunter?.o || rival(), M = MOVE[id]; if (paused) pause(false); if (me.move && me.move.id === id && !side) { endMove(fight, me, foe, 'hand'); return say($t('arms_36', M.name), INK, 1.2); } if (fight.play?.move && !fight.play.move(id)) return;      // 場面ごとに、使える機動が違う(ace.js)
   if (id === 'boom' && !me.ammo) return say($t(faceoff(fight) && fight.dry && !fight.dry.left ? 'grip_38' : 'arms_35'), GOLD, 2.2); const k = keys(), r = startMove(fight, me, foe, id, k, side); if (r.ok) { if (touch && RUNLOG.moves < 3) { RUNLOG.moves++; saveRun(); r.m.tell = 1; } note = null; hint.id = ''; hint.jobs = null; shot(1500, .05, .5); if (M.pair) { Object.assign(r.m.ev, { on: fight.pair.e, mate: fight.pair.b }); duo = duoWas = ''; duoT = 1.5; showDuo(); tellFeed($t('arms_37', M.name), INK, 2.6); voice('me', id, { pri: 2, ttl: 1.2 }); } setBand(bandHome()); return showHint(); }
   say(`${M.name}: ${STUCK[r.no]}${r.no === 'speed' && r.need ? ` ${$t('arms_38', U.spd(r.need, me.pos[1]))}` : r.no === 'height' ? ` ${$t('arms_39', U.alt(Math.ceil(r.need / 100) * 100))}` : ''}`, GOLD, 2.6);
 }
 /* 画面下の一覧。合う機動を光らせ、実行中は段階を出す */
 function drawMoves(me) {
-  if (touch || !(prefs.tips || fight.drill) || fight.over || shadowOn()) return; const M = me.move, y = H - 24, wide = W >= 1000, L = bandList(), N = L.length, two = band === 'pair', cell = wide ? Math.min(two ? 116 : 104, (W - 60) / N) : Math.min(46, (W - 40) / N), x0 = W / 2 - cell * (N - 1) / 2;
+  if (touch || !(prefs.tips || fight.drill) || fight.over || shadowOn() || byHand(fight)) return; const M = me.move, y = H - 24, wide = W >= 1000, L = bandList(), N = L.length, two = band === 'pair', cell = wide ? Math.min(two ? 116 : 104, (W - 60) / N) : Math.min(46, (W - 40) / N), x0 = W / 2 - cell * (N - 1) / 2;
   if (H < 430) return; const cue = dive.on && mayDive(); board_(x0 - cell / 2 - 8, x0 + cell * (N - .5) + 8, y, 34, two ? 'rgba(9,36,96,.86)' : SHADE);
   if (canPair() && !fight.drill?.wait && x0 - cell / 2 > 130) text(two ? $t('arms_40') : $t('arms_41'), x0 - cell / 2 - 16, y, 13, { a: 'right', f: KR, w: 600, c: two ? '#fff' : SKY });
   if (duo && !two && !M) plate(`Y ${MOVE[duo].name}`, W / 2, y - (hint.id && hint.since > .2 ? 70 : 38), wide ? 17 : 15, { bg: '#fff', c: BLU });

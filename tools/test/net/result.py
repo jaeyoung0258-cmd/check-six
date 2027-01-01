@@ -9,7 +9,8 @@ R = 'https://api.github.com/repos/jaeyoung0258-cmd/check-six'
 def get(u, raw=False):
     r = subprocess.run(['curl', '-sS', '-L', '-m', '60', u], capture_output=True)
     return r.stdout if raw else json.loads(r.stdout or b'{}')
-def last(branch='cover', name='net', sha=None):
+def last(branch=None, name='net', sha=None):
+    branch = branch or subprocess.run(['git', '-C', ROOT, 'branch', '--show-current'], capture_output=True, text=True).stdout.strip()
     for r in get(f'{R}/actions/runs?per_page=20&branch={branch}').get('workflow_runs', []):
         if r['name'] == name and (not sha or r['head_sha'].startswith(sha)): return r
 def jobs(rid): return get(f'{R}/actions/runs/{rid}/jobs?per_page=50').get('jobs', [])

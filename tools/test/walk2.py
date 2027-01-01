@@ -51,7 +51,7 @@ if 'meet' in what:
     for k, sel in (('call', 'li.me'), ('rule', '#mtHow')): L.ev(f"document.querySelector('{sel}').click(); 0"); L.wait(300); see(f'mt_{k}'); L.ev(f"document.querySelector('#mt{k.capitalize()} header button').click(); 0"); L.wait(200)
     for i in range(6): L.ev(f"$('mtMap').children[{i}].click(); $('mtEra').children[{i % 5}].click(); 0"); L.wait(900); see(f'mt_map{i}', shot=i in (2, 4))
     L.ev("$('mtEra').children[2].click(); 0")
-    for k in (0, 1):
+    for k in range(L.ev("$('mtMode').children.length")):
         L.ev(f"$('mtMode').children[{k}].click(); 0"); L.wait(400); see(f'mt_{k}'); L.ev("$('mtSpar').click(); 0"); L.until("$('meet').classList.contains('ride') && !PICKUI.busy"); L.wait(900); see(f'mt_{k}_ride')
         for i in range(L.ev("[...document.querySelectorAll('#mtBay button')].filter(b => !b.hidden).length")): L.ev(f"[...document.querySelectorAll('#mtBay button')].filter(b => !b.hidden)[{i}].click(); 0"); L.wait(260); see(f'mt_{k}_r{i}', shot=i == 0)
         L.ev("$('mtGo').click(); 0"); L.wait(1500); see(f'mt_{k}_in'); L.ev("0"); 

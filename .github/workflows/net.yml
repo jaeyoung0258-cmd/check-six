@@ -3,7 +3,7 @@
 name: net
 on:
   push:
-    branches: [cover]
+    branches: [cover, net]
     paths: ['tools/test/net/job.json']
 permissions:
   contents: read
