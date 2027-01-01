@@ -140,5 +140,5 @@ function pal(D, who, q) {
     lag += dt; let n = 0; while (lag >= STEP && n++ < 40) { stepFight(w, pilot(w.me, w.foe, w.over ? { x: 0, y: 0 } : DUEL.brain(w, m, q, STEP), 'auto', STEP, w), STEP); lag -= STEP; } w.fx.length = 0;
   } };
 }
-return { sit, spar, pal, rides, altOf, winsOf, HALLS, SEATS, clean };
+return { sit, spar, pal, rides, altOf, winsOf, HALLS, SEATS, V, clean };
 })();

@@ -60,7 +60,7 @@ let noticeT = 0; function notice(s, sec = 5) { const e = $('tell'); clearTimeout
 
 /* ---------- 全体を覆う板(설정、조작법、출처)の後ろ ----------
    開いた時の空を小さく写し、少しずつ引き伸ばしてぼかした絵を敷く(--pane)。写すのは描いた直後に1度だけ。表紙から開いた時は、閉じるまで下の景色を描かない(game.js の beat) */
-const PANES = ['sources', 'setting', 'manual', SLIM ? 'medals' : ''].map($).filter(Boolean); let paned = false, ask = false;
+const PANES = ['sources', 'setting', 'manual', 'rooms', SLIM ? 'medals' : ''].map($).filter(Boolean); let paned = false, ask = false;
 if (!TALE) { const see = () => { const on = PANES.some(e => !e.hidden); if (on === paned) return; paned = on; if (on) { ask = true; dirty = true; } }, eye = new MutationObserver(see); for (const e of PANES) eye.observe(e, { attributes: true, attributeFilter: ['hidden'] }); }
 function pane() {
   if (!ask) return; ask = false; try { let a = renderer.domElement; for (const w of [224, 112, 56, 28, 56, 112, 224, 448]) { const c = document.createElement('canvas'), x = c.getContext('2d'), h = Math.max(6, Math.round(w * H / W)); c.width = w; c.height = h; x.imageSmoothingQuality = 'high'; x.drawImage(a, 0, 0, w, h); a = c; } root.style.setProperty('--pane', `url(${a.toDataURL('image/jpeg', .82)})`); } catch {}
@@ -77,9 +77,9 @@ if (!TALE && window.ResizeObserver) {
 /* ---------- キーボード ---------- */
 addEventListener('keydown', e => { if (/^(Tab|Arrow|Enter|Space)/.test(e.code)) root.classList.add('kb'); }, true); addEventListener('pointerdown', () => { root.classList.remove('kb'); }, true);
 /* いま前に出ている画面。上に重なる物から順に見る */
-const LAYERS = ['mtCall', 'mtRule', 'hgRules', 'clipBox', 'pass', 'specs', 'sources', 'setting', 'manual', 'medals', 'hang', 'cards', 'stop', 'end', 'cover', 'ops', 'meet', 'paints'], front = () => LAYERS.map($).find(e => e && !e.hidden && getComputedStyle(e).visibility !== 'hidden');
+const LAYERS = ['mtCall', 'mtRule', 'hgRules', 'clipBox', 'pass', 'specs', 'sources', 'setting', 'manual', 'medals', 'rooms', 'hang', 'cards', 'stop', 'end', 'cover', 'ops', 'meet', 'paints'], front = () => LAYERS.map($).find(e => e && !e.hidden && getComputedStyle(e).visibility !== 'hidden');
 /* 重なっている小さな画面を1枚閉じる。閉じる物があれば true */
-const shut = () => { const b = front(); if (b?.id === 'hang' && b.matches('.where')) { $('hgMap').click(); $('hgMap').focus({ preventScroll: true }); return true; } if (!b || !/^(mtCall|mtRule|hgRules|pass|specs|sources|setting|manual|medals)$/.test(b.id)) return false; ($({ mtCall: 'mtCallX', mtRule: 'mtRuleX', hgRules: 'hgRulesX', pass: 'psShut', specs: 'spClose' }[b.id]) || b.querySelector('.bk')).click(); return true; };
+const shut = () => { const b = front(); if (b?.id === 'hang' && b.matches('.where')) { $('hgMap').click(); $('hgMap').focus({ preventScroll: true }); return true; } if (!b || !/^(mtCall|mtRule|hgRules|pass|specs|sources|setting|manual|medals|rooms)$/.test(b.id)) return false; ($({ mtCall: 'mtCallX', mtRule: 'mtRuleX', hgRules: 'hgRulesX', pass: 'psShut', specs: 'spClose' }[b.id]) || b.querySelector('.bk')).click(); return true; };
 const ables = box => [...box.querySelectorAll('button,input,summary,a[href]')].filter(e => !e.disabled && e.offsetWidth && getComputedStyle(e).visibility !== 'hidden');
 function step(box, k) {
   const L = ables(box), now = document.activeElement, at = L.includes(now) ? PAGE.box(now) : null; if (!at) { (box.querySelector('.slab:not(.sub):not([hidden]):enabled') || L[0])?.focus(); return; }

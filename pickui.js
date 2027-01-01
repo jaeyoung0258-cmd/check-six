@@ -75,9 +75,10 @@ function lineup(era, duo) {
 }
 
 /* ---------- 席 ---------- */
-function seat(q, mine, step, duo) {
-  const li = make('li', q ? (mine ? 'me' : duo ? 'pal' : 'foe') + (q.ok ? ' ok' : '') : 'empty'); if (!q) { li.append(make('b', '', $t('pick_8'))); return li; }
-  const b = make('b', '', q.name), s = make('span', '', q.ok ? step === 'ride' ? $t('meet_106') : $t('pick_7') : q.away ? $t('pick_33') : q.busy ? $t('meet_107') : step === 'ride' ? mine ? '' : wa(AIRCRAFT[q.plane].name) : $t('pick_6')); li.append(b, s); if (mine) { li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-label', `${q.name}, ${$t('pick_24')}`); li.insertAdjacentHTML('beforeend', '<svg class="pen" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 13.500l.8-3.200 7.600-7.600 2.400 2.400-7.600 7.600zM9.300 4.300l2.400 2.400"/></svg>'); li.onclick = () => call(true); li.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); call(true); } }; } return li;
+/* open: 빈자리に、だれが入れるかの切り替えを出す(1 누구나、0 링크로만)。null なら出さない */
+function seat(q, mine, step, duo, open) {
+  const li = make('li', q ? (mine ? 'me' : duo ? 'pal' : 'foe') + (q.ok ? ' ok' : '') : 'empty'); if (!q) { li.append(make('b', '', $t('pick_8'))); if (open !== null) { const p = make('div', 'pick'); p.setAttribute('role', 'group'); p.setAttribute('aria-label', $t('rooms_16')); p.append(...[[1, $t('rooms_4')], [0, $t('rooms_5')]].map(([v, s]) => { const b = make('button', '', s); b.type = 'button'; press(b, v === open); b.onclick = () => on.open?.(v); return b; })); li.append(p); } return li; }
+  const b = make('b', '', q.name), s = make('span', '', q.ok ? step === 'ride' ? $t('meet_106') : $t('pick_7') : q.away ? $t('pick_33') : q.off ? $t('rooms_15') : q.busy ? $t('meet_107') : step === 'ride' ? mine ? '' : wa(AIRCRAFT[q.plane].name) : $t('pick_6')); li.append(b, s); if (mine) { li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-label', `${q.name}, ${$t('pick_24')}`); li.insertAdjacentHTML('beforeend', '<svg class="pen" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 13.500l.8-3.200 7.600-7.600 2.400 2.400-7.600 7.600zM9.300 4.300l2.400 2.400"/></svg>'); li.onclick = () => call(true); li.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); call(true); } }; } return li;
 }
 let whoKey = '';
 
@@ -85,7 +86,7 @@ let whoKey = '';
 let busy_ = false;
 function draw(q) {
   const root = $('meet'), ride = q.step === 'ride'; if (busy_) return; root.classList.toggle('ride', ride); root.classList.toggle('duo', !!q.duo); root.classList.toggle('alone', !q.foe); root.classList.toggle('bad', !!q.bad); $('mtHow').textContent = $t(q.duo ? 'html_51' : 'html_54'); $('mtTitle').textContent = ride ? $t(q.duo ? 'html_7' : 'pick_1') : $t('html_39'); for (const b of $('mtMode').children) press(b, +b.dataset.v === (q.duo ? -1 : q.mode));
-  { const key = JSON.stringify([q.me, q.foe, q.step, q.duo]); if (key !== whoKey) { whoKey = key; $('mtWho').replaceChildren(seat(q.me, true, q.step, q.duo), seat(q.foe, false, q.step, q.duo)); } }
+  { const key = JSON.stringify([q.me, q.foe, q.step, q.duo, q.open]); if (key !== whoKey) { whoKey = key; $('mtWho').replaceChildren(seat(q.me, true, q.step, q.duo), seat(q.foe, false, q.step, q.duo, q.open)); } }
   lineup(q.era, !!q.duo); const E = TABLE.HALLS[q.era], canArm = E.arms && !q.duo; $('mtArm').hidden = ride || !canArm; for (const b of $('mtArms').children) press(b, +b.dataset.v === (q.arms ? 1 : 0));
   if (!ride) {
     for (const b of eras.children) { const v = +b.dataset.v; press(b, v === q.era); b.classList.toggle('fo', !!q.foe && q.foe.vote[0] === v); b.classList.toggle('fok', !!q.foe && q.foe.ok); } for (const b of maps.children) { const v = +b.dataset.v; press(b, v === q.map); b.classList.toggle('fo', !!q.foe && q.foe.vote[1] === v); b.lastElementChild.textContent = q.foe ? q.foe.name : ''; }

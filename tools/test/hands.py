@@ -32,6 +32,7 @@ def relay():
     sys.exit('手元の仲介サーバーが立たない。npm i peer ws aedes と CS_LIB を見る')
 READY = "document.body.classList.contains('ready') && (TALE || craft.me && craft.foe)"
 DARK = "(() => { const r = renderer.render.bind(renderer); window.__see = 0; renderer.render = (...a) => window.__see ? r(...a) : undefined; })(); 0"      # 絵を描かずに進める。撮る時だけ __see = 1
+DIM = "(() => { let T; Object.defineProperty(window, 'THREE', { configurable: true, get: () => T, set: v => { T = v; let W; Object.defineProperty(v, 'WebGLRenderer', { configurable: true, enumerable: true, get: () => W, set: K => { W = function (...a) { const r = new K(...a), f = r.render.bind(r); window.__see = 0; r.render = (...q) => window.__see ? f(...q) : undefined; return r; }; } }); } }); })();"      # DARK と同じ事を、読み込みの初めから。開くのが3倍ほど速い。Phone(..., extra=DIM, dark=False) で渡す
 WIN = "(() => { const w = fight; if (w.over) return; for (const o of w.them) if (o.alive) { o.hp = 0; o.alive = false; o.why = 'blast'; o.hitBy = { by: w.me, how: 'gun', t: w.t }; } })(); 0"
 LOSE = "(() => { const w = fight; if (w.over) return; const by = w.them.find(o => o.alive) || w.foe; for (const o of w.us) if (o.alive) { o.hp = 0; o.alive = false; o.why = 'blast'; o.hitBy = { by, how: 'gun', t: w.t }; } })(); 0"
 VET = {'dogfight-run': {'best': 18430, 'no': 11, 'era': 3, 'kills': 47, 'runs': 9, 'juke': 1, 'dive': 1, 'learn': {k: 1 for k in ['aim', 'fire', 'chase', 'thr', 'boom', 'look', 'shake', 'swap', 'order', 'msl', 'turn', 'burst', 'dry']}, 'moves': 9}}      # 何度も遊んだ人の記録。初めての人への案内が出ない

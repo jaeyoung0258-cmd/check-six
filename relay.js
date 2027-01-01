@@ -25,7 +25,8 @@ function enter(code, uid, heard) {
   const again = q => { clearTimeout(q.timer); if (!dead) q.timer = setTimeout(() => dial(q), Math.min(15000, 900 * 2 ** q.tries++)); };
   /* 閉じて送り、開けて読む。開かない物は、よその人の物なので捨てる */
   async function put(L, to, d) { if (!key || !L.length) return; const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, E.encode(JSON.stringify(d)))); for (const q of L) if (q.up && q.w?.readyState === 1 && q.w.bufferedAmount < 40000) try { q.w.send(pack(0x30, str(`${room}/${to}`), iv, c)); } catch {} }
-  async function read(q, b) { let d; try { d = JSON.parse(D.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)))); } catch { return; } if (dead || !d || typeof d !== 'object' || typeof d.u !== 'string') return; if (d.u === uid) { if (d.t) q.rtt = now() - d.t; return; } heard(d); }
+  async function read(q, b) { let d; try { d = JSON.parse(D.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)))); } catch { return; } if (dead || !d || typeof d !== 'object' || typeof d.u !== 'string' || !/^\w{1,24}$/.test(d.u)) return;      // u は、返事の宛先(topic)にもなる。だれでも入れる部屋では知らない人も送って来るので、字と数字だけを通す
+    if (d.u === uid) { if (d.t) q.rtt = now() - d.t; return; } heard(d); }
   const live = () => S.filter(q => q.up);
   /* つながって見えるのに何も届かない線を見つける。9秒ごとに呼びかけ(PING)、7秒返事が無ければつなぎ直す。相手の声が途切れた時(poke)は、すぐ呼びかけて2.5秒だけ待つ */
   const ping = (q, wait) => { q.asked = now(); q.wait = wait; try { q.w.send(new Uint8Array([0xc0, 0])); } catch {} };

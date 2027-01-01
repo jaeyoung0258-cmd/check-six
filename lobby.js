@@ -1,0 +1,61 @@
+'use strict';
+/* ==================================================================
+   온라인 방の一覧をやり取りする所。画面は rooms.js、部屋の中は meet.js と p2p.js
+   自前のサーバーも名簿も無い。中継(relay.js)と同じ公開の伝言板に、みんなが知っている部屋を1つ置き、そこで声を掛け合う
+     見る人    入った時と、ASK ごとに「どこにありますか」(ask)と全員へ聞く。GONE のあいだ返事の無い部屋は、消えた物として外す
+     開いた人  聞かれたら、その人へ札(ad)を返す。様子が変わった時だけ、自分から全員へ送る。だれも見ていなければ、何も流れない
+   札 = { c 部屋の番号, m 맞대결の種類(versus.js の MODES、함께 출격 は -1), e 時代, p 맵, a ミサイル, s 0 待っている / 1 ふたりで選んでいる / 2 戦っている, n 開いた人の名前, g 相手の名前, w [勝ち数, 勝ち数] }
+   だれでも読める場所なので、画面に出す物のほかは載せない。届いた札は、よその人が書いた物として、形を確かめてから使う(read)
+   LOBBY.watch(f)  見始める。一覧か state が変わるたびに f()。返り値を呼ぶと、見るのをやめる
+   LOBBY.post(札)   自分の部屋を載せる。null なら下ろす。同じ物なら何もしないので、何度呼んでもよい
+   LOBBY.list()     いま見えている部屋。入れる部屋が先
+   LOBBY.state      '' 使っていない / find つないでいる / on / down つながらない
+   版(TABLE.V)ごとに場所を分けてあるので、いっしょに遊べない版の部屋は見えない。試験は window.__p2p.hall で別の場所を使い、本物の一覧に紛れ込まない
+   ================================================================== */
+const LOBBY = (() => {
+const ASK = 5000, GONE = 11500, LATE = 9000, REST = 15000, MAX = 60, now = () => performance.now(), int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+const S = { on: RELAY.on, state: '', watch, post, list, again }, rooms = new Map(), eyes = new Set(), pend = new Set(), heeded = new Map();
+let uid = '', R = null, mine = null, said = '', t0 = 0, ups = 0, first = 0, asked = 0, count = 0, sent = -1e9, idle = 0, beat = 0, telling = 0, replying = 0, calling = 0;
+
+/* ---------- 届いた物 ---------- */
+function read(q) {
+  if (!q || typeof q !== 'object' || typeof q.c !== 'string' || !/^[2-9a-hjkmnp-z]{6}$/.test(q.c) || !int(q.m, -1, DUEL.MODES.length - 1) || !int(q.e, 0, TABLE.HALLS.length - 1) || !int(q.p, 0, MAPS.length - 1) || !int(q.s, 0, 2)) return null;
+  return { c: q.c, m: q.m, e: q.e, p: q.p, a: q.a ? 1 : 0, s: q.s, n: TABLE.clean(q.n, 10) || $t('table_1'), g: TABLE.clean(q.g, 10), w: Array.isArray(q.w) && q.w.length === 2 && q.w.every(v => int(v, 0, 99)) ? [q.w[0], q.w[1]] : null };
+}
+/* 伝言板は2つあるので、同じ物が2度届く。ask は番号で、札は中身で見分ける */
+function heard(d) {
+  const u = d.u; if (d.ask) { if (!mine || heeded.get(u) === d.ask) return; if (heeded.size > 300) heeded.clear(); heeded.set(u, d.ask); pend.add(u); if (document.hidden) reply(); else replying = replying || setTimeout(reply, 60 + Math.random() * 240); return; }      // 一斉に返さないよう、少しずらす。裏のタブでは時計が遅いので、すぐ返す
+  if (!eyes.size) return; if (d.x) { if (rooms.get(d.x)?.u === u) { rooms.delete(d.x); changed(); } return; }
+  const q = read(d.ad), was = q && rooms.get(q.c); if (!q || was && was.u !== u && now() - was.at < GONE * .7 || !was && rooms.size >= MAX) return;      // 人の部屋の札を、ほかの人が書き替えることはできない。部屋を受け継いだ人の分は、前の人の札が下りてから
+  const key = JSON.stringify(q); if (was?.key !== key) changed(); rooms.set(q.c, { ...q, u, key, at: now() });
+}
+/* 変わった事を、まとめて1度で知らせる */
+function changed() { calling = calling || setTimeout(() => { calling = 0; for (const f of eyes) f(); }, 50); }
+
+/* ---------- 送る物 ---------- */
+function ask() { asked = now(); R.all({ ask: ++count }); }
+/* 聞いた人がひとりならその人へ、重なっていれば全員へ1度で */
+function reply() { clearTimeout(replying); replying = 0; if (R && mine && pend.size) pend.size > 1 ? R.all({ ad: mine }) : R.to([...pend][0], { u: uid, ad: mine }); pend.clear(); }
+function tell() { telling = telling || setTimeout(() => { telling = 0; sent = now(); if (R && mine) R.all({ ad: mine }); }, Math.max(0, 600 - (now() - sent))); }
+function post(q) {
+  const s = q ? JSON.stringify(q) : ''; if (s === said) return; const was = mine; mine = q; said = s; if (was && was.c !== q?.c) R?.all({ x: was.c }); if (q) { enter(); tell(); }
+}
+
+/* ---------- つなぐ、離れる ---------- */
+function enter() {
+  if (R || !S.on) return; uid = 'l' + Array.from(crypto.getRandomValues(new Uint8Array(9)), v => (v % 36).toString(36)).join(''); t0 = now(); ups = first = idle = 0; S.state = 'find'; R = RELAY.enter(`lobby ${TABLE.V}${window.__p2p?.hall || ''}`, uid, heard); beat = setInterval(tick, 400);
+}
+function leave() { clearInterval(beat); R.leave(); R = null; rooms.clear(); pend.clear(); heeded.clear(); S.state = ''; }
+function tick() {
+  const t = now(), n = R.info().filter(q => q.up).length; if (n > ups) { if (!ups) first = t; if (eyes.size) ask(); if (mine) tell(); } else if (!n && ups) t0 = t; ups = n;      // 2つ目の伝言板が遅れてつながった時も、聞き直して、知らせ直す
+  for (const [c, q] of rooms) if (t - q.at > GONE) { rooms.delete(c); changed(); } if (eyes.size && n && t - asked > ASK) ask();
+  const s = !n ? t - t0 < LATE ? 'find' : 'down' : rooms.size || !eyes.size || t - first > 1100 ? 'on' : 'find'; if (s !== S.state) { S.state = s; changed(); }      // つながってすぐは、返事を待っている所。「部屋が無い」とは、まだ言わない
+  if (eyes.size || mine) idle = 0; else { idle = idle || t; if (t - idle > REST) leave(); }
+}
+function watch(f) { if (!eyes.size) rooms.clear(); eyes.add(f); enter(); if (!R) S.state = 'down'; else if (ups) { S.state = 'find'; first = now(); ask(); } changed(); return () => { eyes.delete(f); }; }
+function list() { const L = [...rooms.values()].filter(q => q.c !== mine?.c); return [...L.filter(q => !q.s), ...L.filter(q => q.s)]; }
+function again() { if (!R) return enter(); t0 = now(); if (!ups) S.state = 'find'; R.kick(); changed(); }
+/* ほかのアプリから戻った時は、線が切れていることがある */
+if (S.on) { document.addEventListener('visibilitychange', () => { if (document.hidden || !R) return; R.kick(); if (eyes.size) ask(); if (mine) tell(); }); addEventListener('pagehide', () => { if (mine) R?.all({ x: mine.c }); }); }
+return S;
+})();
