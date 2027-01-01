@@ -187,7 +187,7 @@ function* go(w, P, TALK) {
     if (fires) roar_(D, s > H + DOWN - .4 ? 0 : 1.1);
     /* 羽根は、撃たれて止まりかける */
     if (s > H + 1 && !D.unseen) { const c_ = craft[D.slot], b = c_ && blades(c_), d = c_ && discOf(c_); if (b) { b.scale.setScalar(1); if (d) d.visible = false; prop += dt * lerp(13, 2.2, smooth((s - H - 1) / 5)); b.rotation.x = prop; } }
-    if (pl && !pl.end && s > H + DOWN - .05) { pl.end = 1; down = { t: 0 }; } if (down && !thud && s > H + DOWN + .9) { thud = 1; snd('far1', { v: 1.1, rate: .72, cut: 520 }); }
+    if (pl && !pl.end && s > H + DOWN - .05) { pl.end = 1; down = { t: 0 }; } if (down && !thud && s > H + DOWN + .9) { thud = 1; snd('far1', { v: .42, rate: .8, cut: 620 }); }
     { const c_ = craft[D.slot]; if (c_) c_.leaks = []; }
     /* 덕수 が間にいる時は、弾は 덕수 で止まる */
     if (s > T.r439 - LEAD) { const x = dot(D.pos, F0) - 7; for (let i = w.shots.length - 1; i >= 0; i--) if (w.shots[i].by === R && dot(w.shots[i].pos, F0) > x) w.shots.splice(i, 1); }
