@@ -27,15 +27,16 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 | 기종 고르는 화면 | `film_cover.py ride`, `taps.py`, `mash.py`, `keys.py` |
 | 기체 등장 장면(`arrive.js`) | `arrive.js`, `entrance.py` |
 | 맵과 날씨 | `maps.py`, `skies.py` |
-| 멀티플레이 | `pair.py`, `rooms.py`, `votes.js`, 컴퓨터 두 대(맨 아래) |
+| 멀티플레이 | `pair.py`, `rooms.py`, `lobby.py`, `votes.js`, 컴퓨터 두 대(맨 아래) |
 | 조이스틱과 버튼 | `stick.py`, `halt.py` |
+| 2편(`?1975`)의 임무 | `part2.py`, `part2_stat.py` |
 | 공개한 뒤 | `live_files.py pub`, `live_play.py` |
 | 조작, 기동, 카메라, 미사일, 플레어 | 아래 "조작, 기동, 미사일"의 표 |
 | 공개 전에 휴대폰으로 해 볼 판 | `trial.py` |
 
 ## 한 번에 돌리기
 
-- `python3 tools/test/all.py`: 아래 열네 가지를 차례로 돌리고 하나에 한 줄씩 적습니다. 그래픽 카드가 없는 컴퓨터에서 35분쯤 걸립니다.
+- `python3 tools/test/all.py`: 아래 열다섯 가지를 차례로 돌리고 하나에 한 줄씩 적습니다. 그래픽 카드가 없는 컴퓨터에서 45분쯤 걸립니다.
 - `python3 tools/test/all.py halt endflow`: 고른 것만 돌립니다. `fit`이라고 쓰면 글 넘침 여섯 가지를 돌립니다(35분쯤).
 - 자세한 기록은 `work/out/all_이름.txt`에 있습니다.
 - 느린 컴퓨터에서 여럿을 나란히 돌리면 기다리는 시간을 넘겨 실패하기도 합니다. 실패한 것은 혼자 다시 돌려 봅니다.
@@ -46,6 +47,7 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 | --- | --- | --- |
 | `versus`, `duo` | `pair.py versus`, `pair.py duo` | 창 두 개로 방 만들기, 링크로 들어가기, 시대와 맵, 기종, 싸움, 한 판 더, 나가기 |
 | `rooms` | `rooms.py` | 방에 아무도 없음, 방이 참, 상대와 못 이음, 서버가 안 됨, 판이 다름, 새로 고침. 이유가 나오고 다시 해 보기가 되는지 |
+| `lobby` | `lobby.py` | 온라인 방. 목록(`look`, `look_en`, `look_ja`), 만들고 들어가고 나오기(`join`), 연습하다가 사람이 들어옴(`spar`), 방장이 나감(`heir`), 둘이 함께 누름(`race`), 탭을 가림(`away`), 새로 고침(`again`), 한 판 끝나고 다음 사람이 들어옴(`next_`), 목록 서버가 안 됨(`down`) |
 | `endflow` | `endflow.py` | 결과 화면에서 리뷰, 영상, 한 판 더, 기체 바꾸기, 표지로 갔다 오기 |
 | `halt` | `halt.py` | 여러 때에 멈추고 잇기. 손가락과 키보드 둘 다 |
 | `parade` | `parade.py` | 연속 출격에서 마지막 시대를 넘긴 뒤의 편대 장면. 건너뛰기, Esc, 창 떠나기, 오늘의 출격 |
@@ -101,7 +103,7 @@ python3 tools/test/film_cover.py cover 이름 at=1,2.4,3.2,99 gfx=0
 
 ## 시험을 새로 쓸 때
 
-`hands.py`에 서버(`here`), 휴대폰 흉내(`Phone`), 둘이 하는 시험의 중계 서버(`relay`), 시계 돌리기(`CLOCK`), 이기고 지게 만들기(`WIN`, `LOSE`)가 있습니다. 그래픽 카드가 없으면 한 장 그리는 데 1초가 걸리므로, 평소에는 그리지 않고 찍을 때만 그립니다(`DARK`).
+`hands.py`에 서버(`here`), 휴대폰 흉내(`Phone`), 둘이 하는 시험의 중계 서버(`relay`, 나란히 도는 시험이 하나를 같이 쓰고 다 끝나면 저절로 꺼짐), 시계 돌리기(`CLOCK`), 이기고 지게 만들기(`WIN`, `LOSE`)가 있습니다. 그래픽 카드가 없으면 한 장 그리는 데 1초가 걸리므로, 평소에는 그리지 않고 찍을 때만 그립니다(`DARK`).
 
 ```
 from hands import *
@@ -138,10 +140,13 @@ done(A.errs + A.bad)
   - `kill.py 이름 3 16 18 1 1`: 마지막 폭발을 한 장면씩. `HP=42`를 앞에 붙이면 다친 기체로 봅니다. `dead.py 이름 one 4 hit`과 `dead.py 이름 gorge 9 crash`는 격추와 추락.
   - `many.py poor,mid,good,stick,hold 4 420`: 사람 흉내 자동 조종 여러 판을 나란히 돌려 난이도를 잽니다. 따라가기, 기동, 추력, 사격을 버튼처럼 쓰고, 고리를 보고 늦게, 가끔 틀리게 피합니다. `hold`는 따라가기와 사격만, `stick`은 손으로만. 한 판을 잘게 적으려면 `trace.py mid 60`, 그려서 보려면 `seq.py 이름 mid 12 .5 one`.
   - `odd.py`는 엉뚱하게 날 때 갇히지 않는지, `moves.py`는 기동마다 한 번씩 걸어 이상한 튐이 없는지 봅니다.
-  - `buttons.py 874 402`: 따라가기와 기동 버튼을 실제 터치로 누르고, 밀어서 고르고, 스틱을 쥔 채 써 봅니다.
+  - `buttons.py 874 402`: 따라가기와 기동 버튼을 5번 임무의 맞대결에서 실제 터치로 누르고 튕겨 봅니다. 다른 임무에서 여덟 방향을 다 보려면 `hold.py 8 1 0 이름`.
   - `ui.py 이름 874 402`, `touch.py 402 740`: 실제 터치로 켜고 멈추고 다시 하기, 두 손가락으로 조종하기. 세워 든 화면도 봅니다.
   - `wk.py`, `wkplay.py`, `wkclick.py`: 사파리와 같은 엔진(WebKit)으로 봅니다. `apt install webkit2gtk-driver xvfb gstreamer1.0-plugins-good gstreamer1.0-libav`가 있어야 합니다.
   - `cap.py`: 페이지가 부르는 파일을 모두 적습니다. 바뀌었으면 `tools/preview_1950.txt`를 고치고 `python3 tools/preview.py`로 확인판을 다시 묶습니다.
+- `part2.py 0 mid 330 7`: 2편(`?1975`)의 임무 1을 자동 조종으로 날면서 7초마다 찍습니다. 저장소 맨 위에서 돌립니다. 솜씨는 `good`, `mid`, `poor`, `idle`, `early` 가운데 고릅니다.
+  - 앞에 `TAP=1 SKIP=60 KILL=1 LOOP=1`을 붙이면 표지의 단추를 눌러 시작하고, 60초를 건너뛰고, 남은 적을 떨어뜨리고, 보고서를 넘겨 표지로 돌아오는 데까지 봅니다. 40초쯤 걸립니다.
+  - `part2_stat.py 0 mid 300 4`: 같은 임무를 그리지 않고 네 판 돌려 한 대 떨어뜨리는 데 걸린 시간, 남은 체력, 뒤를 잡힌 횟수를 잽니다. 그리는 데서 나는 오류는 여기서 안 보이니 `part2.py`도 같이 돌립니다.
 
 ## 조작, 기동, 미사일
 
@@ -196,10 +201,10 @@ done(A.errs + A.bad)
 
 ## 멀티플레이를 컴퓨터 두 대로
 
-`net/two.py`가 한 사람 몫을 맡아 표지에서 방을 만들거나 링크로 들어가, 자동 조종으로 한 판을 끝까지 합니다. 깃허브 액션(`.github/workflows/net.yml`)이 컴퓨터 두 대에서 하나씩 돌립니다. 결과는 기록의 `RESULT` 줄에 나옵니다.
+`net/two.py`가 한 사람 몫을 맡아 표지에서 방을 만들거나 링크 또는 온라인 방 목록으로 들어가, 자동 조종으로 한 판을 끝까지 합니다. 깃허브 액션(`.github/workflows/net.yml`)이 컴퓨터 두 대에서 하나씩 돌립니다. 결과는 기록의 `RESULT` 줄에 나옵니다.
 
-1. 시험할 판을 올립니다(`python3 tools/try.py`). 그 주소를 `net/job.json`의 `url`에 적습니다.
-2. `net/job.json`의 `no`를 하나 올리고, 커밋 메시지에 `[two]`를 넣어 cover 가지에 올립니다. `cases`마다 두 대가 짝이 됩니다. `ice=relay`를 붙이면 TURN으로만 잇게 해서, 두 기기를 바로 이을 수 없는 때를 흉내 냅니다.
+1. 시험할 판의 주소를 `net/job.json`의 `url`에 적습니다. `local`이라고 쓰면 올리지 않고도, 그 커밋의 파일을 두 컴퓨터가 각자 열어서 시험합니다.
+2. `net/job.json`의 `no`를 하나 올리고, 커밋 메시지에 `[two]`를 넣어 net 가지(또는 cover 가지)에 올립니다. `cases`마다 두 대가 짝이 됩니다. `more`에 `via=rooms`를 적으면 링크 대신 온라인 방에서 만나고, `mode=1`이면 직접 조종 방입니다. 시험하는 방은 진짜 목록에 나오지 않습니다. `ice=relay`를 붙이면 TURN으로만 잇게 해서, 두 기기를 바로 이을 수 없는 때를 흉내 냅니다.
 
 결과는 `python3 tools/test/net/result.py wait`로 기다렸다가 `log`로 읽습니다. 지금 커밋으로 돌린 것만 보고, `--any`를 붙이면 가장 최근 것을 봅니다.
 

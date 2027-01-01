@@ -5,11 +5,11 @@
    S.net 人の卓  S.bot 연습 상대との卓  S.T いま見ている方の卓
    ================================================================== */
 const MEET = (() => {
-const S = { net: null, bot: null, T: null, state: '', share: null, away: false, auto: {}, end: null, seen: '', tip: 0, asked: 0, rounds: 0, picked: null, spec: 0, askAt: 0, askN: 0, head: '', note: '', bad: '', step: 0, touched: 0, lone: 0 };      // step: 画面が見せている段(0 시대와 맵、1 기종)
+const S = { net: null, bot: null, T: null, state: '', share: null, away: false, auto: {}, end: null, seen: '', tip: 0, asked: 0, rounds: 0, picked: null, spec: 0, askAt: 0, askN: 0, head: '', note: '', bad: '', step: 0, touched: 0, lone: 0, open: 0, home: 0, met: 0, here: 0, came: 0, anew: 0, due: 0, door: 0 };      // step: 画面が見せている段(0 시대와 맵、1 기종)  open: 방 목록に載せる部屋か  home: 방 목록から来たか(戻る先)  met: この部屋で、だれかに会ったか  here 相手が来ている  anew 戦いや結果の画面の間に来た人がいる  due 대기실へ戻る時刻
 const CALLS = [$t('meet_1'), $t('meet_2'), $t('meet_3'), $t('meet_4'), $t('meet_5'), $t('meet_6'), $t('meet_7'), $t('meet_8'), $t('meet_9'), $t('meet_10'), $t('meet_11'), $t('meet_12')], BOTS = [$t('meet_13'), $t('meet_14')], PALS = [$t('meet_15')];
-const own = { name: '', no: -1, era: 2, map: 2, arms: 1, ride: {}, duo: 0, wing: {}, best: 0, pick: 0 }; try { const d = JSON.parse(localStorage.getItem('dogfight-meet') || '{}'); if (typeof d.name === 'string') own.name = TABLE.clean(d.name, 8); if (CALLS[d.no]) own.name = CALLS[own.no = d.no]; if (TABLE.HALLS[d.era]) own.era = d.era; if (MAPS[d.map]) own.map = d.map; if (d.ride && typeof d.ride === 'object') for (const [e, id] of Object.entries(d.ride)) if (TABLE.HALLS[e]?.L.includes(id)) own.ride[e] = id; own.arms = d.arms === 0 ? 0 : 1; own.duo = d.duo ? 1 : 0; own.best = +d.best || 0; own.pick = d.pick ? 1 : 0; if (d.wing && typeof d.wing === 'object') for (const [e, id] of Object.entries(d.wing)) if (TABLE.rides(e).includes(id)) own.wing[e] = id; } catch {}
+const own = { name: '', no: -1, era: 2, map: 2, arms: 1, ride: {}, duo: 0, mode: 0, wing: {}, best: 0, pick: 0 }; try { const d = JSON.parse(localStorage.getItem('dogfight-meet') || '{}'); if (typeof d.name === 'string') own.name = TABLE.clean(d.name, 8); if (CALLS[d.no]) own.name = CALLS[own.no = d.no]; if (TABLE.HALLS[d.era]) own.era = d.era; if (MAPS[d.map]) own.map = d.map; if (d.ride && typeof d.ride === 'object') for (const [e, id] of Object.entries(d.ride)) if (TABLE.HALLS[e]?.L.includes(id)) own.ride[e] = id; own.arms = d.arms === 0 ? 0 : 1; own.duo = d.duo ? 1 : 0; if (DUEL.MODES[d.mode]) own.mode = d.mode; own.best = +d.best || 0; own.pick = d.pick ? 1 : 0; if (d.wing && typeof d.wing === 'object') for (const [e, id] of Object.entries(d.wing)) if (TABLE.rides(e).includes(id)) own.wing[e] = id; } catch {}
 const keep = () => { try { localStorage.setItem('dogfight-meet', JSON.stringify(own)); } catch {} }; if (!own.name) { own.no = Math.floor(Math.random() * CALLS.length); own.name = CALLS[own.no]; keep(); }      // 1度付けた名前は、次に開いた時も同じ。no: 自分で付けていない時の番号(言語を替えると、呼び名もその言語になる)
-const planeOf = (e, duo = own.duo) => duo ? own.wing[e] || TABLE.rides(e)[0] : own.ride[e] || TABLE.HALLS[e].L[0], who = () => ({ name: own.name, plane: planeOf(own.era), paint: prefs.paint || '', era: own.era, map: own.map, duo: own.duo }), isDuo = () => S.T ? !!S.T.options()[3] : !!own.duo, wide = id => wa(AIRCRAFT[id].name);
+const planeOf = (e, duo = own.duo) => duo ? own.wing[e] || TABLE.rides(e)[0] : own.ride[e] || TABLE.HALLS[e].L[0], who = () => ({ name: own.name, plane: planeOf(own.era), paint: prefs.paint || '', era: own.era, map: own.map, duo: own.duo, mode: own.mode }), isDuo = () => S.T ? !!S.T.options()[3] : !!own.duo, wide = id => wa(AIRCRAFT[id].name);
 
 /* ---------- 部屋に入る、出る ---------- */
 const hooks = { load, place, last: (e, duo) => own[duo ? 'wing' : 'ride'][e], busy: () => mode !== 'menu', begin: launch, pave, spot: R => PLACES[eraOf(R).at], wave, placed, extra: w => w.run ? { v: [Math.round(w.run.score), w.run.kills] } : null, alone, lost, over(M) { if (M.m) return overDuo(M); if (mode === 'menu' || mode === 'end') { curtain(false); calmDown(); } S.end = M; if (fight?.net && !fight.over) fight.over = { win: M.L[1] === M.S[S.T.seat()][3], lose: M.L[1] >= 0 && M.L[1] !== M.S[S.T.seat()][3], both: M.L[1] < 0, t: fight.t, pts: 0, left: 1 }; show(); }, change: show };
@@ -17,16 +17,57 @@ async function open_() {
   if (S.net) leaveAll(); goPage('meet'); S.state = 'wait'; S.step = S.touched = S.lone = 0; S.with = null; PICKUI.reset(); show(); const ok = await WIRE.open(); if (page !== 'meet') return; if (!ok) { S.state = 'off'; return show(); }
   await sitDown(0);
 }
+/* 방 목록(rooms.js)から。code があればその部屋へ、無ければ新しい部屋を作る。m: 맞대결の種類(함께 출격 は -1)  open: 목록に載せるか */
+function room(m, open, code) { leaveAll(); own.duo = m < 0 ? 1 : 0; if (m >= 0) own.mode = m; keep(); P2P.code = code || ''; P2P.invited = !!code; S.home = 1; S.open = open ? 1 : 0; return open_(); }
 /* 席がいっぱいなら、次の部屋へ */
 async function sitDown(k) {
-  try { const line = await WIRE.enter(k ? `duel-${k + 1}` : 'duel'); if (page !== 'meet') return line.leave(); S.net = TABLE.sit(WIRE.desk(line), who(), hooks); S.net.no = k; if (!S.bot) S.T = S.net; S.state = 'on'; S.net.opt = [own.era, own.arms, 0, own.duo, P2P.on && P2P.invited ? 1 : 0, own.map, 0, null]; } catch { S.state = 'off'; } show();
+  try { const line = await WIRE.enter(k ? `duel-${k + 1}` : 'duel'); if (page !== 'meet') return line.leave(); S.net = TABLE.sit(WIRE.desk(line), who(), hooks); S.net.no = k; if (!S.bot) S.T = S.net; S.state = 'on'; S.net.opt = [own.era, own.arms, 0, own.duo, P2P.on && P2P.invited ? 1 : 0, own.map, 0, null, own.mode]; setOpen(S.open); } catch { S.state = 'off'; } show();
 }
-function leaveAll() { stopSpar(); if (S.net) { S.net.leave(); S.net = null; } S.T = null; S.state = ''; S.end = null; }
+function leaveAll() { stopSpar(); if (S.net) { S.net.leave(); S.net = null; } S.T = null; S.state = ''; S.end = null; LOBBY.post(null); S.met = S.here = S.came = S.anew = 0; if (S.home) { P2P.code = ''; P2P.invited = false; S.home = 0; } setOpen(0); }      // 목록から入った部屋は、出たら番号ごと忘れる。次に「맞대결」を押した時に、知らない人の部屋へ入らないように
+
+/* ---------- だれでも入れる部屋 ---------- */
+/* 목록に載せるかを決めるのは、いちばん先に座った人。その人の机に g で出しておき、後の人は同じ値に合わせておく。先の人が抜けたら、残った人がそのまま受け継ぐ */
+const OPEN = 'dogfight-open';      // 頁を読み直しても、開けておいた部屋は開いたまま。中身は「番号 목록に載せるか 목록から来たか」
+function setOpen(v) { S.open = v ? 1 : 0; S.net?.D.put({ g: S.open || null }); try { if (P2P.code && (S.open || S.home)) sessionStorage.setItem(OPEN, `${P2P.code} ${S.open} ${S.home}`); else sessionStorage.removeItem(OPEN); } catch {} }
+/* 목록に出す札。載せない時は null */
+function card() {
+  const T = S.net; if (!S.open || !T?.order || !/^(wait|on)$/.test(P2P.state)) return null; const L = T.roster(), q = L[1]; if (!L[0].me) return null;
+  const o = T.options(L), M = q && T.M && T.M.st !== 'over' && T.seat() >= 0 ? T.M : null, v = L[0].v, solo = !S.bot && mode === 'fight' && !!fight?.net; return { c: P2P.code, m: o[3] ? -1 : o[7], e: o[5] ? o[0] : v[0], p: o[5] ? o[4] : v[1], a: o[1], s: M || solo ? 2 : q ? 1 : 0, n: T.who.name, g: q ? q.a[1] : '', w: M && !M.m ? M.w : null };
+}
+/* 部屋の戸口。목록の札を新しくし、人が来たのを見つける。描く輪とは別に、裏のタブでも1秒に1度は通る */
+function door() {
+  const t = performance.now(); if (!S.net?.order || t - S.door < 200) return; S.door = t; const L = S.net.roster(), q = L.find(q => !q.me); if (!L[0].me) S.open = L[0].p?.g ? 1 : 0; LOBBY.post(card());
+  if (S.home && P2P.invited) { if (q) S.met = 1; else if (S.met && !S.bot) { P2P.heir(); setOpen(S.open); S.note = $t('rooms_13'); show(); } }      // 목록から来た部屋で、先の人が抜けた。残った人が、この部屋で次の人を待つ
+  if (!q) { if (mode === 'end' && S.net.options()[5] && S.net.D.list.some(p => !met_(p.id))) S.net.setOpt({ step: 0 }); S.here = S.came = S.anew = 0; return; }      // 結果の画面の間に相手が抜け、別の人がつながった。前の人と決めた所から始まらないように、席に着く前に시대와 맵へ戻しておく。同じ人が戻っただけなら、そのまま
+  if (!S.came) S.came = t; if (!S.here && t - S.came > 500) { S.here = 1; if (L[0].me) greet(q.a[1], met_(q.id)); }
+}
+const met_ = id => !!S.net.M?.S.some(s => s[0] === id);      // いまの試合を、いっしょにした人か
+/* 人が来たら、대기실へ戻る。연습の間と、前の相手が抜けた結果の画面から。知らせを読む間だけ待つ。ひとりで続けている함께 출격は、終わってから */
+function fetch_() {
+  if (!S.here || !(S.bot ? /^(menu|fight|end)$/.test(mode) : S.anew && mode === 'end')) { S.due = 0; return; } const t = performance.now(), name = S.net.roster().find(q => !q.me)?.a[1] || '';
+  if (!S.due) { S.due = t + (mode === 'menu' ? 1300 : 4000); if (mode !== 'menu') UI.notice($t('rooms_14', name), 4); return; } if (t < S.due) return;
+  if (mode === 'menu') quit(); else toMenu(); curtain(false); RU.busy = false; RU.R = null; stopSpar(); S.due = S.anew = S.step = 0; S.note = name && $t('pick_32', name); show();
+}
+/* 待っていた部屋に、人が来た。よそを見ている時は、タブの題でも知らせる */
+const TITLE = document.title; function greet(name, same) {
+  S.anew = mode === 'menu' || same ? 0 : 1; S.net.tell();      // いま何をしているかを、来た人の画面にすぐ出す
+  const ring = () => { shot(1480, .10, .55); setTimeout(() => shot(2220, .16, .6), 130); }; try { navigator.vibrate?.([40, 70, 40]); } catch {} if (!document.hidden) { wake(); return ring(); }
+  document.title = $t('pick_32', name); if (ac && prefs.loud) ac.resume().then(() => { ring(); setTimeout(() => { if (document.hidden) ac.suspend().catch(() => {}); }, 1200); }).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { S.net?.D.put({ z: document.hidden ? 1 : null }); if (!document.hidden) document.title = TITLE; awake(document.hidden && !!S.net && page === 'meet'); });
+/* Chrome は、裏に5分いる頁の時計を、1分に1度まで遅くする。部屋が一覧から出たり入ったりし、来た人も待たされる。開いた RTCDataChannel のある頁は遅くしない決まりなので、裏にいる間だけ、自分から自分への線を1本つないでおく(2027-01-01、Chromium 159 で確かめた) */
+let loop = null; async function awake(on) {
+  if (!on) { for (const p of loop || []) p.close(); loop = null; return; } if (loop || !window.RTCPeerConnection) return;
+  try { const [a, b] = loop = [new RTCPeerConnection(), new RTCPeerConnection()]; for (const [p, q] of [[a, b], [b, a]]) p.onicecandidate = e => q.addIceCandidate(e.candidate).catch(() => {}); a.createDataChannel('wait'); await a.setLocalDescription(); await b.setRemoteDescription(a.localDescription); await b.setLocalDescription(); await a.setRemoteDescription(b.localDescription); } catch {}
+}
+/* 描く輪(game.js の beat)は、裏のタブでは止まる。部屋で相手を待っている間だけ、ここで卓を進めて、席に居続ける。準備を押した後と試合の間は、これまで通り戻るまで止まる */
+setInterval(() => { if (document.hidden && S.net && !S.bot && mode === 'menu' && page === 'meet' && !S.net.ready && (!S.net.M || S.net.M.st === 'over')) { S.net.frame(); door(); } }, 1000);
 /* 연습 상대。同じページの中に、もう1人を座らせる */
 function startSpar() {
-  stopSpar(); const H = WIRE.hub(45), T = TABLE.sit(WIRE.desk(H.join()), who(), hooks), q = S.T?.options?.(), o = [own.era, q ? q[1] : own.arms, 0, q ? q[3] : own.duo], L = TABLE.HALLS[o[0]].L, mine = planeOf(o[0], 0), foe = L.filter(id => AIRCRAFT[id].side !== AIRCRAFT[mine].side)[0] || L[1]; T.opt = [o[0], o[1], 1, o[3], 0, own.map, 0, null]; T.vote = [own.era, own.map]; T.who.plane = planeOf(o[0], o[3]);
+  stopSpar(); const H = WIRE.hub(45), T = TABLE.sit(WIRE.desk(H.join()), who(), hooks), q = S.T?.options?.(), o = [own.era, q ? q[1] : own.arms, 0, q ? q[3] : own.duo], L = TABLE.HALLS[o[0]].L, mine = planeOf(o[0], 0), foe = L.filter(id => AIRCRAFT[id].side !== AIRCRAFT[mine].side)[0] || L[1]; T.opt = [o[0], o[1], 1, o[3], 0, own.map, 0, null, q ? q[7] : own.mode]; T.vote = [own.era, own.map]; T.who.plane = planeOf(o[0], o[3]);
   if (o[3]) S.bot = { T, foe: TABLE.pal(WIRE.desk(H.join()), { name: PALS[Math.random() * PALS.length | 0], plane: TABLE.rides(o[0])[0], era: o[0], duo: 1 }, { wit: .7, fit: .7, seed: Math.random() * 1e6 | 0, spot: hooks.spot }) }; else
-  S.bot = { T, foe: TABLE.spar(WIRE.desk(H.join()), { name: BOTS[Math.random() * BOTS.length | 0], plane: foe, era: o[0] }, { wit: .5, fit: .45, seed: Math.random() * 1e6 | 0 }) }; S.T = T; S.bot.go = 1; if (S.net) S.net.setReady(false); show();
+  S.bot = { T, foe: TABLE.spar(WIRE.desk(H.join()), { name: BOTS[Math.random() * BOTS.length | 0], plane: foe, era: o[0] }, { wit: .5, fit: .45, seed: Math.random() * 1e6 | 0, hand: { wit: .35, lag: .3, slop: .45, wise: .2, care: .3, seed: Math.random() * 1e6 | 0 } }) };      // hand: 手だけで飛ぶ種類の時の腕前(versus.js の hands)。初めての人でも後ろに回れるくらい
+  S.T = T; S.bot.go = 1; if (S.net) S.net.setReady(false); show();
 }
 function stopSpar() { if (!S.bot) return; S.bot.T.leave(); S.bot.foe.T.leave(); S.bot = null; S.T = S.net; }
 /* うまくいっていない訳。'' なら問題なし。off ファイルが来ない  down どちらの道も使えない  full もう2人いる  stuck 相手はいるのにつながらない  odd 版が違う  gone リンクで来たのに、呼んだ人がいない */
@@ -40,14 +81,14 @@ function retry(newRoom) { S.note = ''; if (S.bad === 'odd') return location.relo
 /* 기종を選んでいる間に相手の便りが途切れたら、すぐには戻らず、これだけ待つ(ms)。別のアプリを少し見て戻ることがある */
 const LONE = 12000;
 function frame() {
+  door(); fetch_();
   if (page === 'meet' && mode === 'menu') {
-    { const q = S.bot && S.net?.order ? S.net.roster().find(q => !q.me) : null; S.came = q ? S.came || performance.now() : 0; if (q && performance.now() - S.came > 1800) { S.came = 0; stopSpar(); S.step = 0; S.note = $t('pick_32', q.a[1]); show(); } }      // 연습の間に、待っていた人が来た。抜けたばかりの自分の影が残っていることがあるので、少し待って確かめる
     const T = S.T, q = rival(), o = T?.order ? T.options() : null; if (o && !o[5] && q && P2P.on && P2P.invited && !S.touched && !S.bot && q.v.join() !== T.vote.join()) T.setVote(q.v[0], q.v[1]);      // 呼ばれて来た人は、自分で触るまで、呼んだ人の選んだ物に合わせておく
     if (o && o[5] && !q) { S.lone = S.lone || performance.now(); if (performance.now() - S.lone > LONE) { S.lone = 0; S.note = S.with ? $t('pick_31', S.with.name) : ''; T.setOpt({ step: 0 }); } } else S.lone = 0;
     /* 初めの呼び名は、くじで付く。先に座っていた人と同じなら、別の物にする。自分で選んだ名前は変えない */
     if (q && !S.bot && !own.pick && own.no >= 0 && q.a[1] === own.name && T.roster()[1]?.me) { own.no = (own.no + 1 + Math.floor(Math.random() * (CALLS.length - 1))) % CALLS.length; own.name = CALLS[own.no]; keep(); T.setWho({ name: own.name }); show(); }
   }
-  if (page === 'meet' && mode === 'menu') { const b = wrong(), v = b + relayed(); if (v !== S.was) { S.was = v; S.bad = b; show(); } }
+  if (page === 'meet' && mode === 'menu') { const b = wrong(); if (S.home && P2P.invited && /^(full|gone)$/.test(b)) return home($t(b === 'full' ? 'rooms_11' : 'rooms_12')); const v = b + relayed() + (S.open ? LOBBY.state : '') + !!rival()?.p?.z; if (v !== S.was) { S.was = v; S.bad = b; show(); } }
   if (S.net) { S.net.frame(); if (S.net.order && page === 'meet' && mode === 'menu') { const L = S.net.roster(), i = L.findIndex(q => q.me); if (i >= TABLE.SEATS) { const k = S.net.no + 1; S.net.leave(); S.net = null; S.state = 'wait'; if (k < 6) sitDown(k); } } }
   if (S.bot) { S.bot.T.frame(); if (S.bot.go && S.bot.T.order && S.bot.T.roster().length > 1) { S.bot.go = 0; S.bot.T.setReady(true); } S.bot?.foe.frame(); }
   tend();
@@ -59,7 +100,7 @@ async function sureKits(L) { for (let i = 0; ; i++) try { return await Promise.a
 /* どうしても読めなかった。前の機体の姿のまま戦わせず、待合室へ戻して知らせる */
 function lost(M, e) { console.error(e); if (mode === 'menu') quit(); else toMenu(); curtain(false); RU.busy = false; RU.R = null; S.note = NO_KIT + '.'; show(); }
 async function load(M) {
-  const T = S.T, i = T.seat(), me = M.S[i], foes = M.S.filter(q => q[3] !== me[3]), E = TABLE.HALLS[M.e], stage = mode === 'menu' && page === 'meet' && PICK.S.on; S.end = null; S.away = false; wake(); stingReady(); S.note = ''; if (stage) faceOff(M, me, foes[0]); else curtain(true, { year: E.y, season: $t('pick_m' + M.p), hour: MAPS[M.p].hour }, $t('meet_16', me[1], foes.map(q => q[1]).join(', ')), [me[2], foes[0][2]]); await sureKits(M.S.map(q => q[2])); if (S.T !== T || T.M?.i !== M.i || T.seat() < 0) return;      // 読んでいる間に、どちらかが抜けた
+  const T = S.T, i = T.seat(), me = M.S[i], foes = M.S.filter(q => q[3] !== me[3]), E = TABLE.HALLS[M.e], stage = mode === 'menu' && page === 'meet' && PICK.S.on; S.end = null; S.away = false; wake(); stingReady(); S.note = ''; if (stage) faceOff(M, me, foes[0]); else curtain(true, { year: E.y, season: $t('pick_m' + M.p), hour: MAPS[M.p].hour }, $t(TABLE.winsOf(M) < 3 ? 'meet_130' : 'meet_16', me[1], foes.map(q => q[1]).join(', ')), [me[2], foes[0][2]]); await sureKits(M.S.map(q => q[2])); if (S.T !== T || T.M?.i !== M.i || T.seat() < 0) return;      // 読んでいる間に、どちらかが抜けた
   if (PICK.S.map !== M.p) { if (!stage) await nap(420); PICK.world(M.p); } lend({ me: me[2], foe: foes[0][2], arms: !!M.a, alt: TABLE.altOf(M), skill: 'vet', hour: MAPS[M.p].hour }); await Promise.all([board('me', me[2]), board('foe', foes[0][2]), nap(stage ? 1500 : 1300), ...M.S.map(q => needKit(q[2]))]); await readyPaints(M.S.filter((q, k) => k !== i).map(q => [q[2], q[4]]));
 }
 /* その맵の中で、雲にも山にも掛からない所を選ぶ。ふたりの始める所から、出会う所まで見る。[x, z, 向き, 高さのずれ] */
@@ -73,9 +114,9 @@ function launch(w, M) {
 }
 /* この判を、実際の時計に合わせて進める割合 */
 const pace = dt => DUEL.due(fight, S.T ? S.T.time() : 0, lag) / Math.max(1e-4, dt);
-function keys_() { const w = fight; if (w.net.duo) return S.away && w.me.alive ? DUEL.brain(w, S.auto, { wit: .4, seed: 5 }, 1 / 60) : view.open > .25 && w.rt?.hush ? { x: 0, y: 0 } : keys(); if (w.t < DUEL.READY) return { x: 0, y: 0 }; return S.away ? DUEL.brain(w, S.auto, { wit: .4, seed: 5 }, 1 / 60) : keys(); }
+function keys_() { const w = fight; if (w.net.duo) return S.away && w.me.alive ? DUEL.brain(w, S.auto, { wit: .4, seed: 5 }, 1 / 60) : view.open > .25 && w.rt?.hush ? { x: 0, y: 0 } : keys(); if (w.t < DUEL.READY) return { x: 0, y: 0 }; return S.away ? DUEL.brain(w, S.auto, { wit: .4, seed: 5, away: 1 }, 1 / 60) : keys(); }
 /* 一時停止の代わり。相手は待ってくれないので、その間は機体に任せる */
-function openSheet(on) { const st = $('stop'); st.hidden = !on; st.classList.toggle('live', on); $('stFacts').innerHTML = ''; $('anew').hidden = on; const h = st.querySelector('h2'); h.textContent = on ? $t('meet_17') : $t('meet_18'); $('stopSay').hidden = true; $('stopGoal').hidden = !on; if (!on) { SETUP.close(); MANUAL.close(); } if (on) { $('stopGoal').textContent = $t('meet_21', fight?.net?.duo ? $t('meet_19') : $t('meet_20')); $('goOn').focus({ preventScroll: true }); } }
+function openSheet(on) { const st = $('stop'); st.hidden = !on; st.classList.toggle('live', on); $('stFacts').innerHTML = ''; $('anew').hidden = on; const h = st.querySelector('h2'); h.textContent = on ? $t('meet_17') : $t('meet_18'); $('stopSay').hidden = true; $('stopGoal').hidden = !on; if (!on) { SETUP.close(); MANUAL.close(); } if (on) { $('stopGoal').textContent = $t(byHand(fight) ? 'meet_136' : 'meet_21', fight?.net?.duo ? $t('meet_19') : $t('meet_20')); $('goOn').focus({ preventScroll: true }); } }
 function hold(on) { held.clear(); if (on && (document.hidden || !document.hasFocus())) return; if (on === S.away) return; S.away = on; if (on) GRIP.rest(true); release(); if (!on) GRIP.rest(false); openSheet(on); }
 /* 試合の終わりの画面を出してよいか */
 const ready_ = () => !!(S.end && fight?.net && fight.net.M.i === S.end.i);
@@ -93,6 +134,7 @@ function quit() { const T = S.T; if (!T) return; T.giveUp(); curtain(false); S.e
 function event(e) {
   if (e.what === 'open') { shot(2100, .05, .5); shot(2800, .07, .4); try { navigator.vibrate?.(15); } catch {} return; }
   if (e.what === 'refit') { RUSH.word($t('meet_127'), INK, 1.8, 0); shot(1500, .06, .4); shot(1900, .08, .4); return; }      // 相手が弾を受け取り始めた
+  if (e.what === 'bare') return say($t('meet_137'), GOLD, 3);      // ふたりとも撃つ物がなくなった
   if (e.what === 'missed') { RUSH.word($t('meet_39'), INK, .9, 0); shot(1100, .10, .4); return; }
   if (e.what === 'lost') { RUSH.word($t('meet_40'), INK, 1.1, 0); shot(700, .16, .5); try { navigator.vibrate?.(30); } catch {} return; }      // 따라가기 が、しばらく使えない
   if (e.what === 'swept') { RUSH.word($t('meet_41'), INK, 1.3, 0); stinger('slow', .5); view.shake = 1; try { navigator.vibrate?.([40, 30, 60]); } catch {} trails[fight.me.slot] = []; return; }
@@ -107,13 +149,13 @@ function draw() {
 }
 /* 左上の点。名前の横に、勝った判の数だけ印を付ける */
 function points(w, M, done) {
-  const N = w.net, t = N.S[N.mine].team, slim = slimW(), low = H < 480, z = slim || low ? 16 : 20, x = SL + (slim ? 16 : 26), y0 = slim || low ? 30 : 38, W_ = done || M.n !== N.M.n ? M.w : N.M.w, name = i => N.S.filter(q => q.team === i).map(q => q.name).join(', '); let y = y0;
-  for (const i of [t, 1 - t]) { const c = i === t ? '#fff' : '#ff8a96'; for (let k = 0; k < TABLE.WINS; k++) { board_(x + k * 17 - 1.5, x + k * 17 + 13.5, y, 15, 'rgba(4,16,52,.55)'); board_(x + k * 17, x + k * 17 + 12, y, 12, k < W_[i] ? i === t ? '#fff' : RED : 'rgba(255,255,255,.22)'); } text(name(i), x + TABLE.WINS * 17 + 6, y + .5, z, { a: 'left', f: KR, c, h: .8 }); y += z * 1.55; }
+  const wins = TABLE.winsOf(M), N = w.net, t = N.S[N.mine].team, slim = slimW(), low = H < 480, z = slim || low ? 16 : 20, x = SL + (slim ? 16 : 26), y0 = slim || low ? 30 : 38, W_ = done || M.n !== N.M.n ? M.w : N.M.w, name = i => N.S.filter(q => q.team === i).map(q => q.name).join(', '); let y = y0;
+  for (const i of [t, 1 - t]) { const c = i === t ? '#fff' : '#ff8a96'; for (let k = 0; k < wins; k++) { board_(x + k * 17 - 1.5, x + k * 17 + 13.5, y, 15, 'rgba(4,16,52,.55)'); board_(x + k * 17, x + k * 17 + 12, y, 12, k < W_[i] ? i === t ? '#fff' : RED : 'rgba(255,255,255,.22)'); } text(name(i), x + wins * 17 + 6, y + .5, z, { a: 'left', f: KR, c, h: .8 }); y += z * 1.55; }
   const left = Math.max(0, Math.ceil(w.limit - w.t)); text(`${left / 60 | 0}:${String(left % 60).padStart(2, '0')}`, x - 1, y + z * .12, z * 1.35, { a: 'left', c: left <= 15 ? GOLD : INK, h: .8 });
 }
 /* 何番目の判か。名前は対面の場面と左上に出ているので、ここでは繰り返さない */
 function opening(w, M) {
-  const N = w.net, t = N.S[N.mine].team, slim = slimW(), low = H < 480, u = w.now, a = clamp(Math.min(u / .25, (DUEL.READY - u) / .3), 0, 1), y = H * (low ? .24 : .20), z = slim ? 46 : low ? 44 : 76, at = M.w[t] === TABLE.WINS - 1 && M.w[1 - t] === TABLE.WINS - 1 ? $t('meet_29') : $t('meet_44', N.M.n);
+  const N = w.net, t = N.S[N.mine].team, slim = slimW(), low = H < 480, u = w.now, a = clamp(Math.min(u / .25, (DUEL.READY - u) / .3), 0, 1), y = H * (low ? .24 : .20), z = slim ? 46 : low ? 44 : 76, at = Math.min(...M.w) === TABLE.winsOf(M) - 1 ? $t('meet_29') : $t('meet_44', N.M.n);
   g.globalAlpha = a; const k = calm.matches ? 0 : (1 - smooth(u / .3)) * W * .4; big(at, W / 2 - k, y, z, { w: W - 40 }); plate($t('meet_47'), W / 2 + k, y + z * .98 + (slim || low ? 4 : 8), slim || low ? 16 : 19); g.globalAlpha = 1;
 }
 /* 自分が相手に掛けている輪。閉じれば、短い間だけ弾がよく効く。上から速く突っ込んで掛けた輪(速く閉じて、よく効く)は、閉じる前から黄色 */
@@ -124,7 +166,7 @@ function target(w) {
 }
 /* 判の決着と、次の判までの間 */
 function verdict_(w, M, done) {
-  const N = w.net, t = N.S[N.mine].team, L = M.L, slim = slimW(), low = H < 480, v = done ? L[1] < 0 ? $t('meet_25') : L[1] === t ? $t('meet_24') : $t('meet_26') : w.over.both ? $t('meet_25') : w.over.win ? $t('meet_24') : w.over.lose ? $t('meet_26') : $t('meet_50'), z = slim ? 52 : low ? 44 : 84, y = low ? 84 : H * (slim ? .17 : .22); if (KC.on && KC.K.full && overT < 2.2) return;
+  const N = w.net, t = N.S[N.mine].team, L = M.L, slim = slimW(), low = H < 480, v = done ? L[1] < 0 ? $t('meet_25') : L[1] === t ? $t('meet_24') : $t('meet_26') : w.over.both ? $t('meet_25') : w.over.win ? $t('meet_24') : w.over.lose ? $t('meet_26') : $t(N.bare > 3 ? 'meet_138' : 'meet_50'), z = slim ? 52 : low ? 44 : 84, y = low ? 84 : H * (slim ? .17 : .22); if (KC.on && KC.K.full && overT < 2.2) return;
   big(v, W / 2, y, z, { w: W - 40, d: (done ? L[1] >= 0 && L[1] !== t : w.over.lose) ? REDD : BLU }); if (!done) return; big(`${M.w[t]} : ${M.w[1 - t]}`, W / 2, y + z * 1.02, z * .8, { c: GOLD }); if (M.st === 'go' && M.n > N.M.n) { const s = ((M.hb === S.T.D.id ? M.r0 : M.r0 - S.T.D.off(M.hb)) - WIRE.now()) / 1000; if (s > 0 && s < 9) text($t('meet_51', Math.ceil(s)), W / 2, y + z * 1.72, slim ? 16 : 20, { f: KR, h: .8 }); }
 }
 
@@ -194,25 +236,28 @@ Object.assign(PICKUI.on, {
   calls: () => CALLS, mine: () => own.name,
   vote(e, m) { wake(); const T = S.T; if (T && T.order && T.options()[5]) return; S.touched = 1; S.note = ''; const v = T ? T.vote : [own.era, own.map]; own.era = e ?? v[0]; own.map = m ?? v[1]; keep();      // 呼んだ人に合わせていた物を、触っていない方は、そのまま残す
     tick_(); if (T) T.setVote(own.era, own.map); show(); },
-  mode(v) { wake(); if (v === (isDuo() ? 1 : 0)) return; own.duo = v; keep(); tick_(); if (S.bot) stopSpar(); S.note = ''; if (S.T) S.T.setOpt({ duo: v }); show(); },
+  mode(v, m) { wake(); const o = S.T ? S.T.options() : [0, 0, 0, own.duo, 0, 0, null, own.mode]; if (v === (o[3] ? 1 : 0) && (v || m === o[7])) return; own.duo = v; if (!v) own.mode = m; keep(); tick_(); if (S.bot) stopSpar(); S.note = ''; if (S.T) S.T.setOpt({ duo: v, mode: own.mode }); show(); },      // v 함께 출격か  m 맞대결の種類
   arms(v) { wake(); own.arms = v; keep(); tick_(); S.note = ''; if (S.T) S.T.setOpt({ arms: v }); show(); },
   ride(id) { wake(); const T = S.T; if (!T || id === T.who.plane) return; own[isDuo() ? 'wing' : 'ride'][T.options()[0]] = id; keep(); tick_(); T.setWho({ plane: id }); show(); },
-  name(v, i) { const n = TABLE.clean(v, 8) || own.name; own.no = i >= 0 ? i : n === own.name ? own.no : -1; own.name = n; own.pick = 1; keep(); if (S.T) S.T.setWho({ name: n }); if (S.net && S.net !== S.T) S.net.setWho({ name: n }); show(); }
+  name(v, i) { const n = TABLE.clean(v, 8) || own.name; own.no = i >= 0 ? i : n === own.name ? own.no : -1; own.name = n; own.pick = 1; keep(); if (S.T) S.T.setWho({ name: n }); if (S.net && S.net !== S.T) S.net.setWho({ name: n }); show(); ROOMS.draw(); },
+  open(v) { wake(); if (v === S.open) return; setOpen(v); S.note = ''; tick_(); door(); show(); }
 });
 const tick_ = () => { shot(900, .05, .45); shot(1700, .04, .22); };
 $('mtGo').onclick = () => { wake(); const T = S.T; if (!T) return; const on = !T.isReady({ r: T.ready }, T.options()); S.note = ''; shot(on ? 320 : 700, .10, on ? .9 : .4, on ? 'lowpass' : undefined); if (on) shot(1300, .05, .4); T.setReady(on); }; $('mtSpar').onclick = () => { wake(); S.note = ''; startSpar(); };
 for (const [id, v] of [['cvVs', 0], ['cvDuo', 1]]) $(id).onclick = () => { own.duo = v; keep(); wake(); swipe(open_); };
 /* 左上の矢印。기종からは시대와 맵へ、そこからは表紙へ */
-$('mtHome').onclick = () => { if (PICKUI.busy) return; if (!S.step) return swipe(() => { leaveAll(); goPage('cover'); }); S.note = ''; S.mine = 1; if (S.bot) { stopSpar(); S.step = 0; } else S.T?.setOpt({ step: 0 }); show(); };
+/* 部屋を出る。목록から来た時は、목록へ。say: 入れなかった訳 */
+const home = say => { if (S.home === 2) return; const back = S.home; if (back) S.home = 2; swipe(() => { leaveAll(); goPage('cover'); if (back) ROOMS.open(say); }); };
+$('mtHome').onclick = () => { if (PICKUI.busy) return; if (!S.step) return home(); S.note = ''; S.mine = 1; if (S.bot) { stopSpar(); S.step = 0; } else S.T?.setOpt({ step: 0 }); show(); };
 const rival = () => { const T = S.T; if (!T || !T.order) return null; return T.roster().find(q => !q.me) || null; };
 /* 変わった所だけ書き直す */
 function show() {
   if (mode === 'end' && fight?.net && (S.end || fight.net.duo)) { if (fight.net.lone || !S.end) { $('again').textContent = fight.net.lone ? $t('meet_86') : $t('meet_81'); $('again').disabled = true; return; } const T = S.T, o = T.options(), on = T.isReady({ r: T.ready }, o), L = T.roster(), b = L.find(q => !q.me && T.isReady(q, o)); $('again').textContent = L.length < 2 ? fight.net.duo ? $t('meet_86') : $t('meet_87') : on ? $t('meet_88') : b ? $t('meet_89') : fight.net.duo ? $t('meet_81') : $t('meet_35'); $('again').disabled = L.length < 2; return; }
-  if (page !== 'meet' || mode !== 'menu' || $('meet').hidden || PICKUI.busy) return; const T = S.T, on = !!(T && T.order), L = on ? T.roster().slice(0, TABLE.SEATS) : [], o = T ? T.options() : [own.era, own.arms, 0, own.duo, own.map, 0, null], duo = o[3], me = L.find(q => q.me), foe = L.find(q => !q.me), M = T?.M, busy = M && M.st !== 'over'; if (busy && T.seat() >= 0) return;      // 試合の支度が始まったら、舞台は試合の物
+  if (page !== 'meet' || mode !== 'menu' || $('meet').hidden || PICKUI.busy) return; const T = S.T, on = !!(T && T.order), L = on ? T.roster().slice(0, TABLE.SEATS) : [], o = T ? T.options() : [own.era, own.arms, 0, own.duo, own.map, 0, null, own.mode], duo = o[3], me = L.find(q => q.me), foe = L.find(q => !q.me), M = T?.M, busy = M && M.st !== 'over'; if (busy && T.seat() >= 0) return;      // 試合の支度が始まったら、舞台は試合の物
   const wait = on && o[5] && !foe && S.step && S.with; if (wait && !S.lone) S.lone = performance.now(); const step = on && o[5] && (foe || wait) ? 1 : 0; if (step && !S.step) { S.step = 1; S.note = ''; return PICKUI.deal(o[6], o[0], o[4], duo, show); } if (!step && S.step) { S.step = 0; if (foe && !S.mine && !S.note) S.note = $t('pick_30', foe.a[1]); } S.mine = 0;
-  const solo = duo ? $t('meet_90') : $t('meet_91'), bad = S.bad = wrong(), far = bad ? { off: $t('meet_95'), down: $t('meet_92'), full: $t('meet_93'), stuck: $t('meet_94'), odd: $t('meet_111'), gone: $t('meet_123') }[bad] : '', seat = q => q && { name: q.a[1], plane: q.me ? T.who.plane : q.a[2], vote: q.v, ok: T.isReady(q, o), busy: !!q.b }, A = seat(me) || { name: own.name, plane: planeOf(o[0]), vote: [own.era, own.map], ok: false }, B = foe ? S.with = seat(foe) : wait ? { ...S.with, ok: false, away: true } : null, vote = T ? T.vote : [own.era, own.map];
-  const say = [S.note, far || (S.state === 'off' ? $t('meet_96', solo) : !on ? $t('meet_97') : busy ? $t('meet_98') : step ? '' : foe ? B.ok && !A.ok ? $t('pick_11', B.name) : A.ok ? $t('pick_12', B.name) : duo ? $t('pick_10') : $t('pick_9') : P2P.on ? $t(seek() ? 'meet_97' : 'meet_101') : $t('meet_104', duo ? $t('meet_102') : $t('meet_103'))), foe && relayed() && !S.bot && !step ? $t('meet_126') : ''].filter(Boolean).join(' ');
-  PICKUI.draw({ step: step ? 'ride' : 'where', duo: !!duo, on, busy: busy || !!wait, era: vote[0], map: vote[1], set: [o[0], o[4]], arms: !!o[1], me: A, foe: B, say, bad: !!bad, fresh: /^(gone|full)$/.test(bad), off: S.state === 'off', wait: !on && S.state !== 'off', go: !on ? S.state === 'off' ? $t('meet_112') : $t('meet_113') : step ? A.ok ? $t('meet_114') : $t('meet_115') : A.ok ? $t('pick_3') : $t('pick_2') }); askFace();
+  const solo = duo ? $t('meet_90') : $t('meet_91'), bad = S.bad = wrong(), far = bad ? { off: $t('meet_95'), down: $t('meet_92'), full: $t('meet_93'), stuck: $t('meet_94'), odd: $t('meet_111'), gone: $t('meet_123') }[bad] : '', seat = q => q && { name: q.a[1], plane: q.me ? T.who.plane : q.a[2], vote: q.v, ok: T.isReady(q, o), busy: !!q.b, off: !!q.p?.z }, A = seat(me) || { name: own.name, plane: planeOf(o[0]), vote: [own.era, own.map], ok: false }, B = foe ? S.with = seat(foe) : wait ? { ...S.with, ok: false, away: true } : null, vote = T ? T.vote : [own.era, own.map];
+  const say = [S.note, far || (S.state === 'off' ? $t('meet_96', solo) : !on ? $t('meet_97') : busy ? $t('meet_98') : step ? '' : foe ? B.ok && !A.ok ? $t('pick_11', B.name) : A.ok ? $t('pick_12', B.name) : duo ? $t('pick_10') : $t('pick_9') : P2P.on ? seek() ? $t('meet_97') : S.open ? { on: $t('rooms_8'), down: $t('rooms_10') }[LOBBY.state] || $t('rooms_9') : $t('meet_101') : $t('meet_104', duo ? $t('meet_102') : $t('meet_103'))), foe && relayed() && !S.bot && !step ? $t('meet_126') : ''].filter(Boolean).join(' ');
+  PICKUI.draw({ step: step ? 'ride' : 'where', duo: !!duo, mode: o[7], open: P2P.on && LOBBY.on && on && !S.bot && !bad ? S.open : null, on, busy: busy || !!wait, era: vote[0], map: vote[1], set: [o[0], o[4]], arms: !!o[1], me: A, foe: B, say, bad: !!bad, fresh: /^(gone|full)$/.test(bad), off: S.state === 'off', wait: !on && S.state !== 'off', go: !on ? S.state === 'off' ? $t('meet_112') : $t('meet_113') : step ? A.ok ? $t('meet_114') : $t('meet_115') : A.ok ? $t('pick_3') : $t('pick_2') }); askFace();
   if (!PICK.S.on) PICK.enter(); if (step) { const E = duo ? ERAS[o[0]] : TABLE.HALLS[o[0]], m = duo ? ERA_MAP[o[0]] : o[4]; if (PICK.S.map !== m) PICK.world(m); PICK.ride(A.plane, B.plane, duo, !!(E.arms && (duo || o[1]))); PICK.hot(A.ok); } else PICK.where(vote[0], duo ? ERA_MAP[vote[0]] : vote[1], duo);
 }
 /* リンクを送る釦。部屋の番号が決まるまでは、待っていることを見せる。うまくいっていない時は「다시 해 보기」になる */
@@ -221,8 +266,8 @@ function askFace() { if (!P2P.on) return; const b = $('mtAsk'), ok = !!P2P.code 
 if (P2P.on) {
   P2P.tell = () => { if (S.state !== 'off') show(); }; $('mtAsk').hidden = false; let back = 0;
   $('mtNew').onclick = () => retry(true); $('mtAsk').onclick = async () => { if (S.bad) return retry(); if (!P2P.code) return; const url = P2P.link(), b = $('mtAsk'), said = s => { clearTimeout(back); S.said = 1; b.textContent = s; back = setTimeout(() => { S.said = 0; askFace(); }, 2600); }; if (touch && navigator.share) { try { await navigator.share({ title: 'CHECK SIX', text: isDuo() ? $t('meet_119') : $t('meet_120'), url }); return; } catch (e) { if (e.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(url); said($t('meet_121')); } catch { prompt($t('meet_122'), url); } };
-  if (P2P.code) { const t = setInterval(() => { if (!document.body.classList.contains('ready') || mode !== 'menu') return; clearInterval(t); if (page === 'cover') open_(); }, 150); }      // 番地に部屋の番号があれば、すぐ待合室へ。呼ばれた人も、リンクを送りに行った間に頁を読み直された人も
+  if (P2P.code) { try { const [c, o, h] = (sessionStorage.getItem(OPEN) || '').split(' '); if (c === P2P.code) { S.open = +o; S.home = +h; } } catch {} const t = setInterval(() => { if (!document.body.classList.contains('ready') || mode !== 'menu') return; clearInterval(t); if (page === 'cover') open_(); }, 150); }      // 番地に部屋の番号があれば、すぐ待合室へ。呼ばれた人も、リンクを送りに行った間に頁を読み直された人も
 }
 
-return { S, own, frame, pace, picked, cam: cam_, coat: k => k === 'foe' && PICK.S.step === 'ride' ? rival()?.a[3] || '' : undefined, get duo() { return isDuo(); }, keys: keys_, hold, ready: ready_, finish, again, quit, event, draw, rival, show, leaveAll, open: open_ };
+return { S, own, frame, room, spar: startSpar, pace, picked, cam: cam_, coat: k => k === 'foe' && PICK.S.step === 'ride' ? rival()?.a[3] || '' : undefined, get duo() { return isDuo(); }, keys: keys_, hold, ready: ready_, finish, again, quit, event, draw, rival, show, leaveAll, open: open_ };
 })();

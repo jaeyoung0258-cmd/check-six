@@ -13,7 +13,7 @@ const shadowOn = NO, glanceSide = NO, BESIDE = { k: 0 };
 /* 任務 missions.js, sortie.js, briefs.js, duty.js */
 const SORTIES = {}, BRIEF = {}, OPS = { id: '', log: {} }, OPS_LIST = [], doneOps = () => 0, DUTY_OPEN = true;
 /* ふたり versus.js, duo.js, meet.js。w.net は無いので、DUEL と DUO は呼ばれない */
-const faceoff = NO;
+const faceoff = NO, byHand = NO;
 /* 訓練、見本、リビュー、動画、共有 */
 const TR = { foe0: null }, leaveReview = NOOP, leaveBoard = NOOP, giveBack = NOOP, CLIP = { S: { on: false }, reset: NOOP, keep: NOOP, offer: NOOP, after: NOOP, frame: NOOP }, REEL = { S: { on: false }, begin: NOOP, keep: NOOP, offer: NOOP, after: NOOP }, SNAP = { reset: NOOP, want: NOOP, ready: NOOP, after: NOOP };
 /* ホーム画面の案内、全体の画面、新しい版の知らせ home.js, full.js, fresh.js */
