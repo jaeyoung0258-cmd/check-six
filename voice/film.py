@@ -12,7 +12,7 @@ L.ev(mis.BOT, mis.KIND['good']); L.ev(q.get('js') or '() => 0'); L.step(2); go =
 go(); [(L.step(120, 120), g.wait_for_timeout(700)) for _ in range(4)]; g.wait_for_timeout(5000); go(); L.step(120, 120); g.wait_for_timeout(1500)
 L.ev("""() => { window.EV = []; window.CK = -1; const st = COMM.step; let last = null, shot = 0; window.TRC_ = []; let n_ = 0; COMM.step = dt => { st(dt); CK += dt; if (n_++ % 30 === 0) TRC_.push([n_ - 1, NR_, fight?.me?.pos[0], fight?.t]); const c = COMM.cur; if (c !== last) { if (c) EV.push([+CK.toFixed(3), c.id, +c.T.toFixed(3)]); last = c; } const sh = WAR.S.shot ? 1 : 0; if (sh !== shot) { shot = sh; EV.push([+CK.toFixed(3), sh ? '화면' : '되돌림']); } }; const z = WAR.stun; WAR.stun = T => { EV.push([+CK.toFixed(3), '맞음']); z(T); }; }""")
 POS = "() => { const w = fight, r = v => +v.toFixed(3); return { n: NR_, me: w.me.pos.map(r), cam: [camera.position.x, camera.position.y, camera.position.z].map(r), red: w.red?.pos.map(r), ds: w.ds?.pos.map(r) }; }"
-go(); L.ev("() => { CK = 0; EV.length = TRC_.length = 0; window.FRM = 0; }"); S = 5; i0, i1 = round(a * fps), round(b * fps); pre = min(i0, q.get('pre', 5))      # 한 장에 1/120초씩 다섯 번
+go(); L.ev("() => { CK = 0; EV.length = TRC_.length = 0; window.FRM = 0; }"); S = round(120 / fps); i0, i1 = round(a * fps), round(b * fps); pre = min(i0, q.get('pre', 5))      # 한 장에 1/120초씩. 초당 24장이면 다섯 번, 30장이면 네 번
 # 1초마다 난수를 그 초의 씨로 다시 맞춘다. 어디서 몇 번 더 뽑았든 거기서 다시 같아진다
 L.ev("([S, hz, fps]) => { window.frames_ = (n, on) => { for (let i = 0; i < n; i++) { if (FRM % fps === 0) seed_(FRM / fps); FRM++; step_(S - 1, hz); if (on) draw_(true); step_(1, hz); if (on) draw_(false); } }; }", [S, fps * S, fps])
 for k in range(0, i0 - pre, 24): L.ev("n => frames_(n, false)", min(24, i0 - pre - k))
