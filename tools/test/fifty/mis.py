@@ -1,4 +1,4 @@
-"""임무를 저절로 날려 본다. 환경 변수 FROM=초 그때부터 찍기, KILL=초 그때부터 상대를 저절로 떨어뜨리기(뒤의 장면만 볼 때)
+"""임무를 저절로 날려 본다. 환경 변수 PORT=문 번호(나란히 돌릴 때), FROM=초 그때부터 찍기, KILL=초 그때부터 상대를 저절로 떨어뜨리기(뒤의 장면만 볼 때)
   python3 mis.py 번호 [구간] [솜씨] [초] [찍는 간격 | 0] [gfx] [배율] [줄 번호] [이름]
  솜씨: good mid poor idle(아무것도 안 함). 간격이 0 이면 그리지 않고 빨리 돌린다"""
 import sys, os, json, time
@@ -16,7 +16,7 @@ BOT = """(o) => { window.BOT = Object.assign({ t: 0, plan: null, flick: null, ri
 INFO = "() => { const w = fight, P = w.play, S = WAR.S; return { on: S.on, n: S.n, st: SCENE.S.state, ws: S.state, coda: CODA.S.on ? CODA.id : '', T: +(P.T || 0).toFixed(1), t: +(P.t || 0).toFixed(1), k: P.kills, m: P.mine, hp: w.me.hp | 0, h: Math.round(w.me.pos[1] - (w.me.ground || 0)), V: Math.round(w.me.V), at: [w.me.pos[0] | 0, w.me.pos[2] | 0], foe: w.foe.alive && !w.foe.sunk ? [w.foe.slot, Math.round(len(sub(w.foe.pos, w.me.pos)))] : 0, md: P.h ? P.h.mode : '', live: w.them.filter(o => o.alive && !o.sunk).length, us: w.us.filter(o => o.alive && !o.sunk).length, same: S.same, n_: +w.me.n.toFixed(1), i: TOUR.S.i, run: !!P.run, lost: w.us.filter(o => !o.alive && o.why).map(o => o.slot + ':' + o.why + ':' + (o.hitBy?.by?.slot || '') + ':' + (o.hitBy?.how || '')).join() }; }"
 if __name__ == "__main__":
     a = sys.argv; no = int(a[1]); part = int(a[2]) if len(a) > 2 else 0; kind = a[3] if len(a) > 3 else 'mid'; cap = float(a[4]) if len(a) > 4 else 240; every = float(a[5]) if len(a) > 5 else 0; gfx = a[6] if len(a) > 6 else '1'; dpr = float(a[7]) if len(a) > 7 else 1; line = int(a[8]) if len(a) > 8 else 0; name = a[9] if len(a) > 9 else f'm{no}_{part}'
-    L = Lab(8130, '?1950', w=844, h=390, dpr=dpr, ios=True, ls={'check-six-1950': {'gfx': gfx}}); L.g.set_default_timeout(400000); L.ready(t=300000); L.hold(); L.ev("() => { window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; draw_(false); }"); L.ev(BOT, KIND[kind]); L.step(2); t0 = time.time(); L.ev("([n, i, p]) => TOUR.start(n, i, p)", [no, line, part]); print('준비', round(time.time() - t0, 1), 's', L.errs[:3], flush=True)
+    L = Lab(int(os.environ.get('PORT', 8130)), '?1950', w=844, h=390, dpr=dpr, ios=True, ls={'check-six-1950': {'gfx': gfx}}); L.g.set_default_timeout(400000); L.ready(t=300000); L.hold(); L.ev("() => { window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; draw_(false); }"); L.ev(BOT, KIND[kind]); L.step(2); t0 = time.time(); L.ev("([n, i, p]) => TOUR.start(n, i, p)", [no, line, part]); print('준비', round(time.time() - t0, 1), 's', L.errs[:3], flush=True)
     t = 0; P = []; last = None; nxt = .6; log = 0
     while t < cap:
         L.step(15, 60); t += .25; L.ev("() => { const e = document.getElementById('dkGo'); if (e && e.offsetParent && (DESK.S.id !== 'r' || " + ('true' if os.environ.get('ALL') else 'false') + ") && DESK.S.u > 2.2 && !DESK.S.go) e.click(); }"); s = L.ev(INFO); key = (s['n'], s['coda'], s['same'], s['on'], s['i'])
