@@ -1,10 +1,11 @@
 """表紙の割り。大きさと言語を替えながら、字が柱や画面からはみ出していないか、重なっていないか、押す所が押せるかを数で見る。임무の柱の進み具合も
   python3 cover.py                              3つの言語で SZ の大きさを全部。絵は描かないので、1分ほど
   python3 cover.py ko en 844x390 820x1180 shot  選んだ分だけ。shot を付けると、描いて cv_言語.jpg に並べる(1枚に3秒ほど)。dpr=2 で細かく
+  python3 cover.py run ko 844x390                隠してある연속 출격と오늘의 출격を ?run で出した時。題にかかるのは見逃す
 後ろの n は iPhone の欠けた角。t の付かない大きさは、電話より大きければマウスの画面として開く"""
 from hands import *
 SZ = ['844x390', '844x390n', '568x320', '640x360', '667x375', '720x360', '740x360', '780x360', '812x375n', '896x414n', '932x430n', '1000x450', '1024x768', '1180x820', '1366x1024', '820x1180', '768x1024', '600x960', '480x900', '700x800', '900x900', '1100x760', '1280x720', '1366x768', '1440x900', '1920x1080', '2560x1080', '2560x1440']
-A = [a for a in sys.argv[1:] if '=' not in a]; O = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); LANGS = [a for a in A if a in ('ko', 'en', 'ja')] or ['ko', 'en', 'ja']; ZS = [a for a in A if 'x' in a] or SZ; SHOT = 'shot' in A; U = here(); BAD = []
+A = [a for a in sys.argv[1:] if '=' not in a]; O = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); LANGS = [a for a in A if a in ('ko', 'en', 'ja')] or ['ko', 'en', 'ja']; ZS = [a for a in A if 'x' in a] or SZ; SHOT = 'shot' in A; RUN = 'run' in A; U = here() + ('?run' if RUN else ''); BAD = []
 # 字や釦の箱を集める。P 柱の形(斜めの辺は上の端 a から下の端 b へ)
 LOOK_ = """() => { const q = e => { const r = PAGE.box(e); return [r.left, r.top, r.right, r.bottom]; }, tx = e => { const r = document.createRange(); r.selectNodeContents(e); return q(r); }, on = e => { const c = getComputedStyle(e); return !e.closest('[hidden]') && c.display !== 'none' && c.visibility !== 'hidden' && e.getClientRects().length > 0; }, px = e => parseFloat(getComputedStyle(e).fontSize), R = { W: PAGE.w, H: PAGE.h, text: [], btn: [], look: FRONT.look };
   const add = (sel, where) => document.querySelectorAll(sel).forEach((e, i) => on(e) && e.textContent.trim() && R.text.push({ id: sel + (i ? ' ' + i : ''), where, box: tx(e), px: px(e), s: e.textContent.trim() }));
@@ -37,7 +38,7 @@ def judge(z, q):
         k = q['look']; l_, r_ = k['cx'] - .40 * k['hi'], k['cx'] + .69 * k['hi']
         if l_ < line(D, k['cy'] + .38 * k['hi']) - 1 or r_ > line(M, k['cy'] - .45 * k['hi']) + 1: say('제목이 기둥에 닿음', round(l_ - line(D, k['cy'] + .38 * k['hi'])), round(line(M, k['cy'] - .45 * k['hi']) - r_))
         mid = min(b['box'][1] for b in q['btn'] if b['id'].startswith('#cvMid'))
-        if mid < k['cy'] + .375 * k['hi'] - 4: say('단추가 제목을 가림', round(mid - k['cy'] - .375 * k['hi']))
+        if not RUN and mid < k['cy'] + .375 * k['hi'] - 4: say('단추가 제목을 가림', round(mid - k['cy'] - .375 * k['hi']))
     return [f'{z} {x}' for x in out]
 def save_(at=None, done=(), end=0): return {'at': at, 'done': {str(i): {'g': 'A', 't': 90} for i in done}, **({'end': 1} if end else {})}
 NAMES = dict(re.findall(r"(\d): '([^']+)'", re.search(r"NAME = \{(.*?)\}", open(f'{ROOT}/saga.js', encoding='utf8').read()).group(1))); mine = dict(re.findall(r"(?m)^cover_m(\d): '(.*)',$", open(f'{ROOT}/lang/ko.js', encoding='utf8').read())); NAMES != mine and BAD.append(f'임무 이름이 saga.js와 다름 {[(k, NAMES[k], mine.get(k)) for k in NAMES if NAMES[k] != mine.get(k)]}')
@@ -56,7 +57,7 @@ with sync_playwright() as p:
                 for k, v, end, say, on in [('처음', None, None, 'cover_3', 0), ('첫 임무 시작 전', save_([1, 0]), None, 'cover_3', 0), ('첫 임무 중간', save_([1, 3]), None, 1, 0), ('넷째', save_([4, 2], (1, 2, 3)), None, 4, 3), ('골라서 다시', save_(None, (1, 2, 3)), None, 'cover_3', 3), ('다 함', save_(None, range(1, 9), 1), '1', 'cover_5', 8), ('다 하고 다시', save_([2, 1], range(1, 9), 1), '1', 2, 8), ('옛 기록', None, '1', 'cover_5', 8), ('깨진 기록', 'x', None, 'cover_3', 0)]:
                     got = g.g.evaluate("""([v, end]) => { v === 'x' ? localStorage.setItem('check-six-1950-save', '{') : v ? localStorage.setItem('check-six-1950-save', JSON.stringify(v)) : localStorage.removeItem('check-six-1950-save'); end ? localStorage.setItem('check-six-1950-end', end) : localStorage.removeItem('check-six-1950-end'); coverDuty(); return [$('cvDutySay').textContent, $('cvDutyAt').querySelectorAll('.on').length]; }""", [v, end]); want = g.js(f"$t('cover_4', $t('cover_m{say}'))" if isinstance(say, int) else f"$t('{say}')")
                     got != [want, on] and BAD.append(f'진행 {k}: {got}, 맞는 것 {[want, on]}')
-                if g.js("[...document.querySelectorAll('#cvRuns,#cvNew,#cvAnew')].some(e => !e.hidden)"): BAD.append('숨겨 둔 단추가 보임')
+                if g.js("[$('cvRuns').hidden, $('cvNew').hidden, $('cvAnew').hidden]") != [not RUN, True, True]: BAD.append('연속 출격 단추가 ' + ('안 나옴' if RUN else '숨겨지지 않음'))
             BAD += g.errs + g.bad; g.c.close()
         if files: print(sheet([f for _, f in files], f'{OUT}cv_{lang}.jpg', 3, 620, [z for z, _ in files]))
     b.close()

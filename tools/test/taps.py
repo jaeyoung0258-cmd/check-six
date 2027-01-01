@@ -6,7 +6,7 @@ def ok(c, w): note('  확인' if c else '  틀림', w); None if c else BAD.appen
 SEE = "({ page, mode, step: PICK.S.step, ride: PICK.S.ride, mate: PICK.S.mate, hero: PICK.S.hero, me: craft.me?.id, foe: craft.foe?.id, t: +PICK.T.ride.toFixed(2), face: PICK.S.face })"
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CH, args=ARGS); c = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=1, has_touch=True, is_mobile=True, locale='ko-KR'); c.add_init_script("if (!localStorage.getItem('dogfight-prefs')) localStorage.setItem('dogfight-prefs', JSON.stringify({ gfx: '0', me: 'f5e', foe: 'mig21', hour: 'late', map: 0 }))"); g = c.new_page(); errs = watch(g, [], loads=False)
-    g.goto(here(), wait_until='domcontentloaded'); g.wait_for_function("document.body.classList.contains('ready')", timeout=240000); g.evaluate("(FRONT.S.hold = 99, $('cvSolo').click(), $('cvFree').click(), 0)"); g.wait_for_function("page === 'free' && craft.me && PICK.T.ride > 1", timeout=120000)
+    g.goto(here(), wait_until='domcontentloaded'); g.wait_for_function("document.body.classList.contains('ready')", timeout=240000); g.evaluate("(FRONT.S.hold = 99, $('cvFree').click(), 0)"); g.wait_for_function("page === 'free' && craft.me && PICK.T.ride > 1", timeout=120000)
     tap = lambda k: g.evaluate(f"($('hgBay').querySelector('button[data-id=\"{k}\"]').click(), 0)")
     def rest(what, want):
         g.wait_for_function(f"craft[PICK.S.hero]?.id === '{want}' && PICK.T.ride > 1.6", timeout=90000); q = g.evaluate(SEE); note(what, q); ok(q['ride'] == want, f'{what}: 마지막에 고른 {want}')

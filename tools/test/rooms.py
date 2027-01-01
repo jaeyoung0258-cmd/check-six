@@ -15,7 +15,7 @@ class P:
     def tap(s, sel): q = s.g.evaluate("s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; }", sel); assert q[2] > 0, sel + ' 안 보임'; s.g.touchscreen.tap(q[0], q[1])
     def host(s, code=None):
         if code: s.g.evaluate(f"P2P.code = '{code}'; sessionStorage.setItem('dogfight-room', '{code}'); 0")
-        s.tap('#cvMulti'); s.g.wait_for_timeout(400); s.tap('#cvVs'); return s
+        s.g.evaluate("MEET.own.duo = 0; MEET.open(); 0"); return s
     def see(s, tag=''): q = s.g.evaluate("({ page, st: P2P.state, via: P2P.via, inv: P2P.invited, hash: location.hash, bad: MEET.S.bad, seats: MEET.S.T?.roster().length || 0, say: $('mtSay').textContent, ask: $('mtAsk').textContent, askShown: !!$('mtAsk').offsetWidth, neu: !!$('mtNew').offsetWidth && $('mtNew').textContent, go: $('mtGo').textContent + ($('mtGo').disabled ? ' (꺼짐)' : '') })"); note(s.name, tag, json.dumps(q, ensure_ascii=False)); return q
     def until(s, js, sec=30, what=''):
         try: s.g.wait_for_function(js, timeout=sec * 1000); return True
@@ -39,7 +39,7 @@ def odd(b):
     H = P(b, 'H').go(U).host('edd234'); G = P(b, 'G'); G.c.route('**/table.js*', lambda r: r.fulfill(body=open(os.path.join(ROOT, 'table.js'), encoding='utf8').read().replace('V = ', 'V = 90 + ', 1), content_type='text/javascript')); G.go(U + '#edd234'); G.until("MEET.S.bad === 'odd'", 30, 'odd'); G.see('판이 다름'); G.shot('odd'); H.see('방장 쪽'); G.close(); H.close()
 def again(b):
     H = P(b, 'H').go(U).host('agg234'); G = P(b, 'G').go(U + '#agg234'); G.until(MET, 40); note('만남'); G.see(); H.g.reload(wait_until='domcontentloaded'); H.ready(); t = time.time(); H.until("page === 'meet'", 20, '방장이 새로 고침'); H.until(MET, 40); G.until(MET, 40); note('방장 새로 고침 뒤 만남', round(time.time() - t, 1)); q = H.see(); q['inv'] and BAD.append('방장이 손님이 됨'); G.see()
-    G.g.reload(wait_until='domcontentloaded'); G.ready(); t = time.time(); G.until(MET, 40); note('손님 새로 고침 뒤 만남', round(time.time() - t, 1)); G.see(); H.see(); G.tap('#mtHome'); G.wait(900); note('손님이 나감', G.g.evaluate("[page, deck, location.href, P2P.state]")); H.wait(1500); H.see('혼자 남음'); G.close(); H.close()
+    G.g.reload(wait_until='domcontentloaded'); G.ready(); t = time.time(); G.until(MET, 40); note('손님 새로 고침 뒤 만남', round(time.time() - t, 1)); G.see(); H.see(); G.tap('#mtHome'); G.wait(900); note('손님이 나감', G.g.evaluate("[page, location.href, P2P.state]")); H.wait(1500); H.see('혼자 남음'); G.close(); H.close()
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CH, headless=True, args=ARGS)
     for k in sys.argv[1:] or ['gone', 'full', 'stuck', 'down', 'odd', 'again']:
