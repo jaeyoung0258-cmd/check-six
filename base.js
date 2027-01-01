@@ -267,5 +267,7 @@ function smoke(dt) {
 function lamp() { if (!VIL.G || !VIL.lit) return; const z = Math.min(1, Math.tan(camera.fov * PI / 360) / .577); for (const [p, e] of VIL.lit) { const d = len(sub(p, view.pos)), r = Math.max(1.5, d * .0021 * z); if (z > .4) fx.puff(p, r * (e > .9 ? 1 : .6), 0, 0, [1, .62, .26], e > .9 ? .95 : .07 * e, 1, 1); fx.puff(p, r * (z > .4 ? 5.5 : 3), 0, 0, [1, .5, .18], z > .4 ? e > .9 ? .17 : .02 * e : .010 * e, 1, 1); } }
 /* 滑走路の脇に立たせる場所 [x, z, 方位] */
 const spot_ = (s, d, yaw = 0) => { const q = at(s, d); return [q.x, q.z, q.az + yaw]; };
-return { S, VIL, home, hush, smoke, lamp, mom, folk, spot: spot_, SH, PLAN, geo, mesh, set, at, turn, on, off, legs, folding, blades, parked, stand, flares, convoy, boats, ferry, GEAR };
+/* 脚の見本 [形, 材質] */
+const sample = () => [[legs('p51').geometry, paints()[0]]];
+return { S, VIL, sample, home, hush, smoke, lamp, mom, folk, spot: spot_, SH, PLAN, geo, mesh, set, at, turn, on, off, legs, folding, blades, parked, stand, flares, convoy, boats, ferry, GEAR };
 })();
