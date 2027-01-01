@@ -59,7 +59,7 @@ const CASE = {
   /* 自分でやめて待合室へ。また準備を押せば戻れる。画面を離れた人は10秒で席を空ける */
   async back() {
     const N = net(), A = dev(N, 'A', { open: 1 }); await run([A], 1600); const B = dev(N, 'B', { guest: 1 }), L = [A, B]; await run(L, 2000); press(A, B); await run(L, 4000, flying(L, 1)); await run(L, 3000); B.quit(); await run(L, 500); ok(seats(A) === 'A c - -' || seats(A) === 'A - - c', 'B의 자리가 빔 ' + seats(A)); ok(!B.T.quitOf && !B.T.w, 'B는 대기실'); press(B); ok(await run(L, 60000, () => B.T.w && !B.T.w.over), '다시 준비하면 다음 판에 돌아옴 ' + seats(A)); await run(L, 3000);
-    const n = A.T.M.n; B.hide(true); await run(L, 9000); ok(seats(A).includes('B'), '잠깐 가린 동안은 자리가 남음'); await run(L, 2500); ok(!seats(A).includes('B') || A.T.M.n > n, '10초 넘게 가리면 자리를 비움 ' + seats(A)); B.hide(false); await run(L, 1000); ok(B.log.includes('out'), '돌아오면 대기실'); ok(await run(L, 90000, () => B.T.w && !B.T.w.over && seats(A).includes('B')), '그다음 판에 돌아옴 ' + seats(A));
+    const n = A.T.M.n; B.hide(true); await run(L, 9000); ok(seats(A).includes('B'), '잠깐 가린 동안은 자리가 남음'); await run(L, 2500); ok(!seats(A).includes('B') || A.T.M.n > n, '10초 넘게 가리면 자리를 비움 ' + seats(A)); B.hide(false); await run(L, 1000); ok(B.log.includes('out'), '돌아오면 대기실'); ok(await run(L, 90000, () => { if (A.T.M.st === 'over' && !A.T.ready) press(A, B); return B.T.w && !B.T.w.over && seats(A).includes('B'); }), '그다음 판에 돌아옴 ' + seats(A));      // 待つ間に試合が終わっていれば、もう1度始める
   },
   /* つながる前に先に座ってしまった客。戸主がいつも先 */
   async late() {

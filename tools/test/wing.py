@@ -29,9 +29,9 @@ def pics(b, lang='ko'):
     A.js(f'__add({json.dumps(N[3])}, 3); 0'); A.wait(2600); A.js('__pals[2].T.setReady(true); 0'); A.wait(900); A.js(CLEAR); A.until('!!RU.pick', 30); A.wait(700); pic('cards', ONE); ok(A.js('!!RU.pick'), '강화를 고르는 화면'); A.js('RU.pick && takeCard(RU.pick[0]); 0'); A.wait(1500); pic('wait', ONE); A.until('MEET.S.T.launched === MEET.S.T.M.i + "/5" && ' + FIGHT, 60); A.js(STEEL); A.wait(1500); note('다음 편대', A.js(STATE)); ok(A.js('fight.net.mates.length') == 3 and A.js('fight.me.alive'), '새로 온 사람까지 셋과 함께, 나도 다시 뜸'); pic('next', ONE)
     A.js("for (const q of __pals) if (q.T.w?.me.alive) { q.T.w.me.hp = 0; q.T.w.me.why = 'fire'; } fight.me.hp = 0; fight.me.why = 'fire'; 0"); A.until("mode === 'end'", 60); A.wait(2600); note('끝', A.js(STATE), A.js("$('tally').innerText.replace(/\\n/g, ' | ')"), A.js("$('why').textContent"), A.js("$('again').textContent")); pic('end'); BAD.extend(A.errs + A.bad); A.c.close()
 def tall(b):      # 縦に持った時と PC。横と並び方が違う
-    for z, kw in (('390x844', {}), ('1280x720', {'has_touch': False, 'is_mobile': False})):
+    for z, kw in (('390x844', {}), ('1024x600', {'has_touch': False, 'is_mobile': False})):
         A, N = start(b, 'ko', tuple(map(int, z.split('x'))), **kw); pic = pen(A, 'ko'); [(A.js(f'__add({json.dumps(N[k])}, {k}); 0'), A.wait(1500)) for k in (1, 2, 3)]; A.until(RIDE, 30); A.wait(900); A.js("for (const q of __pals) q.T.setReady(true); MEET.S.T.setReady(true); 0"); A.until(FIGHT, 90); A.js(STEEL); A.js('MEET.S.away = true; 0'); A.until('fight.t > 8', 60)
-        def shot(n): A.js('window.__see = 1; dirty = true; 0'); A.wait(900); A.g.screenshot(path=f'{OUT}wing_ko_{n}_{z}.jpg', type='jpeg', quality=88); A.js('window.__see = 0; 0')
+        def shot(n): A.js('window.__see = 1; dirty = true; 0'); A.wait(900); A.g.screenshot(path=f'{OUT}wing_ko_{n}_{z}.jpg', type='jpeg', quality=88, timeout=90000); A.js('window.__see = 0; 0')
         shot('fight'); A.js("fight.me.hp = 0; fight.me.why = 'fire'; 0"); A.until('MEET.S.spec === 1', 14); A.wait(700); shot('spec'); BAD.extend(A.errs + A.bad); A.c.close()
 def pics_en(b): pics(b, 'en')
 def pics_ja(b): pics(b, 'ja')
