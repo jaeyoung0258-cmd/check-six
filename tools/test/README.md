@@ -30,7 +30,7 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 | 맵과 날씨 | `maps.py`, `skies.py` |
 | 맞대결 | `pair.py`, `rooms.py`, `lobby.py`, `teamroom.py`, `spar.py`, `votes.js`, `teams.js`, 컴퓨터 여러 대(맨 아래). 동반 출격은 `wing.js`, `wing.py`도 |
 | 조이스틱과 버튼 | `stick.py`, `halt.py` |
-| 2편(`?1975`)의 임무 | `part2_walk.py`, `part2_stat.py`, `part2_scene.py`, `part2_sea.py` |
+| 2편(`?1975`)의 임무 | `part2_ticks.py`, `part2_walk.py`, `part2_stat.py`, `part2_scene.py`, `part2_sea.py` |
 | 공개한 뒤 | `live_files.py pub`, `live_play.py` |
 | 조작, 기동, 카메라, 미사일, 플레어 | 아래 "조작, 기동, 미사일"의 표 |
 | 공개 전에 휴대폰으로 해 볼 판 | `trial.py` |
@@ -157,6 +157,7 @@ done(A.errs + A.bad)
   - `seg.py '{"at": [2, 5, 0], "from": 8, "until": 16, "every": 0.6}'`: 한 토막을 촘촘히 찍습니다. 카메라나 장면을 고치고 눈으로 볼 때 씁니다.
   - `bomb.py 8170 mid .3`: 5번의 폭탄이 어디에 떨어지는지, 그림과 말이 언제 나오는지 적습니다.
   - `cap.py`: 페이지가 부르는 파일을 모두 적습니다. 바뀌었으면 `tools/preview_1950.txt`를 고치고 `python3 tools/preview.py`로 확인판을 다시 묶습니다.
+- `part2_ticks.py 105 mid 3`: 2편의 임무를 그림만 빼고 모두 움직이며 끝까지 여러 번 돌려 오류를 찾습니다. 임무 한 판에 15초쯤입니다. 2편 파일을 고쳤으면 먼저 이것을 돌립니다. `fast_()`로 돌리는 시험은 카메라가 멈춰 있어서, 적을 보고 있을 때만 나는 오류를 못 잡습니다.
 - `part2.py 0 mid 330 7`: 2편(`?1975`)의 임무 1을 자동 조종으로 날면서 7초마다 찍습니다. 저장소 맨 위에서 돌립니다. 솜씨는 `good`, `mid`, `poor`, `idle`, `early` 가운데 고릅니다.
   - 앞에 `TAP=1 SKIP=60 KILL=1 LOOP=1`을 붙이면 표지의 단추를 눌러 시작하고, 60초를 건너뛰고, 남은 적을 떨어뜨리고, 보고서를 넘겨 표지로 돌아오는 데까지 봅니다. 40초쯤 걸립니다.
   - `part2_stat.py 0 mid 300 4`: 같은 임무를 그리지 않고 네 판 돌려 한 대 떨어뜨리는 데 걸린 시간, 남은 체력, 뒤를 잡힌 횟수를 잽니다. 그리는 데서 나는 오류는 여기서 안 보이니 `part2.py`도 같이 돌립니다.

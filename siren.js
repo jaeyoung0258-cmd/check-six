@@ -62,6 +62,12 @@ function glow() {
   for (const o of fight.b) { if (!o.alive || o.sunk) continue; const v = vis(o); if (!v.pos) continue; const d = sub(v.pos, view.pos), r = len(d), T = X.in ? Math.exp(-r / (X.far || 300)) * (1 - ss(620, 860, r)) : Math.exp(-r / 9000), back = smooth((dot(v.n, mul(d, 1 / r)) + .2) / .9); if (X.in) fx.puff(v.pos, 10 + r * .020, 0, 0, [1, .50, .26], .17 * back * ss(1900, 1000, r) * ss(330, 620, r), 1, 1); if (back * T >= .01) for (const s of [1, -1]) { const p = local(v, [-4.6, -.24, s * 3.25]), q = Math.max(.34, r * pxSize() * 1.2); fx.puff(p, q, 0, 0, [1, .50, .20], .9 * back * Math.min(1, T * 2.2), 1, 1); if (X.in) fx.puff(p, 2.6 + r * .010, 0, 0, [1, .44, .20], .20 * back * Math.min(1, T * 3) * (.25 + .75 * ss(90, 380, r)), 1, 1); } }
 }
 
+/* 꼬리 기관포는 안개에 묻혀서、맞고 나서야 쏘는 줄 안다。총구의 번쩍임과 날아오는 예광탄을 안개 위에 한 번 더 그린다 */
+function stings() {
+  if (!X.in) return; for (const o of fight.b) { if (!o.alive || o.sunk || !o.q.in) continue; const v = vis(o); if (!v.pos) continue; const r = len(sub(v.pos, view.pos)); o.aa.forEach((A, i) => { if (A.on <= 0 || A.t > .55) return; const p = local(v, [-9.4, .4, i ? .5 : -.5]); fx.puff(p, 1.1 + r * .0040, 0, A.k * 1.7, [1, .92, .66], .95, 1, 1); fx.puff(p, 4 + r * .014, 0, 0, [1, .74, .42], .20, 1, 1); }); }
+  for (const b of fight.shots) if (b.lit && b.by?.q?.leg) { const d = len(sub(b.pos, view.pos)), u = norm(b.v); const q = .20 + d * .0024; for (let i = 0; i < 8; i++) fx.puff(mad(b.pos, u, -i * q * 1.05), q * (1 - i * .055), 0, 0, [1, .82, .50], (.80 - i * .09) * ss(900, 500, d), 1, 1); }
+}
+
 /* ---------- 爆撃機 ---------- */
 /* ---------- 고사포 ---------- */
 /* 기지의 고사포가 구름 속 폭격기를 쏜다。터질 때마다 구름이 번쩍하고、이쪽 구름에 폭격기의 그림자가 비친다。소리로 찾아가다가、그 순간만 눈으로 본다
@@ -162,7 +168,7 @@ const N5 = {
     const me = w.me, again = P.same, got = {}, once = k => got[k] ? 0 : got[k] = 1; Object.assign(X, { t: 0, on: 0, sure: 0, off: 0, last: '', rep: 0, back: 0, wait: 0, say: 0, in: undefined, n: 0, oks: 0, cuts: 0, sung: 0, asked: 0, kmo: null, kmn: 9, msl: null, under: 0, under_: 0, mic_: 0, mic: 0, km: 1e5, ease: 1 - .05 * Math.min(3, again || 0), ac: 0, done: 0, sea: 0, upAt: 0, far: 300, lull: 0, spray: 0, close: 0, eye: 0 }); w.free_ = tidy; Object.assign(w.foe, { alive: false, sunk: true, hide: true, unseen: 1 });
     TOUR2.sortie(w, P, on => dt => {}, {}, { call() {}, shout() {}, cut() {}, clear() {}, early() {}, still() {} }, o => { X.n++; if (X.n < 3) say('n' + X.n, { cut: 1, keep: 2 }); X.kmo = null; X.a0 = undefined; });
     P.mute = 0; P.sing = 0; P.quiet = 0; P.cruise = 300; P.floor = 165; P.hushed = 1; V3.tags = []; for (const o of w.b) put(o, [0, 9000, 30000], F0, 148); for (const o of w.b) { o.unseen = 1; o.rail = head(F0, 148); o.eye = { k: 0, hold: 0, told: 1e9 }; }
-    const step = P.each, tick = dt => { X.t += dt; murk(dt); if (X.mic_) { X.mic_ = Math.min(1, X.mic_ + dt); X.mic += dt; } }; P.paint = () => { glow(); bursts(); }; Object.assign(FLAK, { wait: 5, list: [] }); w.prey = [w.them, [me]]; w.hot = true; window.ENDED = '';
+    const step = P.each, tick = dt => { X.t += dt; murk(dt); if (X.mic_) { X.mic_ = Math.min(1, X.mic_ + dt); X.mic += dt; } }; P.paint = () => { glow(); stings(); bursts(); }; Object.assign(FLAK, { wait: 5, list: [] }); w.prey = [w.them, [me]]; w.hot = true; window.ENDED = '';
     const line = () => { w.b.forEach((o, i) => { bomber(o, i, S0 + 900 * Math.min(3, again || 0) + GAP * i, [0, 260, -240][i], HIGH + [0, 90, -60][i], w); showPlane(o.slot, o, 0, true); }); const T = w.b[2], u = spin(F0, UP, (again ? 16 : 4) * D2), D = again ? 2300 : 4300; put(me, add(T.pos, mul(u, -D)), F0, 285); me.pos[1] = T.pos[1] + 70; me.ground = 0; trails = {}; paths = {}; setFoe(w, T, 1); moveCamera(0, true); };
     if (!again) {
       P.each = tick; sky(0); yield* SCRAMBLE.go(w, P, { L: [me], title: { no: '임무 5', name: '민방위 훈련', when: '1976년 1월 15일 새벽, 대구' }, place: () => { const q = BASE.at(900, 0), u = dirOf(225); put(me, [q.p[0], q.p[1] + 330, q.p[2]], norm([u[0], .17, u[2]]), 205); me.rail = head(norm([u[0], .23, u[2]]), 225); show(w); }, join: { T: 7.4, cam: [[-34, -7, 21], [-30, 2, 12], [-25, 6, 3]], fov: [30, 36, 46], lead: 6 }, say: [[.5, { who: 'C', s: SAY.r1[1] }], [.2, { who: 'G', s: SAY.r2[1] }], [.1, { who: 'L', s: SAY.r3[1] }]] }); me.rail = null; me.air = null;
