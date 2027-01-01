@@ -5,7 +5,7 @@
    落とされたら、その場面の頭から1秒ほどでやり直す(again)
    ================================================================== */
 const SCENE = (() => {
-const SAY = { go: '화면을 눌러 시작', on: '계속하기', re: '다시 하기', anew: '표지로', again: '표지로', last: '마지막 장면부터', mid: '골짜기부터', dodge: '고리가 닫힐 때 꺾기', move: '기동 버튼을 튕겨서 피하기', read: '다른 기동으로 피하기', slow: '급제동! 추력 내리기', shoot: '앞에 나왔을 때 쏘기', first: '먼저 맞히기', right: '오른쪽으로', narrow: '골짜기가 좁아서 못 씁니다', drop: '추력을 끝까지 내리기' };
+const SAY = { go: '화면을 눌러 시작', on: '계속하기', re: '다시 하기', anew: '표지로', again: '표지로', last: '마지막 장면부터', mid: '골짜기부터', dodge: '고리가 닫힐 때 꺾기', get move() { return touch ? '기동 버튼을 튕겨서 피하기' : '숫자 키로 기동해서 피하기'; }, read: '다른 기동으로 피하기', slow: '급제동! 추력 내리기', shoot: '앞에 나왔을 때 쏘기', first: '먼저 맞히기', right: '오른쪽으로', narrow: '골짜기가 좁아서 못 씁니다', get drop() { return touch ? '추력을 끝까지 내리기' : '추력을 끝까지 내리기 ( - 키 )'; } };
 const SHAPE = { fast: $t('rush_14'), near: $t('rush_16'), far: $t('rush_17') };      // 来方の呼び名。機動の一覧に添えた「いつ使うか」と同じ言葉
 const S = { on: false, film: null, state: 'cover', a: 0, glide: 0, wide: 0, white: 0, whiteK: 0, tip: null, shot: null, R: 0, rate: 1, slow: null, fall: null, dead: 0, dt: 0, told: {}, shown: 0, boss: 100, glare: 1 }, root = document.documentElement;
 /* 公開の番地。表紙へ戻る矢印を出し、途中から始める2つの釦(試す時だけの物)は隠す。?1950&test なら出す */
