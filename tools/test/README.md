@@ -27,7 +27,7 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 | 기종 고르는 화면 | `film_cover.py ride`, `taps.py`, `mash.py`, `keys.py` |
 | 기체 등장 장면(`arrive.js`) | `arrive.js`, `entrance.py` |
 | 맵과 날씨 | `maps.py`, `skies.py` |
-| 멀티플레이 | `pair.py`, `rooms.py`, `lobby.py`, `votes.js`, 컴퓨터 두 대(맨 아래) |
+| 맞대결 | `pair.py`, `rooms.py`, `lobby.py`, `teamroom.py`, `votes.js`, `teams.js`, 컴퓨터 여러 대(맨 아래) |
 | 조이스틱과 버튼 | `stick.py`, `halt.py` |
 | 2편(`?1975`)의 임무 | `part2.py`, `part2_stat.py` |
 | 공개한 뒤 | `live_files.py pub`, `live_play.py` |
@@ -47,7 +47,8 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 | --- | --- | --- |
 | `versus`, `duo` | `pair.py versus`, `pair.py duo` | 창 두 개로 방 만들기, 링크로 들어가기, 시대와 맵, 기종, 싸움, 한 판 더, 나가기 |
 | `rooms` | `rooms.py` | 방에 아무도 없음, 방이 참, 상대와 못 이음, 서버가 안 됨, 판이 다름, 새로 고침. 이유가 나오고 다시 해 보기가 되는지 |
-| `lobby` | `lobby.py` | 온라인 방. 목록(`look`, `look_en`, `look_ja`), 만들고 들어가고 나오기(`join`), 연습하다가 사람이 들어옴(`spar`), 방장이 나감(`heir`), 둘이 함께 누름(`race`), 탭을 가림(`away`), 새로 고침(`again`), 한 판 끝나고 다음 사람이 들어옴(`next_`), 목록 서버가 안 됨(`down`) |
+| `teamroom` | `teamroom.py` | 편대전. 넷이 2대2를 끝까지 하면서 하나가 나가고 하나가 뒤늦게 들어옴(`four`), 링크로 온 친구와 한편(`friends`), 여섯 사람의 4대4(`eight`), 여러 명이 있는 대기실(`look`, `look_en`, `look_ja`) |
+| `lobby` | `lobby.py` | 첫 화면과 도전. 목록(`look`, `look_en`, `look_ja`), 만들고 들어가고 나오기(`join`), 연습하다가 사람이 들어옴(`spar`), 방장이 나감(`heir`), 둘이 함께 누름(`race`), 탭을 가림(`away`), 새로 고침(`again`), 한 판 끝나고 다음 사람이 들어옴(`next_`), 목록 서버가 안 됨(`down`) |
 | `endflow` | `endflow.py` | 결과 화면에서 리뷰, 영상, 한 판 더, 기체 바꾸기, 표지로 갔다 오기 |
 | `halt` | `halt.py` | 여러 때에 멈추고 잇기. 손가락과 키보드 둘 다 |
 | `parade` | `parade.py` | 연속 출격에서 마지막 시대를 넘긴 뒤의 편대 장면. 건너뛰기, Esc, 창 떠나기, 오늘의 출격 |
@@ -131,7 +132,8 @@ done(A.errs + A.bad)
 - `python3 stick.py 700 .25`: 조이스틱과 누르고 있는 버튼이 굳지 않는지 봅니다. 손가락 셋으로 아무 데나 누르고, 떼거나 닿는 신호를 넷에 하나꼴로 버립니다. 아이폰은 손가락 하나를 떼는 순간 다른 손가락이 닿으면 신호 하나를 빠뜨립니다.
 - `python3 tall.py`: 홈 화면에서 연 아이폰이 화면 길이를 시계 띠만큼 길게 알려 줘도 화면이 잘리지 않는지 봅니다. 아이폰은 세웠다 눕혔다 한 뒤에 가끔 이렇게 알려 줍니다.
 - `node arrive.js`: 기체 등장 장면 23개를 화면 없이 돌려, 기체나 카메라가 튀는 곳, 끝 자세와 어긋나는 곳, 기체가 화면에 오래 없는 곳을 찾습니다.
-- `node votes.js`: 멀티플레이에서 시대와 맵을 고르고 제비를 뽑고 되돌아가는 순서를 화면 없이 봅니다.
+- `node votes.js`: 맞대결에서 시대와 맵을 고르고 제비를 뽑고 되돌아가는 순서를 화면 없이 봅니다.
+- `node teams.js`: 편대전의 진행을 화면 없이 여덟 명까지 봅니다. 편 나누기, 컴퓨터 채우기, 나간 자리, 뒤늦게 온 사람, 이어받기가 모두의 화면에서 같은지 맞춰 봅니다.
 - `python3 two_win.py duo 0 5`: 창 두 개로 함께 출격을 실제로 돌립니다. `versus`는 맞대결. 교전마다 겉모습과 속의 기종이 같은지, 다시 출격하면 첫 기체로 시작하는지 봅니다. 끝에 `p51=2`를 붙이면 그 기체의 파일을 두 번 끊어 봅니다.
 - `python3 portal_run.py poki phone ko-KR`: `tools/portal.py`로 묶은 판을 실제로 열어 하늘이 보일 때까지와 날기 시작할 때까지 받는 크기, 포털에 보내는 신호, 바깥으로 나가는 요청, 오류를 봅니다. `plain`, `crazygames`, `offline`(file://로 열고 통신은 모두 막음)도 있습니다.
 - `python3 count.py`: 방문 세기가 언제 무엇을 보내는지 봅니다. 실제로 보내지는 않습니다.
@@ -199,12 +201,14 @@ done(A.errs + A.bad)
 - 소리, 진짜 휴대폰의 손맛, 멀리 떨어진 두 기기의 지연은 이 도구로 알 수 없습니다.
 - 공용 부품은 `pad.py`(브라우저, 손가락, 싸움 시작)와 `headless.js`(화면 없이 계산만)입니다. 계산 파일이 늘어서 `even.js`, `mslask.js`, `movepay.js`가 안 돌면 `headless.js` 한 곳만 고칩니다.
 
-## 멀티플레이를 컴퓨터 두 대로
+## 맞대결을 컴퓨터 여러 대로
 
-`net/two.py`가 한 사람 몫을 맡아 표지에서 방을 만들거나 링크 또는 온라인 방 목록으로 들어가, 자동 조종으로 한 판을 끝까지 합니다. 깃허브 액션(`.github/workflows/net.yml`)이 컴퓨터 두 대에서 하나씩 돌립니다. 결과는 기록의 `RESULT` 줄에 나옵니다.
+`net/two.py`가 한 사람 몫을 맡아 표지에서 방을 만들거나 링크 또는 목록으로 들어가, 자동 조종으로 한 판을 끝까지 합니다. 깃허브 액션(`.github/workflows/net.yml`)이 컴퓨터 두 대에서 하나씩 돌립니다. 결과는 기록의 `RESULT` 줄에 나옵니다.
 
 1. 시험할 판의 주소를 `net/job.json`의 `url`에 적습니다. `local`이라고 쓰면 올리지 않고도, 그 커밋의 파일을 두 컴퓨터가 각자 열어서 시험합니다.
-2. `net/job.json`의 `no`를 하나 올리고, 커밋 메시지에 `[two]`를 넣어 net 가지(또는 cover 가지)에 올립니다. `cases`마다 두 대가 짝이 됩니다. `more`에 `via=rooms`를 적으면 링크 대신 온라인 방에서 만나고, `mode=1`이면 직접 조종 방입니다. 시험하는 방은 진짜 목록에 나오지 않습니다. `ice=relay`를 붙이면 TURN으로만 잇게 해서, 두 기기를 바로 이을 수 없는 때를 흉내 냅니다.
+2. `net/job.json`의 `no`를 하나 올리고, 커밋 메시지에 `[two]`를 넣어 net 가지(또는 cover 가지)에 올립니다. `cases`마다 두 대가 짝이 됩니다. `more`에 `via=rooms`를 적으면 링크 대신 목록에서 만나고, `mode=1`이면 수동 조종입니다. 시험하는 방은 진짜 목록에 나오지 않습니다. `ice=relay`를 붙이면 TURN으로만 잇게 해서, 두 기기를 바로 이을 수 없는 때를 흉내 냅니다.
+
+편대전은 `net/crew.py`가 한 사람 몫을 맡습니다. `cases`에 `"crew": 4`를 적으면 `host`, `g1`, `g2`, `g3` 네 대가 같은 편대전에 모여 저절로 끝날 때까지 싸웁니다. `more`의 `leave=g3:2`는 두 번째 판에서 나가는 사람, `late=g4`는 뒤늦게 들어오는 사람입니다.
 
 결과는 `python3 tools/test/net/result.py wait`로 기다렸다가 `log`로 읽습니다. 지금 커밋으로 돌린 것만 보고, `--any`를 붙이면 가장 최근 것을 봅니다.
 
