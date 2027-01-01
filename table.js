@@ -17,7 +17,7 @@
      進みを書くのは host(いちばん先に座った人。隊で戦う間は、その試合に出ている中でいちばん先の人)。入れ替わっても z は続きから数えるので、全員がいちばん大きい z の物を使えば済む
    ================================================================== */
 const TABLE = (() => {
-const V = 12, SIDE = 4, CREW = 4, LATE = [30000, 15000], known = id => typeof id === 'string' && Object.hasOwn(AIRCRAFT, id);
+const V = 13, SIDE = 4, CREW = 4, LATE = [30000, 15000], known = id => typeof id === 'string' && Object.hasOwn(AIRCRAFT, id);
 /* 先に何判取れば終わるか */
 const winsOf = M => DUEL.ruleOf(M).wins;
 /* 始める高さ。맵が決めていれば、その高さ。遠くから始まる時代は、いつもその時代の高さ */

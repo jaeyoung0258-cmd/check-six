@@ -40,7 +40,7 @@ const layTrail = (o, T = 14) => { const L = CON.L[o.slot] = []; for (let t = T; 
 /* ---------- 3番。1951년 12월, 속초 앞 ---------- */
 const FLEET = [3300, -2700], SEAWAY = [[-6500, -7400], [-4200, -6200], [-1500, -5200], [1200, -4600], [2700, -3800], FLEET], VEE = [[-37, 3, -30], [84, 13, -96], [112, 19, -138]];
 const M3 = {
-  me: 'p51', foe: 'yak9p', types: ['il10', 'mig15'], realm: 'home52', reel: ['ld1220'], order: ['fast', 'near', 'far'], toll: .85,
+  me: 'p51', foe: 'yak9p', types: ['il10', 'mig15'], realm: 'home52', reel: ['ld1220'], order: ['fast', 'near', 'far'], toll: .74,
   cast(w) { w.ds = WAR.join(w, 'p51', 0, { guard: 0, punch: .45, seat: [-78, 6, 46] }); w.a = WAR.join(w, 'p51', 0, { guard: .2, punch: .4 }); w.b = WAR.join(w, 'p51', 0, { guard: .2, punch: .4 }); w.yaks = [w.foe, ...[0, 1, 2].map(() => WAR.join(w, 'yak9p', 1))]; w.ils = [0, 1, 2].map(() => WAR.join(w, 'il10', 1, { surf_: 1 })); w.mig = WAR.join(w, 'mig15', 1, { guard: 0, hide: 0 }); },
   dress(w) { SCENE.blue(w, w.me); SCENE.blue(w, w.ds); SCENE.nose(w, w.mig); },
   parts: [
@@ -509,7 +509,13 @@ const M6A = {
     /* 음악이 끊긴다. 셋을 먼저 보낸다. 탄은 없고, 멀리 집 */
     function* (w, P, fresh) {
       const me = w.me; SCORE.cut(); P.paint = contrails; P.mute = 1; P.keep = 1; for (const o of w.s) WAR.park(o); yield* fade(1, .9); put(me, [-1600, 7300, 800], dirOf(96), 212); [[-46, 4, -34], [64, 9, -80], [98, 15, -130]].forEach((q, i) => { const o = w.r[i]; put(o, from(me, [-q[2] - 30 * i, q[1], q[0]]), dirOf(96), 212, { smoke_: i ? 0 : .12, guard: 0 }); o.rail = form(me, q, { sway: 2.4 }); }); for (const o of [me, ...w.r]) layTrail(o, 12); w.play.D.free_ = 1; showPlane('me', me, 0, true); moveCamera(0, true); post.cut(); yield* fade(0, 1.1); void fresh;
-      let t = 0; const L = [[1.0, 'r613'], [4.6, 'r614'], [7.4, 'r615']]; const far_ = () => add(me.pos, [9000, -2100, 3400]); WAR.S.tags = [{ at: far_(), s: '집', a: () => .9 * smooth((t - 10.6) / 1.4) }]; while (t < 15.8) { const dt = yield; t += dt; if (L.length && t > L[0][0]) say(L.shift()[1], { keep: 9 }); WAR.S.tags[0].at = far_(); WAR.lead(w, dirOf(t < 9 ? 96 : 111, t < 11 ? .5 : -3), t < 9 ? .12 : .20, dt); pace_(me, 214, dt); [0, 1, 2].forEach(i => { const o = w.r[2 - i]; if (t > 8.6 + i * 1.3 && !o.home) { o.home = 1; const t0 = t; o.rail = head(() => t - t0 < 2.2 ? norm(add(o.f, [0, .01, 0])) : norm(add(dirOf(-34), [0, .03, 0])), 226, { g: 3.6, p: 2.0, roll: () => t - t0 < 2.0 ? WAR.rockOf(t - t0, 1.0, 2) : null }); } }); }
+      /* 뒤에서 한 번, 리길남 너머로 한 번, 앞에서 한 번. 그리고 셋이 날개를 흔들고 왼쪽으로 빠진다 */
+      let t = 0, cut = 0; const say_ = [[.9, 'r613'], [4.3, 'r614'], [7.2, 'r615']], far_ = () => add(me.pos, [9000, -2100, 3400]), at_ = o => vis(o).pos || o.pos, R0 = w.r[0], off = [1.9, 2.35, 2.8]; WAR.S.tags = [{ at: far_(), s: '집', a: () => .95 * smooth((t - 12.3) / .9) }];
+      const SHOT = [[4.0, 3.0, u => { const [ff, rr] = WAR.axes(R0), p = add(at_(R0), add(mul(ff, 10.5 - .5 * u), add(mul(rr, -8.5), [0, 1.9, 0]))); return { p, at: add(at_(R0), mul(sub(at_(me), at_(R0)), .22)), fov: 38 }; }],
+        [7.0, 2.3, u => ({ p: from(me, [13.5, 1.0 + .1 * u, 9.5 - .5 * u]), at: from(me, [1.5, .9, -1.5]), fov: 36 })],
+        [9.3, 3.5, u => ({ p: from(me, [-30 + u, 6.2, 8]), at: from(me, [60, 5 + 1.2 * u, 12 - 15 * smooth((u - 1.3) / 2)]), fov: 46 })]];
+      while (t < 15.0) { const dt = yield; t += dt; if (say_.length && t > say_[0][0]) say(say_.shift()[1], { keep: 9 }); if (cut < SHOT.length && t > SHOT[cut][0]) { const q = SHOT[cut++]; WAR.shot(q[2], q[1], { hold: true }); if (cut === 3) { const t0 = t; w.r.forEach((o, i) => { o.rail = head(() => t - t0 < off[2 - i] ? norm(add(horiz(me.f), [0, .01, 0])) : norm(add(dirOf(-34), [0, .04, 0])), 226, { g: 4.6, p: 2.3, roll: () => t - t0 < 1.7 ? WAR.rockOf(t - t0 - .1, .78, 2) : null }); }); } }
+        WAR.S.tags[0].at = far_(); WAR.lead(w, dirOf(t < 12.4 ? 96 : 111, t < 12.4 ? .5 : -4), t < 12.4 ? .12 : .30, dt); pace_(me, 214, dt); }
       yield* fade(1, 1.4);
     }
   ]
