@@ -1,2126 +1,1514 @@
 [
  {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 3.68,
-  "said": "에이 씨, 쏜다! 이 새끼, 오늘은 쏘잖아!",
-  "tokens": 2944
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r415",
-  "sec": 3.87,
-  "said": "야 원호야! 뒤! 뒤에, 으익, 빨간 새끼!",
-  "tokens": 3447
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 3.88,
-  "said": "아, 젠장! 이 새끼, 오늘은 쏘잖아!",
-  "tokens": 3351
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r415",
-  "sec": 4.04,
-  "said": "원호야! 악! 뒤, 뒤! 저 빨간 새끼!",
-  "tokens": 3364
- },
- {
-  "job": "u1_w1",
-  "model": "gemini-4-live",
-  "id": "n11",
-  "sec": 7.33,
-  "said": "그게 천구백사십사 년이여. 대구에 왜, 그 일본군 비행학교가 있었거든? 내가 거기서 배웠잖아.",
-  "tokens": 2749
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 3.52,
-  "said": "악! 쏜다! 이 새끼, 오늘은 쏘잖아!",
-  "tokens": 3089
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r415",
-  "sec": 3.34,
-  "said": "야! 원호 뒤! 아, 저 빨간 새끼!",
-  "tokens": 3412
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r415",
-  "sec": 3.48,
-  "said": "으아악, 원호야! 뒤, 뒤에 빨간 새끼!",
-  "tokens": 3119
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 4.16,
-  "said": "악! 쏜다, 이 새끼, 오늘 진짜 쏘잖아!",
-  "tokens": 3134
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r415",
-  "sec": 3.28,
-  "said": "원호야! 뒤, 뒤에! 빨간 새끼!",
-  "tokens": 3590
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r415",
-  "sec": 3.6,
-  "said": "원호 뒤! 아, 제기랄, 저 빨간 새끼!",
-  "tokens": 3760
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 4.25,
-  "said": "젠장! 쏜다! 이 새끼, 오늘은 쏘잖아!",
-  "tokens": 3586
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 4.69,
-  "said": "에이 씨발! 쏜다! 이 새끼, 오늘은 진짜 쏘잖아!",
-  "tokens": 4333
- },
- {
-  "job": "u1_w1",
-  "model": "gemini-4-live",
-  "id": "n11",
-  "sec": 6.7,
-  "said": "에이, 천구백사십사 년인가 뭐라. 대구에 일본군 비행학교 있었잖아. 내가 거기서 배웠지, 뭐.",
-  "tokens": 3319
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 3.52,
-  "said": "에라 모르겠다, 인마, 내가 막을게! 넌 그냥 가!",
-  "tokens": 4179
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 3.57,
-  "said": "에라 모르겠다, 내가 막을게! 넌 그냥 가!",
-  "tokens": 4009
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 3.6,
-  "said": "야, 비켜! 비키라고! 덕수야!",
-  "tokens": 3969
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 3.6,
-  "said": "야, 비켜! 비키라고, 덕수야!",
-  "tokens": 4363
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 3.29,
-  "said": "에라 빌어먹을, 내가 막을게! 넌 그냥 튀어!",
-  "tokens": 4393
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 3.92,
-  "said": "에라, 제기랄! 내가 막을게, 넌 그냥 가!",
-  "tokens": 4407
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 3.72,
-  "said": "에이, 비키라고! 비키라고, 덕수야!",
-  "tokens": 4434
- },
- {
-  "job": "u1_w1",
-  "model": "gemini-4-live",
-  "id": "n11",
-  "sec": 7.5,
-  "said": "아, 그게 천구백사십사 년이여. 대구에 왜, 일본군 비행학교가 있었거든? 내가 거기서 배웠잖아.",
-  "tokens": 3958
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 3.88,
-  "said": "야! 비키라고, 이 새끼야! 덕수야!",
-  "tokens": 5164
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 3.53,
-  "said": "에라 제기랄, 내가 막을 테니까, 넌 그냥 튀어!",
-  "tokens": 4859
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 3.88,
-  "said": "에라! 빌어먹을!내가 막는다, 넌 그냥 가!",
-  "tokens": 5153
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 4.04,
-  "said": "젠장, 비켜! 비키라고, 덕수야!",
-  "tokens": 4856
- },
- {
-  "job": "u1_w1",
-  "model": "gemini-4-live",
-  "id": "n12",
-  "sec": 3.22,
-  "said": "근데 거기 조교가, 하필 우리 형이었거든.",
-  "tokens": 4344
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 4.2,
-  "said": "제기랄, 비키라고! 비키라고, 덕수야!",
-  "tokens": 5278
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 2.8,
-  "said": "못 줄여 임마! 줄이면 딱 네가 맞아!",
-  "tokens": 5513
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 3.16,
-  "said": "못 줄여, 임마! 줄이면 네가 맞아!",
-  "tokens": 5441
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 3.76,
-  "said": "제기랄, 뛰어내려! 뛰어내리라고, 임마!",
-  "tokens": 5288
- },
- {
-  "job": "u1_w1",
-  "model": "gemini-4-live",
-  "id": "n12",
-  "sec": 3.7,
-  "said": "근데 공교롭게 거기 조교가 우리 형이었지 뭐야.",
-  "tokens": 4680
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 3.2,
-  "said": "뛰어내려! 제발 뛰어내리라고, 임마!",
-  "tokens": 5891
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 2.84,
-  "said": "못 줄여, 임마! 줄이면 네가 맞아!",
-  "tokens": 5917
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 4.08,
-  "said": "못 줄여, 이 새끼야! 줄이면 딱 네가 맞아!",
-  "tokens": 6228
- },
- {
-  "job": "u1_w1",
-  "model": "gemini-4-live",
-  "id": "n12",
-  "sec": 3.36,
-  "said": "근데 거기 조교가, 하필 우리 형이었지 뭐야.",
-  "tokens": 5121
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 3.72,
-  "said": "악! 뛰어내려! 뛰어내리라고, 임마!",
-  "tokens": 5710
- },
- {
-  "job": "u1_w1",
-  "model": "gemini-4-live",
-  "done": 6,
-  "took": 37.4
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 3.12,
-  "said": "못 줄여, 임마! 줄이면 네가 맞아!",
-  "tokens": 6053
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 3.6,
-  "said": "못 줄여, 이 빌어먹을새끼야! 줄이면 딱 네가 맞아!",
-  "tokens": 6138
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 4.42,
-  "said": "빌어먹을, 뛰어내려! 제발 뛰어내리라고, 임마!",
-  "tokens": 6209
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 3.79,
-  "said": "빌어먹을, 뛰어내려! 뛰어내리라고, 임마!",
-  "tokens": 6189
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "done": 9,
-  "took": 42.1
- },
- {
-  "job": "u1_w4",
-  "model": "gemini-4-live",
-  "id": "n41",
-  "sec": 4.28,
-  "said": "여덟이 나갔거든... 근데 덕수 그 자식만 못 왔어.",
-  "tokens": 2759
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 4.08,
-  "said": "악! 맞았다! 조종간이 안 먹어, 젠장!",
-  "tokens": 6491
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 3.52,
-  "said": "제발 뛰어내려! 뛰어내리라고, 이 새끼야!",
-  "tokens": 6720
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 3.88,
-  "said": "아, 맞았어! 조종간이 안 먹어, 제기랄!",
-  "tokens": 6606
- },
- {
-  "job": "u1_r4s",
-  "model": "gemini-4-live",
-  "done": 9,
-  "took": 44.4
- },
- {
-  "job": "u1_s6",
+  "job": "va_s6",
   "model": "gemini-4-live",
   "id": "n61",
-  "sec": 3.0,
-  "said": "어유… 원호야. 형이다.",
-  "tokens": 2715
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 4.15,
-  "said": "악! 맞았어! 조종간이 안 먹어, 빌어먹을!",
-  "tokens": 7157
- },
- {
-  "job": "u1_w4",
-  "model": "gemini-4-live",
-  "id": "n41",
-  "sec": 5.29,
-  "said": "에이, 여덟이 나갔지. 근데 덕수 그 자식만 못 왔어, 젠장.",
-  "tokens": 3097
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 3.75,
-  "said": "끄아악, 맞았어!조종간이 안 먹어, 빌어먹을!",
-  "tokens": 7017
- },
- {
-  "job": "u1_s6",
-  "model": "gemini-4-live",
-  "id": "n61",
-  "sec": 3.2,
-  "said": "에이, …원호야! 형이다.",
-  "tokens": 2808
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 3.8,
-  "said": "윽! 맞았다! 조종간이 안 먹어, 제기랄!",
-  "tokens": 7659
- },
- {
-  "job": "u1_b4",
-  "model": "gemini-4-live",
-  "id": "b42",
-  "sec": 8.33,
-  "said": "전선 가는 탄약이 죄다 이 다리로 건너가. 미군 애들이 오백 번을 넘게 갔는데, 저 빌어먹을 게 아직도 멀쩡해.",
-  "tokens": 5139
- },
- {
-  "job": "u1_s6",
-  "model": "gemini-4-live",
-  "id": "n61",
-  "sec": 2.52,
-  "said": "야, 원호야. 형이다.",
-  "tokens": 3094
- },
- {
-  "job": "u1_w4",
-  "model": "gemini-4-live",
-  "id": "n41",
-  "sec": 3.88,
-  "said": "여덟이 나갔지, 뭐. 덕수 그 새끼만 못 왔어.",
-  "tokens": 3547
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 3.88,
-  "said": "끄아악, 맞았어! 조종간이 안 먹어, 제기랄!",
-  "tokens": 8064
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "done": 12,
-  "took": 53.6
- },
- {
-  "job": "u1_r4x",
-  "model": "gemini-4-live",
-  "done": 12,
-  "took": 54.0
- },
- {
-  "job": "u1_w4",
-  "model": "gemini-4-live",
-  "id": "n42",
-  "sec": 3.8,
-  "said": "필름 목록에도, 덕수 칸만 텅 비었더라고.",
-  "tokens": 3847
- },
- {
-  "job": "u1_r2e",
-  "model": "gemini-4-live",
-  "id": "r221",
-  "sec": 4.97,
-  "said": "하아, 하아… 살았으면 됐지, 임마. 뭘 또 그러냐?",
-  "tokens": 2869
- },
- {
-  "job": "u1_r2y",
-  "model": "gemini-4-live",
-  "id": "r220",
-  "sec": 4.76,
-  "said": "야… 너어, 그거, 형이 하지 말랬잖아, 에이 씨….",
-  "tokens": 2818
- },
- {
-  "job": "u1_s6",
-  "model": "gemini-4-live",
-  "id": "n62",
-  "sec": 5.91,
-  "said": "만주에서 소련군한테 붙들렸어. 사십팔 년 겨울이나 돼서 흥남으로 왔지, 뭐.",
-  "tokens": 3646
- },
- {
-  "job": "u1_w4",
-  "model": "gemini-4-live",
-  "id": "n42",
-  "sec": 4.56,
-  "said": "필름 목록도, 덕수 그 자식 칸만 휑하니 비었더라고...",
-  "tokens": 4233
- },
- {
-  "job": "u1_b4",
-  "model": "gemini-4-live",
-  "id": "b42",
-  "sec": 9.64,
-  "said": "에이, 전선 가는 탄약이 죄다 저 다리로 건너간다고. 미군 놈들이 오백 번을 넘게 쑤셔도 저 빌어먹을 게 아직도 멀쩡해, 아주.",
-  "tokens": 6065
- },
- {
-  "job": "u1_r2e",
-  "model": "gemini-4-live",
-  "id": "r221",
-  "sec": 4.36,
-  "said": "에이 씨, 살았잖아! 됐어, 뭘 또 따져?",
-  "tokens": 3016
- },
- {
-  "job": "u1_r2y",
-  "model": "gemini-4-live",
-  "id": "r220",
-  "sec": 4.22,
-  "said": "야, 너 미쳤어? 형이 하지 말랬잖아, 제기랄!",
-  "tokens": 3015
- },
- {
-  "job": "u1_w4",
-  "model": "gemini-4-live",
-  "id": "n42",
-  "sec": 4.2,
-  "said": "목록에도 덕수 그 자식 자리만 텅 비었더라고.",
-  "tokens": 4616
- },
- {
-  "job": "u1_s6",
-  "model": "gemini-4-live",
-  "id": "n62",
-  "sec": 7.68,
-  "said": "에이, 만주에서 소련군한테 잡혀갔었어. 사십팔 년 겨울인가 돼서 겨우 흥남으로 왔지, 뭐.",
-  "tokens": 4194
- },
- {
-  "job": "u1_r2y",
-  "model": "gemini-4-live",
-  "id": "r220",
-  "sec": 3.76,
-  "said": "야… 너 그거 형이 하지 말랬잖아, 에이 씨….",
-  "tokens": 3489
- },
- {
-  "job": "u1_r2y",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 15.9
- },
- {
-  "job": "u1_r2e",
-  "model": "gemini-4-live",
-  "id": "r221",
-  "sec": 4.45,
-  "said": "허허, 살았음 됐지, 뭘 또 그래, 새끼야.",
-  "tokens": 3475
- },
- {
-  "job": "u1_r2e",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 16.9
- },
- {
-  "job": "u1_b4",
-  "model": "gemini-4-live",
-  "id": "b42",
-  "sec": 8.17,
-  "said": "전선 가는 탄약이 죄다 저 다리로 건너가. 미군 놈들이 오백 번을 넘게 갔는데, 저 빌어먹을 게 아직도 멀쩡해.",
-  "tokens": 6909
- },
- {
-  "job": "u1_w4",
-  "model": "gemini-4-live",
-  "id": "n43",
-  "sec": 4.09,
-  "said": "덕수 이름 지웠어. 그 자식이 그린 감은 그냥 놔두고.",
-  "tokens": 5050
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r415",
-  "sec": 4.56,
-  "said": "야 원호야! 뒤! 뒤에 빨간 새끼가 붙었어! 젠장!",
-  "tokens": 3010
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r415",
-  "sec": 4.2,
-  "said": "원호야, 뒤, 뒤에 빨간 새끼! 으아아악!",
-  "tokens": 3375
- },
- {
-  "job": "u1_s6",
-  "model": "gemini-4-live",
-  "id": "n62",
-  "sec": 6.43,
-  "said": "만주에서 소련군한테 잡혔었어. 사십팔 년 겨울이나 돼서 겨우 흥남으로 왔지, 뭐.",
-  "tokens": 4766
- },
- {
-  "job": "u1_b4",
-  "model": "gemini-4-live",
-  "id": "b43",
-  "sec": 4.12,
-  "said": "(슥 둘러보며) 그래서, 우리가 간다.",
-  "tokens": 7355
- },
- {
-  "job": "u1_w4",
-  "model": "gemini-4-live",
-  "id": "n43",
-  "sec": 4.28,
-  "said": "덕수 이름은 지웠는데, 그 자식이 그린 감은 그냥 뒀어.",
-  "tokens": 5499
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r415",
-  "sec": 3.64,
-  "said": "원호야! 뒤! 뒤에 빨간 새끼! 으아악!",
-  "tokens": 3160
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r415",
-  "sec": 4.36,
-  "said": "야, 원호야, 뒤! 뒤에 빨간 새끼! 으아악!",
-  "tokens": 3194
- },
- {
-  "job": "u1_b4",
-  "model": "gemini-4-live",
-  "id": "b43",
-  "sec": 4.08,
-  "said": "다들 잘 들어. 그래서, 우리가 박살 낸다.",
-  "tokens": 7919
- },
- {
-  "job": "u1_w4",
-  "model": "gemini-4-live",
-  "id": "n43",
-  "sec": 3.94,
-  "said": "덕수 이름은 지웠는데, 그놈이 그린 감은 그냥 뒀다.",
-  "tokens": 5899
- },
- {
-  "job": "u1_s6",
-  "model": "gemini-4-live",
-  "id": "n63",
-  "sec": 7.04,
-  "said": "와 보니까 집이 이북 땅이 돼 있더라. 할 줄 아는 게 비행기 모는 거밖에 더 있냐. 여기서 또 탄 거지.",
-  "tokens": 5401
- },
- {
-  "job": "u1_w4",
-  "model": "gemini-4-live",
-  "done": 9,
-  "took": 46.3
- },
- {
-  "job": "u1_b4",
-  "model": "gemini-4-live",
-  "id": "b43",
-  "sec": 0.72,
-  "said": "그래서, 우리가",
-  "tokens": 7972
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r415",
-  "sec": 4.2,
-  "said": "원호야! 뒤! 뒤에 빨간 새끼! 으아악!",
-  "tokens": 3618
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r415",
-  "sec": 4.4,
-  "said": "야, 원호야! 뒤! 뒤에 저 빨간 새끼! 윽, 젠장!",
-  "tokens": 3743
- },
- {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 4.24,
-  "said": "악, 쏜다! 이 새끼가 진짜, 오늘은 쏘잖아!",
-  "tokens": 3190
- },
- {
-  "job": "u1_b4",
-  "model": "gemini-4-live",
-  "id": "b46",
-  "sec": 4.37,
-  "said": "아, 그리고. 그 새끼, 거기 돌아다닌댄다.",
-  "tokens": 8425
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 4.84,
-  "said": "에라 모르겠다, 인마! 내가 막을게, 넌 그냥 가! 으아악!",
-  "tokens": 4181
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 4.72,
-  "said": "에라 모르겠다, 임마, 내가 막을게! 넌 그냥 가, 씨!",
-  "tokens": 4244
- },
- {
-  "job": "u1_s6",
-  "model": "gemini-4-live",
-  "id": "n63",
-  "sec": 7.24,
-  "said": "와 보니까 집이 이북 땅이 돼 있데. 할 줄 아는 게 비행기 모는 거밖에 더 있냐? 여기서 또 탔어, 그냥.",
-  "tokens": 5999
- },
- {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 4.77,
-  "said": "아 악! 쏜다! 이 새끼가 진짜, 오늘 쏘잖아!",
-  "tokens": 3266
- },
- {
-  "job": "u1_b4",
-  "model": "gemini-4-live",
-  "id": "b46",
-  "sec": 4.42,
-  "said": "에이, 그리고... 그 새끼 거기 기어 다닌다더라.",
-  "tokens": 8910
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 5.12,
-  "said": "에이 젠장! 내가 막을 테니까 넌 그냥 가, 인마! 으아악!",
-  "tokens": 4932
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 4.72,
-  "said": "에라 모르겠다, 젠장! 내가 막을게, 넌 그냥 가라, 새끼야!",
-  "tokens": 4684
- },
- {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 4.42,
-  "said": "아, 쏜다, 이 새끼가 진짜, 오늘 쏘잖아!",
-  "tokens": 4368
- },
- {
-  "job": "u1_b4",
-  "model": "gemini-4-live",
-  "id": "b46",
-  "sec": 4.4,
-  "said": "아, 그리고. 그 새끼, 거기 돌아다닌댄다.",
-  "tokens": 9449
- },
- {
-  "job": "u1_s6",
-  "model": "gemini-4-live",
-  "id": "n63",
-  "sec": 7.56,
-  "said": "와 보니까 집이 이북 땅이 돼 있네. 할 줄 아는 게 비행기 모는 거밖에 더 있냐? 여기서 또 탄 거지, 뭐.",
-  "tokens": 6637
- },
- {
-  "job": "u1_b4",
-  "model": "gemini-4-live",
-  "done": 9,
-  "took": 56.2
- },
- {
-  "job": "u1_s6",
-  "model": "gemini-4-live",
-  "done": 9,
-  "took": 58.7
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 5.11,
-  "said": "에라 모르겠다! 내가 막을 테니까 넌 그냥 가, 임마! 으아악!",
-  "tokens": 5213
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 4.68,
-  "said": "에라 모르겠다, 빌어먹을! 내가 막을 테니까 넌 그냥 가라, 새끼야!",
-  "tokens": 5515
- },
- {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 4.12,
-  "said": "야, 비켜! 비키라고! 덕수야!",
-  "tokens": 4242
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 2.92,
-  "said": "속도 안 줄여, 임마! 너 줄이면 네가 죽어!",
-  "tokens": 5885
- },
- {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 5.86,
-  "said": "으악! 쏜다! 이 새끼, 오늘은 쏘잖아, 이 새끼야!",
-  "tokens": 3526
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 4.49,
-  "said": "못 줄여, 임마! 줄이면 네가 맞아! 으아악!",
-  "tokens": 5756
- },
- {
-  "job": "u2_w1",
-  "model": "gemini-4-live",
-  "id": "n11",
-  "sec": 7.65,
-  "said": "그게 천구백사십사 년… 대구에 왜, 그 일본군 비행학교 있었잖아. 내가 거기서 배웠지, 인마.",
-  "tokens": 3116
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 4.43,
-  "said": "속도 안 줄여, 이 새끼야! 줄이면 네가 맞아 죽어! 으아악!",
-  "tokens": 6540
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 4.31,
-  "said": "못 줄여, 임마! 줄이면 네가 맞아, 젠장!",
-  "tokens": 6401
- },
- {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 8.38,
-  "said": "아, 제발, 비키라고, 덕수야! 으아아!",
-  "tokens": 5027
- },
- {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 6.11,
-  "said": "야! 쏜다! 이 새끼, 오늘은 쏘잖아, 이 씨!",
-  "tokens": 3907
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 4.68,
-  "said": "속도 절대 안 줄여, 이 새끼야! 줄이면 네가 맞아 죽어! 으아악!",
-  "tokens": 6787
- },
- {
-  "job": "u2_w1",
-  "model": "gemini-4-live",
-  "id": "n11",
-  "sec": 7.64,
-  "said": "에이, 그게 천구백사십사 년… 대구에 왜 일제 비행학교 있었잖아, 인마. 내가 거기서 배웠어, 그걸.",
-  "tokens": 3479
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 5.04,
-  "said": "못 줄여, 임마! 줄이면 네가 맞아, 젠장! 으아악!",
-  "tokens": 6968
- },
- {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 5.68,
-  "said": "에이 씨발! 쏜다! 이 새끼, 오늘은 쏘잖아!",
-  "tokens": 4029
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 3.57,
-  "said": "아 맞았어!조종간이 안 먹힌다고, 젠장!",
-  "tokens": 7328
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 3.6,
-  "said": "아, 맞았다! 조종간이 안 먹어, 윽!",
-  "tokens": 7234
- },
- {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 4.06,
-  "said": "야, 비켜! 비키라고! 덕수야!",
-  "tokens": 4600
- },
- {
-  "job": "u2_w1",
-  "model": "gemini-4-live",
-  "id": "n11",
-  "sec": 7.32,
-  "said": "그게 1944년… 대구에 왜, 그 일본군 비행학교 있었잖아. 내가 거기서 배웠지.",
-  "tokens": 4093
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 3.86,
-  "said": "윽, 맞았어!조종간이 안 먹힌다고, 젠장!",
-  "tokens": 7771
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 3.82,
-  "said": "아, 맞았어! 조종간이 안 먹힌다고, 윽!",
-  "tokens": 7624
- },
- {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 13.14,
-  "said": "야! 비키라고, 덕수야! 으아악!",
-  "tokens": 6066
- },
- {
-  "job": "u2_w1",
-  "model": "gemini-4-live",
-  "id": "n12",
-  "sec": 3.92,
-  "said": "근데 거기 조교가, 하필 우리 형이었거든.",
-  "tokens": 4607
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 3.69,
-  "said": "으악, 맞았어! 조종간이 안 먹힌다고, 젠장!",
-  "tokens": 8380
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "done": 12,
-  "took": 61.6
- },
- {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 5.2,
-  "said": "야! 비켜! 비키라고! 젠장, 덕수야!",
-  "tokens": 4966
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 3.74,
-  "said": "아, 맞았어! 조종간이 안 먹힌다고, 윽!",
-  "tokens": 8350
- },
- {
-  "job": "u2_r4x",
-  "model": "gemini-4-live",
-  "done": 12,
-  "took": 62.4
- },
- {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 4.11,
-  "said": "뛰어내려! 뛰어내리라고, 임마!",
-  "tokens": 6308
- },
- {
-  "job": "u2_s6",
-  "model": "gemini-4-live",
-  "id": "n61",
-  "sec": 1.87,
+  "sec": 2.02,
   "said": "원호야, 형이다.",
-  "tokens": 2232
+  "tokens": 2361
  },
  {
-  "job": "u2_w1",
+  "job": "va_r2e",
   "model": "gemini-4-live",
-  "id": "n12",
-  "sec": 4.36,
-  "said": "근데 거기 조교새끼가, 하필이면 또 우리 형이었단 말이지.",
-  "tokens": 5157
+  "id": "r221",
+  "sec": 4.52,
+  "said": "하하, 야, 살았으면 됐지 뭘 또 그러냐, 임마.",
+  "tokens": 2954
  },
  {
-  "job": "u2_w4",
+  "job": "va_w4",
   "model": "gemini-4-live",
   "id": "n41",
-  "sec": 4.26,
-  "said": "여덟이 나갔지. 근데 덕수 그 자식은... 못 왔어.",
-  "tokens": 3562
+  "sec": 4.6,
+  "said": "여덟이 나갔거든. 근데 덕수 그 새끼는… 못 왔어.",
+  "tokens": 3250
  },
  {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 5.8,
-  "said": "야, 비켜! 비키라고! 덕수야, 제발!",
-  "tokens": 5855
- },
- {
-  "job": "u2_s6",
+  "job": "va_s6",
   "model": "gemini-4-live",
   "id": "n61",
-  "sec": 2.54,
-  "said": "에이, 원호야. 형이다.",
-  "tokens": 2657
+  "sec": 3.32,
+  "said": "에이, 원호야. 형이야, 임마.",
+  "tokens": 2783
  },
  {
-  "job": "u2_r4s",
+  "job": "va_w1",
   "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 5.1,
-  "said": "뛰어내려! 제발 뛰어내리라고, 임마!",
-  "tokens": 6808
+  "id": "n11",
+  "sec": 7.92,
+  "said": "그게 1944년이지. 대구에 일본군 비행학교가 있었거든. 내가 거기서 배웠잖아.",
+  "tokens": 2963
  },
  {
-  "job": "u2_w1",
+  "job": "va_b4",
   "model": "gemini-4-live",
-  "id": "n12",
-  "sec": 3.44,
-  "said": "그 조교가 공교롭게 또 우리 형이었지.",
-  "tokens": 5220
+  "id": "b42",
+  "sec": 7.98,
+  "said": "에이, 전선 가는 탄약이 죄다 이 다리로 건너가. 미군 놈들이 오백 번을 넘게 갔는데 저 빌어먹을 게 아직도 멀쩡해.",
+  "tokens": 6131
  },
  {
-  "job": "u2_w1",
-  "model": "gemini-4-live",
-  "done": 6,
-  "took": 40.3
- },
- {
-  "job": "u2_s6",
+  "job": "va_s6",
   "model": "gemini-4-live",
   "id": "n61",
-  "sec": 1.82,
-  "said": "원호야, 형이야.",
-  "tokens": 2794
+  "sec": 2.4,
+  "said": "원호야, 형이다.",
+  "tokens": 2971
  },
  {
-  "job": "u2_w4",
+  "job": "va_r2e",
+  "model": "gemini-4-live",
+  "id": "r221",
+  "sec": 4.3,
+  "said": "에이 씨, 살았으면 된 거지 뭘 또 따지고 드냐, 새끼야.",
+  "tokens": 2938
+ },
+ {
+  "job": "va_w4",
   "model": "gemini-4-live",
   "id": "n41",
-  "sec": 4.8,
-  "said": "여덟 명 나갔어. 근데 덕수 그 새끼만 못 돌아왔지.",
-  "tokens": 3084
+  "sec": 4.24,
+  "said": "여덟 나갔는데, 덕수 그 자식만 못 돌아왔어.",
+  "tokens": 3150
  },
  {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 4.28,
-  "said": "뛰어내려! 뛰어내리라고, 제발!",
-  "tokens": 6152
- },
- {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 5.8,
-  "said": "뛰어내려! 제발 뛰어내리라고, 임마!",
-  "tokens": 7368
- },
- {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "done": 9,
-  "took": 62.8
- },
- {
-  "job": "u2_s6",
-  "model": "gemini-4-live",
-  "id": "n62",
-  "sec": 6.39,
-  "said": "만주에서 소련놈들한테 붙들렸었어. 사십팔 년 겨울이나 돼서 흥남으로 왔지.",
-  "tokens": 4078
- },
- {
-  "job": "u2_w4",
-  "model": "gemini-4-live",
-  "id": "n41",
-  "sec": 6.19,
-  "said": "에이, 여덟이 나갔어. 근데 덕수 그 자식만 못 왔어.",
-  "tokens": 3758
- },
- {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 5.68,
-  "said": "야, 뛰어내려! 뛰어내리라고, 빌어먹을, 제발!",
-  "tokens": 6534
- },
- {
-  "job": "u2_b4",
-  "model": "gemini-4-live",
-  "id": "b42",
-  "sec": 8.83,
-  "said": "에이 씨, 전선 가는 탄약이 죄다 이 다리로 건너가 야. 미군 애들이 오백 번을 넘게 갔는데, 저 빌어먹을 게 아직도 멀쩡해.",
-  "tokens": 5428
- },
- {
-  "job": "u2_r2e",
+  "job": "va_r2e",
   "model": "gemini-4-live",
   "id": "r221",
-  "sec": 6.27,
-  "said": "하, 살았으면 됐지, 뭘 또 어? 하아.",
-  "tokens": 3382
+  "sec": 4.31,
+  "said": "허, 야, 살았으면 됐지 뭘 또 그러냐, 임마.",
+  "tokens": 3483
  },
  {
-  "job": "u2_w4",
-  "model": "gemini-4-live",
-  "id": "n42",
-  "sec": 5.16,
-  "said": "필름 목록에도, 덕수 고놈 자리만 휑하니 비었더라.",
-  "tokens": 4091
- },
- {
-  "job": "u2_s6",
-  "model": "gemini-4-live",
-  "id": "n62",
-  "sec": 6.31,
-  "said": "소련놈들한테 잡혀갔었지 뭐. 사십팔 년 겨울 다 돼서야 흥남으로 빠져나왔고.",
-  "tokens": 4255
- },
- {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 5.72,
-  "said": "뛰어내려! 뛰어내리라고, 이 새끼야, 제발!",
-  "tokens": 7059
- },
- {
-  "job": "u2_r4s",
-  "model": "gemini-4-live",
-  "done": 9,
-  "took": 56.6
- },
- {
-  "job": "u2_r2e",
-  "model": "gemini-4-live",
-  "id": "r221",
-  "sec": 3.86,
-  "said": "에이씨, 살았으면 됐지, 뭘 또 따져, 인마!",
-  "tokens": 2944
- },
- {
-  "job": "u2_b4",
-  "model": "gemini-4-live",
-  "id": "b42",
-  "sec": 8.5,
-  "said": "야, 전선 가는 탄약이 죄다 이 다리로 건너가 임마! 미군 애들이 오백 번을 넘게 갔는데, 저 빌어먹을 게 아직도 멀쩡하다고!",
-  "tokens": 6302
- },
- {
-  "job": "u2_w4",
-  "model": "gemini-4-live",
-  "id": "n42",
-  "sec": 5.48,
-  "said": "명단에도 덕수 그 자식 자리만 그냥 뻥 비었대.",
-  "tokens": 4524
- },
- {
-  "job": "u2_r2y",
-  "model": "gemini-4-live",
-  "id": "r220",
-  "sec": 3.96,
-  "said": "에이 씨, 너 그거 형이 하지 말랬잖아, 임마.",
-  "tokens": 3399
- },
- {
-  "job": "u2_r2e",
-  "model": "gemini-4-live",
-  "id": "r221",
-  "sec": 3.42,
-  "said": "하, 살았으면 됐지, 뭘 또 그래.",
-  "tokens": 3414
- },
- {
-  "job": "u2_r2e",
+  "job": "va_r2e",
   "model": "gemini-4-live",
   "done": 3,
   "took": 16.2
  },
  {
-  "job": "u2_s6",
+  "job": "va_w4",
   "model": "gemini-4-live",
-  "id": "n62",
-  "sec": 6.36,
-  "said": "만주에서 소련놈들한테 잡혀갔었어. 사십팔 년 겨울 다 돼서야 흥남으로 왔고.",
-  "tokens": 5231
+  "id": "n41",
+  "sec": 4.72,
+  "said": "여덟 나갔는데, 덕수 그 자식만… 못 왔어.",
+  "tokens": 3582
  },
  {
-  "job": "u2_r2y",
-  "model": "gemini-4-live",
-  "id": "r220",
-  "sec": 4.36,
-  "said": "야, 미친 새끼야, 그거 형이 하지 말랬잖아!",
-  "tokens": 3049
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r415",
-  "sec": 4.16,
-  "said": "야, 원호야! 피, 피해! 뒤, 뒤에 빨간 새끼!",
-  "tokens": 3068
- },
- {
-  "job": "u2_w4",
-  "model": "gemini-4-live",
-  "id": "n42",
-  "sec": 5.4,
-  "said": "필름 목록에도, 덕수 그 자식 자리만 휑하니 비었더라.",
-  "tokens": 5000
- },
- {
-  "job": "u2_b4",
+  "job": "va_b4",
   "model": "gemini-4-live",
   "id": "b42",
-  "sec": 7.63,
-  "said": "전선 가는 탄약이 죄다 이 다리로 건너가. 미군 애들이 오백 번을 넘게 갔는데, 저 빌어먹을 게 아직도 멀쩡해.",
-  "tokens": 6977
+  "sec": 8.04,
+  "said": "야, 전선 가는 탄약이 죄다 이 다리로 넘어가. 미군 새끼들이 오백 번을 넘게 갔는데 저 빌어먹을 게 아직도 멀쩡해.",
+  "tokens": 5993
  },
  {
-  "job": "u2_b4",
+  "job": "va_w1",
   "model": "gemini-4-live",
-  "id": "b43",
-  "sec": 1.96,
-  "said": "그래서, 우리가 가는 거야.",
-  "tokens": 7030
+  "id": "n11",
+  "sec": 8.35,
+  "said": "에이, 1944년인가 뭐 그럴 거야. 대구에 쪽 그 비행학교 있었잖아. 내가 또 거기서 배웠지 않냐.",
+  "tokens": 3484
  },
  {
-  "job": "u2_s6",
+  "job": "va_s6",
   "model": "gemini-4-live",
-  "id": "n63",
-  "sec": 7.08,
-  "said": "와 보니까 집이 이북 땅이 돼 있더라. 할 줄 아는 게 비행 모는 거밖에 더 있냐. 여기서 또 탔어.",
-  "tokens": 5105
+  "id": "n62",
+  "sec": 7.0,
+  "said": "만주서 소련놈들한테 잡혔었어. 사십팔 년 겨울이나 돼서 흥남으로 왔지 뭐.",
+  "tokens": 3611
  },
  {
-  "job": "u2_r2y",
+  "job": "va_w4",
+  "model": "gemini-4-live",
+  "id": "n43",
+  "sec": 5.08,
+  "said": "덕수 이름 지웠어. 그 자식이 그린 감은… 그냥 놔두고.",
+  "tokens": 4099
+ },
+ {
+  "job": "va_r2y",
   "model": "gemini-4-live",
   "id": "r220",
-  "sec": 4.44,
-  "said": "하… 젠장, 너 형이 하지 말랬잖아.",
-  "tokens": 3497
+  "sec": 5.48,
+  "said": "하, 큭... 야, 너 그거 형이 하지 말랬잖아.",
+  "tokens": 2753
  },
  {
-  "job": "u2_r2y",
+  "job": "va_w1",
+  "model": "gemini-4-live",
+  "id": "n11",
+  "sec": 5.88,
+  "said": "그게 1944년이지. 대구에 일본군 비행학교가 있었거든. 내가 거기서 배웠잖아.",
+  "tokens": 4139
+ },
+ {
+  "job": "va_s6",
+  "model": "gemini-4-live",
+  "id": "n62",
+  "sec": 7.08,
+  "said": "에이, 만주에서 소련 놈들한테 당했어. 사십팔 년인가 돼서야 흥남으로 기어 왔지.",
+  "tokens": 4197
+ },
+ {
+  "job": "va_b4",
+  "model": "gemini-4-live",
+  "id": "b42",
+  "sec": 8.2,
+  "said": "야, 전선 가는 탄약이 죄다 이 다리로 넘어가. 미군 놈들이 오백 번을 넘게 갔는데 저 빌어먹을 게 아직도 멀쩡해.",
+  "tokens": 6849
+ },
+ {
+  "job": "va_r2y",
+  "model": "gemini-4-live",
+  "id": "r220",
+  "sec": 3.8,
+  "said": "에이 씨, 너 그거 하지 말랬잖아, 인마!",
+  "tokens": 3119
+ },
+ {
+  "job": "va_w4",
+  "model": "gemini-4-live",
+  "id": "n43",
+  "sec": 4.76,
+  "said": "덕수 이름 지웠어, 새끼가 그린 감은 그냥 두고.",
+  "tokens": 4517
+ },
+ {
+  "job": "va_w1",
+  "model": "gemini-4-live",
+  "id": "n12",
+  "sec": 3.8,
+  "said": "근데 거기 조교가 하필 우리 형이더라고.",
+  "tokens": 4469
+ },
+ {
+  "job": "va_b4",
+  "model": "gemini-4-live",
+  "id": "b43",
+  "sec": 2.08,
+  "said": "그래서 우리가 가는 거다.",
+  "tokens": 13255
+ },
+ {
+  "job": "va_r2y",
+  "model": "gemini-4-live",
+  "id": "r220",
+  "sec": 4.47,
+  "said": "후우, 야. 너 그거 형이 하지 말랬잖아.",
+  "tokens": 3663
+ },
+ {
+  "job": "va_r2y",
   "model": "gemini-4-live",
   "done": 3,
-  "took": 15.9
+  "took": 16.8
  },
  {
-  "job": "u2_w4",
+  "job": "va_w4",
   "model": "gemini-4-live",
   "id": "n43",
-  "sec": 4.76,
-  "said": "덕수 이름 지웠어. 그 자식이 그린 감은 그냥 놔두고.",
-  "tokens": 5516
+  "sec": 5.32,
+  "said": "덕수 이름 지웠어. 그 자식이 그린 감은… 그냥 둬야지.",
+  "tokens": 4971
  },
  {
-  "job": "u3_r4x",
+  "job": "va_s6",
   "model": "gemini-4-live",
-  "id": "r415",
-  "sec": 4.76,
-  "said": "으아악, 원호야! 뒤, 뒤에 빨간 새끼! 피해, 임마!",
-  "tokens": 3183
+  "id": "n62",
+  "sec": 7.52,
+  "said": "만주서 소련군한테 잡혔었어. 사십팔 년 겨울 다 돼서야 흥남 쪽으로 넘어왔지.",
+  "tokens": 4832
  },
  {
-  "job": "u2_b4",
+  "job": "va_w1",
+  "model": "gemini-4-live",
+  "id": "n12",
+  "sec": 4.18,
+  "said": "아이, 근데 거기 조교가 하필이면 우리 형이었잖아.",
+  "tokens": 4878
+ },
+ {
+  "job": "va_w4",
+  "model": "gemini-4-live",
+  "done": 6,
+  "took": 34.6
+ },
+ {
+  "job": "va_b4",
   "model": "gemini-4-live",
   "id": "b43",
-  "sec": 2.24,
-  "said": "그러니까, 우리가 간다고.",
-  "tokens": 7426
+  "sec": 2.63,
+  "said": "이 자식들아, 그러니까 우리가 간다.",
+  "tokens": 7442
  },
  {
-  "job": "u3_r4x",
+  "job": "va_r4x",
   "model": "gemini-4-live",
   "id": "r415",
-  "sec": 2.49,
-  "said": "원호야, 뒤, 뒤에 빨간 새끼!",
-  "tokens": 3262
+  "sec": 4.59,
+  "said": "야! 원호야 뒤, 뒤에 빨간 새끼! 젠장, 젠장!",
+  "tokens": 3578
  },
  {
-  "job": "u2_b4",
+  "job": "va_b4",
   "model": "gemini-4-live",
   "id": "b43",
-  "sec": 2.24,
-  "said": "그러니까, 우리가 간다고.",
-  "tokens": 7679
+  "sec": 1.88,
+  "said": "그니까 우리가 가는 거야.",
+  "tokens": 7732
  },
  {
-  "job": "u2_w4",
+  "job": "va_w1",
   "model": "gemini-4-live",
-  "id": "n43",
-  "sec": 4.68,
-  "said": "덕수 지워버렸지. 그 새끼가 그려놓은 감은 냅두고 말이야.",
-  "tokens": 5895
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r415",
-  "sec": 4.82,
-  "said": "으아악, 원호야! 뒤, 뒤에 빨간 새끼! 피해, 임마!",
-  "tokens": 3775
- },
- {
-  "job": "u2_s6",
-  "model": "gemini-4-live",
-  "id": "n63",
-  "sec": 7.6,
-  "said": "와 보니까 집이 북쪽 땅이더라고. 할 줄 아는 게 비행기 모는 건데 어쩌겠냐, 여기서 또 탔지.",
-  "tokens": 6115
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r415",
-  "sec": 3.4,
-  "said": "으악! 원호야! 뒤, 뒤에 빨간 새끼!",
-  "tokens": 3011
- },
- {
-  "job": "u2_b4",
-  "model": "gemini-4-live",
-  "id": "b46",
-  "sec": 3.84,
-  "said": "아, 그리고… 그 빨간 놈, 거기 돌아다닌댄다.",
-  "tokens": 8154
- },
- {
-  "job": "u2_w4",
-  "model": "gemini-4-live",
-  "id": "n43",
-  "sec": 4.36,
-  "said": "덕수 이름은 지웠어. 그 새끼가 그린 감은 그냥 놔두고.",
-  "tokens": 6331
- },
- {
-  "job": "u2_w4",
-  "model": "gemini-4-live",
-  "done": 9,
-  "took": 53.1
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r415",
-  "sec": 3.2,
-  "said": "야! 원호야! 뒤, 뒤에 빨간 새끼!",
-  "tokens": 3696
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 4.28,
-  "said": "에라 모르겠다, 내가 막을게, 에이 씨, 넌 그냥 가!",
-  "tokens": 4264
- },
- {
-  "job": "u2_b4",
-  "model": "gemini-4-live",
-  "id": "b46",
-  "sec": 3.84,
-  "said": "에이, 그리고… 그 빨간 놈, 거기 돌아다닌대.",
-  "tokens": 8584
- },
- {
-  "job": "u2_s6",
-  "model": "gemini-4-live",
-  "id": "n63",
-  "sec": 7.04,
-  "said": "와 보니까 집이 이북 땅이더라. 할 줄 아는 게 비행기 모는 거밖에 더 있냐. 여기서 또 탔어.",
-  "tokens": 6382
- },
- {
-  "job": "u2_s6",
-  "model": "gemini-4-live",
-  "done": 9,
-  "took": 55.3
- },
- {
-  "job": "u3_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 3.58,
-  "said": "으악, 쏜다! 이 새끼, 오늘은 진짜 쏘잖아!",
-  "tokens": 2968
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 3.43,
-  "said": "에라 모르겠다, 내가 막을게! 넌 그냥 가, 임마!",
-  "tokens": 3898
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 4.84,
-  "said": "으아악, 에라 모르겠다, 내가 막을게! 넌 그냥 가, 인마!",
-  "tokens": 4701
- },
- {
-  "job": "u2_b4",
-  "model": "gemini-4-live",
-  "id": "b46",
-  "sec": 3.92,
-  "said": "아, 그리고. 그 빨간 놈, 거기 돌아다닌댄다.",
-  "tokens": 9042
- },
- {
-  "job": "u2_b4",
-  "model": "gemini-4-live",
-  "done": 9,
-  "took": 51.5
- },
- {
-  "job": "u3_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 3.57,
-  "said": "으아악 쏜다! 이 새끼 오늘은 진짜 쏘잖아!",
-  "tokens": 3127
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 3.44,
-  "said": "에라 모르겠다, 내가 막을게! 넌 그냥 가, 새끼야!",
-  "tokens": 4292
- },
- {
-  "job": "u3_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 5.47,
-  "said": "아, 젠장! 이 새끼가 진짜 돌았나, 오늘은 쏘잖아!",
-  "tokens": 3719
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 4.76,
-  "said": "에라 모르겠다, 임마, 내가 다 막을게, 넌 그냥 가! 으아악!",
-  "tokens": 5271
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r417",
-  "sec": 3.52,
-  "said": "에라 모르겠다, 내가 막는다, 넌 그냥 가, 새끼야!",
-  "tokens": 4720
- },
- {
-  "job": "u3_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 4.81,
-  "said": "으아악 쏜다! 이 새끼, 오늘은 진짜 쏘잖아, 미친 새끼야!",
-  "tokens": 3738
- },
- {
-  "job": "u3_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 3.56,
-  "said": "악! 쏜다, 이 새끼, 오늘은 진짜 쏘잖아!",
-  "tokens": 3249
- },
- {
-  "job": "u3_w1",
-  "model": "gemini-4-live",
-  "id": "n11",
-  "sec": 7.12,
-  "said": "그게 천구백사십사 년이야. 대구에 쪽발이 비행학교가 있었거든? 내가 거기서 배웠잖아.",
-  "tokens": 3019
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 3.89,
-  "said": "속도 못 줄여, 임마! 줄이면 네가 맞아, 젠장!",
-  "tokens": 5716
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 2.52,
-  "said": "못 줄여, 임마! 줄이면 네가 맞아!",
-  "tokens": 5128
- },
- {
-  "job": "u3_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 3.52,
-  "said": "야, 비켜! 비키라고, 이 새끼야, 덕수야!",
-  "tokens": 4089
- },
- {
-  "job": "u3_r4s",
-  "model": "gemini-4-live",
-  "id": "r416",
-  "sec": 4.1,
-  "said": "에이 씨발! 쏜다고! 이 새끼 진짜 쏜다고!",
-  "tokens": 3712
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 2.72,
-  "said": "못 줄여, 임마! 줄이면 네가 맞아!",
-  "tokens": 5786
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 4.52,
-  "said": "으아악, 속도 못 줄여, 임마! 줄이면 네가 맞아, 젠장!",
-  "tokens": 6201
- },
- {
-  "job": "u3_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 3.09,
-  "said": "야, 비켜! 비키라고, 덕수야!",
-  "tokens": 4130
- },
- {
-  "job": "u3_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 4.24,
-  "said": "으아악, 비켜! 비키라고, 이 새끼야, 덕수야!",
-  "tokens": 4571
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 2.53,
-  "said": "못 줄여, 임마! 줄이면 네가 맞아!",
-  "tokens": 5892
- },
- {
-  "job": "u3_w1",
-  "model": "gemini-4-live",
-  "id": "n11",
-  "sec": 8.04,
-  "said": "에이, 천구백사십사 년... 대구에 그 왜, 일본 놈 비행학교 있잖아. 내가 거기 출신이지, 임마.",
-  "tokens": 3396
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r418",
-  "sec": 3.59,
-  "said": "속도 못 줄여, 임마! 줄이면 네가 맞아, 젠장!",
-  "tokens": 6590
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 2.95,
-  "said": "아, 맞았어! 조종간이 안 먹어!",
-  "tokens": 6277
- },
- {
-  "job": "u3_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 4.52,
-  "said": "야, 저리 비키라고! 이 새끼야, 덕수야!",
-  "tokens": 4586
- },
- {
-  "job": "u3_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
-  "sec": 4.19,
-  "said": "으아아악덕수야, 비키라고, 이 미친놈 새끼야!",
-  "tokens": 5055
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 4.3,
-  "said": "아윽, 맞았다! 조종간이 안 먹잖아, 제기랄!",
-  "tokens": 7196
- },
- {
-  "job": "u3_r4x",
-  "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 3.98,
-  "said": "윽! 아, 맞았어! 조종간 안 먹어, 젠장!",
-  "tokens": 6674
- },
- {
-  "job": "u3_w1",
-  "model": "gemini-4-live",
-  "id": "n11",
-  "sec": 7.32,
-  "said": "그게 1944년이여. 대구에 일본군 비행학교 있었거든? 내가 거기서 배웠어, 임마.",
-  "tokens": 4718
- },
- {
-  "job": "u3_r4s",
-  "model": "gemini-4-live",
-  "id": "r419",
+  "id": "n12",
   "sec": 3.76,
-  "said": "야, 비켜! 비키라고, 임마, 덕수야!",
-  "tokens": 5705
+  "said": "근데 거기 조교가 하필 우리 형이더라고.",
+  "tokens": 5208
  },
  {
-  "job": "u3_r4s",
+  "job": "va_r4s",
   "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 4.09,
-  "said": "뛰어내려! 뛰어내리라고, 이 새끼야, 제발!",
-  "tokens": 5557
+  "id": "r416",
+  "sec": 3.8,
+  "said": "야, 쏜다, 이 새끼, 오늘은 쏘잖아!",
+  "tokens": 3147
  },
  {
-  "job": "u3_r4x",
+  "job": "va_w1",
   "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 4.3,
-  "said": "으아악, 맞았다! 조정간이 안 먹어, 제기랄!",
-  "tokens": 7585
+  "done": 6,
+  "took": 39.4
  },
  {
-  "job": "u3_r4x",
+  "job": "va_s6",
   "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 4.04,
-  "said": "으악! 맞았어, 조종간 안 먹는다고, 젠장!",
-  "tokens": 7196
+  "id": "n63",
+  "sec": 7.9,
+  "said": "와 보니까 집이 이북이 돼 있더라. 할 줄 아는 게 비행기 모는 거밖에 더 있냐. 여기서 또 탔어, 인마.",
+  "tokens": 5497
  },
  {
-  "job": "u3_w1",
+  "job": "va_b4",
+  "model": "gemini-4-live",
+  "id": "b46",
+  "sec": 3.6,
+  "said": "아, 그리고. 그 빨간 놈 거기 돌아다닌댄다.",
+  "tokens": 8148
+ },
+ {
+  "job": "va_r4x",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 4.26,
+  "said": "아, 원호야 뒤! 뒤에 빨간 새끼! 젠장!",
+  "tokens": 3288
+ },
+ {
+  "job": "va_r4s",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 4.56,
+  "said": "에이 씨! 쏜다, 이 새끼 오늘 진짜 쏘네!",
+  "tokens": 3302
+ },
+ {
+  "job": "va_b4",
+  "model": "gemini-4-live",
+  "id": "b46",
+  "sec": 3.16,
+  "said": "에이, 그리고 그 빨간 놈 거기 돌아다닌대.",
+  "tokens": 8483
+ },
+ {
+  "job": "vb_w1",
+  "model": "gemini-4-live",
+  "id": "n11",
+  "sec": 8.1,
+  "said": "에이, 그게 천구백사십사 년이야. 대구에 왜 그 일본군 비행학교 있었거든? 내가 거기서 배웠어.",
+  "tokens": 3998
+ },
+ {
+  "job": "va_r4x",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 4.28,
+  "said": "악! 원호야 뒤! 뒤에 빨간 새끼! 젠장!",
+  "tokens": 3798
+ },
+ {
+  "job": "va_r4s",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 4.62,
+  "said": "야! 쏜다! 이 새끼, 오늘은 진짜 쏜다고!",
+  "tokens": 4489
+ },
+ {
+  "job": "va_b4",
+  "model": "gemini-4-live",
+  "id": "b46",
+  "sec": 3.52,
+  "said": "아, 그리고. 그 빨간 놈 거기 돌아다닌댄다.",
+  "tokens": 8988
+ },
+ {
+  "job": "va_s6",
+  "model": "gemini-4-live",
+  "id": "n63",
+  "sec": 8.03,
+  "said": "와 보니까 집이 이북이 돼 있더라고. 할 줄 아는 게 비행기 모는 거밖에 더 있냐? 여기서 또 탄 거지, 뭐.",
+  "tokens": 6177
+ },
+ {
+  "job": "va_b4",
+  "model": "gemini-4-live",
+  "done": 9,
+  "took": 52.0
+ },
+ {
+  "job": "va_r4x",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 4.23,
+  "said": "에라 모르겠다, 내가 막을 테니까 넌 그냥 가!",
+  "tokens": 4245
+ },
+ {
+  "job": "va_r4s",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 4.32,
+  "said": "야 비켜! 비키라고, 덕수야!",
+  "tokens": 4279
+ },
+ {
+  "job": "vb_w1",
+  "model": "gemini-4-live",
+  "id": "n11",
+  "sec": 7.8,
+  "said": "1944년이지 뭐. 대구에 왜 그 일본군 비행학교 있었잖아? 거기서 내가 배웠거든, 임마.",
+  "tokens": 3720
+ },
+ {
+  "job": "vb_w4",
+  "model": "gemini-4-live",
+  "id": "n41",
+  "sec": 4.8,
+  "said": "에이, 여덟이 나갔지. 근데 덕수 그 새끼만 못 왔어.",
+  "tokens": 3894
+ },
+ {
+  "job": "va_r4x",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 4.18,
+  "said": "에라! 모르겠다! 내가 막을 테니까 넌 그냥 가!",
+  "tokens": 4686
+ },
+ {
+  "job": "va_s6",
+  "model": "gemini-4-live",
+  "id": "n63",
+  "sec": 7.92,
+  "said": "와 보니까 집이 이북이 돼 있더라. 할 줄 아는 게 비행기 모는 거밖에 더 있냐. 여기서 또 탄 거지, 뭐.",
+  "tokens": 6814
+ },
+ {
+  "job": "va_s6",
+  "model": "gemini-4-live",
+  "done": 9,
+  "took": 61.0
+ },
+ {
+  "job": "va_r4s",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 5.34,
+  "said": "에이 씨, 비키라고! 저리 가, 덕수야!",
+  "tokens": 4727
+ },
+ {
+  "job": "vb_w4",
+  "model": "gemini-4-live",
+  "id": "n41",
+  "sec": 4.29,
+  "said": "야, 여덟이 나갔는데, 덕수 그 새끼만 못 왔어, 임마.",
+  "tokens": 3323
+ },
+ {
+  "job": "va_r4x",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 4.32,
+  "said": "에라, 모르겠다! 내가 막을 테니까 넌 그냥 가!",
+  "tokens": 5174
+ },
+ {
+  "job": "vb_w1",
+  "model": "gemini-4-live",
+  "id": "n11",
+  "sec": 6.64,
+  "said": "그게 1944년이지. 대구에 일본군 비행학교 있었거든? 내가 거기서 배웠어, 인마.",
+  "tokens": 4345
+ },
+ {
+  "job": "vb_s6",
+  "model": "gemini-4-live",
+  "id": "n61",
+  "sec": 3.66,
+  "said": "으흠… 원호야, 형이다.",
+  "tokens": 2921
+ },
+ {
+  "job": "va_r4x",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.32,
+  "said": "못 줄여 임마! 줄이면 네가 맞아!",
+  "tokens": 5670
+ },
+ {
+  "job": "va_r4s",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 5.48,
+  "said": "야, 비켜! 제발 비키라고, 덕수야!",
+  "tokens": 5278
+ },
+ {
+  "job": "vb_w4",
+  "model": "gemini-4-live",
+  "id": "n41",
+  "sec": 4.88,
+  "said": "어, 여덟이 나갔거든. 근데 덕수 그 자식만 못 왔지.",
+  "tokens": 3751
+ },
+ {
+  "job": "vb_w1",
   "model": "gemini-4-live",
   "id": "n12",
   "sec": 3.64,
-  "said": "근데 거기 조교가, 하필 우리 형이지 뭐야.",
-  "tokens": 4645
+  "said": "근데 거기 조교가 하필 우리 형이야, 임마.",
+  "tokens": 4658
  },
  {
-  "job": "u3_r4x",
+  "job": "vb_s6",
   "model": "gemini-4-live",
-  "done": 12,
-  "took": 49.2
+  "id": "n61",
+  "sec": 2.56,
+  "said": "야, 원호야. 형이다.",
+  "tokens": 2985
  },
  {
-  "job": "u3_r4s",
-  "model": "gemini-4-live",
-  "id": "r421",
-  "sec": 3.78,
-  "said": "야, 뛰어내려! 당장 뛰어내리라고, 임마!",
-  "tokens": 5869
- },
- {
-  "job": "u3_r4s",
+  "job": "va_r4s",
   "model": "gemini-4-live",
   "id": "r421",
-  "sec": 4.7,
-  "said": "으아악, 뛰어내려! 뛰어내리라고, 이 새끼야, 제발!",
-  "tokens": 6000
+  "sec": 2.32,
+  "said": "뛰어내려!",
+  "tokens": 5508
  },
  {
-  "job": "u3_r4x",
+  "job": "vb_s6",
   "model": "gemini-4-live",
-  "id": "r420",
-  "sec": 4.04,
-  "said": "윽, 맞았다! 조종간이 안 먹어, 제기랄!",
-  "tokens": 8008
+  "id": "n61",
+  "sec": 2.19,
+  "said": "원호야, 형이 있잖아.",
+  "tokens": 3243
  },
  {
-  "job": "u3_r4x",
+  "job": "va_r4x",
   "model": "gemini-4-live",
-  "done": 12,
-  "took": 64.1
+  "id": "r418",
+  "sec": 3.67,
+  "said": "악! 못 줄여 임마! 줄이면 네가 맞아!",
+  "tokens": 6006
  },
  {
-  "job": "u3_w4",
-  "model": "gemini-4-live",
-  "id": "n41",
-  "sec": 3.94,
-  "said": "여덟이 나갔지. 근데",
-  "tokens": 2477
- },
- {
-  "job": "u3_w1",
+  "job": "vb_w1",
   "model": "gemini-4-live",
   "id": "n12",
-  "sec": 4.13,
-  "said": "근데 거기 조교가, 하필 우리 형이었잖아, 그 인간이.",
-  "tokens": 5005
+  "sec": 3.76,
+  "said": "어쩌다 보니 그 조교가 하필 우리 형이더라고.",
+  "tokens": 4992
  },
  {
-  "job": "u3_r4s",
+  "job": "vb_w4",
   "model": "gemini-4-live",
-  "id": "r421",
+  "id": "n43",
+  "sec": 4.2,
+  "said": "덕수 이름 지웠지. 그 자식이 그린 감은 그냥 놔두고.",
+  "tokens": 4230
+ },
+ {
+  "job": "va_r4x",
+  "model": "gemini-4-live",
+  "id": "r418",
   "sec": 3.88,
-  "said": "야, 뛰어내려! 제발 뛰어내리라고, 이 새끼야!",
-  "tokens": 5917
+  "said": "악! 못 줄여 임마! 줄이면 네가 맞아!",
+  "tokens": 6434
  },
  {
-  "job": "u3_r4s",
+  "job": "vb_w1",
+  "model": "gemini-4-live",
+  "id": "n12",
+  "sec": 3.08,
+  "said": "근데 거기 조교가 하필 우리 형이더라고.",
+  "tokens": 5348
+ },
+ {
+  "job": "va_r4s",
   "model": "gemini-4-live",
   "id": "r421",
-  "sec": 4.48,
-  "said": "으아악, 뛰어내려! 뛰어내리라고, 이 새끼야, 제발!",
-  "tokens": 6544
+  "sec": 5.36,
+  "said": "제발 뛰어내려! 뛰어내리라고 임마!",
+  "tokens": 6116
  },
  {
-  "job": "u3_r4s",
+  "job": "vb_w1",
+  "model": "gemini-4-live",
+  "done": 6,
+  "took": 38.5
+ },
+ {
+  "job": "vb_s6",
+  "model": "gemini-4-live",
+  "id": "n62",
+  "sec": 6.12,
+  "said": "만주에서 소련군한테 붙들렸었어. 사십팔 년 겨울이나 돼서 흥남으로 왔지.",
+  "tokens": 3756
+ },
+ {
+  "job": "vb_w4",
+  "model": "gemini-4-live",
+  "id": "n43",
+  "sec": 4.8,
+  "said": "덕수 놈 이름 싹 지웠어. 그 자식이 그린 감은 그냥 놔두고 말이야.",
+  "tokens": 4666
+ },
+ {
+  "job": "va_r4x",
+  "model": "gemini-4-live",
+  "id": "r420",
+  "sec": 3.17,
+  "said": "아, 맞았다! 조종간이 안 먹어!",
+  "tokens": 6857
+ },
+ {
+  "job": "vb_w4",
+  "model": "gemini-4-live",
+  "id": "n43",
+  "sec": 4.64,
+  "said": "덕수 이름 지웠어. 그 자식이 그린 감은 그냥 두고 말이야.",
+  "tokens": 5101
+ },
+ {
+  "job": "vb_w4",
+  "model": "gemini-4-live",
+  "done": 6,
+  "took": 33.3
+ },
+ {
+  "job": "va_r4x",
+  "model": "gemini-4-live",
+  "id": "r420",
+  "sec": 3.43,
+  "said": "악! 맞았다! 조종간이 안 먹어!",
+  "tokens": 7277
+ },
+ {
+  "job": "va_r4s",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 7.2,
+  "said": "뛰어내려! 제발 뛰어내리라고 임마!",
+  "tokens": 6775
+ },
+ {
+  "job": "vb_s6",
+  "model": "gemini-4-live",
+  "id": "n62",
+  "sec": 6.19,
+  "said": "에이, 만주서 소련군한테 잡혔었지. 사십팔 년 겨울 돼서 겨우 흥남 왔고.",
+  "tokens": 4250
+ },
+ {
+  "job": "va_r4s",
   "model": "gemini-4-live",
   "done": 9,
-  "took": 45.0
+  "took": 51.7
  },
  {
-  "job": "u3_w1",
+  "job": "vb_b4",
+  "model": "gemini-4-live",
+  "id": "b42",
+  "sec": 7.88,
+  "said": "전선 가는 탄약이 죄다 이 다리로 건너가. 미군 애들이 오백 번을 넘게 갔는데 저 빌어먹을 게 아직도 멀쩡하다고!",
+  "tokens": 5683
+ },
+ {
+  "job": "va_r4x",
+  "model": "gemini-4-live",
+  "id": "r420",
+  "sec": 3.52,
+  "said": "악! 맞았다! 조종간이 안 먹어!",
+  "tokens": 7711
+ },
+ {
+  "job": "va_r4x",
+  "model": "gemini-4-live",
+  "done": 12,
+  "took": 57.4
+ },
+ {
+  "job": "vb_r2e",
+  "model": "gemini-4-live",
+  "id": "r221",
+  "sec": 4.83,
+  "said": "허, 야 살아남았으면 됐지 뭘 또 따지고 따져 임마!",
+  "tokens": 3735
+ },
+ {
+  "job": "vb_s6",
+  "model": "gemini-4-live",
+  "id": "n62",
+  "sec": 5.24,
+  "said": "만주서 소련군한테 잡혔었어. 사십팔 년 겨울에야 흥남 왔고.",
+  "tokens": 4790
+ },
+ {
+  "job": "vb_r2y",
+  "model": "gemini-4-live",
+  "id": "r220",
+  "sec": 5.84,
+  "said": "야, 너 그거 형이 하지 말랬잖아, 이 새끼야! 하아.",
+  "tokens": 3853
+ },
+ {
+  "job": "vb_b4",
+  "model": "gemini-4-live",
+  "id": "b42",
+  "sec": 8.84,
+  "said": "에이, 전선 가는 탄약이 죄다 이리로 넘어간다니까? 미군 놈들이 오백 번을 팼는데 저 빌어먹을 게 아직도 멀쩡해, 젠장!",
+  "tokens": 6365
+ },
+ {
+  "job": "vb_r4x",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 5.43,
+  "said": "원호야! 뒤, 뒤에! 저 빨간 새끼 저거! 저거!",
+  "tokens": 3924
+ },
+ {
+  "job": "vb_r2e",
+  "model": "gemini-4-live",
+  "id": "r221",
+  "sec": 4.8,
+  "said": "에이 씨, 살았잖아! 그럼 장땡이지 뭘 또 징징대!",
+  "tokens": 3217
+ },
+ {
+  "job": "vb_r2y",
+  "model": "gemini-4-live",
+  "id": "r220",
+  "sec": 6.88,
+  "said": "에이, 야, 너 그거 형이 하지 말랬잖아, 이 새끼야!",
+  "tokens": 3442
+ },
+ {
+  "job": "vb_s6",
+  "model": "gemini-4-live",
+  "id": "n63",
+  "sec": 7.88,
+  "said": "와 보니까 집이 이북 땅이 돼 있더라. 할 줄 아는 게 비행기 모는 거밖에 더 있냐, 여기서 또 탔어.",
+  "tokens": 5395
+ },
+ {
+  "job": "vb_r2e",
+  "model": "gemini-4-live",
+  "id": "r221",
+  "sec": 4.16,
+  "said": "야, 살았음 됐지 뭘 또 구질구질하게 씨.",
+  "tokens": 3730
+ },
+ {
+  "job": "vb_r2e",
+  "model": "gemini-4-live",
+  "done": 3,
+  "took": 17.1
+ },
+ {
+  "job": "vb_r4x",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 5.88,
+  "said": "어, 원호야! 뒤, 뒤에! 저 빨간 새끼 저거!",
+  "tokens": 3569
+ },
+ {
+  "job": "vb_b4",
+  "model": "gemini-4-live",
+  "id": "b42",
+  "sec": 7.12,
+  "said": "전선 가는 탄약이 죄다 이리로 넘어가. 미군이 오백 번을 넘게 갔는데 저 빌어먹을 게 아직도 멀쩡하다고.",
+  "tokens": 7147
+ },
+ {
+  "job": "vb_r4s",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 3.88,
+  "said": "쏜다! 으, 이 새끼 오늘은 진짜 쏘잖아!",
+  "tokens": 3622
+ },
+ {
+  "job": "vb_b4",
+  "model": "gemini-4-live",
+  "id": "b43",
+  "sec": 1.86,
+  "said": "그래서, 우리가 간다.",
+  "tokens": 7523
+ },
+ {
+  "job": "vb_r2y",
+  "model": "gemini-4-live",
+  "id": "r220",
+  "sec": 5.72,
+  "said": "야, 너 그거 형이 하지 말랬잖아, 이 새끼야. 하아….",
+  "tokens": 4068
+ },
+ {
+  "job": "vb_r2y",
+  "model": "gemini-4-live",
+  "done": 3,
+  "took": 21.2
+ },
+ {
+  "job": "vb_s6",
+  "model": "gemini-4-live",
+  "id": "n63",
+  "sec": 6.87,
+  "said": "에이, 와보니 집이 이북 땅이대. 할 줄 아는 게 비행기 모는 거지 뭐, 여기서 또 탔지.",
+  "tokens": 6034
+ },
+ {
+  "job": "vb_b4",
+  "model": "gemini-4-live",
+  "id": "b43",
+  "sec": 2.16,
+  "said": "그러니까 우리가 가는 거야!",
+  "tokens": 7788
+ },
+ {
+  "job": "vb_r4x",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 7.32,
+  "said": "어, 원호야! 뒤, 뒤에! 저 빨간 새끼 저거! 저거! 미친 새끼!",
+  "tokens": 4189
+ },
+ {
+  "job": "vb_r4s",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 3.76,
+  "said": "야! 쏜다, 이 새끼 오늘은 진짜 쏘잖아!",
+  "tokens": 3436
+ },
+ {
+  "job": "vb_b4",
+  "model": "gemini-4-live",
+  "id": "b43",
+  "sec": 2.12,
+  "said": "그러니 우리가 간다.",
+  "tokens": 8042
+ },
+ {
+  "job": "vc_w1",
+  "model": "gemini-4-live",
+  "id": "n11",
+  "sec": 6.96,
+  "said": "그게 천구백사십사 년이야. 대구에 일본군 비행학교가 있었거든. 내가 거기서 배웠어.",
+  "tokens": 2672
+ },
+ {
+  "job": "vb_r4s",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 3.49,
+  "said": "아 젠장! 쏜다고 이 새끼 진짜 쏘잖아!",
+  "tokens": 4147
+ },
+ {
+  "job": "vb_r4x",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 4.19,
+  "said": "에라 모르겠다, 내가 막을 테니까 너 그냥 가, 이 새끼야!",
+  "tokens": 5317
+ },
+ {
+  "job": "vb_s6",
+  "model": "gemini-4-live",
+  "id": "n63",
+  "sec": 7.04,
+  "said": "와 보니 집이 이북 땅이대. 할 줄 아는 게 비행기 모는 거지 뭐, 여기서 또 탔어.",
+  "tokens": 6595
+ },
+ {
+  "job": "vb_s6",
+  "model": "gemini-4-live",
+  "done": 9,
+  "took": 56.3
+ },
+ {
+  "job": "vb_b4",
+  "model": "gemini-4-live",
+  "id": "b46",
+  "sec": 3.56,
+  "said": "아, 그리고. 그 빨간 놈 거기 돌아다닌댄다.",
+  "tokens": 8475
+ },
+ {
+  "job": "vb_r4s",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 4.12,
+  "said": "야 비켜! 비키라고! 덕수야!",
+  "tokens": 4271
+ },
+ {
+  "job": "vb_b4",
+  "model": "gemini-4-live",
+  "id": "b46",
+  "sec": 3.76,
+  "said": "에이 씨, 그리고. 그 빨간 놈 거기 돌아다닌댄다.",
+  "tokens": 8645
+ },
+ {
+  "job": "vb_r4x",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 5.45,
+  "said": "에라 모르겠다, 저거 내가 몸으로 때울 테니까, 인마, 넌 그냥 가라, 좀!",
+  "tokens": 5212
+ },
+ {
+  "job": "vc_w1",
+  "model": "gemini-4-live",
+  "id": "n11",
+  "sec": 6.76,
+  "said": "그게 사십사 년도야. 대구에 쪽 일본 비행학교 있었거든? 내가 거기서 배웠잖아.",
+  "tokens": 3129
+ },
+ {
+  "job": "vc_w4",
+  "model": "gemini-4-live",
+  "id": "n41",
+  "sec": 6.04,
+  "said": "음, 여덟이 나갔거든. 근데 덕수 그 자식만 못 왔어.",
+  "tokens": 2621
+ },
+ {
+  "job": "vb_r4s",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 3.32,
+  "said": "야 비켜! 비키라고! 덕수야!",
+  "tokens": 5022
+ },
+ {
+  "job": "vb_b4",
+  "model": "gemini-4-live",
+  "id": "b46",
+  "sec": 3.44,
+  "said": "아, 그리고. 그 빨간 놈 거기 돌아다닌댄다.",
+  "tokens": 9439
+ },
+ {
+  "job": "vb_b4",
+  "model": "gemini-4-live",
+  "done": 9,
+  "took": 49.1
+ },
+ {
+  "job": "vb_r4x",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 5.07,
+  "said": "에라 모르겠다, 저거 내가 몸으로 때울 테니까, 넌 그냥 가, 이 새끼야!",
+  "tokens": 6033
+ },
+ {
+  "job": "vc_w4",
+  "model": "gemini-4-live",
+  "id": "n41",
+  "sec": 4.48,
+  "said": "여덟이 나갔지, 근데 덕수 그 자식만 못 왔어.",
+  "tokens": 2939
+ },
+ {
+  "job": "vc_w1",
+  "model": "gemini-4-live",
+  "id": "n11",
+  "sec": 6.2,
+  "said": "그게 사십사 년이야. 대구에 일본 비행학교 있었거든? 내가 거기서 배웠잖아.",
+  "tokens": 3729
+ },
+ {
+  "job": "vb_r4s",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 4.04,
+  "said": "야! 비켜! 비키라고! 덕수야!",
+  "tokens": 5144
+ },
+ {
+  "job": "vc_s6",
+  "model": "gemini-4-live",
+  "id": "n61",
+  "sec": 2.52,
+  "said": "원호야, 형이다.",
+  "tokens": 2083
+ },
+ {
+  "job": "vb_r4x",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.39,
+  "said": "속도 못 줄여, 인마! 줄이면 네가 맞아, 이 새끼야!",
+  "tokens": 6368
+ },
+ {
+  "job": "vc_s6",
+  "model": "gemini-4-live",
+  "id": "n61",
+  "sec": 2.24,
+  "said": "원호야, 형이다.",
+  "tokens": 2361
+ },
+ {
+  "job": "vc_w4",
+  "model": "gemini-4-live",
+  "id": "n41",
+  "sec": 3.4,
+  "said": "여덟이 나갔는데, 덕수 그놈만 못 왔어.",
+  "tokens": 3385
+ },
+ {
+  "job": "vc_w1",
+  "model": "gemini-4-live",
+  "id": "n12",
+  "sec": 3.14,
+  "said": "근데 거기 조교가 하필 우리 형이야.",
+  "tokens": 4051
+ },
+ {
+  "job": "vb_r4s",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 3.71,
+  "said": "뛰어내려! 제발 뛰어내리라고 임마!",
+  "tokens": 5577
+ },
+ {
+  "job": "vc_s6",
+  "model": "gemini-4-live",
+  "id": "n61",
+  "sec": 2.24,
+  "said": "원호야, 형이다.",
+  "tokens": 2621
+ },
+ {
+  "job": "vb_r4x",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.51,
+  "said": "속도 못 줄여, 인마! 줄이면 네가 맞아, 이 새끼야!",
+  "tokens": 6580
+ },
+ {
+  "job": "vc_w4",
+  "model": "gemini-4-live",
+  "id": "n43",
+  "sec": 3.96,
+  "said": "덕수 이름 지웠어. 그 자식이 그린 감은 그냥 놔두고.",
+  "tokens": 3769
+ },
+ {
+  "job": "vb_r4s",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 3.51,
+  "said": "뛰어내려! 제발 뛰어내리라고 임마!",
+  "tokens": 6505
+ },
+ {
+  "job": "vc_w1",
+  "model": "gemini-4-live",
+  "id": "n12",
+  "sec": 4.08,
+  "said": "근데 공교롭게 그 조교가 우리 형이었던 거지.",
+  "tokens": 4296
+ },
+ {
+  "job": "vb_r4x",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.35,
+  "said": "속도 못 줄여, 인마! 줄이면 네가 맞아, 이 새끼야!",
+  "tokens": 7064
+ },
+ {
+  "job": "vc_w1",
   "model": "gemini-4-live",
   "id": "n12",
   "sec": 3.32,
-  "said": "근데 거기 조교가, 하필 우리 형이었거든.",
-  "tokens": 5679
+  "said": "근데 거기 조교가 하필 우리 형이더라고.",
+  "tokens": 4806
  },
  {
-  "job": "u3_w1",
+  "job": "vc_w4",
   "model": "gemini-4-live",
-  "done": 6,
-  "took": 39.0
+  "id": "n43",
+  "sec": 3.94,
+  "said": "덕수 이름 지웠어. 그 자식이 그린 감은 그냥 놔두고.",
+  "tokens": 4114
  },
  {
-  "job": "u3_r4s",
+  "job": "vb_r4s",
   "model": "gemini-4-live",
   "id": "r421",
-  "sec": 4.28,
-  "said": "야, 뛰어내려! 제발 뛰어내리라고, 이 새끼야!",
-  "tokens": 6410
+  "sec": 3.64,
+  "said": "뛰어내려! 제발 뛰어내리라고 임마!",
+  "tokens": 6827
  },
  {
-  "job": "u3_w4",
+  "job": "vc_w1",
   "model": "gemini-4-live",
-  "id": "n41",
-  "sec": 5.18,
-  "said": "에이, 여덟이 나갔지. 덕수 그 새끼만 못 온 거야, 그 자식은.",
-  "tokens": 3049
+  "done": 6,
+  "took": 36.2
  },
  {
-  "job": "u3_r4s",
+  "job": "vb_r4s",
   "model": "gemini-4-live",
   "done": 9,
-  "took": 44.9
+  "took": 41.5
  },
  {
-  "job": "u3_s6",
-  "model": "gemini-4-live",
-  "id": "n61",
-  "sec": 6.36,
-  "said": "원호야, 형이다.… 껄껄 웃어넘기기엔 좀 그렇다, 인마.",
-  "tokens": 2963
- },
- {
-  "job": "u3_w4",
-  "model": "gemini-4-live",
-  "id": "n41",
-  "sec": 3.77,
-  "said": "여덟이 나갔는데, 덕수 그 자식만 안 왔어.",
-  "tokens": 3416
- },
- {
-  "job": "u3_r2e",
-  "model": "gemini-4-live",
-  "id": "r221",
-  "sec": 5.55,
-  "said": "하, 허파야. 야, 살았으면 됐지, 뭘 또 따져, 임마.",
-  "tokens": 3285
- },
- {
-  "job": "u3_r2y",
-  "model": "gemini-4-live",
-  "id": "r220",
-  "sec": 4.59,
-  "said": "에이, 야... 너 그거 형이 하지 말랬잖아, 임마.",
-  "tokens": 3610
- },
- {
-  "job": "u3_b4",
-  "model": "gemini-4-live",
-  "id": "b42",
-  "sec": 9.24,
-  "said": "전선 가는 탄약이 죄다 요 다리로 건너가. 미군 새끼들이 오백 번을 넘게 갔는데도, 저 빌어먹을 게 아직도 멀쩡해.",
-  "tokens": 5225
- },
- {
-  "job": "u3_s6",
-  "model": "gemini-4-live",
-  "id": "n61",
-  "sec": 5.44,
-  "said": "야, 원호야! 형이다. 에이, 씨… 얼굴 보니 반갑네.",
-  "tokens": 3067
- },
- {
-  "job": "u3_w4",
-  "model": "gemini-4-live",
-  "id": "n42",
-  "sec": 4.16,
-  "said": "필름 목록에도, 걔 자리만 휑하니 비었더라고.",
-  "tokens": 3827
- },
- {
-  "job": "u3_r2e",
-  "model": "gemini-4-live",
-  "id": "r221",
-  "sec": 4.42,
-  "said": "에이 씨, 살았으면 됐지, 뭘 또 그러냐 임마, 어?",
-  "tokens": 3046
- },
- {
-  "job": "u3_r2y",
-  "model": "gemini-4-live",
-  "id": "r220",
-  "sec": 4.43,
-  "said": "하, 제기랄. 너 그거 형이 하지 말랬잖아.",
-  "tokens": 3052
- },
- {
-  "job": "u3_s6",
-  "model": "gemini-4-live",
-  "id": "n61",
-  "sec": 3.17,
-  "said": "음… 원호야. 형이야.",
-  "tokens": 3368
- },
- {
-  "job": "u3_r2e",
-  "model": "gemini-4-live",
-  "id": "r221",
-  "sec": 4.58,
-  "said": "허, 참. 살았으면 됐지, 뭘 또 그래, 임마.",
-  "tokens": 3539
- },
- {
-  "job": "u3_r2e",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 17.3
- },
- {
-  "job": "u3_w4",
-  "model": "gemini-4-live",
-  "id": "n42",
-  "sec": 6.24,
-  "said": "목록을 보는데, 덕수 그 새끼 자리만 그냥 텅 비었더라고.",
-  "tokens": 4355
- },
- {
-  "job": "u3_r2y",
-  "model": "gemini-4-live",
-  "id": "r220",
-  "sec": 5.32,
-  "said": "하, 임마, 그 형 말 안 듣다가 뒈질 뻔했잖아, 새끼야.",
-  "tokens": 3564
- },
- {
-  "job": "u3_r2y",
-  "model": "gemini-4-live",
-  "done": 3,
-  "took": 17.2
- },
- {
-  "job": "u3_b4",
-  "model": "gemini-4-live",
-  "id": "b42",
-  "sec": 10.68,
-  "said": "에이, 전선 가는 탄약이 죄다 이 다리로 건너간다고. 미군 자식들이 오백 번을 넘게 쑤셔댔는데도 저 빌어먹을 게 아직 멀쩡해.",
-  "tokens": 6170
- },
- {
-  "job": "u3_s6",
+  "job": "vc_s6",
   "model": "gemini-4-live",
   "id": "n62",
-  "sec": 6.29,
-  "said": "만주서 소련놈들한테 붙들렸었어. 사십팔 년 겨울이나 돼서야 흥남으로 왔지.",
-  "tokens": 4585
+  "sec": 7.44,
+  "said": "만주서 소련군한테 붙들렸었어. 사십팔 년 겨울이나 돼서 흥남으로 왔지.",
+  "tokens": 3282
  },
  {
-  "job": "u3_w4",
+  "job": "vb_r4x",
   "model": "gemini-4-live",
-  "id": "n42",
-  "sec": 3.79,
-  "said": "필름부에도 걔 자리만 그냥 비어 있대.",
-  "tokens": 4721
+  "id": "r420",
+  "sec": 3.56,
+  "said": "아, 맞았어! 조종간이 안 먹혀, 젠장!",
+  "tokens": 7720
  },
  {
-  "job": "u3_s6",
+  "job": "vc_r2e",
   "model": "gemini-4-live",
-  "id": "n62",
-  "sec": 7.76,
-  "said": "에이, 만주에서 소련놈들한테 잡혔었지 뭐. 사십팔 년 겨울 되서야 흥남으로 기어들어왔고.",
-  "tokens": 4560
+  "id": "r221",
+  "sec": 3.14,
+  "said": "살았으면 됐지 뭘 또 까불어 임마.",
+  "tokens": 2512
  },
  {
-  "job": "u3_w4",
+  "job": "vc_w4",
   "model": "gemini-4-live",
   "id": "n43",
-  "sec": 5.28,
+  "sec": 4.24,
   "said": "덕수 이름 지웠어. 그 자식이 그린 감은 그냥 놔두고.",
-  "tokens": 5176
+  "tokens": 4518
  },
  {
-  "job": "u3_b4",
+  "job": "vc_w4",
+  "model": "gemini-4-live",
+  "done": 6,
+  "took": 31.6
+ },
+ {
+  "job": "vb_r4x",
+  "model": "gemini-4-live",
+  "id": "r420",
+  "sec": 3.76,
+  "said": "아, 맞았어, 젠장! 조종간이 안 먹힌다고!",
+  "tokens": 7927
+ },
+ {
+  "job": "vc_b4",
   "model": "gemini-4-live",
   "id": "b42",
-  "sec": 9.24,
-  "said": "전선 가는 탄약이 죄다 이 다리로 건너가. 미군 새끼들이 오백 번을 넘게 갔는데도, 저 빌어먹을 게 아직 멀쩡하다고.",
-  "tokens": 7069
+  "sec": 7.56,
+  "said": "전선 가는 탄약이 죄다 이 다리로 건너가. 미군 애들이 오백 번을 넘게 갔는데 저 빌어먹을 게 아직도 멀쩡해.",
+  "tokens": 4865
  },
  {
-  "job": "u3_b4",
-  "model": "gemini-4-live",
-  "id": "b43",
-  "sec": 3.99,
-  "said": "(짧은 한숨) 그래서, 우리가 간다.",
-  "tokens": 7503
- },
- {
-  "job": "u3_w4",
-  "model": "gemini-4-live",
-  "id": "n43",
-  "sec": 6.37,
-  "said": "덕수 그놈 이름 싹 지웠어. 그 자식이 그린 감은 그냥 두고.",
-  "tokens": 6203
- },
- {
-  "job": "u3_s6",
+  "job": "vc_s6",
   "model": "gemini-4-live",
   "id": "n62",
-  "sec": 7.08,
-  "said": "만주에서 소련군한테 잡혀있었어. 사십팔 년 겨울이나 돼서야 흥남으로 넘어왔지.",
-  "tokens": 5127
+  "sec": 6.39,
+  "said": "만주서 소련군한테 붙들렸었어. 사십팔년에야 흥남으로 왔다고.",
+  "tokens": 3843
  },
  {
-  "job": "u3_b4",
+  "job": "vc_r2e",
   "model": "gemini-4-live",
-  "id": "b43",
-  "sec": 2.55,
-  "said": "에이, 그래서 우리가 가는 거야.",
-  "tokens": 7827
+  "id": "r221",
+  "sec": 4.68,
+  "said": "에이, 살았으면 됐지 뭘 그까짓 걸 가지고 난리야, 젠장.",
+  "tokens": 2742
  },
  {
-  "job": "u3_b4",
+  "job": "vc_r2y",
   "model": "gemini-4-live",
-  "id": "b43",
-  "sec": 2.33,
-  "said": "그래서, 우리가 간다.",
-  "tokens": 8096
+  "id": "r220",
+  "sec": 4.6,
+  "said": "야, 너 그거 형이 하지 말랬잖아, 미친 새끼야!",
+  "tokens": 2510
  },
  {
-  "job": "u3_w4",
+  "job": "vb_r4x",
   "model": "gemini-4-live",
-  "id": "n43",
-  "sec": 4.7,
-  "said": "덕수 이름 지웠지. 그 자식이 그린 감은 냅두고.",
-  "tokens": 6141
+  "id": "r420",
+  "sec": 3.72,
+  "said": "아, 맞았어, 젠장! 조종간이 안 먹힌다고!",
+  "tokens": 8675
  },
  {
-  "job": "u3_w4",
+  "job": "vb_r4x",
   "model": "gemini-4-live",
-  "done": 9,
-  "took": 51.5
+  "done": 12,
+  "took": 65.3
  },
  {
-  "job": "u3_s6",
+  "job": "vc_r2e",
   "model": "gemini-4-live",
-  "id": "n63",
-  "sec": 7.63,
-  "said": "와보니 집이 이북 땅이 돼 있더라고. 할 줄 아는 게 비행기 모는 거밖에 더 있냐. 여기서 또 탔지.",
-  "tokens": 5843
+  "id": "r221",
+  "sec": 2.91,
+  "said": "살았으면 됐지 뭘 또 그래.",
+  "tokens": 3095
  },
  {
-  "job": "u3_b4",
+  "job": "vc_r2e",
   "model": "gemini-4-live",
-  "id": "b46",
-  "sec": 5.03,
-  "said": "아, 그리고. 젠장, 그 빨간 놈이 거기 돌아다닌댄다.",
-  "tokens": 8656
+  "done": 3,
+  "took": 14.0
  },
  {
-  "job": "u3_b4",
+  "job": "vc_s6",
   "model": "gemini-4-live",
-  "id": "b46",
-  "sec": 4.85,
-  "said": "아, 참. 제기랄, 그 빨간 놈이 거기 돌아다닌다네.",
-  "tokens": 9093
+  "id": "n62",
+  "sec": 6.12,
+  "said": "만주서 소련군한테 붙들렸어. 사십팔년에야 흥남으로 왔다고.",
+  "tokens": 4408
  },
  {
-  "job": "u3_s6",
+  "job": "vc_r2y",
   "model": "gemini-4-live",
-  "id": "n63",
-  "sec": 9.48,
-  "said": "와 보니까 집이 아예 이북 땅이 됐더라고. 할 줄 아는 게 비행기 모는 거밖에 더 있냐? 여기서 또 탔어, 에이 씨.",
-  "tokens": 6897
- },
- {
-  "job": "u3_b4",
-  "model": "gemini-4-live",
-  "id": "b46",
+  "id": "r220",
   "sec": 5.2,
-  "said": "아, 그리고. 젠장, 그 빨간 놈이 거기 돌아다닌댄다.",
-  "tokens": 9736
+  "said": "에이 씨, 그짓 말라니까 또 목숨 걸고 지랄이야, 미친놈이!",
+  "tokens": 2930
  },
  {
-  "job": "u3_b4",
+  "job": "vc_r4x",
   "model": "gemini-4-live",
-  "done": 9,
-  "took": 61.3
+  "id": "r415",
+  "sec": 3.8,
+  "said": "원호야! 피해! 뒤에 빨간 새끼 붙었어!",
+  "tokens": 2412
  },
  {
-  "job": "u3_s6",
+  "job": "vc_b4",
+  "model": "gemini-4-live",
+  "id": "b42",
+  "sec": 8.04,
+  "said": "전선으로 가는 탄약이 싹 다 이 다리로 건너가. 미군 놈들이 오백 번을 넘게 쑤셨는데 저 빌어먹을 게 아직도 말짱하다고.",
+  "tokens": 5692
+ },
+ {
+  "job": "vc_r4s",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 2.72,
+  "said": "쏜다! 이 새끼 오늘은 쏘잖아!",
+  "tokens": 2451
+ },
+ {
+  "job": "vc_r4s",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 2.93,
+  "said": "쏜다!! 이 새끼 오늘은 쏘잖아!!",
+  "tokens": 2790
+ },
+ {
+  "job": "vc_r4x",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 4.08,
+  "said": "야 원호야 뒤에! 저 빨간 새끼 붙었다고!",
+  "tokens": 2902
+ },
+ {
+  "job": "vc_r2y",
+  "model": "gemini-4-live",
+  "id": "r220",
+  "sec": 4.04,
+  "said": "하, 진짜… 하지 말랬잖아, 이 새끼야.",
+  "tokens": 3343
+ },
+ {
+  "job": "vc_r2y",
+  "model": "gemini-4-live",
+  "done": 3,
+  "took": 16.9
+ },
+ {
+  "job": "vc_b4",
+  "model": "gemini-4-live",
+  "id": "b42",
+  "sec": 6.96,
+  "said": "전선 탄약이 싹 이 다리로 건너가. 미군들이 오백 번을 넘게 갔는데 저 빌어먹을 게 아직 멀쩡하다고.",
+  "tokens": 6334
+ },
+ {
+  "job": "vc_r4s",
+  "model": "gemini-4-live",
+  "id": "r416",
+  "sec": 2.91,
+  "said": "쏜다!! 이 새끼 오늘은 쏘잖아!!",
+  "tokens": 3228
+ },
+ {
+  "job": "vc_s6",
   "model": "gemini-4-live",
   "id": "n63",
-  "sec": 8.4,
-  "said": "와 보니까 집이 이북 땅이더라고. 할 줄 아는 게 비행기 모는 거밖에 더 있냐. 여기서 또 탔어.",
-  "tokens": 7220
+  "sec": 8.88,
+  "said": "와 보니까 집이 이북 땅이 돼 있더라. 할 줄 아는 기 비행기 모는 거밖에 더 있냐. 여기서 또 탔어.",
+  "tokens": 5297
  },
  {
-  "job": "u3_s6",
+  "job": "vc_r4x",
+  "model": "gemini-4-live",
+  "id": "r415",
+  "sec": 4.02,
+  "said": "원호야! 피해! 뒤에 빨간 코 새끼 붙었다고!",
+  "tokens": 3337
+ },
+ {
+  "job": "vc_b4",
+  "model": "gemini-4-live",
+  "id": "b43",
+  "sec": 1.72,
+  "said": "그러니까 우리가 가는 거야.",
+  "tokens": 6744
+ },
+ {
+  "job": "vc_r4s",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 4.16,
+  "said": "야 비켜! 비키라고! 덕수야!!",
+  "tokens": 3634
+ },
+ {
+  "job": "vc_r4x",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 3.51,
+  "said": "에라 모르겠다, 내가 막는다, 넌 그냥 튀어!",
+  "tokens": 3730
+ },
+ {
+  "job": "vc_b4",
+  "model": "gemini-4-live",
+  "id": "b43",
+  "sec": 3.04,
+  "said": "그러니까 새끼들아, 우리가 가는 거지.",
+  "tokens": 7087
+ },
+ {
+  "job": "vc_b4",
+  "model": "gemini-4-live",
+  "id": "b43",
+  "sec": 1.68,
+  "said": "그러니까 우리가 가는 거야.",
+  "tokens": 7239
+ },
+ {
+  "job": "vc_r4s",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 3.83,
+  "said": "야 비켜!! 비키라고!! 덕수야!!",
+  "tokens": 4037
+ },
+ {
+  "job": "vc_s6",
+  "model": "gemini-4-live",
+  "id": "n63",
+  "sec": 8.68,
+  "said": "와 보니까 집이 이북 땅이 돼 있더라고. 할 줄 아는 기 비행기 모는 거밖에 더 있냐. 여기서 또 탔어.",
+  "tokens": 5737
+ },
+ {
+  "job": "vc_r4x",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 4.4,
+  "said": "에라 모르겠다, 내가 대신 처맞을 테니까 넌 그냥 튀어!",
+  "tokens": 4680
+ },
+ {
+  "job": "vc_b4",
+  "model": "gemini-4-live",
+  "id": "b46",
+  "sec": 3.28,
+  "said": "아, 그리구. 그 새끼들 거기 돌아다닌댄다.",
+  "tokens": 7770
+ },
+ {
+  "job": "vc_r4s",
+  "model": "gemini-4-live",
+  "id": "r419",
+  "sec": 4.0,
+  "said": "야 비켜!! 비키라고!! 덕수야!!",
+  "tokens": 4539
+ },
+ {
+  "job": "vc_r4x",
+  "model": "gemini-4-live",
+  "id": "r417",
+  "sec": 3.99,
+  "said": "에라 모르겠다, 내가 막을 테니까 넌 그냥 튀어!",
+  "tokens": 4693
+ },
+ {
+  "job": "vc_b4",
+  "model": "gemini-4-live",
+  "id": "b46",
+  "sec": 4.24,
+  "said": "아, 그리구. 그 새끼들 거길 또 쑤시고 다닌다네.",
+  "tokens": 8084
+ },
+ {
+  "job": "vc_r4s",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 3.04,
+  "said": "뛰어내려!! 뛰어내리라고 임마!!",
+  "tokens": 4917
+ },
+ {
+  "job": "vc_s6",
+  "model": "gemini-4-live",
+  "id": "n63",
+  "sec": 8.8,
+  "said": "와 보니까 집이 이북 땅이 돼 있더라. 할 줄 아는 기 비행기 모는 거밖에 더 있냐. 여기서 또 탔어.",
+  "tokens": 6464
+ },
+ {
+  "job": "vc_r4x",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.03,
+  "said": "못 줄여 임마! 속도 줄이면 네가 맞아!",
+  "tokens": 5200
+ },
+ {
+  "job": "vc_s6",
   "model": "gemini-4-live",
   "done": 9,
-  "took": 69.5
+  "took": 62.0
+ },
+ {
+  "job": "vc_r4s",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 3.36,
+  "said": "뛰어내려!! 뛰어내리라고 임마!!",
+  "tokens": 5299
+ },
+ {
+  "job": "vc_b4",
+  "model": "gemini-4-live",
+  "id": "b46",
+  "sec": 3.6,
+  "said": "아 그리고. 그 새끼들 거기 돌아다닌대.",
+  "tokens": 8637
+ },
+ {
+  "job": "vc_b4",
+  "model": "gemini-4-live",
+  "done": 9,
+  "took": 48.3
+ },
+ {
+  "job": "vc_r4x",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.76,
+  "said": "못 줄여 임마! 속도 줄이면 너 죽는다고!",
+  "tokens": 5717
+ },
+ {
+  "job": "vc_r4s",
+  "model": "gemini-4-live",
+  "id": "r421",
+  "sec": 3.2,
+  "said": "뛰어내려!! 뛰어내리라고 임마!!",
+  "tokens": 5737
+ },
+ {
+  "job": "vc_r4s",
+  "model": "gemini-4-live",
+  "done": 9,
+  "took": 38.2
+ },
+ {
+  "job": "vc_r4x",
+  "model": "gemini-4-live",
+  "id": "r418",
+  "sec": 3.6,
+  "said": "못 줄여 임마! 속도 줄이면 네가 맞아!",
+  "tokens": 6347
+ },
+ {
+  "job": "vc_r4x",
+  "model": "gemini-4-live",
+  "id": "r420",
+  "sec": 2.96,
+  "said": "악! 맞았다! 조종간이 안 먹어!",
+  "tokens": 6679
+ },
+ {
+  "job": "vc_r4x",
+  "model": "gemini-4-live",
+  "id": "r420",
+  "sec": 3.24,
+  "said": "악! 맞았어, 조종간이 안 움직여!",
+  "tokens": 6778
+ },
+ {
+  "job": "vc_r4x",
+  "model": "gemini-4-live",
+  "id": "r420",
+  "sec": 4.14,
+  "said": "악! 맞았어! 조종간이 안 먹어, 안 움직여!",
+  "tokens": 7434
+ },
+ {
+  "job": "vc_r4x",
+  "model": "gemini-4-live",
+  "done": 12,
+  "took": 55.3
  }
 ]
