@@ -32,7 +32,7 @@ G / 노래. / flat
 L / 노래는 규정에 없던데요. / light
 Y / 선 넘었다. 쏴. / cutting in, curt
 ''')
-scene('m1_cut', '''
+scene('cut', '''
 G / 왜 그치나? / puzzled, flat
 L / 뒤에 미그요! 꺾어요! / sudden shout
 G / 그럴 땐 말을 해라. / straining, still flat
@@ -133,25 +133,25 @@ Y / 북쪽은 내가 막는다. 수송기는 네가 데려가. / order
 Y / 이쪽에도 둘 왔다. 안 넘긴다. 거긴 너희뿐이다. / busy, clipped
 ''')
 scene('m2_stoop', '''
-L / 머리 위요! 수송기로 가요! / shouting
 L / 위로 갔어요. 쟤가 더 빨라요. / looking up
 G / 안 쫓아간다. 내려올 때 친다. / flat, sure
-L / 뒤에 붙으니까 그냥 가네요. / pleased
-L / 저놈도 못 쏘고 가요. / pleased
-L / 겁먹었어요. / grinning
 L / 너무 멀리 왔어요. 수송기 혼자 있어요! / alarmed
 G / 돌아간다. / flat
-L / 쟤 총알 떨어졌나 봐요. 집에 가요. / amused
 G / 빈손으로 쫓는다. 저쪽은 모른다. / flat, sure
 L / 셋 다 갔어요. / relaxed
 L / 대청도 보여요. / relaxed
 ''')
-scene('m2_hit', '''
+scene('ward', '''
 T / 맞았다. 아직 난다. / steady, as if reporting weather
 T / 왼쪽 엔진 하나 껐다. 셋으로 간다. / steady
 T / 또 맞았다. 기체가 떨린다. / tighter
 T / 하나 더 꺼졌다. 오래 못 간다. / tight, low
 L / 수송기 맞았어요! / alarmed
+L / 머리 위요! 수송기로 가요! / shouting
+L / 쟤 총알 떨어졌나 봐요. 집에 가요. / amused
+L / 뒤에 붙으니까 그냥 가네요. / pleased
+L / 저놈도 못 쏘고 가요. / pleased
+L / 겁먹었어요. / grinning
 ''')
 scene('m2_belly', '''
 T / 밑에서 쏜다! / shouting, startled
@@ -365,11 +365,13 @@ L / 대위님, 송신에 불 들어와 있는데요. / uneasy
 G / 언제부터? / flat
 C / 이제 들립니까? / businesslike
 G / 들린다. 왜 조용했나? / flat
-''' + '\n'.join(f'C / 그쪽 송신 단추가 눌려 있었습니다. {t}이요. / businesslike' for t in ['2분', '2분 반', '3분', '3분 반', '4분', '4분 반', '5분', '5분 반', '6분', '6분 반', '7분']) + '''
+C / 그쪽 송신 단추가 눌려 있었습니다. 4분 반이요. / businesslike
 L / 그럼 노래도요? / small voice
-''' + '\n'.join(f'C / 1절만 {t} 번이요. / deadpan' for t in ['두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두']) + '''
+C / 1절만 여덟 번이요. / deadpan
 G / 단추부터 고쳐. / flat
 ''')
+half = lambda q: f'{q // 2}분' + (' 반' if q % 2 else ''); n_ = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두', '열세', '열네', '열다섯']
+scene('m5_count', 'C / 그쪽 송신 단추가 눌려 있었습니다. / businesslike\n' + '\n'.join(f'C / {half(q)}이요. / businesslike' for q in range(3, 21) if q != 9) + '\n' + '\n'.join(f'C / 1절만 {t} 번이요. / deadpan' for t in n_[2:13] if t != '여덟'))
 scene('m5_door', '''
 M / 다들 2절을 기다렸습니다. / deadpan
 G / 2절은 금지다. / flat
@@ -417,13 +419,19 @@ def cover(w, s):      # 게임이 이 말을 어떻게 낼 수 있나. 통째로
             if r: return [f'{w}|{s[:m]}'] + r
     return None
 # 게임이 그 자리에서 만들어 내는 말. 틀(소스 그대로) → 나올 수 있는 말 모두
-n_ = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두', '열세', '열네', '열다섯']; half = lambda q: f'{q // 2}분' + (' 반' if q % 2 else '')
+def spread(rx, f):
+    src = re.search(rx, open(os.path.join(GAME, f), encoding='utf8').read(), re.S)[0]; out = []
+    for t in re.findall(r'`([^`]*)`', src) + [q for q in re.findall(r"'([^']*)'", src) if re.search('[가-힣].*[.!]', q)]:
+        for a in AT if re.search(r'\$\{[hH]\}', t) else ['']:
+            q = re.sub(r'\$\{[hH]\}', a, t)
+            out += [q.replace('${MANY[Math.min(n, 8)]}', n) for n in ['둘', '셋', '넷']] if 'MANY' in q else [re.sub(r'\$\{Math\.round[^}]*\}', str(k), q) for k in range(5, 20)] if 'Math.round' in q else [q]
+    return out
 DYN = {
-  'L|x.s': [f'{a}, {t}' for a in AT for t in TAILS] + [f'{h} {a}요.' for a in AT for h in HEADS[:2]] + [f'{a}요.' for a in AT], 'L|${x.s}! 꺾어요!': [f'{a}! 꺾어요!' for a in AT],
+  'L|x.s': spread(r'function tell\(.*?\n}', 'lookout.js'), 'L|${x.s}! 꺾어요!': [f'{a}! 꺾어요!' for a in AT],
   "L|s + '!'": [f'예순{x}!' for x in ['다섯', '여섯', '일곱', '여덟']], "L|s + '이요.'": [f'예순{x}이요.' for x in ['다섯', '여섯', '일곱', '여덟']], 'L|${s}. 넘어갔어요.': [f'예순{x}. 넘어갔어요.' for x in ['다섯', '여섯', '일곱', '여덟']],
-  'L|${TEXT.b5[1]} ${x.s}': [f'저기요! 물 위에! {a}, 물에 붙어서 가요.' for a in AT], 'L|STOOP': ['머리 위요! 수송기로 가요!'] + [f'{a}! {q}' for a in AT for q in SHOUT[1:]],
+  'L|${TEXT.b5[1]} ${x.s}': [f'저기요! 물 위에! {a}, 물에 붙어서 가요.' for a in AT], 'L|STOOP': spread(r'STOOP_ = \[.*?\]', 'tour2.js'),
   "L|지나왔어요. 배는": [f'지나왔어요. 배는 {h} 시요.' for h in HOUR], "L|'미그 실은 배' : '배'": [f'{b}, {h} 시요.' for h in HOUR for b in ['배', '미그 실은 배']],
-  'C|그쪽 송신': [f'그쪽 송신 단추가 눌려 있었습니다. {half(q)}이요.' for q in range(4, 15)], 'C|1절만': [f'1절만 {x} 번이요.' for x in n_[2:13]], 'G|COUNT': [f'{x} 번이나?' for x in n_[2:5]], 'L|n': ['하나!', '둘!', '셋!', '넷!'],
+  'C|그쪽 송신': [f'그쪽 송신 단추가 눌려 있었습니다. {half(q)}이요.' for q in range(3, 21)], 'C|1절만': [f'1절만 {x} 번이요.' for x in n_[2:13]], 'B|CALL': ['비상! 미그 네 대, 백령도로 온다!'], 'G|COUNT': [f'{x} 번이나?' for x in n_[2:5]], 'L|forEach': ['하나!', '둘!', '셋!', '넷!'],
   'R|F.num(mine)': [f'모두 {x} 번 쳤습니다.' for x in n_[1:5]] + [f'모두 {x} 개입니다.' for x in n_[1:5]] + [f'모두 {x} 척입니다.' for x in n_[1:4]] + [f'모두 {x} 번 떴습니다.' for x in n_[1:4]] + [f'모두 {x} 번 울렸습니다.' for x in n_[1:4]] }
 def check():
     L = json.loads(subprocess.run(['node', os.path.join(HERE, 'two_lines.js'), GAME], capture_output=True, text=True, check=True).stdout); bad = []; used = set(); dyn = set()
@@ -434,12 +442,12 @@ def check():
     for f, n, w, s in L:
         if s[0] != '`': put(w, s, f'{f}:{n}'); continue
         k = [q for q in DYN if q[0] == w and q[2:] in s]
-        if k: dyn.add(k[0])
-        elif not re.match(r'`(TEXT|SAY|own|who|LOOKOUT\.say)\b', s) and s not in ('`s', '`CALL'): bad.append(f'{f}:{n}  {w}|{s}  처음 보는 틀')
+        if k: dyn.add(max(k, key=len))
+        elif not re.match(r'`(TEXT|SAY|own|who|LOOKOUT\.say)\b', s) and s != '`s': bad.append(f'{f}:{n}  {w}|{s}  처음 보는 틀')
     for k, v in DYN.items():
         for s in v: put(k[0], s, '틀 ' + k)
     idle = [k for k in ALL if k not in used and not any(k in (f'L|{a}, {TAILS[i % len(TAILS)]}' for i, a in enumerate(AT)) for _ in [0])]
-    print('게임에서 하는 말', len(L), '곳. 대본', len(ALL), '줄'); print('\n'.join('없음 ' + b for b in bad) or '모두 있음'); idle and print('대본에만 있는 말', idle); print('안 나온 틀', [k for k in DYN if k not in dyn])
+    print('게임에서 하는 말', len(L), '곳. 대본', len(ALL), '줄'); print('\n'.join('없음 ' + b for b in bad) or '모두 있음'); idle and print('대본에만 있는 말', idle); print('안 나온 틀', [k for k in DYN if k not in dyn and k != 'L|forEach'])
     return not bad
 def count():
     R = {}; total = [0, 0, 0]
@@ -447,7 +455,7 @@ def count():
         for w, c, s, h in L: q = R.setdefault(c, [0, 0, 0]); n = len(s), len(s) + (len(h) + 3 if h else 0); q[0] += 1; q[1] += n[0]; q[2] += n[1]; total = [total[0] + 1, total[1] + n[0], total[2] + n[1]]
     for c, q in R.items(): print(f'{CAST[c]:14} {q[0]:4}줄  말 {q[1]:5}자  말투까지 {q[2]:5}자')
     print('모두', total); clock = sum(len(S[k]) for k in S if k.startswith('clock')); print('그 가운데 시각', clock, '줄')
-def task(name, **o): return {'do': 'talk', 'id': 'two_' + name, 'lines': [[key(f'{w}|{s}'), c, (f'[{h}] ' if h else '') + s] for w, c, s, h in S[name]], **o}
+def task(name, **o): return {'do': 'talk', 'id': name, 'lines': [[key(f'{w}|{s}'), c, (f'[{h}] ' if h else '') + s] for w, c, s, h in S[name]], **o}
 if __name__ == '__main__':
     a = sys.argv[1:] or ['count']
     if a[0] == 'check': sys.exit(0 if check() else 1)

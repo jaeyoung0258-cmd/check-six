@@ -34,7 +34,7 @@ const SAY = {
   e1: ['L', '대위님, 송신에 불 들어와 있는데요.'], e2: ['G', '언제부터?'], e3: ['C', '이제 들립니까?'], e4: ['G', '들린다. 왜 조용했나?'], e6: ['L', '그럼 노래도요?'], e8: ['G', '단추부터 고쳐.'],
   air5: ['R', '오늘 새벽 대구에 울린 사이렌은 민방위 훈련으로 밝혀졌습니다.'], drill5: ['L', '훈련을 새벽에 해요?']
 };
-const X = {}, V3 = WAR.S, say = (id, o) => TOUR2.say(SAY[id] || id, o), clockOf = t => { const m = Math.floor(t / 60), q = Math.round(t % 60); return `${m ? m + '분 ' : ''}${q}초`; };
+const X = {}, V3 = WAR.S, say = (id, o) => TOUR2.say(SAY[id] || id, o), clockOf = t => { const q = clamp(Math.round(t / 30), 3, 20); return `${q >> 1}분${q & 1 ? ' 반' : ''}`; };
 
 /* ---------- 구름 ---------- */
 /* 안(in_)은 사방이 밝은 안개、밑(low_)은 흐린 아침。눈이 구름의 바닥을 지나는 순간、코앞도 안 보이는 사이에 바꾼다
@@ -162,7 +162,7 @@ function* hello(w, P) {
 /* ---------- 임무 5 ---------- */
 const S0 = 33000, GAP = 2400, HIT = 620;
 const N5 = {
-  me: 'f4d', foe: 'f4d', types: [], realm: ID, reins: 6.5, free: false, nodive: true,
+  me: 'f4d', foe: 'f4d', types: [], realm: ID, vox: INTERCOM.packs, reins: 6.5, free: false, nodive: true,
   cast(w) { soft(); if (!kitNow.il28) { const K = kitNow.il28 = heavyKit('il28'); K.skin.color.setRGB(.075, .088, .078); K.skin.metalness = .1; K.skin.roughness = .8; } w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.b = [0, 1, 2].map(() => WAR.join(w, 'il28', 1)); w.a = w.b; },
   parts: [function* (w, P) {
     const me = w.me, again = P.same, got = {}, once = k => got[k] ? 0 : got[k] = 1; Object.assign(X, { t: 0, on: 0, sure: 0, off: 0, last: '', rep: 0, back: 0, wait: 0, say: 0, in: undefined, n: 0, oks: 0, cuts: 0, sung: 0, asked: 0, kmo: null, kmn: 9, msl: null, under: 0, under_: 0, mic_: 0, mic: 0, km: 1e5, ease: 1 - .05 * Math.min(3, again || 0), ac: 0, done: 0, sea: 0, upAt: 0, far: 300, lull: 0, spray: 0, close: 0, eye: 0 }); w.free_ = tidy; Object.assign(w.foe, { alive: false, sunk: true, hide: true, unseen: 1 });
@@ -243,10 +243,10 @@ function* over(w, P) {
   const me = w.me, T = 9.6, who = HUMMER.S.who; yield* TOUR.fade(1, .6); arms(w, 1); P.hold = { thr: .8 }; P.mute = 1; V3.tags = []; COMM.goal(null); sky(0); raise(); K.a.visible = false; K.b.visible = true; runners(0, 99); for (const o of w.b) { o.unseen = 1; if (!o.alive) Object.assign(o, { sunk: true, crashed: true, popped: 1, rail: null }); } bits.length = 0; FOLEY.wind(.05, .3); HUMMER.S.who = ['스피커', '#ffb9a6']; HUMMER.S.vol = 1.5; P.sing = 1; P.quiet = 0; if (!HUMMER.live) HUMMER.go(0);
   const A = BASE.at(...EYE), D = dirOf(165), R = cross(D, UP), aim = add(A.p, mul(R, -38)), V = 168, t0 = 6.9; me.rail = { k: 'still', fly(o) { o.thr = .8; } }; let F = null, said = 0, by = 0; const at = t => { const p = add(aim, mul(D, (t - t0) * V)); p[1] = A.p[1] + 86; return p; };
   film(t => { const q = eyeAt(t * .5), p = at(t), d = norm(sub(p, q.p)), k = ss(2.6, 4.9, t); Object.assign(me, { pos: p, V, f: D, nose: norm([D[0], .03, D[2]]), ground: 0, n: 1 }); me.u = me.cu = flat(spin(UP, D, .10 * Math.sin(t * .8)), me.nose); const a = norm([lerp(q.f[0], d[0], .93 * k), lerp(q.f[1], d[1], .93 * k), lerp(q.f[2], d[2], .93 * k)]); F = a; lights(t); return { p: q.p, f: F, u: UP, fov: wideFov(lerp(30, 40, k)), lo: 1 }; }, T + 2);
-  let t = 0; while (t < T) { const dt = yield; t += dt; V3.black = Math.max(1 - ss(0, .6, t), ss(T - .5, T - .05, t)); breath(t, dt); if (!said && t > .9) { said = 1; say('g1', { cut: 1, keep: 9 }); say('g2', { keep: 9 }); } if (!by && t > t0 - 1.1) { by = 1; SCENE.passBy(me); } }
+  let t = 0; while (t < T) { const dt = yield; t += dt; V3.black = Math.max(1 - ss(0, .6, t), ss(T - .5, T - .05, t)); breath(t, dt); if (!said && t > .9) { said = 1; say('g1', { cut: 1, keep: 9 }); say('g2', { keep: 9, room: 1 }); } if (!by && t > t0 - 1.1) { by = 1; SCENE.passBy(me); } }
   strike(); FOLEY.wind(0); HUMMER.S.who = who; V3.shot = null; V3.black = 1; me.rail = null; me.air = null; put(me, add(BASE.at(0, 0).p, [0, 330, 0]), dirOf(100), 205); me.rail = lull(head((o, w) => { const a = (100 + 1.1 * (X.t - X.t1)) * D2; return [Math.sin(a), 0, -Math.cos(a)]; }, 205)); X.t1 = X.t; show(w); HUMMER.S.vol = 1; P.sing = 1; X.in = undefined; sky(0);
   film(t => { const f = me.f, r = cross(f, UP), p = vis(me).pos || me.pos, e = add(p, add(mul(f, 19 - .5 * t), add(mul(r, 15 + .3 * t), [0, 3.4, 0]))); return { p: e, f: norm(sub(add(p, mul(f, 2.2)), e)), u: UP, fov: wideFov(36), lo: 1 }; }, 60);
-  t = 0; const talk = (function* () { yield* wait(1.2); say('e1', { cut: 1, keep: 20 }); yield* wait(.2); HUMMER.rest(); P.sing = 0; P.quiet = 1; yield* hush(6); say('e2', { keep: 20 }); yield* hush(4); click(); X.took = X.mic; X.mic_ = 0; yield* wait(.7); const n = clamp(Math.round(X.sung / 21.3), 1, 15); for (const id of ['e3', 'e4', ['C', `그쪽 송신 단추가 눌려 있었습니다. ${clockOf(X.took)}요.`], 'e6', ['C', `1절만 ${TOUR2.TIMES[n]} 번이요.`], 'e8']) say(id, { keep: 30 }); yield* hush(30); yield* wait(.8); })();
+  t = 0; const talk = (function* () { yield* wait(1.2); say('e1', { cut: 1, keep: 20 }); yield* wait(.2); HUMMER.rest(); P.sing = 0; P.quiet = 1; yield* hush(6); say('e2', { keep: 20 }); yield* hush(4); click(); X.took = X.mic; X.mic_ = 0; yield* wait(.7); const n = clamp(Math.round(X.sung / 21.3), 2, 12); for (const id of ['e3', 'e4', ['C', `그쪽 송신 단추가 눌려 있었습니다. ${clockOf(X.took)}이요.`], 'e6', ['C', `1절만 ${TOUR2.TIMES[n]} 번이요.`], 'e8']) say(id, { keep: 30 }); yield* hush(30); yield* wait(.8); })();
   talk.next(0); while (true) { const dt = yield; t += dt; V3.black = 1 - ss(0, .5, t); if (talk.next(dt).done) break; } yield* TOUR.fade(1, .7); X.done = 1; X.in = undefined; sky(1); X.sea = 1; WX.set('clear'); SCENE.S.expo = 1.15;      // 報告は、雲の上の夜明け。地面だけ隠して、陽は戻す
 }
 function tidy() { SCENE.S.expo = 1; X.eye = 0; X.sea = 0; strike(); K.siren?.stop(); if (X.in) sky(0); X.in = undefined; WX.set('clear'); X.mic_ = 0; X.msl = null; HUMMER.S.who = ['허락', '#ffd98a']; }
