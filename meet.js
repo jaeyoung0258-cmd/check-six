@@ -59,7 +59,7 @@ async function sureKits(L) { for (let i = 0; ; i++) try { return await Promise.a
 /* どうしても読めなかった。前の機体の姿のまま戦わせず、待合室へ戻して知らせる */
 function lost(M, e) { console.error(e); if (mode === 'menu') quit(); else toMenu(); curtain(false); RU.busy = false; RU.R = null; S.note = NO_KIT + '.'; show(); }
 async function load(M) {
-  const T = S.T, i = T.seat(), me = M.S[i], foes = M.S.filter(q => q[3] !== me[3]), E = TABLE.HALLS[M.e], stage = mode === 'menu' && page === 'meet' && PICK.S.on; S.end = null; S.away = false; wake(); stingReady(); S.note = ''; if (stage) faceOff(M, me, foes[0]); else curtain(true, { year: E.y, season: $t('pick_m' + M.p), hour: MAPS[M.p].hour }, $t('meet_16', me[1], foes.map(q => q[1]).join(', ')), [me[2], foes[0][2]]); await sureKits(M.S.map(q => q[2])); if (S.T !== T || T.M?.i !== M.i || T.seat() < 0) return;      // 読んでいる間に、どちらかが抜けた
+  const T = S.T, i = T.seat(), me = M.S[i], foes = M.S.filter(q => q[3] !== me[3]), E = TABLE.HALLS[M.e], stage = mode === 'menu' && page === 'meet' && PICK.S.on; S.end = null; S.away = false; wake(); stingReady(); S.note = ''; if (stage) faceOff(M, me, foes[0]); else curtain(true, { year: E.y, season: $t('pick_m' + M.p), hour: MAPS[M.p].hour }, $t(TABLE.winsOf(M) < 3 ? 'meet_130' : 'meet_16', me[1], foes.map(q => q[1]).join(', ')), [me[2], foes[0][2]]); await sureKits(M.S.map(q => q[2])); if (S.T !== T || T.M?.i !== M.i || T.seat() < 0) return;      // 読んでいる間に、どちらかが抜けた
   if (PICK.S.map !== M.p) { if (!stage) await nap(420); PICK.world(M.p); } lend({ me: me[2], foe: foes[0][2], arms: !!M.a, alt: TABLE.altOf(M), skill: 'vet', hour: MAPS[M.p].hour }); await Promise.all([board('me', me[2]), board('foe', foes[0][2]), nap(stage ? 1500 : 1300), ...M.S.map(q => needKit(q[2]))]); await readyPaints(M.S.filter((q, k) => k !== i).map(q => [q[2], q[4]]));
 }
 /* その맵の中で、雲にも山にも掛からない所を選ぶ。ふたりの始める所から、出会う所まで見る。[x, z, 向き, 高さのずれ] */
@@ -73,9 +73,9 @@ function launch(w, M) {
 }
 /* この判を、実際の時計に合わせて進める割合 */
 const pace = dt => DUEL.due(fight, S.T ? S.T.time() : 0, lag) / Math.max(1e-4, dt);
-function keys_() { const w = fight; if (w.net.duo) return S.away && w.me.alive ? DUEL.brain(w, S.auto, { wit: .4, seed: 5 }, 1 / 60) : view.open > .25 && w.rt?.hush ? { x: 0, y: 0 } : keys(); if (w.t < DUEL.READY) return { x: 0, y: 0 }; return S.away ? DUEL.brain(w, S.auto, { wit: .4, seed: 5 }, 1 / 60) : keys(); }
+function keys_() { const w = fight; if (w.net.duo) return S.away && w.me.alive ? DUEL.brain(w, S.auto, { wit: .4, seed: 5 }, 1 / 60) : view.open > .25 && w.rt?.hush ? { x: 0, y: 0 } : keys(); if (w.t < DUEL.READY) return { x: 0, y: 0 }; return S.away ? DUEL.brain(w, S.auto, { wit: .4, seed: 5, away: 1 }, 1 / 60) : keys(); }
 /* 一時停止の代わり。相手は待ってくれないので、その間は機体に任せる */
-function openSheet(on) { const st = $('stop'); st.hidden = !on; st.classList.toggle('live', on); $('stFacts').innerHTML = ''; $('anew').hidden = on; const h = st.querySelector('h2'); h.textContent = on ? $t('meet_17') : $t('meet_18'); $('stopSay').hidden = true; $('stopGoal').hidden = !on; if (!on) { SETUP.close(); MANUAL.close(); } if (on) { $('stopGoal').textContent = $t('meet_21', fight?.net?.duo ? $t('meet_19') : $t('meet_20')); $('goOn').focus({ preventScroll: true }); } }
+function openSheet(on) { const st = $('stop'); st.hidden = !on; st.classList.toggle('live', on); $('stFacts').innerHTML = ''; $('anew').hidden = on; const h = st.querySelector('h2'); h.textContent = on ? $t('meet_17') : $t('meet_18'); $('stopSay').hidden = true; $('stopGoal').hidden = !on; if (!on) { SETUP.close(); MANUAL.close(); } if (on) { $('stopGoal').textContent = $t(byHand(fight) ? 'meet_136' : 'meet_21', fight?.net?.duo ? $t('meet_19') : $t('meet_20')); $('goOn').focus({ preventScroll: true }); } }
 function hold(on) { held.clear(); if (on && (document.hidden || !document.hasFocus())) return; if (on === S.away) return; S.away = on; if (on) GRIP.rest(true); release(); if (!on) GRIP.rest(false); openSheet(on); }
 /* 試合の終わりの画面を出してよいか */
 const ready_ = () => !!(S.end && fight?.net && fight.net.M.i === S.end.i);
@@ -124,7 +124,7 @@ function target(w) {
 }
 /* 判の決着と、次の判までの間 */
 function verdict_(w, M, done) {
-  const N = w.net, t = N.S[N.mine].team, L = M.L, slim = slimW(), low = H < 480, v = done ? L[1] < 0 ? $t('meet_25') : L[1] === t ? $t('meet_24') : $t('meet_26') : w.over.both ? $t('meet_25') : w.over.win ? $t('meet_24') : w.over.lose ? $t('meet_26') : $t('meet_50'), z = slim ? 52 : low ? 44 : 84, y = low ? 84 : H * (slim ? .17 : .22); if (KC.on && KC.K.full && overT < 2.2) return;
+  const N = w.net, t = N.S[N.mine].team, L = M.L, slim = slimW(), low = H < 480, v = done ? L[1] < 0 ? $t('meet_25') : L[1] === t ? $t('meet_24') : $t('meet_26') : w.over.both ? $t('meet_25') : w.over.win ? $t('meet_24') : w.over.lose ? $t('meet_26') : $t(N.bare > 3 ? 'meet_137' : 'meet_50'), z = slim ? 52 : low ? 44 : 84, y = low ? 84 : H * (slim ? .17 : .22); if (KC.on && KC.K.full && overT < 2.2) return;
   big(v, W / 2, y, z, { w: W - 40, d: (done ? L[1] >= 0 && L[1] !== t : w.over.lose) ? REDD : BLU }); if (!done) return; big(`${M.w[t]} : ${M.w[1 - t]}`, W / 2, y + z * 1.02, z * .8, { c: GOLD }); if (M.st === 'go' && M.n > N.M.n) { const s = ((M.hb === S.T.D.id ? M.r0 : M.r0 - S.T.D.off(M.hb)) - WIRE.now()) / 1000; if (s > 0 && s < 9) text($t('meet_51', Math.ceil(s)), W / 2, y + z * 1.72, slim ? 16 : 20, { f: KR, h: .8 }); }
 }
 

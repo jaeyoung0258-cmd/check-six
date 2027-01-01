@@ -82,9 +82,9 @@ function seat(q, mine, step, duo) {
 let whoKey = '';
 
 /* ---------- 全体 ---------- */
-let busy_ = false;
+let busy_ = false, hand_ = false;      // hand_: 選んでいる種類が、手だけで飛ぶ 맞대결か(rule)
 function draw(q) {
-  const root = $('meet'), ride = q.step === 'ride'; if (busy_) return; root.classList.toggle('ride', ride); root.classList.toggle('duo', !!q.duo); root.classList.toggle('alone', !q.foe); root.classList.toggle('bad', !!q.bad); $('mtHow').textContent = $t(q.duo ? 'html_51' : 'html_54'); $('mtTitle').textContent = ride ? $t(q.duo ? 'html_7' : 'pick_1') : $t('html_39'); for (const b of $('mtMode').children) press(b, +b.dataset.v === (q.duo ? -1 : q.mode));
+  const root = $('meet'), ride = q.step === 'ride'; if (busy_) return; root.classList.toggle('ride', ride); root.classList.toggle('duo', !!q.duo); root.classList.toggle('alone', !q.foe); root.classList.toggle('bad', !!q.bad); $('mtHow').textContent = $t(q.duo ? 'html_51' : 'html_54'); $('mtTitle').textContent = ride ? $t(q.duo ? 'html_7' : 'pick_1') : $t('html_39'); for (const b of $('mtMode').children) press(b, +b.dataset.v === (q.duo ? -1 : q.mode)); hand_ = !q.duo && !!DUEL.MODES[q.mode]?.hand;
   { const key = JSON.stringify([q.me, q.foe, q.step, q.duo]); if (key !== whoKey) { whoKey = key; $('mtWho').replaceChildren(seat(q.me, true, q.step, q.duo), seat(q.foe, false, q.step, q.duo)); } }
   lineup(q.era, !!q.duo); const E = TABLE.HALLS[q.era], canArm = E.arms && !q.duo; $('mtArm').hidden = ride || !canArm; for (const b of $('mtArms').children) press(b, +b.dataset.v === (q.arms ? 1 : 0));
   if (!ride) {
@@ -114,8 +114,8 @@ async function deal(D, era, map, duo, then) {
 function call(v) { const b = $('mtCall'); b.hidden = !v; if (!v) return; const L = $('mtCalls'); if (!L.children.length) L.append(...on.calls().map((s, i) => { const e = make('button', '', s); e.type = 'button'; e.onclick = () => { on.name?.(s, i); call(false); }; return e; })); for (const e of L.children) press(e, e.textContent === on.mine()); $('mtName').value = on.mine(); if (!touch) L.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true }); }
 $('mtCallX').onclick = () => call(false); $('mtCall').onclick = e => { if (e.target === $('mtCall')) call(false); };
 $('mtName').onchange = () => { on.name?.($('mtName').value, -1); $('mtName').value = on.mine(); }; $('mtName').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { $('mtName').blur(); call(false); } };
-/* 싸우는 법。맞대결と함께 출격で中身が違う */
-function rule(v) { const b = $('mtRule'); b.hidden = !v; if (!v) return; const duo = $('meet').classList.contains('duo'); $('mtRuleHead').textContent = $t(duo ? 'html_51' : 'html_54'); $('mtRuleTx').innerHTML = Object.entries(duo ? { mate: 'html_1', armor: 'html_52', rally: 'html_53' } : { rally: 'meet_100', tail: 'html_2', mirror: 'html_3', deep: 'meet_128', head: 'html_55' }).map(([k, s]) => `<div>${picture(k)}<p>${$t(s)}</p></div>`).join(''); b.firstElementChild.scrollTop = 0; if (!touch) $('mtRuleX').focus({ preventScroll: true }); }
+/* 싸우는 법。맞대결、手だけで飛ぶ 맞대결、함께 출격で中身が違う */
+function rule(v) { const b = $('mtRule'); b.hidden = !v; if (!v) return; const duo = $('meet').classList.contains('duo'); $('mtRuleHead').textContent = $t(duo ? 'html_51' : 'html_54'); $('mtRuleTx').innerHTML = Object.entries(duo ? { mate: 'html_1', armor: 'html_52', rally: 'html_53' } : hand_ ? { rally: 'meet_131', sight: 'meet_132', mirror: 'meet_134', rate: 'meet_133', head: 'meet_135' } : { rally: 'meet_100', tail: 'html_2', mirror: 'html_3', deep: 'meet_128', head: 'html_55' }).map(([k, s]) => `<div>${picture(k)}<p>${$t(s)}</p></div>`).join(''); b.firstElementChild.scrollTop = 0; if (!touch) $('mtRuleX').focus({ preventScroll: true }); }
 $('mtHow').onclick = () => rule(true); $('mtRuleX').onclick = () => rule(false); $('mtRule').onclick = e => { if (e.target === $('mtRule')) rule(false); };
 /* 横へ払うと、隣の時代へ */
 { const v = $('mtStage'); let at = null; v.addEventListener('pointerdown', e => { at = $('meet').classList.contains('ride') || at && !e.isPrimary ? null : { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e) }; }); v.addEventListener('pointerup', e => { if (at?.id !== e.pointerId) return; const d = PAGE.x(e) - at.x, h = PAGE.y(e) - at.y; at = null; if (Math.abs(d) > 46 && Math.abs(d) > Math.abs(h) * 1.4) on.vote?.(clamp(+eras.querySelector('[aria-pressed=true]').dataset.v + (d < 0 ? 1 : -1), 0, eras.children.length - 1), null); }); v.addEventListener('pointercancel', () => { at = null; }); }
