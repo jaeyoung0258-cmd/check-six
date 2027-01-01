@@ -1,0 +1,42 @@
+# 게임 장면을 한 장씩 그려서 영상 조각으로 만드는 작업. voice/film.json 에 적힌 게임 커밋과 구간대로 여러 대가 나누어 그린다. 이 가지에서만 돌고, 열쇠는 쓰지 않는다
+name: film-1950
+on:
+  push:
+    branches: [voice-1950]
+    paths: ['voice/film.json']
+permissions:
+  contents: read
+concurrency: film-1950
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
+      game: ${{ steps.p.outputs.game }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: python3 -c "import json,math;q=json.load(open('voice/film.json'));n=q['parts'];d=(q['to']-q['from'])/n;print('parts='+json.dumps([[round(q['from']+d*i,4),round(q['from']+d*(i+1),4),i] for i in range(n)]));print('game='+q['game'])" >> "$GITHUB_OUTPUT"
+  draw:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        part: ${{ fromJson(needs.plan.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.game }}
+          path: game
+      - run: pip install -q playwright pillow numpy opencv-python-headless && python3 -m playwright install --with-deps chromium > /dev/null
+      - run: sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: python3 voice/film.py '${{ toJson(matrix.part) }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.part[2] }}
+          path: film_out/*
+          retention-days: 2
