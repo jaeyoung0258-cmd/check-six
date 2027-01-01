@@ -3,7 +3,7 @@ name: voice-1950
 on:
   push:
     branches: [voice-1950]
-    paths: ['voice/duet.json', 'voice/plan.json', 'voice/listen.json', 'voice/live.json', 'voice/quota.json', 'voice/tts.json']
+    paths: ['voice/talk.json', 'voice/duet.json', 'voice/plan.json', 'voice/listen.json', 'voice/live.json', 'voice/quota.json', 'voice/tts.json']
 permissions:
   contents: write
 concurrency: voice-1950
@@ -22,6 +22,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - if: ${{ !cancelled() }}
         run: if grep -q '^voice/duet.json$' /tmp/changed; then pip install -q google-genai numpy scipy && python3 voice/duet.py; fi
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - if: ${{ !cancelled() }}
+        run: if grep -q '^voice/talk.json$' /tmp/changed; then python3 voice/talk.py; fi
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - if: ${{ !cancelled() }}

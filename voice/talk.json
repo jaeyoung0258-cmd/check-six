@@ -1,0 +1,658 @@
+{
+ "gap": 4,
+ "jobs": [
+  {
+   "name": "f1",
+   "model": "gemini-3.8-flash-tts",
+   "speakers": [
+    {
+     "speaker": "원호",
+     "voice": "Algenib"
+    },
+    {
+     "speaker": "덕수",
+     "voice": "Puck"
+    }
+   ],
+   "turns": [
+    {
+     "speaker": "덕수",
+     "text": "원호! 뒤! 빨간 코!",
+     "style": "shouted radio warning, very fast, hard, low chest voice"
+    },
+    {
+     "speaker": "원호",
+     "text": "봤어! 떼고 있어!",
+     "style": "through clenched teeth, straining against the turn, gruff and fast"
+    },
+    {
+     "speaker": "덕수",
+     "text": "더! 더 꺾어! 안 떨어진다!",
+     "style": "rapid-fire, driving him on, louder and louder"
+    },
+    {
+     "speaker": "원호",
+     "text": "이 새끼, 쏜다! 오늘은 쏴!",
+     "style": "furious bark, deep, fast"
+    },
+    {
+     "speaker": "원호",
+     "text": "덕수!",
+     "style": "one hard commanding shout from the belly"
+    },
+    {
+     "speaker": "덕수",
+     "text": "간다! 그대로 똑바로 가!",
+     "style": "instant answer, loud, sure of himself, a grin in the voice"
+    },
+    {
+     "speaker": "원호",
+     "text": "똑바로 가면 죽어!",
+     "style": "cutting him off, sharp and angry, very fast"
+    },
+    {
+     "speaker": "덕수",
+     "text": "나 믿고 가! 속도 줄이지 마!",
+     "style": "loud, rock-solid, hammering every word"
+    },
+    {
+     "speaker": "원호",
+     "text": "야! 너 어디로 들어와! 비켜!",
+     "style": "officer roaring in fury, very fast"
+    },
+    {
+     "speaker": "덕수",
+     "text": "못 비켜, 인마!",
+     "style": "gritted teeth, cocky, loud"
+    },
+    {
+     "speaker": "원호",
+     "text": "심덕수!",
+     "style": "one explosive roar, cut off short"
+    },
+    {
+     "speaker": "덕수",
+     "text": "<long pause> 맞았네.",
+     "style": "suddenly quiet, dry, low, as if talking about someone else"
+    },
+    {
+     "speaker": "덕수",
+     "text": "조종간이 안 먹는다.",
+     "style": "dry and slow, low, like reporting a broken machine"
+    },
+    {
+     "speaker": "원호",
+     "text": "뛰어내려. 지금 뛰어.",
+     "style": "low iron-hard order, not loud"
+    },
+    {
+     "speaker": "덕수",
+     "text": "덮개가 안 열려.",
+     "style": "short of breath from pushing, still dry and calm"
+    },
+    {
+     "speaker": "원호",
+     "text": "발로 차! 깨고 나와!",
+     "style": "roaring an order, furious"
+    },
+    {
+     "speaker": "덕수",
+     "text": "원호야. <short pause> 뒤 봐라. 그놈 아직 있다.",
+     "style": "low, easy, warm, exactly as on any ordinary day"
+    },
+    {
+     "speaker": "원호",
+     "text": "<long pause> 덕수야.",
+     "style": "low and hard, one call, waiting"
+    },
+    {
+     "speaker": "원호",
+     "text": "<short pause> 대답해.",
+     "style": "clenched jaw, a quiet order"
+    },
+    {
+     "speaker": "원호",
+     "text": "심덕수! 대답해!",
+     "style": "one furious roar"
+    },
+    {
+     "speaker": "원호",
+     "text": "<long pause> 전원, 남쪽으로. 돌아간다.",
+     "style": "stone cold, very low, slow, final"
+    }
+   ]
+  },
+  {
+   "name": "g1",
+   "model": "gemini-3.8-flash-lite-tts",
+   "speakers": [
+    {
+     "speaker": "원호",
+     "voice": "Algenib"
+    },
+    {
+     "speaker": "덕수",
+     "voice": "Puck"
+    }
+   ],
+   "turns": [
+    {
+     "speaker": "덕수",
+     "text": "원호! 뒤! 빨간 코!",
+     "style": "shouted radio warning, very fast, hard, low chest voice"
+    },
+    {
+     "speaker": "원호",
+     "text": "봤어! 떼고 있어!",
+     "style": "through clenched teeth, straining against the turn, gruff and fast"
+    },
+    {
+     "speaker": "덕수",
+     "text": "더! 더 꺾어! 안 떨어진다!",
+     "style": "rapid-fire, driving him on, louder and louder"
+    },
+    {
+     "speaker": "원호",
+     "text": "이 새끼, 쏜다! 오늘은 쏴!",
+     "style": "furious bark, deep, fast"
+    },
+    {
+     "speaker": "원호",
+     "text": "덕수!",
+     "style": "one hard commanding shout from the belly"
+    },
+    {
+     "speaker": "덕수",
+     "text": "간다! 그대로 똑바로 가!",
+     "style": "instant answer, loud, sure of himself, a grin in the voice"
+    },
+    {
+     "speaker": "원호",
+     "text": "똑바로 가면 죽어!",
+     "style": "cutting him off, sharp and angry, very fast"
+    },
+    {
+     "speaker": "덕수",
+     "text": "나 믿고 가! 속도 줄이지 마!",
+     "style": "loud, rock-solid, hammering every word"
+    },
+    {
+     "speaker": "원호",
+     "text": "야! 너 어디로 들어와! 비켜!",
+     "style": "officer roaring in fury, very fast"
+    },
+    {
+     "speaker": "덕수",
+     "text": "못 비켜, 인마!",
+     "style": "gritted teeth, cocky, loud"
+    },
+    {
+     "speaker": "원호",
+     "text": "심덕수!",
+     "style": "one explosive roar, cut off short"
+    },
+    {
+     "speaker": "덕수",
+     "text": "<long pause> 맞았네.",
+     "style": "suddenly quiet, dry, low, as if talking about someone else"
+    },
+    {
+     "speaker": "덕수",
+     "text": "조종간이 안 먹는다.",
+     "style": "dry and slow, low, like reporting a broken machine"
+    },
+    {
+     "speaker": "원호",
+     "text": "뛰어내려. 지금 뛰어.",
+     "style": "low iron-hard order, not loud"
+    },
+    {
+     "speaker": "덕수",
+     "text": "덮개가 안 열려.",
+     "style": "short of breath from pushing, still dry and calm"
+    },
+    {
+     "speaker": "원호",
+     "text": "발로 차! 깨고 나와!",
+     "style": "roaring an order, furious"
+    },
+    {
+     "speaker": "덕수",
+     "text": "원호야. <short pause> 뒤 봐라. 그놈 아직 있다.",
+     "style": "low, easy, warm, exactly as on any ordinary day"
+    },
+    {
+     "speaker": "원호",
+     "text": "<long pause> 덕수야.",
+     "style": "low and hard, one call, waiting"
+    },
+    {
+     "speaker": "원호",
+     "text": "<short pause> 대답해.",
+     "style": "clenched jaw, a quiet order"
+    },
+    {
+     "speaker": "원호",
+     "text": "심덕수! 대답해!",
+     "style": "one furious roar"
+    },
+    {
+     "speaker": "원호",
+     "text": "<long pause> 전원, 남쪽으로. 돌아간다.",
+     "style": "stone cold, very low, slow, final"
+    }
+   ]
+  },
+  {
+   "name": "a1",
+   "model": "gemini-3.1-flash-tts-preview",
+   "old": 1,
+   "text": "# AUDIO PROFILE\nTwo Korean Air Force captains in 1952, hard-boiled Mustang pilots in their early thirties. 원호 is the flight leader: very low, thick, iron voice, a man of few words. 덕수 is his best friend: rough, low, fearless, always half grinning.\n## THE SCENE\nThe climax of a big-budget war film. A dogfight over Pyongyang, heard over the radio. A red-nosed MiG is on 원호's tail and 덕수 flies into its line of fire.\n### DIRECTOR'S NOTES\nIt must sound COOL. Jaw clenched, shouted over engines and guns, lines slammed back and forth without a gap. Urgency comes out as anger and command, never as fear. No crying, no pleading, no trembling, no announcer, no reading. After 심덕수! everything drops to a dead hush and both men talk low and dry. The last line is stone cold.\n#### TRANSCRIPT\n덕수: [shouting fast] 원호! 뒤! 빨간 코!\n원호: [shouting fast] 봤어! 떼고 있어!\n덕수: [shouting fast] 더! 더 꺾어! 안 떨어진다!\n원호: [shouting fast] 이 새끼, 쏜다! 오늘은 쏴!\n원호: [shouting fast] 덕수!\n덕수: [shouting fast] 간다! 그대로 똑바로 가!\n원호: [shouting fast] 똑바로 가면 죽어!\n덕수: [shouting fast] 나 믿고 가! 속도 줄이지 마!\n원호: [roaring] 야! 너 어디로 들어와! 비켜!\n덕수: [shouting fast] 못 비켜, 인마!\n원호: [roaring] 심덕수!\n덕수: [low, dry] [long pause] 맞았네.\n덕수: [low, dry] 조종간이 안 먹는다.\n원호: [low, dry] 뛰어내려. 지금 뛰어.\n덕수: [low, dry] 덮개가 안 열려.\n원호: [roaring] 발로 차! 깨고 나와!\n덕수: [low, dry] 원호야. [short pause] 뒤 봐라. 그놈 아직 있다.\n원호: [low, dry] [long pause] 덕수야.\n원호: [low, dry] [short pause] 대답해.\n원호: [roaring] 심덕수! 대답해!\n원호: [low, dry] [long pause] 전원, 남쪽으로. 돌아간다.\n",
+   "speakers": [
+    {
+     "speaker": "원호",
+     "voice": "Algenib"
+    },
+    {
+     "speaker": "덕수",
+     "voice": "Puck"
+    }
+   ]
+  },
+  {
+   "name": "b1",
+   "model": "gemini-2.5-flash-preview-tts",
+   "old": 1,
+   "text": "# AUDIO PROFILE\nTwo Korean Air Force captains in 1952, hard-boiled Mustang pilots in their early thirties. 원호 is the flight leader: very low, thick, iron voice, a man of few words. 덕수 is his best friend: rough, low, fearless, always half grinning.\n## THE SCENE\nThe climax of a big-budget war film. A dogfight over Pyongyang, heard over the radio. A red-nosed MiG is on 원호's tail and 덕수 flies into its line of fire.\n### DIRECTOR'S NOTES\nIt must sound COOL. Jaw clenched, shouted over engines and guns, lines slammed back and forth without a gap. Urgency comes out as anger and command, never as fear. No crying, no pleading, no trembling, no announcer, no reading. After 심덕수! everything drops to a dead hush and both men talk low and dry. The last line is stone cold.\n#### TRANSCRIPT\n덕수: [shouting fast] 원호! 뒤! 빨간 코!\n원호: [shouting fast] 봤어! 떼고 있어!\n덕수: [shouting fast] 더! 더 꺾어! 안 떨어진다!\n원호: [shouting fast] 이 새끼, 쏜다! 오늘은 쏴!\n원호: [shouting fast] 덕수!\n덕수: [shouting fast] 간다! 그대로 똑바로 가!\n원호: [shouting fast] 똑바로 가면 죽어!\n덕수: [shouting fast] 나 믿고 가! 속도 줄이지 마!\n원호: [roaring] 야! 너 어디로 들어와! 비켜!\n덕수: [shouting fast] 못 비켜, 인마!\n원호: [roaring] 심덕수!\n덕수: [low, dry] [long pause] 맞았네.\n덕수: [low, dry] 조종간이 안 먹는다.\n원호: [low, dry] 뛰어내려. 지금 뛰어.\n덕수: [low, dry] 덮개가 안 열려.\n원호: [roaring] 발로 차! 깨고 나와!\n덕수: [low, dry] 원호야. [short pause] 뒤 봐라. 그놈 아직 있다.\n원호: [low, dry] [long pause] 덕수야.\n원호: [low, dry] [short pause] 대답해.\n원호: [roaring] 심덕수! 대답해!\n원호: [low, dry] [long pause] 전원, 남쪽으로. 돌아간다.\n",
+   "speakers": [
+    {
+     "speaker": "원호",
+     "voice": "Algenib"
+    },
+    {
+     "speaker": "덕수",
+     "voice": "Puck"
+    }
+   ]
+  },
+  {
+   "name": "f2",
+   "model": "gemini-3.8-flash-tts",
+   "speakers": [
+    {
+     "speaker": "원호",
+     "voice": "Algenib"
+    },
+    {
+     "speaker": "덕수",
+     "voice": "Charon"
+    }
+   ],
+   "turns": [
+    {
+     "speaker": "덕수",
+     "text": "원호! 뒤! 빨간 코!",
+     "style": "shouted radio warning, very fast, hard, low chest voice"
+    },
+    {
+     "speaker": "원호",
+     "text": "봤어! 떼고 있어!",
+     "style": "through clenched teeth, straining against the turn, gruff and fast"
+    },
+    {
+     "speaker": "덕수",
+     "text": "더! 더 꺾어! 안 떨어진다!",
+     "style": "rapid-fire, driving him on, louder and louder"
+    },
+    {
+     "speaker": "원호",
+     "text": "이 새끼, 쏜다! 오늘은 쏴!",
+     "style": "furious bark, deep, fast"
+    },
+    {
+     "speaker": "원호",
+     "text": "덕수!",
+     "style": "one hard commanding shout from the belly"
+    },
+    {
+     "speaker": "덕수",
+     "text": "간다! 그대로 똑바로 가!",
+     "style": "instant answer, loud, sure of himself, a grin in the voice"
+    },
+    {
+     "speaker": "원호",
+     "text": "똑바로 가면 죽어!",
+     "style": "cutting him off, sharp and angry, very fast"
+    },
+    {
+     "speaker": "덕수",
+     "text": "나 믿고 가! 속도 줄이지 마!",
+     "style": "loud, rock-solid, hammering every word"
+    },
+    {
+     "speaker": "원호",
+     "text": "야! 너 어디로 들어와! 비켜!",
+     "style": "officer roaring in fury, very fast"
+    },
+    {
+     "speaker": "덕수",
+     "text": "못 비켜, 인마!",
+     "style": "gritted teeth, cocky, loud"
+    },
+    {
+     "speaker": "원호",
+     "text": "심덕수!",
+     "style": "one explosive roar, cut off short"
+    },
+    {
+     "speaker": "덕수",
+     "text": "<long pause> 맞았네.",
+     "style": "suddenly quiet, dry, low, as if talking about someone else"
+    },
+    {
+     "speaker": "덕수",
+     "text": "조종간이 안 먹는다.",
+     "style": "dry and slow, low, like reporting a broken machine"
+    },
+    {
+     "speaker": "원호",
+     "text": "뛰어내려. 지금 뛰어.",
+     "style": "low iron-hard order, not loud"
+    },
+    {
+     "speaker": "덕수",
+     "text": "덮개가 안 열려.",
+     "style": "short of breath from pushing, still dry and calm"
+    },
+    {
+     "speaker": "원호",
+     "text": "발로 차! 깨고 나와!",
+     "style": "roaring an order, furious"
+    },
+    {
+     "speaker": "덕수",
+     "text": "원호야. <short pause> 뒤 봐라. 그놈 아직 있다.",
+     "style": "low, easy, warm, exactly as on any ordinary day"
+    },
+    {
+     "speaker": "원호",
+     "text": "<long pause> 덕수야.",
+     "style": "low and hard, one call, waiting"
+    },
+    {
+     "speaker": "원호",
+     "text": "<short pause> 대답해.",
+     "style": "clenched jaw, a quiet order"
+    },
+    {
+     "speaker": "원호",
+     "text": "심덕수! 대답해!",
+     "style": "one furious roar"
+    },
+    {
+     "speaker": "원호",
+     "text": "<long pause> 전원, 남쪽으로. 돌아간다.",
+     "style": "stone cold, very low, slow, final"
+    }
+   ]
+  },
+  {
+   "name": "g2",
+   "model": "gemini-3.8-flash-lite-tts",
+   "speakers": [
+    {
+     "speaker": "원호",
+     "voice": "Algenib"
+    },
+    {
+     "speaker": "덕수",
+     "voice": "Charon"
+    }
+   ],
+   "turns": [
+    {
+     "speaker": "덕수",
+     "text": "원호! 뒤! 빨간 코!",
+     "style": "shouted radio warning, very fast, hard, low chest voice"
+    },
+    {
+     "speaker": "원호",
+     "text": "봤어! 떼고 있어!",
+     "style": "through clenched teeth, straining against the turn, gruff and fast"
+    },
+    {
+     "speaker": "덕수",
+     "text": "더! 더 꺾어! 안 떨어진다!",
+     "style": "rapid-fire, driving him on, louder and louder"
+    },
+    {
+     "speaker": "원호",
+     "text": "이 새끼, 쏜다! 오늘은 쏴!",
+     "style": "furious bark, deep, fast"
+    },
+    {
+     "speaker": "원호",
+     "text": "덕수!",
+     "style": "one hard commanding shout from the belly"
+    },
+    {
+     "speaker": "덕수",
+     "text": "간다! 그대로 똑바로 가!",
+     "style": "instant answer, loud, sure of himself, a grin in the voice"
+    },
+    {
+     "speaker": "원호",
+     "text": "똑바로 가면 죽어!",
+     "style": "cutting him off, sharp and angry, very fast"
+    },
+    {
+     "speaker": "덕수",
+     "text": "나 믿고 가! 속도 줄이지 마!",
+     "style": "loud, rock-solid, hammering every word"
+    },
+    {
+     "speaker": "원호",
+     "text": "야! 너 어디로 들어와! 비켜!",
+     "style": "officer roaring in fury, very fast"
+    },
+    {
+     "speaker": "덕수",
+     "text": "못 비켜, 인마!",
+     "style": "gritted teeth, cocky, loud"
+    },
+    {
+     "speaker": "원호",
+     "text": "심덕수!",
+     "style": "one explosive roar, cut off short"
+    },
+    {
+     "speaker": "덕수",
+     "text": "<long pause> 맞았네.",
+     "style": "suddenly quiet, dry, low, as if talking about someone else"
+    },
+    {
+     "speaker": "덕수",
+     "text": "조종간이 안 먹는다.",
+     "style": "dry and slow, low, like reporting a broken machine"
+    },
+    {
+     "speaker": "원호",
+     "text": "뛰어내려. 지금 뛰어.",
+     "style": "low iron-hard order, not loud"
+    },
+    {
+     "speaker": "덕수",
+     "text": "덮개가 안 열려.",
+     "style": "short of breath from pushing, still dry and calm"
+    },
+    {
+     "speaker": "원호",
+     "text": "발로 차! 깨고 나와!",
+     "style": "roaring an order, furious"
+    },
+    {
+     "speaker": "덕수",
+     "text": "원호야. <short pause> 뒤 봐라. 그놈 아직 있다.",
+     "style": "low, easy, warm, exactly as on any ordinary day"
+    },
+    {
+     "speaker": "원호",
+     "text": "<long pause> 덕수야.",
+     "style": "low and hard, one call, waiting"
+    },
+    {
+     "speaker": "원호",
+     "text": "<short pause> 대답해.",
+     "style": "clenched jaw, a quiet order"
+    },
+    {
+     "speaker": "원호",
+     "text": "심덕수! 대답해!",
+     "style": "one furious roar"
+    },
+    {
+     "speaker": "원호",
+     "text": "<long pause> 전원, 남쪽으로. 돌아간다.",
+     "style": "stone cold, very low, slow, final"
+    }
+   ]
+  },
+  {
+   "name": "a2",
+   "model": "gemini-3.1-flash-tts-preview",
+   "old": 1,
+   "text": "# AUDIO PROFILE\nTwo Korean Air Force captains in 1952, hard-boiled Mustang pilots in their early thirties. 원호 is the flight leader: very low, thick, iron voice, a man of few words. 덕수 is his best friend: rough, low, fearless, always half grinning.\n## THE SCENE\nThe climax of a big-budget war film. A dogfight over Pyongyang, heard over the radio. A red-nosed MiG is on 원호's tail and 덕수 flies into its line of fire.\n### DIRECTOR'S NOTES\nIt must sound COOL. Jaw clenched, shouted over engines and guns, lines slammed back and forth without a gap. Urgency comes out as anger and command, never as fear. No crying, no pleading, no trembling, no announcer, no reading. After 심덕수! everything drops to a dead hush and both men talk low and dry. The last line is stone cold.\n#### TRANSCRIPT\n덕수: [shouting fast] 원호! 뒤! 빨간 코!\n원호: [shouting fast] 봤어! 떼고 있어!\n덕수: [shouting fast] 더! 더 꺾어! 안 떨어진다!\n원호: [shouting fast] 이 새끼, 쏜다! 오늘은 쏴!\n원호: [shouting fast] 덕수!\n덕수: [shouting fast] 간다! 그대로 똑바로 가!\n원호: [shouting fast] 똑바로 가면 죽어!\n덕수: [shouting fast] 나 믿고 가! 속도 줄이지 마!\n원호: [roaring] 야! 너 어디로 들어와! 비켜!\n덕수: [shouting fast] 못 비켜, 인마!\n원호: [roaring] 심덕수!\n덕수: [low, dry] [long pause] 맞았네.\n덕수: [low, dry] 조종간이 안 먹는다.\n원호: [low, dry] 뛰어내려. 지금 뛰어.\n덕수: [low, dry] 덮개가 안 열려.\n원호: [roaring] 발로 차! 깨고 나와!\n덕수: [low, dry] 원호야. [short pause] 뒤 봐라. 그놈 아직 있다.\n원호: [low, dry] [long pause] 덕수야.\n원호: [low, dry] [short pause] 대답해.\n원호: [roaring] 심덕수! 대답해!\n원호: [low, dry] [long pause] 전원, 남쪽으로. 돌아간다.\n",
+   "speakers": [
+    {
+     "speaker": "원호",
+     "voice": "Algenib"
+    },
+    {
+     "speaker": "덕수",
+     "voice": "Charon"
+    }
+   ]
+  },
+  {
+   "name": "f3",
+   "model": "gemini-3.8-flash-tts",
+   "speakers": [
+    {
+     "speaker": "원호",
+     "voice": "Algenib"
+    },
+    {
+     "speaker": "덕수",
+     "voice": "Orus"
+    }
+   ],
+   "turns": [
+    {
+     "speaker": "덕수",
+     "text": "원호! 뒤! 빨간 코!",
+     "style": "shouted radio warning, very fast, hard, low chest voice"
+    },
+    {
+     "speaker": "원호",
+     "text": "봤어! 떼고 있어!",
+     "style": "through clenched teeth, straining against the turn, gruff and fast"
+    },
+    {
+     "speaker": "덕수",
+     "text": "더! 더 꺾어! 안 떨어진다!",
+     "style": "rapid-fire, driving him on, louder and louder"
+    },
+    {
+     "speaker": "원호",
+     "text": "이 새끼, 쏜다! 오늘은 쏴!",
+     "style": "furious bark, deep, fast"
+    },
+    {
+     "speaker": "원호",
+     "text": "덕수!",
+     "style": "one hard commanding shout from the belly"
+    },
+    {
+     "speaker": "덕수",
+     "text": "간다! 그대로 똑바로 가!",
+     "style": "instant answer, loud, sure of himself, a grin in the voice"
+    },
+    {
+     "speaker": "원호",
+     "text": "똑바로 가면 죽어!",
+     "style": "cutting him off, sharp and angry, very fast"
+    },
+    {
+     "speaker": "덕수",
+     "text": "나 믿고 가! 속도 줄이지 마!",
+     "style": "loud, rock-solid, hammering every word"
+    },
+    {
+     "speaker": "원호",
+     "text": "야! 너 어디로 들어와! 비켜!",
+     "style": "officer roaring in fury, very fast"
+    },
+    {
+     "speaker": "덕수",
+     "text": "못 비켜, 인마!",
+     "style": "gritted teeth, cocky, loud"
+    },
+    {
+     "speaker": "원호",
+     "text": "심덕수!",
+     "style": "one explosive roar, cut off short"
+    },
+    {
+     "speaker": "덕수",
+     "text": "<long pause> 맞았네.",
+     "style": "suddenly quiet, dry, low, as if talking about someone else"
+    },
+    {
+     "speaker": "덕수",
+     "text": "조종간이 안 먹는다.",
+     "style": "dry and slow, low, like reporting a broken machine"
+    },
+    {
+     "speaker": "원호",
+     "text": "뛰어내려. 지금 뛰어.",
+     "style": "low iron-hard order, not loud"
+    },
+    {
+     "speaker": "덕수",
+     "text": "덮개가 안 열려.",
+     "style": "short of breath from pushing, still dry and calm"
+    },
+    {
+     "speaker": "원호",
+     "text": "발로 차! 깨고 나와!",
+     "style": "roaring an order, furious"
+    },
+    {
+     "speaker": "덕수",
+     "text": "원호야. <short pause> 뒤 봐라. 그놈 아직 있다.",
+     "style": "low, easy, warm, exactly as on any ordinary day"
+    },
+    {
+     "speaker": "원호",
+     "text": "<long pause> 덕수야.",
+     "style": "low and hard, one call, waiting"
+    },
+    {
+     "speaker": "원호",
+     "text": "<short pause> 대답해.",
+     "style": "clenched jaw, a quiet order"
+    },
+    {
+     "speaker": "원호",
+     "text": "심덕수! 대답해!",
+     "style": "one furious roar"
+    },
+    {
+     "speaker": "원호",
+     "text": "<long pause> 전원, 남쪽으로. 돌아간다.",
+     "style": "stone cold, very low, slow, final"
+    }
+   ]
+  }
+ ]
+}
