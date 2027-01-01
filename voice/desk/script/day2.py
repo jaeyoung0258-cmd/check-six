@@ -92,7 +92,7 @@ def table():
             print(k,j,b[0],'…',b[-1],len(b),' | '.join(f"{n} {np.mean([M[n][i]['ok'] if i in M[n] else 0 for i in b]):.2f}/{np.mean([M[n][i]['same'] or .6 if i in M[n] else 0 for i in b]):.2f}" for n in have(k) if n in M))
 WHAT={'HW':'1944년 대구, 비행학교 격납고. 비행을 가르치는 형이 동생에게 마지막 시험을 설명한다. 뒤에는 조종석에서 총에 맞았을 때 지르는 짧은 말.','HD':'1944년 대구 하늘. 비행을 가르치는 형이 학생들과 모의 공중전을 하면서 무전으로 가르친다.','DW1':'1950년. 친구 둘이 정찰기로 해안을 날다가 숨어 있는 군대를 보고, 얼마 뒤 무스탕으로 강을 건너는 사람들을 지키며 첫 공중전을 한다.','DW2':'1951년 겨울 동해와 평양 가는 길. 두 친구가 폭격기를 막다가 처음 보는 빨간 코 미그에게 쫓긴다.','OW':'1952년 승호리. 사흘 전에 친구를 잃은 편대장이 부하들과 다리를 끊고, 혼자 빨간 코 미그에게 맞선다.','SR':'1952년 북쪽 미그 편대. 지친 중대장이 어린 조종사 셋을 살려서 데리고 들어오려고 싸운다.','WY':'1953년 전쟁 마지막 저녁. 편대장이 어린 부하 셋을 데리고 나가서 모두 데리고 들어온다.','KJ':'같은 저녁, 어린 조종사들이 편대장에게 소리쳐 알린다.','TB':'관제소의 병사가 조종사들에게 무전으로 알리고, 폭격조장이 다리를 치다가 실패한다.','GDO':'공중전 중에 두 사람이 편대장에게 짧게 질러 알리는 무전.','C':'천막 안. 마흔 넘은 비행대장이 지도 앞에서 조종사들에게 다음 임무를 설명한다.','NN':'전쟁이 끝나고 몇 해 뒤의 밤. 조종사가 마주 앉은 한 사람에게 지난 일을 이야기한다. 중간에는 형이 동생에게 말한다.'}
 EARS=['gemini-4-helium','gemini-3-flash-preview','gemini-3.6-flash','gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-flash-lite-latest']
-def ask(pre,ks,each=4):
+def ask(pre,ks,each=int(os.environ.get('EACH','4'))):
     D=repo('dress'); import soundfile as sf; Q=[]; turn=0
     for k in ks or [s for s in dict.fromkeys(PLAN.values())]:
         H=have(k)
@@ -128,22 +128,32 @@ def read(pre):
     O={b:{n:[round(float(np.mean(v)),2),len(v)] for n,v in q.items()} for b,q in R.items()}; json.dump(O,open(T+'rank.json','w'),indent=0); json.dump(N,open(T+'notes.json','w'),ensure_ascii=False,indent=0)
     for b,q in O.items(): print(b,sorted(((v[0],n,v[1]) for n,v in q.items()),reverse=True))
     print('못 들은 것',[os.path.basename(p)[4:-4] for p in glob.glob(V+f'heard/err_{pre}_*.txt')])
-def pick():
+def pick():      # 한 사람의 말에 다른 모델의 목소리를 섞지 않는다. 이름이 같아도 모델이 다르면 다른 사람으로 들린다
     M=json.load(open(T+'measure.json')); O=json.load(open(T+'rank.json')) if os.path.exists(T+'rank.json') else {}; P={}; miss=[]
-    good=lambda n,i: i in M.get(n,{}) and M[n][i]['ok']>=.5 and (M[n][i]['same'] or .6)>=.42
+    good=lambda n,i: i in M.get(n,{}) and M[n][i]['ok']>=.5 and (M[n][i]['same'] or .6)>=(.45 if M[n][i]['sec']>=1 else .38)
+    def val(n,k,j,b): q=O.get(f'{k}_{j}',{}); return q.get(n,[.45,0])[0]+.8*np.mean([M[n][i]['ok'] if i in M[n] else 0 for i in b])+.5*np.mean([M[n][i]['same'] or .6 if i in M[n] else 0 for i in b])
     for k in C.S:
         if k=='M4B': continue
-        for j,b in enumerate(cuts(k)):
-            H=[n for n in have(k) if n in M]; q=O.get(f'{k}_{j}',{})
-            val=lambda n: q.get(n,[.45,0])[0]+.8*np.mean([M[n][i]['ok'] if i in M[n] else 0 for i in b])+.5*np.mean([M[n][i]['same'] or .6 if i in M[n] else 0 for i in b])-(.35 if n[0]=='b' and k not in ('C','TB') else 0)
-            L=sorted(H,key=val,reverse=True); 
+        H=[n for n in have(k) if n in M and (n[0]!='b' or k in ('C','TB'))]; B=cuts(k)
+        if k in ('C','TB'):      # 한 장면에만 나오는 사람들. 장면 전체를 한 모델로
+            fam=max({n[0] for n in H},key=lambda m:max(np.mean([val(n,k,j,b) for j,b in enumerate(B)]) for n in H if n[0]==m)); H=[n for n in H if n[0]==fam]
+        for j,b in enumerate(B):
+            L=sorted(H,key=lambda n:val(n,k,j,b),reverse=True)
             if not L: miss+=b; continue
             for i in b:
                 c=[n for n in L if good(n,i)]; n=c[0] if c else max((n for n in L if i in M[n]),key=lambda n:M[n][i]['ok'],default=None)
                 if n is None: miss.append(i); continue
                 P[i]=n+'.flac'
                 if not c: miss.append(i+'?')
-            print(k,j,[(n,round(float(val(n)),2)) for n in L],'메운 줄',[(i,P[i][:-5]) for i in b if i in P and P[i][:-5]!=L[0]])
+            print(k,j,[(n,round(float(val(n,k,j,b)),2)) for n in L],'메운 줄',[(i,P[i][:-5]) for i in b if i in P and P[i][:-5]!=L[0]])
     json.dump(P,open(T+'day2.json','w'),indent=0); print(len(P),'줄. 아쉬운 줄',miss)
+def cutx(n='fx1'):      # 승호리의 두 줄만 여러 벌 받은 것
+    import ear,same; from scipy.signal import resample_poly; os.environ.setdefault('ASR','/home/claude/work/asr/ko/sherpa-onnx-zipformer-korean-2024-06-24'); R=repo('cut'); q=special(n,'m',1)['turns']; ids={'원호! 뒤에 빨간 코!':'r431','봤어! 떼고 있어!':'r432','더 꺾어! 안 떨어져!':'r433','더! 더!':'r458','심덕수! 대답해!':'r450','전원, 남쪽으로.':'r451','돌아간다.':'r457'}
+    f=V+f'talk/{n}.flac'; X=[t['text'].replace('<long pause> ','') for t in q]; L=R.find(f,X); REF=refs(); x=ear.load(f,24000).astype('f4'); N=collections.Counter(); out=[]
+    for t,l,tn in zip(X,L,q):
+        i=ids[t]; c=N[i]; N[i]+=1
+        if not l: print(i,c,'없다'); continue
+        y=np.concatenate([x[int(max(0,a-.02)*24000):int((b+.05)*24000)] for a,b in l['parts']]); g=same.group('M4B',tn['speaker']); out.append({'id':i,'n':c,**l}); print(i,c,l['ok'],l['heard'],'같은 사람',round(float(same.em(y)@REF[g]),2),round(len(y)/24000,2),'초',tn['style'][:50])
+    json.dump(out,open(T+n+'.json','w'),ensure_ascii=False,indent=0)
 if __name__=='__main__':
-    a=sys.argv[1]; r=sys.argv[2:]; {'jobs':jobs,'table':table,'pick':pick}[a]() if a in ('jobs','table','pick') else cut(r) if a=='cut' else measure(r) if a=='measure' else ask(r[0],r[1:]) if a=='ask' else read(r[0])
+    a=sys.argv[1]; r=sys.argv[2:]; {'jobs':jobs,'table':table,'pick':pick}[a]() if a in ('jobs','table','pick') else cut(r) if a=='cut' else measure(r) if a=='measure' else ask(r[0],r[1:]) if a=='ask' else cutx(*r) if a=='cutx' else read(r[0])
