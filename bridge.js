@@ -55,8 +55,12 @@ function on([x, z], az, up = 15) {
 function off() { if (group) scene.remove(group); S.on = false; for (const b of S.bombs) b.m && group.remove(b.m); S.bombs = []; }
 const near = p => { const d = sub(p, S.p), a = S.az * PI / 180, f = [Math.sin(a), 0, -Math.cos(a)], u = dot(d, f), v = dot(d, cross(f, UP)); return { u, v, h: d[1], i: Math.floor((u + HALF) / L), on: Math.abs(u) < HALF }; };
 function drop(o, n = 2, more) { const v = vis(o), q = v?.pos || o.pos; for (let i = 0; i < n; i++) { const m = new THREE.Mesh(bomb.geometry, mat); m.frustumCulled = false; group.add(m); S.bombs.push({ m, p: add(q, add(mul(v.r, (i % 2 ? 1 : -1) * 2.1), mul(v.u, -.9))), v: add(add(mul(o.f, o.V), mul(v.u, -1.5)), more?.fix || [0, 0, 0]), t: -.16 * (i >> 1), by: o }); } }
-/* どこへ落ちるか。今、落としたら */
-function aim(o) { let p = o.pos.slice(), v = mul(o.f, o.V); for (let i = 0; i < 300; i++) { v = [v[0] * .9992, v[1] - G0 / 30, v[2] * .9992]; p = mad(p, v, 1 / 30); const g = Math.max(S.y, groundAt(p[0], p[2])); if (p[1] < g || p[1] < S.p[1] && Math.abs(near(p).v) < 3 && near(p).on) return { p, t: i / 30 }; } return { p, t: 10 }; }
+/* p から v で放れた爆弾が、どこへ落ちるか。橋の幅の中なら、橋の高さで止める */
+function fall(p, v) { for (let i = 0; i < 420; i++) { v = [v[0] * .9992, v[1] - G0 / 30, v[2] * .9992]; p = mad(p, v, 1 / 30); if (p[1] < S.p[1] && near(p).on || p[1] < Math.max(S.y, groundAt(p[0], p[2]))) return { p, t: (i + 1) / 30 }; } return { p, t: 14 }; }
+/* 今、落としたら。drop と同じ所から、同じ速さで */
+const aim = o => fall(add(o.pos, mul(o.u, -.9)), add(mul(o.f, o.V), mul(o.u, -1.5)));
+/* 落ちていく b を、橋の真ん中の線に合わせ直す */
+function trim(b) { const q = fall(b.p, b.v), n = near(q.p); if (!n.on || q.t < .3) return; const a = S.az * PI / 180; b.v = add(b.v, mul(cross([Math.sin(a), 0, -Math.cos(a)], UP), -n.v / q.t)); }
 /* そこに日が当たっているか。山の陰の水柱まで朝日の色に光らせない */
 function sunny(p) { const s = airU.uSun.value; if (s.y <= 0) return false; for (let t = 60; t < 5200; t *= 1.16) if (groundAt(p[0] + s.x * t, p[2] + s.z * t) > p[1] + 22 + s.y * t) return false; return true; }
 /* 水柱か、雪と土 */
@@ -79,5 +83,5 @@ function step(dt, onHit) {
 }
 /* 対空砲火の黒い煙。p のまわりに1つ */
 function flak(p, k = 1) { bit({ p, v: [0, 0, 0], r: 1.8 * k, grow: 1.5, life: .10, col: [1, .72, .4], a: .9, glow: 1 }); for (let i = 0; i < 4; i++) bit({ p: add(p, mul(anyDir(), 2 * k)), v: mul(anyDir(), 5), r: rand(1.6, 2.6) * k, grow: rand(4, 7) * k, life: rand(3, 6), col: [.055, .052, .05], a: .62, drag: 1.6 }); const d = len(sub(p, view.pos)); if (d < 900) snd('far1', { at: p, v: .7 * (1 - d / 1100), rate: 1.3 }); if (d < 130) view.shake = Math.max(view.shake, .55); }
-return { S, N, L, HALF, on, off, near, drop, aim, cut, step, at, flak, burst };
+return { S, N, L, HALF, on, off, near, drop, aim, trim, cut, step, at, flak, burst };
 })();
