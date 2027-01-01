@@ -306,7 +306,7 @@ function bodyOf(c) {
 }
 /* 部品 k を機体から外して、独りで飛ぶ破片にする */
 /* 翼 k に吊ってあるレールとミサイル。切れ目より内側のパイロンや胴に付いた分は残る */
-const armsOn = (c, k) => { const L = LOADOUT[c.id], w = (SNAP[c.id] || c.kit.snap).w, B = c.arms.both[k === 'wingR' ? 0 : 1]; return [L.at, ...(L.more || [])].flatMap(([, , z, d], j) => z + (d > 0 ? 0 : d < 0 ? .16 : -.16) > w ? B.slice(j * 2, j * 2 + 2) : []); };
+const armsOn = (c, k) => { const w = (SNAP[c.id] || c.kit.snap).w, B = c.arms.both[k === 'wingR' ? 0 : 1]; return c.arms.spots.flatMap(([z, d], j) => z + (d > 0 ? 0 : d < 0 ? .16 : -.16) > w ? B.slice(j * 2, j * 2 + 2) : []); };
 /* 壊れた姿を表に出す */
 const showHulk = c => { c.main.visible = false; if (c.pane) c.pane.visible = false; c.hulk.g.visible = true; };
 const NODES = { wingL: /^ail.*L$/, wingR: /^ail.*R$/, tail: /^(rudder|elev|stab)/, nose: /^prop$/ };

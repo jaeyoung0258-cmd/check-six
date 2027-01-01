@@ -11,13 +11,15 @@
 const MISSILES = {
   aim9p: { name: NAMES.aim9p, m: 77, mp: 18.5, T: 18.7, burn: 2.2, S: .01267, CL: 10, g: 22, tvc: 0, tau: .32, nav: 3.2, jit: 3.2, fov: 2.5, cone: 5, gim: 40, slew: 16, range: 5500, front: 0, fool: .80, fuse: 9, war: 11, life: 40, lock: .55, smoke: .9, len: 3.05, dia: .127, span: .58 },
   pl2: { name: NAMES.pl2, m: 75, mp: 18.5, T: 17.5, burn: 2.2, S: .01267, CL: 9, g: 13, tvc: 0, tau: .40, nav: 3.0, jit: 3.8, fov: 3.5, cone: 4, gim: 28, slew: 11, range: 4600, front: 0, fool: .88, fuse: 9, war: 11, life: 21, lock: .60, smoke: .9, len: 2.83, dia: .127, span: .53 },
+  r3s: { name: NAMES.r3s, m: 75.3, mp: 18.5, T: 17.5, burn: 2.2, S: .01267, CL: 9, g: 12, tvc: 0, tau: .40, nav: 3.0, jit: 3.8, fov: 3.5, cone: 4, gim: 28, slew: 11, range: 4600, front: 0, fool: .88, fuse: 9, war: 11.3, life: 21, lock: .60, smoke: .9, len: 2.84, dia: .127, span: .528 },
   aim9m: { name: NAMES.aim9m, m: 86, mp: 26.5, T: 11.8, burn: 5.2, S: .01267, CL: 13, g: 35, tvc: 0, tau: .18, nav: 3.8, jit: 1.5, fov: 3.6, cone: 28, gim: 40, slew: 23, range: 11000, front: .50, fool: .26, fuse: 9, war: 9.4, life: 60, lock: .40, smoke: .30, len: 2.87, dia: .127, span: .63 },
   r60m: { name: NAMES.r60m, m: 44, mp: 12, T: 9.0, burn: 3.0, S: .0113, CL: 12, g: 42, tvc: 0, tau: .22, nav: 3.6, jit: 2.2, fov: 5, cone: 8, gim: 35, slew: 27, range: 7400, front: .42, fool: .68, fuse: 5, war: 3.5, life: 24, lock: .45, smoke: .45, len: 2.13, dia: .12, span: .39 },
   r73: { name: NAMES.r73, m: 105, mp: 30, T: 12.8, burn: 5.6, S: .0227, CL: 12, g: 40, tvc: 14, tau: .15, nav: 4.0, jit: 1.5, fov: 3.4, cone: 45, gim: 60, slew: 40, range: 11000, front: .50, fool: .30, fuse: 5, war: 7.4, life: 26, lock: .35, smoke: .55, len: 2.93, dia: .17, span: .51 },
   aim9x: { name: NAMES.aim9x, m: 85, mp: 26.5, T: 12.2, burn: 5.0, S: .01267, CL: 11, g: 48, tvc: 13, tau: .15, nav: 4.1, jit: 1.3, fov: 3.6, cone: 55, gim: 70, slew: 46, range: 11500, front: .55, fool: .18, fuse: 8, war: 9.4, life: 50, lock: .32, smoke: .24, len: 3.02, dia: .127, span: .445 },
   irist: { name: NAMES.irist, m: 88, mp: 30, T: 13.0, burn: 5.0, S: .01267, CL: 13, g: 50, tvc: 14, tau: .14, nav: 4.2, jit: 1.2, fov: 3.4, cone: 60, gim: 70, slew: 50, range: 11500, front: .55, fool: .16, fuse: 6, war: 11.4, life: 40, lock: .30, smoke: .20, len: 2.94, dia: .127, span: .447 }
 };
-/* 機体ごとの搭載。at は弾体の中心 [x, y, |z|, 翼の下面から弾体の中心までの長さ(0 = 内側にレール, -1 = 外側にレール)]。4発積む機体は more に2組目の場所。flares は発射筒に入る数 */
+/* 機体ごとの搭載。at は弾体の中心 [x, y, |z|, 翼の下面から弾体の中心までの長さ(0 = 内側にレール, -1 = 外側にレール)]。4発積む機体は more に2組目の場所。flares は発射筒に入る数
+   맞대결では、時代ごとの積み方(halls.js の load)を使う。2種類積む時は far に2種類目 */
 const LOADOUT = {
   f5e: { kind: 'aim9p', n: 2, flares: 30, at: [-1.92, -.555, 4.215, 0] }, mig21: { kind: 'r60m', n: 2, flares: 40, at: [-1.62, -.50, 2.20, .42] },
   f16c: { kind: 'aim9m', n: 2, flares: 60, at: [-1.28, .02, 4.80, 0] }, mig29: { kind: 'r73', n: 2, flares: 60, at: [-1.55, -.445, 4.52, .20] }
@@ -25,20 +27,27 @@ const LOADOUT = {
 for (const [k, M] of Object.entries(MISSILES)) M.id = k;
 if (typeof TYPES !== 'undefined') fromTypes(LOADOUT, t => t.load);
 const armed = id => !!LOADOUT[id];
+/* 積み方 by から、その機体の分。表(맞대결の時代ごとの物。halls.js の load)ならその中から、ただの真ならいつもの積み方、偽なら積まない。racksOf は種類ごとに、遠くまで届く方から */
+const loadBy = (by, id) => (by ? typeof by === 'object' ? by[id] : LOADOUT[id] : null) || null, racksOf = (by, id) => { const L = loadBy(by, id); return L ? L.far ? [L.far, L] : [L] : []; };
 const CDM = [[0, .42], [.8, .42], [1.05, .82], [1.3, .76], [2, .58], [3, .44]];              // ミサイルの抗力係数(マッハ数)
 
 /* フレアのまき時。着くまでの残りが open 秒から late 秒の間。後ろから見た排気がいちばん熱いので、撃たれてすぐ、まっすぐ飛んだまままいても、半分も騙せない。急旋回で排気を隠しながら、近づくのを待ってまくのがよく効く
    この間に自分の手でまいた物は、1発が key 発分の働きをする。知らせより slack 秒だけ早い指も、間に合ったと見る。早まってまいた分は、後の物を見破られやすくする(tried)
    知らせは 락온(locked) → 발사(inbound) → まき時(m.ripe)の順。画面と音は arms.js の ALERT が受け持つ */
 const FLARE = { open: 1.9, late: .45, key: 2, slack: .3 };
-/* o をミサイルで捉えている相手。いちばん近い1機。まだ撃っていない。人の機体は、本人から届いた印(versus.js の state)で見る */
+/* o を熱追尾ミサイルで捉えている相手。いちばん近い1機。まだ撃っていない。人の機体は、本人から届いた印(versus.js の state)で見る */
 function locked(w, o) {
-  let best = null; if (!w.hot || w.quiet > w.t) return null; for (const e of w.all) { const A = e.msl; if (e.team === o.team || !e.alive || !(e.net ? e.bits_ & 64 : A && A.n > 0 && A.on && A.of === o)) continue; const P = sub(e.pos, o.pos), r = len(P); if (!best || r < best.r) best = { by: e, r, dir: mul(P, 1 / r) }; } return best;
+  let best = null; if (!w.hot || w.quiet > w.t) return null; for (const e of w.all) { const A = e.msl; if (e.team === o.team || !e.alive || !(e.net ? e.bits_ & 64 : A && A.n > 0 && A.on && A.of === o && !A.K.radar)) continue; const P = sub(e.pos, o.pos), r = len(P); if (!best || r < best.r) best = { by: e, r, dir: mul(P, 1 / r) }; } return best;
 }
 
-function arm(o, on) {                         // 試合の始めに積む
-  const L = on && LOADOUT[o.type]; o.msl = L ? { K: MISSILES[L.kind], n: L.n, lock: 0, on: false, near: 0, rest: 0 } : null; o.flares = L ? L.flares : 0; o.flareT = 0;
+const rackOf = L => ({ L, K: MISSILES[L.kind], n: L.n, lock: 0, on: false, near: 0, rest: 0 });
+function arm(o, on, L = LOADOUT[o.type]) {    // 試合の始めに積む。rack は2種類積んだ時の両方で、msl はそのうちいま使う方
+  L = on && L || null; o.msl = L ? rackOf(L) : null; o.rack = L?.far ? [o.msl, rackOf(L.far)] : null; o.flares = L ? L.flares : 0; o.flareT = 0;
 }
+/* 2種類のうち、いま使う方。近くで熱追尾が捉えていれば、そちら。でなければ、捉えている方。どちらも捉えていない間は、間合いで決める */
+const NIGH = 7000, shelf = o => { const [A, B] = o.rack; o.msl = !B.n || A.n && (A.on ? B.r < NIGH || !B.on : !B.on && B.r < NIGH) ? A : B; };
+/* 積んでいる物の残り。種類ごとの数の並び。何も積んでいなければ -1(arms.js の stores) */
+const leftOn = o => o.rack ? o.rack.map(A => A.n) : o.msl ? o.msl.n : -1;
 
 /* o が出している熱を、方向 from(o から見る側への単位ベクトル)から見た強さ。1 = 真後ろから見た全開(再燃焼なし) */
 function heat(o, from, front) {
@@ -48,8 +57,8 @@ function heat(o, from, front) {
 }
 
 /* 発射前の捕捉。機首から cone の範囲に入り、熱が十分なら lock が進む。捉えた後は gim まで追える */
-function seek(w, o, t, dt) {
-  const A = o.msl; if (!A) return; if (A.of !== t) { if (A.of) A.lock = 0; A.of = t; } A.rest = Math.max(0, A.rest - dt); const K = A.K, P = sub(t.pos, o.pos), r = len(P), dir = mul(P, 1 / r), off = between(o.nose, dir);
+function seek(w, o, t, dt, A = o.msl) {
+  if (!A) return; if (A.K.radar) return RADAR.seek(w, o, t, dt, A); if (A.of !== t) { if (A.of) A.lock = 0; A.of = t; } A.rest = Math.max(0, A.rest - dt); const K = A.K, P = sub(t.pos, o.pos), r = len(P), dir = mul(P, 1 / r), off = between(o.nose, dir);
   A.r = r; A.off = off; A.sig = heat(t, mul(dir, -1), K.front); A.reach = K.range * Math.sqrt(A.sig);
   const see = t.alive && !t.p.surf && o.alive && A.n > 0 && !(w.quiet > w.t) && r < A.reach && off < (A.lock >= 1 ? K.gim * .9 : K.cone) * DEG && !groundBetween(o.pos, t.pos);
   A.why = !t.alive || !A.n || t.p.surf ? '' : r >= A.reach ? (K.front ? 'far' : 'aspect') : off >= K.cone * DEG ? 'off' : '';
@@ -88,7 +97,7 @@ function flyout(o, t, K, brk) {
 }
 
 function fox(w, o, t) {                       // 発射
-  const A = o.msl, K = A.K, side = A.n % 2 ? -1 : 1, L = LOADOUT[o.type], rail = L.more && A.n <= L.n && L.more[(L.n - A.n >> 1) - 1] || L.at, y = o.u, z = cross(o.nose, o.u); A.n--; A.lock = 0; A.on = false; A.rest = .8;
+  const A = o.msl, K = A.K, side = A.n % 2 ? -1 : 1, L = A.L, rail = L.more && A.n <= L.n && L.more[(L.n - A.n >> 1) - 1] || L.at, y = o.u, z = cross(o.nose, o.u); A.n--; A.lock = 0; A.on = false; A.rest = .8;
   const from = heat(t, mul(norm(sub(t.pos, o.pos)), -1), 0), tail = between(t.nose, norm(sub(t.pos, o.pos)));
   const m = { id: ++w.serial, K, by: o, tgt: t, side, pos: add(o.pos, add(mul(o.nose, rail[0]), add(mul(y, rail[1]), mul(z, rail[2] * side)))), v: mul(o.nose, o.V + 6), t: 0, a: [0, 0, 0], jit: [0, 0, 0], tried: 0, best: 1e9, live: true, r0: len(sub(t.pos, o.pos)), tail0: tail, off0: between(o.nose, norm(sub(t.pos, o.pos))), hot0: from, at: w.t, track: [], why: '', by_: o.tag, slot: o.slot, prey: t, now: w.now };
   w.missiles.push(m); w.tape.missiles.push(m); w.events.push({ t: w.t, k: 'fox', by: o.tag, m }); w.fx.push({ k: 'fox', of: o, m }); return m;
@@ -110,13 +119,14 @@ function burst(w, m, t, d) {                  // 弾頭の炸裂。近いほど�
 const markOf = (w, o) => o === w.me ? w.foe : o.tgt || w.me;              // いま狙っている相手
 function rocketry(w, dt) {
   for (const o of w.all) {
-    if (o.net) continue; const c = o.cmd, t = markOf(w, o); o.flareT = Math.max(0, (o.flareT || 0) - dt); seek(w, o, t, dt); if (w.over) continue;
+    if (o.net) continue; const c = o.cmd, t = markOf(w, o); o.flareT = Math.max(0, (o.flareT || 0) - dt); if (o.rack) { for (const A of o.rack) seek(w, o, t, dt, A); shelf(o); } else seek(w, o, t, dt); if (w.over) continue;
     if (c.flare) popFlare(w, o); if (c.msl && o.msl && o.msl.on && w.hot && o.alive && !o.stall && !(o.msl.rest > 0)) fox(w, o, t);
   }
   for (let i = w.flares.length - 1; i >= 0; i--) { const f = w.flares[i], V = len(f.v); f.t += dt; f.v = add(mul(f.v, 1 - Math.min(.5, .0115 * V * dt)), [0, -G0 * dt, 0]); f.pos = mad(f.pos, f.v, dt); if (f.t > f.life || f.pos[1] < groundAt(f.pos[0], f.pos[2])) w.flares.splice(i, 1); }
   for (let i = w.missiles.length - 1; i >= 0; i--) {
     const m = w.missiles[i], K = m.K, t = m.tgt, was = m.pos; let want = null;
-    if (t) {
+    if (K.radar) want = RADAR.guide(w, m, dt);
+    else if (t) {
       const isPlane = !!t.p, tv = isPlane ? mul(t.f, t.V) : t.v, P = sub(t.pos, m.pos), r = len(P), off = between(norm(m.v), mul(P, 1 / r));
       if (t === w.me) { const eta = r / Math.max(40, dot(sub(m.v, tv), mul(P, 1 / r))); m.eta = eta; if (eta <= FLARE.open) m.ripe = 1; else if (eta > FLARE.open + .8) m.ripe = 0; }
       if (m.t > .35) {
@@ -128,7 +138,7 @@ function rocketry(w, dt) {
         f.ask[m.id] = 1; const I = heat(t, norm(sub(m.pos, t.pos)), K.front); const p = K.fool * 6 / (6 + 1.6 * I) * Math.pow(.6, m.tried++); if (w.rnd() < (f.key ? 1 - Math.pow(1 - p, FLARE.key) : p)) { m.tgt = f; m.why = 'flare'; m.fooled = w.t; }
       }
     }
-    boost(m, K, m.tgt ? want : null, dt); if (m.track.length < 2 || m.t - m.track[m.track.length - 1][3] > .045) m.track.push([m.pos[0], m.pos[1], m.pos[2], m.t]);
+    boost(m, K, m.tgt || K.radar ? want : null, dt); if (m.track.length < 2 || m.t - m.track[m.track.length - 1][3] > .045) m.track.push([m.pos[0], m.pos[1], m.pos[2], m.t]);
     let done = false; for (const prey of w.prey[m.by.team]) {        // 信管は、相手の隊の誰かが近くを通れば作動する
       if (done || !(m.t > .75) || !prey.alive || prey.safe > w.t || m.dud || prey.net && !(w.net.duo && m.by === w.me) || m.from !== undefined && w.net.duo) continue; const own = prey === m.prey;
       const d1 = sub(m.pos, prey.pos), d0 = sub(sub(was, prey.pos), mul(mul(prey.f, prey.V), -dt)), s = sub(d1, d0), k = clamp(-dot(d0, s) / Math.max(1e-6, dot(s, s)), 0, 1), d = len(mad(d0, s, k)); if (own && d < m.best) { m.best = d; m.bestT = w.t; }
@@ -141,7 +151,7 @@ function rocketry(w, dt) {
     }
   }
 }
-/* o に向かってくるミサイル。いちばん早く着く物を返す */
+/* o に向かってくるミサイル。いちばん早く着く物を返す。レーダーミサイルは、自分で探し始めるまで、狙われた側には分からない */
 function inbound(w, o) {
-  let best = null; for (const m of w.missiles) if (m.by !== o && m.tgt === o) { const P = sub(o.pos, m.pos), r = len(P), vc = Math.max(40, -dot(sub(mul(o.f, o.V), m.v), mul(P, 1 / r))), eta = r / vc; if (!best || eta < best.eta) best = { m, r, eta, dir: mul(P, -1 / r) }; } return best;
+  let best = null; for (const m of w.missiles) if (m.by !== o && m.tgt === o && (!m.K.radar || m.awake)) { const P = sub(o.pos, m.pos), r = len(P), vc = Math.max(40, -dot(sub(mul(o.f, o.V), m.v), mul(P, 1 / r))), eta = r / vc; if (!best || eta < best.eta) best = { m, r, eta, dir: mul(P, -1 / r) }; } return best;
 }

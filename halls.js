@@ -1,0 +1,36 @@
+'use strict';
+/* ==================================================================
+   맞대결の時代。時代ごとに、乗れる機体も、積む武装も、戦い方も違う
+     1950년대    機銃だけ。プロペラ機どうし(0)と、ジェット機どうし(1)
+     1970년대    機銃と、後ろからしか捉えられない熱追尾ミサイル。フレアはまだ積んでいないので、曲がって振り切る(2)
+     2010~20년대  40km 離れて始まり、レーダーミサイルを撃ち合ってから近付く(3。中身は radar.js)
+   並びの番号は部屋の約束(table.js の o, v, M.e)で送る。함께 출격の時代(run.js の ERAS)の番号も同じ。足したり並べ替えたりしたら、TABLE の V も上げる
+     name 名前の文(lang/)の鍵  sub 同じ年代を分ける時の短い名前  y 空に立てる年  L 乗れる機体。初めの2つは、ふたりが何も選んでいない時の物  alt 始める高さ(m)
+     load 機体ごとの武装。形は missile.js の LOADOUT と同じで、far に2種類目(レーダーミサイル)。書いていない機体は機銃だけ
+     rule versus.js の MODES の決まりのうち、この時代では違う物
+     own この時代だけ説明が違う機体(lang/ の pick_u_ + 型)  up その機体の、年の代わりに書く言葉  plain 機体の年を出さない(1970년대 には、韓国や北朝鮮に入ったのが 80 年代の機体も混ざる)
+   ================================================================== */
+const HALLS = (() => {
+const bare = id => ({ ...LOADOUT[id], flares: 0 }), FL = 60;      // bare: フレアの無い頃の、同じ積み方
+return [
+  { name: 'pick_41', sub: 'pick_43', y: 1950, L: ['p51', 'yak9p', 'il10'], alt: 1700 },
+  { name: 'pick_42', sub: 'pick_44', y: 1953, L: ['f86', 'mig15', 'mig17'], alt: 2600 },
+  { name: 'pick_39', y: 1970, L: ['f4e', 'mig21', 'f5e', 'mig23', 'f4d', 'mig19s', 'f5a', 'a5'], alt: 2300, plain: 1, own: ['f5e'], load: {
+    f4d: bare('f4d'), f4e: bare('f4e'), f5a: bare('f5a'), f5e: bare('f5e'), a5: bare('a5'),
+    mig21: { kind: 'r3s', n: 2, flares: 0, at: [-1.38, -.50, 2.20, .42] }, mig19s: { kind: 'r3s', n: 2, flares: 0, at: [-2.20, -.42, 3.00, .34] },
+    mig23: { kind: 'r3s', n: 4, flares: 0, at: [1.45, -1.135, .62, .16], more: [[.30, -.16, 2.02, .44]] }
+  } },
+  { name: 'pick_40', y: 2020, L: ['f16c', 'mig29', 'f15k', 'kf21', 'f35a', 'fa50'], alt: 5000, own: ['f16c', 'mig29', 'fa50'], up: 'pick_48', load: {
+    f16c: { kind: 'aim9x', n: 2, flares: FL, at: [-1.34, -.30, 3.99, .30], far: { kind: 'aim120c', n: 4, at: [-1.20, .02, 4.80, 0], more: [[-.57, -.38, 3.05, .36]] } },
+    f15k: { kind: 'aim9x', n: 4, flares: FL, at: LOADOUT.f15k.at, more: LOADOUT.f15k.more, far: { kind: 'aim120c', n: 4, at: [2.35, -.80, 1.72, .10], more: [[-1.60, -.80, 1.72, .10]] } },
+    fa50: { kind: 'aim9x', n: 2, flares: FL, at: LOADOUT.fa50.at, far: { kind: 'aim120c', n: 2, at: [-.75, -.28, 3.25, .32] } },
+    f35a: { kind: 'aim120c', n: 4, flares: FL, at: [.60, -.95, .62, 0], more: [[.60, -.95, .62, 0]], bay: 1 },
+    kf21: { kind: 'irist', n: 2, flares: FL, at: LOADOUT.kf21.at, far: { kind: 'meteor', n: 4, at: [2.30, -1.10, .62, .02], more: [[-1.70, -1.10, .62, .02]] } },
+    mig29: { kind: 'r73', n: 2, flares: FL, at: LOADOUT.mig29.at, far: { kind: 'nkmrm', n: 4, at: [-.25, -.50, 2.70, .42], more: [[-1.17, -.45, 3.60, .36]] } }
+  }, rule: { T: 300, wins: 2, gap: 40000, hot: 1, tame: .6 } }
+].map(E => ({ ...E, L: E.L.filter(id => AIRCRAFT[id]) }));
+})();
+/* 고르는 화면に並べる年代。in はその中の HALLS の番号  duo 함께 출격の時の名前(run.js の ERAS は 1986年) */
+const AGES = [{ name: 'pick_38', in: [0, 1] }, { name: 'pick_39', duo: 'pick_46', in: [2] }, { name: 'pick_40', in: [3] }], ageOf = e => AGES.findIndex(A => A.in.includes(e));
+/* その試合(M)で、その機体が積む物。時代の無い試合は、いつもの積み方 */
+const loadIn = (M, id) => M.e === undefined ? M.a ? LOADOUT[id] : null : HALLS[M.e].load?.[id] || null;

@@ -3,7 +3,7 @@
    ファイルは1つの場を分け合うので、まとめて1つの関数に入れ、名前を挙げた物だけを返す。ゲームに計算のファイルや、読み込みの時に要る名前(TALE, FIFTY など)が増えて走らなくなったら、ここだけ直す
    SITE を付けると、別のフォルダーの版で動く(直す前と比べる時) */
 'use strict';
-const fs = require('fs'), path = require('path'), SITE = path.resolve(process.env.SITE || path.join(__dirname, '../..')), FILES = ['lang/ko', 'names', 'words', 'save', 'stat', 'aircraft', 'types', 'bay', 'wards', 'aero', 'sim', 'ammo', 'missile', 'moves', 'ai', 'juke', 'hunt', 'team', 'station', 'ground', 'missions', 'sortie', 'run', 'versus', 'drilltab', 'drill', 'pairs', 'pairtab', 'demotab', 'newtab'];
+const fs = require('fs'), path = require('path'), SITE = path.resolve(process.env.SITE || path.join(__dirname, '../..')), FILES = ['lang/ko', 'names', 'words', 'save', 'stat', 'aircraft', 'types', 'bay', 'wards', 'aero', 'sim', 'ammo', 'missile', 'moves', 'ai', 'juke', 'hunt', 'team', 'station', 'ground', 'missions', 'sortie', 'run', 'halls', 'radar', 'versus', 'drilltab', 'drill', 'pairs', 'pairtab', 'demotab', 'newtab'];
 const read = f => fs.readFileSync(path.join(SITE, f), 'utf8'); let src = null;
 function world(names) {
   src ||= FILES.map(f => read(f + '.js').replace(/^'use strict';/, '')).join('\n;').replace(/const \$t =/g, 'const $t_ =');
