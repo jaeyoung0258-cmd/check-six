@@ -20,8 +20,10 @@ def match(want, got):
     return float(1 - M[-1, -1] / max(1, len(a)))
 def blocks(x, r=24000, gap=14):
     m = int(r * .01); e = np.sqrt((x[:len(x) // m * m].reshape(-1, m) ** 2).mean(1) + 1e-12); f = np.array([e[max(0, i - 150):i + 150].max() for i in range(len(e))]); i = np.where((e > f * .07) & (e > e.max() * .006))[0]; return [(g[0] * .01, (g[-1] + 1) * .01) for g in np.split(i, np.where(np.diff(i) > gap)[0] + 1) if len(g) >= 4]
-def find(path, texts):
-    y = load(path, 16000); B = blocks(load(path, 24000).astype('f8')); n, m = len(B), len(texts); S = {}
+def find(path, texts):      # 줄 사이를 거의 안 쉬고 이어 말한 녹음도 있어서, 더 잘게도 나누어 보고 나은 쪽을 쓴다
+    L = [find_(path, texts, g) for g in (14, 8)]; return max(L, key=lambda R: sum(r['ok'] if r else 0 for r in R))
+def find_(path, texts, gap):
+    y = load(path, 16000); B = blocks(load(path, 24000).astype('f8'), gap=gap); n, m = len(B), len(texts); S = {}
     def score(i, j, t):
         a, b = B[i][0], B[j][1]
         if (i, j) not in S: S[i, j] = hear(y[max(0, int((a - .05) * 16000)):int((b + .08) * 16000)])
@@ -30,7 +32,7 @@ def find(path, texts):
     for q in range(1, m + 1):
         for e in range(1, n + 1):
             best, arg = F[q, e - 1] - .15, 0
-            for w in range(1, 7):
+            for w in range(1, 9):
                 if e < w or B[e - 1][1] - B[e - w][0] > 8: break
                 v = F[q - 1, e - w] + score(e - w, e - 1, texts[q - 1])
                 if v > best: best, arg = v, w
