@@ -40,7 +40,7 @@ function sing(w, P, dt) {
 
 /* ---------- 画面 ---------- */
 /* 字幕と、そのまわりの字が使っている高さ。歌の行は、その上に出す */
-function under() { const c = COMM.S.cur, z = H < 480 ? 17 : 21; let h = 0; if (c) { g.font = `600 ${z}px ${KR}`; h = z * 1.42 * (g.measureText(c.s).width > Math.min(W * .60, z * 34) ? 2 : 1); } const me = fight.me; if (note || moveNow(me) || me.move?.tight) h = Math.max(h, 0) + 24; return h; }
+function under() { const c = COMM.S.cur, z = H < 480 ? 17 : 21; let h = 0; if (c) { g.font = `600 ${z}px ${KR}`; h = z * 1.42 * (g.measureText(c.s).width > Math.min(W * (COMM.wide || .60), z * 34) ? 2 : 1); } const me = fight.me; if (note || moveNow(me) || me.move?.tight) h = Math.max(h, 0) + 24; return h; }
 function draw(w, P, dt) {
   const mid = Object.values(WAR.S.btn).some(b => !b.hidden && b.classList.contains('mid')); HUMMER.draw(H - (mid ? 124 : H < 480 ? 28 : 46), under(), clamp(1 - WAR.S.black * 1.6, 0, 1)); const me = w.me; if (!me.msl || P.mute || P.hold || WAR.S.shot) return; LOOKOUT.draw(w); aimCue(dt); if (!FLAIR.aside && w.foe.alive && !P.off(w.foe)) drawSeeker(me, w.foe);
 }

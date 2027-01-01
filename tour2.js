@@ -288,6 +288,8 @@ function cover() { const l = $('ffList'); l.hidden = false; l.className = ''; l.
 for (const k in TOUR.M) delete TOUR.M[k]; TOUR.M[101] = { line: [{ shots: ['tally'], load: async () => { needKit('mig17').catch(() => {}); await CODA.ready(['tally']); } }, { fly: N1 }, DOOR.line(101, ['fact101'])] }; TOUR.M[102] = { line: [{ shots: ['salvage'] }, { fly: N2 }, DOOR.line(102, ['fact102'])] };
 Object.assign(SAGA, { mark() {}, clear() {}, finished() {}, cover }); COMM.load = async () => {};      // 1편の続きの場所と、1편の声には触らない
 { const P0 = SCORE.play; SCORE.play = (k, ...a) => k === 'fail' ? P0(k, ...a) : undefined; }      // 戦いの間は音楽を鳴らさない。歌が切れたのが聞こえるように
+/* 飛んでいる間の字幕は、右下の釦に掛からない幅で2行に折る。釦の場所は画面の大きさで決まるので、1秒に1度だけ測る */
+{ const s0 = COMM.subtitle; let at = 0, wide = .6; COMM.subtitle = (y, o = {}) => { if (W > H && WAR.S.on && !CODA.S.on && !WAR.S.shot && !o.wide) { const t = performance.now(); if (t - at > 1000) { at = t; const b = $('msl')?.getBoundingClientRect(), x = b?.width ? b.left * W / innerWidth : W; wide = COMM.wide = clamp((2 * (x - 10) - W - 58) / W, .34, .60); } o = { ...o, wide }; } else COMM.wide = 0; return s0(y, o); }; }
 SCENE.first = () => { Object.assign(prefs, { me: 'f4d', foe: 'mig21', hour: 'morn52', view: 'out', thr: 'auto' }); return ['f4d', 'mig21']; };
 SCENE.open = () => open();
 $('ffNew').onclick = () => { wake(); $('ffStop').hidden = true; paused = false; TOUR.S.on = false; SCENE.open(); }; $('ffAgain').onclick = () => { wake(); SCENE.open(); };

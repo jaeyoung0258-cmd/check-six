@@ -30,7 +30,7 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 | 맵과 날씨 | `maps.py`, `skies.py` |
 | 멀티플레이 | `pair.py`, `rooms.py`, `lobby.py`, `votes.js`, 컴퓨터 두 대(맨 아래) |
 | 조이스틱과 버튼 | `stick.py`, `halt.py` |
-| 2편(`?1975`)의 임무 | `part2_walk.py`, `part2_stat.py`, `part2_scene.py` |
+| 2편(`?1975`)의 임무 | `part2_walk.py`, `part2_stat.py`, `part2_scene.py`, `part2_sea.py` |
 | 공개한 뒤 | `live_files.py pub`, `live_play.py` |
 | 조작, 기동, 카메라, 미사일, 플레어 | 아래 "조작, 기동, 미사일"의 표 |
 | 공개 전에 휴대폰으로 해 볼 판 | `trial.py` |
@@ -151,6 +151,7 @@ done(A.errs + A.bad)
   - `part2_stat.py 0 mid 300 4`: 같은 임무를 그리지 않고 네 판 돌려 한 대 떨어뜨리는 데 걸린 시간, 남은 체력, 뒤를 잡힌 횟수를 잽니다. 그리는 데서 나는 오류는 여기서 안 보이니 `part2.py`도 같이 돌립니다.
   - `part2_walk.py 101 102 이름 mid 3`: 표지에서 임무를 눌러, 이야기와 싸움과 보고서를 지나 다음 임무가 시작할 때까지 이어서 해 봅니다. 무엇이 언제 나왔는지 `이름.log`에 적고, 화면이 바뀔 때마다 찍습니다. 1분 반쯤 걸립니다. 끝임무를 0으로 두면 표지로 돌아올 때까지 합니다.
   - `part2_scene.py 102 1 이름 '1,3,5'`: 한 장면을 정한 초에 찍습니다. `DO='{"12": "JS"}'`로 그 초에 무엇을 일으킬 수 있습니다(적을 모두 떨어뜨리고 끝 장면 보기 따위).
+  - `part2_sea.py mid 260 3`: 임무 3에서 로켓 한 통마다 몇 발이 맞고 배가 몇 초에 가라앉는지, 선까지 얼마나 남는지 그리지 않고 잽니다. `FULL=1`이면 조명탄을 켜기 전 어두운 데부터 돌립니다.
 
 ## 조작, 기동, 미사일
 

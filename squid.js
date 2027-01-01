@@ -44,8 +44,8 @@ function rigBoat(c) {
 /* ---------- 말 ---------- */
 Object.assign(LINES.WHO, { K: ['선장', '#ffb3a8'], J: ['선원', '#ffb3a8'] });
 const SAY = {
-  y1: ['Y', '레이더에 배 셋. 불을 껐다.'], g1: ['G', '고깃배 아닙니까?'], y2: ['Y', '고깃배는 불을 켠다. 봄에 빠진 미그를 건져 간다.'], y3: ['Y', '선 넘기 전에 셋 다 가라앉혀. 하나만 돌아가도 또 온다.'],
-  o1: ['G', '그 노래, 제목이 뭔가?'], o2: ['L', '‘불을 켜 두세요’요.'], o3: ['G', '뭘 켜?'], o4: ['L', '제목이요. 등화관제에 방해된다고 금지됐어요.'], o5: ['G', '조명탄.'], o6: ['L', '네, 불 켭니다.'], o7: ['L', '불 켤게요!'],
+  y1: ['Y', '레이더에 배 셋. 불을 껐다.'], g1: ['G', '고깃배 아닙니까?'], y2: ['Y', '고깃배는 불을 켠다.'], y2b: ['Y', '봄에 빠진 미그를 건져 간다.'], y3: ['Y', '선 넘기 전에 셋 다 가라앉혀.'], y3b: ['Y', '하나만 돌아가도 또 온다.'],
+  o1: ['G', '그 노래, 제목이 뭔가?'], o2: ['L', '‘불을 켜 두세요’요.'], o3: ['G', '뭘 켜?'], o4: ['L', '제목이요. 등화관제에 방해된다고 금지곡 됐어요.'], o5: ['G', '조명탄.'], o6: ['L', '네, 불 켭니다.'], o7: ['L', '불 켤게요!'],
   k1: ['K', '누가 불 켰나!'], k2: ['J', '하늘입니다!'], see: ['L', '셋이요! 가운데 배에 날개 있어요!'], see2: ['G', '저거군.'],
   aa: ['L', '올라와요! 꺾으면서 가요!'], p3: ['L', '한 통 나갔어요. 세 통 남았어요.'], p2: ['L', '두 통 남았어요.'], p1: ['L', '마지막 한 통이요.'], p0: ['L', '로켓 끝이요. 기관포만 남았어요.'],
   c1: ['L', '불 켜니까 진짜 잘 보이네요.'], c2: ['G', '금지할 만하군.'], c3: ['G', '그 노래, 2절도 있나?'], c4: ['L', '있죠.'], c5: ['G', '부르지 마라.'],
@@ -113,8 +113,8 @@ CODA.SHOTS.raise = {
 };
 
 /* ---------- 배 ---------- */
-/* AZ 달아나는 쪽  GO 조명탄 이 켜질 때의 자리  END 선(z)。약 205초 걸린다 */
-const AZ = 352, GO = [4350, 0, 3950], END = 1650, F0 = dirOf(AZ), R0 = cross(F0, UP), at_ = (a, b, y = 0) => add(GO, add(mul(F0, a), add(mul(R0, b), [0, y, 0])));
+/* AZ 달아나는 쪽  GO 조명탄 이 켜질 때의 자리  END 선(z)。앞선 포함이 넘기까지 약 185초 */
+const AZ = 352, GO = [4350, 0, 3950], END = 1400, F0 = dirOf(AZ), R0 = cross(F0, UP), at_ = (a, b, y = 0) => add(GO, add(mul(F0, a), add(mul(R0, b), [0, y, 0])));
 const FLEET = [{ type: 'scow', off: [0, 0], V: 11.2, tough: 2.3 }, { type: 'chaho', off: [420, -400], V: 15, tough: 1.7 }, { type: 'chaho', off: [-330, 430], V: 15, tough: 1.7 }];
 ORDS.ffar19 = { ...ORDS.ffar, each: 19, gap: .045, rest: 1.1, sig: .0066 };
 /* 護衛は、미그 を載せた배의 両脇を守る。機首を向けられると、大きく舵を切る */
@@ -162,8 +162,9 @@ const N3 = {
     const place = () => { const f = dirOf(AZ - 14); put(me, away(8900, AZ + 166, 720), f, 236); show(w); };
     if (!again) {
       for (const o of w.boats) { o.aa_ = o.aa; o.aa = null; } P.sing = 1;      // 어두운 동안에는 저쪽도 나를 못 본다
-      yield* RISE.go(w, P, { title: { no: '임무 3', name: '오징어잡이', when: '1975년 10월 5일 밤, 백령도 앞바다' }, place, join: { T: 8.2, cam: [[-26, -9, 24], [-34, 5, 13], [-26, 8, 5]], fov: [44, 40, 44], lead: 0 }, say: [[1.0, { who: 'Y', s: SAY.y1[1] }], [.1, { who: 'G', s: SAY.g1[1] }], [.1, { who: 'Y', s: SAY.y2[1] }]], score: 0, always: 1 }); P.mute = 0; P.hold = null;
-      yield* creep(w, P); const keep = arm_(); for (const o of w.boats) o.pos = add(o.pos, mul(F0, 120)); flare(w); yield* bloom(w, P, () => { put(me, away(3250, 137, 560), dirOf(317), 226); keep(); show(w); });
+      yield* RISE.go(w, P, { title: { no: '임무 3', name: '오징어잡이', when: '1975년 10월 5일 밤, 백령도 앞바다' }, place, join: { T: 8.2, cam: [[-26, -9, 24], [-34, 5, 13], [-26, 8, 5]], fov: [44, 40, 44], lead: 0 }, say: [[1.0, { who: 'Y', s: SAY.y1[1] }], [.1, { who: 'G', s: SAY.g1[1] }], [.1, { who: 'Y', s: SAY.y2[1] }], [.05, { who: 'Y', s: SAY.y2b[1] }]], score: 0, always: 1 }); P.mute = 0; P.hold = null;
+      yield* creep(w, P); const keep = arm_(); for (const o of w.boats) o.pos = add(at_(...o.off), mul(F0, 90)); flare(w);      // 이야기하는 동안 나아간 만큼은 되돌린다。처음이나 다시 하기나 남은 시간이 같게
+      yield* bloom(w, P, () => { put(me, away(3250, 137, 560), dirOf(317), 226); keep(); show(w); });
     } else { put(me, away(3250, 137, 560), dirOf(317), 226); flare(w, 1); show(w); moveCamera(0, true); post.cut(); }
     Object.assign(V3, { black: 0, lift: 1 }); for (const o of w.boats) { o.hide = false; if (o.aa_) o.aa = o.aa_; } P.mute = 0; P.hold = null; P.sing = 1; P.quiet = 0; got.t0 = P.T; say('see', { cut: 1, keep: 4 }); if (!again) say('see2', { keep: 5 }); P.over = (_, dt) => course(w, got);
     let t = 0; window.ENDED = ''; while (true) {
@@ -179,7 +180,7 @@ const N3 = {
 const score = (me, o) => between(me.nose, norm(sub(o.pos, me.pos))) + len(sub(o.pos, me.pos)) / 1800 + (o.fire ? .8 : 0);
 /* 어둠 속을 다가간다。손을 떼고 있으면 배 쪽으로。말이 끝나면 조명탄 단추 */
 function* creep(w, P) {
-  const me = w.me, B = w.boats[0]; let t = 0, on = 0, go = 0, asked = 0, said = 0; V3.tags = [{ at: add(B.pos, [0, 6, 0]), s: '배 셋', a: .85 }]; say('y3', { keep: 12 });
+  const me = w.me, B = w.boats[0]; let t = 0, on = 0, go = 0, asked = 0, said = 0; V3.tags = [{ at: add(B.pos, [0, 6, 0]), s: '배 셋', a: .85 }]; say('y3', { keep: 12 }); say('y3b', { keep: 14 });
   while (!go) {
     const dt = yield; t += dt; V3.tags[0].at = add(B.pos, [0, 6, 0]); const d = sub(B.pos, me.pos), h = Math.hypot(d[0], d[2]); ease(w, h > 900 ? [d[0] / h, 0, d[2] / h] : horiz(me.f), clamp((700 - me.pos[1]) / 1500, -.2, .2), 3, dt);
     P.sing = 1; if (!asked && !COMM.busy()) asked = t; if (asked > 0 && !said && t - asked > 1.5) { said = 1; for (const id of ['o1', 'o2', 'o3', 'o4', 'o5']) say(id, { keep: 20 }); }
@@ -190,7 +191,7 @@ function* creep(w, P) {
 function flare(w, now) { const B = w.boats[0].pos; [[1420, -420, 640], [1620, 300, 590], [980, 470, 760], [560, -260, 820]].forEach(([a, b, h], i) => LUMEN.drop(add(B, add(mul(F0, a), add(mul(R0, b), [0, h, 0]))), [0, -6, 0], now ? .01 : 1.05 + .58 * i)); }
 /* 미그를 실은 배의 甲板。까맣던 갑판이 한 등씩 밝아지고, 올려다보면 하늘에 불이 넷 */
 function* bloom(w, P, then) {
-  const B = w.boats[0], T = 5.4, v0 = vis(B), e0 = (a, b, x) => smooth(clamp((x - a) / (b - a), 0, 1)); P.hold = { thr: .8 }; P.sing = 0; P.quiet = 1; HUMMER.S.hush = 0; HUMMER.rest(); FOLEY.wind(.05, .3); SALVAGE.sea(1); let said = 0; void v0;
+  const B = w.boats[0], T = 5.4, v0 = vis(B), e0 = (a, b, x) => smooth(clamp((x - a) / (b - a), 0, 1)); P.hold = { thr: .8 }; P.sing = 0; P.quiet = 1; HUMMER.blank(); FOLEY.wind(.05, .3); SALVAGE.sea(1); let said = 0; void v0;
   film(t => { const v = vis(B), at = q => local(v, [q[0], q[1] - B.p.tall * .35, q[2]]), p = at([-9.3 + .28 * t, 4.75 + .05 * t, 3.35 - .06 * t]), up_ = e0(2.5, 4.5, t), e = lerp(-.07, .40, up_), a = lerp(-.17, -.05, up_), f = norm(add(mul(v.n, Math.cos(a)), add(mul(v.r, Math.sin(a)), [0, e + .012 * Math.sin(t * 1.7), 0]))); return { p, f, u: norm(add(UP, mul(v.r, .035 * Math.sin(t * 1.15)))), fov: wideFov(58), lo: 1 }; }, T);
   let t = 0; while (t < T - .12) { t += yield; if (said === 0 && t > 1.3) { said = 1; say('k1', { cut: 1, keep: 2 }); } if (said === 1 && t > 3.3) { said = 2; say('k2', { keep: 2 }); } } SALVAGE.sea(0); FOLEY.wind(0); then(); yield* wait(.14);
 }
@@ -219,7 +220,8 @@ function aside(w, P, got, once_, t, left, dt) {
   if (X.hot === 0 && once_('aa')) say('aa', { cut: 1, keep: 2 }); if (free && w.foe.fear > .8 && len(sub(w.foe.pos, me.pos)) < 1700 && once_('turn')) say('turn', { keep: 1 }); for (const o of L) if (o.fire && !o.burn_) { o.burn_ = 1; if (o.hp < 42 && free && once_('burn')) say('burn', { keep: 3 }); }
   if (me.save && P.T > (got.up || 0)) { got.ups = (got.ups || 0) + 1; got.up = P.T + (got.ups < 3 ? 14 : 50); say('up', { cut: 1, keep: .8 }); }
   /* 도는 동안。배가 어느 쪽인지 알려 주고, 틈이 길면 두 사람이 몇 마디 한다 */
-  const o = w.foe, r_ = len(sub(o.pos, me.pos)); X.away = X.turn && r_ > 700 ? (X.away || 0) + dt : 0; if (X.away > 2.6 && free && L.length && P.T > (got.talk || 0)) { const n = got.n = (got.n || 0) + 1; got.talk = P.T + 13; if (n === 1 && X.vol) { say('c1', { keep: 3 }); say('c2', { keep: 5 }); } else if (n === 4) { say('c3', { keep: 3 }); say('c4', { keep: 5 }); say('c5', { keep: 6 }); } else say(['L', `${o === w.boats[0] ? '미그 실은 배' : '배'}, ${LOOKOUT.hourOf(me, o).split(' ').slice(0, 2).join(' ')}요.`], { keep: 1.5 }); } if (left < (GO[2] - END) / 2 && once_('half')) say('half', { keep: 5 }); if (left < 520 && once_('near')) say('near', { cut: 1, keep: 4 });
+  const o = w.foe, r_ = len(sub(o.pos, me.pos)), d_ = sub(o.pos, me.pos), h_ = Math.hypot(d_[0], d_[2]) || 1;
+  if (r_ > 3300 && o.alive) { ease(w, [d_[0] / h_, 0, d_[2] / h_], clamp((520 - me.pos[1]) / 1600, -.2, .2), 3.2 * smooth((r_ - 3300) / 700), dt); if (free && P.T > (got.lost || 0)) { got.lost = P.T + 15; say(['L', `지나왔어요. 배는 ${LOOKOUT.hourOf(me, o).split(' ').slice(0, 2).join(' ')}요.`], { keep: 2 }); } } X.away = X.turn && r_ > 700 ? (X.away || 0) + dt : 0; if (X.away > 2.6 && free && L.length && P.T > (got.talk || 0)) { const n = got.n = (got.n || 0) + 1; got.talk = P.T + 13; if (n === 1 && X.vol) { say('c1', { keep: 3 }); say('c2', { keep: 5 }); } else if (n === 4) { say('c3', { keep: 3 }); say('c4', { keep: 5 }); say('c5', { keep: 6 }); } else say(['L', `${o === w.boats[0] ? '미그 실은 배' : '배'}, ${LOOKOUT.hourOf(me, o).split(' ').slice(0, 2).join(' ')}요.`], { keep: 1.5 }); } if (left < (GO[2] - END) / 2 && once_('half')) say('half', { keep: 5 }); if (left < 520 && once_('near')) say('near', { cut: 1, keep: 4 });
   const q = LUMEN.S.L; if (t > 60 && q.length && q.every(l => l.t > l.T - 14) && once_('dim')) say('dim', { keep: 4 }); if (t > 20 && !q.length && once_('dark')) { say('dark', { keep: 5 }); say('dark2', { keep: 6 }); got.dark = t; }
   for (const o of w.boats) o.dim_ = lit < .08 && !o.fire && P.T - (o.shot_ ?? -9) > 1.6; if (got.dark && X.hot === 0 && t > got.dark + 2 && free && once_('dark3')) say('dark3', { keep: 1 });
 }
@@ -238,7 +240,7 @@ function* shoal(w, P, B) {
   const p = [B.pos[0], 0, B.pos[2]], c = craft[B.slot], m = c?.mig_, old = w.free_, ss = (a, b, x) => smooth(clamp((x - a) / (b - a), 0, 1)); let G = null; const gone = () => { if (G) scene.remove(G); G = null; }; w.free_ = () => { gone(); old?.(); };
   B.fallT = 3; bits.length = 0; GROUND.S.blaze.length = 0; for (const [x, z, k] of [[-19, -6, .36], [26, -34, .30], [-40, -46, .46]]) GROUND.S.blaze.push({ at: [p[0] + x, .4, p[2] + z], t: 20 * Math.random() + 12, k, life: 1e9, next: 1e9, n: 0, seed: 90 * Math.random() });
   LUMEN.clear(); LUMEN.drop([p[0] - 70, 74, p[2] - 250], [0, 0, 0], 0, 21, .11); LUMEN.drop([p[0] + 62, 72, p[2] + 84], [0, 0, 0], 0, 60, .026); LUMEN.drop([p[0] - 700, 380, p[2] - 1100], [0, 0, 0], 0, 60, .28);
-  P.hold = { thr: .8 }; P.quiet = 1; HUMMER.S.hush = 0; HUMMER.rest(); FOLEY.wind(.05, .3); SALVAGE.sea(1); const A = new THREE.Vector3(), Q0 = new THREE.Quaternion(), Q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(...REST.r, 'YZX')), P1 = new THREE.Vector3(...add(p, REST.p)), P0 = new THREE.Vector3(); let wet = 0;
+  P.hold = { thr: .8 }; P.quiet = 1; HUMMER.blank(); FOLEY.wind(.05, .3); SALVAGE.sea(1); const A = new THREE.Vector3(), Q0 = new THREE.Quaternion(), Q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(...REST.r, 'YZX')), P1 = new THREE.Vector3(...add(p, REST.p)), P0 = new THREE.Vector3(); let wet = 0;
   film(t => {
     if (B.fallT < 34) B.fallT += Math.min(.05, WAR.S.real || .016) * .7;
     if (m && !G && t > 1.1) { m.root.updateWorldMatrix(true, false); m.root.matrixWorld.decompose(P0, Q0, A); G = m.root; G.removeFromParent(); G.scale.copy(A); G.userData.land = 1; for (const [o, a] of m.keep_) o.material = a; scene.add(G); }
