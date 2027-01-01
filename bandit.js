@@ -94,5 +94,5 @@ function shaken(o) { if (S.w !== fight || !o.team) return; quit_(o, 7 + 5 * Math
 function take(w, { on = null, line = -9800, home = [0, 0, -1], gap = [10, 16], calm = 8 } = {}) { Object.assign(S, { w, on, line, home, gap, calm, t: 0, hunter: null, go: 0, since: 0, hold: 0, runs: 0 }); }
 /* 隣が落ちたのを見て、すぐに跳ねる */
 const spook = (w, o) => { if (o.alive && !o.b_?.m) begin(w, o, brain(o)); };
-return { S, take, step, shaken, spook, fly: fly_, low, brain, begin, drill, pressed };
+return { S, take, step, shaken, spook, fly: fly_, low, brain, begin, drill, pressed, stalk, creep };
 })();

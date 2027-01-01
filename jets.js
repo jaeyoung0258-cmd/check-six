@@ -3,6 +3,7 @@
    2편(1970年代)の、ミサイルと、後ろの席の歌の段取り。1편의 仕組み(war.js)に足す。1편의 ファイルは変えない
      JETS.take(w, P, { on })   任務の区切りの頭で1度。自機にミサイルを積み、毎歩と毎コマの仕事をつなぐ。on(出来事, 中身) で知らせる
         lock   探知機が熱をつかんだ   fox 撃った   hit 当たった   miss 外れた   (うしろの敵の出来事は lookout.js から同じ on へ来る)
+     JETS.pods(o, n)          敵の機体に R-3S を n 発積む(put のあとで)
      P.sing    真なら、手の空いた時に 허락 が歌う   P.quiet 真なら歌わない(場面の都合)
    ================================================================== */
 const JETS = (() => {
@@ -12,8 +13,8 @@ root.classList.add('part2');
 
 /* ---------- ミサイル ---------- */
 /* 撃てる時だけ、釦と鍵盤の F を通す。操縦桿の生の倒し方も、ここで覚えておく(따라가기 が動かした分は数えない) */
-{ const K0 = WAR.keys; WAR.keys = () => { const k = K0(), w = fight, P = w.play, A = w.me.msl; S.stick = [k.x || 0, k.y || 0]; if (!P.hold && !WAR.S.shot && !GRIP.read()) k.thr = P.cruise && loaf(w, P) ? clamp(.6 + (P.cruise - w.me.V) / 45, .1, .9) : undefined; if (!A || P.hold || P.mute || WAR.S.shot || WAR.S.dead || WAR.S.state !== 'fly') { once.msl = once.keep = 0; return k; } k.msl = once.msl > 0; k.seek = once.msl > 0 && A.n > 0; return k; }; }
-/* 追う相手がいない間は、後燃器を切って P.cruise の速さで待つ。燃料が減らず、守る機体から離れすぎない */
+{ const K0 = WAR.keys; WAR.keys = () => { const k = K0(), w = fight, P = w.play, A = w.me.msl; S.stick = [k.x || 0, k.y || 0]; if (!P.hold && !WAR.S.shot && !GRIP.read()) k.thr = P.cruise && (P.loaf || loaf(w, P)) ? clamp(.6 + (P.cruise - w.me.V) / 45, .1, .9) : undefined; if (!A || P.hold || P.mute || WAR.S.shot || WAR.S.dead || WAR.S.state !== 'fly') { once.msl = once.keep = 0; return k; } k.msl = once.msl > 0; k.seek = once.msl > 0 && A.n > 0; return k; }; }
+/* 追う相手がいない間(P.loaf なら、いつも)は、後燃器を切って P.cruise の速さで待つ。燃料が減らず、守る機体から離れすぎない */
 const loaf = (w, P) => !LOOKOUT.busy && !w.me.move && (P.off(w.foe) || WAR.far(w.foe, w.me) > 3600);
 /* 当たれば必ず落ちる。1970年代の薄い機体に、弾頭 11kg */
 function birds_(w, dt) {
@@ -38,6 +39,9 @@ function draw(w, P, dt) {
 /* ---------- つなぐ ---------- */
 /* 1975年の AIM-9。いまの物より曲がらず、見ていられる範囲も狭い。気付いて強く曲がる相手には、まず当たらない */
 MISSILES.aim9_75 = { ...MISSILES.aim9p, name: 'AIM-9', S: .020, g: 13, tau: .42, nav: 3.0, jit: 3.8, slew: 11.5, gim: 32, range: 2900 };
+/* MiG-21 の R-3S。うしろからしか拾えず、強く曲がる相手には当たらない。値は missile.js にあればそれを使う */
+MISSILES.r3s_75 = { ...(MISSILES.r3s || { ...MISSILES.pl2, name: 'R-3S', g: 12 }), range: 3000 };
+const pods = (o, n = 2) => { arm(o, true); if (o.msl) Object.assign(o.msl, { K: MISSILES.r3s_75, n }); o.flares = 0; stores(o.slot, n); };
 const load_ = o => { if (!o.msl) arm(o, true); if (o.msl && o.type === 'f4d') o.msl.K = MISSILES.aim9_75; };
 function take(w, P, { on = null, keep = false } = {}) {
   load_(w.me); stores(w.me.slot, w.me.msl ? w.me.msl.n : -1); root.classList.add('armed'); if (S.w !== w) { Object.assign(S, { w, rest: 0, lock: 0, ev: w.events.length }); HUMMER.stop(); } if (!keep) Object.assign(S, { foxes: 0, hits: 0, slow: 0 }); S.on = on; LOOKOUT.take(w, P, on, keep);
@@ -46,5 +50,5 @@ function take(w, P, { on = null, keep = false } = {}) {
 /* 歌の時計は、画の時計(遅くしている間も、歌は遅くならない)。毎コマ、after から */
 { const A0 = WAR.after; WAR.after = dt => { A0(dt); const w = WAR.S.w; if (!w || w !== S.w) return; if (paused) return HUMMER.hold(true); sing(w, w.play, Math.min(dt, .1)); }; }
 { const L0 = WAR.leave; WAR.leave = () => { HUMMER.stop(); S.w = S.on = LOOKOUT.S.w = LOOKOUT.S.th = null; root.classList.remove('armed'); L0(); }; }
-return { S, take };
+return { S, take, pods };
 })();

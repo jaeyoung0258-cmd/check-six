@@ -3,7 +3,7 @@
    2편(1970年代)の、後ろの席の目と耳。허락 が見張って数え、うしろに付かれたら教える
    敵は決まった筋書きでなく、ai.js のまま本物の飛び方で回り込んでくる。ここで決めるのは、見えているかどうかと、撃ってよい時だけ
      LOOKOUT.take(w, P, on)   任務の区切りの頭で1度。on(出来事, 中身) で知らせる
-        cut 歌が切れた   early 叫ぶ前に曲がった   shout 叫んだ   clear うしろが離れた   call 見えていない敵を言った   fox 敵がミサイルを撃った   hurt 当たった
+        cut 歌が切れた   early 叫ぶ前に曲がった   shout 叫んだ   clear うしろが離れた   call 見えていない敵を言った   bird 敵がミサイルを撃った   slip それが外れた   hurt 当たった
    見え方
      見えていない敵(o.hide)には、印も矢印も出さない。前にいて近ければ自分で見つかる。ほかは 허락 が時計の向きで言い、しばらく印が出る
    うしろに付かれた時
@@ -11,10 +11,10 @@
    ================================================================== */
 const LOOKOUT = (() => {
 const { rel, far } = WAR, HUSH = 1.0, GRACE = .55, AGAIN = 2.3, DODGE = { break: 1, barrel: 1, scissors: 1, spiral: 1, splits: 1, immel: 1 };
-/* 自機の受ける傷。機関砲は 0.1 倍、ミサイルは 0.55 倍。落とされてやり直すたびに、少しずつ軽くする */
-const HURT = (by, msl) => (msl ? .55 : .10) * (1 - .18 * Math.min(3, fight?.play?.same || 0));
+/* 自機の受ける傷。機関砲は 0.1 倍、ミサイルは 0.45 倍。落とされてやり直すたびに、少しずつ軽くする */
+const HURT = (by, msl) => (msl ? .45 : .10) * (1 - .18 * Math.min(3, fight?.play?.same || 0));
 const HOUR = ['열두', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한'], MANY = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟'];
-const S = { w: null, on: null, th: null, st: '', t: 0, lost: 0, again: 0, held: 0, s0: [0, 0], early: 0, cuts: 0, shouts: 0, call: 3, mark: 0, hp: 100, tick: 0 };
+const S = { w: null, on: null, th: null, st: '', t: 0, lost: 0, again: 0, held: 0, s0: [0, 0], early: 0, cuts: 0, shouts: 0, call: 3, mark: 0, hp: 100, tick: 0, birds: [] };
 const live = w => w.them.filter(o => o.alive && !o.sunk), eye = o => o.eye ||= { k: 0, hold: 0, told: -99 };
 
 /* ---------- 向き ---------- */
@@ -54,7 +54,7 @@ function tail(w, P, dt) {
   if (S.st === 'hush') { if (turned(me, dt)) return dodged(w, o); if (S.t >= HUSH) { S.st = 'shout'; S.again = 0; S.shouts++; shown(o); S.on?.('shout', { o, s: hourOf(me, o), n: S.shouts, r: q.r }); } return; }
   shown(o); if (S.st === 'shout' && (S.again += dt) > AGAIN && !COMM.busy()) { S.again = 0; S.on?.('still', { o, s: hourOf(me, o), r: q.r }); }
 }
-const shown = o => { const e = eye(o); e.k = 1; e.hold = Math.max(e.hold, 2.5); o.hide = false; };
+const shown = (o, T = 2.5) => { const e = eye(o); e.k = 1; e.hold = Math.max(e.hold, T); o.hide = false; };
 function drop(tell) { const o = S.th, st = S.st; S.th = null; S.st = ''; S.t = 0; if (o.alive) { BANDIT.shaken(o); fight.play.shaken?.(o); } if (tell && st !== 'hush') S.on?.('clear', o); }
 /* 歌が切れてから叫ぶまでの間に、機動を始めるか、操縦桿を大きく倒し直したか */
 function turned(me, dt) { if (S.t < .10) return false; const m = me.move, [x, y] = JETS.S.stick, n = Math.hypot(x, y), n0 = Math.hypot(...S.s0), flip = n > .72 && (n0 < .38 || (x * S.s0[0] + y * S.s0[1]) / (n * n0) < .64); S.held = flip ? S.held + dt : 0; return !!m && !!DODGE[m.id] && m.t < S.t && m.t > .05 || S.held > .15; }
@@ -74,15 +74,17 @@ function mind(w, o, dt) {
 function step(w, P, dt) {
   if (!w.me.alive || WAR.failed || S.w !== w) return;      // 落ちた後は何も言わない。言いかけの声が、やり直しの頭に残るため
   eyes(w, dt); pickFoe(w, dt); tail(w, P, dt); calls(w, P, dt); const me = w.me; if (me.hp < S.hp - .01) { const by = me.hitBy?.by; S.hurt = (S.hurt || 0) + S.hp - me.hp; if (!(S.sore > 0)) { S.on?.('hurt', { o: by, hp: me.hp }); S.sore = 1.6; } } S.sore = Math.max(0, (S.sore || 0) - dt); S.hp = me.hp;
-  for (const m of w.missiles) if (m.prey === me && !m.told_) { m.told_ = 1; S.on?.('fox', m); }
+  for (const m of w.missiles) if (m.prey === me && !m.told_) { m.told_ = 1; S.birds.push(m); S.on?.('bird', { m, o: m.by }); } S.birds = S.birds.filter(m => { if (m.live && m.tgt) return true; if (!m.dmg && !(m.best < 12)) S.on?.('slip', m); return false; });
 }
 function take(w, P, on, keep) {
-  if (S.w !== w) Object.assign(S, { w, hp: w.me.hp, sore: 0, mark: 0, near: 0, call: 3 }); if (!keep) Object.assign(S, { early: 0, cuts: 0, shouts: 0 }); S.on = on; S.th = null; S.st = ''; P.mind = mind; w.pin = 1; Object.assign(w.me, { guard: HURT, safe: 0, sure: 0 });      // 1편의 仕組みは自機に弾を当てないので、ここで外す
+  if (S.w !== w) Object.assign(S, { w, hp: w.me.hp, sore: 0, mark: 0, near: 0, call: 3, birds: [] }); if (!keep) Object.assign(S, { early: 0, cuts: 0, shouts: 0 }); S.on = on; S.th = null; S.st = ''; P.mind = mind; w.pin = 1; Object.assign(w.me, { guard: HURT, safe: 0, sure: 0 });      // 1편의 仕組みは自機に弾を当てないので、ここで外す
 }
 /* 画面の縁の、うしろの相手の向き。叫んでから出る */
-function draw(w) {
-  const o = S.th, me = w.me; if (!o || S.st === 'hush' || !o.alive) return; const p = spot(vis(o).pos || o.pos), on = p.on && p.x > 20 && p.x < W - 20 && p.y > 40 && p.y < H - 40; if (on) return; const a = p.on ? Math.atan2(p.y - H / 2, p.x - W / 2) : Math.atan2(-p.vy, p.vx), R = Math.min(W, H) * .33, x = W / 2 + Math.cos(a) * R * 1.25, y = H / 2 + Math.sin(a) * R * .86, hot = o.firing || S.t % .5 < .32;
-  g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha *= hot ? 1 : .45; g.lineJoin = 'round'; g.beginPath(); g.moveTo(15, 0); g.lineTo(-7, -12); g.lineTo(-2, 0); g.lineTo(-7, 12); g.closePath(); g.lineWidth = 5; g.strokeStyle = 'rgba(4,14,32,.55)'; g.stroke(); g.fillStyle = '#ff5a48'; g.fill(); g.restore();
+function draw(w) { for (const m of S.birds) if (m.live && m.tgt) edge({ alive: 1, pos: m.pos }, '#ff5a48', S.w.t % .24 < .14 ? 1 : .35); const o = S.th; if (!o || S.st === 'hush' || !o.alive) return; edge(o, '#ff5a48', o.firing || S.t % .5 < .32 ? 1 : .45); }
+/* 画面の外にいる機体の向きを、縁の矢印で示す */
+function edge(o, col, a0) {
+  if (!o.alive) return; const p = spot(vis(o).pos || o.pos), on = p.on && p.x > 20 && p.x < W - 20 && p.y > 40 && p.y < H - 40; if (on) return; const a = p.on ? Math.atan2(p.y - H / 2, p.x - W / 2) : Math.atan2(-p.vy, p.vx), R = Math.min(W, H) * .33, x = W / 2 + Math.cos(a) * R * 1.25, y = H / 2 + Math.sin(a) * R * .86;
+  g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha *= a0; g.lineJoin = 'round'; g.beginPath(); g.moveTo(15, 0); g.lineTo(-7, -12); g.lineTo(-2, 0); g.lineTo(-7, 12); g.closePath(); g.lineWidth = 5; g.strokeStyle = 'rgba(4,14,32,.55)'; g.stroke(); g.fillStyle = col; g.fill(); g.restore();
 }
-return { S, take, step, mind, draw, hourOf, aimOn, show: shown, HOUR, MANY, HUSH, get busy() { return !!S.th; } };
+return { S, take, step, mind, draw, edge, hourOf, aimOn, show: shown, HOUR, MANY, HUSH, get busy() { return !!S.th; } };
 })();
