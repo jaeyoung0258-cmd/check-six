@@ -8,8 +8,8 @@ from scipy.sparse.csgraph import dijkstra
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'); H0=cv2.imread(ROOT+'/war/gang_h.png',cv2.IMREAD_UNCHANGED).astype(np.float32)*.05; F0=cv2.imread(ROOT+'/war/gang_f.png',cv2.IMREAD_UNCHANGED).astype(np.float32)*.05
 N=1536; C=20.; HALF=N*C/2; _q=((np.arange(N)+.5)*C-HALF)/120.+511.5; H=cv2.remap(F0,np.tile(_q.astype(np.float32),(N,1)),np.tile(_q.astype(np.float32)[:,None],(1,N)),cv2.INTER_CUBIC); H[256:1280,256:1280]=H0      # 가까운 그림 밖은 먼 그림의 높이로
 STEP, CLEAR, RMIN = 200., 62., 800.
-OVER, RISE = 130., .44      # 꼭대기 위로 지나는 높이, 치솟는 기울기
-PEAK=(-350.,-1910.)
+OVER, RISE = 125., .44      # 꼭대기 위로 지나는 높이, 치솟는 기울기
+PEAK=(-350.,-1930.)
 LANES={      # 지나갈 데. 마지막은 산으로 꺾어 오르기 시작하는 곳
  'A': [(-4300,-13400),(-3560,-10200),(-3640,-7000),(-2100,-6050),(-3330,-4900),(-3450,-3600),(-2900,-1700)],
  'B': [(300,-10200),(0,-7600),(1500,-7650),(4900,-7300),(5300,-5400),(5700,-3000),(5300,-600),(3000,1300),(2300,700)],
@@ -54,11 +54,11 @@ def round_off(P,st=50.,n=4000):      # RMIN 보다 좁게 굽은 데만 편다
 def climb(P,st=50.):      # 길의 끝에서 꼭대기를 지나 1,400m 더
     a=P[-1]; d=np.array(PEAK)-a; L=np.hypot(*d); d/=L; return round_off(np.r_[P,np.array([a+d*q for q in np.arange(st,L+1400,st)])],st)
 def height(P,st,top):      # 길 둘레의 가장 높은 땅 위로. 오르내림은 완만하게 하다가, 마지막에 꼭대기로 치솟는다
-    d=np.gradient(P,axis=0); d/=np.hypot(d[:,0],d[:,1])[:,None]; r=np.stack([-d[:,1],d[:,0]],1); g=np.max([samp(H,P+r*q) for q in (-60,-30,0,30,60)],axis=0); y=maximum_filter1d(g,5)+CLEAR; n=np.arange(len(y)); y[np.abs(n-top)*st<500]=H.max()*0+PEAKY+OVER; y[n>top]=PEAKY+OVER; k=np.where(n*st>top*st-4200,RISE,.20)*st
+    d=np.gradient(P,axis=0); d/=np.hypot(d[:,0],d[:,1])[:,None]; r=np.stack([-d[:,1],d[:,0]],1); g=np.max([samp(H,P+r*q) for q in (-60,-30,0,30,60)],axis=0); y=maximum_filter1d(g,5)+CLEAR; n=np.arange(len(y)); y[np.abs(n-top)*st<1150]=PEAKY+OVER; y[n>top]=PEAKY+OVER; k=np.where(n*st>top*st-5200,RISE,.20)*st
     for i in range(1,len(y)): y[i]=max(y[i],y[i-1]-k[i])
     for i in range(len(y)-2,-1,-1): y[i]=max(y[i],y[i+1]-k[i])
     return np.maximum(gaussian_filter1d(y,5,mode='nearest'),g+CLEAR*.62),g
-PEAKY=float(H[int((PEAK[1]+HALF)/C),int((PEAK[0]+HALF)/C)])
+PEAKY=1590.      # 깎아 낸 터의 높이(realm.py 의 TOP76)
 def seen(P,Y):      # 꼭대기의 안테나에서 보이는가
     a=np.array([PEAK[0],PEAK[1]]); out=[]
     for p,y in zip(P,Y): n=max(4,int(np.hypot(*(p-a))/40)); u=np.linspace(.04,.985,n); q=a+(p-a)*u[:,None]; out.append(bool((samp(H,q)<PEAKY+22+(y-PEAKY-22)*u).all()))
