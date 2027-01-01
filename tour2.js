@@ -47,8 +47,13 @@ function* twice(again, each) {
   let n = 0, t = 0, told = 0; const go = () => { n++; WAR.click(1, 0, 1); try { navigator.vibrate?.(12); } catch {} if (n === 1) mk(); if (n >= 2) WAR.hide('mic'); }, mk = () => WAR.btn('mic', n ? '한 번 더' : '송신', { icon: 'click', at: 'mid', key: 'KeyT', hot: true, go }); mk();
   while (n < 2 && t < 22) { const dt = yield; t += dt; each?.(dt); if (!told && t > 7.5) { told = 1; say(again, { keep: 3 }); } } WAR.hide('mic'); yield* wait(.5); return n >= 2;
 }
+/* 操縦桿に触れていない間の、ゆるい舵。翼を傾けて水平に回る。真後ろへ向ける時に宙返りや急降下にならないように、いちどに 1 rad より先は狙わない。G: 旋回の強さ */
+function ease(w, d, y, G, dt) {
+  const me = w.me; if (me.move || Math.abs(me.f[1]) > .97) return; const h = horiz(me.f), g = between(h, d), s = cross(h, d)[1] < 0 ? -1 : 1, a = g > 1 ? spin(h, UP, s) : d; WAR.lead(w, norm([a[0], y, a[2]]), G * G0 / Math.max(120, me.V), dt);
+  const b = Math.atan(G) * smooth(g / .5) * s, u = add(mul(flat(UP, me.f), Math.cos(b)), mul(norm(cross(UP, me.f)), Math.sin(b))), k = 1.6 * dt * (1 - Math.min(1, Math.hypot(me.sx, me.sy)) * .95); me.u = flat(norm(add(me.u, mul(u, k))), me.f); me.cu = flat(norm(add(me.cu, mul(u, k))), me.f);
+}
 /* 島から離れすぎたら、操縦桿に触れていない間だけ、島の方へ寄せる。すぐ前に相手がいる間は手を出さない */
-function stay(w, dt, R = 7200) { const me = w.me, d = [ISLE[0] - me.pos[0], 0, ISLE[2] - me.pos[2]], D = Math.hypot(d[0], d[2]); if (D < R) return; const o = w.foe, q = w.play.off(o) ? 1 : smooth((far(o, me) - 1300) / 800); if (q > 0) WAR.lead(w, norm([d[0] / D, clamp((1250 - me.pos[1]) / 1600, -.2, .2), d[2] / D]), .3 * q * smooth((D - R) / 1500), dt); }
+function stay(w, dt, R = 7200) { const me = w.me, d = [ISLE[0] - me.pos[0], 0, ISLE[2] - me.pos[2]], D = Math.hypot(d[0], d[2]); if (D < R) return; const o = w.foe, q = w.play.off(o) ? 1 : smooth((far(o, me) - 1300) / 800); if (q > 0) ease(w, [d[0] / D, 0, d[2] / D], clamp((1250 - me.pos[1]) / 1600, -.2, .2), 3.6 * q * smooth((D - R) / 1500), dt); }
 
 /* ---------- 싸움 ---------- */
 /* 巡航。推力を絞っているので排気がぬるく、ミサイルは近くまで寄らないと拾えない */
@@ -99,7 +104,7 @@ function* intro(P) {
 /* 終わった後。南東の帰り道へ、ゆるく向ける(操縦桿に触れていれば、そちらが勝つ)。大隊長は、見えない所から右の隣へ寄ってくる */
 function* homeward(w) {
   const me = w.me, L = w.lead; if (L?.alive) { if (far(L, me) > 900 && !WAR.VIEW.sees(L)) put(L, from(me, [-420, -30, 260]), me.f, me.V + 30, { guard: SAFE }); L.rail = form(me, [8, 3, 46], { g: 5 }); }
-  while (true) { const dt = yield; WAR.lead(w, norm([.84, clamp((1300 - me.pos[1]) / 2600, -.20, .10), .54]), .55, dt); }
+  const D = norm([.84, 0, .54]); while (true) { const dt = yield; ease(w, D, clamp((1300 - me.pos[1]) / 2600, -.20, .10), 4.6, dt); }
 }
 /* 撃ってよい音になった最初の1度だけ、後ろの席が教える */
 const toned = () => { let on = 1; return () => { if (T_.fox) on = 0; if (on && cue.ok && (!COMM.busy() || cue.ok === 2)) { on = 0; say('tone', { cut: 1, keep: 1 }); } }; };
@@ -138,7 +143,7 @@ const clock_ = t => `${t / 60 | 0}분 ${String(Math.round(t % 60)).padStart(2, '
 /* 라디오 が別の話として知らせる。数だけは本当。そのあと、규정 が書いた紙の、撃った数の上に黒い線が引かれて、歌のことだけが残る */
 function* report(w, P) {
   const me = w.me, L = w.lead, r = SAGA.tally(w), q = SAGA.S.st || {}, a17 = T_.got.mig17 || 0, a21 = T_.got.mig21 || 0, mine = sumOf(), gun = Math.round(w.me.fired || 0), e = document.createElement('div'), won = T_.early >= 3; let go = 0; WAR.S.tags = []; P.quiet = 1; P.hold = { thr: .8 };
-  { const f = dirOf(118); put(me, [me.pos[0], Math.max(900, me.pos[1]), me.pos[2]], f, 232); put(L, from(me, [-34, 4, -30]), f, 232, { guard: 0 }); me.rail = head(norm([f[0], .01, f[2]]), 232); L.rail = form(me, [-34, 4, -30]); show(w); film(t => { const v = vis(me).pos || me.pos, [ff, rr] = axes(me), p = add(v, add(mul(ff, -44 - 1.2 * t), add(mul(rr, 17), [0, 9, 0]))); return { p, f: norm(add(ff, add(mul(rr, -.16), [0, -.06, 0]))), u: UP, fov: wideFov(42) }; }, 900); } yield* fade(0, .8);
+  { const f = dirOf(118), hp = me.hp, am = me.guns.map(G => G.ammo); put(me, [me.pos[0], Math.max(900, me.pos[1]), me.pos[2]], f, 232); me.hp = hp; me.guns.forEach((G, i) => G.ammo = am[i]); me.ammo = am.reduce((a, b) => a + b, 0); put(L, from(me, [-34, 4, -30]), f, 232, { guard: 0 }); me.rail = head(norm([f[0], .01, f[2]]), 232); L.rail = form(me, [-34, 4, -30]); show(w); film(t => { const v = vis(me).pos || me.pos, [ff, rr] = axes(me), p = add(v, add(mul(ff, -44 - 1.2 * t), add(mul(rr, 17), [0, 9, 0]))); return { p, f: norm(add(ff, add(mul(rr, -.16), [0, -.06, 0]))), u: UP, fov: wideFov(42) }; }, 900); } yield* fade(0, .8);
   const long = COMM.guess(TEXT.air[1]) + 6.6; radio(long); yield* wait(2.5); say('air', { keep: 20 }); if (mine) say(['R', `모두 ${TIMES[mine]} 번 쳤습니다.`], { keep: 20 }); yield* hush(14); yield* wait(.25); say('feb', { keep: 20 }); yield* hush(5); yield* wait(.3);
   e.id = 'rp75'; e.innerHTML = `<div class="pp"><h2>비행 보고서<small>1975년 2월 27일</small></h2><dl><dt>탑승</dt><dd>서규정 대위, 허락 중위</dd><dt>사용 탄약</dt><dd><s>${[T_.fox ? `미사일 ${T_.fox}발` : '', gun ? `기관포 ${gun}발` : ''].filter(Boolean).join(', ') || '없음'}</s></dd><dt>격추</dt><dd><s>${[a17 ? `미그-17 ${a17}대` : '', a21 ? `미그-21 ${a21}대` : ''].filter(Boolean).join(', ') || '없음'}</s></dd><dt>특이사항</dt><dd class="no">후방석이 비행 내내 노래를 부름.</dd></dl><i class="seal75" style="font-style:normal">대외비</i></div><div class="rs"><p>격추<b>${mine}대</b></p><p class="${won ? 'ok' : ''}">소리치기 전에 꺾기<b>${Math.min(T_.early, 3)} / 3</b></p><p>시간<b>${clock_(r.t)}</b></p>${r.tries ? `<p>다시<b>${r.tries}번</b></p>` : ''}<button type="button">다음</button></div>`; $('ff').append(e); let n = 0; e.querySelector('button').onclick = ev => { ev.stopPropagation(); wake(); go = 1; }; w.free_ = () => e.remove();
   while (!go) { const dt = yield; n += dt; if (n > 1.9 && !e.classList.contains('cut')) { e.classList.add('cut'); marker(.02); marker(.64); if (ac && prefs.loud) setTimeout(() => { if (e.isConnected) shot(120, .16, .9, 'lowpass'); }, 1620); } } e.style.transition = 'opacity .5s'; e.style.opacity = 0; yield* fade(1, .7); e.remove();
