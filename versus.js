@@ -75,7 +75,10 @@ function drive(o, w, dt) {
   o.f = R.f; o.V = R.V; o.n = R.n; o.w = R.w; o.thr = R.thr; o.brk = R.brk; o.tk = R.tk === 1 ? 0 : R.tk; o.aoa += (R.aoa - o.aoa) * k; o.stall = R.bits & 2 ? 1 : 0; o.M = o.V / soundV(o.pos[1]); o.age++;
   const n = norm(add(mul(R.f, Math.cos(o.aoa)), mul(R.u, Math.sin(o.aoa)))); o.nose = norm(add(mul(o.nose, 1 - k), mul(n, k))); o.u = flat(add(mul(o.u, 1 - k), mul(R.u, k)), o.nose); if (!isFinite(o.u[0])) o.u = R.u; o.cu = flat(UP, o.f); return true;
 }
-const cmd = (w, o) => ({ L: UP, fire: !!(o.ref.bits & 1) && !w.over, thr: o.ref.thr, msl: false, flare: false });
+const cmd = (w, o) => ({ L: UP, fire: !!(o.ref.bits & 1) && !w.over && !w.net.blind, thr: o.ref.thr, msl: false, flare: false });
+
+/* 飛ばしている人が途中で抜けた機体。その場で消し、だれの撃墜にも数えない(table.js から) */
+function drop(w, i) { const o = w.net.by[i]; if (!o || !o.net || !o.alive || w.over) return; o.alive = false; o.hp = 0; o.why = 'left'; o.crashed = o.sunk = true; o.popped = 1; o.down = Math.max(.01, w.t); w.fx.push({ k: 'net', what: 'gone', o }); }
 
 /* ---------- 毎ステップ(stepFight の始めと、JUKE.step から) ---------- */
 function step(w, dt) {
@@ -279,5 +282,5 @@ function hands(w, m, q, dt) {
   const S = me.msl, ask = S && S.n > 0 && w.hot && !(w.quiet > w.t) && s.r > 450 && s.r < (S.K.front ? 6500 : 2600 * k) && s.off < .7 && (S.K.front ? s.r > 1100 || s.tail > 1 : s.tail > 1) && !(m.wait > w.t) && !w.missiles.some(a => a.by === me && a.live); m.hold = ask && S.on ? (m.hold || 0) + dt : 0; const shot = m.hold > .5; if (shot) m.wait = w.t + 9 + 8 * rnd(); return go(m.c, { fire: !!m.trig, msl: shot, seek: !!ask && s.off < .5 });
 }
 
-return { bulk, far, met, drift, snap, state, posed, wear, spark: sting_, ZONE, vec, r1, r2, r3, ms, auto, bore, due, make, step, drive, cmd, evading, guard, stalked, shake, hit, flung, verdict, pack, read, popped, open, outrun, diving, brain, MODES, modeOf, ruleOf, READY, MEET, EVEN };
+return { bulk, far, met, drift, drop, snap, state, posed, wear, spark: sting_, ZONE, vec, r1, r2, r3, ms, auto, bore, due, make, step, drive, cmd, evading, guard, stalked, shake, hit, flung, verdict, pack, read, popped, open, outrun, diving, brain, MODES, modeOf, ruleOf, READY, MEET, EVEN };
 })();

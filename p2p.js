@@ -11,6 +11,7 @@
      { u, bye } 抜ける   { full } 席が無い
    P2P.state: find 探している / wait 待っている / on つながった(via: 全員と直接なら direct、1人でも中継なら relay) / full 席が無い / down どちらの道も使えない / stuck 相手はいるのにつながらない
    P2P.at: いまの state になった時刻  invited: リンクで来た人(自分で作った部屋を開き直した時は false)  again(): 初めからつなぎ直す  heir(): 入った部屋を、自分の部屋として受け継ぐ(先の人が抜けた時)
+   line.bye(番号) 黙って途切れたのではなく、自分で出て行った人か
    line.room(何人まで, 自分がいちばん先に座った人か)  決めるまでは2人。席が無い時に断るのは、先に座った人と、戸を開けた人
    ================================================================== */
 const P2P = (() => {
@@ -95,7 +96,7 @@ async function enter() {
   const get = () => load().then(P => { Peer = P; }, () => { if (!dead) setTimeout(get, 5000); });
   S.again = () => { if (dead) return; full = met = 0; t0 = now(); hi = -1e9; S.state = ''; S.via = ''; R.kick(); Peer ? drop() : get(); look(); };
   addEventListener('pagehide', bye); document.addEventListener('visibilitychange', back); addEventListener('online', back); get(); look();
-  return { up: () => !dead && S.state !== 'down', via: () => S.via, info: () => ({ state: S.state, via: S.via, direct: mates().length > 0 && mates().every(q => !!line(q)), up: !!(me?.open || gate?.open), door: !!gate?.held, mates: [...M.values()].map(q => ({ u: q.u, here: here(q), quick: quick(q) })), relay: R.info() }), room(n, first) { cap = n; lead = !!first; }, peers: () => [{ peer: uid, sameTab: true, presence: own }, ...mates().map(q => ({ peer: q.u, sameTab: false, presence: q.p }))],
+  return { up: () => !dead && S.state !== 'down', bye: u => gone.has(u), via: () => S.via, info: () => ({ state: S.state, via: S.via, direct: mates().length > 0 && mates().every(q => !!line(q)), up: !!(me?.open || gate?.open), door: !!gate?.held, mates: [...M.values()].map(q => ({ u: q.u, here: here(q), quick: quick(q) })), relay: R.info() }), room(n, first) { cap = n; lead = !!first; }, peers: () => [{ peer: uid, sameTab: true, presence: own }, ...mates().map(q => ({ peer: q.u, sameTab: false, presence: q.p }))],
     presence(q) { own = { ...own, ...q }; for (const k in q) if (q[k] === null || k !== 'q' && !LIVE.includes(k)) { ver++; break; } for (const k in own) if (own[k] === null) delete own[k]; send(); },
     leave() { bye(); dead = true; clearInterval(beat); removeEventListener('pagehide', bye); document.removeEventListener('visibilitychange', back); removeEventListener('online', back); setTimeout(() => { drop(); R.leave(); }, 250); S.state = S.via = ''; S.again = () => {}; try { if (codeIn(location.hash) === S.code) history.replaceState(null, '', location.pathname + location.search); } catch {} } };
 }

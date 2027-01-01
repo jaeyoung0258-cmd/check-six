@@ -313,6 +313,7 @@ run_36: '{0} in a row',
 run_37: 'Boom and zoom',
 /* table.js */
 table_1: 'No name',
+table_2: 'Computer {0}',
 /* drill.js */
 drill_1: 'He is chasing you',
 drill_2: 'He is behind you at about your speed, bringing his nose around. He will be in range soon.',
