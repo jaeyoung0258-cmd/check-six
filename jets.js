@@ -35,7 +35,7 @@ function birds_(w, dt) {
 /* ---------- 歌 ---------- */
 /* 歌い出す頃合い。うしろの敵が抜けて、本人が話し終え、ひと息ついてから */
 function sing(w, P, dt) {
-  const talk = COMM.S.cur?.who === 'L', busy = LOOKOUT.busy || !w.me.alive || !!WAR.S.failed; S.rest = busy || P.quiet ? Math.max(S.rest, 1.5) : Math.max(0, S.rest - dt); if (P.quiet && HUMMER.live) HUMMER.rest(); if (P.sing && !P.quiet && !HUMMER.live && S.rest <= 0 && !talk) HUMMER.go(); HUMMER.step(dt, { n: w.me.n, talk });
+  const talk = COMM.S.cur?.who === 'L', busy = LOOKOUT.busy || !w.me.alive || !!WAR.S.failed; S.rest = busy || P.quiet ? Math.max(S.rest, 1.5) : Math.max(0, S.rest - dt); if ((P.quiet || WAR.S.failed) && HUMMER.live) HUMMER.rest(); if (P.sing && !P.quiet && !HUMMER.live && S.rest <= 0 && !talk) HUMMER.go(); HUMMER.step(dt, { n: w.me.n, talk });
 }
 
 /* ---------- 画面 ---------- */

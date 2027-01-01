@@ -449,10 +449,10 @@ function gauges(me, foe) {
 
 let crawl = 0;                                // 20fps も出ない時の案内を出しておく秒数
 let lastT = 0;
-/* 描く途中で続けて失敗した時。固まった画面を残さず表紙へ戻す。それでも続くなら開き直す(1分に1度まで) */
+/* 描く途中で続けて失敗した時。固まった画面を残さず表紙へ戻す(?1950 と ?1975 は、その編の最初の画面へ)。それでも続くなら開き直す(1分に1度まで) */
 let fails = 0;
 function stumble(e) {
-  if (!fails++) { console.error(e); STAT('error'); } if (fails === 45) try { toMenu(); UI.notice($t('game_35')); } catch (e2) { console.error(e2); }
+  if (!fails++) { console.error(e); STAT('error'); } if (fails === 45) try { FIFTY ? SCENE.open() : toMenu(); UI.notice($t('game_35')); } catch (e2) { console.error(e2); }
   if (fails === 160) { let t = 0; try { t = +sessionStorage.getItem('dogfight-fell') || 0; sessionStorage.setItem('dogfight-fell', Date.now()); } catch {} if (Date.now() - t > 60000) location.reload(); }
 }
 function tick(now) { requestAnimationFrame(tick); try { beat(now); fails = 0; } catch (e) { stumble(e); } }
