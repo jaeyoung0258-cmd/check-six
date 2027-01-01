@@ -24,7 +24,7 @@ function track(o, t, s) {
   if (between(f, h) > 1.5 && s.r > 700) { const k = Math.sign(f[0] * h[2] - f[2] * h[0]) || 1, c = Math.cos(1.3), q = Math.sin(1.3) * k; D = norm([f[0] * c - f[2] * q, clamp((o.V - 215) / 150, -.25, .25), f[0] * q + f[2] * c]); }
   const top = clamp((o.V - 186) / 90, -.14, 1); if (top < 1 && D[1] > top) { const e = Math.hypot(D[0], D[2]) > .12 ? horiz(D) : f, c = Math.sqrt(1 - top * top); D = [e[0] * c, top, e[2] * c]; } return D;
 }
-function pace(w, P) { const me = w.me, o = w.foe; if (P.off(o) || me.move || !GRIP.following() || LOOKOUT.S.st === 'shout') return 0; const d = sub(o.pos, me.pos), r = len(d) || 1, u = mul(d, 1 / r); return between(me.nose, u) > .9 || between(o.f, u) > 1.3 || r > 4200 ? 0 : Math.max(188, o.V + clamp((r - 340) * .055, -12, 115)); }
+function pace(w, P) { const me = w.me, o = w.foe; if (P.off(o) || onSurf(o) || me.move || !GRIP.following() || LOOKOUT.S.st === 'shout') return 0; const d = sub(o.pos, me.pos), r = len(d) || 1, u = mul(d, 1 / r); return between(me.nose, u) > .9 || between(o.f, u) > 1.3 || r > 4200 ? 0 : Math.max(188, o.V + clamp((r - 340) * .055, -12, 115)); }
 /* 当たれば必ず落ちる。1970年代の薄い機体に、弾頭 11kg */
 function birds_(w, dt) {
   const me = w.me; for (const m of w.missiles) { if (m.by !== me || m.seen_) continue; const t = m.tgt; if (!t?.p) continue; if (!S.slow && m.t > .8 && len(sub(t.pos, m.pos)) < 150 && dot(sub(m.v, mul(t.f, t.V)), sub(t.pos, m.pos)) > 0) { m.seen_ = 1; S.slow = 1; WAR.slowTo(.34, .62, .6); } }
