@@ -1,0 +1,43 @@
+# 임무를 처음부터 끝까지 저절로 해 보고, 무엇이 언제 나왔는지 적고 찍는 작업. voice/scan.json 에 적힌 게임 커밋과 구간을 여러 대가 나누어 돈다. 이 가지에서만 돌고, 열쇠는 쓰지 않는다
+name: scan-1950
+on:
+  push:
+    branches: [voice-1950]
+    paths: ['voice/scan.json']
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+      game: ${{ steps.p.outputs.game }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: python3 -c "import json;q=json.load(open('voice/scan.json'));print('jobs='+json.dumps(q['jobs'],ensure_ascii=False));print('game='+q['game'])" >> "$GITHUB_OUTPUT"
+  walk:
+    needs: plan
+    continue-on-error: true      # 실패해도 메일이 가지 않게. 됐는지는 결과 파일로 확인한다
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.game }}
+      - run: pip install -q playwright pillow && python3 -m playwright install --with-deps chromium > /dev/null
+      - run: python3 tools/test/fifty/walk.py "$JOB"
+        env:
+          JOB: ${{ toJson(matrix.job) }}
+          CS_OUT: ${{ github.workspace }}/scan_out/
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scan-${{ matrix.job.name }}
+          path: scan_out/*
+          retention-days: 2
