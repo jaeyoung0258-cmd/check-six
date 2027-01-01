@@ -1,0 +1,31 @@
+"""自由な対戦と連続出撃を、キーボードだけで。動きを減らす設定でも同じ事をする
+  python3 keys.py"""
+from hands import *
+BAD = []
+def ok(c, w, more=''): note('확인' if c else '틀림', w, more); c or BAD.append(w)
+ST = "({ mode, page, focus: document.activeElement?.id || document.activeElement?.dataset?.id || document.activeElement?.dataset?.v || document.activeElement?.className, hang: !$('hang').hidden, rules: !$('hgRules').hidden, specs: !$('specs').hidden, me: prefs.me, foe: prefs.foe, goal: prefs.goal, side: SOLO.S.side, on: PICK.S.on, over: PICK.S.over, go: $('hgGo').textContent, dis: $('hgGo').disabled, busy: RU.busy, pick: RU.pick, cme: craft.me?.id, cfoe: craft.foe?.id, w: fight ? [fight.me.type, fight.foe.type] : null, mist: $('mist').style.opacity, cls: $('hang').className })"
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=CH, headless=True, args=ARGS)
+    for calm in (False, True):
+        c = b.new_context(viewport={'width': 1280, 'height': 720}, device_scale_factor=1, locale='ko-KR', timezone_id='Asia/Seoul', reduced_motion='reduce' if calm else 'no-preference'); g = c.new_page(); E = watch(g, [])
+        g.goto(here(), wait_until='domcontentloaded'); g.wait_for_function(READY, timeout=240000); g.evaluate("(() => { renderer.render = () => {}; })(); 0"); key = lambda k, ms=350: (g.keyboard.press(k), g.wait_for_timeout(ms)); st = lambda: g.evaluate(ST); until = lambda x, s=40: g.wait_for_function(x, timeout=s * 1000)
+        note('== 움직임 줄임' if calm else '== 보통', st())
+        g.evaluate("$('cvSolo').focus(); 0"); key('Enter', 600); g.evaluate("$('cvFree').focus(); 0"); key('Enter', 900); until("!$('hang').hidden && !$('hgGo').disabled"); q = st(); ok(q['page'] == 'free' and q['focus'] == 'hgGo', '자유 대전, 출격에 초점', q)
+        seen = []
+        for k in ('ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowDown', 'ArrowRight'): key(k, 200); seen.append(st()['focus'])
+        ok(len(set(seen)) > 2, '화살표로 옮겨 다님', seen)
+        g.evaluate("document.querySelector('#hgBay button[data-id=f15k]').focus(); 0"); key('Enter', 700); until("!$('hgGo').disabled"); q = st(); ok(q['me'] == 'f15k' and q['cme'] == 'f15k', 'Enter로 기체 고름', (q['me'], q['foe'], q['focus']))
+        g.evaluate("$('hgWho').querySelector('.foe').focus(); 0"); key('Enter', 900); q = st(); ok(q['side'] == 'foe' and 'foe' in str(q['focus']), '상대 쪽으로', (q['side'], q['focus'])); g.evaluate("document.querySelector('#hgBay button[data-id=su25]').focus(); 0"); key('Space', 700); until("!$('hgGo').disabled"); q = st(); ok(q['foe'] == 'su25' and q['me'] == 'f15k', '상대만 바꿈', (q['me'], q['foe']))
+        g.evaluate("$('hgRule').focus(); 0"); key('Enter', 400); q = st(); ok(q['rules'], '조건 열림', q['focus']); key('ArrowDown'); key('ArrowRight'); note('조건 안에서', st()['focus']); key('Escape', 400); q = st(); ok(not q['rules'] and q['page'] == 'free' and q['focus'] == 'hgRule', 'Esc로 조건만 닫힘', q['focus'])
+        M = "({ where: SOLO.S.where, map: prefs.map, alt: prefs.alt, wx: WX.S.name, sky: PICK.S.map, page, focus: document.activeElement?.id || document.activeElement?.dataset?.v, open: $('hgMap').getAttribute('aria-expanded'), bay: getComputedStyle($('hgBay')).visibility, maps: getComputedStyle($('hgMaps')).visibility })"; mm = lambda: g.evaluate(M)
+        g.evaluate("$('hgMap').focus(); 0"); key('Enter', 500); q = mm(); ok(q['where'] and q['open'] == 'true' and q['focus'] == '0' and q['bay'] == 'hidden' and q['maps'] == 'visible', '맵 줄이 열리고 고른 맵에 초점', q); key('ArrowRight'); key('ArrowRight'); key('ArrowRight'); q = mm(); ok(q['focus'] == '3' and q['map'] == 0, '화살표는 옮겨 다니기만', q); key('Enter', 1900); q = mm(); ok(q['map'] == 3 and q['wx'] == 'own' and q['sky'] == 3 and q['where'], 'Enter로 운해', q); key('Escape', 500); q = mm(); ok(not q['where'] and q['page'] == 'free' and q['focus'] == 'hgMap' and q['map'] == 3 and q['maps'] == 'hidden' and q['bay'] == 'visible', 'Esc로 맵 줄만 닫힘', q); key('Enter', 500); g.evaluate("$('hgFlag').children[1].focus(); 0"); key('Enter', 500); q = mm(); ok(not q['where'] and q['page'] == 'free', '북한을 누르면 기체 줄로', q); g.evaluate("FREE.place(0); 0"); g.wait_for_timeout(1700)
+        g.evaluate("document.querySelector('#hgCard .more').focus(); 0"); key('Enter', 500); q = st(); ok(q['specs'], '상세 비교'); key('Escape', 400); q = st(); ok(not q['specs'] and q['page'] == 'free', 'Esc로 상세만 닫힘', q['focus'])
+        key('Escape', 900); q = st(); ok(q['page'] == 'cover' and not q['hang'] and not q['on'], 'Esc로 표지', q); g.evaluate("$('cvFree').click(); 0"); g.wait_for_timeout(900); until("!$('hgGo').disabled"); g.evaluate("$('hgGo').focus(); 0"); key('Enter', 300); until("mode === 'fight'", 30); g.wait_for_timeout(1200); q = st(); ok(q['w'] == ['f15k', 'su25'] and not q['hang'] and not q['on'] and float(q['mist'] or 0) == 0, 'Enter로 출격', q); g.evaluate("toMenu(); 0"); g.wait_for_timeout(700)
+        # 연속 출격, 1986년
+        g.evaluate("RUNLOG.best = 9000; RUNLOG.runs = 9; startRun(2); 0"); until("PICK.S.over && !$('hang').hidden"); g.wait_for_timeout(900); q = st(); ok(q['focus'] == 'hgGo' and q['pick'] == ['f5e', 'f4e', 'f4d', 'f5a'], '연속 출격 고르는 화면', (q['focus'], q['pick'], q['go'])); L = []
+        for k in ('4', 'ArrowLeft', '2'): key(k, 900); L.append(st()['go'])
+        ok(len(set(L)) == 3 or L[0] != L[2], '숫자와 화살표로 고름', L); until("craft.me?.id === 'f4e'"); key('Escape', 1300); q = st(); ok(q['mode'] == 'menu' and q['page'] == 'free' and q['hang'] and q['cls'].startswith('pg free') and not q['over'] and not q['pick'] and q['cme'] == 'f15k', 'Esc로 그만두면 있던 화면', q); g.evaluate("goPage('cover'); 0"); g.wait_for_timeout(600); g.evaluate("startRun(2); 0"); until("PICK.S.over && !$('hang').hidden"); g.wait_for_timeout(900); key('Escape', 1300); q = st(); ok(q['mode'] == 'menu' and q['page'] == 'cover' and not q['hang'] and not q['over'] and not q['on'] and not q['pick'], '표지에서 연 것은 표지로', q)
+        g.evaluate("startRun(2); 0"); until("PICK.S.over && !$('hang').hidden"); g.wait_for_timeout(1100); key('2', 900); until("craft.me?.id === 'f4e'"); g.evaluate("$('hgGo').focus(); 0"); key('Enter', 400); until("mode === 'fight' && !!fight?.run && !RU.busy && !RU.pick", 60); g.wait_for_timeout(1200); q = st(); ok(q['w'][0] == 'f4e' and not q['hang'] and not q['over'], 'Enter로 출격', q); g.evaluate("toMenu(); 0"); g.wait_for_timeout(600)
+        note('오류', E[:5]); BAD.extend(E); c.close()
+    b.close()
+done(BAD)
