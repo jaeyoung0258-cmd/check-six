@@ -139,10 +139,10 @@ function next(w) { const D = S.D; S.n++; S.same = 0; if (S.n < D.parts.length) {
 /* 任務の失敗。わけを出して、少し置いてから、同じ区切りの頭から */
 function fail(why, id) { const w = S.w; if (S.failed || S.dead) return; S.failed = { t: 0, T: 4.0 }; w.play.prowl = 0; w.play.talk = null; w.play.ring = w.play.sting = null; if (w.play.h) drop(w, 99); clearBtn(); S.calm = 1; COMM.clear(); if (id) COMM.say(id, { keep: 9 }); COMM.fail(why); SCORE.play('fail'); }
 /* 落とされた。同じ区切りの頭から、すぐやり直す */
-function again() { S.failed = null; if (S.w) S.w.play.run = null; SAGA.S.st && SAGA.S.st.tries++; COMM.reset(); S.same++; S.white = 1; enter(S.D, S.n); }
+function again() { S.failed = null; clear_(); if (S.w) S.w.play.run = null; SAGA.S.st && SAGA.S.st.tries++; COMM.reset(); S.same++; S.white = 1; enter(S.D, S.n); }
 /* 任務が地上に置いた物を片付ける */
 function free_() { const w = S.w; if (w?.free_) { try { w.free_(); } catch {} w.free_ = null; } BASE.off(); }
-function leave() { free_(); S.on = false; S.failed = null; COMM.reset(); AIR_.up = 0; S.w = null; S.black = 0; S.lens = S.note = null; PLUME.length = 0; BRIDGE.off(); clearBtn(); root.classList.remove('quiet', 'cruise', 'dark', 'still', 'film', 'many', 'asked'); airU.uOver.value[0].w = 0; }
+function leave() { free_(); clear_(); S.on = false; S.failed = null; COMM.reset(); AIR_.up = 0; S.w = null; S.black = 0; S.lens = S.note = null; PLUME.length = 0; BRIDGE.off(); clearBtn(); root.classList.remove('quiet', 'cruise', 'dark', 'still', 'film', 'many', 'asked'); airU.uOver.value[0].w = 0; }
 
 /* ---------- 画面の進み ---------- */
 const slowTo = (to, real, back) => { S.slow = { to, real, back, t: 0 }; };
@@ -188,6 +188,14 @@ addEventListener('keydown', e => { if (!S.on || e.repeat) return; for (const k i
 function tick_(hz, dur, v, late) { const t = ac.currentTime + late, s = ac.createBufferSource(), a = ac.createGain(); s.buffer = bus.noise; a.gain.setValueAtTime(v * .5, t); a.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(filt('bandpass', hz, 1.2, a)); a.connect(bus.sfx); s.start(t, Math.random()); s.stop(t + dur); s.onended = () => a.disconnect(); }
 function click_(n = 2, wait_ = 0, v = 1) { if (!ac || !prefs.loud) return; for (let i = 0; i < n; i++) for (const [d, hz, a] of [[0, 2300, .5], [.028, 950, .8]]) tick_(hz, .018, a * v, wait_ + i * .19 + d); }
 /* 応えの無い時の、砂を流すような雑音 */
+/* 맞는 순간。腹に来る低い音、裂ける金属、耳鳴り。その後の T 秒は、外の音が水の中のように遠くなり、少しずつ戻る。無線の声はそのまま */
+function stun(T = 16) {
+  if (!ac || !prefs.loud || !bus.veil) return; const t = ac.currentTime, out = gain(volOf('vf') * 1.5, bus.hood), on = (v, d) => { const a = gain(0, out); a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(v, t + .005); a.gain.setTargetAtTime(0, t + .015, d); return a; };
+  const osc = (f, g, k, v, d, kind = 'sine') => { const o = ac.createOscillator(); o.type = kind; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(g, t + k); o.connect(on(v, d)); o.start(t); o.stop(t + d * 7); return o; }, puff = (f, q, v, d) => { const s = loop(bus.noise, filt('bandpass', f, q, on(v, d))); s.stop(t + d * 7); };
+  osc(84, 26, .32, .95, .34); osc(168, 46, .2, .35, .12); puff(1500, .3, .9, .05); puff(330, .4, .5, .28); for (const [f, d] of [[233, .17], [417, .13], [691, .10], [1127, .07]]) osc(f, f * .97, .6, .085, d, 'triangle'); osc(4700, 4690, 3, .010, 1.7).onended = () => out.disconnect();
+  const F = bus.veil.frequency; F.cancelScheduledValues(t); F.setValueAtTime(Math.min(F.value, 9000), t); F.setTargetAtTime(430, t + .05, .10); F.setTargetAtTime(1500, t + T * .55, T * .18); F.setTargetAtTime(20000, t + T, 1.2);
+}
+const clear_ = () => { if (!ac || !bus.veil) return; const F = bus.veil.frequency, t = ac.currentTime; F.cancelScheduledValues(t); F.setTargetAtTime(20000, t, .1); };
 function hiss(T = .9, v = .16) { if (!ac || !prefs.loud) return; const t = ac.currentTime, a = gain(0, bus.fx), f = filt('bandpass', 1700, .5, a), s = loop(bus.noise, f); a.gain.linearRampToValueAtTime(v, t + .03); a.gain.setValueAtTime(v, t + T - .1); a.gain.linearRampToValueAtTime(0, t + T); s.stop(t + T + .05); s.onended = () => a.disconnect(); }
 
 /* ---------- 画面の字と印 ---------- */
@@ -252,5 +260,5 @@ function worth_(F, o, me) { const ty = Math.tan(F.fov * PI / 360) / 1.1, k = F.k
 function off_(L, o, me) { const A = L.slice(L.length * .35 | 0).map(q => q.P[o.slot] && q.P[me.slot] ? between(q.P[me.slot][1], norm(sub(q.P[o.slot][0], q.P[me.slot][0]))) : .3).sort((a, b) => a - b); return A.length ? A[A.length * .7 | 0] : 0; }
 /* 画の間は、全機を止めておく */
 function hold_(w) { const P = w.play; P.run = null; P.h = P.ring = P.sting = null; P.prowl = 0; for (const o of w.all) { o.rail = { k: 'still', fly() {} }; o.trigger = false; if (!o.alive) { o.alive = true; o.popped = 0; o.crashed = false; o.counted = 0; o.hp = 100; o.wreck = null; } } clearBtn(); }
-return { S, wait, till, make, join: join_, put, park, from, rel, axes, far, dirOf, form, route, head, lead, rockOf, charge, fail, tap, get failed() { return S.failed; }, drop, warn, slowTo, shot: shot_, tip, btn, hide, press, clearBtn, click: click_, hiss, caption: caption_, tell, need, enter, next, again, leave, pace, keys: keys_, cam: cam_, event, hud, after, knowOf, steer, aimPoint, tag, VIEW, ahead, apart, keepFilm, cutFilm, hold_, plume, film, reel: null };
+return { S, wait, till, make, join: join_, put, park, from, rel, axes, far, dirOf, form, route, head, lead, rockOf, charge, fail, tap, get failed() { return S.failed; }, drop, warn, slowTo, shot: shot_, tip, btn, hide, press, clearBtn, click: click_, hiss, stun, unstun: clear_, caption: caption_, tell, need, enter, next, again, leave, pace, keys: keys_, cam: cam_, event, hud, after, knowOf, steer, aimPoint, tag, VIEW, ahead, apart, keepFilm, cutFilm, hold_, plume, film, reel: null };
 })();

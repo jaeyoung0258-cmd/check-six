@@ -19,13 +19,19 @@ def dress(k):
     if m == '2' and int(k[2:]) < 10: plane = 't6'
     return ('mask' if w == ('S' if m == '6' else 'W') else 'radio'), plane
 def load(d, k):
-    for e in ('.flac', '.wav'):
+    for e in ('.flac', '.wav', '.done.wav'):
         f = os.path.join(d, k + e)
         if os.path.exists(f): y, r = sf.read(f); return (y if y.ndim == 1 else y.mean(1)), r
     return None, 0
+_H = {}
+def HOW(d):      # 고른폴더/how.json {번호: {fast 빠르기, deep 낮고 굵게, rough 긁는 소리, gap 쉼}}
+    if d not in _H: f = os.path.join(d, 'how.json'); _H[d] = json.load(open(f)) if os.path.exists(f) else {}
+    return _H[d]
 def more(d, k): return [k + s for s in ('_b', '_c') if load(d, k + s)[1]]
 def one(a):
-    d, n, c = a; k = n.split('_')[0]; y, r = load(d, n); assert r == 24000, n; y = post.paint(y, c, r) if c is not None else y; h, p = dress(k); s = shout(k); i = sum(map(ord, n)); post.rng = np.random.default_rng(1950 + i)
+    d, n, c = a; k = n.split('_')[0]; f = os.path.join(d, n + '.done.wav')
+    if os.path.exists(f): return n, sf.read(f)[0]      # 이미 손질을 끝낸 소리(scene.py)
+    y, r = load(d, n); assert r == 24000, n; q = HOW(d).get(n, {}); y = post.growl(post.quick(post.deep(post.close(y, q.get('gap', .09 if shout(k) else .34)), q.get('deep', 1)), q.get('fast', 1)), q.get('rough', 0)); y = post.paint(y, c, r) if c is not None else y; h, p = dress(k); s = shout(k); i = sum(map(ord, n)); post.rng = np.random.default_rng(1950 + i)
     y = post.talk(y) if h == 'talk' else post.room(y, p) if h == 'room' else post.mask(y, p, 1.5 if s else 0, hot=s) if h == 'mask' else post.radio(y, p, 1.5 if s else 0, hot=s); return n, y
 def main():
     d = sys.argv[1]; skip = set(sys.argv[2:]); os.makedirs(OUT, exist_ok=True); K = [k for k in T if k not in skip and load(d, k)[1]]; G = {}
@@ -42,7 +48,10 @@ def main():
             else: TAB[k][3].append(at)
     for k in TAB:
         if shout(k): TAB[k] = (TAB[k] + [0])[:4] + [1]      # 급한 말. 앞뒤 말과 바짝 붙여 튼다
+    f = os.path.join(d, 'lead.json')      # 말보다 숨이나 잡음이 먼저 들리는 줄. 자막은 그만큼 늦게 띄운다
+    for k, v in (json.load(open(f)) if os.path.exists(f) else {}).items():
+        if k in TAB: TAB[k] = (TAB[k] + [0, 0])[:5] + [round(v, 2)]
     for n, q in P.items():
         w, o = f'/tmp/_{n}.wav', os.path.join(OUT, n + '.mp3'); sf.write(w, np.concatenate(q), R); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', w, '-ac', '1', '-c:a', 'libmp3lame', '-b:a', RATE, '-compression_level', '0', '-write_xing', '1', o], check=True); tot += os.path.getsize(o); print(n, len(q) // 2, '줄', round(sum(len(z) for z in q) / R, 1), '초', os.path.getsize(o))
-    open(os.path.join(ROOT, 'voxtab.js'), 'w', encoding='utf8').write("'use strict';\n/* 말마다의 목소리의 자리. [묶음, 시작, 길이(초), [[다른 녹음의 시작, 길이] …] 나 0, 급한 말이면 1]。tools/voice/pack.py 가 쓴다 */\nconst VOXTAB = " + json.dumps(TAB, ensure_ascii=False, separators=(',', ':')).replace('"', "'") + ';\n'); print(len(TAB), '줄', tot, '없는 줄', [k for k in T if k not in TAB])
+    open(os.path.join(ROOT, 'voxtab.js'), 'w', encoding='utf8').write("'use strict';\n/* 말마다의 목소리의 자리. [묶음, 시작, 길이(초), [[다른 녹음의 시작, 길이] …] 나 0, 급한 말이면 1, 말보다 먼저 들리는 숨(초)]。tools/voice/pack.py 가 쓴다 */\nconst VOXTAB = " + json.dumps(TAB, ensure_ascii=False, separators=(',', ':')).replace('"', "'") + ';\n'); print(len(TAB), '줄', tot, '없는 줄', [k for k in T if k not in TAB])
 if __name__ == '__main__': main()
