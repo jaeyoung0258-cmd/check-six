@@ -66,7 +66,8 @@ setInterval(() => { if (document.hidden && S.net && !S.bot && mode === 'menu' &&
 function startSpar() {
   stopSpar(); const H = WIRE.hub(45), T = TABLE.sit(WIRE.desk(H.join()), who(), hooks), q = S.T?.options?.(), o = [own.era, q ? q[1] : own.arms, 0, q ? q[3] : own.duo], L = TABLE.HALLS[o[0]].L, mine = planeOf(o[0], 0), foe = L.filter(id => AIRCRAFT[id].side !== AIRCRAFT[mine].side)[0] || L[1]; T.opt = [o[0], o[1], 1, o[3], 0, own.map, 0, null, q ? q[7] : own.mode]; T.vote = [own.era, own.map]; T.who.plane = planeOf(o[0], o[3]);
   if (o[3]) S.bot = { T, foe: TABLE.pal(WIRE.desk(H.join()), { name: PALS[Math.random() * PALS.length | 0], plane: TABLE.rides(o[0])[0], era: o[0], duo: 1 }, { wit: .7, fit: .7, seed: Math.random() * 1e6 | 0, spot: hooks.spot }) }; else
-  S.bot = { T, foe: TABLE.spar(WIRE.desk(H.join()), { name: BOTS[Math.random() * BOTS.length | 0], plane: foe, era: o[0] }, { wit: .5, fit: .45, seed: Math.random() * 1e6 | 0 }) }; S.T = T; S.bot.go = 1; if (S.net) S.net.setReady(false); show();
+  S.bot = { T, foe: TABLE.spar(WIRE.desk(H.join()), { name: BOTS[Math.random() * BOTS.length | 0], plane: foe, era: o[0] }, { wit: .5, fit: .45, seed: Math.random() * 1e6 | 0, hand: { wit: .35, lag: .3, slop: .45, wise: .2, care: .3, seed: Math.random() * 1e6 | 0 } }) };      // hand: 手だけで飛ぶ種類の時の腕前(versus.js の hands)。初めての人でも後ろに回れるくらい
+  S.T = T; S.bot.go = 1; if (S.net) S.net.setReady(false); show();
 }
 function stopSpar() { if (!S.bot) return; S.bot.T.leave(); S.bot.foe.T.leave(); S.bot = null; S.T = S.net; }
 /* うまくいっていない訳。'' なら問題なし。off ファイルが来ない  down どちらの道も使えない  full もう2人いる  stuck 相手はいるのにつながらない  odd 版が違う  gone リンクで来たのに、呼んだ人がいない */
@@ -133,6 +134,7 @@ function quit() { const T = S.T; if (!T) return; T.giveUp(); curtain(false); S.e
 function event(e) {
   if (e.what === 'open') { shot(2100, .05, .5); shot(2800, .07, .4); try { navigator.vibrate?.(15); } catch {} return; }
   if (e.what === 'refit') { RUSH.word($t('meet_127'), INK, 1.8, 0); shot(1500, .06, .4); shot(1900, .08, .4); return; }      // 相手が弾を受け取り始めた
+  if (e.what === 'bare') return say($t('meet_137'), GOLD, 3);      // ふたりとも撃つ物がなくなった
   if (e.what === 'missed') { RUSH.word($t('meet_39'), INK, .9, 0); shot(1100, .10, .4); return; }
   if (e.what === 'lost') { RUSH.word($t('meet_40'), INK, 1.1, 0); shot(700, .16, .5); try { navigator.vibrate?.(30); } catch {} return; }      // 따라가기 が、しばらく使えない
   if (e.what === 'swept') { RUSH.word($t('meet_41'), INK, 1.3, 0); stinger('slow', .5); view.shake = 1; try { navigator.vibrate?.([40, 30, 60]); } catch {} trails[fight.me.slot] = []; return; }
@@ -164,7 +166,7 @@ function target(w) {
 }
 /* 判の決着と、次の判までの間 */
 function verdict_(w, M, done) {
-  const N = w.net, t = N.S[N.mine].team, L = M.L, slim = slimW(), low = H < 480, v = done ? L[1] < 0 ? $t('meet_25') : L[1] === t ? $t('meet_24') : $t('meet_26') : w.over.both ? $t('meet_25') : w.over.win ? $t('meet_24') : w.over.lose ? $t('meet_26') : $t(N.bare > 3 ? 'meet_137' : 'meet_50'), z = slim ? 52 : low ? 44 : 84, y = low ? 84 : H * (slim ? .17 : .22); if (KC.on && KC.K.full && overT < 2.2) return;
+  const N = w.net, t = N.S[N.mine].team, L = M.L, slim = slimW(), low = H < 480, v = done ? L[1] < 0 ? $t('meet_25') : L[1] === t ? $t('meet_24') : $t('meet_26') : w.over.both ? $t('meet_25') : w.over.win ? $t('meet_24') : w.over.lose ? $t('meet_26') : $t(N.bare > 3 ? 'meet_138' : 'meet_50'), z = slim ? 52 : low ? 44 : 84, y = low ? 84 : H * (slim ? .17 : .22); if (KC.on && KC.K.full && overT < 2.2) return;
   big(v, W / 2, y, z, { w: W - 40, d: (done ? L[1] >= 0 && L[1] !== t : w.over.lose) ? REDD : BLU }); if (!done) return; big(`${M.w[t]} : ${M.w[1 - t]}`, W / 2, y + z * 1.02, z * .8, { c: GOLD }); if (M.st === 'go' && M.n > N.M.n) { const s = ((M.hb === S.T.D.id ? M.r0 : M.r0 - S.T.D.off(M.hb)) - WIRE.now()) / 1000; if (s > 0 && s < 9) text($t('meet_51', Math.ceil(s)), W / 2, y + z * 1.72, slim ? 16 : 20, { f: KR, h: .8 }); }
 }
 

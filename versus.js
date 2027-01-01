@@ -80,7 +80,7 @@ const cmd = (w, o) => ({ L: UP, fire: !!(o.ref.bits & 1) && !w.over, thr: o.ref.
 function step(w, dt) {
   const N = w.net, me = w.me; for (const o of w.all) if (o.net && o.alive && !w.over) drift(o.ref, dt * o.ref.tk); else if (o.net && o.alive) { drift(o.ref, dt); o.ref.n += (1 - o.ref.n) * dt; o.ref.w *= 1 - 2 * dt; }
   N.rest = Math.max(0, N.rest - dt); N.spill = Math.min(N.rule.spill * 1.5, N.spill + N.rule.spill * dt);
-  if (N.hand && !w.over) { N.bare = !w.missiles.length && w.all.every(o => !o.alive || (o.net ? o.bits_ & 128 : spent(o))) ? (N.bare || 0) + dt : 0; if (N.bare > 3) w.limit = Math.min(w.limit, w.t); }      // 補充のない種類で、全員が弾もミサイルも使い切ったら、もう決まりようがないので、そこで時間切れにする
+  if (N.hand && !w.over) { N.bare = !w.missiles.length && w.all.every(o => !o.alive || (o.net ? o.bits_ & 128 : spent(o))) ? (N.bare || 0) + dt : 0; if (N.bare === dt) w.fx.push({ k: 'net', what: 'bare' }); if (N.bare > 3) w.limit = Math.min(w.limit, w.t); }      // 補充のない種類で、全員が弾もミサイルも使い切ったら、もう決まりようがないので、そこで時間切れにする
   if (!me.alive && !N.dead) { const h = me.hitBy && w.t - me.hitBy.t < 12 ? me.hitBy : null; N.dead = [ms(w.now), me.crashed && !h ? 'crash' : me.why || 'blast', h ? h.how : 'ground', h && h.by && h.by.seat !== undefined ? h.by.seat : -1, me.crashed ? 1 : 0]; N.lock = null; }
   for (const m of w.missiles) if (m.from !== undefined && m.prey === me && !m.told_ && m.tgt !== me) verdict(w, m, m.why === 'flare' ? 2 : 0, 0); cut(w, dt); if (N.loan > 0 && !me.flung) { const q = Math.min(N.loan, 16 * dt); N.loan -= q; me.V -= q; } if (!w.over) aim(w, dt);      // 抜ける時に借りた速さは、2秒ほどで返す
 }
@@ -231,7 +231,7 @@ const popped = w => { const O = w.net.out; O.l++; O.lT = ms(w.now); };
    q: { wit 狙われたことに気付いて動ける割合, move そのうち기동を使う割合, fit 追われ方に合う기동を選べる割合, seed }
    ------------------------------------------------------------------ */
 function brain(w, m, q, dt) {
-  if (byHand(w)) return hands(w, m, q, dt); const me = w.me, e = w.foe, X = w.rush, N = w.net, rnd = m.rnd || (m.rnd = seeded(q.seed || 7)); if (!me.alive || w.over) return { x: 0, y: 0 }; const H = X && X.hunter, A = X && X.atk, mis = inbound(w, me), key = A && (A.st === 'wind' || A.st === 'fire') ? 'g' + A.id : mis && mis.eta < 2.6 ? 'm' + mis.m.id : ''; m.t = (m.t || 0) + dt;
+  if (byHand(w)) return hands(w, m, q.hand || q, dt); const me = w.me, e = w.foe, X = w.rush, N = w.net, rnd = m.rnd || (m.rnd = seeded(q.seed || 7)); if (!me.alive || w.over) return { x: 0, y: 0 }; const H = X && X.hunter, A = X && X.atk, mis = inbound(w, me), key = A && (A.st === 'wind' || A.st === 'fire') ? 'g' + A.id : mis && mis.eta < 2.6 ? 'm' + mis.m.id : ''; m.t = (m.t || 0) + dt;
   if (key && m.key !== key) { m.key = key; m.t = 0; m.when = rnd() < (q.wit ?? .6) ? .28 + .34 * rnd() : 99; m.how = rnd() < (q.move ?? .4) ? 'move' : 'hand'; m.done = 0; const r = cross(me.f, roofed(me)); m.side = -Math.sign(dot(me.u, r)) || (rnd() < .5 ? -1 : 1); }      // 切り返す向き。今の傾きと逆
   let flare = false; if (key && !m.done && m.t > m.when) { m.done = 1; m.hand = 0; if (key[0] === 'm') { flare = true; m.hand = 1.1; } else if (m.how === 'hand' || me.move && HUNT.WEAR[me.move.id]) m.hand = Math.max(.6, A.left + .3); else { const ids = Object.keys(HUNT.WEAR), id = H && rnd() < (q.fit ?? .5) ? HUNT.BOOK[H.shape] : H ? ids[Math.floor(rnd() * ids.length)] : 'break'; if (!startMove(w, me, H ? H.o : e, id, { x: 0, y: 0 }).ok) m.hand = Math.max(.6, A.left + .3); } }
   if (m.hand > 0) { m.hand -= dt; return { x: m.side, y: .3, quick: 10, help: 0, thr: 1, flare }; }

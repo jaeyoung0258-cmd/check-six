@@ -1,5 +1,5 @@
 {
-  "no": 18,
+  "no": 19,
   "url": "local",
   "cases": [
     { "name": "rooms", "kind": "versus", "more": "via=rooms mode=1" },
