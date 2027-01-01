@@ -3,7 +3,7 @@ name: ear-1950
 on:
   push:
     branches: [voice-1950]
-    paths: ['voice/pick.json']
+    paths: ['voice/pick.json', 'voice/listen.json']
 permissions:
   contents: write
 concurrency: ear-1950
@@ -13,8 +13,15 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q google-genai
-      - run: python3 voice/ear_live.py
+        with: {fetch-depth: 2}
+      - run: git diff --name-only HEAD~1 HEAD > /tmp/changed; cat /tmp/changed
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg flac && pip install -q google-genai
+      - if: ${{ !cancelled() }}
+        run: if grep -q '^voice/listen.json$' /tmp/changed; then python3 voice/listen.py; fi
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - if: ${{ !cancelled() }}
+        run: if grep -q '^voice/pick.json$' /tmp/changed; then python3 voice/ear_live.py; fi
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - if: always()
