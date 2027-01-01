@@ -1,10 +1,10 @@
 CHECK SIX / war
 
-地形 hill* range* path.json、遠くの山 an_a.webp an_b.webp、東海岸 east_*.png、大邱 dae_*.png
+地形 hill* range* path.json、遠くの山 an_a.webp an_b.webp、東海岸 east_*.png、大邱 dae_*.png、白翎島 bng_*.png
   Copernicus DEM GLO-30 を加工。
   © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 
-地面の色 east_*_a/b/m/n.webp、dae_*_a/b/m/n.webp
+地面の色 east_*_a/b/m/n.webp、dae_*_a/b/m/n.webp、bng_*_a/b/m/n.webp
   Contains modified Copernicus Sentinel data (Sentinel-2)、季節ごとに加工。
 
 워싱턴 の地図 p_mapa.webp p_mapb.webp の海岸線

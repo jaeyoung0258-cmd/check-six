@@ -33,7 +33,7 @@ function step(dt, { n = 1, talk = false } = {}) {
 function draw(y, h, a0 = 1) {
   S.lift = lerp(S.lift ?? h, h, .22); if (S.show <= 0) return; const z = H < 480 ? 13.6 : 16.8, [name, col] = S.who, y0 = y - (S.lift > 1 ? S.lift + 8 : 0); g.save(); g.textBaseline = 'alphabetic'; g.font = `700 ${z}px ${KR}`; const nw = g.measureText(name).width, x0 = W / 2 - (nw + 12 + SPEED * LIFE * .86) / 2, x1 = x0 + nw + 15;
   g.shadowColor = 'rgba(3,9,20,.92)'; g.shadowBlur = 6; g.globalAlpha = a0 * S.show; g.fillStyle = col; g.textAlign = 'left'; g.fillText(name, x0, y0); g.fillText(name, x0, y0);
-  for (const q of S.L) { const d = q.drop ?? 0, a = Math.min(1, q.t / .07) * (1 - smooth((q.t - LIFE * .55) / (LIFE * .45))) * (q.drop === undefined ? 1 : 1 - smooth(d / .38)); if (a <= 0) continue; const pop = 1 + .35 * Math.max(0, 1 - q.t / .16); note_(x1 + q.t * SPEED, y0 - 5 - q.y * 1.15 - 2.2 * Math.sin(q.t * 3.4) + 74 * d * d, z * .0735 * pop, q.k, a0 * S.show * a, (q.y * .012) + d * 2.1); }
+  for (const q of S.L) { const d = q.drop ?? 0, a = Math.min(1, q.t / .07) * (1 - smooth((q.t - LIFE * .55) / (LIFE * .45))) * (q.drop === undefined ? 1 : 1 - smooth(d / .38)); if (a <= 0) continue; const pop = 1 + .35 * Math.max(0, 1 - q.t / .16); note_(x1 + q.t * SPEED, y0 - 5 - q.y * 1.15 - 2.2 * Math.sin(q.t * 3.4) + 74 * d * d, z * .0735 * pop * (S.vol > 1.3 ? 1.42 : 1), q.k, a0 * S.show * a, (q.y * .012) + d * 2.1); }
   g.restore();
 }
 /* ♪。書体によって絵文字に化けるので、自分で描く */
