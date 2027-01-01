@@ -149,7 +149,7 @@ const X = {}, V3 = WAR.S;      // X: この回の数。vol 撃った 통  one �
 const say = (id, o) => TOUR2.say(SAY[id] || id, o), { hush, film, show, ease, T: T_ } = TOUR2;
 const AA = () => .30 * (1 - .15 * Math.min(3, fight?.play?.same || 0));
 const N3 = {
-  me: 'f4d', foe: 'mig21', types: [], realm: LUMEN.ID, reins: 6.5, free: false, nodive: true,
+  me: 'f4d', foe: 'mig21', types: [], realm: LUMEN.ID, vox: INTERCOM.packs, reins: 6.5, free: false, nodive: true,
   cast(w) {
     w.lead = WAR.join(w, 'f4d', 0, { guard: TOUR2.SAFE }); w.boats = FLEET.map((q, i) => { const p = at_(...q.off), o = plant(w, { type: q.type, at: [p[0], p[2]], head: AZ, V: q.V * .8, tough: q.tough }); Object.assign(o, { pin: 1, rail: sail(i), V0: q.V, off: q.off, vols: new Set(), gun_: 0 }); return o; });
     w.prey = [[...w.them, ...w.wards], w.us]; convoy(w.wards); rig(w.me, [['ffar19', 76, [-.5, 2.55], [-.5, 3.55]]]); w.wake = w.boats.map(o => LUMEN.wake(o.p.len));

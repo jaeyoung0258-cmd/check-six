@@ -30,7 +30,7 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 | 맵과 날씨 | `maps.py`, `skies.py` |
 | 맞대결 | `pair.py`, `rooms.py`, `lobby.py`, `teamroom.py`, `spar.py`, `votes.js`, `teams.js`, 컴퓨터 여러 대(맨 아래). 동반 출격은 `wing.js`, `wing.py`도 |
 | 조이스틱과 버튼 | `stick.py`, `halt.py` |
-| 2편(`?1975`)의 임무 | `part2_ticks.py`, `part2_halt.py`, `part2_walk.py`, `part2_stat.py`, `part2_scene.py`, `part2_sea.py` |
+| 2편(`?1975`)의 임무 | `part2_ticks.py`, `part2_halt.py`, `part2_walk.py`, `part2_stat.py`, `part2_scene.py`, `part2_sea.py`, 목소리는 `part2_voice.py` |
 | 공개한 뒤 | `live_files.py pub`, `live_play.py` |
 | 조작, 기동, 카메라, 미사일, 플레어 | 아래 "조작, 기동, 미사일"의 표 |
 | 공개 전에 휴대폰으로 해 볼 판 | `trial.py` |
@@ -172,6 +172,7 @@ done(A.errs + A.bad)
   - `part2_walk.py 101 102 이름 mid 3`: 표지에서 임무를 눌러, 이야기와 싸움과 보고서를 지나 다음 임무가 시작할 때까지 이어서 해 봅니다. 무엇이 언제 나왔는지 `이름.log`에 적고, 화면이 바뀔 때마다 찍습니다. 1분 반쯤 걸립니다. 끝임무를 0으로 두면 표지로 돌아올 때까지 합니다. `MASH=1 GOD=1`을 앞에 붙이면 기동과 스틱과 단추를 아무렇게나 누르면서 지나가, 장면이 바뀌는 순간에 튕기거나 멈추는 곳을 찾습니다. `WIN=8`은 싸움을 8초 만에 끝내 장면만 이어서 봅니다.
   - `part2_scene.py 102 1 이름 '1,3,5'`: 한 장면을 정한 초에 찍습니다. `DO='{"12": "JS"}'`로 그 초에 무엇을 일으킬 수 있습니다(적을 모두 떨어뜨리고 끝 장면 보기 따위).
   - `part2_sea.py mid 260 3`: 임무 3에서 로켓 한 통마다 몇 발이 맞고 배가 몇 초에 가라앉는지, 선까지 얼마나 남는지 그리지 않고 잽니다. `FULL=1`이면 조명탄을 켜기 전 어두운 데부터 돌립니다.
+- `part2_voice.py make` 다음에 `part2_voice.py lines`: 2편의 목소리를 녹음 없이 시험합니다. 글자 수만큼 웅얼거리는 가짜 녹음을 만들어 진짜와 같은 길(`tools/voice/two_pack.py`)로 묶고, 그 음성이 든 게임 사본을 `/tmp/part2/voice/site`에 둡니다. `serve.py 8130 /tmp/part2/voice/site`를 켜고 `lines`를 돌리면 모든 말에 음성이 붙는지, 이어 붙인 말이 비지 않았는지 봅니다. 그대로 `EAR=1 part2_ticks.py 104 mid 1`을 돌리면 한 판에서 나온 말마다 음성이 있었는지 셉니다. `cold`에 나온 말은 여러 임무에서 쓰는 말이니 `two.py`에서 임무 묶음 밖으로 옮깁니다. numpy, scipy, soundfile, pyroomacoustics가 있어야 합니다.
 
 ## 조작, 기동, 미사일
 
