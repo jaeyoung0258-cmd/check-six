@@ -39,7 +39,7 @@ addEventListener('keyup', e => { held.delete(e.code); if (mode === 'end' && e.co
 addEventListener('blur', () => { held.clear(); adrift(); if (mode === 'fight' && !fight.over) pause(true); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) adrift(); if (document.hidden && mode === 'fight' && !fight.over) pause(true); });
 addEventListener('contextmenu', e => { if (mode === 'fight') e.preventDefault(); });
-addEventListener('pointerdown', e => { if (e.pointerType) touch = e.pointerType === 'touch'; if (touch && mode === 'fight') $('pad').hidden = false; if (!$('orders').hidden && !e.target.closest?.('#orders,#order')) openOrders(false); }, true);
+addEventListener('pointerdown', e => { if (e.pointerType) touch = e.pointerType === 'touch'; if (touch && mode === 'fight' && (!fight.net || fight.me.alive)) $('pad').hidden = false; if (!$('orders').hidden && !e.target.closest?.('#orders,#order')) openOrders(false); }, true);
 
 const pad = $('stick'), place = (el, x, y) => { const r = PAGE.box(pad); el.hidden = false; el.style.left = x - r.left + 'px'; el.style.top = y - r.top + 'px'; };
 const grab = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); };

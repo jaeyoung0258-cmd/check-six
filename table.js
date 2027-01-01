@@ -61,7 +61,7 @@ const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u20
    lost(M, 訳) 形を読めなかった   out(M) 線が切れていた間に、自分の席が 컴퓨터 に渡っていた   last(時代, 함께 출격) その時代で前に乗った機体
    함께 출격: pave(M, R) 最初の形を読む  spot(R) 始める場所  wave(w, M, fresh) 次の組の世界を舞台に出す  placed(w, fresh) 置き場所が決まった  extra(w) 一緒に送る物  alone(M) 相手が抜けた */
 function sit(D, who, hooks) {
-  const T = { D, who, opt: [who.era ?? 2, clamp(who.size || 1, 1, SIDE), 0, who.duo ? 1 : 0, 0, who.map ?? 0, 0, null, who.mode || 0], vote: [who.era ?? 2, who.map ?? 0], ready: 0, R: null, turn: false, goneAt: 0, M: null, w: null, start: 0, launched: '', loaded: '', joined: 0, born: WIRE.now(), since: 0, sent: 0, order: 0, overAt: 0, said: '', mine: null, held: null, at: 0, crew: [], side: 0, sided: 0, size: 0, solo: false, open: 0, redo: 0, cutAt: 0, away: {}, closed: false }, put = p => D.put(p);
+  const T = { D, who, opt: [who.era ?? 2, clamp(who.size || 1, 1, SIDE), 0, who.duo ? 1 : 0, 0, who.map ?? 0, 0, null, who.mode || 0], vote: [who.era ?? 2, who.map ?? 0], ready: 0, R: null, turn: false, goneAt: 0, M: null, w: null, start: 0, launched: '', loaded: '', joined: 0, born: WIRE.now(), since: 0, sent: 0, order: 0, overAt: 0, said: '', mine: null, held: null, at: 0, crew: [], side: 0, sided: 0, size: 0, solo: false, open: 0, redo: 0, cutAt: 0, away: {}, busy: 0, closed: false }, put = p => D.put(p);
   const card = () => [V, clean(T.who.name, 10) || $t('table_1'), T.who.plane, clean(T.who.paint, 12), T.order, T.side], tell = () => put({ a: card(), o: T.opt, v: T.vote, r: T.ready, l: T.loaded, M: T.mine, x: T.quitOf || null, b: hooks.busy?.() || null, h: T.held });
   /* 座っている人。座った順 */
   function roster() { const L = [{ id: D.id, me: true, a: card(), o: T.opt, v: T.vote, r: T.ready, l: T.loaded, x: T.quitOf || '', g: T.open, h: T.held }], pickOf = q => Array.isArray(q.v) ? [hallOf(q.v[0]), clamp(q.v[1] | 0, 0, MAPS.length - 1)] : [2, 0]; for (const q of D.list) { const a = q.p.a; if (Array.isArray(a) && a[0] === V && a[4] > 0 && known(a[2])) L.push({ id: q.id, me: false, a: [V, clean(a[1], 10) || $t('table_1'), a[2], clean(a[3], 12), +a[4], a[5] ? 1 : 0], o: Array.isArray(q.p.o) ? q.p.o : [0, 0, -1], v: pickOf(q.p), r: q.p.r || 0, l: q.p.l || '', x: q.p.x || '', b: q.p.b | 0, g: q.p.g ? 1 : 0, h: +q.p.h || 0, z: q.p.z ? 1 : 0, M: q.p.M, p: q.p }); } const Q = L.filter(q => q.a[4] > 0).sort((a, b) => a.a[4] - b.a[4] || (a.id < b.id ? -1 : 1)); Q.forEach((q, i) => { const n = q.a[1]; for (let k = 2; Q.slice(0, i).some(p => p.a[1] === q.a[1]); k++) q.a[1] = clean(n, 9) + k; }); return Q; }      // 同じ名前(同じ端末で2つ開いた時など)は、後の人に2, 3…を付ける
@@ -95,7 +95,7 @@ function sit(D, who, hooks) {
     const Q = L.slice(0, roomOf(o)), R = Q.filter(q => isReady(q, o)), open = L[0].g, go = () => { T.held = null; o[5] ? startMatch(R, o, Q) : decide(R, o); };
     if (open && !o[5]) { T.held = null; if (isReady(L[0], o) || L.length > 1 && !(T.redo && t - T.redo < 30000)) decide([L[0]], o); return; }      // だれでも入れる部屋の시대와 맵は、host の選んだ物。人が来たら、そのまま기종へ。来てから選び直している間は、30秒だけ待つ
     if (roomOf(o) < 3) { T.held = null; if (R.length > 1) go(); return; }
-    const W = open ? Q.filter(q => q.b !== 1 && !q.z) : Q, all = R.length && W.every(q => isReady(q, o)); if (all) return go(); if (R.length * 2 <= W.length) { T.held = null; return; } T.held = T.held || Math.round(t + LATE[open]); if (t > T.held) go();
+    const W = open ? Q.filter(q => (q.b !== 1 || T.M?.S.some(p => p[0] === q.id)) && !q.z) : Q, all = R.length && W.every(q => isReady(q, o)); if (all) return go(); if (R.length * 2 <= W.length) { T.held = null; return; } T.held = T.held || Math.round(t + LATE[open]); if (t > T.held) go();
   }
   function startMatch(R, o, L) {
     if (o[3]) { const K = rides(o[0]), S = R.map((q, i) => [q.id, q.a[1], K.includes(q.a[2]) ? q.a[2] : K[0], i, q.a[3]]); return publish({ i: newId(), m: 1, p: 0, st: 'load', n: -1, r0: 0, S, w: [0, 0], L: null, e: o[0], a: 1, c: [0, 0, 0, 0], k: '', seed: Math.floor(Math.random() * 1e6), t: WIRE.now(), E: null }); }
@@ -170,7 +170,7 @@ function sit(D, who, hooks) {
     if (!T.order) { if (t - T.since < 1300) return; arrive(); } else if (T.solo && T.who.guest && D.list.some(q => q.p.a?.[4] > 0 && q.p.a[4] <= T.order)) arrive();      // 呼ばれて来たのに、つながる前に先に座ってしまっていた。座り直す
     let L = roster(); adopt(L); const n = options(L)[1]; if (T.size !== n) { settle(L, n); L = roster(); } if (boss(L).me) { lead(L); L = roster(); }
     const key = L.map(q => q.id + q.a + q.o + q.v + q.r + q.l + q.b + q.z + q.h).join('|') + (T.M ? T.M.i + T.M.st + T.M.n + T.M.z : ''); if (key !== T.said) { T.said = key; fits(); hooks.change?.(); }
-    follow(t); fly(t); if (T.w && !T.w.net.duo) for (const B of T.crew) steer(B, T.time());
+    follow(t); fly(t); if (T.w && !T.w.net.duo) for (const B of T.crew) steer(B, T.time()); const b = hooks.busy?.() || 0; if (b !== T.busy) { T.busy = b; tell(); }      // 싸우는 중か、結果を見ているか。途中で来た人の画面に、みんなの今が出る
     if (t - T.sent > (!T.w ? 240 : T.crew.length || T.M?.S.length > 4 ? 45 : 31)) { T.sent = t; T.w ? send() : tell(); }
   }
   /* 飛んでいる姿を送る。受け持つ 컴퓨터 の分も。自分の端末の中の世界どうしは、そのまま渡す */

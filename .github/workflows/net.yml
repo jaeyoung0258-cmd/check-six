@@ -1,5 +1,5 @@
 # 멀티플레이를 컴퓨터 두 대로 시험한다. tools/test/net/job.json 을 고쳐 올릴 때만 돈다
-# 커밋 메시지에 [two] 두 대로 한 판씩, [turn] 중계 서버(TURN) 살아 있는지, [mqtt] 공개 중계 속도, [mqtt team] 여럿이 한 방에 있을 때
+# 커밋 메시지에 [two] 두 대로 한 판씩(job.json 에 crew 가 있으면 그 수만큼), [turn] 중계 서버(TURN) 살아 있는지, [mqtt] 공개 중계 속도, [mqtt team] 여럿이 한 방에 있을 때
 name: net
 on:
   push:
@@ -30,7 +30,8 @@ jobs:
       - run: pip install -q playwright
       - run: |
           echo "이 컴퓨터의 주소 $(curl -s https://api.ipify.org)"
-          python3 tools/test/net/two.py ${{ matrix.who }} ${{ matrix.kind }} ${{ matrix.url }} ${{ matrix.code }} ${{ matrix.more }}
+          if [ -n "${{ matrix.crew }}" ]; then python3 tools/test/net/crew.py ${{ matrix.who }} ${{ matrix.url }} ${{ matrix.code }} ${{ matrix.more }}
+          else python3 tools/test/net/two.py ${{ matrix.who }} ${{ matrix.kind }} ${{ matrix.url }} ${{ matrix.code }} ${{ matrix.more }}; fi
         env: { OUT: shots }
       - if: always()
         uses: actions/upload-artifact@v4

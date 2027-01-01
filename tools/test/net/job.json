@@ -1,9 +1,9 @@
 {
-  "no": 23,
-  "url": "https://jaeyoung0258-cmd.github.io/check-six/",
+  "no": 24,
+  "url": "local",
   "cases": [
-    { "name": "manual", "kind": "versus", "more": "via=rooms mode=1 fall=25" },
-    { "name": "roomsduo", "kind": "duo", "more": "via=rooms stay=20" },
-    { "name": "link", "kind": "versus", "more": "stay=20" }
+    { "name": "four", "crew": 4, "more": "size=2 leave=g3:2 late=g4" },
+    { "name": "six", "crew": 6, "more": "size=4" },
+    { "name": "pals", "crew": 2, "more": "size=2 via=link era=2" }
   ]
 }

@@ -51,7 +51,7 @@ function showOrder() { const m = (mates().length > 0 || AMMO.lends(fight)) && !f
 /* ---------- 印 ---------- */
 const corners = (x, y, z, q, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { g.moveTo(x + a * z, y + b * (z - q)); g.lineTo(x + a * z, y + b * z); g.lineTo(x + a * (z - q), y + b * z); } g.stroke(); };
 function drawTeam(me, foe) {                   // 表的以外の機体。味方は青い三角と番号、相手は細い角かっこ
-  const low = H - (touch ? H > W ? 230 : 40 : 60), used = [], glass = inside() && LOOK[me.type].pit.sight === 'hud'; { const p = spot(vis(foe).pos), z = clamp(extentOf(foe) * focal() / p.z * .72, 13, 130); if (p.on && foe.alive) used.push([clamp(p.x, 62, W - 62), p.y - z > 150 ? p.y - z - 28 : p.y + z + 32, 62, 46]); const T = titleBox(); if (T) used.push(T); }
+  const low = H - (touch ? H > W ? 230 : 40 : 60), used = [], glass = inside() && LOOK[me.type].pit.sight === 'hud'; { const p = spot(vis(foe).pos), z = clamp(extentOf(foe) * focal() / p.z * .72, 13, 130); if (p.on && foe.alive) used.push([clamp(p.x, 62, W - 62), p.y - z > 150 ? p.y - z - 28 : p.y + z + 32, 62, 46]); const T = faceoff(fight) ? MEET.title() : titleBox(); if (T) used.push(T); }
   const free = (x, y, w, h) => { if (used.some(q => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < q[3] / 2 + h / 2)) return false; used.push([x, y, w, h]); return true; };      // 文字が重なる時は、近い機体の分だけ出す
   const clear = (x, y, w) => x - w > 4 && x + w < W - 4 && !onPad(x - w, y - 8, x + w, y + 8) && !underPop(x, y) && (glass || Math.abs(Math.abs(x - CX) - tapeX()) > 56 + w || y < CY - tapeH() - 26 || y > CY + tapeH() + (x < CX ? 80 : 50));      // 速さと高さの数字、ボタン、撃墜の字の上には書かない
   for (const o of nearFirst(fight.all)) {

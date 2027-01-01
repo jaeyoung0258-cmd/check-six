@@ -2,7 +2,7 @@
 /* ==================================================================
    고르는 화면の文字と釦。空(3D)は pick.js、部屋の進み方は meet.js
    PICKUI.draw(q)   いまの様子を画面に出す。何度呼んでもよい
-     q = { step 'where' | 'ride', duo, mode 맞대결の種類(versus.js の MODES), on 席に着いたか, era, map 自分が選んでいる物, set [決まった時代, 決まった맵], me, foe 先に座っているほかの人(いなければ null), others ほかの人全員, say, bad, lock 시대와 맵は決まっていて選べない, tied 種類も変えられない, mark 比べる相手の型,
+     q = { step 'where' | 'ride', duo, mode 맞대결の種類(versus.js の MODES), on 席に着いたか, era, map 自分が選んでいる物, set [決まった時代, 決まった맵], me, foe 先に座っているほかの人(いなければ null), others 時代と맵をいっしょに選ぶ、ほかの人全員(host が決める部屋では空), say, bad, lock 시대와 맵は決まっていて選べない, tied 種類も変えられない, mark 比べる相手の型,
            size 1つの隊の人数, sizes { most, least } 選べる人数(null なら選べない), cols 隊の戦いの席 [隊0, 隊1](空きは null。컴퓨터が座る), side 自分の隊, spare 人の入れる席が残っているか, open 방 목록に載せるか(null なら切り替えを出さない), ... }
      時代は halls.js の番号。釦は年代(AGES)で並べ、1つの年代に2つある時は、右の列の切り替え(mtArms)で選ぶ
      席 = { name, plane, vote [時代, 맵], ok 決めたか, busy }
@@ -108,7 +108,7 @@ let whoKey = '';
 /* ---------- 全体 ---------- */
 let busy_ = false, hand_ = false;      // hand_: 選んでいる種類が、手だけで飛ぶ 맞대결か(rule)
 function draw(q) {
-  const root = $('meet'), ride = q.step === 'ride'; if (busy_) return; root.classList.toggle('ride', ride); root.classList.toggle('duo', !!q.duo); root.classList.toggle('alone', !q.foe); root.classList.toggle('bad', !!q.bad); $('mtHow').textContent = $t(q.duo ? 'html_51' : 'html_54'); $('mtTitle').textContent = ride ? $t(q.duo ? 'html_7' : 'pick_1') : $t('html_39'); for (const b of $('mtMode').children) press(b, +b.dataset.v === (q.duo ? -1 : q.mode)); hand_ = !q.duo && !!DUEL.MODES[q.mode]?.hand;
+  const root = $('meet'), ride = q.step === 'ride'; if (busy_) return; root.classList.toggle('ride', ride); root.classList.toggle('duo', !!q.duo); root.classList.toggle('alone', !q.foe); root.classList.toggle('bad', !!q.bad); $('mtHow').textContent = $t(q.duo ? 'html_51' : 'html_54'); $('mtTitle').textContent = ride && !q.tied ? $t(q.duo ? 'html_7' : 'pick_1') : $t('html_39'); for (const b of $('mtMode').children) press(b, +b.dataset.v === (q.duo ? -1 : q.mode)); hand_ = !q.duo && !!DUEL.MODES[q.mode]?.hand;
   { const key = JSON.stringify([q.me, q.foe, q.step, q.duo, q.cols, q.side]); root.classList.toggle('team', !!q.cols); root.classList.toggle('crowd', q.size > 2); root.classList.toggle('spare', !!q.spare); if (key !== whoKey) { whoKey = key; $('mtWho').hidden = !!q.cols; $('mtTeam').hidden = !q.cols; if (q.cols) $('mtTeam').replaceChildren(...teams(q)); else $('mtWho').replaceChildren(seat(q.me, true, q.step, q.duo), seat(q.foe, false, q.step, q.duo)); } } desk(q); for (const b of $('mtMode').children) b.disabled = !!q.tied;
   lineup(q.era, !!q.duo); const age = ageOf(q.era), V = q.others || [], by = (i, v) => V.filter(p => p.vote[i] === v); last[age] = q.era; twin(ride ? -1 : q.era); for (const b of kinds.children) { const v = +b.dataset.v; b.disabled = !!q.lock; b.classList.toggle('fo', by(0, v).length > 0); }
   if (!ride) {
