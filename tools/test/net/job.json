@@ -1,7 +1,8 @@
 {
-  "no": 28,
+  "no": 29,
   "url": "https://jaeyoung0258-cmd.github.io/check-six/",
   "cases": [
-    { "name": "eight", "crew": 8, "more": "size=4 leave=g5:2 era=2" }
+    { "name": "four", "crew": 4, "more": "size=2 era=0" },
+    { "name": "three", "crew": 3, "more": "size=4 era=1 limit=1400" }
   ]
 }
