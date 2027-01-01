@@ -1,0 +1,45 @@
+[
+ {
+  "job": "f1",
+  "model": "gemini-3.8-flash-tts",
+  "error": "400 {\"error\":{\"message\":\"Unknown parameter 'mode' at 'generation_config.speech_config'.\",\"code\":\"invalid_request\"}}"
+ },
+ {
+  "job": "g1",
+  "model": "gemini-3.8-flash-lite-tts",
+  "error": "400 {\"error\":{\"message\":\"Unknown parameter 'mode' at 'generation_config.speech_config'.\",\"code\":\"invalid_request\"}}"
+ },
+ {
+  "job": "a1",
+  "ok": true,
+  "bytes": 2881920,
+  "took": 19.4
+ },
+ {
+  "job": "b1",
+  "ok": true,
+  "bytes": 1578766,
+  "took": 15.4
+ },
+ {
+  "job": "f2",
+  "model": "gemini-3.8-flash-tts",
+  "error": "400 {\"error\":{\"message\":\"Unknown parameter 'mode' at 'generation_config.speech_config'.\",\"code\":\"invalid_request\"}}"
+ },
+ {
+  "job": "g2",
+  "model": "gemini-3.8-flash-lite-tts",
+  "error": "400 {\"error\":{\"message\":\"Unknown parameter 'mode' at 'generation_config.speech_config'.\",\"code\":\"invalid_request\"}}"
+ },
+ {
+  "job": "a2",
+  "ok": true,
+  "bytes": 2730240,
+  "took": 18.7
+ },
+ {
+  "job": "f3",
+  "model": "gemini-3.8-flash-tts",
+  "error": "400 {\"error\":{\"message\":\"Unknown parameter 'mode' at 'generation_config.speech_config'.\",\"code\":\"invalid_request\"}}"
+ }
+]
