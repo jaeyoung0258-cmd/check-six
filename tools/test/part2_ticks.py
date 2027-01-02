@@ -2,7 +2,7 @@
   python3 tools/test/part2_ticks.py 임무 [솜씨 mid|poor|good] [몇 번]
  fast_() 로 돌리는 시험은 카메라가 멈춰 있어서, 보고 있을 때만 나는 오류를 못 잡는다. 이쪽은 게임 1분에 3초쯤 걸린다
   AGAIN=2 는 두 번 지고 다시 하는 판부터 돌린다
- 환경 변수 MASH=씨앗 마구 누르기, GOD=1 안 떨어짐, CAP=한 번에 돌릴 게임 초(480), LIMIT=벽시계 초(600), EAR=1 한 말마다 음성이 붙었는지 세기(part2_voice.py 로 만든 사본을 켜 두고)"""
+ 환경 변수 MASH=씨앗 마구 누르기, GOD=1 안 떨어짐, CAP=한 번에 돌릴 게임 초(480), LIMIT=벽시계 초(600), SAMPLE='() => …' 게임 0.5초마다 돌릴 것, INFO='() => …' 한 판이 끝날 때 적을 것, EAR=1 한 말마다 음성이 붙었는지 세기(part2_voice.py 로 만든 사본을 켜 두고)"""
 import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from part2 import KIND, BOT
@@ -22,9 +22,11 @@ def main():
         L.ev("m => { window.ENDED = ''; window.fight0 = window.fight; TOUR.start(m, TOUR2.flyAt(m), 0); }", mis); sim = 0; s = []; end = 0; was = []
         while sim < cap and time.time() - t0 < limit and not L.errs:
             L.step(15, 30); sim += .5; s = L.ev("() => [window.ENDED || '', fight ? +fight.t.toFixed(0) : -1, fight?.me?.alive, fight?.me?.hp | 0, TOUR.S.i, SCENE.S.state, '내가 잡은 것 ' + (TOUR2.T?.mine ?? TOUR2.sumOf()), '지킬 것 ' + (fight?.ward ? fight.ward.hp | 0 : '-'), COMM.S.goal ? COMM.S.goal.s + ' ' + (COMM.S.goal.n ?? '') : '']")
+            if os.environ.get('SAMPLE') and not end: L.ev(os.environ['SAMPLE'])
             if not end and (s[0] or s[2] is False): end, was = sim, [s[0] or '떨어짐', s[1], *s[6:], f'체력 {s[3]}']
             if end and sim > end + 45: break      # 끝 장면과 보고서까지
         print(mis, kind, i, *was, '| 그 뒤', s[0], s[1], s[5], L.errs[:1], L.ev("() => window.STACK || ''"), flush=True)
+        if os.environ.get('INFO'): print('   ', L.ev(os.environ['INFO']), flush=True)
         if L.errs: bad = 1; break
     if os.environ.get('EAR'): print('   말', L.ev('() => window.EAR_'), L.ev("() => Object.entries(COMM.S.buf).filter(q => q[0][0] !== '~').map(q => q[0])"), flush=True)
     L.close(); return bad
