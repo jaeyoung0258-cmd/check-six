@@ -139,7 +139,7 @@ function skyWord(lines, size, lead = .98, t, glow, red) {
 let year3 = null;
 function standYear() {
   document.body.classList.toggle('titled', mode === 'fight' && !!fight && view.open >= .5 && !fight.drill);      // 始まりを横から見せている間は、押す物を隠す(CSS の .titled)
-  const want = mode === 'fight' && fight && view.open > 0 && !fight.drill ? fight.run ? String(eraOf(fight.run).year) : fight.op ? String(dutyYear(fight.op)) : '' : ''; if (!want) { if (year3 && year3.rel) { year3.m.visible = false; year3 = null; } return; }
+  const want = mode === 'fight' && fight && view.open > 0 && !fight.drill ? fight.run ? encore(fight) ? '' : String(eraOf(fight.run).year) : fight.op ? String(dutyYear(fight.op)) : '' : ''; if (!want) { if (year3 && year3.rel) { year3.m.visible = false; year3 = null; } return; }
   const P = vis(fight.me).pos, u = OPEN - view.open, tall = H > W;
   if (!year3 || year3.s !== want) { if (year3) year3.m.visible = false; const m = PICK.stand(want), d = len(sub(P, view.pos)) + 105, wide = W / focal() * d, high = H / focal() * d, k = Math.min(wide * (tall ? .88 : .78) / m.w, high * .52), X = norm(spin(horiz(view.r), UP, .16)); year3 = { s: want, m, k, X, i: skyOf(0, hourNow), rel: sub(add(mad(view.pos, view.fwd, d), mul(view.up, high * (tall ? .145 : .13))), P) }; stinger('title', .55); }
   PICK.stand(want, year3.i, add(add(P, year3.rel), mul(year3.X, (u - .4) * year3.k * .10)), year3.X, UP, year3.k, u - .5);

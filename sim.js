@@ -361,7 +361,7 @@ function stepFight(w, c, dt) {
   const { me, foe, all } = w;
   for (const o of all) { o.trace.push({ pos: o.pos, f: o.f, u: o.u, n: o.n, nose: o.nose, V: o.V }); if (o.trace.length > 480) o.trace.splice(0, 390); }
   const idle = o => ({ L: mad(UP, o.f, -o.f[1]), fire: false, thr: .7 });
-  for (const o of all) o.cmd = w.play && o !== me ? w.play.mind(w, o, dt) : o.net ? DUEL.cmd(w, o) : o.ward ? HOLD_ON : o === me ? w.over && me.alive && !c.free ? idle(me) : c : !o.alive || w.over || !me.alive && !w.team ? idle(o) : o.lull ? lulled(w, o) : w.rush && JUKE.mind(w, o, paceOf(o, dt)) || (w.team ? wingPilot(o, w, paceOf(o, dt)) : foePilot(o, me, w, paceOf(o, dt)));
+  for (const o of all) o.cmd = w.play && o !== me ? w.play.mind(w, o, dt) : o.net ? DUEL.cmd(w, o) : o.ward ? HOLD_ON : o === me ? (w.over || me.home) && me.alive && !c.free ? idle(me) : c : !o.alive || w.over || w.back || !me.alive && !w.team ? idle(o) : o.lull ? lulled(w, o) : w.rush && JUKE.mind(w, o, paceOf(o, dt)) || (w.team ? wingPilot(o, w, paceOf(o, dt)) : foePilot(o, me, w, paceOf(o, dt)));
   for (const o of all) { if (o.alive) o.rail ? w.play.ride(o, w, dt) : o.flung ? DUEL.flung(o, w, dt) : o.net && !o.pup ? DUEL.drive(o, w, dt) : o.ward ? (o.p.surf ? haul : ferry)(o, w, paceOf(o, dt)) : o.pup && JUKE.move(o, w, dt) || fly(o, o.cmd, paceOf(o, dt), w.rnd); else if (!o.crashed) tumble(o, dt); }
   const gap = w.team ? gapOf(w) : len(sub(me.pos, foe.pos));
   if (!w.hot && w.duty?.kind !== 'shadow') { if (faceoff(w) ? DUEL.met(w) : gap > w.gap + .5 && (gap < 1500 || !(w.meet > 7)) || w.t > (w.meet || 6.8) + 5.2) {      // 遠くから始めた時は、向きを変えて間が開いただけでは、すれ違いと見なさない

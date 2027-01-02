@@ -97,11 +97,20 @@ function joinWave(w) {
   fight = w; know = w.know; overT = hitMark = downT = newT = markT = 0; for (const o of w.all) o.p.sight.gate = 1.3; fleet([w.us.length, w.them.length]); convoy(w.wards); GROUND.begin(w); for (const s of ['foe', 'f2', 'f3', 'f4']) { trails[s] = []; soot[s] = []; } fitWas = { ...w.me.fit }; ammoShown = -1; armShown = ''; duo = duoWas = ''; duoT = 1; showDuo(); cue = { ok: 0, why: '', t: 0 };
   hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; showHint(); Object.assign(once, { msl: 0, flare: 0 }); for (const o of w.all) { shelve(o); showPlane(o.slot, o, 0, true); } showOrder(); tuneSound(prefs.me, prefs.foe); if (!w.net) hail(w); keepSpot(w); fetchAhead(w.run);
 }
+/* 동반 출격 と、そこでひとりになった後の出直し(run.js の trips)。同じ時代のままなので、替えるのは次の相手の形と、空の時刻だけ。幕を下ろして、その間に読む
+   w: いま終わった出撃  ok(): まだ続けてよいか。読み終えて、続けてよければ true */
+const upLine = (R, w) => w.back ? $t('runui_209', w.them.filter(o => o.alive).length) : R.wave === 3 ? $t('runui_138').trim() : !R.wave && R.era >= ERAS.length ? $t('runui_146') : $t('runui_210', R.leg + 1);
+async function turnround(R, w, ok) {
+  const E = eraOf(R), f = foeOf(R), hour = hourOf(R); curtain(true, { ...E, season: seasonOf(R), hour }, upLine(R, w), [E.me, f]); await nap(420); if (!ok()) return false; if (!SLIM) PARADE.off();
+  await Promise.all([needKit(f), R.foe2 && needKit(R.foe2), nap(1100)]); if (!ok()) return false; prefs.foe = f; await board('foe', f); if (hour !== prefs.hour) setHour(prefs.hour = hour); return ok();
+}
+/* 敵を残して、みなが戻った。札は無しで、同じ組へもう1度出る */
+function goAgain(R, w) { RU.wait = 0; relaunch(R, w); return R.duo ? MEET.picked(R, false) : nextUp(R, w, false); }
 /* 敵が現れたことを知らせる */
 function hail(w) {
-  const S = w.spec, me = w.me, d = norm(sub(w.them[0].pos, me.pos)), c = clockOf(me, d), n = w.them.length, A = S.ace && ACE[S.ace[0]], where = S.in === 'split' ? COME.split : S.in === 'front' ? COME.front : S.in === 'side' ? $t('runui_107', c) : S.in === 'behind' ? COME.behind : $t('runui_108', c, COME[S.in]);
-  RU.big = w.rt.hush ? { a: $t('run_30'), b: $t('runui_109'), t: 14, c: GOLD, hush: 1 } : A ? { a: A.pair || A.name, b: $t('runui_110', wa(w.foe.p.name)), d: A.about, t: 5, c: '#ff8a96', ace: 1 } : { a: wa(rollOf(w.them)), b: where, t: 2.6, c: INK }; if (S.raid) RU.big = S.raid.flee ? { a: $t('runui_111', wa(AIRCRAFT[S.raid.type].name)), b: $t('runui_112'), t: 3.8, c: GOLD } : S.raid.hug ? { a: $t('runui_113', S.raid.n), b: $t('runui_114'), t: 3.8, c: GOLD } : { a: $t('runui_115', S.raid.n), b: $t('runui_116', n), t: 3.4, c: GOLD }; feed = []; shot(1300, .10, .5);
-  if (A && ACEIN.begin(w)) RU.big = null; else if (A) radioVoice('ctl', 'ace'); else if (S.raid) radioVoice('ctl', ['more', 'low']); else if (typeof waveCall === 'function') radioVoice('ctl', waveCall(w, n, c));
+  const S = w.spec, me = w.me, d = norm(sub(w.them[0].pos, me.pos)), c = clockOf(me, d), n = w.them.length, L = w.them.filter(o => o.ace), A = L.length && ACE[L[0].ace], where = S.in === 'split' ? COME.split : S.in === 'front' ? COME.front : S.in === 'side' ? $t('runui_107', c) : S.in === 'behind' ? COME.behind : $t('runui_108', c, COME[S.in]);
+  RU.big = w.rt.hush ? { a: $t('run_30'), b: $t('runui_109'), t: 14, c: GOLD, hush: 1 } : A ? { a: L.length > 1 && A.pair || A.name, b: $t('runui_110', wa(L[0].p.name)), d: A.about, t: 5, c: '#ff8a96', ace: 1 } : { a: wa(rollOf(w.them)), b: where, t: 2.6, c: INK }; if (S.raid) RU.big = S.raid.flee ? { a: $t('runui_111', wa(AIRCRAFT[S.raid.type].name)), b: $t('runui_112'), t: 3.8, c: GOLD } : S.raid.hug ? { a: $t('runui_113', S.raid.n), b: $t('runui_114'), t: 3.8, c: GOLD } : { a: $t('runui_115', S.raid.n), b: $t('runui_116', n), t: 3.4, c: GOLD }; feed = []; shot(1300, .10, .5);
+  if (w.again) w.rt.hello = w.rt.hello2 = 1; if (A && !w.again && ACEIN.begin(w)) { RU.big = null; view.open = 0; } else if (A) radioVoice('ctl', 'ace'); else if (S.raid) radioVoice('ctl', ['more', 'low']); else if (typeof waveCall === 'function') radioVoice('ctl', waveCall(w, n, c)); if (RU.big && encore(w)) RU.big.t += Math.max(0, view.open - .5);      // 隊形を見せている間は計器を出さないので、その分だけ長く
 }
 
 /* ---------- 戦闘中 ---------- */
@@ -109,7 +118,7 @@ function hail(w) {
 function runPace(dt) { if (RU.pick) return .035; if (ACEIN.on) return .16; if (RU.sense > 0) { RU.sense -= dt; return calm.matches ? 1 : .30; } return 1; }
 function runFrame(dt) {
   const w = fight, R = w.run; RU.shown += (R.score - RU.shown) * (1 - Math.exp(-dt * 7)); if (Math.abs(R.score - RU.shown) < 1) RU.shown = R.score; if (RU.big && (RU.big.t -= dt) <= 0) RU.big = null;
-  if (w.cleared && !w.over && !RU.pick && !RU.busy) { RU.wait += dt; if (RU.wait > (w.spec.ace ? 3.4 : 1.9) && (w.me.alive || R.duo)) { if (!SLIM && !R.duo && R.wave === 3 && R.era === ERAS.length - 1) PARADE.show(w, openCards); else openCards(); } } else if (!RU.pick) RU.wait = 0;
+  if (w.back && !w.over && !RU.busy) { if ((RU.wait += dt) > 2.1) goAgain(R, w); } else if (w.cleared && !w.over && !RU.pick && !RU.busy) { RU.wait += dt; if (RU.wait > (w.spec.ace ? 3.4 : 1.9) && (w.me.alive || R.duo)) { if (!SLIM && !R.duo && R.wave === 3 && R.era === ERAS.length - 1) PARADE.show(w, openCards); else openCards(); } } else if (!RU.pick) RU.wait = 0;
 }
 function runEvent(e) {
   const w = fight, R = w.run;
@@ -118,7 +127,9 @@ function runEvent(e) {
   if (e.what === 'clear') setTimeout(dyeCheck, 900);      // 組が片付いた所で、新しく開いた塗装を知らせる
   if (e.what === 'saved') { shot(1700, .07, .5); return say($t('runui_125', e.by.nick), SKY, 2); }      // 人と組んでいる時(duo.js)
   if (e.what === 'rescue') { pop([$t('runui_126'), 120], 0); shot(1700, .07, .5); return; }
-  if (e.what === 'clear') { if (w.me.alive) medalEnd(w, true); { const n = w.wards.filter(o => o.alive).length; if (n) say($t('runui_127', n), PINK, 3); } e.L.forEach((q, i) => pop(q, i === 0 ? 1 : 0, .35 + .14 * i)); radioVoice('ctl', w.spec.ace ? 'acedown' : 'clear'); return; }
+  if (e.what === 'clear') { const won = e.L.length > 0; if (w.me.alive) medalEnd(w, won); if (e.n) say($t('runui_127', e.n), PINK, 3); e.L.forEach((q, i) => pop(q, i === 0 ? 1 : 0, .35 + .14 * i)); if (won) radioVoice('ctl', w.spec.ace ? 'acedown' : 'clear'); return; }      // 爆撃機を残してみなが戻った時(run.js の allOut)は、点も掛け声も無い
+  if (e.what === 'home') { if (e.o !== w.me) return tellFeed($t('runui_206', e.o.nick), SKY, 5); radioVoice('ctl', 'home'); if (!e.last) downT = 3.2; return; }      // 먼저 돌아감。残った仲間の画面へ、すぐに移る(meet.js の cam_)
+  if (e.what === 'back') { RU.big = { a: $t('runui_208'), b: $t('runui_209', e.n), t: 2.6, c: GOLD }; return; }
   if (e.what === 'talk') { const A = ACE[e.who], L = A[e.id]; if (!L) return; if (e.id === 'intro' && RU.big?.ace) { RU.big.b = Array.isArray(L) ? `“${L[0]}”` : `“${L}”`; RU.big.d = Array.isArray(L) ? L[1] : A.about; RU.big.t = Math.max(RU.big.t, 3.4); } else tellFeed(`${A.name}: ${Array.isArray(L) ? `${L[0]} (${L[1]})` : L}`, '#ff8a96', 6); return radioVoice(e.who, `${e.id}${A.v && e.id !== 'lone' ? A.v : ''}`); }
   if (e.what === 'sense') { RU.sense = 1.15; shot(240, .5, .7, 'lowpass'); return say($t('runui_128'), GOLD, 1.6); }
 }
@@ -159,7 +170,7 @@ function openingWords(name, sub) {
   const slim = slimW(), low = H < 480, x = SL + (slim || low ? 18 : 44), u = OPEN - view.open, a = clamp((view.open - .5) / .3, 0, 1), dx = 0, z = slim ? 44 : low ? 38 : 66, y = slim ? H - 246 : H - (low ? 62 : 118);
   g.globalAlpha = Math.min(a, smooth((u - .15) / .25)); big(name, x + dx, y, z, { a: 'left', w: W - 2 * x }); if (sub && u > .3) plate(sub, x - 2 + dx, y + z * .31 + (slim || low ? 20 : 27), slim || low ? 15 : 18, { a: 'left' }); g.globalAlpha = 1;
 }
-const runOpening = () => { const E = eraOf(fight.run); openingWords(fight.me.p.name, $t('runui_130', E.year, seasonOf(fight.run), rollOf(fight.them))); };
+const runOpening = () => { const R = fight.run, f = rollOf(fight.them); openingWords(fight.me.p.name, encore(fight) ? $t('runui_211', R.leg + 1, f) : $t('runui_130', eraOf(R).year, seasonOf(R), f)); };
 
 const freeOpening = () => openingWords(fight.me.p.name, $t('runui_203', $t('pick_m' + Math.max(0, fight.map)), rollOf(fight.them)));
 
@@ -167,7 +178,7 @@ const freeOpening = () => openingWords(fight.me.p.name, $t('runui_203', $t('pick
 function openCards() {
   const w = fight, R = w.run, next = R.wave === 3 ? ERAS[R.era + 1] : null; RU.pick = deal(R, w.me); RU.at = clock; view.f0 = view.f; RU.yaw = sunSide(w.me.f); held.clear(); release(); letGo({ pointerId: stick.id }); openMoves(false); $('pad').hidden = true; document.body.classList.add('picking');
   $('cdHead').textContent = next ? $t('runui_131') : R.wave === 3 && R.era === ERAS.length - 1 && !(!SLIM && PARADE.S.on) ? $t('runui_132', ERAS[R.era].year) : $t('runui_133'); const hp = Math.round(w.me.hp), n = w.us.filter(o => o !== w.me && o.alive).length;
-  $('cdSub').textContent = `${next ? next.or.length ? `${$t('runui_134', eraName(next))} ` : `${$t('runui_135', eraName(next), wa(AIRCRAFT[next.me].name))} ` : R.wave === 3 ? $t('runui_136') : ''}${next ? $t('runui_137') : `${R.wave === 2 ? $t('runui_138') : ''}${R.duo ? w.me.alive ? $t('runui_139', hp) : $t('runui_140', w.net.mate.nick) : $t('runui_142', hp, n ? $t('runui_141', n) : '')}`}`;
+  $('cdSub').textContent = `${next ? next.or.length ? `${$t('runui_134', eraName(next))} ` : `${$t('runui_135', eraName(next), wa(AIRCRAFT[next.me].name))} ` : R.wave === 3 ? $t('runui_136') : ''}${next ? $t('runui_137') : `${R.wave === 2 ? $t('runui_138') : ''}${plain(R) ? $t(w.me.alive || w.me.home ? 'runui_204' : 'runui_205') : $t('runui_142', hp, n ? $t('runui_141', n) : '')}`}`;
   $('cdList').innerHTML = RU.pick.map((id, i) => `<button type="button" data-id="${id}">${picture(id)}<span><b>${CARD_TEXT[id][0]}${has(R, id) ? ` <i>${$t('runui_143', has(R, id) + 1)}</i>` : ''}</b><em>${CARD_TEXT[id][1]}</em></span><kbd>${i + 1}</kbd></button>`).join('');
   $('cdHave').innerHTML = R.order.filter(id => id !== 'fix' && id !== 'mate').map(id => `<span title="${CARD_TEXT[id][0]}">${picture(id)}</span>`).join(''); for (const b of all('#cdList button')) b.onclick = () => takeCard(b.dataset.id, b); $('cards').classList.remove('took'); $('cards').hidden = false; if (!touch) $('cdList').querySelector('button')?.focus({ preventScroll: true }); shot(900, .2, .4);
 }
@@ -183,6 +194,7 @@ async function takeCard(id, from) {
 async function nextUp(R, prev, change, seat) {
   RU.busy = true; try {
     if (change) { if (!seat) R.ride = R.daily ? DAILY.plan(R.daily).rides[Math.min(R.era, ERAS.length - 1)] : await askRide(R); if (fight !== prev || RU.R !== R) return; const E = eraOf(R); curtain(true, { ...E, season: seasonOf(R), hour: hourOf(R) }, $t('runui_145', wa(AIRCRAFT[E.me].name)), [E.me, foeOf(R)]); radioVoice('ctl', ERAS[R.era]?.or.length ? 'ride' : 'change'); await nap(420); await Promise.all([boardEra(R), nap(1300)]); if (fight !== prev || RU.R !== R) return; begin(nextWave(R, null, PLACES[E.at])); hail(fight); keepSpot(fight); setTimeout(() => curtain(false), 60); }
+    else if (plain(R)) { if (!await turnround(R, prev, () => fight === prev && RU.R === R)) return; begin(nextWave(R, prev, PLACES[eraOf(R).at], prev.back ? prev.left || leftOf(prev) : null), true); fetchAhead(R); hail(fight); setTimeout(() => curtain(false), 60); }
     else { const f = foeOf(R), hour = hourOf(R), turn = R.wave === 0 && (hour !== prefs.hour || !SLIM && PARADE.S.on); if (turn) { curtain(true, { ...eraOf(R), season: seasonOf(R), hour }, $t('runui_146')); await nap(420); if (!SLIM) PARADE.off(); } await Promise.all([needKit(f), R.foe2 && needKit(R.foe2)]); if (fight !== prev || RU.R !== R) return; prefs.foe = f; await board('foe', f); if (turn) { setHour(prefs.hour = hour); setTimeout(() => curtain(false), 200); } joinWave(nextWave(R, prev)); if (R.wave === 0) RU.big = { a: $t('runui_129'), b: $t('runui_147'), t: 3.4, c: GOLD }; }
   } catch (e) { console.error(e); if (RU.R !== R) return; toMenu(); UI.notice(NO_KIT); curtain(false); } finally { if (RU.R === R) RU.busy = false; }
   view.shake = 0; cv.focus({ preventScroll: true });

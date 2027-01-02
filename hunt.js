@@ -23,7 +23,7 @@ const able = o => o.alive && !o.net && !gone(o) && !o.pup && !(o.daze > 0);
 function step(w, dt) {
   const X = w.rush, me = w.me, H = X.hunter; if (!me.alive || w.over) { X.hunter = null; return; } for (const o of w.them) if (o.turned > 0) o.turned -= dt; if (me.move?.id === 'boom') me.stoop = w.t;
   const e = w.foe; if (e && e.alive && e.team) { const s = aimAt(me, e, 0); X.tail = s.off < .45 && s.tail > 1.8 && s.r < 900 * wide(me) ? (X.tail || 0) + dt : 0; if (X.tail > .6) JUKE.feat(w, 'tail', dt); me.tailT = X.tail; }      // 後ろに付けている間、기세が上がる
-  if (H) watch(w, H, dt); else if (faceoff(w)) DUEL.stalked(w, dt); else if (X.dir && !X.atk && !w.cleared) scout(w, dt);
+  if (H) watch(w, H, dt); else if (faceoff(w)) DUEL.stalked(w, dt); else if (X.dir && !X.atk && !quiet(w)) scout(w, dt);
 }
 /* 相手の平均より、どれだけエネルギーが余っているか(m) */
 function margin(w) { const L = w.them.filter(o => o.alive && !o.pup); return L.length ? energy(w.me) - L.reduce((s, o) => s + energy(o), 0) / L.length : 0; }

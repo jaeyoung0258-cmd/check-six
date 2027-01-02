@@ -82,7 +82,7 @@ function talkWatch() {
     if (fresh) { const n = Math.min(4, w.them.filter(o => !o.late).length); if (w.duty) voice('ctl', w.duty.kind === 'strike' ? 'hot' : 'go', { wait: w.duty.kind === 'strike' ? 1.6 : .3, ttl: 7 }); if (w.duty?.kind === 'strike') voice('me', 'in', { wait: .5, ttl: 5, pri: 2 }); else if (w.start === 'ahead') voice('ctl', 'behind', { wait: .5, ttl: 6 }); else if (w.start === 'front') voice('ctl', [`n${n}`, 'front'], { wait: .7, ttl: 6 }); }
   }
   for (const m of w.missiles) if (!TALK.msl.has(m)) { TALK.msl.add(m); if (m.prey === me && m.by !== me && me.alive) voice('ctl', 'msl'); else if (m.by === me) voice('me', 'fox', { wait: .45, ttl: 1 }); else if (!m.by.team && m.by.alive) voice(wingVoice(m.by), 'fox', { ttl: 1.5, pri: 1 }); }
-  if (me.alive && !w.over) seatVoice(w, me); if (me.alive && !w.over && !w.cleared) {
+  if (me.alive && !w.over) seatVoice(w, me); if (me.alive && !w.over && !quiet(w)) {
     if (me.hp < 38 && !TALK.hurt) { TALK.hurt = 1; voice('ctl', 'hurt', { wait: .6 }); } else if (me.hp > 70) TALK.hurt = 0;
     if (w.hot && !w.us.some(o => o !== me && o.alive) && t > TALK.tail) { const on = w.them.some(e => e.alive && (a => a.r < 620 && a.off < .30)(aimAt(e, me, 0)) && dot(sub(e.pos, me.pos), me.f) < 0); TALK.tailT = on ? TALK.tailT + bus.dt : 0; if (TALK.tailT > .55) { TALK.tail = t + 15; TALK.tailT = 0; voice('ctl', 'behind'); } }      // 僚機がいれば、後ろの敵は僚機が知らせる
   }

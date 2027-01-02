@@ -33,7 +33,7 @@ function setOpen(v) { S.open = v ? 1 : 0; if (S.net) S.net.open = S.open; S.net?
 /* 목록に出す札。載せない時は null */
 function card() {
   const T = S.net; if (!S.open || !T?.order || !/^(wait|on)$/.test(P2P.state)) return null; const L = T.roster(), q = L[1]; if (!L[0].me) return null;
-  const o = T.options(L), team = TABLE.openEnded(o), M = (q || team) && T.M && T.M.st !== 'over' && (team || T.seat() >= 0) ? T.M : null, v = L[0].v, solo = !S.bot && mode === 'fight' && !!fight?.net; return { c: P2P.code, m: o[3] ? -1 : o[7], e: M?.m ? Math.min(ERAS.length - 1, M.n >> 2) : o[5] ? o[0] : v[0], p: o[5] ? o[4] : v[1], a: TABLE.sizeOf(o), k: Math.min(L.length, TABLE.roomOf(o)), s: M || solo ? 2 : q ? 1 : 0, n: T.who.name, g: q && !team ? q.a[1] : '', w: M && !M.m ? M.w : null };
+  const o = T.options(L), team = TABLE.openEnded(o), M = (q || team) && T.M && T.M.st !== 'over' && (team || T.seat() >= 0) ? T.M : null, v = L[0].v, solo = !S.bot && mode === 'fight' && !!fight?.net; return { c: P2P.code, m: o[3] ? -1 : o[7], e: M?.m ? Math.min(ERAS.length - 1, M.g >> 2) : o[5] ? o[0] : v[0], p: o[5] ? o[4] : v[1], a: TABLE.sizeOf(o), k: Math.min(L.length, TABLE.roomOf(o)), s: M || solo ? 2 : q ? 1 : 0, n: T.who.name, g: q && !team ? q.a[1] : '', w: M && !M.m ? M.w : null };
 }
 /* 部屋の戸口。목록の札を新しくし、人が来たのを見つける。描く輪とは別に、裏のタブでも1秒に1度は通る */
 function door() {
@@ -196,18 +196,18 @@ async function pave(M, R) {
   const P = pals(M), E = eraOf(R); Object.assign(S, { end: null, away: false, picked: null, spec: 0, note: '' }); Object.assign(RU, { R, pick: null, big: null, pops: [], shown: 0, busy: true, wait: 0 }); $('cards').hidden = true;
   curtain(true, { ...E, season: seasonOf(R), hour: hourOf(R) }, $t('meet_54', P.map(q => q[1]).join(', ')), [E.me, R.foe]); wake(); stingReady(); setTimeout(() => { if (RU.R === R) { calmDown(); WX.set('clear'); PICK.S.map = -1; } }, 460); await sureKits([E.me, R.foe, R.foe2, ...P.map(q => q[2])]); if (RU.R !== R) return; await Promise.all([boardEra(R), ...P.map(q => needKit(q[2])), nap(1300)]); await readyPaints(P.map(q => [q[2], q[4]]));
 }
-/* 次の組の世界を舞台に出す。置き場所はこの後で決まるので、知らせは placed で出す */
-function wave(w, M, fresh) { KC.stop(); S.picked = null; S.spec = 0; RU.pick = RU.ride = null; RU.busy = false; $('cards').hidden = true; document.body.classList.remove('picking', 'riding'); if (fresh) { begin(w); $('meet').hidden = true; } else joinWave(w); if (touch) $('pad').hidden = false; }
-function placed(w, fresh) {
-  for (const o of w.all) { o.trace = []; trails[o.slot] = []; soot[o.slot] = []; showPlane(o.slot, o, 0, true); } if (fresh || w.net.cut) { moveCamera(0, true); post.cut(); } hail(w); if (!w.run.era && w.run.wave === 0 && w.run.no && RU.big) RU.big.d = '';
-  for (const m of w.net.mates) if (m.newly) tellFeed($t('lobby_25', m.nick), SKY, 5); for (const id of new Set(w.net.mates.map(m => m.type))) if (!kitNow[id]) needKit(id).then(() => { if (fight === w) fleet([w.us.length, w.them.length]); }).catch(() => {}); if (fresh) setTimeout(() => curtain(false), 60);
+/* 次の出撃の世界を舞台に出す。幕は下りている。置き場所はこの後で決まるので、知らせは placed で出す */
+function wave(w, M, fresh) { KC.stop(); S.picked = null; S.spec = 0; RU.pick = RU.ride = null; RU.busy = false; RU.wait = 0; $('cards').hidden = true; document.body.classList.remove('picking', 'riding'); begin(w, !fresh); $('meet').hidden = true; if (touch) $('pad').hidden = false; fetchAhead(w.run); }
+function placed(w) {
+  for (const o of w.all) { o.trace = []; trails[o.slot] = []; soot[o.slot] = []; showPlane(o.slot, o, 0, true); } moveCamera(0, true); post.cut(); hail(w); if (!w.run.era && w.run.wave === 0 && w.run.no && RU.big) RU.big.d = '';
+  for (const m of w.net.mates) if (m.newly) tellFeed($t('lobby_25', m.nick), SKY, 5); for (const id of new Set(w.net.mates.map(m => m.type))) if (!kitNow[id]) needKit(id).then(() => { if (fight === w) fleet([w.us.length, w.them.length]); }).catch(() => {}); setTimeout(() => curtain(false), 60);
 }
-/* 札を選び終えた(runui.js の takeCard から)。時代が替わるなら機体も選び、形を読んでから、用意が出来たと知らせる */
+/* 札を選び終えたか、敵を残してみなが戻った(runui.js の takeCard と goAgain から)。幕を下ろして、次の相手の形を読む。時代が替わるなら機体も選ぶ。済んだら、用意が出来たと知らせる */
 async function picked(R, change) {
   const T = S.T, w = fight, P = S.picked = { change, at: WIRE.now(), seat: 0, sent: 0 }, ok = () => S.picked === P && fight === w && mode === 'fight'; RU.busy = true; cv.focus({ preventScroll: true });
   try {
     if (change) { R.ride = await askRide(R); if (!ok()) return; P.seat = 1; DUO.seedFor(R, T.M); const E = eraOf(R); curtain(true, { ...E, season: seasonOf(R), hour: hourOf(R) }, $t('meet_55', wa(AIRCRAFT[E.me].name)), [E.me, R.foe]); radioVoice('ctl', ERAS[R.era]?.or.length ? 'ride' : 'change'); await nap(420); await sureKits([E.me, foeOf(R), R.foe2]); if (!ok()) return; await Promise.all([boardEra(R), nap(1300)]); }
-    else { DUO.seedFor(R, T.M); await Promise.all([needKit(R.foe), R.foe2 && needKit(R.foe2)]); if (!ok()) return; prefs.foe = R.foe; await board('foe', R.foe); }
+    else { DUO.seedFor(R, T.M); if (!await turnround(R, w, ok)) return; }
     if (!ok()) return; P.sent = WIRE.now(); T.turn = change; T.next(eraOf(R).me);
   } catch (e) { console.error(e); if (!ok()) return; toMenu(); UI.notice(NO_KIT); curtain(false); }
 }
@@ -218,13 +218,13 @@ function missed(M) { curtain(false); RU.busy = false; RU.R = null; calmDown(); S
 /* ほかの人がみな抜けた。戦いの途中なら、残りの敵を引き取って、ひとりの連続出撃として続ける */
 function alone() {
   const w = fight, R = RU.R, P = S.picked; S.picked = null; if (!(mode === 'fight' && w?.net?.duo) || !R) { if (mode !== 'menu' && mode !== 'end') return; curtain(false); RU.busy = false; if (mode === 'end') { RU.R = fight?.run || null; S.end = S.T?.M || S.end; } else RU.R = null; calmDown(); S.note = $t('meet_57'); return show(); }      // 結果の画面から出直す支度の間に抜けた時も、幕を上げて戻す
-  const n = palName(); DUO.alone(w); if (w.over || !w.me.alive) return; Object.assign(R, { duo: false, mates: 0, guest: 1 }); say($t('meet_60', n), GOLD, 4); if (P) nextUp(R, w, P.change, P.seat);
+  const n = palName(); DUO.alone(w); if (w.over || !w.me.alive && !w.me.home) return; Object.assign(R, { duo: false, mates: 0, guest: 1 }); say($t('meet_60', n), GOLD, 4); if (P) nextUp(R, w, P.change, P.seat);
 }
 /* 毎フレーム。選ぶのを待たせすぎないよう、20秒たてば、強化は最初の物、機体はいま選んでいる物に決める。相手が選んだ機体の形も先に読んでおく */
 const CHOOSE = 20;
 function tend() {
   const N = fight?.net; if (!N?.duo) return; const t = WIRE.now(); if (RU.pick && !N.lone) { if (!S.askAt) { S.askAt = t; S.askN = 99; S.head = $('cdHead').textContent; } const n = Math.ceil(CHOOSE - (t - S.askAt) / 1000); if (n <= 0) { S.askAt = 0; RU.sure ? RU.sure() : takeCard(RU.pick[0]); } else if (n !== S.askN) { S.askN = n; if (RU.ride) SOLO.count(n); else if (n <= 10) $('cdHead').textContent = `${S.head} ${n}`; } } else S.askAt = 0;
-  if (S.picked) { for (const q of S.T?.roster() || []) { const id = q.me ? '' : /:(\w{2,8})$/.exec(q.l || '')?.[1]; if (id && Object.hasOwn(AIRCRAFT, id) && !kitNow[id] && !S.pre.has(id)) { S.pre.add(id); needKit(id).then(() => readyPaints([[id, q.a[3]]])).catch(() => S.pre.delete(id)); } } const n = S.picked.sent && S.picked.change && t - S.picked.sent > 900 && slow(); if (n) $('ctWhat').textContent = $t('meet_63', n); }
+  if (S.picked) { for (const q of S.T?.roster() || []) { const id = q.me ? '' : /:(\w{2,8})$/.exec(q.l || '')?.[1]; if (id && Object.hasOwn(AIRCRAFT, id) && !kitNow[id] && !S.pre.has(id)) { S.pre.add(id); needKit(id).then(() => readyPaints([[id, q.a[3]]])).catch(() => S.pre.delete(id)); } } const n = S.picked.sent && t - S.picked.sent > 900 && slow(); if (n) $('ctWhat').textContent = $t('meet_63', n); }
 }
 /* 落とされた後は、いっしょに戦っている機体のすぐ後ろから見守る(moveCamera から)。何機か残っていれば、画面に触るか、表的を替えるキーで、次の機体へ移る */
 const alive_ = w => w.us.filter(o => o !== w.me && o.alive), mate = () => { const w = fight; if (!w?.net) return null; const L = alive_(w); return L.find(o => o.slot === S.spy) || L[0] || null; };
@@ -232,7 +232,7 @@ function peek() { const w = fight; if (mode !== 'fight' || !S.spec || !w.net) re
 addEventListener('pointerdown', e => { if (S.spec && !e.target.closest?.('button')) peek(); });
 /* 落とされた後の上の字。初めの数秒は知らせ、見守り始めたら、見ている機体の名前と体力だけ */
 function watching(y) {
-  const m = mate(), slim = slimW(), z = slim ? 16 : 19; if (!m?.alive) return; if (!S.spec) return lines2($t('hud_3', m.nick), W / 2, y, z, { c: PINK });
+  const m = mate(), slim = slimW(), z = slim ? 16 : 19, home = fight.me.home; if (!m?.alive || fight.back) return; if (!S.spec || home && downT < 6.4) return lines2($t(home ? 'runui_207' : 'hud_3', m.nick), W / 2, y, z, { c: home ? SKY : PINK });
   text(m.nick, W / 2, y - 6, z, { f: KR, c: SKY }); const v = clamp(m.hp / 100, 0, 1); board_(W / 2 - 31.5, W / 2 + 31.5, y + 10, 7, 'rgba(4,16,52,.6)'); if (v > .02) board_(W / 2 - 30, W / 2 - 30 + 60 * v, y + 10, 4, v < .45 ? GOLD : SKY); if (fight.net.idle > 1) text($t('lobby_28', Math.max(0, Math.ceil(fight.limit - fight.t))), W / 2, y + 28, 14, { f: KR, c: GOLD }); else if (alive_(fight).length > 1) text(wayOf($t('meet_151')), W / 2, y + 27, 13, { f: KR, w: 600, h: .7 });      // idle: 人がみな落ちて、残りは 컴퓨터 だけ
 }
 function cam_(dt) {
@@ -243,14 +243,14 @@ function cam_(dt) {
 /* いっしょに飛ぶ人の名前・体力・点。左上の機影の列の下に1行ずつ。横にした電話では、そこが親指の釦なので、点の右へ1人ずつ横に並べる。ほかは、待っている時の知らせだけ */
 const crewOf = w => w.net.mates.filter(m => !m.gone), rowsH = () => fight?.net?.duo ? Math.max(0, crewOf(fight).length - 1) * 20 : 0;      // rowsH: 2人目からの行の高さ。その分、下の物が下がる
 function drawDuo(w) {
-  const N = w.net, slim = slimW(), low = H < 480; if (mode === 'end' || RU.pick || ACEIN.on || KC.on && KC.K.full || RUSH.cut || view.open > .5) return; const L = crewOf(w), name = (m, x, y, z) => text(m.nick, x, y, z, { a: 'left', f: KR, w: 700, c: m.alive ? SKY : '#aebbe0', h: .8 }), bar = (m, x, y, n, h) => { const v = clamp(m.hp / 100, 0, 1); board_(x - 1.5, x + n + 1.5, y, h + 3, 'rgba(4,16,52,.6)'); if (v > .02) board_(x, x + n * v, y, h, v < .45 ? GOLD : SKY); }, gain = m => num(m.tally?.[0] || 0), wide_ = (s, z, f = KR) => { g.font = `700 ${z}px ${f}`; return g.measureText(s).width; };
+  const N = w.net, slim = slimW(), low = H < 480; if (mode === 'end' || RU.pick || ACEIN.on || KC.on && KC.K.full || RUSH.cut || view.open > .5) return; const L = crewOf(w), name = (m, x, y, z) => text(m.nick, x, y, z, { a: 'left', f: KR, w: 700, c: m.alive ? SKY : '#aebbe0', h: .8 }), bar = (m, x, y, n, h) => { const v = clamp(m.hp / 100, 0, 1); board_(x - 1.5, x + n + 1.5, y, h + 3, 'rgba(4,16,52,.6)'); if (v > .02) board_(x, x + n * v, y, h, v < .45 ? GOLD : SKY); }, gain = m => num(m.tally?.[0] || 0), up = m => m.alive && !m.home, gone_ = m => $t(m.home ? 'meet_153' : 'meet_64'), wide_ = (s, z, f = KR) => { g.font = `700 ${z}px ${f}`; return g.measureText(s).width; };
   if (flat_()) {
-    const fit = z => L.map(m => Math.max(wide_(m.nick, z), m.alive ? 50 + wide_(gain(m), z, NUM) : 0) + 14), x0 = SL + 152, all = fit(13).reduce((a, b) => a + b, 0), z = Math.max(9.5, 13 * Math.min(1, (W - SR - 214 - x0) / (all || 1))); let x = x0;
-    fit(z).forEach((n, i) => { const m = L[i]; name(m, x, 21, z); if (m.alive) { bar(m, x, 37, 42, 5); text(gain(m), x + 49, 37.5, z, { a: 'left', c: '#fff', h: .8 }); } else text($t('meet_64'), x, 37.5, z - .5, { a: 'left', f: KR, w: 700, c: PINK, h: .8 }); x += n; });
+    const fit = z => L.map(m => Math.max(wide_(m.nick, z), up(m) ? 50 + wide_(gain(m), z, NUM) : 0) + 14), x0 = SL + 152, all = fit(13).reduce((a, b) => a + b, 0), z = Math.max(9.5, 13 * Math.min(1, (W - SR - 214 - x0) / (all || 1))); let x = x0;
+    fit(z).forEach((n, i) => { const m = L[i]; name(m, x, 21, z); if (up(m)) { bar(m, x, 37, 42, 5); text(gain(m), x + 49, 37.5, z, { a: 'left', c: '#fff', h: .8 }); } else text(gone_(m), x, 37.5, z - .5, { a: 'left', f: KR, w: 700, c: m.home ? SKY : PINK, h: .8 }); x += n; });
   } else {
-    const x = SL + (slim ? 16 : 26), z = slim || L.length > 1 ? 13.5 : 15.5, bw = slim ? 54 : 70, n = Math.max(0, ...L.map(m => wide_(m.nick, z))), bx = x + n + 9; L.forEach((m, i) => { const y = rosterY() + (slim ? 25 : 30) + i * 20; name(m, x, y, z); if (m.alive) bar(m, bx, y, bw, 7); text(m.alive ? gain(m) : $t('meet_64'), m.alive ? bx + bw + 9 : bx, y, z + (m.alive ? 1.5 : 0), { a: 'left', f: m.alive ? NUM : KR, w: 700, c: m.alive ? '#fff' : PINK, h: .8 }); });
+    const x = SL + (slim ? 16 : 26), z = slim || L.length > 1 ? 13.5 : 15.5, bw = slim ? 54 : 70, n = Math.max(0, ...L.map(m => wide_(m.nick, z))), bx = x + n + 9; L.forEach((m, i) => { const y = rosterY() + (slim ? 25 : 30) + i * 20; const on = up(m); name(m, x, y, z); if (on) bar(m, bx, y, bw, 7); text(on ? gain(m) : gone_(m), on ? bx + bw + 9 : bx, y, z + (on ? 1.5 : 0), { a: 'left', f: on ? NUM : KR, w: 700, c: on ? '#fff' : m.home ? SKY : PINK, h: .8 }); });
   }
-  const at = slim ? 150 + rowsH() : low ? 96 : 128, big_ = slim ? 15 : 18; if (w.over || N.lone) return; const wait = S.picked?.sent && WIRE.now() - S.picked.sent > 700 && slow(), far = L.find(m => m.alive && m.still > 2.2); if (wait) lines2($t('meet_65', wait), W / 2, at, big_, { c: GOLD }); else if (S.T && !S.T.D.up()) lines2($t('meet_43'), W / 2, at, big_, { c: GOLD }); else if (far && !w.cleared) lines2($t('meet_42', far.nick), W / 2, at, big_, { c: GOLD });
+  const at = slim ? 150 + rowsH() : low ? 96 : 128, big_ = slim ? 15 : 18; if (w.over || N.lone) return; const far = L.find(m => m.alive && m.still > 2.2); if (S.T && !S.T.D.up()) lines2($t('meet_43'), W / 2, at, big_, { c: GOLD }); else if (far && !w.cleared) lines2($t('meet_42', far.nick), W / 2, at, big_, { c: GOLD });
 }
 function overDuo(M) { S.end = M; if (mode === 'menu') { curtain(false); calmDown(); RU.busy = false; RU.R = null; } else if (mode === 'fight' && fight?.net?.duo && !fight.over && M.L?.[2] === 'down') fight.over = { win: false, lose: true, both: false, t: fight.t, pts: 0, left: 1 }; show(); }
 function finishDuo() {

@@ -1,6 +1,6 @@
 """동반 출격の画面を、1つの窓で見る。いっしょに飛ぶのは、同じ頁に座らせた컴퓨터
-  python3 wing.py [pics pics_en pics_ja after after_en after_ja tall team]      絵は wing_*.jpg
-  pics 대기실に1人ずつ増えるところ、싸우는 중、ひとりが抜けた時、落とされて見守る時  after 札を選んだ後、途中から1人来た時、結果  tall 縦に持った時と PC
+  python3 wing.py [pics pics_en pics_ja after after_en after_ja home home_en home_ja tall team]      絵は wing_*.jpg
+  pics 대기실に1人ずつ増えるところ、싸우는 중、ひとりが抜けた時、落とされて見守る時  after 札を選んだ後、途中から1人来た時、結果  home 弾を使い切って先に戻り、見守り、残った敵ともう1度出るまで  tall 縦に持った時と PC
   team は편대전。혼자서 컴퓨터 다섯과 3대3。落とされて見守る画面、다른 동료로 옮긴 뒤、판の終わり、結果
 本物の窓をいくつも並べるのは teamroom.py の wing、計算だけの確かめは wing.js"""
 from hands import *
@@ -9,7 +9,7 @@ CALL = {'ko': ['송골매', '보라매', '가나다라마바사아', '번개'], 
 SIZES = ('844x390', '667x375', '568x320')
 CUT = "[...document.querySelectorAll('#meet :is(b,small,span,button,p), #end :is(b,span,button,p), #cards :is(b,p,button,h2)')].filter(e => e.offsetWidth && e.children.length === 0 && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)"
 FIGHT = "mode === 'fight' && !!fight?.net?.duo && !fight.over"; RIDE = "$('meet').classList.contains('ride') && !PICKUI.busy && MEET.S.step === 1"
-STATE = "JSON.stringify((() => { const T = MEET.S.T, M = T?.M, w = fight; return { mode, page, step: MEET.S.step, n: T?.order ? T.roster().length : 0, M: M && [M.st, M.n, M.S.map(q => q[1]), M.L], t: w && +w.t.toFixed(1), me: w?.me && [+w.me.alive, Math.round(w.me.hp)], mates: w?.net?.mates?.map(m => [m.nick, +m.alive, Math.round(m.hp), +m.gone, m.tally, +m.still.toFixed(1)]), them: w?.them.map(o => o.alive ? Math.round(o.hp) : 0), score: w?.run && Math.round(w.run.score), cleared: w?.cleared, pick: !!RU.pick, spec: MEET.S.spec }; })())"
+STATE = "JSON.stringify((() => { const T = MEET.S.T, M = T?.M, w = fight; return { mode, page, step: MEET.S.step, n: T?.order ? T.roster().length : 0, M: M && [M.st, M.n, M.g, M.S.map(q => q[1]), M.L], t: w && +w.t.toFixed(1), me: w?.me && [+w.me.alive, Math.round(w.me.hp)], mates: w?.net?.mates?.map(m => [m.nick, +m.alive, Math.round(m.hp), +m.gone, m.tally, +m.still.toFixed(1)]), them: w?.them.map(o => o.alive ? Math.round(o.hp) : 0), score: w?.run && Math.round(w.run.score), cleared: w?.cleared, pick: !!RU.pick, spec: MEET.S.spec }; })())"
 # この頁の中だけの部屋。相手は同じ頁で飛ぶ컴퓨터
 HUB = "(() => { const H = window.__hub = WIRE.hub(45); window.__pals = []; WIRE.open = async () => true; WIRE.enter = async () => H.join(); setInterval(() => { for (const q of __pals) q.frame(); }, 16); window.__add = (name, k) => { const e = MEET.S.net.options()[0], L = TABLE.rides(e), q = TABLE.pal(WIRE.desk(H.join()), { name, plane: L[k % L.length], era: e, duo: 1 }, { wit: .8, fit: .7, seed: 11 * k + 3, spot: R => PLACES[eraOf(R).at] }); __pals.push(q); }; })(); 0"
 
@@ -30,8 +30,12 @@ def pics(b, lang='ko'):      # 대기실から、見守る画面まで
     A, N = start(b, lang); pic = pen(A, lang); pic('room1'); crowd(A, N, [1]); pic('room2', ONE); crowd(A, N, [2, 3]); note(A.js(STATE)); pic('room4'); A.js('for (const q of __pals) q.T.setReady(true); 0'); A.wait(600); pic('ready', ONE); go(A, 3); A.wait(3000); note('싸움', A.js(STATE)); pic('fight1'); A.js('MEET.S.away = true; 0'); A.until('fight.t > 14', 60); pic('fight2'); note(A.js(STATE))
     A.js("__pals[2].T.leave(); __pals.splice(2, 1); 0"); A.until('fight.net.mates.filter(m => m.gone).length === 1', 20); A.wait(500); pic('left', ONE); ok(A.js(FIGHT), '한 사람이 나가도 계속'); A.js("fight.me.hp = 0; fight.me.why = 'fire'; 0"); A.wait(1100); pic('down', ONE); A.until('MEET.S.spec === 1', 14); A.wait(700); pic('spec'); note(A.js(STATE)); was = A.js('MEET.S.spy'); A.g.touchscreen.tap(430, 200); A.wait(700); pic('spec2', ONE); ok(A.js('MEET.S.spy') != was, '누르면 다른 동료를 봄'); BAD.extend(A.errs + A.bad); A.c.close()
 def after(b, lang='ko'):      # 1人足りないまま始めて、札を選び、途中から来た人と次へ。みな落ちて結果まで
-    A, N = start(b, lang); pic = pen(A, lang); crowd(A, N, [1, 2]); go(A, 2); A.wait(2500); A.js(f'__add({json.dumps(N[3])}, 3); 0'); A.wait(2600); A.js('__pals[2].T.setReady(true); 0'); A.wait(900); A.js(CLEAR); A.until('!!RU.pick', 30); ok(True, '강화를 고르는 화면'); A.wait(700); pic('cards', ONE); A.js('RU.pick && takeCard(RU.pick[0]); 0'); A.wait(1500); pic('wait', ONE); A.until('MEET.S.T.launched === MEET.S.T.M.i + "/5" && ' + FIGHT, 60); A.js(STEEL); A.wait(1500); note('다음 편대', A.js(STATE)); ok(A.js('fight.net.mates.length') == 3, '새로 온 사람까지 셋과 함께'); pic('next', ONE)
+    A, N = start(b, lang); pic = pen(A, lang); crowd(A, N, [1, 2]); go(A, 2); A.wait(2500); A.js(f'__add({json.dumps(N[3])}, 3); 0'); A.wait(2600); A.js('__pals[2].T.setReady(true); 0'); A.wait(900); A.js(CLEAR); A.until('!!RU.pick', 30); ok(True, '강화를 고르는 화면'); A.wait(700); pic('cards', ONE); A.js('RU.pick && takeCard(RU.pick[0]); 0'); A.wait(1500); pic('wait', ONE); A.until('MEET.S.T.launched === MEET.S.T.M.i + "/1" && ' + FIGHT, 60); A.js(STEEL); A.wait(1500); note('다음 편대', A.js(STATE)); ok(A.js('fight.net.mates.length') == 3, '새로 온 사람까지 셋과 함께'); pic('next', ONE)
     A.js("for (const q of __pals) if (q.T.w?.me.alive) { q.T.w.me.hp = 0; q.T.w.me.why = 'fire'; } fight.me.hp = 0; fight.me.why = 'fire'; 0"); A.until("mode === 'end'", 60); A.wait(2600); note('끝', A.js(STATE), A.js("$('tally').innerText.replace(/\\n/g, ' | ')"), A.js("$('why').textContent"), A.js("$('again').textContent")); pic('end'); BAD.extend(A.errs + A.bad); A.c.close()
+EMPTY = "(P => { const o = P.me; for (const G of o.guns) G.ammo = 0; o.ammo = 0; for (const A of slung(o)) A.n = 0; })"
+def home(b, lang='ko'):      # 弾を使い切って先に戻り、見守る。みなが戻ると、幕を挟んで、残った敵ともう1度
+    A, N = start(b, lang); pic = pen(A, lang); crowd(A, N, [1, 2]); go(A, 2); A.js('MEET.S.away = true; 0'); A.until('fight.t > 6', 60); A.js(f'{EMPTY}(fight); 0'); A.until('fight.dry?.on', 40); A.wait(400); pic('dry', ONE); A.until('fight.me.home > 0', 60); ok(A.js('!fight.back && !fight.over'), '나만 돌아가고 전투는 이어짐'); A.wait(900); pic('home1'); A.until('MEET.S.spec === 1', 14); A.wait(500); pic('home2'); A.until('downT > 7', 20); A.wait(300); pic('home3', ONE); note(A.js(STATE))
+    A.js(f'for (const q of __pals) {EMPTY}(q.T.w); 0'); A.js('const board_ = board; board = async (...a) => { await nap(4000); return board_(...a); }; 0'); A.until('fight.back > 0', 90); n = A.js('fight.left.filter(v => v > 0).length'); A.wait(700); pic('back', ONE); ok(True, '모두 돌아감'); A.until("$('curtain').classList.contains('on')", 20); A.wait(500); note('막', A.js("[...document.querySelectorAll('#ctWhen, #ctWhat, #ctMe, #ctR b')].map(e => e.textContent).join(' | ')")); pic('curtain', ONE, 300); A.until('MEET.S.T.launched === MEET.S.T.M.i + "/1" && ' + FIGHT, 60); A.js(STEEL); A.until("!$('curtain').classList.contains('on')", 20); pic('open', ONE, 500); A.until('view.open < .2', 20); note('다시', A.js(STATE)); pic('again'); ok(A.js('fight.again === 1 && fight.them.length') == n and A.js('MEET.S.T.M.g') == 4, f'같은 편대의 남은 적 {n}대'); ok(A.js('fight.me.alive && fight.me.hp === 100 && fight.me.ammo > 0'), '새 기체와 탄'); BAD.extend(A.errs + A.bad); A.c.close()
 def tall(b):      # 縦に持った時と PC。横と並び方が違う
     for z, kw in (('390x844', {}), ('1024x600', {'has_touch': False, 'is_mobile': False})):
         A, N = start(b, 'ko', tuple(map(int, z.split('x'))), **kw); pic = pen(A, 'ko'); [(A.js(f'__add({json.dumps(N[k])}, {k}); 0'), A.wait(1500)) for k in (1, 2, 3)]; A.until(RIDE, 30); A.wait(900); A.js("for (const q of __pals) q.T.setReady(true); MEET.S.T.setReady(true); 0"); A.until(FIGHT, 90); A.js(STEEL); A.js('MEET.S.away = true; 0'); A.until('fight.t > 8', 60)
@@ -52,6 +56,8 @@ def pics_en(b): pics(b, 'en')
 def pics_ja(b): pics(b, 'ja')
 def after_en(b): after(b, 'en')
 def after_ja(b): after(b, 'ja')
+def home_en(b): home(b, 'en')
+def home_ja(b): home(b, 'ja')
 if __name__ == '__main__':
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=CH, headless=True, args=ARGS)
