@@ -202,5 +202,311 @@
 "what": "talk/clock_cry_1",
 "chars": 494,
 "cost": 198
+},
+{
+"t": 1798870263,
+"what": "talk/m2_haul_0",
+"chars": 91,
+"cost": 36
+},
+{
+"t": 1798870272,
+"what": "talk/m2_in_0",
+"chars": 174,
+"cost": 70
+},
+{
+"t": 1798870277,
+"what": "talk/m2_stoop_0",
+"chars": 161,
+"cost": 64
+},
+{
+"t": 1798870286,
+"what": "talk/ward_0",
+"chars": 258,
+"cost": 103
+},
+{
+"t": 1798870291,
+"what": "talk/m2_belly_0",
+"chars": 161,
+"cost": 64
+},
+{
+"t": 1798870297,
+"what": "talk/m2_end_0",
+"chars": 149,
+"cost": 60
+},
+{
+"t": 1798870304,
+"what": "talk/m3_raise_0",
+"chars": 82,
+"cost": 33
+},
+{
+"t": 1798870309,
+"what": "talk/m3_in_0",
+"chars": 122,
+"cost": 49
+},
+{
+"t": 1798870315,
+"what": "talk/m3_song_0",
+"chars": 174,
+"cost": 70
+},
+{
+"t": 1798870324,
+"what": "talk/m3_see_0",
+"chars": 286,
+"cost": 114
+},
+{
+"t": 1798870327,
+"what": "talk/m3_talk_0",
+"chars": 90,
+"cost": 36
+},
+{
+"t": 1798870333,
+"what": "talk/m3_run_0",
+"chars": 182,
+"cost": 73
+},
+{
+"t": 1798870337,
+"what": "talk/m3_end_0",
+"chars": 103,
+"cost": 41
+},
+{
+"t": 1798870340,
+"what": "talk/m4_grope_0",
+"chars": 92,
+"cost": 37
+},
+{
+"t": 1798870347,
+"what": "talk/m4_radio_0",
+"chars": 114,
+"cost": 46
+},
+{
+"t": 1798870353,
+"what": "talk/m4_in_0",
+"chars": 194,
+"cost": 78
+},
+{
+"t": 1798870362,
+"what": "talk/m4_dark_0",
+"chars": 269,
+"cost": 108
+},
+{
+"t": 1798870368,
+"what": "talk/m4_lift_0",
+"chars": 165,
+"cost": 66
+},
+{
+"t": 1798870372,
+"what": "talk/m4_end_0",
+"chars": 116,
+"cost": 46
+},
+{
+"t": 1798870375,
+"what": "talk/m4_door_0",
+"chars": 78,
+"cost": 31
+},
+{
+"t": 1798870380,
+"what": "talk/m5_call_0",
+"chars": 180,
+"cost": 72
+},
+{
+"t": 1798870389,
+"what": "talk/m5_in_0",
+"chars": 225,
+"cost": 90
+},
+{
+"t": 1798870397,
+"what": "talk/m5_guide_0",
+"chars": 239,
+"cost": 96
+},
+{
+"t": 1798870409,
+"what": "talk/m5_bomber_0",
+"chars": 413,
+"cost": 165
+},
+{
+"t": 1798870412,
+"what": "talk/m5_ground_0",
+"chars": 75,
+"cost": 30
+},
+{
+"t": 1798870417,
+"what": "talk/m5_end_0",
+"chars": 183,
+"cost": 73
+},
+{
+"t": 1798870430,
+"what": "talk/m5_count_0",
+"chars": 252,
+"cost": 101
+},
+{
+"t": 1798870433,
+"what": "talk/m5_door_0",
+"chars": 60,
+"cost": 24
+},
+{
+"t": 1798870437,
+"what": "talk/m6_call_0",
+"chars": 195,
+"cost": 78
+},
+{
+"t": 1798870452,
+"what": "talk/m6_hill_0",
+"chars": 417,
+"cost": 167
+},
+{
+"t": 1798870465,
+"what": "talk/m6_book_0",
+"chars": 468,
+"cost": 187
+},
+{
+"t": 1798870470,
+"what": "talk/m6_mole_0",
+"chars": 213,
+"cost": 85
+},
+{
+"t": 1798870472,
+"what": "talk/m6_door_0",
+"chars": 46,
+"cost": 18
+},
+{
+"t": 1798870480,
+"what": "talk/m7_note_0",
+"chars": 265,
+"cost": 106
+},
+{
+"t": 1798870495,
+"what": "talk/m7_up_0",
+"chars": 324,
+"cost": 130
+},
+{
+"t": 1798870503,
+"what": "talk/m7_hide_0",
+"chars": 305,
+"cost": 122
+},
+{
+"t": 1798870509,
+"what": "talk/m7_shoot_0",
+"chars": 218,
+"cost": 87
+},
+{
+"t": 1798870518,
+"what": "talk/m7_tail_0",
+"chars": 290,
+"cost": 116
+},
+{
+"t": 1798870528,
+"what": "talk/m7_land_0",
+"chars": 320,
+"cost": 128
+},
+{
+"t": 1798870532,
+"what": "talk/m7_home_0",
+"chars": 166,
+"cost": 66
+},
+{
+"t": 1798870543,
+"what": "talk/m7_clock_0",
+"chars": 321,
+"cost": 128
+},
+{
+"t": 1798870549,
+"what": "talk/book_0",
+"chars": 256,
+"cost": 102
+},
+{
+"t": 1798870555,
+"what": "talk/m8_yard_0",
+"chars": 170,
+"cost": 68
+},
+{
+"t": 1798870568,
+"what": "talk/m8_lil_0",
+"chars": 343,
+"cost": 137
+},
+{
+"t": 1798870572,
+"what": "talk/m8_yun_0",
+"chars": 106,
+"cost": 42
+},
+{
+"t": 1798870583,
+"what": "talk/m8_book_0",
+"chars": 322,
+"cost": 129
+},
+{
+"t": 1798870587,
+"what": "talk/m8_rule_0",
+"chars": 217,
+"cost": 87
+},
+{
+"t": 1798870598,
+"what": "talk/m8_song_0",
+"chars": 334,
+"cost": 134
+},
+{
+"t": 1798870602,
+"what": "talk/m8_end_0",
+"chars": 90,
+"cost": 36
+},
+{
+"t": 1798870606,
+"what": "talk/m8_door_0",
+"chars": 80,
+"cost": 32
+},
+{
+"t": 1798870612,
+"what": "talk/m8_news_0",
+"chars": 182,
+"cost": 73
 }
 ]
