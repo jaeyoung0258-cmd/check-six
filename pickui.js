@@ -108,7 +108,7 @@ function lineup(era, duo) {
 /* ---------- 席 ---------- */
 function seat(q, mine, step, duo) {
   const li = make('li', q ? (mine ? 'me' : duo ? 'pal' : 'foe') + (q.ok ? ' ok' : '') : 'empty'); if (!q) { li.append(make('b', '', $t('pick_8'))); return li; }
-  const b = make('b', '', q.name), s = make('span', '', q.ok ? step === 'ride' ? $t('meet_106') : $t('pick_7') : q.away ? $t('pick_33') : q.off ? $t('lobby_15') : q.busy ? $t('meet_107') : step === 'ride' ? mine ? '' : wa(AIRCRAFT[q.plane].name) : $t('pick_6')); li.append(b, s); if (mine) { li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-label', `${q.name}, ${$t('pick_24')}`); li.insertAdjacentHTML('beforeend', '<svg class="pen" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 13.500l.8-3.200 7.600-7.600 2.400 2.400-7.600 7.600zM9.300 4.300l2.400 2.400"/></svg>'); li.onclick = () => call(true); li.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); call(true); } }; } return li;
+  const b = make('b', '', q.name), s = make('span', '', q.ok ? step === 'ride' ? $t('meet_106') : $t('pick_7') : q.away ? $t('pick_33') : q.off ? $t('lobby_15') : q.busy ? $t('meet_107') : step === 'ride' ? mine ? '' : wa(AIRCRAFT[q.plane].name) : $t('pick_6')); li.append(b, s); if (mine) { li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-label', `${q.name}, ${$t('sign_1')}`); li.insertAdjacentHTML('beforeend', '<svg class="pen" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 13.500l.8-3.200 7.600-7.600 2.400 2.400-7.600 7.600zM9.300 4.300l2.400 2.400"/></svg>'); li.onclick = () => call(true); li.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); call(true); } }; } return li;
 }
 /* 편대전 の席は左右に1列ずつ。向かいの列に空きがあれば、列を押して移る。동반 출격 の席は、2つずつ並べる */
 const OKAY = '<svg class="ok_" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.500l3.400 3.400L13 4.800"/></svg>', PEN = '<svg class="pen" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 13.500l.8-3.200 7.600-7.600 2.400 2.400-7.600 7.600zM9.300 4.300l2.400 2.400"/></svg>';
@@ -153,10 +153,8 @@ async function deal(D, era, map, duo, then) {
   } finally { busy_ = false; for (const e of [...eras.children, ...kinds.children, ...maps.children]) e.classList.remove('hit', 'won'); $('mtArm').classList.remove('spin'); root.classList.remove('deal'); then(); requestAnimationFrame(() => root.classList.remove('dash')); }
 }
 
-/* ---------- 호출부호 ---------- */
-function call(v) { const b = $('mtCall'); b.hidden = !v; if (!v) return; const L = $('mtCalls'); if (!L.children.length) L.append(...on.calls().map((s, i) => { const e = make('button', '', s); e.type = 'button'; e.onclick = () => { on.name?.(s, i); call(false); }; return e; })); for (const e of L.children) press(e, e.textContent === on.mine()); $('mtName').value = on.mine(); if (!touch) L.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true }); }
-$('mtCallX').onclick = () => call(false); $('mtCall').onclick = e => { if (e.target === $('mtCall')) call(false); };
-$('mtName').onchange = () => { on.name?.($('mtName').value, -1); $('mtName').value = on.mine(); }; $('mtName').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { $('mtName').blur(); call(false); } };
+/* 콜사인の板(signui.js)を開ける、閉じる */
+const call = v => v ? SIGNUI.open() : SIGNUI.close();
 /* 싸우는 법。함께 출격か、手だけで飛ぶ 맞대결か、どの時代かで中身が違う。[絵, 文] */
 function howTo() {
   if (!hall_) return [['mate', 'html_1'], ['armor', 'html_52'], ['rally', 'html_53']]; const R = hall_.rule || {}, gun = hand_ ? [['sight', 'meet_132'], ['mirror', 'meet_134'], ['rate', 'meet_133']] : [['tail', 'html_2'], ['mirror', 'html_3'], ['deep', 'meet_128']];
