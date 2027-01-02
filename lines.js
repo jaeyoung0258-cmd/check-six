@@ -73,6 +73,8 @@ g35: 'W|탄 떨어졌다! 네가 잡아!', g35_b: 'W|난 탄 없다! 대신 잡�
 };
 /* 앞사람 말이 끝나기 전에 받아치는 말。COMM.say 가 뒤에 바로 붙인다 */
 const REPLY = { r211: 'r225', r218: 'r226', r304: 'r320', r315: 'r321', r317: 'r322', r406: 'r452', r407: 'r453', r408: 'r454', r414: 'r455', r511: 'r515', r515: 'r516' };
-const get = id => { const q = T[id]; if (!q) return null; const i = q.indexOf('|'); return { id, who: q.slice(0, i), s: q.slice(i + 1) }; };
+/* 英語で開いた時は、字幕と名前を替える(fifty_en.js)。声は同じ */
+const EN = window.FIFTY_WORDS; if (EN) for (const k in EN.who) WHO[k][0] = EN.who[k];
+const get = id => { const q = T[id]; if (!q) return null; const i = q.indexOf('|'); return { id, who: q.slice(0, i), s: EN?.say[id] || q.slice(i + 1) }; };
 return { T, WHO, REPLY, get };
 })();

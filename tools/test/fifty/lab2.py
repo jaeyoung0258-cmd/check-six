@@ -9,7 +9,12 @@ def serve(port):      # 그 자리에서 띄우는 작은 서버. 이미 떠 있
     import socket, threading, functools; from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
     with socket.socket() as c:
         c.settimeout(.4)
-        if c.connect_ex(('127.0.0.1', port)) == 0: return
+        if c.connect_ex(('127.0.0.1', port)) == 0:      # 다른 폴더를 켜 둔 채 잊고 옛 판을 시험하지 않게, 다르면 알린다
+            import urllib.request
+            try: old = port != 8131 and urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f'http://127.0.0.1:{port}/index.html', timeout=5).read() != open(ROOT + '/index.html', 'rb').read()
+            except OSError: old = True
+            if old: print(f'주의: {port}에 이미 떠 있는 서버의 index.html 이 이 폴더({ROOT})의 것과 다릅니다. 옛 폴더를 보고 있는지 확인할 것', flush=True)
+            return
     class Q(SimpleHTTPRequestHandler):
         def log_message(s, *a): pass
     h = ThreadingHTTPServer(('127.0.0.1', port), functools.partial(Q, directory=ROOT if port != 8131 else ROOT + '/dist/1950')); threading.Thread(target=h.serve_forever, daemon=True).start()
