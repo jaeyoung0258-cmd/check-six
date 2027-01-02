@@ -2,6 +2,7 @@
 #   cp -r tools/land/realm /tmp/r/src && cd /tmp/r/src && patch -p1 < (이 파일)
 #   python make.py 높이:bng 땅빛:bng_feb 빛:bng:morn75:107:7.5
 #   python make.py 땅빛:bng_apr 빛:bng:spr75:228:38
+#   python make.py 빛:bng:dusk76:284:6.5      임무 9. 해 질 녘. 땅빛은 4월 것을 쓴다
 #   python make.py 높이:gang 땅빛:gang_may 빛:gang:spr76:230:41      임무 6. 산꼭대기를 깎은 레이더 터와 길도 여기서 그린다
 #   python ../far75.py bng bng_feb bng_apr; python ../far75.py gang gang_may      먼 그림의 물가를 손실 없이 다시 담는다(tools/land/far75.py)
 #   python ../near73.py red,green,blue,nir,swir; python ../far73.py dem; python ../far73.py red,green,blue; python ../far73.py nir,swir      임무 7. 넓은 먼 그림은 본디 크기로 읽으면 너무 느려서 먼저 받아 둔다(tools/land/near73.py, far73.py)

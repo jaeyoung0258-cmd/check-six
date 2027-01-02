@@ -6,8 +6,8 @@
    押釦の音は無線だけ。規정と허락は同じ機体の中で話すので、付けない
    ================================================================== */
 const INTERCOM = (() => {
-/* 2편 목소리를 공개판에서 낼지。낼 때까지는 자막만 나오고, 주소에 voice 를 붙이면(?1975&voice) 들린다。작업하는 컴퓨터에서는 늘 나오고, voice=0 이면 안 나온다 */
-const OPEN = false, ask = location.search.match(/[?&]voice(=0)?(?=[&#]|$)/), ON = ask ? !ask[1] : OPEN || /^(127\.|localhost)/.test(location.hostname);
+/* 2편 목소리를 낸다(2027-01-02 사용자)。주소에 voice=0 을 붙이면(?1975&voice=0) 자막만 나온다 */
+const OPEN = true, ask = location.search.match(/[?&]voice(=0)?(?=[&#]|$)/), ON = ask ? !ask[1] : OPEN || /^(127\.|localhost)/.test(location.hostname);
 for (const k in VOXTAB) delete VOXTAB[k]; if (ON) Object.assign(VOXTAB, VOXTWO);      // 1편의 목소리는 2편에서 안 쓴다。남겨 두면 그 묶음(1.2MB)까지 받아 온다
 const RADIO = 'YTNC', ALWAYS = ['two', 'clk'], { S } = COMM, memo = new Map(), made = [];
 
