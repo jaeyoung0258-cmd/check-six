@@ -618,7 +618,7 @@ L / 규정집 7조예요. / proud
 M / 7조에 노래가 있습니까? / deadpan
 L / 하지 말라는 말은 없어요. / light
 ''')
-scene('m8_news', '\n'.join(['R / 오늘 아침 서해 하늘에 생긴 하얀 줄은 새털구름으로 밝혀졌습니다. / formal newsreader'] + [f'R / 모두 {n} 줄입니다. / formal newsreader' for n in '한 두 세 네 다섯 여섯 일곱 여덟 아홉 열 열한 열두 열세 열네 열다섯'.split()] + ['L / 새가 컸나 보네요. / innocent']))
+scene('m8_news', '\n'.join(['R / 오늘 아침 서해 하늘에 생긴 하얀 줄은 새털구름으로 밝혀졌습니다. / formal newsreader'] + [f'R / 모두 {n} 줄입니다. / formal newsreader' for n in '한 두 세 네 다섯 여섯 일곱 여덟 아홉 열'.split()] + ['L / 새가 컸나 보네요. / innocent']))
 # ---------- 임무 9 ----------
 scene('m9_top', '''
 P / 산꼭대기다. 아직 떠 있나? / radar operator on the radio, low, night-shift voice

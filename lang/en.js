@@ -3042,7 +3042,7 @@ cr_4: 'The score was written in code by AI (Claude) and played with real instrum
 cr_n5: 'Sound',
 cr_5: 'Engines and guns are cut from real recordings. Where none could be found, a similar engine stands in.',
 cr_n6: 'Voices',
-cr_6: 'All voices are synthetic. The 1950s campaign uses ElevenLabs, everything else Gemini 3.8 Flash TTS.',
+cr_6: 'All voices are synthetic. The 1950s and 1970s campaigns use ElevenLabs, everything else Gemini 3.8 Flash TTS.',
 lang_ja: '日本語',
 pen_j15: 'Saw the shadow first.',
 pen_j16: 'He came out of the sun.',
