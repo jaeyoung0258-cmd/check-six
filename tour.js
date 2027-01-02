@@ -44,7 +44,7 @@ const FLEET = [3300, -2700], SEAWAY = [[-6500, -7400], [-4200, -6200], [-1500, -
 const M3 = {
   me: 'p51', foe: 'yak9p', types: ['il10', 'mig15'], realm: 'home52', reel: ['ld1220'], order: ['fast', 'near', 'far'], toll: .44,
   cast(w) { w.ds = WAR.join(w, 'p51', 0, { guard: 0, punch: .45, seat: [-78, 6, 46] }); w.a = WAR.join(w, 'p51', 0, { guard: .2, punch: .4 }); w.b = WAR.join(w, 'p51', 0, { guard: .2, punch: .4 }); w.yaks = [w.foe, ...[0, 1, 2].map(() => WAR.join(w, 'yak9p', 1))]; w.ils = [0, 1, 2].map(() => WAR.join(w, 'il10', 1, { surf_: 1 })); w.mig = WAR.join(w, 'mig15', 1, { guard: 0, hide: 0 }); },
-  dress(w) { SCENE.blue(w, w.me); SCENE.blue(w, w.ds); SCENE.nose(w, w.mig); },
+  dress(w) { for (const o of w.us) SCENE.blue(w, o); SCENE.nose(w, w.mig); },
   parts: [
     /* 해안을 따라 북쪽으로. 집 위에서 날개를 흔든다 */
     function* (w, P) {

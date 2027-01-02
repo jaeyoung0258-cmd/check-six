@@ -335,6 +335,9 @@ function bareOf(kit, i = 0) {
 }
 function bare(w, o, i = 0) { const c = craft[o.slot]; if (c?.id !== 'mig15' || !c.kit.skin.map?.image || c.coat && c.coat === red) return; const q = bareOf(c.kit, i), was = c.coat ? c.coat.mat : c.kit.skin; if (was === q.mat) return; c.coat = q; c.root.traverse(o => { if (o.isMesh && o.material === was) o.material = q.mat; }); }
 
+/* 前の場面で塗った物を、いったん元の塗りに戻す。機体は席ごとに使い回すので、残しておくと 형 が落ちた後の任務でも、同じ席の미그が赤い機首と 325 のまま飛ぶ */
+function plain(w) { for (const o of w.all) { const c = craft[o.slot], q = c?.coat; if (!q || q !== red && q !== sky_ && !bare_.includes(q)) continue; c.coat = null; c.root.traverse(o => { if (o.isMesh && o.material === q.mat) o.material = c.kit.skin; }); } }
+
 /* 일대일 의 무전과 할 일。단계가 바뀔 때 한 번씩만 말한다 */
 /* 落ちたわけと、次にすること */
 const LOST = w => { const y = w.me.why, P = w.play; return y === 'dry' ? ['탄을 다 썼다', '원이 금색일 때 쏜다'] : P.snow > w.t - 1 ? ['눈사태에 휩쓸렸다', '눈이 쏟아지면 오른쪽으로 비킨다'] : y === 'crash' ? ['산비탈에 부딪혔다', '골짜기 가운데로 난다'] : ['격추당했다', P.from === 'last' ? '추력을 끝까지 내려서 앞으로 보낸다' : '고리가 닫히는 순간에 기동으로 피한다']; };
@@ -359,7 +362,7 @@ function blue(w, o_ = w.me) {
 function finish(all) { S.state = 'end'; S.dark = 1; $('ffTail').hidden = !!all; setTimeout(() => { if (S.state === 'end') $('ffEnd').hidden = false; }, all ? 1200 : 2400); }
 /* 機体を外から撮っている間と、話の場面の間。操縦者の目がくらむ暗さ(game.js の veils)を掛けない。その間は機体の計算が止まり、直前の暗さが残ったままになる */
 const outer = () => CODA.S.on || (WAR.S.on ? WAR.S.state !== 'fly' || !!WAR.S.dead || !!(WAR.S.shot && !WAR.S.shot.hud) : S.state !== 'fly' || /^(dead|kill|part)$/.test(fight?.play?.beat || ''));
-return { S, SAY, first, outer, open, start, again, finish, fresh, struck, put, losing, follow, level, duel, passBy, nose, blue, bare, bareOf, get skip() { return skip; }, ui: { sight, point, ring, line: line_, arrow }, hud, cam: cam_, keys: keys_, pace, event, after, pause: pause_, mood: () => 'off', mayChase: () => S.state === 'fly' && !!fight.play.chase?.(), tap: (x, y) => WAR.S.on ? WAR.tap(x, y) : undefined, hurt, smash, red: () => red, redMap: () => kitNow.mig15?.skin.map?.image ? redOf(kitNow.mig15, AIRCRAFT.mig15.hull).map : null, bareMap: () => kitNow.mig15?.skin.map?.image ? bareOf(kitNow.mig15).map : null, blueMap: () => { const k = kitNow.p51; return k?.skin.map?.image ? blueOf(sky_?.kit === k ? { kit: k } : { ...makeAircraft(k), kit: k }).map : null; } };
+return { S, SAY, first, outer, open, start, again, finish, fresh, struck, put, losing, follow, level, duel, passBy, nose, blue, bare, plain, bareOf, get skip() { return skip; }, ui: { sight, point, ring, line: line_, arrow }, hud, cam: cam_, keys: keys_, pace, event, after, pause: pause_, mood: () => 'off', mayChase: () => S.state === 'fly' && !!fight.play.chase?.(), tap: (x, y) => WAR.S.on ? WAR.tap(x, y) : undefined, hurt, smash, red: () => red, redMap: () => kitNow.mig15?.skin.map?.image ? redOf(kitNow.mig15, AIRCRAFT.mig15.hull).map : null, bareMap: () => kitNow.mig15?.skin.map?.image ? bareOf(kitNow.mig15).map : null, blueMap: () => { const k = kitNow.p51; return k?.skin.map?.image ? blueOf(sky_?.kit === k ? { kit: k } : { ...makeAircraft(k), kit: k }).map : null; } };
 })();
 /* 任務(war.js)の間は、同じ呼び口を war.js が受ける */
 if (typeof WAR !== 'undefined') { const D = { ...SCENE }; for (const k of ['hud', 'keys', 'pace', 'event', 'after']) SCENE[k] = (...a) => WAR.S.on ? WAR[k](...a) : D[k](...a); SCENE.cam = (...a) => WAR.S.on && !SCENE.skip ? WAR.cam(...a) : D.cam(...a); SCENE.mayChase = () => WAR.S.on ? WAR.S.state === 'fly' && !!fight.play.chase?.() : D.mayChase(); }
