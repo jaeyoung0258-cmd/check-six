@@ -98,10 +98,10 @@ function joinWave(w) {
   hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; showHint(); Object.assign(once, { msl: 0, flare: 0 }); for (const o of w.all) { shelve(o); showPlane(o.slot, o, 0, true); } showOrder(); tuneSound(prefs.me, prefs.foe); if (!w.net) hail(w); keepSpot(w); fetchAhead(w.run);
 }
 /* 동반 출격 と、そこでひとりになった後の出直し(run.js の trips)。同じ時代のままなので、替えるのは次の相手の形と、空の時刻だけ。幕を下ろして、その間に読む
-   w: いま終わった出撃  ok(): まだ続けてよいか。読み終えて、続けてよければ true */
+   w: いま終わった出撃。敵を残して戻ったなら、残った中の先頭の型を foe の席に置く  ok(): まだ続けてよいか。読み終えて、続けてよければ true */
 const upLine = (R, w) => w.back ? $t('runui_209', w.them.filter(o => o.alive).length) : R.wave === 3 ? $t('runui_138').trim() : !R.wave && R.era >= ERAS.length ? $t('runui_146') : $t('runui_210', R.leg + 1);
 async function turnround(R, w, ok) {
-  const E = eraOf(R), f = foeOf(R), hour = hourOf(R); curtain(true, { ...E, season: seasonOf(R), hour }, upLine(R, w), [E.me, f]); await nap(420); if (!ok()) return false; if (!SLIM) PARADE.off();
+  const E = eraOf(R), g = foeOf(R), f = w.back && w.them.find(o => o.alive)?.type || g, hour = hourOf(R); curtain(true, { ...E, season: seasonOf(R), hour }, upLine(R, w), [E.me, f]); await nap(420); if (!ok()) return false; if (!SLIM) PARADE.off();
   await Promise.all([needKit(f), R.foe2 && needKit(R.foe2), nap(1100)]); if (!ok()) return false; prefs.foe = f; await board('foe', f); if (hour !== prefs.hour) setHour(prefs.hour = hour); return ok();
 }
 /* 敵を残して、みなが戻った。札は無しで、同じ組へもう1度出る */
