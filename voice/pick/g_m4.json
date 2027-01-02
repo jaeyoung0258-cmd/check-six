@@ -1,0 +1,462 @@
+{
+"r401": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r1_0.mp3",
+"parts": [
+[
+0.03,
+1.36
+],
+[
+1.73,
+3.61
+]
+],
+"raw": 1,
+"room": [
+0.03,
+0.262
+]
+},
+"r402": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r1_0.mp3",
+"parts": [
+[
+3.872,
+5.562
+]
+],
+"raw": 1,
+"room": [
+0.262,
+0.26
+]
+},
+"r403": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r1_0.mp3",
+"parts": [
+[
+5.822,
+8.052
+]
+],
+"raw": 1,
+"room": [
+0.26,
+0.273
+]
+},
+"r404": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r1_1.mp3",
+"parts": [
+[
+8.253,
+9.173
+],
+[
+9.562,
+10.933
+]
+],
+"raw": 1,
+"room": [
+0.178,
+0.209
+]
+},
+"r405": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r1_0.mp3",
+"parts": [
+[
+11.35,
+12.03
+],
+[
+12.31,
+13.2
+]
+],
+"raw": 1,
+"room": [
+0.235,
+0.233
+]
+},
+"r406": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r1_1.mp3",
+"parts": [
+[
+13.418,
+14.488
+],
+[
+14.728,
+15.758
+]
+],
+"raw": 1,
+"room": [
+0.216,
+0.197
+]
+},
+"r452": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r1_1.mp3",
+"parts": [
+[
+15.955,
+16.505
+],
+[
+16.715,
+17.425
+]
+],
+"raw": 1,
+"room": [
+0.197,
+0.16
+]
+},
+"r407": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r1_0.mp3",
+"parts": [
+[
+17.57,
+18.16
+],
+[
+18.39,
+19.42
+]
+],
+"raw": 1,
+"room": [
+0.195,
+0.207
+]
+},
+"r453": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r1_1.mp3",
+"parts": [
+[
+19.73,
+20.27
+],
+[
+20.43,
+21.65
+]
+],
+"raw": 1,
+"room": [
+0.215,
+0.165
+]
+},
+"r408": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r1_0.mp3",
+"parts": [
+[
+21.842,
+23.902
+]
+],
+"raw": 1,
+"room": [
+0.194,
+0.21
+]
+},
+"r454": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r1_0.mp3",
+"parts": [
+[
+24.112,
+25.602
+]
+],
+"raw": 1,
+"room": [
+0.21,
+0.166
+]
+},
+"r409": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r1_0.mp3",
+"parts": [
+[
+25.768,
+26.328
+],
+[
+26.638,
+27.148
+]
+],
+"raw": 1,
+"room": [
+0.166,
+0.224
+]
+},
+"r410": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r1_1.mp3",
+"parts": [
+[
+27.528,
+28.988
+]
+],
+"raw": 1,
+"room": [
+0.29,
+0.41
+]
+},
+"r411": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r1_0.mp3",
+"parts": [
+[
+29.192,
+30.072
+]
+],
+"raw": 1,
+"room": [
+0.38,
+0.248
+]
+},
+"r412": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r2_0.mp3",
+"parts": [
+[
+0.04,
+1.08
+],
+[
+1.49,
+2.52
+],
+[
+2.66,
+3.53
+]
+],
+"raw": 1,
+"room": [
+0.04,
+0.27
+]
+},
+"r413": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r2_1.mp3",
+"parts": [
+[
+3.952,
+4.432
+],
+[
+4.663,
+5.352
+],
+[
+5.632,
+6.212
+]
+],
+"raw": 1,
+"room": [
+0.262,
+0.226
+]
+},
+"r414": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r2_1.mp3",
+"parts": [
+[
+6.438,
+6.828
+],
+[
+7.028,
+7.638
+],
+[
+7.828,
+8.738
+]
+],
+"raw": 1,
+"room": [
+0.226,
+0.195
+]
+},
+"r455": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r2_1.mp3",
+"parts": [
+[
+8.933,
+10.212
+]
+],
+"raw": 1,
+"room": [
+0.195,
+0.216
+]
+},
+"r423": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_r2_0.mp3",
+"parts": [
+[
+10.482,
+12.182
+],
+[
+12.352,
+13.302
+]
+],
+"raw": 1,
+"room": [
+0.194,
+0.298
+]
+},
+"b41": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_b1_1.mp3",
+"parts": [
+[
+0.04,
+0.97
+],
+[
+1.12,
+1.75
+],
+[
+2.27,
+3.86
+]
+],
+"raw": 1,
+"room": [
+0.04,
+0.568
+]
+},
+"b42": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_b1_1.mp3",
+"parts": [
+[
+4.428,
+7.158
+],
+[
+7.308,
+7.408
+],
+[
+7.718,
+11.938
+]
+],
+"raw": 1,
+"room": [
+0.568,
+0.58
+]
+},
+"b43": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_b1_0.mp3",
+"parts": [
+[
+12.55,
+13.09
+],
+[
+13.3,
+14.14
+]
+],
+"raw": 1,
+"room": [
+0.547,
+0.502
+]
+},
+"b44": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_b1_1.mp3",
+"parts": [
+[
+14.885,
+16.535
+],
+[
+16.945,
+18.835
+]
+],
+"raw": 1,
+"room": [
+0.547,
+0.465
+]
+},
+"b45": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_b1_1.mp3",
+"parts": [
+[
+19.3,
+21.46
+],
+[
+21.85,
+22.99
+]
+],
+"raw": 1,
+"room": [
+0.465,
+0.47
+]
+},
+"b46": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_b1_0.mp3",
+"parts": [
+[
+23.172,
+23.582
+],
+[
+23.922,
+24.762
+],
+[
+25.082,
+25.912
+]
+],
+"raw": 1,
+"room": [
+0.454,
+0.333
+]
+},
+"b47": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_b1_0.mp3",
+"parts": [
+[
+26.245,
+28.805
+]
+],
+"raw": 1,
+"room": [
+0.333,
+0.315
+]
+}
+}

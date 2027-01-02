@@ -1,0 +1,464 @@
+{
+"r431": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_0.mp3",
+"parts": [
+[
+0.05,
+1.69
+]
+],
+"raw": 1,
+"lv": 0,
+"pre": 0.1,
+"room": [
+0.05,
+0.175
+],
+"fast": 1.04
+},
+"r432": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_2.mp3",
+"parts": [
+[
+1.738,
+3.458
+]
+],
+"raw": 1,
+"room": [
+0.218,
+0.0
+],
+"fast": 1.06
+},
+"r433": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_2.mp3",
+"parts": [
+[
+3.458,
+4.518
+]
+],
+"raw": 1,
+"lv": 1.5,
+"dirt": -11,
+"pre": 0.1,
+"room": [
+0.0,
+0.007
+]
+},
+"r458": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_3.mp3",
+"parts": [
+[
+5.77,
+6.84
+]
+],
+"raw": 1,
+"lv": 2,
+"dirt": -11,
+"pre": 0.06,
+"post": 0.08,
+"room": [
+0.277,
+0.17
+]
+},
+"r434": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_2.mp3",
+"parts": [
+[
+6.252,
+8.272
+]
+],
+"raw": 1,
+"lv": 1,
+"room": [
+0.167,
+0.003
+],
+"fast": 1.06
+},
+"r435": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_3.mp3",
+"parts": [
+[
+9.828,
+10.308
+],
+[
+10.468,
+11.328
+]
+],
+"raw": 1,
+"lv": 1.3,
+"room": [
+0.348,
+0.172
+]
+},
+"r436": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_2.mp3",
+"parts": [
+[
+10.612,
+12.093
+]
+],
+"raw": 1,
+"pre": 0.1,
+"room": [
+0.187,
+0.09
+]
+},
+"r437": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_2.mp3",
+"parts": [
+[
+12.183,
+12.923
+],
+[
+13.073,
+14.103
+]
+],
+"raw": 1,
+"lv": 1,
+"room": [
+0.09,
+0.125
+],
+"fast": 1.05
+},
+"r438": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_2.mp3",
+"parts": [
+[
+14.228,
+16.298
+]
+],
+"raw": 1,
+"lv": 0.8,
+"pre": 0.1,
+"room": [
+0.125,
+0.14
+],
+"fast": 1.07
+},
+"r439": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_2.mp3",
+"parts": [
+[
+16.438,
+16.787
+],
+[
+16.938,
+17.838
+],
+[
+17.998,
+18.498
+]
+],
+"raw": 1,
+"lv": 1.8,
+"room": [
+0.14,
+0.147
+],
+"fast": 1.07
+},
+"r440": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_1.mp3",
+"parts": [
+[
+19.878,
+21.148
+]
+],
+"raw": 1,
+"lv": 1.2,
+"pre": 0.1,
+"room": [
+0.213,
+0.139
+],
+"fast": 1.03
+},
+"r441": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_3.mp3",
+"parts": [
+[
+21.295,
+22.415
+]
+],
+"raw": 1,
+"lv": 2.4,
+"room": [
+0.12,
+0.16
+]
+},
+"r442": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_2.mp3",
+"parts": [
+[
+21.38,
+23.33
+],
+[
+23.51,
+24.62
+]
+],
+"raw": 1,
+"lv": -0.5,
+"plane": "fire",
+"under": -16,
+"pre": 0.3,
+"post": 0.18,
+"sh": 0.12,
+"room": [
+0.135,
+0.138
+],
+"fast": 1.1
+},
+"r443": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_2.mp3",
+"parts": [
+[
+24.758,
+25.938
+]
+],
+"raw": 1,
+"lv": 1.4,
+"sh": 0.08,
+"roar": -29,
+"room": [
+0.138,
+0.17
+]
+},
+"r444": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_3.mp3",
+"parts": [
+[
+27.332,
+28.612
+]
+],
+"raw": 1,
+"lv": -0.5,
+"plane": "fire",
+"under": -16,
+"pre": 0.3,
+"post": 0.18,
+"sh": 0.12,
+"room": [
+0.144,
+0.118
+],
+"fast": 1.03
+},
+"r445": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_2.mp3",
+"parts": [
+[
+27.552,
+28.362
+],
+[
+28.522,
+29.602
+]
+],
+"raw": 1,
+"lv": 2,
+"sh": 0.08,
+"roar": -29,
+"room": [
+0.144,
+0.186
+],
+"fast": 1.07
+},
+"r446": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_2.mp3",
+"parts": [
+[
+29.788,
+31.188
+]
+],
+"raw": 1,
+"lv": -1.5,
+"plane": "fire",
+"under": -17,
+"dirt": -13,
+"pre": 1.1,
+"post": 0.95,
+"sh": 0.08,
+"key": [
+1,
+0
+],
+"most": 0.5,
+"room": [
+0.186,
+0.227
+]
+},
+"r447": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_2.mp3",
+"parts": [
+[
+31.415,
+31.935
+],
+[
+32.205,
+32.865
+],
+[
+33.265,
+34.325
+]
+],
+"raw": 1,
+"lv": -0.5,
+"plane": "fire",
+"under": -18,
+"dirt": -13,
+"pre": 0.25,
+"post": 0.15,
+"snap": 0.8,
+"sh": 0.08,
+"key": [
+0,
+1.5
+],
+"most": 0.5,
+"room": [
+0.227,
+0.155
+]
+},
+"r448": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_after_2.mp3",
+"parts": [
+[
+0.08,
+1.18
+]
+],
+"raw": 1,
+"lv": -2.5,
+"sh": 0.08,
+"roar": -29,
+"room": [
+0.08,
+0.115
+]
+},
+"r449": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_after_2.mp3",
+"parts": [
+[
+1.295,
+2.005
+]
+],
+"raw": 1,
+"lv": -2.5,
+"sh": 0.08,
+"roar": -29,
+"room": [
+0.115,
+0.435
+]
+},
+"r450": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_after_2.mp3",
+"parts": [
+[
+2.44,
+4.15
+]
+],
+"raw": 1,
+"lv": 1.8,
+"sh": 0.08,
+"roar": -29,
+"room": [
+0.435,
+0.455
+]
+},
+"r456": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_after_2.mp3",
+"parts": [
+[
+4.605,
+5.305
+]
+],
+"raw": 1,
+"lv": -1.5,
+"sh": 0.04,
+"pre": 0.12,
+"post": 0.3,
+"room": [
+0.455,
+0.293
+]
+},
+"r451": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_after_0.mp3",
+"parts": [
+[
+5.74,
+7.75
+]
+],
+"raw": 1,
+"lv": -1,
+"sh": 0.06,
+"roar": -29,
+"most": 1.2,
+"post": 1.78,
+"room": [
+0.325,
+0.042
+]
+},
+"r457": {
+"from": "/home/user/wt/voice/voice/eleven/talk/f_m4_after_0.mp3",
+"parts": [
+[
+7.792,
+9.152
+]
+],
+"raw": 1,
+"lv": -2,
+"sh": 0.06,
+"roar": -29,
+"post": 0.3,
+"room": [
+0.042,
+0.208
+]
+}
+}
