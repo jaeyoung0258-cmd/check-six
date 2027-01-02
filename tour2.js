@@ -302,7 +302,7 @@ const TIP = {}; { const g0 = COMM.goal; COMM.goal = (s, o) => { if (!s || !(WAR.
 { const f0 = COMM.fail; COMM.fail = (s, tip, T) => f0(s, /^고리가/.test(tip || '') ? TIP[TOUR.S.id] || '콧노래가 끊기면 곧바로 꺾는다' : tip, T); }
 const LIST = [[101, '임무 1', '1975년 2월, 백령도', '예순여덟 대'], [102, '임무 2', '1975년 4월, 사곶', '풍선']];      // 番号, 表紙の字, 時と所, 名
 /* text-ko に無い字は、2편だけの小さな書体から(tools/fonts.py が作り、下の並びもそこで書き直す) */
-{ const MORE = /*two*/'걷곶껐닥덩딱렌묶뭔밝붓쁜셀쇳씌얕쟤젯징측켠켤켭콧튑튿팼폐'/*end*/, unicodeRange = [...MORE].map(c => 'U+' + c.codePointAt(0).toString(16)).join(); if (MORE) for (const [name, file, weight] of [['Six Text', 'two-ko', '400 800'], ['Six Title', 'twob-ko', '100 900']]) (async () => { const r = await pull(`fonts/${file}.woff2`); if (r.ok) document.fonts.add(await new FontFace(name, await r.arrayBuffer(), { weight, unicodeRange }).load()); })().catch(e => console.warn('書体', e)); }
+{ const MORE = /*two*/'걷곶껐닥덩딱땐렌묶뭔밝붓쁜셀쇳씌얕쟤젯징측켠켤켭콧튑튿팼폐'/*end*/, unicodeRange = [...MORE].map(c => 'U+' + c.codePointAt(0).toString(16)).join(); if (MORE) for (const [name, file, weight] of [['Six Text', 'two-ko', '400 800'], ['Six Title', 'twob-ko', '100 900']]) (async () => { const r = await pull(`fonts/${file}.woff2`); if (r.ok) document.fonts.add(await new FontFace(name, await r.arrayBuffer(), { weight, unicodeRange }).load()); })().catch(e => console.warn('書体', e)); }
 /* 終えた任務の覚え書き。{ 任務: { n いちばん多く落とした数, d 挑戦をやり遂げたか } } */
 const KEPT = 'check-six-1975-log', kept = () => { try { return JSON.parse(localStorage.getItem(KEPT) || '{}') || {}; } catch { return {}; } };
 function keep(id, n, d) { const B = kept(), q = B[id] || {}; B[id] = { n: Math.max(q.n || 0, n), d: q.d || (d ? 1 : 0) }; try { localStorage.setItem(KEPT, JSON.stringify(B)); } catch {} }
