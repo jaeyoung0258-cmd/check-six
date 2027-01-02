@@ -47,6 +47,21 @@ def make(font, chars, out, family, tight=0):      # tight: 字の間を詰める
         if r.nameID in (1, 3, 4, 6, 16): font['name'].setName(family if r.nameID != 6 else family.replace(' ', ''), r.nameID, r.platformID, r.platEncID, r.langID)
     subset.save_font(font, f'{SITE}/fonts/{out}.woff2', o); print(out, len(font.getBestCmap()), os.path.getsize(f'{SITE}/fonts/{out}.woff2'))
 
+# 1950年代の編の日本語(fifty_ja.js)。text-ja に無い字だけを fifty-ja に入れ、その編を日本語で開いた時だけ読む(fifty_ja.js の終わり)。これだけ作るなら python3 tools/fonts.py node_modules fifty
+MORE = re.compile(r"/\*more\*/'[^']*'/\*end\*/")
+def fifty_ja():
+    p = f'{SITE}/fifty_ja.js'; t = open(p, encoding='utf8').read(); s = re.sub(r'/\*.*?\*/|(?m://[^\n]*$)', '', MORE.sub('', t), flags=re.S); have = {chr(c) for c in TTFont(f'{SITE}/fonts/text-ja.woff2').getBestCmap()}
+    more = ''.join(sorted({c for c in s if ord(c) > 0x7e and not c.isspace() and not '\uac00' <= c <= '\ud7a3' and c != '\u200b'} - have))
+    for w, out in (('500Medium/ZenKakuGothicNew_500Medium', 'fifty-ja'), ('700Bold/ZenKakuGothicNew_700Bold', 'fiftyb-ja')): make(TTFont(f'{NM}/@expo-google-fonts/zen-kaku-gothic-new/{w}.ttf'), more, out, 'Six Text')
+    open(p, 'w', encoding='utf8').write(MORE.sub(f"/*more*/'{more}'/*end*/", t)); print(more)
+# 日本語の本文(text-ja, textb-ja)と、上の足りない字。lang/ja.js や names.js の日本語を直した時は、これだけ作ればよい。python3 tools/fonts.py node_modules ja
+def japanese():
+    used = ASCII + EXTRA + '、。「」（）　・〜！？' + ''.join(sorted(words('ja')))
+    for w, out in (('500Medium/ZenKakuGothicNew_500Medium', 'text-ja'), ('700Bold/ZenKakuGothicNew_700Bold', 'textb-ja')): make(TTFont(f'{NM}/@expo-google-fonts/zen-kaku-gothic-new/{w}.ttf'), used, out, 'Six Text')
+    fifty_ja()
+if 'fifty' in sys.argv[2:]: fifty_ja(); sys.exit()
+if 'ja' in sys.argv[2:]: japanese(); sys.exit()
+
 W = NM + '/wanted-sans/fonts/'
 v = TTFont(W + 'variable/WantedSansVariable.ttf'); v = instancer.instantiateVariableFont(v, {'wght': (400, 500, 800)}); v.recalcTimestamp = False; b = io.BytesIO(); v.save(b)
 only = 'two' in sys.argv[2:]
@@ -70,6 +85,5 @@ for lang in LANGS:
     for (out, family, head, more), file in zip((('hand', 'Pencil', ('pen', 'call', 'prac', 'pock'), COUNT[lang] + '|DEFK' + UNIT[lang]), ('pen', 'Pen', ('ink',), COUNT[lang] + '|' + UNIT[lang]), ('crew', 'Crew', ('slip',), ''), ('note', 'Note', ('red',), COUNT[lang]), ('say', 'Voice', ('say',), '“”「」'), ('form', 'Form', ('leaf', 'card', 'gear', 'prac', 'pock'), '0123456789한국어English'), ('mine', 'Mine', ('mine',), COUNT[lang])), JAPAN if lang == 'ja' else HAND):
         if out == 'hand': now = {c for n, k, v in rows if k == 'pen' and not LATER.match(n) for c in v if not c.isspace()} | set(more) | {' '}; make(TTFont(G + file + '.ttf'), sorted(now), f'hand-{lang}', family); make(TTFont(G + file + '.ttf'), sorted((of(*head) - now) | {' '}), f'hand2-{lang}', family + '2')
         elif of(*head): make(TTFont(G + file + '.ttf'), sorted(of(*head) | set(more) | {' '} | (rule if out == 'pen' else set())), f'{out}-{lang}', family)
-used = ASCII + EXTRA + '、。「」（）　・〜！？' + ''.join(sorted(words('ja')))
-for w, out in (('500Medium/ZenKakuGothicNew_500Medium', 'text-ja'), ('700Bold/ZenKakuGothicNew_700Bold', 'textb-ja')): make(TTFont(G + f'zen-kaku-gothic-new/{w}.ttf'), used, out, 'Six Text')
+japanese()
 make(TTFont(G + HAND[5] + '.ttf'), '한국어', 'tongue-ko', 'Tongue'); make(TTFont(G + JAPAN[5] + '.ttf'), '日本語', 'tongue-ja', 'Tongue')
