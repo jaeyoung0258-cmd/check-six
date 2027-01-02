@@ -48,6 +48,7 @@ function watch(w, H, dt) {
   if ((H.eye = (H.eye || 0) - dt) <= 0) { H.eye = .35; H.shape = shapeOf(me, r, s.vc, H.shape); }
   if ((H.look = (H.look || 0) - dt) <= 0) { H.look = .1; const x = JUKE.sway(me); H.sway = Math.max(x, H.sway - .05); if (A) H.met = 1; if (H.met) { const v = me.move && WEAR[me.move.id] || 0; if (v || x > .75) H.did = 1; H.grip -= (Math.max(0, x - .3) * (H.book ? 2.2 : v ? .75 : 1.25) + v * (H.book ? 2 : 1) - (x > .3 || v ? 0 : .05)) * (w.run && has(w.run, 'mirror') ? .17 : .1); if (r < 440 * k && s.vc > 20) H.grip -= .0003 * Math.min(60, s.vc); } H.grip = Math.min(H.grip, H.top); }
   if (ahead > 14 && r < 700 * k) return leave(w, H, 'over'); if (H.off > .9 || r > 2400 * k) return leave(w, H, 'shaken'); if (A && A.st === 'fire' && A.left > -.5) return;      // 撃っている間は、最後まで見届ける
+  if (o.net && !faceoff(w)) { X.hunter = null; return; }      // 동반 출격で、追っている途中の敵を、ほかの人が受け持つことになった時
   if (o.net) { if (H.grip <= 0) { X.hunter = null; finish(w, o, DUEL.shake(w, H)); } return; }      // 人が相手なら、離れ方は向こうの端末へ送って任せる(versus.js)
   if (H.grip <= 0 || H.k === 'fast' && H.shots && r < 620 * k) return r < 620 * k && (H.k === 'fast' || H.book || !(me.move && WEAR[me.move.id])) ? pass(w, H) : leave(w, H, 'shaken'); if (H.t > H.T && !A) return leave(w, H, 'done');
 }

@@ -126,7 +126,7 @@ done(A.errs + A.bad)
 - `python3 bot.py hold 10 30 600 8130 out.jsonl`: 따라가기와 사격만 누르고 강화는 늘 첫 번째를 고르는 초보 자동 조종으로 연속 출격 10판. `aim`은 조준이 맞을 때만 쏩니다. 결과는 `botsum.py`로 모읍니다.
 - `python3 duty.py aim 4 8130 out.jsonl`: 임무 15개를 자동 조종으로. 결과는 `dutysum.py`로 비교합니다.
 - `python3 duel.py 3 8130 out.jsonl`: 맞대결을 가상 적기와. 시계를 빨리 돌려서 잽니다.
-- `node even.js 0 1 n=30`: 맞대결의 기종 균형을 화면 없이 봅니다. 숫자는 `halls.js`의 시대(0 1950년대 프로펠러, 1 1950년대 제트, 2 1970년대, 3 2010~20년대), `n`은 짝마다 붙이는 판 수. `versus.js`의 시작 방식이나 `EVEN`, `radar.js`의 `SETS`를 바꾸면 돌립니다. `node even.js f5e:mig23 n=100`처럼 한 짝만 볼 수도 있습니다.
+- `node even.js 0 1 n=30`: 맞대결의 기종 균형을 화면 없이 봅니다. 숫자는 `halls.js`의 시대(0 1950년대 프로펠러, 1 1950년대 제트, 2 1970년대, 3 2010~20년대), `n`은 짝마다 붙이는 판 수. 기체의 성능이나 무장, `versus.js`의 시작 방식, `radar.js`의 `SETS`를 바꾸면 돌립니다. `node even.js f5e:mig23 n=100`처럼 한 짝만 볼 수도 있습니다.
 - `node flow.js f16c:mig29 seed=3`: 맞대결 한 판을 사건 순서대로 적습니다. 언제 몇 km에서 쏘고, 언제 경보가 울리고, 무엇에 속고 무엇으로 떨어졌는지 나옵니다. `n=40`을 붙이면 여러 판을 모아 쏜 수, 맞은 수, 피한 까닭, 떨어진 까닭을 셉니다. `msl=r3s_.g:20`이나 `rule=pure:700`처럼 값을 바꿔서 시험할 수 있습니다.
 - `node names.js`: 스크립트끼리 이름이 겹치거나 없는 이름을 쓰지 않는지 봅니다.
 - `python3 walk1.py en phone 11`: 메뉴 화면을 모두 열어 다른 말이 섞였는지, 글이 칸을 넘치는지, 11px보다 작은 글씨가 있는지 봅니다. 크기는 phone(800×450), tab, pc, small, mid.
@@ -137,7 +137,7 @@ done(A.errs + A.bad)
 - `node arrive.js`: 기체 등장 장면 23개를 화면 없이 돌려, 기체나 카메라가 튀는 곳, 끝 자세와 어긋나는 곳, 기체가 화면에 오래 없는 곳을 찾습니다.
 - `node votes.js`: 맞대결에서 시대와 맵을 고르고 제비를 뽑고 되돌아가는 순서를 화면 없이 봅니다.
 - `node teams.js`: 편대전의 진행을 화면 없이 여덟 명까지 봅니다. 편 나누기, 컴퓨터 채우기, 나간 자리, 뒤늦게 온 사람, 이어받기가 모두의 화면에서 같은지 맞춰 봅니다. 떨어진 기체가 다른 화면에 남아 있지 않은지도 내내 봅니다. `node teams.js time 4 1`은 한 사람과 컴퓨터로 진짜 길이의 4대4를 해서 한 판이 몇 초에 어떻게 끝나는지 잽니다. 화면이 빠를수록 한 장에 나아가는 걸음이 줄어 드러나는 잘못이 있으니, `fps=120`을 붙여서도 돌립니다.
-- `node evens.js 1 4 f86:mig15 n=24`: 편대전에서 기체끼리 한쪽으로 기울지 않는지 봅니다. 시대(0에서 3), 편당 인원, 맞붙일 기체를 줍니다. 16판으로는 승률이 ±13%씩 흔들리니, 이긴 수보다 `잃은 기체`의 비를 보고 여러 번 잰 것을 합쳐 `versus.js`의 `PACK`을 고칩니다. 1대1은 `even.js`로 봅니다.
+- `node evens.js 1 4 f86:mig15 n=24`: 편대전에서 기체끼리 한쪽으로 기울지 않는지 봅니다. 시대(0에서 3), 편당 인원, 맞붙일 기체를 줍니다. 16판으로는 승률이 ±13%씩 흔들리니, 이긴 수보다 `잃은 기체`의 비를 봅니다. 1대1은 `even.js`로 봅니다.
 - `node wing.js`: 동반 출격을 화면 없이 둘에서 넷까지. 적을 나누어 맡는 것, 나간 사람, 끊긴 사람, 자리를 비운 사람, 도중에 온 사람, 모두 떨어진 뒤를 봅니다. 이름을 붙이면 그것만 합니다(`node wing.js join`). 빠른 화면은 `fps=120`으로 봅니다. `node wing.js time 4 0`은 네 사람이 첫 시대를 날 때 한 편대에 몇 초가 걸리는지 잽니다.
 - `python3 wing.py pics after`: 동반 출격의 대기실부터 결과까지를 창 하나로 찍습니다. 동료는 같은 창에 앉힌 컴퓨터입니다. `_en`, `_ja`를 붙이면 다른 언어, `tall`은 세로로 든 때와 PC, `team`은 편대전에서 구경하는 화면과 결과.
 - `python3 spar.py 0 60`: 대기실에서 가상 적기와 시작해, 시대마다 한 판씩 시계를 빨리 돌려 60초까지 날려 봅니다. 숫자는 종류(0 기본, 1 수동 조종, 2 동반 출격)이고, 안 쓰면 셋 다 합니다. 한 종류에 1분쯤 걸립니다.
@@ -192,7 +192,7 @@ done(A.errs + A.bad)
 | 기동이 나는 모양, 기동을 권하는 때 | `movepay.js`, `film_move.py`, `even.js` |
 | 급강하(높이, 깊이, 일으키는 때)와 속도감 | `plunge.js`, `film_move.py boom`, `cam.py`, `even.js` |
 | 기동 카메라, 싸움 뒤의 '내 기동' | `cam.py`, `film_move.py`, `reel.py` |
-| 미사일이나 플레어의 규칙 | `flare.py`, `mslask.js`, `even.js`, 그다음 `mslrow.py` |
+| 미사일이나 플레어의 규칙 | `flare.py`, `mslask.js`, `sham.js`, `even.js`, 그다음 `mslrow.js` |
 | 미사일과 플레어의 표시, 버튼 글자 | `armsee.py`, `ctl.py msl` |
 | 맞대결에서 주고받는 미사일 | `two_msl.py` |
 | 맞대결의 시대, 레이더 미사일(`halls.js`, `radar.js`, `scope.js`) | `flow.js`, `even.js`, `spar.py`, `pair.py versus` |
@@ -223,7 +223,8 @@ done(A.errs + A.bad)
 - `node mslask.js mig23:f5e n=20 flare=1`: 맞대결에서 미사일 버튼을 눌렀을 때 정말 나가는 비율. 2027년 1월 1일에는 톡 누르면 84%, 누르고 있으면 95%였습니다.
 - `python3 armsee.py alert f16c:mig29 size=640x360 lang=ja-JP`: 락온, 준비, 지금이 화면에 나오는 모습을 찍습니다. `msl`은 미사일 버튼의 상태 아홉 가지, `quiet`는 맞대결 초반에 아직 못 쏠 때의 초읽기입니다.
 - `python3 two_msl.py press mig23:f5e sec=150`: 창 두 개로 진짜 맞대결을 하면서 미사일 버튼을 손가락으로 누릅니다. `flare`는 락온, 발사, 플레어를 차례로 시켜 두 창의 결과가 같은지 봅니다. `CS_LIB`에 `peer`가 있어야 합니다.
-- `python3 mslrow.py rate all > rate.txt`, `python3 mslrow.py demo all > demo.txt`, `python3 mslrow.py put rate.txt demo.txt`: 훈련 화면에 나오는 '미사일'의 성공률과 시범을 다시 재서 `drilltab.js`, `newtab.js`, `demotab.js`에 넣습니다. 규칙을 바꾸고 이것을 빼먹으면 화면의 숫자가 틀린 채 남습니다. 미사일 말고 다른 상황의 표를 만든 도구는 저장소에 없습니다.
+- `node sham.js f16c:mig29 n=30`: 모의전을 화면 없이 돌려 이긴 비율, 걸린 시간, 쏜 수와 맞은 수, 떨어진 까닭을 셉니다. `us=2 them=4`로 대수를, `skill=rookie`로 적 솜씨를 바꿉니다. `n` 없이 `seed=3`을 주면 한 판을 사건 순서대로 적습니다.
+- `node mslrow.js rate all n=100 > rate.txt`, `node mslrow.js demo all n=40 > demo.txt`, `node mslrow.js put rate.txt demo.txt`: 훈련 화면에 나오는 '미사일'의 성공률과 시범을 다시 재서 `drilltab.js`, `newtab.js`, `demotab.js`에 넣습니다. 규칙을 바꾸고 이것을 빼먹으면 화면의 숫자가 틀린 채 남습니다. 미사일 말고 다른 상황의 표를 만든 도구는 저장소에 없습니다.
 
 올리기 전과 뒤
 

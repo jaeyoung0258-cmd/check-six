@@ -20,8 +20,9 @@ const ZONE = ['engine', 'pilot', 'body', 'tail', 'wingL', 'wingR'], READY = 2.3,
 /* 撃ち合いの決まりの、もとの値
    ring 輪が閉じるまで(秒)  burst 弾が効く間  rest 次に狙えるまで  cap 1回の傷の上限  far 狙える遠さ(m)  lean 輪が閉じた後、弾が相手の方へ寄る幅(ラジアン)
    loose 輪の外で当てた弾の効き目  spill 輪の外の弾で1秒に与えられる傷の上限  hold 後ろに付いた相手の粘り  edge 後ろ寄りにいる側が、切り込む力をため切るまでの秒  inside その力がたまり始める間合い(m。cut)  refit 1判で弾を受け取れる回数(ammo.js)。いまは、どの種類でも 0。飛んでいる間に弾は増えない
-   gap 始まりの、ふたりの間の距離(m)。無ければ、MEET 秒後に出会う距離  hot 始めから撃ってよいか  pure 相手の後ろで、これより離れていれば、따라가기 が機銃の狙いではなく相手そのものへ機首を向ける(m)。ミサイルは機首の先の物しか捉えないので(どれも halls.js)  tame ミサイル1発の重さ。.24 で無傷の機体の4割ほど、.6 でたいてい1発 */
-const RULE = { ring: 1.3, burst: 1.1, rest: 1.6, cap: 28, far: 900, lean: .15, loose: .30, spill: 5, hold: 3.5, edge: 7, inside: 800, refit: 0, tame: .24, more: 0 };
+   gap 始まりの、ふたりの間の距離(m)。無ければ、MEET 秒後に出会う距離  hot 始めから撃ってよいか(どちらも halls.js)
+   機体ごとの手加減は、ここには置かない。速さ、回る力、弾の重さ、頑丈さは aircraft.js、ミサイルは halls.js と missile.js にある1組の値を、모의전 でも 맞대결 でも 동반 출격 でも使う */
+const RULE = { ring: 1.3, burst: 1.1, rest: 1.6, cap: 28, far: 900, lean: .15, loose: .30, spill: 5, hold: 3.5, edge: 7, inside: 800, refit: 0, more: 0 };
 /* 맞대결の種類。卓(table.js)の mode の番号が、そのままここの番号。足す時は後ろへ。書いていない決まりは RULE のまま
    name 名前の文(lang/)の鍵  T 1判の長さ(秒)  more 편대전で、1つの隊が1人増えるごとに延びる秒  wins 先に何判取れば終わるか  hand 自分の手だけで飛ぶ
    手だけで飛ぶ種類には、輪も、寄っていく弾も、追う側への手助けも、弾の補充もない。弾は銃ごとの本当の重さで効く
@@ -32,12 +33,6 @@ const IDLE = 20;      // 편대전で、人がみな落ちて 컴퓨터 だけ�
 /* 上からの一撃に付ける得。ring 輪が閉じるまでを縮める割合  least それでも、これより速くは閉じない(秒)。避ける間を残すため  hurt 1回の傷を重くする割合  most 重くした後の上限。無傷の機体(100)が1回で落ちないように  away 相手がこれより速く遠ざかる間は、後ろからは捉えられない(旋回に一番よい速さに対する割合) */
 const DIVE = { ring: .3, least: .8, hurt: .5, most: 90, away: .08 };
 const ms = v => Math.round(v * 1000), r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000, r4 = v => Math.round(v * 1e4) / 1e4, vec = (v, f) => [f(v[0]), f(v[1]), f(v[2])], num3 = a => Array.isArray(a) && a.length > 2 && isFinite(a[0] + a[1] + a[2]);
-/* 機体の差をならす、1回の射撃の重さ。同じ腕なら五分に近くなるように、遠くから正面で始める決まりで、ふたりの操縦(回り続ける人と、急降下をくり返す人)をまねた試合をくり返して決めた。格闘で不利な機体ほど、当てた時は重い。頑丈さの違い(p.hard)は、ここでは数えない */
-const EVEN = { p51: .83, yak9p: .97, il10: 1.36, f86: .52, mig15: 1.68, mig17: .57, f4e: 1.42, mig21: 1.31, f5e: 1.10, mig23: 2.81, f4d: 3.58, mig19s: .52, f5a: .83, a5: .70, f16c: 1.32, mig29: .84, f15k: .89, kf21: .63, f35a: 1.04, fa50: 1.4 }, punch = (o, w) => (EVEN[o.type] || 1) * (PACK[o.type] || 1) ** ((w.us.length - 1) / 3);
-/* 편대전で、EVEN にさらに掛ける重さ。4대4 の時の値で、2대2 と 3대3 はその間。まわりに何機もいると、回り合いの得手不得手より通りすがりの一撃が物を言うので、1대1 の釣り合いのままでは片方へ大きく傾く。ここに無い機体は 1。tools/test/evens.js でくり返し戦わせて決めた */
-const PACK = { p51: 1.12, yak9p: .9, il10: .97, f86: 1.32, mig15: .62, mig17: 1.32, f4d: .96, f4e: .9, mig23: 1.12, f5a: 1.15, f5e: .8, mig19s: .87, mig21: 1.22, a5: 1.1, f16c: .95, f15k: .86, kf21: .96, f35a: 2, fa50: .82 };
-/* 手だけで飛ぶ種類で、機体ごとの回る力(揚力と、回った時の速さの残り方)に掛ける値。輪も 기동 も無いので、よく回る機体がいつも勝ってしまう。弾を重くしても埋まらなかった差を、ここで縮める。hands どうしの試合をくり返して決めた */
-const FAIR = { p51: 1.01, yak9p: .98, il10: 1.05, f86: 1.03, mig15: 1.04, mig17: .96, f4e: 1.03, mig21: 1.08, f5e: .98, mig23: 1.11, f4d: 1.08, mig19s: .87, f5a: .96, a5: .96 }, trim = (p, k = 1) => k === 1 ? p : { ...p, K: p.K / (k * k), CL: p.CL.map(([m, c]) => [m, c * k]), best: null };
 const late = w => { const k = w.net.rule.T / 120; return clamp((w.t - MEET - 20 * k) / (55 * k), 0, 1); };      // 長引くほど、輪は速く閉じ、1回の傷は重くなる。1判が長い種類では、その分ゆっくり
 const fxr = (w, what, more) => w.fx.push({ k: 'rush', what, ...more });
 
@@ -52,7 +47,7 @@ function make(M, mine) {
   const rule = ruleOf(M), N = w.net = { on: DUEL, M, rule, hand: !!rule.hand, key: `${M.i}/${M.n}`, mine: I.seat, S, by: [], foes: [], sent: 0, lock: null, lockN: 0, past: null, spill: rule.spill, rest: 0, give: {}, took: {}, safe: [], lost: 0, out: { m: [], x: [], e: [], n: 0, l: 0, lT: 0 }, dead: null };
   const seat = (L, Q, side) => Q.forEach((q, i) => {
     let o = L[i]; if (o.type !== q.type) { const p = makePlane(q.type, o.pos, o.f, o.V); for (const k of ['team', 'no', 'skill', 'slot', 'tag', 'tgt', 'soft', 'assist']) p[k] = o[k]; Object.assign(p.ai, o.ai); w.all[w.all.indexOf(o)] = p; L[i] = p; for (const e of w.all) if (e.tgt === o) e.tgt = p; o = p; }
-    arm(o, true); if (rule.hand) o.p = trim(o.p, FAIR[q.type]); if (q !== I) { for (const G of o.guns) G.ammo = 1e7; o.ammo = 1e7; } o.net = q === I ? '' : q.id; o.seat = q.seat; o.nick = q === I ? '' : q.name; o.paint = q.paint; o.soft = 1; o.hardy = 2.8; if (q !== I) { o.know = perfAt(o.p, alt, 4, o.p.tol); if (side) N.foes.push(o); } N.by[q.seat] = o;
+    arm(o, true); if (q !== I) { for (const G of o.guns) G.ammo = 1e7; o.ammo = 1e7; } o.net = q === I ? '' : q.id; o.seat = q.seat; o.nick = q === I ? '' : q.name; o.paint = q.paint; o.soft = 1; o.hardy = 2.8; if (q !== I) { o.know = perfAt(o.p, alt, 4, o.p.tol); if (side) N.foes.push(o); } N.by[q.seat] = o;
   });
   seat(w.us, us, 0); seat(w.them, them, 1); w.me = w.us[0]; w.foe = w.them[0]; w.me.bold = true; w.know.me = perfAt(w.me.p, alt, 4, w.me.p.tol); w.know.foe = w.foe.know; if (w.team) { w.mixed = w.foe.know; w.me.tgt = w.foe; } w.quiet = rule.hot ? 0 : MEET + 5.7;      // quiet: この時刻までは、ミサイルが相手を捉えない。すれ違ってすぐに撃ち合いで決まらないように
   const e = [Math.sin(th), 0, -Math.cos(th)], C = [x, alt, z];
@@ -172,8 +167,8 @@ function flung(o, w, dt) {
 /* ---------- 傷 ---------- */
 /* 自分の弾が o に当たった(sim.js の wound から)。true なら、その場では傷を付けない。1度の輪で与える傷には上限があり、長引くほど上がる。遠い弾は効き目が落ちる */
 function hit(w, o, by, R, zone) {
-  if (by !== w.me || !o.net) return !!o.net; const N = w.net; if (N.rule.real) return give(w, o, zone, R.dmg * o.p.hard * N.rule.real * (.65 + .7 * w.rnd()) * lerp(N.rule.front, 1, smooth((aimAt(by, o, 0).tail - .6) / .6))); const P = N.past, L = N.lock && N.lock.st === 'fire' ? N.lock : P && w.now < P.Tf + P.B + 1.1 ? P : null, hot = L && L.o === o, far = clamp(1.25 - len(sub(o.pos, by.pos)) / 1100, .45, 1.1); let d = R.dmg * (.65 + .7 * w.rnd()) * GAIN * far * punch(by, w) * (hot ? 1 : N.rule.loose);
-  if (hot) { const c = N.rule.cap * punch(by, w) * (1 + .6 * late(w)), cap = Math.max(c, Math.min(DIVE.most, c * (1 + DIVE.hurt * L.dive))); d = Math.min(d * cap / c * clamp(1.25 - L.given / cap, .1, 1), Math.max(0, cap - L.given)); L.given += d; } if (!hot) { d = Math.min(d, N.spill); N.spill -= d; } return give(w, o, zone, d);
+  if (by !== w.me || !o.net) return !!o.net; const N = w.net; if (N.rule.real) return give(w, o, zone, R.dmg * o.p.hard * N.rule.real * (.65 + .7 * w.rnd()) * lerp(N.rule.front, 1, smooth((aimAt(by, o, 0).tail - .6) / .6))); const P = N.past, L = N.lock && N.lock.st === 'fire' ? N.lock : P && w.now < P.Tf + P.B + 1.1 ? P : null, hot = L && L.o === o, far = clamp(1.25 - len(sub(o.pos, by.pos)) / 1100, .45, 1.1); let d = R.dmg * o.p.hard * (.65 + .7 * w.rnd()) * GAIN * far * (hot ? 1 : N.rule.loose);
+  if (hot) { const c = N.rule.cap * o.p.hard * (1 + .6 * late(w)), cap = Math.max(c, Math.min(DIVE.most, c * (1 + DIVE.hurt * L.dive))); d = Math.min(d * cap / c * clamp(1.25 - L.given / cap, .1, 1), Math.max(0, cap - L.given)); L.given += d; } if (!hot) { d = Math.min(d, N.spill); N.spill -= d; } return give(w, o, zone, d);
 }
 /* 手だけで飛ぶ種類の、弾が当たる大きさ(実寸の何倍か)。遠い機体は、画面では実寸より大きく描いている(game.js の wideAt)。見えている機体に当てたのに抜けることがないように、横向きの電話の画面で見える大きさに合わせる */
 const bulk = (w, t) => { const n = (t.p.b + t.p.len) / 2 * 338 / Math.max(12, len(sub(t.pos, w.me.pos))), k = (n > 14 ? Math.sqrt(108 * n) : 38.9 * (n / 14) ** .25) / n; return 1 + Math.max(0, k - 1) * w.net.rule.bulk; };
@@ -197,7 +192,7 @@ const due = (w, R, lag) => clamp(R - w.now - lag, 0, .3);
 const MISS = ['turn', '', 'flare', 'chaff', 'notch', 'slow', 'link'];      // 外れた訳の送り方。1 は命中
 function verdict(w, m, what, dmg) { if (m.from === undefined || m.told_) return; m.told_ = 1; w.net.out.x.push([m.from, m.nid, what, ms(w.now), r1(dmg || 0)]); if (w.net.out.x.length > 6) w.net.out.x.shift(); }
 function launch(w, o, D) {                     // ほかの人が撃ったミサイルを、同じ所から飛ばす
-  const N = w.net, K = Object.hasOwn(MISSILES, D[1]) ? MISSILES[D[1]] : null, t = N.by[D[2]]; if (!K || !t || !num3(D[4]) || !num3(D[5])) return; const T0 = D[3] / 1000, m = { id: `${o.seat}:${D[0]}`, nid: D[0], from: o.seat, K, by: o, tgt: t, side: D[6], pos: D[4], v: D[5], t: 0, a: [0, 0, 0], jit: [0, 0, 0], tried: 0, best: 1e9, live: true, r0: len(sub(t.pos, D[4])), tail0: 0, off0: 0, hot0: 1, at: w.t, track: [], why: '', by_: o.tag, slot: o.slot, prey: t, now: w.now, tame: N.rule.tame / t.p.hard };
+  const N = w.net, K = Object.hasOwn(MISSILES, D[1]) ? MISSILES[D[1]] : null, t = N.by[D[2]]; if (!K || !t || !num3(D[4]) || !num3(D[5])) return; const T0 = D[3] / 1000, m = { id: `${o.seat}:${D[0]}`, nid: D[0], from: o.seat, K, by: o, tgt: t, side: D[6], pos: D[4], v: D[5], t: 0, a: [0, 0, 0], jit: [0, 0, 0], tried: 0, best: 1e9, live: true, r0: len(sub(t.pos, D[4])), tail0: 0, off0: 0, hot0: 1, at: w.t, track: [], why: '', by_: o.tag, slot: o.slot, prey: t, now: w.now };
   for (let k = Math.min(1.2, w.now - T0); k > 0; k -= .02) { const P = sub(t.pos, m.pos); boost(m, K, m.t > (K.radar ? .5 : .35) ? chase(m, K, P, mul(t.f, t.V)) : null, Math.min(k, .02)); m.track.push([m.pos[0], m.pos[1], m.pos[2], m.t]); } w.missiles.push(m); w.tape.missiles.push(m); w.events.push({ t: w.t, k: 'fox', by: o.tag, m }); w.fx.push({ k: 'fox', of: o, m });
 }
 function settle(w, D) {                        // 狙われた側から返ってきた結果
@@ -293,5 +288,5 @@ function hands(w, m, q, dt) {
   const S = me.msl, ask = S && S.n > 0 && w.hot && !(w.quiet > w.t) && s.r > 450 && s.r < (S.K.front ? 6500 : 2600 * k) && s.off < .7 && (S.K.front ? s.r > 1100 || s.tail > 1 : s.tail > 1) && !(m.wait > w.t) && !w.missiles.some(a => a.by === me && a.live); m.hold = ask && S.on ? (m.hold || 0) + dt : 0; const shot = m.hold > .5; if (shot) m.wait = w.t + 9 + 8 * rnd(); return go(m.c, { fire: !!m.trig, msl: shot, seek: !!ask && s.off < .5 });
 }
 
-return { bulk, far, met, drift, drop, snap, state, posed, wear, spark: sting_, ZONE, vec, r1, r2, r3, ms, auto, bore, due, make, step, drive, cmd, evading, guard, stalked, shake, hit, flung, verdict, pack, read, popped, open, outrun, diving, apt, brain, MODES, modeOf, ruleOf, READY, MEET, EVEN, FAIR };
+return { bulk, far, met, drift, drop, snap, state, posed, wear, spark: sting_, ZONE, vec, r1, r2, r3, ms, auto, bore, due, make, step, drive, cmd, evading, guard, stalked, shake, hit, flung, verdict, pack, read, popped, open, outrun, diving, apt, brain, MODES, modeOf, ruleOf, READY, MEET };
 })();

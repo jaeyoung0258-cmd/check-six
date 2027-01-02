@@ -25,7 +25,7 @@ return [
     f4d: bare('f4d'), f4e: bare('f4e'), f5a: bare('f5a'), f5e: bare('f5e'), a5: bare('a5'),
     mig21: { kind: 'r3s_', n: 2, flares: 0, at: [-1.38, -.50, 2.20, .42] }, mig19s: { kind: 'r3s_', n: 2, flares: 0, at: [-2.20, -.42, 3.00, .34] },
     mig23: { kind: 'r3s_', n: 4, flares: 0, at: [1.45, -1.135, .62, .16], more: [[.30, -.16, 2.02, .44]] }
-  }, rule: { far: 600, tame: .6 } },
+  }, rule: { far: 600 } },
   { name: 'pick_40', y: 2020, L: ['f16c', 'mig29', 'f15k', 'kf21', 'f35a', 'fa50'], alt: 5000, own: ['f16c', 'mig29', 'fa50'], up: 'pick_48', load: {
     f16c: { kind: 'aim9x', n: 2, flares: FL, at: [-1.34, -.30, 3.99, .30], far: { kind: 'aim120c', n: 4, at: [-1.20, .02, 4.80, 0], more: [[-.57, -.38, 3.05, .36]] } },
     f15k: { kind: 'aim9x', n: 4, flares: FL, at: LOADOUT.f15k.at, more: LOADOUT.f15k.more, far: { kind: 'aim120c', n: 4, at: [2.35, -.80, 1.72, .10], more: [[-1.60, -.80, 1.72, .10]] } },
@@ -33,7 +33,7 @@ return [
     f35a: { kind: 'aim120c', n: 4, flares: FL, at: [.60, -.95, .62, 0], more: [[.60, -.95, .62, 0]], bay: 1 },
     kf21: { kind: 'irist', n: 2, flares: FL, at: LOADOUT.kf21.at, far: { kind: 'meteor', n: 4, at: [2.30, -1.10, .62, .02], more: [[-1.70, -1.10, .62, .02]] } },
     mig29: { kind: 'r73', n: 2, flares: FL, at: LOADOUT.mig29.at, far: { kind: 'nkmrm', n: 4, at: [-.25, -.50, 2.70, .42], more: [[-1.17, -.45, 3.60, .36]] } }
-  }, rule: { T: 300, more: 0, wins: 2, gap: AFAR, hot: 1, tame: .6 } }
+  }, rule: { T: 300, more: 0, wins: 2, gap: AFAR, hot: 1 } }
 ].map(E => ({ ...E, L: E.L.filter(id => AIRCRAFT[id]) }));
 })();
 /* 고르는 화면に並べる年代。in はその中の HALLS の番号  duo 함께 출격の時の名前(run.js の ERAS は 1986年) */

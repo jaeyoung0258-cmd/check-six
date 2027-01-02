@@ -72,9 +72,9 @@ function shield(R, me) { return (by, msl) => (msl ? .52 * .75 ** has(R, 'armor')
 
 const KEEP = ['pos', 'f', 'u', 'cu', 'nose', 'V', 'M', 'n', 'w', 'aoa', 'Vs', 'nAv', 'nSus', 'ground', 'thr', 'brk', 'strain', 'hp', 'took', 'flares', 'kills', 'fired', 'hits', 'mist'];
 function carry(o, p) { for (const k of KEEP) if (p[k] !== undefined) o[k] = p[k]; o.fit = { ...p.fit }; const L = slung(p); slung(o).forEach((A, i) => { if (L[i]) A.n = L[i].n; }); }
-/* 型の組み合わせによる難しさの差をならす。dull は、その時代の基準の組と比べた旋回の優劣で、soft は頑丈な型ほど大きくする。OWN 自分の傷みやすさ  BITE 弾の少ない型で、当てた時の効き目 */
-const OWN = { f4e: .75, f4d: .75, fa50: .78, f15k: .78, f35a: .75 }, BITE = { f35a: 1.4 }, turnGap = (a, b, h) => bestAt(AIRCRAFT[a], h).ws / bestAt(AIRCRAFT[b], h).ws;
-function evenOut(R, S, foe) { const E = eraOf(R), B = ERAS[Math.min(R.era, ERAS.length - 1)]; if (E.me === B.me && foe === B.foe) return S; S.dull = Math.min(1, S.dull * clamp(turnGap(E.me, foe, E.alt) / turnGap(B.me, B.foe, E.alt), .78, 1)); S.soft *= clamp(.8 / AIRCRAFT[foe].hard, 1, 1.7) * (BITE[E.me] || 1); if (foe === 'su25' && S.n > 2 && !S.raid) S.n--; S.own *= OWN[E.me] || 1; return S; }
+/* 型の組み合わせによる難しさの差をならす。dull は、その時代の基準の組と比べた旋回の優劣で、soft は頑丈な型ほど大きくする。変えるのは敵の腕と傷みやすさだけ。自分の機体は、どの種類の戦いでも同じ(halls.js) */
+const turnGap = (a, b, h) => bestAt(AIRCRAFT[a], h).ws / bestAt(AIRCRAFT[b], h).ws;
+function evenOut(R, S, foe) { const E = eraOf(R), B = ERAS[Math.min(R.era, ERAS.length - 1)]; if (E.me === B.me && foe === B.foe) return S; S.dull = Math.min(1, S.dull * clamp(turnGap(E.me, foe, E.alt) / turnGap(B.me, B.foe, E.alt), .78, 1)); S.soft *= clamp(.8 / AIRCRAFT[foe].hard, 1, 1.7); if (foe === 'su25' && S.n > 2 && !S.raid) S.n--; return S; }
 /* 次の組の試合を作る。prev があれば、今飛んでいる所へ続けて現れる */
 function nextWave(R, prev, at) {
   const E = eraOf(R), foe = foeOf(R), S0 = (redraw(R, 2), waveSpec(R)), S = evenOut(R, { ...S0 }, foe), foe2 = S.n > 2 && !S.raid && !S.ace && R.foe2, S2 = foe2 ? evenOut(R, S0, foe2) : S, us = 1 + R.mates, foes = {}; for (let i = 1; i <= S.n; i++) foes[i] = { ...(foe2 && i > S.n - (S.n >> 1) ? { type: foe2 } : null), skill: i <= (S.ace?.length || 0) || i > S.n - (S.vet || 0) ? 'vet' : 'rookie' };
