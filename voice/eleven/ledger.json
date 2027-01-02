@@ -706,5 +706,65 @@
 "what": "talk/f_m3_b1_0",
 "chars": 214,
 "cost": 86
+},
+{
+"t": 1798864161,
+"what": "talk/f_m7_r1_0",
+"chars": 539,
+"cost": 216
+},
+{
+"t": 1798864163,
+"what": "talk/f_m3_r1_0",
+"chars": 538,
+"cost": 215
+},
+{
+"t": 1798864163,
+"what": "talk/f_m5_r1_0",
+"chars": 517,
+"cost": 207
+},
+{
+"t": 1798864172,
+"what": "talk/f_m7_r1_1",
+"chars": 539,
+"cost": 216
+},
+{
+"t": 1798864172,
+"what": "talk/f_m5_r1_1",
+"chars": 517,
+"cost": 207
+},
+{
+"t": 1798864173,
+"what": "talk/f_m3_r1_1",
+"chars": 538,
+"cost": 215
+},
+{
+"t": 1798864179,
+"what": "talk/f_m5_b1_0",
+"chars": 272,
+"cost": 109
+},
+{
+"t": 1798864179,
+"what": "talk/f_m3_r2_0",
+"chars": 312,
+"cost": 125
+},
+{
+"t": 1798864180,
+"what": "talk/f_m2_r1_0",
+"chars": 297,
+"cost": 119
+},
+{
+"t": 1798864181,
+"what": "talk/f_m0_p_0",
+"chars": 88,
+"cost": 35
 }
 ]
