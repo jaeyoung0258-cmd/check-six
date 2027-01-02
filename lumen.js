@@ -102,5 +102,5 @@ function wake(len_ = 30, N = few ? 34 : 54) {
   const draw = (p, f, V) => { const A = [{ p: mad(p, f, len_ * .40), f, t: 0, V }, ...T]; for (let i = 0; i <= N; i++) { const q = A[Math.min(i, A.length - 1)], r = [-q.f[2], 0, q.f[0]], w = 3.4 + q.t * 2.5 * clamp(q.V / 15, .3, 1.2), x = i >= A.length ? 1 : Math.min(1, q.t / LIFE); for (let j = 0; j < 3; j++) { const k = (i * 3 + j) * 3, s = j - 1; P[k] = q.p[0] + r[0] * w * s; P[k + 1] = .22; P[k + 2] = q.p[2] + r[2] * w * s; U[k] = s; U[k + 1] = x; U[k + 2] = clamp(q.V / 12, 0, 1.15); } } pa.needsUpdate = ua.needsUpdate = true; };
   return { m, step(p, f, V, dt) { for (const q of T) q.t += dt; const h = mad(p, f, len_ * .40), l = T[0]; if (!l || Math.hypot(l.p[0] - h[0], l.p[2] - h[2]) > STEP_) T.unshift({ p: [h[0], 0, h[2]], f: f.slice(), t: 0, V }); while (T.length > N || T.length && T[T.length - 1].t > LIFE) T.pop(); draw(p, f, V); }, free() { scene.remove(m); G.dispose(); } };
 }
-return { S, ID, BURN, stars: k => { uStar.value = k; }, drop, step, paint, at, clear, snuff, wake, WIND };
+return { S, ID, BURN, U: { uFlr: uF, uFlrC: uC }, stars: k => { uStar.value = k; }, drop, step, paint, at, clear, snuff, wake, WIND };
 })();
