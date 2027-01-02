@@ -1,7 +1,8 @@
 """2편의 바퀴 덮개 안쪽. 보고서에서 지워진 격추 수만큼 정비사가 붉은 별을 그린다
    <bpy 가 든 python> door75.py low|mid|final <나갈 곳> [a,b]          door_a.exr(별 없음) door_b.exr(별 48개) stars.npz
                                                                      [c]   door_c.exr(오징어 48마리. 배를 가라앉힌 표시) squids.npz
-   <bpy 가 든 python> door75.py low|mid|final <나갈 곳> pack:<war 폴더> [a,b,c]   구운 것을 p_door_a.webp p_door_b.webp p_door_t.png p_door_c.webp p_door_s.png 로
+                                                                     [d]   door_d.exr(두더지 48마리. 그 미그를 떨어뜨린 표시) moles.npz
+   <bpy 가 든 python> door75.py low|mid|final <나갈 곳> pack:<war 폴더> [a,b,c,d]   구운 것을 p_door_a.webp p_door_b.webp p_door_t.png p_door_c.webp p_door_s.png p_door_d.webp p_door_m.png 로
    좌표는 미터. x 오른쪽(꼬리 쪽), y 위, z 보는 쪽. 덮개 면이 z=0. 별의 자리는 door.js 의 spotOf 와 같은 식이라, 고치면 둘 다 고친다"""
 from kit import *
 from scipy.ndimage import gaussian_filter, map_coordinates, distance_transform_edt, zoom
@@ -98,6 +99,39 @@ def squids():
         for w in range(2 + int(h_(i, 7) * 4)): an = h_(i, 20 + w) * 6.3; rd = 1.0 + .42 * h_(i, 30 + w); qd = np.hypot(u0 - math.cos(an) * rd, v0 - math.sin(an) * rd); rs = .018 + .040 * h_(i, 40 + w) ** 2; mm = sm(rs + aa, rs - aa, qd); m = np.maximum(m, mm); t = np.where(mm > .01, (w + 1) / 7, t)
         b = m > M[s]; M[s] = np.where(b, m, M[s]); H[s] = np.where(b, h, H[s]); I[s] = np.where(m > .002, i, I[s]); T[s] = np.where(m > .002, np.clip(t, 0, 1), T[s]); K[s] = np.where(b, np.clip(.5 + .5 * st, 0, 1), K[s])
     return M, H, I, T, K
+def moles():
+    """두더지 마흔여덟. 몸은 오징어를 그리던 먹, 코와 앞발은 별을 그리던 붉은 칠. 몸통, 앞발, 눈, 코, 흙더미 차례로 긋고 수염은 맨 끝(.86 부터)에 긋는다. K 가 2 보다 크면 붉은 칠"""
+    M = np.zeros_like(X); H = np.zeros_like(X); I = np.zeros(X.shape, np.uint8); T = np.zeros_like(X); K = np.zeros_like(X)
+    for i in range(N):
+        x, y, R, a = star(i); a = a * .5; R *= 1.10; r = R * 1.5; i0, i1 = int((x - r - X0) * PX), int((x + r - X0) * PX); j0, j1 = int((y - r - Y0) * PX), int((y + r - Y0) * PX); s = (slice(j0, j1), slice(i0, i1)); u0 = (X[s] - x) / R; v0 = (Y[s] - y) / R; wob = 6.7 * i + 4; u = u0 * math.cos(a) + v0 * math.sin(a); v = -u0 * math.sin(a) + v0 * math.cos(a)
+        u = u + .026 * noise(u + wob, v, .7, 81) + .010 * noise(u + wob, v, .12, 82); v = v + .026 * noise(u, v + wob, .7, 83) + .010 * noise(u, v + wob, .12, 84); aa = 1.2 / PX / R; L = []      # [가장자리까지의 거리, 시작, 끝, 그 안의 차례, 붉은가]
+        seg = lambda ax, ay, bx, by, w: (lambda t: (w - np.hypot(u - (ax + (bx - ax) * t), v - (ay + (by - ay) * t)), t))(np.clip(((u - ax) * (bx - ax) + (v - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1))
+        # 몸통. 땅에서 쑥 나온 종 모양
+        q = np.clip((.94 - v) / 1.50, 0, 1); wd = .60 * np.sqrt(np.clip(1 - (1 - q) ** 2.3, 0, 1)) * (1 + .10 * sm(.5, 1., q)); L.append([np.where((v < .94) & (v > -.56), np.minimum(wd - np.abs(u), v + .56), -.2), 0, .36, q, 0])
+        # 흙더미. 짧게 튀긴 붓 자국
+        for k in range(9): z = (k - 4) / 4; d, t = seg(z * .92 - .10, -.66 - .05 * abs(z) + .05 * h_(i, 70 + k), z * .92 + .10, -.70 - .05 * abs(z) + .05 * h_(i, 80 + k), .062 - .02 * abs(z)); L.append([d, .74 + .012 * k, .76 + .012 * k, t, 0])
+        m = np.zeros_like(u); t = np.zeros_like(u); red = np.zeros_like(u); D_ = np.full_like(u, -1.)
+        def lay(d, a0, a1, p, c):
+            nonlocal m, t, red, D_
+            d = d - np.clip(noise(u * 22 + wob, v * 1.2 + i, 1., 85), 0, 1) * .014; mm = sm(-aa, aa, d); t = np.where(mm > .02, a0 + (a1 - a0) * p, t); red = np.where(mm > .5, c, red); m = np.maximum(m, mm); D_ = np.where(mm > .02, d, D_)
+        def cut(d): nonlocal m; m = m * (1 - sm(-aa, aa, d) * .97)
+        for q_ in L: lay(*q_)
+        # 얼굴. 눈과 주둥이 둘레는 덮개 바탕을 남긴다
+        for z in (-1, 1): cut(.092 - np.hypot(u - z * .215, v - .52)); lay(.046 - np.hypot(u - z * .200, v - .505), .56, .58, np.zeros_like(u), 0)
+        cut(.235 - np.hypot(u * .88, v - .20)); lay(.165 - np.hypot(u * .84, (v - .215) * 1.06), .58, .68, np.clip(u * 2 + .5, 0, 1), 1)
+        # 앞발. 넓적한 손바닥과 발톱 넷
+        for z in (-1, 1):
+            cx, cy = z * .67, -.20; cut(.235 - np.hypot((u - cx) * .92, v - cy)); lay(.180 - np.hypot((u - cx) * .90, v - cy), .38 if z < 0 else .47, .43 if z < 0 else .52, np.clip((v + .4) * 1.6, 0, 1), 1)
+            for k in range(4): an = math.radians(90 - z * (-14 + 31 * k)); d, tt = seg(cx + .15 * math.cos(an), cy + .15 * math.sin(an), cx + .35 * math.cos(an), cy + .35 * math.sin(an), .056); lay(d - .024 * tt, (.43 if z < 0 else .52) + .008 * k, (.44 if z < 0 else .53) + .008 * k, tt, 1)
+        # 수염. 볼 옆에서 밖으로 세 가닥씩
+        wh = np.zeros_like(u); tw = np.zeros_like(u)
+        for z in (-1, 1):
+            for k in range(3): d, tt = seg(z * (.545 - .035 * k), .27 + .115 * k, z * (1.06 + .06 * h_(i, 90 + k + 3 * (z > 0)) - .05 * k), .27 + .20 * k + .05 * h_(i, 95 + k), .034); d = d - .014 * tt - .05 * np.clip(noise(tt * 3 + k, v * 0 + i, 1., 88), 0, 1) ** 2 * tt; mm = sm(-aa, aa, d); j = 2 - k + (3 if z > 0 else 0); wh = np.maximum(wh, mm); tw = np.where(mm > .01, .865 + .0225 * (j + tt * .9), tw)
+        st = noise(u * 15 + wob, v * 1.4, 1., 86) * .6 + noise(u * 38 + wob, v * 2.2 + i, 1., 87) * .4; h = m * (.055 + .030 * st + .05 * np.exp(-((D_ - .03) / .025) ** 2)); c = np.clip(.5 + .5 * st, 0, 1) + 4 * (red > .5)
+        on = wh > m; c = np.where(on, np.clip(.5 + .5 * st, 0, 1), c); t = np.where(on, tw, t); m = np.maximum(m, wh); h = np.maximum(h, wh * .07)
+        for w in range(1 + int(h_(i, 7) * 3)): an = h_(i, 20 + w) * 6.3; rd = 1.06 + .36 * h_(i, 30 + w); qd = np.hypot(u0 - math.cos(an) * rd, v0 - math.sin(an) * rd); rs = .016 + .034 * h_(i, 40 + w) ** 2; mm = sm(rs + aa, rs - aa, qd); m = np.maximum(m, mm); t = np.where(mm > .01, (w + 1) / 7, t)
+        b = m > M[s]; M[s] = np.where(b, m, M[s]); H[s] = np.where(b, h, H[s]); I[s] = np.where(m > .002, i, I[s]); T[s] = np.where(m > .002, np.clip(t, 0, 1), T[s]); K[s] = np.where(b, c, K[s])
+    return M, H, I, T, K
 # ---------- 장면 ----------
 def image(name, A):      # 행 0 이 아래
     h, w = A.shape[:2]; im = bpy.data.images.new(name, w, h, float_buffer=True, alpha=False); im.colorspace_settings.name = 'Non-Color'; px = np.ones((h, w, 4), np.float32); px[..., :3] = A if A.ndim == 3 else A[..., None]; im.pixels.foreach_set(px.ravel()); im.update(); return im
@@ -152,8 +186,8 @@ def scene(M):
 def main():
     A, rough, H = bake(); np.save(f'{OUT}/albedo.npy', A[::4, ::4]); fresh(SPP, WD, HT, 100, 6); bpy.context.scene.render.image_settings.file_format = 'OPEN_EXR'; M = face('door', A, rough, H); o = slab(M); scene(M)
     if 'a' in only: shoot(f'{OUT}/door_a.exr')
-    for tag in [q_ for q_ in 'bc' if q_ in only]:
-        m, h, I, T, K = stars() if tag == 'b' else squids(); np.savez_compressed(f'{OUT}/{"stars" if tag == "b" else "squids"}.npz', m=m, I=I, T=T); k = m[..., None] * (1. if tag == 'b' else .97); red = (np.array([.40, .016, .018]) if tag == 'b' else np.array([.016, .018, .026])) * (.80 + .42 * K)[..., None]; A2 = A * (1 - k) + red * k; r2 = rough * (1 - m) + (.20 + .10 * (1 - K)) * m; H2 = H * (1 - .55 * m) + h * 1.35
+    for tag in [q_ for q_ in 'bcd' if q_ in only]:
+        m, h, I, T, K = {'b': stars, 'c': squids, 'd': moles}[tag](); np.savez_compressed(f'{OUT}/{dict(b="stars", c="squids", d="moles")[tag]}.npz', m=m, I=I, T=T); k = m[..., None] * (1. if tag == 'b' else .97); hot = K > 2; K = np.where(hot, K - 4, K); red = np.where((hot | (tag == 'b'))[..., None], np.array([.40, .016, .018]), np.array([.016, .018, .026])) * (.80 + .42 * K)[..., None]; A2 = A * (1 - k) + red * k; r2 = rough * (1 - m) + (.20 + .10 * (1 - K)) * m; H2 = H * (1 - .55 * m) + h * 1.35
         for k_, v in (('A', A2), ('R', r2), ('H', (H2 + 2) / 4)): im = bpy.data.images['door' + k_]; px = np.ones((NY, NX, 4), np.float32); px[..., :3] = v if v.ndim == 3 else v[..., None]; im.pixels.foreach_set(px.ravel()); im.update()
         shoot(f'{OUT}/door_{tag}.exr')
 # ---------- 게임에 넣을 그림 ----------
@@ -169,9 +203,9 @@ def pack(war, q=86):
     """a 는 통째로, b 와 c 는 표시가 있는 네모만. t 와 s 는 그 네모의 몇째 표시인지(R)와, 그 안에서 칠해지는 때(G). 구운 것만 넣는다"""
     to8 = lambda c: Image.fromarray((np.clip(c, 0, 1) * 255 + .5).astype(np.uint8)); w, h = WD, HT; x0, y0, x1, y1 = [int(round(v * k)) for v, k in zip(BOX, (w, h, w, h))]
     if os.path.exists(f'{OUT}/door_a.exr') and 'a' in only: to8(grade(read_exr(f'{OUT}/door_a.exr'))).save(f'{war}/p_door_a.webp', quality=q, method=6)
-    for e, f, g_ in (('b', 'stars', 't'), ('c', 'squids', 's')):
+    for e, f, g_ in (('b', 'stars', 't'), ('c', 'squids', 's'), ('d', 'moles', 'm')):
         if not os.path.exists(f'{OUT}/door_{e}.exr') or e not in only: continue
         to8(grade(read_exr(f'{OUT}/door_{e}.exr'))[y0:y1, x0:x1]).save(f'{war}/p_door_{e}.webp', quality=q + 2, method=6); Z = np.load(f'{OUT}/{f}.npz'); m, I, T = Z['m'], Z['I'], Z['T']; u, v = np.meshgrid((np.arange(x0, x1) + .5) / w, (np.arange(y0, y1) + .5) / h); X_, Y_ = to_door(u, v); i = np.clip(((X_ - X0) * PX).astype(int), 0, NX - 1); j = np.clip(((Y_ - Y0) * PX).astype(int), 0, NY - 1); on = m[j, i] > .002; d, k = distance_transform_edt(~on, return_indices=True); near = d < 5; idx = np.where(near, I[j, i][k[0], k[1]] + 1, 0).astype(np.uint8); tm = np.where(near, np.clip(T[j, i][k[0], k[1]], 0, 1) * 255, 0).astype(np.uint8); Image.fromarray(np.dstack([idx, tm, np.zeros_like(idx)])).save(f'{war}/p_door_{g_}.png', optimize=True)
-    for n in ('a.webp', 'b.webp', 't.png', 'c.webp', 's.png'): print(n, os.path.getsize(f'{war}/p_door_{n}') // 1024 if os.path.exists(f'{war}/p_door_{n}') else '-', 'KB')
+    for n in ('a.webp', 'b.webp', 't.png', 'c.webp', 's.png', 'd.webp', 'm.png'): print(n, os.path.getsize(f'{war}/p_door_{n}') // 1024 if os.path.exists(f'{war}/p_door_{n}') else '-', 'KB')
     print([tuple(round(float(c), 4) for c in to_image(np.array(star(i)[0]), np.array(star(i)[1]))) for i in (0, 11, 36, 47)])
-if __name__ == '__main__': (globals().update(only=(sys.argv[4:] or ['a,b,c'])[0].split(',')), pack(sys.argv[3].split(':')[1])) if len(sys.argv) > 3 and sys.argv[3].startswith('pack:') else main()
+if __name__ == '__main__': (globals().update(only=(sys.argv[4:] or ['a,b,c,d'])[0].split(',')), pack(sys.argv[3].split(':')[1])) if len(sys.argv) > 3 and sys.argv[3].startswith('pack:') else main()

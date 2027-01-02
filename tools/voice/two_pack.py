@@ -109,10 +109,15 @@ def parts(name, s):      # 방향을 부르는 말은 머리와 꼬리로 나눈
     if not name.startswith('clock'): return None
     if name == 'clock_end': i = next((len(h) for h in sorted(two.HEADS, key=len, reverse=True) if s.startswith(h + ' ')), 0); return [s[:i], s[i + 1:]] if i else [s]
     i = re.search('[,!]', s).end(); return [s[:i], s[i + 1:]]
-PACK = lambda n: 'clk' if n.startswith('clock') else 'm10' + n[1] if re.match(r'm\d_', n) else 'two'
+PACK = lambda n: 'clk' if n.startswith('clock') else f"m1{int(re.match(r'm(\d+)_', n)[1]):02d}" if re.match(r'm\d+_', n) else 'two'
 NEWS = [('101', ['백령도에서', '번 쳤', '2월인']), ('102', ['사곶', '개입니다', '풍선']), ('103', ['서해의', '척입니다', '오징어']), ('104', ['보름달로', '번 떴', '초저녁']), ('105', ['대구에', '번 울', '새벽에 해요']), ('106', ['강원도', '군데', '그렇게 알겠']), ('108', ['새털', '줄입니다', '새가 컸'])]
 def main():
     src, pick = sys.argv[1], json.load(open(sys.argv[2], encoding='utf8')); MEND.update(pick.get('seam', {})); out = sys.argv[3] if len(sys.argv) > 3 else None; vox = os.path.join(out or two.GAME, 'war', 'vox'); os.makedirs(vox, exist_ok=True); P, TAB, lost, W = {}, {}, [], []
+    HOME = {}      # 같은 말이 두 임무의 묶음에 있으면 늘 열어 두는 two 로 보낸다. 안 그러면 한쪽 임무에서 소리가 안 나거나, 딴 묶음의 자리를 읽는다
+    for name, L in two.S.items():
+        for w, c, s, h in L if name != 'news' else []:
+            for t in parts(name, s) or [s]: HOME.setdefault(f'{w}|{t}', set()).add(PACK(name))
+    both = sorted(k for k, v in HOME.items() if len(v) > 1); print('두 묶음에 걸친 말', both)
     for name, L in two.S.items():
         for n, k in enumerate(pick.get(name, [])):
             f = f'{src}/{name}_{k}'; J = json.load(open(f + '.json', encoding='utf8')); x = load(f + '.mp3'); T, at = spans(J); S = lines_of(src, f'{name}_{k}')
@@ -129,7 +134,7 @@ def main():
                 else: cut = [(s, a, b)]
                 for t, u, v in cut:
                     if C and t in two.HEADS and sum(z[3][3] == t for z in W) > 3: continue      # 머리말은 넷이면 넉넉하다
-                    W.append((pk, w, bool(C) and t in two.HEADS and t[-1] not in ',.', (name, key, c, t, m_, piece(x, u, v, None if C else S[key]['parts'], q.get('most', .16 if hot(t, m_) else .46)), q)))
+                    W.append(('two' if len(HOME.get(f'{w}|{t}', ())) > 1 else pk, w, bool(C) and t in two.HEADS and t[-1] not in ',.', (name, key, c, t, m_, piece(x, u, v, None if C else S[key]['parts'], q.get('most', .16 if hot(t, m_) else .46)), q)))
     with multiprocessing.Pool() as pool: Y = pool.starmap(dress, [z[3] for z in W], 6)
     for (pk, w, short, (_, _, _, t, *_)), y in zip(W, Y):
         if short: y = y[:max(1, len(y) - int(.06 * R))]      # 「아직 세 시요」는 붙여 읽는다
