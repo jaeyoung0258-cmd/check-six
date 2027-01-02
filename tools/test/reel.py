@@ -3,9 +3,10 @@
   戦いは画面なしで早送りし、決まった順に機動を押す。撮る機動は pick の番号(点の高い順)。画像は reel_<機体>_<番号>.jpg"""
 from pad import *
 PLAN = [[14, 'boom'], [34, 'barrel'], [44, 'immel'], [52, 'hiyo'], [62, 'splits'], [74, 'scissors'], [84, 'spiral'], [96, 'break'], [104, 'loyo'], [112, 'extend']]
-RUN = """o => { const w = fight, L = o.plan.slice(), said = []; paused = true; let n = 0; while (w.t < 120 && !w.over && n++ < 120 * 121) { const me = w.me, foe = w.foe;
+RUN = """o => { const w = fight, L = o.plan.slice(), said = []; paused = true; let n = 0; while (w.t < 120 && !w.over && n++ < 120 * 121) { const me = w.me, foe = w.foe, up = L[0]?.[1] === 'boom' && w.t >= L[0][0] - 3;      // 급강하 は相手より高くないと始まらない。3秒前に上へ置いて、それまでは自分の手でゆるく上がる
+    if (up && !w.up_) { w.up_ = 1; me.pos[1] += Math.max(0, boomLack(me, foe)) + 120; me.V = Math.max(me.V, me.best.vs * .9); }
     if (L.length && w.t >= L[0][0] && !me.move && w.hot) { const q = L.shift(), r = startMove(w, me, foe, q[1], { x: 0, y: 0 }); said.push(q[1] + (r.ok ? '' : '(' + r.no + ')')); if (!r.ok && q[2] !== 0) L.unshift([w.t + 1, q[1], 0]); }
-    stepFight(w, pilot(me, foe, { x: 0, y: 0, help: 1, quick: 2.4, fire: false }, 'auto', STEP, w), STEP); w.fx.length = 0; me.hp = Math.max(me.hp, 60); foe.hp = Math.max(foe.hp, 60); }
+    stepFight(w, pilot(me, foe, { x: 0, y: up ? (me.f[1] < .2 ? .5 : -.1) : 0, help: 1, quick: 2.4, fire: false }, 'auto', STEP, w), STEP); w.fx.length = 0; me.hp = Math.max(me.hp, 60); foe.hp = Math.max(foe.hp, 60); }
   w.foe.hp = 0; w.foe.why = 'fire'; paused = false; return said.join(' '); }"""
 pos, o = args(pick='0', size='874x402', lang='ko-KR', seed=7, hour=''); pair = pos[0] if pos else 'f86:mig15'; w, h = size(o['size'])
 with Pad(w, h, touch=w < 1000 or h > 800, draw=True, lang=o['lang']) as p:
