@@ -20,6 +20,7 @@ if step == 'dress':
         for p in glob.glob(f'{EL}{d}/*.wav'): shutil.copy(p, F)
         O.update(json.load(open(f'{EL}{d}/open.json')) if os.path.exists(f'{EL}{d}/open.json') else {})
     json.dump(O, open(F + '/open.json', 'w')); print('모두', len(glob.glob(F + '/*.wav')))
+    print(sp.run([PY, os.path.dirname(os.path.abspath(__file__)) + '/lift.py', F, F], capture_output=True, text=True).stdout)      # 엔진 소리에 묻히던 줄만 조금 키운다. 새로 복사한 다음에 한 번만
 if step == 'text':      # 지금 음성에 맞춰 줄여 둔 자막을 본디 말로. 새 외침 두 마디도 넣는다
     sys.argv = ['x', W]; sys.path.insert(0, '/home/user/wt/voice/voice'); import eleven_make as M
     p = W + '/lines.js'; s = open(p, encoding='utf8').read(); n = 0
