@@ -1,12 +1,14 @@
-# 2편의 땅(백령도, 강원도)을 굽는 데 쓴 변경. 1편의 도구 파일은 그대로 두고, 쓸 때만 덧댄다
+# 2편의 땅(백령도, 강원도, 1973년의 사막)을 굽는 데 쓴 변경. 1편의 도구 파일은 그대로 두고, 쓸 때만 덧댄다
 #   cp -r tools/land/realm /tmp/r/src && cd /tmp/r/src && patch -p1 < (이 파일)
 #   python make.py 높이:bng 땅빛:bng_feb 빛:bng:morn75:107:7.5
 #   python make.py 땅빛:bng_apr 빛:bng:spr75:228:38
 #   python make.py 높이:gang 땅빛:gang_may 빛:gang:spr76:230:41      임무 6. 산꼭대기를 깎은 레이더 터와 길도 여기서 그린다
 #   python ../far75.py bng bng_feb bng_apr; python ../far75.py gang gang_may      먼 그림의 물가를 손실 없이 다시 담는다(tools/land/far75.py)
+#   python ../near73.py red,green,blue,nir,swir; python ../far73.py dem; python ../far73.py red,green,blue; python ../far73.py nir,swir      임무 7. 넓은 먼 그림은 본디 크기로 읽으면 너무 느려서 먼저 받아 둔다(tools/land/near73.py, far73.py)
+#   python make.py 높이:des 땅빛:des_oct 빛:des:dusk73:247:15:.05
 diff -ruN -x __pycache__ -x '*.bng.py' a/alb.py b/alb.py
---- a/alb.py	2027-01-01 08:35:57.485357119 +0000
-+++ b/alb.py	2027-01-01 09:58:31.229707324 +0000
+--- a/alb.py	2027-01-02 02:16:11.167993026 +0000
++++ b/alb.py	2027-01-02 02:16:11.170951323 +0000
 @@ -10,4 +10,4 @@
      import realm; q = SEASON['east_win']; LAST = LAND['east']; globals()['LAST'] = LAST; G, h, f = heights('east'); A, F = pictures('east_win'); O, cs, V, hh = deshade(A, h, CP, f, 164, 27); land = hh > 2
      print(stat(O, land)); ns = (O['green'] - O['swir']) / (O['green'] + O['swir'] + 1e-3); nv = (O['nir'] - O['red']) / (O['nir'] + O['red'] + 1e-3); print('ndsi', np.round(np.percentile(ns[land], [5, 25, 50, 75, 95]), 2), 'ndvi', np.round(np.percentile(nv[land], [5, 25, 50, 75, 95]), 2))
@@ -15,7 +17,7 @@ diff -ruN -x __pycache__ -x '*.bng.py' a/alb.py b/alb.py
 +    S = np.concatenate([np.concatenate([P[0], P[1]], 1), np.concatenate([P[2], P[3]], 1)], 0); Image.fromarray((np.clip(S, 0, 1) ** (1 / 2.0) * 255).astype(np.uint8)).resize((1800, 1800), Image.LANCZOS).save('/tmp/r/out/r_alb.jpg', quality=88)
 diff -ruN -x __pycache__ -x '*.bng.py' a/far_n.py b/far_n.py
 --- a/far_n.py	1970-01-01 00:00:00.000000000 +0000
-+++ b/far_n.py	2027-01-01 15:46:33.073373280 +0000
++++ b/far_n.py	2027-01-02 02:16:11.170079609 +0000
 @@ -0,0 +1,13 @@
 +"""먼 그림의 물가(_n)를 손실 없이 다시 담는다. 세 칸을 한 장에 넣고 손실 압축하면 나무 칸의 얼룩이 물가 칸으로 번져서, 작은 섬 한가운데가 물로 보인다"""
 +import sys, numpy as np
@@ -31,9 +33,9 @@ diff -ruN -x __pycache__ -x '*.bng.py' a/far_n.py b/far_n.py
 +    r=np.round(np.clip(old[...,0],0,1)*~sea*10)/10.
 +    a=np.stack([r,g,np.round(b*32)/32.],-1); im=Image.fromarray((a*255+.5).astype(np.uint8)); n0=os.path.getsize(p); im.save(p,'WEBP',lossless=True,quality=100,method=6); print(s,'뒤집힌 점',bad,n0//1024,'->',os.path.getsize(p)//1024,'KB')
 diff -ruN -x __pycache__ -x '*.bng.py' a/make.py b/make.py
---- a/make.py	2027-01-01 08:35:57.485780271 +0000
-+++ b/make.py	2027-01-01 23:39:28.013770682 +0000
-@@ -6,7 +6,7 @@
+--- a/make.py	2027-01-02 02:16:11.168307749 +0000
++++ b/make.py	2027-01-02 02:16:11.176919825 +0000
+@@ -6,9 +6,10 @@
      s = ((H < .8) & ((i < .10) & (r < .30) | ~np.isfinite(A['red']))).astype(np.uint8); s = cv2.morphologyEx(s, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); k, L, S, _ = cv2.connectedComponentsWithStats(s, connectivity=4); sea = np.zeros_like(s, bool)
      for q in range(1, k):
          if S[q, 4] > 60000: sea |= L == q
@@ -41,8 +43,11 @@ diff -ruN -x __pycache__ -x '*.bng.py' a/make.py b/make.py
 +    gz, gx = np.gradient(gaussian_filter(H, 2), CP / 2); flat = np.hypot(gx, gz) < .10; dark = (i < .16) & (r < .30) & (i < r * 1.15 + .02) & flat & (H < (340 if land == 'gang' else 150)); dark = binary_opening(dark, iterations=1); k, L, S, _ = cv2.connectedComponentsWithStats(dark.astype(np.uint8), connectivity=8); riv = np.zeros_like(sea)
      for q in range(1, k):
          if S[q, 4] > 90: riv |= L == q
++    if land == 'des': riv[:] = False
      return sea, riv & ~sea, H
-@@ -21,6 +21,8 @@
+ def snow(A, h, f, az, el, name, keep=None):
+     alb.LAST = realm.LAND[SEASON[name]['land']]; O, cs, V, hh = alb.deshade(A, h, CP, f, az, el); r, g, b, i, s = [O[k] for k in ('red', 'green', 'blue', 'nir', 'swir')]; Y = np.clip(.45 * r + .45 * g + .10 * b, .02, .93); ns = (g - s) / (g + s + 1e-3); nv = (i - r) / (i + r + 1e-3); lit = np.clip(V * np.clip(cs, 0, 1) * 3.2, 0, 1); lit = gaussian_filter(lit, 1.2)
+@@ -21,6 +22,8 @@
      n = C.shape[0]
      if q['land'] == 'dae':      # 둑과 댐이 생기기 전의 강. 바닥의 반은 흰 모래톱이다
          from scipy.ndimage import maximum_filter; di = distance_transform_edt(riv); wd = gaussian_filter(maximum_filter(di, 31), 9) + 1e-3; rg = np.random.default_rng(9); no = gaussian_filter(rg.standard_normal((n, n)).astype(np.float32), 26) * 26 * 3.5 + .45 * gaussian_filter(rg.standard_normal((n, n)).astype(np.float32), 7) * 7 * 3.5; bar_ = riv & (sm(-.9, .9, no) > .30 + .62 * np.clip(di / wd, 0, 1)); bar_ = gaussian_filter(bar_.astype(np.float32), 1.6) > .5; riv = riv & ~bar_; wat = np.where(riv, 1., 0.); C = np.where(bar_[..., None], np.array([.430, .365, .270]) * (.88 + .24 * sm(-1, 1, gaussian_filter(rg.standard_normal((n, n)).astype(np.float32), 1.2) * 4))[..., None], C); tree = np.where(bar_, 0, tree)
@@ -51,7 +56,16 @@ diff -ruN -x __pycache__ -x '*.bng.py' a/make.py b/make.py
      low = np.nan_to_num(np.stack([A['red'], A['green'], A['blue']], -1)); C[sea] = np.clip(low[sea] * 1.0 + np.array([.004, .012, .016]), 0, .2); any_ = sea | (riv if q['kind'] != 'snow' else riv & (wat > .45)); d = distance_transform_edt(~any_) - distance_transform_edt(any_); sdf = np.clip(.5 - gaussian_filter(d, .8) * (CP / 2) / 500., 0, 1); inl = np.clip(gaussian_filter(np.where(sea, 0., 1.), 14), 0, 1)      # 0.5 가 물가. 물 쪽으로 250m 에 1
      save3(C ** (1 / 2.2), name + '_a', 84); half = lambda a: a.reshape(n // 2, 2, n // 2, 2).mean((1, 3)); gz, gx = np.gradient(gaussian_filter(H, 2), CP / 2); save3(np.stack([half(tree * ~any_), half(sdf), half(inl)], -1), name + '_m', 88); wf = tone_far(name, q, F, f, az, el); return C
  def tone_far(name, q, F, f, az, el):
-@@ -44,6 +46,18 @@
+@@ -35,6 +38,8 @@
+     far = A['red'].shape[0] == h.shape[0]; c = FP if far else CP; alb.LAST = realm.LAND[SEASON[name]['land']]; O, cs, V, hh = alb.deshade(A, h, c, f, az, el); r, g, b, i, s = [np.clip(O[k], 0, 1.2) for k in ('red', 'green', 'blue', 'nir', 'swir')]
+     nv = (i - r) / (i + r + 1e-3); im = np.stack([r, g, b], -1); Y = im @ LUM; gz, gx = np.gradient(gaussian_filter(hh, 2), CP / 2 if not far else FP); sl = np.hypot(gx, gz); flat = sm(.16, .05, sl); town = sm(.13, .20, Y) * sm(.38, .22, nv) * sm(1.35, 1.1, r / (b + .02)); forest = sm(.55, .74, nv) * sm(.115, .060, Y); field = np.clip(1 - forest, 0, 1)
+     n = Y.shape[0]; X, Z = np.meshgrid(np.arange(n), np.arange(n)); rg = np.random.default_rng(5); nz = lambda p, k: gaussian_filter(rg.standard_normal((n, n)).astype(np.float32), p, mode='wrap') * p * 3.5 * k
++    if kind == 'sand':      # 시월의 사막. 사진의 빛깔을 그대로 쓰되, 넓은 모래밭이 밋밋하지 않게 잔돌과 바람이 쓸고 간 결을 조금 넣는다
++        px = CP / 2 if not far else FP; grit = 1 + .05 * nz(1.1, 1) + .045 * nz(4, 1) if not far else 1.; C = im * np.array([1.02, .97, .90]); m_ = (C @ LUM)[..., None]; C = m_ + (C - m_) * 1.16; C = C * (grit[..., None] if not far else 1.); return np.clip(C, .012, .62), np.zeros_like(Y), None
+     if kind == 'spring':      # 사월. 보리밭은 푸르고, 논은 갈아엎은 흙이거나 물을 댔다. 산은 헐벗고 잔솔이 났다
+         from scipy.spatial import cKDTree; px = CP / 2 if not far else FP; m = int((n * px / 74) ** 2 * 1.0) if not far else 60000; P_ = rg.random((min(m, 90000), 2)) * n; id_ = cKDTree(P_ * [1.0, 1.7]).query(np.c_[Z.ravel(), X.ravel()] * [1.0, 1.7], workers=2)[1].reshape(n, n); q_ = rg.random(len(P_)).astype(np.float32)[id_]; t_ = rg.random(len(P_)).astype(np.float32)[id_]
+         bar = (q_ < .52)[..., None]; soil = np.array([.185, .128, .080]) * np.clip(Y / .15, .6, 1.4)[..., None] * (.8 + .4 * t_)[..., None]; barley = np.array([.070, .130, .030]) * (.72 + .6 * t_)[..., None] * np.clip(Y / .15, .75, 1.3)[..., None]; G_ = np.where(bar, barley, soil); G_ = np.where((q_ > .90)[..., None] & (flat > .7)[..., None], np.array([.075, .080, .070]), G_); w_ = (sm(.34, .12, sl) * sm(.66, .46, nv))[..., None]
+@@ -44,6 +49,18 @@
          bald = sm(.55, 1.15, nz(9, 1) + nz(3, .5)) * sm(260, 60, hh) * sm(.06, .16, sl) * forest; C = mix(C, np.array([.170, .125, .075]) * np.clip(Y / .05, .7, 1.4)[..., None], (bald * .62)[..., None])      # 땔감을 다 베어 간 야산. 붉은 흙이 드러났다
          if 'dae' in name: C = mix(C, np.array([.062, .112, .026]) * np.clip(Y / .075, .6, 1.5)[..., None], (flat * field * sm(.25, .55, nv) * (1 - town) * .7)[..., None])
          if 'jun' in name: wet = flat * field * sm(.62, .40, nv) * (1 - town); C = mix(C, np.array([.085, .092, .070]) * np.clip(Y / .12, .6, 1.5)[..., None], (wet * .55)[..., None])
@@ -70,7 +84,7 @@ diff -ruN -x __pycache__ -x '*.bng.py' a/make.py b/make.py
      else:
          red = sm(.62, .30, nv) * forest; lum = np.clip(Y / .048, .5, 1.9)[..., None]; pine = np.array([.038, .050, .024]); fire = np.stack([.150 + .05 * sm(-.5, .8, nz(5, 1)), .060 + .035 * sm(-.3, 1., nz(4, 1)), .020 + 0 * Y], -1); hi = sm(120, 700, hh); k = np.clip(sm(.70, .36, nv) * (.40 + .6 * hi) + .12 * sm(.2, 1., nz(6, 1)), 0, 1)[..., None]
          F_ = mix(pine, fire, k) * lum; rice = np.array([.340, .235, .085]) * np.clip(Y / .13, .55, 1.6)[..., None]; dry = im * np.array([1.05, .86, .62]); G_ = mix(dry, rice, (flat * sm(.10, .30, nv) * .8)[..., None]); T_ = np.array([.225, .180, .120]) * np.clip(Y / .19, .6, 1.4)[..., None]; C = F_ * np.clip(forest + sm(.05, .14, sl) * .6, 0, 1)[..., None] + mix(G_, T_, town[..., None]) * np.clip(field - sm(.05, .14, sl) * .6, 0, 1)[..., None]
-@@ -55,5 +69,5 @@
+@@ -55,5 +72,5 @@
      for a in sys.argv[1:]:
          p = a.split(':')
          if p[0] == '높이': G, h, f = heights(p[1]); hh = h.copy(); save16(hh, p[1] + '_h', .05 if h.max() < 3200 else .1); save16(f, p[1] + '_f', .05)
@@ -78,24 +92,50 @@ diff -ruN -x __pycache__ -x '*.bng.py' a/make.py b/make.py
 +        if p[0] == '땅빛': C = tone(p[1]); Image.fromarray((np.clip(C, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)).resize((1400, 1400), Image.LANCZOS).save(f'/tmp/r/out/r_{p[1]}.jpg', quality=88)
          if p[0] == '빛': light(p[1], p[2], float(p[3]), float(p[4]), float(p[5]) if len(p) > 5 else .03)
 diff -ruN -x __pycache__ -x '*.bng.py' a/prev.py b/prev.py
---- a/prev.py	2027-01-01 08:35:57.485780271 +0000
-+++ b/prev.py	2027-01-01 09:58:31.229909063 +0000
+--- a/prev.py	2027-01-02 02:16:11.168377373 +0000
++++ b/prev.py	2027-01-02 02:16:11.170417283 +0000
 @@ -6,4 +6,4 @@
      except Exception as e: print(i, e)
  w = max(t.width for t in T); h = max(t.height for t in T); c = min(4, len(T)); r = -(-len(T) // c); S = Image.new('RGB', (w * c, h * r))
  for k, t in enumerate(T): S.paste(t, ((k % c) * w, (k // c) * h))
 -S.save(f'/home/claude/work/out/{name}.jpg', quality=86); print(S.size)
 +S.save(f'/tmp/r/out/{name}.jpg', quality=86); print(S.size)
+diff -ruN -x __pycache__ -x '*.bng.py' a/puddle.py b/puddle.py
+--- a/puddle.py	2027-01-02 02:16:11.168725732 +0000
++++ b/puddle.py	1970-01-01 00:00:00.000000000 +0000
+@@ -1,22 +0,0 @@
+-"""산비탈에 떠 있는 물 조각을 지운다. python3 puddle.py [그림 이름 …]   예: puddle.py dae_jul east_jun
+- 위성 사진에서 가른 물(war/<계절>_m.webp 의 초록. 물가까지의 거리)에는, 강가나 논에서 잘못 갈린 한두 점이 비탈에도 남아 있다.
+- 낮게 날거나 당겨 보면 산비탈에 물이 기울어 붙은 것처럼 보인다. 작고 기운 조각만 뭍으로 바꾸고, 강과 저수지와 바다는 그대로 둔다.
+- --dry 를 붙이면 세기만 한다"""
+-import sys, os, numpy as np
+-from PIL import Image
+-from scipy import ndimage as nd
+-W = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../war/'); LAND = {'dae': 'dae', 'east': 'east', 'sun': 'sun'}
+-CELL, UNIT, REACH = 20., .05, 500.      # 한 점의 크기(m), 높이 그림의 한 칸(m), 거리 그림의 폭(m)
+-MAX, SLOPE, DRY, NEAR = 8, .10, -48., -28.          # 이보다 작은 조각(점), 이보다 가파른 곳, 지운 곳과 그 둘레에 적을 거리(m). 압축에 번져도 물로 돌아오지 않을 만큼 깊게
+-def clean(name, dry):
+-    H = np.array(Image.open(W + LAND[name.split('_')[0]] + '_h.png')).astype(np.float32) * UNIT; M = np.array(Image.open(W + name + '_m.webp').convert('RGB')); sd = (M[..., 1] / 255. - .5) * REACH
+-    gz, gx = np.gradient(H, CELL); sl = np.hypot(gx, gz); L, n = nd.label(sd > 0, np.ones((3, 3))); k = np.arange(1, n + 1); area = nd.sum(sd > 0, L, k); steep = nd.mean(sl, L, k)
+-    bad = k[(area <= MAX) & (steep > SLOPE)]; at = np.isin(L, bad); print(name, '물 조각', n, '지울 것', len(bad), '점', int(at.sum()), '남는 물', int((sd > 0).sum() - at.sum()))
+-    if dry: return
+-    real = (sd > 0) & ~at; by = nd.binary_dilation(at, np.ones((3, 3))) & ~nd.binary_dilation(real, np.ones((3, 3))) & ~at; g = M[..., 1].astype(np.float32); g[at] = np.minimum(g[at], (DRY / REACH + .5) * 255); g[by] = np.minimum(g[by], (NEAR / REACH + .5) * 255); M[..., 1] = np.round(g); p = W + name + '_m.webp'; old = os.path.getsize(p)
+-    for q in range(95, 79, -1):
+-        Image.fromarray(M).save(p, 'WEBP', quality=q, method=6)
+-        if os.path.getsize(p) <= old * 1.04: break
+-    B = (np.array(Image.open(p).convert('RGB'))[..., 1] / 255. - .5) * REACH; print('  ', old, '→', os.path.getsize(p), 'q', q, '다시 생긴 점', int((B[at] > 0).sum()), '달라진 물가', round(float(np.abs(B - (M[..., 1] / 255. - .5) * REACH)[np.abs(sd) < 30].mean()), 2), 'm')
+-A = [a for a in sys.argv[1:] if a[:2] != '--']
+-for a in A or ['dae_apr', 'dae_jul', 'east_jun', 'east_aug', 'east_oct', 'east_win', 'sun_win']: clean(a, '--dry' in sys.argv)
 diff -ruN -x __pycache__ -x '*.bng.py' a/realm.py b/realm.py
---- a/realm.py	2027-01-01 08:35:57.485780271 +0000
-+++ b/realm.py	2027-01-01 23:39:28.013256841 +0000
-@@ -4,10 +4,15 @@
+--- a/realm.py	2027-01-02 02:16:11.168502124 +0000
++++ b/realm.py	2027-01-02 02:16:11.177130936 +0000
+@@ -4,10 +4,18 @@
  import numpy as np, math, os, sys, time, json, numba as nb
  from scipy.ndimage import gaussian_filter, map_coordinates, zoom, distance_transform_edt, binary_opening, binary_closing, median_filter
  from PIL import Image
 -sys.path.insert(0, '/home/claude/work/realm'); from s2 import *
 -W = '/home/claude/work/realm/'; OUT = '/home/claude/check-six/war/'
-+sys.path.insert(0, 'b'); from s2 import *
++sys.path.insert(0, '/tmp/r/src'); from s2 import *
 +W = '/tmp/r/'; OUT = '/tmp/r/war/'
  LAND = {'east': dict(at=(38.720, 128.262), S=.80, VZ=1.30, ref='east_oct'), 'dae': dict(at=(39.375, 125.965), S=.80, VZ=1.9, ref='dae_jul'), 'sun': dict(at=(39.000, 126.115), S=.80, VZ=1.8, ref='sun_win')}
  SEASON = {'dae_apr': dict(land='dae', id='S2B_51SYD_20250429_0_L2A', kind='spring', az=149, el=62), 'dae_jul': dict(land='dae', id='S2A_51SYD_20220907_0_L2A', kind='green', az=153, el=54), 'sun_win': dict(land='sun', id='S2A_51SYD_20230105_0_L2A', kind='snow', az=163, el=26), 'east_win': dict(land='east', id='S2A_52SDH_20211228_0_L2A', kind='snow'), 'east_jun': dict(land='east', id='S2A_52SDH_20190602_1_L2A', kind='green'), 'east_oct': dict(land='east', id='S2B_52SDH_20211024_0_L2A', kind='red'), 'east_aug': dict(land='east', id='S2B_52SDH_20230616_0_L2A', kind='green')}
@@ -104,10 +144,13 @@ diff -ruN -x __pycache__ -x '*.bng.py' a/realm.py b/realm.py
 +SEASON['bng_apr'] = dict(land='bng', id='S2B_51SXC_20250429_0_L2A+S2B_51SXB_20250429_0_L2A', kind='spring', az=146, el=62)
 +LAND['gang'] = dict(at=(38.0545, 127.910), S=.80, VZ=1.35, ref='gang_may')      # 파로호와 소양호 사이의 산. 꼭대기가 가운데쯤 온다
 +SEASON['gang_may'] = dict(land='gang', id='+'.join(f'S2A_52S{t}_20190503_1_L2A' for t in ('CH', 'DH', 'CG', 'DG')), kind='may', az=147, el=64)
++W_ = '36RVT_20201020_1_L2A 36RVU_20201020_1_L2A 36RUT_20201020_1_L2A 36RVS_20201020_1_L2A 36RUS_20201020_1_L2A'.split(); E_ = '36RWT_20201022_1_L2A 36RXT_20201022_1_L2A 36RXU_20201022_1_L2A 36RWS_20201022_1_L2A 36RXS_20201022_1_L2A'.split()
++LAND['des'] = dict(at=(29.175, 32.6744), S=.36, VZ=.75, ref='des_oct')      # 임무 7. 와디 아라바와 수에즈 만. 가로를 많이 줄여서, 산이 바다에 바짝 붙어 보인다
++SEASON['des_oct'] = dict(land='des', id='+'.join(['S2B_' + q for q in W_] + ['S2A_' + q for q in E_] + ['S2B_36RWU_20201017_1_L2A', 'S2A_36RUU_20201025_1_L2A']), kind='sand', az=160, el=48)
  CN, CP, FN_, FP = 1024, 20., 1024, 120.      # 가까운 높이, 먼 높이. 게임 m
  sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); mix = lambda a, b, k: a + (b - a) * k
  def grids(L): return {'c': Grid(*L['at'], CN * CP / 2 / L['S'], CP / L['S']), 'a': Grid(*L['at'], CN * CP / 2 / L['S'], CP / 2 / L['S']), 'f': Grid(*L['at'], FN_ * FP / 2 / L['S'], FP / L['S'])}
-@@ -16,7 +21,20 @@
+@@ -16,7 +24,20 @@
      if os.path.exists(p): return np.load(p)
      t = time.time(); a = f(); np.save(p, a.astype(np.float32) if a.dtype == np.float64 else a); print(name, a.shape, round(time.time() - t), 's', flush=True); return a
  def heights(land):
@@ -129,15 +172,15 @@ diff -ruN -x __pycache__ -x '*.bng.py' a/realm.py b/realm.py
  def pictures(sea):
      q = SEASON[sea]; G = grids(LAND[q['land']]); A = {n: cache(f'{sea}_{n}', lambda n=n: bands(q['id'], G['a'], (n,), Resampling.average)[n]) for n in ('red', 'green', 'blue', 'nir', 'swir')}; F = {n: cache(f'{sea}_f_{n}', lambda n=n: bands(q['id'], G['f'], (n,), Resampling.average)[n]) for n in ('red', 'green', 'blue', 'nir', 'swir')}; return A, F
  # ---------- 빛 ----------
-@@ -66,4 +84,4 @@
+@@ -66,4 +87,4 @@
  def save16(a, name, step): p = OUT + name + '.png'; import cv2; cv2.imwrite(p, np.clip(a / step + .5, 0, 65535).astype(np.uint16), [cv2.IMWRITE_PNG_COMPRESSION, 9]); print(name, a.shape, os.path.getsize(p) // 1024, 'KB', flush=True)
  if __name__ == '__main__':
      t = time.time(); G, h, f = heights('east'); print('높이', h.min(), h.max(), f.max(), round(time.time() - t)); A, F = pictures('east_win'); print({k: (round(float(np.nanpercentile(v, 5)), 3), round(float(np.nanpercentile(v, 50)), 3), round(float(np.nanpercentile(v, 95)), 3)) for k, v in A.items()}, round(time.time() - t))
 -    im = np.stack([A['red'], A['green'], A['blue']], -1); Image.fromarray((np.clip(im / .9, 0, 1) ** (1 / 1.8) * 255).astype(np.uint8)).resize((1400, 1400)).save('/home/claude/work/out/r_raw.jpg', quality=88)
 +    im = np.stack([A['red'], A['green'], A['blue']], -1); Image.fromarray((np.clip(im / .9, 0, 1) ** (1 / 1.8) * 255).astype(np.uint8)).resize((1400, 1400)).save('/tmp/r/out/r_raw.jpg', quality=88)
 diff -ruN -x __pycache__ -x '*.bng.py' a/s2.py b/s2.py
---- a/s2.py	2027-01-01 08:35:57.485780271 +0000
-+++ b/s2.py	2027-01-01 09:59:01.853463603 +0000
+--- a/s2.py	2027-01-02 02:16:11.168562826 +0000
++++ b/s2.py	2027-01-02 02:16:11.170519169 +0000
 @@ -13,10 +13,15 @@
          out = np.full((s.n, s.n), np.nan, np.float32)
          with rasterio.open(src) as f: reproject(rasterio.band(f, band), out, dst_transform=s.t, dst_crs=s.crs, resampling=how, src_nodata=nodata, dst_nodata=np.nan, init_dest_nodata=True, num_threads=2)
