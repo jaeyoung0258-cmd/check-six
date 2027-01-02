@@ -275,7 +275,7 @@ DOOR.OWN[108] = { cap: '그날 오후, 대구 격납고. 바퀴 덮개 안쪽', 
 TOUR2.TIP[108] = '꺾어서 줄 속으로 들어가면 못 보고 지나간다';
 TOUR2.add(108, {
   at: ['임무 8', '1976년 8월, 서해', '규정집 7조'], text: { air8: SAY.air8, feather8: SAY.feather8 }, line: [{ shots: ['tree8'] }, { fly: N8 }, DOOR.line(108, ['fact108'])],
-  paper: { date: '1976년 8월 21일', air: 'air8', num: n => `모두 ${TOUR2.TIMES[n]} 줄입니다.`, joke: 'feather8', solo: 1, note: '후방석이 경보를 울림. 음정 양호.', dare: () => ['폭격기 한 발도 안 맞게 하기', X.hits ? `${X.hits}번 맞음` : '해냄', !X.hits], log: () => { const n = TOUR2.sumOf(), T = TOUR2.T, a = T.got.mig19s || 0, m = T.got.mig21 || 0; return { n, word: '격추', unit: '대', kill: [a ? `미그-19 ${a}대` : '', m ? `미그-21 ${m}대` : ''].filter(Boolean).join(', '), ammo: T.fox ? `미사일 ${T.fox}발` : '' }; } },
+  paper: { date: '1976년 8월 21일', air: 'air8', num: n => `모두 ${TOUR2.TIMES[Math.min(15, n)]} 줄입니다.`, joke: 'feather8', solo: 1, note: '후방석이 경보를 울림. 음정 양호.', dare: () => ['폭격기 한 발도 안 맞게 하기', X.hits ? `${X.hits}번 맞음` : '해냄', !X.hits], log: () => { const n = TOUR2.sumOf(), T = TOUR2.T, a = T.got.mig19s || 0, m = T.got.mig21 || 0; return { n, word: '격추', unit: '대', kill: [a ? `미그-19 ${a}대` : '', m ? `미그-21 ${m}대` : ''].filter(Boolean).join(', '), ammo: T.fox ? `미사일 ${T.fox}발` : '' }; } },
   fact: '1976년 8월 21일 아침 7시, 판문점에서 미루나무를 베는 동안 괌에서 온 B-52 세 대가 우리 하늘에 떠 있었다. 나무를 베는 데 42분이 걸렸다.'
 });
 return { N8, X, SAY, VIEW_, SKY_, SET, LAST, lane, rope, near, behind, leftOf, sideOf, sneak, hunter, loose, lose, GHOST, PASS, PERCH, END };
