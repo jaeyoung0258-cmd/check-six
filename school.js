@@ -69,13 +69,15 @@ const seen_ = o => { const p = spot(vis(o).pos); return p.on && p.x > -20 && p.x
 function fetch_(w, me, o, r, dt) {
   const d = range(me, o); S.away = seen_(o) && d < 1500 ? 0 : S.away + dt; if (S.away < 3) return; S.away = 0; const a = Math.atan(W / 2 / focal()) + .14, s = dot(me.u, cross(horiz(me.f), UP)) < 0 ? -1 : 1; lay(o, beside(me, r, s * a, 20, s * (a - .5)), me.V); o.lull = o.V; trails.foe = []; showPlane('foe', o, 0, true);
 }
+/* 教えている間は、機銃の弾を切らさない。弾切れの後の決まり(ammo.js)まで一度に教えると多すぎるし、撃ち方を覚える前に手詰まりになる。弾は砲ごとに数えるので、砲の方を満たす */
+const fill = me => { if (me.ammo >= 40) return; for (const G of me.guns) G.ammo = G.g.rounds; me.ammo = me.p.ammo; };
 /* 落とした後の間合い。終われば true */
 function felled(o, dt) { if (o.alive) return false; if (!S.won) { light(''); box.classList.add('mute'); pop([$t('game_27'), 0, 'kill'], 1); } S.won += dt; return S.won > 2.5; }
 const ACT = [
   (w, me, o, dt) => { pin(me, o, 420, dt); fetch_(w, me, o, 440, dt); const on = inRing(me, o); if (on !== S.in) { S.in = on; if (on) shot(1500, .05, .3); } S.k = clamp(S.k + (on ? dt / HOLD : -dt * .15), 0, 1); if (S.k >= 1) { shot(2100, .07, .45); step(1); } },
-  (w, me, o, dt) => { if (felled(o, dt)) return swap(2), true; if (!o.alive) return; pin(me, o, 330, dt); fetch_(w, me, o, 360, dt); if (me.ammo < 40) me.ammo = me.p.ammo; },
+  (w, me, o, dt) => { if (felled(o, dt)) return swap(2), true; if (!o.alive) return; pin(me, o, 330, dt); fetch_(w, me, o, 360, dt); fill(me); },
   (w, me, o, dt) => {
-    if (felled(o, dt)) return swap(3), true; if (!o.alive) return; if (me.ammo < 40) me.ammo = me.p.ammo; const s = aimAt(me, o, 0), near = S.t > 1.2 && s.off < .24 && s.r < 640; if (!S.st && o.lull) pin(me, o, 620, dt);
+    if (felled(o, dt)) return swap(3), true; if (!o.alive) return; fill(me); const s = aimAt(me, o, 0), near = S.t > 1.2 && s.off < .24 && s.r < 640; if (!S.st && o.lull) pin(me, o, 620, dt);
     if (!S.st && (GRIP.following() || near)) { S.st = 1; S.t = 0; o.lull = 0; light('fire'); tell(); } else if (S.st && !GRIP.following() && !near && S.t > 1.5) { S.st = 0; light('chase'); tell(); } if (!GRIP.following()) fetch_(w, me, o, 560, dt);
   },
   (w, me, o, dt) => {
@@ -83,7 +85,7 @@ const ACT = [
     if (S.st === 1) { if (S.t > 16 && !me.move) doMove('break'); if (me.move || !H) { S.st = 2; S.t = 0; light(''); tell(); if (H) { H.k = 'fast'; H.book = 'break'; } } return; }
     if (H && S.t > .6) H.grip = 0; if (!H) step(LAST); else if (S.t > 6) return swap(LAST), true;      // 前へ飛び出した時には、もう撃てるようにしておく
   },
-  (w, me, o, dt) => { if (!S.st) { if (!o.alive || S.t > 8) S.st = 2; else if (S.t > S.hush && !FLAIR.busy() && !o.pup && !(note && note.t > 0)) { S.st = 1; S.t = 0; tell(); } } else if (!box.hidden && (S.t > 5 || !o.alive)) box.hidden = true; }      // 振り切った場面とほめ言葉が終わってから、板を出す。もう落とした後なら出さない
+  (w, me, o, dt) => { fill(me); if (!S.st) { if (!o.alive || S.t > 8) S.st = 2; else if (S.t > S.hush && !FLAIR.busy() && !o.pup && !(note && note.t > 0)) { S.st = 1; S.t = 0; tell(); } } else if (!box.hidden && (S.t > 5 || !o.alive)) box.hidden = true; }      // 振り切った場面とほめ言葉が終わってから、板を出す。もう落とした後なら出さない
 ];
 /* advance から。場面を替えた時は true(そのコマは、そこで終わり) */
 function frame(dt) {

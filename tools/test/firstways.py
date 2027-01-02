@@ -1,11 +1,12 @@
 """첫 비행으로 들어가고 나오는 길을 모두 눌러 본다
-  python3 tools/test/firstways.py [a] [b] [c]
+  python3 tools/test/firstways.py [a] [b] [c] [d]
   a  처음 온 사람이 이름을 고르고 바로 메뉴로 → 설정에서 첫 비행 → 도중에 건너뛰기 → 조작법에서 첫 비행 → 멈춤에서 다시 하기, 나가기
   b  떨어졌을 때 그 단계부터 다시 → 끝내고 맞대결, 표지로 → 다시 열었을 때 안 나오는지 → ?first 로 언제든 나오는지
-  c  이미 놀던 사람, 초대 링크로 온 사람에게는 첫 비행이 안 나오는지. 초대받은 사람에게 이름 창이 뜨는지"""
+  c  이미 놀던 사람, 초대 링크로 온 사람에게는 첫 비행이 안 나오는지. 초대받은 사람에게 이름 창이 뜨는지
+  d  맞히지 못하고 계속 쏴도 기총탄이 떨어져 막히지 않는지(사격, 추격, 실전)"""
 import sys
 from hands import *
-WANT = [a for a in sys.argv[1:] if a in 'abc'] or list('abc')
+WANT = [a for a in sys.argv[1:] if a in 'abcd'] or list('abcd')
 COVER = "mode === 'menu' && page === 'cover' && !document.body.dataset.school && !document.body.classList.contains('newcomer') && $('mtCall').hidden && $('pad').hidden && $('school').hidden && getComputedStyle($('cvDuty')).display !== 'none'"
 FLYING = "mode === 'fight' && !!fight?.school"
 with sync_playwright() as p:
@@ -38,4 +39,12 @@ with sync_playwright() as p:
     if 'c' in WANT:
         A = Phone(b, first=True, extra="localStorage.setItem('dogfight-ops', '{}');"); A.wait(1200); ok(A.js("!SCHOOL.S.fresh && $('mtCall').hidden"), '놀던 사람에게는 안 나옴'); errs(A, 'c1'); u = A.g.url.split('#')[0]; A.g.context.close()
         A = Phone(b, first=True, url=u + '#k7m2qa'); until(A, "page === 'meet' && !$('mtCall').hidden", '초대받은 사람: 대기실과 이름 창'); ok(A.js("!SCHOOL.S.fresh && !document.body.classList.contains('newcomer')"), '초대받은 사람에게는 첫 비행이 안 나옴'); A.shot('ways_invite', 900); A.tap('#sgGo'); A.wait(400); ok(A.js("$('mtCall').hidden && page === 'meet'"), '이름을 정하면 대기실'); errs(A, 'c2')
+    if 'd' in WANT:
+        A = Phone(b, first=True); A.until("!$('mtCall').hidden", 20); A.wait(1200); A.tap('#sgGo'); until(A, FLYING, '첫 비행 시작'); A.js(CLOCK)
+        for n in (1, 2, 4):
+            A.js(f"SCHOOL.start({n}); 0"); A.g.wait_for_timeout(80); A.js("for (let t = 0; t < 1; t += 1/30) __one(1/30); for (const G of fight.me.guns) G.ammo = 90; 0")
+            if n == 2: A.tap('#chase')
+            r = A.js("(() => { let low = 1e9, top = 0, dry = 0, hit = 0; for (let t = 0; t < 14; t += 1/30) { thumb.fire = true; fight.foe.hp = 100; fight.foe.safe = fight.me.safe = 1e9; fight.foe.sure = fight.me.sure = 1; __one(1/30); const a = fight.me.ammo; if (a < low) low = a, top = 0; top = Math.max(top, a); if (fight.dry || !a) dry++; hit = fight.me.fired; } thumb.fire = false; return { low, top, dry, hit, n: SCHOOL.S.n, mode, over: !!fight.over }; })()")
+            ok(r['dry'] == 0 and r['top'] > 200 and r['low'] < 90 and r['n'] == n and r['mode'] == 'fight' and not r['over'], f'{n}단계에서 계속 쏴도 탄이 안 떨어짐  {r}')
+        errs(A, 'd'); A.g.context.close()
     b.close(); done(bad)
