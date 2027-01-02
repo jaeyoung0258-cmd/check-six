@@ -29,9 +29,9 @@ function ground_(s, near) {
 /* ---------- 나무 ---------- */
 function plot(im, lim) { const cv = document.createElement('canvas'); cv.width = cv.height = N; const q = cv.getContext('2d', { willReadFrequently: true }); q.drawImage(im, 0, 0, N, N); const D = q.getImageData(0, 0, N, N).data, m = new Uint8Array(N * N); for (let i = 0; i < N * N; i++) m[i] = D[i * 4 + 1] > lim ? 0 : 1 + (D[i * 4] * 254 / 255 | 0); return m; }      // 0 은 물과 물가
 /* 그려진 땅의 높이。땅의 그물은 평평한 데를 크게 묶어서, 높이의 표보다 몇 m 솟거나 꺼진 데가 있다。표대로 세우면 나무가 땅에 묻힌다 */
-function sheet(K, mat, half, c) {
+function sheet(K, mat, half, c, ox = 0, oz = 0) {      // ox, oz 가운데의 자리
   const n = half * 2 / c | 0, A = new Float32Array(n * n).fill(-99); K.world.group.traverse(o => { if (o.material !== mat || !o.geometry.index) return; const P = o.geometry.attributes.position.array, I = o.geometry.index.array; for (let i = 0; i < I.length; i += 3) {
-    const a = I[i] * 3, b = I[i + 1] * 3, d = I[i + 2] * 3, ax = (P[a] + half) / c - .5, az = (P[a + 2] + half) / c - .5, bx = (P[b] + half) / c - .5, bz = (P[b + 2] + half) / c - .5, dx = (P[d] + half) / c - .5, dz = (P[d + 2] + half) / c - .5, x0 = Math.max(0, Math.ceil(Math.min(ax, bx, dx) - 1e-3)), x1 = Math.min(n - 1, Math.floor(Math.max(ax, bx, dx) + 1e-3)), z0 = Math.max(0, Math.ceil(Math.min(az, bz, dz) - 1e-3)), z1 = Math.min(n - 1, Math.floor(Math.max(az, bz, dz) + 1e-3)), D = (bz - dz) * (ax - dx) + (dx - bx) * (az - dz); if (x1 < x0 || z1 < z0 || Math.abs(D) < 1e-9) continue;
+    const a = I[i] * 3, b = I[i + 1] * 3, d = I[i + 2] * 3, ax = (P[a] - ox + half) / c - .5, az = (P[a + 2] - oz + half) / c - .5, bx = (P[b] - ox + half) / c - .5, bz = (P[b + 2] - oz + half) / c - .5, dx = (P[d] - ox + half) / c - .5, dz = (P[d + 2] - oz + half) / c - .5, x0 = Math.max(0, Math.ceil(Math.min(ax, bx, dx) - 1e-3)), x1 = Math.min(n - 1, Math.floor(Math.max(ax, bx, dx) + 1e-3)), z0 = Math.max(0, Math.ceil(Math.min(az, bz, dz) - 1e-3)), z1 = Math.min(n - 1, Math.floor(Math.max(az, bz, dz) + 1e-3)), D = (bz - dz) * (ax - dx) + (dx - bx) * (az - dz); if (x1 < x0 || z1 < z0 || Math.abs(D) < 1e-9) continue;
     for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) { const u = ((bz - dz) * (x - dx) + (dx - bx) * (z - dz)) / D, v = ((dz - az) * (x - dx) + (ax - dx) * (z - dz)) / D; if (u < -.002 || v < -.002 || u + v > 1.002) continue; A[z * n + x] = u * P[a + 1] + v * P[b + 1] + (1 - u - v) * P[d + 1]; } } }); return { A, n, c, half };
 }
 /* 한 칸에 선 나무를 적는다 [x, y, z, 키], [그림, 난수, 솔] */
@@ -62,5 +62,5 @@ async function load() {
 }
 function dress(K) { if (K.leaf || !K.Q.leaf || !T.tr) return K; for (const [k, near] of [['ma', 1], ['mb', 0]]) { const m = K.world.parts[k]; m.fragmentShader = ground_(m.fragmentShader, near); m.needsUpdate = true; } const G = K.leaf = grow(K), up = K.world.update; K.world.update = (cam, dt) => { up.call(K.world, cam, dt); tend(G, cam.position); }; return K; }
 { const show = REALM.show, load_ = REALM.load, files = REALM.files; REALM.show = id => dress(show(id)); REALM.load = async id => { if (REALM.WHERE[id]?.leaf) await load(); return load_(id); }; REALM.on = async id => { await REALM.load(id); return REALM.show(id); }; REALM.files = id => { const L = files(id); return L.length && REALM.WHERE[id]?.leaf ? [...L, 'war/leaf.webp'] : L; }; }
-return { dress, tend, FAR };
+return { dress, tend, sheet, FAR };
 })();
