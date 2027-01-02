@@ -83,7 +83,7 @@ function explain(w, U) {
   }
 
   // 時間切れ:与えた損傷と、相手の後ろを取っていた時間で判定
-  const p = w.over.pts, mm = $t('debrief_63'), em = Math.round(w.edge.me), ee = Math.round(w.edge.foe), dm = Math.round(100 - foe.hp), de = Math.round(100 - me.hp);
+  const p = w.over.pts, mm = $t(w.quit === 1 ? 'debrief_75' : 'debrief_63', spanOf(w.limit)), em = Math.round(w.edge.me), ee = Math.round(w.edge.foe), dm = Math.round(100 - foe.hp), de = Math.round(100 - me.hp);
   const why = Math.abs(dm - de) * .3 >= Math.abs(em - ee) ? $t('debrief_64', dm, de) : $t('debrief_65', em, ee);
-  return [p > 4 ? $t('debrief_66') : p < -4 ? $t('debrief_67') : $t('debrief_68'), `${mm} ${me.ammo <= 0 ? $t('debrief_69') : ''}${why}`];
+  return [p > 4 ? $t('debrief_66') : p < -4 ? $t('debrief_67') : $t('debrief_68'), `${mm} ${me.ammo <= 0 && w.quit !== 1 ? $t('debrief_69') : ''}${why}`];
 }
