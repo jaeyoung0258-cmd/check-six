@@ -7,8 +7,9 @@ import hashlib, json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); GAME = os.path.dirname(os.path.dirname(HERE))
 # 목소리. 게임의 말하는 이(글자)와 목소리는 거의 하나씩이지만, 단역 몇은 한 사람이 둘을 맡는다
 CAST = {
-  'rak': '허락', 'gyu': '서규정', 'yun': '윤재근', 'mec': '정비사', 'tra': '수송기 기장', 'bos': '갑판장', 'ctl': '대구 관제', 'ann': '라디오 뉴스', 'dj': '음악 방송', 'cap': '북쪽 선장, 구조함 함장', 'sea': '북쪽 선원, 구조함 수병', 'spk': '기지 스피커', 'hil': '산꼭대기 레이더' }
-OF = dict(L='rak', G='gyu', Y='yun', M='mec', T='tra', N='bos', C='ctl', R='ann', K='cap', Q='cap', J='sea', S='sea', B='spk', P='hil')
+  'rak': '허락', 'gyu': '서규정', 'yun': '윤재근', 'mec': '정비사', 'tra': '수송기 기장', 'bos': '갑판장', 'ctl': '대구 관제', 'ann': '라디오 뉴스', 'dj': '음악 방송', 'cap': '북쪽 선장, 구조함 함장', 'sea': '북쪽 선원, 구조함 수병', 'spk': '기지 스피커', 'hil': '산꼭대기 레이더',
+  'mol': '두더지(1973년)', 'jun': '두더지의 후배', 'fld': '사막 비행장' }
+OF = dict(L='rak', G='gyu', Y='yun', M='mec', T='tra', N='bos', C='ctl', R='ann', K='cap', Q='cap', J='sea', S='sea', B='spk', P='hil', D='mol', H='jun', Z='fld')
 S = {}
 def scene(name, text):
     L = []
@@ -443,6 +444,91 @@ scene('m6_door', '''
 L / 규정집에 별은 없습니다. / deadpan
 M / 그래서 안쪽에 그립니다. / deadpan
 ''')
+# ---------- 임무 7. 1973년, 모래벌판. 두더지는 낮고 짧게, 서두르지 않는다. 후배는 젊고 급하다. 둘 다 군대 말투 ----------
+scene('m7_note', '''
+Y / 두더지라고 불렀다며. / curt, sliding a notebook across a table
+L / 밑에서 나왔으니까요. / plain, honest
+Y / 건진 미그 안에 있었다. 말리는 데 반년 걸렸다. / matter-of-fact
+L / 1973년 10월, 사막. / reading aloud from a notebook, slow
+L / 하나. 팬텀은 둘이 탄다. 밑은 못 본다. / reading aloud from a notebook, slow
+L / 이걸 누가 가르쳤대요? / wry
+Y / 그놈이다. / curt
+L / 셋째는 찢어졌는데요. / puzzled
+Y / 두 개면 됐지. / curt
+''')
+scene('m7_up', '''
+H / 활주로 끝이 날아갔습니다! / young pilot shouting over jet engines
+D / 반이면 뜬다. / low, calm, unhurried
+Z / 한 놈 맞혔다! / airfield radio, excited
+H / 미사일이 두 발뿐입니다. / young, tense
+D / 하나는 빗나간다. 나머지로 맞혀라. / low, dry
+D / 연기부터 찾아. 팬텀은 연기가 난다. / low, calm, teaching
+H / 위에 둘 더 있습니다! / alarmed
+H / 뒤에 둘! 꺾으십시오! / shouting
+H / 지나갔습니다! / breathless, relieved
+D / 다친 놈을 데리고 가는군. / low, observing
+''')
+scene('m7_hide', '''
+D / 다친 놈은 놔둬라. 저놈이 살아 있으면 둘이 못 떠난다. / low, cold, calm
+D / 지키는 놈부터, 밑에서 붙는다. / low, calm
+H / 왜 밑입니까? / young, curious
+D / 팬텀은 둘이 탄다. 뒤에 앉은 놈이 늘 돌아봐. / low, teaching
+D / 밑은 못 본다. / low, teaching
+H / 돌아봅니다! 더 밑으로! / urgent whisper-shout
+H / 들켰습니다! / alarmed
+H / 또 들켰습니다! / alarmed
+D / 모른다. 그대로. / low, very calm
+H / 뒤집습니다! / urgent
+D / 밑을 보려는 거다. 땅에 붙어. / low, calm
+D / 됐다. 올라가서 쏴. / low, curt
+''')
+scene('m7_shoot', '''
+D / 모래가 뒤에 있으면 안 잡힌다. 밑에서 쏴. / low, calm, teaching
+D / 하나는 빗나간다고 했다. / low, dry
+H / 두 발 다 나갔습니다! / alarmed
+D / 이제 기관포다. / low, calm
+H / 하나! 적겠습니다! / excited
+D / 내려가서 적어라. / low, dry
+H / 둘! / excited
+D / 둘. / low, flat
+D / 셋. 다 잡았다. / low, flat, quietly satisfied
+''')
+scene('m7_tail', '''
+H / 중대장 동지, 뒤에! / shouting
+H / 아직 뒤입니다! / shouting
+H / 떨어졌습니다! / relieved
+Z / 뒤에 하나 붙었다! / airfield radio, shouting
+Z / 아직 뒤에 있다! / airfield radio, shouting
+D / 맞았다. 아직 난다. / low, steady
+H / 뒤에 붙었습니다! / panicking, being chased
+D / 크게 돌아라. 내가 간다. / low, firm
+H / 아직 뒤에 있습니다! / panicking
+H / 떨어졌습니다. 살았습니다. / out of breath, relieved
+H / 맞았습니다! 먼저 갑니다! / strained
+D / 가라. 혼자 한다. / low, calm
+''')
+scene('m7_land', '''
+H / 돌아갈 기름만 남았습니다. / tense
+D / 너는 돌아가라. / low, calm
+D / 저놈은 내려야 한다. / low, thinking
+D / 내릴 때는 못 도망간다. / low, teaching
+H / 한 놈이 내리려고 합니다! / urgent
+Z / 한 놈이 내리려고 한다! / airfield radio, urgent
+D / 기름을 버린다. 곧 내린다. / low, calm
+D / 바퀴 내렸다. / low, quiet
+D / 지금이다. / low, curt
+D / 높으면 대공포가 쏜다. 물에 붙어. / low, calm
+D / 돌아갈 기름이다. 빨리 끝낸다. / low, calm
+D / 기름이 없다. / low, grim
+D / 도망간다. 집으로 간다. / low, observing
+''')
+scene('m7_home', '''
+Z / 우리는 여기 온 적이 없다. 알았으면 두 번 눌러. / airfield radio, flat, official
+Z / 두 번 눌러. / airfield radio, flat, a little impatient
+H / 그럼 수첩에는 뭐라고 적습니까? / young, earnest
+D / 배운 것만 적어라. / low, dry
+''')
+scene('m7_clock', '\n'.join(f'H / {a}! / {"young pilot, shouting" if i % 9 == 0 else ""}' for i, a in enumerate([f'{h} 시{u}' for h in ['열두', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한'] for u in ['', ' 위', ' 아래']])))
 # ---------- 바퀴 덮개의 별 ----------
 scene('door', '''
 G / 이 별은 뭔가? / flat
@@ -499,7 +585,7 @@ DYN = {
   'L|${TEXT.b5[1]} ${x.s}': [f'저기요! 물 위에! {a}, 물에 붙어서 가요.' for a in AT], 'L|STOOP': spread(r'STOOP_ = \[.*?\]', 'tour2.js'),
   "L|지나왔어요. 배는": [f'지나왔어요. 배는 {h} 시요.' for h in HOUR], "L|'미그 실은 배' : '배'": [f'{b}, {h} 시요.' for h in HOUR for b in ['배', '미그 실은 배']],
   'C|그쪽 송신': [f'그쪽 송신 단추가 눌려 있었습니다. {half(q)}이요.' for q in range(3, 21)], 'C|1절만': [f'1절만 {x} 번이요.' for x in n_[2:13]], 'B|CALL': ['비상! 미그 네 대, 백령도로 온다!'], 'G|COUNT': [f'{x} 번이나?' for x in n_[2:5]], 'L|forEach': ['하나!', '둘!', '셋!', '넷!'],
-  'R|F.num(mine)': [f'모두 {x} 번 쳤습니다.' for x in n_[1:5]] + [f'모두 {x} 개입니다.' for x in n_[1:5]] + [f'모두 {x} 척입니다.' for x in n_[1:4]] + [f'모두 {x} 번 떴습니다.' for x in n_[1:4]] + [f'모두 {x} 번 울렸습니다.' for x in n_[1:4]] + [f'모두 {x} 군데입니다.' for x in n_[1:5]] }
+  'H|`${h}!': [f'{a}!' for a in AT], 'R|F.num(mine)': [f'모두 {x} 번 쳤습니다.' for x in n_[1:5]] + [f'모두 {x} 개입니다.' for x in n_[1:5]] + [f'모두 {x} 척입니다.' for x in n_[1:4]] + [f'모두 {x} 번 떴습니다.' for x in n_[1:4]] + [f'모두 {x} 번 울렸습니다.' for x in n_[1:4]] + [f'모두 {x} 군데입니다.' for x in n_[1:5]] }
 def check():
     L = json.loads(subprocess.run(['node', os.path.join(HERE, 'two_lines.js'), GAME], capture_output=True, text=True, check=True).stdout); bad = []; used = set(); dyn = set()
     def put(w, s, at):
