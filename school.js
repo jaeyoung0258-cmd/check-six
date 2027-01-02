@@ -13,7 +13,7 @@
    ================================================================== */
 const SCHOOL = (() => {
 const ME = 'kf21', FOE = 'mig21', ALT = 3800, AT = 1, HOUR = 'late', LAST = 4, HOLD = 1.1;      // ALT と AT: 雲に入らない高さと場所(飛ぶ範囲の 0.1%。初めの 2600m では 2.7% で、회피 の間じゅう灰色だった)  HOLD: 円に入れておく秒数(合わせて)
-const BESIDE = false;      // 初めての人の表紙。true: 題を左へ寄せて、空いた右に名前の板を並べる  false: いつもの表紙に板を重ねる。表紙の形なので、使う人が決めるまでは false
+const BESIDE = true;       // 初めての人の表紙。true: 題を左へ寄せて、空いた右に名前の板を並べる(2027-01-02 に使う人が選んだ形)  false: いつもの表紙に板を重ねる
 const PLAYED = ['dogfight-run', 'dogfight-ops', 'dogfight-drill', 'dogfight-medals', 'check-six-1950-save', 'check-six-1950-end', 'check-six-1975-hands', 'check-six-1975-shots', 'check-six-1975-log'];
 const S = { n: 0, st: 0, t: 0, k: 0, in: false, won: 0, dead: 0, away: 0, pace: 1, busy: false, fresh: false, fell: 0, hush: 0 };
 const has_ = k => { try { return localStorage.getItem(k) !== null; } catch { return true; } };
