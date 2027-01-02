@@ -7,7 +7,7 @@
    앞일은 몇 초 앞까지 짧은 토막으로 날려 보고 정한다。땅의 모양을 미리 적어 둘 필요가 없다
    ================================================================== */
 const CANYON = (() => {
-const D2 = PI / 180, LAG = .34, down = [0, -G0, 0];
+const D2 = PI / 180, LAG = .48, down = [0, -G0, 0];
 /* 당기는 힘 A(m/s²)로 dt 초 */
 const bent = (f, A, V, dt) => { const a = add(A, down); return norm(mad(f, mad(a, f, -dot(a, f)), dt / V)); };
 /* 처음 LAG 초는 지금 당기는 대로、그다음은 위에서 tilt 만큼 기울여 g 로 당긴다。tilt 가 null 이면 끝까지 지금대로。땅과 가장 가까워지는 거리 */
@@ -19,7 +19,7 @@ const TILT = [0, -38, 38, -66, 66, -90, 90].map(a => a * D2);
 function guard(w, o) {
   const S = o.gcas ||= { at: -9, on: 0, k: 0 }; if (w.t < S.at) S.at = -9; if (o.pos[1] - o.ground > 900 && o.f[1] > -.5) { S.on = 0; return null; }
   if (w.t - S.at > .045) {
-    S.at = w.t; const now = arc(o, null, 0, 2.7); if (S.on && now > 42) S.on = 0; else if (now < 20 || S.on) { const g = Math.max(1.5, Math.min(o.nAv, o.p.tol + .6) * .96); let m = -1e9, k = 0; for (const a of TILT) { const c = Math.min(90, arc(o, a, g, 3.5)) - Math.abs(a) * 3 + (S.on && a === S.k ? 9 : 0); if (c > m) { m = c; k = a; } } if (!S.on && m < 44) S.on = 1; S.k = k; S.g = g; S.m = m; }
+    S.at = w.t; const fast = clamp(o.V / 265, 1, 1.5), now = arc(o, null, 0, 2.7 * fast); if (S.on && now > 42) S.on = 0; else if (now < 20 || S.on) { const g = Math.max(1.5, Math.min(o.nAv, o.p.tol + .6) * .96); let m = -1e9, k = 0; for (const a of TILT) { const c = Math.min(90, arc(o, a, g, 3.6 * fast)) - Math.abs(a) * 3 + (S.on ? a === S.k ? 26 : Math.abs(a - S.k) < .8 ? 8 : 0 : 0); if (c > m) { m = c; k = a; } } if (!S.on && m < 30 + 24 * fast) S.on = 1;      /* 정한 쪽을 자꾸 바꾸면 기울이다 시간을 다 쓴다 */ S.k = k; S.g = g; S.m = m; }
   }
   if (!S.on) return null; const up = flat(UP, o.f), r = cross(o.f, up); return add(mul(up, Math.cos(S.k) * S.g), mul(r, Math.sin(S.k) * S.g));
 }
