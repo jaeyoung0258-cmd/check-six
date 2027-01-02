@@ -10,5 +10,29 @@
 "what": "design gyu",
 "chars": 123,
 "cost": null
+},
+{
+"t": 1798864649,
+"what": "talk/aud_rak_nrHA_0",
+"chars": 211,
+"cost": 84
+},
+{
+"t": 1798864654,
+"what": "talk/aud_rak_HrAP_0",
+"chars": 211,
+"cost": 84
+},
+{
+"t": 1798864666,
+"what": "talk/aud_gyu_mK6Q_0",
+"chars": 236,
+"cost": 94
+},
+{
+"t": 1798864676,
+"what": "talk/aud_gyu_yy8h_0",
+"chars": 236,
+"cost": 94
 }
 ]
