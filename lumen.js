@@ -10,6 +10,7 @@
    陸と海を塗る式(realm.js)は太陽しか知らないので、灯を4つまで足した式に差し替える。機体と船は、もとからある2つの灯(airU.uLamp)で照らす
    ================================================================== */
 const LUMEN = (() => {
+const SEAM = ['length(fwidth(q))*.60', 'length(fwidth(d))*.60/f'];      // 별을 그리는 면이 바뀌는 모서리에서 별이 세로줄로 늘어나는 것을 막는다
 const ID = 'night75', BURN = 172, S = { on: false, K: null, L: [], hot: [], fires: [], lamps: [], comets: [], t: 0 }, MAX = 4, uStar = { value: 1 };      // lamps: 作業灯 { p, e 明るさ, c 色, r 近くでの鈍り, sea 海への効き }
 REALM.WHERE[ID] = { land: 'bng', sea: 'bng_feb', lit: 'spr75', sun: [214, 52], snow: 0, exp: 2.2, night: 1, wx: 'clear', cloud: { base: 5200, amp: 500, deep: -1400, thick: .03, gap: [0, -60000, 0, -60000, 100] }, unit: .05 };
 /* 月は出さないが、ごく弱い空の明るさは要る。無いと、海と空の境も、自分の機体も見えない */
@@ -22,7 +23,7 @@ const off0 = REALM.off; REALM.off = () => { S.on = false; clear(); off0(); };
 function night(K) { S.K = K; LUNAR = DIM; airU.uNight.value = 1; tuneAir(); if (!K.night_) { K.night_ = 1; dome(K.world); for (const m of [K.world.parts.ma, K.world.parts.mb]) lit(m); } }
 /* 星だけの空。月の丸は描かない */
 function dome(W) {
-  const d = W.group.children.find(o => o.isMesh && o.geometry === W.dome.geometry), m = W.dome.material; if (!d) return; d.material = new THREE.ShaderMaterial({ uniforms: Object.assign(m.uniforms, { uStar }), side: m.side, depthWrite: false, depthFunc: m.depthFunc, vertexShader: m.vertexShader, fragmentShader: 'uniform float uStar;\n' + m.fragmentShader.replace('if(uNight>.5) c=moonOn(c,d,s); else', 'if(uNight<.5)').replace('c+=stars(d)', 'c+=stars(d)*1.5*uStar') });
+  const d = W.group.children.find(o => o.isMesh && o.geometry === W.dome.geometry), m = W.dome.material; if (!d) return; d.material = new THREE.ShaderMaterial({ uniforms: Object.assign(m.uniforms, { uStar }), side: m.side, depthWrite: false, depthFunc: m.depthFunc, vertexShader: m.vertexShader, fragmentShader: 'uniform float uStar;\n' + m.fragmentShader.replace('if(uNight>.5) c=moonOn(c,d,s); else', 'if(uNight<.5)').replace('c+=stars(d)', 'c+=stars(d)*1.5*uStar').replace(...SEAM) });
 }
 /* 海は、灯の照り返しの道と、灯の下の明るい水面。泡も同じ灯で光る */
 const HEAD = `uniform vec4 uFlr[${MAX}]; uniform vec3 uFlrC[${MAX}];\n`, SEA_ = `
@@ -102,5 +103,5 @@ function wake(len_ = 30, N = few ? 34 : 54) {
   const draw = (p, f, V) => { const A = [{ p: mad(p, f, len_ * .40), f, t: 0, V }, ...T]; for (let i = 0; i <= N; i++) { const q = A[Math.min(i, A.length - 1)], r = [-q.f[2], 0, q.f[0]], w = 3.4 + q.t * 2.5 * clamp(q.V / 15, .3, 1.2), x = i >= A.length ? 1 : Math.min(1, q.t / LIFE); for (let j = 0; j < 3; j++) { const k = (i * 3 + j) * 3, s = j - 1; P[k] = q.p[0] + r[0] * w * s; P[k + 1] = .22; P[k + 2] = q.p[2] + r[2] * w * s; U[k] = s; U[k + 1] = x; U[k + 2] = clamp(q.V / 12, 0, 1.15); } } pa.needsUpdate = ua.needsUpdate = true; };
   return { m, step(p, f, V, dt) { for (const q of T) q.t += dt; const h = mad(p, f, len_ * .40), l = T[0]; if (!l || Math.hypot(l.p[0] - h[0], l.p[2] - h[2]) > STEP_) T.unshift({ p: [h[0], 0, h[2]], f: f.slice(), t: 0, V }); while (T.length > N || T.length && T[T.length - 1].t > LIFE) T.pop(); draw(p, f, V); }, free() { scene.remove(m); G.dispose(); } };
 }
-return { S, ID, BURN, U: { uFlr: uF, uFlrC: uC }, stars: k => { uStar.value = k; }, drop, step, paint, at, clear, snuff, wake, WIND };
+return { S, ID, BURN, SEAM, U: { uFlr: uF, uFlrC: uC }, stars: k => { uStar.value = k; }, drop, step, paint, at, clear, snuff, wake, WIND };
 })();

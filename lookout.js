@@ -40,7 +40,7 @@ function calls(w, P, dt) {
   const me = w.me, e0 = w.foe, lost = !!e0?.alive && !e0.sunk && !e0.hide && between(me.nose, norm(sub(e0.pos, me.pos))) > .95; S.gone = lost ? (S.gone || 0) + dt : 0;      // 追っている相手が画面から外れて、しばらくたった
   if (P.hushed || P.mute || S.th || (S.call -= dt) > 0) return; if (COMM.busy()) { S.call = .4; return; }
   const chase = e0?.alive && !e0.sunk && !e0.hide && far(e0, me) < 1900 && between(me.nose, norm(sub(e0.pos, me.pos))) < .8;
-  const L = live(w).filter(o => { const hunt = o === BANDIT.S.hunter; if (o === e0 && S.gone > 2 && !o.sly && w.t - eye(o).told > 8) return true; if (!o.hide || o.sly || chase && !hunt || w.t - eye(o).told < (hunt ? 12 : 16)) return false; const r = far(o, me); return P.sweep ? P.sweep(o, r) : !murk(me, o, r) && (r < 5200 || radar(me, o, r)); }); if (!L.length) { S.call = .5; return; }
+  const L = live(w).filter(o => { const hunt = o === BANDIT.S.hunter; if (o === e0 && S.gone > 2 && !o.sly && w.t - eye(o).told > 8) return true; if (!o.hide || o.sly && !P.sweep || chase && !hunt || w.t - eye(o).told < (hunt ? 12 : 16)) return false; const r = far(o, me); return P.sweep ? P.sweep(o, r) : !murk(me, o, r) && (r < 5200 || radar(me, o, r)); }); if (!L.length) { S.call = .5; return; }
   const o = L.reduce((a, b) => far(a, me) < far(b, me) ? a : b), G = L.filter(q => far(q, o) < 1100), r = far(o, me), n = G.length; for (const q of G) { const e = eye(q); e.hold = P.linger ? P.linger[2] : r > 5000 ? 9 : 4.5; e.k = 1; e.told = w.t; q.hide = false; }
   S.call = 5.5 + 3 * Math.random(); S.on?.('call', { o, n: G.length, r, s: tell(w, o, n, r) });
 }

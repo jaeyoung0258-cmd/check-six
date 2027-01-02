@@ -258,5 +258,5 @@ TOUR2.add(105, {
   paper: { date: '1976년 1월 15일', air: 'air5', num: n => `모두 ${TOUR2.TIMES[n]} 번 울렸습니다.`, joke: 'drill5', solo: 1, note: '후방석의 노래가 전 기지에 방송됨. 송신 단추 고장.', dare: () => ['콧노래 놓친 것', X.cuts ? `${X.cuts}번` : '없음', X.cuts < 6], log: () => { const n = TOUR2.sumOf(), T = TOUR2.T; return { n, word: '격추', unit: '대', kill: n ? `폭격기 ${n}대` : '', ammo: T.fox ? `미사일 ${T.fox}발` : '' }; } },
   fact: '민방위대는 1975년 9월에 만들어졌다. 매달 15일이 민방위의 날이어서, 사이렌이 울리면 거리의 차가 멈추고 걷던 사람도 그 자리에 섰다.'
 });
-return { N5, X, FLAK, salvo, lane, left, sky, IN, UNDER };
+return { N5, X, FLAK, salvo, lane, left, sky, wail, IN, UNDER };
 })();

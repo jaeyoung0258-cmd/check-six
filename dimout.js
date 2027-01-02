@@ -24,7 +24,7 @@ const show0 = REALM.show; REALM.show = id => { const K = show0(id); S.on = !!REA
 function soak(K) {
   const put = (s, a, b) => { if (s.split(a).length !== 2) console.warn('dimout', a); return s.replace(a, b); }, W = K.world, add_ = (m, edit) => { m.uniforms.uGlw = uG; m.uniforms.uGlwC = uC; m.fragmentShader = edit(m.fragmentShader); m.needsUpdate = true; };
   for (const m of [W.parts.ma, W.parts.mb]) add_(m, s => put(GLSL + s, 'gl_FragColor=vec4(mix(z,hazeColor(V),', 'z+=haloOf(cameraPosition,V,D); gl_FragColor=vec4(mix(z,hazeColor(V)+haloOf(cameraPosition,V,1e6),'));
-  const d = W.group.children.find(o => o.isMesh && o.geometry === W.dome.geometry); if (d) add_(d.material, s => put(GLSL + s, 'vec4 x=wxTo(cameraPosition+d*70000.);', 'c+=haloOf(cameraPosition,d,1e6); vec4 x=wxTo(cameraPosition+d*70000.);'));
+  const d = W.group.children.find(o => o.isMesh && o.geometry === W.dome.geometry); if (d) add_(d.material, s => put(GLSL + put(s, ...LUMEN.SEAM), 'vec4 x=wxTo(cameraPosition+d*70000.);', 'c+=haloOf(cameraPosition,d,1e6); vec4 x=wxTo(cameraPosition+d*70000.);'));
 }
 
 /* ---------- 町の灯り ----------
@@ -70,7 +70,7 @@ function out(t) { S.t = t; uT.value = t; if (S.m) S.m.visible = t < 60; }
 /* もやの色と強さを、毎コマ渡す */
 function paint() { const L = S.glow.slice().sort((a, b) => b.k / (b.r || 40) - a.k / (a.r || 40)); for (let i = 0; i < MAX; i++) { const q = L[i]; if (q && q.k > 0) { uG.value[i].set(...q.p, q.r || 40); uC.value[i].set(...q.c).multiplyScalar(q.k); } else uG.value[i].w = 0; } }
 /* 町の上に広がるもや。강한 세 곳만 */
-const SKYGLOW = [[[4250, 30, 2800], 950, 20, 3.4, 5.9], [[3600, 30, 4300], 620, 8, 2.9, 3.3], [[5600, 30, 6300], 480, 5, 1.2, 1.9]];
+const SKYGLOW = [[[4250, 30, 2800], 950, 7.5, 3.4, 5.9], [[3600, 30, 4300], 620, 3, 2.9, 3.3], [[5600, 30, 6300], 480, 2, 1.2, 1.9]];
 const sheen = t => SKYGLOW.map(([p, r, k, a, b]) => ({ p, r, k: k * left_(t, a, b), c: [.95, .86, .66] })).filter(q => q.k > .01);
 function clear() { S.glow.length = 0; paint(); if (S.m) scene.remove(S.m); S.t = -1; uT.value = -1; }
 const off0 = REALM.off; REALM.off = () => { S.on = false; clear(); off0(); };

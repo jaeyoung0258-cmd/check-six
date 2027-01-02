@@ -10,7 +10,7 @@
 const REFINERY = (() => {
 const O = [5950, 0, 4620], R = 38, H = 17, WIND = [4.6, 0, -1.7], STACK_ = [330, -45, 95], S = { on: false, t: 0, G: null, T: [], k: 1, flare: 1 }, ss = (a, b, x) => smooth(clamp((x - a) / (b - a), 0, 1));
 const AT = [[-560, -70], [-450, -70], [-340, -70], [-560, 60], [-450, 60], [-340, 60]], g_ = (x, z) => Math.max(1.5, groundAt(O[0] + x, O[2] + z));
-const STEEL = [.235, .245, .245], SILVER = [.44, .44, .42], DULL = [.12, .125, .125], PIPE = [.30, .29, .26], RUST = [.16, .075, .038], CONC = [.20, .195, .18], YARD = [.105, .098, .082], ROAD = [.042, .042, .041], BRICK = [.17, .085, .055];
+const STEEL = [.235, .245, .245], SILVER = [.44, .44, .42], DULL = [.12, .125, .125], PIPE = [.30, .29, .26], RUST = [.16, .075, .038], CONC = [.20, .195, .18], YARD = [.034, .031, .026], ROAD = [.016, .016, .016], BRICK = [.17, .085, .055];
 
 /* ---------- 形 ---------- */
 /* 기름 탱크。burnt 는 터진 뒤。벽이 안으로 구겨지고 지붕이 없다 */
@@ -65,7 +65,8 @@ let GEO = null; const geo = () => GEO ||= { works: works(), whole: tank(0), burn
 /* 공장의 칠. 陸と同じ4つの灯を受け、陸と同じもやが手前に掛かる(機体には掛けない。黒い影のまま残すため) */
 let skin_ = null; const skin = () => skin_ ||= airy(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7, metalness: .06, side: THREE.DoubleSide }), { key: 'refinery', uniforms: { ...DIMOUT.U, uFlr: LUMEN.U.uFlr, uFlrC: LUMEN.U.uFlrC }, head: DIMOUT.GLSL + 'uniform vec4 uFlr[4]; uniform vec3 uFlrC[4];\n', edit: s => {
   s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
- for(int i=0;i<4;i++) if(uFlr[i].w>0.){ vec3 l=(viewMatrix*vec4(uFlr[i].xyz-vWp,0.)).xyz; float q=dot(l,l); reflectedLight.directDiffuse+=diffuseColor.rgb*.3183*uFlrC[i]*(max(dot(geometryNormal,l)/sqrt(q),0.)*.94+.06)/(q+uFlr[i].w); }`).replace('gl_FragColor.rgb=throughAir(gl_FragColor.rgb,vWp);', 'gl_FragColor.rgb=throughAir(gl_FragColor.rgb,vWp); { vec3 e_=vWp-cameraPosition; float D_=length(e_); gl_FragColor.rgb+=haloOf(cameraPosition,e_/D_,D_); }'); } });
+ for(int i=0;i<4;i++) if(uFlr[i].w>0.){ vec3 l=(viewMatrix*vec4(uFlr[i].xyz-vWp,0.)).xyz; float q=dot(l,l); reflectedLight.directDiffuse+=diffuseColor.rgb*.3183*uFlrC[i]*(max(dot(geometryNormal,l)/sqrt(q),0.)*.94+.06)/(q+uFlr[i].w); }
+ reflectedLight.indirectSpecular*=.10+.90*smoothstep(.03,.09,dot(diffuseColor.rgb,vec3(.33)));`).replace('gl_FragColor.rgb=throughAir(gl_FragColor.rgb,vWp);', 'gl_FragColor.rgb=throughAir(gl_FragColor.rgb,vWp); { vec3 e_=vWp-cameraPosition; float D_=length(e_); gl_FragColor.rgb+=haloOf(cameraPosition,e_/D_,D_); }'); } });
 function raise() {
   const P = skin(), Q = geo(); if (!S.G) { const G = S.G = new THREE.Group(); G.position.set(O[0], 0, O[2]); G.userData.land = 1; G.add(new THREE.Mesh(Q.works, P)); const s = new THREE.Mesh(Q.ship, P); s.position.set(821, 0, 8); s.rotation.y = PI / 2; G.add(s); S.T = AT.map(([x, z], i) => { const m = new THREE.Mesh(Q.whole, P), y = g_(x, z); m.position.set(x, y, z); m.rotation.y = i * 1.1; G.add(m); return { i, m, p: [O[0] + x, y + 8, O[2] + z], y, top: y + H, hp: 1, lost: 0, t: 0, seed: i * 37.7 }; }); }
   for (const q of S.T) { q.m.geometry = Q.whole; q.hp = 1; q.lost = q.t = 0; } S.on = true; S.t = 0; S.flare = 1; S.puff = []; scene.add(S.G);
