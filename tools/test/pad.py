@@ -7,6 +7,7 @@
   環境変数  SITE 調べるフォルダー(直す前の版と比べる時)  URL ネットに上がった版をそのまま開く  CS_OUT 画像の置き場所(既定は work/out/)"""
 import io, json, math, os, random, re, socket, subprocess, sys, time
 from playwright.sync_api import sync_playwright
+import seen      # 처음 온 사람에게 뜨는 창을 막는다
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '../..')); SITE = os.path.abspath(os.environ.get('SITE') or ROOT); URL = os.environ.get('URL', '')
 OUT = os.path.join(os.path.abspath(os.environ.get('CS_OUT') or os.path.join(ROOT, 'work/out')), ''); LIB = os.environ.get('CS_LIB', '/home/claude/type/node_modules'); CHROME = '/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-touch-adjustment']
