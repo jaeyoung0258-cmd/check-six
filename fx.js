@@ -39,9 +39,10 @@ function makeFx(tex, uni, boomA, boomB, noise, fine) {      // fine: 爆発と�
       vec2 cell(float f,vec2 q){ return (vec2(mod(f,6.),floor(f/6.))+q)/6.; }
       vec3 flame(float h){ return 18.*pow(h,2.3)*vec3(1.,mix(.13,.62,smoothstep(.15,1.3,h)),.22*smoothstep(.55,1.5,h)); }      // すすけた赤 → 橙 → 黄 → 白
       void main(){ float rm=room(vR*.45+.2); if(rm<=0.) discard;
-        if(vS.y>1.5){ float f0=floor(vFr),m=vFr-f0,f1=min(f0+1.,35.); vec2 q=vec2(vP.x*.5+.5,.5-vP.y*.5)*.99+.005; ${fine && FIFTY ? 'q=clamp(q+(vec2(texture2D(uNoise,vP*.22+vS.zw*1.7).a,texture2D(uNoise,vP.yx*.22-vS.wz*2.3).a)-.5)*.045,.004,.996); ' : ''}vec4 a=mix(texture2D(uBA,cell(f0,q)),texture2D(uBA,cell(f1,q)),m); if(a.a<.004) discard; vec4 b=mix(texture2D(uBB,cell(f0,q)),texture2D(uBB,cell(f1,q)),m);
+        if(vS.y>1.5){ ${FIFTY ? 'if(vC.a<.004) discard; ' : ''}float f0=floor(vFr),m=vFr-f0,f1=min(f0+1.,35.); vec2 q=vec2(vP.x*.5+.5,.5-vP.y*.5)*.99+.005; ${fine && FIFTY ? 'q=clamp(q+(vec2(texture2D(uNoise,vP*.22+vS.zw*1.7).a,texture2D(uNoise,vP.yx*.22-vS.wz*2.3).a)-.5)*.045,.004,.996); ' : ''}vec4 a=mix(texture2D(uBA,cell(f0,q)),texture2D(uBA,cell(f1,q)),m); if(a.a<.004) discard; vec4 b=mix(texture2D(uBB,cell(f0,q)),texture2D(uBB,cell(f1,q)),m);
           vec3 L=mat3(viewMatrix)*uSun; L.xy=vec2(L.x*vS.z+L.y*vS.w,L.y*vS.z-L.x*vS.w); vec3 P=max(L,0.),N=max(-L,0.); float lit=dot(a.rgb,P*P)+dot(b.rgb,N*N),amb=dot(a.rgb+b.rgb,vec3(.1667));
           vec2 g=vP/mix(.34,1.,smoothstep(0.,20.,vFr)); float n=${fine ? FIFTY ? 'mix(.57,texture2D(uNoise,g*.21+vS.zw*2.7).b,.35)' : 'texture2D(uNoise,g*.21+vS.zw*2.7).b' : '.57'},n2=${fine ? FIFTY ? 'mix(.46,texture2D(uNoise,g.yx*.50-vS.zw*1.9).a,.22)' : 'texture2D(uNoise,g.yx*.50-vS.zw*1.9).a' : '.46'},e=clamp(1.+(n2-.46)*3.4*(1.-a.a),0.,1.6),h=b.a*b.a*3.*mix(.60,1.20,smoothstep(.08,.40,amb))*(.52+.62*n)*(.40+1.30*n2);      // 近くで見た時の細かいこぶと、むら
+          ${FIFTY ? `{ float ag=clamp(smoothstep(6.,22.,vFr)*1.35-.30+(texture2D(uNoise,g*.13+vS.wz*3.1).a-.5)*1.2,0.,1.); h*=mix(1.,.30+1.1*(1.-smoothstep(.10,.36,amb)),ag); if(vS.x>.01) rm*=mix(1.,smoothstep(.34,1.,texture2D(uBA,cell(f0,q),4.).a),smoothstep(1.,7.,vFr)); }      /* 식는 것은 고르지 않다。겉부터 검댕이 덮고, 파인 곳에만 불이 남는다。가장자리는 번지게 */` : ''}
           gl_FragColor=vec4((vC.rgb*(.62+.36*n+.38*n2)*(uSunC*.46*lit+uSkyE*.42*amb)*(1.-.75*smoothstep(0.,.35,h)*vS.x)+flame(h*max(1.,vS.x))*min(vS.x,1.)*mix(1.,.40,uNight))*vC.a*rm*e,a.a*vC.a*rm*e); return; } if(vS.x>.5){ float r=dot(vP,vP); float a=(exp(-r*3.6)+exp(-r*22.)*1.6)*(1.-r)*vC.a*rm; if(a<=0.) discard; gl_FragColor=vec4(mix(vC.rgb,vec3(1.,.97,.9),exp(-r*16.))*a*9.,0.); return; }
         vec4 t=texture2D(uPuff,vUv); float a=t.a*vC.a*rm; if(a<.004) discard; vec2 n=t.rg*2.-1.; n=vec2(n.x*vS.z+n.y*vS.w,n.x*vS.w-n.y*vS.z);
         float l=clamp(dot(normalize(vec3(n,.7)),mat3(viewMatrix)*uSun)*${FIFTY ? '.24+.76+(t.b-.5)*.36' : '.45+.62+(t.b-.5)*.5'},.2,1.25); vec3 c=vC.rgb*(uSunC*.24*l*l+uSkyE*.27);
@@ -90,12 +91,17 @@ function sparkAt(p, he, vel) {                // 命中:榴弾は閃光と小さ
   for (let i = 0; i < 2 + k * 2; i++) bit({ line: 1, p, v: add(mul(vel, .85), mul(anyDir(), rand(20, 70))), r: .06, life: rand(.10, .35), col: [1, .82, .45], a: 1, drag: 1.5 });
 }
 function splashAt(p, wet, big = 1) { for (let i = 0; i < 2 + big; i++) bit({ p: [p[0] + rand(-.4, .4) * big, p[1] + .4, p[2] + rand(-.4, .4) * big], v: [rand(-1.5, 1.5) * big, rand(5, 13) * Math.sqrt(big), rand(-1.5, 1.5) * big], r: atLeast(p, .5 * big, .0012), grow: atLeast(p, 1.6 * big, .0022), life: rand(.7, 1.3), col: wet ? [.93, .96, .97] : [.60, .52, .40], a: .8, fall: 12, drag: .7 }); }
+/* 1950년대 편의 불덩이。둥근 그림 석 장을 겹치면 공처럼 보인다。크고 작은 것을 날아가던 쪽으로 찢어 놓고, 불이 꺼진 자리에는 검은 연기가 남는다 */
+function torn_(p, v, k) {
+  const n = few ? 8 : 13, V = len(v), F = V > 1 ? mul(v, 1 / V) : UP; for (let i = 0; i < n; i++) { const u = i / (n - 1), d = anyDir(), core = i % 3 === 0, r = (core ? rand(13, 19) : rand(5, 10)) * k; boom(add(p, add(mul(F, lerp(12, -26, u) * k * Math.min(1, V / 40)), mul(d, (core ? rand(1, 7) : rand(5, 13)) * k))), add(mul(v, lerp(.80, .26, u)), add(mul(d, (core ? rand(4, 12) : rand(8, 20)) * Math.sqrt(k)), [0, rand(0, 9) * k, 0])), r, { grow: r * rand(.7, 1.1), life: (core ? rand(1.7, 2.6) : rand(1.0, 1.9)) * clamp(k, .6, 1.2), wait: u * .10, fire: rand(.95, 1.4), a: .96, drag: rand(1.1, 1.9) }); }
+  for (let i = 0; i < (few ? 3 : 5); i++) { const d = anyDir(); boom(add(p, mul(d, rand(4, 15) * k)), add(mul(v, rand(.2, .6)), add(mul(d, rand(4, 12) * k), [0, rand(2, 8) * k, 0])), rand(6, 11) * k, { grow: rand(13, 20) * k, life: rand(3.2, 5.2), f0: rand(21, 27), fire: 0, wait: rand(.25, .6), col: [.05, .047, .044], a: .8, drag: 1.5 }); }
+}
 function blast(p, v, big) {                   // 爆発。big=1 で機体1機ぶん
   if (FIFTY && fight?.me.why === 'crash') return;      // 雪の上に落ちた時は、fifty.js の smash だけ
   GLIM.flash(p, v, big);
   const R = 38 * Math.pow(big, .85), far = len(sub(p, view.pos)); bit({ p, v: mul(v, .8), r: Math.max(8 * big, far * .016), grow: Math.max(24 * big, far * .045), life: .17, col: [1, .84, .58], a: clamp(far / (260 * big), .22, 1), glow: 1 });      // すぐそばでは、画面が真っ白にならないように弱める
-  boom(p, mul(v, .62), R, { life: 2.9 }); boom(mad(p, anyDir(), R * .30), mad(mul(v, .52), anyDir(), 7 * big), R * .72, { life: 2.5, wait: .04, a: .95 });
-  if (big > .5) { boom(mad(p, anyDir(), R * .45), mad(mul(v, .74), anyDir(), 12 * big), R * .60, { life: 2.3, wait: .13 }); bit({ ring: 1, p, v: [0, 0, 0], r: 6, grow: 190 * big, life: .55, a: 1, drag: 0 }); }
+  if (FIFTY) torn_(p, v, Math.pow(big, .85)); else boom(p, mul(v, .62), R, { life: 2.9 }), boom(mad(p, anyDir(), R * .30), mad(mul(v, .52), anyDir(), 7 * big), R * .72, { life: 2.5, wait: .04, a: .95 });
+  if (big > .5) { if (!FIFTY) boom(mad(p, anyDir(), R * .45), mad(mul(v, .74), anyDir(), 12 * big), R * .60, { life: 2.3, wait: .13 }); bit({ ring: 1, p, v: [0, 0, 0], r: 6, grow: 190 * big, life: .55, a: 1, drag: 0 }); }
   if (!FIFTY) for (let i = 0; i < 5 * Math.min(1.4, big + .2); i++) boom(p, mad(mul(v, .80), anyDir(), rand(28, 75) * Math.sqrt(big)), rand(1.6, 3.0) * Math.sqrt(big), { life: rand(1.3, 2.4), f0: 8, trail: 1, fall: 9.8, drag: .5, grow: 2 });
   for (let i = 0; i < 26; i++) bit({ line: 1, p, v: mad(mul(v, .85), anyDir(), rand(30, 120) * Math.sqrt(big)), r: .14, life: rand(.6, 1.9), col: [1, .62, .25], a: 1, fall: 9.8, drag: .5 });
 }

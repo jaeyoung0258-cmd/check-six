@@ -339,12 +339,14 @@ const flameAt = (p, v, r, a = .95) => boom(p, v, r, { grow: r * 1.25, life: rand
 const sootAt = (p, v, r, a = .85, g = rand(.03, .055)) => boom(p, v, r, { grow: r * rand(4.5, 7), life: rand(2.2, 3.3), f0: rand(20, 27), fire: 0, col: [g, g, g * 1.04], a, drag: 1.5 });
 const hazeAt = (p, v, r, a = .6, g = rand(.05, .075)) => bit({ p, v, r, grow: r * 2.7, life: rand(1.3, 1.9), col: [g, g, g * 1.03], a, drag: 1.5, spin: rand(-.3, .3) });      // 粒の間を埋めて、煙をひとつながりに見せる柔らかい煙
 const mistAt = (p, v, r, a = .30) => bit({ p, v, r, grow: r * 6, life: rand(.5, 1.1), col: [.86, .88, .90], a, drag: 2.6 });
+/* 1950年代編の煙。粒の大きさと置き場所と流れ方をばらす。同じ大きさで並べると、後ろから見た時に節のある虫のように見える */
+const ragged = (p, v, r, k, gap) => { const z = rand(.55, 1.45), side = mul(anyDir(), r * rand(.1, .9)); sootAt(add(p, side), add(mul(v, rand(.03, .19)), add(mul(anyDir(), rand(1.5, 5)), mul(side, 1.2))), 1.4 * r * z, k * rand(.62, .9)); hazeAt(add(mad(p, v, -gap * Math.random()), mul(anyDir(), r * rand(.2, 1.1))), add(mul(v, rand(.04, .16)), mul(anyDir(), rand(1, 4))), r * rand(1.4, 3), .6 * k); };
 const world_ = (g, q) => g.localToWorld(QV.set(q[0], q[1], q[2])).toArray();
 /* 火元。g の中の点 at から出る。c: 持ち主の機体。kind: fire 炎と黒煙 / smoke 煙だけ / fuel 燃料の霧 */
 function burnAt(g, F, v, dt, c) {
   F.t = (F.t || 0) + dt; if (hush || F.life && F.t > F.life) return; F.e = (F.e || 0) - dt; if (F.e > 0 || !dt) return; const gap = F.gap || (few ? .034 : .026), n = Math.min(4, 1 + Math.floor(-F.e / gap)), r = F.r * big(c), p = grown(c, world_(g, F.at)), k = F.life ? clamp((F.life - F.t) / .8, 0, 1) : 1, late = -F.e; F.e = Math.max(0, F.e + n * gap);
   for (let i = 0; i < n; i++) {               // 1コマが長い時は、通ってきた間に数を分けて置く。コマの速さで煙が途切れないように。炎は、描く前に1コマぶん前へ動くので、その分を引いておく
-    const back = mad(p, v, -Math.min(dt, Math.max(0, late - i * gap)) - gap * .2 * Math.random()); if (F.kind === 'fuel') { for (let q = 0; q < 2; q++) mistAt(mad(back, v, -gap * q * .5), mul(v, .55), rand(.28, .50) * r, .26 * k); continue; } sootAt(back, add(mul(v, .10), mul(anyDir(), 2.2)), 1.5 * r, .85 * k); hazeAt(mad(back, v, -.5 * gap), mul(v, .10), 2.2 * r, .7 * k); if (F.kind !== 'fire') continue;
+    const back = mad(p, v, -Math.min(dt, Math.max(0, late - i * gap)) - gap * .2 * Math.random()); if (F.kind === 'fuel') { for (let q = 0; q < 2; q++) mistAt(mad(back, v, -gap * q * .5), mul(v, .55), rand(.28, .50) * r, .26 * k); continue; } if (FIFTY) ragged(back, v, r, k, gap); else { sootAt(back, add(mul(v, .10), mul(anyDir(), 2.2)), 1.5 * r, .85 * k); hazeAt(mad(back, v, -.5 * gap), mul(v, .10), 2.2 * r, .7 * k); } if (F.kind !== 'fire') continue;
     if (!i) boom(mad(p, v, -dt - .001), v.slice(), rand(.5, .85) * r, { grow: .5 * r, life: .075, f0: rand(5, 9), f1: 19, fire: 1.6, a: .95 * k, drag: 0 });      // 火元に張り付いている炎
     flameAt(mad(i ? back : p, v, -rand(.002, .016) - .80 * dt), add(mul(v, .80), mul(anyDir(), 3)), rand(.7, 1.25) * r); if (F.long) flameAt(mad(i ? back : p, v, -rand(.018, .045) - .72 * dt), add(mul(v, .72), mul(anyDir(), 4)), rand(1.3, 2.3) * r);
   }
