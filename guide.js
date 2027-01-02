@@ -28,7 +28,7 @@ function show(id) { S.id = id; S.t = 0; if (!id) { box.hidden = true; light('');
 function learnt(id) { L()[id] = 1; saveRun(); }
 /* 毎コマ(game.js の advance から) */
 function frame(dt) {
-  const w = fight, X = w.rush, quiet = w.net || w.drill || shadowOn() || onSurf(w.foe) || w.dry || w.over || !w.me.alive || RU.pick || paused || RUSH.cut || KC.on || ACEIN.on || view.open > .2 || FLAIR.S.w > .3; if (quiet) { if (S.id) show(''); return; } if (S.w !== w) { S.w = w; S.away = 0; if (w.run && !RUNLOG.runs && w.rt.hush && !w.run.no) w.rt.hush.end = 34; }
+  const w = fight, X = w.rush, quiet = w.net || w.school || w.drill || shadowOn() || onSurf(w.foe) || w.dry || w.over || !w.me.alive || RU.pick || paused || RUSH.cut || KC.on || ACEIN.on || view.open > .2 || FLAIR.S.w > .3; if (quiet) { if (S.id) show(''); return; } if (S.w !== w) { S.w = w; S.away = 0; if (w.run && !RUNLOG.runs && w.rt.hush && !w.run.no) w.rt.hush.end = 34; }
   { const p = w.foe.alive ? spot(vis(w.foe).pos) : null; S.away = p && !(p.on && p.x > 0 && p.x < W && p.y > 0 && p.y < H) ? S.away + dt : 0; } S.gap = Math.max(0, S.gap - dt); const busy = X?.atk && X.atk.st !== 'come' || !!X?.hunter;
   if (S.id) { const q = STEP[S.id]; S.t += dt; if (q.done(w)) { learnt(S.id); S.gap = 1.6; shot(2100, .06, .4); return show(''); } if (S.t > q.max) { learnt(S.id); S.gap = 3; return show(''); } if (q.gone?.()) { S.gap = 2; return show(''); } if (busy && !q.any && !(q.chased && X.hunter && !X.atk)) { S.gap = 1; return show(''); } return; }
   if (S.gap > 0 || w.cleared) return; const chased = X?.hunter && !X.atk; for (const id in STEP) if (!L()[id] && (STEP[id].any || (!busy || chased) && !STEP[id].chased === !chased) && STEP[id].ready(w)) return show(id);

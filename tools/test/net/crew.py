@@ -34,7 +34,7 @@ SEE = """(() => { const w = fight, T = MEET.S.T, M = T?.M; return { mode, page, 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), headless=True, args=ARGS)
     c = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=1, has_touch=True, is_mobile=True, locale='ko-KR', timezone_id='Asia/Seoul', user_agent='Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Mobile Safari/537.36')
-    g = c.new_page(); errs = []; g.on('pageerror', lambda e: errs.append(str(e)[:300])); g.on('console', lambda m: errs.append('console ' + m.text[:200]) if m.type == 'error' else None); g.add_init_script(f'window.__p2p = {json.dumps(P)};' + VET); js = g.evaluate
+    g = c.new_page(); errs = []; g.on('pageerror', lambda e: errs.append(str(e)[:300])); g.on('console', lambda m: errs.append('console ' + m.text[:200]) if m.type == 'error' else None); g.add_init_script(f'window.__p2p = {json.dumps(P)};' + VET + ";try { localStorage.getItem('dogfight-first') ?? localStorage.setItem('dogfight-first', '{\"name\":1,\"fly\":\"skip\"}'); } catch {}"); js = g.evaluate
     def tap(sel): js("s => { document.querySelector(s).click(); }", sel)      # 느린 컴퓨터에서는 손가락 누름이 길게 누르기로 바뀌어 사라질 때가 있다. 누르는 자리는 lobby.py 와 teamroom.py 가 본다
     def shot(name): js('window.__see = 1; dirty = true; 0'); g.wait_for_timeout(2500); g.screenshot(path=f'{OUT}/crew_{WHO}_{name}.jpg', type='jpeg', quality=80); js('window.__see = 0')
     def until(x, sec, what):

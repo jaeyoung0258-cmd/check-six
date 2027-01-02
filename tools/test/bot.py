@@ -3,6 +3,7 @@
  hold  따라가기와 사격을 계속 누른다(처음 하는 사람)   aim  조준이 맞을 때만 쏜다"""
 import time, json, sys, os
 from playwright.sync_api import sync_playwright
+import seen      # 처음 온 사람에게 뜨는 창을 막는다
 KIND, N, FPS, LIM = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]); PORT = int(sys.argv[5]) if len(sys.argv) > 5 else 8130; OUT = open(sys.argv[6], 'a') if len(sys.argv) > 6 else None; Q = os.environ.get('QUERY', ''); PRE = os.environ.get('PRE', '')
 THREE = open(os.path.join(os.environ.get('CS_LIB', '/home/claude/type/node_modules'), 'three/build/three.min.js'), 'rb').read()
 JS = r'''async ([kind,limit,fps])=>{
