@@ -170,7 +170,7 @@ function sit(D, who, hooks) {
     const e = R.era; R.no = M.g; R.era = M.g >> 2; R.wave = M.g % 4; if (R.era !== e) { R.ride = ERAS[R.era]?.or.includes(ride) ? ride : ''; T.turn = true; } T.loaded = ''; DUO.seedFor(R, M); tell(); Promise.resolve(hooks.pave?.(M, R)).then(() => { if (T.M?.i === M.i && T.R === R) next(eraOf(R).me); }, e => { if (T.M?.i === M.i && T.R === R) hooks.lost?.(M, e); });
   }
   /* 卓を離れる。ほかの人がみな抜けたか、自分が離れている間に席が空いた */
-  function part(M) { if (T.w) DUO.alone(T.w); T.quitOf = M.i; T.w = null; T.R = null; T.loading = ''; hooks.alone?.(M); tell(); }
+  function part(M) { if (T.w) DUO.alone(T.w); T.quitOf = M.i; T.outOf = `${M.i}/${M.n}`; T.w = null; T.R = null; T.loading = ''; hooks.alone?.(M); tell(); }
   /* g 番目の組、n 番目の出撃から飛び始める支度。乗る型は先に知らせ、ほかの人が形を読んでおけるようにする。seed: 人ごとに違う数  ride: 乗る機体。時代の途中や後ろから始める人には、そこまでの分の札を配っておく */
   function enter(M, n, g, seed, ride) {
     T.loading = M.i; T.ready = 0; T.doneFor = ''; T.w = null; T.turn = true; T.lostAt = {}; const e = g >> 2, R = T.R = newRun(((M.seed | 0) * 31 + seed * 977 + 7) | 0, e); R.no = R.came = g; R.leg = n; R.wave = g % 4; R.ride = ride; T.loaded = `${M.i}/-:${eraOf(R).me}`; const L = Object.keys(CARDS).filter(k => !UNDEALT.includes(k)); for (let j = M.e * 2 + g - M.e * 4; j > 0 && L.length; j--) { const id = L.splice(Math.floor(R.rnd() * L.length), 1)[0]; R.cards[id] = 1; R.order.push(id); }
@@ -229,7 +229,7 @@ function sit(D, who, hooks) {
     if (M.st === 'over' && T.doneFor !== M.i) { T.doneFor = M.i; T.crew = []; put({ F: null }); hooks.over?.(named(M)); }
   }
   const valid = M => (M.m ? !!ERAS[+M.e] && M.g >= 0 : !!DUEL.MODES[M.mode | 0]) && Array.isArray(M.S) && M.S.length > 1 && M.S.length <= (M.m ? CREW : 2 * SIDE) && M.S.every((q, i) => Array.isArray(q) && known(q[2]) && !!q[3] === (!M.m && i >= M.S.length / 2)) && [M.n, M.r0, M.seed, M.z].every(isFinite) && HALLS[+M.e] && MAPS[+M.p] && Array.isArray(M.w) && M.w.length === 2 && Array.isArray(M.c) && M.c.every(isFinite);
-  const tidy_ = M => ({ ...M, i: clean(M.i, 12), p: M.p | 0, mode: M.mode | 0, j: M.j | 0, g: M.g | 0, h: clamp(M.h | 0, 0, CREW - 1), t: +M.t || 0, S: M.S.map(q => [clean(q[0], 24), SIGN.show(q[1], $t('table_1')), q[2], q[3] ? 1 : 0, clean(q[4], 12)]), K: M.S.map((q, i) => M.K?.[i] | 0), J: Array.isArray(M.J) ? M.J.slice(0, CREW).map(id => clean(id, 24)) : null, G: Array.isArray(M.G) ? [M.G[0] | 0, M.G[1] | 0] : null, w: M.w.map(v => +v || 0), L: Array.isArray(M.L) ? [+M.L[0], +M.L[1], clean(M.L[2], 8)] : null, E: M.E && Array.isArray(M.E.e) && M.E.e.length < 12 && M.E.e.every(Array.isArray) ? { e: M.E.e, u: Array.isArray(M.E.u) && M.E.u.length <= CREW ? M.E.u.map(q => Array.isArray(q) ? q : null) : null, l: Array.isArray(M.E.l) && M.E.l.length < 12 ? M.E.l.map(v => clamp(+v || 0, 0, 100)) : null } : null });      // ほかの人から来た物は、形をそろえてから使う
+  const tidy_ = M => ({ ...M, i: clean(M.i, 12), p: M.p | 0, mode: M.mode | 0, j: M.j | 0, g: M.g | 0, h: clamp(M.h | 0, 0, CREW - 1), t: +M.t || 0, S: M.S.map(q => [clean(q[0], 24), SIGN.show(q[1], $t('table_1')), q[2], q[3] ? 1 : 0, clean(q[4], 12)]), K: M.S.map((q, i) => M.K?.[i] | 0), J: Array.isArray(M.J) ? M.J.slice(0, CREW).map(id => clean(id, 24)) : null, G: Array.isArray(M.G) ? [0, 1].map(k => Math.max(0, M.G[k] | 0)) : null, w: M.w.map(v => +v || 0), L: Array.isArray(M.L) ? [+M.L[0], +M.L[1], clean(M.L[2], 8)] : null, E: M.E && Array.isArray(M.E.e) && M.E.e.length < 12 && M.E.e.every(Array.isArray) ? { e: M.E.e, u: Array.isArray(M.E.u) && M.E.u.length <= CREW ? M.E.u.map(q => Array.isArray(q) ? q : null) : null, l: Array.isArray(M.E.l) && M.E.l.length < 12 ? M.E.l.map(v => clamp(+v || 0, 0, 100)) : null } : null });      // ほかの人から来た物は、形をそろえてから使う
   /* 동반 출격 の途中で席に着いた人の機体を、初めの便りが届いた時に足す。その席に前にいた人は、もう抜けている */
   function crowd(w) {
     const M = T.M, N = w.net; if (w.over || `${M?.i}/${M?.n}` !== N.key) return; M.S.forEach((q, i) => { const o = N.by[i]; if (q[0] === D.id || !ownerOf(q[0]) || o?.net === q[0]) return; if (o && DUO.gone(w, i)) hooks.parted?.(w, i); const f = D.list.find(p => p.id === q[0])?.p.f, R = f?.r === N.key && DUEL.posed(f.s); if (!R) return; const m = DUO.come(w, M, i, R); hooks.joined?.(w, m); });
@@ -239,8 +239,8 @@ function sit(D, who, hooks) {
     const w = T.w; if (!w) return; if (w.net.duo) { crowd(w); for (const m of w.net.mates) { const q = D.list.find(q => q.id === m.net), f = q?.p.f; if (f && typeof f === 'object' && DUO.read(w, m.seat, f, (t - q.p.q[0] + D.off(q.id)) / 1000)) m.at = t; m.still = (t - (m.at = m.at || t)) / 1000; } return; }
     const W = [w, ...T.crew.map(B => B.w)]; for (const q of D.list) { const { f, F } = q.p; for (const v of W) { if (f && typeof f === 'object') DUEL.read(v, q.id, f); if (F && typeof F === 'object') for (const k of Object.keys(F).slice(0, 2 * SIDE)) DUEL.read(v, `${q.id}~${k}`, F[k]); } }
   }
-  /* 待合室へ戻る。試合の途中なら、自分から抜けたことになる */
-  function giveUp() { if (T.M && T.M.st !== 'over' && (seat(T.M) >= 0 || T.coming)) T.quitOf = T.M.i; T.coming = ''; land(); tell(); }
+  /* 待合室へ戻る。試合の途中なら、自分から抜けたことになる。outOf は、もう席に着いた出撃。동반 출격 では、次の出撃までは入り直せない(待合室の言葉だけに使う。決めるのは leadDuo) */
+  function giveUp() { const M = T.M; if (M && M.st !== 'over' && (seat(M) >= 0 || T.coming)) { if (seat(M) >= 0) T.outOf = `${M.i}/${M.n}`; T.quitOf = M.i; } T.coming = ''; land(); tell(); }
   /* いまいる人(roster の順)が座る隊。戦っている人は、その試合の席のまま。席が無ければ -1 */
   function sides() {
     const L = roster(), M = T.M; if (options(L)[3]) return L.map((q, i) => i < CREW ? 0 : -1); const on = M && !M.m && M.st !== 'over', at = q => on && inside(q, M) ? M.S.find(p => p[0] === q.id)[3] : -1, Q = [...L].sort((a, b) => (at(b) >= 0) - (at(a) >= 0)), C = sidesOf(Q.map(q => at(q) < 0 ? q : { a: [0, 0, 0, 0, 0, at(q)] }), options(L)[1]); return L.map(q => C[Q.indexOf(q)]);
@@ -248,7 +248,7 @@ function sit(D, who, hooks) {
   /* 残りの人を待たずに始まるまでの秒。決まっていなければ null */
   function rush() { const q = roster()[0], h = q && (q.me ? T.held : q.h); return h ? Math.max(0, (h - (q.me ? 0 : D.off(q.id)) - WIRE.now()) / 1000) : null; }
   function leave() { T.closed = true; D.leave(); }
-  Object.assign(T, { frame, next, roster, options, isReady, odd, setOpt, setVote, setWho, setReady, setSide, rush, leave, giveUp, sides, eraNow, inside: q => !!T.M && T.M.st !== 'over' && inside(q, T.M), seat: () => seat(T.M), time: () => (WIRE.now() - T.start) / 1000, tell }); return T;
+  Object.assign(T, { frame, next, roster, options, isReady, odd, setOpt, setVote, setWho, setReady, setSide, rush, leave, giveUp, sides, eraNow, inside: q => !!T.M && T.M.st !== 'over' && inside(q, T.M), seat: () => seat(T.M), flown: () => !!T.M && T.outOf === `${T.M.i}/${T.M.n}`, time: () => (WIRE.now() - T.start) / 1000, tell }); return T;
 }
 
 /* ---------- 연습 상대 ---------- */
