@@ -30,18 +30,20 @@ function key(on) { if (!ac || !prefs.loud) return; WAR.click(1, 0, on ? .8 : .5)
 /* ---------- 順番 ---------- */
 /* 何度も出る言葉は、録った声をかわるがわる使う。言い方が違えば、字幕も lines.js の <번호>_b, <번호>_c に替える */
 const turn = {}, pickOf = id => { const n = TAB[id]?.[3]?.length; return n ? (turn[id] = ((turn[id] ?? -1) + 1) % (n + 1)) : 0; };
-function say(id, o = {}) { const L = typeof id === 'string' ? LINES.get(id) : id; if (!L) return 0; if (o.cut) { S.q.length = 0; const up = !!TAB[L.id]?.[4]; if (!(S.cur?.hot && !up && S.cur.T - S.cur.t < 2.6)) end(S.cur && S.cur.T - S.cur.t < .45); if (up) S.rest = Math.min(S.rest, .05); }      /* 외치는 말은、차분한 말로는 자르지 않는다 */ const n = L.id ? pickOf(L.id) : 0, T = n ? TAB[L.id][3][n - 1][1] : L.id ? lenOf(L.id) : guess(L.s), hot = !!TAB[L.id]?.[4], gap = o.gap ?? (hot ? .06 : .22); S.q.push({ ...L, s: n && LINES.get(`${L.id}_${'bc'[n - 1]}`)?.s || L.s, T, n, left: o.keep ?? 6, gap, hot, lap: o.lap, room: !!o.room, then: o.then }); const r = L.id && !o.alone && LINES.REPLY?.[L.id]; return T + gap + (r ? say(r, { keep: 4, lap: .16 }) : 0); }
+function say(id, o = {}) { const L = typeof id === 'string' ? LINES.get(id) : id; if (!L) return 0; if (o.cut) { S.q.length = 0; const up = !!TAB[L.id]?.[4]; if (!(S.cur?.hot && !up && S.cur.T - S.cur.t < 2.6)) if (!(S.cur && !S.cur.hot && !up && S.cur.T - S.cur.t < 1.2)) end(S.cur && S.cur.T - S.cur.t < .45); if (up) S.rest = Math.min(S.rest, .05); }      /* 외치는 말은、차분한 말로는 자르지 않는다。다 말해 가는 말도 마저 하게 둔다 */ const n = L.id ? pickOf(L.id) : 0, T = n ? TAB[L.id][3][n - 1][1] : L.id ? lenOf(L.id) : guess(L.s), hot = !!TAB[L.id]?.[4], gap = o.gap ?? (hot ? .06 : .22); S.q.push({ ...L, s: n && LINES.get(`${L.id}_${'bc'[n - 1]}`)?.s || L.s, T, n, left: o.keep ?? 6, gap, hot, lap: o.lap, room: !!o.room, then: o.then, re: o.re }); const r = L.id && !o.alone && LINES.REPLY?.[L.id]; return T + gap + (r ? say(r, { keep: 3, lap: .16, re: L.id }) : 0); }
 /* 言い終わってから字幕が消えるまで。急ぐ無線は、すぐ次の言葉に譲る */
 const tail = c => c.room ? .30 : c.hot ? .05 : .14;
 /* 미리 박자를 짜 둔, 주고받는 말。L は [[秒, 番号], …]。前の言葉が残っていても、その時刻に次の人が話し出す(前の声は最後まで鳴らす) */
 function play(L, o = {}) { clear(); S.book = { t: 0, L: L.slice(), then: o.then }; const e = L[L.length - 1]; return e[0] + lenOf(e[1]); }
+/* 말을 늘어놓는다. L 은 [[앞말이 끝나고 몇 초 뒤, 번호], …](음수면 앞말에 겹친다), 돌려주는 것은 play 에 줄 [[시각, 번호], …]. 시각은 음성의 길이에서 나오므로, 목소리를 바꾸어도 박자가 남는다 */
+const lay = (L, t = 0) => L.map(([g, id]) => { const at = t + g; t = at + lenOf(id); return [+at.toFixed(3), id]; }), endOf = L => L[L.length - 1][0] + lenOf(L[L.length - 1][1]);
 const all = (L, o) => L.reduce((t, id) => t + say(id, { keep: 60, ...o }), 0);
 /* ring  声は最後まで鳴らしたまま、次の言葉に移る */
 function end(ring) { const c = S.cur; if (!c) return; S.cur = null; S.rest = ring ? 0 : c.gap; if (ring) S.node = null; else { hushVoice(); if (!c.room) key(0); } c.then?.(); }
 function begin(c) { S.cur = c; c.t = 0; c.a = 0; if (!c.room) { key(1); if (ac) bus.duck = Math.max(bus.duck || 0, .8); } S.node = c.id ? voice(c.id, c.room, c.n) : null; }
 function step(dt) {
   if (S.held) return; if (S.book) { const b = S.book; b.t += dt; while (b.L.length && b.L[0][0] <= b.t) { const id = b.L.shift()[1], L = LINES.get(id); if (!L) continue; if (S.cur) end(1); begin({ ...L, id, T: lenOf(id), n: 0, gap: .05, hot: !!TAB[id]?.[4], left: 9 }); } if (!b.L.length && !S.cur) { S.book = null; b.then?.(); } }
-  const c = S.cur; for (const q of S.q) q.left -= dt; while (S.q.length && S.q[0].left < 0) S.q.shift();      // 前の人が話している間も、待ち時間は減る。遅れた「뒤에!」は言わない
+  const c = S.cur; for (const q of S.q) if (!q.re || q.re !== c?.id && !S.q.some(z => z.id === q.re)) q.left -= dt; while (S.q.length && S.q[0].left < 0) { const z = S.q.shift(); S.q = S.q.filter(q => !q.re || q.re !== z.id); }      // 前の人が話している間も、待ち時間は減る。遅れた「뒤에!」は言わない。받아치는 말은 앞말이 끝날 때까지 기다리고, 앞말이 버려지면 함께 버린다
   if (c) { c.t += dt; if (ac && !c.room) bus.duck = Math.max(bus.duck || 0, .7); const n = S.q[0], lap = n && c.hot && n.hot && n.who !== c.who ? n.lap ?? .14 : 0; if (c.t > c.T + (lap ? -lap : tail(c))) end(lap); } else { S.rest -= dt; if (S.q.length && S.rest <= 0) begin(S.q.shift()); }
   if (S.ban) { S.ban.t += dt; if (S.ban.t > S.ban.T) S.ban = null; } if (S.goal) S.goal.t += dt;
 }
@@ -51,10 +53,14 @@ function duck(dt) {
   const c = S.cur, on = c && S.node && !S.held && c.t < c.T + .05 ? 1 : 0; S.duck = (S.duck || 0) + (on - (S.duck || 0)) * (1 - Math.exp(-dt * (on ? 16 : 4))); if (S.duck < .004) S.duck = 0;
   if (ac && bus.hood && S.hood_ !== S.duck) { S.hood_ = S.duck; bus.hood.gain.setTargetAtTime(1 - .58 * S.duck, ac.currentTime, .03); }
 }
+/* 지금 하는 말과 차례를 기다리는 말이 다 끝나기까지 몇 초 */
+const rest = () => (S.cur ? Math.max(0, S.cur.T - S.cur.t) : 0) + S.q.reduce((a, q) => a + q.T + q.gap, 0);
 const busy = () => !!S.cur || !!S.book || S.q.length > 0, hold = on => { S.held = on; if (on) hushVoice(); };
 
 /* ---------- 今やること ---------- */
 function goal(s, o = {}) { if (!s) { S.goal = null; return; } if (S.goal && S.goal.s === s) { Object.assign(S.goal, o); return; } const first = !S.goal; S.goal = { s, t: 0, ...o }; S.ban = { h: o.head || (first ? '목표' : '임무 변경'), s, t: 0, T: 3.6 }; if (!first && ac) { snd('tink2', { v: .55, rate: .72 }); snd('tink2', { v: .4, rate: .96, wait: .13 }); } }
+/* 해야 할 일은 그대로 두고, 바뀐 형편만 알린다 */
+const note = (h, s, T = 3.6) => { S.ban = { h, s, t: 0, T }; };
 /* s わけ  tip 次にやること。一行 */
 const fail = (s, tip, T = 3.9) => { S.goal = null; S.ban = { big: 1, bad: 1, s: '임무 실패', more: s, tip, t: 0, T }; };
 const done = (s = '임무 완료', T = 4.2) => { S.goal = null; S.ban = { big: 1, s, t: 0, T }; };
@@ -78,5 +84,5 @@ function top(dt, k = 1) {
   if (G.bar !== undefined) { const bw = 150, by = y + z * .82, k_ = clamp(G.bar, 0, 1); g.fillStyle = 'rgba(4,14,32,.45)'; g.fillRect(W / 2 - bw / 2 - 1, by - 1, bw + 2, 5); g.fillStyle = k_ < .25 ? '#ff6a70' : '#fff'; g.fillRect(W / 2 - bw / 2, by, bw * k_, 3); } g.restore(); return y + z;
 }
 const has = k => Object.values(TAB).some(q => q[0] === k);
-return { S, has, say, play, all, step, duck, subtitle, top, goal, done, fail, clear, reset, busy, hold, load, trim, guess, lenOf, get cur() { return S.cur; } };
+return { S, has, say, play, lay, endOf, all, rest, step, duck, subtitle, top, goal, note, done, fail, clear, reset, busy, hold, load, trim, guess, lenOf, get cur() { return S.cur; } };
 })();
