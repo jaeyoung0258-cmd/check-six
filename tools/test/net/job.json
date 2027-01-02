@@ -1,8 +1,8 @@
 {
-  "no": 31,
-  "url": "local",
+  "no": 32,
+  "url": "https://jaeyoung0258-cmd.github.io/check-six/",
   "cases": [
-    { "name": "rooms", "kind": "versus", "more": "via=rooms fall=60" },
-    { "name": "hand", "kind": "versus", "more": "via=rooms mode=1 fall=40" }
+    { "name": "hand", "kind": "versus", "more": "via=rooms mode=1 fall=40" },
+    { "name": "far", "kind": "versus", "more": "via=rooms era=2 fall=70" }
   ]
 }
