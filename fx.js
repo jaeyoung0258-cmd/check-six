@@ -25,7 +25,7 @@ function makeFx(tex, uni, boomA, boomB, noise, fine) {      // fine: 爆発と�
         if(vK<.5){ float core=exp(-y*y*14.); a=(exp(-y*y*3.5)*.55+core)*pow(x,1.3)*smoothstep(1.,.96,x); c=mix(c,vec3(1.,.97,.86),core*smoothstep(.25,.75,vC.g)*.85+core*.18)*(3.+14.*core); k=.25; }
         else if(vK<1.5){ float e=1.-x*.86; a=smoothstep(e,e*.25,y)*pow(1.-x,1.15)*(1.+.55*sin(x*30.-1.2)*exp(-x*2.6)); c=mix(c,vec3(1.,.95,.85),smoothstep(e*.55,0.,y)*(1.-x)*.85)*7.; }
         else if(vK>2.5){ k=1.; a=smoothstep(1.,.45,y); }                       // 訓練の図の線。光の当たり方に左右されない
-        else { k=1.; float yy=vP.y,l=clamp(.42+.58*(yy*vW.z+sqrt(max(0.,1.-yy*yy))*vF),.12,1.),q=smoothstep(.10,.6,vW.w); vec4 n=texture2D(uNoise,vW.xy*.021),n2=texture2D(uNoise,vW.yx*.083); a=exp(-yy*yy*2.4)*(1.-yy*yy)*mix(1.,.45+1.15*n.a*(.5+n2.a),q); c*=uSunC*.27*mix(1.,l,q)+uSkyE*.27; }
+        else { k=1.; float yy=vP.y,l=clamp(.42+.58*(yy*vW.z+sqrt(max(0.,1.-yy*yy))*vF),.12,1.),q=smoothstep(.10,.6,vW.w); vec4 n=texture2D(uNoise,vW.xy*.021),n2=texture2D(uNoise,vW.yx*.083); a=exp(-yy*yy*2.4)*(1.-yy*yy)*mix(1.,.45+1.15*n.a*(.5+n2.a),q); if(vK>2.1) a*=smoothstep(0.,.75,x)*smoothstep(1.,.84,x); c*=uSunC*.27*mix(1.,l,q)+uSkyE*.27; }
         a*=vC.a*room(.35); if(vK>1.5) a*=smoothstep(3.,20.,vZ);      // 目の前を通る航跡は、点ごとの遠さで薄くする(頂点で薄くすると、長い一節がカメラを横切る時に四角く残る)
         gl_FragColor=vec4(c*a,a*k); }` }));
   const pg = quad(-1), pA = buf(pg, 'aA', PN, 4), pB = buf(pg, 'aB', PN, 4), pC = buf(pg, 'aC', PN, 4);
@@ -54,7 +54,7 @@ function makeFx(tex, uni, boomA, boomB, noise, fine) {      // fine: 爆発と�
     streaks, puffs, px, deep,
     eye: [0, 0, 0], fwd: [0, 0, -1],
     begin() { sn = 0; list.length = 0; },
-    /* kind 0:曳光弾(bが先端) 1:噴射炎(aが根元) 2:白い筋 */
+    /* kind 0:曳光弾(bが先端) 1:噴射炎(aが根元) 2:白い筋 2.3:両端の細る筋 */
     streak(a, b, w, kind, col, alpha) { if (sn >= SN || alpha < .01) return; const i = sn++ * 4; sA.array[i] = a[0]; sA.array[i + 1] = a[1]; sA.array[i + 2] = a[2]; sA.array[i + 3] = w; sB.array[i] = b[0]; sB.array[i + 1] = b[1]; sB.array[i + 2] = b[2]; sB.array[i + 3] = kind; sC.array[i] = col[0]; sC.array[i + 1] = col[1]; sC.array[i + 2] = col[2]; sC.array[i + 3] = alpha; },
     /* glow 1:光の玉。hot 1:自ら光る火、0:日が当たる煙 */
     puff(p, r, k, rot, col, alpha, glow, hot) { if (alpha < .01) return; const e = this.eye, f = this.fwd; list.push({ z: (p[0] - e[0]) * f[0] + (p[1] - e[1]) * f[1] + (p[2] - e[2]) * f[2], p, r, k, rot, col, alpha, glow, hot }); },
@@ -112,7 +112,7 @@ function moveBits(dt, fx) {
     b.t += dt; if (b.t >= b.life) { bits.splice(i, 1); continue; }
     const u = b.t / b.life, q = Math.exp(-b.drag * dt); b.v = [b.v[0] * q, b.v[1] * q - b.fall * dt, b.v[2] * q]; b.p = mad(b.p, b.v, dt); b.rot += b.spin * dt;
     if (b.line) { fx.streak(mad(b.p, b.v, -.03), b.p, b.r, 0, b.col, b.a * (1 - u)); if (b.trail && Math.random() < .6) bit({ p: b.p, v: [0, 1, 0], r: .35, grow: 1.8, life: .9, col: [.17, .16, .15], a: .42 * (1 - u) }); continue; }
-    if (b.jet) { fx.streak(mad(b.p, b.v, -b.jet), b.p, b.r + b.grow * u, 2, b.col, b.a * (1 - u) ** 1.3 * Math.min(1, b.t * 14) * (b.jet > .06 ? smooth(Math.hypot(...b.v) / 24) : 1)); continue; }      // 水の筋。飛ぶ向きに長い
+    if (b.jet) { fx.streak(mad(b.p, b.v, -b.jet), b.p, b.r + b.grow * u, 2.3, b.col, b.a * (1 - u) ** 1.3 * Math.min(1, b.t * 14) * (b.jet > .06 ? smooth(Math.hypot(...b.v) / 24) : 1)); continue; }      // 水と土の筋。飛ぶ向きに長く、両端が細って消える
     if (b.ring) { burn.ring(b.p, b.r + b.grow * u, b.a * (1 - u) ** 1.5); continue; }
     if (b.boom) { const f = b.f0 + (b.f1 - b.f0) * Math.pow(u, .645); fx.puff(b.p, b.r + b.grow * (b.fire ? 1 - Math.exp(-u * 3.2) : Math.sqrt(u)), f, b.rot, b.col, b.a * (1 - smooth((u - .55) / .45)) * Math.min(1, u * 40), b.fire, 2); if (b.trail && b.t > (b.tt || 0)) { b.tt = b.t + .035; bit({ boom: 1, p: b.p, v: mul(b.v, .08), r: b.r * .7, grow: b.r * 1.3, life: rand(1.1, 1.9), f0: rand(22, 28), f1: 35, fire: 0, rot: rand(0, 6.28), spin: 0, col: b.col, a: .55 * (1 - u), drag: 1.2 }); } continue; }
     const r = b.r + b.grow * (1 - Math.exp(-u * 2.6)) * 1.08, a = b.a * (b.glow ? (1 - u) ** 1.5 : Math.min(1, u * 14) * (1 - u) ** (b.hot ? .8 : 1.3));

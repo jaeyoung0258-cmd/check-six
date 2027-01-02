@@ -111,6 +111,7 @@ function make() {
 /* 戦いの始めに1本作って、何も描かずに1度通しておく。絵の準備(シェーダー)が、最初の機動の時に走らないように */
 function warm() { for (const id in MOVE_LINE) signOf(id); if (!pool.length && !S.bands.length) { const o = make(); o.visible = true; pool.push(o); } }
 function layBand() {
+  if (FIFTY) return;                          // 物語の任務では、ガラス板のように見えて絵を壊す。翼端の細い水蒸気(game.js の wakes)だけで足りる
   for (const b of S.bands) if (b.live) { b.live = false; b.end = fight.t; } while (S.bands.length > 2) drop(S.bands.shift());
   const o = pool.pop() || make(); o.geometry.setDrawRange(0, 0); o.material.uniforms.uT0.value = fight.t; o.visible = true; S.bands.push({ o, n: 0, at: -9, live: true, end: 0, w: fight.me.p.b / 2, of: fight.me });
 }
