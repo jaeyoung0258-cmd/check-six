@@ -1,37 +1,219 @@
 {
- "n": 1,
- "cap": 238,
+ "n": 2,
+ "cap": 944,
  "tasks": [
   {
+   "do": "talk",
+   "id": "aud_rak_nrHA",
+   "lines": [
+    [
+     0,
+     "rak",
+     "[alert, quick] 앞에 넷이요. 이번엔 안 돌아가요. 섬으로 와요."
+    ],
+    [
+     1,
+     "rak",
+     "[innocent] 잡담 안 했는데요."
+    ],
+    [
+     2,
+     "rak",
+     "[light] 노래는 규정에 없던데요."
+    ],
+    [
+     3,
+     "rak",
+     "[sudden shout] 뒤에 미그요! 꺾어요!"
+    ],
+    [
+     4,
+     "rak",
+     "[out of breath, honest] 놀라면 노래부터 끊겨요."
+    ],
+    [
+     5,
+     "rak",
+     "[delighted] 예순다섯!"
+    ],
+    [
+     6,
+     "rak",
+     "[light] 아무도 안 셀 거잖아요."
+    ],
+    [
+     7,
+     "rak",
+     "[curious] 저기 바다에 떠 있는 건요?"
+    ]
+   ],
+   "cast": {
+    "rak": "nrHAD53jYEGsNyVoQiv6"
+   },
+   "takes": 1
+  },
+  {
+   "do": "talk",
+   "id": "aud_rak_HrAP",
+   "lines": [
+    [
+     0,
+     "rak",
+     "[alert, quick] 앞에 넷이요. 이번엔 안 돌아가요. 섬으로 와요."
+    ],
+    [
+     1,
+     "rak",
+     "[innocent] 잡담 안 했는데요."
+    ],
+    [
+     2,
+     "rak",
+     "[light] 노래는 규정에 없던데요."
+    ],
+    [
+     3,
+     "rak",
+     "[sudden shout] 뒤에 미그요! 꺾어요!"
+    ],
+    [
+     4,
+     "rak",
+     "[out of breath, honest] 놀라면 노래부터 끊겨요."
+    ],
+    [
+     5,
+     "rak",
+     "[delighted] 예순다섯!"
+    ],
+    [
+     6,
+     "rak",
+     "[light] 아무도 안 셀 거잖아요."
+    ],
+    [
+     7,
+     "rak",
+     "[curious] 저기 바다에 떠 있는 건요?"
+    ]
+   ],
+   "cast": {
+    "rak": "HrAPO433QYkPmU4F4CHw"
+   },
+   "takes": 1
+  },
+  {
+   "do": "talk",
+   "id": "aud_gyu_mK6Q",
+   "lines": [
+    [
+     0,
+     "gyu",
+     "[flat] 허 중위, 잡담 금지다. 노래."
+    ],
+    [
+     1,
+     "gyu",
+     "[puzzled, flat] 왜 그치나?"
+    ],
+    [
+     2,
+     "gyu",
+     "[straining, still flat] 그럴 땐 말을 해라."
+    ],
+    [
+     3,
+     "gyu",
+     "[flat] 그걸 왜 세나?"
+    ],
+    [
+     4,
+     "gyu",
+     "[calm, curt] 안 쫓아간다. 내려올 때 친다."
+    ],
+    [
+     5,
+     "gyu",
+     "[flat] 관제가 왜 조용하지? 하나도 안 보인다."
+    ],
+    [
+     6,
+     "gyu",
+     "[startled, still a report] 뭐가 이렇게 커!"
+    ],
+    [
+     7,
+     "gyu",
+     "[deadpan] 단추부터 고쳐. 2절은 금지다."
+    ],
+    [
+     8,
+     "gyu",
+     "[puzzled] 이 별은 뭔가?"
+    ]
+   ],
+   "cast": {
+    "gyu": "mK6Q1HRYYwUJwQGwMPYw"
+   },
+   "takes": 1
+  },
+  {
+   "do": "talk",
+   "id": "aud_gyu_yy8h",
+   "lines": [
+    [
+     0,
+     "gyu",
+     "[flat] 허 중위, 잡담 금지다. 노래."
+    ],
+    [
+     1,
+     "gyu",
+     "[puzzled, flat] 왜 그치나?"
+    ],
+    [
+     2,
+     "gyu",
+     "[straining, still flat] 그럴 땐 말을 해라."
+    ],
+    [
+     3,
+     "gyu",
+     "[flat] 그걸 왜 세나?"
+    ],
+    [
+     4,
+     "gyu",
+     "[calm, curt] 안 쫓아간다. 내려올 때 친다."
+    ],
+    [
+     5,
+     "gyu",
+     "[flat] 관제가 왜 조용하지? 하나도 안 보인다."
+    ],
+    [
+     6,
+     "gyu",
+     "[startled, still a report] 뭐가 이렇게 커!"
+    ],
+    [
+     7,
+     "gyu",
+     "[deadpan] 단추부터 고쳐. 2절은 금지다."
+    ],
+    [
+     8,
+     "gyu",
+     "[puzzled] 이 별은 뭔가?"
+    ]
+   ],
+   "cast": {
+    "gyu": "yy8h9NbqBHcheBaP3moZ"
+   },
+   "takes": 1
+  },
+  {
    "do": "usage"
-  },
-  {
-   "do": "voices",
-   "tag": "ko_male",
-   "q": {
-    "language": "ko",
-    "gender": "male"
-   }
-  },
-  {
-   "do": "voices",
-   "tag": "ko_female",
-   "q": {
-    "language": "ko",
-    "gender": "female"
-   }
-  },
-  {
-   "do": "design",
-   "id": "rak",
-   "desc": "A Korean man in his mid twenties with a bright, slightly high, light voice. He sits in the back seat of a fighter and counts, chatters and hums. Quick and playful, he never sounds frightened: when things get urgent he only speaks faster and clearer. Recorded dry and close to the microphone, natural film acting in standard Seoul Korean, no announcer or narrator tone.",
-   "text": "앞에 넷이요. 이번엔 안 돌아가요. 섬으로 와요. 잡담 안 했는데요. 노래는 규정에 없던데요. 뒤에 미그요! 꺾어요! 놀라면 노래부터 끊겨요. 예순다섯! 아무도 안 셀 거잖아요. 저기 바다에 떠 있는 건요?"
-  },
-  {
-   "do": "design",
-   "id": "gyu",
-   "desc": "A Korean man around thirty with a low, even, upright voice. An air force captain who says everything as if giving a short report, even when he is hit, even when it is funny. Dry, restrained, deadpan, clear diction, never harsh. Recorded dry and close to the microphone, natural film acting in standard Seoul Korean, no announcer or narrator tone.",
-   "text": "허 중위, 잡담 금지다. 노래. 왜 그치나? 그럴 땐 말을 해라. 그걸 왜 세나? 안 쫓아간다. 내려올 때 친다. 관제가 왜 조용하지? 하나도 안 보인다. 뭐가 이렇게 커! 단추부터 고쳐. 2절은 금지다. 이 별은 뭔가?"
   }
  ]
 }

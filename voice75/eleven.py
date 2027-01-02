@@ -40,7 +40,7 @@ def voices(t):
     while True:
         r, _ = call('shared-voices', q={'page_size': 100, 'page': p, **t['q']}, need=False); L += r.get('voices', []); p += 1
         if not r.get('has_more') or p > 12: break
-    K = ['voice_id', 'public_owner_id', 'name', 'gender', 'age', 'accent', 'descriptive', 'use_case', 'category', 'language', 'locale', 'description', 'preview_url', 'usage_character_count_1y', 'cloned_by_count', 'rate', 'free_users_allowed', 'notice_period', 'verified_languages']
+    K = ['voice_id', 'public_owner_id', 'name', 'gender', 'age', 'accent', 'descriptive', 'use_case', 'category', 'language', 'locale', 'description', 'preview_url', 'usage_character_count_1y', 'cloned_by_count', 'rate', 'free_users_allowed', 'notice_period']
     put(f"voices_{t['tag']}.json", [{k: v.get(k) for k in K} for v in L]); print(t['tag'], len(L), '개')
 def usage(t):
     r, _ = call('user/subscription'); q = {k: r.get(k) for k in ['tier', 'character_count', 'character_limit', 'next_character_count_reset_unix', 'voice_slots_used', 'voice_limit', 'status', 'has_open_invoices']}; put('usage.json', q); print(q)
