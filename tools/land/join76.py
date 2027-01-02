@@ -1,30 +1,16 @@
-"""들어오는 길을 B-스플라인으로 그려서, 땅과의 거리와 걸리는 중력을 본다"""
-import json, math, sys
-H=json.load(open('/tmp/w/m6/grid.json')); X0,Z0=-8600,-12000
-def g(x,z):
-    u,v=(x-X0)/50,(z-Z0)/50; i,j=int(u),int(v); a,b=u-i,v-j
-    return (H[j][i]*(1-a)+H[j][i+1]*a)*(1-b)+(H[j+1][i]*(1-a)+H[j+1][i+1]*a)*b
-def spl(P,t,dt):
-    u=max(0,min(len(P)-3.001,t/dt)); i=int(u); k=u-i; w=[(1-k)**3/6,(3*k**3-6*k*k+4)/6,(-3*k**3+3*k*k+3*k+1)/6,k**3/6]
-    return [sum(w[m]*P[min(i+m,len(P)-1)][c] for m in range(4)) for c in range(3)]
-def look(P,dt):
-    T=(len(P)-3)*dt; out=[]; e=.02
-    t=0
-    while t<=T+1e-6:
-        a,b,c=(spl(P,min(max(t+s,e),T-e) if s==0 else min(max(t,e),T-e)+s,dt) for s in(-e,0,e))
-        v=[(c[i]-a[i])/(2*e) for i in range(3)]; A=[(c[i]-2*b[i]+a[i])/e/e for i in range(3)]; V=math.sqrt(sum(q*q for q in v)); f=[q/V for q in v]
-        n=[A[0],A[1]+9.81,A[2]]; d=sum(n[i]*f[i] for i in range(3)); n=[n[i]-d*f[i] for i in range(3)]; N=math.sqrt(sum(q*q for q in n))/9.81
-        bank=math.degrees(math.acos(max(-1,min(1,n[1]/N/9.81/max(1e-6,math.sqrt(1-f[1]**2))))))
-        out.append((t,b,g(b[0],b[2]),V,math.degrees(math.asin(f[1])),math.degrees(math.atan2(f[0],-f[2]))%360,N,bank)); t+=.3
-    for t,b,h,V,p,az,N,bk in out: print(f'{t:4.1f} x{b[0]:7.0f} y{b[1]:5.0f} z{b[2]:7.0f} 땅{h:5.0f} 틈{b[1]-h:5.0f} V{V:4.0f} 기울{p:6.1f} 방위{az:6.1f} {N:4.1f}g 눕힘{bk:5.0f}')
-if __name__=='__main__':
-    S=(-6150,-9960); D=(math.sin(math.radians(84)),-math.cos(math.radians(84)))
-    # 끝은 시작점에서 410m 앞, 84도. 거꾸로 돌아가며 방위를 꺾는다
-    T=6.6; dt=.6; n=int(round(T/dt)); ys=eval(sys.argv[1]); azs=eval(sys.argv[2]); V=eval(sys.argv[3]) if len(sys.argv)>3 else 245
-    end=float(sys.argv[4]) if len(sys.argv)>4 else 410
-    P=[]; x,z=S[0]+D[0]*(end+V*dt),S[1]+D[1]*(end+V*dt); 
-    def at(A,u):
-        u=u*(len(A)-1); i=min(len(A)-2,int(u)); k=u-i; k=k*k*(3-2*k) if len(A)<4 else k; return A[i]*(1-k)+A[i+1]*k
-    for j in range(n+3):
-        u=1-j/(n+2); P.append((x,at(ys,u),z)); a=math.radians(at(azs,u)); x-=math.sin(a)*V*dt; z+=math.cos(a)*V*dt
-    P=P[::-1]; look(P,dt); print([[round(c) for c in p] for p in P])
+"""2편 임무 6에서 들어오는 길(ridge.js 의 ENTRY)이 땅에서 얼마나 떠 있는지, 몇 g 로 도는지 본다. ENTRY 를 고쳤으면 돌린다
+   쓰는 법  join76.py      .3초마다 한 줄. 틈이 20m 보다 작거나 8g 를 넘으면 끝에 적는다"""
+import os, re, math, numpy as np, cv2
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'); HI, LO = (cv2.imread(f'{ROOT}/war/gang_{k}.png', cv2.IMREAD_UNCHANGED).astype(np.float32) * .05 for k in 'hf')
+def ground(x, z):      # 가까운 그림은 20m, 그 밖은 120m 마다 한 점
+    for M, c in ((HI, 20.), (LO, 120.)):
+        n = M.shape[0]; u, v = x / c + n / 2 - .5, z / c + n / 2 - .5; i, j = int(u), int(v)
+        if 0 <= i < n - 1 and 0 <= j < n - 1: a, b = u - i, v - j; return float((M[j, i] * (1 - a) + M[j, i + 1] * a) * (1 - b) + (M[j + 1, i] * (1 - a) + M[j + 1, i + 1] * a) * b)
+src = open(ROOT + '/ridge.js', encoding='utf8').read(); q = re.search(r'ENTRY = \[([^\]]*)\], STEP_ = ([.\d]+)', src); E = np.array([float(v) for v in q[1].split(',')]).reshape(-1, 3); dt = float(q[2])
+def at(t):
+    u = min(max(t / dt, 0), len(E) - 3.001); i = int(u); k = u - i; return sum(w * E[i + m] for m, w in enumerate([(1 - k) ** 3 / 6, (3 * k ** 3 - 6 * k * k + 4) / 6, (-3 * k ** 3 + 3 * k * k + 3 * k + 1) / 6, k ** 3 / 6]))
+T, e, bad = (len(E) - 3) * dt, .02, []
+for t in np.arange(0, T + 1e-6, .3):
+    t = min(max(t, e), T - 2 * e); a, b, c = at(t - e), at(t), at(t + e); v = (c - a) / (2 * e); V = np.linalg.norm(v); f = v / V; n = (c - 2 * b + a) / e / e + [0, 9.81, 0]; n -= f * n.dot(f); g = np.linalg.norm(n) / 9.81; gap = b[1] - ground(b[0], b[2])
+    print(f'{t:4.1f}초  ({b[0]:6.0f}, {b[1]:4.0f}, {b[2]:6.0f})  틈 {gap:4.0f}m  {V:3.0f}m/s  방위 {math.degrees(math.atan2(f[0], -f[2])) % 360:5.1f}  {g:3.1f}g'); (gap < 20 or g > 8) and bad.append(round(float(t), 1))
+print('걸리는 데', bad or '없음')

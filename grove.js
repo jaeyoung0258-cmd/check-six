@@ -2,7 +2,7 @@
 /* ==================================================================
    2편(1970年代)。잎이 난 산의 숲。카메라 둘레 1.6km 안에만 나무를 한 그루씩 세우고、그 너머는 땅의 그림으로 잇는다
      REALM.WHERE 의 leaf: 1 인 땅에 저절로 붙는다。나무는 K.leaf.bare 에 적은 자리에는 안 선다 [x, z, 반지름]
-   땅의 그림도 이 땅에서만 바꾼다。겨울 산은 눈이 밝고 나무가 어둡지만、5월의 산은 우듬지가 밝고 그 사이가 어둡다
+   땅의 그림도 이 땅에서만 바꾼다。해를 바라보는 쪽의 숲은 그늘진 쪽이 보이므로 어둡다(가까운 나무와 같은 밝기로 잇는다)。겨울 산은 눈이 밝고 나무가 어둡지만、5월의 산은 우듬지가 밝고 그 사이가 어둡다
    나무의 그림 war/leaf.webp 는 tools/land/make_leaf.py
    ================================================================== */
 const GROVE = (() => {
@@ -19,7 +19,7 @@ const FS = few => `uniform sampler2D uTr; varying vec2 vU; varying vec4 vL; vary
 /* ---------- 땅의 그림 ---------- */
 const cut = (s, a, b, to) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw Error('grove: ' + a.slice(0, 40)); return s.slice(0, i) + to + s.slice(j + b.length); };
 function ground_(s, near) {
-  s = cut(s, 'float gr=texture2D(uNoise,vW.xz/212.)', 'kt*smoothstep(.06,.30,tr));', `float fq=max(length(dFdx(vW.xz)),length(dFdy(vW.xz))),kt=smoothstep(.06,.50,exp(-D/5200.)),cr=texture2D(uNoise,vW.xz/286.).b*.62+texture2D(uNoise,vW.zx/118.+.31).b*.38,lf=smoothstep(.05,.28,tr); al=mix(al,mix(Y*vec3(.74,1.17,.46),al,.55)/(1.+max(0.,Y-.05)*3.4),lf); vec3 A=al*mix(vec3(1.),vec3(.66,.67,.62)*(1.+(n2.a-.45)*vec3(.62,.36,-.05)),lf*kt)*max(vec3(.14),1.+(cr-.56)*kt*lf*vec3(1.70,1.62,1.25));
+  s = cut(s, 'float gr=texture2D(uNoise,vW.xz/212.)', 'kt*smoothstep(.06,.30,tr));', `float fq=max(length(dFdx(vW.xz)),length(dFdy(vW.xz))),kt=smoothstep(.06,.50,exp(-D/5200.)),cr=texture2D(uNoise,vW.xz/286.).b*.62+texture2D(uNoise,vW.zx/118.+.31).b*.38,lf=smoothstep(.05,.28,tr); al=mix(al,mix(Y*vec3(.74,1.17,.46),al,.55)/(1.+max(0.,Y-.05)*3.4),lf); vec3 A=al*mix(vec3(1.),vec3(.66,.67,.62)*(1.+(n2.a-.45)*vec3(.20,.24,.10)),lf*kt)*max(vec3(.14),1.+(cr-.56)*kt*lf*vec3(1.05,1.02,.95)); A*=mix(vec3(1.),vec3(.52,.60,.58),lf*smoothstep(-.25,.95,dot(normalize(vW.xz-cameraPosition.xz),normalize(uSun.xz))));
       if(D<${FAR}.){ float wk2=smoothstep(${FAR - 60}.,1000.,D)*lf; vec4 nf=texture2D(uNoise,vW.xz/17.); A=mix(A,al*vec3(.15,.18,.13)*(.55+.55*nf.a+.25*n3.a),wk2*.92); tr*=1.-wk2; }`);
   if (near) s = cut(s, 'if(uWoodR>0.', 'tr*=1.-wk2; }', '');
   /* 비탈은 모두 숲이다。위성 사진의 숲은 볕 드는 비탈을 풀밭으로 잘못 본 데가 많다 */ s = cut(s, 'float tr=mk.r,', 'Y=', 'float tr=max(mk.r,.92*smoothstep(.018,.060,1.-N.y)*smoothstep(-4.,-34.,sd)),Y=');
