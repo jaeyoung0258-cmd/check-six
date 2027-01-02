@@ -29,7 +29,7 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 | 기체 등장 장면(`arrive.js`) | `arrive.js`, `entrance.py` |
 | 맵과 날씨 | `maps.py`, `skies.py` |
 | 맞대결 | `pair.py`, `rooms.py`, `lobby.py`, `teamroom.py`, `spar.py`, `votes.js`, `teams.js`, 컴퓨터 여러 대(맨 아래). 동반 출격은 `wing.js`, `wing.py`도 |
-| 콜사인(`sign.js`, `signui.js`) | `sign.js`, `lobby.py look join`, `firstways.py` |
+| 콜사인(`sign.js`, `signui.js`, `typer.js`) | `sign.js`, `typer.js`, `typepad.py`, `lobby.py look join`, `firstways.py` |
 | 첫 비행(`school.js`) | `first.py`, `first.py key`, `firstways.py`, 글이나 버튼 자리가 바뀌면 `firstlook.py` |
 | 조이스틱과 버튼 | `stick.py`, `halt.py` |
 | 2편(`?1975`)의 임무 | `part2_hands.py`(war.js 가 바뀐 뒤에도), `part2_ticks.py`, `part2_halt.py`, `part2_walk.py`, `part2_stat.py`, `part2_scene.py`, `part2_sea.py`, 목소리는 `part2_voice.py` |
@@ -122,6 +122,8 @@ done(A.errs + A.bad)
 ## 그 밖의 도구
 
 - `node tools/test/sign.js`: 콜사인의 길이, 욕설, 사칭, 숫자 규칙.
+- `node tools/test/typer.js`: 게임 안의 자판이 한글을 맞게 조합하는지(11,172자, 이어 친 낱말 2만 개, 겹받침이 다음 글자로 넘어가는 경우, 지우기). 화면 없이 1초.
+- `typepad.py 390x844 568x320 ko en ja`: 그 자판을 손가락으로 쳐 봅니다. `390x844`처럼 세로 크기를 주면 회전을 잠근 폰입니다. 폰의 자판이 안 뜨는지, 키가 화면 안에 다 있는지, 두 엄지로 겹쳐 눌러도 빠지지 않는지, 지우기와 길이, 못 쓰는 말. `first`는 처음 온 사람의 화면에서만. 크기 하나에 1분쯤 걸리니 나눠서 셋까지 나란히 돌립니다.
 - `first.py`: 처음 온 사람으로 열어 콜사인 창부터 첫 비행의 결과까지 손가락으로 납니다. 단계마다 걸린 초를 적습니다. `key`는 키보드, `from=3`은 그 단계부터, `idle`은 아무것도 안 만질 때, `shot`은 단계마다 그림. `late=.6`은 늦게 보고 흔들리는 서툰 사람, `mash=3`은 아무거나 누르는 사람입니다.
 - `firstlook.py 844x390,568x320n ko,en,ja`: 첫 비행의 화면을 크기와 언어마다 찍고, 겹치거나 잘린 글을 찾습니다.
 - `firstways.py`: 첫 비행으로 들어가고 나오는 길(건너뛰기, 설정, 조작법, 다시 하기, 나가기, 떨어졌을 때, 결과의 버튼, 초대 링크)과, 맞히지 못하고 계속 쏴도 탄이 떨어져 막히지 않는지.
@@ -256,7 +258,7 @@ done(A.errs + A.bad)
 1. 시험할 판의 주소를 `net/job.json`의 `url`에 적습니다. `local`이라고 쓰면 올리지 않고도, 그 커밋의 파일을 두 컴퓨터가 각자 열어서 시험합니다.
 2. `net/job.json`의 `no`를 하나 올리고, 커밋 메시지에 `[two]`를 넣어 net 가지(또는 cover 가지)에 올립니다. `cases`마다 두 대가 짝이 됩니다. `more`에 `via=rooms`를 적으면 링크 대신 목록에서 만나고, `mode=1`이면 수동 조종입니다. 시험하는 방은 진짜 목록에 나오지 않습니다. `ice=relay`를 붙이면 TURN으로만 잇게 해서, 두 기기를 바로 이을 수 없는 때를 흉내 냅니다.
 
-편대전은 `net/crew.py`가 한 사람 몫을 맡습니다. `cases`에 `"crew": 4`를 적으면 `host`, `g1`, `g2`, `g3` 네 대가 같은 편대전에 모여 저절로 끝날 때까지 싸웁니다. `more`의 `leave=g3:2`는 두 번째 판에서 나가는 사람, `late=g4`는 뒤늦게 들어오는 사람입니다. `duo=1`을 붙이면 동반 출격입니다. 편대마다 `fall`초가 지나면 저마다 맡은 적을 떨어뜨려 넘어가고, `waves`번째 편대에서 모두 떨어져 끝냅니다. `home=g1:2`는 두 번째 편대에서 g1만 탄을 다 잃고 먼저 돌아가는 경우, `again=3`은 세 번째 편대에서 첫 번째 적이 떨어진 뒤 모두 돌아가 남은 적과 다시 붙는 경우입니다. `RESULT`의 `waves`(출격마다의 얼굴과 적, 남은 체력), `ends`(끝난 까닭과 먼저 돌아간 사람), `verdict`(점수)가 모든 컴퓨터에서 같아야 합니다.
+편대전은 `net/crew.py`가 한 사람 몫을 맡습니다. `cases`에 `"crew": 4`를 적으면 `host`, `g1`, `g2`, `g3` 네 대가 같은 편대전에 모여 저절로 끝날 때까지 싸웁니다. `more`의 `leave=g3:2`는 두 번째 판에서 나가는 사람, `late=g4`는 뒤늦게 들어오는 사람입니다. `duo=1`을 붙이면 동반 출격입니다. 편대마다 `fall`초가 지나면 저마다 맡은 적을 떨어뜨려 넘어가고, `waves`번째 편대에서 모두 떨어져 끝냅니다. `home=g1:2`는 두 번째 편대에서 g1만 탄을 다 잃고 먼저 돌아가는 경우, `again=3`은 세 번째 편대에서 첫 번째 적이 떨어진 뒤 모두 돌아가 남은 적과 다시 붙는 경우입니다. `RESULT`의 `waves`(출격마다의 얼굴과 적, 남은 체력), `ends`(끝난 까닭과 먼저 돌아간 사람), `verdict`(점수)가 모든 컴퓨터에서 같아야 합니다. `eye`에는 출격마다 그 화면에서 본 미사일, 적이 뿌린 채프, 다른 사람에게서 넘겨받은 적이 얼마나 더 싸웠는지가 남습니다. 미사일의 목록은 화면끼리 같아야 합니다. 2010~20년대는 40km에서 시작하므로 `fall=90 limit=1400`으로 둡니다.
 
 결과는 `python3 tools/test/net/result.py wait`로 기다렸다가 `log`로 읽습니다. 지금 커밋으로 돌린 것만 보고, `--any`를 붙이면 가장 최근 것을 봅니다.
 
