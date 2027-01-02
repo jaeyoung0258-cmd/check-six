@@ -49,7 +49,7 @@ function voiceFor(e) {
 }
 /* 連続出撃で現れた組の呼び方: 数、型、方角、上下。「Four MiG twenty-threes, eleven o'clock, high」。型の声が無ければ「Four bandits」から */
 function waveCall(w, n, c) {
-  const how = w.spec.in === 'under' ? 'low' : w.spec.in, V = SNDTAB.v_ctl || {}, G = [...new Set(w.them.map(o => o.type))].map(k => { const m = w.them.filter(o => o.type === k).length; return ['d' + m, (m > 1 ? 't_' : 's_') + k]; }), known = !LITE && G.every(([d, t]) => V[t] && V[d]), L = known ? G.flat() : ['n' + n];      // 型が混ざる時は「Two MiG twenty-ones, single MiG twenty-three」
+  const how = { under: 'low', far: 'front' }[w.spec.in] || w.spec.in, V = SNDTAB.v_ctl || {}, G = [...new Set(w.them.map(o => o.type))].map(k => { const m = w.them.filter(o => o.type === k).length; return ['d' + m, (m > 1 ? 't_' : 's_') + k]; }), known = !LITE && G.every(([d, t]) => V[t] && V[d]), L = known ? G.flat() : ['n' + n];      // 型が混ざる時は「Two MiG twenty-ones, single MiG twenty-three」
   if (how === 'side' || how === 'high' || how === 'low') L.push('c' + c); if (how === 'behind') L.unshift(how); else if (how !== 'side' && how !== 'split' && (G.length < 2 || how === 'front')) L.push(known && { high: 'up', low: 'under' }[how] || how); return L;      // 後ろから来た時は、先に「Break!」と言う
 }
 /* 命令とその返事 */
@@ -81,7 +81,8 @@ function talkWatch() {
     const fresh = !w.run; TALK.w = w; Object.assign(TALK, { hurt: 0, tail: 0, tailT: 0, over: 0, msl: new Set(), dead: 0 }); const L = ['v_ctl', 'v_me']; TALK.seat = {}; w.us.forEach((o, i) => { if (i) L.push('v_' + wingVoice(o)); }); if (w.run) L.push('v_ace', 'v_w2'); sndPull(L);
     if (fresh) { const n = Math.min(4, w.them.filter(o => !o.late).length); if (w.duty) voice('ctl', w.duty.kind === 'strike' ? 'hot' : 'go', { wait: w.duty.kind === 'strike' ? 1.6 : .3, ttl: 7 }); if (w.duty?.kind === 'strike') voice('me', 'in', { wait: .5, ttl: 5, pri: 2 }); else if (w.start === 'ahead') voice('ctl', 'behind', { wait: .5, ttl: 6 }); else if (w.start === 'front') voice('ctl', [`n${n}`, 'front'], { wait: .7, ttl: 6 }); }
   }
-  for (const m of w.missiles) if (!TALK.msl.has(m)) { TALK.msl.add(m); if (m.prey === me && m.by !== me && me.alive) voice('ctl', 'msl'); else if (m.by === me) voice('me', 'fox', { wait: .45, ttl: 1 }); else if (!m.by.team && m.by.alive) voice(wingVoice(m.by), 'fox', { ttl: 1.5, pri: 1 }); }
+  for (const m of w.missiles) if (!TALK.msl.has(m) && (!m.K.radar || m.awake || m.prey !== me || m.by === me)) {      // 自分へ来るレーダーミサイルは、警報が鳴るまで誰も気付かない
+    TALK.msl.add(m); if (m.prey === me && m.by !== me && me.alive) voice('ctl', 'msl'); else if (m.by === me) voice('me', 'fox', { wait: .45, ttl: 1 }); else if (!m.by.team && m.by.alive) voice(wingVoice(m.by), 'fox', { ttl: 1.5, pri: 1 }); }
   if (me.alive && !w.over) seatVoice(w, me); if (me.alive && !w.over && !quiet(w)) {
     if (me.hp < 38 && !TALK.hurt) { TALK.hurt = 1; voice('ctl', 'hurt', { wait: .6 }); } else if (me.hp > 70) TALK.hurt = 0;
     if (w.hot && !w.us.some(o => o !== me && o.alive) && t > TALK.tail) { const on = w.them.some(e => e.alive && (a => a.r < 620 && a.off < .30)(aimAt(e, me, 0)) && dot(sub(e.pos, me.pos), me.f) < 0); TALK.tailT = on ? TALK.tailT + bus.dt : 0; if (TALK.tailT > .55) { TALK.tail = t + 15; TALK.tailT = 0; voice('ctl', 'behind'); } }      // 僚機がいれば、後ろの敵は僚機が知らせる

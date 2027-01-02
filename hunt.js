@@ -32,7 +32,7 @@ function scout(w, dt) {
   const X = w.rush, me = w.me; if (w.t < X.free || w.t < X.next || inbound(w, me)) return; const unit = Math.max(320, me.best.vs * me.best.vs / (2 * G0) * .7), slow = me.V < me.best.vs * .92 ? 1.4 : 1; X.risk = (X.risk || 0) + dt * clamp(1.2 - margin(w) / (unit * 1.8), .2, 1.6) * slow; if ((X.seekT = (X.seekT || 0) - dt) > 0) return; X.seekT = .25;
   // 自分の後ろに回り込めた相手がいれば、そのまま刺客になる。行き過ぎた獲物もここに入る
   const back = w.them.find(o => able(o) && !o.lull && !(o.past > 0) && (s => s.r < 1000 * wide(me) && s.off < .7 && s.tail < .9 && s.tail >= 0 && between(me.f, s.dir) < .9)(aimAt(o, me, 0))); if (back && X.risk > 2.5 * (me.p.shy || 1)) return loose(w, back, 1);
-  if (X.risk < GAP[X.era] * (X.pace || 1) * (me.p.shy || 1) * (X.lot || (X.lot = .8 + .4 * w.rnd()))) return; const L = w.them.filter(o => able(o) && !o.lull && !(o.past > 0) && (!o.ace || L_(w) < 2) && JUKE.unseen(w, o.pos)).map(o => [o, len(sub(o.pos, me.pos)) + (o === w.foe ? 2500 : 0) + (o.hp < 50 ? 900 : 0)]).filter(q => q[1] < 7000).sort((a, b) => a[1] - b[1]); if (L.length) JUKE.send(w, L[0][0], 'hunt');
+  if (X.risk < GAP[X.era] * (X.pace || 1) * (me.p.shy || 1) * (X.lot || (X.lot = .8 + .4 * w.rnd()))) return; const L = w.them.filter(o => able(o) && !o.lull && !(o.past > 0) && (!o.ace || L_(w) < 2) && JUKE.unseen(w, o.pos)).map(o => [o, len(sub(o.pos, me.pos)) + (o === w.foe ? 2500 : 0) + (o.hp < 50 ? 900 : 0)]).filter(q => q[1] < (w.bvr ? 3500 : 7000)).sort((a, b) => a[1] - b[1]); if (L.length) JUKE.send(w, L[0][0], 'hunt');
 }
 const L_ = w => w.them.filter(o => o.alive).length;
 /* 後ろ 1km に付いた。ここからは、ふつうに飛んで追ってくる */
@@ -70,7 +70,7 @@ function finish(w, o, how) {
 /* ---------- 相手の操縦(juke.js の mind から)。null なら、いつもの頭で飛ぶ ---------- */
 function mind(w, o, dt) {
   const X = w.rush, me = w.me; if (!X.dir || !me.alive || o.ward || o.lull) return null; const arms = {}, vet = o.skill === 'vet' || !!o.ace;
-  if (X.hunter && X.hunter.o === o) return trail(w, o, X.hunter, dt, vet, arms); if (w.mop && w.t - w.mop.t > 1.5) return panic(w, o); const shun = w.missiles.some(m => m.tgt === o && m.awake) && aloof(o, me, w, dt, false); if (shun) { o.move = null; return shun; } const away = o.msl || w.missiles.length ? dodge(o, w, dt, vet, arms) : null, s = aimAt(me, o, 0); if (away) { o.move = null; return Object.assign(command(o, away, false, aimAt(o, me, 0), SKILL[o.skill], me), arms); }
+  if (X.hunter && X.hunter.o === o) return trail(w, o, X.hunter, dt, vet, arms); if (w.mop && w.t - w.mop.t > 1.5) return panic(w, o); const shun = w.bvr ? aloof(o, me, w, dt) : w.missiles.some(m => m.tgt === o && m.awake) && aloof(o, me, w, dt, false); if (shun) { o.move = null; return shun; } const away = o.msl || w.missiles.length ? dodge(o, w, dt, vet, arms) : null, s = aimAt(me, o, 0); if (away) { o.move = null; return Object.assign(command(o, away, false, aimAt(o, me, 0), SKILL[o.skill], me), arms); }
   const k = wide(me), on = s.off < (o.leg ? 1.25 : .85) && s.r < (o.leg ? 1500 : 1050) * k, back = aimAt(o, me, 0); if (o === w.foe && on) { if (o.leg) o.leg.keep = .8; } else if (o.leg && (o.leg.keep -= dt) <= 0) o.leg = o.move = null;      // 狙われている間だけ、逃げの手を持ち越す。外れたら、すぐに終えて前へ戻ってくる
   if (o === w.foe && on || o.leg) return drag(w, o, s, Object.assign(run(w, o, s, dt, vet), arms), dt); o.move = null;
   if (o.ace || o.tgt && o.tgt !== me) return null; return Object.assign(wait(w, o, back, dt), arms);

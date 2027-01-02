@@ -244,7 +244,7 @@ function ripe(w, m, dt) { const me = w.me, A = me.msl; if (!A || !A.on || A.K.fr
 function brain(w, m, q, dt) {
   if (byHand(w)) return hands(w, m, q.hand || q, dt); const me = w.me, e = w.foe, X = w.rush, N = w.net, rnd = m.rnd || (m.rnd = seeded(q.seed || 7)); if (!me.alive || w.over) return { x: 0, y: 0 }; const H = X && X.hunter, A = X && X.atk, mis = inbound(w, me), key = A && (A.st === 'wind' || A.st === 'fire') ? 'g' + A.id : mis && mis.eta < 2.6 ? 'm' + mis.m.id : ''; m.t = (m.t || 0) + dt;
   if (key && m.key !== key) { m.key = key; m.t = 0; m.when = rnd() < (q.wit ?? .6) ? .28 + .34 * rnd() : 99; m.how = rnd() < (q.move ?? .4) ? 'move' : 'hand'; m.done = 0; const r = cross(me.f, roofed(me)); m.side = -Math.sign(dot(me.u, r)) || (rnd() < .5 ? -1 : 1); }      // 切り返す向き。今の傾きと逆
-  if (beams(me) || mis?.m.K.radar) { const k = RADAR.fly(w, m, q, dt); if (k) return k; }
+  if (beams(me) && !w.dry?.out || mis?.m.K.radar) { const k = RADAR.fly(w, m, q, dt); if (k) return k; }
   let flare = false; if (key && !m.done && m.t > m.when) { m.done = 1; m.hand = 0; if (key[0] === 'm') { if (me.flares > 0) { flare = true; m.hand = 1.1; } else if (!startMove(w, me, mis.m.by, 'break', { x: 0, y: 0 }).ok) m.hand = mis.eta + .2; } else if (m.how === 'hand' || me.move && HUNT.WEAR[me.move.id]) m.hand = Math.max(.6, A.left + .3); else { const ids = Object.keys(HUNT.WEAR), id = H && rnd() < (q.fit ?? .5) ? HUNT.BOOK[H.shape] : H ? ids[Math.floor(rnd() * ids.length)] : 'break'; if (!startMove(w, me, H ? H.o : e, id, { x: 0, y: 0 }).ok) m.hand = Math.max(.6, A.left + .3); } }
   if (m.hand > 0) { m.hand -= dt; return { x: m.side, y: .3, quick: 10, help: 0, thr: 1, flare }; }
   /* 追う。推力は、近付き過ぎたら緩め、離されたら開く */
@@ -263,7 +263,7 @@ function hands(w, m, q, dt) {
   const rnd = m.rnd || (me.assist = .62, me.aid = .6, m.rnd = seeded(q.seed || 7)), slip = (q.slop ?? .3) * 2, A = X && X.atk, mis = inbound(w, me), key = A && (A.st === 'wind' || A.st === 'fire') ? 'g' + A.id : mis && mis.eta < 2.6 ? 'm' + mis.m.id : ''; m.t = (m.t || 0) + dt;
   if (key && m.key !== key) { m.key = key; m.t = 0; m.when = rnd() < (q.wit ?? .5) ? (key[0] === 'g' ? Math.max(.25, A.left - .75) : .28) + .34 * rnd() : 99; m.done = 0; m.side = -Math.sign(dot(me.u, cross(me.f, roofed(me)))) || (rnd() < .5 ? -1 : 1); }      // 輪が閉じる少し前に、今の傾きと逆へ切り返す
   let flare = false; if (key && !m.done && m.t > m.when) { m.done = 1; flare = key[0] === 'm' && me.flares > 0; m.hand = flare ? 1.1 : key[0] === 'm' ? mis.eta + .2 : Math.max(.5, A.left + .25); }
-  if (beams(me) || mis?.m.K.radar) { const k = RADAR.fly(w, m, q, dt); if (k) return k; }
+  if (beams(me) && !w.dry?.out || mis?.m.K.radar) { const k = RADAR.fly(w, m, q, dt); if (k) return k; }
   /* 輪の無い種類では、後ろから機首を向けられたのを見て、間を置いて切り返す */
   if (!N.rule.ring && w.hot && e.alive && !(m.cool > w.t)) { const th = aimAt(e, me, 0), on = th.r < 800 * HUNT.wide(me) && th.off < .3 && th.tail > 1.2; if (!on) m.due = 0; else if (!m.due) { m.due = w.t + .3 + .6 * rnd(); if (rnd() > (q.wit ?? .5)) { m.due = 0; m.cool = w.t + 1.4; } } else if (w.t > m.due) { m.due = 0; m.cool = w.t + 1.5 + rnd(); m.hand = .6 + .5 * rnd(); m.side = -Math.sign(dot(me.u, cross(me.f, roofed(me)))) || 1; } }
   if (m.hand > 0) { m.hand -= dt; return { x: m.side, y: room < 260 ? .8 : .25, quick: 10, help: 0, thr: 1, flare }; }

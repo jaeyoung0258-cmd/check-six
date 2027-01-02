@@ -91,7 +91,7 @@ const busy = w => !!(w.rush.atk || w.me.safe > w.t);
 /* ---------- 演出役 ---------- */
 /* エースの番を作る。画面の中にいる時は、少し待ってから、すれ違わせて視界の外へ出す。それでもだめなら、ほかの相手に任せる */
 function direct(w, dt) {
-  const X = w.rush, me = w.me; if (X.hunter || X.last || w.t < X.next || w.t < X.free || inbound(w, me)) return; const far = o => len(sub(o.pos, me.pos)), o = w.them.find(o => o.ace && able(o) && far(o) < 5200); if (!o || scheme(w, o)) return;
+  const X = w.rush, me = w.me; if (X.hunter || X.last || w.t < X.next || w.t < X.free || inbound(w, me)) return; const far = o => len(sub(o.pos, me.pos)), o = w.them.find(o => o.ace && able(o) && far(o) < (w.bvr ? 3500 : 5200)); if (!o || scheme(w, o)) return;
   if (!unseen(w, o.pos) && (X.stay += dt) < 4.5 && X.stay > (BAIT[o.ace] ? 3 : .8) && !X.pass && !(far(o) < 620 && me.firing)) X.pass = { o, t: 0, side: w.rnd() < .5 ? -1 : 1 };
 }
 /* 見えない所を通して、真後ろへ送り込む */

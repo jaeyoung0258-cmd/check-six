@@ -1,9 +1,8 @@
 {
-  "no": 34,
-  "url": "local",
+  "no": 36,
+  "url": "https://jaeyoung0258-cmd.github.io/check-six/",
   "cases": [
-    { "name": "three", "crew": 3, "more": "duo=1 era=1 waves=4 fall=45 again=1 home=g1:2 late=g3 leave=g2:4" },
-    { "name": "link", "crew": 2, "more": "duo=1 via=link era=0 waves=3 fall=45 again=1 home=g1:2" },
-    { "name": "modern", "crew": 4, "more": "duo=1 era=2 waves=3 fall=45 again=1 home=host:2" }
+    { "name": "three", "crew": 3, "more": "duo=1 era=1 waves=4 fall=45 again=1 home=g1:2 late=g3" },
+    { "name": "link", "crew": 2, "more": "duo=1 via=link era=0 waves=3 fall=45 again=1 home=host:2" }
   ]
 }
