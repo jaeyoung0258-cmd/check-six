@@ -39,7 +39,11 @@ with sync_playwright() as p:
     c = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=1, has_touch=True, is_mobile=True, locale='ko-KR', timezone_id='Asia/Seoul', user_agent='Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Mobile Safari/537.36')
     g = c.new_page(); errs = []; g.on('pageerror', lambda e: errs.append(str(e)[:300])); g.on('console', lambda m: errs.append('console ' + m.text[:200]) if m.type == 'error' else None)
     g.add_init_script(f'window.__p2p = {json.dumps(P)};' + LOG + ";try { localStorage.getItem('dogfight-first') ?? localStorage.setItem('dogfight-first', '{\"name\":1,\"fly\":\"skip\"}'); } catch {}")
-    def tap(sel): q = g.evaluate("s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", sel); g.touchscreen.tap(*q)
+    # 자리를 잰 뒤 누르기까지 움직이면 빈 곳을 누른다(표지의 기둥은 밀려 들어온다). 두 번 이어서 같은 자리이고, 그 자리를 누르면 정말 그 단추인지 본 다음에 누른다
+    STILL = "s => { const e = document.querySelector(s), r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, k = [s, x, y].join(), same = window.__at === k; window.__at = k; return same && e.contains(document.elementFromPoint(x, y)) && [x, y]; }"
+    def tap(sel):
+        try: g.touchscreen.tap(*g.wait_for_function(STILL, arg=sel, timeout=20000).json_value())
+        except Exception: note('누를 수 없음', sel, g.evaluate("s => { const r = document.querySelector(s)?.getBoundingClientRect(), e = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [r && [r.left, r.top, r.width, r.height].map(Math.round), e && (e.id || e.className)]; }", sel))
     def shot(name): g.evaluate('window.__see = 1; dirty = true; 0'); g.wait_for_timeout(2500); g.screenshot(path=f'{OUT}/{KIND}_{WHO}_{name}.jpg', type='jpeg', quality=80); g.evaluate('window.__see = 0')
     def until(js, sec, what):
         try: g.wait_for_function(js, timeout=sec * 1000); return True
@@ -58,7 +62,7 @@ with sync_playwright() as p:
         on = []
         for _ in range(int(O['stay']) // 10): g.wait_for_timeout(10000); on.append(g.evaluate('P2P.state') == 'on'); note(json.dumps(g.evaluate('MEET.S.net?.D.line.info?.()')))
         note('RESULT', json.dumps({'ok': all(on[:-1] or on), 'who': WHO, 'via': g.evaluate('P2P.via'), 'errors': errs[:5]})); note('직접 길의 기록', g.evaluate('__ev')); b.close(); sys.exit(0)
-    if ok:      # 시대와 맵. 맞대결이면 방장과 손님이 서로 다른 것을 골라서, 제비뽑기까지 거친다
+    if ok and not g.evaluate("$('meet').classList.contains('ride')"):      # 시대와 맵. 맞대결이면 방장과 손님이 서로 다른 것을 골라서, 제비뽑기까지 거친다. 목록에서 만나면 연 사람이 정한 시대와 맵으로 바로 기종 고르기에 온다
         if KIND == 'versus':
             for sel in (['#mtEra button[data-v="2"]', '#mtMap button[data-v="1"]'] if WHO == 'host' else ['#mtEra button[data-v="3"]', '#mtMap button[data-v="2"]']): tap(sel); g.wait_for_timeout(700)
         g.wait_for_timeout(2500); shot('where'); note('고른 것', g.evaluate("[...document.querySelectorAll('#mtMode [aria-pressed=true], #mtEra [aria-pressed=true], #mtMap [aria-pressed=true]')].map(e => e.textContent).join(' ')")); tap('#mtGo'); ok = until("$('meet').classList.contains('ride') && !PICKUI.busy", 180, '기종 화면')

@@ -1,10 +1,8 @@
 {
-  "no": 30,
+  "no": 31,
   "url": "local",
   "cases": [
-    { "name": "four", "crew": 4, "more": "size=2 leave=g3:2 late=g4 era=2" },
-    { "name": "wing", "crew": 3, "more": "duo=1 waves=5 fall=45 late=g3 leave=g2:4" },
-    { "name": "pals", "crew": 2, "more": "size=2 via=link era=1" },
-    { "name": "rooms", "kind": "versus", "more": "via=rooms" }
+    { "name": "rooms", "kind": "versus", "more": "via=rooms fall=60" },
+    { "name": "hand", "kind": "versus", "more": "via=rooms mode=1 fall=40" }
   ]
 }
