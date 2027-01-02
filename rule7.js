@@ -21,7 +21,7 @@ const SAY = {
   a1: ['V', '여기는 라일락. 뒤는 우리 연기밖에 안 보인다.'], a2: ['Y', '위는 내가 본다. 너희는 뒤를 봐라.'], a3: ['Y', '여기서는 다 하얀 줄을 끈다. 몰래는 못 와.'],
   c1: ['L', '보고드립니다. 하나 왔습니다.'], c2: ['G', '어디?'], c3: ['L', '가운데 줄 속입니다.'],
   f0: ['L', '가운데 줄 속입니다.'], f1: ['L', '왼쪽 줄 속입니다.'], f2: ['L', '오른쪽 줄 속입니다.'], s0: ['L', '가운데 줄 속이요!'], s1: ['L', '왼쪽 줄 속이요!'], s2: ['L', '오른쪽 줄 속이요!'],
-  w1: ['G', '하나도 안 보인다.'], w2: ['L', '저쪽도 우리를 못 봅니다.'],
+  w1: ['G', '앞이 안 보인다.'], w2: ['L', '저쪽도 우리를 못 봅니다.'],
   pf: ['L', '밑으로 지나갑니다. 뒤로 붙으십시오.'], ps: ['L', '밑으로 지나가요! 뒤로 붙어요!'], nf: ['L', '앞에 있습니다.'], ns: ['L', '바로 앞이요!'],
   hf: ['L', '옆줄로 건너갑니다.'], hs: ['L', '옆줄로 건너가요!'], hs2: ['L', '또 건너가요!'], of: ['L', '줄 밖으로 나갔습니다.'], os: ['L', '밑으로 빠져요!'], sm: ['L', '연기 나요!'], smf: ['L', '연기가 납니다.'],
   af: ['L', '폭격기를 겨누고 있습니다.'], as: ['L', '폭격기를 겨눠요!'], no: ['V', '라일락. 아직 안 맞았다.'],
@@ -32,7 +32,9 @@ const SAY = {
   rule: ['L', '12조 셋째 줄. 우리 편 앞에서는 안 쏩니다.'], hot: ['L', '앞에 폭격기예요! 미사일은 안 돼요!'],
   v1: ['L', '못 보고 지나갔어요!'], v2: ['L', '이제 우리가 뒤예요!'], v3: ['L', '또 못 봤어요!'], vf: ['L', '못 보고 지나갔습니다.'], up: ['L', '두리번거려요. 미사일이요!'], into: ['L', '줄 속으로요!'],
   g1: ['L', '줄 속에 둘이요!'], dry1: ['V', '라일락. 공기가 말랐다. 이제 줄이 안 생긴다.'], dry2: ['L', '줄이 끊겼어요!'], dry3: ['G', '보인다.'],
-  z1: ['V', '여기는 라일락. 돌아간다. 셋 다 날고 있다.']
+  z0: ['V', '여기는 라일락. 한 발도 안 맞았다. 돌아간다.'], z1: ['V', '여기는 라일락. 돌아간다. 셋 다 날고 있다.'], z2: ['L', '괌까지 네 시간이래요. 화장실은 어쩌죠?'], z3: ['G', '규정집에 있겠지.'], z4: ['L', '나무는 베었대요?'], z5: ['Y', '42분 걸렸단다.'],
+  o1: ['R', '사흘 전 판문점에서 나뭇가지를 치던 유엔군 장교 두 명이, 북한군의 도끼에 목숨을 잃었습니다.'], o2: ['M', '이건 진짜죠?'], o3: ['G', '진짜다.'], o4: ['Y', '나무 한 그루 베는 동안 저 위에 떠 있겠단다. 선까지 데려다주고 와.'],
+  far: ['Y', '폭격기에서 떨어졌다. 돌아와.'], air8: ['R', '오늘 아침 서해 하늘에 생긴 하얀 줄은 새털구름으로 밝혀졌습니다.'], feather8: ['L', '새가 컸나 보네요.']
 };
 const X = {}, V3 = WAR.S, say = (id, o) => TOUR2.say(SAY[id] || id, o), up_ = o => o.alive && !o.sunk;
 
@@ -179,6 +181,38 @@ function gauge(w) {
 /* 위에서 본 B-52 */
 function plan52() { g.beginPath(); for (const [x, y] of [[0, -9], [1.5, -6], [1.5, -3], [12, 4], [12, 6], [1.4, 1.6], [1.1, 7], [4.6, 9.4], [4.6, 10.8], [0, 9.8], [-4.6, 10.8], [-4.6, 9.4], [-1.1, 7], [-1.4, 1.6], [-12, 6], [-12, 4], [-1.5, -3], [-1.5, -6]]) g.lineTo(x, y); g.closePath(); g.fill(); }
 
+/* ---------- 떠나기 전 ---------- */
+/* 해가 뜬 지 얼마 안 된 주기장。탄약 상자 위의 라디오가 이번에는 딴소리를 하지 않는다。고개를 들면 하얀 줄 셋이 북쪽으로 간다 */
+const YARD = 'yard8', SET = { G: null, L: [], fin: null }, FAT = { c: [.085, .092, .052], t: [.080, .086, .050], cap: [.060, .066, .036] }, SUIT = { c: [.095, .105, .060], t: [.090, .098, .058], cap: [.030, .026, .022] };
+REALM.WHERE[YARD] = { ...REALM.WHERE.july50, sun: [88, 15], cloud: { base: 1900, amp: 620, deep: -300, thick: .036, gap: [300, -4900, -13500, -34000, 9500] } }; REALM.STRIP[YARD] = REALM.STRIP.dawn76; BASE.PLAN[YARD] = BASE.PLAN.yard76;
+const SPOT_ = [221, 57], FACE_ = [-.5, .87], inYard = p => new THREE.Vector3(...p).applyMatrix4(SET.G.matrixWorld).toArray();
+function radio(K, x, y, z) {      // 가죽 집에 든 트랜지스터라디오。안테나를 뽑아 놓았다
+  const k = [.050, .030, .016], m = [.50, .50, .48]; K.block(x - .15, x + .15, y, y + .19, z - .045, z + .045, k, [.066, .042, .022]); K.block(x - .135, x + .035, y + .022, y + .168, z + .040, z + .058, [.30, .29, .26]); for (let i = 0; i < 7; i++) K.block(x - .125, x + .025, y + .034 + i * .019, y + .042 + i * .019, z + .050, z + .066, [.06, .06, .058]); K.block(x + .05, x + .135, y + .125, y + .168, z + .040, z + .058, [.55, .50, .36]); K.block(x + .088, x + .092, y + .128, y + .165, z + .050, z + .064, [.34, .03, .02]);
+  for (const h of [.045, .092]) K.rod([x + .092, y + h, z + .040], [x + .092, y + h, z + .074], .021, .019, 10, m, m); K.rod([x + .135, y + .19, z], [x + .275, y + .72, z - .05], .0045, .0028, 5, m); K.rod([x - .12, y + .19, z], [x - .07, y + .235, z], .007, .007, 5, k); K.rod([x - .07, y + .235, z], [x + .07, y + .235, z], .007, .007, 5, k); K.rod([x + .07, y + .235, z], [x + .12, y + .19, z], .007, .007, 5, k);
+}
+function stage() {
+  if (!SET.G) { const K = SURFKIT.carve(), C = SURFKIT.C, G = SET.G = new THREE.Group(); K.block(-.62, .62, 0, .50, -.30, .30, C.olive, C.olive2); for (const x of [-.40, .40]) K.block(x - .035, x + .035, 0, .512, -.308, .308, C.wood); radio(K, -.16, .505, .10);
+    K.block(-1.50, -.90, 0, .46, -5.10, -4.50, C.wood, C.sand); SQUID.man(K, -1.20, 0, -4.80, { ...FAT, face: 62, sit: 1, arms: [[.42, .74, -.16], [.40, .78, .14]] }); SQUID.man(K, .28, 0, -5.20, { ...SUIT, face: 106, arms: [[.05, .78, -.27], [.20, .98, .20]] }); K.rod([.03, .87, -5.02], [.03, 1.10, -5.02], .15, .11, 9, [.42, .42, .39]);      // 정비사와 규정. 라디오 쪽을 본다
+    G.add(new THREE.Mesh(K.geo(), SURFKIT.paints()[0])); for (const [x, z, a, b] of [[0, 0, 1.9, 1.3], [-1.2, -4.8, 1.3, 1.3], [.28, -5.2, 1.0, 1.0]]) { const q = SURFKIT.blot(); q.scale.set(a, b, 1); q.position.set(x, .03, z); G.add(q); } G.traverse(o => { o.userData.land = 1; }); }
+  const q = BASE.at(...SPOT_); BASE.set(SET.G, q.p, norm(add(mul(q.f, FACE_[0]), mul(q.r, FACE_[1])))); scene.add(SET.G); SET.G.updateMatrixWorld(true); BASE.on(YARD);
+  /* 까마득히 높은 데의 셋。몸은 점이고, 줄만 보인다 */
+  if (!SET.fin) { const P = [[0, -9], [1.5, -6], [1.5, -3], [12, 4], [12, 6], [1.4, 1.6], [1.1, 7], [4.6, 9.4], [4.6, 10.8], [0, 9.8], [-4.6, 10.8], [-4.6, 9.4], [-1.1, 7], [-1.4, 1.6], [-12, 6], [-12, 4], [-1.5, -3], [-1.5, -6]], g_ = new THREE.ShapeGeometry(new THREE.Shape(P.map(([x, y]) => new THREE.Vector2(-y * 2.35, x * 2.35)))); g_.rotateX(PI / 2); SET.fin = new THREE.MeshBasicMaterial({ color: new THREE.Color(.10, .135, .20), side: THREE.DoubleSide }); SET.g = g_; }
+  const E = inYard([0, 0, 0]), D = dirOf(SKY_.az), R = cross(D, UP); SET.L = SPOT.map(([x, z, y], i) => { const o = { slot: 'far8' + i, alive: true, ward: 1, f: [...D], u: [0, 1, 0], cu: [0, 1, 0], pos: add(E, add(mul(D, SKY_.far - x), add(mul(R, SKY_.side + z), [0, ALT + y, 0]))) }; delete seen[o.slot]; VAPOR.on(o, 'b52'); VAPOR.lay(o, 9800); o.m = new THREE.Mesh(SET.g, SET.fin); o.m.userData.land = 1; scene.add(o.m); return o; });
+}
+const SKY_ = { az: 334, far: 3300, side: 700, V: 211 }, VIEW_ = { a: [[1.16, .78, 1.30], [1.02, .80, 1.16], [-.08, .95, -2.0], 35], b: { e: [[2.3, .95, 4.3], [2.1, .95, 4.1]], az: 322, el: [12, 30], fov: 46 } }, CUT_ = 9.6;
+CODA.SHOTS.tree8 = {
+  sky: 1, cap: '1976년 8월 21일 아침, 대구', T: 15.6, talk: [[.9, 'o1'], [7.3, 'o2'], [8.5, 'o3'], [10.4, 'o4']].map(([t, id]) => [t, { who: SAY[id][0], s: SAY[id][1] }]),
+  load: async () => { await Promise.all([REALM.load(YARD), needKit('f4d')]); },
+  in() { if (REALM.S.on !== YARD) REALM.show(YARD); WX.set('clear'); stage(); SET.cut = 0; SET.hide = (fight?.all || []).filter(o => !o.unseen); for (const o of SET.hide) o.unseen = 1; CODA.quiet(0, .2); FOLEY.wind(.05, .6); bits.length = 0; post.cut(); },
+  step(dt) { for (const o of SET.L) { o.pos = mad(o.pos, o.f, SKY_.V * dt); BASE.set(o.m, o.pos, o.f); } VAPOR.step(); }, draw() {},
+  cam() {
+    const t = CODA.S.t, one = t < CUT_; cam.pit = 0; CX = W / 2; CY = H / 2; view.look = 0; view.shake = 0; if (!one && !SET.cut) { SET.cut = 1; post.cut(); } let e, f, v;
+    if (one) { const k = smooth(t / CUT_), [a, b, at, z] = VIEW_.a; e = inYard(a.map((n, i) => lerp(n, b[i], k))); f = norm(sub(inYard(at), e)); v = z; } else { const q = VIEW_.b, k = smooth(clamp((t - CUT_ - .1) / 3.0, 0, 1)), m = (t - CUT_) / 6; e = inYard(q.e[0].map((n, i) => lerp(n, q.e[1][i], m))); f = dirOf(q.az, lerp(q.el[0], q.el[1], k)); v = q.fov; }
+    view.f = f; view.u = UP; view.fov = wideFov(v); aimCamera(e, f, UP, view.fov, true); VAPOR.draw(); return true;
+  },
+  out() { scene.remove(SET.G); for (const o of SET.L) scene.remove(o.m); SET.L = []; VAPOR.off(); BASE.off(); for (const o of SET.hide || []) o.unseen = 0; SET.hide = []; FOLEY.wind(0); CODA.quiet(1, .2); bits.length = 0; }
+};
+
 /* ---------- 임무 8 ---------- */
 const N8 = {
   me: 'f4d', foe: 'mig19s', types: ['mig21'], realm: ID, vox: INTERCOM.packs, reins: 6.5, free: false, nodive: true,
@@ -186,7 +220,8 @@ const N8 = {
   parts: [function* (w, P) {
     const me = w.me, again = P.same, got = {}, once = k => got[k] ? 0 : got[k] = 1, sung = again && X.sung; VAPOR.off(); Object.assign(X, { t: 0, n: 0, hits: 0, hops: 0, came: 0, back: 0, hid: 0, in: 0, white: 0, blue: 0, song: sung ? 1 : 0, sung: sung ? 1 : 0, songT: 0, left: TOP, hug: null, cur: null, idle: 0, trk: undefined, turn: 0, dry: 0, over: 0, hot: 0, say2: 0, passed: 0, sootT: 0, late: 0, eng: -99 }); w.free_ = tidy; window.ENDED = '';
     for (const o of [...w.g, ...w.h]) { WAR.park(o); o.q = null; o.sly = 0; } const load = () => { station(w); const B = w.b[0]; put(me, rope(B, 1350, 0, 0, 150), F0, VB + 6); put(w.lead, rope(B, 900, 0, -420, 260), F0, VB + 2, { guard: SAFE }); w.lead.rail = form(B, [-420, 260, 900], { g: 4 }); VAPOR.on(w.lead, 'f4'); VAPOR.lay(w.lead, 3000); VAPOR.on(me, 'f4'); VAPOR.lay(me, 2600); trails = {}; paths = {}; show(w); moveCamera(0, true); post.cut(); };
-    P.paint = () => { if (X.laid) X.laid = 0; else VAPOR.step(); VAPOR.draw(); }; P.mute = 1; P.quiet = 1; P.sing = 0; P.hushed = 1; V3.tags = []; load(); Object.assign(V3, { black: 0, lift: 1 });
+    P.paint = () => { if (X.laid) X.laid = 0; else VAPOR.step(); VAPOR.draw(); }; P.mute = 1; P.quiet = 1; P.sing = 0; P.hushed = 1; V3.tags = [];
+    if (again) { load(); Object.assign(V3, { black: 0, lift: 1 }); } else { yield* RISE.go(w, P, { title: { no: '임무 8', name: '규정집 7조', when: '1976년 8월 21일 아침, 서해' }, score: 0, place: load, say: [[.5, 'a1'], [6.9, 'a2'], [9.5, 'a3']].map(([t, id]) => [t, { who: SAY[id][0], s: SAY[id][1] }]), join: { T: 6.4, cam: [[27, 16, -3.4], [9, 18, 1.0], [-14, 8, 3.8]], fov: [31, 36, 45], lead: 1.5 }, place_: { T: FLANK, in() { load(); FOLEY.wind(.06, .5); flank(w); }, out() { FOLEY.wind(0); } } }); me.rail = null; me.air = null; }
     const late = () => { X.late++; X.say2 = 1; say('m1', { cut: 1, keep: 2 }); say('m2', { keep: 3 }); };
     TOUR2.sortie(w, P, on => { STOOP.take(w, { ward: w.b[0], on, home: F0, high: ALT + 900, far: 3000, hunt: 1e9, wait: 1e9, prey: [1e9, 1e9] }); STOOP.S.hold = 1; P.think = STOOP.fly; P.shaken = STOOP.shaken; return dt => {}; }, {}, {
       cut: () => { }, shout: x => { if (!X.song) return late(); say(x.n === 1 || X.shout_ ? ['L', `${x.s}! 꺾어요!`] : 'into', { cut: 1, keep: 1.2 }); X.shout_ = 1; }, still: () => { if (X.song) say('into', { keep: .8 }); },
@@ -204,9 +239,12 @@ const N8 = {
   }]
 };
 function tidy() { VAPOR.off(); FOLEY.wind(0); }
+/* 여는 그림。앞에서 만난 폭격기가 옆을 지나가고、뒤에 남은 줄밖에 안 보이게 된다 */
+const FLANK = 6.3;
+function flank(w) { film(t => { const B = w.b[0], v = vis(B).pos || B.pos, k = clamp(t / FLANK, 0, 1), e = add(v, add(mul(F0, lerp(76, -118, k)), add(mul(R0, lerp(50, 41, k)), [0, lerp(-7, 9, k), 0]))), a = add(v, add(mul(F0, lerp(-4, -420, smooth(clamp(k * 1.15 - .1, 0, 1)))), add(mul(R0, lerp(0, 26, k)), [0, lerp(1, -4, k), 0]))); return { p: e, f: norm(sub(a, e)), u: UP, fov: wideFov(lerp(50, 42, k)), lo: 1 }; }, FLANK + .6); }
 
 TOUR2.TIP[108] = '꺾어서 줄 속으로 들어가면 못 보고 지나간다';
 /* 다 만들 때까지는 공개판의 목록에 안 나온다(주소에 test 를 붙이면 나온다) */
-if (/^(127\.|localhost)/.test(location.hostname) || /[?&]test(?=[=&#]|$)/.test(location.search)) TOUR2.add(108, { at: ['임무 8', '1976년 8월, 서해', '규정집 7조'], text: {}, line: [{ fly: N8 }] });
-return { N8, X, SAY, lane, rope, near, behind, leftOf, sideOf, sneak, hunter, loose, lose, GHOST, PASS, PERCH, END };
+if (/^(127\.|localhost)/.test(location.hostname) || /[?&]test(?=[=&#]|$)/.test(location.search)) TOUR2.add(108, { at: ['임무 8', '1976년 8월, 서해', '규정집 7조'], text: {}, line: [{ shots: ['tree8'] }, { fly: N8 }] });
+return { N8, X, SAY, VIEW_, SKY_, SET, lane, rope, near, behind, leftOf, sideOf, sneak, hunter, loose, lose, GHOST, PASS, PERCH, END };
 })(s => say(s, GOLD, 1.8), once);
