@@ -38,7 +38,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), headless=True, args=ARGS)
     c = b.new_context(viewport={'width': 844, 'height': 390}, device_scale_factor=1, has_touch=True, is_mobile=True, locale='ko-KR', timezone_id='Asia/Seoul', user_agent='Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Mobile Safari/537.36')
     g = c.new_page(); errs = []; g.on('pageerror', lambda e: errs.append(str(e)[:300])); g.on('console', lambda m: errs.append('console ' + m.text[:200]) if m.type == 'error' else None)
-    g.add_init_script(f'window.__p2p = {json.dumps(P)};' + LOG)
+    g.add_init_script(f'window.__p2p = {json.dumps(P)};' + LOG + ";try { localStorage.getItem('dogfight-first') ?? localStorage.setItem('dogfight-first', '{\"name\":1,\"fly\":\"skip\"}'); } catch {}")
     def tap(sel): q = g.evaluate("s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", sel); g.touchscreen.tap(*q)
     def shot(name): g.evaluate('window.__see = 1; dirty = true; 0'); g.wait_for_timeout(2500); g.screenshot(path=f'{OUT}/{KIND}_{WHO}_{name}.jpg', type='jpeg', quality=80); g.evaluate('window.__see = 0')
     def until(js, sec, what):

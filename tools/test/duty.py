@@ -2,6 +2,7 @@
   python3 duty.py <aim|hold> <回数> <port> <out.jsonl> [任務id,...]"""
 import time, json, sys, os
 from playwright.sync_api import sync_playwright
+import seen      # 처음 온 사람에게 뜨는 창을 막는다
 KIND, N, PORT, OUT = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), open(sys.argv[4], 'a'); ONLY = sys.argv[5].split(',') if len(sys.argv) > 5 else None
 THREE = open(os.path.join(os.environ.get('CS_LIB', '/home/claude/type/node_modules'), 'three/build/three.min.js'), 'rb').read()
 JS = r'''async ([kind,id,fps])=>{

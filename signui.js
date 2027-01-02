@@ -36,7 +36,8 @@ function shut() { if (box.hidden) return; hush(); box.hidden = true; if (!touch)
 const close = () => { const f = S.skip; shut(); S.skip = null; f?.(); };
 /* 名前を決めて閉じる。f: その後にすること */
 function done(f) { if (SIGN.odd(S.n)) { field.focus(); return; } PICKUI.on.name(S.n); S.skip = null; shut(); S.then?.(); f?.(); }
-fix.onclick = () => done(S.fly); $('sgSkip').onclick = $('mtCallX').onclick = close; box.onclick = e => { if (e.target === box && !S.fly) close(); };
+fix.onclick = () => done(S.fly); $('mtCallX').onclick = close; $('sgSkip').onclick = () => { if (!SIGN.odd(S.n)) PICKUI.on.name(S.n); close(); };      // 飛ばす時も、選んだ名前は残す
+box.onclick = e => { if (e.target === box && !S.fly) close(); };
 
 /* ---------- 打つ ---------- */
 /* 鍵盤のある機械では、欄にそのまま打つ */
