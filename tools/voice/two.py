@@ -7,8 +7,8 @@ import hashlib, json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); GAME = os.path.dirname(os.path.dirname(HERE))
 # 목소리. 게임의 말하는 이(글자)와 목소리는 거의 하나씩이지만, 단역 몇은 한 사람이 둘을 맡는다
 CAST = {
-  'rak': '허락', 'gyu': '서규정', 'yun': '윤재근', 'mec': '정비사', 'tra': '수송기 기장', 'bos': '갑판장', 'ctl': '대구 관제', 'ann': '라디오 뉴스', 'dj': '음악 방송', 'cap': '북쪽 선장, 구조함 함장', 'sea': '북쪽 선원, 구조함 수병', 'spk': '기지 스피커' }
-OF = dict(L='rak', G='gyu', Y='yun', M='mec', T='tra', N='bos', C='ctl', R='ann', K='cap', Q='cap', J='sea', S='sea', B='spk')
+  'rak': '허락', 'gyu': '서규정', 'yun': '윤재근', 'mec': '정비사', 'tra': '수송기 기장', 'bos': '갑판장', 'ctl': '대구 관제', 'ann': '라디오 뉴스', 'dj': '음악 방송', 'cap': '북쪽 선장, 구조함 함장', 'sea': '북쪽 선원, 구조함 수병', 'spk': '기지 스피커', 'hil': '산꼭대기 레이더' }
+OF = dict(L='rak', G='gyu', Y='yun', M='mec', T='tra', N='bos', C='ctl', R='ann', K='cap', Q='cap', J='sea', S='sea', B='spk', P='hil')
 S = {}
 def scene(name, text):
     L = []
@@ -377,6 +377,72 @@ M / 다들 2절을 기다렸습니다. / deadpan
 G / 2절은 금지다. / flat
 M / 1절도 금지곡입니다. / deadpan
 ''')
+# ---------- 임무 6. 허락은 불려 갔다 온 뒤라 노래도 농담도 안 하고, 규정집을 읽듯이 보고한다 ----------
+scene('m6_call', '''
+M / 노래 금지는 몇 조예요? / teasing, deadpan
+L / 없어서 새로 만든답니다. / flat, not looking up from a book
+G / 다 외웠나? / flat
+L / 비상활주로가 있습니다. 기지 옆 고속도로입니다. / reciting a rulebook
+G / 차가 다닌다. / flat
+L / 규정집에는 안 다닙니다. / reciting, straight-faced
+''')
+scene('m6_hill', '''
+P / 북쪽에서 하나 들어왔다. 강을 타고 온다. / radar man, brisk radio report
+P / 골짜기로 들면 여기서는 안 보인다. / brisk
+P / 보였다. / quick
+P / 또 가렸다. / quick, annoyed
+P / 산 밑까지 왔다! / urgent
+P / 올라온다! 여기로 온다! / shouting
+P / 떨어뜨렸다! / shouting, bombs away
+P / 빗나갔다! / relieved shout
+P / 맞았다. 아직 돈다. / coughing, steady
+P / 북쪽으로 넘어갔다. / relieved
+P / 하나 더 온다. 동쪽 골짜기로 돈다. / brisk
+P / 남쪽에도 하나. 호수를 타고 온다. / brisk
+P / 작은 놈이 하나 더 보였다. 금방 숨었다. / puzzled
+P / 그 작은 놈, 또 숨었다. / wary
+P / 아직 다 보인다. / relieved, plain
+P / 오늘은 노래 안 하나? / dry, friendly
+''')
+scene('m6_book', '''
+G / 눈으로 찾는다. / flat
+G / 오늘은 조용하군. / flat, a little curious
+L / 규정대로 하겠습니다. / stiff, by the book
+G / 여기만 노리는군. / flat
+L / 1월에 폭격기를 먼저 찾아낸 레이더입니다. / stiff, by the book
+G / 자나? / flat
+L / 깨어 있습니다. / stiff
+L / 규정집 12조. 볕 드는 산 앞에서는 미사일을 쏘지 않는다. / reciting a rulebook
+L / 규정집 3조. 아래를 보려면 기체를 눕힌다. / reciting a rulebook
+L / 12조 둘째 줄. 하늘 앞에서는 쏜다. / reciting a rulebook, quicker
+L / 빗나갔습니다. / stiff
+L / 빗나갔습니다. 꺾는 적은 못 따라갑니다. / stiff
+L / 미사일, 산에 맞았습니다. / stiff
+L / 미사일 없습니다. 기관포 남았습니다. / stiff
+L / 연료 보고드립니다. 돌아갈 만큼 남았습니다. / stiff
+L / 보고드립니다. 격추 하나입니다. / stiff, formal
+G / 짧게 해. / flat
+L / 하나. / clipped
+L / 둘. / clipped
+L / 셋. / clipped
+L / 넷. / clipped
+L / 노래는 규정에 없습니다. / stiff, deadpan
+''')
+scene('m6_mole', '''
+L / 후방석에서 보고드립니다. / formal, unhurried
+L / 여섯 시 방향 아래쪽에서 접근하는 물체는, / formal, unhurried, cut off mid-sentence
+L / 적기였습니다. / formal, shaken
+L / 밑에서 나왔습니다. 두더지처럼. / formal, shaken
+L / 보고드립니다. 아래에 있습니다. / formal but faster
+L / 오른쪽 엔진 멈췄습니다. 연료도 샙니다. / formal, tight
+G / 하나로 간다. / flat, calm
+L / 보고드립니다. 연료가 샙니다. / formal, tight
+L / 두더지 격추입니다. 낙하산 하나 폈습니다. / formal, pleased underneath
+''')
+scene('m6_door', '''
+L / 규정집에 별은 없습니다. / deadpan
+M / 그래서 안쪽에 그립니다. / deadpan
+''')
 # ---------- 바퀴 덮개의 별 ----------
 scene('door', '''
 G / 이 별은 뭔가? / flat
@@ -399,7 +465,8 @@ scene('news', '\n'.join(f'{q} / {"formal newsreader" if "밝혀" in q else ""}' 
   'R / 오늘 낮 사곶 해변에 떨어진 것은 기상 관측 풍선으로 밝혀졌습니다.'] + [f'R / 모두 {n} 개입니다.' for n in ['한', '두', '세', '네']] + ['L / 풍선에 바퀴가 달렸네요.', 'R / 오늘 낮 사곶 해변에서 들린 소리는 기상 관측 풍선이 터진 소리로 밝혀졌습니다.', 'L / 풍선이 기관포도 쏘네요.',
   'R / 어젯밤 서해의 불빛은 오징어잡이 배로 밝혀졌습니다.'] + [f'R / 모두 {n} 척입니다.' for n in ['한', '두', '세']] + ['L / 오징어는 동해인데요.',
   'R / 어젯밤 백령도 하늘이 밝았던 것은 보름달로 밝혀졌습니다.'] + [f'R / 모두 {n} 번 떴습니다.' for n in ['한', '두', '세']] + ['L / 달은 초저녁에 졌는데요.',
-  'R / 오늘 새벽 대구에 울린 사이렌은 민방위 훈련으로 밝혀졌습니다.'] + [f'R / 모두 {n} 번 울렸습니다.' for n in ['한', '두', '세']] + ['L / 훈련을 새벽에 해요?']))
+  'R / 오늘 새벽 대구에 울린 사이렌은 민방위 훈련으로 밝혀졌습니다.'] + [f'R / 모두 {n} 번 울렸습니다.' for n in ['한', '두', '세']] + ['L / 훈련을 새벽에 해요?',
+  'R / 강원도 산불은 등산객의 담뱃불로 밝혀졌습니다.'] + [f'R / 모두 {n} 군데입니다.' for n in ['한', '두', '세', '네']] + ['L / 네, 그렇게 알겠습니다.']))
 # ---------- 시각. 통문장으로 읽히고, 쉼표와 느낌표에서 잘라 머리와 꼬리로도 쓴다 ----------
 HOUR = ['열두', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한']; AT = [f'{h} 시{u}' for h in HOUR for u in ['', ' 위', ' 아래']]
 TAILS = ['우리 뒤로 돌아요.', '올라가요.', '이쪽으로 와요.', '내려가요.', '달아나요.', '다 돌아왔어요.', '물에 붙어서 가요.', '둘이요.', '셋이요.', '넷이요.'] + [f'{k}킬로요.' for k in range(5, 20)]; HEADS = ['아직', '이제', '지나왔어요. 배는', '배,', '미그 실은 배,']; SHOUT = ['꺾어요!', '내려와요!', '또 내려와요!', '또 와요!']
@@ -432,7 +499,7 @@ DYN = {
   'L|${TEXT.b5[1]} ${x.s}': [f'저기요! 물 위에! {a}, 물에 붙어서 가요.' for a in AT], 'L|STOOP': spread(r'STOOP_ = \[.*?\]', 'tour2.js'),
   "L|지나왔어요. 배는": [f'지나왔어요. 배는 {h} 시요.' for h in HOUR], "L|'미그 실은 배' : '배'": [f'{b}, {h} 시요.' for h in HOUR for b in ['배', '미그 실은 배']],
   'C|그쪽 송신': [f'그쪽 송신 단추가 눌려 있었습니다. {half(q)}이요.' for q in range(3, 21)], 'C|1절만': [f'1절만 {x} 번이요.' for x in n_[2:13]], 'B|CALL': ['비상! 미그 네 대, 백령도로 온다!'], 'G|COUNT': [f'{x} 번이나?' for x in n_[2:5]], 'L|forEach': ['하나!', '둘!', '셋!', '넷!'],
-  'R|F.num(mine)': [f'모두 {x} 번 쳤습니다.' for x in n_[1:5]] + [f'모두 {x} 개입니다.' for x in n_[1:5]] + [f'모두 {x} 척입니다.' for x in n_[1:4]] + [f'모두 {x} 번 떴습니다.' for x in n_[1:4]] + [f'모두 {x} 번 울렸습니다.' for x in n_[1:4]] }
+  'R|F.num(mine)': [f'모두 {x} 번 쳤습니다.' for x in n_[1:5]] + [f'모두 {x} 개입니다.' for x in n_[1:5]] + [f'모두 {x} 척입니다.' for x in n_[1:4]] + [f'모두 {x} 번 떴습니다.' for x in n_[1:4]] + [f'모두 {x} 번 울렸습니다.' for x in n_[1:4]] + [f'모두 {x} 군데입니다.' for x in n_[1:5]] }
 def check():
     L = json.loads(subprocess.run(['node', os.path.join(HERE, 'two_lines.js'), GAME], capture_output=True, text=True, check=True).stdout); bad = []; used = set(); dyn = set()
     def put(w, s, at):
