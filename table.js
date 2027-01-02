@@ -17,7 +17,7 @@
      進みを書くのは host(いちばん先に座った人。隊で戦う間は、その試合に出ている中でいちばん先の人)。入れ替わっても z は続きから数えるので、全員がいちばん大きい z の物を使えば済む
    ================================================================== */
 const TABLE = (() => {
-const V = 14, SIDE = 4, CREW = 4, LATE = [30000, 15000], known = id => typeof id === 'string' && Object.hasOwn(AIRCRAFT, id);
+const V = 15, SIDE = 4, CREW = 4, LATE = [30000, 15000], known = id => typeof id === 'string' && Object.hasOwn(AIRCRAFT, id);
 /* 先に何判取れば終わるか */
 const winsOf = M => DUEL.ruleOf(M).wins;
 /* 始める高さ。맵が決めていれば、その高さ。遠くから始まる時代は、いつもその時代の高さ */
@@ -249,7 +249,7 @@ function spar(D, who, q) {
 }
 /* 함께 출격の相手役。敵を半分預かって飛び、札も自分で選ぶ */
 function pal(D, who, q) {
-  let last = 0, lag = 0, m = {}, wait = 0; const rnd = seeded(q.seed || 3), T = sit(D, who, { spot: q.spot, wave(w) { JUKE.on(w, { toll: 1.8, pace: .75, base: .6 }); ambush(w); lag = 0; m = {}; wait = 0; }, extra: w => w.run ? { v: [Math.round(w.run.score), w.run.kills] } : null }); return { T, frame() {
+  let last = 0, lag = 0, m = {}, wait = 0; const rnd = seeded(q.seed || 3), T = sit(D, who, { spot: q.spot, wave(w) { JUKE.on(w, { toll: 1.8, pace: .75 }); ambush(w); lag = 0; m = {}; wait = 0; }, extra: w => w.run ? { v: [Math.round(w.run.score), w.run.kills] } : null }); return { T, frame() {
     T.frame(); const t = WIRE.now(), dt = Math.min(.1, (t - (last || t)) / 1000), w = T.w; last = t; nod(T); if (!w || !T.R) return;
     if (w.cleared && !w.over && T.R.no === T.M.n && (wait += dt) > 3.2) { const L = deal(T.R, w.me); T.turn = choose_(T.R, L[Math.floor(rnd() * L.length)], w); DUO.seedFor(T.R, T.M); T.next(eraOf(T.R).me); }
     lag += dt; let n = 0; while (lag >= STEP && n++ < 40) { stepFight(w, pilot(w.me, w.foe, w.over ? { x: 0, y: 0 } : DUEL.brain(w, m, q, STEP), 'auto', STEP, w), STEP); lag -= STEP; } w.fx.length = 0;

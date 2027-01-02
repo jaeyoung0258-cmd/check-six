@@ -49,13 +49,11 @@ const LAPS = ['late', 'noon', 'dusk', 'night'], hourOf = R => { const past = R.e
 const redraw = (R, k) => { if (R.daily) R.rnd = seeded((R.seed ^ (R.no * 7919 + k * 104729 + 1)) | 0); };
 /* この組の相手の型。1組につき1度だけ引く。先に形を読み込めるよう、試合を作る前に呼んでよい。3機以上の組には、時々もう1つの型(foe2)が混ざる */
 function foeOf(R) { if (!R.foe || R.drawn !== R.no) { redraw(R, 1); const E = eraOf(R), L = E.mix[R.wave], i = L ? Math.floor(R.rnd() * L.length) : 0; R.foe = L ? L[i] : E.foe; R.foe2 = L && L.length > 1 && R.rnd() < .6 ? L[(i + 1) % L.length] : ''; R.drawn = R.no; } return R.foe; }
-/* 3人、4人で飛ぶ時は、敵の数が4機で止まる分だけ、1機を丈夫にする。番号は、ほかの人の数 */
-const CREWED = [1, 1, 1.25, 1.5];
 /* この組の中身。全部の時代を終えた後は、最後の機体のまま相手が強くなり続ける */
 function waveSpec(R) {
   const past = R.era - ERAS.length + 1, W = WAVES[Math.min(R.era, WAVES.length - 1)][R.wave], S = { ...W, in: W.in[Math.floor(R.rnd() * W.in.length)] };
-  const k = R.duo ? R.mates : 0; if (k && !(past > 0)) { S.n = Math.min(4, S.n + k); if (R.era) S.vet = (S.vet || 0) + Math.min(2, k); }      // k: いっしょに飛ぶほかの人の数。ひとり増えるごとに1機多く来て(4機まで)、腕の立つ相手も増える
-  if (past > 0) { S.n = 4; S.vet = Math.min(4, R.wave + past); S.soft = Math.max(.9, 1.8 - .15 * past); S.own = Math.min(.7, .36 + .04 * past); S.dull = Math.min(1, .86 + .05 * past); if (S.ace) S.ace = [['tutor'], ['shade'], ['twinA', 'twinB'], ['honcho'], ['fox']][past % 5]; } for (const q of Object.values(RAIDS)) if (R.wave === q.wave && q.eras.includes(R.era) && R.rnd() < q.odds) Object.assign(S, { raid: q, n: Math.min(4, q.esc(R.era) + k), vet: 0, in: 'low' }); if (k > 1) S.soft /= CREWED[k]; if (R.twist === 'vet') S.vet = S.n; return S;
+  const k = R.duo ? R.mates : 0; if (k && !(past > 0)) { S.n = Math.min(4, S.n + k - (R.era > 1 ? 1 : 0)); if (R.era) S.vet = (S.vet || 0) + Math.min(2, k); }      // k: いっしょに飛ぶほかの人の数。ひとり増えるごとに1機多く来て(4機まで)、腕の立つ相手も増える。ミサイルのある時代(1970年代から)は、1発で落ちるので1機少なめ
+  if (past > 0) { S.n = 4; S.vet = Math.min(4, R.wave + past); S.soft = Math.max(.9, 1.8 - .15 * past); S.own = Math.min(.7, .36 + .04 * past); S.dull = Math.min(1, .86 + .05 * past); if (S.ace) S.ace = [['tutor'], ['shade'], ['twinA', 'twinB'], ['honcho'], ['fox']][past % 5]; } for (const q of Object.values(RAIDS)) if (R.wave === q.wave && q.eras.includes(R.era) && R.rnd() < q.odds) Object.assign(S, { raid: q, n: Math.min(4, q.esc(R.era) + k), vet: 0, in: 'low' }); if (R.twist === 'vet') S.vet = S.n; return S;
 }
 
 /* 自分の機体に札の効き目を付ける。元の機体の数値(AIRCRAFT)は書き換えない */
@@ -65,10 +63,13 @@ function outfit(o, R) {
   p.m = A.m * .92 ** has(R, 'light'); p.K = A.K * .84 ** has(R, 'flow'); p.tol = A.tol + .7 * has(R, 'suit'); p.nMax = A.nMax + .4 * has(R, 'suit'); if (!p.sight) p.sight = makePlane(o.type, [0, 9000, 0], [0, 0, -1], 200).p.sight;
   o.guns = p.guns.map((g, i) => ({ g, ammo: o.guns[i]?.ammo ?? g.rounds, t: 0, k: 0, warm: 0 })); o.grip = 1.25 + .45 * has(R, 'sight') + Math.max(0, .36 - .12 * R.era); return o;      // 初めの時代ほど、照準の補助を広くする
 }
+/* 동반 출격 と、そこで仲間が抜けてひとりになった後(guest)は、だれの機体も 모의전 と同じ丈夫さと推力で飛ぶ(halls.js の決まり)。難しさは、敵の数と腕(dull, vet)だけで付ける
+   傷みやすさの倍率(own, soft, tough)を使うのは、ひとりで始めた連続出撃だけ */
+const plain = R => !!(R.duo || R.guest);
 /* 攻めと守りの倍率。撃った側・撃たれた側の位置で決まる札はここで見る */
 const noseTo = (a, b) => between(a.nose, norm(sub(b.pos, a.pos)));
-function sting(R, me) { const ap = 1.3 ** has(R, 'ap'); return t => ap * (t.lull ? 1.8 : 1) * (has(R, 'deep') && me.V - t.V > 28 ? 1 + .4 * has(R, 'deep') : 1) * (has(R, 'tail') && me.tailT > 3 ? 1 + .35 * has(R, 'tail') : 1) * (has(R, 'fury') && t.turned > 0 ? 1 + .6 * has(R, 'fury') : 1) * (has(R, 'hawk') && me.pos[1] - t.pos[1] > 400 ? 1.5 : 1) * (has(R, 'head') && noseTo(t, me) < .6 ? 2 : 1) * (has(R, 'stab') && noseTo(t, me) > 2.6 ? 1.4 : 1); }
-function shield(R, me) { return (by, msl) => (msl ? .52 * .75 ** has(R, 'armor') : 1) * (has(R, 'head') && by && noseTo(me, by) < .6 ? .5 : 1); }      // ミサイル1発では落ちず、大きく傷んで残る
+function sting(R, me) { const ap = 1.3 ** has(R, 'ap'); return t => ap * (t.lull && !plain(R) ? 1.8 : 1) * (has(R, 'deep') && me.V - t.V > 28 ? 1 + .4 * has(R, 'deep') : 1) * (has(R, 'tail') && me.tailT > 3 ? 1 + .35 * has(R, 'tail') : 1) * (has(R, 'fury') && t.turned > 0 ? 1 + .6 * has(R, 'fury') : 1) * (has(R, 'hawk') && me.pos[1] - t.pos[1] > 400 ? 1.5 : 1) * (has(R, 'head') && noseTo(t, me) < .6 ? 2 : 1) * (has(R, 'stab') && noseTo(t, me) > 2.6 ? 1.4 : 1); }
+function shield(R, me) { return (by, msl) => (msl ? (plain(R) ? 1 : .52) * .75 ** has(R, 'armor') : 1) * (has(R, 'head') && by && noseTo(me, by) < .6 ? .5 : 1); }      // ひとりの連続出撃では、ミサイル1発では落ちず、大きく傷んで残る
 
 const KEEP = ['pos', 'f', 'u', 'cu', 'nose', 'V', 'M', 'n', 'w', 'aoa', 'Vs', 'nAv', 'nSus', 'ground', 'thr', 'brk', 'strain', 'hp', 'took', 'flares', 'kills', 'fired', 'hits', 'mist'];
 function carry(o, p) { for (const k of KEEP) if (p[k] !== undefined) o[k] = p[k]; o.fit = { ...p.fit }; const L = slung(p); slung(o).forEach((A, i) => { if (L[i]) A.n = L[i].n; }); }
@@ -83,8 +84,8 @@ function nextWave(R, prev, at) {
   if (prev) { const L = [prev.me, ...prev.us.filter(o => o !== prev.me && o.alive)]; w.us.forEach((o, i) => { if (L[i]) return carry(o, L[i]); const f = horiz(me.f), r = cross(f, UP); o.pos = add(me.pos, add(mul(r, i % 2 ? -90 : 110), add([0, 60, 0], mul(f, -260)))); o.f = o.nose = f; o.u = o.cu = UP; o.V = me.V * 1.06 + 8; }); }      // 新しく加わった僚機は、斜め後ろから追い付いてくる
   outfit(me, R); { let n = 0; for (const G of me.guns) { G.ammo = R.twist === 'half' ? Math.ceil(G.g.rounds / 2) : G.g.rounds; n += G.ammo; } me.ammo = n; }                         // 弾は組ごとに満たす。弾切れで逃げ回るだけの時間を作らない
   me.punch = sting(R, me); me.guard = shield(R, me); if (me.msl) { const P = slung(me), up = P.length > 1 ? 1 : 2; for (const A of P) { const n = A.L.n; A.n = Math.min(n + 4, Math.max(prev ? A.n + 1 : 0, n + up * has(R, 'msl'))); } const n = LOADOUT[E.me].flares; if (n) me.flares = Math.max(me.flares, n + 30 * has(R, 'flare')); }
-  me.hardy = 2.4; me.soft = S.own * 1.25 * (R.twist === 'thin' ? 1.4 : 1) * .75 ** has(R, 'armor'); me.assist = 1; for (const o of w.us) if (o !== me) { o.skill = 'vet'; o.soft = .8; for (const A of slung(o)) A.n = Math.max(A.n, 1); } w.know.me = perfAt(me.p, E.alt, 4, me.p.tol);
-  w.them.forEach((o, i) => { const a = S.ace?.[i], K = a && ACES[a], Z = o.type === foe ? S : S2; o.soft = Z.soft; o.hue = 0; if (K) { o.grit = .94; o.ace = a; o.nick = K.name; o.soft = 1 / K.tough; o.push = K.push; o.p = { ...o.p, best: null, tol: o.p.tol + K.tol, nMax: o.p.nMax + .3 }; if (K.slash) o.slash = K.slash; if (K.msl) for (const A of slung(o)) A.share = K.msl; } else { ration(o, 0); const vet = o.skill === 'vet', d = o.grit = Z.dull; o.p = { ...o.p, best: null, green: (o.p.green || .88) * d, fuzz: (o.p.fuzz || 1) * (vet ? 2 - d : 1), tol: o.p.tol * (vet ? .5 + .5 * d : 1) }; } });
+  if (!plain(R)) me.hardy = 2.4; me.soft = (plain(R) ? 1 : S.own * 1.25) * (R.twist === 'thin' ? 1.4 : 1) * .75 ** has(R, 'armor'); me.assist = 1; for (const o of w.us) if (o !== me) { o.skill = 'vet'; o.soft = plain(R) ? 1 : .8; for (const A of slung(o)) A.n = Math.max(A.n, 1); } w.know.me = perfAt(me.p, E.alt, 4, me.p.tol);
+  w.them.forEach((o, i) => { const a = S.ace?.[i], K = a && ACES[a], Z = o.type === foe ? S : S2; o.soft = plain(R) ? 1 : Z.soft; o.hue = 0; if (K) { o.grit = .94; o.ace = a; o.nick = K.name; if (!plain(R)) { o.soft = 1 / K.tough; o.push = K.push; } o.p = { ...o.p, best: null, tol: o.p.tol + K.tol, nMax: o.p.nMax + (plain(R) ? 0 : .3) }; if (K.slash) o.slash = K.slash; if (K.msl) for (const A of slung(o)) A.share = K.msl; } else { ration(o, 0); const vet = o.skill === 'vet', d = o.grit = Z.dull; o.p = { ...o.p, best: null, green: (o.p.green || .88) * d, fuzz: (o.p.fuzz || 1) * (vet ? 2 - d : 1), tol: o.p.tol * (vet ? .5 + .5 * d : 1) }; } });
   briefPilot(w); arrive(w, S, prev ? 1 : 1.45); w.hot = true; w.pass = 0; w.foe = w.wards[0] || w.them[0]; w.rt.hp = me.hp; return w;
 }
 /* 기습. 時代の最初の組は、まだこちらに気付かず、目の前をまっすぐ飛んでいる。撃たれるか、近付きすぎるか、時間が経つと気付いて散る
@@ -137,7 +138,7 @@ const runFx = (w, what, more) => w.fx.push({ k: 'run', what, ...more });
 function runTick(w) {
   const R = w.run, X = w.rt, me = w.me; if (X.hush) rouse(w); X.say -= .1; X.sense -= .1; me.push = has(R, 'low') && me.alive && me.pos[1] - me.ground < 500 ? 1.22 : 1; if (me.guard === undefined) { outfit(me, R); me.punch = sting(R, me); me.guard = shield(R, me); }      // 僚機を引き継いだ時も札は効く
   if (me.chaser) X.six[me.chaser.slot] = w.t; while (X.k < w.kills.length) tally(w, w.kills[X.k++]);
-  const calm_ = R.era ? 45 : 32; if (w.t > calm_) for (const o of w.them) if (!o.ace || w.t > calm_ + 28) { o.soft *= 1.0014; o.p.green = Math.max(.40, (o.p.green || .88) * .9965); if (o.grit) o.grit = Math.max(.40, o.grit * .9965); }      // 長引いた時は、少しずつ動きを鈍く、もろくして決着を付ける
+  const calm_ = R.era ? 45 : 32; if (w.t > calm_) for (const o of w.them) if (!o.ace || w.t > calm_ + 28) { if (!plain(R)) o.soft *= 1.0014; o.p.green = Math.max(.40, (o.p.green || .88) * .9965); if (o.grit) o.grit = Math.max(.40, o.grit * .9965); }      // 長引いた時は、少しずつ動きを鈍く、もろくして決着を付ける
   if (has(R, 'sense') && X.sense <= 0 && me.alive && me.chaser) { const s = aimAt(me.chaser, me, 0); if (s.r < 900 && s.err < .06) { X.sense = 16; runFx(w, 'sense'); } }
   if (X.hp - me.hp > .5) { R.clean = 0; X.hurt = 1; } X.hp = me.hp; chatter(w);
   // 片づいた後は、残り火や流れ弾で落ちないようにする
@@ -152,7 +153,7 @@ const gainAll = (R, L) => { const k = R.gain || 1; for (const q of L) R.score +=
 /* 1機落ちるごとの点。落とし方に応じて足す */
 function tally(w, k) {
   const R = w.run, X = w.rt, o = k.of, me = w.me, now = R.time + k.t; if (!o.team) return runFx(w, 'lost', { o, last: !w.us.some(q => q.alive) }); const mine = k.tag === 'me', base = Math.round((o.ward ? 220 : o.ace ? 500 : o.skill === 'vet' ? 160 : 100) * (1 + .25 * Math.min(R.era, 4))), L = [];
-  if (o.ace) { if (!R.aces.includes(o.ace)) R.aces.push(o.ace); talk(w, o.ace, 'down', 9); const b = w.them.find(q => q.ace && q !== o && q.alive); if (b) { X.lone = w.t + 2.4; b.push = 1.2; } }
+  if (o.ace) { if (!R.aces.includes(o.ace)) R.aces.push(o.ace); talk(w, o.ace, 'down', 9); const b = w.them.find(q => q.ace && q !== o && q.alive); if (b) { X.lone = w.t + 2.4; if (!plain(R)) b.push = 1.2; } }
   if (!mine && R.duo) { const t = Math.max(o.mineT ?? -99, w.hitLog.reduce((s, h) => h.on === o && h.by === 'me' ? h.t : s, -99)); if (k.tag === 'mate') R.team++; if (w.t - t > 12) return; L.push([$t('run_16'), Math.round(base * .5)]); gainAll(R, L); return runFx(w, 'score', { L, o, mine }); }      // 人と組んでいる時は、削った分だけ自分の点になる
   if (!mine) { R.team++; L.push([$t('run_17'), Math.round(base * .4)]); gainAll(R, L); return runFx(w, 'score', { L, o, mine }); }
   R.kills++; (R.by = R.by || {})[me.type] = (R.by[me.type] || 0) + 1; me.score_ = 1; const H = w.hitLog.filter(h => h.on === o && h.by === 'me'), P = sub(me.pos, o.pos), r = len(P), face = between(o.nose, mul(P, 1 / (r || 1))), agl = o.pos[1] - Math.max(0, groundAt(o.pos[0], o.pos[2])); L.push([o.ward ? (o.type === 'an2' ? $t('run_18') : $t('run_19')) : o.ace ? $t('run_20') : $t('run_21'), base]);
