@@ -11,8 +11,9 @@ const KEY = 'check-six-1975-stars', BOX = [.262, .190, .894, .668], MAX = 48, S 
 Object.assign(PLATE.SRC, { door_a: 'p_door_a.webp', door_b: 'p_door_b.webp', door_t: 'p_door_t.png', door_c: 'p_door_c.webp', door_s: 'p_door_s.png', door_d: 'p_door_d.webp', door_m: 'p_door_m.png' });
 /* 覚え書き { 任務: 数 } と、描いた順の並び { _: [[任務, 数, 形], …] }。並びは任務をやり直しても変わらず、増えた分は後ろに付く */
 const book = () => { let B; try { B = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { B = {}; } if (!Array.isArray(B._)) B._ = Object.keys(B).filter(k => +k).sort((a, b) => a - b).map(k => [+k, +B[k] || 0, 0]); return B; };
-const marks = B => B._.flatMap(([, n, k]) => Array(Math.max(0, n | 0)).fill(k | 0)).slice(0, MAX), had = (B, id) => B._.reduce((a, q) => a + (q[0] === +id ? q[1] : 0), 0);
-function add(id, n, k = 0) { const B = book(); S.old = marks(B).length; const more = n - had(B, id); S.first = !had(B, id); if (more > 0) { B._.push([+id, more, k]); B[id] = n; try { localStorage.setItem(KEY, JSON.stringify(B)); } catch {} } S.kind = marks(B); S.now = S.kind.length; S.k = k; S.id = +id; }
+/* 다 차면 맨 윗줄부터 지우고、늘 아랫줄의 빈 칸에 새로 그린다 */
+const every = B => B._.flatMap(([, n, k]) => Array(Math.max(0, n | 0)).fill(k | 0)), gone = n => Math.max(0, Math.ceil((n - MAX) / 12) * 12), had = (B, id) => B._.reduce((a, q) => a + (q[0] === +id ? q[1] : 0), 0);
+function add(id, n, k = 0) { const B = book(), was = every(B).length; const more = n - had(B, id); S.first = !had(B, id); if (more > 0) { B._.push([+id, more, k]); B[id] = n; try { localStorage.setItem(KEY, JSON.stringify(B)); } catch {} } const all = every(B), g0 = gone(all.length); S.old = Math.max(0, was - g0); S.kind = all.slice(g0); S.now = S.kind.length; S.k = k; S.id = +id; }
 
 /* ---------- 言葉 ---------- */
 const COUNT = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'], G_ = s => ({ who: 'G', s }), M_ = s => ({ who: 'M', s });
@@ -65,5 +66,5 @@ Object.assign(CODA.SHOTS, {
   },
   black: { T: .5, draw() { renderer.setRenderTarget(null); renderer.setClearColor(0, 1); renderer.clear(true, false, false); } }
 });
-return { S, OWN, add, book, paint, spotOf, get total() { return marks(book()).length; }, line: (id, L = []) => ({ get shots() { return [...(S.now > S.old ? ['door'] : []), ...L]; } }) };
+return { S, OWN, add, book, paint, spotOf, get total() { return Math.min(MAX, every(book()).length); }, line: (id, L = []) => ({ get shots() { return [...(S.now > S.old ? ['door'] : []), ...L]; } }) };
 })();
