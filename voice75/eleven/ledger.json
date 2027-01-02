@@ -520,5 +520,11 @@
 "what": "talk/m7_note_2",
 "chars": 265,
 "cost": 106
+},
+{
+"t": 1798872136,
+"what": "talk/clock_say_2",
+"chars": 533,
+"cost": 213
 }
 ]
