@@ -88,5 +88,113 @@
 "what": "talk/s_H_marcus_0",
 "chars": 109,
 "cost": 22
+},
+{
+"t": 1798851336,
+"what": "talk/c_hit_a_0",
+"chars": 716,
+"cost": 286
+},
+{
+"t": 1798851347,
+"what": "talk/c_hit_a_1",
+"chars": 716,
+"cost": 286
+},
+{
+"t": 1798851350,
+"what": "talk/c_aft_a_0",
+"chars": 132,
+"cost": 53
+},
+{
+"t": 1798851352,
+"what": "talk/c_aft_a_1",
+"chars": 132,
+"cost": 53
+},
+{
+"t": 1798851362,
+"what": "talk/c_hit_b_0",
+"chars": 716,
+"cost": 286
+},
+{
+"t": 1798851370,
+"what": "talk/c_hit_b_1",
+"chars": 716,
+"cost": 286
+},
+{
+"t": 1798851373,
+"what": "talk/c_aft_b_0",
+"chars": 132,
+"cost": 53
+},
+{
+"t": 1798851375,
+"what": "talk/c_aft_b_1",
+"chars": 132,
+"cost": 53
+},
+{
+"t": 1798851384,
+"what": "talk/c_hit_c_0",
+"chars": 716,
+"cost": 286
+},
+{
+"t": 1798851392,
+"what": "talk/c_hit_c_1",
+"chars": 716,
+"cost": 286
+},
+{
+"t": 1798851395,
+"what": "talk/c_aft_c_0",
+"chars": 132,
+"cost": 53
+},
+{
+"t": 1798851398,
+"what": "talk/c_aft_c_1",
+"chars": 132,
+"cost": 53
+},
+{
+"t": 1798851404,
+"what": "talk/c_hyung_a_0",
+"chars": 429,
+"cost": 172
+},
+{
+"t": 1798851412,
+"what": "talk/c_hyung_a_1",
+"chars": 429,
+"cost": 172
+},
+{
+"t": 1798851419,
+"what": "talk/c_hyung_b_0",
+"chars": 429,
+"cost": 172
+},
+{
+"t": 1798851426,
+"what": "talk/c_hyung_b_1",
+"chars": 429,
+"cost": 172
+},
+{
+"t": 1798851433,
+"what": "talk/c_hyung_c_0",
+"chars": 429,
+"cost": 172
+},
+{
+"t": 1798851439,
+"what": "talk/c_hyung_c_1",
+"chars": 429,
+"cost": 172
 }
 ]
