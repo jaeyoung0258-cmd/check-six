@@ -35,6 +35,8 @@ function say(id, o = {}) { const L = typeof id === 'string' ? LINES.get(id) : id
 const tail = c => c.room ? .30 : c.hot ? .05 : .14;
 /* 미리 박자를 짜 둔, 주고받는 말。L は [[秒, 番号], …]。前の言葉が残っていても、その時刻に次の人が話し出す(前の声は最後まで鳴らす) */
 function play(L, o = {}) { clear(); S.book = { t: 0, L: L.slice(), then: o.then }; const e = L[L.length - 1]; return e[0] + lenOf(e[1]); }
+/* 말을 늘어놓는다. L 은 [[앞말이 끝나고 몇 초 뒤, 번호], …](음수면 앞말에 겹친다), 돌려주는 것은 play 에 줄 [[시각, 번호], …]. 시각은 음성의 길이에서 나오므로, 목소리를 바꾸어도 박자가 남는다 */
+const lay = (L, t = 0) => L.map(([g, id]) => { const at = t + g; t = at + lenOf(id); return [+at.toFixed(3), id]; }), endOf = L => L[L.length - 1][0] + lenOf(L[L.length - 1][1]);
 const all = (L, o) => L.reduce((t, id) => t + say(id, { keep: 60, ...o }), 0);
 /* ring  声は最後まで鳴らしたまま、次の言葉に移る */
 function end(ring) { const c = S.cur; if (!c) return; S.cur = null; S.rest = ring ? 0 : c.gap; if (ring) S.node = null; else { hushVoice(); if (!c.room) key(0); } c.then?.(); }
@@ -78,5 +80,5 @@ function top(dt, k = 1) {
   if (G.bar !== undefined) { const bw = 150, by = y + z * .82, k_ = clamp(G.bar, 0, 1); g.fillStyle = 'rgba(4,14,32,.45)'; g.fillRect(W / 2 - bw / 2 - 1, by - 1, bw + 2, 5); g.fillStyle = k_ < .25 ? '#ff6a70' : '#fff'; g.fillRect(W / 2 - bw / 2, by, bw * k_, 3); } g.restore(); return y + z;
 }
 const has = k => Object.values(TAB).some(q => q[0] === k);
-return { S, has, say, play, all, step, duck, subtitle, top, goal, done, fail, clear, reset, busy, hold, load, trim, guess, lenOf, get cur() { return S.cur; } };
+return { S, has, say, play, lay, endOf, all, step, duck, subtitle, top, goal, done, fail, clear, reset, busy, hold, load, trim, guess, lenOf, get cur() { return S.cur; } };
 })();

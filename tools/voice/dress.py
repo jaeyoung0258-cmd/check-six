@@ -20,7 +20,8 @@ def piece(path, P, deep, fast, gap, r=24000):
     return out
 def dress(i, path, how):
     w, _, text, _ = scenes.Q[i]; hot = scenes.loud(i); how = dict(how); P = how.pop('parts', None) or {l['id']: l for l in json.load(open(os.path.splitext(path)[0] + '.json'))}[i]['parts']; most = .16 if hot else .46
-    gap = how.pop('gap', max(.02, most - .08)); y = piece(path, tight(P, how.pop('most', most)), scenes.DEEP.get(w, 1) * scenes.SHIFT.get(i, 1) * how.pop('deep', 1), how.pop('fast', 1), gap); sd = sum(map(ord, i)); k = plane(i); post.rng = np.random.default_rng(1950 + sd)
+    # raw 는 목소리를 낮추지 않는다(일레븐랩스의 목소리. take.py 가 적는다)
+    gap = how.pop('gap', max(.02, most - .08)); own = 1 if how.pop('raw', 0) else scenes.DEEP.get(w, 1) * scenes.SHIFT.get(i, 1); y = piece(path, tight(P, how.pop('most', most)), own * how.pop('deep', 1), how.pop('fast', 1), gap); sd = sum(map(ord, i)); k = plane(i); post.rng = np.random.default_rng(1950 + sd)
     if i[0] == 'n' or i in ('p4', 'p5', 'p6'): return post.talk(y), {}
     if i[0] == 'b': return post.room(y, {'1': 'hangar', '2': 'tent'}.get(i[1], 'hut')), {}
     if w == ('S' if k == 'mig' else 'W'): o = {'lv': .5 if hot else -1.5, 'plane': k, 'sh': .15 if hot else .08, 'seed': sd, 'roar': -25 if hot else -28, **how}; return post.seat(y, **o), o
