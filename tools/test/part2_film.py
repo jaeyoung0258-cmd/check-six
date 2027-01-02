@@ -11,8 +11,8 @@ REC = """async () => {
   wake(); for (let i = 0; i < 80 && !ac; i++) await new Promise(r => setTimeout(r, 50)); await ac.resume(); await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); const n = new AudioWorkletNode(ac, 'reel', { numberOfInputs: 3, numberOfOutputs: 1 }), bed = ac.createGain(); bed.gain.value = .38; bus.hood.connect(bed); [bus.out, bus.talk, bed].forEach((s, i) => s.connect(n, 0, i)); n.connect(ac.destination);
   window.PCM = []; n.port.onmessage = e => { const [f, q] = e.data; q.forEach((o, i) => PCM.push([f - (q.length - 1 - i) * 128, o])); }; window.WORDS = []; let last = null; const st = COMM.step; COMM.step = dt => { st(dt); const c = COMM.S.cur; if (c !== last) { const t = +ac.currentTime.toFixed(3); if (last && WORDS.length) WORDS.at(-1).b = t; if (c) WORDS.push({ a: t, b: 0, who: c.who, s: c.s, id: c.id || '' }); last = c; } };
   { const D = post.draw; window.DRAW = true; post.draw = (...a) => { window.LAST_ = a; }; window.LAST_ = null; window.paint_ = () => window.LAST_ && D.apply(post, window.LAST_); }
-  /* 그림 한 장. 소리를 흘리며 계산하고, 그 장의 끝에서 소리를 멈춘다 */
-  window.frame_ = async (T, n, hz) => { await ac.resume(); step_(n, hz); while (ac.currentTime < T) await new Promise(r => setTimeout(r, 2)); await ac.suspend(); return ac.currentTime; };
+  /* 그림 한 장. 소리를 흘리며 계산하고, 그 장의 끝에서 소리를 멈춘다. 바퀴 덮개처럼 화면에 바로 그리는 장면에서는 LAST_ 가 비어 있어서 덮어 그리지 않는다 */
+  window.frame_ = async (T, n, hz) => { window.LAST_ = null; await ac.resume(); step_(n, hz); while (ac.currentTime < T) await new Promise(r => setTimeout(r, 2)); await ac.suspend(); return ac.currentTime; };
   window.run_ = async (sec, hz = 60) => { await ac.resume(); const t0 = ac.currentTime; let n = 0; while (ac.currentTime - t0 < sec) { const k = Math.floor((ac.currentTime - t0) * hz) - n; if (k > 0) { step_(Math.min(k, 12), hz); n += k; } await new Promise(r => setTimeout(r, 6)); } return n; };
 }"""
 if __name__ == '__main__':

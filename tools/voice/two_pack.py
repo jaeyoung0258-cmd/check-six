@@ -50,10 +50,17 @@ def spans(J):      # 줄마다의 시작과 끝. 글자마다의 때도 줄로 �
     for i, a, b in J['seg']: T[i] = [min(a, T[i][0]), max(b, T[i][1])] if i in T else [a, b]
     return T, at
 SEAMS = take.seams
-def seams(x, J):      # → 줄마다 [시작, 끝]. 조용한 틈들 가운데 줄과 줄 사이를 한꺼번에 고른다. 받은 자리는 긴 묶음에서 2초 넘게 어긋나고 짧은 줄이 이어지면(두 번이나? 세 번이나?) 하나씩 밀려서, 틈의 길이, 글자 수에 어울리는 말의 길이, 마침표나 쉼표가 없는데 말 속에 남는 틈을 함께 본다
+def rows(x, w, C, Q):      # 고른 틈의 번호 → 줄마다 [시작, 끝]
+    E_ = [0.0]
+    for j in Q[:-1]: u, v = C[j]; i, k = int(u * 200), int(v * 200); y = w[i:k]; g = np.where(y < y.min() + 8)[0]; E_.append((i + float(np.median(g))) * .005)
+    return list(zip(E_, E_[1:] + [len(x) / RAW]))
+MEND = {}      # two_pick.py 가 받아쓰기로 다시 고른 자리. {묶음_번: [[시작, 끝] …]}
+def gaps(x, J):      # 조용한 틈 [시작, 끝] 들과, 줄마다의 글자 수, 말 속에서 쉬는 수, 한 글자에 걸리는 때
     n = int(RAW * .005); e = 20 * np.log10(np.sqrt((x[:len(x) // n * n].reshape(-1, n) ** 2).mean(1) + 1e-14)); w = np.convolve(e, np.ones(5) / 5, 'same'); seg = J['seg']; text = [re.sub(r'\[[^\]]*\]\s*', '', J['lines'][i][2]) for i, _, _ in seg]; N = [max(1, len(re.findall('[가-힣0-9]', s))) for s in text]; stop = [len(re.findall('[.,?!](?=.)', s)) for s in text]
     top = np.percentile(w, 95); on = np.where(w > top - 28)[0]; i = np.where(w < top - 28)[0]; G = [(g[0] * .005, (g[-1] + 1) * .005) for g in np.split(i, np.where(np.diff(i) > 2)[0] + 1) if len(g) >= 8]; G = [g for g in G if g[0] > on[0] * .005 and g[1] < on[-1] * .005]
-    C = [(0.0, on[0] * .005)] + G + [(on[-1] * .005, len(x) / RAW)]; m = len(C); rate = (sum(C[q + 1][0] - C[q][1] for q in range(m - 1))) / sum(N); best = [{0: (0.0, None)}]
+    C = [(0.0, on[0] * .005)] + G + [(on[-1] * .005, len(x) / RAW)]; m = len(C); rate = (sum(C[q + 1][0] - C[q][1] for q in range(m - 1))) / sum(N); return w, seg, N, stop, C, rate
+def seams(x, J):      # → 줄마다 [시작, 끝]. 조용한 틈들 가운데 줄과 줄 사이를 한꺼번에 고른다. 받은 자리는 긴 묶음에서 2초 넘게 어긋나고 짧은 줄이 이어지면(두 번이나? 세 번이나?) 하나씩 밀려서, 틈의 길이, 글자 수에 어울리는 말의 길이, 마침표나 쉼표가 없는데 말 속에 남는 틈을 함께 본다
+    w, seg, N, stop, C, rate = gaps(x, J); m = len(C); best = [{0: (0.0, None)}]
     for k in range(len(seg)):
         row = {}; b = seg[k][2]; last = k == len(seg) - 1
         for j in range(1, m):
@@ -69,13 +76,18 @@ def seams(x, J):      # → 줄마다 [시작, 끝]. 조용한 틈들 가운데 
     if m - 1 not in best[-1]: print('  나누지 못해 받은 자리를 씀', J['lines'][0][2][:20]); return SEAMS(x, seg)
     j, Q = m - 1, []
     for k in range(len(seg), 0, -1): Q.append(j); j = best[k][j][1]
-    E_ = [0.0]
-    for j in Q[::-1][:-1]: u, v = C[j]; i, k = int(u * 200), int(v * 200); y = w[i:k]; g = np.where(y < y.min() + 8)[0]; E_.append((i + float(np.median(g))) * .005)
-    return list(zip(E_, E_[1:] + [len(x) / RAW]))
+    return rows(x, w, C, Q[::-1])
 def lines_of(folder, name):      # take.py 의 cut 과 같은 것을 돌려준다. 나누는 자리만 위의 seams 로
-    J = json.load(open(os.path.join(folder, name + '.json'), encoding='utf8')); take.seams = lambda x, seg: seams(x, J)
-    try: return take.cut(folder, name)
+    J = json.load(open(os.path.join(folder, name + '.json'), encoding='utf8')); box = {}
+    def own(x, seg): box['x'], box['M'] = x, MEND.get(name) or seams(x, J); return box['M']
+    take.seams = own
+    try: S = take.cut(folder, name)
     finally: take.seams = SEAMS
+    ids = [J['lines'][i][0] for i, _, _ in J['seg']]
+    if len(set(ids)) < len(ids):      # 같은 말이 두 번 든 묶음은, 옆 줄까지의 거리를 소리가 난 차례대로 다시 잰다
+        B = [take.blocks(box['x'], a, b) for a, b in box['M']]
+        for n, k in enumerate(ids): S[k]['room'] = [B[n][0][0] - (B[n - 1][-1][1] if n else -9), (B[n + 1][0][0] if n + 1 < len(B) else 1e9) - B[n][-1][1]]
+    return S
 def tight(P, most):      # 짧은 쉼은 그대로 두고, 길게 쉰 데만 줄인다(1편의 dress.py 와 같다)
     Q = [list(P[0])]
     for a, b in P[1:]:
@@ -100,7 +112,7 @@ def parts(name, s):      # 방향을 부르는 말은 머리와 꼬리로 나눈
 PACK = lambda n: 'clk' if n.startswith('clock') else 'm10' + n[1] if re.match(r'm\d_', n) else 'two'
 NEWS = [('101', ['백령도에서', '번 쳤', '2월인']), ('102', ['사곶', '개입니다', '풍선']), ('103', ['서해의', '척입니다', '오징어']), ('104', ['보름달로', '번 떴', '초저녁']), ('105', ['대구에', '번 울', '새벽에 해요']), ('106', ['강원도', '군데', '그렇게 알겠']), ('108', ['새털', '줄입니다', '새가 컸'])]
 def main():
-    src, pick = sys.argv[1], json.load(open(sys.argv[2], encoding='utf8')); out = sys.argv[3] if len(sys.argv) > 3 else None; vox = os.path.join(out or two.GAME, 'war', 'vox'); os.makedirs(vox, exist_ok=True); P, TAB, lost, W = {}, {}, [], []
+    src, pick = sys.argv[1], json.load(open(sys.argv[2], encoding='utf8')); MEND.update(pick.get('seam', {})); out = sys.argv[3] if len(sys.argv) > 3 else None; vox = os.path.join(out or two.GAME, 'war', 'vox'); os.makedirs(vox, exist_ok=True); P, TAB, lost, W = {}, {}, [], []
     for name, L in two.S.items():
         for n, k in enumerate(pick.get(name, [])):
             f = f'{src}/{name}_{k}'; J = json.load(open(f + '.json', encoding='utf8')); x = load(f + '.mp3'); T, at = spans(J); S = lines_of(src, f'{name}_{k}')

@@ -126,7 +126,7 @@ function* homeward(w) {
 function* won(w, P, s = '임무 완료') {
   P.peace = 1; P.mute = 1; COMM.done(s); try { navigator.vibrate?.([30, 60, 30]); } catch {} yield* till(() => COMM.S.cur?.who !== 'L', 3); P.sing = 1; P.quiet = 0; HUMMER.S.vol = LOUD; HUMMER.rest(); HUMMER.go(0);
 }
-const LOUD = 1.9;
+const LOUD = 1.45;
 /* 撃ってよい音になった最初の1度だけ、後ろの席が教える */
 const toned = w => { let on = 1; return () => { if (T_.fox) on = 0; if (on && cue.ok && far(w.foe, w.me) < 2100 && (!COMM.busy() || cue.ok === 2)) { on = 0; say('tone', { cut: 1, keep: 1 }); } }; };
 
