@@ -4,7 +4,7 @@
   A = Phone(b)        横に持った携帯。A.tap('#cvFree')  A.until("page === 'free'")  A.shot('名前')
 絵は OUT(CS_OUT、無ければ work/out)に置く。クロムの場所は CS_CHROME、npm の置き場は CS_LIB で変えられる"""
 import glob, http.server, json, math, os, random, re, shutil, socket, socketserver, subprocess, sys, threading, time
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Browser, sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); OUT = os.path.join(os.environ.get('CS_OUT') or os.path.join(ROOT, 'work', 'out'), ''); os.makedirs(OUT, exist_ok=True)
 LIB = os.environ.get('CS_LIB') or next((d for d in (os.path.join(ROOT, 'node_modules'), '/home/claude/type/node_modules') if os.path.isdir(d)), 'node_modules'); PUB = 'https://jaeyoung0258-cmd.github.io/check-six/'
 VS, DUO = 'MEET.own.duo = 0; MEET.open(); 0', 'MEET.own.duo = 1; MEET.open(); 0'      # 一覧を通らずに、1대1か동반 출격の대기실へ。先に P2P.code を入れておけば、その部屋になる
@@ -35,6 +35,12 @@ def relay():      # 先に呼んだ試験が立て、並んで回る試験はい
         elif not q: q = subprocess.Popen(['node', os.path.join(ROOT, 'tools/test/relay.mjs'), 'auto'], env={**os.environ, 'CS_LIB': os.path.abspath(LIB)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         time.sleep(.25)
     sys.exit('手元の仲介サーバーが立たない。npm i peer ws aedes と CS_LIB を見る')
+# 試験の頁は、ふだん「前にも来た人」として開く。初めて来た人に出る物(名前の板、初めての飛行)を見る試験だけ、new_context(first=True)
+SEEN = "localStorage.getItem('dogfight-first') ?? localStorage.setItem('dogfight-first', '{\"name\":1,\"fly\":\"skip\"}');"
+def _seen(f):
+    def g(s, *a, first=False, **k): c = f(s, *a, **k); first or c.add_init_script('try {' + SEEN + '} catch {}'); return c
+    return g
+Browser.new_context = _seen(Browser.new_context)
 READY = "document.body.classList.contains('ready') && (TALE || craft.me && craft.foe)"
 DARK = "(() => { const r = renderer.render.bind(renderer); window.__see = 0; renderer.render = (...a) => window.__see ? r(...a) : undefined; })(); 0"      # 絵を描かずに進める。撮る時だけ __see = 1
 DIM = "(() => { let T; Object.defineProperty(window, 'THREE', { configurable: true, get: () => T, set: v => { T = v; let W; Object.defineProperty(v, 'WebGLRenderer', { configurable: true, enumerable: true, get: () => W, set: K => { W = function (...a) { const r = new K(...a), f = r.render.bind(r); window.__see = 0; r.render = (...q) => window.__see ? f(...q) : undefined; return r; }; } }); } }); })();"      # DARK と同じ事を、読み込みの初めから。開くのが3倍ほど速い。Phone(..., extra=DIM, dark=False) で渡す

@@ -50,7 +50,7 @@ function face() {
 /* 暗く落ちてから待合室へ。続けて2度押しても、入るのは1度だけ */
 function go(f) { const t = performance.now(); if (t - S.out < 1500) return; S.out = t; wake(); swipe(() => { shut(); f(); }); }
 function open(say) {
-  wake(); rows.clear(); S.order = []; S.out = 0; S.big = S.big.map((n, i) => MEET.own.size[i] > 1 ? MEET.own.size[i] : n); bot = sparRow(); list.replaceChildren(); box.hidden = false; face(); S.stop?.(); S.stop = LOBBY.watch(draw); draw(); box.querySelector('.bd').scrollTop = 0; if (say) UI.notice(say); if (!touch) ($('rmList').querySelector('button:enabled') || $('rmBack')).focus({ preventScroll: true });
+  wake(); rows.clear(); S.order = []; S.out = 0; S.big = S.big.map((n, i) => MEET.own.size[i] > 1 ? MEET.own.size[i] : n); bot = sparRow(); list.replaceChildren(); box.hidden = false; face(); S.stop?.(); S.stop = LOBBY.watch(draw); draw(); box.querySelector('.bd').scrollTop = 0; if (say) UI.notice(say); if (!MEET.own.pick && !SIGNUI.once.name) return SIGNUI.open(); if (!touch) ($('rmList').querySelector('button:enabled') || $('rmBack')).focus({ preventScroll: true });
 }
 function shut() { box.hidden = true; S.stop?.(); S.stop = null; }
 $('cvMulti').addEventListener('pointerenter', () => LOBBY.warm()); $('cvMulti').onclick = () => open(); $('rmBack').onclick = () => { shut(); if (!touch) $('cvMulti').focus({ preventScroll: true }); }; $('rmName').onclick = () => PICKUI.call(true); $('rmAgain').onclick = () => LOBBY.again();

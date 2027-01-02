@@ -23,7 +23,7 @@ let uid = '', R = null, mine = null, said = '', t0 = 0, ups = 0, first = 0, aske
 const room = q => q.m < 0 ? TABLE.CREW : 2 * q.a;
 function read(q) {
   if (!q || typeof q !== 'object' || typeof q.c !== 'string' || !/^[2-9a-hjkmnp-z]{6}$/.test(q.c) || !int(q.m, -1, DUEL.MODES.length - 1) || !int(q.e, 0, (q.m < 0 ? ERAS : TABLE.HALLS).length - 1) || !int(q.p, 0, MAPS.length - 1) || !int(q.a, 1, q.m < 0 ? 1 : TABLE.SIDE) || !int(q.k, 1, room(q)) || !int(q.s, 0, 2)) return null;
-  return { c: q.c, m: q.m, e: q.e, p: q.p, a: q.a, k: q.k, s: q.s, n: TABLE.clean(q.n, 10) || $t('table_1'), g: TABLE.clean(q.g, 10), w: Array.isArray(q.w) && q.w.length === 2 && q.w.every(v => int(v, 0, 99)) ? [q.w[0], q.w[1]] : null };
+  return { c: q.c, m: q.m, e: q.e, p: q.p, a: q.a, k: q.k, s: q.s, n: SIGN.show(q.n, $t('table_1')), g: q.g ? SIGN.show(q.g, $t('table_1')) : '', w: Array.isArray(q.w) && q.w.length === 2 && q.w.every(v => int(v, 0, 99)) ? [q.w[0], q.w[1]] : null };
 }
 /* 伝言板は2つあるので、同じ物が2度届く。ask は番号で、札は中身で見分ける */
 function heard(d) {
