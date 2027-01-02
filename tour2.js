@@ -296,6 +296,8 @@ async function open() {
   CODA.stop(); TOUR.quit(); Object.assign(prefs, { me: 'f4d', foe: 'mig21', thr: 'auto' }); SCENE.S.dark = 1; SCENE.S.state = 'cover'; root.classList.add('quiet'); $('ffEnd').hidden = $('ffStop').hidden = true; $('ffWait').hidden = false; WAR.S.then = null; try { await WAR.enter(COVER); } catch (e) { console.error(e); } $('ffWait').hidden = true; if (TOUR.S.on) return; SCENE.S.state = 'cover'; SCENE.S.dark = 0; root.classList.add('quiet'); $('ffGo').hidden = false; cover();
 }
 /* 守っていた機体が落ちていくのを、先回りした横から目で追う */
+/* 위 가운데의 눈금은 기동 이름(flair.js)이 뜨는 동안 비켜 준다。눈금이 그릴 때마다 한 번 부른다 */
+let room_ = 1; const room = () => room_ += ((FLAIR.busy() ? 0 : 1) - room_) * .22;
 function fallCam(o, far = 330, side = 165) { const v = vis(o).pos || o.pos, f = horiz(o.f), e = add(v, add(mul(f, far), add(mul(cross(f, UP), side), [0, -6, 0]))); e[1] = Math.max(e[1], Math.max(0, groundAt(e[0], e[2])) + 30); let F = norm(sub(v, e)); return () => { F = swing(F, norm(sub(vis(o).pos || o.pos, e)), 1 - Math.exp(-(WAR.S.real || .016) * 7)); return { p: e, f: F, u: UP, fov: wideFov(30) }; }; }
 /* 撃ち落とされた時の一言は、2편の言葉で。任務ごとに TIP[番号] */
 const TIP = {}; { const g0 = COMM.goal; COMM.goal = (s, o) => { if (!s || !(WAR.S.dead || WAR.S.failed)) g0(s, o); }; }      // 落とされた後は、目標の字で「임무 실패」を消さない
@@ -330,5 +332,5 @@ SCENE.open = () => open();
 $('ffNew').onclick = () => { wake(); $('ffStop').hidden = true; paused = false; TOUR.S.on = false; SCENE.open(); }; $('ffAgain').onclick = () => { wake(); SCENE.open(); };
 /* ほかのファイルの任務(squid.js から)を足す。q = { at: [表紙の名, 時と所], text: 報告書で使う言葉だけ(名前が重なると、ほかの任務の言葉を消してしまう), paper: 報告書, fact: 事実の1枚, line: 画と戦いの並び } */
 function add_(id, q) { LIST.push([id, ...q.at]); for (const k in q.text) { if (TEXT[k]) console.warn('TOUR2.add: 이미 있는 말', k); else TEXT[k] = q.text[k]; } PAPER[id] = q.paper; FACT2[id] = q.fact; CODA.SHOTS['fact' + id] = { in() { this.ok = 0; fact(id).then(() => { this.ok = 1; }); }, done() { return this.ok; }, draw: CODA.SHOTS.black.draw }; TOUR.M[id] = { line: q.line }; }
-return { DAY, N1, N2, COVER, T: T_, TEXT, TIMES, LOUD, SAFE, lull, TOUGH, MATE, open, add: add_, say, hush, live, tagOf, film, show, aside, ease, sortie: sortie_, sumOf, won, homeward, report, toned, north, paint54, guardHome, fallCam, TIP, twice, keep, clock: clock_, STOOP: STOOP_, flyAt: id => TOUR.M[id].line.findIndex(q => q.fly) };
+return { DAY, N1, N2, COVER, T: T_, TEXT, TIMES, LOUD, SAFE, lull, TOUGH, MATE, open, add: add_, say, hush, live, tagOf, film, show, aside, ease, sortie: sortie_, sumOf, won, homeward, report, toned, north, paint54, guardHome, fallCam, room, TIP, twice, keep, clock: clock_, STOOP: STOOP_, flyAt: id => TOUR.M[id].line.findIndex(q => q.fly) };
 })();
