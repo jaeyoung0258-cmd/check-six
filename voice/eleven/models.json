@@ -143,6 +143,19 @@
   "serves_pro_voices": false
  },
  {
+  "model_id": "eleven_storytel_v2",
+  "name": "Storytel v2",
+  "token_cost_factor": 1.0,
+  "model_rates": {
+   "character_cost_multiplier": 1.0,
+   "cost_discount_multiplier": 1.0
+  },
+  "maximum_text_length_per_request": 10000,
+  "max_characters_request_subscribed_user": 10000,
+  "can_do_text_to_speech": true,
+  "serves_pro_voices": false
+ },
+ {
   "model_id": "eleven_voice_changer_v2",
   "name": "Voice Changer v2",
   "token_cost_factor": 1.0,
