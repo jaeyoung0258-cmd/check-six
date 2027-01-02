@@ -44,7 +44,7 @@ const allow = (w, id) => { const T = { barrel: 2.2, scissors: 3.0 }[id]; if (!T 
 /* ---------- 毎ステップ ---------- */
 function step(w, dt) {
   const P = w.play, me = w.me; P.t += dt; P.T += dt; P.look?.(dt); for (const o of w.all) { if (o.offT > 0 && (o.offT -= dt) <= 0) o.trigger = false; if (o !== me) for (const G of o.guns) G.ammo = G.g.rounds; if (o !== me && o.alive && !o.sunk && !o.pin && o.pos[1] < o.ground + 46 && !(o.rail && o.rail.k === 'sink')) { o.pos[1] += (o.ground + 46 - o.pos[1]) * Math.min(1, dt * 5); if (o.f[1] < .06) { o.f = norm([o.f[0], .06, o.f[2]]); o.u = flat(o.u, o.f); } } const hold = o.tough || (!o.team && o !== me && typeof o.guard === 'number' && o.guard < .5 ? 40 : 0); if (hold && o.alive) { o.fire = 0; o.hp = Math.max(o.hp, hold); for (const k in o.fit) o.fit[k] = 1; } }      // 名のある僚機と守る相手は、筋書きが落とすまで落ちない(火が付くかどうかは guard を見ないので、ここで消す)
-  if (me.alive && !me.sunk) { for (const k in me.fit) me.fit[k] = 1; me.fire = 0; if (P.D.free !== false) for (const G of me.guns) if (G.ammo < 12) G.ammo = G.g.rounds; skim(w, dt); aimed(w, dt); stings(w, dt); if (!P.ring && !P.sting) me.hp = Math.min(100, me.hp + dt * 1.1); }
+  if (me.alive && !me.sunk) { for (const k in me.fit) me.fit[k] = 1; me.fire = 0; empty_(w, dt); skim(w, dt); aimed(w, dt); stings(w, dt); }
   if (S.failed && (S.failed.t += dt) > S.failed.T) { S.failed = null; return again(); }
   if (!!P.mute !== !!P.mute_) { P.mute_ = P.mute; if (P.mute) GRIP.drop(); } if (P.cam) snap_(w, dt); command_(w, dt); if (P.run && !S.failed) { const q = P.run.next(dt); if (q.done) { P.run = null; next(w); } } hunt(w, dt);
 }
@@ -52,6 +52,13 @@ function step(w, dt) {
 function snap_(w, dt) { const P = w.play, C = P.cam; if (C.see) C.on = !!C.see(w.me); else { const o = w.foe, off = P.off(o), s = off ? null : aimAt(w.me, o, 0); C.on = !!s && !C.away && s.r < (C.far || 340) && s.off < (C.wide || .085); } if (P.trig && !P.mute) { C.tick = (C.tick || 0) - dt; if (C.tick <= 0) { C.tick = 1 / 14; if (ac && prefs.loud) tick_(2900 + 500 * Math.random(), .011, .16, 0); } if (C.on) { C.t += dt; if (C.t >= C.need) C.done = 1; } } }
 /* 地面と海。まともに当たれば終わり、浅ければ削って滑る */
 function skim(w, dt) { const P = w.play, me = w.me, h = me.pos[1] - groundAt(me.pos[0], me.pos[2]); P.wall = Math.max(0, (P.wall || 0) - dt); if (h > 6 || me.rail) return; if (-me.f[1] * me.V > 34) { me.hp = 0; me.why = 'crash'; return; } me.pos[1] += 4.2 - Math.min(4.2, h); me.f = norm([me.f[0], Math.max(me.f[1], .03), me.f[2]]); me.u = flat(me.u, me.f); if (P.wall <= 0) { P.wall = .5; harm(w, 9); view.shake = Math.max(view.shake, .8); } }
+/* 탄은 실은 만큼이 전부다. 다 쓰면 뒤에 바짝 붙어 요기에게 넘긴다. 요기의 예광탄이 어깨 너머로 지나가 맞힌다. free: false 인 임무는 그 임무가 정한다 */
+function empty_(w, dt) {
+  const P = w.play, me = w.me, Q = P.give; if (me.ammo > 0 || !me.guns.length) { P.give = P.press = null; if (P.out) P.out = P.dry = 0; return; } P.dry = 1; if (P.D.free === false || P.mute || P.hold || P.cam || me.rail) return; if (!P.out) { P.out = 1; COMM.note('탄이 떨어졌다', '뒤에 바짝 붙어 요기에게 넘긴다'); }
+  if (Q) { const e = Q.e, R = ROUNDS[Q.m.guns[0].g.kind]; Q.t += dt; for (; e.alive && Q.n < Math.min(Q.t, .55) * 38; Q.n++) { const p = from(me, [-20, 5.5, 8 * Q.s]), v = R.v + me.V, d = norm(add(sub(mad(e.pos, e.f, e.V * far(me, e) / v), p), [0, 1, 2].map(() => (w.rnd() - .5) * 5))); w.shots.push({ by: Q.m, run: Q.run, R, pos: mad(p, d, w.rnd() * v * dt), v: mul(d, v), age: 0, lit: Q.n % 2 === 0, id: Q.n }); } if (Q.t > .3 + far(me, e) / R.v) { if (e.alive) { e.hp = 0; e.why = 'fire'; e.hitBy = { by: Q.m, how: 'gun', t: w.t }; } P.give = null; } return; }
+  const e = w.foe, m = w.us.filter(o => o !== me && o.alive && !o.sunk && !o.hide && !o.peace).sort((a, b) => far(a, me) - far(b, me))[0], g = e && (typeof e.guard === 'function' ? e.guard(me) : e.guard ?? 1); P.press = null; if (!m || !e || !e.alive || e.sunk || e.hide || !e.team || g < .5) return;
+  const s = aimAt(me, e, 0), on = s.r < 520 && s.off < .32; e.press = clamp((e.press || 0) + (on ? dt : -dt * .4), 0, 3); P.press = { on, k: e.press / 2 }; if (e.press > 2) { e.press = 0; P.give = { e, m, t: 0, n: 0, s: w.rnd() < .5 ? -1 : 1, run: { t: w.t, t1: w.t, k: 'gun', by: m.tag, who: m, n: 0, hits: 0, dmg: 0 } }; w.events.push(P.give.run); }
+}
 function harm(w, d, why) { const me = w.me; if (S.calm) return; if (me.hp < 40) d *= .5 + .0125 * me.hp;      /* 거의 다 죽어 가면 조금 덜 상한다。한 번 더 빠져나갈 틈을 준다 */ me.hp -= d; w.play.hurt += d; if (me.hp <= 0) { me.hp = 0; me.why = me.why || why || 'blast'; } }
 /* 落ちた機体を数える */
 function count(w) { const P = w.play; for (const o of w.all) if (!o.alive && !o.counted && !o.sunk) { o.counted = 1; if (P.h?.o === o) drop(w, 2.2); if (o === w.me) { tell(w, 'lost'); continue; } if (o.team) { P.kills++; const mine = o.hitBy?.by === w.me; if (mine) P.mine++; tell(w, 'down', { o, mine }); } } }
@@ -204,7 +211,7 @@ function event(e) {
   else if (e.what === 'shot') { SCENE.S.pop = { t: 0, ok: e.lv > 1, r: 0 }; SCENE.S.warn = .5; if (e.id) S.used = 1; if (e.lv > 1) { view.shake = Math.max(view.shake, .5); shot(1200, .14, .5); try { navigator.vibrate?.(14); } catch {} } }
   else if (e.what === 'read') tip(SAY.read, 1.9);
   else if (e.what === 'down') { SAGA.kill(e.o, e.mine); P.onDown?.(e.o, e.mine); if (e.mine) { spot_(e.o); if (!S.shot && !P.mute) { S.fall = { o: e.o, t: 0, k: 0 }; if (w.gone !== undefined) w.gone = -.5; } } }
-  else if (e.what === 'lost') { if (S.n >= S.D.parts.length || S.failed) return true; S.dead = .01; S.eye = null; slowTo(.4, 1.2, .3); clearBtn(); COMM.reset(); COMM.fail(me_why(w), w.me.why === 'crash' ? '땅이 가까우면 기수부터 든다' : '고리가 닫히는 순간에 기동으로 피한다'); SCORE.play('fail'); }
+  else if (e.what === 'lost') { if (S.n >= S.D.parts.length || S.failed) return true; S.dead = .01; S.eye = null; slowTo(.4, 1.2, .3); clearBtn(); COMM.reset(); COMM.fail(me_why(w), w.me.why === 'crash' ? '땅이 가까우면 기수부터 든다' : P.how || '고리가 닫히는 순간에 기동으로 피한다'); SCORE.play('fail'); }
   else if (e.what === 'cut') { moveCamera(0, true); post.cut(); }
   return true;
 }
