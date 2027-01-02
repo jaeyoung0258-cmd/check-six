@@ -134,7 +134,7 @@ function scheme(w, o) {
   const X = w.rush, me = w.me, k = TRICK[o.ace], S = sub(o.pos, me.pos), r = len(S), hid = unseen(w, o.pos); if (w.t < 3) return false;
   if (k === 'slash') { if (!hid && (r > 2400 || dot(S, me.f) < r * .4)) return false; send(w, o); Object.assign(X.atk, { kind: k, more: hid ? 3 : 2, soft: .45, burst: .42 }); if (!hid) { const T = X.atk.prep = clamp((r - 500) / 800, .5, 1.9), G = axes(horiz(me.f), UP), q = take(G, S); o.pup = { k: 'path', t: 0, G, T: 0, end: T, K: [[0, q], [T * .55, [lerp(q[0], 620, .62), Math.max(q[1], 0) * .4 + 190, q[2] * .5]], [T, [620, 470, 0]]] }; } return true; }      // 見えている時は、前で急に上がってから切り込む
   if (BAIT[o.ace]) { if (!hid) return false; send(w, o); X.atk.kind = 'bait'; return true; }
-  if (k === 'two') { if (!hid || !o.msl) return false; send(w, o); X.atk.kind = k; o.msl.n = Math.max(2, o.msl.n); return true; }
+  if (k === 'two') { const A = slung(o)[0]; if (!hid || !A) return false; send(w, o); X.atk.kind = k; o.msl = A; A.n = Math.max(2, A.n); return true; }
   if (k === 'twin') { const b = w.them.find(q => q !== o && TRICK[q.ace] === k && able(q)); if (!b) return false; const [p, q] = hid ? [o, b] : [b, o]; if (!unseen(w, p.pos)) return false; send(w, p); Object.assign(X.atk, { kind: k, soft: .4 }); const front = !unseen(w, q.pos); seize(w, q); q.pup.front = front; q.pup.side = (w.rnd() < .5 ? -1 : 1) * (front ? 1 : .42); X.pair = q; return true; }
   return false;
 }

@@ -48,7 +48,7 @@ function pose(side, T, dt) {
   const r = rowAt(side, T), v = seen[side], c = craft[side], o = RV.o[side], down = !!(r.flag & 8); v.pos = r.pos; v.n = r.n; v.u = r.u; v.r = cross(r.n, r.u);
   Object.assign(o, { pos: r.pos, f: r.f, u: r.u, nose: r.n, V: r.V, n: r.g, thr: r.thr, hp: r.hp, fire: r.flag & 4 ? 1 : 0, alive: !!(r.flag & 16), crashed: down, sunk: down });
   c.root.visible = !down; c.root.position.fromArray(r.pos); orient(c.root, v.n, v.u, v.r); if (c.disc) c.disc.uT.value = T * 23; c.surfaces(clamp((r.g - 1) / (o.p.nMax - 1), -1, 1), clamp(r.w / 2.4, -1, 1), 0, dt || .2);
-  const A = planeOf(side).msl; stores(side, A ? LOADOUT[o.type].n - fight.tape.missiles.filter(m => m.slot === side && m.now <= T).length : -1); return o;
+  const L = slung(planeOf(side)).map(A => A.L.n - fight.tape.missiles.filter(m => m.slot === side && m.now <= T && m.K === A.K).length); stores(side, L.length ? L : -1); return o;
 }
 
 /* 遠くても見分けられる大きさまで拡大する。2機が重なるほどには大きくしない */

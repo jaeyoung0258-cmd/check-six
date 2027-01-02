@@ -8,8 +8,13 @@ const mmss = t => `${Math.floor(Math.max(0, t) / 60)}:${String(Math.floor(Math.m
 const deg = a => Math.round(a * 180 / Math.PI);
 const FIX = {                                  // 外れた理由ごとの、次の撃ち方
   flare: $t('analyze_1'), gimbal: $t('analyze_2'), rate: $t('analyze_2'),
-  cold: $t('analyze_3'), slow: $t('analyze_4'), turn: $t('analyze_5'), ground: $t('analyze_6'), past: $t('analyze_7')
+  cold: $t('analyze_3'), slow: $t('analyze_4'), turn: $t('analyze_5'), ground: $t('analyze_6'), past: $t('analyze_7'),
+  notch: $t('analyze_130'), chaff: $t('analyze_131'), link: $t('analyze_132'), gone: ''      // ここからはレーダーミサイル
 };
+/* 撃ち方と避け方の言葉。自分の弾が外れた時の次の撃ち方、飛んできた弾が外れた訳、当たった時の避け方。避け方は、ミサイルの種類で違う(レーダー、切り返しで外す頃の物、フレアの効く物)。最後の物だけは、呼ぶ側で決める */
+const nextShot = m => m.tail0 > 1.5 && !m.K.front && !m.K.radar ? $t('analyze_59') : FIX[m.why] ?? FIX.past;
+const shookBy = m => ({ flare: $t('analyze_68'), chaff: $t('analyze_126'), notch: $t('analyze_127') })[m.why] || $t('analyze_69');
+const evadeTip = m => m.K.radar ? $t('analyze_128') : m.K.balk ? $t('analyze_129') : '';
 
 const TURN = n => n.k === 'won' ? n.back ? $t('analyze_8') : $t('analyze_9') : n.k === 'lost' ? n.back ? $t('analyze_10') : $t('analyze_11') : n.k === 'fox' ? n.side === 'foe' ? $t('analyze_12', n.m.K.name) : $t('analyze_13', n.m.K.name) : n.side === 'foe' ? $t('analyze_14') : $t('analyze_15');      // 転機の一文
 function analyze(w, U) {
@@ -51,9 +56,9 @@ function analyze(w, U) {
   // ミサイル
   for (const e of w.events) if (e.k === 'fox') {
     const m = e.m, hit = m.dmg >= 3, k = m.K, pos = `${U.dist(m.r0)}, ${e.by === 'me' ? $t('analyze_44') : $t('analyze_45')} ${m.tail0 < .7 ? $t('analyze_46') : m.tail0 < 1.3 ? $t('analyze_47') : m.tail0 < 2.2 ? $t('analyze_48') : $t('analyze_49')}`, d = dodged(w, m), over = m.live && w.over;
-    if (e.by === 'me') add_(m.at, 'fox', $t('analyze_53', k.name, hit ? $t('analyze_50') : over ? $t('analyze_51') : $t('analyze_52')), $t('analyze_58', pos, hit ? m.dmg >= 60 ? $t('analyze_54') : $t('analyze_56', d.flares ? $t('analyze_55') : '', Math.round(m.dmg)) : over ? $t('analyze_57') : `${WHY_LOST[m.why] || WHY_LOST.past}.`), { w: 8, fix: hit || over ? '' : m.tail0 > 1.5 && !k.front ? $t('analyze_59') : FIX[m.why] || FIX.past, m });
-    else { const q = cut(m.at, m.end ?? T1), g = q.find(l => l.n > me.p.tol * .7), f = w.events.find(x => x.k === 'flare' && x.by === 'me' && x.t >= m.at - .3 && x.t <= (m.end ?? T1)), act = [g && $t('analyze_60', Math.max(.1, g.t - m.at).toFixed(1)), f && $t('analyze_61', Math.max(.1, f.t - m.at).toFixed(1))].filter(Boolean).join(', ');
-      add_(m.at, 'fox', $t('analyze_65', k.name, hit ? $t('analyze_62') : over ? $t('analyze_63') : $t('analyze_64')), $t('analyze_70', pos, act ? act + '. ' : $t('analyze_66'), hit ? $t('analyze_67', Math.min(100, Math.round(m.dmg))) : over ? '' : m.why === 'flare' ? $t('analyze_68') : $t('analyze_69')).trim(), { side: 'foe', w: 8, fix: !hit ? '' : !f && me.p && LOADOUT[me.type] ? $t('analyze_71') : d.early ? $t('analyze_124') : !g ? $t('analyze_72') : m.r0 < 900 ? $t('analyze_73') : '', m }); }
+    if (e.by === 'me') add_(m.at, 'fox', $t('analyze_53', k.name, hit ? $t('analyze_50') : over ? $t('analyze_51') : $t('analyze_52')), $t('analyze_58', pos, hit ? m.dmg >= 60 ? $t('analyze_54') : $t('analyze_56', d.flares ? $t('analyze_55') : '', Math.round(m.dmg)) : over ? $t('analyze_57') : `${WHY_LOST[m.why] || WHY_LOST.past}.`), { w: 8, fix: hit || over ? '' : nextShot(m), m });
+    else { const q = cut(m.at, m.end ?? T1), g = q.find(l => l.n > me.p.tol * .7), f = w.events.find(x => x.k === 'flare' && x.by === 'me' && x.t >= m.at - .3 && x.t <= (m.end ?? T1)), act = [g && $t('analyze_60', Math.max(.1, g.t - m.at).toFixed(1)), f && $t(k.radar ? 'analyze_125' : 'analyze_61', Math.max(.1, f.t - m.at).toFixed(1))].filter(Boolean).join(', ');
+      add_(m.at, 'fox', $t('analyze_65', k.name, hit ? $t('analyze_62') : over ? $t('analyze_63') : $t('analyze_64')), $t('analyze_70', pos, act ? act + '. ' : $t('analyze_66'), hit ? $t('analyze_67', Math.min(100, Math.round(m.dmg))) : over ? '' : shookBy(m)).trim(), { side: 'foe', w: 8, fix: !hit ? '' : evadeTip(m) ? evadeTip(m) : !f && me.p && sows(me.type) ? $t('analyze_71') : d.early ? $t('analyze_124') : !g ? $t('analyze_72') : m.r0 < 900 ? $t('analyze_73') : '', m }); }
   }
 
   // 機関砲。4秒以内に続けて撃った分は1つにまとめる
@@ -90,11 +95,11 @@ function analyze(w, U) {
   if (me.msl || foe.msl) rows.push([$t('analyze_100'), me.msl ? `${hits('me')}/${fox('me').length}` : $t('analyze_93'), foe.msl ? `${hits('foe')}/${fox('foe').length}` : $t('analyze_93')]);
 
   // 次の試合への助言。はっきりした物から3つまで
-  const tips = [], slow = H.filter(l => l.V < l.mvs * .78).length / Math.max(1, H.length), dE = avg(l => Em(l) - Ee(l)), shots = w.events.filter(e => e.k === 'gun' && e.by === 'me'), far = shots.length ? shots.reduce((s, e) => s + at((e.t + e.t1) / 2).d * e.n, 0) / Math.max(1, shots.reduce((s, e) => s + e.n, 0)) : 0, back = held(-1), stalls = notes.filter(n => n.k === 'stall').length, rush = notes.filter(n => n.k === 'lost' && n.past).length, badFox = fox('me').filter(e => !(e.m.dmg >= 3) && !e.m.live), bare = fox('foe').filter(e => e.m.dmg >= 3 && !dodged(w, e.m).flares).length, vs = U.spd(mean(H.length ? H : L, l => l.mvs) * .78, avg(l => l.h));
+  const tips = [], slow = H.filter(l => l.V < l.mvs * .78).length / Math.max(1, H.length), dE = avg(l => Em(l) - Ee(l)), shots = w.events.filter(e => e.k === 'gun' && e.by === 'me'), far = shots.length ? shots.reduce((s, e) => s + at((e.t + e.t1) / 2).d * e.n, 0) / Math.max(1, shots.reduce((s, e) => s + e.n, 0)) : 0, back = held(-1), stalls = notes.filter(n => n.k === 'stall').length, rush = notes.filter(n => n.k === 'lost' && n.past).length, badFox = fox('me').filter(e => !(e.m.dmg >= 3) && !e.m.live), stung_ = fox('foe').filter(e => e.m.dmg >= 3).map(e => e.m), hard = stung_.find(m => evadeTip(m)), bare = stung_.filter(m => !evadeTip(m) && !dodged(w, m).flares).length, vs = U.spd(mean(H.length ? H : L, l => l.mvs) * .78, avg(l => l.h));
   const tip = (v, s, good) => tips.push([v, s, !!good]);
   if (stalls) tip(9, $t('analyze_101', stalls));
-  if (bare && LOADOUT[me.type]) tip(8.5, $t('analyze_102'));
-  if (fox('foe').some(e => e.m.dmg >= 3 && dodged(w, e.m).early)) tip(8.4, $t('analyze_124'));
+  if (hard) tip(8.6, evadeTip(hard)); if (bare && sows(me.type)) tip(8.5, $t('analyze_102'));
+  if (stung_.some(m => !evadeTip(m) && dodged(w, m).early)) tip(8.4, $t('analyze_124'));
   if (slow > .34 && !w.over?.win) tip(8, $t('analyze_103', Math.round(slow * 100), vs));
   if (rush) tip(7.5, $t('analyze_104', rush));
   if (miss.length > 1) tip(7, $t('analyze_105', miss.length));
@@ -108,4 +113,4 @@ function analyze(w, U) {
   const sum = $t('analyze_115', mmss(T1), Math.round(held(1)), Math.round(held(-1)), key ? ` ${$t('analyze_114', mmss(key.t), TURN(key))}` : '');
   return { head, sum, notes: keep, tips: tips.slice(0, 3).map(t => ({ s: t[1], good: t[2] })), rows, adv, state, T1 };
 }
-const WHY_LOST = { flare: $t('analyze_116'), gimbal: $t('analyze_117'), rate: $t('analyze_118'), cold: $t('analyze_119'), ground: $t('analyze_120'), slow: $t('analyze_121'), turn: $t('analyze_122'), past: $t('analyze_123') };
+const WHY_LOST = { flare: $t('analyze_116'), gimbal: $t('analyze_117'), rate: $t('analyze_118'), cold: $t('analyze_119'), ground: $t('analyze_120'), slow: $t('analyze_121'), turn: $t('analyze_122'), past: $t('analyze_123'), notch: $t('analyze_133'), chaff: $t('analyze_134'), link: $t('analyze_135'), gone: $t('analyze_136') };

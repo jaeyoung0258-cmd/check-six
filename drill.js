@@ -18,8 +18,9 @@ const DRILLS = [
 ];
 const DRILL = Object.fromEntries(DRILLS.map((d, i) => [d.id, Object.assign(d, { no: i + 1 })]));
 const DRILL_GOAL = { escape: $t('drill_21'), shoot: $t('drill_22'), lead: $t('drill_23'), speed: $t('drill_24'), dodge: $t('drill_25') };
-/* その機体の組み合わせで成り立つ状況か。ミサイルの状況は、相手がミサイルを積む機体の時だけ */
-const drillFits = (d, foe) => !d.arms || armed(foe);
+/* その機体の組み合わせで成り立つ状況か。ミサイルの状況は、相手が熱追尾ミサイルを積む機体の時だけ
+   veerOf 切り返しで外す頃のミサイルか(halls.js の OLD)。その時は、フレアをまく代わりに、着く間際に切り返す。説明も、撃たれる距離も替える */
+const heatOf = foe => armed(foe) && !MISSILES[LOADOUT[foe].kind].radar, drillFits = (d, foe) => !d.arms || heatOf(foe), veerOf = (d, foe) => !!d.arms && heatOf(foe) && !!MISSILES[LOADOUT[foe].kind].balk, seeOf = (d, foe) => veerOf(d, foe) ? $t('drill_26') : d.see;
 
 /* 状況の始まりを作る。q = { me, foe, skill, seed, at }。毎回、向き・距離・速度を少しずつ変える */
 function stageDrill(id, q) {
@@ -77,7 +78,7 @@ function standIn(o, t, w, m, k = STAND_IN) {
     if (s.vc > 40 + Math.max(0, s.r - 300) * .15 && s.r < 700 && cz > .8) c.brake = 1;
   }
   c.fire = s.r < k.range && s.err + Math.hypot(m.a, m.b) * .15 < k.gate + 2.2 / s.r;
-  const q = inbound(w, o); if (!q) m.bx = 0; else { if (m.id !== q.m.id) { m.id = q.m.id; m.rt = w.t + k.see * (.7 + .6 * w.rnd()); m.fl = 1e9; } if (q.m.ripe && o.flares > 0 && m.fl === 1e9) m.fl = w.t + k.pop * (.7 + .6 * w.rnd()); if (w.t > m.rt) { if (w.t > m.fl && o.flares > 0) { c.flare = 1; m.fl = w.t + k.gap; } m.bx = m.bx || Math.sign(dot(q.dir, r)) || 1; c.x = m.bx; c.y = c.easy = 0; c.fire = false; } }
+  const q = inbound(w, o); if (!q) m.bx = 0; else { if (m.id !== q.m.id) { m.id = q.m.id; m.rt = w.t + k.see * (.7 + .6 * w.rnd()); m.fl = 1e9; } if (q.m.ripe && o.flares > 0 && m.fl === 1e9) m.fl = w.t + k.pop * (.7 + .6 * w.rnd()); if (w.t > m.rt) { if (w.t > m.fl && o.flares > 0) { c.flare = 1; m.fl = w.t + k.gap; } m.bx = m.bx || Math.sign(dot(q.dir, r)) || 1; if (q.m.K.balk && q.eta < 2.1 && m.fl !== q.m.id) { m.fl = q.m.id; m.turn = w.t + k.pop * (.7 + .6 * w.rnd()); } if (m.turn && w.t > m.turn) { m.turn = 0; m.bx = -Math.sign(dot(o.u, cross(horiz(o.f), UP))) || -m.bx; } c.x = m.bx; c.y = c.easy = 0; c.fire = false; } }
   return c;
 }
 /* 状況 id で機動 move を使い、決めた秒数だけ飛ばす。move が空なら機動なし。返り値の no は始められなかった理由 */
