@@ -1,1 +1,32 @@
-{"n": "u1", "cap": 0, "tasks": [{"do": "usage"}]}
+{
+ "n": "d1",
+ "cap": 1200,
+ "tasks": [
+  {
+   "do": "voices",
+   "tag": "ko_male",
+   "q": {
+    "language": "ko",
+    "gender": "male"
+   }
+  },
+  {
+   "do": "design",
+   "id": "W1",
+   "text": "[shouting over a roaring engine] 봤어! 떼고 있어! [furious] 쏜다! 이 새끼 진짜 쏴! [hard shouted order] 덕수! 내 뒤로 붙어! [angry] 미쳤냐! 쭉 가면 죽어! [roaring] 야! 너 어디로 들어와! 비켜! [low, flat] 덕수야. 대답해. [low, holding it in] 전원, 남쪽으로. 돌아간다.",
+   "desc": "Native Korean male, late twenties but sounds older. A fighter squadron captain in the 1950s. Extremely low, gravelly bass with heavy grit in the throat, like a smoker. Curt, steady, unshaken. His shouts come from the chest and are never shrill. Seoul accent. Raw war film acting, not an announcer, not a dubbing voice. Perfect audio quality."
+  },
+  {
+   "do": "design",
+   "id": "D1",
+   "text": "[shouting over a roaring engine, very fast] 원호! 뒤에 빨간 코! 더 꺾어! 안 떨어져! [confident shout] 간다! 그대로 쭉 가! 나 믿고 밟아! 속도 줄이지 마! [through gritted teeth] 못 비켜, 인마! [out of breath, suddenly quiet] 안 되겠다. 원호야. 뒤 조심해. 그놈 아직 있다.",
+   "desc": "Native Korean male, around thirty. A big, rough fighter pilot in the 1950s. Loud, hoarse, raspy chest voice that cracks slightly when he shouts. Cheeky and warm-hearted, talks fast and loose like a close friend. Seoul accent. Raw, realistic war film acting, not an announcer, not an anime or dubbing voice. Perfect audio quality."
+  },
+  {
+   "do": "design",
+   "id": "H1",
+   "text": "[low, relaxed, teasing] 첫 판이다. 내 꼬리 잡아 봐. 서두르지 마. 뒤로 먼저 와야지, 뒤로. [loud, pleased] 옳지! 그거야! [loud, impatient] 빨라! 다 따라가잖아! [low, warm but short] 두 판 땄네. 합격이다. [low, hard] 속도 버리지 마라. 둘 다 외워.",
+   "desc": "Native Korean male, early thirties. A flight instructor and an elder brother in the 1950s. Low, dry, lean voice with a rough edge. Strict and quiet, hides a smile behind short sentences, unhurried. Seoul accent. Realistic film acting, not an announcer, not a dubbing voice. Perfect audio quality."
+  }
+ ]
+}
