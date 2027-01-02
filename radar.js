@@ -1,6 +1,6 @@
 'use strict';
 /* ==================================================================
-   レーダーミサイルと、それを撃ち合う遠い戦い。맞대결の 2010~20년대(halls.js の3)で使う。画面に出す物は scope.js
+   レーダーミサイルと、それを撃ち合う遠い戦い。2010~20년대 の機体(halls.js の3)が、どのモードでも使う。画面に出す物は scope.js
      撃つ側    自分のレーダー(機首から ±GIM 度)で捉えれば撃てる。撃った後も、ミサイルが自分で探し始めるまでは捉え続けて、行き先を送る。途中で見失えば、ミサイルは最後に聞いた所へ向かう
      ミサイル  行き先まで live(m)に近付くと、自分のレーダーに火を入れる(m.awake)。狙われた側に警報が鳴るのは、この時から
      避ける側  レーダーは、近付く速さの違いで機体と地面を見分けている。真横を向いて飛べば、地面と同じ速さになって消える(HIDE)。下へ降りながらだと、なお消えやすい。その間にまいたチャフにも引っ掛かる。まだ遠ければ、背を向けて走るだけでも届かない
@@ -77,21 +77,26 @@ function beam(o, m, side = 0) {
   const d = horiz(sub(m.pos, o.pos)), r = cross(d, UP), s = side || Math.sign(dot(o.f, r)) || 1, room = o.pos[1] - o.ground; return norm(add(mul(r, s), mul(UP, room > 1500 ? -.16 : room > 700 ? -.05 : .04)));
 }
 
-/* ---------- 人の代わりに、遠い戦いを飛ばす ----------
-   撃つ、撃ったら斜めを向いて(近付き過ぎずに)行き先を送る、警報が鳴ったら真横を向くか逃げる、をくり返す。近付いたら null を返して、いつもの近い戦い(versus.js の brain と hands)に任せる
-   q.wit 警報に気付いて動ける割合。うまい人ほど、引き付けてから撃つ(nerve 届く距離の何割で撃つか) */
-const turnTo = (o, d) => { const h = horiz(o.f), g = horiz(d), a = Math.atan2(dot(g, cross(h, UP)), dot(g, h)); return { x: clamp(a * 1.8, -1, 1), y: clamp((clamp(d[1], -.5, .5) - o.f[1]) * 3, -.6, .7) }; };
-function fly(w, m, q, dt) {
-  const me = w.me, e = w.foe; if (!w.net.rule.gap || !e.alive || me.stall) return null; const B = m.far?.of === e ? m.far : m.far = { ...m.far, of: e, shot: -99, nerve: 0, way: 0 }, rnd = m.rnd, wit = q.wit ?? .5, A = of(me), s = aimAt(me, e, 0), go = (d, more) => ({ ...turnTo(me, d), quick: 10, help: 0, thr: 1, ...more });
+/* ---------- 遠い戦いの飛ばし方 ----------
+   撃つ、撃ったら斜めを向いて(近付き過ぎずに)行き先を送る、警報が鳴ったら真横を向くか逃げる、をくり返す。近付いたら null を返して、いつもの近い戦いに任せる
+   人の代わりに飛ばす相手(versus.js の brain と hands)も、機械の相手と僚機(ai.js の aloof)も、これで決める
+   me 飛ばす機体  e 狙う相手  m 覚え書きを置く所(m.far)  rnd 乱数  free いま撃ってよいか
+   q.wit 警報に気付いて動ける割合。うまい人ほど、引き付けてから撃つ(nerve 届く距離の何割で撃つか)  q.dare 1発目を撃つ距離を、腕とは別に決める時の、その割合  q.pause 次を撃つまで(秒)  q.turn 撃った後に機首を外す角度(度)
+   返す物: d 機首を向けたい方  flare チャフをまく  msl 撃つ */
+function plan(w, me, e, m, { wit = .5, dare = 1.02 - .62 * wit, pause = 6, turn = 46 }, rnd, dt, free = true) {
+  if (!e.alive || me.stall) return null; const B = m.far?.of === e ? m.far : m.far = { ...m.far, of: e, shot: -99, nerve: 0, way: 0 }, A = of(me), s = aimAt(me, e, 0);
   const near = inbound(w, me), mis = near && near.m.K.radar ? near.m : null; if (mis && B.id !== mis.id) Object.assign(B, { id: mis.id, at: w.t + (rnd() < wit + .1 ? .4 + 1.2 * rnd() : 3 + 3 * rnd()), run: mis.r0 > reach(mis.K, mis.by, me)[1] * 1.1 && rnd() < wit, side: 0, slop: (rnd() - .5) * (1 - wit) * .9, pop: .3 });
   if (mis && w.t > B.at) {
     const to = sub(me.pos, mis.pos), dir = norm(to); B.side ||= Math.sign(dot(me.f, cross(horiz(mul(to, -1)), UP))) || (rnd() < .5 ? -1 : 1); B.pop -= dt; const flare = !B.run && me.flares > 0 && B.pop <= 0 && slide(me, dir) < gate(mis.pos, me) * 2.4; if (flare) B.pop = .6 + .8 * rnd();
-    return go(B.run ? [dir[0], -.06, dir[2]] : spin(beam(me, mis, B.side), UP, B.slop), { flare });
+    return { d: B.run ? [dir[0], -.06, dir[2]] : spin(beam(me, mis, B.side), UP, B.slop), flare };
   }
   if (s.r < 7500 || !A) return null; const up = clamp((e.pos[1] - me.pos[1]) / s.r, -.3, .3), mine = w.missiles.filter(a => a.by === me && a.K.radar && a.tgt && a.prey === e), dim = sight(e.type, me.type) * 1.15;
-  if (mine.some(a => !a.awake)) { B.way ||= rnd() < .5 ? -1 : 1; const d = spin(horiz(s.dir), UP, -B.way * 46 * DEG); return go([d[0], up, d[2]]); } B.way = 0;
-  B.nerve ||= clamp(1.02 - .62 * wit + .2 * (rnd() - .5), .45, .97); const shot = A.on && s.r < (B.shot < 0 && dim > A.sure * 1.2 ? A.max * B.nerve : A.sure) && w.t - B.shot > 6;      // 1発目だけは遠くから撃って、相手に避けさせる。後は逃げても届く所まで待つ。相手のレーダーに映りにくい機体は、1発目から待てる
-  if (shot) { B.shot = w.t; B.nerve = 0; } return go([s.dir[0], up + (s.r > 20000 ? .05 : 0), s.dir[2]], { msl: shot });
+  if (mine.some(a => !a.awake)) { B.way ||= rnd() < .5 ? -1 : 1; const d = spin(horiz(s.dir), UP, -B.way * turn * DEG); return { d: [d[0], up, d[2]] }; } B.way = 0;
+  B.nerve ||= clamp(dare + .2 * (rnd() - .5), .45, .97); const shot = free && A.on && s.r < (B.shot < 0 && dim > A.sure * 1.2 ? A.max * B.nerve : A.sure) && w.t - B.shot > pause;      // 1発目だけは遠くから撃って、相手に避けさせる。後は逃げても届く所まで待つ。相手のレーダーに映りにくい機体は、1発目から待てる
+  if (shot) { B.shot = w.t; B.nerve = 0; } return { d: [s.dir[0], up + (s.r > 20000 ? .05 : 0), s.dir[2]], msl: shot };
 }
-return { GIM, NEAR, SETS, sight, of, tracks, spiked, chased, foil, slide, gate, hidden, reach, table, seek, guide, beam, fly };
+const turnTo = (o, d) => { const h = horiz(o.f), g = horiz(d), a = Math.atan2(dot(g, cross(h, UP)), dot(g, h)); return { x: clamp(a * 1.8, -1, 1), y: clamp((clamp(d[1], -.5, .5) - o.f[1]) * 3, -.6, .7) }; };
+/* 人の代わりに、スティックで飛ばす */
+function fly(w, m, q, dt) { const k = plan(w, w.me, w.foe, m, { wit: q.wit }, m.rnd, dt); return k && { ...turnTo(w.me, k.d), quick: 10, help: 0, thr: 1, flare: k.flare, msl: k.msl }; }
+return { GIM, NEAR, SETS, sight, of, tracks, spiked, chased, foil, slide, gate, hidden, reach, table, seek, guide, beam, plan, fly };
 })();

@@ -69,7 +69,7 @@ function finish(w, o, how) {
 /* ---------- 相手の操縦(juke.js の mind から)。null なら、いつもの頭で飛ぶ ---------- */
 function mind(w, o, dt) {
   const X = w.rush, me = w.me; if (!X.dir || !me.alive || o.ward || o.lull) return null; const arms = {}, vet = o.skill === 'vet' || !!o.ace;
-  if (X.hunter && X.hunter.o === o) return trail(w, o, X.hunter, dt, vet, arms); if (w.mop && w.t - w.mop.t > 1.5) return panic(w, o); const away = o.msl || w.missiles.length ? dodge(o, w, dt, vet, arms) : null, s = aimAt(me, o, 0); if (away) { o.move = null; return Object.assign(command(o, away, false, aimAt(o, me, 0), SKILL[o.skill], me), arms); }
+  if (X.hunter && X.hunter.o === o) return trail(w, o, X.hunter, dt, vet, arms); if (w.mop && w.t - w.mop.t > 1.5) return panic(w, o); const shun = w.missiles.some(m => m.tgt === o && m.awake) && aloof(o, me, w, dt, false); if (shun) { o.move = null; return shun; } const away = o.msl || w.missiles.length ? dodge(o, w, dt, vet, arms) : null, s = aimAt(me, o, 0); if (away) { o.move = null; return Object.assign(command(o, away, false, aimAt(o, me, 0), SKILL[o.skill], me), arms); }
   const k = wide(me), on = s.off < (o.leg ? 1.25 : .85) && s.r < (o.leg ? 1500 : 1050) * k, back = aimAt(o, me, 0); if (o === w.foe && on) { if (o.leg) o.leg.keep = .8; } else if (o.leg && (o.leg.keep -= dt) <= 0) o.leg = o.move = null;      // 狙われている間だけ、逃げの手を持ち越す。外れたら、すぐに終えて前へ戻ってくる
   if (o === w.foe && on || o.leg) return drag(w, o, s, Object.assign(run(w, o, s, dt, vet), arms), dt); o.move = null;
   if (o.ace || o.tgt && o.tgt !== me) return null; return Object.assign(wait(w, o, back, dt), arms);
@@ -90,7 +90,7 @@ function trail(w, o, H, dt, vet, arms) {
   const X = w.rush, me = w.me, s = aimAt(o, me, .20), k = wide(me), e = X.era, near = 330 * k;
   const goal = H.k === 'fast' ? Math.max(H.V, me.V + 24) : me.V + clamp((s.r - near) * .13, -12, H.dv); o.V += clamp((goal - o.V) * 1.2, -10, 18) * dt;
   const D = wobble(o, s.r < 1300 * k ? s.a : s.dir, .0050 * (1 + s.r / 1100), dt, w.rnd), away = missOf(o, me), up = saveFrom(o, .7); let L = soften(o, toward(o, away ? norm(add(D, mul(away, .8))) : D, o.nAv, s.r < 900 * k ? losRate(o, me, s) : null), H.g); if (up && !o.stall) L = up;
-  if (H.msl === undefined) H.msl = o.msl && o.msl.n > 0 && e > 1 && w.rnd() < .45 ? 1 : 0;      // ミサイルのある時代は、近付く前に1発撃ってくることがある
+  if (H.msl === undefined) H.msl = o.msl && o.msl.n > 0 && !spentShare(o.msl) && e > 1 && w.rnd() < .45 ? 1 : 0;      // ミサイルのある時代は、近付く前に1発撃ってくることがある
   if (H.msl === 1 && s.r < 1050 * k && s.r > 420 * k && s.off < .30 && !X.atk && !w.missiles.some(m => m.by.team)) { H.msl = 2; const m = fox(w, o, me); m.tame = .6; X.free = Math.max(X.free, w.t + 3.4); }
   const set = s.r < 480 * k && !inbound(w, me) && s.err < .028 + 7 / s.r, fire = JUKE.wind(w, o, me, s, set, dt); return Object.assign({ L, fire, thr: .8, brake: 0 }, arms);
 }

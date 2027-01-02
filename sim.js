@@ -148,7 +148,7 @@ function levelFrame(o, iy, dt) {              // 画面と操縦の「上」。�
 /* 触って飛ばす時の手助け(k.help、0〜1。指を離している間に使ってよい G の割合)。画面では hands.js が渡す
    指を離せば、力を抜いたまま表적を追う。表적の方へ倒せば、倒した深さで表적へ向かい、行き過ぎずに照準まで運んでそこで止める。ほかへ倒せば、そのとおりに飛ぶ
    o.guide: w 手助けの深さ  lock 照準に着いた時の指の向き(同じ向きに倒したままなら離れない)  free 自分から離れた */
-const pureFrom = (w, o, s) => w?.net?.rule?.pure && o.msl?.n > 0 && s.tail > 1.3 && !(w.quiet > w.t) ? w.net.rule.pure : 1100;      // 機銃の狙い(相手の少し先)へ移る距離。ミサイルの残る 1970년대 の맞대결では、もっと近付いてから
+const pureFrom = (w, o, s) => w && o.msl?.n > 0 && o.msl.K.pure && s.tail > 1.3 && !(w.quiet > w.t) ? o.msl.K.pure : 1100;      // 機銃の狙い(相手の少し先)へ移る距離。後ろからしか捉えられないミサイル(halls.js の OLD)が残っていれば、もっと近付いてから
 function guide(o, t, s, c, k, ix, iy, m, dt, w) {
   const G = o.guide || (o.guide = { w: 0, lock: null, free: false, of: t }), off = w && k.help >= 1 ? AMMO.away(w, o) : null, run = off ? { D: off, off: 1 } : w && t.p?.surf ? runIn(w, o, t, s) : null, low = t.pos[1] - t.ground < 320, own = run ? null : w?.play?.track?.(o, t, s), D0 = run ? run.D || o.nose : own ? own : low && s.r > Math.max(650, s.vc * 4.2) ? (h => norm([h[0], clamp((t.pos[1] + 40 + clamp((s.r - 500) * .15, 0, 420) - o.pos[1]) / (o.V * 3.5), -.45, .3), h[2]]))(horiz(s.dir)) : s.r > pureFrom(w, o, s) ? s.dir : s.a, e = mad(D0, o.nose, -dot(D0, o.nose)), el = between(D0, o.nose), idle = m < .04; if (G.of !== t) { G.of = t; G.lock = null; G.free = false; }
   const E = len(e) > 1e-3 ? norm(flat(e, o.f)) : o.cu, x = idle ? 0 : ix / m, y = idle ? 0 : iy / m, q = idle ? 1 : dot(add(mul(cross(o.f, o.cu), x), mul(o.cu, y)), E); let W;
@@ -326,23 +326,25 @@ function moveShots(w, dt) {
    1試合。q = { me, foe, skill, seed, at, start, alt, arms, us, them }  arms: ミサイルを積むか  us, them: 味方と相手の機数
    w.me は自分の機体、w.foe はいま狙っている相手。w.us / w.them / w.all に全機が入る。2機だけの時は team = false で、隊の決まりごと(team.js)は動かない
    start: 'front' 正面からすれ違い / 'behind' 自分が後ろ / 'ahead' 相手が後ろ
+   far: レーダーミサイルを撃ち合う、遠い始まり(halls.js の afar)。正面から、この距離(m)だけ離れて、始めから撃ってよい。w.bvr に残る。高さは、ふたりの間の山も越える所まで上げる
    apart: 正面から始める時の遠さ。ふたりともまっすぐ飛べば、この秒数の後に出会う。書かなければ 6.8 秒(連続出撃など、すぐ戦いに入る物)。자유 대전 は人どうしの戦いと同じ 12 秒で、出会うまでに高さや速さを稼げる
    duty: 任務の決まり(missions.js)。付けると機数によらず隊の決まりで動き、守る機体や止める機体(w.wards)が加わる
    w.prey[team] は、team の弾とミサイルが当たる相手
    ------------------------------------------------------------------ */
+const crest = (x, z, R) => { let h = 0; for (let d = -R; d <= R; d += 500) h = Math.max(h, groundAt(x, z + d)); return h; };      // (x, z) から南北へ R m ずつの間で、いちばん高い地面
 function newFight(q) {
-  const apart = q.apart || 6.8, rnd = seeded(q.seed || 1), side = rnd() < .5 ? -1 : 1, [x, z] = q.at || [0, 0], alt = (q.alt || 3000) + Math.max(0, groundAt(x, z)), A = AIRCRAFT[q.me], B = AIRCRAFT[q.foe];
+  const apart = q.apart || 6.8, rnd = seeded(q.seed || 1), side = rnd() < .5 ? -1 : 1, [x, z] = q.at || [0, 0], alt = Math.max((q.alt || 3000) + Math.max(0, groundAt(x, z)), q.far ? crest(x, z, q.far / 2) + 500 : 0), A = AIRCRAFT[q.me], B = AIRCRAFT[q.foe];
   const know = { me: perfAt(A, alt, 4, A.tol), foe: perfAt(B, alt, 4, B.tol) }, v0 = k => Math.min(k.vmax * .82, k.vc * 1.06), va = v0(know.me), vb = v0(know.foe), start = q.start || 'front';
   let me, foe;
-  if (start === 'front') { const d = (va + vb) * apart / 2; me = makePlane(q.me, [x, alt, z + d], [0, 0, -1], va); foe = makePlane(q.foe, [x + side * 230, alt + 60 + rnd() * 60, z - d], [0, 0, 1], vb); }
+  if (start === 'front') { const d = q.far ? q.far / 2 : (va + vb) * apart / 2; me = makePlane(q.me, [x, alt, z + d], [0, 0, -1], va); foe = makePlane(q.foe, [x + side * 230, alt + 60 + rnd() * 60, z - d], [0, 0, 1], vb); }
   else {                                                            // 後ろの機体の位置。自分が後ろなら 850m・40度、相手が後ろなら避ける間がある距離で57度ずれた所。前の機体が相手の時は気付いて旋回し始めている
     const late = start === 'ahead', v = Math.min(va, vb), a = side * (late ? 1.0 : .70), r = !late ? 850 : B.engine === 'prop' ? 1300 : B.tol > 7 ? 1700 : 1500, f = [0, 0, -1], p0 = [x, alt, z], p1 = add(p0, [Math.sin(a) * r, 80, Math.cos(a) * r]), g = norm([-Math.sin(a) * .75, -.04, -1]), back = start === 'behind';
     me = makePlane(q.me, back ? p1 : p0, back ? g : f, v * (back ? 1.05 : 1)); foe = makePlane(q.foe, back ? p0 : p1, back ? f : g, v * (back ? 1 : 1.05)); if (back) { foe.u = spin(foe.u, foe.f, side * 1.15); foe.n = 3; }
     foe.ai.mode = 'fight';
   }
   const w = {                                 // hot: 最初のすれ違いが済み、射撃できる状態
-    t: 0, now: 0, skill: q.skill, start, meet: apart, rnd, know, hot: start !== 'front', gap: 1e9, over: null, shots: [], missiles: [], ords: [], puffs: [], flares: [], serial: 0, fx: [], hitLog: [], events: [], log: [], logT: 0, tape: newTape(), edge: { me: 0, foe: 0 }, me, foe,
-    all: [enlist(me, 0, 1, q.skill), enlist(foe, 1, 1, q.skill)], us: [me], them: [foe], team: false, limit: LIMIT, kills: []
+    t: 0, now: 0, skill: q.skill, start, meet: apart, rnd, know, hot: start !== 'front' || !!q.far, bvr: q.far || 0, gap: 1e9, over: null, shots: [], missiles: [], ords: [], puffs: [], flares: [], serial: 0, fx: [], hitLog: [], events: [], log: [], logT: 0, tape: newTape(), edge: { me: 0, foe: 0 }, me, foe,
+    all: [enlist(me, 0, 1, q.skill), enlist(foe, 1, 1, q.skill)], us: [me], them: [foe], team: false, limit: q.far ? LIMIT * 2 : LIMIT, kills: []
   };
   w.prey = [w.them, w.us]; w.wards = []; if ((q.us || 1) + (q.them || 1) > 2 || q.duty) muster(w, q); if (q.duty) commission(w, q);
   for (const o of w.all) arm(o, q.arms); if (w.duty?.kind === 'strike') for (const o of w.us) rig(o, w.duty.rack); me.assist = q.assist === false ? 0 : 1; for (const o of w.them) o.soft = q.skill === 'vet' ? 1 : 1.15; briefPilot(w); if (q.duty) fallIn(w, q); return w;
@@ -363,6 +365,7 @@ function stepFight(w, c, dt) {
   const gap = w.team ? gapOf(w) : len(sub(me.pos, foe.pos));
   if (!w.hot && w.duty?.kind !== 'shadow') { if (faceoff(w) ? DUEL.met(w) : gap > w.gap + .5 && (gap < 1500 || !(w.meet > 7)) || w.t > (w.meet || 6.8) + 5.2) {      // 遠くから始めた時は、向きを変えて間が開いただけでは、すれ違いと見なさない
       w.hot = true; w.pass = w.t; } w.gap = gap; }
+  if (w.bvr && !w.met && gap < 1500) w.met = w.t;      // 遠くから始めた戦いで、初めて近くで出会った時
   if (!w.over && !w.play && (!w.net || w.net.duo)) for (const a of w.us) for (const b of w.them) if (a.alive && b.alive && !b.pup && !a.net && !b.net && len(sub(a.pos, b.pos)) < (a.p.b + b.p.b) * .30) { if (w.run && ram(w, a, b)) continue; a.hp = b.hp = 0; a.why = b.why = 'crash'; a.hitBy = { by: b, how: 'crash', t: w.t }; b.hitBy = { by: a, how: 'crash', t: w.t }; w.fx.push({ k: 'boom', pos: b.pos }); }
   if (w.wards.length && !w.over && !w.wards[0].p.surf) bump(w);
   for (const o of all) shoot(w, o, o.cmd.fire, dt); for (const o of w.wards) if (o.aa) flak(w, o, dt); if (w.puffs.length) puffUp(w); for (const o of w.us) if (o.ord) { if (o !== me && !o.net) wingLoose(w, o, o.cmd); loose(w, o, dt); } moveShots(w, dt); rocketry(w, dt); if (w.ords.length) plunge(w, dt); record(w, dt);
@@ -375,7 +378,7 @@ function stepFight(w, c, dt) {
   }
   for (const o of all) if (gone(o)) { o.alive = false; if (o.p.surf) o.crashed = true; }
   if (w.play) return w.play.count(w); if (w.team) return countUp(w);
-  if (!me.alive || !foe.alive || w.t >= (w.net ? w.limit : LIMIT)) w.over = { win: me.alive && !foe.alive, lose: !me.alive && foe.alive, both: !me.alive && !foe.alive, t: w.t, pts: (me.hp - foe.hp) * .3 + w.edge.me - w.edge.foe };   // pts: 時間切れの判定点
+  if (!me.alive || !foe.alive || w.t >= w.limit) w.over = { win: me.alive && !foe.alive, lose: !me.alive && foe.alive, both: !me.alive && !foe.alive, t: w.t, pts: (me.hp - foe.hp) * .3 + w.edge.me - w.edge.foe };   // pts: 時間切れの判定点
 }
 
 /* ------------------------------------------------------------------

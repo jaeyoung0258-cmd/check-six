@@ -60,7 +60,7 @@ function ride(q) {
   });
 }
 /* やめて元の画面へ。空と機体を、重ねる前に戻す */
-async function undo(was) { const w = fight; off(true); if (mode === 'menu') return page === 'free' ? goPage('free') : handBack(); if (prefs.hour !== was.hour) setHour(prefs.hour = was.hour); dirty = true; try { await Promise.all([was.me && board('me', was.me), was.foe && board('foe', was.foe)]); } catch (e) { console.error(e); } if (!w || fight !== w) return; fleet([w.us.length, w.them.length]); for (const o of w.all) { stores(o.slot, o.msl ? o.msl.n : -1); showPlane(o.slot, o, 0, true); } dirty = true; }
+async function undo(was) { const w = fight; off(true); if (mode === 'menu') return page === 'free' ? goPage('free') : handBack(); if (prefs.hour !== was.hour) setHour(prefs.hour = was.hour); dirty = true; try { await Promise.all([was.me && board('me', was.me), was.foe && board('foe', was.foe)]); } catch (e) { console.error(e); } if (!w || fight !== w) return; fleet([w.us.length, w.them.length]); for (const o of w.all) { shelve(o); showPlane(o.slot, o, 0, true); } dirty = true; }
 /* 함께 출격 で相手を待たせている時の、残りの秒数 */
 const count = n => { $('hgCount').hidden = n > 10; set($('hgCount'), String(n)); };
 

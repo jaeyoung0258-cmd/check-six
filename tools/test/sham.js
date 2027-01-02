@@ -1,0 +1,24 @@
+/* 모의전 を、画面なしで見る。人の代わり(versus.js の brain)が乗った機体と、機械の相手や僚機(ai.js, team.js)を戦わせる
+     node sham.js f16c:mig29 [seed=1] [us=1] [them=1] [skill=vet]      1判を、出来事ごとに書き出す
+     node sham.js f16c:mig29 f15k:mig29 n=30 [us=2] [them=2]            くり返して、勝率、長さ、撃った数と当たった数、落ちた訳をまとめる
+   始まり方(距離、高さ、時間切れ)は game.js の start と同じ。機械の相手の飛ばし方や、機体の武装(halls.js)を変えたら走らせる。1判 1〜3 秒ほど */
+const { world, args } = require('./headless.js'), A = world('DUEL, JUKE, RADAR, AIRCRAFT, LOADOUT, RIVAL, afar, newFight, stepFight, pilot, STEP, len, sub, leftOn, beams');
+const [pos, { n: N, seed: first, us, them, skill, start, alt, arms, wit, calm }] = args({ n: 1, seed: 1, us: 1, them: 1, skill: 'vet', start: 'front', alt: 3000, arms: 1, wit: .55, calm: 1 }), km = d => `${(d / 1000).toFixed(1)}km`, pct = (a, b) => `${(100 * a / Math.max(1, b)).toFixed(0)}%`, add1 = (o, k, v = 1) => { o[k] = (o[k] || 0) + v; };
+const left = o => { const v = A.leftOn(o); return Array.isArray(v) ? v.join('+') : v < 0 ? '-' : v; };
+function fight(a, b, seed, log) {
+  const w = A.newFight({ us, them, me: a, foe: b, skill, start, alt, arms: !!arms, assist: true, seed, at: [0, 1500], apart: A.DUEL.MEET, far: arms && start === 'front' ? A.afar(a, b) : 0 }); w.alt = alt; A.JUKE.on(w, { calm: !!calm }); const m = {}, q = { wit, wise: .3, seed: seed * 7 + 3 }, R = { shots: {}, hits: {}, why: {}, first: [0, 0], met: 0, low: 1e9 }, T = () => `${w.t.toFixed(0).padStart(4)}초`, name = o => o === w.me ? '나' : o.team ? `적${o.no}` : `요기${o.no}`, told = new Set(); let n = 0, end = 0;
+  while (n++ < (w.limit + 20) / A.STEP) {
+    A.stepFight(w, A.pilot(w.me, w.foe, w.me.alive ? A.DUEL.brain(w, m, q, A.STEP) : { x: 0, y: 0 }, 'auto', A.STEP, w), A.STEP); const d = Math.min(...w.us.filter(o => o.alive).flatMap(o => w.them.filter(e => e.alive).map(e => A.len(A.sub(o.pos, e.pos)))), 1e9);
+    for (const e of w.fx) if (e.k === 'fox') { const s = e.of.team, k = `${s ? '적' : '우리'} ${e.m.K.id}`; add1(R.shots, k); if (!R.first[s]) R.first[s] = e.m.r0; log(`${T()} ${name(e.of)} ${e.m.K.id} → ${name(e.m.prey)}  ${km(e.m.r0)}  높이 ${e.of.pos[1].toFixed(0)} / ${e.m.prey.pos[1].toFixed(0)}m`); } else if (e.k === 'awake') log(`${T()}   ${name(e.m.prey)}에게 경보`); else if (e.k === 'boom' || e.k === 'down') log(`${T()}   ${e.k} ${e.who ? name(e.who) : ''}`);
+    for (const x of w.tape.missiles) if (!x.live && !told.has(x.id)) { told.add(x.id); const k = `${x.by.team ? '적' : '우리'} ${x.K.id}`; if (x.dmg > 0) { add1(R.hits, k); log(`${T()}   ${name(x.prey)} 맞음 ${x.dmg.toFixed(0)}, 남은 체력 ${Math.max(0, x.prey.hp).toFixed(0)}`); } else { add1(R.why, x.why || 'past'); log(`${T()}   ${name(x.prey)}가 피함: ${x.why || 'past'}`); } }
+    w.fx.length = 0; for (const o of w.all) if (o.alive) R.low = Math.min(R.low, o.pos[1] - o.ground); if (d < 1500 && !R.met) { R.met = w.t; log(`${T()} 가까이에서 만남. 남은 미사일 ${w.all.map(o => `${name(o)} ${left(o)}`).join(', ')}`); }
+    if (N === 1 && n % 1200 === 0) log(`${T()} 거리 ${km(d)}  ${w.all.map(o => `${name(o)} ${o.alive ? `${o.pos[1].toFixed(0)}m ${o.V.toFixed(0)}m/s ${o.hp.toFixed(0)}${o.team ? ` ${o.ai.mode}` : ''}` : '떨어짐'}`).join('  ')}`); if (w.over && end++ > 120) break;
+  }
+  const o = w.over || {}; R.win = o.win ? 1 : o.lose ? 0 : o.both ? .5 : o.pts > 4 ? 1 : o.pts < -4 ? 0 : .5; R.t = o.t || w.t; R.late = !(o.win || o.lose || o.both); R.fell = w.all.filter(o => !o.alive).map(o => `${o.team ? '적' : '우리'} ${o.hitBy?.how || (o.crashed ? 'ground' : o.why)}`); R.spare = w.all.map(left); log(`끝 ${R.t.toFixed(0)}초  ${o.win ? '이김' : o.lose ? '짐' : o.both ? '둘 다' : `판정 ${(o.pts || 0).toFixed(1)}`}  남은 미사일 ${w.all.map(o => `${name(o)} ${left(o)}`).join(', ')}`); return R;
+}
+for (const p of pos) {
+  const [a, b = A.RIVAL?.[a]] = p.split(':'), S = { win: 0, t: 0, late: 0, met: 0, shots: {}, hits: {}, why: {}, fell: {}, first: [[], []], low: 1e9 }; if (N === 1) { fight(a, b, first, s => console.log(s)); continue; }
+  for (let i = 0; i < N; i++) { const R = fight(a, b, first + i, () => {}); S.win += R.win; S.t += R.t; S.late += R.late; S.met += !!R.met; S.low = Math.min(S.low, R.low); for (const k of ['shots', 'hits', 'why']) for (const [id, v] of Object.entries(R[k])) add1(S[k], id, v); for (const f of R.fell) add1(S.fell, f); R.first.forEach((d, s) => d && S.first[s].push(d)); }
+  const mid = L => L.length ? km(L.sort((x, y) => x - y)[L.length >> 1]) : '-', list = o => Object.entries(o).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k} ${v}`).join(', ');
+  console.log(`${a}:${b} ${us}대${them} ${skill}  ${N}판  내 승률 ${pct(S.win, N)}  평균 ${(S.t / N).toFixed(0)}초, 시간 초과 ${pct(S.late, N)}, 가까이서 만남 ${pct(S.met, N)}  첫 발 우리 ${mid(S.first[0])} 적 ${mid(S.first[1])}  맞음/쏨 ${Object.keys(S.shots).sort().map(k => `${k} ${S.hits[k] || 0}/${S.shots[k]}`).join(', ')}  피한 까닭 ${list(S.why)}  떨어짐 ${list(S.fell)}  가장 낮은 높이 ${S.low.toFixed(0)}m`);
+}

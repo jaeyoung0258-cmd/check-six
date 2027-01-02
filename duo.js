@@ -77,7 +77,7 @@ function suffer(w, m, i, D) {
 }
 
 /* ---------- 送る・受ける ---------- */
-const bitsOf = o => (o.firing ? 1 : 0) | (o.stall ? 2 : 0) | (o.fire ? 4 : 0) | (o.pup ? 8 : 0) | (o.alive ? 16 : 0) | (o.lull ? 32 : 0);
+const bitsOf = o => (o.firing ? 1 : 0) | (o.stall ? 2 : 0) | (o.fire ? 4 : 0) | (o.pup ? 8 : 0) | (o.alive ? 16 : 0) | (o.lull ? 32 : 0) | (RADAR.tracks(o) ? 64 : 0);
 /* 敵1機分。[番号, 位置3, 向き3, 上3, 速さ, G, ロール, 推力, 印, 体力, 部位4, 時間の速さ, 持ち主の番号] */
 const botState = o => [o.bot, ...vec(o.pos, r1), ...vec(o.f, r3), ...vec(o.u, r2), r1(o.V), r1(o.n), r2(o.w), r1(o.thr), bitsOf(o), r1(Math.max(0, o.hp)), ...['engine', 'wingL', 'wingR', 'tail'].map(k => Math.round(o.fit[k] * 100)), r2(o.tk || 1), o.ep || 0];
 function botPose(q) { return q.length > 21 && q.every(isFinite) ? { pos: q.slice(1, 4), f: norm(q.slice(4, 7)), u: flat(q.slice(7, 10), norm(q.slice(4, 7))), V: clamp(q[10], 10, 900), n: clamp(q[11], -5, 12), w: clamp(q[12], -20, 20), acc: 0, aoa: .03, thr: q[13], brk: 0, bits: q[14], hp: q[15], tk: clamp(q[20], .02, 2) } : null; }
@@ -91,8 +91,8 @@ function note(w) { const N = w.net; for (const o of N.bots) if (!o.alive && !o.f
 /* s の席の人から届いた物。age: 送られてから今までの秒。この組の、まだ見ていない便りなら true */
 function read(w, s, F, age) {
   const N = w.net, m = N.by[s]; if (!m || m === w.me || m.gone || !F || F.r !== N.key || !(F.q > m.heard) || !Array.isArray(F.s)) return false; const R = DUEL.posed(F.s), rate = clamp(+F.p || 1, .02, 1), a = clamp(age, 0, .5), once = k => N.seen[k] ? false : N.seen[k] = true; if (!R) return false; m.heard = F.q;
-  if (m.alive) { R.tk = (F.s[19] || 1) * rate; seat(m, R, a); m.hp = Math.max(.1, F.s[18]); DUEL.wear(m, F.s); m.hunted = F.t !== undefined ? N.bots[F.t] || null : null; } if (Array.isArray(F.v)) m.tally = [+F.v[0] || 0, +F.v[1] || 0];
-  for (const q of Array.isArray(F.b) ? F.b : []) { const o = Array.isArray(q) && N.bots[q[0]], B = o && botPose(q); if (!B || !o.alive) continue; const ep = q[21] | 0, had = o.ep || 0; if (ep < had || ep === had && s > o.own) continue; if (!o.net || o.own !== s) puppet(o, m.net); o.own = s; o.ep = ep; o.mute = 0; B.tk *= rate; seat(o, B, a); o.hp = Math.max(.1, B.hp); ['engine', 'wingL', 'wingR', 'tail'].forEach((k, i) => { o.fit[k] = clamp(q[16 + i] / 100, 0, 1); }); o.fire = B.bits & 4 ? 1 : 0; if (!(B.bits & 32)) { o.woke = true; if (!w.rt.hush) o.lull = 0; } }
+  if (m.alive) { R.tk = (F.s[19] || 1) * rate; seat(m, R, a); m.bits_ = R.bits; m.hp = Math.max(.1, F.s[18]); DUEL.wear(m, F.s); m.hunted = F.t !== undefined ? N.bots[F.t] || null : null; } if (Array.isArray(F.v)) m.tally = [+F.v[0] || 0, +F.v[1] || 0];
+  for (const q of Array.isArray(F.b) ? F.b : []) { const o = Array.isArray(q) && N.bots[q[0]], B = o && botPose(q); if (!B || !o.alive) continue; const ep = q[21] | 0, had = o.ep || 0; if (ep < had || ep === had && s > o.own) continue; if (!o.net || o.own !== s) puppet(o, m.net); o.own = s; o.ep = ep; o.mute = 0; B.tk *= rate; seat(o, B, a); o.hp = Math.max(.1, B.hp); ['engine', 'wingL', 'wingR', 'tail'].forEach((k, i) => { o.fit[k] = clamp(q[16 + i] / 100, 0, 1); }); o.fire = B.bits & 4 ? 1 : 0; o.bits_ = B.bits & 64 ? 256 : 0; if (!(B.bits & 32)) { o.woke = true; if (!w.rt.hush) o.lull = 0; } }
   for (const [k, D] of Object.entries(F.d || {})) suffer(w, m, +k, D); for (const g of F.h || []) { const o = N.bots[g[0]]; if (!o || !once(`h${s} ${g[1]}`) || !o.net || !o.alive) continue; if (g[2] === N.mine && w.me.alive) adopt(w, o); else if (o.own === s && N.by[g[2]]) o.own = g[2]; }      // ほかの人への贈り物でも、だれの物になったかは覚える
   for (const g of F.g || []) if (g[2] === N.mine && once(`g${s} ${g[0]}`)) { w.fx.push({ k: 'run', what: 'rescue', who: m, o: N.bots[g[1]] }); if (w.run) w.run.score += 120; }
   for (const q of F.kb || []) { const o = N.bots[q[0]]; if (!o || !o.alive) continue; fall(w, o, q[1], q[2], N.by[q[3]] || null, q[4]); o.fell = q.slice(0, 5); }

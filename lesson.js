@@ -64,7 +64,7 @@ const whereIs = l => l.mo < PI / 4 ? $t('lesson_78') : l.mo > PI * .75 ? $t('les
 function beatsOf(run, bare, say) {
   const w = run.w, d = w.drill, D = d.D, G = D.goal, id = run.move, T = lessonOf(G, id), L = traceOf(w), l0 = L[0], u = d.u, last = L[L.length - 1], B = [], add_ = (t, k, head, body, more) => B.push({ t, k, head, body, ...more });
   // 始まり。機動をしなかった時に何が起きるかも、同じ場面の記録から言う
-  add_(0, 'start', D.name, `${D.arms ? D.see.split('. ')[0] + '.' : D.see}${bare ? ` ${bare}` : ''}`);
+  add_(0, 'start', D.name, `${D.arms ? seeOf(D, w.foe.type).split('. ')[0] + '.' : D.see}${bare ? ` ${bare}` : ''}`);
   const st = (d.steps || []).filter(s => s.st >= 0), done = (d.steps || []).find(s => s.st < 0 && s.t > .1), over = done ? done.t : last.t; if (id) MOVE[id].steps.forEach((name, i) => { const s = st.find(s => s.st === i); if (s) add_(s.t, 'step', name, T.steps[i] || '', { n: i + 1 }); });
   const t0 = st.length ? st[0].t : 0, hit = w.events.find(e => e.k === 'gun' && e.by === 'me' && e.hits > 0), gain = [];
   const behind = firstAt(L, t0 + .8, l => l.ok && l.mo < .80 && l.mt > 1.95 && l.r < 2200 * u, .5), was = l0.mo > PI / 2;
