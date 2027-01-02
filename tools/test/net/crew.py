@@ -14,8 +14,9 @@
     duo=1        편대전 대신 동반 출격(넷까지). 출격마다 fall 초가 지나면 저마다 맡은 적을 떨어뜨리고, waves=6 이면 여섯 번째 편대에서 모두 떨어져 끝낸다.
                  강화와 기체는 몇 초 망설이다가 고른다. leave=g2:4 는 네 번째 편대에서 창을 닫는다는 뜻
     home=g1:2    동반 출격. g1 은 두 번째 편대에서 6초 뒤에 탄과 미사일을 다 잃는다. 적을 등지고 먼저 돌아가고, 남은 사람이 끝내야 한다.
-                 그 편대의 적은 fall 초까지 거의 안 떨어지고, 남은 사람의 탄도 안 떨어진다. 돌아가는 데 15초쯤 걸리니 fall 은 30보다 길게
-    again=3      동반 출격. 세 번째 편대에서 적 하나를 떨어뜨리고 하나를 다치게 한 뒤, 모두 탄을 잃고 돌아간다. 남은 적과 다시 떠야 한다
+                 그 편대에서는 모두 미사일 없이 싸우고, 적은 fall 초까지 거의 안 떨어지고, 남은 사람의 기총탄은 떨어지지 않는다. 돌아가는 데 15초쯤 걸리니 fall 은 30보다 길게
+    again=3      동반 출격. 세 번째 편대에서 첫 번째 적을 떨어뜨리고 두 번째 적을 다치게 한 뒤, 모두 탄을 잃고 돌아간다. 남은 적과 다시 떠야 한다.
+                 폭격기가 낀 편대는 돌아가면 놓치는 것으로 끝나므로, 그때는 폭격기가 없는 다음 편대에서 한다
     peer=127.0.0.1:9010 mqtt=ws://127.0.0.1:9011   내 컴퓨터 안의 서버로 시험할 때
 주소 자리에 local 이라고 쓰면, 이 저장소를 그 컴퓨터에서 바로 연다
 조종은 컴퓨터 조종사와 같은 판단(DUEL.brain)에 맡긴다. 그래서 맞고 맞히는 것이 모두 진짜로 오간다
@@ -59,10 +60,10 @@ with sync_playwright() as p:
     if ok and not LATE: js('MEET.S.step') or tap('#mtGo'); ok = until(RIDE, 120, '기종 화면'); g.wait_for_timeout(1500)
     if ok: js("$('mtGo').disabled || MEET.S.T.isReady({ r: MEET.S.T.ready }, MEET.S.T.options()) || $('mtGo').click(); 0"); note('준비', js("[$('mtSay').textContent, $('mtGo').textContent]")); ok = until("mode === 'fight' && !!fight?.net", 240, '시작')
     if ok:
-        note('시작', json.dumps(js(SEE), ensure_ascii=False)); DUO and js("""([seed, fall, waves, home, again, lone]) => {       // 동반 출격の進め方。札と機体を選び、時間がたてば預かった敵を落とし、最後の組でみな落ちる。lone だれかひとりが撃ち尽くす組、home それが自分か  again みなが撃ち尽くす組(0 なら無し)
-          const A = {}, done = new Set(), once = k => !done.has(k) && !!done.add(k), empty = o => { for (const G of o.guns) G.ammo = 0; o.ammo = 0; for (const a of slung(o)) a.n = 0; }; let at = 0; MEET.keys = () => fight.t < DUEL.READY || !fight.me.alive ? { x: 0, y: 0 } : DUEL.brain(fight, A, { wit: .8, seed }, 1 / 60);
+        note('시작', json.dumps(js(SEE), ensure_ascii=False)); DUO and js("""([seed, fall, waves, home, again, lone]) => {       // 동반 출격の進め方。札と機体を選び、時間がたてば預かった敵を落とし、最後の組でみな落ちる。lone だれかひとりが撃ち尽くす組、home それが自分か  again みなが撃ち尽くす組(0 なら無し。爆撃機がいれば、いない組まで待つ)
+          const A = {}, done = new Set(), once = k => !done.has(k) && !!done.add(k), empty = o => { for (const G of o.guns) G.ammo = 0; o.ammo = 0; for (const a of slung(o)) a.n = 0; }; let at = 0, turn = 0; MEET.keys = () => fight.t < DUEL.READY || !fight.me.alive ? { x: 0, y: 0 } : DUEL.brain(fight, A, { wit: .8, seed }, 1 / 60);
           setInterval(() => { const w = fight, t = performance.now(); if (RU.pick) { at ||= t + 900 + Math.random() * 4200; if (t > at) { at = 0; RU.sure ? RU.sure() : takeCard(RU.pick[seed % RU.pick.length]); } return; } at = 0; if (mode !== 'fight' || !w?.net?.duo || w.over || w.cleared || w.back) return;
-            const M = w.net.M, nth = M.g - M.e * 4 + 1, own = o => !o.net && o.alive, mine = nth === again && !w.again, held = nth === lone && !w.again && w.t <= fall, dry = mine || held && home; w.me.soft = mine || held ? .05 : .3; if (held) { for (const o of w.net.bots) if (own(o)) o.soft = .02; if (!home) { for (const G of w.me.guns) G.ammo = Math.max(G.ammo, 90); w.me.ammo = Math.max(w.me.ammo, 90); } }
+            const M = w.net.M, nth = M.g - M.e * 4 + 1, own = o => !o.net && o.alive, flat_ = !w.net.bots.some(o => o.ward); if (again && !turn && nth >= again && flat_ && nth !== lone) turn = nth; const mine = nth === turn && !w.again, held = nth === lone && !w.again && w.t <= fall, dry = mine || held && home; w.me.soft = mine || held ? .05 : .3; if (mine || held) { for (const o of w.net.bots) if (own(o)) o.soft = .02; for (const a of slung(w.me)) a.n = 0; } if (held) { if (!home) { for (const G of w.me.guns) G.ammo = Math.max(G.ammo, 90); w.me.ammo = Math.max(w.me.ammo, 90); } }
             if (nth >= waves) { if (w.t > 12 && w.me.alive) { w.me.hp = 0; w.me.why = 'fire'; } return; }
             if (mine) { const B = w.net.bots; if (B.length > 1 && w.t > 8 && own(B[0])) { B[0].hp = 0; B[0].why = 'fire'; B[0].hitBy = { by: w.me, how: 'gun', t: w.t }; } const o = B[Math.min(1, B.length - 1)]; if (w.t > 10 && own(o) && once('hurt' + w.net.key)) o.hp = Math.min(o.hp, 41); }
             if (dry && w.me.alive && !w.me.home && w.t > (mine ? 14 : 6)) empty(w.me);
