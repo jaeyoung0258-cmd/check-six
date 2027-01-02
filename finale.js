@@ -35,6 +35,6 @@ function frame() {
 }
 /* 舞台を片付ける。drop は、次の場面が白く抜けながら始まる時(solo.js の off が続きを受け持つ) */
 function drop() { if (!S.st) return; S.st = 0; root.classList.remove('up', 'in'); WRECK.veil(false); if (!PICK.S.over) $('mist').style.opacity = 0; }
-function off() { if (!S.st) return; const on = S.st === 2; drop(); if (!on) return; PICK.leave(true); if (fight) { for (const s of sides()) if (craft[s] && planeOf(s)) { stores(s, planeOf(s).msl ? planeOf(s).msl.n : -1); showPlane(s, planeOf(s), 0, true); } moveCamera(0, true); } dirty = true; }
+function off() { if (!S.st) return; const on = S.st === 2; drop(); if (!on) return; PICK.leave(true); if (fight) { for (const s of sides()) if (craft[s] && planeOf(s)) { shelve(planeOf(s)); showPlane(s, planeOf(s), 0, true); } moveCamera(0, true); } dirty = true; }
 return { S, frame, drop, off, stage };
 })();

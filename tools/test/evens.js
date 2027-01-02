@@ -1,7 +1,7 @@
 /* 편대전の機体の釣り合いを、画面も卓も無しで確かめる。席の数だけ世界を作り、みな 컴퓨터 の腕前で飛ばして、1判ずつくり返す
      node evens.js 시대(0-3) 편당인원 [機体:機体 …] [n=組ごとの判の数] [seed=種] [mode=種類] [T=1判の秒] [sec=組ごとの、かける時間の上限]      例: node evens.js 1 4 f86:mig15 n=40
    組を付けなければ、その時代の機体すべてを、人が選んだ時に向かいに来る機体(table.js の foeOf)と組ませる。1判ごとに隊を入れ替える
-   左の機体が勝った割合、時間切れの割合、1判の長さ、落とした数の比を出す。versus.js の EVEN や、隊の時の重さを変えたら走らせる。4대4 の1判は 7 秒ほど */
+   左の機体が勝った割合、時間切れの割合、1判の長さ、落とした数の比を出す。機体の性能や武装を変えたら走らせる。4대4 の1判は 7 秒ほど */
 'use strict';
 const { world, args } = require('./headless.js'), { TABLE, DUEL, JUKE, STEP, pilot, stepFight, HALLS } = world('TABLE, DUEL, JUKE, STEP, pilot, stepFight, HALLS', ['maps', 'wire', 'table']);
 const [pos, { n: most, seed: first, mode, T, sec }] = args({ n: 12, seed: Date.now() % 1e6 | 0, mode: 0, T: 0, sec: 1e9 }), era = +pos[0], size = +pos[1] || 2, pairs = pos.slice(2).filter(a => a.includes(':')).map(a => a.split(':')); if (T) DUEL.MODES[mode].T = T;

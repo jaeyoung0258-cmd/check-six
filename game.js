@@ -343,7 +343,7 @@ function start() {
   if (fight?.run) return fight.run.daily ? DAILY.start() : startRun(fight.run.from);
   if (page === 'duty') return launchDuty(); if (prefs.goal !== 'air') return FREE.launch();
   if (!world || !craft.me || !craft.foe || craft.me.id !== prefs.me || craft.foe.id !== prefs.foe) return;
-  const [us, them] = SIZES[prefs.size], w = newFight({ us, them, me: prefs.me, foe: prefs.foe, skill: prefs.skill, start: prefs.start, alt: prefs.alt, arms: prefs.arms, assist: prefs.aim > 0, seed: (Math.random() * 1e9) | 0, at: oneOf(...MAPS[prefs.map].spots), apart: DUEL.MEET }); w.alt = prefs.alt; w.map = prefs.map; begin(w);
+  const [us, them] = SIZES[prefs.size], w = newFight({ us, them, me: prefs.me, foe: prefs.foe, skill: prefs.skill, start: prefs.start, alt: prefs.alt, arms: prefs.arms, assist: prefs.aim > 0, seed: (Math.random() * 1e9) | 0, at: oneOf(...MAPS[prefs.map].spots), apart: DUEL.MEET, far: !SLIM && prefs.arms && prefs.start === 'front' ? afar(prefs.me, prefs.foe) : 0 }); w.alt = prefs.alt; w.map = prefs.map; begin(w);
 }
 /* 雲の中で始まらないよう、最初の8秒の道が晴れている所まで、全機をまとめてずらす。遠くから始める時は、相手が来る道に山がかからないことも見る。守る相手や訓練のある時は、決めた場所のまま */
 function clearStart(w) {

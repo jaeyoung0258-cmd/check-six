@@ -8,7 +8,7 @@ const GUIDE = (() => {
 const S = { id: '', t: 0, gap: 0, thr: 0, looked: 0, away: 0, w: null }, box = document.createElement('div'); box.id = 'guide'; box.hidden = true; box.setAttribute('role', 'status'); document.body.append(box); PADS.push('guide');
 const err = () => { const { me, foe } = fight; return foe.alive && me.alive ? aimAt(me, foe, 0) : { err: 9, r: 9e9, off: 9 }; }, L = () => RUNLOG.learn;
 const STEP = {
-  aim: { el: 'stick', max: 12, say: [$t('guide_1'), $t('guide_2')], ready: w => w.run ? !RUNLOG.runs || w.rt.hush : w.hot, done: () => { const s = err(); return s.r < 900 && s.err < .05; } },
+  aim: { el: 'stick', max: 12, say: [$t('guide_1'), $t('guide_2')], ready: w => w.run ? !RUNLOG.runs || w.rt.hush : w.hot && (!w.bvr || w.met), done: () => { const s = err(); return s.r < 900 && s.err < .05; } },
   fire: { el: 'fire', max: 12, say: [$t('guide_3'), $t('guide_4')], ready: w => { const s = err(); return !prefs.auto && w.me.ammo && s.r < 650 && s.err < .06; }, done: w => w.me.fired > S.fired + 12 },
   burst: { el: 'fire', max: 9, say: [$t('guide_5'), $t('guide_6')], ready: w => !prefs.auto && w.me.tug?.n > 1 && w.me.tug.rest > 0, done: w => S.t > .3 && !w.me.tug.t && !w.me.tug.rest },
   chase: { el: 'chase', max: 14, say: [$t('guide_7'), $t('guide_8')], ready: w => { const s = err(); return !w.rt?.hush && w.t > 2 && s.off > .25 && s.r < 2600; }, done: () => GRIP.following() },
@@ -21,7 +21,8 @@ const STEP = {
   swap: { el: 'swap', max: 9, say: [$t('guide_17'), $t('guide_18')], ready: w => many() && w.t > 14 && targets().filter(o => o.alive).length > 1 && L().chase, done: w => S.foe !== w.foe && w.pin > 0 },
   order: { el: 'order', max: 9, say: [$t('guide_19'), $t('guide_20')], ready: w => mates().length > 0 && w.t > 20 && L().swap, done: w => w.order !== S.order },
   msl: { el: 'msl', max: 9, say: [$t('guide_21'), $t('guide_22')], ready: w => !!(w.hot && w.me.msl?.on && w.me.msl.n), done: w => fight.events.some(e => e.k === 'fox' && e.by === 'me') },
-  flare: { el: 'flare', max: 9, any: 1, say: [$t('guide_24'), $t('guide_25')], ready: () => !!ALERT.st && ALERT.flare, gone: () => !ALERT.st, done: w => fight.events.some(e => e.k === 'flare' && e.by === 'me' && e.key) }
+  flare: { el: 'flare', max: 9, any: 1, say: [$t('guide_24'), $t('guide_25')], ready: () => !!ALERT.st && ALERT.flare && !ALERT.radar, gone: () => !ALERT.st, done: w => fight.events.some(e => e.k === 'flare' && e.by === 'me' && e.key) },
+  chaff: { el: 'flare', max: 12, any: 1, say: [$t('guide_28'), $t('guide_29')], ready: () => !!ALERT.st && ALERT.flare && !!ALERT.radar, gone: () => !ALERT.st, done: w => fight.events.some(e => e.k === 'flare' && e.by === 'me' && e.key) }
 };
 const light = id => { for (const e of document.querySelectorAll('#pad .teach')) e.classList.remove('teach'); if (id && STEP[id].el !== 'stick') $(STEP[id].el)?.classList.add('teach'); };
 function show(id) { S.id = id; S.t = 0; if (!id) { box.hidden = true; light(''); return; } S.fired = fight.me.fired; S.thr = GRIP.p; S.foe = fight.foe; S.order = fight.order; box.textContent = STEP[id].say[touch ? 0 : 1]; box.hidden = false; S.box = null; light(touch ? id : ''); shot(1500, .05, .3); }
