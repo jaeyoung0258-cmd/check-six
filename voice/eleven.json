@@ -1,16 +1,1 @@
-{
- "n": "r1",
- "cap": 152,
- "tasks": [
-  {
-   "do": "remix",
-   "id": "W2old",
-   "of": "@W2",
-   "text": "대구. 일본군 비행학교가 있었어. 난 거기 학생이었고. 비행을 가르치던 조교가, 우리 형이야. 형은 그 말을 칠판에다, 크게 써 놨어. 51년 겨울엔 강릉에 있었어. 우리 집도 이젠 이쪽 땅이 됐고. 그 미그에, 우리 형이 타고 있었어.",
-   "desc": "The same man, now in his seventies. Keep his low, gravelly voice and his Korean, but make it older: drier, thinner, a little slower, with breath and age in the throat. He sits across a table from one old friend and talks quietly and plainly. Close microphone, no announcer tone."
-  },
-  {
-   "do": "usage"
-  }
- ]
-}
+{"n": "r2", "cap": 120, "tasks": [{"do": "talk", "id": "t_R_hojin", "lines": [["r603", "R", "[panicked shout] 뒤에 붙었습니다! 중대장 동지!"], ["r614", "R", "[puzzled] 중대장 동지는 안 가십니까?"]], "cast": {"R": "fHzGR8qcnsDR2uaj9r16"}, "takes": 1}, {"do": "usage"}]}
