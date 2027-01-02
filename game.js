@@ -323,11 +323,11 @@ function skyPaint() {                         // 景色・雲・効果・操縦�
 }
 /* 景色の流れ(post.js)。[進む先の画面の位置, 強さ]。速いほど、低いほど、後燃器を入れた瞬間ほど強い */
 function rushNow() {
-  if (!SLIM && PICK.S.gust) return PICK.S.gust.rush; const me = fight?.me; if (mode !== 'fight' || paused || calm.matches || !me?.alive || fight.over || KC.on || view.open > 0 || view.look > .3) return null; const q = spot(mad(view.pos, me.f, 4000)); if (!q.on) return null;
+  if (!SLIM && PICK.S.gust) return PICK.S.gust.rush; const me = fight?.me; if (mode !== 'fight' || paused || calm.matches || !me?.alive || fight.over || KC.on || view.open > 0 || view.look > .3 || FIFTY && CODA.S.on) return null; const q = spot(mad(view.pos, me.f, 4000)); if (!q.on) return null;
   const v = smooth((me.V - 150) / 210), low = v * (1 - smooth((me.pos[1] - Math.max(0, me.ground || 0) - 60) / 700)), k = PLUNGE.S.full ? PLUNGE.S.k : 0, z = (.018 * v + .010 * low + .032 * view.kick) * (cam.zoom ? lerp(.4, 1, k) : 1) + .055 * k; return z > .003 ? [clamp(q.x / W, -.2, 1.2), clamp(1 - q.y / H, -.2, 1.2), z] : null;
 }
 function veils() {                            // 強いGで端から暗く、被弾で赤く
-  const me = fight && mode === 'fight' ? fight.me : null, dark = me && me.alive ? clamp((me.n - 5) / 4, 0, 1) * .22 + me.strain * .85 + (me.stall ? .25 : 0) : 0, fog = view.mist = me ? inCloud(view.pos) : 0; wet = clamp(wet + (fog > .5 || (WX.S.wet || 0) > wet + .06 ? .05 : -.006), 0, 1);
+  const me = fight && mode === 'fight' ? fight.me : null, dark = me && me.alive && !(FIFTY && SCENE.outer?.()) ? clamp((me.n - 5) / 4, 0, 1) * .22 + me.strain * .85 + (me.stall ? .25 : 0) : 0, fog = view.mist = me ? inCloud(view.pos) : 0; wet = clamp(wet + (fog > .5 || (WX.S.wet || 0) > wet + .06 ? .05 : -.006), 0, 1);
   $('dark').style.opacity = Math.min(.96, dark).toFixed(2); $('hurt').style.opacity = (flash * (cam.pit ? .7 : 1)).toFixed(2);
 }
 
