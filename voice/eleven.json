@@ -1,1 +1,635 @@
-{"n": "u2", "cap": 0, "tasks": [{"do": "usage"}]}
+{
+ "n": "c1",
+ "cap": 7712,
+ "tasks": [
+  {
+   "do": "keep",
+   "id": "W2",
+   "gid": "fMbzeeCl99yAsqw32wUs",
+   "name": "captain 2",
+   "desc": "Native Korean male, late twenties but sounds older. A fighter squadron captain in the 1950s. Extremely low, gravelly bass with heavy grit in the throat, like a smoker. Curt, steady, unshaken. His shouts come from the chest and are never shrill. Seoul accent. Raw war film acting, not an announcer, not a dubbing voice. Perfect audio quality."
+  },
+  {
+   "do": "keep",
+   "id": "W1",
+   "gid": "T2zQN4lVA1vlrmH3Zyev",
+   "name": "captain 1",
+   "desc": "Native Korean male, late twenties but sounds older. A fighter squadron captain in the 1950s. Extremely low, gravelly bass with heavy grit in the throat, like a smoker. Curt, steady, unshaken. His shouts come from the chest and are never shrill. Seoul accent. Raw war film acting, not an announcer, not a dubbing voice. Perfect audio quality."
+  },
+  {
+   "do": "keep",
+   "id": "D2",
+   "gid": "279KboT62UJOqdHM8vAB",
+   "name": "wingman 2",
+   "desc": "Native Korean male, around thirty. A big, rough fighter pilot in the 1950s. Loud, hoarse, raspy chest voice that cracks slightly when he shouts. Cheeky and warm-hearted, talks fast and loose like a close friend. Seoul accent. Raw, realistic war film acting, not an announcer, not an anime or dubbing voice. Perfect audio quality."
+  },
+  {
+   "do": "keep",
+   "id": "D1",
+   "gid": "JoeXMRIivUhXi1M4QroI",
+   "name": "wingman 1",
+   "desc": "Native Korean male, around thirty. A big, rough fighter pilot in the 1950s. Loud, hoarse, raspy chest voice that cracks slightly when he shouts. Cheeky and warm-hearted, talks fast and loose like a close friend. Seoul accent. Raw, realistic war film acting, not an announcer, not an anime or dubbing voice. Perfect audio quality."
+  },
+  {
+   "do": "keep",
+   "id": "H1",
+   "gid": "KwhU9EizDH35LRoU7XUe",
+   "name": "teacher 1",
+   "desc": "Native Korean male, early thirties. A flight instructor and an elder brother in the 1950s. Low, dry, lean voice with a rough edge. Strict and quiet, hides a smile behind short sentences, unhurried. Seoul accent. Realistic film acting, not an announcer, not a dubbing voice. Perfect audio quality."
+  },
+  {
+   "do": "talk",
+   "id": "c_hit_a",
+   "lines": [
+    [
+     "r431",
+     "D",
+     "[shouting over a roaring engine, urgent] 원호! 뒤에 빨간 코!"
+    ],
+    [
+     "r432",
+     "W",
+     "[straining against the turn, hoarse] 봤어! 떼고 있어!"
+    ],
+    [
+     "r433",
+     "D",
+     "[shouting, rough, very fast] 더 꺾어! 안 떨어져!"
+    ],
+    [
+     "r458",
+     "D",
+     "[yelling, louder] 더! 더!"
+    ],
+    [
+     "r434",
+     "W",
+     "[furious, through gritted teeth] 쏜다! 이 새끼 진짜 쏴!"
+    ],
+    [
+     "r435",
+     "W",
+     "[hard shouted order] 덕수! 내 뒤로 붙어!"
+    ],
+    [
+     "r436",
+     "D",
+     "[shouting back at once, confident] 간다! 그대로 쭉 가!"
+    ],
+    [
+     "r437",
+     "W",
+     "[angry, cutting in] 미쳤냐! 쭉 가면 죽어!"
+    ],
+    [
+     "r438",
+     "D",
+     "[shouting, rough, certain] 나 믿고 밟아! 속도 줄이지 마!"
+    ],
+    [
+     "r439",
+     "W",
+     "[roaring, alarmed] 야! 너 어디로 들어와! 비켜!"
+    ],
+    [
+     "r440",
+     "D",
+     "[through gritted teeth, loud] 못 비켜, 인마!"
+    ],
+    [
+     "r441",
+     "W",
+     "[one raw yell] 심덕수!"
+    ],
+    [
+     "r442",
+     "D",
+     "[coughing, shouting, straining] 엔진 나갔다! 조종간도 안 먹어!"
+    ],
+    [
+     "r443",
+     "W",
+     "[shouted order] 뛰어내려! 당장!"
+    ],
+    [
+     "r444",
+     "D",
+     "[straining hard, out of breath] 덮개가 안 열려!"
+    ],
+    [
+     "r445",
+     "W",
+     "[desperate shouted order, hoarse] 발로 차! 깨고 나와, 인마!"
+    ],
+    [
+     "r446",
+     "D",
+     "[out of breath, suddenly quiet] 안 되겠다."
+    ],
+    [
+     "r447",
+     "D",
+     "[low, calm, breathing hard] 원호야. 뒤 조심해. 그놈 아직 있다."
+    ]
+   ],
+   "cast": {
+    "W": "@W2",
+    "D": "@D2"
+   },
+   "takes": 2
+  },
+  {
+   "do": "talk",
+   "id": "c_aft_a",
+   "lines": [
+    [
+     "r448",
+     "W",
+     "[low, flat] 덕수야."
+    ],
+    [
+     "r449",
+     "W",
+     "[low, harder] 대답해."
+    ],
+    [
+     "r450",
+     "W",
+     "[hoarse shout, cracking] 심덕수! 대답해!"
+    ],
+    [
+     "r451",
+     "W",
+     "[low, holding it in] 전원, 남쪽으로."
+    ],
+    [
+     "r457",
+     "W",
+     "[long pause, barely audible] 돌아간다."
+    ]
+   ],
+   "cast": {
+    "W": "@W2",
+    "D": "@D2"
+   },
+   "takes": 2
+  },
+  {
+   "do": "talk",
+   "id": "c_hit_b",
+   "lines": [
+    [
+     "r431",
+     "D",
+     "[shouting over a roaring engine, urgent] 원호! 뒤에 빨간 코!"
+    ],
+    [
+     "r432",
+     "W",
+     "[straining against the turn, hoarse] 봤어! 떼고 있어!"
+    ],
+    [
+     "r433",
+     "D",
+     "[shouting, rough, very fast] 더 꺾어! 안 떨어져!"
+    ],
+    [
+     "r458",
+     "D",
+     "[yelling, louder] 더! 더!"
+    ],
+    [
+     "r434",
+     "W",
+     "[furious, through gritted teeth] 쏜다! 이 새끼 진짜 쏴!"
+    ],
+    [
+     "r435",
+     "W",
+     "[hard shouted order] 덕수! 내 뒤로 붙어!"
+    ],
+    [
+     "r436",
+     "D",
+     "[shouting back at once, confident] 간다! 그대로 쭉 가!"
+    ],
+    [
+     "r437",
+     "W",
+     "[angry, cutting in] 미쳤냐! 쭉 가면 죽어!"
+    ],
+    [
+     "r438",
+     "D",
+     "[shouting, rough, certain] 나 믿고 밟아! 속도 줄이지 마!"
+    ],
+    [
+     "r439",
+     "W",
+     "[roaring, alarmed] 야! 너 어디로 들어와! 비켜!"
+    ],
+    [
+     "r440",
+     "D",
+     "[through gritted teeth, loud] 못 비켜, 인마!"
+    ],
+    [
+     "r441",
+     "W",
+     "[one raw yell] 심덕수!"
+    ],
+    [
+     "r442",
+     "D",
+     "[coughing, shouting, straining] 엔진 나갔다! 조종간도 안 먹어!"
+    ],
+    [
+     "r443",
+     "W",
+     "[shouted order] 뛰어내려! 당장!"
+    ],
+    [
+     "r444",
+     "D",
+     "[straining hard, out of breath] 덮개가 안 열려!"
+    ],
+    [
+     "r445",
+     "W",
+     "[desperate shouted order, hoarse] 발로 차! 깨고 나와, 인마!"
+    ],
+    [
+     "r446",
+     "D",
+     "[out of breath, suddenly quiet] 안 되겠다."
+    ],
+    [
+     "r447",
+     "D",
+     "[low, calm, breathing hard] 원호야. 뒤 조심해. 그놈 아직 있다."
+    ]
+   ],
+   "cast": {
+    "W": "ibCGc01503OQd2R6i1n1",
+    "D": "wzMVIc8FAFmgMxFpN0uM"
+   },
+   "takes": 2
+  },
+  {
+   "do": "talk",
+   "id": "c_aft_b",
+   "lines": [
+    [
+     "r448",
+     "W",
+     "[low, flat] 덕수야."
+    ],
+    [
+     "r449",
+     "W",
+     "[low, harder] 대답해."
+    ],
+    [
+     "r450",
+     "W",
+     "[hoarse shout, cracking] 심덕수! 대답해!"
+    ],
+    [
+     "r451",
+     "W",
+     "[low, holding it in] 전원, 남쪽으로."
+    ],
+    [
+     "r457",
+     "W",
+     "[long pause, barely audible] 돌아간다."
+    ]
+   ],
+   "cast": {
+    "W": "ibCGc01503OQd2R6i1n1",
+    "D": "wzMVIc8FAFmgMxFpN0uM"
+   },
+   "takes": 2
+  },
+  {
+   "do": "talk",
+   "id": "c_hit_c",
+   "lines": [
+    [
+     "r431",
+     "D",
+     "[shouting over a roaring engine, urgent] 원호! 뒤에 빨간 코!"
+    ],
+    [
+     "r432",
+     "W",
+     "[straining against the turn, hoarse] 봤어! 떼고 있어!"
+    ],
+    [
+     "r433",
+     "D",
+     "[shouting, rough, very fast] 더 꺾어! 안 떨어져!"
+    ],
+    [
+     "r458",
+     "D",
+     "[yelling, louder] 더! 더!"
+    ],
+    [
+     "r434",
+     "W",
+     "[furious, through gritted teeth] 쏜다! 이 새끼 진짜 쏴!"
+    ],
+    [
+     "r435",
+     "W",
+     "[hard shouted order] 덕수! 내 뒤로 붙어!"
+    ],
+    [
+     "r436",
+     "D",
+     "[shouting back at once, confident] 간다! 그대로 쭉 가!"
+    ],
+    [
+     "r437",
+     "W",
+     "[angry, cutting in] 미쳤냐! 쭉 가면 죽어!"
+    ],
+    [
+     "r438",
+     "D",
+     "[shouting, rough, certain] 나 믿고 밟아! 속도 줄이지 마!"
+    ],
+    [
+     "r439",
+     "W",
+     "[roaring, alarmed] 야! 너 어디로 들어와! 비켜!"
+    ],
+    [
+     "r440",
+     "D",
+     "[through gritted teeth, loud] 못 비켜, 인마!"
+    ],
+    [
+     "r441",
+     "W",
+     "[one raw yell] 심덕수!"
+    ],
+    [
+     "r442",
+     "D",
+     "[coughing, shouting, straining] 엔진 나갔다! 조종간도 안 먹어!"
+    ],
+    [
+     "r443",
+     "W",
+     "[shouted order] 뛰어내려! 당장!"
+    ],
+    [
+     "r444",
+     "D",
+     "[straining hard, out of breath] 덮개가 안 열려!"
+    ],
+    [
+     "r445",
+     "W",
+     "[desperate shouted order, hoarse] 발로 차! 깨고 나와, 인마!"
+    ],
+    [
+     "r446",
+     "D",
+     "[out of breath, suddenly quiet] 안 되겠다."
+    ],
+    [
+     "r447",
+     "D",
+     "[low, calm, breathing hard] 원호야. 뒤 조심해. 그놈 아직 있다."
+    ]
+   ],
+   "cast": {
+    "W": "@W1",
+    "D": "@D1"
+   },
+   "takes": 2
+  },
+  {
+   "do": "talk",
+   "id": "c_aft_c",
+   "lines": [
+    [
+     "r448",
+     "W",
+     "[low, flat] 덕수야."
+    ],
+    [
+     "r449",
+     "W",
+     "[low, harder] 대답해."
+    ],
+    [
+     "r450",
+     "W",
+     "[hoarse shout, cracking] 심덕수! 대답해!"
+    ],
+    [
+     "r451",
+     "W",
+     "[low, holding it in] 전원, 남쪽으로."
+    ],
+    [
+     "r457",
+     "W",
+     "[long pause, barely audible] 돌아간다."
+    ]
+   ],
+   "cast": {
+    "W": "@W1",
+    "D": "@D1"
+   },
+   "takes": 2
+  },
+  {
+   "do": "talk",
+   "id": "c_hyung_a",
+   "lines": [
+    [
+     "r101",
+     "H",
+     "[low, relaxed, teasing, over the radio] 첫 판이다. 내 꼬리 잡아 봐."
+    ],
+    [
+     "r102",
+     "H",
+     "[low, calm correction] 서두르지 마. 뒤로 먼저 와야지, 뒤로."
+    ],
+    [
+     "r108",
+     "H",
+     "[low, fast, teaching while flying] 미리 꺾으면 다 보인다. 내가 찍으려고 할 때, 그때 꺾어."
+    ],
+    [
+     "r109",
+     "H",
+     "[loud, pleased bark] 옳지! 그거야!"
+    ],
+    [
+     "r110",
+     "H",
+     "[loud, impatient bark] 빨라! 다 따라가잖아!"
+    ],
+    [
+     "r111",
+     "H",
+     "[low, dry, impressed] 제법이네."
+    ],
+    [
+     "r112",
+     "H",
+     "[sudden loud shout] 지나쳤다! 지금 찍어!"
+    ],
+    [
+     "r115",
+     "H",
+     "[low, warm but short] 두 판 땄네. 합격이다."
+    ],
+    [
+     "r124",
+     "H",
+     "[low, hard, slow] 속도 죽이면, 앞에 놈은 속아. 근데 뒤에 하나 더 있어 봐. 너 골로 가는 거야."
+    ],
+    [
+     "r125",
+     "H",
+     "[low, hard, final] 속도 버리지 마라. 둘 다 외워."
+    ]
+   ],
+   "cast": {
+    "H": "8G6jifm9f1BhHXadvwOt"
+   },
+   "takes": 2
+  },
+  {
+   "do": "talk",
+   "id": "c_hyung_b",
+   "lines": [
+    [
+     "r101",
+     "H",
+     "[low, relaxed, teasing, over the radio] 첫 판이다. 내 꼬리 잡아 봐."
+    ],
+    [
+     "r102",
+     "H",
+     "[low, calm correction] 서두르지 마. 뒤로 먼저 와야지, 뒤로."
+    ],
+    [
+     "r108",
+     "H",
+     "[low, fast, teaching while flying] 미리 꺾으면 다 보인다. 내가 찍으려고 할 때, 그때 꺾어."
+    ],
+    [
+     "r109",
+     "H",
+     "[loud, pleased bark] 옳지! 그거야!"
+    ],
+    [
+     "r110",
+     "H",
+     "[loud, impatient bark] 빨라! 다 따라가잖아!"
+    ],
+    [
+     "r111",
+     "H",
+     "[low, dry, impressed] 제법이네."
+    ],
+    [
+     "r112",
+     "H",
+     "[sudden loud shout] 지나쳤다! 지금 찍어!"
+    ],
+    [
+     "r115",
+     "H",
+     "[low, warm but short] 두 판 땄네. 합격이다."
+    ],
+    [
+     "r124",
+     "H",
+     "[low, hard, slow] 속도 죽이면, 앞에 놈은 속아. 근데 뒤에 하나 더 있어 봐. 너 골로 가는 거야."
+    ],
+    [
+     "r125",
+     "H",
+     "[low, hard, final] 속도 버리지 마라. 둘 다 외워."
+    ]
+   ],
+   "cast": {
+    "H": "9AF5ESbG4ckj76tceOv8"
+   },
+   "takes": 2
+  },
+  {
+   "do": "talk",
+   "id": "c_hyung_c",
+   "lines": [
+    [
+     "r101",
+     "H",
+     "[low, relaxed, teasing, over the radio] 첫 판이다. 내 꼬리 잡아 봐."
+    ],
+    [
+     "r102",
+     "H",
+     "[low, calm correction] 서두르지 마. 뒤로 먼저 와야지, 뒤로."
+    ],
+    [
+     "r108",
+     "H",
+     "[low, fast, teaching while flying] 미리 꺾으면 다 보인다. 내가 찍으려고 할 때, 그때 꺾어."
+    ],
+    [
+     "r109",
+     "H",
+     "[loud, pleased bark] 옳지! 그거야!"
+    ],
+    [
+     "r110",
+     "H",
+     "[loud, impatient bark] 빨라! 다 따라가잖아!"
+    ],
+    [
+     "r111",
+     "H",
+     "[low, dry, impressed] 제법이네."
+    ],
+    [
+     "r112",
+     "H",
+     "[sudden loud shout] 지나쳤다! 지금 찍어!"
+    ],
+    [
+     "r115",
+     "H",
+     "[low, warm but short] 두 판 땄네. 합격이다."
+    ],
+    [
+     "r124",
+     "H",
+     "[low, hard, slow] 속도 죽이면, 앞에 놈은 속아. 근데 뒤에 하나 더 있어 봐. 너 골로 가는 거야."
+    ],
+    [
+     "r125",
+     "H",
+     "[low, hard, final] 속도 버리지 마라. 둘 다 외워."
+    ]
+   ],
+   "cast": {
+    "H": "@H1"
+   },
+   "takes": 2
+  },
+  {
+   "do": "usage"
+  }
+ ]
+}
