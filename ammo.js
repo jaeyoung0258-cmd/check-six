@@ -2,14 +2,15 @@
 /* ==================================================================
    弾の決まり。画面には依存しない(sim.js から呼ばれる)。画面に知らせたいことは w.fx に { k: 'ammo', what } として積む
    引き金  押しっぱなしだと、ひと続き(span)で途切れ、間(rest)を置いてまた出る。離して押し直せば、すぐ出る。照準が合っている間は、続きの減りが遅い。自分の機体だけの決まりで、訓練と、地上や海の標的を撃つ時は使わない(一気に浴びせて抜けるため)
-   弾切れ  w.dry。相手に背を向けて離れれば、弾を受け取れる。1つの戦いで CAP 回まで。따라가기 を付けている間は、機体が相手から離れる向きへ飛ぶ(sim.js の guide)
+   弾切れ  w.dry。연속 출격 と 동반 출격 では、相手に背を向けて離れれば、弾を受け取れる。1つの戦いで CAP 回まで。따라가기 を付けている間は、機体が相手から離れる向きへ飛ぶ(sim.js の guide)
+   모의전  積んで出た分だけで戦う。機銃が空でもミサイルが残っていれば、そのまま戦う。何も無くなったら、相手に背を向けて離れれば、そこで終わりにして判定する(leave)。相手も撃ち尽くしていれば、離れなくても終わる
    任せる  w.mop。僚機に残りを任せる。僚機の弾がよく効くようになる。僚機がいない連続出撃では、応援が1機来る。受け取れる分を使い切った時は、言わなくても来る
    人どうしで撃ち合う戦い(맞대결)では、飛んでいる間に弾は増えない(versus.js の refit が 0)。1 以上にした種類では、相手に背を向け、5秒まっすぐ飛び続けた時だけ受け取れる。かわせば止まって少しずつ減り、その間は相手にも知らせる(versus.js)。輪が閉じている間は、引き金は途切れない。任せる相手はいない
    訓練と 식별 では、弾切れの後の決まりは働かない。無限に撃てるようにはしない
    ================================================================== */
 const AMMO = (() => {
 const CAP = 2, BACK = 2.4, DUEL_ = { back: 5, off: PI / 2, n: 2 };                    // BACK: 背を向けてから、受け取り終わるまでの秒  DUEL_: 맞대결 の決まり。off は背を向けたと見なす角度、n はまっすぐと見なす G の上限
-const capOf = w => faceoff(w) ? w.net.rule.refit : CAP;
+const bout = w => !w.net && !w.run && !w.play && !w.duty && !w.drill && !w.school, capOf = w => faceoff(w) ? w.net.rule.refit : bout(w) ? 0 : CAP;      // bout: 모의전の空戦。첫 비행(school.js)は、弾の事まで覚えなくてよいので、いままでどおり受け取れる
 /* まっすぐ飛んでいるか。輪をかわせるほど進路を変えている間(juke.js の DUCK)は、まっすぐとは見なさない */
 const level = o => Math.abs(o.n) < DUEL_.n && !o.move && !o.flung && !o.stall && JUKE.sway(o) < JUKE.DUCK[0];
 const tell = (w, what, more) => w.fx.push({ k: 'ammo', what, ...more });
@@ -30,11 +31,17 @@ const nearest = (w, o) => { let e = null, top = 1e9; for (const L of [w.them, w.
 /* 毎ステップ(stepFight から) */
 function step(w, dt) {
   const me = w.me; if (!may(w) || !w.hot || !me.alive || w.over || w.cleared || me.ammo > 0) { w.dry = null; return; }
+  if (bout(w) && me.msl?.n > 0) { if (!w.gunless) { w.gunless = 1; tell(w, 'dry', { left: 0 }); } w.dry = null; return; }
   const D = w.dry || (w.dry = { t: 0, k: 0, on: false, left: capOf(w) - (w.refit || 0), near: null }); if (!D.t) tell(w, 'dry', { left: D.left }); D.t += dt; if ((D.look = (D.look || 0) - dt) <= 0) { D.look = .1; D.near = nearest(w, me); }
   const X = w.rush, e = D.near; if (X && D.t < 8) { X.next = Math.max(X.next, w.t + 1.6); X.free = Math.max(X.free, w.t + .8); } if (!e) return;      // 離れる間は、新しい刺客を送らない
-  if (!D.left) { if (D.t > 1.6) hand(w); return; }
+  if (!D.left) { if (bout(w) && !w.us.some(o => o !== me && o.alive)) leave(w, D, dt); else if (D.t > 1.6) hand(w); return; }
   if (faceoff(w)) { D.back = between(me.nose, norm(sub(e.pos, me.pos))) > DUEL_.off; D.on = D.back && level(me); D.bent = D.on || !D.back ? 0 : (D.bent || 0) + dt; D.k = clamp(D.k + dt / DUEL_.back * (D.on ? 1 : -.4), 0, 1); D.more = Math.max(1, Math.ceil((1 - D.k) * DUEL_.back)); if (D.k >= 1) load(w); return; }
   const P = sub(e.pos, me.pos), r = len(P) || 1, chased = X && (X.hunter || X.atk && X.atk.st !== 'come'); D.on = between(me.nose, mul(P, 1 / r)) > .6 || r > 1500; D.k = clamp(D.k + dt / BACK * (D.on ? chased ? .6 : 1 : -.4), 0, 1); if (D.k >= 1) load(w);
+}
+/* 모의전で、撃つ物が何も無くなった後。背を向けて離れるほど早く抜けられる。自分の撃ったミサイルが飛んでいる間は待つ */
+function leave(w, D, dt) {
+  const me = w.me, P = sub(D.near.pos, me.pos), r = len(P) || 1, bare = w.them.every(o => !o.alive || !(o.ammo > 0) && !(o.msl?.n > 0)) && !w.missiles.length; D.out = 1; D.on = between(me.nose, mul(P, 1 / r)) > PI / 2; if (bare && !D.bare) { D.bare = 1; tell(w, 'bare'); } if (w.missiles.some(m => m.by === me)) return;
+  D.k = clamp(D.k + dt / (bare ? 3 : D.on ? 3 + 6 * clamp((1500 - r) / 1200, 0, 1) : -4), 0, 1); if (D.k >= 1 && !w.quit) { w.quit = bare ? 2 : 1; w.limit = Math.min(w.limit, w.t); tell(w, 'out'); }
 }
 /* 弾を受け取る */
 function load(w) {
@@ -42,8 +49,8 @@ function load(w) {
 }
 /* 따라가기 の間の、離れる向き。離れなくてよい時は null */
 function away(w, o) {
-  const D = w.dry, e = D && D.left && o === w.me ? D.near : null; if (!e) return null; const d = horiz(sub(e.pos, o.pos)), s = Math.sign(dot(cross(d, horiz(o.f)), UP)) || 1, room = o.pos[1] - o.ground, y = room > 600 ? -.14 : room > 300 ? 0 : .12;
-  if (faceoff(w)) { const a = between(horiz(o.f), d); if (a < 1.65) D.way = null; else if (!D.way && a > 1.9) D.way = horiz(o.f); if (D.way) return norm(add(D.way, [0, room > 600 ? -.05 : y, 0])); }      // 背を向けたら、その向きのまま、まっすぐ飛ぶ
+  const D = w.dry, e = D && (D.left || D.out) && o === w.me ? D.near : null; if (!e) return null; const d = horiz(sub(e.pos, o.pos)), s = Math.sign(dot(cross(d, horiz(o.f)), UP)) || 1, room = o.pos[1] - o.ground, y = room > 600 ? -.14 : room > 300 ? 0 : .12;
+  if (faceoff(w) || D.out) { const a = between(horiz(o.f), d); if (a < 1.65) D.way = null; else if (!D.way && a > 1.9) D.way = horiz(o.f); if (D.way) return norm(add(D.way, [0, room > 600 ? -.05 : y, 0])); }      // 背を向けたら、その向きのまま、まっすぐ飛ぶ
   return norm(add(spin(d, UP, s * 2.1), [0, y, 0]));
 }
 /* 応援を呼べるか。僚機がいない連続出撃で、まだ呼んでいない時だけ */

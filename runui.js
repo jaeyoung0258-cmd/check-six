@@ -95,7 +95,7 @@ function joinWave(w) {
   CLIP.keep(fight); REEL.keep(fight); WRECK.carry(w);
   RUSH.begin(w);
   fight = w; know = w.know; overT = hitMark = downT = newT = markT = 0; for (const o of w.all) o.p.sight.gate = 1.3; fleet([w.us.length, w.them.length]); convoy(w.wards); GROUND.begin(w); for (const s of ['foe', 'f2', 'f3', 'f4']) { trails[s] = []; soot[s] = []; } fitWas = { ...w.me.fit }; ammoShown = -1; armShown = ''; duo = duoWas = ''; duoT = 1; showDuo(); cue = { ok: 0, why: '', t: 0 };
-  hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; showHint(); Object.assign(once, { msl: 0, flare: 0 }); for (const o of w.all) { stores(o.slot, o.msl ? o.msl.n : -1); showPlane(o.slot, o, 0, true); } showOrder(); tuneSound(prefs.me, prefs.foe); if (!w.net) hail(w); keepSpot(w); fetchAhead(w.run);
+  hint = { id: '', kase: '', t: 0, since: 0, jobs: null }; showHint(); Object.assign(once, { msl: 0, flare: 0 }); for (const o of w.all) { shelve(o); showPlane(o.slot, o, 0, true); } showOrder(); tuneSound(prefs.me, prefs.foe); if (!w.net) hail(w); keepSpot(w); fetchAhead(w.run);
 }
 /* 敵が現れたことを知らせる */
 function hail(w) {

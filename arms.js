@@ -133,7 +133,7 @@ const WHY_MISS = { flare: $t('arms_1'), gimbal: $t('arms_2'), rate: $t('arms_3')
 let cue = { ok: 0, why: '', t: 0 };
 function aimCue(dt) {                         // 今撃てば当たるかを、毎秒5回だけ見込む。すれ違って撃ってよくなるまでは、釦を黄色くしない
   const { me, foe } = fight, A = me.msl; cue.t -= dt; if (!A || !A.on || !fight.hot) { cue = { ok: 0, why: '', t: 0 }; return; } if (cue.t > 0) return; if (A.K.radar) { cue = SCOPE.cue(A); return; }
-  if (A.K.balk) { const N = fight.net, near = N?.lock ? N.rule.pure : 400, good = A.r > near && DUEL.apt(me, foe, A.K), hold = good ? .45 : A.r < near ? 0 : Math.max(0, (cue.hold || 0) - .15); cue = { ok: hold > 0 ? 2 : 0, why: A.r < near ? 'near' : 'rate', t: .15, hold }; return; }      // 後ろからでも、相手が強く回っていれば外れる。その間は撃つ知らせを出さない。機銃の輪が出たら、知らせは輪に譲る
+  if (A.K.balk) { const N = fight.net, near = N?.lock ? A.K.pure : 400, good = A.r > near && DUEL.apt(me, foe, A.K), hold = good ? .45 : A.r < near ? 0 : Math.max(0, (cue.hold || 0) - .15); cue = { ok: hold > 0 ? 2 : 0, why: A.r < near ? 'near' : 'rate', t: .15, hold }; return; }      // 後ろからでも、相手が強く回っていれば外れる。その間は撃つ知らせを出さない。機銃の輪が出たら、知らせは輪に譲る
   const a = flyout(me, foe, A.K, 1), b = a.hit ? a : flyout(me, foe, A.K, 0); cue = { ok: A.r < 330 ? 0 : a.hit ? 2 : b.hit ? 1 : 0, why: A.r < 330 ? 'near' : b.why, t: .2 };
 }
 /* ---------- 미사일 を押した時 ----------
@@ -224,7 +224,7 @@ function showDuo() { const b = $('duo'); b.hidden = !(duo && mode === 'fight'); 
 const STUCK = { mate: $t('arms_30'), speed: $t('arms_31'), height: $t('arms_32'), target: $t('arms_33'), stall: $t('arms_34'), climb: $t('arms_51') };
 function doMove(id) {
   if (!fight || fight.over || mode !== 'fight' || !fight.me.alive || shadowOn() || byHand(fight)) return; const { me } = fight, foe = id === 'hiyo' || id === 'loyo' || id === 'boom' ? fight.foe : fight.rush?.hunter?.o || rival(), M = MOVE[id]; if (paused) pause(false); if (me.move && me.move.id === id) { endMove(fight, me, foe, 'hand'); return say($t('arms_36', M.name), INK, 1.2); } if (fight.play?.move && !fight.play.move(id)) return;      // 場面ごとに、使える機動が違う(ace.js)
-  if (id === 'boom' && !me.ammo) return say($t(faceoff(fight) && fight.dry && !fight.dry.left ? 'grip_38' : 'arms_35'), GOLD, 2.2); const k = keys(), r = startMove(fight, me, foe, id, k); if (r.ok) { if (touch && RUNLOG.moves < 3) { RUNLOG.moves++; saveRun(); r.m.tell = 1; } note = null; hint.id = ''; hint.jobs = null; shot(1500, .05, .5); if (M.pair) { Object.assign(r.m.ev, { on: fight.pair.e, mate: fight.pair.b }); duo = duoWas = ''; duoT = 1.5; showDuo(); tellFeed($t('arms_37', M.name), INK, 2.6); voice('me', id, { pri: 2, ttl: 1.2 }); } setBand(bandHome()); return showHint(); }
+  if (id === 'boom' && !me.ammo) return say($t(fight.dry?.left ? 'arms_35' : 'grip_32'), GOLD, 2.2); const k = keys(), r = startMove(fight, me, foe, id, k); if (r.ok) { if (touch && RUNLOG.moves < 3) { RUNLOG.moves++; saveRun(); r.m.tell = 1; } note = null; hint.id = ''; hint.jobs = null; shot(1500, .05, .5); if (M.pair) { Object.assign(r.m.ev, { on: fight.pair.e, mate: fight.pair.b }); duo = duoWas = ''; duoT = 1.5; showDuo(); tellFeed($t('arms_37', M.name), INK, 2.6); voice('me', id, { pri: 2, ttl: 1.2 }); } setBand(bandHome()); return showHint(); }
   say(`${M.name}: ${STUCK[r.no]}${r.no === 'speed' && r.need ? ` ${$t('arms_38', U.spd(r.need, me.pos[1]))}` : r.no === 'height' ? ` ${$t('arms_39', U.alt(Math.ceil(r.need / 100) * 100))}` : r.no === 'climb' ? `. ${$t('arms_52', U.more(r.need))}` : ''}`, GOLD, 2.6);
 }
 /* 画面下の一覧。合う機動を光らせ、実行中は段階を出す */

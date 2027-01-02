@@ -19,7 +19,7 @@ const MISSILES = {
   irist: { name: NAMES.irist, m: 88, mp: 30, T: 13.0, burn: 5.0, S: .01267, CL: 13, g: 50, tvc: 14, tau: .14, nav: 4.2, jit: 1.2, fov: 3.4, cone: 60, gim: 70, slew: 50, range: 11500, front: .55, fool: .16, fuse: 6, war: 11.4, life: 40, lock: .30, smoke: .20, len: 2.94, dia: .127, span: .447 }
 };
 /* 機体ごとの搭載。at は弾体の中心 [x, y, |z|, 翼の下面から弾体の中心までの長さ(0 = 内側にレール, -1 = 外側にレール)]。4発積む機体は more に2組目の場所。flares は発射筒に入る数
-   맞대결では、時代ごとの積み方(halls.js の load)を使う。2種類積む時は far に2種類目 */
+   1970년대 と 2010~20년대 の機体の分は、halls.js が入れ替える。ここと types.js に残るのは、その2つの時代を読み込まない版(1950년대 편、2편、포털판)で使う物。2種類積む時は far に2種類目 */
 const LOADOUT = {
   f5e: { kind: 'aim9p', n: 2, flares: 30, at: [-1.92, -.555, 4.215, 0] }, mig21: { kind: 'r60m', n: 2, flares: 40, at: [-1.62, -.50, 2.20, .42] },
   f16c: { kind: 'aim9m', n: 2, flares: 60, at: [-1.28, .02, 4.80, 0] }, mig29: { kind: 'r73', n: 2, flares: 60, at: [-1.55, -.445, 4.52, .20] }
@@ -45,9 +45,13 @@ function arm(o, on, L = LOADOUT[o.type]) {    // 試合の始めに積む。rack
   L = on && L || null; o.msl = L ? rackOf(L) : null; o.rack = L?.far ? [o.msl, rackOf(L.far)] : null; o.flares = L ? L.flares : 0; o.flareT = 0;
 }
 /* 2種類のうち、いま使う方。近くで熱追尾が捉えていれば、そちら。でなければ、捉えている方。どちらも捉えていない間は、間合いで決める */
+const beams = o => !!(o.rack || o.msl && o.msl.K.radar);      // レーダーミサイルを積んでいるか
+const slung = o => o.rack || (o.msl ? [o.msl] : []), sows = id => LOADOUT[id]?.flares > 0;      // slung 積んでいる種類の並び。近くで使う方から  sows その型はフレアを積むか
 const NIGH = 7000, shelf = o => { const [A, B] = o.rack; o.msl = !B.n || A.n && (A.on ? B.r < NIGH || !B.on : !B.on && B.r < NIGH) ? A : B; };
 /* 積んでいる物の残り。種類ごとの数の並び。何も積んでいなければ -1(arms.js の stores) */
 const leftOn = o => o.rack ? o.rack.map(A => A.n) : o.msl ? o.msl.n : -1;
+/* 積んでいる数のうち、撃ってよい分だけを決める(ai.js の spentShare が見る)。種類ごとに、少なくとも1発 */
+const ration = (o, k) => { for (const A of slung(o)) A.share = Math.max(1, Math.round(A.n * k)); };
 
 /* o が出している熱を、方向 from(o から見る側への単位ベクトル)から見た強さ。1 = 真後ろから見た全開(再燃焼なし) */
 function heat(o, from, front) {
@@ -97,13 +101,13 @@ function flyout(o, t, K, brk) {
 }
 
 function fox(w, o, t) {                       // 発射
-  const A = o.msl, K = A.K, side = A.n % 2 ? -1 : 1, L = A.L, rail = L.more && A.n <= L.n && L.more[(L.n - A.n >> 1) - 1] || L.at, y = o.u, z = cross(o.nose, o.u); A.n--; A.lock = 0; A.on = false; A.rest = .8;
+  const A = o.msl, K = A.K, side = A.n % 2 ? -1 : 1, L = A.L, rail = L.more && A.n <= L.n && L.more[(L.n - A.n >> 1) - 1] || L.at, y = o.u, z = cross(o.nose, o.u); A.n--; A.lock = 0; A.on = false; A.rest = .8; A.sent = (A.sent || 0) + 1;
   const from = heat(t, mul(norm(sub(t.pos, o.pos)), -1), 0), tail = between(t.nose, norm(sub(t.pos, o.pos)));
   const m = { id: ++w.serial, K, by: o, tgt: t, side, pos: add(o.pos, add(mul(o.nose, rail[0]), add(mul(y, rail[1]), mul(z, rail[2] * side)))), v: mul(o.nose, o.V + 6), t: 0, a: [0, 0, 0], jit: [0, 0, 0], tried: 0, best: 1e9, live: true, r0: len(sub(t.pos, o.pos)), tail0: tail, off0: between(o.nose, norm(sub(t.pos, o.pos))), hot0: from, at: w.t, track: [], why: '', by_: o.tag, slot: o.slot, prey: t, now: w.now };
   w.missiles.push(m); w.tape.missiles.push(m); w.events.push({ t: w.t, k: 'fox', by: o.tag, m }); w.fx.push({ k: 'fox', of: o, m }); return m;
 }
 function popFlare(w, o) {                     // 左右に1発ずつ。下と外へ飛ばす
-  if (!(o.flares > 0) || o.flareT > 0 || !o.alive) return false; o.flareT = .22; const z = cross(o.nose, o.u), ripe = o === w.me ? w.missiles.find(m => m.tgt === o && (m.ripe || m.eta < FLARE.open + FLARE.slack)) : null, key = ripe ? 1 : 0, foil = w.net?.rule?.gap && RADAR.foil(w, o) ? 1 : 0; if (ripe) ripe.keyT = w.t;      // key: まき時にまいた物  foil: レーダーを惑わすチャフ。見た目だけが違う
+  if (!(o.flares > 0) || o.flareT > 0 || !o.alive) return false; o.flareT = .22; const z = cross(o.nose, o.u), ripe = o === w.me ? w.missiles.find(m => m.tgt === o && (m.ripe || m.eta < FLARE.open + FLARE.slack)) : null, key = ripe ? 1 : 0, foil = w.all.some(e => e.team !== o.team && beams(e)) && RADAR.foil(w, o) ? 1 : 0; if (ripe) ripe.keyT = w.t;      // key: まき時にまいた物  foil: レーダーを惑わすチャフ。見た目だけが違う
   for (const s of [-1, 1]) if (o.flares > 0) { o.flares--; w.flares.push({ by: o, pos: mad(mad(o.pos, o.nose, -o.p.len * .32), z, s * 1.1), v: add(mul(o.f, o.V), add(mul(z, s * (26 + 10 * w.rnd())), mul(o.u, -(20 + 8 * w.rnd())))), t: 0, life: 4.2, ask: {}, key, foil }); w.tape.flares.push({ t: w.now, by: o.tag, foil, p: w.flares[w.flares.length - 1].pos, v: w.flares[w.flares.length - 1].v }); }
   w.events.push({ t: w.t, k: 'flare', by: o.tag, who: o, key }); w.fx.push({ k: 'flare', of: o }); if (w.net && o === w.me) w.net.on.popped(w); return true;
 }
