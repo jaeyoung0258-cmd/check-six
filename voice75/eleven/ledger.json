@@ -526,5 +526,89 @@
 "what": "talk/clock_say_2",
 "chars": 533,
 "cost": 213
+},
+{
+"t": 1798880380,
+"what": "talk/m9_top_0",
+"chars": 214,
+"cost": 86
+},
+{
+"t": 1798880388,
+"what": "talk/m9_top_1",
+"chars": 214,
+"cost": 86
+},
+{
+"t": 1798880397,
+"what": "talk/m9_lil_0",
+"chars": 237,
+"cost": 95
+},
+{
+"t": 1798880405,
+"what": "talk/m9_lil_1",
+"chars": 237,
+"cost": 95
+},
+{
+"t": 1798880414,
+"what": "talk/m9_find_0",
+"chars": 253,
+"cost": 101
+},
+{
+"t": 1798880423,
+"what": "talk/m9_find_1",
+"chars": 253,
+"cost": 101
+},
+{
+"t": 1798880441,
+"what": "talk/m9_hunt_0",
+"chars": 515,
+"cost": 206
+},
+{
+"t": 1798880456,
+"what": "talk/m9_hunt_1",
+"chars": 515,
+"cost": 206
+},
+{
+"t": 1798880461,
+"what": "talk/m9_end_0",
+"chars": 169,
+"cost": 68
+},
+{
+"t": 1798880467,
+"what": "talk/m9_end_1",
+"chars": 169,
+"cost": 68
+},
+{
+"t": 1798880470,
+"what": "talk/m9_door_0",
+"chars": 93,
+"cost": 37
+},
+{
+"t": 1798880473,
+"what": "talk/m9_door_1",
+"chars": 93,
+"cost": 37
+},
+{
+"t": 1798880478,
+"what": "talk/m9_news_0",
+"chars": 158,
+"cost": 63
+},
+{
+"t": 1798880482,
+"what": "talk/m9_news_1",
+"chars": 158,
+"cost": 63
 }
 ]
