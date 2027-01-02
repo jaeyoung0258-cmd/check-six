@@ -2671,7 +2671,7 @@ sign_1: 'Call sign',
 sign_2: 'Other pilots see this name. You can change it any time.',
 sign_3: 'More names',
 sign_4: 'Use this name',
-sign_5: 'Start first flight',
+sign_5: 'First flight',
 sign_6: 'Skip to menu',
 sign_7: 'Write at least one letter',
 sign_8: 'That name contains a word you can’t use',
@@ -3552,11 +3552,11 @@ school_17: 'This one fights back. Chase him down',
 school_19: 'Skip',
 school_20: 'First flight done',
 school_21: 'Chase to get behind him, Moves when he gets behind you. You will pick up the rest as you fight',
-school_22: 'Start Missions',
+school_22: 'Missions',
 school_23: 'Versus',
 school_24: 'Home',
 school_25: 'First flight',
 school_26: 'From steering to your first kill in two minutes.',
-school_27: 'Fly Again'
+school_27: 'Start'
 };
 })();

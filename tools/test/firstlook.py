@@ -19,7 +19,7 @@ with sync_playwright() as p:
             def shot(n): f = f'{OUT}{TAG}_{z}_{lg}_{n}.jpg'; g.screenshot(path=f, type='jpeg', quality=86); files.append(f)
             def see(q, n): L = A.js(q); bad.extend(f'{at} {n}: {x}' for x in L); note(at, n, L or '괜찮음')
             A.until("!$('mtCall').hidden", 30); A.wait(1400); A.js("window.__see = 1; dirty = true; 0"); A.wait(900); shot('0name'); A.js("window.__see = 0; 0"); see(NAME, '이름 창')
-            A.js("SCHOOL.start(0); 0"); A.until("mode === 'fight' && !!fight?.school", 90); A.wait(200); A.js(CLOCK)
+            A.js("$('sgGo').click(); 0"); A.until("mode === 'fight' && !!fight?.school", 90); A.wait(200); A.js(CLOCK)
             for n, t, name, do in ((0, 1.3, '조종', ''), (1, 1.0, '사격', ''), (2, 1.5, '추격', ''), (2, .9, '추격2', "$('chase').dispatchEvent(new Event('x')); GRIP.S.chase = 1; SCHOOL.S.st = 0;"), (3, .9, '회피', ''), (3, 2.6, '회피2', ''), (4, 1.2, '실전', '')):
                 if name not in ('추격2', '회피2'): A.js(f"SCHOOL.S.busy = false; SCHOOL.start({n}); 0"); g.wait_for_timeout(60)
                 if do: A.js(do + ' 0')
