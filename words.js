@@ -20,7 +20,7 @@ if (window.PORTAL) for (const k in W) if (k.endsWith('_p')) W[k.slice(0, -2)] = 
 for (const k in W) if (typeof W[k] === 'string') W[k] = named(W[k]);
 return (k, ...a) => { const w = W[k]; return w === undefined ? k : typeof w === 'function' ? named(w(...a)) : a.length ? fill(w, a) : w; };
 })();
-/* 1950年代の編の文は、韓国語のままコードに書いてある。画面に出す所で $k を通すと、英語で開いた時だけ訳(fifty_en.js の text)になる。訳の表が無い時と、表に無い文は、そのまま返す
+/* 1950年代の編の文は、韓国語のままコードに書いてある。画面に出す所で $k を通すと、英語と日本語で開いた時だけ訳(fifty_en.js と fifty_ja.js の text)になる。訳の表が無い時と、表に無い文は、そのまま返す
    数は # に置きかえて引く(#1 #2 は何番めの数か)。c は出す所の名で、'c:文' の鍵があればそちらが先 */
 const $k = (() => {
   const NUM = /\d+/g, M = new Map(); let T = null;
