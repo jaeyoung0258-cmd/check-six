@@ -30,7 +30,7 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 | 맵과 날씨 | `maps.py`, `skies.py` |
 | 맞대결 | `pair.py`, `rooms.py`, `lobby.py`, `teamroom.py`, `spar.py`, `votes.js`, `teams.js`, 컴퓨터 여러 대(맨 아래). 동반 출격은 `wing.js`, `wing.py`도 |
 | 조이스틱과 버튼 | `stick.py`, `halt.py` |
-| 2편(`?1975`)의 임무 | `part2_ticks.py`, `part2_halt.py`, `part2_walk.py`, `part2_stat.py`, `part2_scene.py`, `part2_sea.py`, 목소리는 `part2_voice.py` |
+| 2편(`?1975`)의 임무 | `part2_hands.py`(war.js 가 바뀐 뒤에도), `part2_ticks.py`, `part2_halt.py`, `part2_walk.py`, `part2_stat.py`, `part2_scene.py`, `part2_sea.py`, 목소리는 `part2_voice.py` |
 | 공개한 뒤 | `live_files.py pub`, `live_play.py` |
 | 조작, 기동, 카메라, 미사일, 플레어 | 아래 "조작, 기동, 미사일"의 표 |
 | 공개 전에 휴대폰으로 해 볼 판 | `trial.py` |
