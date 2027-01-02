@@ -16,5 +16,77 @@
 "what": "design H1",
 "chars": 187,
 "cost": null
+},
+{
+"t": 1798850973,
+"what": "talk/s_W_jang_0",
+"chars": 120,
+"cost": 24
+},
+{
+"t": 1798850979,
+"what": "talk/s_W_leesin_0",
+"chars": 120,
+"cost": 24
+},
+{
+"t": 1798850984,
+"what": "talk/s_W_marcus_0",
+"chars": 120,
+"cost": 24
+},
+{
+"t": 1798850988,
+"what": "talk/s_W_kyle_0",
+"chars": 120,
+"cost": 24
+},
+{
+"t": 1798850993,
+"what": "talk/s_W_kang_0",
+"chars": 120,
+"cost": 24
+},
+{
+"t": 1798850998,
+"what": "talk/s_D_deokpal_0",
+"chars": 129,
+"cost": 26
+},
+{
+"t": 1798851003,
+"what": "talk/s_D_junho_0",
+"chars": 129,
+"cost": 26
+},
+{
+"t": 1798851004,
+"what": "talk/s_D_jang_0",
+"chars": 129,
+"cost": 26
+},
+{
+"t": 1798851009,
+"what": "talk/s_D_harry_0",
+"chars": 129,
+"cost": 26
+},
+{
+"t": 1798851010,
+"what": "talk/s_H_kang_0",
+"chars": 109,
+"cost": 22
+},
+{
+"t": 1798851016,
+"what": "talk/s_H_mjs_0",
+"chars": 109,
+"cost": 22
+},
+{
+"t": 1798851017,
+"what": "talk/s_H_marcus_0",
+"chars": 109,
+"cost": 22
 }
 ]

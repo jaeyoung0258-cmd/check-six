@@ -1,0 +1,21 @@
+{
+ "lines": [
+  [
+   "x",
+   "D",
+   "[shouting, rough, very fast] 원호! 뒤에 빨간 코! 더 꺾어! [confident shout] 간다! 그대로 쭉 가! [out of breath, suddenly quiet] 안 되겠다. 원호야. 뒤 조심해."
+  ]
+ ],
+ "cast": {
+  "D": "wzMVIc8FAFmgMxFpN0uM"
+ },
+ "set": {},
+ "cost": "26",
+ "seg": [
+  [
+   0,
+   0.0,
+   7.12
+  ]
+ ]
+}
