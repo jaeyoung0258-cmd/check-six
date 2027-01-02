@@ -7,4 +7,4 @@
 3. `make.py talk 묶음 …`으로 녹음합니다. 묶음 이름은 `tools/voice/two.py show`로 봅니다.
 4. 받은 것은 `tools/voice/two_pack.py voice75/eleven/talk 고르기.json`으로 잘라 묶습니다.
 
-2편의 몫은 한 달 12,000자입니다(한도가 30,000자일 때 1편과 나눈 수). `make.py plan`이 순서와 글자 수를 보여 줍니다.
+2편의 몫은 한 달 16,000자입니다(한도 40,000자를 1편 24,000자와 나눈 수). `make.py plan`이 순서와 글자 수를 보여 줍니다.

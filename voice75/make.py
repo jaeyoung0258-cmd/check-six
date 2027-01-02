@@ -4,10 +4,10 @@
   make.py keep 배역=번째 …     고른 후보를 내 목소리로 남긴다(0, 1, 2)
   make.py talk 묶음 … [takes=2] [cap=글자]    tools/voice/two.py 의 묶음을 녹음한다
   make.py plan               순서와 글자 수
- 남긴 목소리의 번호는 eleven_cast.json 에 배역마다 적는다. 2편의 몫은 한 달 12,000자(1편과 나눈 수)"""
+ 남긴 목소리의 번호는 eleven_cast.json 에 배역마다 적는다. 2편의 몫은 한 달 16,000자(한도 40,000자를 1편과 나눈 수)"""
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(HERE, '..', 'tools', 'voice')); import two
-FILE = os.path.join(HERE, 'eleven.json'); MINE = 12000; CLOSE = ' Recorded dry and close to the microphone, natural film acting in standard Seoul Korean, no announcer or narrator tone.'
+FILE = os.path.join(HERE, 'eleven.json'); MINE = 16000; CLOSE = ' Recorded dry and close to the microphone, natural film acting in standard Seoul Korean, no announcer or narrator tone.'
 # 새로 만들 목소리 넷. 설명은 영어로, 읽을 말은 그 배역의 대사에서(100자 넘게). 차분한 말과 외치는 말을 섞는다
 NEW = {
   'rak': ('허락', 'A Korean man in his mid twenties with a bright, slightly high, light voice. He sits in the back seat of a fighter and counts, chatters and hums. Quick and playful, he never sounds frightened: when things get urgent he only speaks faster and clearer.',
@@ -19,7 +19,7 @@ NEW = {
   'ctl': ('대구 관제', 'A Korean man in his late twenties with a crisp, level, businesslike voice. A radar controller who reports absurd things as plain facts. Quick, clear, medium pitch, no emotion added.',
     '끄지 마. 노래하는 놈은 쏘지 말라고 해 놨다. 이제 들립니까? 그쪽 송신 단추가 눌려 있었습니다. 4분 반이요. 1절만 여덟 번이요. 비상, 비상. 훈련이 아니다. 노래하는 놈은 쏘지 말라고 해 놨다.') }
 # 서고에서 고를 배역. 찾은 목록(voices_*.json)에서 나이와 결로 추린다
-FIND = { 'yun': '1편에서 정한 번호를 그대로', 'tra': '사십 대 남자, 느리고 점잖음', 'bos': '오십 대 남자, 걸걸하고 큼', 'ann': '남자 아나운서, 또박또박', 'dj': '여자, 밤 라디오 진행자, 나긋함', 'cap': '오십 대 남자, 낮고 짧음', 'sea': '스무 살 안팎 남자, 얇고 앳됨', 'spk': '대구 관제와 같은 번호' }
+FIND = { 'yun': '1편에서 정한 번호를 그대로', 'tra': '사십 대 남자, 느리고 점잖음', 'bos': '오십 대 남자, 걸걸하고 큼', 'ann': '남자 아나운서, 또박또박', 'dj': '여자, 밤 라디오 진행자, 나긋함', 'cap': '오십 대 남자, 낮고 짧음', 'sea': '스무 살 안팎 남자, 얇고 앳됨', 'spk': '대구 관제와 같은 번호', 'hil': '삼십 대 남자, 굵고 빠름, 산 위에서 무전으로 소리치는 레이더병' }
 def design(k): n, d, t = NEW[k]; assert 100 <= len(t) <= 1000 and len(d + CLOSE) <= 1000, (k, len(t)); return {'do': 'design', 'id': k, 'desc': d + CLOSE, 'text': t}
 def write(tasks, cap): J = json.load(open(FILE)) if os.path.exists(FILE) else {'n': 0}; json.dump({'n': J['n'] + 1, 'cap': cap, 'tasks': tasks}, open(FILE, 'w', encoding='utf8'), ensure_ascii=False, indent=1); print(len(tasks), '가지 일감. 이번 한도', cap, '자')
 size = lambda L: sum(len(q[2]) for q in L)
