@@ -328,6 +328,7 @@ function moveShots(w, dt) {
    start: 'front' 正面からすれ違い / 'behind' 自分が後ろ / 'ahead' 相手が後ろ
    far: レーダーミサイルを撃ち合う、遠い始まり(halls.js の afar)。正面から、この距離(m)だけ離れて、始めから撃ってよい。w.bvr に残る。高さは、ふたりの間の山も越える所まで上げる
    apart: 正面から始める時の遠さ。ふたりともまっすぐ飛べば、この秒数の後に出会う。書かなければ 6.8 秒(連続出撃など、すぐ戦いに入る物)。자유 대전 は人どうしの戦いと同じ 12 秒で、出会うまでに高さや速さを稼げる
+   even: 모의전。新米の相手の機体も、ベテランの機体と同じ丈夫さにする(書かなければ、新米は 15% もろい。台本のある任務と訓練が使う)
    duty: 任務の決まり(missions.js)。付けると機数によらず隊の決まりで動き、守る機体や止める機体(w.wards)が加わる
    w.prey[team] は、team の弾とミサイルが当たる相手
    ------------------------------------------------------------------ */
@@ -347,7 +348,7 @@ function newFight(q) {
     all: [enlist(me, 0, 1, q.skill), enlist(foe, 1, 1, q.skill)], us: [me], them: [foe], team: false, limit: q.far ? LIMIT * 2 : LIMIT, kills: []
   };
   w.prey = [w.them, w.us]; w.wards = []; if ((q.us || 1) + (q.them || 1) > 2 || q.duty) muster(w, q); if (q.duty) commission(w, q);
-  for (const o of w.all) arm(o, q.arms); if (w.duty?.kind === 'strike') for (const o of w.us) rig(o, w.duty.rack); me.assist = q.assist === false ? 0 : 1; for (const o of w.them) o.soft = q.skill === 'vet' ? 1 : 1.15; briefPilot(w); if (q.duty) fallIn(w, q); return w;
+  for (const o of w.all) arm(o, q.arms); if (w.duty?.kind === 'strike') for (const o of w.us) rig(o, w.duty.rack); me.assist = q.assist === false ? 0 : 1; for (const o of w.them) o.soft = q.skill === 'vet' || q.even ? 1 : 1.15; briefPilot(w); if (q.duty) fallIn(w, q); return w;
 }
 
 const paceOf = (o, dt) => o.tk ? dt * o.tk : dt;      // 함께 출격で、相手の端末の時計が遅れている間、その人が飛ばす敵を同じだけ遅くする(duo.js)
