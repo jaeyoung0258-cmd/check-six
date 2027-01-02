@@ -240,7 +240,7 @@ const swollen = (o, p) => { const v = vis(o), k = v.k || 1; return k > 1.01 ? ma
 function shrink() { for (const s in craft) { const c = craft[s]; if (c && c.k_ > 1) { c.k_ = 1; c.grow = 0; c.root.scale.setScalar(1); } } for (const s in seen) if (seen[s]) seen[s].k = 1; }
 const wideAt = n => { const w = H > W ? 116 : 108, m = w * .13; return n >= w ? n : n >= m ? Math.sqrt(w * n) : Math.sqrt(w * m) * (n / m) ** .25; }, meanOf = o => (o.p.b + o.p.len) / 2;      // n: 実寸の時の、画面での大きさ(翼幅と全長の平均)
 function swellAll() {
-  if (FIFTY && APRON.S.on) return;      /* 내리는 화면은 실제 크기 그대로 */ const f = focal(), yard = FIFTY && YANG.S.on;      /* 마당 の画では、どの機体も同じように、遠ざかるほど小さくなるのが分かるくらいに */ for (const o of fight.all) { const c = craft[o.slot], v = seen[o.slot]; if (!c || !v || o === fight.me && !yard && !(FIFTY && CODA.id === 'gam') || o.type === 'span') continue; const px = (o.p.surf ? o.p.b : meanOf(o)) * f / Math.max(12, len(sub(v.pos, view.pos))), k = Math.min(o.p.surf ? 2.6 : 40, wideAt(px) / px) ** (yard ? .45 : 1); if (k < 1.02) continue; v.k = c.k_ = c.grow = k; c.slot_ = o.slot; c.root.scale.setScalar(k); if (c.wreck || o.wreck) WRECK.swell(c); }
+  if (FIFTY && APRON.S.on) return;      /* 내리는 화면은 실제 크기 그대로 */ const f = focal(), yard = FIFTY && (YANG.S.on || WAR.S.shot?.even);      /* 마당 の画では、どの機体も同じように、遠ざかるほど小さくなるのが分かるくらいに */ for (const o of fight.all) { const c = craft[o.slot], v = seen[o.slot]; if (!c || !v || o === fight.me && !yard && !(FIFTY && CODA.id === 'gam') || o.type === 'span') continue; const px = (o.p.surf ? o.p.b : meanOf(o)) * f / Math.max(12, len(sub(v.pos, view.pos))), k = Math.min(o.p.surf ? 2.6 : 40, wideAt(px) / px) ** (yard ? WAR.S.shot?.even || .45 : 1); if (k < 1.02) continue; v.k = c.k_ = c.grow = k; c.slot_ = o.slot; c.root.scale.setScalar(k); if (c.wreck || o.wreck) WRECK.swell(c); }
   for (const m of BAIL.men) BAIL.place(m);
 }
 let trails = {}, soot = {}, paths = {}, trailT = 0;
@@ -273,7 +273,7 @@ const ribbon = (T, life, w0, w1, col, gain) => { let p = null; for (const q of T
 /* 遠い機体の航跡。どちらから来て、どちらへ行くのかが、形より先に目に入る。明るい雲の前でも暗い海の上でも見えるように、薄い影の上に明るい芯を重ねる */
 function pathOf(o, v, dt) {
   const L = paths[o.slot] || (paths[o.slot] = []), life = 3.2; let last = L[L.length - 1]; if (L.o !== o || last && len(sub(last.p, v.pos)) > 60 + o.V * .5) { L.length = 0; L.o = o; last = null; } for (const q of L) q.t += dt; while (L.length && L[0].t > life) L.shift(); if (!last || last.t > .09) L.push({ p: v.pos, t: 0 });
-  const d = len(sub(v.pos, view.pos)), show = smooth((d - 380) / 420) * (o.alive ? 1 : .4); if (show < .02 || L.length < 3) return; const from = o.p.len * (v.k || 1) * .42, px = pxSize() * d; let b = null;
+  const d = len(sub(v.pos, view.pos)), show = FIFTY && WAR.S.shot ? 0 : smooth((d - 380) / 420) * (o.alive ? 1 : .4); if (show < .02 || L.length < 3) return; const from = o.p.len * (v.k || 1) * .42, px = pxSize() * d; let b = null;
   for (let i = L.length - 1; i >= 0; i--) { const q = L[i], r = len(sub(q.p, v.pos)); if (r < from) continue; if (!b) { b = { p: mad(v.pos, norm(sub(q.p, v.pos)), from), t: q.t }; } const a = (1 - (q.t + b.t) / 2 / life) ** 1.4 * show; if (a > .02) { fx.streak(q.p, b.p, px * 1.5, 2, [.16, .17, .20], a * .42); fx.streak(q.p, b.p, px * .62, 2, [1, 1, 1], a * .85); } b = q; }
 }
 function wakes(dt) {                          // 翼端の筋(強く引くほど濃い)と、エンジンの煙
