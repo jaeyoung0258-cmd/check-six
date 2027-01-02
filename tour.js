@@ -184,10 +184,10 @@ const M0 = {
 };
 const ss_ = (a, b, x) => smooth(clamp((x - a) / (b - a), 0, 1));
 
-/* 싸우는 동안의 무전。L: { behind 뒤에 붙었을 때, past 앞으로 나갔을 때, down 내가 떨어뜨렸을 때, ally 우리 편이 떨어뜨렸을 때, hurt 내가 맞았을 때, sight 적이 조준에 들어왔을 때 } それぞれ番号の並び */
+/* 싸우는 동안의 무전。L: { behind 뒤에 붙었을 때, past 앞으로 나갔을 때, down 내가 떨어뜨렸을 때, ally 우리 편이 떨어뜨렸을 때, hurt 내가 맞았을 때, sight 적이 조준에 들어왔을 때 } それぞれ番号の並び。탄이 떨어지면 요기에게 넘긴다고 말한다. dry: 0 이면 안 한다 */
 const talk_ = (P, L) => {
   const at = {}, n = {}, one = (k, gap) => { const Q = L[k]; if (!Q?.length || P.T - (at[k] ?? -99) < gap) return; at[k] = at.all = P.T; n[k] = (n[k] ?? -1) + 1; const id = Q[n[k] % Q.length]; if (id) COMM.say(id, { keep: 1.6 }); };
-  P.talk = e => { if (e.what === 'run') one('behind', 13); else if (e.what === 'by') one('past', 16); else if (e.what === 'hurt') one('hurt', 11); else if (e.what === 'down') one(e.mine ? 'down' : 'ally', 6); };
+  P.talk = e => { if (e.what === 'run') one('behind', 13); else if (e.what === 'by') one('past', 16); else if (e.what === 'hurt') one('hurt', 11); else if (e.what === 'down') one(e.mine ? 'down' : 'ally', 6); else if (e.what === 'dry' && L.dry !== 0) COMM.say('g35', { keep: 4 }); };
   /* 적이 조준에 반 초 넘게 들어와 있으면 재촉한다 */
   let on = 0; P.look = dt => { const me = fight.me, o = fight.foe; if (!L.sight || !me.ammo || P.mute || P.h || P.hold || COMM.busy() || P.off(o) || P.T - (at.all ?? -99) < 5) { on = 0; return; } const s = aimAt(me, o, 0); on = s.r < me.p.sight.v * .8 && s.off < .07 ? on + dt : 0; if (on > .45) { on = 0; one('sight', 19); } };
 };
@@ -359,7 +359,7 @@ const M4A = {
 };
 /* 4번 마지막의 말. [앞말이 끝나고 몇 초 뒤, 번호]. a 빨간 코가 나타나고, b 처음 쏠 때, c 요기를 부르고 나서, d 덕수가 맞고 0.5초 뒤부터, e 둘이 곁에 와서
    cut 부르고 나서 장면(shield.js)이 시작할 때, hit 부르고 나서 덕수가 맞을 때. c 의 마지막 말이 끝나는 때와 맞춘다. 장면의 화면은 모두 이 말의 시각에서 나온다 */
-const TALK4 = (() => { const lay = COMM.lay, c = lay([[0, 'r435'], [-.18, 'r436'], [-.1, 'r437'], [-.15, 'r438'], [-.15, 'r439'], [-.2, 'r440'], [-.1, 'r441']]); return { a: lay([[0, 'r431'], [-.1, 'r432'], [-.35, 'r433'], [.33, 'r458']]), b: [[.2, 'r434']], c, cut: c[1][0] - .07, hit: COMM.endOf(c) - .1, d: lay([[.95, 'r442'], [-.24, 'r443'], [-.34, 'r444'], [-.24, 'r445'], [.51, 'r446'], [-.25, 'r447']]), e: lay([[0, 'r456'], [1.49, 'r451'], [.05, 'r457']]) }; })();
+const TALK4 = (() => { const lay = COMM.lay, c = lay([[.15, 'r435'], [-.18, 'r436'], [-.1, 'r437'], [-.15, 'r438'], [-.15, 'r439'], [-.2, 'r440'], [-.1, 'r441']]); return { a: lay([[0, 'r431'], [-.1, 'r432'], [-.35, 'r433'], [.33, 'r458']]), b: [[.2, 'r434']], c, cut: c[1][0] - .07, hit: COMM.endOf(c) - .1, d: lay([[.95, 'r442'], [-.24, 'r443'], [-.34, 'r444'], [-.24, 'r445'], [.51, 'r446'], [-.25, 'r447']]), e: lay([[0, 'r456'], [1.49, 'r451'], [.05, 'r457']]) }; })();
 const M4B = {
   me: 'p51', foe: 'yak9p', types: ['mig15'], realm: 'dawn52', order: ['fast', 'near', 'far'], toll: .7,
   cast(w) { w.ds = WAR.join(w, 'p51', 0, { guard: 0, punch: .5 }); w.a = WAR.join(w, 'p51', 0, { guard: .1, punch: .4 }); w.b = WAR.join(w, 'p51', 0, { guard: .1, punch: .4 }); w.c = [0, 1, 2, 3].map(() => WAR.join(w, 'p51', 0, { guard: 0, punch: 0, mercy: 1 })); w.y = [w.foe, ...[0, 1, 2].map(() => WAR.join(w, 'yak9p', 1))]; w.g = [0, 1].map(() => WAR.join(w, 'mig15', 1)); w.red = WAR.join(w, 'mig15', 1, { guard: 0 }); },
@@ -508,7 +508,7 @@ const M6A = {
       yield* till(() => Math.min(...w.s.map(o => far(o, me))) < 1500, 24);
     },
     function* (w, P, fresh) {
-      const me = w.me, f = horiz(me.f); P.paint = contrails; if (fresh) { put(me, [-2400, 7900, -3300], dirOf(118), 226); w.r.forEach((o, i) => put(o, from(me, [300 + 200 * i, 40, -220 + 220 * i]), dirOf(118), 226)); w.s.forEach((o, i) => put(o, from(me, [900 + 160 * i, 420, 500 - 150 * i]), dirOf(290), 262, { soft: 1.2, meek: 1 })); } void f; P.mute = 0; P.keep = 1; SCORE.play('one'); goal('신참 셋을 지킨다', { n: 0, of: 3, head: '임무 변경' }); talk_(P, { hurt: ['g33', null, 'g34', null, null, null] }); const CRY = [['r603', 'r604', 'r605'], ['r606', 'r607', 'r608'], ['r609', 'r610', 'r611']], NM = ['리길남', '박춘일', '최만복']; for (const o of w.s) o.guard = () => o.hp > 24 ? 1 : 0; for (const o of w.r) o.guard = 0; P.rest = 4;
+      const me = w.me, f = horiz(me.f); P.paint = contrails; if (fresh) { put(me, [-2400, 7900, -3300], dirOf(118), 226); w.r.forEach((o, i) => put(o, from(me, [300 + 200 * i, 40, -220 + 220 * i]), dirOf(118), 226)); w.s.forEach((o, i) => put(o, from(me, [900 + 160 * i, 420, 500 - 150 * i]), dirOf(290), 262, { soft: 1.2, meek: 1 })); } void f; P.mute = 0; P.keep = 1; SCORE.play('one'); goal('신참 셋을 지킨다', { n: 0, of: 3, head: '임무 변경' }); talk_(P, { hurt: ['g33', null, 'g34', null, null, null], dry: 0 }); const CRY = [['r603', 'r604', 'r605'], ['r606', 'r607', 'r608'], ['r609', 'r610', 'r611']], NM = ['리길남', '박춘일', '최만복']; for (const o of w.s) o.guard = () => o.hp > 24 ? 1 : 0; for (const o of w.r) o.guard = 0; P.rest = 4;
       /* 여덟 대가 머리 위를 지나친다. 신참 둘은 양옆으로 갈라지고, 하나가 앞으로 나온다 */
       w.s.forEach((o, i) => { const D = norm(sub(from(me, [-900, 90 + 26 * (i % 4), -170 + 48 * i]), o.pos)); o.rail = head(() => D, 262, { g: 3.5 }); }); for (const [i, k] of [[1, 1], [2, -1]]) { const o = w.r[i], t0 = P.t; o.air = null; o.rail = head(() => norm(add(horiz(me.f), add(mul(WAR.axes(me)[1], k * (P.t - t0 < 5 ? .75 : .15)), [0, clamp((7600 - o.pos[1]) / 600, -.2, .2), 0]))), 214, { g: 4.5, p: 2.4 }); } { let by = 0, u = 0; while (u < 7) { const dt = yield; u += dt; const L = w.s.filter(o => rel(me, o)[0] > -20); if (!by && L.length < 8) { by = 1; for (const o of w.s.slice(0, 3)) SCENE.passBy(o); view.shake = 1; } if (!L.length) break; } }
       for (let i = 0; i < 3; i++) {

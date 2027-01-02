@@ -17,6 +17,8 @@ S['HW']=({'H':'Alnilam','W':'Algenib'},[
 ('W','g32','또 맞았어! 괜찮아, 계속 가!','hoarse, angry, fast'),
 ('H','g33','맞았다! 난 됐어, 너희부터 빠져!','rough shouted order, fast'),
 ('H','g34','또 맞았다! 신경 쓰지 말고 가!','rough, impatient shout'),
+('W','g35','탄 떨어졌다! 네가 잡아!','shouting over the engine, urgent'),
+('W','g35_b','난 탄 없다! 대신 잡아!','shouting, breathless'),
 ])
 S['HD']=({'H':'Alnilam','D':'Charon'},[
 ('H','r101','첫 판이다. 내 꼬리 잡아 봐.','low, relaxed, teasing, over the radio'),
