@@ -6,8 +6,9 @@
    SIGNUI.close()                    決めずに閉じる。打ちかけの名前は捨てる
    SIGNUI.once, mark({ … })          この端末で1度だけ見せる物の印。name 名前の板を見せた  fly 初めての飛行(school.js)
    名前の札は、押しても上の欄に入るだけ。決めるのは下の釦
-   触る画面では、字を打つ間だけ画面のいちばん上に細い板(#sgType)を出す。横に持った電話では文字盤が下の6割を隠すので、下の欄では打った字が見えない
-   縦に持った電話では、頁を倒して描いている(index.html の PAGE)。この板だけは body の外に置くので、文字盤と同じ向きに立つ
+   電話では、ゲームの中の文字盤(typer.js)で打つ。端末の文字盤は、画面の回転を止めてある電話だと縦に出て、横に持ったままでは打てない
+   板の大きい機械(タブレット)と、電話で漢字やほかの国の字を打つ時は、端末の文字盤で打つ。その間だけ画面のいちばん上に細い板(#sgType)を出す。文字盤が下の6割を隠すので、下の欄では打った字が見えない
+   頁を倒して描いている(index.html の PAGE)間も、この板だけは body の外に置くので、文字盤と同じ向きに立つ
    ================================================================== */
 const SIGNUI = (() => {
 const box = $('mtCall'), field = $('mtName'), list = $('mtCalls'), say = $('sgSay'), fix = $('sgGo'), bar = $('sgType'), form = bar.firstElementChild, typed = $('sgIn'), why = $('sgWhy'), eyes = window.visualViewport;
@@ -44,11 +45,14 @@ box.onclick = e => { if (e.target === box && !S.fly) close(); };
 const hand = coarse.matches; field.readOnly = hand;
 field.oninput = e => { if (!e.isComposing) trim(field); S.n = SIGN.tidy(field.value); face(); }; field.addEventListener('compositionend', () => { trim(field); S.n = SIGN.tidy(field.value); face(); }); field.onblur = () => { field.value = S.n; };
 field.onkeydown = e => { e.stopPropagation(); if (e.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); done(S.fly); } else if (e.key === 'Escape') close(); else if (/^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); UI.step(box, e.key); } };
-/* 触る画面では、上の板に打つ。iPhone は、触ったその場で focus しないと文字盤が出ない */
+/* 端末の文字盤では、上の板に打つ。iPhone は、触ったその場で focus しないと文字盤が出ない */
 document.documentElement.append(bar);
 const place = () => { if (bar.hidden || !eyes) return; form.style.transform = `translate(${eyes.offsetLeft}px,${eyes.offsetTop}px)`; form.style.width = eyes.width + 'px'; }; for (const t of ['resize', 'scroll']) eyes?.addEventListener(t, place);
-$('sgBox').onclick = e => { if (!hand) return field.focus(); e.preventDefault(); field.blur(); typed.value = S.n; why.textContent = $t('sign_2'); why.className = ''; bar.hidden = false; place(); typed.focus({ preventScroll: true }); typed.setSelectionRange(0, 99); };
-const hush = () => { clearTimeout(S.t); if (bar.hidden) return; bar.hidden = true; typed.blur(); };
+const own = (s = S.n) => { typed.value = s; why.textContent = $t('sign_2'); why.className = ''; bar.hidden = false; place(); typed.focus({ preventScroll: true }); typed.setSelectionRange(0, 99); };
+/* 電話。ゲームの中の文字盤で打つ */
+const small = Math.min(screen.width, screen.height) < 600, type = () => TYPER.open({ text: S.n, hint: $t('type_1'), fit: s => SIGN.size(s) <= SIGN.ROOM, odd: s => { const bad = SIGN.odd(SIGN.tidy(s)); return bad ? $t(WHY[bad]) : ''; }, done: s => put(SIGN.tidy(s)), own });
+$('sgBox').onclick = e => { if (!hand) return field.focus(); e.preventDefault(); field.blur(); small ? type() : own(); };
+const hush = () => { TYPER.close(); clearTimeout(S.t); if (bar.hidden) return; bar.hidden = true; typed.blur(); };
 const tell = (k, bad) => { why.textContent = $t(k); why.className = bad ? 'bad' : ''; };
 /* 打っている途中の字は、たまたま悪い言葉に見えることがある。手が止まってから言う */
 const look = () => { clearTimeout(S.t); tell(S.cut ? 'sign_14' : 'sign_2'); S.t = setTimeout(() => { const bad = SIGN.odd(SIGN.tidy(typed.value)); if (bad && bad !== 'empty') tell(WHY[bad], true); }, 700); };
