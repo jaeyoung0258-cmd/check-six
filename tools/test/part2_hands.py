@@ -8,7 +8,7 @@ from lab2 import Lab
 SEE = """() => { const at = id => { const e = document.getElementById(id); if (!e) return 0; const r = e.getBoundingClientRect(), s = getComputedStyle(e); return e.hidden || s.display === 'none' || s.visibility === 'hidden' || +s.opacity < .3 || r.width < 8 || r.right < 0 || r.left > innerWidth || r.bottom < 0 || r.top > innerHeight ? 0 : 1; };
  const P = fight?.play; return { fly: !!(WAR.S.on && P && fight !== window.OLD_ && !P.hold && !P.mute && !WAR.S.shot && !CODA.S.on && !RISE.S.on && WAR.S.seen > .9), 미사일: at('msl'), 사격: at('fire'), 따라가기: at('chase'), 기동: at('mvb') || at('move') || at('moves0') ? 1 : 0, 기름: at('gas'), n: fight?.me?.msl?.n ?? null, T: +(P?.T || 0).toFixed(1) }; }"""
 def main():
-    mis = [int(x) for x in sys.argv[1].split(',')] if len(sys.argv) > 1 else [101, 102, 103, 104, 105, 106, 107, 108, 109]; port = int(sys.argv[2]) if len(sys.argv) > 2 else 8130; bad = 0
+    mis = [int(x) for x in sys.argv[1].split(',')] if len(sys.argv) > 1 else [101, 102, 103, 104, 105, 106, 107, 108, 109, 110]; port = int(sys.argv[2]) if len(sys.argv) > 2 else 8130; bad = 0
     L = Lab(port, os.environ.get('Q', '?1975'), w=844, h=390, dpr=1, ios=True, ls={'check-six-1975': {'gfx': '0'}}); L.g.set_default_timeout(400000); lost = []; L.g.on('response', lambda q: q.status >= 400 and lost.append(q.url.split('/', 3)[-1])); L.ready(t=300000)
     L.ev("() => new Promise(r => { const t = setInterval(() => { if (SCENE.S.state === 'cover' && WAR.S.on && !SCENE.S.dark) { clearInterval(t); r(); } }, 200); })"); L.hold(); L.ev("() => { post.draw = () => {}; }")
     for m in mis:
