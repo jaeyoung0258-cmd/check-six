@@ -47,7 +47,7 @@ function make(M, mine) {
   const rule = ruleOf(M), N = w.net = { on: DUEL, M, rule, hand: !!rule.hand, key: `${M.i}/${M.n}`, mine: I.seat, S, by: [], foes: [], sent: 0, lock: null, lockN: 0, past: null, spill: rule.spill, rest: 0, give: {}, took: {}, safe: [], lost: 0, out: { m: [], x: [], e: [], n: 0, l: 0, lT: 0 }, dead: null };
   const seat = (L, Q, side) => Q.forEach((q, i) => {
     let o = L[i]; if (o.type !== q.type) { const p = makePlane(q.type, o.pos, o.f, o.V); for (const k of ['team', 'no', 'skill', 'slot', 'tag', 'tgt', 'soft', 'assist']) p[k] = o[k]; Object.assign(p.ai, o.ai); w.all[w.all.indexOf(o)] = p; L[i] = p; for (const e of w.all) if (e.tgt === o) e.tgt = p; o = p; }
-    arm(o, true); if (q !== I) { for (const G of o.guns) G.ammo = 1e7; o.ammo = 1e7; } o.net = q === I ? '' : q.id; o.seat = q.seat; o.nick = q === I ? '' : q.name; o.paint = q.paint; o.soft = 1; o.hardy = 2.8; if (q !== I) { o.know = perfAt(o.p, alt, 4, o.p.tol); if (side) N.foes.push(o); } N.by[q.seat] = o;
+    arm(o, true); if (q !== I) { for (const G of o.guns) G.ammo = 1e7; o.ammo = 1e7; } o.net = q === I ? '' : q.id; o.seat = q.seat; o.nick = q === I ? '' : q.name; o.paint = q.paint; o.soft = 1; if (q !== I) { o.know = perfAt(o.p, alt, 4, o.p.tol); if (side) N.foes.push(o); } N.by[q.seat] = o;
   });
   seat(w.us, us, 0); seat(w.them, them, 1); w.me = w.us[0]; w.foe = w.them[0]; w.me.bold = true; w.know.me = perfAt(w.me.p, alt, 4, w.me.p.tol); w.know.foe = w.foe.know; if (w.team) { w.mixed = w.foe.know; w.me.tgt = w.foe; } w.quiet = rule.hot ? 0 : MEET + 5.7;      // quiet: この時刻までは、ミサイルが相手を捉えない。すれ違ってすぐに撃ち合いで決まらないように
   const e = [Math.sin(th), 0, -Math.cos(th)], C = [x, alt, z];
