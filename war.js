@@ -173,7 +173,13 @@ function cam_(dt, snap) {
   cam.pit = 0; CX = W / 2; CY = H * .5; if (CODA.S.on && CODA.cam(dt)) return true; if (S.shot) { const q = S.shot.cam(dt, S.shot.t += dt); if (q) { SCENE.put(q); return true; } } if (S.dead) return fallen(dt);
   const q = SCENE.level(SCENE.follow(dt, snap), .22), P = fight.play; S.near = snap ? 0 : lerp(S.near || 0, P.cam?.see && P.trig ? 1 : 0, 1 - Math.exp(-dt * 5)); if (S.near > .004) { const k = smooth(S.near); q.f = swing(q.f, fight.me.nose, .55 * k); q.fov = lerp(q.fov, q.fov * .5, k); }      // 사진을 찍는 동안은、円の方へ寄って見る
   S.rise = snap && !P.bomb ? 0 : lerp(S.rise || 0, P.bomb ? 1 : 0, 1 - Math.exp(-dt * 2.4)); if (S.rise > .004) { const k = smooth(S.rise), me = fight.me, d = norm(add(me.nose, mul(me.cu || UP, -.165))); q.p = add(q.p, mul(me.cu || UP, 3.7 * k)); q.f = swing(q.f, d, k); if (q.own) q.own.f = swing(q.own.f, d, k); q.fov *= 1 - .14 * k; }      // 폭격 중에는 기체 위에서 내려다본다。목표가 기수에 가리지 않는다
-  SCENE.put(q); return true;
+  eyes_(q, dt); SCENE.put(q); return true;
+}
+/* 내가 떨어뜨린 적이 떨어지는 것을 잠깐 눈으로 좇는다。카메라를 조금 들어 기체 너머 아래가 보이게 하고、25도까지만 고개를 돌린다。누가 나를 노리면 곧 앞을 본다 */
+function eyes_(q, dt) {
+  const F = S.fall; if (!F) return; const P = fight.play, me = fight.me, v = seen[F.o.slot]; F.t += dt; if (F.t > 2.6 || !v || F.o.sunk || calm.matches) { S.fall = null; return; }
+  const d = norm(sub(v.pos, q.p)), a = Math.acos(clamp(dot(q.f, d), -1, 1)), want = (1 - smooth((F.t - 1.6) / .9)) * smooth((1.3 - a) / .45) * (P.h && ON_ME[P.h.mode] || P.mute ? 0 : 1); F.k += (want - F.k) * (1 - Math.exp(-dt * 4.5)); if (F.k < .004) return;
+  const turn = Math.min(.44, Math.max(0, a - .10)) * F.k, low = clamp(-dot(d, me.cu || UP) * 5, 0, 1); q.p = add(q.p, mul(me.cu || UP, 2.9 * F.k * low)); if (turn > .002) { q.f = swing(q.f, d, turn / a); if (q.own) q.own.f = swing(q.own.f, d, turn / a); }
 }
 function fallen(dt) { const me = fight.me, at = vis(me).pos; S.dead += dt; if (!S.eye) { view.f = view.fwd; S.eye = add(view.pos, add(mul(view.f, -14), [0, 5, 0])); } if (me.why !== 'crash') S.eye = add(S.eye, mul(me.f, me.V * dt * S.rate * .55)); SCENE.put({ p: S.eye, f: swing(view.f, norm(sub(at, S.eye)), 1 - Math.exp(-dt * 5)), u: UP, fov: view.fov }); if (S.dead > 3.3) { S.dead = 0; S.eye = null; S.on && again(); } return true; }
 /* 정찰 사진。今の景色を、長いレンズで1枚だけ写して WAR.pics に残す。q: { p, at, fov }。描く直前に呼ばれる(coda.js の plate) */
@@ -185,7 +191,7 @@ function sweep_(p, at) {
   const d = sub(at, p), D = len(d), f = mul(d, 1 / D), in_ = q => { const v = sub(q, p), z = dot(v, f); return z > -60 && z < D * .9 && len(sub(v, mul(f, z))) < 45 + Math.max(0, z) * .6; };
   for (let i = bits.length - 1; i >= 0; i--) if (bits[i].p && in_(bits[i].p)) bits.splice(i, 1); for (const H of PLUME) for (const q of H.T) if (in_(q.p)) q.off = 1;
 }
-function shot_(f, T, { hold = true, back, open = 0, even = 0 } = {}) { const P = fight.play, K = { t: 0, even, cam(dt, t) { if (t > T) { S.shot = null; if (hold) P.hold = null; back?.(); post.cut(); moveCamera(0, true); return null; } const q = f(t, dt); if (open) sweep_(q.p, q.at); return { p: q.p, f: q.at ? norm(sub(q.at, q.p)) : q.f, u: q.u || UP, fov: q.fov || wideFov(40), lo: q.lo }; } }; S.shot = K; FLAIR.cut(); if (hold) P.hold = { thr: .8 }; post.cut(); return K; }
+function shot_(f, T, { hold = true, back, open = 0, even = 0 } = {}) { const P = fight.play, K = { t: 0, even, cam(dt, t) { if (t > T) { S.shot = null; if (hold) P.hold = null; back?.(); post.cut(); moveCamera(0, true); return null; } const q = f(t, dt); if (open) sweep_(q.p, q.at); return { p: q.p, f: q.at ? norm(sub(q.at, q.p)) : q.f, u: q.u || UP, fov: q.fov || wideFov(40), lo: q.lo }; } }; S.shot = K; S.fall = null; FLAIR.cut(); if (hold) P.hold = { thr: .8 }; post.cut(); return K; }
 
 /* ---------- 出来事 ---------- */
 const SAY = { dodge: '고리가 닫힐 때 꺾기', get move() { return touch ? '기동 버튼을 튕겨서 피하기' : '숫자 키로 기동해서 피하기'; }, read: '다른 기동으로 피하기' };
@@ -197,7 +203,7 @@ function event(e) {
   else if (e.what === 'ring') { S.ringT = 0; SCENE.S.ringT = 0; if (!S.told.dodge) { S.told.dodge = 1; tip(SAY.dodge, 2.4); } else if (!S.used && !S.told.move) { S.told.move = 1; tip(SAY.move); } }
   else if (e.what === 'shot') { SCENE.S.pop = { t: 0, ok: e.lv > 1, r: 0 }; SCENE.S.warn = .5; if (e.id) S.used = 1; if (e.lv > 1) { view.shake = Math.max(view.shake, .5); shot(1200, .14, .5); try { navigator.vibrate?.(14); } catch {} } }
   else if (e.what === 'read') tip(SAY.read, 1.9);
-  else if (e.what === 'down') { SAGA.kill(e.o, e.mine); P.onDown?.(e.o, e.mine); if (e.mine) spot_(e.o); }
+  else if (e.what === 'down') { SAGA.kill(e.o, e.mine); P.onDown?.(e.o, e.mine); if (e.mine) { spot_(e.o); if (!S.shot && !P.mute) { S.fall = { o: e.o, t: 0, k: 0 }; if (w.gone !== undefined) w.gone = -.5; } } }
   else if (e.what === 'lost') { if (S.n >= S.D.parts.length || S.failed) return true; S.dead = .01; S.eye = null; slowTo(.4, 1.2, .3); clearBtn(); COMM.reset(); COMM.fail(me_why(w), w.me.why === 'crash' ? '땅이 가까우면 기수부터 든다' : '고리가 닫히는 순간에 기동으로 피한다'); SCORE.play('fail'); }
   else if (e.what === 'cut') { moveCamera(0, true); post.cut(); }
   return true;
