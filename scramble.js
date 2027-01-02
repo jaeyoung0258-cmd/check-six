@@ -36,7 +36,7 @@ CODA.SHOTS.tally = {
 };
 
 /* ---------- 이륙 ---------- */
-const pad = on => { const K = REALM.S.now?.world.shared, q = REALM.STRIP[REALM.S.on]; if (K?.uPadK && q) K.uPadK.value.x = on ? q[3] : 0; };
+const pad = on => { const K = REALM.S.now?.world.shared, q = REALM.STRIP[REALM.S.on]; if (K?.uPadK && q) K.uPadK.value.x = !on ? 0 : REALM.S.now.dry_ ? 5 : q[3]; };      // 5 는 모래벌판(dune.js)
 const wheels = (L, on) => { for (const o of L) { const c = craft[o.slot]; if (!c) continue; if (on && !c.legs_ && BASE.GEAR[o.type]) { c.legs_ = BASE.legs(o.type); c.root.add(c.legs_); } else if (!on && c.legs_) { c.legs_.removeFromParent(); c.legs_ = null; } } };
 /* 点火。滑走路の端に並んだ2機を、後ろの低い所から。火が付いて、走り出す */
 function* light(w, L, q) {
