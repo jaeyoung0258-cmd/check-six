@@ -183,7 +183,8 @@ function haul(v = 9) {
 function trip(v, now) { const q = { pos: [SAND.p[0], 5, SAND.p[2]] }, r = haul(v); let s = 0, s0 = 0, best = 1e9; for (let i = 0; i < 1600 && q.pos[2] < AWAY; i++) { const p = q.pos; r.fly(q, null, .25); s += len(sub(q.pos, p)); const d = len(sub(q.pos, now)); if (d < best) { best = d; s0 = s; } } return Math.max(1000, s - s0); }
 const D2R = Math.PI / 180, STOOP_ = [() => '머리 위요! 수송기로 가요!', h => `${h}! 또 내려와요!`, h => `${h}! 내려와요!`, h => `${h}! 또 와요!`], N2 = {
   me: 'f4d', foe: 'mig21', types: [], realm: DAY, vox: INTERCOM.packs, reins: 6.5, free: false, nodive: true, kit: 'gun',
-  cast(w) { kitNow.c54 ||= paint54(heavyKit('c54')); w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.ward = WAR.join(w, 'c54', 0, { pin: 1 }); w.a = [w.foe, ...Array.from({ length: 2 }, () => WAR.join(w, 'mig21', 1))]; w.mole = WAR.join(w, 'mig21', 1); [...w.a, w.mole].forEach((o, i) => { o.habit = ['turn', 'up', 'down', 'turn'][i]; o.guard = TOUGH; }); },
+  cast(w) { kitNow.c54 ||= paint54(heavyKit('c54')); kits.c54 = Promise.resolve(kitNow.c54);      // 파일이 없는 기체라, 게임이 읽으러 가지 않게 적어 둔다
+    w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.ward = WAR.join(w, 'c54', 0, { pin: 1 }); w.a = [w.foe, ...Array.from({ length: 2 }, () => WAR.join(w, 'mig21', 1))]; w.mole = WAR.join(w, 'mig21', 1); [...w.a, w.mole].forEach((o, i) => { o.habit = ['turn', 'up', 'down', 'turn'][i]; o.guard = TOUGH; }); },
   parts: [
     function* (w, P) {
       const me = w.me, W = w.ward, M = w.mole, again = P.same, f = dirOf(SAND.az), tank = N2.kit === 'tank', got = {}, once = k => got[k] ? 0 : got[k] = 1, ours = o => o.b_?.leg === 'dive' && o.b_.at === W;

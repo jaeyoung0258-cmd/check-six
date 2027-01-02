@@ -163,7 +163,7 @@ function* hello(w, P) {
 const S0 = 33000, GAP = 2400, HIT = 620;
 const N5 = {
   me: 'f4d', foe: 'f4d', types: [], realm: ID, vox: INTERCOM.packs, reins: 6.5, free: false, nodive: true,
-  cast(w) { soft(); if (!kitNow.il28) { const K = kitNow.il28 = heavyKit('il28'); K.skin.color.setRGB(.075, .088, .078); K.skin.metalness = .1; K.skin.roughness = .8; } w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.b = [0, 1, 2].map(() => WAR.join(w, 'il28', 1)); w.a = w.b; },
+  cast(w) { soft(); if (!kitNow.il28) { const K = kitNow.il28 = heavyKit('il28'); K.skin.color.setRGB(.075, .088, .078); K.skin.metalness = .1; K.skin.roughness = .8; } kits.il28 = Promise.resolve(kitNow.il28); w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.b = [0, 1, 2].map(() => WAR.join(w, 'il28', 1)); w.a = w.b; },
   parts: [function* (w, P) {
     const me = w.me, again = P.same, got = {}, once = k => got[k] ? 0 : got[k] = 1; Object.assign(X, { t: 0, on: 0, sure: 0, off: 0, last: '', rep: 0, back: 0, wait: 0, say: 0, in: undefined, n: 0, oks: 0, cuts: 0, sung: 0, asked: 0, kmo: null, kmn: 9, msl: null, under: 0, under_: 0, mic_: 0, mic: 0, km: 1e5, ease: 1 - .05 * Math.min(3, again || 0), ac: 0, done: 0, sea: 0, upAt: 0, far: 300, lull: 0, spray: 0, close: 0, eye: 0 }); w.free_ = tidy; Object.assign(w.foe, { alive: false, sunk: true, hide: true, unseen: 1 });
     TOUR2.sortie(w, P, on => dt => {}, {}, { call() {}, shout() {}, cut() {}, clear() {}, early() {}, still() {} }, o => { X.n++; if (X.n < 3) say('n' + X.n, { cut: 1, keep: 2 }); X.kmo = null; X.a0 = undefined; });
