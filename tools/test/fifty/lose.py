@@ -1,11 +1,12 @@
 """일부러 떨어진 뒤, 떨어지는 화면이 지나고 그 대목이 다시 시작하는지 본다. 화면을 눌러 일찍 넘기는 것도 본다. 떨어지는 화면이나 다시 하기를 고쳤으면 돌린다
   python3 lose.py 8160 2,3,4 [그림이름]      그 임무들의 날아다니는 대목을 모두. 그림이름을 쓰면 떨어지는 동안을 네 번씩 찍는다(CS_OUT 아래). 대목 하나에 5~10초
-  손을 못 대는 대목(이야기만 나오는 곳)은 건너뛴다. 5번의 맞대결은 여기 없고 tries.py 로 본다"""
+  2편은 101,102 처럼. 손을 못 대는 대목(이야기만 나오는 곳)은 건너뛴다. 5번의 맞대결은 여기 없고 tries.py 로 본다"""
 import sys, os, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lab2 import *; import mis
 port = int(sys.argv[1]); N = [int(x) for x in sys.argv[2].split(',')]; pic = sys.argv[3] if len(sys.argv) > 3 else ''; bad = 0; P = []
-L = Lab(port, os.environ.get('CS_Q', '?1950') + '&test', w=844, h=390, dpr=1, ios=True, ls={'check-six-1950': {'gfx': '1' if pic else '0'}}); L.g.set_default_timeout(60000); L.ready(t=600000); L.hold()
+Q = '?1975' if N[0] > 100 else '?1950'
+L = Lab(port, Q + '&test', w=844, h=390, dpr=1, ios=True, ls={'check-six-' + Q[1:]: {'gfx': '1' if pic else '0'}}); L.g.set_default_timeout(60000); L.ready(t=600000); L.hold()
 L.ev("() => { window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; draw_(false); }"); L.ev(mis.BOT, mis.KIND['mid']); L.step(2)
 LOOK = "() => ({ dead: +(WAR.S.dead || 0).toFixed(2), hp: fight.me.hp | 0, T: +(fight.play.t || 0).toFixed(1), part: WAR.S.n, shot: !!WAR.S.shot, failed: !!WAR.S.failed, say: COMM.S.ban?.more || '' })"
 FREE = "() => !fight.play.mute && !fight.play.hold && !WAR.S.shot && !RISE.S.on && !CODA.S.on && WAR.S.on && fight.me.alive"
@@ -19,6 +20,7 @@ for n in N:
                 L.ev("() => { fight.me.hp = 0; }"); k = 0
                 while k < 60 and not L.ev(LOOK)['dead']: L.step(1, 60); k += 1
                 s0 = L.ev(LOOK); t = 0
+                if not s0['dead'] and s0['hp'] > 0: print([n, i, p], '이야기가 살려 두는 대목', s0['hp'], flush=True); break
                 if not s0['dead']: bad += 1; print([n, i, p], '안 떨어짐', s0, flush=True); break
                 while t < 6 and L.ev(LOOK)['dead']:
                     if pic and not tap and round(t, 2) in (.2, .6, 1.2, 2.0): L.ev("() => draw_(true)"); L.step(3, 60); P.append(L.shot(f'{pic}_{len(P):02d}', 88)); L.ev("() => draw_(false)"); t += .05
