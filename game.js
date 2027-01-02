@@ -35,7 +35,7 @@ const LEVEL0 = prefs.gfx === 'auto' ? POWER.start($('gl')) : 2, few = phone && (
 
 /* ---------- 読み込み ---------- */
 const SIZE_KB = { 'far.webp': 419, 'near.webp': 603, 'relief.webp': 441, 'puff.webp': 42, 'cloud.webp': 120, 'billow.webp': 114, 'boom_a.webp': 251, 'boom_b.webp': 196 };
-let got = 0, whole = FIFTY ? 5170 : Object.values(SIZE_KB).reduce((a, b) => a + b) + (window.PACKED ? 800 : SLIM ? 1250 : 580);
+let got = 0, whole = FIFTY ? 4250 : Object.values(SIZE_KB).reduce((a, b) => a + b) + (window.PACKED ? 800 : SLIM ? 1250 : 580);
 /* 途中で切れたら、少し待って2度まで取り直す */
 async function fetchFile(name, left = 2) {
   const was = got; try {
@@ -98,13 +98,15 @@ function propDisc([x, y, r, n], root) {       // 回っているプロペラ
     fragmentShader: (FIFTY ? 'uniform vec3 uSunE,uSkyE; ' : '') + 'uniform float uT,uN,uA; varying vec2 vP; void main(){ float r=length(vP),a=atan(vP.y,vP.x); float b=pow(abs(cos((a-uT)*uN*.5)),5.); float k=(.07+.17*b)*smoothstep(1.,.97,r)*smoothstep(.10,.22,r)*(1.25-r*.6); vec3 c=mix(vec3(.05),vec3(.80,.62,.10),smoothstep(.93,.95,r));' + (FIFTY ? ' c*=.3183*(uSunE*.34+uSkyE*1.2);' : '') + ' gl_FragColor=vec4(c,k' + (FIFTY ? '*(1.-.62*smoothstep(.92,.95,r))*uA' : '') + '); }'
   })); m.position.set(x, y, 0); m.rotation.y = Math.PI / 2; m.renderOrder = 3; m.castShadow = false; root.add(m); (root.userData.discs ||= []).push(m); root.traverse(o => { if (o.isMesh && o.userData.node === 'blades') o.visible = false; }); return u;
 }
+/* 1950年代の編: 火の絵は最初の画面には出ないので、空の札だけ先に渡して、中身は画面が出てから入れる。飛ぶ前には tour.js が待つ */
+const FLAME = { t: FIFTY ? [new THREE.Texture(), new THREE.Texture()] : null, p: null, load() { return this.p ||= Promise.all(['a', 'b'].map(async (k, i) => { const q = await texture(`war/blaze_${k}.webp`, few ? 1024 : 0), t = this.t[i]; t.image = q.image; t.needsUpdate = true; renderer.initTexture(t); })).catch(e => { this.p = null; throw e; }); } };
 async function boot() {
   const first = TALE || FIFTY ? SCENE.first() : [prefs.me, prefs.foe], solo = !SLIM && !P2P.code; if (!SLIM) { coverOn = true; if (!solo) FRONT.S.asked = 1; }      // solo: 表紙から始める時。表紙に出る機体だけを先に読む。招かれて来た人は、すぐ待合室へ入る
   renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, alpha: false, stencil: false, depth: false, powerPreference: 'high-performance' });
   if (!renderer.capabilities.isWebGL2 || !(renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'))) throw new Error('WebGL2'); renderer.shadowMap.enabled = !few; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
   $('gl').addEventListener('webglcontextlost', () => { if (mode === 'fight' && fight && !fight.over) pause(true); }); $('gl').addEventListener('webglcontextrestored', () => setTimeout(() => setHour(skyHour()), 60));      // 携帯で別のアプリへ移ると、3D の描画の場が失われることがある。その間は止め、戻ったら機体に映り込む空を作り直す
   scene = new THREE.Scene(); inner = new THREE.Scene(); fxScene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(58, 1, 1.2, 130000);
-  const none = FIFTY && new THREE.Texture(), [far, near, relief, puff, cloud, billow, boomA, boomB] = await Promise.all([none || texture('far.webp'), none || texture('near.webp', few ? 2048 : 0), none || texture('relief.webp'), texture(FIFTY ? 'war/powder.webp' : 'puff.webp'), texture('cloud.webp'), texture('billow.webp'), texture(FIFTY ? 'war/blaze_a.webp' : 'boom_a.webp', few ? 1024 : 0), texture(FIFTY ? 'war/blaze_b.webp' : 'boom_b.webp', few ? 1024 : 0), ...(solo ? [FRONT.load()] : [board('me', first[0]), board('foe', first[1])]), FIFTY && PEAKS.load()]);
+  const none = FIFTY && new THREE.Texture(), [far, near, relief, puff, cloud, billow, boomA, boomB] = await Promise.all([none || texture('far.webp'), none || texture('near.webp', few ? 2048 : 0), none || texture('relief.webp'), texture(FIFTY ? 'war/powder.webp' : 'puff.webp'), texture('cloud.webp'), texture('billow.webp'), FIFTY ? FLAME.t[0] : texture('boom_a.webp', few ? 1024 : 0), FIFTY ? FLAME.t[1] : texture('boom_b.webp', few ? 1024 : 0), ...(solo ? [FRONT.load()] : [board('me', first[0]), board('foe', first[1])]), FIFTY && PEAKS.load()]);
   if (TALE) await LOGBOOK.calm; loading(.93); await new Promise(r => setTimeout(r, 30));      // 비행 일지 では、空が見えるまで重い用意を待つ
   aimSun(hourNow = skyHour()); clouds = makeClouds({ cloud, billow }); loading(.95); await new Promise(r => setTimeout(r, 20)); tuneAir();
   const lamp = (to, box, size, bias) => { const l = new THREE.DirectionalLight(0xffffff, 1); l.layers.enable(CRAFT); to.add(l, l.target); { const s = l.shadow; s.mapSize.set(size, size); Object.assign(s.camera, { left: -box, right: box, top: box, bottom: -box, near: 2, far: 80 }); s.normalBias = bias; s.bias = -.0012; } return l; };
@@ -112,7 +114,7 @@ async function boot() {
   world = FIFTY ? PEAKS.world(few, clouds) : makeWorld({ far, near, relief }, few, clouds); scene.add(world.group); puff.flipY = false; puff.colorSpace = THREE.NoColorSpace;
   fx = makeFx(puff, { uSun: airU.uSun }, boomA, boomB, world.noise, LEVEL0 > 0); fxScene.add(fx.puffs, fx.streaks); burn = makeBurn(world.noise); { const a = fx.begin, b = fx.end; fx.begin = () => { a(); GLIM.frame(); burn.begin(); for (const k in heatU) heatU[k].uHeat.value = 0; }; fx.end = () => { b(); burn.end(); }; } post = makePost(renderer); post.bind(clouds); setGfx(); loading(.97); await new Promise(r => setTimeout(r, 30));
   mode = 'menu'; clock = COVER_T; fleet([1, 1]); if (!SLIM) FRONT.warm(); stageScene(0); post.warm(scene, fxScene, burn.warp, camera); await POWER.tryOut(); stageScene(0); paint();
-  loading(1); if (TALE) { document.body.classList.add('ready'); PORT.loaded(); return LOGBOOK.ready(); } document.body.classList.add('ready'); if (FIFTY) { PORT.loaded(); return SCENE.open(); } ready(); STAT('ready'); PORT.loaded(); if (solo) for (const id of new Set([prefs.me, prefs.foe])) for (const k of ['.' + KIT_AS, '.webp', '_m.webp', '_h.webp']) pull(`planes/${id}${k}`).then(r => r.blob()).catch(() => {}); else if (!SLIM) FRONT.S.asked = 0;      // 届けておくだけ。組み立てるのは crew
+  loading(1); if (TALE) { document.body.classList.add('ready'); PORT.loaded(); return LOGBOOK.ready(); } document.body.classList.add('ready'); if (FIFTY) { PORT.loaded(); FLAME.load().catch(() => {}); return SCENE.open(); } ready(); STAT('ready'); PORT.loaded(); if (solo) for (const id of new Set([prefs.me, prefs.foe])) for (const k of ['.' + KIT_AS, '.webp', '_m.webp', '_h.webp']) pull(`planes/${id}${k}`).then(r => r.blob()).catch(() => {}); else if (!SLIM) FRONT.S.asked = 0;      // 届けておくだけ。組み立てるのは crew
 }
 /* 選んである2機。表紙には出ないので、KF-21 が飛び終わるころに裏で組み立てる(front.js)。飛んでいる間にすると、その重さで引っ掛かって見える。先に何か押された時はすぐ始め、そろうまで待つ(cover.js の swipe) */
 let crewOn = null, crewAt = 0; const crew = () => crewOn ||= Promise.all([board('me', prefs.me), board('foe', prefs.foe)]).then(ready).finally(() => { crewOn = null; });
