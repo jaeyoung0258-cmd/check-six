@@ -157,7 +157,7 @@ async function deal(D, era, map, duo, then) {
 const call = v => v ? SIGNUI.open() : SIGNUI.close();
 /* 싸우는 법。함께 출격か、手だけで飛ぶ 맞대결か、どの時代かで中身が違う。[絵, 文] */
 function howTo() {
-  if (!hall_) return [['mate', 'html_1'], ['armor', 'html_52'], ['rally', 'html_53']]; const R = hall_.rule || {}, gun = hand_ ? [['sight', 'meet_132'], ['mirror', 'meet_134'], ['rate', 'meet_133']] : [['tail', 'html_2'], ['mirror', 'html_3'], ['deep', 'meet_128']];
+  if (!hall_) return [['mate', 'html_1'], ['msl', 'meet_154'], ['armor', 'html_52'], ['rally', 'html_53']]; const R = hall_.rule || {}, gun = hand_ ? [['sight', 'meet_132'], ['mirror', 'meet_134'], ['rate', 'meet_133']] : [['tail', 'html_2'], ['mirror', 'html_3'], ['deep', 'meet_128']];
   const first = team_ ? [['mate', 'lobby_22']] : []; return R.gap ? [...first, ['rally', 'pick_49'], ['msl', 'pick_51'], ['flow', 'pick_52'], ...gun] : [...first, ['rally', hand_ ? 'meet_131' : 'meet_100'], ...(hall_.load ? [['msl', 'pick_50']] : []), ...gun, ['head', hand_ ? 'meet_135' : 'html_55']];
 }
 function rule(v) { const b = $('mtRule'); b.hidden = !v; if (!v) return; $('mtRuleHead').textContent = $t(hall_ ? 'html_54' : 'html_51'); $('mtRuleTx').innerHTML = howTo().map(([k, s]) => `<div>${picture(k)}<p>${$t(s)}</p></div>`).join(''); b.firstElementChild.scrollTop = 0; if (!touch) $('mtRuleX').focus({ preventScroll: true }); }
