@@ -493,7 +493,7 @@ const LEAVE = o => { o.meek = 1; o.trigger = false; o.guard = 0; o.smoke_ = .55;
 /* 실은 탄은 200발이 전부다. 다 쓰면 뒤에 바짝 붙어 쫓아낸다. 저쪽은 이쪽 탄이 떨어진 줄 모른다 */
 const press_ = (w, q, dt) => { const me = w.me; if (me.ammo > 0) return false; const s = aimAt(me, q, 0), on = s.r < 460 && s.off < .32; q.press = clamp((q.press || 0) + (on ? dt : -dt * .4), 0, 2); w.play.press = { on, k: q.press / 1.5 }; return q.press > 1.5; };
 const M6A = {
-  me: 'mig15', foe: 'f86', types: ['f86', 'mig15'], realm: 'high51', thin: 5200, reins: 6.2, order: ['fast', 'far', 'near'], toll: .33, free: false,
+  me: 'mig15', foe: 'f86', types: ['f86', 'mig15'], realm: 'high51', thin: 5200, reins: 6.2, order: ['fast', 'far', 'near'], toll: .33, free: false, few: 60,
   cast(w) { w.r = [0, 1, 2].map(() => WAR.join(w, 'mig15', 0, { guard: 0, punch: 0, peace: 1 })); w.s = [w.foe, ...Array.from({ length: 7 }, () => WAR.join(w, 'f86', 1))]; CON.L = {}; },
   dress(w) { SCENE.nose(w, w.me); },
   parts: [
