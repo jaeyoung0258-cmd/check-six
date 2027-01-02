@@ -13,10 +13,11 @@
    ================================================================== */
 const SCHOOL = (() => {
 const ME = 'kf21', FOE = 'mig21', ALT = 3800, AT = 1, HOUR = 'late', LAST = 4, HOLD = 1.1;      // ALT と AT: 雲に入らない高さと場所(飛ぶ範囲の 0.1%。初めの 2600m では 2.7% で、회피 の間じゅう灰色だった)  HOLD: 円に入れておく秒数(合わせて)
+const BESIDE = false;      // 初めての人の表紙。true: 題を左へ寄せて、空いた右に名前の板を並べる  false: いつもの表紙に板を重ねる。表紙の形なので、使う人が決めるまでは false
 const PLAYED = ['dogfight-run', 'dogfight-ops', 'dogfight-drill', 'dogfight-medals', 'check-six-1950-save', 'check-six-1950-end', 'check-six-1975-hands', 'check-six-1975-shots', 'check-six-1975-log'];
 const S = { n: 0, st: 0, t: 0, k: 0, in: false, won: 0, dead: 0, away: 0, pace: 1, busy: false, fresh: false, fell: 0, hush: 0 };
 const has_ = k => { try { return localStorage.getItem(k) !== null; } catch { return true; } };
-if (!SLIM && !TALE && !FIFTY && !P2P.code && (/[?&]first(?=[=&#]|$)/.test(location.search) || !SIGNUI.once.fly && !PLAYED.some(has_))) { S.fresh = true; document.body.classList.add('newcomer'); }
+if (!SLIM && !TALE && !FIFTY && !P2P.code && (/[?&]first(?=[=&#]|$)/.test(location.search) || !SIGNUI.once.fly && !PLAYED.some(has_))) { S.fresh = true; if (BESIDE) document.body.classList.add('newcomer'); }
 
 /* ---------- 言葉の板 ---------- */
 const box = document.createElement('div'); box.id = 'school'; box.hidden = true; box.setAttribute('role', 'status'); box.innerHTML = `<ol aria-hidden="true">${'<li></li>'.repeat(LAST + 1)}</ol><b></b><p></p>`; document.body.append(box);
@@ -128,10 +129,10 @@ async function start(n = 0) {
 }
 /* 題を横へ滑らせる。滑っている間は、front.js に置き場を毎コマ読ませる */
 let slideT = 0; function slide(f) { const c = document.body.classList; c.add('sliding'); FRONT.S.move = 1; f(c); dirty = true; clearTimeout(slideT); slideT = setTimeout(() => { c.remove('sliding'); FRONT.S.move = -1; dirty = true; }, 1000); }
-/* 初めての人の表紙を、いつもの表紙へ戻す。題が真ん中へ滑り、両側の柱が出る */
-function home() { S.fresh = false; if (!document.body.classList.contains('newcomer')) return; slide(c => c.remove('newcomer', 'aside')); crew().catch(e => console.warn(e)); }
+/* 初めての人の表紙を、いつもの表紙へ戻す。寄せてあれば、題が真ん中へ滑り、両側の柱が出る */
+function home() { S.fresh = false; if (document.body.classList.contains('newcomer')) slide(c => c.remove('newcomer', 'aside')); crew().catch(e => console.warn(e)); }
 function greet() { if (!S.fresh) return; STAT('first'); setTimeout(ask, calm.matches ? 0 : 500); }      // 読み込み中の絵が消えてから、題を左へ寄せて板を出す
-function ask() { if (!S.fresh || mode !== 'menu') return; slide(c => c.add('aside')); SIGNUI.open({ fly: () => { SIGNUI.mark({ fly: 'go' }); start(0); }, skip: () => { STAT('first-skip'); SIGNUI.mark({ fly: 'skip' }); home(); } }); }
+function ask() { if (!S.fresh || mode !== 'menu') return; if (BESIDE) slide(c => c.add('aside')); SIGNUI.open({ fly: () => { SIGNUI.mark({ fly: 'go' }); start(0); }, skip: () => { STAT('first-skip'); SIGNUI.mark({ fly: 'skip' }); home(); } }); }
 /* 実戦の決着。負けたら、そこからもう一度 */
 function end() {
   if (!fight.over.win) { S.fell++; return fly(LAST); } const w = fight, m = w.me, row = (k, v) => `<span>${k} <b>${v}</b></span>`; mode = 'end'; STAT('school-end'); SIGNUI.mark({ fly: 'done' }); Object.assign(RUNLOG.learn, { aim: 1, fire: 1, chase: 1, turn: 1, shake: 1, flick: 1 }); saveRun(); off();
@@ -142,5 +143,5 @@ function end() {
 const duel = () => { toMenu(); goPage('cover'); ROOMS.open(); };
 function off() { if (!document.body.dataset.school) return; delete document.body.dataset.school; box.hidden = true; light(''); S.pace = 1; if (!RUNLOG.learn.turn) RUSH.S.taught = 0; }
 if (!SLIM) $('scSkip').onclick = () => { STAT('school-skip'); SIGNUI.mark({ fly: 'skip' }); swipe(() => { toMenu(); goPage('cover'); }); };
-return { S, start, greet, frame, pace, hud, bare, talks, area, end, duel, off, crew: crew_ };
+return { S, BESIDE, start, greet, frame, pace, hud, bare, talks, area, end, duel, off, crew: crew_ };
 })();
