@@ -1,14 +1,14 @@
 'use strict';
 /* ==================================================================
    2편(1970年代)の、任務と任務の間の画。戦いの後に、整備の人が主脚の扉の裏へ赤い星を描く。報告書では消された数が、ここにだけ残る
-     DOOR.add(id, n, k)  その任務で落とした数を覚える。前より多ければ、増えた分を次の画で描く。k は印の形(0 赤い星=飛行機  1 墨の烏賊=船)
+     DOOR.add(id, n, k)  その任務で落とした数を覚える。前より多ければ、増えた分を次の画で描く。k は印の形(0 赤い星=飛行機  1 墨の烏賊=船  2 赤い鼻のもぐら=두더지)
      DOOR.total          いま扉にある星の数
      DOOR.line(id, L)    任務の後に続ける画の並び。星が増えていなければ、扉の画は入らない
-   扉の絵は前もって焼いた物(war/p_door_*。作り方は tools/plate/blend/door75.py)。a 星なし  b 星を全部描いた絵(BOX の所だけ)  t 何番目の星か(R)と、その星の中で塗られる時刻(G)  c, s 同じ場所に墨の烏賊を描いた絵と、その番号
+   扉の絵は前もって焼いた物(war/p_door_*。作り方は tools/plate/blend/door75.py)。a 星なし  b 星を全部描いた絵(BOX の所だけ)  t 何番目の星か(R)と、その星の中で塗られる時刻(G)  c, s 同じ場所に墨の烏賊を描いた絵と、その番号  d, m もぐら。ひげだけは最後(.86 から)に描く
    ================================================================== */
 const DOOR = (() => {
 const KEY = 'check-six-1975-stars', BOX = [.262, .190, .894, .668], MAX = 48, S = { old: 0, now: 0, at: 1.5, each: 1, n: 0, tink: 0, kind: [] };
-Object.assign(PLATE.SRC, { door_a: 'p_door_a.webp', door_b: 'p_door_b.webp', door_t: 'p_door_t.png', door_c: 'p_door_c.webp', door_s: 'p_door_s.png' });
+Object.assign(PLATE.SRC, { door_a: 'p_door_a.webp', door_b: 'p_door_b.webp', door_t: 'p_door_t.png', door_c: 'p_door_c.webp', door_s: 'p_door_s.png', door_d: 'p_door_d.webp', door_m: 'p_door_m.png' });
 /* 覚え書き { 任務: 数 } と、描いた順の並び { _: [[任務, 数, 形], …] }。並びは任務をやり直しても変わらず、増えた分は後ろに付く */
 const book = () => { let B; try { B = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { B = {}; } if (!Array.isArray(B._)) B._ = Object.keys(B).filter(k => +k).sort((a, b) => a - b).map(k => [+k, +B[k] || 0, 0]); return B; };
 const marks = B => B._.flatMap(([, n, k]) => Array(Math.max(0, n | 0)).fill(k | 0)).slice(0, MAX), had = (B, id) => B._.reduce((a, q) => a + (q[0] === +id ? q[1] : 0), 0);
@@ -16,32 +16,34 @@ function add(id, n, k = 0) { const B = book(); S.old = marks(B).length; const mo
 
 /* ---------- 言葉 ---------- */
 const COUNT = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'], G_ = s => ({ who: 'G', s }), M_ = s => ({ who: 'M', s });
-/* 星を描き終えてから。扉を見るのが何度目かで変わる。OWN[任務] = { cap 日付と所, say [[話す人, 言葉], …] } を入れておくと、その任務で初めて描く時だけ、そちらを使う */
+/* 星を描き終えてから。扉を見るのが何度目かで変わる。OWN[任務] = { cap 日付と所, say [[話す人, 言葉, その前に筆を動かす秒数], …] } を入れておくと、その任務で初めて描く時だけ、そちらを使う */
 const OWN = {};
 function talk() {
-  const n = S.now - S.old; S.each = clamp(5.4 / Math.max(1, n), .5, 1.25); const t = S.at + n * S.each + .5; if (n <= 0) return []; const own = S.first && S.old && OWN[S.id]; const L = own ? own.say.map(([who, s]) => ({ who, s })) : S.k ? [G_('이번엔 별이 아니군.'), M_('라디오에서 오징어라고 했습니다.'), G_('크게 잡았군.')] : !S.old ? [G_('이 별은 뭔가?'), M_('페인트가 튀었습니다.'), n > 1 ? G_(`${COUNT[Math.min(n, 10)]} 번이나?`) : null, n > 1 ? M_('잘 튑니다.') : null, G_('모양 좋게도 튀었군.')] : S.seen % 2 ? [G_('또 튀었나?'), M_('자꾸 튑니다.')] : [G_('붓을 바꿔야겠군.'), M_('붓은 멀쩡합니다.')]; return L.filter(Boolean).map((q, i) => [t + i * .05, q]);
+  const n = S.now - S.old, mole = S.k === 2; S.each = mole ? 2.9 : clamp(5.4 / Math.max(1, n), .5, 1.25); const t = S.at + n * S.each + (mole ? .25 : .5); S.wh = mole ? t + 9 : 0; if (n <= 0) return []; const own = S.first && (S.old || mole) && OWN[S.id];
+  if (own && own.say.some(q => q[2])) { let u = t; return own.say.map(([who, s, gap]) => { if (gap) { S.wh = u + .1; u += gap; } const a = u; u += INTERCOM.len(who, s) + .35; return [a, { who, s }]; }); }      // 말과 말 사이에 붓질이 들어간다
+  const L = own ? own.say.map(([who, s]) => ({ who, s })) : S.k ? [G_('이번엔 별이 아니군.'), M_('라디오에서 오징어라고 했습니다.'), G_('크게 잡았군.')] : !S.old ? [G_('이 별은 뭔가?'), M_('페인트가 튀었습니다.'), n > 1 ? G_(`${COUNT[Math.min(n, 10)]} 번이나?`) : null, n > 1 ? M_('잘 튑니다.') : null, G_('모양 좋게도 튀었군.')] : S.seen % 2 ? [G_('또 튀었나?'), M_('자꾸 튑니다.')] : [G_('붓을 바꿔야겠군.'), M_('붓은 멀쩡합니다.')]; return L.filter(Boolean).map((q, i) => [t + i * .05, q]);
 }
 
 /* ---------- 画 ---------- */
 let quad = null, box = null, eye = null, M = null, kinds = null;
-/* 何番目が烏賊かを、1×48 の絵にして渡す */
-function kindTex() { if (!kinds) { kinds = new THREE.DataTexture(new Uint8Array(MAX * 4), MAX, 1, THREE.RGBAFormat); kinds.magFilter = kinds.minFilter = THREE.NearestFilter; } const d = kinds.image.data; let odd = 0; for (let i = 0; i < MAX; i++) { const v = S.kind[i] ? 255 : 0; if (d[i * 4] !== v) { d[i * 4] = v; odd = 1; } } if (odd || !kinds.version) kinds.needsUpdate = true; return kinds; }
+/* 何番目がどの形かを、1×48 の絵にして渡す */
+function kindTex() { if (!kinds) { kinds = new THREE.DataTexture(new Uint8Array(MAX * 4), MAX, 1, THREE.RGBAFormat); kinds.magFilter = kinds.minFilter = THREE.NearestFilter; } const d = kinds.image.data; let odd = 0; for (let i = 0; i < MAX; i++) { const v = Math.min(2, S.kind[i] | 0) * 120; if (d[i * 4] !== v) { d[i * 4] = v; odd = 1; } } if (odd || !kinds.version) kinds.needsUpdate = true; return kinds; }
 function make() {
-  if (M) return; M = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 vU; void main(){ vU=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }', uniforms: { uA: { value: null }, uB: { value: null }, uTm: { value: null }, uC: { value: null }, uTs: { value: null }, uKd: { value: null }, uFit: { value: new THREE.Vector4() }, uBox: { value: new THREE.Vector4(...BOX) }, uK: { value: new THREE.Vector3(0, 1, 0) } },
-    fragmentShader: `precision highp float; varying vec2 vU; uniform sampler2D uA,uB,uTm,uC,uTs,uKd; uniform vec4 uFit,uBox; uniform vec3 uK;
+  if (M) return; M = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 vU; void main(){ vU=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }', uniforms: { uA: { value: null }, uB: { value: null }, uTm: { value: null }, uC: { value: null }, uTs: { value: null }, uD: { value: null }, uTd: { value: null }, uKd: { value: null }, uFit: { value: new THREE.Vector4() }, uBox: { value: new THREE.Vector4(...BOX) }, uK: { value: new THREE.Vector3(0, 1, 0) } },
+    fragmentShader: `precision highp float; varying vec2 vU; uniform sampler2D uA,uB,uTm,uC,uTs,uD,uTd,uKd; uniform vec4 uFit,uBox; uniform vec3 uK;
     float h21(vec2 p){ p=fract(p*vec2(443.897,441.423)); p+=dot(p,p.yx+19.19); return fract((p.x+p.y)*p.x); }
-    float ink(float i){ return texture2D(uKd,vec2((i-.5)/48.,.5)).r; }
+    float ink(float i,float k){ return step(abs(texture2D(uKd,vec2((i-.5)/48.,.5)).r*255./120.-k),.4); }
+    float wet(vec4 m,float k){ float i=floor(m.r*255.+.5); return i>.5?ink(i,k)*smoothstep(0.,.045,uK.x-(i-1.)-m.g*.98):0.; }
     void main(){ vec2 p=(vU-.5)*uFit.xy+.5+uFit.zw; p=clamp(p,.001,.999); vec3 c=texture2D(uA,p).rgb; vec2 q=(p-uBox.xy)/(uBox.zw-uBox.xy);
-      if(q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.){ vec4 m=texture2D(uTm,q); float i=floor(m.r*255.+.5); if(i>.5&&ink(i)<.5){ float r=smoothstep(0.,.045,uK.x-(i-1.)-m.g*.98); c=mix(c,texture2D(uB,q).rgb,r); }
-        m=texture2D(uTs,q); i=floor(m.r*255.+.5); if(i>.5&&ink(i)>.5){ float r=smoothstep(0.,.045,uK.x-(i-1.)-m.g*.98); c=mix(c,texture2D(uC,q).rgb,r); } }
+      if(q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.){ c=mix(c,texture2D(uB,q).rgb,wet(texture2D(uTm,q),0.)); c=mix(c,texture2D(uC,q).rgb,wet(texture2D(uTs,q),1.)); c=mix(c,texture2D(uD,q).rgb,wet(texture2D(uTd,q),2.)); }
       vec2 v=(vU-.5)*vec2(1.,.86); c=pow(c,vec3(2.2))*uK.y*mix(1.,smoothstep(.86,.20,length(v)),.42); c=mix(12.92*c,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)); float n=h21(gl_FragCoord.xy+fract(uK.z*7.13)*517.)+h21(gl_FragCoord.xy*1.31+fract(uK.z*3.7)*311.)-1.; gl_FragColor=vec4(c+n*.020,1.); }` });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); quad = new THREE.Mesh(g, M); quad.frustumCulled = false; box = new THREE.Scene(); box.add(quad); eye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 }
-/* 要る絵。烏賊の絵は、烏賊がある時だけ読む */
-const need = () => ['door_a', 'door_b', 'door_t', ...(S.kind.some(Boolean) ? ['door_c', 'door_s'] : [])];
+/* 要る絵。烏賊ともぐらの絵は、それがある時だけ読む */
+const need = () => ['door_a', 'door_b', 'door_t', ...(S.kind.includes(1) ? ['door_c', 'door_s'] : []), ...(S.kind.includes(2) ? ['door_d', 'door_m'] : [])];
 /* k 何個目まで描いたか(小数は、いま描いている星)  z 寄り  (x, y) 画面の真ん中に来る絵の点  lit 明るさ */
 function paint(k, z, x, y, lit, t) {
-  make(); const a = W / H, w = (a > 2 ? 1 : a / 2) / z, h = (a > 2 ? 2 / a : 1) / z, u = M.uniforms; x = clamp(x, w / 2, 1 - w / 2); y = clamp(y, h / 2, 1 - h / 2); u.uA.value = PLATE.T.door_a; u.uB.value = PLATE.T.door_b; u.uTm.value = PLATE.T.door_t; u.uC.value = PLATE.T.door_c || null; u.uTs.value = PLATE.T.door_s || null; u.uKd.value = kindTex(); if (need().some(k => !PLATE.T[k])) { renderer.setRenderTarget(null); renderer.setClearColor(0, 1); renderer.clear(true, false, false); return; }
+  make(); const a = W / H, w = (a > 2 ? 1 : a / 2) / z, h = (a > 2 ? 2 / a : 1) / z, u = M.uniforms; x = clamp(x, w / 2, 1 - w / 2); y = clamp(y, h / 2, 1 - h / 2); u.uA.value = PLATE.T.door_a; u.uB.value = PLATE.T.door_b; u.uTm.value = PLATE.T.door_t; u.uC.value = PLATE.T.door_c || null; u.uTs.value = PLATE.T.door_s || null; u.uD.value = PLATE.T.door_d || null; u.uTd.value = PLATE.T.door_m || null; u.uKd.value = kindTex(); if (need().some(k => !PLATE.T[k])) { renderer.setRenderTarget(null); renderer.setClearColor(0, 1); renderer.clear(true, false, false); return; }
   u.uFit.value.set(w, -h, x - .5, y - .5); u.uK.value.set(k, lit, t); const auto = renderer.autoClear; renderer.autoClear = false; renderer.setRenderTarget(null); renderer.render(box, eye); renderer.autoClear = auto;
 }
 /* 星の真ん中。絵の左上から 0〜1 */
@@ -56,9 +58,9 @@ function tink() { if (!ac || !prefs.loud) return; const t = ac.currentTime + .02
 Object.assign(CODA.SHOTS, {
   door: {
     get need() { return need(); }, get cap() { return S.first && OWN[S.id]?.cap || '그날 저녁, 격납고. 바퀴 덮개 안쪽'; }, get talk() { return talk(); }, T: () => S.at + (S.now - S.old) * S.each + 2.6,
-    in() { S.n = 0; S.tink = .9; S.seen = (S.seen || 0) + 1; FOLEY.wind(.16, .8); },
-    step(dt) { const k = (CODA.S.t - S.at) / S.each, n = Math.floor(k * 5 + .15); if (k > -.1 && n >= S.n && S.n < (S.now - S.old) * 5) { stroke(.01, S.each * .17, .8 + .4 * Math.random()); S.n = n + 1; } if ((S.tink -= dt) <= 0) { S.tink = .5 + 2.4 * Math.random() ** 1.6; tink(); } },
-    draw() { const t = CODA.S.t, n = S.now - S.old, k = S.old + clamp((t - S.at) / S.each, 0, n), a = spotOf(S.old), b = spotOf(Math.max(S.old, S.now - 1)), x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, wide = Math.abs(a[0] - b[0]) + .30, z = clamp(.86 / wide, 1.16, 1.62) * (1 + .018 * clamp(t / 12, 0, 1)); paint(k, z, x + .05, y + .07, smooth(clamp(t / .5, 0, 1)), t); },
+    in() { S.n = S.w = 0; S.tink = .9; S.seen = (S.seen || 0) + 1; FOLEY.wind(.16, .8); },
+    step(dt) { if (S.wh && S.w < 6 && CODA.S.t > S.wh + S.w * .17) { stroke(0, .13, .7 + .3 * Math.random()); S.w++; } const k = (CODA.S.t - S.at) / S.each, n = Math.floor(k * 5 + .15); if (k > -.1 && n >= S.n && S.n < (S.now - S.old) * 5) { stroke(.01, S.each * .17, .8 + .4 * Math.random()); S.n = n + 1; } if ((S.tink -= dt) <= 0) { S.tink = .5 + 2.4 * Math.random() ** 1.6; tink(); } },
+    draw() { const t = CODA.S.t, n = S.now - S.old, k = S.wh ? S.old + n - 1 + .85 * clamp((t - S.at) / S.each, 0, 1) + .15 * clamp((t - S.wh) / 1.02, 0, 1) : S.old + clamp((t - S.at) / S.each, 0, n), a = spotOf(S.old), b = spotOf(Math.max(S.old, S.now - 1)), x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, wide = Math.abs(a[0] - b[0]) + .30, near = S.wh ? smooth(clamp((t - .5) / 6.5, 0, 1)) : 0, z = lerp(clamp(.86 / wide, 1.16, 1.62), 2.6, near) * (1 + .018 * clamp(t / 12, 0, 1)); paint(k, z, x + lerp(.05, .03, near), y + lerp(.07, .035, near), smooth(clamp(t / .5, 0, 1)), t); },
     out() { FOLEY.wind(0); }
   },
   black: { T: .5, draw() { renderer.setRenderTarget(null); renderer.setClearColor(0, 1); renderer.clear(true, false, false); } }

@@ -619,6 +619,81 @@ M / 7조에 노래가 있습니까? / deadpan
 L / 하지 말라는 말은 없어요. / light
 ''')
 scene('m8_news', '\n'.join(['R / 오늘 아침 서해 하늘에 생긴 하얀 줄은 새털구름으로 밝혀졌습니다. / formal newsreader'] + [f'R / 모두 {n} 줄입니다. / formal newsreader' for n in '한 두 세 네 다섯 여섯 일곱 여덟 아홉 열'.split()] + ['L / 새가 컸나 보네요. / innocent']))
+# ---------- 임무 9 ----------
+scene('m9_top', '''
+P / 산꼭대기다. 아직 떠 있나? / radar operator on the radio, low, night-shift voice
+G / 기름 반 남았다. / flat
+P / 폭격기 하나가 처졌다. 엔진 둘이 꺼져서 낮게 온다. / matter-of-fact
+P / 그런데 점이 두껍다. 둘이 겹친 것 같다. / slower, suspicious
+G / 가 본다. / curt
+P / 북쪽으로 넘어갔다. / matter-of-fact
+''')
+scene('m9_lil', '''
+V / 라일락 넷. 밑에 뭐가 있나? 여기서는 안 보인다. / bomber captain on the radio, tired, uneasy
+V / 라일락 넷, 이제 혼자 간다. 덕분에 살았다. / tired, relieved
+V / 라일락 넷, 맞았다! 밑에서 쏜다! / alarmed shout
+V / 또 맞았다. 불이 안 꺼진다. / tense
+V / 한 발만 더 맞으면 못 뜬다. / strained
+V / 라일락 넷, 떨어진다! / shouting over alarms
+''')
+scene('m9_find', '''
+L / 엔진 둘이 꺼져도 여섯 개가 남는대요. / conversational, impressed
+G / 우리는 처음부터 두 개다. / dry
+L / 두더지요! 폭격기 밑에! / urgent shout
+G / 왜 안 쏘지? / low, puzzled
+L / 우리 기다리나 봐요. / quiet, uneasy
+G / 바다에 붙는다. 우리가 더 밑으로 간다. / decided
+L / 쏘면 폭격기도 맞아요! / urgent
+L / 위에서는 폭격기에 가려요! 더 밑으로요! / urgent
+L / 떨어져 나왔어요! / excited shout
+L / 또 나왔어요! / excited shout
+''')
+scene('m9_hunt', '''
+L / 없어졌어요. / uneasy
+G / 물에 붙는다. / flat, decided
+L / 밑이요! 밑에서 쏴요! / panicked shout
+L / 또 밑이요! / panicked shout
+L / 위로 솟았어요! 미사일이요! / excited, quick
+L / 또 위예요! / excited shout
+L / 밑에 있어요! 따라와요! / alarmed
+L / 밑으로는 못 오네요. / relieved
+G / 밑이 없으니까. / dry
+L / 도로 폭격기 밑으로 가요! / urgent
+L / 꼬리에 맞았어요! 그래도 날아요! / disbelieving
+L / 연기 나요! 이제 못 숨어요! / excited
+L / 해 쪽으로 가요! / quick
+L / 소리는 좋은데 저거 해예요. / apologetic
+G / 기관포로 한다. / flat, decided
+L / 바다가 번쩍여서 안 잡혀요! / frustrated
+L / 저 사람, 잘하네요. / admiring, half to himself
+G / 칭찬은 잡고 해라. / dry
+L / 수첩 쓴 사람이죠? / curious
+G / 물어볼 새가 없다. / dry, busy
+L / 돌아가요. 집에 가나 봐요. / breathing out
+L / 잡았어요! / thrilled shout
+''')
+scene('m9_end', '''
+L / 낙하산이요. 바다로 내려가요. / watching, quiet
+G / 헤엄은 잘 치겠지. / dry
+L / 쟤 또 오겠죠? / quiet
+G / 기름 넣고 온다. / dry
+L / 수첩에 찢어진 줄, 이건가 봐요. / thoughtful
+G / 뭐라고 적혔는데? / low
+L / 다친 놈은 놔둬라. 지키러 온다. / reading it out slowly
+''')
+scene('m9_door', '''
+M / 두더지가 이렇게 생겼습니까? / deadpan, still painting
+L / 수염이 없어요. / serious
+M / 됐습니까? / deadpan
+G / 수영은 못 하게 생겼군. / dry
+''')
+scene('m9_news', '''
+R / 오늘 저녁 서해에 떠 있던 낙하산은 해파리로 밝혀졌습니다. / formal newsreader
+R / 모두 한 마리입니다. / formal newsreader
+L / 헤엄은 잘 치던데요. / innocent
+R / 오늘 저녁 서해에서 보인 불빛은 저녁놀로 밝혀졌습니다. / formal newsreader
+L / 노을이 총을 쏘던데요. / innocent
+''')
 # ---------- 바퀴 덮개의 별 ----------
 scene('door', '''
 G / 이 별은 뭔가? / flat

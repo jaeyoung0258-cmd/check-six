@@ -271,7 +271,7 @@ function tidy() { VAPOR.off(); FOLEY.wind(0); sooty(1); }
 const FLANK = 6.3;
 function flank(w) { film(t => { const B = w.b[0], v = vis(B).pos || B.pos, k = clamp(t / FLANK, 0, 1), e = add(v, add(mul(F0, lerp(76, -118, k)), add(mul(R0, lerp(50, 41, k)), [0, lerp(-7, 9, k), 0]))), a = add(v, add(mul(F0, lerp(-4, -420, smooth(clamp(k * 1.15 - .1, 0, 1)))), add(mul(R0, lerp(0, 26, k)), [0, lerp(1, -4, k), 0]))); return { p: e, f: norm(sub(a, e)), u: UP, fov: wideFov(lerp(50, 42, k)), lo: 1 }; }, FLANK + .6); }
 
-DOOR.OWN[108] = { cap: '그날 저녁, 대구 격납고. 바퀴 덮개 안쪽', say: [['M', '다시 부릅니까?'], ['L', '규정집 7조예요.'], ['M', '7조에 노래가 있습니까?'], ['L', '하지 말라는 말은 없어요.']] };
+DOOR.OWN[108] = { cap: '그날 오후, 대구 격납고. 바퀴 덮개 안쪽', say: [['M', '다시 부릅니까?'], ['L', '규정집 7조예요.'], ['M', '7조에 노래가 있습니까?'], ['L', '하지 말라는 말은 없어요.']] };
 TOUR2.TIP[108] = '꺾어서 줄 속으로 들어가면 못 보고 지나간다';
 TOUR2.add(108, {
   at: ['임무 8', '1976년 8월, 서해', '규정집 7조'], text: { air8: SAY.air8, feather8: SAY.feather8 }, line: [{ shots: ['tree8'] }, { fly: N8 }, DOOR.line(108, ['fact108'])],
