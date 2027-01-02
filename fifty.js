@@ -73,7 +73,14 @@ function cam_(dt, snap) {
   put(q); return true;
 }
 /* 落とされた時。その場に残って、落ちていく機体を目で追う */
-function fallen(dt) { if (S.dark || CODA.S.on) { S.dead = 0; return true; } const at = vis(fight.me).pos; S.dead += dt; if (!S.eye) { view.f = view.fwd; S.eye = add(view.pos, add(mul(view.f, -20), [0, 4, 0])); if (fight.me.why === 'crash') { const F = horiz(fight.me.f), R = cross(F, UP); S.eye = add(at, add(mul(F, -58), add(mul(R, 20), [0, 21, 0]))); S.eye[1] = Math.max(S.eye[1], groundAt(S.eye[0], S.eye[2]) + 12); view.f = norm(sub(at, S.eye)); post.cut(); } } if (fight.me.why !== 'crash') S.eye = add(S.eye, mul(fight.me.f, fight.me.V * dt * S.rate * .55)); put({ p: S.eye, f: swing(view.f, norm(sub(at, S.eye)), 1 - Math.exp(-dt * 5)), u: UP, fov: view.fov }); if (S.dead > 1.35) { S.dead = 0; S.eye = null; again(fight.play.from); } return true; }
+function fallen(dt) { if (S.dark || CODA.S.on) { S.dead = 0; return true; } if (!losing(S, dt, fight.me.why === 'dry' ? 1.9 : 2.5)) return true; S.dead = 0; S.eye = null; again(fight.play.from); return true; }
+/* 自分が落ちる時の画。横に並んで、火を引いて前へ抜けながら落ちていくのを見る。両側が山なら後ろの上から、地面に当たった時は少し離れて見下ろす。弾が尽きただけなら、機体を見送る。K: { dead 経った秒, eye, drift, rate }。T 秒たつか、1.4秒の後に画面を触れば true */
+function losing(K, dt, T) {
+  const me = fight.me, at = vis(me).pos; K.dead += dt; if (!K.eye) { const F = horiz(me.f), R = cross(F, UP), low = q => groundAt(q[0], q[2]) + 9 - q[1], off = (x, y, z) => { const q = add(at, add(mul(F, x), add(mul(R, z), [0, y, 0]))); return [q[0], Math.max(q[1], q[1] + low(q)), q[2]]; }; let v = .8;
+    if (me.why === 'dry') { view.f = view.fwd; K.eye = add(view.pos, add(mul(view.f, -20), [0, 4, 0])); v = .55; } else { if (me.why === 'crash') { K.eye = off(-58, 21, 20); v = 0; } else { const s = low(add(at, mul(R, 30))) > low(add(at, mul(R, -30))) ? -1 : 1; if (low(add(at, mul(R, 30 * s))) > 0) { K.eye = off(-36, 14, 0); v = .7; } else K.eye = off(17, 4, 21 * s); } view.f = norm(sub(at, K.eye)); post.cut(); } K.drift = mul(F, me.V * v); K.v = v; K.was = at; K.tap = 0; }
+  const h = dt * (K.rate ?? 1); if (h > 1e-4 && K.v) { const u = mul(sub(at, K.was), 1 / h); if (len(u) < 500) K.drift = add(K.drift, mul(sub(mul(u, K.v + .06), K.drift), 1 - Math.exp(-h * 2.2))); } K.was = at; K.eye = add(K.eye, mul(K.drift, h)); K.eye[1] = Math.max(K.eye[1], groundAt(K.eye[0], K.eye[2]) + 5); put({ p: K.eye, f: swing(view.f, norm(sub(at, K.eye)), 1 - Math.exp(-dt * 8)), u: UP, fov: me.why === 'dry' ? view.fov : wideFov(44) }); return K.dead > T || K.dead > 1.4 && !!K.tap;
+}
+addEventListener('pointerdown', () => { for (const K of [S, typeof WAR === 'undefined' ? null : WAR.S]) if (K?.dead) K.tap = 1; }, true);
 
 /* 最後の爆発をくぐる絵。火の中を抜けてくる所を、太陽の側で待つ。通り過ぎたら、後ろ姿を見送る */
 function killShot(w) {
@@ -117,7 +124,8 @@ function event(e) {
   const w = fight, P = w.play; if (e.k === 'ammo') return true; if ((P.beat === 'sign' || P.beat === 'coda') && e.on === w.foe && Math.random() < .7) return true;      // 翼の合図が、当たった火花で隠れないように
   if (e.k === 'splash') { if (P.beat === 'gorge' || P.beat === 'rise') snowAt(e.pos, e.big); return true; }
   if (e.k === 'war') return true; if (e.k !== 'k50') return false; const o = w.foe;
-  if (e.what === 'beat') { const b = e.beat; if (b !== 'wait') SCORE.play(b === 'last' ? 'joust' : b); if (b === 'last' && P.spare) CODA.ready(SPARE).catch(() => {}); if (b !== 'sign') WAR.hide('rock'); if (b === 'last') S.tip = { s: SAY.drop, t: 3.4, T: 3.4 }; if (b === 'dead') { S.dead = .01; S.eye = null; slowTo(.4, 1.2, .3); } if (b === 'kill') { S.tip = null; root.classList.add('quiet'); } if (b === 'after') { S.state = 'end'; setTimeout(() => { if (S.state === 'end') $('ffEnd').hidden = false; }, 1500); } }
+  if (e.what === 'beat') { const b = e.beat; if (b !== 'wait') SCORE.play(b === 'last' ? 'joust' : b); if (b === 'last' && P.spare) CODA.ready(SPARE).catch(() => {}); if (b !== 'sign') WAR.hide('rock'); if (b === 'last') S.tip = { s: SAY.drop, t: 3.4, T: 3.4 }; if (b === 'dead') { S.dead = .01; S.eye = null; slowTo(.4, 1.2, .3); root.classList.add('quiet'); COMM.clear(); COMM.fail(...LOST(w), 3.4); } if (b === 'kill') { S.tip = null; root.classList.add('quiet'); } if (b === 'after') { S.state = 'end'; setTimeout(() => { if (S.state === 'end') $('ffEnd').hidden = false; }, 1500); } }
+  else if (e.what === 'low') COMM.note(`탄 ${e.n}발 남음`, '원이 금색일 때 쏜다');
   else if (e.what === 'by') { passBy(o); if (e.near) { view.shake = Math.max(view.shake, 1.05); if (P.beat === 'in') slowTo(.42, .40, .5); } }
   else if (e.what === 'come') { fresh(o); }
   else if (e.what === 'run') fresh(o);
@@ -278,7 +286,7 @@ function ring(P, me, dt) {
     for (const [w2, c] of [[w1 + 4, shade], [w1, col]]) for (let i = 0; i < 4; i++) { const m = PI / 4 + i * PI / 2 + turn; arcAt(p.x, p.y, r, m - .6, m + .6, w2, c); }
     for (let i = 0; i < 4; i++) { const m = PI / 4 + i * PI / 2 + turn; g.save(); g.translate(p.x + Math.cos(m) * (r - w1 / 2), p.y + Math.sin(m) * (r - w1 / 2)); g.rotate(m); g.fillStyle = col; g.beginPath(); g.moveTo(1, -5); g.lineTo(-8, 0); g.lineTo(1, 5); g.closePath(); g.fill(); g.restore(); } g.globalAlpha = a0;
   }
-  const back = (P.beat === 'one' || P.beat === 'war' && P.h) && SHAPE[P.mode] ? P.mode : P.beat === 'gorge' && P.rev?.st === 1 ? 'near' : ''; S.back = back && !FLAIR.busy() ? Math.min(1, (S.back || 0) + dt * 6) : 0; if (!S.back) return;      // 後ろに付かれている間は、どんな付かれ方かと距離を、相手の残りのすぐ下に
+  const back = (P.beat === 'one' || P.beat === 'war' && P.h) && SHAPE[P.mode] ? P.mode : P.beat === 'gorge' && P.rev?.st === 1 ? 'near' : ''; S.back = back && !FLAIR.busy() && !COMM.S.ban?.big ? Math.min(1, (S.back || 0) + dt * 6) : 0; if (!S.back) return;      // 後ろに付かれている間は、どんな付かれ方かと距離を、相手の残りのすぐ下に
   const x = W / 2, y = 47, z = 15, s = `${SHAPE[back]}  ${U.dist(len(sub((P.h?.o || fight.foe).pos, me.pos)))}`; g.globalAlpha = a0 * S.back; g.font = `700 ${z}px ${KR}`; const hw = g.measureText(s).width / 2 + 12; board_(x - hw, x + hw, y, 25, 'rgba(150,18,30,.62)'); text(s, x, y + .5, z, { f: KR, w: 700, c: '#fff', h: 0 });
   if (back === 'near') { const bw = hw * 2, k = clamp(P.grip, 0, 1); board_(x - hw, x + hw, y + 15, 3, DIM); board_(x - bw * k / 2, x + bw * k / 2, y + 15, 3, '#ff8a90'); } g.globalAlpha = a0;
 }
@@ -328,6 +336,8 @@ function bareOf(kit, i = 0) {
 function bare(w, o, i = 0) { const c = craft[o.slot]; if (c?.id !== 'mig15' || !c.kit.skin.map?.image || c.coat && c.coat === red) return; const q = bareOf(c.kit, i), was = c.coat ? c.coat.mat : c.kit.skin; if (was === q.mat) return; c.coat = q; c.root.traverse(o => { if (o.isMesh && o.material === was) o.material = q.mat; }); }
 
 /* 일대일 의 무전과 할 일。단계가 바뀔 때 한 번씩만 말한다 */
+/* 落ちたわけと、次にすること */
+const LOST = w => { const y = w.me.why, P = w.play; return y === 'dry' ? ['탄을 다 썼다', '원이 금색일 때 쏜다'] : P.snow > w.t - 1 ? ['눈사태에 휩쓸렸다', '눈이 쏟아지면 오른쪽으로 비킨다'] : y === 'crash' ? ['산비탈에 부딪혔다', '골짜기 가운데로 난다'] : ['격추당했다', P.from === 'last' ? '추력을 끝까지 내려서 앞으로 보낸다' : '고리가 닫히는 순간에 기동으로 피한다']; };
 const CALL = { in: [[.6, 'r510'], [3.6, 'r511']], gorge: [[.8, 'r512'], [12, 'r513']], last: [[1.6, 'r514']] }, AIM_ = { in: '빨간 코를 상대한다' };
 function call_(P) { const b = P.beat, K = S.told; if (P.said_ !== b) { P.said_ = b; if (AIM_[b] && !K['g' + b]) { K['g' + b] = 1; COMM.goal(AIM_[b], { head: '임무 변경' }); COMM.S.goal = null; } } for (const [t, id] of CALL[b] || []) if (P.t > t && !K[id]) { K[id] = 1; COMM.say(id, { keep: 4 }); } }
 function after(dt) { COMM.duck(dt); SCORE.frame(dt); if (!paused) { COMM.step(dt); if (S.state === 'fly' && fight?.play) { SAGA.log(fight, S.dt || 0); if (!CODA.S.on && !S.dark) call_(fight.play); } } if (fight?.play && !CODA.S.on) CODA.tape(fight); }
@@ -347,7 +357,7 @@ function blue(w, o_ = w.me) {
 }
 /* 物語の1区切りが終わった。黒い画面に、もう1度の釦だけ */
 function finish(all) { S.state = 'end'; S.dark = 1; $('ffTail').hidden = !!all; setTimeout(() => { if (S.state === 'end') $('ffEnd').hidden = false; }, all ? 1200 : 2400); }
-return { S, SAY, first, open, start, again, finish, fresh, struck, put, follow, level, duel, passBy, nose, blue, bare, bareOf, get skip() { return skip; }, ui: { sight, point, ring, line: line_, arrow }, hud, cam: cam_, keys: keys_, pace, event, after, pause: pause_, mood: () => 'off', mayChase: () => S.state === 'fly' && !!fight.play.chase?.(), tap: (x, y) => WAR.S.on ? WAR.tap(x, y) : undefined, hurt, smash, red: () => red, redMap: () => kitNow.mig15?.skin.map?.image ? redOf(kitNow.mig15, AIRCRAFT.mig15.hull).map : null, bareMap: () => kitNow.mig15?.skin.map?.image ? bareOf(kitNow.mig15).map : null, blueMap: () => { const k = kitNow.p51; return k?.skin.map?.image ? blueOf(sky_?.kit === k ? { kit: k } : { ...makeAircraft(k), kit: k }).map : null; } };
+return { S, SAY, first, open, start, again, finish, fresh, struck, put, losing, follow, level, duel, passBy, nose, blue, bare, bareOf, get skip() { return skip; }, ui: { sight, point, ring, line: line_, arrow }, hud, cam: cam_, keys: keys_, pace, event, after, pause: pause_, mood: () => 'off', mayChase: () => S.state === 'fly' && !!fight.play.chase?.(), tap: (x, y) => WAR.S.on ? WAR.tap(x, y) : undefined, hurt, smash, red: () => red, redMap: () => kitNow.mig15?.skin.map?.image ? redOf(kitNow.mig15, AIRCRAFT.mig15.hull).map : null, bareMap: () => kitNow.mig15?.skin.map?.image ? bareOf(kitNow.mig15).map : null, blueMap: () => { const k = kitNow.p51; return k?.skin.map?.image ? blueOf(sky_?.kit === k ? { kit: k } : { ...makeAircraft(k), kit: k }).map : null; } };
 })();
 /* 任務(war.js)の間は、同じ呼び口を war.js が受ける */
 if (typeof WAR !== 'undefined') { const D = { ...SCENE }; for (const k of ['hud', 'keys', 'pace', 'event', 'after']) SCENE[k] = (...a) => WAR.S.on ? WAR[k](...a) : D[k](...a); SCENE.cam = (...a) => WAR.S.on && !SCENE.skip ? WAR.cam(...a) : D.cam(...a); SCENE.mayChase = () => WAR.S.on ? WAR.S.state === 'fly' && !!fight.play.chase?.() : D.mayChase(); }

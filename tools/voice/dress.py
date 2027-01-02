@@ -3,7 +3,7 @@
   이야기는 가까운 마이크, 브리핑은 방, 내 조종석과 무전은 그 비행기의 진짜 엔진 소리를 깔고. 결과는 <번호>.wav 와 open.json(말의 앞뒤로 무전이 열려 있는 줄에서, 자막을 띄우고 지우는 초)"""
 import json, os, sys, numpy as np, soundfile as sf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import scenes, post
+import scenes, post, take
 from cut import load
 def plane(i):
     m = i[1]; return ('mig' if i[1:3] in ('33', '34') else 'p51') if i[0] in 'gp' else 't6' if m == '1' or m == '2' and int(i[2:4]) < 10 else 'mig' if m == '6' else 'f86' if m == '8' else 'p51'
@@ -38,5 +38,6 @@ def main():
         except KeyError: print(i, f, '에 없다'); continue
         sf.write(f'{out}/{i}.wav', y, post.R); pre, after = a.get('pre', 0), a.get('post', 0) + a.get('snap', 0)
         if pre >= .1 or after >= .6: wide[i] = [round(pre, 2), round(len(y) / post.R - after + .5, 2) if after >= .6 else 0]
-    json.dump(wide, open(out + '/open.json', 'w')); print(len(W), '줄')
+    json.dump(wide, open(out + '/open.json', 'w')); print(len(W), '줄'); bad = take.torn({i: {**v, 'from': os.path.join(here, v['from'])} for i, v in W.items() if isinstance(v, dict)})
+    if bad: print('끝이 잘린 것 같은 줄(번호, 자른 자리의 크기 dB, 옆 줄까지 초). 그대로 넣지 말 것:', bad)
 if __name__ == '__main__': main()
