@@ -21,7 +21,7 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 
 | 고친 곳 | 돌릴 것 |
 | --- | --- |
-| 공개하기 전에 항상 | `tools/check.py`, `tools/words.py`, `names.js`, `all.py`, 마지막에 `tools/stamp.py` |
+| 공개하기 전에 항상 | `tools/check.py`, `tools/words.py`, `names.js`, `same.js`, `all.py`, 마지막에 `tools/stamp.py` |
 | 글, 번역, 글꼴, 칸의 크기 | `all.py fit`, `walk1.py`, `walk2.py` |
 | 표지의 기둥, 버튼, 글자 | `cover.py`. 들어가는 곳이 바뀌면 `early.py`, `skies.py` |
 | 표지의 제목과 비행 | `film_cover.py cover`, `steady.py`. `tools/pics.py cover`로 그림을 다시 찍은 뒤 `poster.py` |
@@ -146,8 +146,8 @@ done(A.errs + A.bad)
 - `node votes.js`: 맞대결에서 시대와 맵을 고르고 제비를 뽑고 되돌아가는 순서를 화면 없이 봅니다.
 - `node teams.js`: 편대전의 진행을 화면 없이 여덟 명까지 봅니다. 편 나누기, 컴퓨터 채우기, 나간 자리, 뒤늦게 온 사람, 이어받기가 모두의 화면에서 같은지 맞춰 봅니다. 떨어진 기체가 다른 화면에 남아 있지 않은지도 내내 봅니다. `node teams.js time 4 1`은 한 사람과 컴퓨터로 진짜 길이의 4대4를 해서 한 판이 몇 초에 어떻게 끝나는지 잽니다. 화면이 빠를수록 한 장에 나아가는 걸음이 줄어 드러나는 잘못이 있으니, `fps=120`을 붙여서도 돌립니다.
 - `node evens.js 1 4 f86:mig15 n=24`: 편대전에서 기체끼리 한쪽으로 기울지 않는지 봅니다. 시대(0에서 3), 편당 인원, 맞붙일 기체를 줍니다. 16판으로는 승률이 ±13%씩 흔들리니, 이긴 수보다 `잃은 기체`의 비를 봅니다. 1대1은 `even.js`로 봅니다.
-- `node wing.js`: 동반 출격을 화면 없이 둘에서 넷까지. 적을 나누어 맡는 것, 나간 사람, 끊긴 사람, 자리를 비운 사람, 도중에 온 사람, 모두 떨어진 뒤를 봅니다. 이름을 붙이면 그것만 합니다(`node wing.js join`). 빠른 화면은 `fps=120`으로 봅니다. `node wing.js time 4 0`은 네 사람이 첫 시대를 날 때 한 편대에 몇 초가 걸리는지 잽니다.
-- `python3 wing.py pics after`: 동반 출격의 대기실부터 결과까지를 창 하나로 찍습니다. 동료는 같은 창에 앉힌 컴퓨터입니다. `_en`, `_ja`를 붙이면 다른 언어, `tall`은 세로로 든 때와 PC, `team`은 편대전에서 구경하는 화면과 결과.
+- `node wing.js`: 동반 출격을 화면 없이 둘에서 넷까지. 적을 나누어 맡는 것, 나간 사람, 끊긴 사람, 자리를 비운 사람, 도중에 온 사람, 모두 떨어진 뒤를 봅니다. `home`부터 `less`까지의 여덟 가지는 탄을 다 쓰고 돌아가는 규칙입니다. 먼저 돌아가기, 남은 적과 다시 붙기, 폭격기를 놓치기, 혼자 남은 뒤, 두 사람의 판단이 어긋난 때를 봅니다. 이름을 붙이면 그것만 합니다(`node wing.js join`). 빠른 화면은 `fps=120`으로 봅니다. `node wing.js time 4 0`은 네 사람이 첫 시대를 날 때 한 편대에 몇 초가 걸리는지, 몇 명이 떨어지는지, 적을 남기고 돌아가는지 잽니다.
+- `python3 wing.py pics after home`: 동반 출격의 대기실부터 결과까지를 창 하나로 찍습니다. 동료는 같은 창에 앉힌 컴퓨터입니다. `home`은 탄을 다 쓰고 먼저 돌아가 구경하다가, 모두 돌아간 뒤 남은 적과 다시 붙을 때까지입니다. `_en`, `_ja`를 붙이면 다른 언어, `tall`은 세로로 든 때와 PC, `team`은 편대전에서 구경하는 화면과 결과.
 - `python3 spar.py 0 60`: 대기실에서 가상 적기와 시작해, 시대마다 한 판씩 시계를 빨리 돌려 60초까지 날려 봅니다. 숫자는 종류(0 기본, 1 수동 조종, 2 동반 출격)이고, 안 쓰면 셋 다 합니다. 한 종류에 1분쯤 걸립니다.
 - `python3 two_win.py duo 0 5`: 창 두 개로 동반 출격을 실제로 돌립니다. `versus`는 맞대결. 교전마다 겉모습과 속의 기종이 같은지, 다시 출격하면 첫 기체로 시작하는지 봅니다. 끝에 `p51=2`를 붙이면 그 기체의 파일을 두 번 끊어 봅니다.
 - `python3 portal_run.py poki phone ko-KR`: `tools/portal.py`로 묶은 판을 실제로 열어 하늘이 보일 때까지와 날기 시작할 때까지 받는 크기, 포털에 보내는 신호, 바깥으로 나가는 요청, 오류를 봅니다. `plain`, `crazygames`, `offline`(file://로 열고 통신은 모두 막음)도 있습니다.
@@ -203,6 +203,7 @@ done(A.errs + A.bad)
 | 급강하(높이, 깊이, 일으키는 때)와 속도감 | `plunge.js`, `film_move.py boom`, `cam.py`, `even.js` |
 | 기동 카메라, 싸움 뒤의 '내 기동' | `cam.py`, `film_move.py`, `reel.py` |
 | 미사일이나 플레어의 규칙 | `flare.py`, `mslask.js`, `sham.js`, `even.js`, 그다음 `mslrow.js` |
+| 기체의 성능, 무장, 단단함, 동반 출격의 적 | `same.js`, `even.js`, `evens.js`, `sham.js`, `wing.js time 2 2` |
 | 미사일과 플레어의 표시, 버튼 글자 | `armsee.py`, `ctl.py msl` |
 | 맞대결에서 주고받는 미사일 | `two_msl.py` |
 | 맞대결의 시대, 레이더 미사일(`halls.js`, `radar.js`, `scope.js`) | `flow.js`, `even.js`, `spar.py`, `pair.py versus` |
@@ -234,6 +235,7 @@ done(A.errs + A.bad)
 - `python3 armsee.py alert f16c:mig29 size=640x360 lang=ja-JP`: 락온, 준비, 지금이 화면에 나오는 모습을 찍습니다. `msl`은 미사일 버튼의 상태 아홉 가지, `quiet`는 맞대결 초반에 아직 못 쏠 때의 초읽기입니다.
 - `python3 two_msl.py press mig23:f5e sec=150`: 창 두 개로 진짜 맞대결을 하면서 미사일 버튼을 손가락으로 누릅니다. `flare`는 락온, 발사, 플레어를 차례로 시켜 두 창의 결과가 같은지 봅니다. `CS_LIB`에 `peer`가 있어야 합니다.
 - `node sham.js f16c:mig29 n=30`: 모의전을 화면 없이 돌려 이긴 비율, 걸린 시간, 쏜 수와 맞은 수, 떨어진 까닭을 셉니다. `us=2 them=4`로 대수를, `skill=rookie`로 적 솜씨를 바꿉니다. `n` 없이 `seed=3`을 주면 한 판을 사건 순서대로 적습니다.
+- `node same.js`: 같은 기체가 모의전, 1대1, 편대전, 동반 출격에서 같은 성능, 무장, 단단함으로 나는지 2초 안에 봅니다. 다르면 기체, 모드, 값을 적고 실패합니다. 혼자 하는 연속 출격(`?run`)과 이야기 임무는 따로 정한 값이라 보지 않습니다.
 - `node mslrow.js rate all n=100 > rate.txt`, `node mslrow.js demo all n=40 > demo.txt`, `node mslrow.js put rate.txt demo.txt`: 훈련 화면에 나오는 '미사일'의 성공률과 시범을 다시 재서 `drilltab.js`, `newtab.js`, `demotab.js`에 넣습니다. 규칙을 바꾸고 이것을 빼먹으면 화면의 숫자가 틀린 채 남습니다. 미사일 말고 다른 상황의 표를 만든 도구는 저장소에 없습니다.
 
 올리기 전과 뒤

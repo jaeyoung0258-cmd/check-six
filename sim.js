@@ -328,6 +328,7 @@ function moveShots(w, dt) {
    start: 'front' 正面からすれ違い / 'behind' 自分が後ろ / 'ahead' 相手が後ろ
    far: レーダーミサイルを撃ち合う、遠い始まり(halls.js の afar)。正面から、この距離(m)だけ離れて、始めから撃ってよい。w.bvr に残る。高さは、ふたりの間の山も越える所まで上げる
    apart: 正面から始める時の遠さ。ふたりともまっすぐ飛べば、この秒数の後に出会う。書かなければ 6.8 秒(連続出撃など、すぐ戦いに入る物)。자유 대전 は人どうしの戦いと同じ 12 秒で、出会うまでに高さや速さを稼げる
+   even: 모의전。新米の相手の機体も、ベテランの機体と同じ丈夫さにする(書かなければ、新米は 15% もろい。台本のある任務と訓練が使う)
    duty: 任務の決まり(missions.js)。付けると機数によらず隊の決まりで動き、守る機体や止める機体(w.wards)が加わる
    w.prey[team] は、team の弾とミサイルが当たる相手
    ------------------------------------------------------------------ */
@@ -347,7 +348,7 @@ function newFight(q) {
     all: [enlist(me, 0, 1, q.skill), enlist(foe, 1, 1, q.skill)], us: [me], them: [foe], team: false, limit: q.far ? LIMIT * 2 : LIMIT, kills: []
   };
   w.prey = [w.them, w.us]; w.wards = []; if ((q.us || 1) + (q.them || 1) > 2 || q.duty) muster(w, q); if (q.duty) commission(w, q);
-  for (const o of w.all) arm(o, q.arms); if (w.duty?.kind === 'strike') for (const o of w.us) rig(o, w.duty.rack); me.assist = q.assist === false ? 0 : 1; for (const o of w.them) o.soft = q.skill === 'vet' ? 1 : 1.15; briefPilot(w); if (q.duty) fallIn(w, q); return w;
+  for (const o of w.all) arm(o, q.arms); if (w.duty?.kind === 'strike') for (const o of w.us) rig(o, w.duty.rack); me.assist = q.assist === false ? 0 : 1; for (const o of w.them) o.soft = q.skill === 'vet' || q.even ? 1 : 1.15; briefPilot(w); if (q.duty) fallIn(w, q); return w;
 }
 
 const paceOf = (o, dt) => o.tk ? dt * o.tk : dt;      // 함께 출격で、相手の端末の時計が遅れている間、その人が飛ばす敵を同じだけ遅くする(duo.js)
@@ -360,7 +361,7 @@ function stepFight(w, c, dt) {
   const { me, foe, all } = w;
   for (const o of all) { o.trace.push({ pos: o.pos, f: o.f, u: o.u, n: o.n, nose: o.nose, V: o.V }); if (o.trace.length > 480) o.trace.splice(0, 390); }
   const idle = o => ({ L: mad(UP, o.f, -o.f[1]), fire: false, thr: .7 });
-  for (const o of all) o.cmd = w.play && o !== me ? w.play.mind(w, o, dt) : o.net ? DUEL.cmd(w, o) : o.ward ? HOLD_ON : o === me ? w.over && me.alive && !c.free ? idle(me) : c : !o.alive || w.over || !me.alive && !w.team ? idle(o) : o.lull ? lulled(w, o) : w.rush && JUKE.mind(w, o, paceOf(o, dt)) || (w.team ? wingPilot(o, w, paceOf(o, dt)) : foePilot(o, me, w, paceOf(o, dt)));
+  for (const o of all) o.cmd = w.play && o !== me ? w.play.mind(w, o, dt) : o.net ? DUEL.cmd(w, o) : o.ward ? HOLD_ON : o === me ? (w.over || me.home) && me.alive && !c.free ? idle(me) : c : !o.alive || w.over || w.back || !me.alive && !w.team ? idle(o) : o.lull ? lulled(w, o) : w.rush && JUKE.mind(w, o, paceOf(o, dt)) || (w.team ? wingPilot(o, w, paceOf(o, dt)) : foePilot(o, me, w, paceOf(o, dt)));
   for (const o of all) { if (o.alive) o.rail ? w.play.ride(o, w, dt) : o.flung ? DUEL.flung(o, w, dt) : o.net && !o.pup ? DUEL.drive(o, w, dt) : o.ward ? (o.p.surf ? haul : ferry)(o, w, paceOf(o, dt)) : o.pup && JUKE.move(o, w, dt) || fly(o, o.cmd, paceOf(o, dt), w.rnd); else if (!o.crashed) tumble(o, dt); }
   const gap = w.team ? gapOf(w) : len(sub(me.pos, foe.pos));
   if (!w.hot && w.duty?.kind !== 'shadow') { if (faceoff(w) ? DUEL.met(w) : gap > w.gap + .5 && (gap < 1500 || !(w.meet > 7)) || w.t > (w.meet || 6.8) + 5.2) {      // 遠くから始めた時は、向きを変えて間が開いただけでは、すれ違いと見なさない

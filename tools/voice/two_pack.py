@@ -16,7 +16,7 @@ def place(name, c, s):
     if name == 'm8_yard': return 'deck'      # 아침 주기장. 모두 밖에 서 있다
     if c in ('cap', 'sea') or name in SEA: return 'deck'
     if name == 'm5_ground': return 'hut' if c == 'ctl' else 'deck'
-    if c in ('yun', 'tra', 'ctl', 'bos', 'jun', 'fld', 'lil', 'hil'): return 'line'
+    if c in ('yun', 'tra', 'ctl', 'bos', 'jun', 'fld', 'lil', 'hil', 'fac'): return 'line'
     if name == 'm5_call' and s in ('격납고의 그놈 때문이군.', '보름달이요.'): return 'cabin'
     return HALL.get(name, 'cabin')
 def hot(s, h): return 1 if '!' in s and re.search(r'shout|yell|scream|roar|alarm|excit|loud|urgent|thrill|frantic|panic|startl|triumph|delight', h) else 0

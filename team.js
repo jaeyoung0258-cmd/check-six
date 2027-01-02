@@ -36,8 +36,9 @@ function leadOf(w, o) { const L = o.team ? null : w.me.alive ? w.me : null, l = 
 function command_(w, dt) { if (w.tick === undefined) ease(w); w.tick = (w.tick || 0) - dt; if (w.tick > 0) return; w.tick += .1; for (const m of w.missiles) if (m.prey && !m.noted) { m.noted = 1; m.prey.foxAt = w.t; } watchSix(w); if (w.duty) runDuty(w); aimNext(w);
   w.foeT = w.foe === w.foe0 ? (w.foeT || 0) + .1 : 0; w.foe0 = w.foe; if (!w.mark || !w.mark.alive || w.foeT > 4) w.mark = w.foe;      // 攻撃を命じた相手。自分の表的が少し揺れただけでは替えない
 }
-/* 数で劣る側は丈夫に、多い側はもろくし、撃ってくるミサイルの総数は味方を超えないようにする(積む数は変えない。share は ai.js の spentShare が見る)。odds = 相手の数 ÷ 味方の数 */
-function ease(w) { const k = w.odds = w.them.length / w.us.length; if (k > 1 && !w.run) { const vet = w.skill === 'vet'; for (const o of w.us) o.soft *= vet ? .45 : .85; for (const o of w.them) { o.soft *= vet ? 2.2 : 1.5; ration(o, 1 / k); } } }
+/* 数で劣る時は、撃ってくるミサイルの総数が味方を超えないようにする(積む数は変えない。share は ai.js の spentShare が見る)。odds = 相手の数 ÷ 味方の数
+   台本のある任務(w.play, w.duty)だけは、劣る側を丈夫に、多い側をもろくする。모의전 では、機体の丈夫さはいつも同じ */
+function ease(w) { const k = w.odds = w.them.length / w.us.length; if (k > 1 && !w.run) { const vet = w.skill === 'vet', told = w.play || w.duty; if (told) for (const o of w.us) o.soft *= vet ? .45 : .85; for (const o of w.them) { if (told) o.soft *= vet ? 2.2 : 1.5; ration(o, 1 / k); } } }
 function watchSix(w) {
   for (const p of w.all) {
     let best = null, top = 0; if (p.alive) for (const e of foesOf(w, p)) {
@@ -244,7 +245,7 @@ function runDuty(w) {
 }
 /* 任務の決着 */
 function closeDuty(w) {
-  if (w.run) { if (!w.us.some(o => o.alive)) w.over = { win: false, lose: true, both: false, t: w.t, pts: -50, duty: { ok: false, why: 'dead' } }; return; }
+  if (w.run) { if (!w.us.some(o => o.alive) && !homeIn(w)) w.over = { win: false, lose: true, both: false, t: w.t, pts: -50, duty: { ok: false, why: 'dead' } }; return; }
   const d = w.duty, us = alive(w.us).length, them = alive(w.them).length, W = alive(w.wards).length, late = w.t >= w.limit; let ok = null, why = '';
   if (d.kind === 'guard') { if (!W) [ok, why] = [false, 'lost']; else if (!them) [ok, why] = [true, 'saved']; else if (!us) [ok, why] = [false, 'dead']; else if (late) [ok, why] = [true, 'saved']; }
   else if (d.kind === 'stop') { if (!W) [ok, why] = [true, 'stopped']; else if (!us) [ok, why] = [false, 'dead']; else if (late) [ok, why] = [false, 'escaped']; }
