@@ -33,19 +33,19 @@
 },
 "r433": {
 "from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_2.mp3",
-"parts": [
-[
-3.458,
-4.518
-]
-],
 "raw": 1,
 "lv": 1.5,
 "dirt": -11,
 "pre": 0.1,
+"parts": [
+[
+3.59,
+5.03
+]
+],
 "room": [
-0.0,
-0.007
+0.122,
+0.178
 ]
 },
 "r458": {
@@ -68,19 +68,19 @@
 },
 "r434": {
 "from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_2.mp3",
+"raw": 1,
+"lv": 1,
+"fast": 1.06,
 "parts": [
 [
 6.252,
-8.272
+8.792
 ]
 ],
-"raw": 1,
-"lv": 1,
 "room": [
-0.167,
-0.003
-],
-"fast": 1.06
+0.154,
+0.196
+]
 },
 "r435": {
 "from": "/home/user/wt/voice/voice/eleven/talk/f_m4_hit_3.mp3",

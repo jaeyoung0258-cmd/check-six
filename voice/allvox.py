@@ -16,7 +16,7 @@ if step == 'pick':      # 받아쓰기는 무거우니 넷으로 나누어 둘�
     json.dump(A, open(EL + 'h_all.json', 'w'), ensure_ascii=False, indent=0); print('고른 줄', len(A))
 if step == 'dress':
     print(sp.run([PY, V + 'dress.py', EL + 'h_all.json', EL + 'h'], env=ENV, capture_output=True, text=True).stdout[-600:]); F = EL + 'final'; os.makedirs(F, exist_ok=True); O = {}
-    for d in ('h', 'g_all', 'g_m4', 'pick_f'):      # 뒤엣것이 이긴다. 승호리의 그 장면은 pick_f
+    for d in ('h', 'g_all', 'g_m4', 'pick_f2'):      # 뒤엣것이 이긴다. 승호리의 그 장면은 pick_f2(끝 글자가 잘렸던 r433, r434 를 고친 것)
         for p in glob.glob(f'{EL}{d}/*.wav'): shutil.copy(p, F)
         O.update(json.load(open(f'{EL}{d}/open.json')) if os.path.exists(f'{EL}{d}/open.json') else {})
     json.dump(O, open(F + '/open.json', 'w')); print('모두', len(glob.glob(F + '/*.wav')))
