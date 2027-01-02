@@ -37,6 +37,7 @@ const TABS = {
     [$t('setup_54'), phone_ ? $t('setup_55') : $t('setup_56'), sw('loud')],
     [$t('setup_57'), '', lv('vm')], [$t('setup_58'), $t('setup_59'), lv('vf')], [$t('setup_60'), $t('setup_61'), lv('vt')]]],
   log: [$t('setup_62'), () => [
+    [$t('sign_1'), $t('sign_2'), go('stCall', SLIM ? '' : MEET.own.name), !SLIM && mode === 'menu'],
     [$t('setup_63'), $t('setup_64'), go('stMove', $t('setup_65')), !SLIM],
     [$t('setup_53'), $t('setup_66'), go('stKeep', $t('setup_67')), KEEPER.can()],
     [$t('setup_68'), $t('setup_69'), go('stWipe', $t('setup_70'))],
@@ -64,7 +65,7 @@ const upKey = () => (prefs.ctl === 'direct') === prefs.flip;                    
 function draw() {
   $('stTabs').innerHTML = Object.entries(TABS).map(([k, [t]]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === S.tab}">${t}</button>`).join('');
   body.innerHTML = TABS[S.tab][1]().filter(r => r.length < 4 || r[3]).map(([t, s, q], i) => { const id = `st-${S.tab}${i}`, h = q.html(id); return `<div class="set_${h ? '' : ' wide'}"><div><b id="${id}">${t}</b>${s ? `<small>${s}</small>` : ''}</div>${h}</div>`; }).join(''); body.scrollTop = 0; show();
-  const on = (id, f) => { const b = $(id); if (b) b.onclick = f; }; on('stGuide', e => { GUIDE.again(); e.target.textContent = $t('setup_77'); e.target.disabled = true; }); on('stHome', KEEPER.add); on('stKeep', KEEPER.add); on('stMove', KEEPER.move); on('stSources', openSources); const w = $('stWipe'); if (w) UI.sure(w, $t('setup_78'), wipe);
+  const on = (id, f) => { const b = $(id); if (b) b.onclick = f; }; on('stGuide', e => { GUIDE.again(); e.target.textContent = $t('setup_77'); e.target.disabled = true; }); on('stHome', KEEPER.add); on('stKeep', KEEPER.add); on('stMove', KEEPER.move); on('stCall', () => SIGNUI.open({ then: draw })); on('stSources', openSources); const w = $('stWipe'); if (w) UI.sure(w, $t('setup_78'), wipe);
 }
 function wipe() { for (const k of ['run', 'run-spot', 'daily', 'daily-spot', 'medals', 'ops', 'paint', 'drill', 'tip']) try { localStorage.removeItem(`dogfight-${k}`); } catch {} location.reload(); }
 function open(tab) { S.from = document.activeElement; if (typeof tab === 'string') S.tab = tab; wake(); draw(); box.hidden = false; if (!touch) $('stBack').focus({ preventScroll: true }); }
