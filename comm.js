@@ -59,6 +59,8 @@ const busy = () => !!S.cur || !!S.book || S.q.length > 0, hold = on => { S.held 
 
 /* ---------- 今やること ---------- */
 function goal(s, o = {}) { if (!s) { S.goal = null; return; } if (S.goal && S.goal.s === s) { Object.assign(S.goal, o); return; } const first = !S.goal; S.goal = { s, t: 0, ...o }; S.ban = { h: o.head || (first ? '목표' : '임무 변경'), s, t: 0, T: 3.6 }; if (!first && ac) { snd('tink2', { v: .55, rate: .72 }); snd('tink2', { v: .4, rate: .96, wait: .13 }); } }
+/* 해야 할 일은 그대로 두고, 바뀐 형편만 알린다 */
+const note = (h, s, T = 3.6) => { S.ban = { h, s, t: 0, T }; };
 /* s わけ  tip 次にやること。一行 */
 const fail = (s, tip, T = 3.9) => { S.goal = null; S.ban = { big: 1, bad: 1, s: '임무 실패', more: s, tip, t: 0, T }; };
 const done = (s = '임무 완료', T = 4.2) => { S.goal = null; S.ban = { big: 1, s, t: 0, T }; };
@@ -82,5 +84,5 @@ function top(dt, k = 1) {
   if (G.bar !== undefined) { const bw = 150, by = y + z * .82, k_ = clamp(G.bar, 0, 1); g.fillStyle = 'rgba(4,14,32,.45)'; g.fillRect(W / 2 - bw / 2 - 1, by - 1, bw + 2, 5); g.fillStyle = k_ < .25 ? '#ff6a70' : '#fff'; g.fillRect(W / 2 - bw / 2, by, bw * k_, 3); } g.restore(); return y + z;
 }
 const has = k => Object.values(TAB).some(q => q[0] === k);
-return { S, has, say, play, lay, endOf, all, rest, step, duck, subtitle, top, goal, done, fail, clear, reset, busy, hold, load, trim, guess, lenOf, get cur() { return S.cur; } };
+return { S, has, say, play, lay, endOf, all, rest, step, duck, subtitle, top, goal, note, done, fail, clear, reset, busy, hold, load, trim, guess, lenOf, get cur() { return S.cur; } };
 })();

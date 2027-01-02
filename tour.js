@@ -42,7 +42,7 @@ const layTrail = (o, T = 14) => { const L = CON.L[o.slot] = []; for (let t = T; 
 /* ---------- 3番。1951년 12월, 속초 앞 ---------- */
 const FLEET = [3300, -2700], SEAWAY = [[-6500, -7400], [-4200, -6200], [-1500, -5200], [1200, -4600], [2700, -3800], FLEET], VEE = [[-37, 3, -30], [62, 9, -104], [112, 19, -138]];
 const M3 = {
-  me: 'p51', foe: 'yak9p', types: ['il10', 'mig15'], realm: 'home52', reel: ['ld1220'], order: ['fast', 'near', 'far'], toll: .74,
+  me: 'p51', foe: 'yak9p', types: ['il10', 'mig15'], realm: 'home52', reel: ['ld1220'], order: ['fast', 'near', 'far'], toll: .44,
   cast(w) { w.ds = WAR.join(w, 'p51', 0, { guard: 0, punch: .45, seat: [-78, 6, 46] }); w.a = WAR.join(w, 'p51', 0, { guard: .2, punch: .4 }); w.b = WAR.join(w, 'p51', 0, { guard: .2, punch: .4 }); w.yaks = [w.foe, ...[0, 1, 2].map(() => WAR.join(w, 'yak9p', 1))]; w.ils = [0, 1, 2].map(() => WAR.join(w, 'il10', 1, { surf_: 1 })); w.mig = WAR.join(w, 'mig15', 1, { guard: 0, hide: 0 }); },
   dress(w) { SCENE.blue(w, w.me); SCENE.blue(w, w.ds); SCENE.nose(w, w.mig); },
   parts: [
@@ -101,7 +101,7 @@ const M3 = {
 
 /* ---------- 8번。1955년 10월, 동해 ---------- */
 const M8 = {
-  me: 'f86', foe: 'mig15', types: [], realm: 'autumn55', thin: 6200, reel: ['ld55'], reins: 6.5, order: ['far', 'fast', 'near'],
+  me: 'f86', foe: 'mig15', types: [], realm: 'autumn55', thin: 6200, reel: ['ld55'], reins: 6.5, order: ['far', 'fast', 'near'], toll: .44,
   cast(w) { w.m = [0, 1, 2].map(i => WAR.join(w, 'f86', 0, { guard: .15, punch: .5 })); w.e = [w.foe, ...[0, 1, 2].map(() => WAR.join(w, 'mig15', 1))]; CON.L = {}; },
   parts: [
     /* 비행운. 네 대가 동해로 나가고, 북쪽에서 네 줄이 내려온다 */
@@ -189,7 +189,7 @@ const talk_ = (P, L) => {
   const at = {}, n = {}, one = (k, gap) => { const Q = L[k]; if (!Q?.length || P.T - (at[k] ?? -99) < gap) return; at[k] = at.all = P.T; n[k] = (n[k] ?? -1) + 1; const id = Q[n[k] % Q.length]; if (id) COMM.say(id, { keep: 1.6 }); };
   P.talk = e => { if (e.what === 'run') one('behind', 13); else if (e.what === 'by') one('past', 16); else if (e.what === 'hurt') one('hurt', 11); else if (e.what === 'down') one(e.mine ? 'down' : 'ally', 6); };
   /* 적이 조준에 반 초 넘게 들어와 있으면 재촉한다 */
-  let on = 0; P.look = dt => { const me = fight.me, o = fight.foe; if (!L.sight || P.mute || P.h || P.hold || COMM.busy() || P.off(o) || P.T - (at.all ?? -99) < 5) { on = 0; return; } const s = aimAt(me, o, 0); on = s.r < me.p.sight.v * .8 && s.off < .07 ? on + dt : 0; if (on > .45) { on = 0; one('sight', 19); } };
+  let on = 0; P.look = dt => { const me = fight.me, o = fight.foe; if (!L.sight || !me.ammo || P.mute || P.h || P.hold || COMM.busy() || P.off(o) || P.T - (at.all ?? -99) < 5) { on = 0; return; } const s = aimAt(me, o, 0); on = s.r < me.p.sight.v * .8 && s.off < .07 ? on + dt : 0; if (on > .45) { on = 0; one('sight', 19); } };
 };
 /* 任務の終わり。言葉と音楽を出して、少し飛ぶ */
 function* finish_(w, P, s = '임무 완료', T = 4.6) { COMM.done(s); SCORE.play('clear'); P.mute = 1; P.goal = 0; let t = 0; while (t < T) t += yield; }
@@ -284,7 +284,7 @@ const M2A = {
 };
 const RIVER = [[900, -8700], [-500, -7700], [-620, -6200], [-1000, -4900], [-1600, -3600], [-2300, -2600], [-2700, -1600], [-1600, -400], [-2700, 800], [-1900, 2050], [-600, 2450], [760, 2520]], FERRY = [760, 2520];
 const M2B = {
-  me: 'p51', foe: 'il10', types: ['yak9p'], realm: 'july50', order: ['fast', 'near', 'fast'], toll: .8,
+  me: 'p51', foe: 'il10', types: ['yak9p'], realm: 'july50', order: ['fast', 'near', 'fast'], toll: .65,
   cast(w) { w.ds = WAR.join(w, 'p51', 0, { guard: 0, punch: .35 }); w.il = [w.foe, ...[0, 1].map(() => WAR.join(w, 'il10', 1, { surf_: 1 }))]; w.y = [0, 1].map(() => WAR.join(w, 'yak9p', 1)); }, dress(w) { for (const o of w.us) SCENE.blue(w, o); },
   parts: [function* (w, P, fresh) {
     const me = w.me, D = w.ds, f = dirOf(300), again_ = WAR.S.same; void fresh; const place = () => { me.rail = me.air = null; put(me, [1350, 1120, -2250], f, 138); put(D, from(me, [-30, 3, -37]), f, 138); D.rail = form(me, [-37, 3, -30]); setFoe(w, w.il[0], 9); }; place(); P.mute = 1; WAR.S.tags = [];
@@ -359,7 +359,7 @@ const M4A = {
    cut 부르고 나서 장면(shield.js)이 시작할 때, hit 부르고 나서 덕수가 맞을 때. c 의 마지막 말이 끝나는 때와 맞춘다. 장면의 화면은 모두 이 말의 시각에서 나온다 */
 const TALK4 = (() => { const lay = COMM.lay, c = lay([[0, 'r435'], [-.18, 'r436'], [-.1, 'r437'], [-.15, 'r438'], [-.15, 'r439'], [-.2, 'r440'], [-.1, 'r441']]); return { a: lay([[0, 'r431'], [-.1, 'r432'], [-.35, 'r433'], [.33, 'r458']]), b: [[.2, 'r434']], c, cut: c[1][0] - .07, hit: COMM.endOf(c) - .1, d: lay([[.95, 'r442'], [-.24, 'r443'], [-.34, 'r444'], [-.24, 'r445'], [.51, 'r446'], [-.25, 'r447']]), e: lay([[0, 'r456'], [1.49, 'r451'], [.05, 'r457']]) }; })();
 const M4B = {
-  me: 'p51', foe: 'yak9p', types: ['mig15'], realm: 'dawn52', order: ['fast', 'near', 'far'], toll: 1,
+  me: 'p51', foe: 'yak9p', types: ['mig15'], realm: 'dawn52', order: ['fast', 'near', 'far'], toll: .7,
   cast(w) { w.ds = WAR.join(w, 'p51', 0, { guard: 0, punch: .5 }); w.a = WAR.join(w, 'p51', 0, { guard: .1, punch: .4 }); w.b = WAR.join(w, 'p51', 0, { guard: .1, punch: .4 }); w.c = [0, 1, 2, 3].map(() => WAR.join(w, 'p51', 0, { guard: 0, punch: 0, mercy: 1 })); w.y = [w.foe, ...[0, 1, 2].map(() => WAR.join(w, 'yak9p', 1))]; w.g = [0, 1].map(() => WAR.join(w, 'mig15', 1)); w.red = WAR.join(w, 'mig15', 1, { guard: 0 }); },
   dress(w) { for (const o of w.us) SCENE.blue(w, o); SCENE.nose(w, w.red); BRIDGE.on(BR.p, BR.az); SHIELD.ready(w); },
   parts: [
@@ -444,7 +444,7 @@ const M5A = {
 
 /* ---------- 7번。1953년 7월 27일, 강릉 ---------- */
 const M7 = {
-  me: 'p51', foe: 'yak9p', types: ['mig15'], realm: 'july53', reel: ['ld727'], order: ['fast', 'near', 'far'],
+  me: 'p51', foe: 'yak9p', types: ['mig15'], realm: 'july53', reel: ['ld727'], order: ['fast', 'near', 'far'], toll: .85,
   cast(w) { w.r = [0, 1, 2].map(() => WAR.join(w, 'p51', 0, { guard: 0, punch: .45 })); w.y = [w.foe, ...[0, 1, 2].map(() => WAR.join(w, 'yak9p', 1))]; w.m = [0, 1, 2, 3].map(() => WAR.join(w, 'mig15', 1)); },
   dress(w) { for (const o of w.us) SCENE.blue(w, o); },
   parts: [
@@ -473,9 +473,9 @@ const M7 = {
     },
     /* 마지막 한 대. 떨어지지 않는다. 속도를 버리면 셋이 쏜다 */
     function* (w, P, fresh) {
-      const me = w.me, q = w.m[3], f = horiz(me.f); if (fresh) { put(me, [1600, 1050, -1600], dirOf(150), 142); w.r.forEach((o, i) => put(o, from(me, [-240 - 60 * i, 40, 160 * (i - 1)]), dirOf(150), 142)); } P.arena = null; for (const o of live(w)) if (o !== q) WAR.park(o); put(q, from(me, [-600, 120, 70]), horiz(me.f), me.V + 90, { guard: 0, meek: 0 }); setFoe(w, q, 999); P.goal = 0; P.keep = 1; say('r715', { cut: 1 }); say('r716', { keep: 6 }); say('r717', { keep: 9 }); goal('속도를 버려서 앞으로 보낸다', { head: '마지막 한 대' }); SCORE.play('joust'); P.h = { o: q, mode: 'near', t: 0, shots: 0, next: 99, grip: 9, side: 1 }; P.mode = 'near'; void f;
+      const me = w.me, q = w.m[3], f = horiz(me.f); if (fresh) { put(me, [1600, 1050, -1600], dirOf(150), 142); w.r.forEach((o, i) => put(o, from(me, [-240 - 60 * i, 40, 160 * (i - 1)]), dirOf(150), 142)); } P.arena = null; for (const o of live(w)) if (o !== q) WAR.park(o); put(q, from(me, [-600, 120, 70]), horiz(me.f), me.V + 90, { guard: 0, meek: 0 }); setFoe(w, q, 999); P.goal = 0; P.keep = 1; say('r715', { cut: 1 }); say('r716', { keep: 6 }); say('r717', { keep: 9 }); goal('속도를 버려서 앞으로 보낸다', { head: '마지막 한 대' }); P.how = '추력을 끝까지 내려서 앞으로 보낸다'; SCORE.play('joust'); P.h = { o: q, mode: 'near', t: 0, shots: 0, next: 99, grip: 9, side: 1 }; P.mode = 'near'; void f;
       w.r.forEach((o, i) => { o.air = null; o.rail = head(() => norm(sub(from(me, [-430 - 40 * i, 90 + 20 * i, [-210, 60, 250][i]]), o.pos)), () => clamp(me.V + (far(o, me) - 470) * .1, 110, 185), { g: 5 }); }); q.rail = { k: 'stick', fly(o, w_, dt) { const a = WAR.aimPoint(w, o), x = rel(me, o)[0]; WAR.steer(o, norm(add(a, mul(cross(a, UP), Math.sin(w_.t * 2.3) * .003))), 2.3, me.V + clamp((-x - 185) * .6, -50, 110), dt); if (far(o, me) < 900) o.nose = a; me.chaser = o; } };
-      let t = 0, nx = 1.6, n = 0, slow = 0; const lv = dt => WAR.lead(w, norm(add(horiz(me.f), [0, clamp((950 - me.pos[1]) / 900, -.16, .16), 0])), .16, dt); while (slow < .3 && t < 60) { const dt = yield; t += dt; lv(dt); const back = rel(me, q)[0] < -60 && far(q, me) < 340; nx -= back ? dt : 0; if (!P.ring && nx <= 0) { WAR.warn(w, 'near', n ? 1.3 : 1.6, 11, .42); n++; nx = 1.9; if (n === 1) say('r718', { keep: 6 }); } /* 내릴 때까지 안내를 남기고, 레버 아래에 화살표를 띄운다 */ if (n && me.thr > .17) { const s_ = touch ? '추력을 끝까지 내리기' : '추력을 끝까지 내리기 ( - 키 )'; if (WAR.S.tip?.s !== s_) WAR.tip(s_, 3); $('thr').classList.add('less'); } if (P.ring) P.ring.six = 1; me.V += ((lerp(82, 142, clamp(me.thr, 0, 1))) - me.V) * .55 * dt; slow = me.thr < .17 && n ? slow + dt : 0; }
+      let t = 0, nx = 1.6, n = 0, slow = 0; const lv = dt => WAR.lead(w, norm(add(horiz(me.f), [0, clamp((950 - me.pos[1]) / 900, -.16, .16), 0])), .16, dt); while (slow < .3 && t < 60) { const dt = yield; t += dt; lv(dt); const back = rel(me, q)[0] < -60 && far(q, me) < 340; nx -= back ? dt : 0; if (!P.ring && nx <= 0) { WAR.warn(w, 'near', n ? 1.3 : 1.6, 5, .42); n++; nx = 1.9; if (n === 1) say('r718', { keep: 6 }); } /* 내릴 때까지 안내를 남기고, 레버 아래에 화살표를 띄운다 */ if (n && me.thr > .17) { const s_ = touch ? '추력을 끝까지 내리기' : '추력을 끝까지 내리기 ( - 키 )'; if (WAR.S.tip?.s !== s_) WAR.tip(s_, 3); $('thr').classList.add('less'); } if (P.ring) P.ring.six = 1; me.V += ((lerp(82, 142, clamp(me.thr, 0, 1))) - me.V) * .55 * dt; slow = me.thr < .17 && n ? slow + dt : 0; }
       /* 앞으로 튀어나간 미그를, 뒤에 있던 셋이 */
       $('thr').classList.remove('less'); WAR.S.tip = null; P.ring = P.sting = null; P.h = null; P.mode = ''; me.chaser = null; q.trigger = false; let v = 0; q.air = null; q.rail = { k: 'over', fly(o, w_, dt) { v += dt; if (!o.air) FLYER.take(o); const x = rel(me, o)[0], [ff, rr] = WAR.axes(me); FLYER.pilot(o, norm(add(add(ff, mul(rr, clamp((9 - rel(me, o)[2]) / 300, -.2, .2))), [0, clamp((me.pos[1] + 13 - o.pos[1]) / 150, -.15, .15), 0])), me.V + (x < 60 ? 74 : 40), dt, { g: 5, up: 22, down: -16, p: 2.4, k: 1.6 }); } }; while (rel(me, q)[0] < 6 && v < 6) { const dt = yield; lv(dt); } SCENE.passBy(q); view.shake = .9; SCORE.play('out'); say('r719', { cut: 1 }); goal(null);
       w.r.forEach((o, i) => { const s = [-1, .25, 1][i]; if (!WAR.VIEW.sees(o)) { o.pos = from(me, [-60 - 20 * i, 24 + 8 * i, s * 70]); o.f = o.nose = horiz(me.f); o.u = o.cu = UP; o.V = me.V + 26; o.air = null; } o.rail = head(() => norm(sub(add(q.pos, mul(q.f, 12)), o.pos)), () => me.V + 24, { g: 5, k: 2 }); }); q.guard = .3; q.tough = 24; q.hp = 100; let sh = 0; v = 0; while (v < 4.4 && q.hp > 26) { const dt = yield; v += dt; lv(dt); sh += dt; w.r.forEach((o, i) => { o.trigger = sh > .5 + i * .28 && sh < 3.6; o.nose = norm(sub(add(q.pos, mul(q.f, 8)), o.pos)); }); if (sh > .9 && Math.random() < dt * 16) { const h = q.p.hull.body, at = [lerp(h[0], h[1], rand(.2, .8)), rand(-.2, .4), rand(-1.4, 1.4)], rr = cross(q.nose, q.u); w.fx.push({ k: 'hit', pos: add(q.pos, add(mul(q.nose, at[0]), add(mul(q.u, at[1]), mul(rr, at[2])))), on: q, by: w.r[0], he: .3, zone: 'body', at }); q.hp -= 3; } q.smoke_ = clamp((100 - q.hp) / 80, 0, .6); }
@@ -490,8 +490,10 @@ const M7 = {
 /* ---------- 6번。형 の側 ---------- */
 /* 1951년 12월 20일, 청천강。세이버 여덟 대가 신참 셋을 덮친다。한 대씩 끼어들어 떼어 낸다。맞은 세이버는 연기를 끌고 물러난다 */
 const LEAVE = o => { o.meek = 1; o.trigger = false; o.guard = 0; o.smoke_ = .55; o.air = null; o.rail = head(() => norm(add(dirOf(205), [0, o.pos[1] > 5200 ? -.34 : .02, 0])), 285, { g: 4, up: 12 }); };
+/* 실은 탄은 200발이 전부다. 다 쓰면 뒤에 바짝 붙어 쫓아낸다. 저쪽은 이쪽 탄이 떨어진 줄 모른다 */
+const press_ = (w, q, dt) => { const me = w.me; if (me.ammo > 0) return false; const s = aimAt(me, q, 0), on = s.r < 460 && s.off < .32; q.press = clamp((q.press || 0) + (on ? dt : -dt * .4), 0, 2); w.play.press = { on, k: q.press / 1.5 }; return q.press > 1.5; };
 const M6A = {
-  me: 'mig15', foe: 'f86', types: ['f86', 'mig15'], realm: 'high51', thin: 5200, reins: 6.2, order: ['fast', 'far', 'near'], toll: .66,
+  me: 'mig15', foe: 'f86', types: ['f86', 'mig15'], realm: 'high51', thin: 5200, reins: 6.2, order: ['fast', 'far', 'near'], toll: .33, free: false,
   cast(w) { w.r = [0, 1, 2].map(() => WAR.join(w, 'mig15', 0, { guard: 0, punch: 0, peace: 1 })); w.s = [w.foe, ...Array.from({ length: 7 }, () => WAR.join(w, 'f86', 1))]; CON.L = {}; },
   dress(w) { SCENE.nose(w, w.me); },
   parts: [
@@ -509,7 +511,7 @@ const M6A = {
       w.s.forEach((o, i) => { const D = norm(sub(from(me, [-900, 90 + 26 * (i % 4), -170 + 48 * i]), o.pos)); o.rail = head(() => D, 262, { g: 3.5 }); }); for (const [i, k] of [[1, 1], [2, -1]]) { const o = w.r[i], t0 = P.t; o.air = null; o.rail = head(() => norm(add(horiz(me.f), add(mul(WAR.axes(me)[1], k * (P.t - t0 < 5 ? .75 : .15)), [0, clamp((7600 - o.pos[1]) / 600, -.2, .2), 0]))), 214, { g: 4.5, p: 2.4 }); } { let by = 0, u = 0; while (u < 7) { const dt = yield; u += dt; const L = w.s.filter(o => rel(me, o)[0] > -20); if (!by && L.length < 8) { by = 1; for (const o of w.s.slice(0, 3)) SCENE.passBy(o); view.shake = 1; } if (!L.length) break; } }
       for (let i = 0; i < 3; i++) {
         const r = w.r[i], q = w.s[i], sg = i % 2 ? 1 : -1; duo_(w, r, q, sg, 206, 300); r.smoke_ = 0; r.rail = flee_(me, sg, 232, 7500); q.rail = six_(r, 260); let said = 0, t = 0; say(CRY[i][0], { keep: 6 }); P.call = r; WAR.S.tags = [{ o: r, s: NM[i], a: .95, on: 1 }]; WAR.btn('ans', '답하기', { hot: true, key: 'KeyT', go() { if (said) return; said = 1; reply_(CRY[i]); WAR.hide('ans'); } }); setFoe(w, q, 999);
-        while (q.alive && q.hp > 58 && t < 100) { const dt = yield; t += dt; r.smoke_ = clamp(t / 70, 0, .9) * .8; if (!said && t > 9) { said = 1; reply_(CRY[i]); WAR.hide('ans'); } if (t > 36) q.soft = 2.4; }
+        while (q.alive && q.hp > 58 && t < 100) { const dt = yield; t += dt; if (press_(w, q, dt)) break; if (!me.ammo && !P.out) { P.out = 1; goal('뒤에 바짝 붙어 쫓아낸다', { n: i, of: 3, head: '탄이 떨어졌다' }); } r.smoke_ = clamp(t / 70, 0, .9) * .8; if (!said && t > 9) { said = 1; reply_(CRY[i]); WAR.hide('ans'); } if (t > 36) q.soft = 2.4; }
         WAR.hide('ans'); if (t >= 100) { /* 늦었다. 신참이 맞고 떨어진다 */ r.rail = null; r.guard = 1; r.hp = 0; r.why = 'fire'; yield* wait(.3); WAR.fail(NM[i] + ' 기를 잃었다', 'r616', { tip: '이름이 뜬 신참, 그 뒤에 붙은 놈을 친다', cam: going_(r) }); while (true) yield; }
         q.trigger = false; LEAVE(q); if (COMM.S.goal) COMM.S.goal.n = i + 1; WAR.S.tags = []; say(CRY[i][2], { keep: 6 }); r.smoke_ = r.smoke_ > .3 ? .25 : 0; P.call = null; r.rail = head(() => norm(sub(add(from(me, [-420, 60, i * 90 - 90]), mul(me.f, 200)), r.pos)), () => clamp(far(r, me) * .02 + 200, 200, 280), { g: 4.2 }); yield* wait(.9);
         /* 떼어 낸 대신, 다른 세이버가 이쪽으로 붙는다 */
