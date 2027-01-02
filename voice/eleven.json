@@ -1,528 +1,493 @@
 {
-"n": "g1",
-"cap": 5798,
+"n": "h0",
+"cap": 4153,
 "tasks": [
 {
 "do": "talk",
-"id": "f_m4_r1",
+"id": "f_m6_n",
+"takes": 2,
 "lines": [
 [
-"r401",
-"D",
-"[low, warm, quiet early morning] 창문에 불 들어왔네. 너희 어머니, 벌써 일어나셨나 보다."
+"n61",
+"s",
+"[elderly man in his seventies, low, tired, plain, slow] 원호야, 형이다."
 ],
 [
-"r402",
-"W",
-"[low, quiet] 원래 새벽잠이 없으셔."
+"n62",
+"s",
+"[elderly man in his seventies, low, tired, plain, slow] 만주에서 소련군한테 붙잡혔었어. 48년 겨울에야 흥남으로 왔지."
 ],
 [
-"r403",
-"D",
-"[low, warm, thinking aloud] 가을에 감 달리면, 여기서도 보이더라."
+"n63",
+"s",
+"[elderly man in his seventies, low, tired, plain, slow] 와 보니까, 집이 이북 땅이 돼 있더라. 할 줄 아는 게 비행기 모는 거밖에 더 있냐. 여기서 또 탔지."
 ],
 [
-"r404",
-"W",
-"[low, serious, short] 산 넘었다. 여기부턴 저쪽 땅이야."
+"n64",
+"s",
+"[elderly man in his seventies, low, tired, plain, slow] 넌 뭘 하고 사는지, 난 몰랐어."
 ],
 [
-"r405",
-"D",
-"[loud, sharp] 다리 보인다! 대공포 조심해!"
+"n65",
+"s",
+"[elderly man in his seventies, low, tired, plain, slow] 산 하나만 넘으면 우리 집이잖아. 나올 때마다 들렀지."
 ],
 [
-"r406",
-"B",
-"[rough shouted call] 폭격조 내려간다! 위를 부탁한다!"
+"n66",
+"s",
+"[elderly man in his seventies, low, tired, plain, slow] 근데 맨 앞에 놈, 꺾는 게 눈에 익어. 대구에서 내가 가르친 거잖아."
 ],
 [
-"r452",
-"W",
-"[low hard shout] 알았다! 위는 맡겨!"
+"n67",
+"s",
+"[elderly man in his seventies, low, tired, plain, slow] 어머니가 마당에 나와 계시더라."
 ],
 [
-"r407",
-"D",
-"[sharp shouted call, very fast] 야크 넷! 폭격조한테 간다!"
+"n68",
+"s",
+"[elderly man in his seventies, low, tired, plain, slow] 그러다 1월 12일에, 승호리에서 그 무스탕들을 또 만났어. 이번엔 탄이 있었고."
 ],
 [
-"r453",
-"W",
-"[low furious order] 떼어 내! 하나도 못 붙게 해!"
-],
-[
-"r408",
-"B",
-"[rough, urgent shout] 꼬리에 붙었다! 떼어 줘! 빨리!"
-],
-[
-"r454",
-"W",
-"[hoarse shout, fast] 간다! 조금만 버텨!"
-],
-[
-"r409",
-"B",
-"[rough, out of breath] 떨어졌다! 고맙다!"
-],
-[
-"r410",
-"B",
-"[rough, furious] 젠장, 빗나갔다!"
-],
-[
-"r411",
-"B",
-"[rough, bitter shout] 또 빗나갔어!"
+"n69",
+"s",
+"[elderly man in his seventies, low, tired, plain, slow] 한 놈이 확 끼어들더라. 그놈이 대신 맞았어."
 ]
 ],
-"takes": 2,
 "cast": {
-"B": "UmYoqGlufKxhJ6NCx5Mv",
-"W": "ibCGc01503OQd2R6i1n1",
-"D": "@D1"
+"s": "@H1"
 }
 },
 {
 "do": "talk",
-"id": "f_m4_r2",
-"lines": [
-[
-"r412",
-"B",
-"[low, bitter, exhausted] 폭탄 다 썼다. 저 빌어먹을 다리, 끄떡도 안 해."
-],
-[
-"r413",
-"W",
-"[hoarse shouted order] 됐어! 다들 빠져! 돌아간다!"
-],
-[
-"r414",
-"O",
-"[alarmed shout, very fast] 미그! 미그입니다! 위에서 내려와요!"
-],
-[
-"r455",
-"W",
-"[hoarse furious order, very fast] 흩어지지 마! 붙어!"
-],
-[
-"r423",
-"O",
-"[loud, bitter] 폭격조가 너무 많이 떨어졌습니다! 이건 못 합니다!"
-]
-],
+"id": "f_m2_r2",
 "takes": 2,
-"cast": {
-"B": "UmYoqGlufKxhJ6NCx5Mv",
-"W": "ibCGc01503OQd2R6i1n1",
-"O": "mgugV8tLa3KQE4mfYTw5"
-}
-},
-{
-"do": "talk",
-"id": "f_m4_b1",
 "lines": [
 [
-"b41",
-"C",
-"[slow, heavy] 평양 동쪽, 승호리. 강에 철교가 하나 있다."
-],
-[
-"b42",
-"C",
-"[growing angry] 전선 가는 탄약이 전부 이 다리로 건너가. 미군이 오백 번을 넘게 쳤는데, 저 빌어먹을 게 아직도 멀쩡해."
-],
-[
-"b43",
-"C",
-"[quiet, final] 그래서, 우리가 간다."
-],
-[
-"b44",
-"C",
-"[brisk order] 폭격조 넷이 다리를 친다. 너희 넷은 위에서 뒤를 봐주고."
-],
-[
-"b45",
-"C",
-"[hard] 폭격조 떨어지면 다리고 뭐고 없어. 붙는 놈부터 떼어 내."
-],
-[
-"b46",
-"C",
-"[lower, wary] 그리고. 그 빨간 코, 거기 돌아다닌다."
-],
-[
-"b47",
+"r211",
 "D",
-"[low, dry, nervous joke] 오늘도 그냥 가 주면 좋겠는데."
+"[sharp shouted call, very fast] 저 아래! 강 따라 셋! 일류신이다!"
+],
+[
+"r225",
+"W",
+"[low hard shout, instant answer] 봤다! 앞에 놈부터 친다!"
+],
+[
+"r212",
+"T",
+"[loud, urgent, fast] 나루 코앞입니다! 서둘러요!"
+],
+[
+"r213",
+"D",
+"[loud, fierce] 하나 떨어졌다!"
+],
+[
+"r214",
+"D",
+"[loud, fast, short of breath] 둘! 하나 남았어!"
+],
+[
+"r215",
+"T",
+"[loud relief] 일류신 다 막았습니다! 나루 무사해요!"
+],
+[
+"r216",
+"D",
+"[sudden shouted warning, very fast] 야크다! 원호, 네 뒤!"
+],
+[
+"r217",
+"W",
+"[hoarse, straining hard] 젠장, 안 떨어져!"
+],
+[
+"r218",
+"D",
+"[rough shouted commands, fast] 꺾지 마! 쭉 가! 내가 속도 죽인다!"
+],
+[
+"r226",
+"W",
+"[hoarse shocked bark] 뭐? 야, 심덕수!"
+],
+[
+"r219",
+"D",
+"[screaming command, very fast] 튀어나왔다! 쏴! 쏴!"
+],
+[
+"r220",
+"W",
+"[low, out of breath, angry relief] 너 그거, 형이 하지 말랬잖아."
+],
+[
+"r221",
+"D",
+"[low, out of breath, grinning] 살았으면 됐지, 뭘."
+],
+[
+"r222",
+"T",
+"[low, calm again] 놈들 물러갑니다. 들어오세요."
 ]
 ],
-"takes": 2,
 "cast": {
 "D": "@D1",
-"C": "w5lItzLdYvX99qFNZg2J"
-}
-},
-{
-"do": "talk",
-"id": "f_all_D1",
-"lines": [
-[
-"g01",
-"D",
-"[loud, fierce, rough] 좋아! 하나!"
-],
-[
-"g01_b",
-"D",
-"[loud, rough] 그렇지! 하나 잡았어!"
-],
-[
-"g01_c",
-"D",
-"[loud, rough, fast] 하나 떨어졌다!"
-],
-[
-"g02",
-"D",
-"[loud, rough] 맞았다! 떨어진다!"
-],
-[
-"g02_b",
-"D",
-"[loud, rough, fast] 연기 난다! 저놈 끝났어!"
-],
-[
-"g03",
-"D",
-"[screamed warning, very fast] 뒤에 붙었다! 꺾어!"
-],
-[
-"g03_b",
-"D",
-"[screamed warning, very fast] 원호, 뒤! 뒤에 하나!"
-],
-[
-"g03_c",
-"D",
-"[screamed warning, very fast] 네 뒤에 있다! 꺾어!"
-],
-[
-"g04",
-"D",
-"[shouted command, straining] 아직 붙어 있어! 더 꺾어!"
-],
-[
-"g04_b",
-"D",
-"[shouted command, louder and louder] 안 떨어졌어! 더! 더!"
-]
-],
-"takes": 2,
-"cast": {
-"D": "@D1"
-}
-},
-{
-"do": "talk",
-"id": "f_all_D2",
-"lines": [
-[
-"g05",
-"D",
-"[loud, sharp, relieved] 됐다! 앞으로 나갔다!"
-],
-[
-"g05_b",
-"D",
-"[loud, sharp, fast] 지나갔다! 네 앞이야!"
-],
-[
-"g06",
-"D",
-"[loud, rough, proud] 내가 하나 잡았다!"
-],
-[
-"g06_b",
-"D",
-"[loud, rough] 여기도 하나!"
-],
-[
-"g07",
-"D",
-"[screamed command, very fast] 지금이야! 쏴! 쏴!"
-],
-[
-"g07_b",
-"D",
-"[screamed command, very fast] 앞에 있다! 쏴!"
-],
-[
-"g08",
-"D",
-"[rough, worried, fast] 야, 맞았어? 괜찮아?"
-],
-[
-"g08_b",
-"D",
-"[rough, worried shout] 원호! 날 만해?"
-]
-],
-"takes": 2,
-"cast": {
-"D": "@D1"
-}
-},
-{
-"do": "talk",
-"id": "f_all_O1",
-"lines": [
-[
-"g11",
-"O",
-"[loud, thrilled] 떨어진다! 떨어집니다!"
-],
-[
-"g11_b",
-"O",
-"[loud, fast] 맞았습니다! 떨어져요!"
-],
-[
-"g12",
-"O",
-"[loud, fierce] 격추! 격추입니다!"
-],
-[
-"g12_b",
-"O",
-"[loud, thrilled] 저도 하나 잡았습니다!"
-],
-[
-"g13",
-"O",
-"[screamed warning, very fast] 대위님 뒤! 꺾어요!"
-],
-[
-"g13_b",
-"O",
-"[screamed warning, very fast] 뒤에 하나! 대위님!"
-],
-[
-"g14",
-"O",
-"[loud, fast] 지나갔어요! 앞입니다!"
-],
-[
-"g14_b",
-"O",
-"[loud, fast] 앞으로 나갔습니다!"
-],
-[
-"g15",
-"O",
-"[shouted, very fast] 바로 앞입니다! 쏘세요!"
-],
-[
-"g15_b",
-"O",
-"[shouted, very fast] 지금입니다! 쏴요!"
-]
-],
-"takes": 2,
-"cast": {
-"O": "mgugV8tLa3KQE4mfYTw5"
-}
-},
-{
-"do": "talk",
-"id": "f_all_O2",
-"lines": [
-[
-"g16",
-"O",
-"[alarmed, fast] 대위님, 맞았습니다! 괜찮으십니까?"
-],
-[
-"g16_b",
-"O",
-"[alarmed, fast] 대위님! 맞으셨어요?"
-]
-],
-"takes": 2,
-"cast": {
-"O": "mgugV8tLa3KQE4mfYTw5"
-}
-},
-{
-"do": "talk",
-"id": "f_all_Y1",
-"lines": [
-[
-"g21",
-"Y",
-"[loud, fierce] 맞았다! 떨어집니다!"
-],
-[
-"g21_b",
-"Y",
-"[loud, fierce] 하나 떨어졌어요!"
-],
-[
-"g23",
-"Y",
-"[screamed warning] 대위님! 뒤에요, 뒤!"
-],
-[
-"g23_b",
-"Y",
-"[screamed warning, very fast] 뒤에 붙었어요! 빨리요!"
-],
-[
-"g27",
-"Y",
-"[loud, fast] 지나갔다! 앞에 있습니다!"
-],
-[
-"g27_b",
-"Y",
-"[loud, very fast] 앞으로 튀어나갔어요!"
-],
-[
-"g29",
-"Y",
-"[alarmed] 대위님, 맞았습니다! 괜찮으세요?"
-],
-[
-"g29_b",
-"Y",
-"[alarmed, loud] 대위님! 날 만하세요?"
-]
-],
-"takes": 2,
-"cast": {
-"Y": "MBl9MljwhAX4ujkgRKvb"
-}
-},
-{
-"do": "talk",
-"id": "f_all_K1",
-"lines": [
-[
-"g22",
-"K",
-"[loud, fierce] 잡았다! 잡았습니다!"
-],
-[
-"g22_b",
-"K",
-"[loud, thrilled] 됐어! 하나 잡았어요!"
-],
-[
-"g25",
-"K",
-"[shouted warning, very fast] 뒤에 하나 붙었습니다! 꺾어요!"
-],
-[
-"g25_b",
-"K",
-"[screamed warning, very fast] 대위님, 뒤! 꺾으세요, 빨리!"
-],
-[
-"g28",
-"K",
-"[shouted, very fast] 지금입니다! 쏘세요!"
-],
-[
-"g28_b",
-"K",
-"[shouted, very fast] 앞에 있어요! 쏴요, 쏴!"
-]
-],
-"takes": 2,
-"cast": {
-"K": "nbrxrAz3eYm9NgojrmFK"
-}
-},
-{
-"do": "talk",
-"id": "f_all_J1",
-"lines": [
-[
-"g24",
-"J",
-"[loud, fast] 앞으로 나갔습니다!"
-],
-[
-"g24_b",
-"J",
-"[loud, fast] 지나갔어요! 바로 앞이에요!"
-],
-[
-"g24_c",
-"J",
-"[shouted, very fast] 앞에! 앞에 있어요!"
-],
-[
-"g26",
-"J",
-"[alarmed shout] 아직 붙어 있어요! 대위님!"
-],
-[
-"g26_b",
-"J",
-"[shouted, louder and louder] 안 떨어졌어요! 더요, 더!"
-]
-],
-"takes": 2,
-"cast": {
-"J": "JM80z10iuLDb2bCiYD9v"
-}
-},
-{
-"do": "talk",
-"id": "f_all_W1",
-"lines": [
-[
-"g31",
-"W",
-"[hoarse, through clenched teeth, fast] 맞았다! 아직 날 수 있어!"
-],
-[
-"g31_b",
-"W",
-"[hoarse, straining, fast] 맞았어! 버틸 만해!"
-],
-[
-"g32",
-"W",
-"[hoarse, angry, fast] 또 맞았어! 괜찮아, 계속 가!"
-]
-],
-"takes": 2,
-"cast": {
+"T": "fRVnc0aOA0UgewWZM2tZ",
 "W": "ibCGc01503OQd2R6i1n1"
 }
 },
 {
 "do": "talk",
-"id": "f_all_S1",
+"id": "f_m7_r2",
+"takes": 2,
 "lines": [
 [
-"g33",
-"S",
-"[rough shouted order, fast] 맞았다! 난 됐어, 너희부터 빠져!"
+"r715",
+"K",
+"[screamed warning] 대위님 뒤에! 하나 남았습니다!"
 ],
 [
-"g34",
-"S",
-"[rough, impatient shout] 또 맞았다! 신경 쓰지 말고 가!"
+"r716",
+"W",
+"[low, tense, fast] 셋 다 내 뒤에 있나?"
+],
+[
+"r717",
+"Y",
+"[loud, sharp] 예! 다 있습니다!"
+],
+[
+"r718",
+"W",
+"[low, hard, fast order] 내가 속도 죽인다. 튀어나오면, 셋이 같이 쏴!"
+],
+[
+"r719",
+"Y",
+"[screaming, very fast] 나왔다! 쏩니다!"
+],
+[
+"r720",
+"J",
+"[loud, thrilled] 맞았다! 연기 납니다!"
+],
+[
+"r721",
+"K",
+"[eager, out of breath] 쫓아갈까요?"
+],
+[
+"r722",
+"W",
+"[low, quiet, out of breath] 놔둬. 집에 가게."
+],
+[
+"r723",
+"W",
+"[low, tired, warm underneath] 우리도 가자. 하나씩 대답해."
+],
+[
+"r724",
+"Y",
+"[out of breath, proud] 윤재근, 있습니다!"
+],
+[
+"r725",
+"K",
+"[out of breath, loud] 강문식, 있습니다!"
+],
+[
+"r726",
+"J",
+"[out of breath, quiet pride] 조병길, 여기 있습니다."
+],
+[
+"r727",
+"W",
+"[low, bitter] 늦었다. 젠장."
 ]
 ],
+"cast": {
+"J": "JM80z10iuLDb2bCiYD9v",
+"K": "nbrxrAz3eYm9NgojrmFK",
+"W": "ibCGc01503OQd2R6i1n1",
+"Y": "MBl9MljwhAX4ujkgRKvb"
+}
+},
+{
+"do": "talk",
+"id": "f_m2_b2",
 "takes": 2,
+"lines": [
+[
+"b24",
+"C",
+"[quiet pride] 우리 조종사 열 명이 일본에 가서, 무스탕 열 대를 받아 왔다. 전투기는 이게 처음이야."
+],
+[
+"b25",
+"C",
+"[blunt, fast] 연습할 시간 없어. 오늘 바로 뜬다."
+],
+[
+"b26",
+"C",
+"[grave] 낙동강 나루다. 피란민들이 배를 기다리고 있어."
+],
+[
+"b27",
+"C",
+"[brisk] 일류신 세 대가 거길 치러 온다. 야크 두 대가 위에서 봐주고."
+],
+[
+"b28",
+"C",
+"[hard, slow] 일류신부터 잡아. 나루까지 가면, 다 죽는다."
+],
+[
+"b29",
+"D",
+"[low, confident, half smiling] 야, 뒤는 내가 본다. 걱정 마."
+]
+],
+"cast": {
+"C": "w5lItzLdYvX99qFNZg2J",
+"D": "@D1"
+}
+},
+{
+"do": "talk",
+"id": "f_m1_b1",
+"takes": 2,
+"lines": [
+[
+"b11",
+"H",
+"[low, dry, strict instructor] 마지막 시험이다. 떨어지면 정비반 가서 걸레나 빨아."
+],
+[
+"b12",
+"H",
+"[low, brisk, matter-of-fact] 상대는 나다. 세 판 해서, 두 판 먼저 따면 합격이야."
+],
+[
+"b13",
+"H",
+"[low, brisk, explaining fast, used to it] 실탄은 없다. 총 떼고 사진기를 달았어. 나를 원 안에 넣고 3초만 버텨. 그럼 한 판이야."
+],
+[
+"b14",
+"H",
+"[low, brisk] 찍힌 쪽은 날개를 두 번 흔든다. 졌다는 신호야."
+],
+[
+"b15",
+"H",
+"[low, hard, half teasing] 함원호. 동생이라고 안 봐준다."
+],
+[
+"b16",
+"W",
+"[low, short, stubborn] 봐 달란 적 없습니다."
+]
+],
+"cast": {
+"H": "@H1",
+"W": "ibCGc01503OQd2R6i1n1"
+}
+},
+{
+"do": "talk",
+"id": "f_m3_b1",
+"takes": 2,
+"lines": [
+[
+"b31",
+"C",
+"[brisk] 속초 앞바다에 고깃배 서른 척이 나가 있다."
+],
+[
+"b32",
+"C",
+"[brisk, grim] 일류신 세 대가 그걸 치러 내려와. 야크 네 대도 달고."
+],
+[
+"b33",
+"C",
+"[short hard order] 배까지 가기 전에 막아라."
+],
+[
+"b34",
+"C",
+"[lower, wary] 그리고 하나 더. 코 빨간 미그 있지. 그놈이 지난달부터 혼자 내려온다."
+],
+[
+"b35",
+"C",
+"[blunt warning] 무스탕으로 미그 못 잡아. 만나면 붙지 말고, 남쪽으로 빠져."
+]
+],
+"cast": {
+"C": "w5lItzLdYvX99qFNZg2J"
+}
+},
+{
+"do": "talk",
+"id": "f_m8_r1",
+"takes": 2,
+"lines": [
+[
+"r801",
+"Y",
+"[sharp call] 북쪽에 비행운! 네 줄입니다!"
+],
+[
+"r802",
+"W",
+"[low, calm, tense] 먼저 쏘지 마. 지나가면서 좀 보자."
+],
+[
+"r803",
+"K",
+"[shouted, very fast] 쏜다! 저쪽이 쏩니다!"
+],
+[
+"r804",
+"W",
+"[low hard shouted order, very fast] 붙어! 높이 버리지 마!"
+],
+[
+"r805",
+"J",
+"[loud] 하나 떨어졌습니다!"
+],
+[
+"r806",
+"Y",
+"[loud, fast] 둘 남았습니다!"
+],
+[
+"r807",
+"K",
+"[loud, fast] 마지막 놈, 아래로 내뺍니다!"
+],
+[
+"r808",
+"W",
+"[very low, cold] 내가 간다."
+],
+[
+"r809",
+"W",
+"[low, out of breath, calm] 떨어졌다. 다들 모여."
+],
+[
+"r810",
+"W",
+"[low, tired, quiet] 집으로 가자."
+]
+],
+"cast": {
+"J": "JM80z10iuLDb2bCiYD9v",
+"K": "nbrxrAz3eYm9NgojrmFK",
+"W": "ibCGc01503OQd2R6i1n1",
+"Y": "MBl9MljwhAX4ujkgRKvb"
+}
+},
+{
+"do": "talk",
+"id": "f_m2_b1",
+"takes": 2,
+"lines": [
+[
+"b21",
+"C",
+"[grim, blunt] 북쪽 놈들이 38선 앞에, 병력을 잔뜩 끌어모은단다."
+],
+[
+"b22",
+"C",
+"[blunt order] 강릉에서 해안 따라 쭉 올라가라. 사실인지 아닌지, 네 눈으로 보고 와."
+],
+[
+"b23",
+"C",
+"[hard warning] 우리 비행기엔 총이 없어. 무슨 일이 있어도 38선은 넘지 마라."
+]
+],
+"cast": {
+"C": "w5lItzLdYvX99qFNZg2J"
+}
+},
+{
+"do": "talk",
+"id": "f_m4_n",
+"takes": 2,
+"lines": [
+[
+"n41",
+"w",
+"[elderly man, low, dry, unhurried, flat] 여덟이 나갔어. 덕수만 못 왔고."
+],
+[
+"n42",
+"w",
+"[elderly man, low, dry, unhurried, flat] 필름 목록에도, 덕수 칸만 비었더라."
+],
+[
+"n43",
+"w",
+"[elderly man, low, dry, unhurried, flat] 덕수 이름 지웠어. 그 녀석이 그린 감은, 그냥 놔두고."
+]
+],
+"cast": {
+"w": "ibCGc01503OQd2R6i1n1"
+}
+},
+{
+"do": "talk",
+"id": "f_m0_n",
+"takes": 2,
+"lines": [
+[
+"p4",
+"w",
+"[elderly man, low, dry, unhurried] 오른쪽으로 꺾으면, 이놈은 벌써 오른쪽에 와 있어."
+],
+[
+"p5",
+"w",
+"[elderly man, low, dry, unhurried] 왼쪽으로 가도 똑같고."
+],
+[
+"p6",
+"w",
+"[elderly man, low, dry, unhurried, slower] 내가 어디로 갈지, 다 아는 놈이었어."
+]
+],
+"cast": {
+"w": "ibCGc01503OQd2R6i1n1"
+}
+},
+{
+"do": "talk",
+"id": "f_m6_r2",
+"takes": 2,
+"lines": [
+[
+"r615",
+"S",
+"[low, quiet, short] 들를 데가 있어."
+],
+[
+"r616",
+"S",
+"[low, bitter] 늦었어. 젠장."
+]
+],
 "cast": {
 "S": "@H1"
 }
