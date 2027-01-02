@@ -7,6 +7,7 @@
      時代は halls.js の番号。釦は年代(AGES)で並べ、1つの年代に2つある時は、右の列の切り替え(mtArms)で選ぶ
      席 = { name, plane, vote [時代, 맵], ok 決めたか, busy }
    PICKUI.deal(くじ, 時代, 맵, 次)   食い違った2つを行き来させて、決まった方で止める
+   PICKUI.wardrobe(開くか)   기종 を選ぶ間、機体の列と塗装の列を入れ替える。塗装は paintui.js の DYES と同じ決まりで、開いていない物は開け方だけを見せる
    釦を押した時は on に入れた関数を呼ぶ(meet.js が入れる)
    次の2つは、혼자 고르는 화면(solo.js)でも使う
      PICKUI.strip(入れ物, 押した時)   機体を横に並べた列。.show(出す型, 選んだ型, 相手の型, ミサイル, { note 名前の下に出す物(型), hall その時代(halls.js) })
@@ -58,6 +59,20 @@ const eraName = (e, duo) => duo ? String(ERAS[e].year) : $t(TABLE.HALLS[e].name)
 const photo = i => `${i * 100 / (MAPS.length - 1)}% 0`, mapCard = (i, f) => { const b = make('button'), p = make('i'); b.type = 'button'; b.dataset.v = i; p.style.backgroundPosition = photo(i); b.append(p, make('b', '', $t('pick_m' + i)), make('small', '', $t('pick_h' + i))); b.onclick = () => f(i); return b; };
 maps.append(...MAPS.map((M, i) => { const b = mapCard(i, k => on.vote?.(null, k)); b.append(make('u', 'mi', $t('pick_5')), make('u', 'fo')); return b; }));
 const bay = strip($('mtBay').lastElementChild, id => on.ride?.(id));
+
+/* ---------- 塗装の列 ---------- */
+/* see: 押したけれど、まだ開いていない塗装 */
+const coat_ = { on: false, see: '', id: '' }, coats = make('div'), slide_ = () => { const b = coats.querySelector('.see') || coats.querySelector('[aria-pressed=true]'); if (b && coats.scrollWidth > coats.clientWidth + 4) coats.scrollTo({ left: b.offsetLeft - (coats.clientWidth - b.offsetWidth) / 2, behavior: calm.matches ? 'instant' : 'smooth' }); };
+$('mtCoats').append(coats); coats.addEventListener('wheel', e => { if (coats.scrollWidth <= coats.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); coats.scrollLeft += e.deltaY; }, { passive: false });
+coats.append(...LIVERY.map((q, i) => { const b = make('button'); b.type = 'button'; b.dataset.id = q.id; b.innerHTML = `${i ? dyePic(i - 1) : '<i class="own"></i>'}<b>${q.name}</b><small></small>${LOCK_ART}`; b.onclick = () => { coat_.see = hasPaint(q.id) ? '' : q.id; on.coat?.(q.id); dressing(); slide_(); }; return b; }));
+function wardrobe(v = !coat_.on) { if (coat_.on === v) return; coat_.on = v; coat_.see = ''; dressing(); if (v) { slide_(); if (!touch) coats.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true }); } }
+/* id: いま選んでいる型。원래 도색 の札には、その型の絵を出す */
+function dressing(id = coat_.id) {
+  coat_.id = id; const v = coat_.on, b = $('mtPaint'), now = paintNo(prefs.paint), L = LIVERY[coat_.see ? paintNo(coat_.see) : now], r = dyeRec(), step = k => { const [a, z] = DYES[k][1](r); return z > 1 ? `${Math.min(a, z)}/${z}` : ''; }; $('meet').classList.toggle('coat', v); b.setAttribute('aria-expanded', v); b.querySelector('b').textContent = LIVERY[now].name; b.classList.toggle('new', !v && dyesNew() > 0); if (!v) return;
+  $('mtCoatSay').innerHTML = coat_.see ? `${LOCK_ART}<b>${L.name}</b>${DYES[L.id][0]}` : `<b>${L.name}</b>${L.say}`; coats.firstElementChild.firstElementChild.style.cssText = id ? thumbAt(id) : '';
+  for (const e of coats.children) { const k = e.dataset.id, has = hasPaint(k); e.hidden = !inSight(k); press(e, paintNo(k) === now); e.classList.toggle('shut', !has); e.classList.toggle('see', k === coat_.see); e.classList.toggle('new', has && k !== 'stock' && !DYED.seen[k]); e.querySelector('small').textContent = has ? '' : step(k); e.setAttribute('aria-label', LIVERY[paintNo(k)].name + (has ? '' : $t('paintui_12', DYES[k][0]))); }
+}
+$('mtPaint').onclick = () => { wake(); shot(1500, .04, .3); wardrobe(); };
 $('mtMode').append(...[...DUEL.MODES.map((R, m) => [0, m, $t(m ? R.name : 'lobby_17')]), [1, -1, $t('meet_85')]].map(([v, m, s]) => { const b = make('button', '', s); b.type = 'button'; b.dataset.v = m; b.onclick = () => on.mode?.(v, m); return b; }));      // data-v: 맞대결の種類。함께 출격 は -1
 /* 部屋の決まり。1つの隊の人数と、だれが入れるか(1 누구나、0 링크로만) */
 $('mtSize').append(...Array.from({ length: TABLE.SIDE }, (_, i) => { const b = make('button', '', $t('meet_139', i + 1)); b.type = 'button'; b.dataset.v = i + 1; b.onclick = () => on.size?.(i + 1); return b; }));
@@ -112,12 +127,12 @@ function draw(q) {
   { const key = JSON.stringify([q.me, q.foe, q.step, q.duo, q.cols, q.side]); root.classList.toggle('team', !!q.cols); root.classList.toggle('crowd', q.size > 2); root.classList.toggle('spare', !!q.spare); if (key !== whoKey) { whoKey = key; $('mtWho').hidden = !!q.cols; $('mtTeam').hidden = !q.cols; $('mtTeam').classList.toggle('one', q.cols?.length === 1); if (q.cols) $('mtTeam').replaceChildren(...teams(q)); else $('mtWho').replaceChildren(seat(q.me, true, q.step, q.duo), seat(q.foe, false, q.step, q.duo)); } } desk(q); for (const b of $('mtMode').children) b.disabled = !!q.tied || !!q.full && +b.dataset.v < 0;
   lineup(q.era, !!q.duo); const age = ageOf(q.era), V = q.others || [], by = (i, v) => V.filter(p => p.vote[i] === v); last[age] = q.era; twin(ride ? -1 : q.era); for (const b of kinds.children) { const v = +b.dataset.v; b.disabled = !!q.lock; b.classList.toggle('fo', by(0, v).length > 0); }
   if (!ride) {
-    for (const b of eras.children) { const v = +b.dataset.v, s = $t(q.duo && ages[v].duo || ages[v].name); if (b.firstChild.textContent !== s) b.firstChild.textContent = s; press(b, v === age); b.disabled = !!q.lock; { const P = V.filter(p => ageOf(p.vote[0]) === v); b.classList.toggle('fo', P.length > 0); b.classList.toggle('fok', P.some(p => p.ok)); } } for (const b of maps.children) { const v = +b.dataset.v, P = by(1, v); press(b, v === q.map); b.disabled = !!q.lock; b.classList.toggle('fo', P.length > 0); b.lastElementChild.textContent = P.length ? P.length > 1 ? `${P[0].name} +${P.length - 1}` : P[0].name : ''; }
+    wardrobe(false); for (const b of eras.children) { const v = +b.dataset.v, s = $t(q.duo && ages[v].duo || ages[v].name); if (b.firstChild.textContent !== s) b.firstChild.textContent = s; press(b, v === age); b.disabled = !!q.lock; { const P = V.filter(p => ageOf(p.vote[0]) === v); b.classList.toggle('fo', P.length > 0); b.classList.toggle('fok', P.some(p => p.ok)); } } for (const b of maps.children) { const v = +b.dataset.v, P = by(1, v); press(b, v === q.map); b.disabled = !!q.lock; b.classList.toggle('fo', P.length > 0); b.lastElementChild.textContent = P.length ? P.length > 1 ? `${P[0].name} +${P.length - 1}` : P[0].name : ''; }
     $('mtLand').textContent = q.duo ? '' : $t('pick_m' + q.map); $('mtHour').textContent = q.duo ? '' : $t('pick_h' + q.map); $('mtLine').textContent = q.duo ? $t('pick_e' + q.era) : $t('pick_l' + q.map);
   } else {
     const L = q.duo ? TABLE.rides(q.set[0]) : TABLE.HALLS[q.set[0]].L, H = q.duo ? ERAS[q.set[0]] : TABLE.HALLS[q.set[0]], arms = q.duo ? H.arms : H.load || false; bay.show(L, q.me.plane, q.duo || q.cols ? '' : q.foe?.plane, arms, { hall: q.duo ? null : H });
     card($('mtCard'), q.me.plane, q.duo ? H.foe : q.mark || '', arms, { hall: q.duo ? null : H }); $('mtWhere').hidden = false;
-    $('mtSet').textContent = eraName(q.set[0], q.duo) + (q.duo ? '' : `  ${$t('pick_m' + q.set[1])}`);
+    $('mtSet').textContent = eraName(q.set[0], q.duo) + (q.duo ? '' : `  ${$t('pick_m' + q.set[1])}`); dressing(q.me.plane);
   }
   const say = $('mtSay'); say.textContent = q.say; say.hidden = !q.say; say.classList.toggle('bad', !!q.bad); $('mtNew').hidden = !q.fresh; const go = $('mtGo'); const solo = !q.foe, begin = solo && !!q.cols && !q.duo && ride; go.disabled = !q.on || q.busy || solo && !begin || !ride && !!q.lock; go.textContent = q.go; go.classList.toggle('sub', !!q.me.ok); go.classList.toggle('wait', !!q.wait); go.hidden = solo && !begin && !q.off; $('mtAsk').classList.toggle('sub', !go.hidden && !q.off); $('mtSpar').hidden = !solo || begin; $('mtSpar').textContent = $t(q.duo ? 'meet_116' : q.cols ? 'meet_141' : 'meet_117');
 }
@@ -148,5 +163,5 @@ function rule(v) { const b = $('mtRule'); b.hidden = !v; if (!v) return; $('mtRu
 $('mtHow').onclick = () => rule(true); $('mtRuleX').onclick = () => rule(false); $('mtRule').onclick = e => { if (e.target === $('mtRule')) rule(false); };
 /* 横へ払うと、隣の年代へ */
 { const v = $('mtStage'); let at = null; v.addEventListener('pointerdown', e => { at = $('meet').classList.contains('ride') || at && !e.isPrimary ? null : { id: e.pointerId, x: PAGE.x(e), y: PAGE.y(e) }; }); v.addEventListener('pointerup', e => { if (at?.id !== e.pointerId) return; const d = PAGE.x(e) - at.x, h = PAGE.y(e) - at.y; at = null; if (Math.abs(d) > 46 && Math.abs(d) > Math.abs(h) * 1.4) { const b = eras.querySelector('[aria-pressed=true]:enabled'); if (b) on.vote?.(last[clamp(+b.dataset.v + (d < 0 ? 1 : -1), 0, ages.length - 1)], null); } }); v.addEventListener('pointercancel', () => { at = null; }); }
-return { on, draw, deal, call, strip, card, mapCard, photo, loadTick, get busy() { return busy_; }, reset() { whoKey = lineKey = ''; $('mtCard').key_ = ''; bay.reset(); } };
+return { on, draw, deal, call, wardrobe, strip, card, mapCard, photo, loadTick, get busy() { return busy_; }, reset() { whoKey = lineKey = ''; $('mtCard').key_ = ''; bay.reset(); wardrobe(false); } };
 })();

@@ -6,7 +6,9 @@
    押釦の音は無線だけ。規정と허락は同じ機体の中で話すので、付けない
    ================================================================== */
 const INTERCOM = (() => {
-for (const k in VOXTAB) delete VOXTAB[k]; Object.assign(VOXTAB, VOXTWO);      // 1편의 목소리는 2편에서 안 쓴다。남겨 두면 그 묶음(1.2MB)까지 받아 온다
+/* 2편 목소리를 공개판에서 낼지。낼 때까지는 자막만 나오고, 주소에 voice 를 붙이면(?1975&voice) 들린다。작업하는 컴퓨터에서는 늘 나오고, voice=0 이면 안 나온다 */
+const OPEN = false, ask = location.search.match(/[?&]voice(=0)?(?=[&#]|$)/), ON = ask ? !ask[1] : OPEN || /^(127\.|localhost)/.test(location.hostname);
+for (const k in VOXTAB) delete VOXTAB[k]; if (ON) Object.assign(VOXTAB, VOXTWO);      // 1편의 목소리는 2편에서 안 쓴다。남겨 두면 그 묶음(1.2MB)까지 받아 온다
 const RADIO = 'YTNC', ALWAYS = ['two', 'clk'], { S } = COMM, memo = new Map(), made = [];
 
 /* この言葉を出すのに要る録音。まるごと1つか、前から順につなぐ토막。無ければ null */
@@ -29,5 +31,5 @@ const len = (who, s) => cover(who, s)?.reduce((t, k) => t + VOXTAB[k][2], 0) ?? 
   COMM.say = (L, o = {}) => { if (!L || typeof L !== 'object' || L.id) return say(L, o); const r = say(dress(L), { ...o, room: o.room ?? !RADIO.includes(L.who) }), q = S.q.at(-1); if (q && q.s === L.s) q.T = Math.max(q.T, .85); return r; };      // 「둘!」のような短い声でも、字幕は読める間だけ残す
   COMM.load = k => !COMM.has(k) ? undefined : S.pack[k] ||= (async () => { try { const raw = await (await pull(`war/vox/${k}.mp3`)).arrayBuffer(), O = window.OfflineAudioContext || window.webkitOfflineAudioContext, open = r => { try { return new O(1, 1, r); } catch { return new O(1, 1, 32000); } }, oc = open(ALWAYS.includes(k) ? 16000 : 24000); S.buf[k] = await new Promise((ok, no) => { const p = oc.decodeAudioData(raw, ok, no); p?.catch?.(no); }); } catch (e) { delete S.pack[k]; console.warn('vox', k, e.message || e); } })();
   COMM.trim = keep => trim([...keep, ...ALWAYS]); }
-return { cover, len, packs: ALWAYS.filter(COMM.has) };
+return { ON, cover, len, packs: ALWAYS.filter(COMM.has) };
 })();
