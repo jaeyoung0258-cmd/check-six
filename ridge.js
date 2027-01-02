@@ -23,9 +23,12 @@ function clear(a, b) { const d = sub(b, a), n = clamp(Math.ceil(Math.hypot(d[0],
 /* ---------- 말 ---------- */
 Object.assign(LINES.WHO, { P: ['산꼭대기', '#cfe0b0'] });
 const SAY = {
-  p1: ['P', '북쪽에서 하나 들어왔다. 강을 타고 온다.'], see: ['P', '보였다.'], gone: ['P', '또 가렸다.'], up: ['P', '올라온다! 여기로 온다!'], drop: ['P', '떨어뜨렸다!'], off: ['P', '빗나갔다!'], hit: ['P', '맞았다. 아직 돈다.'], p2: ['P', '하나 더 온다. 동쪽 골짜기로 돈다.'], p3: ['P', '남쪽에도 하나. 호수를 타고 온다.'], all: ['P', '아직 다 보인다.'],
-  q1: ['G', '오늘은 조용하군.'], q2: ['L', '규정대로 하겠습니다.'], rule: ['L', '규정집 12조. 볕 드는 산 앞에서는 미사일을 쏘지 않는다.'],
-  k1: ['L', '보고드립니다. 격추 하나입니다.'], k1b: ['G', '짧게 해.'], k1c: ['L', '하나.'], k2: ['L', '둘.'], k3: ['L', '셋.'],
+  o1: ['M', '노래 금지는 몇 조예요?'], o2: ['L', '없어서 새로 만든답니다.'], o3: ['G', '다 외웠나?'], o4: ['L', '비상활주로가 있습니다. 기지 옆 고속도로입니다.'], o5: ['G', '차가 다닌다.'], o6: ['L', '규정집에는 안 다닙니다.'],
+  p1: ['P', '북쪽에서 하나 들어왔다. 강을 타고 온다.'], p0: ['P', '골짜기로 들면 여기서는 안 보인다.'], q0: ['G', '눈으로 찾는다.'], q1: ['G', '오늘은 조용하군.'], q2: ['L', '규정대로 하겠습니다.'],
+  see: ['P', '보였다.'], gone: ['P', '또 가렸다.'], up: ['P', '올라온다! 여기로 온다!'], drop: ['P', '떨어뜨렸다!'], off: ['P', '빗나갔다!'], hit: ['P', '맞았다. 아직 돈다.'], p2: ['P', '하나 더 온다. 동쪽 골짜기로 돈다.'], p3: ['P', '남쪽에도 하나. 호수를 타고 온다.'], all: ['P', '아직 다 보인다.'], sing: ['P', '오늘은 노래 안 하나?'], nope: ['L', '노래는 규정에 없습니다.'],
+  rule: ['L', '규정집 12조. 볕 드는 산 앞에서는 미사일을 쏘지 않는다.'], miss: ['L', '빗나갔습니다.'], hill: ['L', '미사일, 산에 맞았습니다.'], dry: ['L', '미사일 없습니다. 기관포 남았습니다.'], fuel: ['L', '연료 보고드립니다. 돌아갈 만큼 남았습니다.'],
+  k1: ['L', '보고드립니다. 격추 하나입니다.'], k1b: ['G', '짧게 해.'], k1c: ['L', '하나.'], k2: ['L', '둘.'], k3: ['L', '셋.'], k4: ['L', '넷.'],
+  t1: ['P', '작은 놈이 하나 더 보였다. 금방 숨었다.'], t2: ['P', '그 작은 놈, 또 숨었다.'], m1: ['L', '후방석에서 보고드립니다.'], m2: ['L', '여섯 시 방향 아래쪽에서 접근하는 물체는,'], m3: ['L', '적기였습니다.'], m4: ['L', '밑에서 나왔습니다. 두더지처럼.'], m5: ['L', '규정집 3조. 아래를 보려면 기체를 눕힌다.'], m6: ['L', '보고드립니다. 아래에 있습니다.'], eng: ['L', '오른쪽 엔진 멈췄습니다.'], one: ['G', '하나로 간다.'], mk: ['L', '두더지 격추입니다. 낙하산 하나 폈습니다.'],
   air6: ['R', '강원도 산불은 등산객의 담뱃불로 밝혀졌습니다.'], smoke6: ['L', '네, 그렇게 알겠습니다.']
 };
 const X = {}, V3 = WAR.S, say = (id, o) => TOUR2.say(SAY[id] || id, o), alive_ = o => o.alive && !o.sunk;
@@ -67,7 +70,9 @@ function falls(w, dt) {
 function burst(p, k = 1) { blast(add(p, [0, 3, 0]), [0, 15, 0], k); BRIDGE.flak(add(p, [0, 10, 0]), 1.5 * k); const d = len(sub(p, view.pos)); view.shake = Math.max(view.shake, clamp(1.1 - d / 900, 0, .9)); X.fires.push({ p, t: 0, k: .7 * k, e: 0 }); }
 /* 산불。떨어진 데마다 연기가 기둥으로 자란다 */
 function fires(dt) { for (const q of X.fires) { q.t += dt; q.e += dt * (few ? 2.2 : 5) * Math.min(1, q.t / 4 + .25) * (q.t > 90 ? .4 : 1); const r = len(sub(q.p, view.pos)); while (q.e > 1) { q.e--; if (r > 9000) continue; const Ls = airU.uSunE.value, K = airU.uSkyE.value, d = rand(.10, .26), g_ = 14 * q.k * Math.min(1, .35 + q.t / 14); bit({ p: add(q.p, [rand(-g_, g_), 2, rand(-g_, g_)]), v: [rand(2, 5), rand(9, 17), rand(-3, 1)], r: rand(5, 9) * q.k, grow: rand(4, 7), life: rand(7, 11), col: [0, 1, 2].map(i => (Ls.getComponent(i) * .22 + K.getComponent(i) * .6) * d), a: rand(.34, .6), drag: .22 }); if (r < 2600 && Math.random() < .5) bit({ p: add(q.p, [rand(-g_, g_), 1.5, rand(-g_, g_)]), v: [0, rand(3, 7), 0], r: rand(2, 4.5) * q.k, grow: 2, life: rand(.5, 1), col: [1, .46, .13], a: .8, glow: 1 }); } } }
-function struck(w, p) { X.hits++; X.jolt = 1; if (X.hits < 2) say('hit', { cut: 1, keep: 3 }); }
+function struck(w, p) { X.hits++; SUMMIT.S.wob = 1; X.last = p; if (X.hits < 2) say('hit', { cut: 1, keep: 3 }); else SUMMIT.S.broke = 1; }
+/* 두 번째로 맞은 뒤. 도는 안테나가 기울며 멈춘다 */
+const stopped = () => { const e = SUMMIT.here([-24, 5, 20]), a = SUMMIT.here([8, 11.5, -14]); return t => ({ p: add(e, [1.2 * t, .5 * t, -.8 * t]), at: a, fov: wideFov(lerp(34, 26, smooth(clamp(t / 4, 0, 1)))) }); };
 
 /* ---------- 뒤의 산이 뜨거운가 ---------- */
 /* 나에게서 본 상대 너머의 땅이 볕을 받고 있으면, 미사일은 땅의 열에 묻힌다 */
@@ -95,34 +100,118 @@ function trail(w, P, me, t, s, base) {
 /* 산꼭대기의 레이더 화면。북쪽이 위。도는 빛이 지나간 자리에, 산 위로 나온 것만 찍힌다 */
 const SCOPE = { R: 14500 };
 function scope(w, dt) {
-  const a0 = clamp(1 - V3.black * 1.6, 0, 1); if (a0 <= 0 || V3.shot) return; const low = H < 480, R = low ? 37 : 48, x = Math.max(22, SL + 14) + R, y = (low ? 104 : 124) + R, k = R / SCOPE.R; X.turn = ((X.turn || 0) + dt * (X.hits > 1 ? 0 : 1.9)) % (2 * PI); g.save(); g.globalAlpha *= a0; g.shadowColor = 'rgba(3,9,20,.6)'; g.shadowBlur = 6; g.fillStyle = 'rgba(8,24,16,.62)'; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.shadowBlur = 0; g.strokeStyle = X.hits ? 'rgba(255,140,110,.85)' : 'rgba(190,240,190,.55)'; g.lineWidth = 1.2; g.stroke(); g.beginPath(); g.arc(x, y, R / 2, 0, 7); g.strokeStyle = 'rgba(190,240,190,.18)'; g.stroke(); g.beginPath(); g.arc(x, y, R, 0, 7); g.clip();
-  for (let i = 0; i < 9; i++) { const a = X.turn - i * .075, q = [x + Math.sin(a) * R, y - Math.cos(a) * R]; g.strokeStyle = `rgba(150,255,160,${.5 * (1 - i / 9) ** 2})`; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(...q); g.stroke(); }
+  const a0 = clamp(1 - V3.black * 1.6, 0, 1); if (a0 <= 0 || V3.shot) return; const low = H < 480, R = low ? 37 : 48, x = Math.max(22, SL + 14) + R, y = (low ? 104 : 124) + R, k = R / SCOPE.R; const turn = SUMMIT.S.turn; g.save(); g.globalAlpha *= a0; g.shadowColor = 'rgba(3,9,20,.6)'; g.shadowBlur = 6; g.fillStyle = 'rgba(8,24,16,.62)'; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.shadowBlur = 0; g.strokeStyle = X.hits ? 'rgba(255,140,110,.85)' : 'rgba(190,240,190,.55)'; g.lineWidth = 1.2; g.stroke(); g.beginPath(); g.arc(x, y, R / 2, 0, 7); g.strokeStyle = 'rgba(190,240,190,.18)'; g.stroke(); g.beginPath(); g.arc(x, y, R, 0, 7); g.clip();
+  for (let i = 0; i < 9; i++) { const a = turn - i * .075, q = [x + Math.sin(a) * R, y - Math.cos(a) * R]; g.strokeStyle = `rgba(150,255,160,${.5 * (1 - i / 9) ** 2})`; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(...q); g.stroke(); }
   const at = p => [x + (p[0] - PEAK[0]) * k, y + (p[2] - PEAK[2]) * k]; g.fillStyle = 'rgba(210,255,200,.9)'; g.fillRect(x - 1.2, y - 1.2, 2.4, 2.4);
-  for (const o of w.a) { const b = o.q; if (!b || !alive_(o)) continue; const d = sub(o.pos, PEAK), a = (Math.atan2(d[0], -d[2]) + 2 * PI) % (2 * PI), gap = (X.turn - a + 2 * PI) % (2 * PI); if (gap < .16 && b.lit) { b.blip = { p: at(o.pos), t: 1 }; } if (b.blip) { b.blip.t -= dt * .30; if (b.blip.t > 0) { g.globalAlpha = a0 * b.blip.t; g.fillStyle = '#ff6a5a'; g.beginPath(); g.arc(...b.blip.p, 2.7, 0, 7); g.fill(); } } } g.globalAlpha = a0;
+  for (const o of w.a) { const b = o.q; if (!b || !alive_(o)) continue; const d = sub(o.pos, PEAK), a = (Math.atan2(d[0], -d[2]) + 2 * PI) % (2 * PI), gap = (turn - a + 2 * PI) % (2 * PI); if (gap < .16 && b.lit) { b.blip = { p: at(o.pos), t: 1 }; } if (b.blip) { b.blip.t -= dt * .235; if (b.blip.t > 0) { g.globalAlpha = a0 * b.blip.t; g.fillStyle = '#ff6a5a'; g.beginPath(); g.arc(...b.blip.p, 2.7, 0, 7); g.fill(); } } } g.globalAlpha = a0;
+  if (X.ghost && (X.ghost.t -= dt * .28) > 0) { g.globalAlpha = a0 * X.ghost.t; g.fillStyle = '#ff6a5a'; g.beginPath(); g.arc(...at(X.ghost.p), 2, 0, 7); g.fill(); g.globalAlpha = a0; }
   { const p = at(w.me.pos), f = horiz(w.me.f); g.translate(...p); g.rotate(Math.atan2(f[0], -f[2])); g.fillStyle = '#a9d3ff'; g.beginPath(); g.moveTo(0, -4.6); g.lineTo(3.2, 3.6); g.lineTo(0, 2); g.lineTo(-3.2, 3.6); g.closePath(); g.fill(); } g.restore();
 }
 
+/* ---------- 두더지 ---------- */
+/* 미그-21 하나가 골짜기로 뒤를 밟아 온다。이쪽이 지나간 길을 그대로、조금 낮게 따라오므로 산에 부딪치지 않는다
+   노래가 없어서 끊길 것도 없다。뒤에 붙으면 허락이 규정대로 길게 보고하고、보고가 끝날 무렵 쏜다。보고가 시작되자마자 꺾으면、쏘지 못하고 앞으로 지나간다
+   두 번째로 올 때는、기체를 눕혀 아래를 보면 먼저 찾는다
+   st: ''(기다림) hint(산꼭대기가 잠깐 봤다) come(밟아 온다) tell(보고 중) shot(쐈다) pass(앞으로 지나간다) done */
+const LAG = [5.6, 3.0], SWERVE = { break: 1, barrel: 1, scissors: 1, spiral: 1, splits: 1, immel: 1 };      // LAG 몇 초 뒤를 밟는가: 처음, 쏠 때
+const past = t => { const L = X.path; let i = L.length - 1; while (i > 0 && L[i].t > t) i--; const a = L[i], b = L[Math.min(L.length - 1, i + 1)], k = b.t > a.t ? clamp((t - a.t) / (b.t - a.t), 0, 1) : 0; return a.p.map((v, j) => lerp(v, b.p[j], k)); };
+/* 지나간 길을 늦게 따라간다 */
+function creep(o, w, dt) {
+  const m = X.mole, at = t => { const q = past(t).map((v, j) => (v * 2 + past(t - .35)[j] + past(t + .35)[j]) / 4); q[1] = Math.max(groundAt(q[0], q[2]) + 44, q[1] - m.low); return q; }, T = X.t - m.lag, p = at(T), v = mul(sub(p, o.pos), 1 / Math.max(dt, 1e-3)), V = clamp(len(v), 120, 460), f = norm(sub(at(T + .3), at(T - .3))), a = sub(f, m.f || f), up = add(mul(UP, G0), mul(a, V / Math.max(dt, 1e-3))); m.f = f; m.u = norm(add(mul(m.u || UP, 1 - Math.min(1, dt * 4)), mul(norm(up), Math.min(1, dt * 4)))); const aim = norm(sub(w.me.pos, p)), k = m.st === 'tell' ? .8 : .25;
+  Object.assign(o, { pos: p, f, V, n: 2, w: 0, aoa: 0, thr: 1, ground: groundAt(p[0], p[2]), nose: norm(add(mul(f, 1 - k), mul(aim, k))) }); o.u = o.cu = flat(m.u, o.nose); o.M = V / soundV(p[1]);
+}
+/* 지나친 다음。이쪽 앞으로 나가 좌우로 흔들다가、북쪽 산을 넘어 달아난다 */
+function dart(o) { const m = X.mole, me = fight.me; if (m.t > 11) { o.q.leg = 'out'; return steer(o); } const f = horiz(m.way || me.f), r = cross(f, UP), d = add(add(mul(f, 1500), mul(r, m.side * (230 + 210 * Math.sin(m.t * 1.25)))), [0, 60 + 90 * Math.sin(m.t * .9), 0]); m.way = norm(add(mul(f, 1 - .012), mul(horiz(me.f), .012))); return over(o, norm(sub(add(m.at || me.pos, d), o.pos)), 90); }
+function sneak(w, P, dt, once) {
+  const me = w.me, M = w.mole, m = X.mole, L = X.path; if (!L.length || X.t - L.at(-1).t >= .1) { L.push({ t: X.t, p: me.pos.slice() }); if (L.length > 100) L.shift(); } if (!me.alive || m.st === 'done') return; m.t += dt; const go = st => { m.st = st; m.t = 0; }, t = w.foe, q = t?.q, k = q?.k;
+  if (m.st && m.st !== 'hint' && !alive_(M)) { m.t2 = (m.t2 || 0) + dt; if (m.t2 > .9 && once('mk')) say('mk', { keep: 4 }); if (m.t2 > 2) go('done'); return; }
+  if (m.st === '') {
+    /* 쫓는 데 한창일 때。골짜기 안에서、치솟기 전에 */
+    const ok = (k === 'B' && m.n < 1 || k === 'C' && m.n < 2) && alive_(t) && q.leg === 'run' && q.t > 9 && q.s < RISE_[k] - 3000 && me.pos[1] - me.ground < 560 && !me.move && far(t, me) > 380 && X.path.length > 70; m.calm = ok ? (m.calm || 0) + dt : 0; if (m.calm > 2.5 && !COMM.busy()) { go('hint'); say(m.n ? 't2' : 't1', { keep: 3 }); X.ghost = { p: add(past(X.t - 7.5), [0, 400, 0]), t: 1 }; }
+  } else if (m.st === 'hint') {
+    if (m.t > 4.4 && !COMM.busy()) { Object.assign(m, { lag: LAG[0], low: 92, f: null, u: null, bank: 0, seen: 0, side: m.n ? -1 : 1, way: null, at: null }); put(M, past(X.t - m.lag), horiz(me.f), me.V, { guard: (by, msl) => msl ? 1 : .42 }); M.q = null; JETS.pods(M, 1); M.sly = 1; M.hide = true; M.rail = { k: 'creep', fly: creep }; showPlane(M.slot, M, 0, true); go('come'); }
+  } else if (m.st === 'come') {
+    m.lag = Math.max(LAG[1], m.lag - dt * .5); m.low = lerp(92, 30, ss(LAG[0], LAG[1], m.lag)); m.bank = me.u[1] < .52 ? m.bank + dt : 0;
+    if (m.n && !m.seen && m.bank > .35) { m.seen = 1; M.sly = 0; LOOKOUT.show(M, 8); say('m6', { cut: 1, keep: 2 }); }
+    if (m.lag <= LAG[1] + .01) { go('tell'); m.s0 = JETS.S.stick.slice(); m.held = 0; if (!m.seen) { say('m1', { cut: 1, keep: 3 }); say('m2', { keep: 4 }); } }
+  } else if (m.st === 'tell') {
+    m.low = Math.max(4, m.low - dt * 14); const [x, y] = JETS.S.stick, n = Math.hypot(x, y), n0 = Math.hypot(...m.s0), flip = n > .72 && (n0 < .38 || (x * m.s0[0] + y * m.s0[1]) / (n * n0) < .64); m.held = flip ? m.held + dt : 0; if (!flip && m.t > .5) m.s0 = m.s0.map((v, i) => lerp(v, JETS.S.stick[i], Math.min(1, dt * 1.5)));
+    if (me.move && SWERVE[me.move.id] && me.move.t > .05 || m.held > .15) { m.dodge = 1; TOUR2.T.early++; SCENE.S.pop = { t: 0, ok: 1, r: 0 }; view.shake = Math.max(view.shake, .35); try { navigator.vibrate?.([14, 40, 14]); } catch {} return by_(w, go); }
+    if (m.t > (m.seen ? 4.2 : 3.1)) { if (M.msl) { M.msl.rest = 0; fox(w, M, me); } m.hp = me.hp; go('shot'); }
+  } else if (m.st === 'shot') {
+    m.low = Math.max(4, m.low - dt * 14); const live_ = w.missiles.some(q => q.by === M && q.live && q.tgt); if (me.hp < m.hp - 4 && !m.hit) { m.hit = 1; X.eng = 1; me.push = .74; COMM.clear(); say('m3', { keep: 3 }); say('m4', { keep: 5 }); say('eng', { keep: 7 }); say('one', { keep: 8 }); } if (m.t > .5 && !live_ || m.t > 5) by_(w, go);
+  } else if (m.st === 'pass') {
+    if (m.t < 8) LOOKOUT.show(M, 1); if (!m.said && m.t > .7) { m.said = 1; if (!m.hit) { say('m3', { cut: 1, keep: 3 }); if (m.n === 1) say('m4', { keep: 4 }); } } if (m.t > 9 && m.n === 1 && !COMM.busy() && once('m5')) say('m5', { keep: 3 }); if (m.t > 9 && far(M, me) > 5200 || m.t > 30) { WAR.park(M); go(m.n > 1 ? 'done' : ''); m.calm = 0; }
+  }
+}
+/* 앞으로 지나간다 */
+function by_(w, go) { const M = w.mole, m = X.mole, me = w.me; m.n++; m.said = 0; M.sly = 0; M.q = { k: 'B', s: 0, leg: 'dart', t: 0, ph: 0, hp: 100, n: 0, jink: 0, press: 0, hurt: -9, to: 348, lit: 0, lit0: 0 }; m.way = horiz(me.f); m.at = null; FLYER.take(M); M.rail = head(dart, () => X.mole.t < 2.2 ? me.V + 135 : X.mole.t < 11 ? me.V + 22 : 300, { g: 6.6, p: 3.4, k: 1.9, up: 40, down: -20, floor: 46 }); LOOKOUT.show(M, 6); go('pass'); }
+
+/* ---------- 떠나기 전 ---------- */
+/* 아침의 주기장。날개 밑에서 탄약 상자에 앉아 규정집을 외우는 허락과、바퀴 옆의 정비사。규정이 와서 묻는다 */
+const YARD = 'yard76'; REALM.WHERE[YARD] = { ...REALM.WHERE.july50 }; REALM.STRIP[YARD] = REALM.STRIP.dawn76; BASE.PLAN[YARD] = { plane: 'f4d', L: [...BASE.PLAN.dawn76.L, ['plane', 232, 66, -60]] };
+const SET = { G: null }, FAT = { c: [.085, .092, .052], t: [.080, .086, .050], cap: [.060, .066, .036] }, SUIT = { c: [.095, .105, .060], t: [.090, .098, .058], cap: [.030, .026, .022] };
+function stage() {
+  if (!SET.G) { const K = SURFKIT.carve(), C = SURFKIT.C, G = SET.G = new THREE.Group(); G.userData.land = 1;
+    K.block(-.55, .55, 0, .46, -.34, .34, C.wood, C.sand); K.block(-.50, .50, .46, .50, -.30, .30, C.wood); SQUID.man(K, 0, .02, 0, { ...SUIT, face: 20, sit: 1, arms: [[.40, .92, -.13], [.40, .92, .13]] }); K.hexa([[.33, .50, -.17], [.58, .56, -.17], [.58, .56, .17], [.33, .50, .17]], [[.33, .53, -.17], [.57, .59, -.17], [.57, .59, .17], [.33, .53, .17]], [.32, .30, .24], [.55, .53, .46]);      // 무릎 위의 규정집
+    SQUID.man(K, -2.6, 0, -2.3, { ...FAT, face: 35, arms: [[.28, 1.52, -.14], [.18, 1.02, .22]] }); SQUID.man(K, 2.9, 0, -.7, { ...SUIT, face: 196, arms: [[.10, .80, -.26], [.16, .98, .22]] }); K.rod([2.72, .86, -.98], [2.72, 1.08, -.98], .15, .12, 9, [.42, .42, .39]);
+    /* 미사일을 얹은 손수레 */
+    K.block(-5.6, -3.2, .42, .50, .7, 1.7, C.olive2); for (const z of [.95, 1.45]) { K.rod([-5.9, .66, z], [-3.25, .66, z], .065, .065, 8, [.50, .50, .48]); K.rod([-3.25, .66, z], [-3.02, .66, z], .065, .02, 8, C.dark); for (const x of [-5.8, -3.6]) for (const a of [.785, 2.356]) K.quad([x - .16, .66 + Math.sin(a) * .28, z + Math.cos(a) * .28], [x + .12, .66 + Math.sin(a) * .07, z + Math.cos(a) * .07], [x + .12, .66 - Math.sin(a) * .07, z - Math.cos(a) * .07], [x - .16, .66 - Math.sin(a) * .28, z - Math.cos(a) * .28], [.42, .42, .40]); } for (const x of [-5.1, -3.7]) for (const z of [.72, 1.68]) K.wheel(x, z, .20, .10, .20, 9); K.rod([-3.2, .44, 1.2], [-2.2, .62, 1.2], .03, .03, 5, C.steel);
+    G.add(new THREE.Mesh(K.geo(), SURFKIT.paints()[0])); const b = SURFKIT.blot(); b.scale.set(1.9, 1.5, 1); b.position.set(-.3, .03, .1); G.add(b); G.traverse(o => { o.userData.land = 1; }); }
+  const q = BASE.at(...SPOT_); BASE.set(SET.G, q.p, norm(add(mul(q.f, FACE_[0]), mul(q.r, FACE_[1])))); scene.add(SET.G); SET.G.updateMatrixWorld(true); BASE.on(YARD);
+}
+const SPOT_ = [221, 57], FACE_ = [-.5, .87], inYard = p => new THREE.Vector3(...p).applyMatrix4(SET.G.matrixWorld).toArray();
+CODA.SHOTS.rules = {
+  sky: 1, cap: '1976년 5월 12일 아침, 대구', T: 15.4, talk: [[1.5, 'o1'], [3.5, 'o2'], [6.6, 'o3'], [8.1, 'o4'], [11.2, 'o5'], [12.7, 'o6']].map(([t, id]) => [t, { who: SAY[id][0], s: SAY[id][1] }]),
+  load: async () => { await Promise.all([REALM.load(YARD), needKit('f4d')]); },
+  in() { if (REALM.S.on !== YARD) REALM.show(YARD); WX.set('clear'); stage(); SET.hide = (fight?.all || []).filter(o => !o.unseen); for (const o of SET.hide) o.unseen = 1; CODA.quiet(0, .2); FOLEY.wind(.05, .6); bits.length = 0; post.cut(); },
+  step() {}, draw() {},
+  cam() { const t = CODA.S.t, one = t < 6.1, k = one ? smooth(t / 6.1) : smooth((t - 6.1) / 9.3), e = inYard(one ? VIEW_.a[0].map((v, i) => lerp(v, VIEW_.a[1][i], k)) : VIEW_.b[0].map((v, i) => lerp(v, VIEW_.b[1][i], k))), a = inYard(one ? VIEW_.a[2] : VIEW_.b[2]), f = norm(sub(a, e)); cam.pit = 0; CX = W / 2; CY = H / 2; view.look = 0; view.shake = 0; view.f = f; view.u = UP; view.fov = wideFov(one ? VIEW_.a[3] : VIEW_.b[3]); if (!one && !SET.cut) { SET.cut = 1; post.cut(); } if (one) SET.cut = 0; aimCamera(e, f, view.u, view.fov, true); return true; },
+  out() { scene.remove(SET.G); BASE.off(); for (const o of SET.hide || []) o.unseen = 0; SET.hide = []; FOLEY.wind(0); CODA.quiet(1, .2); bits.length = 0; }
+};
+const VIEW_ = { a: [[9.5, 1.5, 7.5], [8.2, 1.5, 6.6], [-.6, 1.5, -1.2], 30], b: [[-6.4, 1.35, 3.4], [-5.9, 1.4, 3.1], [3.0, 1.35, -.9], 30] };
+
+/* ---------- 꼭대기에서 ---------- */
+/* 팬텀이 터 위로 지나간다。az 가는 방향  t0 머리 위를 지나는 때  side 옆으로 비킨 거리 */
+function pass_(w, e, { az, t0, side = 0, up = 58, V = 215 }) { const me = w.me, D = dirOf(az), R = cross(D, UP), by = add(e, add(mul(R, side), [0, up, 0])); me.rail = { k: 'still', fly(o) { o.thr = .9; } }; let heard = 0; return t => { const p = add(by, mul(D, (t - t0) * V)); Object.assign(me, { pos: p, V, f: D, nose: norm([D[0], .02, D[2]]), ground: 0, n: 1 }); me.u = me.cu = flat(spin(UP, D, .05 * Math.sin(t * .9)), me.nose); if (!heard && t > t0 - 1.1) { heard = 1; SCENE.passBy(me); } return p; }; }
+const LOOK6 = { e: [-17.2, 2.1, 24.5], at: [3.5, 9.6, -12] };
+function* crown(w, P) {      // 끝。안테나는 아직 돈다
+  const me = w.me, T = 10.6; yield* TOUR.fade(1, .5); P.hold = { thr: .8 }; V3.tags = []; COMM.goal(null); X.mole.st = 'done'; if (alive_(w.mole)) WAR.park(w.mole); for (const o of [...w.a, w.mole]) o.unseen = 1; X.show = 1; bits.length = 0; FOLEY.wind(.05, .5); const e0 = SUMMIT.here(LOOK6.e), fly_ = pass_(w, e0, { az: 158, t0: 5.0, side: 14, up: 46, V: 190 });
+  film(t => { const k = smooth(clamp(t / 9, 0, 1)), e = SUMMIT.here([LOOK6.e[0] + 1.5 * k, 2.1, LOOK6.e[2] - 2 * k]), p = fly_(t), a = SUMMIT.here(LOOK6.at), u = ss(3.1, 4.6, t) * (1 - ss(5.0, 6.3, t)), d = norm(sub(a, e)), q = norm(sub(p, e)), f = norm(add(mul(d, 1 - .42 * u), mul(q, .42 * u))); return { p: e, f, u: UP, fov: wideFov(38), lo: 1 }; }, T + 2);
+  let t = 0, n = 0; const L = [[.7, 'all'], [5.9, 'sing'], [7.9, 'nope']]; while (t < T) { const dt = yield; t += dt; V3.black = Math.max(1 - ss(0, .5, t), ss(T - .6, T - .05, t)); while (n < L.length && t > L[n][0]) { say(L[n][1], { cut: !n, keep: 6 }); n++; } } FOLEY.wind(0); V3.black = 1; V3.shot = null; X.show = 0;
+}
+
 /* ---------- 임무 6 ---------- */
+const START = { p: [-6150, 905, -9960], az: 84, V: 262 };
+/* 들어오는 길。산허리를 스치고 크게 돌아、호수 쪽으로 나온다。.6초마다 한 점(tools/land/join76.py) */
+const ENTRY = [-6786,896,-10818,-6713,896,-10698,-6641,898,-10578,-6566,903,-10459,-6487,910,-10343,-6395,912,-10237,-6287,910,-10147,-6165,902,-10077,-6032,891,-10032,-5894,881,-10010,-5753,872,-10007,-5613,868,-10016,-5474,866,-10031,-5334,866,-10046], STEP_ = .6;
+function glide(me) {
+  const n = ENTRY.length / 3; let t = 0; const go = o => { const u = clamp(t / STEP_, 0, n - 3.001), i = u | 0, k = u - i, at = (a, b, c, d) => [0, 1, 2].map(j => ENTRY[i * 3 + j] * a + ENTRY[i * 3 + 3 + j] * b + ENTRY[i * 3 + 6 + j] * c + ENTRY[i * 3 + 9 + j] * d), p = at((1 - k) ** 3 / 6, (3 * k ** 3 - 6 * k * k + 4) / 6, (-3 * k ** 3 + 3 * k * k + 3 * k + 1) / 6, k ** 3 / 6), v = mul(at(-((1 - k) ** 2) / 2, (3 * k * k - 4 * k) / 2, (-3 * k * k + 2 * k + 1) / 2, k * k / 2), 1 / STEP_), a = mul(at(1 - k, 3 * k - 2, 1 - 3 * k, k), 1 / STEP_ ** 2), V = len(v), f = mul(v, 1 / V), g_ = add(a, mul(UP, G0)), q = sub(g_, mul(f, dot(g_, f))), G = len(q) / G0, al = clamp(G * 1.25, 0, 11) * D2, u_ = norm(q); Object.assign(o, { pos: p, V, f, n: G, w: 0, aoa: al / D2, thr: .9, ground: groundAt(p[0], p[2]), nose: norm(add(f, mul(u_, Math.tan(al)))) }); o.u = o.cu = flat(u_, o.nose); };
+  go(me); me.rail = { k: 'glide', fly(o, w, dt) { t += dt; go(o); } };
+}
 const N6 = {
   me: 'f4d', foe: 'su7', types: ['mig21'], realm: ID, vox: INTERCOM.packs, reins: 7.2, free: false, nodive: true,
   cast(w) { w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.a = [w.foe, WAR.join(w, 'su7', 1), WAR.join(w, 'su7', 1)]; w.mole = WAR.join(w, 'mig21', 1); },
   parts: [function* (w, P) {
-    const me = w.me, again = P.same, got = {}, once = k => got[k] ? 0 : got[k] = 1; Object.assign(X, { t: 0, hits: 0, miss: 0, fires: [], n: 0, out: 0, turn: 0, hot: 0, hotT: 0, jolt: 0 }); w.free_ = tidy; BOMB.list = [];
-    TOUR2.sortie(w, P, on => dt => {}, {}, { call() {}, shout() {}, cut() {}, clear() {}, early() {}, still() {} }, (o, how) => { if (how !== 'mine') return; X.n++; say('k' + Math.min(3, X.n), { cut: 1, keep: 2 }); if (X.n === 1) { say('k1b', { keep: 3 }); say('k1c', { keep: 4 }); } });
-    P.mute = 0; P.sing = 0; P.quiet = 1; P.hushed = 1; P.near = 240; V3.tags = []; WX.set({ haze: 34000 }); me.skim = q => CANYON.guard(w, q); const base = P.track; P.track = (o, t, s) => trail(w, P, o, t, s, base);
-    const step = P.each; P.each = dt => { X.t += dt; step(dt); fly(w, P, dt, got, once); falls(w, dt); }; P.paint = (w_, dt) => { fires(WAR.S.dt || 0); }; P.over = (w_, dt) => scope(w, V3.real || 0); window.ENDED = '';
-    raider(w.a[0], 'A', 2300, w); const A = w.a[0], f = dirOf(84); put(me, [-6150, 860, -9960], norm([f[0], -.06, f[2]]), 262); setFoe(w, A, 1); show(w); moveCamera(0, true); post.cut(); Object.assign(V3, { black: 0, lift: 1 }); P.hold = null;
-    say('p1', { keep: 4 }); X.at = [0]; let next = 0, calm = 0;
+    const me = w.me, again = P.same, got = {}, once = k => got[k] ? 0 : got[k] = 1, f = dirOf(START.az), at = (back, V = START.V) => { put(me, add(START.p, mul(f, -back)), f, V); show(w); }; Object.assign(X, { t: 0, hits: 0, miss: 0, fires: [], n: 0, out: 0, hot: 0, hotT: 0, seen: 0, try_: 0, path: [], ghost: null, eng: 0, show: 0, last: null, mole: { st: '', t: 0, n: 0 } }); w.free_ = tidy; BOMB.list = []; me.push = 1; window.ENDED = '';
+    WX.set({ haze: 34000 }); SUMMIT.raise(PEAK); for (const o of [...w.a, w.mole]) WAR.park(Object.assign(o, { q: null, unseen: 0 })); WAR.park(w.lead); P.mute = 1; P.sing = 0; P.quiet = 1; P.hushed = 1; V3.tags = [];
+    if (!again) { P.paint = () => { SUMMIT.step(V3.dt || 0); SUMMIT.glow(); }; yield* RISE.go(w, P, { title: { no: '임무 6', name: '규정대로', when: '1976년 5월 12일 오후, 강원도' }, score: 0, place() { at(0); glide(me); raider(w.a[0], 'A', 1340, w); }, say: [[.7, 'p1'], [3.7, 'p0'], [7.3, 'q0'], [9.3, 'q1'], [11.1, 'q2']].map(([t, id]) => [t, { who: SAY[id][0], s: SAY[id][1] }]), join: { T: 6.6, cam: [[21, -12, 2.2], [6, -17, 3.6], [-14, -8, 4.6]], fov: [33, 37, 46], lead: 2 }, place_: { T: 6.6, in() { at(0); FOLEY.wind(.05, .5); const e0 = SUMMIT.here(LOOK6.e), fly_ = pass_(w, e0, { az: 352, t0: 4.5, side: -7 }); film(t => { const k = smooth(t / 6.6), e = SUMMIT.here([LOOK6.e[0] + 2.2 * k, 2.1, LOOK6.e[2] - 3 * k]), p = fly_(t), a = SUMMIT.here(LOOK6.at), d = norm(sub(a, e)), u = ss(4.3, 5.6, t) * .30, q = norm(sub(p, e)); return { p: e, f: norm(add(mul(d, 1 - u), mul(q, u))), u: UP, fov: wideFov(lerp(37, 41, k)), lo: 1 }; }, 9); }, out() { me.rail = null; me.air = null; FOLEY.wind(0); } } }); me.rail = null; me.air = null; } else { at(0); raider(w.a[0], 'A', 2300, w); moveCamera(0, true); post.cut(); Object.assign(V3, { black: 0, lift: 1 }); }
+    TOUR2.sortie(w, P, on => dt => {}, {}, { call() {}, shout() {}, cut() {}, clear() {}, early() {}, still() {}, trick() {}, smoke() {}, lost() {}, relief() {}, hurt() {}, bird() {}, slip() {}, low() {}, leak() {}, bingo: () => say('fuel', { keep: 6 }), miss: () => { if (P.peace) return; if (!COMM.busy()) say(X.hot ? 'hill' : 'miss', { keep: 2 }); if (me.msl && !me.msl.n && once('dry')) say('dry', { keep: 5 }); } }, (o, how) => { if (how !== 'mine') return; X.n++; say('k' + Math.min(4, X.n), { cut: 1, keep: 2 }); if (X.n === 1) { say('k1b', { keep: 3 }); say('k1c', { keep: 4 }); } });
+    P.mute = 0; P.sing = 0; P.quiet = 1; P.hushed = 1; P.near = 240; V3.tags = []; me.skim = q => CANYON.guard(w, q); const base = P.track; P.track = (o, t, s) => trail(w, P, o, t, s, base);
+    const step = P.each; P.each = dt => { X.t += dt; if (X.show) return; step(dt); fly(w, P, dt, got, once); falls(w, dt); if (!P.peace) sneak(w, P, dt, once); { const o = near_(w); SUMMIT.shoot(o, dt, o?.q.lit); } }; P.paint = () => { const dt = V3.dt || 0; fires(dt); SUMMIT.step(dt); SUMMIT.glow(); }; P.over = () => { scope(w, V3.real || 0); const m = X.mole; if (m.st === 'tell' && m.seen && alive_(w.mole)) LOOKOUT.edge(w.mole, '#ff5a48', w.t % .4 < .26 ? 1 : .4); };
+    setFoe(w, w.a[0], 1); P.hold = null; if (again) say('p1', { keep: 4 }); X.at = [0]; let calm = 0;
     while (true) {
       const dt = yield; if (!COMM.S.goal && X.t > .6) COMM.goal('산꼭대기 레이더를 지킨다'); const cur = w.a.filter(o => o.q && alive_(o) && o.q.leg === 'run'); calm = cur.length ? 0 : calm + dt;
       const n = w.a.filter(o => o.q).length; if (n < 3 && (calm > 4 || X.t - X.at[n - 1] > [84, 118][n - 1])) { X.at.push(X.t); raider(w.a[n], 'ABC'[n], 0, w); say(n === 1 ? 'p2' : 'p3', { keep: 5 }); }
-      if (X.hits > 1) { window.ENDED = 'base'; WAR.fail('레이더가 멈췄다', null, { tip: '골짜기에서 치솟는 놈부터 쏜다' }); while (true) yield; }
+      if (X.hits > 1) { window.ENDED = 'base'; WAR.fail('레이더가 멈췄다', null, { tip: '골짜기에서 치솟는 놈부터 쏜다', cam: stopped() }); while (true) yield; }
       if (n === 3 && !w.a.some(o => alive_(o) && o.q.leg === 'run') && !BOMB.list.length && calm > 1) break;
     }
-    window.ENDED = 'clear'; COMM.done('임무 완료'); P.peace = 1; P.mute = 1; yield* wait(1); say('all', { keep: 4 }); yield* hush(5); yield* TOUR2.report(w, P, 106);
+    window.ENDED = 'clear'; P.peace = 1; P.mute = 1; COMM.done('임무 완료'); try { navigator.vibrate?.([30, 60, 30]); } catch {} yield* wait(1.7); yield* crown(w, P); yield* TOUR2.report(w, P, 106);
   }]
 };
-function tidy() { for (const b of BOMB.list) scene.remove(b.m); BOMB.list = []; WX.set('clear'); }
+/* 산꼭대기에 가장 가까이 온 적 */
+const near_ = w => w.a.reduce((a, o) => o.q && alive_(o) && o.q.leg === 'run' && (!a || len(sub(o.pos, PEAK)) < len(sub(a.pos, PEAK))) ? o : a, null);
+function tidy() { for (const b of BOMB.list) scene.remove(b.m); BOMB.list = []; WX.set('clear'); SUMMIT.strike(); FOLEY.wind(0); }
 function fly(w, P, dt, got, once) {
   const me = w.me, t = w.foe; for (const o of w.a) {
     const b = o.q; if (!b) continue; if (!alive_(o)) { if (!b.dead) b.dead = 1; if (o.crashed && !b.fire && !o.sunk) { b.fire = 1; X.fires.push({ p: [o.pos[0], groundAt(o.pos[0], o.pos[2]), o.pos[2]], t: 0, k: 1.1, e: 0 }); } continue; }
@@ -139,11 +228,12 @@ function fly(w, P, dt, got, once) {
   if (far_) { const d = over(me, chase(w, me, t, P)), h = horiz(d); ease(w, h, d[1], 3.4, dt); } else if (!t || !alive_(t)) { const nx = w.a.find(o => o.q && alive_(o) && o.q.leg === 'run'); if (nx) { setFoe(w, nx, 1); } }
 }
 
+DOOR.OWN[106] = { cap: '그날 저녁, 대구 격납고. 바퀴 덮개 안쪽', say: [['L', '규정집에 별은 없습니다.'], ['M', '그래서 안쪽에 그립니다.']] };
 TOUR2.TIP[106] = '골짜기에서는 가까이 붙어 기관포로 쏜다';
 TOUR2.add(106, {
-  at: ['임무 6', '1976년 5월, 강원도', '규정대로'], text: { air6: SAY.air6, smoke6: SAY.smoke6 }, line: [{ fly: N6 }, DOOR.line(106, ['fact106'])],
-  paper: { date: '1976년 5월 12일', air: 'air6', num: n => `모두 ${TOUR2.TIMES[n]} 군데입니다.`, joke: 'smoke6', solo: 1, note: '후방석 보고는 규정대로였음. 늦었음.', dare: () => ['레이더가 맞은 것', X.hits ? `${X.hits}번` : '없음', !X.hits], log: () => { const n = TOUR2.sumOf(), T = TOUR2.T, a = T.got.su7 || 0, m = T.got.mig21 || 0; return { n, word: '격추', unit: '대', kill: [a ? `Su-7 ${a}대` : '', m ? `미그-21 ${m}대` : ''].filter(Boolean).join(', '), ammo: T.fox ? `미사일 ${T.fox}발` : '' }; } },
+  at: ['임무 6', '1976년 5월, 강원도', '규정대로'], text: { air6: SAY.air6, smoke6: SAY.smoke6 }, line: [{ shots: ['rules'] }, { fly: N6 }, DOOR.line(106, ['fact106'])],
+  paper: { date: '1976년 5월 12일', air: 'air6', num: n => `모두 ${TOUR2.TIMES[n]} 군데입니다.`, joke: 'smoke6', solo: 1, note: '후방석 보고는 규정대로였음. 늦었음.', dare: () => ['두더지가 쏘기 전에 피하기', X.mole.dodge ? '해냄' : '못 함', !!X.mole.dodge], log: () => { const n = TOUR2.sumOf(), T = TOUR2.T, a = T.got.su7 || 0, m = T.got.mig21 || 0; return { n, word: '격추', unit: '대', kill: [a ? `Su-7 ${a}대` : '', m ? `미그-21 ${m}대` : ''].filter(Boolean).join(', '), ammo: T.fox ? `미사일 ${T.fox}발` : '' }; } },
   fact: '확인할 것.'
 });
-return { N6, X, ROAD, TOP, way, bend, raider, clear, baked, over, chase, BOMB, PEAK, ANT, scope, SCOPE };
+return { N6, X, SAY, VIEW_, SET, LOOK6, START, ROAD, TOP, way, bend, raider, clear, baked, over, chase, BOMB, PEAK, ANT, scope, SCOPE };
 })();
