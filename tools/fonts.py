@@ -30,7 +30,7 @@ FIFTY = 'tour orders lines saga comm desk rise fifty war coda roll yang gam stri
 def fifty(): return ''.join(re.findall('[\uac00-\ud7a3]', ''.join(re.sub(r'/\*.*?\*/|(?m://[^\n]*$)', '', open(f'{SITE}/{f}.js', encoding='utf8').read(), flags=re.S) for f in FIFTY if os.path.exists(f'{SITE}/{f}.js'))))
 
 # 2편(?1975)も、文を自分のファイルに持っている。text-ko に無い字だけを two-ko に入れ、その編を開いた時だけ読む(tour2.js)。これだけ作るなら python3 tools/fonts.py node_modules two
-SECOND = 'tour2 squid moon siren jets fuel hum lookout bandit stoop door scramble salvage sand lumen'.split()
+SECOND = [f for f in re.findall(r"'(\w+)'", re.search(r'SECOND_ONLY = \[([^\]]*)\]', open(f'{SITE}/index.html', encoding='utf8').read())[1]) if f != 'voxtwo']      # 2편 파일의 목록은 index.html 의 것을 그대로 쓴다
 TWO = re.compile(r"/\*two\*/'[^']*'/\*end\*/")      # tour2.js の中の、字の並び
 def second(): return set(re.findall('[\uac00-\ud7a3]', ''.join(re.sub(r'/\*.*?\*/|(?m://[^\n]*$)', '', TWO.sub('', open(f'{SITE}/{f}.js', encoding='utf8').read()), flags=re.S) for f in SECOND if os.path.exists(f'{SITE}/{f}.js')))) - {chr(c) for c in TTFont(f'{SITE}/fonts/text-ko.woff2').getBestCmap()}
 
