@@ -478,5 +478,35 @@
 "what": "talk/f_m4_hit_3",
 "chars": 716,
 "cost": 286
+},
+{
+"t": 1798855586,
+"what": "talk/t_w_m0_0",
+"chars": 194,
+"cost": 78
+},
+{
+"t": 1798855586,
+"what": "talk/t_w_m2_0",
+"chars": 155,
+"cost": 62
+},
+{
+"t": 1798855589,
+"what": "talk/t_w_m1_0",
+"chars": 305,
+"cost": 122
+},
+{
+"t": 1798855589,
+"what": "talk/t_s_h0_0",
+"chars": 230,
+"cost": 92
+},
+{
+"t": 1798855601,
+"what": "remix H1old",
+"chars": 113,
+"cost": null
 }
 ]

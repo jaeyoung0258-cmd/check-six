@@ -1,0 +1,41 @@
+{
+ "lines": [
+  [
+   "n61",
+   "s",
+   "[elderly man in his seventies, low, tired, plain, slow] 원호야, 형이다."
+  ],
+  [
+   "n62",
+   "s",
+   "[elderly man in his seventies, low, tired, plain, slow] 만주에서 소련군한테 붙잡혔었어. 48년 겨울에야 흥남으로 왔지."
+  ],
+  [
+   "n64",
+   "s",
+   "[elderly man in his seventies, low, tired, plain, slow] 넌 뭘 하고 사는지, 난 몰랐어."
+  ]
+ ],
+ "cast": {
+  "s": "KwhU9EizDH35LRoU7XUe"
+ },
+ "set": {},
+ "cost": "92",
+ "seg": [
+  [
+   0,
+   0.0,
+   2.8
+  ],
+  [
+   1,
+   2.8,
+   8.96
+  ],
+  [
+   2,
+   8.96,
+   11.6
+  ]
+ ]
+}

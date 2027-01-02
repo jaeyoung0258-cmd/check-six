@@ -1,0 +1,41 @@
+{
+ "lines": [
+  [
+   "n11",
+   "w",
+   "[old veteran in his seventies, weathered raspy voice, slow, dry, quiet] 1944년, 대구. 일본군 비행학교가 있었어. 난 거기 학생이었고."
+  ],
+  [
+   "n12",
+   "w",
+   "[old veteran in his seventies, weathered raspy voice, slow, dry, quiet] 비행을 가르치던 조교가, 우리 형이야."
+  ],
+  [
+   "n43",
+   "w",
+   "[old veteran in his seventies, weathered raspy voice, slow, dry, quiet] 덕수 이름 지웠어. 그 녀석이 그린 감은, 그냥 놔두고."
+  ]
+ ],
+ "cast": {
+  "w": "ibCGc01503OQd2R6i1n1"
+ },
+ "set": {},
+ "cost": "122",
+ "seg": [
+  [
+   0,
+   0.0,
+   13.68
+  ],
+  [
+   1,
+   13.68,
+   22.32
+  ],
+  [
+   2,
+   22.32,
+   27.84
+  ]
+ ]
+}
