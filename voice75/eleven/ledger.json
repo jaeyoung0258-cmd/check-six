@@ -508,5 +508,17 @@
 "what": "talk/m8_news_0",
 "chars": 182,
 "cost": 73
+},
+{
+"t": 1798871492,
+"what": "talk/m7_note_1",
+"chars": 265,
+"cost": 106
+},
+{
+"t": 1798871499,
+"what": "talk/m7_note_2",
+"chars": 265,
+"cost": 106
 }
 ]
