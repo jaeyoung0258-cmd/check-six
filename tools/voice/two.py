@@ -8,8 +8,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); GAME = os.path.dirname(os.pat
 # 목소리. 게임의 말하는 이(글자)와 목소리는 거의 하나씩이지만, 단역 몇은 한 사람이 둘을 맡는다
 CAST = {
   'rak': '허락', 'gyu': '서규정', 'yun': '윤재근', 'mec': '정비사', 'tra': '수송기 기장', 'bos': '갑판장', 'ctl': '대구 관제', 'ann': '라디오 뉴스', 'dj': '음악 방송', 'cap': '북쪽 선장, 구조함 함장', 'sea': '북쪽 선원, 구조함 수병', 'spk': '기지 스피커', 'hil': '산꼭대기 레이더',
-  'mol': '두더지(1973년)', 'jun': '두더지의 후배', 'fld': '사막 비행장' }
-OF = dict(L='rak', G='gyu', Y='yun', M='mec', T='tra', N='bos', C='ctl', R='ann', K='cap', Q='cap', J='sea', S='sea', B='spk', P='hil', D='mol', H='jun', Z='fld')
+  'mol': '두더지(1973년)', 'jun': '두더지의 후배', 'fld': '사막 비행장', 'lil': '폭격기 라일락' }
+OF = dict(L='rak', G='gyu', Y='yun', M='mec', T='tra', N='bos', C='ctl', R='ann', K='cap', Q='cap', J='sea', S='sea', B='spk', P='hil', D='mol', H='jun', Z='fld', V='lil')
 S = {}
 def scene(name, text):
     L = []
@@ -423,16 +423,9 @@ L / 미사일 없습니다. 기관포 남았습니다. / stiff
 L / 연료 보고드립니다. 돌아갈 만큼 남았습니다. / stiff
 L / 보고드립니다. 격추 하나입니다. / stiff, formal
 G / 짧게 해. / flat
-L / 하나. / clipped
-L / 둘. / clipped
-L / 셋. / clipped
-L / 넷. / clipped
 L / 노래는 규정에 없습니다. / stiff, deadpan
 ''')
 scene('m6_mole', '''
-L / 후방석에서 보고드립니다. / formal, unhurried
-L / 여섯 시 방향 아래쪽에서 접근하는 물체는, / formal, unhurried, cut off mid-sentence
-L / 적기였습니다. / formal, shaken
 L / 밑에서 나왔습니다. 두더지처럼. / formal, shaken
 L / 보고드립니다. 아래에 있습니다. / formal but faster
 L / 오른쪽 엔진 멈췄습니다. 연료도 샙니다. / formal, tight
@@ -529,6 +522,103 @@ H / 그럼 수첩에는 뭐라고 적습니까? / young, earnest
 D / 배운 것만 적어라. / low, dry
 ''')
 scene('m7_clock', '\n'.join(f'H / {a}! / {"young pilot, shouting" if i % 9 == 0 else ""}' for i, a in enumerate([f'{h} 시{u}' for h in ['열두', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한'] for u in ['', ' 위', ' 아래']])))
+# ---------- 임무 6과 8 ----------
+scene('book', '''
+L / 후방석에서 보고드립니다. / formal, unhurried
+L / 여섯 시 방향 아래쪽에서 접근하는 물체는, / formal, unhurried, cut off mid-sentence
+L / 적기였습니다. / formal, shaken
+L / 후방석에서 보고드립니다. / formal, unhurried
+L / 뒤쪽 위에서 접근하는 물체는, / formal, unhurried, cut off mid-sentence
+L / 적기였습니다. / formal, shaken
+L / 하나. / clipped
+L / 둘. / clipped
+L / 셋. / clipped
+L / 넷. / clipped
+''')
+# ---------- 임무 8 ----------
+scene('m8_yard', '''
+R / 사흘 전 판문점에서 나뭇가지를 치던 유엔군 장교 두 명이, 북한군의 도끼에 목숨을 잃었습니다. / formal newsreader, grave
+M / 이건 진짜죠? / quiet
+G / 진짜다. / low, flat
+Y / 나무 한 그루 베는 동안 저 위에 떠 있겠단다. 선까지 데려다주고 와. / curt, walking past
+''')
+scene('m8_lil', '''
+V / 여기는 라일락. 뒤는 우리 연기밖에 안 보인다. / bomber captain on the radio, tired, matter-of-fact
+V / 라일락, 맞았다. 엔진 하나 껐다. / steady
+V / 라일락, 또 맞았다. 불이 안 꺼진다. / tense
+V / 라일락, 세 번째다. 한 발만 더 맞으면 못 뜬다. / strained
+V / 라일락, 떨어진다. 떨어진다. / shouting over alarms
+V / 라일락. 공기가 말랐다. 이제 줄이 안 생긴다. / matter-of-fact
+V / 여기는 라일락. 한 발도 안 맞았다. 돌아간다. / relieved, warm
+V / 여기는 라일락. 돌아간다. 셋 다 날고 있다. / tired, relieved
+''')
+scene('m8_yun', '''
+Y / 위는 내가 본다. 너희는 뒤를 봐라. / curt
+Y / 여기서는 다 하얀 줄을 끈다. 몰래는 못 와. / curt, dry
+Y / 그놈은 내가 쫓는다. / curt
+Y / 폭격기에서 떨어졌다. 돌아와. / sharp
+''')
+scene('m8_book', '''
+L / 보고드립니다. 하나 왔습니다. / stiff, by the book
+G / 어디? / flat
+L / 가운데 줄 속입니다. / stiff, by the book
+L / 왼쪽 줄 속입니다. / stiff
+L / 오른쪽 줄 속입니다. / stiff
+G / 앞이 안 보인다. / flat
+L / 저쪽도 우리를 못 봅니다. / stiff, by the book
+L / 밑으로 지나갑니다. 뒤로 붙으십시오. / stiff
+L / 앞에 있습니다. / stiff
+L / 옆줄로 건너갑니다. / stiff
+L / 줄 밖으로 나갔습니다. / stiff
+L / 연기가 납니다. / stiff
+L / 폭격기를 겨누고 있습니다. / stiff, tight
+L / 못 보고 지나갔습니다. / stiff
+L / 12조 셋째 줄. 우리 편 앞에서는 안 쏩니다. / reciting a rulebook
+''')
+scene('m8_rule', '''
+G / 보고가 길다. / flat
+G / 늦다. / flat
+L / 규정대로 했습니다. / stiff, a little hurt
+G / 규정 7조가 뭐지? / flat
+L / 후방석은 위험을 즉시 알린다. / reciting a rulebook
+G / 어떻게 알리라고 돼 있나? / flat
+L / 안 적혀 있습니다. / stiff, puzzled
+L / 그럼 불러도 됩니까? / hopeful, hardly daring
+G / 작게. / curt, a hint of warmth
+''')
+scene('m8_song', '''
+L / 가운데 줄 속이요! / excited shout
+L / 왼쪽 줄 속이요! / excited shout
+L / 오른쪽 줄 속이요! / excited shout
+L / 밑으로 지나가요! 뒤로 붙어요! / excited, quick
+L / 바로 앞이요! / excited shout
+L / 옆줄로 건너가요! / excited shout
+L / 또 건너가요! / excited shout
+L / 연기 나요! / excited
+L / 폭격기를 겨눠요! / urgent shout
+L / 앞에 폭격기예요! 미사일은 안 돼요! / urgent
+L / 줄 속으로요! / urgent shout
+L / 못 보고 지나갔어요! / thrilled
+L / 이제 우리가 뒤예요! / thrilled
+L / 또 못 봤어요! / gleeful
+L / 두리번거려요. 미사일이요! / excited, quick
+L / 줄 속에 둘이요! / excited, quick
+L / 줄이 끊겼어요! / excited
+G / 보인다. / low, flat
+''')
+scene('m8_end', '''
+L / 괌까지 네 시간이래요. 화장실은 어쩌죠? / sincerely curious
+G / 규정집에 있겠지. / dry
+L / 나무는 베었대요? / casual
+Y / 42분 걸렸단다. / dry
+''')
+scene('m8_door', '''
+M / 다시 부릅니까? / deadpan
+L / 규정집 7조예요. / proud
+M / 7조에 노래가 있습니까? / deadpan
+L / 하지 말라는 말은 없어요. / light
+''')
+scene('m8_news', '\n'.join(['R / 오늘 아침 서해 하늘에 생긴 하얀 줄은 새털구름으로 밝혀졌습니다. / formal newsreader'] + [f'R / 모두 {n} 줄입니다. / formal newsreader' for n in '한 두 세 네 다섯 여섯 일곱 여덟 아홉 열'.split()] + ['L / 새가 컸나 보네요. / innocent']))
 # ---------- 바퀴 덮개의 별 ----------
 scene('door', '''
 G / 이 별은 뭔가? / flat
@@ -585,7 +675,7 @@ DYN = {
   'L|${TEXT.b5[1]} ${x.s}': [f'저기요! 물 위에! {a}, 물에 붙어서 가요.' for a in AT], 'L|STOOP': spread(r'STOOP_ = \[.*?\]', 'tour2.js'),
   "L|지나왔어요. 배는": [f'지나왔어요. 배는 {h} 시요.' for h in HOUR], "L|'미그 실은 배' : '배'": [f'{b}, {h} 시요.' for h in HOUR for b in ['배', '미그 실은 배']],
   'C|그쪽 송신': [f'그쪽 송신 단추가 눌려 있었습니다. {half(q)}이요.' for q in range(3, 21)], 'C|1절만': [f'1절만 {x} 번이요.' for x in n_[2:13]], 'B|CALL': ['비상! 미그 네 대, 백령도로 온다!'], 'G|COUNT': [f'{x} 번이나?' for x in n_[2:5]], 'L|forEach': ['하나!', '둘!', '셋!', '넷!'],
-  'H|`${h}!': [f'{a}!' for a in AT], 'R|F.num(mine)': [f'모두 {x} 번 쳤습니다.' for x in n_[1:5]] + [f'모두 {x} 개입니다.' for x in n_[1:5]] + [f'모두 {x} 척입니다.' for x in n_[1:4]] + [f'모두 {x} 번 떴습니다.' for x in n_[1:4]] + [f'모두 {x} 번 울렸습니다.' for x in n_[1:4]] + [f'모두 {x} 군데입니다.' for x in n_[1:5]] }
+  'H|`${h}!': [f'{a}!' for a in AT], 'R|F.num(mine)': [f'모두 {x} 번 쳤습니다.' for x in n_[1:5]] + [f'모두 {x} 개입니다.' for x in n_[1:5]] + [f'모두 {x} 척입니다.' for x in n_[1:4]] + [f'모두 {x} 번 떴습니다.' for x in n_[1:4]] + [f'모두 {x} 번 울렸습니다.' for x in n_[1:4]] + [f'모두 {x} 군데입니다.' for x in n_[1:5]] + [f'모두 {x} 줄입니다.' for x in n_[1:11]] }
 def check():
     L = json.loads(subprocess.run(['node', os.path.join(HERE, 'two_lines.js'), GAME], capture_output=True, text=True, check=True).stdout); bad = []; used = set(); dyn = set()
     def put(w, s, at):

@@ -8,14 +8,15 @@ import post, take, two
 R = post.R; RAW = 24000; RATE = {'two': (24000, '56k'), 'clk': (24000, '48k')}      # 이 둘은 길어서 게임이 16kHz 로 연다. 나머지는 24kHz(intercom.js)
 post.PLANE['f4d'] = ('e_mig21', 'hi', 1.0)      # 게임에서도 팬텀의 소리는 미그-21 녹음을 빌려 쓴다(sound.js 의 SNDKIN)
 # ---------- 어디서 하는 말인가 ----------
-HALL = {'m1_call': 'hut', 'm4_door': 'hangar', 'm5_door': 'hangar', 'door': 'hangar', 'm5_call': 'hangar'}; SEA = ['m2_haul', 'm3_raise', 'm4_grope']
+HALL = {'m1_call': 'hut', 'door': 'hangar', 'm5_call': 'hangar', 'm6_call': 'deck', **{f'm{n}_door': 'hangar' for n in range(2, 13)}}; SEA = ['m2_haul', 'm3_raise', 'm4_grope']
 def place(name, c, s):
     if c == 'spk': return 'horn'
     if name == 'm7_note': return 'hut'
     if c in ('ann', 'dj'): return 'am'
+    if name == 'm8_yard': return 'deck'      # 아침 주기장. 모두 밖에 서 있다
     if c in ('cap', 'sea') or name in SEA: return 'deck'
     if name == 'm5_ground': return 'hut' if c == 'ctl' else 'deck'
-    if c in ('yun', 'tra', 'ctl', 'bos', 'jun', 'fld'): return 'line'
+    if c in ('yun', 'tra', 'ctl', 'bos', 'jun', 'fld', 'lil', 'hil'): return 'line'
     if name == 'm5_call' and s in ('격납고의 그놈 때문이군.', '보름달이요.'): return 'cabin'
     return HALL.get(name, 'cabin')
 def hot(s, h): return 1 if '!' in s and re.search(r'shout|yell|scream|roar|alarm|excit|loud|urgent|thrill|frantic|panic|startl|triumph|delight', h) else 0
