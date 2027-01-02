@@ -1,632 +1,839 @@
 {
- "n": "c1",
- "cap": 7712,
+ "n": "t1",
+ "cap": 3687,
  "tasks": [
   {
-   "do": "keep",
-   "id": "W2",
-   "gid": "fMbzeeCl99yAsqw32wUs",
-   "name": "captain 2",
-   "desc": "Native Korean male, late twenties but sounds older. A fighter squadron captain in the 1950s. Extremely low, gravelly bass with heavy grit in the throat, like a smoker. Curt, steady, unshaken. His shouts come from the chest and are never shrill. Seoul accent. Raw war film acting, not an announcer, not a dubbing voice. Perfect audio quality."
-  },
-  {
-   "do": "keep",
-   "id": "W1",
-   "gid": "T2zQN4lVA1vlrmH3Zyev",
-   "name": "captain 1",
-   "desc": "Native Korean male, late twenties but sounds older. A fighter squadron captain in the 1950s. Extremely low, gravelly bass with heavy grit in the throat, like a smoker. Curt, steady, unshaken. His shouts come from the chest and are never shrill. Seoul accent. Raw war film acting, not an announcer, not a dubbing voice. Perfect audio quality."
-  },
-  {
-   "do": "keep",
-   "id": "D2",
-   "gid": "279KboT62UJOqdHM8vAB",
-   "name": "wingman 2",
-   "desc": "Native Korean male, around thirty. A big, rough fighter pilot in the 1950s. Loud, hoarse, raspy chest voice that cracks slightly when he shouts. Cheeky and warm-hearted, talks fast and loose like a close friend. Seoul accent. Raw, realistic war film acting, not an announcer, not an anime or dubbing voice. Perfect audio quality."
-  },
-  {
-   "do": "keep",
-   "id": "D1",
-   "gid": "JoeXMRIivUhXi1M4QroI",
-   "name": "wingman 1",
-   "desc": "Native Korean male, around thirty. A big, rough fighter pilot in the 1950s. Loud, hoarse, raspy chest voice that cracks slightly when he shouts. Cheeky and warm-hearted, talks fast and loose like a close friend. Seoul accent. Raw, realistic war film acting, not an announcer, not an anime or dubbing voice. Perfect audio quality."
-  },
-  {
-   "do": "keep",
-   "id": "H1",
-   "gid": "KwhU9EizDH35LRoU7XUe",
-   "name": "teacher 1",
-   "desc": "Native Korean male, early thirties. A flight instructor and an elder brother in the 1950s. Low, dry, lean voice with a rough edge. Strict and quiet, hides a smile behind short sentences, unhurried. Seoul accent. Realistic film acting, not an announcer, not a dubbing voice. Perfect audio quality."
-  },
-  {
    "do": "talk",
-   "id": "c_hit_a",
+   "id": "t_C_yubi",
    "lines": [
     [
-     "r431",
-     "D",
-     "[shouting over a roaring engine, urgent] 원호! 뒤에 빨간 코!"
+     "b25",
+     "C",
+     "[blunt, fast] 연습할 시간 없어. 오늘 바로 뜬다."
     ],
     [
-     "r432",
-     "W",
-     "[straining against the turn, hoarse] 봤어! 떼고 있어!"
+     "b42",
+     "C",
+     "[growing angry] 전부 이 다리로 건너가. 미군이 오백 번을 넘게 쳤는데, 저 빌어먹을 게 아직도 멀쩡해."
     ],
     [
-     "r433",
-     "D",
-     "[shouting, rough, very fast] 더 꺾어! 안 떨어져!"
-    ],
-    [
-     "r458",
-     "D",
-     "[yelling, louder] 더! 더!"
-    ],
-    [
-     "r434",
-     "W",
-     "[furious, through gritted teeth] 쏜다! 이 새끼 진짜 쏴!"
-    ],
-    [
-     "r435",
-     "W",
-     "[hard shouted order] 덕수! 내 뒤로 붙어!"
-    ],
-    [
-     "r436",
-     "D",
-     "[shouting back at once, confident] 간다! 그대로 쭉 가!"
-    ],
-    [
-     "r437",
-     "W",
-     "[angry, cutting in] 미쳤냐! 쭉 가면 죽어!"
-    ],
-    [
-     "r438",
-     "D",
-     "[shouting, rough, certain] 나 믿고 밟아! 속도 줄이지 마!"
-    ],
-    [
-     "r439",
-     "W",
-     "[roaring, alarmed] 야! 너 어디로 들어와! 비켜!"
-    ],
-    [
-     "r440",
-     "D",
-     "[through gritted teeth, loud] 못 비켜, 인마!"
-    ],
-    [
-     "r441",
-     "W",
-     "[one raw yell] 심덕수!"
-    ],
-    [
-     "r442",
-     "D",
-     "[coughing, shouting, straining] 엔진 나갔다! 조종간도 안 먹어!"
-    ],
-    [
-     "r443",
-     "W",
-     "[shouted order] 뛰어내려! 당장!"
-    ],
-    [
-     "r444",
-     "D",
-     "[straining hard, out of breath] 덮개가 안 열려!"
-    ],
-    [
-     "r445",
-     "W",
-     "[desperate shouted order, hoarse] 발로 차! 깨고 나와, 인마!"
-    ],
-    [
-     "r446",
-     "D",
-     "[out of breath, suddenly quiet] 안 되겠다."
-    ],
-    [
-     "r447",
-     "D",
-     "[low, calm, breathing hard] 원호야. 뒤 조심해. 그놈 아직 있다."
+     "b43",
+     "C",
+     "[quiet, final] 그래서, 우리가 간다."
     ]
    ],
    "cast": {
-    "W": "@W2",
-    "D": "@D2"
+    "C": "w5lItzLdYvX99qFNZg2J"
    },
-   "takes": 2
+   "model": "eleven_v4_turbo"
   },
   {
    "do": "talk",
-   "id": "c_aft_a",
+   "id": "t_C_rei",
    "lines": [
     [
-     "r448",
-     "W",
-     "[low, flat] 덕수야."
+     "b25",
+     "C",
+     "[blunt, fast] 연습할 시간 없어. 오늘 바로 뜬다."
     ],
     [
-     "r449",
-     "W",
-     "[low, harder] 대답해."
+     "b42",
+     "C",
+     "[growing angry] 전부 이 다리로 건너가. 미군이 오백 번을 넘게 쳤는데, 저 빌어먹을 게 아직도 멀쩡해."
     ],
     [
-     "r450",
-     "W",
-     "[hoarse shout, cracking] 심덕수! 대답해!"
-    ],
-    [
-     "r451",
-     "W",
-     "[low, holding it in] 전원, 남쪽으로."
-    ],
-    [
-     "r457",
-     "W",
-     "[long pause, barely audible] 돌아간다."
+     "b43",
+     "C",
+     "[quiet, final] 그래서, 우리가 간다."
     ]
    ],
    "cast": {
-    "W": "@W2",
-    "D": "@D2"
+    "C": "nw7o9nqXCkQKoAs59z99"
    },
-   "takes": 2
+   "model": "eleven_v4_turbo"
   },
   {
    "do": "talk",
-   "id": "c_hit_b",
+   "id": "t_C_jang",
    "lines": [
     [
-     "r431",
-     "D",
-     "[shouting over a roaring engine, urgent] 원호! 뒤에 빨간 코!"
+     "b25",
+     "C",
+     "[blunt, fast] 연습할 시간 없어. 오늘 바로 뜬다."
     ],
     [
-     "r432",
-     "W",
-     "[straining against the turn, hoarse] 봤어! 떼고 있어!"
+     "b42",
+     "C",
+     "[growing angry] 전부 이 다리로 건너가. 미군이 오백 번을 넘게 쳤는데, 저 빌어먹을 게 아직도 멀쩡해."
     ],
     [
-     "r433",
-     "D",
-     "[shouting, rough, very fast] 더 꺾어! 안 떨어져!"
-    ],
-    [
-     "r458",
-     "D",
-     "[yelling, louder] 더! 더!"
-    ],
-    [
-     "r434",
-     "W",
-     "[furious, through gritted teeth] 쏜다! 이 새끼 진짜 쏴!"
-    ],
-    [
-     "r435",
-     "W",
-     "[hard shouted order] 덕수! 내 뒤로 붙어!"
-    ],
-    [
-     "r436",
-     "D",
-     "[shouting back at once, confident] 간다! 그대로 쭉 가!"
-    ],
-    [
-     "r437",
-     "W",
-     "[angry, cutting in] 미쳤냐! 쭉 가면 죽어!"
-    ],
-    [
-     "r438",
-     "D",
-     "[shouting, rough, certain] 나 믿고 밟아! 속도 줄이지 마!"
-    ],
-    [
-     "r439",
-     "W",
-     "[roaring, alarmed] 야! 너 어디로 들어와! 비켜!"
-    ],
-    [
-     "r440",
-     "D",
-     "[through gritted teeth, loud] 못 비켜, 인마!"
-    ],
-    [
-     "r441",
-     "W",
-     "[one raw yell] 심덕수!"
-    ],
-    [
-     "r442",
-     "D",
-     "[coughing, shouting, straining] 엔진 나갔다! 조종간도 안 먹어!"
-    ],
-    [
-     "r443",
-     "W",
-     "[shouted order] 뛰어내려! 당장!"
-    ],
-    [
-     "r444",
-     "D",
-     "[straining hard, out of breath] 덮개가 안 열려!"
-    ],
-    [
-     "r445",
-     "W",
-     "[desperate shouted order, hoarse] 발로 차! 깨고 나와, 인마!"
-    ],
-    [
-     "r446",
-     "D",
-     "[out of breath, suddenly quiet] 안 되겠다."
-    ],
-    [
-     "r447",
-     "D",
-     "[low, calm, breathing hard] 원호야. 뒤 조심해. 그놈 아직 있다."
+     "b43",
+     "C",
+     "[quiet, final] 그래서, 우리가 간다."
     ]
    ],
    "cast": {
-    "W": "ibCGc01503OQd2R6i1n1",
-    "D": "wzMVIc8FAFmgMxFpN0uM"
+    "C": "UmYoqGlufKxhJ6NCx5Mv"
    },
-   "takes": 2
+   "model": "eleven_v4_turbo"
   },
   {
    "do": "talk",
-   "id": "c_aft_b",
+   "id": "t_C_mjs",
    "lines": [
     [
-     "r448",
-     "W",
-     "[low, flat] 덕수야."
+     "b25",
+     "C",
+     "[blunt, fast] 연습할 시간 없어. 오늘 바로 뜬다."
     ],
     [
-     "r449",
-     "W",
-     "[low, harder] 대답해."
+     "b42",
+     "C",
+     "[growing angry] 전부 이 다리로 건너가. 미군이 오백 번을 넘게 쳤는데, 저 빌어먹을 게 아직도 멀쩡해."
     ],
     [
-     "r450",
-     "W",
-     "[hoarse shout, cracking] 심덕수! 대답해!"
-    ],
-    [
-     "r451",
-     "W",
-     "[low, holding it in] 전원, 남쪽으로."
-    ],
-    [
-     "r457",
-     "W",
-     "[long pause, barely audible] 돌아간다."
+     "b43",
+     "C",
+     "[quiet, final] 그래서, 우리가 간다."
     ]
    ],
    "cast": {
-    "W": "ibCGc01503OQd2R6i1n1",
-    "D": "wzMVIc8FAFmgMxFpN0uM"
+    "C": "9AF5ESbG4ckj76tceOv8"
    },
-   "takes": 2
+   "model": "eleven_v4_turbo"
   },
   {
    "do": "talk",
-   "id": "c_hit_c",
+   "id": "t_O_junho",
    "lines": [
     [
-     "r431",
-     "D",
-     "[shouting over a roaring engine, urgent] 원호! 뒤에 빨간 코!"
+     "r414",
+     "O",
+     "[alarmed shout, very fast] 미그! 미그입니다! 위에서 내려와요!"
     ],
     [
-     "r432",
-     "W",
-     "[straining against the turn, hoarse] 봤어! 떼고 있어!"
+     "r501",
+     "O",
+     "[careful, quiet] 왼쪽이 비었습니다. 제가 붙을까요?"
     ],
     [
-     "r433",
-     "D",
-     "[shouting, rough, very fast] 더 꺾어! 안 떨어져!"
-    ],
-    [
-     "r458",
-     "D",
-     "[yelling, louder] 더! 더!"
-    ],
-    [
-     "r434",
-     "W",
-     "[furious, through gritted teeth] 쏜다! 이 새끼 진짜 쏴!"
-    ],
-    [
-     "r435",
-     "W",
-     "[hard shouted order] 덕수! 내 뒤로 붙어!"
-    ],
-    [
-     "r436",
-     "D",
-     "[shouting back at once, confident] 간다! 그대로 쭉 가!"
-    ],
-    [
-     "r437",
-     "W",
-     "[angry, cutting in] 미쳤냐! 쭉 가면 죽어!"
-    ],
-    [
-     "r438",
-     "D",
-     "[shouting, rough, certain] 나 믿고 밟아! 속도 줄이지 마!"
-    ],
-    [
-     "r439",
-     "W",
-     "[roaring, alarmed] 야! 너 어디로 들어와! 비켜!"
-    ],
-    [
-     "r440",
-     "D",
-     "[through gritted teeth, loud] 못 비켜, 인마!"
-    ],
-    [
-     "r441",
-     "W",
-     "[one raw yell] 심덕수!"
-    ],
-    [
-     "r442",
-     "D",
-     "[coughing, shouting, straining] 엔진 나갔다! 조종간도 안 먹어!"
-    ],
-    [
-     "r443",
-     "W",
-     "[shouted order] 뛰어내려! 당장!"
-    ],
-    [
-     "r444",
-     "D",
-     "[straining hard, out of breath] 덮개가 안 열려!"
-    ],
-    [
-     "r445",
-     "W",
-     "[desperate shouted order, hoarse] 발로 차! 깨고 나와, 인마!"
-    ],
-    [
-     "r446",
-     "D",
-     "[out of breath, suddenly quiet] 안 되겠다."
-    ],
-    [
-     "r447",
-     "D",
-     "[low, calm, breathing hard] 원호야. 뒤 조심해. 그놈 아직 있다."
+     "r456",
+     "O",
+     "[quiet, careful] 대위님."
     ]
    ],
    "cast": {
-    "W": "@W1",
-    "D": "@D1"
+    "O": "HrAPO433QYkPmU4F4CHw"
    },
-   "takes": 2
+   "model": "eleven_v4_turbo"
   },
   {
    "do": "talk",
-   "id": "c_aft_c",
+   "id": "t_O_mike",
    "lines": [
     [
-     "r448",
-     "W",
-     "[low, flat] 덕수야."
+     "r414",
+     "O",
+     "[alarmed shout, very fast] 미그! 미그입니다! 위에서 내려와요!"
     ],
     [
-     "r449",
-     "W",
-     "[low, harder] 대답해."
+     "r501",
+     "O",
+     "[careful, quiet] 왼쪽이 비었습니다. 제가 붙을까요?"
     ],
     [
-     "r450",
-     "W",
-     "[hoarse shout, cracking] 심덕수! 대답해!"
-    ],
-    [
-     "r451",
-     "W",
-     "[low, holding it in] 전원, 남쪽으로."
-    ],
-    [
-     "r457",
-     "W",
-     "[long pause, barely audible] 돌아간다."
+     "r456",
+     "O",
+     "[quiet, careful] 대위님."
     ]
    ],
    "cast": {
-    "W": "@W1",
-    "D": "@D1"
+    "O": "mgugV8tLa3KQE4mfYTw5"
    },
-   "takes": 2
+   "model": "eleven_v4_turbo"
   },
   {
    "do": "talk",
-   "id": "c_hyung_a",
+   "id": "t_O_taemin",
    "lines": [
     [
-     "r101",
-     "H",
-     "[low, relaxed, teasing, over the radio] 첫 판이다. 내 꼬리 잡아 봐."
+     "r414",
+     "O",
+     "[alarmed shout, very fast] 미그! 미그입니다! 위에서 내려와요!"
     ],
     [
-     "r102",
-     "H",
-     "[low, calm correction] 서두르지 마. 뒤로 먼저 와야지, 뒤로."
+     "r501",
+     "O",
+     "[careful, quiet] 왼쪽이 비었습니다. 제가 붙을까요?"
     ],
     [
-     "r108",
-     "H",
-     "[low, fast, teaching while flying] 미리 꺾으면 다 보인다. 내가 찍으려고 할 때, 그때 꺾어."
-    ],
-    [
-     "r109",
-     "H",
-     "[loud, pleased bark] 옳지! 그거야!"
-    ],
-    [
-     "r110",
-     "H",
-     "[loud, impatient bark] 빨라! 다 따라가잖아!"
-    ],
-    [
-     "r111",
-     "H",
-     "[low, dry, impressed] 제법이네."
-    ],
-    [
-     "r112",
-     "H",
-     "[sudden loud shout] 지나쳤다! 지금 찍어!"
-    ],
-    [
-     "r115",
-     "H",
-     "[low, warm but short] 두 판 땄네. 합격이다."
-    ],
-    [
-     "r124",
-     "H",
-     "[low, hard, slow] 속도 죽이면, 앞에 놈은 속아. 근데 뒤에 하나 더 있어 봐. 너 골로 가는 거야."
-    ],
-    [
-     "r125",
-     "H",
-     "[low, hard, final] 속도 버리지 마라. 둘 다 외워."
+     "r456",
+     "O",
+     "[quiet, careful] 대위님."
     ]
    ],
    "cast": {
-    "H": "8G6jifm9f1BhHXadvwOt"
+    "O": "Ir7oQcBXWiq4oFGROCfj"
    },
-   "takes": 2
+   "model": "eleven_v4_turbo"
   },
   {
    "do": "talk",
-   "id": "c_hyung_b",
+   "id": "t_O_leeho",
    "lines": [
     [
-     "r101",
-     "H",
-     "[low, relaxed, teasing, over the radio] 첫 판이다. 내 꼬리 잡아 봐."
+     "r414",
+     "O",
+     "[alarmed shout, very fast] 미그! 미그입니다! 위에서 내려와요!"
     ],
     [
-     "r102",
-     "H",
-     "[low, calm correction] 서두르지 마. 뒤로 먼저 와야지, 뒤로."
+     "r501",
+     "O",
+     "[careful, quiet] 왼쪽이 비었습니다. 제가 붙을까요?"
     ],
     [
-     "r108",
-     "H",
-     "[low, fast, teaching while flying] 미리 꺾으면 다 보인다. 내가 찍으려고 할 때, 그때 꺾어."
-    ],
-    [
-     "r109",
-     "H",
-     "[loud, pleased bark] 옳지! 그거야!"
-    ],
-    [
-     "r110",
-     "H",
-     "[loud, impatient bark] 빨라! 다 따라가잖아!"
-    ],
-    [
-     "r111",
-     "H",
-     "[low, dry, impressed] 제법이네."
-    ],
-    [
-     "r112",
-     "H",
-     "[sudden loud shout] 지나쳤다! 지금 찍어!"
-    ],
-    [
-     "r115",
-     "H",
-     "[low, warm but short] 두 판 땄네. 합격이다."
-    ],
-    [
-     "r124",
-     "H",
-     "[low, hard, slow] 속도 죽이면, 앞에 놈은 속아. 근데 뒤에 하나 더 있어 봐. 너 골로 가는 거야."
-    ],
-    [
-     "r125",
-     "H",
-     "[low, hard, final] 속도 버리지 마라. 둘 다 외워."
+     "r456",
+     "O",
+     "[quiet, careful] 대위님."
     ]
    ],
    "cast": {
-    "H": "9AF5ESbG4ckj76tceOv8"
+    "O": "dfGdOKe4Py3B2cmOtW1k"
    },
-   "takes": 2
+   "model": "eleven_v4_turbo"
   },
   {
    "do": "talk",
-   "id": "c_hyung_c",
+   "id": "t_Y_myungin",
    "lines": [
     [
-     "r101",
-     "H",
-     "[low, relaxed, teasing, over the radio] 첫 판이다. 내 꼬리 잡아 봐."
+     "r801",
+     "Y",
+     "[sharp call] 북쪽에 비행운! 네 줄입니다!"
     ],
     [
-     "r102",
-     "H",
-     "[low, calm correction] 서두르지 마. 뒤로 먼저 와야지, 뒤로."
+     "r708",
+     "Y",
+     "[gasping with relief] 떨어졌다! 고맙습니다!"
     ],
     [
-     "r108",
-     "H",
-     "[low, fast, teaching while flying] 미리 꺾으면 다 보인다. 내가 찍으려고 할 때, 그때 꺾어."
-    ],
-    [
-     "r109",
-     "H",
-     "[loud, pleased bark] 옳지! 그거야!"
-    ],
-    [
-     "r110",
-     "H",
-     "[loud, impatient bark] 빨라! 다 따라가잖아!"
-    ],
-    [
-     "r111",
-     "H",
-     "[low, dry, impressed] 제법이네."
-    ],
-    [
-     "r112",
-     "H",
-     "[sudden loud shout] 지나쳤다! 지금 찍어!"
-    ],
-    [
-     "r115",
-     "H",
-     "[low, warm but short] 두 판 땄네. 합격이다."
-    ],
-    [
-     "r124",
-     "H",
-     "[low, hard, slow] 속도 죽이면, 앞에 놈은 속아. 근데 뒤에 하나 더 있어 봐. 너 골로 가는 거야."
-    ],
-    [
-     "r125",
-     "H",
-     "[low, hard, final] 속도 버리지 마라. 둘 다 외워."
+     "b85",
+     "Y",
+     "[teasing] 또 대위님 댁입니까?"
     ]
    ],
    "cast": {
-    "H": "@H1"
+    "Y": "XIBeHrnXIVdoqMMadmog"
    },
-   "takes": 2
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_Y_krys",
+   "lines": [
+    [
+     "r801",
+     "Y",
+     "[sharp call] 북쪽에 비행운! 네 줄입니다!"
+    ],
+    [
+     "r708",
+     "Y",
+     "[gasping with relief] 떨어졌다! 고맙습니다!"
+    ],
+    [
+     "b85",
+     "Y",
+     "[teasing] 또 대위님 댁입니까?"
+    ]
+   ],
+   "cast": {
+    "Y": "1W00IGEmNmwmsDeYy7ag"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_Y_ryu",
+   "lines": [
+    [
+     "r801",
+     "Y",
+     "[sharp call] 북쪽에 비행운! 네 줄입니다!"
+    ],
+    [
+     "r708",
+     "Y",
+     "[gasping with relief] 떨어졌다! 고맙습니다!"
+    ],
+    [
+     "b85",
+     "Y",
+     "[teasing] 또 대위님 댁입니까?"
+    ]
+   ],
+   "cast": {
+    "Y": "MBl9MljwhAX4ujkgRKvb"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_Y_jinho",
+   "lines": [
+    [
+     "r801",
+     "Y",
+     "[sharp call] 북쪽에 비행운! 네 줄입니다!"
+    ],
+    [
+     "r708",
+     "Y",
+     "[gasping with relief] 떨어졌다! 고맙습니다!"
+    ],
+    [
+     "b85",
+     "Y",
+     "[teasing] 또 대위님 댁입니까?"
+    ]
+   ],
+   "cast": {
+    "Y": "nrHAD53jYEGsNyVoQiv6"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_K_jeongwook",
+   "lines": [
+    [
+     "r703",
+     "K",
+     "[sharp shouted call] 야크 넷! 정면입니다!"
+    ],
+    [
+     "r709",
+     "K",
+     "[panicked shout] 대위님! 여기도 붙었습니다!"
+    ],
+    [
+     "r721",
+     "K",
+     "[eager, out of breath] 쫓아갈까요?"
+    ],
+    [
+     "r725",
+     "K",
+     "[out of breath, loud] 강문식, 있습니다!"
+    ]
+   ],
+   "cast": {
+    "K": "9xbYahnNZIxunTvsA0tC"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_K_labs",
+   "lines": [
+    [
+     "r703",
+     "K",
+     "[sharp shouted call] 야크 넷! 정면입니다!"
+    ],
+    [
+     "r709",
+     "K",
+     "[panicked shout] 대위님! 여기도 붙었습니다!"
+    ],
+    [
+     "r721",
+     "K",
+     "[eager, out of breath] 쫓아갈까요?"
+    ],
+    [
+     "r725",
+     "K",
+     "[out of breath, loud] 강문식, 있습니다!"
+    ]
+   ],
+   "cast": {
+    "K": "6ZPN1uE51vVTtd32NM3q"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_K_minjoon",
+   "lines": [
+    [
+     "r703",
+     "K",
+     "[sharp shouted call] 야크 넷! 정면입니다!"
+    ],
+    [
+     "r709",
+     "K",
+     "[panicked shout] 대위님! 여기도 붙었습니다!"
+    ],
+    [
+     "r721",
+     "K",
+     "[eager, out of breath] 쫓아갈까요?"
+    ],
+    [
+     "r725",
+     "K",
+     "[out of breath, loud] 강문식, 있습니다!"
+    ]
+   ],
+   "cast": {
+    "K": "nbrxrAz3eYm9NgojrmFK"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_K_dennis",
+   "lines": [
+    [
+     "r703",
+     "K",
+     "[sharp shouted call] 야크 넷! 정면입니다!"
+    ],
+    [
+     "r709",
+     "K",
+     "[panicked shout] 대위님! 여기도 붙었습니다!"
+    ],
+    [
+     "r721",
+     "K",
+     "[eager, out of breath] 쫓아갈까요?"
+    ],
+    [
+     "r725",
+     "K",
+     "[out of breath, loud] 강문식, 있습니다!"
+    ]
+   ],
+   "cast": {
+    "K": "KlgjGxt7IJPLKAwBQbVn"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_J_minsu",
+   "lines": [
+    [
+     "r712",
+     "J",
+     "[terrified shout] 안 떨어져요! 안 떨어집니다!"
+    ],
+    [
+     "g26",
+     "J",
+     "[alarmed shout] 아직 붙어 있어요! 대위님!"
+    ],
+    [
+     "r726",
+     "J",
+     "[out of breath, quiet pride] 조병길, 여기 있습니다."
+    ]
+   ],
+   "cast": {
+    "J": "GmxqVpFnArU87xslDhfo"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_J_joon",
+   "lines": [
+    [
+     "r712",
+     "J",
+     "[terrified shout] 안 떨어져요! 안 떨어집니다!"
+    ],
+    [
+     "g26",
+     "J",
+     "[alarmed shout] 아직 붙어 있어요! 대위님!"
+    ],
+    [
+     "r726",
+     "J",
+     "[out of breath, quiet pride] 조병길, 여기 있습니다."
+    ]
+   ],
+   "cast": {
+    "J": "AKF7f2y1L8ktV5vxXILw"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_J_kyunghoon",
+   "lines": [
+    [
+     "r712",
+     "J",
+     "[terrified shout] 안 떨어져요! 안 떨어집니다!"
+    ],
+    [
+     "g26",
+     "J",
+     "[alarmed shout] 아직 붙어 있어요! 대위님!"
+    ],
+    [
+     "r726",
+     "J",
+     "[out of breath, quiet pride] 조병길, 여기 있습니다."
+    ]
+   ],
+   "cast": {
+    "J": "JsyP5NIpAZhfPw5mwSP0"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_J_jaehyung",
+   "lines": [
+    [
+     "r712",
+     "J",
+     "[terrified shout] 안 떨어져요! 안 떨어집니다!"
+    ],
+    [
+     "g26",
+     "J",
+     "[alarmed shout] 아직 붙어 있어요! 대위님!"
+    ],
+    [
+     "r726",
+     "J",
+     "[out of breath, quiet pride] 조병길, 여기 있습니다."
+    ]
+   ],
+   "cast": {
+    "J": "JM80z10iuLDb2bCiYD9v"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_T_jaylee",
+   "lines": [
+    [
+     "r212",
+     "T",
+     "[loud, urgent, fast] 나루 코앞입니다! 서둘러요!"
+    ],
+    [
+     "r310",
+     "T",
+     "[sudden alarm, faster and faster] 잠깐, 북쪽에 하나 더! 빠릅니다! 엄청 빨라요!"
+    ],
+    [
+     "r224",
+     "T",
+     "[low, grim] 나루가 맞았습니다. 늦었어요."
+    ]
+   ],
+   "cast": {
+    "T": "H9ihk5yaEtJLXjhBgRaF"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_T_jaewon",
+   "lines": [
+    [
+     "r212",
+     "T",
+     "[loud, urgent, fast] 나루 코앞입니다! 서둘러요!"
+    ],
+    [
+     "r310",
+     "T",
+     "[sudden alarm, faster and faster] 잠깐, 북쪽에 하나 더! 빠릅니다! 엄청 빨라요!"
+    ],
+    [
+     "r224",
+     "T",
+     "[low, grim] 나루가 맞았습니다. 늦었어요."
+    ]
+   ],
+   "cast": {
+    "T": "QFEOldNoV2d2Bz0I3JNy"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_T_pogo",
+   "lines": [
+    [
+     "r212",
+     "T",
+     "[loud, urgent, fast] 나루 코앞입니다! 서둘러요!"
+    ],
+    [
+     "r310",
+     "T",
+     "[sudden alarm, faster and faster] 잠깐, 북쪽에 하나 더! 빠릅니다! 엄청 빨라요!"
+    ],
+    [
+     "r224",
+     "T",
+     "[low, grim] 나루가 맞았습니다. 늦었어요."
+    ]
+   ],
+   "cast": {
+    "T": "fRVnc0aOA0UgewWZM2tZ"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_B_harry",
+   "lines": [
+    [
+     "r408",
+     "B",
+     "[rough, urgent shout] 꼬리에 붙었다! 떼어 줘! 빨리!"
+    ],
+    [
+     "r412",
+     "B",
+     "[low, bitter, exhausted] 폭탄 다 썼다. 저 빌어먹을 다리, 끄떡도 안 해."
+    ]
+   ],
+   "cast": {
+    "B": "wMrz30qBeYiSkAtnZGtn"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_B_deokpal",
+   "lines": [
+    [
+     "r408",
+     "B",
+     "[rough, urgent shout] 꼬리에 붙었다! 떼어 줘! 빨리!"
+    ],
+    [
+     "r412",
+     "B",
+     "[low, bitter, exhausted] 폭탄 다 썼다. 저 빌어먹을 다리, 끄떡도 안 해."
+    ]
+   ],
+   "cast": {
+    "B": "wzMVIc8FAFmgMxFpN0uM"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_B_hwang",
+   "lines": [
+    [
+     "r408",
+     "B",
+     "[rough, urgent shout] 꼬리에 붙었다! 떼어 줘! 빨리!"
+    ],
+    [
+     "r412",
+     "B",
+     "[low, bitter, exhausted] 폭탄 다 썼다. 저 빌어먹을 다리, 끄떡도 안 해."
+    ]
+   ],
+   "cast": {
+    "B": "Ctl3Pjfp5c2p3ThSA8Hn"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_B_jang",
+   "lines": [
+    [
+     "r408",
+     "B",
+     "[rough, urgent shout] 꼬리에 붙었다! 떼어 줘! 빨리!"
+    ],
+    [
+     "r412",
+     "B",
+     "[low, bitter, exhausted] 폭탄 다 썼다. 저 빌어먹을 다리, 끄떡도 안 해."
+    ]
+   ],
+   "cast": {
+    "B": "UmYoqGlufKxhJ6NCx5Mv"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_R_chulsu",
+   "lines": [
+    [
+     "r603",
+     "R",
+     "[panicked shout] 뒤에 붙었습니다! 중대장 동지!"
+    ],
+    [
+     "r614",
+     "R",
+     "[puzzled] 중대장 동지는 안 가십니까?"
+    ]
+   ],
+   "cast": {
+    "R": "w5eZjob1kXfLB9HjpFqU"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_R_minsoo",
+   "lines": [
+    [
+     "r603",
+     "R",
+     "[panicked shout] 뒤에 붙었습니다! 중대장 동지!"
+    ],
+    [
+     "r614",
+     "R",
+     "[puzzled] 중대장 동지는 안 가십니까?"
+    ]
+   ],
+   "cast": {
+    "R": "f2lXVdK3ZBbavHW9BpNk"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_P_hojin",
+   "lines": [
+    [
+     "r601",
+     "P",
+     "[alarmed shout] 오른쪽 위! 여덟! 여덟입니다!"
+    ],
+    [
+     "r608",
+     "P",
+     "[gasping, grateful] 떨어졌습니다! 고맙습니다!"
+    ]
+   ],
+   "cast": {
+    "P": "fHzGR8qcnsDR2uaj9r16"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_P_jaewon2",
+   "lines": [
+    [
+     "r601",
+     "P",
+     "[alarmed shout] 오른쪽 위! 여덟! 여덟입니다!"
+    ],
+    [
+     "r608",
+     "P",
+     "[gasping, grateful] 떨어졌습니다! 고맙습니다!"
+    ]
+   ],
+   "cast": {
+    "P": "CcEnHvRQWqsfDDMt24RK"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_M_bbong",
+   "lines": [
+    [
+     "r609",
+     "M",
+     "[terrified shout] 안 떨어집니다! 중대장 동지!"
+    ],
+    [
+     "r611",
+     "M",
+     "[out of breath, weak laugh] 죽는 줄 알았네."
+    ]
+   ],
+   "cast": {
+    "M": "bx07ZN5d06h7R1fBLMqC"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_M_saja",
+   "lines": [
+    [
+     "r609",
+     "M",
+     "[terrified shout] 안 떨어집니다! 중대장 동지!"
+    ],
+    [
+     "r611",
+     "M",
+     "[out of breath, weak laugh] 죽는 줄 알았네."
+    ]
+   ],
+   "cast": {
+    "M": "73ENO2aN4xtELrDLhdTV"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "t_w_a",
+   "lines": [
+    [
+     "n11",
+     "w",
+     "[an old man in his seventies, dry, slow, talking to one old friend across a table] 대구. 일본군 비행학교가 있었어. 난 거기 학생이었고."
+    ],
+    [
+     "n77",
+     "w",
+     "[an old man in his seventies, dry, slow, talking to one old friend across a table] 그 미그에, 우리 형이 타고 있었어."
+    ]
+   ],
+   "cast": {
+    "w": "@W2"
+   }
+  },
+  {
+   "do": "talk",
+   "id": "t_w_b",
+   "lines": [
+    [
+     "n11",
+     "w",
+     "[elderly, hoarse, quiet, matter-of-fact] 대구. 일본군 비행학교가 있었어. 난 거기 학생이었고."
+    ],
+    [
+     "n77",
+     "w",
+     "[elderly, hoarse, quiet, matter-of-fact] 그 미그에, 우리 형이 타고 있었어."
+    ]
+   ],
+   "cast": {
+    "w": "@W2"
+   }
   },
   {
    "do": "usage"
