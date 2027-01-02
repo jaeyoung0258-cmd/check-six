@@ -1,0 +1,41 @@
+{
+ "lines": [
+  [
+   "g31",
+   "W",
+   "[hoarse, through clenched teeth, fast] 맞았다! 아직 날 수 있어!"
+  ],
+  [
+   "g31_b",
+   "W",
+   "[hoarse, straining, fast] 맞았어! 버틸 만해!"
+  ],
+  [
+   "g32",
+   "W",
+   "[hoarse, angry, fast] 또 맞았어! 괜찮아, 계속 가!"
+  ]
+ ],
+ "cast": {
+  "W": "ibCGc01503OQd2R6i1n1"
+ },
+ "set": {},
+ "cost": "52",
+ "seg": [
+  [
+   0,
+   0.0,
+   2.0
+  ],
+  [
+   1,
+   2.0,
+   3.96
+  ],
+  [
+   2,
+   3.96,
+   6.32
+  ]
+ ]
+}

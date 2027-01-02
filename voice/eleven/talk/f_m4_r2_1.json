@@ -1,0 +1,63 @@
+{
+ "lines": [
+  [
+   "r412",
+   "B",
+   "[low, bitter, exhausted] 폭탄 다 썼다. 저 빌어먹을 다리, 끄떡도 안 해."
+  ],
+  [
+   "r413",
+   "W",
+   "[hoarse shouted order] 됐어! 다들 빠져! 돌아간다!"
+  ],
+  [
+   "r414",
+   "O",
+   "[alarmed shout, very fast] 미그! 미그입니다! 위에서 내려와요!"
+  ],
+  [
+   "r455",
+   "W",
+   "[hoarse furious order, very fast] 흩어지지 마! 붙어!"
+  ],
+  [
+   "r423",
+   "O",
+   "[loud, bitter] 폭격조가 너무 많이 떨어졌습니다! 이건 못 합니다!"
+  ]
+ ],
+ "cast": {
+  "B": "UmYoqGlufKxhJ6NCx5Mv",
+  "W": "ibCGc01503OQd2R6i1n1",
+  "O": "mgugV8tLa3KQE4mfYTw5"
+ },
+ "set": {},
+ "cost": "91",
+ "seg": [
+  [
+   0,
+   0.0,
+   3.92
+  ],
+  [
+   1,
+   3.92,
+   6.48
+  ],
+  [
+   2,
+   6.48,
+   8.96
+  ],
+  [
+   3,
+   8.96,
+   10.56
+  ],
+  [
+   4,
+   10.56,
+   13.6
+  ]
+ ]
+}

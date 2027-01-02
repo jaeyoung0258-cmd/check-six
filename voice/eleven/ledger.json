@@ -508,5 +508,149 @@
 "what": "remix H1old",
 "chars": 113,
 "cost": null
+},
+{
+"t": 1798855712,
+"what": "talk/f_m4_r2_0",
+"chars": 227,
+"cost": 91
+},
+{
+"t": 1798855716,
+"what": "talk/f_m4_b1_0",
+"chars": 304,
+"cost": 122
+},
+{
+"t": 1798855716,
+"what": "talk/f_m4_r2_1",
+"chars": 227,
+"cost": 91
+},
+{
+"t": 1798855719,
+"what": "talk/f_m4_r1_0",
+"chars": 521,
+"cost": 208
+},
+{
+"t": 1798855723,
+"what": "talk/f_all_D1_0",
+"chars": 361,
+"cost": 144
+},
+{
+"t": 1798855725,
+"what": "talk/f_m4_b1_1",
+"chars": 304,
+"cost": 122
+},
+{
+"t": 1798855729,
+"what": "talk/f_all_D2_0",
+"chars": 267,
+"cost": 107
+},
+{
+"t": 1798855729,
+"what": "talk/f_all_D1_1",
+"chars": 361,
+"cost": 144
+},
+{
+"t": 1798855730,
+"what": "talk/f_m4_r1_1",
+"chars": 521,
+"cost": 208
+},
+{
+"t": 1798855732,
+"what": "talk/f_all_O2_0",
+"chars": 62,
+"cost": 25
+},
+{
+"t": 1798855733,
+"what": "talk/f_all_O2_1",
+"chars": 62,
+"cost": 25
+},
+{
+"t": 1798855733,
+"what": "talk/f_all_D2_1",
+"chars": 267,
+"cost": 107
+},
+{
+"t": 1798855734,
+"what": "talk/f_all_O1_0",
+"chars": 303,
+"cost": 121
+},
+{
+"t": 1798855738,
+"what": "talk/f_all_K1_0",
+"chars": 215,
+"cost": 86
+},
+{
+"t": 1798855738,
+"what": "talk/f_all_Y1_0",
+"chars": 236,
+"cost": 94
+},
+{
+"t": 1798855740,
+"what": "talk/f_all_O1_1",
+"chars": 303,
+"cost": 121
+},
+{
+"t": 1798855741,
+"what": "talk/f_all_K1_1",
+"chars": 215,
+"cost": 86
+},
+{
+"t": 1798855743,
+"what": "talk/f_all_Y1_1",
+"chars": 236,
+"cost": 94
+},
+{
+"t": 1798855743,
+"what": "talk/f_all_W1_0",
+"chars": 130,
+"cost": 52
+},
+{
+"t": 1798855743,
+"what": "talk/f_all_J1_0",
+"chars": 158,
+"cost": 63
+},
+{
+"t": 1798855745,
+"what": "talk/f_all_S1_0",
+"chars": 90,
+"cost": 36
+},
+{
+"t": 1798855746,
+"what": "talk/f_all_W1_1",
+"chars": 130,
+"cost": 52
+},
+{
+"t": 1798855747,
+"what": "talk/f_all_J1_1",
+"chars": 158,
+"cost": 63
+},
+{
+"t": 1798855747,
+"what": "talk/f_all_S1_1",
+"chars": 90,
+"cost": 36
 }
 ]
