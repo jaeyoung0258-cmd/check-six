@@ -1,0 +1,101 @@
+{
+ "lines": [
+  [
+   "n61",
+   "s",
+   "[elderly man in his seventies, low, tired, plain, slow] 원호야, 형이다."
+  ],
+  [
+   "n62",
+   "s",
+   "[elderly man in his seventies, low, tired, plain, slow] 만주에서 소련군한테 붙잡혔었어. 48년 겨울에야 흥남으로 왔지."
+  ],
+  [
+   "n63",
+   "s",
+   "[elderly man in his seventies, low, tired, plain, slow] 와 보니까, 집이 이북 땅이 돼 있더라. 할 줄 아는 게 비행기 모는 거밖에 더 있냐. 여기서 또 탔지."
+  ],
+  [
+   "n64",
+   "s",
+   "[elderly man in his seventies, low, tired, plain, slow] 넌 뭘 하고 사는지, 난 몰랐어."
+  ],
+  [
+   "n65",
+   "s",
+   "[elderly man in his seventies, low, tired, plain, slow] 산 하나만 넘으면 우리 집이잖아. 나올 때마다 들렀지."
+  ],
+  [
+   "n66",
+   "s",
+   "[elderly man in his seventies, low, tired, plain, slow] 근데 맨 앞에 놈, 꺾는 게 눈에 익어. 대구에서 내가 가르친 거잖아."
+  ],
+  [
+   "n67",
+   "s",
+   "[elderly man in his seventies, low, tired, plain, slow] 어머니가 마당에 나와 계시더라."
+  ],
+  [
+   "n68",
+   "s",
+   "[elderly man in his seventies, low, tired, plain, slow] 그러다 1월 12일에, 승호리에서 그 무스탕들을 또 만났어. 이번엔 탄이 있었고."
+  ],
+  [
+   "n69",
+   "s",
+   "[elderly man in his seventies, low, tired, plain, slow] 한 놈이 확 끼어들더라. 그놈이 대신 맞았어."
+  ]
+ ],
+ "cast": {
+  "s": "KwhU9EizDH35LRoU7XUe"
+ },
+ "set": {},
+ "cost": "312",
+ "seg": [
+  [
+   0,
+   0.0,
+   2.64
+  ],
+  [
+   1,
+   2.64,
+   8.16
+  ],
+  [
+   2,
+   8.16,
+   15.52
+  ],
+  [
+   3,
+   15.52,
+   18.0
+  ],
+  [
+   4,
+   18.0,
+   21.76
+  ],
+  [
+   5,
+   21.76,
+   27.524
+  ],
+  [
+   6,
+   27.524,
+   29.604
+  ],
+  [
+   7,
+   29.604,
+   36.004
+  ],
+  [
+   8,
+   36.004,
+   39.124
+  ]
+ ]
+}

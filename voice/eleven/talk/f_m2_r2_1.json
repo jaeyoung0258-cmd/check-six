@@ -1,0 +1,153 @@
+{
+ "lines": [
+  [
+   "r211",
+   "D",
+   "[sharp shouted call, very fast] 저 아래! 강 따라 셋! 일류신이다!"
+  ],
+  [
+   "r225",
+   "W",
+   "[low hard shout, instant answer] 봤다! 앞에 놈부터 친다!"
+  ],
+  [
+   "r212",
+   "T",
+   "[loud, urgent, fast] 나루 코앞입니다! 서둘러요!"
+  ],
+  [
+   "r213",
+   "D",
+   "[loud, fierce] 하나 떨어졌다!"
+  ],
+  [
+   "r214",
+   "D",
+   "[loud, fast, short of breath] 둘! 하나 남았어!"
+  ],
+  [
+   "r215",
+   "T",
+   "[loud relief] 일류신 다 막았습니다! 나루 무사해요!"
+  ],
+  [
+   "r216",
+   "D",
+   "[sudden shouted warning, very fast] 야크다! 원호, 네 뒤!"
+  ],
+  [
+   "r217",
+   "W",
+   "[hoarse, straining hard] 젠장, 안 떨어져!"
+  ],
+  [
+   "r218",
+   "D",
+   "[rough shouted commands, fast] 꺾지 마! 쭉 가! 내가 속도 죽인다!"
+  ],
+  [
+   "r226",
+   "W",
+   "[hoarse shocked bark] 뭐? 야, 심덕수!"
+  ],
+  [
+   "r219",
+   "D",
+   "[screaming command, very fast] 튀어나왔다! 쏴! 쏴!"
+  ],
+  [
+   "r220",
+   "W",
+   "[low, out of breath, angry relief] 너 그거, 형이 하지 말랬잖아."
+  ],
+  [
+   "r221",
+   "D",
+   "[low, out of breath, grinning] 살았으면 됐지, 뭘."
+  ],
+  [
+   "r222",
+   "T",
+   "[low, calm again] 놈들 물러갑니다. 들어오세요."
+  ]
+ ],
+ "cast": {
+  "D": "JoeXMRIivUhXi1M4QroI",
+  "W": "ibCGc01503OQd2R6i1n1",
+  "T": "fRVnc0aOA0UgewWZM2tZ"
+ },
+ "set": {},
+ "cost": "229",
+ "seg": [
+  [
+   0,
+   0.0,
+   2.8
+  ],
+  [
+   1,
+   2.8,
+   4.96
+  ],
+  [
+   2,
+   4.96,
+   6.96
+  ],
+  [
+   3,
+   6.96,
+   8.08
+  ],
+  [
+   4,
+   8.08,
+   9.54
+  ],
+  [
+   5,
+   9.54,
+   12.16
+  ],
+  [
+   6,
+   12.16,
+   14.08
+  ],
+  [
+   7,
+   14.08,
+   16.0
+  ],
+  [
+   8,
+   16.0,
+   18.56
+  ],
+  [
+   9,
+   18.56,
+   20.4
+  ],
+  [
+   10,
+   20.4,
+   22.24
+  ],
+  [
+   11,
+   22.24,
+   24.64
+  ],
+  [
+   12,
+   24.64,
+   26.64
+  ],
+  [
+   13,
+   26.64,
+   28.88
+  ]
+ ]
+}

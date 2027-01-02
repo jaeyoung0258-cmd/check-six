@@ -652,5 +652,59 @@
 "what": "talk/f_all_S1_1",
 "chars": 90,
 "cost": 36
+},
+{
+"t": 1798864019,
+"what": "talk/f_m7_r2_0",
+"chars": 444,
+"cost": 178
+},
+{
+"t": 1798864020,
+"what": "talk/f_m2_r2_0",
+"chars": 572,
+"cost": 229
+},
+{
+"t": 1798864022,
+"what": "talk/f_m6_n_0",
+"chars": 780,
+"cost": 312
+},
+{
+"t": 1798864027,
+"what": "talk/f_m7_r2_1",
+"chars": 444,
+"cost": 178
+},
+{
+"t": 1798864030,
+"what": "talk/f_m2_r2_1",
+"chars": 572,
+"cost": 229
+},
+{
+"t": 1798864033,
+"what": "talk/f_m6_n_1",
+"chars": 780,
+"cost": 312
+},
+{
+"t": 1798864035,
+"what": "talk/f_m6_r2_0",
+"chars": 51,
+"cost": 20
+},
+{
+"t": 1798864035,
+"what": "talk/f_m2_b2_0",
+"chars": 261,
+"cost": 104
+},
+{
+"t": 1798864036,
+"what": "talk/f_m3_b1_0",
+"chars": 214,
+"cost": 86
 }
 ]
