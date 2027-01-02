@@ -436,5 +436,47 @@
 "what": "talk/m4_r456_2",
 "chars": 21,
 "cost": 8
+},
+{
+"t": 1798854471,
+"what": "talk/f_m4_after_0",
+"chars": 153,
+"cost": 61
+},
+{
+"t": 1798854474,
+"what": "talk/f_m4_after_1",
+"chars": 153,
+"cost": 61
+},
+{
+"t": 1798854477,
+"what": "talk/f_m4_after_2",
+"chars": 153,
+"cost": 61
+},
+{
+"t": 1798854477,
+"what": "talk/f_m4_hit_0",
+"chars": 716,
+"cost": 286
+},
+{
+"t": 1798854487,
+"what": "talk/f_m4_hit_1",
+"chars": 716,
+"cost": 286
+},
+{
+"t": 1798854496,
+"what": "talk/f_m4_hit_2",
+"chars": 716,
+"cost": 286
+},
+{
+"t": 1798854507,
+"what": "talk/f_m4_hit_3",
+"chars": 716,
+"cost": 286
 }
 ]

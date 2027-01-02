@@ -1,0 +1,192 @@
+{
+ "lines": [
+  [
+   "r431",
+   "D",
+   "[shouting over a roaring engine, urgent] 원호! 뒤에 빨간 코!"
+  ],
+  [
+   "r432",
+   "W",
+   "[straining against the turn, hoarse] 봤어! 떼고 있어!"
+  ],
+  [
+   "r433",
+   "D",
+   "[shouting, rough, very fast] 더 꺾어! 안 떨어져!"
+  ],
+  [
+   "r458",
+   "D",
+   "[yelling, louder] 더! 더!"
+  ],
+  [
+   "r434",
+   "W",
+   "[furious, through gritted teeth] 쏜다! 이 새끼 진짜 쏴!"
+  ],
+  [
+   "r435",
+   "W",
+   "[hard shouted order] 덕수! 내 뒤로 붙어!"
+  ],
+  [
+   "r436",
+   "D",
+   "[shouting back at once, confident] 간다! 그대로 쭉 가!"
+  ],
+  [
+   "r437",
+   "W",
+   "[angry, cutting in] 미쳤냐! 쭉 가면 죽어!"
+  ],
+  [
+   "r438",
+   "D",
+   "[shouting, rough, certain] 나 믿고 밟아! 속도 줄이지 마!"
+  ],
+  [
+   "r439",
+   "W",
+   "[roaring, alarmed] 야! 너 어디로 들어와! 비켜!"
+  ],
+  [
+   "r440",
+   "D",
+   "[through gritted teeth, loud] 못 비켜, 인마!"
+  ],
+  [
+   "r441",
+   "W",
+   "[one raw yell] 심덕수!"
+  ],
+  [
+   "r442",
+   "D",
+   "[coughing, shouting, straining] 엔진 나갔다! 조종간도 안 먹어!"
+  ],
+  [
+   "r443",
+   "W",
+   "[shouted order] 뛰어내려! 당장!"
+  ],
+  [
+   "r444",
+   "D",
+   "[straining hard, out of breath] 덮개가 안 열려!"
+  ],
+  [
+   "r445",
+   "W",
+   "[desperate shouted order, hoarse] 발로 차! 깨고 나와, 인마!"
+  ],
+  [
+   "r446",
+   "D",
+   "[out of breath, suddenly quiet] 안 되겠다."
+  ],
+  [
+   "r447",
+   "D",
+   "[low, calm, breathing hard] 원호야. 뒤 조심해. 그놈 아직 있다."
+  ]
+ ],
+ "cast": {
+  "D": "JoeXMRIivUhXi1M4QroI",
+  "W": "ibCGc01503OQd2R6i1n1"
+ },
+ "set": {},
+ "cost": "286",
+ "seg": [
+  [
+   0,
+   0.0,
+   1.842
+  ],
+  [
+   1,
+   1.842,
+   4.002
+  ],
+  [
+   2,
+   4.002,
+   5.762
+  ],
+  [
+   3,
+   5.762,
+   7.122
+  ],
+  [
+   4,
+   7.122,
+   9.602
+  ],
+  [
+   5,
+   9.602,
+   11.602
+  ],
+  [
+   6,
+   11.602,
+   13.282
+  ],
+  [
+   7,
+   13.282,
+   15.522
+  ],
+  [
+   8,
+   15.522,
+   17.682
+  ],
+  [
+   9,
+   17.682,
+   19.922
+  ],
+  [
+   10,
+   19.922,
+   21.442
+  ],
+  [
+   11,
+   21.442,
+   22.562
+  ],
+  [
+   12,
+   22.562,
+   26.082
+  ],
+  [
+   13,
+   26.082,
+   27.362
+  ],
+  [
+   14,
+   27.362,
+   28.882
+  ],
+  [
+   15,
+   28.882,
+   31.042
+  ],
+  [
+   16,
+   31.042,
+   31.683
+  ],
+  [
+   17,
+   31.683,
+   35.363
+  ]
+ ]
+}
