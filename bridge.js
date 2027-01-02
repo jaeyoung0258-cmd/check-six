@@ -63,6 +63,17 @@ const aim = o => fall(add(o.pos, mul(o.u, -.9)), add(mul(o.f, o.V), mul(o.u, -1.
 function trim(b) { const q = fall(b.p, b.v), n = near(q.p); if (!n.on || q.t < .3) return; const a = S.az * PI / 180; b.v = add(b.v, mul(cross([Math.sin(a), 0, -Math.cos(a)], UP), -n.v / q.t)); }
 /* そこに日が当たっているか。山の陰の水柱まで朝日の色に光らせない */
 function sunny(p) { const s = airU.uSun.value; if (s.y <= 0) return false; for (let t = 60; t < 5200; t *= 1.16) if (groundAt(p[0] + s.x * t, p[2] + s.z * t) > p[1] + 22 + s.y * t) return false; return true; }
+/* 爆弾が桁か地面で炸裂する。火は一瞬で裂けて消え、黒い土煙と木切れが高く噴き上がる。衝撃で、桁に積もった雪が両側へ走る */
+function slam(p, lit, deck) {
+  const n = few ? .55 : 1, rep = (k, f) => { for (let i = 0; i < k * n; i++) f(rand(0, 6.28), Math.random()); }, a_ = S.az * PI / 180, along = [Math.sin(a_), 0, -Math.cos(a_)], dark = k => { const c = rand(.030, .075) * k; return [c, c * .93, c * .86]; };
+  bit({ p, v: [0, 0, 0], r: 8, grow: 15, life: .08, col: [1, .84, .58], a: 1, glow: 1 }); bit({ p, v: [0, 0, 0], r: 30, grow: 26, life: .15, col: [1, .62, .32], a: .34, glow: 1 });
+  rep(13, (a, u) => { const d = norm([Math.cos(a), rand(-.1, 1.5), Math.sin(a)]); boom(add(p, mul(d, rand(1, 5))), mul(d, lerp(16, 46, u)), rand(1.3, 3.6), { grow: rand(3, 8), life: rand(.32, .85), f0: rand(2, 11), fire: rand(.7, 1.1), a: .95, drag: 2.4, wait: rand(0, .05) }); });
+  rep(74, (a, u) => { const q = u ** .7 * .72, v = lerp(84, 34, u) * rand(.7, 1.08); bit({ jet: rand(.10, .22), p: add(p, [Math.cos(a) * 2.5 * u, 1, Math.sin(a) * 2.5 * u]), v: [Math.cos(a) * Math.sin(q) * v, Math.cos(q) * v, Math.sin(a) * Math.sin(q) * v], r: rand(.22, .70), grow: rand(.3, 1.5), life: rand(1.5, 3.3), col: dark(1), a: rand(.55, .95), drag: .55, fall: 15 }); });
+  rep(30, (a, u) => { const r = rand(0, 4); bit({ p: add(p, [Math.cos(a) * r, rand(0, 4), Math.sin(a) * r]), v: [Math.cos(a) * lerp(3, 12, u), lerp(46, 7, u ** .6), Math.sin(a) * lerp(3, 12, u)], r: rand(1.8, 3.8), grow: rand(6, 14), life: rand(3.2, 8), col: dark(1.5), a: rand(.55, .85), drag: 1.05, fall: -.5 }); });
+  rep(22, (a, u) => { const r = rand(0, 7); bit({ p: add(p, [Math.cos(a) * r, rand(-2, 5), Math.sin(a) * r]), v: [rand(-3, 3), lerp(3, 17, u), rand(-3, 3)], r: rand(2.4, 4.6), grow: rand(7, 15), life: rand(5, 11), col: dark(.9), a: rand(.7, .95), drag: .7, fall: -.35, wait: rand(.05, .5) }); });      // 그 자리에 남아 천천히 오르는 검은 연기
+  if (deck) { rep(30, (a, u) => { const k = (u < .5 ? -1 : 1) * rand(14, 58); bit({ p: add(p, [0, .8, 0]), v: add(mul(along, k), [rand(-5, 5), rand(1, 7), rand(-5, 5)]), r: rand(.8, 1.8), grow: rand(3, 7), life: rand(1, 2.6), col: lit, a: rand(.22, .46), drag: 2.1, fall: 1.5 }); });
+    for (let i = 0; i < (few ? 12 : 30); i++) WRECK.shard(add(p, mul(anyDir(), 2)), add(mul(anyDir(), rand(10, 34)), [0, rand(14, 44), 0]), rand(.5, 2.3), Math.random() < .55 ? [.09, .075, .066] : [.16, .125, .095], 0); }
+}
 /* 水柱か、雪と土 */
 function burst(p, wet, hit) {
   const Ls = airU.uSunE.value, K = airU.uSkyE.value, lit = (() => { const W_ = [.86, .89, .93]; if (sunny(p)) return W_; const q = W_.map((c, i) => c * K.getComponent(i) * .27 / (Ls.getComponent(i) * .16 + K.getComponent(i) * .27)), m = q[0] * .3 + q[1] * .5 + q[2] * .2, e = W_.map((_, i) => Ls.getComponent(i) * .16 + K.getComponent(i) * .27), M_ = e[0] * .3 + e[1] * .5 + e[2] * .2; return q.map((c, i) => (c * .45 + m * M_ / e[i] * .55) * 2.1); })(), n = few ? .6 : 1, put_ = (k, f) => { for (let i = 0; i < k * n; i++) bit({ p, drag: .5, ...f(rand(0, 6.28), Math.random()) }); }; GLIM.flash?.(p, [0, 0, 0], 1.3);
@@ -72,7 +83,7 @@ function burst(p, wet, hit) {
     put_(26, a => ({ p: add(p, [Math.cos(a) * 5, 1.5, Math.sin(a) * 5]), v: [Math.cos(a) * rand(12, 27), rand(3, 9), Math.sin(a) * rand(12, 27)], r: rand(2.0, 3.6), grow: rand(6, 12), life: rand(2.4, 5.2), col: lit, a: rand(.20, .40), drag: 1.2, fall: 3 }));
     put_(20, a => ({ jet: .05, v: [Math.cos(a) * rand(14, 34), rand(12, 34), Math.sin(a) * rand(14, 34)], r: rand(.35, .8), grow: .1, life: rand(1.4, 2.8), col: lit.map(c => c * .8), a: .9, drag: .15, fall: 15 }));      // 깨진 얼음 조각
   } else put_(34, (a, u) => { const k = u ** .7; return { p: add(p, [Math.cos(a) * k * 5, 1, Math.sin(a) * k * 5]), v: [Math.cos(a) * k * 14, rand(14, 38), Math.sin(a) * k * 14], r: rand(2, 4), grow: rand(6, 13), life: rand(1.8, 4.2), col: lit.map((c, j) => c * [.50, .43, .38][j]), a: rand(.45, .8), fall: 9 }; });
-  if (!wet || hit) { for (let i = 0; i < 8; i++) boom(add(p, mul(anyDir(), 3)), [rand(-8, 8), rand(8, 24), rand(-8, 8)], rand(4, 8), { grow: rand(6, 12), life: rand(.9, 1.8), fire: 1.2, a: .95, drag: 1.2 }); put_(14, () => ({ p: add(p, [rand(-5, 5), rand(2, 9), rand(-5, 5)]), v: [rand(-7, 7), rand(10, 26), rand(-7, 7)], r: rand(2.4, 4.4), grow: rand(6, 11), life: rand(3, 7), col: lit.map(c => c * .16), a: rand(.5, .8), drag: .8, fall: -.6 })); }
+  if (!wet || hit) slam(p, lit, hit);
   snd('boom1', { at: p, v: 1.1, rate: .8 }); snd('far1', { at: p, v: .9, rate: .7, wait: .15 }); const d = len(sub(p, view.pos)); view.shake = Math.max(view.shake, clamp(1.1 - d / 900, 0, .9));
 }
 function cut(i, push = [0, 0, 0]) { const q = S.spans[clamp(i, 0, N - 1)]; if (!q || q.t >= 0) return false; q.t = 0; if (q.shade) q.shade.visible = false; q.push = push; q.side = r() < .5 ? -1 : 1; S.cut++; return true; }

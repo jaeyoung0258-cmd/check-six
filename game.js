@@ -165,7 +165,7 @@ const wideFov = v => { const a = W / H; return a > 1 ? v : clamp(2 * Math.atan(M
 /* 射程に入った相手を狙う時だけ、目を凝らすように画角を絞る(実寸の機体は 500m 先で豆粒ほどになるため)。相手が画面から外れない範囲まで */
 function zoomTo(me, foe, base) {
   const s = aimAt(me, foe, 0), on = prefs.zoom && RUSH.still < .1 && foe.alive && fight.hot && s.r < 1200 && s.off < (cam.zoom ? .32 : .22) && !keys().look && view.look < .05; cam.zoom = on ? 1 : 0; if (!on) return base;
-  return clamp(2 * Math.atan(H / 2 / (Math.max(46, H * .085) * s.r / foe.p.b)) * 180 / PI, Math.max(cam.pit ? 38 : H > W ? 25 : 33, s.off * 230), base);
+  return clamp(2 * Math.atan(H / 2 / (Math.max(46, H * .085) * s.r / foe.p.b)) * 180 / PI, Math.max(lerp(cam.pit ? 38 : H > W ? 25 : 33, 46, PLUNGE.hold), s.off * 230), base);
 }
 /* 縦長の画面の照準の高さ。背の低い画面では、下のボタンと計器が重ならないように少し上げる。計器のすぐ下が --low */
 function thumbY() { return H * .40 - Math.max(0, 800 - H) * .22; }
@@ -176,7 +176,7 @@ const chaseD = L => (H > W ? 2.0 : 1.0) * L + 2;      // 追う視点の距離
 function heft(me, dt, snap) {
   const ab = me.alive && me.thr > .92 && LOOK[me.type].flame ? 1 : 0, still = calm.matches; if (snap) { view.ab = ab; view.kick = view.push = 0; }
   if (ab && !view.ab) { if (!still) { view.push = 1; view.shake = Math.max(view.shake, .55); } snd('boom3', { v: .34, rate: .52, cut: 460 }); } view.ab = ab; view.push = Math.max(0, view.push - dt / .16); view.kick += ((view.push > 0 ? 1 : 0) - view.kick) * (1 - Math.exp(-dt * (view.push > 0 ? 9 : 1.5)));
-  const t = clock, q = still ? 0 : (.35 + .65 * clamp(me.V / 300, 0, 1)) * (.045 + .05 * clamp((me.n - 2) / 5, 0, 1) + .05 * clamp((900 - me.pos[1] + (me.ground || 0)) / 900, 0, 1)); view.sway = [(Math.sin(t * 1.13) + .5 * Math.sin(t * 2.71 + 1.3)) * q, (Math.sin(t * 1.47 + 2.1) + .5 * Math.sin(t * 3.19)) * q];
+  const t = clock, q = still ? 0 : (.35 + .65 * clamp(me.V / 300, 0, 1)) * (.045 + .05 * clamp((me.n - 2) / 5, 0, 1) + .05 * clamp((900 - me.pos[1] + (me.ground || 0)) / 900, 0, 1)); const b = PLUNGE.buffet; view.sway = [(Math.sin(t * 1.13) + .5 * Math.sin(t * 2.71 + 1.3)) * q + (Math.sin(t * 46) + .6 * Math.sin(t * 71 + 1)) * b, (Math.sin(t * 1.47 + 2.1) + .5 * Math.sin(t * 3.19)) * q + (Math.sin(t * 53 + 2) + .6 * Math.sin(t * 83)) * b];
 }
 /* 落ちる機体や、止めて眺めている自分の機体が雲の中にある時、そこまでとその向こうを見通せるだけ雲をよける(post.hole)。P: 見せている物の位置。無ければ元へ戻す  k: よける広さの割合(0 から 1 へ、カメラの動きに合わせて広げる) */
 const inCloud = p => Math.max(clouds.inside(p), WX.thick(p)); let parted = 0; function partClouds(P, k = 1) {
@@ -196,14 +196,14 @@ function moveCamera(dt, snap) {
   if (over) {                                 // 決着後:落ちる機体のそばから見る
     const w = fight.over, o = lost ? me : fight.team ? fight.t < fight.limit && fight.kills.length ? fight.kills[fight.kills.length - 1].of : foe : w.win || w.both ? foe : w.lose ? me : foe, v = vis(o), a = (lost ? downT : overT) * .20 + (fight.t % 6), low = o.sunk, R = (low ? 95 : 2.4 * o.p.len + 8), q = [Math.cos(a) * R, low ? 34 : R * .30, Math.sin(a) * R];
     const p = add(low ? o.pos : v.pos, q), floor = groundAt(p[0], p[2]) + 5; if (p[1] < floor) p[1] = floor; view.f = norm(sub(low ? o.pos : v.pos, p)); view.u = UP; view.fov = wideFov(50); view.shake = Math.max(0, view.shake - dt * 2.2); view.look = 0; aimCamera(p, view.f, UP, view.fov, true); return partClouds(low ? null : v.pos);
-  } if (!HALT.S.out) partClouds();
+  } if (!HALT.S.out) partClouds(); PLUNGE.S.live = 1;
   { const q = (cam.pit ? 2.8 : 4) * dt; view.look += clamp(((keys().look || glanceSide()) && foe.alive ? 1 : 0) - view.look, -q, q); } view.shake = Math.max(0, view.shake - dt * 2.2);
   if (cam.pit) {                              // 操縦席。首は相手の方へ回せるが、真後ろの下までは見えない
     CY = H * (tall ? .36 : .39);
     const v = vis(me), E = LOOK[me.type].eye, G = calm.matches ? 0 : clamp((me.n - 1) / 8, -.4, 1), off = between(v.n, dir), nod = foe.alive && !cam.zoom && off > .12 ? Math.min((off - .12) * .55, .62) * (1 - smooth((off - 1.5) / .7)) : 0;
     let F = v.n; if (nod > 0 && dot(dir, v.u) > -.25) { cam.nod = (cam.nod || 0) + (nod - (cam.nod || 0)) * k(3.5); F = swing(F, dir, Math.min(1, cam.nod / off)); } else cam.nod = (cam.nod || 0) * (1 - k(3.5));      // 旋回中は、相手のいる方へ自然に顔が向く
     if (view.look > 0) { const x = dot(dir, v.n), y = clamp(dot(dir, v.u), -.42, 1), z = dot(dir, v.r); F = swing(F, norm(add(mul(v.n, Math.max(x, -.80)), add(mul(v.u, y), mul(v.r, z)))), smooth(view.look)); }
-    const p = add(v.pos, add(mul(v.n, E[0] + .05 * view.look), add(mul(v.u, E[1] - .030 * G + .03 * view.look), mul(v.r, clamp(dot(F, v.r), -.8, .8) * (.06 + .13 * smooth((-dot(F, v.n) + .2) / .8)))))), base = wideFov(tall ? 64 : 68);
+    const p = add(v.pos, add(mul(v.n, E[0] + .05 * view.look), add(mul(v.u, E[1] - .030 * G + .03 * view.look), mul(v.r, clamp(dot(F, v.r), -.8, .8) * (.06 + .13 * smooth((-dot(F, v.n) + .2) / .8)))))), base = wideFov((tall ? 64 : 68) + PLUNGE.wide * .5);
     view.fov += (zoomTo(me, foe, base) - view.fov) * k(2.6); view.f = F; view.u = flat(v.u, F);
     view.u = pitSway(me, v, p, view.u, F);
     return aimCamera(p, F, view.u, view.fov, true);
@@ -214,10 +214,10 @@ function moveCamera(dt, snap) {
   let U1 = norm(add(mul(me.cu, 1 - hold), mul(me.u, hold))); if (len(U1) < .2) U1 = me.cu;
   /* 自機は画面の下寄りに全身が入る大きさ。画角を絞る時は、その分だけ後ろへ下がるので、自機の大きさは変わらず相手だけが大きくなる
      重さ: 後燃器を入れた瞬間は置いていかれ、ブレーキでは詰まる。強く引くと少し高い所から背中を見る */
-  const wide = wideFov(57 + clamp((me.V - 110) / 220, 0, 1) * 9 - me.brk * 3 + view.kick * 4), g = clamp((me.n - 1) / 7, 0, 1), d = chaseD(L), h = d * (tall ? .175 : .285) * (1 + .16 * g);
+  const v57 = 57 + clamp((me.V - 110) / 220, 0, 1) * 9 - me.brk * 3 + view.kick * 4, wide0 = wideFov(v57), wide = wideFov(v57 + PLUNGE.wide), g = clamp((me.n - 1) / 7, 0, 1), d = chaseD(L), h = d * (tall ? .175 : .285) * (1 + .16 * g);
   view.fov += (zoomTo(me, foe, wide) - view.fov) * k(2.6); view.f = swing(view.f, F, k(lerp(cam.zoom ? 11 : 7.5, 6, view.look))); view.u = flat(add(mul(view.u, 1 - k(6.5)), mul(U1, k(6.5))), view.f);
   view.d += (d - view.d) * k(3); view.h += (h - view.h) * k(3); heft(me, dt, snap);
-  const far_ = view.d * (1 + .16 * view.kick) * Math.tan(wide * PI / 360) / Math.tan(view.fov * PI / 360), r_ = cross(view.f, view.u);
+  const far_ = view.d * (1 + .16 * view.kick + PLUNGE.back) * Math.tan(wide0 * PI / 360) / Math.tan(view.fov * PI / 360), r_ = cross(view.f, view.u);
   let p = mad(mad(mad(at, view.f, -far_), view.u, view.h + view.sway[1] * L / 15), r_, view.sway[0] * L / 15); const floor = groundAt(p[0], p[2]) + 3; if (p[1] < floor) p[1] = floor;
   if (view.open > 0) {                        // 編隊戦の始め:翼を寄せた隊形を横から見せ、間隔が開くのに合わせて自分の後ろへ回り込む
     view.open = Math.max(0, view.open - dt); const n = fight.us.length, e = smooth((1 - view.open / OPEN - .22) / .78), F0 = horiz(me.f), r = mul(cross(F0, UP), fight.net?.mine ? -1 : 1), r1 = fight.net ? r : mul(cross(F0, UP), sunSide(F0) > 0 ? -1 : 1), a = 1.75, R = (n > 2 ? 52 : n > 1 ? 38 : 28) * (tall ? 1.3 : 1) * L / 14.5;
@@ -240,7 +240,7 @@ const swollen = (o, p) => { const v = vis(o), k = v.k || 1; return k > 1.01 ? ma
 function shrink() { for (const s in craft) { const c = craft[s]; if (c && c.k_ > 1) { c.k_ = 1; c.grow = 0; c.root.scale.setScalar(1); } } for (const s in seen) if (seen[s]) seen[s].k = 1; }
 const wideAt = n => { const w = H > W ? 116 : 108, m = w * .13; return n >= w ? n : n >= m ? Math.sqrt(w * n) : Math.sqrt(w * m) * (n / m) ** .25; }, meanOf = o => (o.p.b + o.p.len) / 2;      // n: 実寸の時の、画面での大きさ(翼幅と全長の平均)
 function swellAll() {
-  if (FIFTY && APRON.S.on) return;      /* 내리는 화면은 실제 크기 그대로 */ const f = focal(), yard = FIFTY && YANG.S.on;      /* 마당 の画では、どの機体も同じように、遠ざかるほど小さくなるのが分かるくらいに */ for (const o of fight.all) { const c = craft[o.slot], v = seen[o.slot]; if (!c || !v || o === fight.me && !yard && !(FIFTY && CODA.id === 'gam') || o.type === 'span') continue; const px = (o.p.surf ? o.p.b : meanOf(o)) * f / Math.max(12, len(sub(v.pos, view.pos))), k = Math.min(o.p.surf ? 2.6 : 40, wideAt(px) / px) ** (yard ? .45 : 1); if (k < 1.02) continue; v.k = c.k_ = c.grow = k; c.slot_ = o.slot; c.root.scale.setScalar(k); if (c.wreck || o.wreck) WRECK.swell(c); }
+  if (FIFTY && APRON.S.on) return;      /* 내리는 화면은 실제 크기 그대로 */ const f = focal(), yard = FIFTY && (YANG.S.on || WAR.S.shot?.even);      /* 마당 の画では、どの機体も同じように、遠ざかるほど小さくなるのが分かるくらいに */ for (const o of fight.all) { const c = craft[o.slot], v = seen[o.slot]; if (!c || !v || o === fight.me && !yard && !(FIFTY && CODA.id === 'gam') || o.type === 'span') continue; const px = (o.p.surf ? o.p.b : meanOf(o)) * f / Math.max(12, len(sub(v.pos, view.pos))), k = Math.min(o.p.surf ? 2.6 : 40, wideAt(px) / px) ** (yard ? WAR.S.shot?.even || .45 : 1); if (k < 1.02) continue; v.k = c.k_ = c.grow = k; c.slot_ = o.slot; c.root.scale.setScalar(k); if (c.wreck || o.wreck) WRECK.swell(c); }
   for (const m of BAIL.men) BAIL.place(m);
 }
 let trails = {}, soot = {}, paths = {}, trailT = 0;
@@ -273,7 +273,7 @@ const ribbon = (T, life, w0, w1, col, gain) => { let p = null; for (const q of T
 /* 遠い機体の航跡。どちらから来て、どちらへ行くのかが、形より先に目に入る。明るい雲の前でも暗い海の上でも見えるように、薄い影の上に明るい芯を重ねる */
 function pathOf(o, v, dt) {
   const L = paths[o.slot] || (paths[o.slot] = []), life = 3.2; let last = L[L.length - 1]; if (L.o !== o || last && len(sub(last.p, v.pos)) > 60 + o.V * .5) { L.length = 0; L.o = o; last = null; } for (const q of L) q.t += dt; while (L.length && L[0].t > life) L.shift(); if (!last || last.t > .09) L.push({ p: v.pos, t: 0 });
-  const d = len(sub(v.pos, view.pos)), show = smooth((d - 380) / 420) * (o.alive ? 1 : .4); if (show < .02 || L.length < 3) return; const from = o.p.len * (v.k || 1) * .42, px = pxSize() * d; let b = null;
+  const d = len(sub(v.pos, view.pos)), show = FIFTY && WAR.S.shot ? 0 : smooth((d - 380) / 420) * (o.alive ? 1 : .4); if (show < .02 || L.length < 3) return; const from = o.p.len * (v.k || 1) * .42, px = pxSize() * d; let b = null;
   for (let i = L.length - 1; i >= 0; i--) { const q = L[i], r = len(sub(q.p, v.pos)); if (r < from) continue; if (!b) { b = { p: mad(v.pos, norm(sub(q.p, v.pos)), from), t: q.t }; } const a = (1 - (q.t + b.t) / 2 / life) ** 1.4 * show; if (a > .02) { fx.streak(q.p, b.p, px * 1.5, 2, [.16, .17, .20], a * .42); fx.streak(q.p, b.p, px * .62, 2, [1, 1, 1], a * .85); } b = q; }
 }
 function wakes(dt) {                          // 翼端の筋(強く引くほど濃い)と、エンジンの煙
@@ -289,10 +289,10 @@ function wakes(dt) {                          // 翼端の筋(強く引くほど
     } else { ribbon(T, 1.7, .045, .16, [1, 1, 1], 1); ribbon(S, 3.4, .22, .55, [.20, .19, .18], 1); }
   }
 }
-const SPECKS = Array.from({ length: 40 }, () => [rand(0, 1), rand(0, 1), rand(0, 1)]);
-function specks(v) { const me = fight.me;                          // すぐ横を流れる粒。速さが目で分かるように
-  if (calm.matches || !me.alive || cam.zoom || view.open > 0 || FIFTY && (CODA.S.on || me.pos[1] > 6500)) return; const B = 95, c = view.pos, a = clamp((v - 70) / 200, .05, 1) * .10, L = .020 * v, f = me.f;
-  for (const s of SPECKS) { const p = [0, 1, 2].map(i => c[i] + (((s[i] * B - c[i]) % B + B) % B) - B / 2), d = sub(p, c), z = dot(d, view.fwd); if (z < 5 || Math.hypot(...mad(d, f, -dot(d, f))) < 7) continue; fx.streak(mad(p, f, L), p, .02, 2, [1, 1, 1], a * smooth((z - 5) / 12)); }
+const SPECKS = Array.from({ length: 140 }, () => [rand(0, 1), rand(0, 1), rand(0, 1)]);
+function specks(v) { const me = fight.me, k = PLUNGE.S.full ? PLUNGE.S.k : 0;      // すぐ横を流れる粒。速さが目で分かるように。急降下では、多く、長く、明るく
+  if (calm.matches || !me.alive || cam.zoom && k < .1 || view.open > 0 || FIFTY && (CODA.S.on || me.pos[1] > 6500)) return; const B = 95, c = view.pos, a = lerp(cam.zoom ? 0 : clamp((v - 70) / 200, .05, 1) * .10, .55, k), L = lerp(.020 * v, .095 * PLUNGE.long(v), k), wd = .02 + .05 * k, f = me.f;
+  for (let i = k > .05 ? few ? 69 : 139 : 39; i >= 0; i--) { const s = SPECKS[i], p = [0, 1, 2].map(i => c[i] + (((s[i] * B - c[i]) % B + B) % B) - B / 2), d = sub(p, c), z = dot(d, view.fwd); if (z < 5 || Math.hypot(...mad(d, f, -dot(d, f))) < 7) continue; fx.streak(mad(p, f, L), p, wd, 2.3, [1, 1, 1], a * (i > 39 ? k : 1) * smooth((z - 5) / 12)); }
 }
 /* 曳光弾。自分の弾は、撃っている手応えが出るように太く長く光らせ、間の弾も薄く見せる */
 function drawShots() { const me = fight.me; for (const b of fight.shots) { const mine = b.by === me, hot = b.by.tracer; if (!b.lit && !mine && !hot) continue; const p = mad(b.pos, b.v, lag), far = Math.min(mine || hot ? .024 : .016, b.age + .002); const q = mad(p, b.v, -far), a = clamp(1.25 - b.age * .42, .3, 1), c = b.R.glow; if (mine && b.lit) { fx.streak(mad(p, b.v, -far * 1.3), p, b.R.w * 5, 0, [c[0], c[1] * .55, c[2] * .35], a * .30); fx.streak(q, p, b.R.w * 1.9, 0, [c[0], c[1] * .72, c[2] * .5], a); } else fx.streak(q, p, b.R.w * (mine ? .9 : hot ? 1.7 : 1), 0, c, a * (b.lit || hot ? 1 : .34)); } }
@@ -324,7 +324,7 @@ function skyPaint() {                         // 景色・雲・効果・操縦�
 /* 景色の流れ(post.js)。[進む先の画面の位置, 強さ]。速いほど、低いほど、後燃器を入れた瞬間ほど強い */
 function rushNow() {
   if (!SLIM && PICK.S.gust) return PICK.S.gust.rush; const me = fight?.me; if (mode !== 'fight' || paused || calm.matches || !me?.alive || fight.over || KC.on || view.open > 0 || view.look > .3) return null; const q = spot(mad(view.pos, me.f, 4000)); if (!q.on) return null;
-  const v = smooth((me.V - 150) / 210), low = v * (1 - smooth((me.pos[1] - Math.max(0, me.ground || 0) - 60) / 700)), z = (.018 * v + .010 * low + .032 * view.kick) * (cam.zoom ? .4 : 1); return z > .003 ? [clamp(q.x / W, -.2, 1.2), clamp(1 - q.y / H, -.2, 1.2), z] : null;
+  const v = smooth((me.V - 150) / 210), low = v * (1 - smooth((me.pos[1] - Math.max(0, me.ground || 0) - 60) / 700)), k = PLUNGE.S.full ? PLUNGE.S.k : 0, z = (.018 * v + .010 * low + .032 * view.kick) * (cam.zoom ? lerp(.4, 1, k) : 1) + .055 * k; return z > .003 ? [clamp(q.x / W, -.2, 1.2), clamp(1 - q.y / H, -.2, 1.2), z] : null;
 }
 function veils() {                            // 強いGで端から暗く、被弾で赤く
   const me = fight && mode === 'fight' ? fight.me : null, dark = me && me.alive ? clamp((me.n - 5) / 4, 0, 1) * .22 + me.strain * .85 + (me.stall ? .25 : 0) : 0, fog = view.mist = me ? inCloud(view.pos) : 0; wet = clamp(wet + (fog > .5 || (WX.S.wet || 0) > wet + .06 ? .05 : -.006), 0, 1);
@@ -415,13 +415,13 @@ function advance(dt) {
     if (mine) { flash = Math.min(1, flash + .25 + e.he * .35); view.shake = Math.max(view.shake, .45 + e.he * .2); shot(240, .18, 1.6 + e.he * .5, 'lowpass'); try { navigator.vibrate?.(25); } catch {} for (const p in PART) if (me.fit[p] < .7 && fitWas[p] >= .7) say(PART[p], '#ffb3bb'); fitWas = { ...me.fit }; if (me.fire && !me.lit_) { me.lit_ = 1; say($t('game_31'), '#ff6a78', 3); } }
     else if (e.by === me) { hitMark = .3; if (Math.random() < .5 && !sndHas('fx', 'tink1')) shot(3000, .05, .22); if (on.fire && !on.lit_) { on.lit_ = 1; if (!FIFTY) say($t('game_32'), GOLD); } }
   }
-  if (me.alive) { view.shake = Math.max(view.shake, me.stall ? .42 : me.shake * .30, me.firing ? .16 + me.p.guns[0].rps * 0 + (me.p.guns.some(q => q.kind === 'n37' || q.kind === 'gsh30') ? .12 : 0) : 0); }
+  if (me.alive) { view.shake = Math.max(view.shake, PLUNGE.rattle, me.stall ? .42 : me.shake * .30, me.firing ? .16 + me.p.guns[0].rps * 0 + (me.p.guns.some(q => q.kind === 'n37' || q.kind === 'gsh30') ? .12 : 0) : 0); }
   for (const o of planes) if (!o.alive && !o.popped && o.p.surf) GROUND.fell(o); for (const o of planes) if (!o.alive && !o.popped) { HITFX.kill(o); WRECK.kill(o); KC.fell(o); }      // 壊れ方の用意がある機体は、ここで popped になる
   for (const o of planes) if (!o.alive && !o.popped) { o.popped = 1; if (o.sunk) continue; const q = loud(o.pos); blast(vis(o).pos || o.pos, mul(o.f, o.V), o.why === 'pilot' ? .35 : .9); view.shake = o === me ? 1 : Math.max(view.shake, .4 * q); shot(420, 1.2, 2.2 * q, 'lowpass'); shot(120, 1.9, 3.6 * q, 'lowpass'); }
   if (shadowOn() && (k.fire || once.msl > 0)) { once.msl = 0; if (!note) say($t('game_33'), GOLD, 2); }
-  askArms(dt); if (!fight.play) tellMiss(); cueAlert(dt); if (!SLIM) SCOPE.tick(dt); if (!fight.over && !fight.play) { aimCue(dt); if (!D && !shadowOn() && !onSurf(foe)) { coach(dt); cueDive(dt); if (fight.team) coachPair(dt); } } if (touch) showArms(me);
+  askArms(dt); if (!fight.play) tellMiss(); cueAlert(dt); if (!SLIM) SCOPE.tick(dt); if (!fight.over && !fight.play) { aimCue(dt); if (!D && !shadowOn() && !onSurf(foe)) { coach(dt); if (fight.team) coachPair(dt); } } cueDive(dt); if (touch) showArms(me);
   flash = Math.max(0, flash - dt * 2.6); hitMark = Math.max(0, hitMark - dt); markT = Math.max(0, markT - dt); feed = feed.filter(f => (f.t -= dt) > 0); if (note && (note.t -= dt) < 0) note = null;
-  const t = dt * slow; if (world.coast) world.coast.guests.length = 0; for (const o of planes) showPlane(o.slot, o, t); if (GROUND.on()) GROUND.step(t); if (fight.over) overT += dt; FLAIR.step(dt, t);
+  const t = dt * slow; if (world.coast) world.coast.guests.length = 0; for (const o of planes) showPlane(o.slot, o, t); if (GROUND.on()) GROUND.step(t); if (fight.over) overT += dt; PLUNGE.step(dt, t); FLAIR.step(dt, t);
   KC.ghost(t); HITFX.step(t, dt); WRECK.step(t); BAIL.step(t); WRECK.idle();
   document.body.classList.toggle('cine', !!fight.over && mode === 'fight' && overT > .5 && fight.over.t < fight.limit);
   KC.tick(dt, t);
@@ -430,7 +430,7 @@ function advance(dt) {
   KC.after(); swellAll();
   fx.begin(); fx.px.value = pxSize(); fx.eye = view.pos; fx.fwd = view.fwd; for (const o of nearFirst(planes)) if (!o.sunk && !o.p.surf) { const mine = o === me && cam.pit; if (!mine) jets(o, vis(o), o.alive ? o.thr * o.fit.engine : 0, vis(o).k || 1); smokeFrom(o, vis(o), t); const wantMist = o.alive ? clamp((o.n - 4.2) / 3.4, 0, 1) * clamp((o.V - 95) / 60, 0, 1) * clamp(1.25 - o.pos[1] / 9000, .15, 1) * (FIFTY ? 0 : 1) : 0; o.mist = (o.mist || 0) + (wantMist - (o.mist || 0)) * (1 - Math.exp(-t * 5)); const wall = barrier(o, me, t); if (!mine) { burn.mist(o, vis(o), o.mist); if (wall > .02) burn.cone(o, vis(o), wall); } }
   HITFX.trail(t);
-  wakes(t); drawShots(); if (GROUND.on()) GROUND.draw(t); WX.draw(); (fight?.play?.view || fight?.play?.leaf)?.paint?.(fight, fight.chap); drawMissiles(t); specks(me.V); moveBits(t, fx); fx.end();
+  wakes(t); drawShots(); if (GROUND.on()) GROUND.draw(t); WX.draw(); (fight?.play?.view || fight?.play?.leaf)?.paint?.(fight, fight.chap); drawMissiles(t); specks(me.V); PLUNGE.draw(); moveBits(t, fx); fx.end();
 }
 /* 炎や水蒸気の描ける数には限りがあるので、近い機体から渡す */
 const nearFirst = L => L.length < 3 ? L : L.map(o => [len(sub(o.pos, view.pos)), o]).sort((a, b) => a[0] - b[0]).map(q => q[1]);

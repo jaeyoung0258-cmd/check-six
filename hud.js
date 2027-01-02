@@ -15,6 +15,7 @@ const U = {
   k: () => { const u = seatU(); return u ? 3.6 * u.k : prefs.unit === 'kt' ? 1.94384 : 3.6; }, name: () => { const u = seatU(); return u ? u === MPH ? 'mph' : u === KT ? 'kt' : 'km/h' : prefs.unit === 'kt' ? 'kt' : 'km/h'; },
   num: (V, h = 0) => Math.round(iasOf(V, h) * U.k() / 10) * 10, spd: (V, h = 0) => U.num(V, h) + U.name(),
   alt: m => inFt() ? (Math.round(m * 3.28084 / 100) * 100).toLocaleString('en-US') + 'ft' : (Math.round(m / 50) * 50).toLocaleString('en-US') + 'm',
+  more: m => inFt() ? (Math.ceil(m * 3.28084 / 50) * 50).toLocaleString('en-US') + 'ft' : (Math.ceil(m / 10) * 10).toLocaleString('en-US') + 'm',      // あとどれだけ上がるか。切り上げる
   high: m => inFt() ? Math.round(m * 3.28084 / 10) * 10 : Math.round(m / 10) * 10, unitH: () => inFt() ? 'ft' : 'm',
   dist: d => inFt() ? (d < 1852 ? `${Math.round(d * 3.28084 / 50) * 50}ft` : `${(d / 1852).toFixed(1)}nm`) : d < 1000 ? `${Math.round(d / 10) * 10}m` : `${(d / 1000).toFixed(1)}km`
 };

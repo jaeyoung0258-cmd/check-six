@@ -56,6 +56,7 @@ function make() {
       if(uX.x>.5&&uX.x<1.5){ float L=texture2D(uL,vec2(c.x,c.y)).r; f=mix(.84,.05,L); } vec2 q=(c-.5)*vec2(1.333,1.); f+=(vn(q*210.+n*37.3)*.5+vn(q*96.-n*7.9)*.5-.5)*.16; f*=.93+.11*h21(vec2(n,5.)); for(int i=0;i<2;i++){ float g=float(i),x=(n1(n*.031+g*13.)-.5)*1.33,on=step(.55,n1(n*.07+g*31.)); f+=on*(i==1?-.22:.16)*smoothstep(.0022,.0004,abs(q.x-x)); } f=mix(f,1.,uN.z);
       float L=uN.w*(.94+.10*h21(vec2(n,5.))); vec3 k=mix(vec3(L),vec3(max(f,0.)*1.08),in_)*uN.y; vec3 o=a+max(b-a,0.)*k; gl_FragColor=vec4(finish(o,vU,.30,.026,uT)*bar,1.); }`,
     { uA: V(null), uB: V(null), uF: V(null), uL: V(null), uFit: V(new THREE.Vector4(1, 1, 0, 0)), uCell: V(new THREE.Vector4()), uN: V(new THREE.Vector4(0, 1, 0, .4)), uQ: V(new THREE.Matrix3().set(2.46436, -.00191, -.55899, -.01408, 1.65094, -.18295, -.02248, -.00281, 1)), uX: V(new THREE.Vector2()), uT: V(0) });
+  const t = renderer.getRenderTarget(); renderer.setRenderTarget(null); for (const k in M) { quad.material = M[k]; renderer.compile(box, cam_); } renderer.setRenderTarget(t);      // 4つとも先に作る。画が替わった瞬間に初めて作ると、電話ではそこで止まる
 }
 function show(m) { make(); quad.material = m; const a = renderer.autoClear; renderer.autoClear = false; renderer.setRenderTarget(null); renderer.render(box, cam_); renderer.autoClear = a; }
 

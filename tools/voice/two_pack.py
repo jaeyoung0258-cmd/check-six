@@ -11,10 +11,11 @@ post.PLANE['f4d'] = ('e_mig21', 'hi', 1.0)      # 게임에서도 팬텀의 소�
 HALL = {'m1_call': 'hut', 'm4_door': 'hangar', 'm5_door': 'hangar', 'door': 'hangar', 'm5_call': 'hangar'}; SEA = ['m2_haul', 'm3_raise', 'm4_grope']
 def place(name, c, s):
     if c == 'spk': return 'horn'
+    if name == 'm7_note': return 'hut'
     if c in ('ann', 'dj'): return 'am'
     if c in ('cap', 'sea') or name in SEA: return 'deck'
     if name == 'm5_ground': return 'hut' if c == 'ctl' else 'deck'
-    if c in ('yun', 'tra', 'ctl', 'bos'): return 'line'
+    if c in ('yun', 'tra', 'ctl', 'bos', 'jun', 'fld'): return 'line'
     if name == 'm5_call' and s in ('격납고의 그놈 때문이군.', '보름달이요.'): return 'cabin'
     return HALL.get(name, 'cabin')
 def hot(s, h): return 1 if '!' in s and re.search(r'shout|yell|scream|roar|alarm|excit|loud|urgent|thrill|frantic|panic|startl|triumph|delight', h) else 0
@@ -31,7 +32,7 @@ def dress(name, k, c, s, h, y, q):
     elif w == 'am': z = am(y)
     elif w == 'deck': z = deck(y)
     elif w in ('hut', 'hangar'): z = post.room(y, w)
-    elif w == 'line': e = name == 'm5_count'; return post.line(y, lv=lv, plane={'tra': 'p51', 'yun': 'f4d'}.get(c, 'desk'), sh=.06 if c in ('yun', 'tra') else 0, seed=sd, under=-25, pre=.02 if e else .06, post=.02 if e else .08, key=(0, 0) if e else (.7, 1))      # 이어 붙일 말에는 단추 소리를 넣지 않는다
+    elif w == 'line': e = name == 'm5_count'; return post.line(y, lv=lv, plane={'tra': 'p51', 'yun': 'f4d', 'jun': 'f4d'}.get(c, 'desk'), sh=.06 if c in ('yun', 'tra', 'jun') else 0, seed=sd, under=-25, pre=.02 if e else .06, post=.02 if e else .08, key=(0, 0) if e else (.7, 1))      # 이어 붙일 말에는 단추 소리를 넣지 않는다
     else: return post.seat(y, lv=lv, plane='f4d', sh=.10 if loud_ else .05, seed=sd, roar=-29)
     return z * lin(q.get('lv', 0))
 # ---------- 자르기 ----------

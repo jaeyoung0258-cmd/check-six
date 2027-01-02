@@ -36,7 +36,7 @@ def make(d):
     for f in os.listdir(GAME + '/war'):
         if f != 'vox': os.symlink(os.path.join(GAME, 'war', f), os.path.join(site, 'war', f))
     os.symlink(f'{d}/out/war/vox', site + '/war/vox'); os.symlink(f'{d}/out/voxtwo.js', site + '/voxtwo.js'); print('사본', site)
-SAY = """async L => { const P = ['two', 'clk', 'm101', 'm102', 'm103', 'm104', 'm105']; await Promise.all(P.map(k => COMM.load(k))); const lost = P.filter(k => !COMM.S.buf[k]), bad = [], T = [0, 0], far = []; let glued = 0;
+SAY = """async L => { const P = ['two', 'clk', 'm101', 'm102', 'm103', 'm104', 'm105', 'm106']; await Promise.all(P.map(k => COMM.load(k))); const lost = P.filter(k => !COMM.S.buf[k]), bad = [], T = [0, 0], far = []; let glued = 0;
   const rms = (b, a, n) => { const X = b.getChannelData(0), k = b.sampleRate, i = a * k | 0, m = Math.min(X.length, i + (n * k | 0)); let s = 0; for (let j = i; j < m; j++) s += X[j] * X[j]; return Math.sqrt(s / Math.max(1, m - i)); };
   for (const [who, s] of L) { COMM.clear(); COMM.say({ who, s }, { keep: 9 }); const q = COMM.S.q.at(-1); if (!q.id) { bad.push(`${who}|${s} 음성이 안 붙음`); continue; } const e = VOXTAB[q.id], b = COMM.S.buf[e[0]], A = [[e[1], e[2]], ...(e[3] || [])]; if (q.id[0] === '~') glued++;
     for (const [a, n] of A) { const v = b ? rms(b, a, n) : 0; if (!(v > .03 && v < .4)) bad.push(`${who}|${s} 크기 ${v.toFixed(3)}`); if (b && a + n > b.duration + .05) bad.push(`${who}|${s} 꾸러미 밖 ${a + n} ${b.duration}`); } const want = COMM.guess(s); T[0] += q.T; T[1] += want; if (q.T > want * 1.45 + .5 || q.T < want * .35) far.push([s, +q.T.toFixed(2), +want.toFixed(2)]); } COMM.clear();
