@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with: {sparse-checkout: voice}      # 게임 파일까지 받으면 1분 가까이 걸린다
       - run: python3 voice/eleven.py
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
