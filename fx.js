@@ -70,7 +70,7 @@ function makeFx(tex, uni, boomA, boomB, noise, fine) {      // fine: 爆発と�
 let bits = [];
 const rand = (a, b) => a + (b - a) * Math.random();
 const anyDir = () => { const z = rand(-1, 1), a = rand(0, 6.283), r = Math.sqrt(1 - z * z); return [r * Math.cos(a), z, r * Math.sin(a)]; };
-const bit = o => {  if (bits.length < (FIFTY ? 980 : 640)) bits.push({ t: 0, k: Math.random() * 4 | 0, rot: rand(0, 6.28), spin: rand(-.5, .5), drag: 1, fall: 0, grow: 1, hot: 0, glow: 0, ...o }); };
+const bit = o => {  if (bits.length < (FIFTY ? few ? 980 : 1700 : 640)) bits.push({ t: 0, k: Math.random() * 4 | 0, rot: rand(0, 6.28), spin: rand(-.5, .5), drag: 1, fall: 0, grow: 1, hot: 0, glow: 0, ...o }); };
 
 /* 遠くの火花や水柱も点としては見えるよう、見かけの大きさに下限を置く */
 const atLeast = (p, r, k) => Math.max(r, len(sub(p, view.pos)) * k);
