@@ -213,19 +213,19 @@ let band = 'solo', duo = '', duoT = 0, duoWas = '';
 const bandHome = () => fight?.drill?.D.pair ? 'pair' : 'solo', bandList = () => band === 'pair' ? PAIRS : MOVES, canPair = () => mode === 'fight' && fight?.team && !byHand(fight) && fight.me.alive && mates().length > 0;
 function setBand(k) { band = k === 'pair' && !canPair() ? 'solo' : k; }
 const flipBand = () => { if (!canPair()) return; setBand(band === 'pair' ? 'solo' : 'pair'); shot(1700, .04, .3); };
-/* 급강하 の押し時か。ちらつかないよう、続けて2回同じ答えが出た時だけ替える。釦(grip.js)と番号の帯が光る */
-const dive = { on: false, was: false, t: 0 }, mayDive = () => mode === 'fight' && !!fight && !fight.over && !byHand(fight) && (!fight.play || !!fight.play.dive?.()) && !fight.drill && fight.me.alive && !shadowOn() && !onSurf(fight.foe) && !(!SLIM && SCOPE.on);
-function cueDive(dt) { if ((dive.t -= dt) > 0) return; dive.t = few ? .25 : .15; const v = mayDive() && prefs.tips && boomNow(fight, fight.me, fight.foe); if (v === dive.was) dive.on = v; dive.was = v; }
+/* 급강하。ready 相手より十分に上にいて、押せる  lack 足りない時に、あと何 m 上がればよいか  k 足りている割合(0〜1。釦の輪)  on 押し時。釦(grip.js)と番号の帯が金色に光る。ちらつかないよう、on は続けて2回同じ答えが出た時だけ替える */
+const dive = { on: false, was: false, t: 0, ready: false, lack: 0, k: 0 }, mayDive = () => mode === 'fight' && !!fight && !fight.over && !byHand(fight) && (!fight.play || !!fight.play.dive?.()) && !fight.drill && fight.me.alive && !shadowOn() && !onSurf(fight.foe) && !(!SLIM && SCOPE.on);
+function cueDive(dt) { if ((dive.t -= dt) > 0) return; dive.t = few ? .25 : .15; const { me, foe } = fight, may = mayDive() && foe.alive, lack = may ? boomLack(me, foe) : 0; dive.ready = may && lack < (dive.ready ? BOOM.ease : 0); dive.lack = may && !dive.ready ? Math.max(10, lack) : 0; dive.k = may ? clamp(1 - lack / boomNeed(me, foe), 0, 1) : 0; const v = dive.ready && prefs.tips && boomNow(fight, me, foe); if (v === dive.was) dive.on = v; dive.was = v; }
 /* いま合う編隊の機動を1つだけ勧める。2回続けて同じ答えが出た時に見せ、Y かボタンで始める */
 function coachPair(dt) {
   duoT -= dt; if (duoT > 0) return; duoT = .3; const id = canPair() && !fight.over && !fight.drill && !fight.me.move && !fight.pair && prefs.tips && fight.hot ? advisePair(fight) : '', now = id && id === duoWas ? id : id && duo === id ? id : ''; duoWas = id; if (now !== duo) { duo = now; showDuo(); if (duo) shot(1250, .05, .35); }
 }
 function showDuo() { const b = $('duo'); b.hidden = !(duo && mode === 'fight'); if (!b.hidden) { b.innerHTML = `<small>${$t('arms_29')}</small>${MOVE[duo].name}`; b.dataset.id = duo; } }
-const STUCK = { mate: $t('arms_30'), speed: $t('arms_31'), height: $t('arms_32'), target: $t('arms_33'), stall: $t('arms_34') };
+const STUCK = { mate: $t('arms_30'), speed: $t('arms_31'), height: $t('arms_32'), target: $t('arms_33'), stall: $t('arms_34'), climb: $t('arms_51') };
 function doMove(id) {
   if (!fight || fight.over || mode !== 'fight' || !fight.me.alive || shadowOn() || byHand(fight)) return; const { me } = fight, foe = id === 'hiyo' || id === 'loyo' || id === 'boom' ? fight.foe : fight.rush?.hunter?.o || rival(), M = MOVE[id]; if (paused) pause(false); if (me.move && me.move.id === id) { endMove(fight, me, foe, 'hand'); return say($t('arms_36', M.name), INK, 1.2); } if (fight.play?.move && !fight.play.move(id)) return;      // 場面ごとに、使える機動が違う(ace.js)
   if (id === 'boom' && !me.ammo) return say($t(faceoff(fight) && fight.dry && !fight.dry.left ? 'grip_38' : 'arms_35'), GOLD, 2.2); const k = keys(), r = startMove(fight, me, foe, id, k); if (r.ok) { if (touch && RUNLOG.moves < 3) { RUNLOG.moves++; saveRun(); r.m.tell = 1; } note = null; hint.id = ''; hint.jobs = null; shot(1500, .05, .5); if (M.pair) { Object.assign(r.m.ev, { on: fight.pair.e, mate: fight.pair.b }); duo = duoWas = ''; duoT = 1.5; showDuo(); tellFeed($t('arms_37', M.name), INK, 2.6); voice('me', id, { pri: 2, ttl: 1.2 }); } setBand(bandHome()); return showHint(); }
-  say(`${M.name}: ${STUCK[r.no]}${r.no === 'speed' && r.need ? ` ${$t('arms_38', U.spd(r.need, me.pos[1]))}` : r.no === 'height' ? ` ${$t('arms_39', U.alt(Math.ceil(r.need / 100) * 100))}` : ''}`, GOLD, 2.6);
+  say(`${M.name}: ${STUCK[r.no]}${r.no === 'speed' && r.need ? ` ${$t('arms_38', U.spd(r.need, me.pos[1]))}` : r.no === 'height' ? ` ${$t('arms_39', U.alt(Math.ceil(r.need / 100) * 100))}` : r.no === 'climb' ? `. ${$t('arms_52', U.more(r.need))}` : ''}`, GOLD, 2.6);
 }
 /* 画面下の一覧。合う機動を光らせ、実行中は段階を出す */
 function drawMoves(me) {

@@ -35,12 +35,8 @@ function both(E_, sd, a, b) { const E = Math.abs(E_[1]) > .87 ? dirOf(yawOf(E_),
 }
 const from = (a, b, k) => swing(a, b, smooth(clamp(k, 0, 1)));
 const SHOT = {
-  /* 急降下。低い所から見上げて押し出し、上がるにつれて、眼下の相手を機体ごしに見下ろす。抜ける時は振り返る */
-  boom: c => { const over = both(c.E, -c.sd, .52, .55);
-    if (c.m.st === 0) { const k = ramp(c.t, .55, 2.1); return [from(v3([-.78, c.n], [-c.sd * .55, c.R], [-.36, UP]), over, k), lerp(1.65, 2.15, k), lerp(62, 54, k), .46 * k, lerp(.12 * c.sd, 0, k), lerp(-.10, -.12, k)]; }
-    if (c.m.st === 4) return [both(c.E, -c.sd, .40, .60), lerp(1.9, 1.6, ramp(c.u, 0, 1.2)), 48, .44, 0, -.10];
-    if (c.m.st === 2) return [both(c.E, c.sd, .46, -.12), 1.9, 56, .42, 0, -.05];
-    const k = ramp(c.t, .7, 2); return [from(v3([.16, c.n], [-c.sd * .90, c.R], [.30, UP]), both(c.E, -c.sd, .30, .85), k), lerp(1.45, 1.7, k), lerp(58, 54, k), .40 * k, 0, 0]; },      // もう上にいて、押してすぐ突っ込む時は、機首が落ちるのを横から見せてから背中へ回る
+  /* 急降下。すぐ後ろの上から、機首が眼下の相手へ落ちるのを見せる。落ち始めたら機体に置いていかれ、いつもの後ろからの視点が追い付く(続きは plunge.js) */
+  boom: c => { const k = ramp(c.t, .4, 1.6); return [both(c.E, -c.sd, lerp(.44, .22, k), .85), lerp(1.45, 2.3, k), lerp(52, 70, k), lerp(.46, .30, k), 0, lerp(-.14, -.16, k)]; },
   /* 하이 요요: 旋回の外、低い所から持ち上がるのを見て、頂上では高い所から、背中ごしに相手を見下ろす */
   hiyo: c => { const k = ramp(c.t, .9, 2.4) * (c.m.st ? 1 : .7); return [from(v3([-.74, c.n], [-c.sd * .62, c.R], [-.26, UP]), both(c.E, -c.sd, .50, .80), k), lerp(1.8, 2.2, k), lerp(60, 54, k), .42 * k, lerp(.10 * c.sd, 0, k), lerp(-.08, -.18, k)]; },
   /* 로우 요요: 相手のいる側の横から、機体が相手の旋回の内側へ沈むのを見て、引き上げる時は下から見上げる。後ろの高い所からだと、深く傾いた機体が線にしか見えない */
@@ -63,7 +59,7 @@ const SHOT = {
 };
 /* どれだけ機動のカメラに任せるか(0〜1)。狙う段階では、相手が正面に来るほど、いつもの視点へ返す */
 const WEIGHT = {
-  boom: c => c.m.st === 3 ? 0 : c.m.st === 1 ? Math.max(ramp(c.s.off, .40, .95), c.s.r > 450 ? 1 - ramp(c.t, 1.5, 2.3) : 0) : c.m.st === 2 ? 1 - ramp(c.u, 2.5, 3.3) : 1, hiyo: c => c.m.st > 1 ? 0 : c.m.st ? ramp(c.s.off, .32, .75) : 1, loyo: c => c.m.st ? ramp(c.s.off, .30, .70) : 1,
+  boom: c => c.m.st ? 0 : Math.max(ramp(c.s.off, .45, 1), 1 - ramp(c.t, 1, 1.9)), hiyo: c => c.m.st > 1 ? 0 : c.m.st ? ramp(c.s.off, .32, .75) : 1, loyo: c => c.m.st ? ramp(c.s.off, .30, .70) : 1,
   barrel: c => c.m.st > 1 ? 1 - ramp(c.u, 0, .7) : 1, immel: c => c.m.st ? 1 - ramp(c.u, .5, 1.3) : 1, splits: c => c.m.st && dot(c.n, c.H) < 0 ? 1 - ramp(c.n[1], -.22, .02) : 1,
   scissors: c => c.m.ahead ? 1 : ramp(c.s.off, .5, 1), spiral: c => c.m.st ? 1 - ramp(c.n[1], -.45, -.12) : 1, break: c => c.m.ahead ? 1 : ramp(c.s.off, .5, 1.05), extend: c => 1 - ramp(c.t, 3.4, 4.6), pair: c => ramp(c.s.off, .45, .95)
 };
@@ -75,27 +71,25 @@ const other = m => m.on && m.on.pos ? m.on : fight.foe;
 function begin(m) {
   const w = fight, me = w.me, t = other(m), R0 = cross(m.h0 || horiz(me.f), UP); Object.assign(S, { id: m.id, t: 0, u: 0, st: 0, head: null, y0: me.pos[1], hi: me.pos[1], lo: me.pos[1], V0: me.V, vmin: me.V, vmax: me.V, gmax: 0, turn: 0, was: me.f, a: frameOf(me, t), beat: '', next: 0 });
   S.side = dot(R0, [SUN.x, 0, SUN.z]) >= 0 ? 1 : -1; const pair = !!m.pair, name = MOVE[m.id]?.name || ''; S.kind = pair ? 'pair' : m.id;      // S.side: 日の当たる側から撮る
-  S.show = { id: m.id, name, sky: LANG === 'en' ? '' : (SKYNAME[m.id] || []).join(m.id === 'boom' ? ' & ' : ' '), n: pair ? 0 : LANE[m.id] || MOVE[m.id].steps.length, t: 0, say: '', sayAt: 0, out: null, gone: 0 };
-  const plain = !w.play || w.play.flair; if (plain) layBand(); if (plain && !cam.pit) { view.push = still() ? 0 : 1; view.shake = Math.max(view.shake, still() ? 0 : .5); } snd('boom3', { v: .42, rate: .56, cut: 520 }); snd('rip', { v: .24, rate: .82, wait: .05 }); buzz([16, 40, 26]);
+  S.show = { id: m.id, name, sky: LANG === 'en' ? '' : (SKYNAME[m.id] || []).join(m.id === 'boom' ? ' & ' : ' '), n: pair ? 0 : MOVE[m.id].steps.length, t: 0, say: '', sayAt: 0, out: null, gone: 0 };
+  const plain = !w.play || w.play.flair; if (plain) layBand(); if (plain && !cam.pit) { view.push = still() || m.id === 'boom' ? 0 : 1; view.shake = Math.max(view.shake, still() ? 0 : .5); } snd('boom3', { v: .42, rate: .56, cut: 520 }); snd('rip', { v: .24, rate: .82, wait: .05 }); buzz([16, 40, 26]);
 }
 const buzz = q => { if (prefs.buzz) try { navigator.vibrate?.(q); } catch {} };
-const LANE = { boom: 3 };                     // 段階の数。急降下の 3(追い直し) と 4(頂上で返す) は、並びの外
-const laneOf = (id, st) => id === 'boom' ? st === 4 ? 0 : st === 3 ? 0 : st : st;
 /* 頂上や背面。ひと息だけ遅くして、音を消す。1つの機動で1度だけ */
 function beat(k, deep, span) { if (S.beat) return; S.beat = k; if (fight.net || still() || fight.play && !fight.play.flair || KC.on || S.w < .5) return; S.slow = { t: 0, deep, span }; stinger('slow', .34); }
 function watch(me, m, c) {
-  if (m.id === 'boom') { if (m.st === 4) beat('top', .42, 1.05); else if (m.st === 1 && S.st !== 1 && S.w > .7) beat('top', .5, .7); }
+  if (m.id === 'boom') { if (!m.st && me.f[1] < .1) beat('top', .45, .6); }      // 機首が落ち切る前に、ひと息。落ちた瞬間からは plunge.js
   else if (m.id === 'hiyo') { if (m.st === 1 && c.u > .15) beat('top', .5, .8); } else if (m.id === 'barrel') { if (m.st === 1 && me.u[1] < -.35) beat('back', .5, .8); }
   else if (m.id === 'immel') { if (me.u[1] < -.72 && me.f[1] < .55) beat('top', .5, .8); } else if (m.id === 'splits') { if (me.u[1] < -.80) beat('back', .5, .75); }
-  if (m.st !== S.st) { S.st = m.st; S.u = 0; if (m.st === 1 && (m.id === 'boom' || m.id === 'splits')) { snd('dive', { v: .5, rate: 1.05 }); view.shake = Math.max(view.shake, still() ? 0 : .35); } else if (m.id === 'boom' && m.st === 2 || m.id === 'spiral' && m.st === 1) { snd('boom3', { v: .5, rate: .6, cut: 700 }); buzz([20, 30, 30]); view.shake = Math.max(view.shake, still() ? 0 : .6); } }
+  if (m.st !== S.st) { S.st = m.st; S.u = 0; if (m.st === 1 && m.id === 'splits') { snd('dive', { v: .5, rate: 1.05 }); view.shake = Math.max(view.shake, still() ? 0 : .35); } else if ((m.id === 'boom' || m.id === 'spiral') && m.st === 1) { snd('boom3', { v: .5, rate: .6, cut: 700 }); buzz([20, 30, 30]); view.shake = Math.max(view.shake, still() ? 0 : .6); } }
 }
 /* 照準の輪を隠すか。横や前から撮っている間は、輪が空の変な所に浮いて見える */
 const aside = () => S.w > .35;
 /* 終わった時に、何が得られたかを1つだけ言う。大きな出来事から順に。自分で止めた時と失速した時は言わない */
 const nose_ = a => (a.tail - a.off) / PI;     // +1 自分が後ろ  −1 相手が後ろ
 function gained(m, me) {
-  const how = m.ev?.end, a = S.a, t = other(m); if (!how || how === 'hand' || how === 'stall' || how === 'next' || !me.alive || !t.alive) return null; const b = frameOf(me, t), g = nose_(b) - nose_(a), up = me.pos[1] - t.pos[1], fast = me.V - S.vmin;
-  if (g > .45 && nose_(a) < -.2) return $t('reel_3'); if (g > .30 && nose_(b) > .35) return $t('reel_4'); if (m.id === 'boom' && up > 150) return $t('flair_2', U.alt(up)); if (m.id === 'immel') return $t('reel_5b', U.alt(S.hi - S.y0)); if ((m.id === 'extend' || m.id === 'splits') && me.V - S.V0 > 18) return $t('reel_6', U.spd(me.V - S.V0, 0)); if (g > .22) return $t('flair_1'); return null;
+  const how = m.ev?.end, a = S.a, t = other(m); if (!how || how === 'hand' || how === 'stall' || how === 'next' || !me.alive || !t.alive) return null; const b = frameOf(me, t), g = nose_(b) - nose_(a);
+  if (g > .45 && nose_(a) < -.2) return $t('reel_3'); if (g > .30 && nose_(b) > .35) return $t('reel_4'); if (m.id === 'immel') return $t('reel_5b', U.alt(S.hi - S.y0)); if ((m.id === 'boom' || m.id === 'extend' || m.id === 'splits') && me.V - S.V0 > 18) return $t('reel_6', U.spd(me.V - S.V0, 0)); if (g > .22) return $t('flair_1'); return null;
 }
 function finish(m, me) {
   const q = S.show; S.m = null; if (!q || q.id !== m.id) return; q.out = gained(m, me) || ''; q.gone = 0; if (q.out) { stinger('back', .30); buzz(18); } for (const b of S.bands) if (b.live) { b.live = false; b.end = fight.t; }
@@ -122,7 +116,7 @@ function bandStep(dt) {
       const v = vis(w.me), tail = mad(v.pos, v.n, -w.me.p.len * .30), g = clamp((w.me.n - 2) / 5, 0, 1); if (T - b.at >= .035 && b.n < SPAN - 1) { b.at = T; b.n++; } if (b.n) { put(b, b.n - 1, tail, v.r, T, g); const G = b.o.geometry; for (const k of ['position', 'aR', 'aK']) G.attributes[k].needsUpdate = true; G.setDrawRange(0, Math.max(0, b.n - 1) * 6); } b.T = T;
     } else if (b.live) { b.live = false; b.end = T; }
     const age = b.live ? 0 : T - b.end, fade = 1 - ramp(age, .6, 3.4); if (fade <= .01 || T < b.end - 1) { drop(b); S.bands.splice(i, 1); continue; }
-    u.uT.value = b.T || T; u.uW.value = b.w; u.uFilm.value = few ? .16 : .34; u.uE.value = .90; u.uGain.value = BAND.gain(); u.uFade.value = fade * (cam.pit ? 0 : 1); u.uOld.value = .045; u.uNear.value = lerp(60, 13, S.w);
+    u.uT.value = b.T || T; u.uW.value = b.w; u.uFilm.value = few ? .16 : .34; u.uE.value = .90; u.uGain.value = BAND.gain(); u.uFade.value = fade * (cam.pit ? 0 : 1); u.uOld.value = .045; u.uNear.value = S.id === 'boom' ? 60 : lerp(60, 13, S.w);
   }
 }
 const few = typeof SLIM !== 'undefined' && matchMedia('(pointer: coarse)').matches && (navigator.hardwareConcurrency || 8) < 6;
@@ -199,7 +193,7 @@ const signs = {}, signOf = id => signs[id] ||= (() => { if (!MOVE_LINE[id]) retu
 /* いま形のどこまで飛んだか(0〜1) */
 function along(m, me) {
   const u = S.u, k = (a, b, T) => a + (b - a) * Math.min(1, u / T), th = between(me.f, m.h0) / PI, st = m.st; switch (m.id) {
-    case 'boom': return st === 0 ? k(0, .38, 6) : st === 4 ? k(.38, .48, 2) : st === 1 ? k(.48, .76, 6) : st === 2 ? k(.76, 1, 3.5) : 0; case 'hiyo': return st === 0 ? k(0, .42, 2.4) : st === 1 ? k(.42, .74, 4) : k(.74, 1, 3); case 'loyo': return st === 0 ? k(0, .46, 2.4) : k(.46, 1, 4.5);
+    case 'boom': return st === 0 ? k(0, .80, 8) : k(.80, 1, 2.2); case 'hiyo': return st === 0 ? k(0, .42, 2.4) : st === 1 ? k(.42, .74, 4) : k(.74, 1, 3); case 'loyo': return st === 0 ? k(0, .46, 2.4) : k(.46, 1, 4.5);
     case 'barrel': return st === 0 ? k(0, .20, 1.2) : st === 1 ? .20 + .58 * Math.min(1, (m.a || 0) / (2 * PI)) : k(.78, 1, 1.6); case 'immel': return st === 0 ? .10 + .76 * th : k(.86, 1, 1.6); case 'splits': return st === 0 ? k(0, .16, 1) : .16 + .80 * th; case 'break': return Math.min(1, .12 + .9 * th);
     case 'spiral': return st === 0 ? k(0, .84, 9) : k(.84, 1, 3); default: return Math.min(1, S.t / 9); }
 }
@@ -218,7 +212,7 @@ function draw(x, y) {
   if (q.sky && k < 1 && !out) { g.globalAlpha = a * (1 - k) * smooth(clamp((t - .12) / .2, 0, 1)); g.font = `400 ${low ? 11 : 12.5}px "Six Lat","Six Title"`; g.shadowColor = 'rgba(4,14,36,.75)'; g.shadowBlur = 6; g.fillStyle = GOLD; if ('letterSpacing' in g) g.letterSpacing = '2.4px'; g.fillText(q.sky, x + 1.2, base - z * 1.02); if ('letterSpacing' in g) g.letterSpacing = '0px'; g.shadowBlur = 0; g.globalAlpha = a; }
   if (m && !m.pair) q.p = Math.max(q.p || 0, along(m, fight.me)); if (MOVE_LINE[q.id] && !out) { const iw = Math.max(36, z * 1.62); sign(q.id, x - nw / 2 - iw - z * .52, base - z * .92, iw, q.p || 0, smooth(clamp((t - .08) / .2, 0, 1))); wide += iw * 2 + z; }
   /* 段階の目盛り。済んだ物は白、いまの物は金、これからの物は薄く */
-  const n = q.n, ln = laneOf(q.id, m ? m.st : 9), by = base + z * .30, bw = clamp((Math.max(nw, 84) - (n - 1) * 4) / Math.max(1, n), 14, 46), x0 = x - (bw * n + 4 * (n - 1)) / 2; if (n && !out) for (let i = 0; i < n; i++) { const X = x0 + i * (bw + 4), on = i < ln ? 1 : i === ln ? Math.min(1, .12 + S.u / 2.4) : 0; g.fillStyle = 'rgba(244,251,255,.30)'; g.fillRect(X, by, bw * smooth(clamp((t - .16 - i * .06) / .18, 0, 1)), 2.5); if (on) { g.fillStyle = i === ln ? GOLD : INK; g.fillRect(X, by, bw * on, 2.5); } }
+  const n = q.n, ln = m ? m.st : 9, by = base + z * .30, bw = clamp((Math.max(nw, 84) - (n - 1) * 4) / Math.max(1, n), 14, 46), x0 = x - (bw * n + 4 * (n - 1)) / 2; if (n && !out) for (let i = 0; i < n; i++) { const X = x0 + i * (bw + 4), on = i < ln ? 1 : i === ln ? Math.min(1, .12 + S.u / 2.4) : 0; g.fillStyle = 'rgba(244,251,255,.30)'; g.fillRect(X, by, bw * smooth(clamp((t - .16 - i * .06) / .18, 0, 1)), 2.5); if (on) { g.fillStyle = i === ln ? GOLD : INK; g.fillRect(X, by, bw * on, 2.5); } }
   let bottom = by + 4; if (s) { const sz = out ? low ? 16 : 18 : low ? 14 : 15.5, al = out ? 1 : smooth(clamp((t - q.sayAt - .05) / .16, 0, 1)); g.globalAlpha = a * al; g.font = `${out ? 700 : 600} ${sz}px ${KR}`; let w1 = g.measureText(s).width, zz = sz; if (w1 > W - 24) { zz = sz * (W - 24) / w1; g.font = `${out ? 700 : 600} ${zz}px ${KR}`; w1 = W - 24; } g.shadowColor = 'rgba(4,14,36,.85)'; g.shadowBlur = 8; g.fillStyle = out ? GOLD : INK; for (let i = 0; i < 2; i++) g.fillText(tidy(s), x, by + zz * 1.36 + (out ? -4 : 0)); wide = Math.max(wide, w1); bottom = by + zz * 1.75; }
   g.restore(); return [x - wide / 2 - 10, base - z - (q.sky && k < 1 ? 12 : 0), x + wide / 2 + 10, bottom];
 }
