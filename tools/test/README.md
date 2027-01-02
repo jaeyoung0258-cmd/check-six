@@ -21,7 +21,7 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 
 | 고친 곳 | 돌릴 것 |
 | --- | --- |
-| 공개하기 전에 항상 | `tools/check.py`, `tools/words.py`, `names.js`, `all.py`, 마지막에 `tools/stamp.py` |
+| 공개하기 전에 항상 | `tools/check.py`, `tools/words.py`, `names.js`, `same.js`, `all.py`, 마지막에 `tools/stamp.py` |
 | 글, 번역, 글꼴, 칸의 크기 | `all.py fit`, `walk1.py`, `walk2.py` |
 | 표지의 기둥, 버튼, 글자 | `cover.py`. 들어가는 곳이 바뀌면 `early.py`, `skies.py` |
 | 표지의 제목과 비행 | `film_cover.py cover`, `steady.py`. `tools/pics.py cover`로 그림을 다시 찍은 뒤 `poster.py` |
@@ -203,6 +203,7 @@ done(A.errs + A.bad)
 | 급강하(높이, 깊이, 일으키는 때)와 속도감 | `plunge.js`, `film_move.py boom`, `cam.py`, `even.js` |
 | 기동 카메라, 싸움 뒤의 '내 기동' | `cam.py`, `film_move.py`, `reel.py` |
 | 미사일이나 플레어의 규칙 | `flare.py`, `mslask.js`, `sham.js`, `even.js`, 그다음 `mslrow.js` |
+| 기체의 성능, 무장, 단단함, 동반 출격의 적 | `same.js`, `even.js`, `evens.js`, `sham.js`, `wing.js time 2 2` |
 | 미사일과 플레어의 표시, 버튼 글자 | `armsee.py`, `ctl.py msl` |
 | 맞대결에서 주고받는 미사일 | `two_msl.py` |
 | 맞대결의 시대, 레이더 미사일(`halls.js`, `radar.js`, `scope.js`) | `flow.js`, `even.js`, `spar.py`, `pair.py versus` |
@@ -234,6 +235,7 @@ done(A.errs + A.bad)
 - `python3 armsee.py alert f16c:mig29 size=640x360 lang=ja-JP`: 락온, 준비, 지금이 화면에 나오는 모습을 찍습니다. `msl`은 미사일 버튼의 상태 아홉 가지, `quiet`는 맞대결 초반에 아직 못 쏠 때의 초읽기입니다.
 - `python3 two_msl.py press mig23:f5e sec=150`: 창 두 개로 진짜 맞대결을 하면서 미사일 버튼을 손가락으로 누릅니다. `flare`는 락온, 발사, 플레어를 차례로 시켜 두 창의 결과가 같은지 봅니다. `CS_LIB`에 `peer`가 있어야 합니다.
 - `node sham.js f16c:mig29 n=30`: 모의전을 화면 없이 돌려 이긴 비율, 걸린 시간, 쏜 수와 맞은 수, 떨어진 까닭을 셉니다. `us=2 them=4`로 대수를, `skill=rookie`로 적 솜씨를 바꿉니다. `n` 없이 `seed=3`을 주면 한 판을 사건 순서대로 적습니다.
+- `node same.js`: 같은 기체가 모의전, 1대1, 편대전, 동반 출격에서 같은 성능, 무장, 단단함으로 나는지 2초 안에 봅니다. 다르면 기체, 모드, 값을 적고 실패합니다. 혼자 하는 연속 출격(`?run`)과 이야기 임무는 따로 정한 값이라 보지 않습니다.
 - `node mslrow.js rate all n=100 > rate.txt`, `node mslrow.js demo all n=40 > demo.txt`, `node mslrow.js put rate.txt demo.txt`: 훈련 화면에 나오는 '미사일'의 성공률과 시범을 다시 재서 `drilltab.js`, `newtab.js`, `demotab.js`에 넣습니다. 규칙을 바꾸고 이것을 빼먹으면 화면의 숫자가 틀린 채 남습니다. 미사일 말고 다른 상황의 표를 만든 도구는 저장소에 없습니다.
 
 올리기 전과 뒤
