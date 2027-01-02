@@ -2716,6 +2716,14 @@ sign_11: 'Done',
 sign_12: 'Write your own',
 sign_13: 'Close',
 sign_14: 'Up to 12 letters',
+
+/* typer.js。ゲームの中の文字盤 */
+type_1: 'Up to 12 letters',
+type_2: 'Shift',
+type_3: 'Delete',
+type_4: 'space',
+type_5: 'Clear',
+type_6: 'Use the phone keyboard',
 /* meet.js */
 meet_13: 'Instructor',
 meet_14: 'Bandit',
