@@ -81,14 +81,16 @@ function evenOut(R, S, foe) { const E = eraOf(R), B = ERAS[Math.min(R.era, ERAS.
 /* 次の組の試合を作る。prev があれば、今飛んでいる所へ続けて現れる。出直す戦い(plain)では、いつも at から新しい機体で出て、受け継ぐのは撃墜などの数だけ
    left: 前の出撃で残した敵の体力。その組の始めの並び(src)のとおりで、0 はもう落ちた物。同じ組なので、同じ顔ぶれを作って、落ちた分を除く。동반 출격 では同じ種から、ひとりの時は前の出撃の下書き(draft)から作る */
 const KEPT = ['kills', 'fired', 'hits'], leftOf = w => { const L = Array(w.size).fill(0); for (const o of [...w.them, ...w.wards]) if (o.alive) L[o.src] = Math.max(8, Math.round(o.hp)); return L; };
+/* 自分の機体がレーダーミサイルを積む時代(2010~20년대)の組は、동반 출격 でも 모의전 と同じ、遠い所から始める(halls.js の afar)。相手が積んでいなくても同じで、その時は撃ち返されずに近付ける。爆撃機の組だけは近くから。ひとりの連続出撃は、いつも近くから */
+const standoff = (R, S) => plain(R) && !S.raid && typeof afar === 'function' ? afar(eraOf(R).me, eraOf(R).me) : 0;
 function nextWave(R, prev, at, left) {
-  const E = eraOf(R), foe = foeOf(R), S0 = (redraw(R, 2), left && !R.duo && prev?.draft ? { ...prev.draft } : waveSpec(R)), draft = { ...S0 }, S = evenOut(R, { ...S0 }, foe), foe2 = S.n > 2 && !S.raid && !S.ace && R.foe2, S2 = foe2 ? evenOut(R, S0, foe2) : S, us = 1 + R.mates, foes = {}; for (let i = 1; i <= S.n; i++) foes[i] = { ...(foe2 && i > S.n - (S.n >> 1) ? { type: foe2 } : null), skill: i <= (S.ace?.length || 0) || i > S.n - (S.vet || 0) ? 'vet' : 'rookie' };
-  const w = newFight({ me: E.me, foe, us, them: S.n, skill: 'rookie', start: 'front', alt: E.alt, arms: E.arms, seed: (R.rnd() * 1e9) | 0, at: at || [0, 1500], duty: { kind: 'run', T: 900, foes, ...(S.raid ? { raid: 1, ward: { type: S.raid.type, n: S.raid.n, ahead: 2500, V: S.raid.V[R.era] || 110, tough: S.raid.tough } } : null) } }), me = w.me;
-  w.run = R; w.spec = S; w.draft = draft; w.alt = E.alt; w.rt = { k: 0, hp: 100, ace: {}, say: 0, six: {}, sense: 0, rage: 0, chat: [] }; { const B = [...w.them, ...w.wards]; w.size = B.length; B.forEach((o, i) => o.src = i); }
+  const E = eraOf(R), foe = foeOf(R), S0 = (redraw(R, 2), left && !R.duo && prev?.draft ? { ...prev.draft } : waveSpec(R)), draft = { ...S0 }, S = evenOut(R, { ...S0 }, foe), foe2 = S.n > 2 && !S.raid && !S.ace && R.foe2, S2 = foe2 ? evenOut(R, S0, foe2) : S, us = 1 + R.mates, foes = {}; const far = standoff(R, S), alt = far ? hallBy(E.me).alt : E.alt; for (let i = 1; i <= S.n; i++) foes[i] = { ...(foe2 && i > S.n - (S.n >> 1) ? { type: foe2 } : null), skill: i <= (S.ace?.length || 0) || i > S.n - (S.vet || 0) ? 'vet' : 'rookie' };
+  const w = newFight({ me: E.me, foe, us, them: S.n, skill: 'rookie', start: 'front', alt, far, arms: E.arms, seed: (R.rnd() * 1e9) | 0, at: at || [0, 1500], duty: { kind: 'run', T: 900, foes, ...(S.raid ? { raid: 1, ward: { type: S.raid.type, n: S.raid.n, ahead: 2500, V: S.raid.V[R.era] || 110, tough: S.raid.tough } } : null) } }), me = w.me;
+  w.run = R; w.spec = S; w.draft = draft; w.alt = alt; w.rt = { k: 0, hp: 100, ace: {}, say: 0, six: {}, sense: 0, rage: 0, chat: [] }; { const B = [...w.them, ...w.wards]; w.size = B.length; B.forEach((o, i) => o.src = i); }
   if (prev && plain(R)) { for (const k of KEPT) me[k] = prev.me[k]; } else if (prev) { const L = [prev.me, ...prev.us.filter(o => o !== prev.me && o.alive)]; w.us.forEach((o, i) => { if (L[i]) return carry(o, L[i]); const f = horiz(me.f), r = cross(f, UP); o.pos = add(me.pos, add(mul(r, i % 2 ? -90 : 110), add([0, 60, 0], mul(f, -260)))); o.f = o.nose = f; o.u = o.cu = UP; o.V = me.V * 1.06 + 8; }); }      // 新しく加わった僚機は、斜め後ろから追い付いてくる
   outfit(me, R); { let n = 0; for (const G of me.guns) { G.ammo = R.twist === 'half' ? Math.ceil(G.g.rounds / 2) : G.g.rounds; n += G.ammo; } me.ammo = n; }                         // 弾は組ごとに満たす。弾切れで逃げ回るだけの時間を作らない
   me.punch = sting(R, me); me.guard = shield(R, me); if (me.msl) { const P = slung(me), up = P.length > 1 ? 1 : 2; for (const A of P) { const n = A.L.n; A.n = Math.min(n + 4, Math.max(prev && !plain(R) ? A.n + 1 : 0, n + up * has(R, 'msl'))); } const n = LOADOUT[E.me].flares; if (n) me.flares = Math.max(me.flares, n + 30 * has(R, 'flare')); }
-  if (!plain(R)) me.hardy = 2.4; me.soft = (plain(R) ? 1 : S.own * 1.25) * (R.twist === 'thin' ? 1.4 : 1) * .75 ** has(R, 'armor'); me.assist = 1; for (const o of w.us) if (o !== me) { o.skill = 'vet'; o.soft = plain(R) ? 1 : .8; for (const A of slung(o)) A.n = Math.max(A.n, 1); } w.know.me = perfAt(me.p, E.alt, 4, me.p.tol);
+  if (!plain(R)) me.hardy = 2.4; me.soft = (plain(R) ? 1 : S.own * 1.25) * (R.twist === 'thin' ? 1.4 : 1) * .75 ** has(R, 'armor'); me.assist = 1; for (const o of w.us) if (o !== me) { o.skill = 'vet'; o.soft = plain(R) ? 1 : .8; for (const A of slung(o)) A.n = Math.max(A.n, 1); } w.know.me = perfAt(me.p, alt, 4, me.p.tol);
   w.them.forEach((o, i) => { const a = S.ace?.[i], K = a && ACES[a], Z = o.type === foe ? S : S2; o.soft = plain(R) ? 1 : Z.soft; o.hue = 0; if (K) { o.grit = .94; o.ace = a; o.nick = K.name; if (!plain(R)) { o.soft = 1 / K.tough; o.push = K.push; } o.p = { ...o.p, best: null, tol: o.p.tol + K.tol, nMax: o.p.nMax + (plain(R) ? 0 : .3) }; if (K.slash) o.slash = K.slash; if (K.msl) for (const A of slung(o)) A.share = K.msl; } else { ration(o, 0); const vet = o.skill === 'vet', d = o.grit = Z.dull; o.p = { ...o.p, best: null, green: (o.p.green || .88) * d, fuzz: (o.p.fuzz || 1) * (vet ? 2 - d : 1), tol: o.p.tol * (vet ? .5 + .5 * d : 1) }; } });
   if (left?.length === w.size && left.some(v => v > 0)) { w.again = 1; const stay = o => left[o.src] > 0; w.them = w.them.filter(stay); w.wards = w.wards.filter(stay); w.all = [...w.us, ...w.them, ...w.wards]; for (const o of [...w.them, ...w.wards]) o.hp = clamp(left[o.src], 8, 100); w.them.forEach((o, i) => enlist(o, 1, i + 1, o.skill)); w.prey = [[...w.them, ...w.wards], w.us]; for (const o of w.us) if (!w.all.includes(o.tgt)) o.tgt = w.wards[0] || w.them[0]; if (!w.wards.length) S.raid = null; const W = WAVES[Math.min(R.era, WAVES.length - 1)][R.wave]; S.in = S.raid ? S.in : W.in[R.leg % W.in.length]; }      // 番号と slot は前から付け直す(形は、前から機数の分だけ用意される。game.js の fleet)。弾が当たる相手(prey)からも、落ちた物を除く
   briefPilot(w); arrive(w, S, prev && !plain(R) ? 1 : 1.45); w.hot = true; w.pass = 0; w.foe = w.wards[0] || w.them[0]; if (w.mixed) w.know.foe = w.foe.know || w.mixed; w.rt.hp = me.hp; return w;      // 2つの型が混ざる組で、先に出た型がみな落ちていれば、計器の基準も残った型に合わせる
@@ -97,7 +99,7 @@ function nextWave(R, prev, at, left) {
    w.rush がある時だけ。画面の側が JUKE.on の後に呼ぶ。[距離 m, 低さ m, 自分に対する速さ] */
 const HUSH = [[430, 9, .85], [520, 11, .85], [880, 22, .86], [1100, 26, .86], [1200, 28, .86]];
 function ambush(w) {
-  const R = w.run, X = w.rush, me = w.me; if (R && X) for (const o of w.them) o.lid = Math.min(w.alt, 1150); if (!R || !X || R.wave || w.spec.raid || w.spec.ace || w.again) return false; const L = w.them.slice(); if (!L.length) return false;
+  const R = w.run, X = w.rush, me = w.me; if (R && X) for (const o of w.them) o.lid = w.bvr ? 0 : Math.min(w.alt, 1150); if (!R || !X || R.wave || w.spec.raid || w.spec.ace || w.again || w.bvr) return false; const L = w.them.slice(); if (!L.length) return false;
   const [d, y, v] = HUSH[Math.min(R.era, HUSH.length - 1)], f = horiz(me.f), r = cross(f, UP); L.forEach((o, i) => { const k = Math.ceil(i / 2); o.pos = add(me.pos, add(mul(f, d + k * 36), add(mul(r, (i % 2 ? -1 : 1) * k * 44), [0, k * 5 - y, 0]))); o.f = o.nose = f; o.u = o.cu = UP; o.V = Math.max(me.V * v, o.Vs * 1.4); o.lull = o.V; o.trace = []; });
   w.foe = L[0]; w.rt.hush = { end: 13 }; X.next = 99; w.come = { ...w.come, how: 'hush' }; return true;
 }
@@ -107,8 +109,14 @@ function rouse(w) {
   const T = w.rt.hush, L = w.them.filter(o => o.lull && o.alive); if (!T.wake) { if (w.t > T.end || L.some(o => len(sub(o.pos, w.me.pos)) < 120)) T.wake = w.t; else if (w.them.some(o => o.lull && (!o.alive || o.hp < 99.5))) T.wake = w.t + .9; }
   if (w.net && !T.wake && w.net.bots.some(o => o.net && o.alive && o.woke)) T.wake = w.t; if (!T.wake || w.t < T.wake) return; for (const o of w.them) o.lull = 0; w.rt.hush = null; w.rush.next = Math.min(w.rush.next, w.t + 2.4); runFx(w, 'awake', { n: L.filter(o => o !== w.rush.fan).length });
 }
+/* 遠くから来る組。横に広がって、向かい合って進んでくる。レーダーの扇で1機ずつ見分けられるだけの間を空ける */
+function abreast(w, S) {
+  const me = w.me, f = horiz(me.f), r = cross(f, UP), n = w.them.length; S.in = 'far'; w.come = { how: 'far', side: 1, n };
+  w.them.forEach((o, i) => { const P = add(me.pos, add(mul(f, w.bvr + (i % 2) * 1600), mul(r, (i - (n - 1) / 2) * 3200))); o.pos = [P[0], Math.max(me.pos[1] + (i % 3 - 1) * 350, Math.max(0, groundAt(P[0], P[2])) + 1500), P[2]]; o.f = o.nose = mul(f, -1); o.u = o.cu = UP; o.trace = []; Object.assign(o.ai, { mode: 'fight', t: 0, pickT: .4 + w.rnd(), pass: 1, side: 1 }); o.tgt = w.us[i % w.us.length]; });
+}
 /* 敵の組を、決めた向きから出す */
 function arrive(w, S, far) {
+  if (w.bvr) return abreast(w, S);
   const me = w.me, E = eraOf(w.run), room = me.pos[1] - groundAt(me.pos[0], me.pos[2]); if (S.in === 'low' && room < 1000) S.in = 'front'; const [a0, r0, up, face] = ENTRY[S.in], f = horiz(me.f), side0 = w.rnd() < .5 ? -1 : 1, n = w.them.length;
   const place = (o, i, side) => {
     const g = spin(f, UP, -side * a0 * (.85 + .3 * w.rnd())), r = r0 * E.k * far * .74, P = add(me.pos, mul(g, r)), y = Math.min(10500, Math.max(P[1] + up * Math.min(1, E.k), Math.max(0, groundAt(P[0], P[2])) + (S.in === 'under' ? 330 : 700))), lead = add(me.pos, mul(me.f, me.V * Math.min(6, r / 500))), h = face ? horiz(sub(lead, P)) : horiz(spin(f, UP, side * .35)), q = cross(h, UP), j = S.in === 'split' ? i >> 1 : i;
@@ -132,7 +140,7 @@ function sneak(w, S, far, side0, n) {
 }
 /* 相手が離れすぎないようにする。追われている間は、追う側が少しずつ詰められる速さまで絞る。実機の速さのままだと、2km 後ろを延々と付いて回るだけになる */
 function leash(w, o, q) {
-  const me = w.me; if (!me.alive || q.thr === undefined && !q.L) return q; const P = sub(o.pos, me.pos), r = len(P) || 1, d = mul(P, 1 / r), rest = o.ai.rest_ && !o.chaser, hunted = between(me.nose, d) < 1.1 && between(o.nose, mul(d, -1)) > 1.25, low = Math.max(o.Vs * 1.35, o.best.vs * .62), S = w.spec, k = (o.ace ? .10 : o.skill === 'vet' ? .17 : .26) + .18 * clamp((w.t - 30) / 50, 0, 1);
+  const me = w.me; if (!me.alive || q.thr === undefined && !q.L) return q; const P = sub(o.pos, me.pos), r = len(P) || 1; if (w.bvr && r > 5000) return q; const d = mul(P, 1 / r), rest = o.ai.rest_ && !o.chaser, hunted = between(me.nose, d) < 1.1 && between(o.nose, mul(d, -1)) > 1.25, low = Math.max(o.Vs * 1.35, o.best.vs * .62), S = w.spec, k = (o.ace ? .10 : o.skill === 'vet' ? .17 : .26) + .18 * clamp((w.t - 30) / 50, 0, 1);
   let V = 0; if (hunted && r > 260) V = Math.max(low, me.V * (1.02 - k * clamp((r - 300) / 900, 0, 1)) - 4); else if (rest) V = o.best.vs * 1.12; if (!V || o.V < V) return q;
   q.thr = Math.min(q.thr ?? 1, clamp(.55 - (o.V - V) / 30, .05, .55)); if (o.V > V + 22) q.brake = 1; return q;
 }

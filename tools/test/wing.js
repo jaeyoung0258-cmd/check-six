@@ -1,10 +1,10 @@
 /* 동반 출격(duo.js)の卓を人数分並べて、組から組へ飛ばしてみる。画面も回線も使わない
-     node tools/test/wing.js [名前…] [fps=120]      名前を付けなければ全部。two three four leave lead last cut away late down join refill back slow、弾切れで戻る決まりの home again mixed raid behind fork guest less。fps は画面の速さ
-     node tools/test/wing.js time 人数 [時代 [種]]      1組ずつの長さと、落とされた数だけを出す(釣り合いを見る時)
+     node tools/test/wing.js [名前…] [fps=120]      名前を付けなければ全部。two three four leave lead last cut away late down join refill back slow、弾切れで戻る決まりの home again mixed raid behind fork guest less、遠くから始まる 2010~20년대 の far。fps は画面の速さ
+     node tools/test/wing.js time 人数 [時代 [種 [組の数]]]      1組ずつの長さと、落とされた数だけを出す(釣り合いを見る時)。最後の時代は待合室で選べないので、3 から 8 組
    人の代わりに、동반 출격 の相手役(table.js の pal)を座らせる */
 'use strict';
 const { world } = require('./headless.js'), FPS = +(process.argv.find(a => a.startsWith('fps='))?.slice(4) || 60); let now = 1000;
-const W = world('TABLE, DUEL, DUO, WIRE, STEP, ERAS, newRun, nextWave, leftOf, relaunch, stepFight, slung, pilot, seedFor: DUO.seedFor', ['maps', 'wire', 'duo', 'table'], { __clock: () => now }), { TABLE, WIRE } = W;
+const W = world('TABLE, DUEL, DUO, WIRE, RADAR, AFAR, STEP, ERAS, newRun, nextWave, leftOf, relaunch, stepFight, slung, leftOn, pilot, seedFor: DUO.seedFor', ['maps', 'wire', 'duo', 'table'], { __clock: () => now }), { TABLE, WIRE } = W;
 const ok = (c, s) => { console.log(c ? ' 통과' : '!! 실패', s); if (!c) process.exitCode = 1; return c; };
 /* 回線。wire.js の hub に、線だけが切れる事(cut)と、挨拶して出る事の区別を足した物 */
 function net(delay = 60) {
@@ -131,12 +131,22 @@ const CASE = {
   async less() {
     const [, L] = await room(3); L[0].T.setReady(true); await run(L, 2500); L[0].T.setReady(true); await run(L, 6000, flying(L, 0)); const [A, B, C] = L, R = [A, B], n = w_(A).size; for (const P of L) w_(P).me.soft = .002; await run(L, 1200); C.T.giveUp(); await run(L, 1500); { const P = R.find(P => w_(P).them.some(o => o.alive && !o.net)), o = w_(P).them.find(o => o.alive && !o.net); o.hp = 0; o.why = 'fire'; } await run(L, 800); R.forEach(empty); ok(await run(L, 90000, () => all(R, P => w_(P).back)), '둘 다 돌아감'); const m = w_(A).left.filter(v => v > 0).length; ok(await run(L, 20000, () => all(R, P => w_(P).again)), `둘이 남은 적에게 다시 뜸, 처음 ${n}대`); ok(m < n && all(R, P => w_(P).size === n && w_(P).them.length === m && w_(P).net.mates.length === 1) && same(R, P => w_(P).net.bots.map(o => `${o.type}${o.src}${o.own}`).join()), `남은 ${w_(A).them.length}대`); ok(await run(L, 240000, flying(R, 1)) && w_(A).size < n + 1, `다음 편대는 ${w_(A).size}대`);
   },
+  /* 自分の機体がレーダーミサイルを積む時代は、爆撃機の組のほかは 40km から。ひとりの連続出撃は、いつも近くから */
+  async far() {
+    const dist = (a, b) => Math.hypot(...a.pos.map((v, i) => v - b.pos[i])); let bad = [], k = 0; for (let era = 0; era < 5; era++) for (let wave = 0; wave < 4; wave++) for (let s = 1; s < 9; s++) for (const duo of [1, 0]) { const R = Object.assign(W.newRun(s * 57 + wave, era), duo ? { duo: true, mates: 1 + s % 3 } : {}, { no: era * 4 + wave, wave }), w = W.nextWave(R, null, [0, 1500]), want = !!duo && era > 2 && !w.wards.length; k++; if (!!w.bvr !== want || want && (w.bvr !== W.AFAR || w.them.some(o => dist(o, w.me) < 38000 || o.pos[1] - Math.max(0, o.ground || 0) < 1200))) bad.push(`${era}/${wave}/${s}/${duo} ${w.bvr}`); } ok(!bad.length, `${k}가지 편대에서 멀리 시작하는 것은 마지막 두 시대의 동반 출격뿐 ${bad.slice(0, 3)}`);
+    const radar = o => W.slung(o).find(A => A.K.radar); let L = null; for (let s = 1; s < 12; s++) { L = (await pair(3, s))[1]; if (await seek(L, P => w_(P).them.filter(o => radar(o)).length > 1 && w_(P).bvr)) break; L = null; } if (!ok(!!L, '레이더 미사일을 실은 적이 둘 넘는 편대')) return; for (const P of L) for (const o of w_(P).all) o.soft = .002;
+    const [A, B] = L, seen = { spike: 0, wrong: 0, hot: 0, puff: 0 }, both = (o, P) => w_(P).net.bots[o.bot]; ok(same(L, P => w_(P).bvr) && w_(A).net.bots.every(o => dist(o, both(o, B)) < 400), '두 화면에서 같은 자리 ' + w_(A).net.bots.map(o => `${o.type} ${(dist(o, w_(A).me) / 1000).toFixed(1)}km`));
+    /* 相手のレーダーは、狙っている人の画面だけで警報になる。撃った数も、チャフも、両方の画面で同じ */
+    const look = () => { for (const P of L) { const w = w_(P); for (const o of W.RADAR.spiked(w, w.me)) { seen.spike++; if (o.net) seen.wrong++; } seen.puff += w.them.filter(o => o.net && o.sown).length; } }; await run(L, 75000, () => L.every(P => w_(P).them.filter(o => radar(o) && !o.net).every(o => radar(o).n < radar(o).L.n)) && seen.puff > 2, look); await run(L, 500);
+    ok(seen.spike > 0 && !seen.wrong, `적 레이더에 잡힌 것은 그 적이 노리는 사람의 화면에만 ${seen.spike}번`); ok(seen.puff > 0, '다른 사람이 맡은 적의 채프도 보임'); ok(w_(A).net.bots.every(o => !radar(o) || radar(o).n === radar(both(o, B)).n), '적이 쏜 레이더 미사일의 남은 수가 두 화면에서 같음 ' + w_(A).net.bots.map(o => `${o.own}:${radar(o)?.n ?? '-'}/${radar(both(o, B))?.n ?? '-'}`));
+    for (const P of L) w_(P).me.soft = .002; L.forEach(empty); ok(await run(L, 200000, () => all(L, P => w_(P).back)), '둘 다 돌아감'); ok(await run(L, 20000, () => all(L, P => w_(P).again)) && all(L, P => w_(P).bvr === W.AFAR && w_(P).them.every(o => dist(o, w_(P).me) > 36000)), '남은 적과도 40km 에서 다시');
+  },
   /* みんな落とされたら、全員の画面で終わる。もう1度押せば、初めから */
   async down() {
     const [, L] = await room(4); L[0].T.setReady(true); await run(L, 2500); L[0].T.setReady(true); await run(L, 6000, flying(L, 0)); await run(L, 2000); for (const P of L.slice(0, 3)) { w_(P).me.hp = 0; w_(P).me.why = 'fire'; } await run(L, 1500); ok(all(L, P => w_(P).us.filter(o => o.alive).length === 1 && !w_(P).over), '셋이 떨어져도 한 사람이 남으면 이어짐'); ok(w_(L[3]).net.bots.every(o => !o.alive || !o.net), '남은 사람이 모든 적을 맡음'); w_(L[3]).me.hp = 0; w_(L[3]).me.why = 'fire'; ok(await run(L, 6000, () => all(L, P => P.T.M.st === 'over' && P.T.M.L[2] === 'down')), '모두 떨어지면 끝'); const i = L[0].T.M.i; await run(L, 500); press(L); ok(await run(L, 8000, () => all(L, P => P.T.M.i !== i && w_(P) && P.T.launched === `${P.T.M.i}/0`)), '다시 누르면 처음부터');
   }
 };
 (async () => {
-  const a = process.argv.slice(2).filter(v => !v.startsWith('fps=')); if (a[0] === 'time') { const n = +a[1] || 2, L = []; for (const e of a[2] !== undefined ? [+a[2]] : [0, 2]) for (const s of a[3] !== undefined ? [+a[3]] : [1, 2, 3]) { console.log(`== ${n}명, 시대 ${e}, 씨앗 ${s}`); L.push(...(await trip(n, 4, e, { seed: s * 1000 }))[2]); } console.log(`${n}명: 한 편대 평균 ${(L.reduce((s, q) => s + q[0], 0) / L.length).toFixed(0)}초, 한 사람이 떨어지는 비율 ${(L.reduce((s, q) => s + q[1], 0) / L.length / n).toFixed(2)}, 적을 남기고 돌아간 비율 ${(L.reduce((s, q) => s + q[2], 0) / L.length).toFixed(2)}`); return; }
+  const a = process.argv.slice(2).filter(v => !v.startsWith('fps=')); if (a[0] === 'time') { const n = +a[1] || 2, L = []; for (const e of a[2] !== undefined ? [+a[2]] : [0, 2]) for (const s of a[3] !== undefined ? [+a[3]] : [1, 2, 3]) { console.log(`== ${n}명, 시대 ${e}, 씨앗 ${s}`); L.push(...(await trip(n, +a[4] || 4, e, { seed: s * 1000 }))[2]); } console.log(`${n}명: 한 편대 평균 ${(L.reduce((s, q) => s + q[0], 0) / L.length).toFixed(0)}초, 한 사람이 떨어지는 비율 ${(L.reduce((s, q) => s + q[1], 0) / L.length / n).toFixed(2)}, 적을 남기고 돌아간 비율 ${(L.reduce((s, q) => s + q[2], 0) / L.length).toFixed(2)}`); return; }
   for (const k of a.length ? a : Object.keys(CASE)) { const t = Date.now(); console.log('== ' + k); try { await CASE[k](); } catch (e) { ok(false, e.stack.split('\n').slice(0, 4).join(' ')); } console.log(`   ${((Date.now() - t) / 1000).toFixed(0)}초 걸림`); }
 })();

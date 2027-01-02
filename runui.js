@@ -53,7 +53,7 @@ const ACE = {
   tutor: { about: $t('runui_88'), trick: $t('runui_89'), intro: $t('runui_90'), tail: $t('runui_91'), hit: $t('runui_92'), gothim: $t('runui_93'), down: $t('runui_94') }
 };
 for (const k in ACE) ACE[k].name = ACES[k].name;
-const COME = { front: $t('runui_95'), side: $t('runui_96'), high: $t('runui_97'), low: $t('runui_98'), under: $t('runui_99'), behind: $t('runui_100'), split: $t('runui_101') };
+const COME = { front: $t('runui_95'), side: $t('runui_96'), high: $t('runui_97'), low: $t('runui_98'), under: $t('runui_99'), behind: $t('runui_100'), split: $t('runui_101'), far: v => $t('runui_212', v) };
 
 /* 人の名前の後ろの助詞。a は子音で終わる時 */
 
@@ -108,9 +108,9 @@ async function turnround(R, w, ok) {
 function goAgain(R, w) { RU.wait = 0; relaunch(R, w); return R.duo ? MEET.picked(R, false) : nextUp(R, w, false); }
 /* 敵が現れたことを知らせる */
 function hail(w) {
-  const S = w.spec, me = w.me, d = norm(sub(w.them[0].pos, me.pos)), c = clockOf(me, d), n = w.them.length, L = w.them.filter(o => o.ace), A = L.length && ACE[L[0].ace], where = S.in === 'split' ? COME.split : S.in === 'front' ? COME.front : S.in === 'side' ? $t('runui_107', c) : S.in === 'behind' ? COME.behind : $t('runui_108', c, COME[S.in]);
+  const S = w.spec, me = w.me, d = norm(sub(w.them[0].pos, me.pos)), c = clockOf(me, d), n = w.them.length, L = w.them.filter(o => o.ace), A = L.length && ACE[L[0].ace], where = S.in === 'split' ? COME.split : S.in === 'front' ? COME.front : S.in === 'far' ? COME.far(U.dist(w.bvr).replace(/\.0(?=\D)/, '')) : S.in === 'side' ? $t('runui_107', c) : S.in === 'behind' ? COME.behind : $t('runui_108', c, COME[S.in]);
   RU.big = w.rt.hush ? { a: $t('run_30'), b: $t('runui_109'), t: 14, c: GOLD, hush: 1 } : A ? { a: L.length > 1 && A.pair || A.name, b: $t('runui_110', wa(L[0].p.name)), d: A.about, t: 5, c: '#ff8a96', ace: 1 } : { a: wa(rollOf(w.them)), b: where, t: 2.6, c: INK }; if (S.raid) RU.big = S.raid.flee ? { a: $t('runui_111', wa(AIRCRAFT[S.raid.type].name)), b: $t('runui_112'), t: 3.8, c: GOLD } : S.raid.hug ? { a: $t('runui_113', S.raid.n), b: $t('runui_114'), t: 3.8, c: GOLD } : { a: $t('runui_115', S.raid.n), b: $t('runui_116', n), t: 3.4, c: GOLD }; feed = []; shot(1300, .10, .5);
-  if (w.again) w.rt.hello = w.rt.hello2 = 1; if (A && !w.again && ACEIN.begin(w)) { RU.big = null; view.open = 0; } else if (A) radioVoice('ctl', 'ace'); else if (S.raid) radioVoice('ctl', ['more', 'low']); else if (typeof waveCall === 'function') radioVoice('ctl', waveCall(w, n, c)); if (RU.big && encore(w)) RU.big.t += Math.max(0, view.open - .5);      // 隊形を見せている間は計器を出さないので、その分だけ長く
+  if (w.again) w.rt.hello = w.rt.hello2 = 1; if (A && !w.again && ACEIN.begin(w)) { RU.big = null; view.open = 0; } else if (A) radioVoice('ctl', 'ace'); else if (S.raid) radioVoice('ctl', ['more', 'low']); else if (typeof waveCall === 'function') radioVoice('ctl', waveCall(w, n, c)); if (RU.big && (encore(w) || w.bvr)) RU.big.t += Math.max(0, view.open - .5);      // 隊形を見せている間は計器を出さないので、その分だけ長く
 }
 
 /* ---------- 戦闘中 ---------- */
