@@ -19,7 +19,8 @@ NEW = {
   'ctl': ('대구 관제', 'A Korean man in his late twenties with a crisp, level, businesslike voice. A radar controller who reports absurd things as plain facts. Quick, clear, medium pitch, no emotion added.',
     '끄지 마. 노래하는 놈은 쏘지 말라고 해 놨다. 이제 들립니까? 그쪽 송신 단추가 눌려 있었습니다. 4분 반이요. 1절만 여덟 번이요. 비상, 비상. 훈련이 아니다. 노래하는 놈은 쏘지 말라고 해 놨다.') }
 # 서고에서 고를 배역. 찾은 목록(voices_*.json)에서 나이와 결로 추린다
-FIND = { 'yun': '1편에서 정한 번호를 그대로', 'tra': '사십 대 남자, 느리고 점잖음', 'bos': '오십 대 남자, 걸걸하고 큼', 'ann': '남자 아나운서, 또박또박', 'dj': '여자, 밤 라디오 진행자, 나긋함', 'cap': '오십 대 남자, 낮고 짧음', 'sea': '스무 살 안팎 남자, 얇고 앳됨', 'spk': '대구 관제와 같은 번호', 'hil': '삼십 대 남자, 굵고 빠름, 산 위에서 무전으로 소리치는 레이더병' }
+FIND = { 'yun': '1편에서 정한 번호를 그대로', 'tra': '사십 대 남자, 느리고 점잖음', 'bos': '오십 대 남자, 걸걸하고 큼', 'ann': '남자 아나운서, 또박또박', 'dj': '여자, 밤 라디오 진행자, 나긋함', 'cap': '오십 대 남자, 낮고 짧음', 'sea': '스무 살 안팎 남자, 얇고 앳됨', 'spk': '대구 관제와 같은 번호', 'hil': '삼십 대 남자, 굵고 빠름, 산 위에서 무전으로 소리치는 레이더병',
+  'mol': '삼십 대 중반 남자, 마르고 낮음, 가르치듯 짧게. 임무 7에서 내가 모는 사람', 'jun': '스물몇 남자, 얇고 또렷하고 곧이곧대로. 열심히 세고 받아 적는 후배', 'fld': '사십 대 남자, 비행장 무전, 급함' }
 def design(k): n, d, t = NEW[k]; assert 100 <= len(t) <= 1000 and len(d + CLOSE) <= 1000, (k, len(t)); return {'do': 'design', 'id': k, 'desc': d + CLOSE, 'text': t}
 def write(tasks, cap): J = json.load(open(FILE)) if os.path.exists(FILE) else {'n': 0}; json.dump({'n': J['n'] + 1, 'cap': cap, 'tasks': tasks}, open(FILE, 'w', encoding='utf8'), ensure_ascii=False, indent=1); print(len(tasks), '가지 일감. 이번 한도', cap, '자')
 size = lambda L: sum(len(q[2]) for q in L)
