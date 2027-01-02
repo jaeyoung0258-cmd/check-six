@@ -1,0 +1,41 @@
+{
+ "lines": [
+  [
+   "n51",
+   "w",
+   "[elderly man, low, dry, unhurried] 맞기 전에, 그 미그가 날개를 두 번 흔들었어."
+  ],
+  [
+   "n52",
+   "w",
+   "[elderly man, low, dry, unhurried] 대구에서, 졌을 때 하던 그 신호야."
+  ],
+  [
+   "n53",
+   "w",
+   "[elderly man, low, dry, unhurried] 칠판엔, 미그 한 대. 그렇게만 적었지."
+  ]
+ ],
+ "cast": {
+  "w": "ibCGc01503OQd2R6i1n1"
+ },
+ "set": {},
+ "cost": "69",
+ "seg": [
+  [
+   0,
+   0.0,
+   4.08
+  ],
+  [
+   1,
+   4.08,
+   6.64
+  ],
+  [
+   2,
+   6.64,
+   10.24
+  ]
+ ]
+}

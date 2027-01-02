@@ -1,0 +1,31 @@
+{
+ "lines": [
+  [
+   "r513",
+   "W",
+   "[low, straining, out of breath] 꺾는 데마다 와 있네, 이놈."
+  ],
+  [
+   "r514",
+   "W",
+   "[very low, quiet, resolved] 덕수야, 네 거 좀 빌리자."
+  ]
+ ],
+ "cast": {
+  "W": "ibCGc01503OQd2R6i1n1"
+ },
+ "set": {},
+ "cost": "36",
+ "seg": [
+  [
+   0,
+   0.0,
+   2.96
+  ],
+  [
+   1,
+   2.96,
+   5.68
+  ]
+ ]
+}

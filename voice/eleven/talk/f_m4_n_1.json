@@ -1,0 +1,41 @@
+{
+ "lines": [
+  [
+   "n41",
+   "w",
+   "[elderly man, low, dry, unhurried, flat] 여덟이 나갔어. 덕수만 못 왔고."
+  ],
+  [
+   "n42",
+   "w",
+   "[elderly man, low, dry, unhurried, flat] 필름 목록에도, 덕수 칸만 비었더라."
+  ],
+  [
+   "n43",
+   "w",
+   "[elderly man, low, dry, unhurried, flat] 덕수 이름 지웠어. 그 녀석이 그린 감은, 그냥 놔두고."
+  ]
+ ],
+ "cast": {
+  "w": "ibCGc01503OQd2R6i1n1"
+ },
+ "set": {},
+ "cost": "77",
+ "seg": [
+  [
+   0,
+   0.0,
+   3.04
+  ],
+  [
+   1,
+   3.04,
+   6.08
+  ],
+  [
+   2,
+   6.08,
+   10.32
+  ]
+ ]
+}

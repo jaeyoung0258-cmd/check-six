@@ -1,0 +1,32 @@
+{
+ "lines": [
+  [
+   "r223",
+   "D",
+   "[loud, happy, rough] 야, 첫 격추다! 필름 잘 챙겨!"
+  ],
+  [
+   "r224",
+   "T",
+   "[low, grim] 나루가 맞았습니다. 늦었어요."
+  ]
+ ],
+ "cast": {
+  "D": "JoeXMRIivUhXi1M4QroI",
+  "T": "fRVnc0aOA0UgewWZM2tZ"
+ },
+ "set": {},
+ "cost": "27",
+ "seg": [
+  [
+   0,
+   0.0,
+   2.88
+  ],
+  [
+   1,
+   2.88,
+   5.28
+  ]
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "lines": [
+  [
+   "g35",
+   "W",
+   "[shouting over the engine, urgent] 탄 떨어졌다! 네가 잡아!"
+  ],
+  [
+   "g35_b",
+   "W",
+   "[shouting, breathless] 난 탄 없다! 대신 잡아!"
+  ]
+ ],
+ "cast": {
+  "W": "ibCGc01503OQd2R6i1n1"
+ },
+ "set": {},
+ "cost": "34",
+ "seg": [
+  [
+   0,
+   0.0,
+   1.68
+  ],
+  [
+   1,
+   1.68,
+   4.0
+  ]
+ ]
+}

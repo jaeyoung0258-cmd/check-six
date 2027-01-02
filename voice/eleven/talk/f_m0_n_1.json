@@ -1,0 +1,41 @@
+{
+ "lines": [
+  [
+   "p4",
+   "w",
+   "[elderly man, low, dry, unhurried] 오른쪽으로 꺾으면, 이놈은 벌써 오른쪽에 와 있어."
+  ],
+  [
+   "p5",
+   "w",
+   "[elderly man, low, dry, unhurried] 왼쪽으로 가도 똑같고."
+  ],
+  [
+   "p6",
+   "w",
+   "[elderly man, low, dry, unhurried, slower] 내가 어디로 갈지, 다 아는 놈이었어."
+  ]
+ ],
+ "cast": {
+  "w": "ibCGc01503OQd2R6i1n1"
+ },
+ "set": {},
+ "cost": "70",
+ "seg": [
+  [
+   0,
+   0.0,
+   4.24
+  ],
+  [
+   1,
+   4.24,
+   5.76
+  ],
+  [
+   2,
+   5.76,
+   9.28
+  ]
+ ]
+}

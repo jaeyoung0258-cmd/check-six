@@ -766,5 +766,311 @@
 "what": "talk/f_m0_p_0",
 "chars": 88,
 "cost": 35
+},
+{
+"t": 1798864298,
+"what": "talk/f_m3_b1_1",
+"chars": 214,
+"cost": 86
+},
+{
+"t": 1798864301,
+"what": "talk/f_m2_b2_1",
+"chars": 261,
+"cost": 104
+},
+{
+"t": 1798864302,
+"what": "talk/f_m1_b1_0",
+"chars": 330,
+"cost": 132
+},
+{
+"t": 1798864304,
+"what": "talk/f_m8_r1_0",
+"chars": 306,
+"cost": 122
+},
+{
+"t": 1798864305,
+"what": "talk/f_m2_b1_0",
+"chars": 148,
+"cost": 59
+},
+{
+"t": 1798864310,
+"what": "talk/f_m8_r1_1",
+"chars": 306,
+"cost": 122
+},
+{
+"t": 1798864310,
+"what": "talk/f_m1_b1_1",
+"chars": 330,
+"cost": 132
+},
+{
+"t": 1798864311,
+"what": "talk/f_m2_b1_1",
+"chars": 148,
+"cost": 59
+},
+{
+"t": 1798864313,
+"what": "talk/f_m0_n_0",
+"chars": 174,
+"cost": 70
+},
+{
+"t": 1798864313,
+"what": "talk/f_m6_r2_1",
+"chars": 51,
+"cost": 20
+},
+{
+"t": 1798864314,
+"what": "talk/f_m4_n_0",
+"chars": 192,
+"cost": 77
+},
+{
+"t": 1798864316,
+"what": "talk/f_m0_n_1",
+"chars": 174,
+"cost": 70
+},
+{
+"t": 1798864318,
+"what": "talk/f_m4_n_1",
+"chars": 192,
+"cost": 77
+},
+{
+"t": 1798864321,
+"what": "talk/f_m5_b1_1",
+"chars": 272,
+"cost": 109
+},
+{
+"t": 1798864324,
+"what": "talk/f_m3_r2_1",
+"chars": 312,
+"cost": 125
+},
+{
+"t": 1798864325,
+"what": "talk/f_m2_r1_1",
+"chars": 297,
+"cost": 119
+},
+{
+"t": 1798864327,
+"what": "talk/f_m7_b1_0",
+"chars": 247,
+"cost": 99
+},
+{
+"t": 1798864329,
+"what": "talk/f_m7s_n_0",
+"chars": 242,
+"cost": 97
+},
+{
+"t": 1798864329,
+"what": "talk/f_m6_b1_0",
+"chars": 211,
+"cost": 84
+},
+{
+"t": 1798864333,
+"what": "talk/f_m7s_n_1",
+"chars": 242,
+"cost": 97
+},
+{
+"t": 1798864334,
+"what": "talk/f_m7_b1_1",
+"chars": 247,
+"cost": 99
+},
+{
+"t": 1798864335,
+"what": "talk/f_m0_p_1",
+"chars": 88,
+"cost": 35
+},
+{
+"t": 1798864336,
+"what": "talk/f_all_dry_0",
+"chars": 86,
+"cost": 34
+},
+{
+"t": 1798864336,
+"what": "talk/f_m6_b1_1",
+"chars": 211,
+"cost": 84
+},
+{
+"t": 1798864337,
+"what": "talk/f_m6_r3_0",
+"chars": 42,
+"cost": 17
+},
+{
+"t": 1798864337,
+"what": "talk/f_all_dry_1",
+"chars": 86,
+"cost": 34
+},
+{
+"t": 1798864339,
+"what": "talk/f_m6_r3_1",
+"chars": 42,
+"cost": 17
+},
+{
+"t": 1798864348,
+"what": "talk/f_m6_r1_0",
+"chars": 530,
+"cost": 212
+},
+{
+"t": 1798864349,
+"what": "talk/f_m1_r1_0",
+"chars": 537,
+"cost": 215
+},
+{
+"t": 1798864350,
+"what": "talk/f_m1_r2_0",
+"chars": 476,
+"cost": 190
+},
+{
+"t": 1798864358,
+"what": "talk/f_m6_r1_1",
+"chars": 530,
+"cost": 212
+},
+{
+"t": 1798864359,
+"what": "talk/f_m1_r1_1",
+"chars": 537,
+"cost": 215
+},
+{
+"t": 1798864359,
+"what": "talk/f_m1_r2_1",
+"chars": 476,
+"cost": 190
+},
+{
+"t": 1798864367,
+"what": "talk/f_m2_n_0",
+"chars": 318,
+"cost": 127
+},
+{
+"t": 1798864367,
+"what": "talk/f_m7w_n_0",
+"chars": 360,
+"cost": 144
+},
+{
+"t": 1798864368,
+"what": "talk/f_m1_n_0",
+"chars": 382,
+"cost": 153
+},
+{
+"t": 1798864373,
+"what": "talk/f_m2_n_1",
+"chars": 318,
+"cost": 127
+},
+{
+"t": 1798864375,
+"what": "talk/f_m7w_n_1",
+"chars": 360,
+"cost": 144
+},
+{
+"t": 1798864376,
+"what": "talk/f_m1_n_1",
+"chars": 382,
+"cost": 153
+},
+{
+"t": 1798864380,
+"what": "talk/f_m5_n_0",
+"chars": 173,
+"cost": 69
+},
+{
+"t": 1798864381,
+"what": "talk/f_m8_b1_0",
+"chars": 252,
+"cost": 101
+},
+{
+"t": 1798864382,
+"what": "talk/f_m3_n_0",
+"chars": 254,
+"cost": 102
+},
+{
+"t": 1798864383,
+"what": "talk/f_m5_n_1",
+"chars": 173,
+"cost": 69
+},
+{
+"t": 1798864385,
+"what": "talk/f_m2_r3_0",
+"chars": 67,
+"cost": 27
+},
+{
+"t": 1798864387,
+"what": "talk/f_m8_b1_1",
+"chars": 252,
+"cost": 101
+},
+{
+"t": 1798864387,
+"what": "talk/f_m2_r3_1",
+"chars": 67,
+"cost": 27
+},
+{
+"t": 1798864389,
+"what": "talk/f_m0_w_0",
+"chars": 39,
+"cost": 16
+},
+{
+"t": 1798864389,
+"what": "talk/f_m3_n_1",
+"chars": 254,
+"cost": 102
+},
+{
+"t": 1798864390,
+"what": "talk/f_m0_w_1",
+"chars": 39,
+"cost": 16
+},
+{
+"t": 1798864390,
+"what": "talk/f_m5_r2_0",
+"chars": 91,
+"cost": 36
+},
+{
+"t": 1798864393,
+"what": "talk/f_m5_r2_1",
+"chars": 91,
+"cost": 36
 }
 ]

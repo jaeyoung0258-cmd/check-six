@@ -1,0 +1,41 @@
+{
+ "lines": [
+  [
+   "n70",
+   "s",
+   "[elderly man in his seventies, low, tired, plain, slow] 사흘 있다가, 그 무스탕을 또 쫓았지."
+  ],
+  [
+   "n71",
+   "s",
+   "[elderly man in his seventies, low, tired, plain, slow] 앞에 가던 놈이 속도를 확 죽여. 대구에서 덕수가 하던 거야."
+  ],
+  [
+   "n72",
+   "s",
+   "[elderly man in his seventies, low, tired, plain, quiet, slow] 덕수 아니면, 너잖아."
+  ]
+ ],
+ "cast": {
+  "s": "KwhU9EizDH35LRoU7XUe"
+ },
+ "set": {},
+ "cost": "97",
+ "seg": [
+  [
+   0,
+   0.0,
+   3.12
+  ],
+  [
+   1,
+   3.12,
+   7.84
+  ],
+  [
+   2,
+   7.84,
+   10.24
+  ]
+ ]
+}

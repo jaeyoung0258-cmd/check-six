@@ -1,0 +1,71 @@
+{
+ "lines": [
+  [
+   "n73",
+   "w",
+   "[elderly man, low, dry, unhurried] 5월에 어머니 편지가 왔어. 코 빨간 비행기가, 겨울부터 안 온대."
+  ],
+  [
+   "n74",
+   "w",
+   "[elderly man, low, dry, unhurried] 올 때마다 지붕 위에서, 날개를 흔들고 갔다는 거야."
+  ],
+  [
+   "n75",
+   "w",
+   "[elderly man, low, dry, unhurried] 1월 15일 필름을 다시 걸어 봤지."
+  ],
+  [
+   "n76",
+   "w",
+   "[elderly man, low, dry, unhurried] 형이 졌을 때 하던 거. 똑같아."
+  ],
+  [
+   "n77",
+   "w",
+   "[elderly man, low, dry, unhurried, slower] 그 미그에, 우리 형이 타고 있었어."
+  ],
+  [
+   "n78",
+   "w",
+   "[elderly man, low, dry, unhurried] 넷이 나가서, 넷이 다 들어왔어."
+  ]
+ ],
+ "cast": {
+  "w": "ibCGc01503OQd2R6i1n1"
+ },
+ "set": {},
+ "cost": "144",
+ "seg": [
+  [
+   0,
+   0.0,
+   6.48
+  ],
+  [
+   1,
+   6.48,
+   10.0
+  ],
+  [
+   2,
+   10.0,
+   14.16
+  ],
+  [
+   3,
+   14.16,
+   18.08
+  ],
+  [
+   4,
+   18.08,
+   21.68
+  ],
+  [
+   5,
+   21.68,
+   24.48
+  ]
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "lines": [
+  [
+   "p1",
+   "O",
+   "[rough shouted warning, very fast] 대위님! 뒤! 뒤에 빨간 코!"
+  ],
+  [
+   "p3",
+   "O",
+   "[shouting, very fast] 오른쪽! 오른쪽으로 꺾어요!"
+  ]
+ ],
+ "cast": {
+  "O": "mgugV8tLa3KQE4mfYTw5"
+ },
+ "set": {},
+ "cost": "35",
+ "seg": [
+  [
+   0,
+   0.0,
+   2.48
+  ],
+  [
+   1,
+   2.48,
+   4.32
+  ]
+ ]
+}
