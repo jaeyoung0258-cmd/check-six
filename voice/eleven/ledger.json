@@ -196,5 +196,215 @@
 "what": "talk/c_hyung_c_1",
 "chars": 429,
 "cost": 172
+},
+{
+"t": 1798851793,
+"what": "talk/t_C_yubi_0",
+"chars": 126,
+"cost": 25
+},
+{
+"t": 1798851799,
+"what": "talk/t_C_rei_0",
+"chars": 126,
+"cost": 25
+},
+{
+"t": 1798851801,
+"what": "talk/t_C_jang_0",
+"chars": 126,
+"cost": 25
+},
+{
+"t": 1798851803,
+"what": "talk/t_C_mjs_0",
+"chars": 126,
+"cost": 25
+},
+{
+"t": 1798851804,
+"what": "talk/t_O_junho_0",
+"chars": 104,
+"cost": 21
+},
+{
+"t": 1798851810,
+"what": "talk/t_O_mike_0",
+"chars": 104,
+"cost": 21
+},
+{
+"t": 1798851815,
+"what": "talk/t_O_taemin_0",
+"chars": 104,
+"cost": 21
+},
+{
+"t": 1798851820,
+"what": "talk/t_O_leeho_0",
+"chars": 104,
+"cost": 21
+},
+{
+"t": 1798851826,
+"what": "talk/t_Y_myungin_0",
+"chars": 84,
+"cost": 17
+},
+{
+"t": 1798851830,
+"what": "talk/t_Y_krys_0",
+"chars": 84,
+"cost": 17
+},
+{
+"t": 1798851836,
+"what": "talk/t_Y_ryu_0",
+"chars": 84,
+"cost": 17
+},
+{
+"t": 1798851840,
+"what": "talk/t_Y_jinho_0",
+"chars": 84,
+"cost": 17
+},
+{
+"t": 1798851847,
+"what": "talk/t_K_jeongwook_0",
+"chars": 126,
+"cost": 25
+},
+{
+"t": 1798851851,
+"what": "talk/t_K_labs_0",
+"chars": 126,
+"cost": 25
+},
+{
+"t": 1798851855,
+"what": "talk/t_K_minjoon_0",
+"chars": 126,
+"cost": 25
+},
+{
+"t": 1798851861,
+"what": "talk/t_K_dennis_0",
+"chars": 126,
+"cost": 25
+},
+{
+"t": 1798851867,
+"what": "talk/t_J_minsu_0",
+"chars": 107,
+"cost": 21
+},
+{
+"t": 1798851871,
+"what": "talk/t_J_joon_0",
+"chars": 107,
+"cost": 21
+},
+{
+"t": 1798851877,
+"what": "talk/t_J_kyunghoon_0",
+"chars": 107,
+"cost": 21
+},
+{
+"t": 1798851883,
+"what": "talk/t_J_jaehyung_0",
+"chars": 107,
+"cost": 21
+},
+{
+"t": 1798851888,
+"what": "talk/t_T_jaylee_0",
+"chars": 125,
+"cost": 25
+},
+{
+"t": 1798851894,
+"what": "talk/t_T_jaewon_0",
+"chars": 125,
+"cost": 25
+},
+{
+"t": 1798851899,
+"what": "talk/t_T_pogo_0",
+"chars": 125,
+"cost": 25
+},
+{
+"t": 1798851900,
+"what": "talk/t_B_harry_0",
+"chars": 93,
+"cost": 19
+},
+{
+"t": 1798851901,
+"what": "talk/t_B_deokpal_0",
+"chars": 93,
+"cost": 19
+},
+{
+"t": 1798851905,
+"what": "talk/t_B_hwang_0",
+"chars": 93,
+"cost": 19
+},
+{
+"t": 1798851906,
+"what": "talk/t_B_jang_0",
+"chars": 93,
+"cost": 19
+},
+{
+"t": 1798851910,
+"what": "talk/t_R_chulsu_0",
+"chars": 59,
+"cost": 15
+},
+{
+"t": 1798851916,
+"what": "talk/t_R_minsoo_0",
+"chars": 59,
+"cost": 12
+},
+{
+"t": 1798851921,
+"what": "talk/t_P_hojin_0",
+"chars": 67,
+"cost": 13
+},
+{
+"t": 1798851926,
+"what": "talk/t_P_jaewon2_0",
+"chars": 67,
+"cost": 13
+},
+{
+"t": 1798851930,
+"what": "talk/t_M_bbong_0",
+"chars": 71,
+"cost": 14
+},
+{
+"t": 1798851935,
+"what": "talk/t_M_saja_0",
+"chars": 71,
+"cost": 14
+},
+{
+"t": 1798851938,
+"what": "talk/t_w_a_0",
+"chars": 216,
+"cost": 86
+},
+{
+"t": 1798851941,
+"what": "talk/t_w_b_0",
+"chars": 132,
+"cost": 53
 }
 ]

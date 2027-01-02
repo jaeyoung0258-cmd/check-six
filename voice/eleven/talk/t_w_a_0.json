@@ -1,0 +1,31 @@
+{
+ "lines": [
+  [
+   "n11",
+   "w",
+   "[an old man in his seventies, dry, slow, talking to one old friend across a table] 대구. 일본군 비행학교가 있었어. 난 거기 학생이었고."
+  ],
+  [
+   "n77",
+   "w",
+   "[an old man in his seventies, dry, slow, talking to one old friend across a table] 그 미그에, 우리 형이 타고 있었어."
+  ]
+ ],
+ "cast": {
+  "w": "fMbzeeCl99yAsqw32wUs"
+ },
+ "set": {},
+ "cost": "86",
+ "seg": [
+  [
+   0,
+   0.0,
+   5.6
+  ],
+  [
+   1,
+   5.6,
+   9.367
+  ]
+ ]
+}

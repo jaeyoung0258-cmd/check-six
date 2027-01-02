@@ -1,0 +1,31 @@
+{
+ "lines": [
+  [
+   "r609",
+   "M",
+   "[terrified shout] 안 떨어집니다! 중대장 동지!"
+  ],
+  [
+   "r611",
+   "M",
+   "[out of breath, weak laugh] 죽는 줄 알았네."
+  ]
+ ],
+ "cast": {
+  "M": "73ENO2aN4xtELrDLhdTV"
+ },
+ "set": {},
+ "cost": "14",
+ "seg": [
+  [
+   0,
+   0.0,
+   2.08
+  ],
+  [
+   1,
+   2.08,
+   4.96
+  ]
+ ]
+}
