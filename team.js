@@ -245,7 +245,7 @@ function runDuty(w) {
 }
 /* 任務の決着 */
 function closeDuty(w) {
-  if (w.run) { if (!w.us.some(o => o.alive)) w.over = { win: false, lose: true, both: false, t: w.t, pts: -50, duty: { ok: false, why: 'dead' } }; return; }
+  if (w.run) { if (!w.us.some(o => o.alive) && !homeIn(w)) w.over = { win: false, lose: true, both: false, t: w.t, pts: -50, duty: { ok: false, why: 'dead' } }; return; }
   const d = w.duty, us = alive(w.us).length, them = alive(w.them).length, W = alive(w.wards).length, late = w.t >= w.limit; let ok = null, why = '';
   if (d.kind === 'guard') { if (!W) [ok, why] = [false, 'lost']; else if (!them) [ok, why] = [true, 'saved']; else if (!us) [ok, why] = [false, 'dead']; else if (late) [ok, why] = [true, 'saved']; }
   else if (d.kind === 'stop') { if (!W) [ok, why] = [true, 'stopped']; else if (!us) [ok, why] = [false, 'dead']; else if (late) [ok, why] = [false, 'escaped']; }

@@ -4,6 +4,8 @@
    1組 = 1試合(newFight)。自分と僚機の状態だけを次の試合へ引き継ぐ。画面には依存しない
    R = { era, wave, no, score, kills, cards: { 札: 枚数 }, mates, ... }  w.run = R  w.spec = この組の中身  w.rt = この組の間の覚え書き
    画面に知らせたいことは w.fx に { k: 'run', what } として積む
+   동반 출격(と、そこでひとりになった後の guest)では、1組 = 1出撃。組と組の間で基地に戻り、機体も弾も新しくして、別の場所から出直す。飛んでいる間は、弾も機体も増えない
+     弾を使い切った人は先に戻れる(o.home)。みなが戻るか落とされて敵が残っていれば w.back。残った敵(w.left)と、次の出撃でもう1度戦う。爆撃機の組だけは、戻っている間に行ってしまう
    ================================================================== */
 /* 時代。me: 乗る機体  or: 代わりに選べる機体  foe: エースの型  mix: 1〜3組目に出る型の候補 */
 const ERAS = [
@@ -41,7 +43,7 @@ const CARDS = {
   deep: { max: 2, juke: 1 }, tail: { max: 2, juke: 1 }, flow: { max: 2, juke: 1 }, fury: { max: 2, juke: 1 }, mirror: { max: 1, juke: 1 }, eye: { max: 2, juke: 1 }, breath: { max: 2 }, spare: { max: 1, arms: 1 }      // juke: 追い方と振り切り方に効く札(hunt.js)
 };
 const has = (R, id) => R.cards[id] || 0;
-const newRun = (seed, era = 0) => ({ seed, rnd: seeded(seed || 1), from: era, era, wave: 0, no: 0, score: 0, kills: 0, team: 0, aces: [], cards: {}, order: [], mates: 0, time: 0, last: -99, link: 0, best: 0, clean: 0 });
+const newRun = (seed, era = 0) => ({ seed, rnd: seeded(seed || 1), from: era, era, wave: 0, no: 0, leg: 0, score: 0, kills: 0, team: 0, aces: [], cards: {}, order: [], mates: 0, time: 0, last: -99, link: 0, best: 0, clean: 0 });
 const RIDES = {}, eraOf = R => { const i = Math.min(R.era, ERAS.length - 1), E = ERAS[i], g = R.twist === 'guns', k = i + (R.ride || '') + (g ? 'g' : ''); return E.or.includes(R.ride) || g ? RIDES[k] || (RIDES[k] = { ...E, me: E.or.includes(R.ride) ? R.ride : E.me, arms: E.arms && !g }) : E; };      // 選んだ機体に替えた時代
 /* いまの時代を飛ぶ時刻。時代ごとに決まっていて、全部を終えた後は1周ごとに替わる。오늘의 출격 の初めの時代は、日ごとに替わる */
 const LAPS = ['late', 'noon', 'dusk', 'night'], hourOf = R => { const past = R.era - ERAS.length + 1; return past > 0 ? LAPS[(past - 1) % 4] : R.daily && R.era === R.from && typeof DAILY !== 'undefined' ? DAILY.plan(R.daily).hour : eraOf(R).hour; }, seasonOf = R => eraOf(R).season + (hourOf(R) === 'night' ? $t('run_11') : '');
@@ -52,7 +54,7 @@ function foeOf(R) { if (!R.foe || R.drawn !== R.no) { redraw(R, 1); const E = er
 /* この組の中身。全部の時代を終えた後は、最後の機体のまま相手が強くなり続ける */
 function waveSpec(R) {
   const past = R.era - ERAS.length + 1, W = WAVES[Math.min(R.era, WAVES.length - 1)][R.wave], S = { ...W, in: W.in[Math.floor(R.rnd() * W.in.length)] };
-  const k = R.duo ? R.mates : 0; if (k && !(past > 0)) { S.n = Math.min(4, S.n + k - (R.era > 1 ? 1 : 0)); if (R.era) S.vet = (S.vet || 0) + Math.min(2, k); }      // k: いっしょに飛ぶほかの人の数。ひとり増えるごとに1機多く来て(4機まで)、腕の立つ相手も増える。ミサイルのある時代(1970年代から)は、1発で落ちるので1機少なめ
+  const k = R.duo ? R.heads || R.mates : 0; if (k && !(past > 0)) { S.n = Math.min(4, S.n + k - (R.era > 1 ? 1 : 0)); if (R.era) S.vet = (S.vet || 0) + Math.min(2, k); }      // k: この組の始めに、いっしょにいたほかの人の数。途中で抜けても、その組が終わるまでは変えない。ひとり増えるごとに1機多く来て(4機まで)、腕の立つ相手も増える。ミサイルのある時代(1970年代から)は、1発で落ちるので1機少なめ
   if (past > 0) { S.n = 4; S.vet = Math.min(4, R.wave + past); S.soft = Math.max(.9, 1.8 - .15 * past); S.own = Math.min(.7, .36 + .04 * past); S.dull = Math.min(1, .86 + .05 * past); if (S.ace) S.ace = [['tutor'], ['shade'], ['twinA', 'twinB'], ['honcho'], ['fox']][past % 5]; } for (const q of Object.values(RAIDS)) if (R.wave === q.wave && q.eras.includes(R.era) && R.rnd() < q.odds) Object.assign(S, { raid: q, n: Math.min(4, q.esc(R.era) + k), vet: 0, in: 'low' }); if (R.twist === 'vet') S.vet = S.n; return S;
 }
 
@@ -65,7 +67,7 @@ function outfit(o, R) {
 }
 /* 동반 출격 と、そこで仲間が抜けてひとりになった後(guest)は、だれの機体も 모의전 と同じ丈夫さと推力で飛ぶ(halls.js の決まり)。難しさは、敵の数と腕(dull, vet)だけで付ける
    傷みやすさの倍率(own, soft, tough)を使うのは、ひとりで始めた連続出撃だけ */
-const plain = R => !!(R.duo || R.guest);
+const plain = R => !!(R.duo || R.guest), trips = w => !!w.run && plain(w.run), encore = w => trips(w) && (w.run.wave > 0 || !!w.again);      // trips: 組ごとに基地へ戻って、出直す戦いか  encore: 同じ時代での2回目からの出撃か
 /* 攻めと守りの倍率。撃った側・撃たれた側の位置で決まる札はここで見る */
 const noseTo = (a, b) => between(a.nose, norm(sub(b.pos, a.pos)));
 function sting(R, me) { const ap = 1.3 ** has(R, 'ap'); return t => ap * (t.lull && !plain(R) ? 1.8 : 1) * (has(R, 'deep') && me.V - t.V > 28 ? 1 + .4 * has(R, 'deep') : 1) * (has(R, 'tail') && me.tailT > 3 ? 1 + .35 * has(R, 'tail') : 1) * (has(R, 'fury') && t.turned > 0 ? 1 + .6 * has(R, 'fury') : 1) * (has(R, 'hawk') && me.pos[1] - t.pos[1] > 400 ? 1.5 : 1) * (has(R, 'head') && noseTo(t, me) < .6 ? 2 : 1) * (has(R, 'stab') && noseTo(t, me) > 2.6 ? 1.4 : 1); }
@@ -76,23 +78,26 @@ function carry(o, p) { for (const k of KEEP) if (p[k] !== undefined) o[k] = p[k]
 /* 型の組み合わせによる難しさの差をならす。dull は、その時代の基準の組と比べた旋回の優劣で、soft は頑丈な型ほど大きくする。変えるのは敵の腕と傷みやすさだけ。自分の機体は、どの種類の戦いでも同じ(halls.js) */
 const turnGap = (a, b, h) => bestAt(AIRCRAFT[a], h).ws / bestAt(AIRCRAFT[b], h).ws;
 function evenOut(R, S, foe) { const E = eraOf(R), B = ERAS[Math.min(R.era, ERAS.length - 1)]; if (E.me === B.me && foe === B.foe) return S; S.dull = Math.min(1, S.dull * clamp(turnGap(E.me, foe, E.alt) / turnGap(B.me, B.foe, E.alt), .78, 1)); S.soft *= clamp(.8 / AIRCRAFT[foe].hard, 1, 1.7); if (foe === 'su25' && S.n > 2 && !S.raid) S.n--; return S; }
-/* 次の組の試合を作る。prev があれば、今飛んでいる所へ続けて現れる */
-function nextWave(R, prev, at) {
-  const E = eraOf(R), foe = foeOf(R), S0 = (redraw(R, 2), waveSpec(R)), S = evenOut(R, { ...S0 }, foe), foe2 = S.n > 2 && !S.raid && !S.ace && R.foe2, S2 = foe2 ? evenOut(R, S0, foe2) : S, us = 1 + R.mates, foes = {}; for (let i = 1; i <= S.n; i++) foes[i] = { ...(foe2 && i > S.n - (S.n >> 1) ? { type: foe2 } : null), skill: i <= (S.ace?.length || 0) || i > S.n - (S.vet || 0) ? 'vet' : 'rookie' };
+/* 次の組の試合を作る。prev があれば、今飛んでいる所へ続けて現れる。出直す戦い(plain)では、いつも at から新しい機体で出て、受け継ぐのは撃墜などの数だけ
+   left: 前の出撃で残した敵の体力。その組の始めの並び(src)のとおりで、0 はもう落ちた物。同じ組なので、同じ顔ぶれを作って、落ちた分を除く。동반 출격 では同じ種から、ひとりの時は前の出撃の下書き(draft)から作る */
+const KEPT = ['kills', 'fired', 'hits'], leftOf = w => { const L = Array(w.size).fill(0); for (const o of [...w.them, ...w.wards]) if (o.alive) L[o.src] = Math.max(8, Math.round(o.hp)); return L; };
+function nextWave(R, prev, at, left) {
+  const E = eraOf(R), foe = foeOf(R), S0 = (redraw(R, 2), left && !R.duo && prev?.draft ? { ...prev.draft } : waveSpec(R)), draft = { ...S0 }, S = evenOut(R, { ...S0 }, foe), foe2 = S.n > 2 && !S.raid && !S.ace && R.foe2, S2 = foe2 ? evenOut(R, S0, foe2) : S, us = 1 + R.mates, foes = {}; for (let i = 1; i <= S.n; i++) foes[i] = { ...(foe2 && i > S.n - (S.n >> 1) ? { type: foe2 } : null), skill: i <= (S.ace?.length || 0) || i > S.n - (S.vet || 0) ? 'vet' : 'rookie' };
   const w = newFight({ me: E.me, foe, us, them: S.n, skill: 'rookie', start: 'front', alt: E.alt, arms: E.arms, seed: (R.rnd() * 1e9) | 0, at: at || [0, 1500], duty: { kind: 'run', T: 900, foes, ...(S.raid ? { raid: 1, ward: { type: S.raid.type, n: S.raid.n, ahead: 2500, V: S.raid.V[R.era] || 110, tough: S.raid.tough } } : null) } }), me = w.me;
-  w.run = R; w.spec = S; w.alt = E.alt; w.rt = { k: 0, hp: 100, ace: {}, say: 0, six: {}, sense: 0, rage: 0, chat: [] };
-  if (prev) { const L = [prev.me, ...prev.us.filter(o => o !== prev.me && o.alive)]; w.us.forEach((o, i) => { if (L[i]) return carry(o, L[i]); const f = horiz(me.f), r = cross(f, UP); o.pos = add(me.pos, add(mul(r, i % 2 ? -90 : 110), add([0, 60, 0], mul(f, -260)))); o.f = o.nose = f; o.u = o.cu = UP; o.V = me.V * 1.06 + 8; }); }      // 新しく加わった僚機は、斜め後ろから追い付いてくる
+  w.run = R; w.spec = S; w.draft = draft; w.alt = E.alt; w.rt = { k: 0, hp: 100, ace: {}, say: 0, six: {}, sense: 0, rage: 0, chat: [] }; { const B = [...w.them, ...w.wards]; w.size = B.length; B.forEach((o, i) => o.src = i); }
+  if (prev && plain(R)) { for (const k of KEPT) me[k] = prev.me[k]; } else if (prev) { const L = [prev.me, ...prev.us.filter(o => o !== prev.me && o.alive)]; w.us.forEach((o, i) => { if (L[i]) return carry(o, L[i]); const f = horiz(me.f), r = cross(f, UP); o.pos = add(me.pos, add(mul(r, i % 2 ? -90 : 110), add([0, 60, 0], mul(f, -260)))); o.f = o.nose = f; o.u = o.cu = UP; o.V = me.V * 1.06 + 8; }); }      // 新しく加わった僚機は、斜め後ろから追い付いてくる
   outfit(me, R); { let n = 0; for (const G of me.guns) { G.ammo = R.twist === 'half' ? Math.ceil(G.g.rounds / 2) : G.g.rounds; n += G.ammo; } me.ammo = n; }                         // 弾は組ごとに満たす。弾切れで逃げ回るだけの時間を作らない
-  me.punch = sting(R, me); me.guard = shield(R, me); if (me.msl) { const P = slung(me), up = P.length > 1 ? 1 : 2; for (const A of P) { const n = A.L.n; A.n = Math.min(n + 4, Math.max(prev ? A.n + 1 : 0, n + up * has(R, 'msl'))); } const n = LOADOUT[E.me].flares; if (n) me.flares = Math.max(me.flares, n + 30 * has(R, 'flare')); }
+  me.punch = sting(R, me); me.guard = shield(R, me); if (me.msl) { const P = slung(me), up = P.length > 1 ? 1 : 2; for (const A of P) { const n = A.L.n; A.n = Math.min(n + 4, Math.max(prev && !plain(R) ? A.n + 1 : 0, n + up * has(R, 'msl'))); } const n = LOADOUT[E.me].flares; if (n) me.flares = Math.max(me.flares, n + 30 * has(R, 'flare')); }
   if (!plain(R)) me.hardy = 2.4; me.soft = (plain(R) ? 1 : S.own * 1.25) * (R.twist === 'thin' ? 1.4 : 1) * .75 ** has(R, 'armor'); me.assist = 1; for (const o of w.us) if (o !== me) { o.skill = 'vet'; o.soft = plain(R) ? 1 : .8; for (const A of slung(o)) A.n = Math.max(A.n, 1); } w.know.me = perfAt(me.p, E.alt, 4, me.p.tol);
   w.them.forEach((o, i) => { const a = S.ace?.[i], K = a && ACES[a], Z = o.type === foe ? S : S2; o.soft = plain(R) ? 1 : Z.soft; o.hue = 0; if (K) { o.grit = .94; o.ace = a; o.nick = K.name; if (!plain(R)) { o.soft = 1 / K.tough; o.push = K.push; } o.p = { ...o.p, best: null, tol: o.p.tol + K.tol, nMax: o.p.nMax + (plain(R) ? 0 : .3) }; if (K.slash) o.slash = K.slash; if (K.msl) for (const A of slung(o)) A.share = K.msl; } else { ration(o, 0); const vet = o.skill === 'vet', d = o.grit = Z.dull; o.p = { ...o.p, best: null, green: (o.p.green || .88) * d, fuzz: (o.p.fuzz || 1) * (vet ? 2 - d : 1), tol: o.p.tol * (vet ? .5 + .5 * d : 1) }; } });
-  briefPilot(w); arrive(w, S, prev ? 1 : 1.45); w.hot = true; w.pass = 0; w.foe = w.wards[0] || w.them[0]; w.rt.hp = me.hp; return w;
+  if (left?.length === w.size && left.some(v => v > 0)) { w.again = 1; const stay = o => left[o.src] > 0; w.them = w.them.filter(stay); w.wards = w.wards.filter(stay); w.all = [...w.us, ...w.them, ...w.wards]; for (const o of [...w.them, ...w.wards]) o.hp = clamp(left[o.src], 8, 100); w.them.forEach((o, i) => enlist(o, 1, i + 1, o.skill)); w.prey = [[...w.them, ...w.wards], w.us]; for (const o of w.us) if (!w.all.includes(o.tgt)) o.tgt = w.wards[0] || w.them[0]; if (!w.wards.length) S.raid = null; const W = WAVES[Math.min(R.era, WAVES.length - 1)][R.wave]; S.in = S.raid ? S.in : W.in[R.leg % W.in.length]; }      // 番号と slot は前から付け直す(形は、前から機数の分だけ用意される。game.js の fleet)。弾が当たる相手(prey)からも、落ちた物を除く
+  briefPilot(w); arrive(w, S, prev && !plain(R) ? 1 : 1.45); w.hot = true; w.pass = 0; w.foe = w.wards[0] || w.them[0]; if (w.mixed) w.know.foe = w.foe.know || w.mixed; w.rt.hp = me.hp; return w;      // 2つの型が混ざる組で、先に出た型がみな落ちていれば、計器の基準も残った型に合わせる
 }
 /* 기습. 時代の最初の組は、まだこちらに気付かず、目の前をまっすぐ飛んでいる。撃たれるか、近付きすぎるか、時間が経つと気付いて散る
    w.rush がある時だけ。画面の側が JUKE.on の後に呼ぶ。[距離 m, 低さ m, 自分に対する速さ] */
 const HUSH = [[430, 9, .85], [520, 11, .85], [880, 22, .86], [1100, 26, .86], [1200, 28, .86]];
 function ambush(w) {
-  const R = w.run, X = w.rush, me = w.me; if (R && X) for (const o of w.them) o.lid = Math.min(w.alt, 1150); if (!R || !X || R.wave || w.spec.raid || w.spec.ace) return false; const L = w.them.slice(); if (!L.length) return false;
+  const R = w.run, X = w.rush, me = w.me; if (R && X) for (const o of w.them) o.lid = Math.min(w.alt, 1150); if (!R || !X || R.wave || w.spec.raid || w.spec.ace || w.again) return false; const L = w.them.slice(); if (!L.length) return false;
   const [d, y, v] = HUSH[Math.min(R.era, HUSH.length - 1)], f = horiz(me.f), r = cross(f, UP); L.forEach((o, i) => { const k = Math.ceil(i / 2); o.pos = add(me.pos, add(mul(f, d + k * 36), add(mul(r, (i % 2 ? -1 : 1) * k * 44), [0, k * 5 - y, 0]))); o.f = o.nose = f; o.u = o.cu = UP; o.V = Math.max(me.V * v, o.Vs * 1.4); o.lull = o.V; o.trace = []; });
   w.foe = L[0]; w.rt.hush = { end: 13 }; X.next = 99; w.come = { ...w.come, how: 'hush' }; return true;
 }
@@ -133,6 +138,23 @@ function leash(w, o, q) {
 }
 function follow(L, o, i, face) { const q = cross(horiz(L.f), UP), x = (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 120; o.pos = add(L.pos, add(mul(q, x), add(mul(L.f, -i * 80), [0, i * 20, 0]))); o.f = o.nose = L.f; o.u = o.cu = L.u; o.V = L.V; o.trace = []; }
 
+/* ---------- 戻る(출격마다 기지로) ---------- */
+/* 音もなく消す。落ちた物として数えない */
+const vanish = o => { o.alive = false; o.hp = 0; o.down = o.down || .01; o.crashed = o.sunk = true; o.popped = 1; };
+/* まだ戦っている味方。戻った人は、機体が飛んでいても数えない。5秒より長く便りの無い人も、敵を引き取れないので数えない */
+const upIn = w => w.us.filter(o => o.alive && !o.home && !(o.still >= 5)), homeIn = w => w.us.some(o => o.home && !o.gone);
+/* 戦いが止んでいるか。片付いた後か、自分が戻る途中 */
+const quiet = w => !!(w.cleared || w.me.home);
+/* 撃つ物が無くなった人が戻る(ammo.js の leave、ほかの人は duo.js の read)。まだ戦っている人がいれば、その場で消える。最後のひとりなら、幕が下りるまでそのまま飛ぶ */
+function goHome(w, o) {
+  if (!o.alive || o.home || w.cleared || w.back || w.over) return; o.home = Math.max(.01, w.t); const last = !upIn(w).length; if (last) o.guard = () => 0; else vanish(o); runFx(w, 'home', { o, last });
+}
+/* みなが戻るか落とされた。残った敵とは、次の出撃でもう1度。爆撃機は、戻っている間に行ってしまう。最後のひとりが落とされた時は、飛んでいるミサイルと、遅れて届く便りを少し待つ */
+function allOut(w) {
+  const X = w.rt; if (!plain(w.run) || w.cleared || w.back || w.over || upIn(w).length || !homeIn(w)) { X.out = 0; return; } if ((X.out += .1) < (w.us.some(o => o.alive) ? .05 : 1.5)) return;
+  const n = w.wards.filter(o => o.alive).length; if (n) { for (const o of [...w.them, ...w.wards]) if (o.alive) vanish(o); return wrapUp(w, [], n); } const k = w.them.filter(o => o.alive).length; if (!k) return; w.left = leftOf(w); w.back = w.t; runFx(w, 'back', { n: k });
+}
+
 /* ---------- 戦闘中(毎秒10回) ---------- */
 const runFx = (w, what, more) => w.fx.push({ k: 'run', what, ...more });
 function runTick(w) {
@@ -143,11 +165,13 @@ function runTick(w) {
   if (X.hp - me.hp > .5) { R.clean = 0; X.hurt = 1; } X.hp = me.hp; chatter(w);
   // 片づいた後は、残り火や流れ弾で落ちないようにする
   const left = w.wards.filter(o => o.alive).length, gone_ = left && w.t > (w.spec.raid?.T || 75) && !w.them.some(o => o.alive) && (w.t > (w.spec.raid?.end || 150) || w.wards.every(o => !o.alive || len(sub(o.pos, me.pos)) > 4200));
-  if (!w.cleared && !w.them.some(o => o.alive) && (!left || gone_ || w.net?.passed)) { w.cleared = w.t; for (const o of w.us) { o.fire = 0; o.guard = () => 0; } const L = gone_ ? [[$t('run_12'), 40 + 10 * R.no]] : [[$t('run_13'), 60 + 20 * R.no]]; if (!X.hurt) L.push([$t('run_14'), 120]); if (w.t < 28 + 8 * (w.them.length + w.wards.length)) L.push([$t('run_15'), 80]); gainAll(R, L); runFx(w, 'clear', { L }); }
+  if (!w.cleared && !w.back && !w.them.some(o => o.alive) && (!left || gone_ || w.net?.passed)) { const L = gone_ ? [[$t('run_12'), 40 + 10 * R.no]] : [[$t('run_13'), 60 + 20 * R.no]]; if (!X.hurt) L.push([$t('run_14'), 120]); if (w.t < 28 + 8 * (w.them.length + w.wards.length)) L.push([$t('run_15'), 80]); wrapUp(w, L, left); } allOut(w);
 }
+/* 組の終わり。n 逃した爆撃機の数 */
+function wrapUp(w, L, n) { w.cleared = w.t; for (const o of w.us) { o.fire = 0; o.guard = () => 0; } gainAll(w.run, L); runFx(w, 'clear', { L, n }); }
 /* 連続出撃では、体力が残っていれば、ぶつかっても自分は落ちずに大きく傷む。相手の戦闘機は落ちる */
 function ram(w, a, b) {
-  if (a !== w.me || a.hp <= 45 || w.cleared) return false; a.hp -= 45; a.bumpT = w.t + 2; a.shake = 1; w.fx.push({ k: 'boom', pos: b.pos }); b.hitBy = { by: a, how: 'crash', t: w.t }; b.hp = b.ward ? Math.max(0, b.hp - 60) : 0; if (b.hp <= 0) b.why = 'crash'; return true;
+  if (a.home) return true; if (a !== w.me || a.hp <= 45 || w.cleared) return false; a.hp -= 45; a.bumpT = w.t + 2; a.shake = 1; w.fx.push({ k: 'boom', pos: b.pos }); b.hitBy = { by: a, how: 'crash', t: w.t }; b.hp = b.ward ? Math.max(0, b.hp - 60) : 0; if (b.hp <= 0) b.why = 'crash'; return true;
 }
 const gainAll = (R, L) => { const k = R.gain || 1; for (const q of L) R.score += q[1] = Math.round(q[1] * k); };      // gain: 기세の段の倍率(juke.js)。画面にも掛けた後の点を出す
 /* 1機落ちるごとの点。落とし方に応じて足す */
@@ -174,10 +198,12 @@ function chatter(w) {
 }
 
 /* ---------- 組と組の間 ---------- */
+/* 出直す戦いでは配らない札。機体は毎回新しく、弾は飛んでいる間に増えず、仲間は人だけ */
+const UNDEALT = ['fix', 'mate', 'spare'];
 /* 3枚配る。傷が深ければ修理を、僚機がいなければ合流を出やすくする */
 function deal(R, me) {
   redraw(R, 3);
-  const E = eraOf(R), nextE = R.wave === 3 ? ERAS[Math.min(R.era + 1, ERAS.length - 1)] : E, w8 = id => { const c = CARDS[id]; if (has(R, id) >= c.max || c.arms && (!nextE.arms || R.twist === 'guns') || id === 'flare' && !(LOADOUT[nextE.me]?.flares > 0)) return 0; if (id === 'fix') return me.hp > 88 || R.wave === 3 ? 0 : me.hp < 45 ? 9 : me.hp < 70 ? 3 : 1; if (id === 'mate') return R.mates > 2 || R.duo ? 0 : R.mates ? .5 : R.era || R.wave > 1 ? 2.2 : 0; return has(R, id) ? .8 : 1; }, L = Object.keys(CARDS).map(id => [id, w8(id)]), out = [];
+  const E = eraOf(R), nextE = R.wave === 3 ? ERAS[Math.min(R.era + 1, ERAS.length - 1)] : E, w8 = id => { const c = CARDS[id]; if (plain(R) && UNDEALT.includes(id) || has(R, id) >= c.max || c.arms && (!nextE.arms || R.twist === 'guns') || id === 'flare' && !(LOADOUT[nextE.me]?.flares > 0)) return 0; if (id === 'fix') return me.hp > 88 || R.wave === 3 ? 0 : me.hp < 45 ? 9 : me.hp < 70 ? 3 : 1; if (id === 'mate') return R.mates > 2 || R.duo ? 0 : R.mates ? .5 : R.era || R.wave > 1 ? 2.2 : 0; return has(R, id) ? .8 : 1; }, L = Object.keys(CARDS).map(id => [id, w8(id)]), out = [];
   while (out.length < 3) { const T = L.reduce((s, q) => s + q[1], 0); if (T <= 0) break; let x = R.rnd() * T; for (const q of L) { x -= q[1]; if (x < 0) { out.push(q[0]); q[1] = 0; break; } } }
   if (R.wave < 2 && !out.some(id => CARDS[id].juke)) { const J = L.filter(q => CARDS[q[0]].juke && q[1] > 0); if (J.length) out[out.length - (out[out.length - 1] === 'fix' ? 2 : 1)] = J[Math.floor(R.rnd() * J.length)][0]; }      // 時代の最初の2組では、追い方に効く札を必ず1枚は出す
   if (!out.length) out.push('fix');           // 札が全部そろい、傷も無い時。何も出ないと先へ進めない
@@ -185,6 +211,8 @@ function deal(R, me) {
 }
 /* 選んだ札を付け、次の組へ進む。時代が替われば true */
 function choose_(R, id, w) {
-  const me = w.me; R.time += w.t; R.order.push(id); if (id === 'fix') { me.hp = Math.min(100, me.hp + 45); for (const k in me.fit) me.fit[k] = Math.min(1, me.fit[k] + .7); } else if (id !== 'mate') R.cards[id] = has(R, id) + 1;
+  const me = w.me; R.time += w.t; R.leg++; R.order.push(id); if (id === 'fix') { me.hp = Math.min(100, me.hp + 45); for (const k in me.fit) me.fit[k] = Math.min(1, me.fit[k] + .7); } else if (id !== 'mate') R.cards[id] = has(R, id) + 1;
   me.fire = 0; me.hp = Math.min(100, me.hp + 4); for (const k in me.fit) me.fit[k] = Math.max(.55, me.fit[k]); R.mates = R.duo ? R.mates : w.us.filter(o => o !== me && o.alive).length + (id === 'mate' ? 1 : 0); R.no++; if (++R.wave < 4) return false; if (typeof BOOK !== 'undefined') BOOK.leg(R); R.wave = 0; R.era++; if (R.era < ERAS.length) R.ride = ''; return R.era < ERAS.length;
 }
+/* 敵を残して戻った後、同じ組へもう1度出る */
+function relaunch(R, w) { R.time += w.t; R.leg++; }

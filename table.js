@@ -9,7 +9,7 @@
      段 0 は시대와 맵を選ぶ所、1 は기종を選ぶ所。링크로만 들어오는 部屋では、どちらも全員が「결정」(r)を押せば次へ進む。0 では、host が全員の v からくじで1つずつ決め、くじの中身 [時代 a, 時代 b, 맵 a, 맵 b] も載せる
        누구나 들어오는 部屋の시대와 맵は、host の選んだ物。最初の人が来たら、そのまま기종へ進む。기종では、半分より多くが準備を押せば、残りを LATE だけ待って始める
      l 用意の済んだ試合   f 飛んでいる姿(versus.js の pack)   F { 席: 自分が受け持つ 컴퓨터 の姿 }   M 試合の進み
-   동반 출격(m: 1)も同じ卓を使う。ふたりから4人までで、みな隊0。空いた席はそのまま。n は通しの組の番号(run.js の R.no)、E は敵の置き場所(duo.js の layout)。強化を選び終えた人は l に「試合/組:機体」を載せ、みんなそろえば host が次の組を作る
+   동반 출격(m: 1)も同じ卓を使う。ふたりから4人までで、みな隊0。空いた席はそのまま。n は出撃の番号(run.js の R.leg)、g は通しの組の番号(R.no)、E は置き場所(duo.js の layout)。敵を残して戻れば、n だけが進み、g はそのまま。h はその組の始めにいた、ほかの人の数(敵の数を決める。途中で抜けても、組が終わるまで同じ)。強化を選び終えた人は l に「試合/出撃:機体」を載せ、みんなそろえば host が次の出撃を作る
      途中で抜けた人の席は、次の組から「~席」になる。ひとりになった人は、卓を離れて、ひとりの連続出撃として続ける
      途中から来て準備を押した人は、いまの組の敵がいなくなった時に host が呼び(J に番号を載せる)、札を選んでいる間に次の組の形を読み、次の組から席に着く
    M = { i 試合, z 書き直した回数, hb 書いた人, p 맵, st: load 用意中 / go 飛ぶ / over 終わり, n 何判目, r0: その判の始まり(hb の時計 ms), S 顔ぶれ, w 勝ち数, K 席ごとの撃墜数, L [何判目, 勝った隊(-1 引き分け), 訳], e 時代(halls.js), a 武装を積むか, c 場所, seed, mode 맞대결の種類(versus.js の MODES の番号), j 途中で人が加わって用意をやり直した回数, t 用意を始める時刻 }
@@ -17,7 +17,7 @@
      進みを書くのは host(いちばん先に座った人。隊で戦う間は、その試合に出ている中でいちばん先の人)。入れ替わっても z は続きから数えるので、全員がいちばん大きい z の物を使えば済む
    ================================================================== */
 const TABLE = (() => {
-const V = 15, SIDE = 4, CREW = 4, LATE = [30000, 15000], known = id => typeof id === 'string' && Object.hasOwn(AIRCRAFT, id);
+const V = 16, SIDE = 4, CREW = 4, LATE = [30000, 15000], known = id => typeof id === 'string' && Object.hasOwn(AIRCRAFT, id);
 /* 先に何判取れば終わるか */
 const winsOf = M => DUEL.ruleOf(M).wins;
 /* 始める高さ。맵が決めていれば、その高さ。遠くから始まる時代は、いつもその時代の高さ */
@@ -72,7 +72,7 @@ function sit(D, who, hooks) {
   /* 卓の条件。いちばん新しく決めた物。まだ誰も決めていなければ、部屋を開いた人の物、それも並ぶ時は先に座った人の物(o の5つ目は、링크로 온 사람の印)。両方の画面で同じ答えになるように、自分の物を特別に扱わない */
   const rank = q => q.o[2] * 2 + (q.o[4] ? 0 : 1), options = (L = roster()) => { const b = L.length ? L.reduce((a, q) => rank(q) > rank(a) ? q : a).o : T.opt; return [hallOf(b[0]), b[3] ? 1 : clamp(b[1] | 0, 1, SIDE), b[2], b[3] && ERAS[b[0] | 0] ? 1 : 0, clamp(b[5] | 0, 0, MAPS.length - 1), b[6] ? 1 : 0, Array.isArray(b[7]) && b[7].length === 4 ? b[7].map(v => v | 0) : null, clamp(b[8] | 0, 0, DUEL.MODES.length - 1)]; };
   /* 時代。동반 출격 の途中で来た人には、次の組の時代 */
-  const eraNow = (o = options()) => o[3] && T.M?.m && T.M.st === 'go' && seat(T.M) < 0 ? Math.min(ERAS.length - 1, (T.M.n + 1) >> 2) : o[0];
+  const eraNow = (o = options()) => o[3] && T.M?.m && T.M.st === 'go' && seat(T.M) < 0 ? Math.min(ERAS.length - 1, (T.M.g + 1) >> 2) : o[0];
   const fits = () => { const o = options(); o[0] = eraNow(o); const L = listOf(o); if (!L.includes(T.who.plane)) { const i = roster().findIndex(q => q.me), id = hooks.last?.(o[0], o[3]); T.who.plane = L.includes(id) ? id : L[o[3] ? 0 : Math.max(0, i) % 2]; if (o[5]) T.ready = 0; } };      // last: その時代で前に乗った機体
   /* 条件と、自分の分を変える */
   function setOpt(q) { const o = options(), d = { era: o[0], size: o[1], duo: o[3], map: o[4], step: o[5], deal: null, mode: o[7], ...q }; T.opt = [d.era, d.duo ? 1 : d.size, Math.max(o[2], ...D.list.map(q => +q.p.o?.[2] || 0)) + 1, d.duo ? 1 : 0, 0, d.map, d.step ? 1 : 0, d.deal, d.mode]; T.ready = 0; if (o[5] && !d.step) T.redo = WIRE.now(); fits(); tell(); hooks.change?.(); }
@@ -105,7 +105,7 @@ function sit(D, who, hooks) {
     const W = open ? Q.filter(q => (q.b !== 1 || T.M?.S.some(p => p[0] === q.id)) && !q.z) : Q, all = R.length && W.every(q => isReady(q, o)); if (all) return go(); if (R.length * 2 <= W.length) { T.held = null; return; } T.held = T.held || Math.round(t + LATE[open]); if (t > T.held) go();
   }
   function startMatch(R, o, L) {
-    if (o[3]) { const K = rides(o[0]), S = R.map(q => [q.id, q.a[1], K.includes(q.a[2]) ? q.a[2] : K[0], 0, q.a[3]]); return publish({ i: newId(), m: 1, p: 0, st: 'load', n: -1, r0: 0, S, w: [0, 0], L: null, e: o[0], a: 1, c: [0, 0, 0, 0], k: '', seed: Math.floor(Math.random() * 1e6), t: WIRE.now(), E: null }); }
+    if (o[3]) { const K = rides(o[0]), S = R.map(q => [q.id, q.a[1], K.includes(q.a[2]) ? q.a[2] : K[0], 0, q.a[3]]); return publish({ i: newId(), m: 1, p: 0, st: 'load', n: -1, g: o[0] * 4, r0: 0, S, w: [0, 0], L: null, e: o[0], a: 1, c: [0, 0, 0, 0], k: '', seed: Math.floor(Math.random() * 1e6), t: WIRE.now(), E: null }); }
     const E = HALLS[o[0]], C = sidesOf(L, o[1]), S = crewOf(R.map(q => [q, C[L.indexOf(q)]]), E.L, o[1]);
     publish({ i: newId(), p: o[4], st: 'load', n: 0, r0: 0, S, w: [0, 0], K: S.map(() => 0), L: null, e: o[0], a: E.load ? 1 : 0, c: [0, altOf({ e: o[0], p: o[4] }), 1500, 0], seed: 1, t: Math.round(WIRE.now()), mode: o[7], j: 0 });
   }
@@ -141,42 +141,49 @@ function sit(D, who, hooks) {
 
   /* ---------- 함께 출격 ---------- */
   const readyFor = (l, M, n) => typeof l === 'string' && l.startsWith(`${M.i}/${n}:`), rideIn = l => { const id = /:(\w{2,8})$/.exec(l || '')?.[1]; return known(id) ? id : ''; };
-  /* 強化を選び終えた。type: 次に乗る機体 */
-  function next(type) { if (!T.M || !T.R) return; T.loaded = `${T.M.i}/${T.R.no}:${type}`; T.waitAt = WIRE.now(); tell(); }
+  /* 強化を選び終えたか、敵を残して戻った。type: 次に乗る機体 */
+  function next(type) { if (!T.M || !T.R) return; T.loaded = `${T.M.i}/${T.R.leg}:${type}`; T.waitAt = WIRE.now(); tell(); }
   function leadDuo(M, L, t) {
     const at = id => L.find(q => q.id === id), here = L.filter(q => inside(q, M) && (q.me || D.quiet(q.id) < 45000)), on = q => here.some(p => p.id === q[0]), over = why => publish({ ...M, st: 'over', E: null, J: null, L: [M.n, -1, why] });
     if (here.length < 2) {      // 残ったのはひとりだけ。だれも挨拶していない時は、切れたのは自分の線かもしれないので、少し待つ
       T.cutAt = here[0]?.me && !L.some(q => !q.me) && !M.S.some(q => q[0] !== D.id && D.bye(q[0])) ? T.cutAt || t : 0; return T.cutAt && t - T.cutAt < 4000 ? undefined : over('left');
     }
     T.cutAt = 0; if (M.st === 'go' && T.launched !== `${M.i}/${M.n}`) return; if (T.w && T.w.over && M.st === 'go') { T.overAt = T.overAt || t; if (t - T.overAt > 1200) over('down'); return; }
-    const n = M.st === 'load' ? M.e * 4 : M.n + 1, J = M.J || []; if (!readyFor(T.loaded, M, n)) {
+    const n = M.st === 'load' ? 0 : M.n + 1, J = M.J || []; if (!readyFor(T.loaded, M, n)) {
       if (M.st !== 'go' || !T.w?.cleared) return; const o = options(L), C = L.filter(q => !M.S.some(p => p[0] === q.id) && isReady(q, o) && q.b !== 1 && !q.z).slice(0, CREW - M.S.filter(on).length - J.length).map(q => q.id).filter(id => !J.includes(id)); return C.length ? publish({ ...M, J: [...J, ...C] }) : undefined;      // 敵がいなくなったら、途中から来た人を呼ぶ。自分が札を選び終えるまでに準備を押した人まで
     }
     if (t - T.waitAt < 15000 && J.some(id => at(id) && !at(id).z && !readyFor(at(id).l, M, n))) return; const late = M.S.filter(q => on(q) && q[0] !== D.id && !readyFor(at(q[0]).l, M, n)); if (late.length && t - T.waitAt < (late.every(q => at(q[0]).z) ? 10000 : 32000)) return;      // 画面を離れている人だけが残った時は、早めに先へ進む
-    const S = M.S.map((q, i) => { if (!on(q)) return ['~' + i, ...q.slice(1)]; const l = q[0] === D.id ? T.loaded : at(q[0]).l, id = readyFor(l, M, n) ? rideIn(l) : ''; return [q[0], q[1], id || q[2], 0, q[4]]; }), X = { ...M, st: 'go', n, hb: D.id, S, E: null, J: null }; for (const id of J) { const q = at(id); if (!q || !readyFor(q.l, M, n)) continue; const row = [q.id, q.a[1], rideIn(q.l) || q.a[2], 0, q.a[3]], k = S.findIndex(p => !ownerOf(p[0])); if (k >= 0) S[k] = row; else if (S.length < CREW) S.push(row); } T.M = X; publish({ ...X, E: launchDuo(X, null) });
+    const S = M.S.map((q, i) => { if (!on(q)) return ['~' + i, ...q.slice(1)]; const l = q[0] === D.id ? T.loaded : at(q[0]).l, id = readyFor(l, M, n) ? rideIn(l) : ''; return [q[0], q[1], id || q[2], 0, q[4]]; }), X = { ...M, st: 'go', n, g: T.R.no, hb: D.id, S, E: null, J: null }; for (const id of J) { const q = at(id); if (!q || !readyFor(q.l, M, n)) continue; const row = [q.id, q.a[1], rideIn(q.l) || q.a[2], 0, q.a[3]], k = S.findIndex(p => !ownerOf(p[0])); if (k >= 0) S[k] = row; else if (S.length < CREW) S.push(row); } X.h = M.st === 'go' && M.g === X.g && M.h || Math.max(1, S.filter(q => ownerOf(q[0])).length - 1); T.M = X; publish({ ...X, E: launchDuo(X, null) });
   }
-  /* 次の組の世界を作って舞台に出す。E が無ければ自分が置き場所を決める側 */
+  /* 次の出撃の世界を作って舞台に出す。E が無ければ自分が置き場所を決める側 */
   function launchDuo(M, E) {
-    const R = T.R, fresh = T.turn || !T.w, w = DUO.build(R, M, fresh ? null : T.w, fresh ? hooks.spot?.(R) || [0, 1500] : undefined, seat(M));
-    T.turn = false; T.launched = `${M.i}/${M.n}`; T.overAt = 0; T.w = w; hooks.wave?.(w, M, fresh); if (E) DUO.settle(w, E); else E = DUO.layout(w, fresh); hooks.placed?.(w, fresh); return E;
+    const R = T.R, fresh = T.turn || !T.w, left = E ? E.l : fresh ? null : T.w.left, w = DUO.build(R, M, fresh ? null : T.w, hooks.spot?.(R) || [0, 1500], seat(M), left);
+    T.turn = false; T.launched = `${M.i}/${M.n}`; T.overAt = 0; T.w = w; w.net.host = !E; hooks.wave?.(w, M, fresh); if (E) DUO.settle(w, E); else E = DUO.layout(w, left); hooks.placed?.(w, fresh); return E;
+  }
+  /* 進みを書く人と、自分の出撃がずれた時(画面を閉じていた、便りが途切れた)。そちらの番号に合わせる。組まで違えば、形を読み直してから出る */
+  function align(M) {
+    const R = T.R, ride = M.S[seat(M)][2]; R.leg = M.n; if (R.no === M.g) { T.loaded = `${M.i}/${M.n}:${ride}`; return tell(); }
+    const e = R.era; R.no = M.g; R.era = M.g >> 2; R.wave = M.g % 4; if (R.era !== e) { R.ride = ERAS[R.era]?.or.includes(ride) ? ride : ''; T.turn = true; } T.loaded = ''; DUO.seedFor(R, M); tell(); Promise.resolve(hooks.pave?.(M, R)).then(() => { if (T.M?.i === M.i && T.R === R) next(eraOf(R).me); }, e => { if (T.M?.i === M.i && T.R === R) hooks.lost?.(M, e); });
   }
   /* 卓を離れる。ほかの人がみな抜けたか、自分が離れている間に席が空いた */
   function part(M) { if (T.w) DUO.alone(T.w); T.quitOf = M.i; T.w = null; T.R = null; T.loading = ''; hooks.alone?.(M); tell(); }
-  /* n 番目の組から飛び始める支度。seed: 人ごとに違う数  ride: 乗る機体。時代の途中や後ろから始める人には、そこまでの分の札を配っておく */
-  function enter(M, n, seed, ride) {
-    T.loading = M.i; T.ready = 0; T.doneFor = ''; T.w = null; T.turn = true; T.lostAt = {}; const e = n >> 2, R = T.R = newRun(((M.seed | 0) * 31 + seed * 977 + 7) | 0, e); R.no = R.came = n; R.wave = n % 4; R.ride = ride; const L = Object.keys(CARDS).filter(k => !['fix', 'mate'].includes(k)); for (let j = M.e * 2 + n - M.e * 4; j > 0 && L.length; j--) { const id = L.splice(Math.floor(R.rnd() * L.length), 1)[0]; R.cards[id] = 1; R.order.push(id); }
+  /* g 番目の組、n 番目の出撃から飛び始める支度。seed: 人ごとに違う数  ride: 乗る機体。時代の途中や後ろから始める人には、そこまでの分の札を配っておく */
+  function enter(M, n, g, seed, ride) {
+    T.loading = M.i; T.ready = 0; T.doneFor = ''; T.w = null; T.turn = true; T.lostAt = {}; const e = g >> 2, R = T.R = newRun(((M.seed | 0) * 31 + seed * 977 + 7) | 0, e); R.no = R.came = g; R.leg = n; R.wave = g % 4; R.ride = ride; const L = Object.keys(CARDS).filter(k => !UNDEALT.includes(k)); for (let j = M.e * 2 + g - M.e * 4; j > 0 && L.length; j--) { const id = L.splice(Math.floor(R.rnd() * L.length), 1)[0]; R.cards[id] = 1; R.order.push(id); }
     DUO.seedFor(R, M); Promise.resolve(hooks.pave?.(M, R)).then(() => { if (T.M?.i === M.i && T.R === R) next(eraOf(R).me); }, e => { if (T.M?.i === M.i && T.R === R) hooks.lost?.(M, e); });
   }
   /* 途中から来た人。呼ばれたら次の組の支度をする。間に合わなければ待合室へ戻り、その次を待つ */
   function comeDuo(M) {
-    const in_ = (M.J || []).includes(D.id) && M.st === 'go'; if (in_ && T.coming === `${M.i}/${M.n}`) return; if (in_ && !T.coming) { T.coming = `${M.i}/${M.n}`; enter(M, M.n + 1, T.order + 40, T.who.plane); return tell(); }
+    const in_ = (M.J || []).includes(D.id) && M.st === 'go'; if (in_ && T.coming === `${M.i}/${M.n}`) return; if (in_ && !T.coming) { T.coming = `${M.i}/${M.n}`; enter(M, M.n + 1, M.g + 1, T.order + 40, T.who.plane); return tell(); }
     if (!T.coming) return; T.coming = T.loading = T.loaded = ''; land(); T.ready = M.st === 'over' ? 0 : options()[2] + 1; tell(); hooks.missed?.(M);
   }
   function followDuo(M, t) {
-    T.coming = ''; if (T.loading !== M.i && M.st !== 'over') { const i = seat(M); return enter(M, M.e * 4, i, M.S[i][2]); }
-    if (M.st === 'go' && M.hb !== D.id && M.E && T.launched !== `${M.i}/${M.n}` && readyFor(T.loaded, M, M.n)) launchDuo(M, M.E);
+    T.coming = ''; if (T.loading !== M.i && M.st !== 'over') { const i = seat(M); return enter(M, 0, M.e * 4, i, M.S[i][2]); }
+    if (M.st === 'go' && M.hb !== D.id && M.E && T.launched !== `${M.i}/${M.n}` && readyFor(T.loaded, M, M.n)) T.R.no === M.g ? launchDuo(M, M.E) : align(M);
     if (M.st === 'over') { if (T.doneFor === M.i) return; if (M.L?.[2] === 'left') return part(M); T.doneFor = M.i; hooks.over?.(M); return; }
-    if (M.st === 'go' && M.hb !== D.id && T.w && !T.w.cleared && M.n > T.R.no) DUO.hurry(T.w);      // 画面を閉じていた間に、ほかの人が先の組へ進んでいた
+    if (M.st === 'go' && M.hb !== D.id && T.w && M.n > T.R.leg) {      // 画面を閉じていた間に、ほかの人が先の出撃へ進んでいた。組が終わっていれば札を選び、同じ組なら出直すだけ。もう用意を済ませていたのに置いていかれた時は、すぐ今の出撃へ
+      if (!T.w.cleared && !T.w.back) { if (M.g > T.R.no) DUO.hurry(T.w); else T.w.back = T.w.t; } else if (readyFor(T.loaded, M, T.R.leg) && T.launched !== `${M.i}/${T.R.leg}`) align(M);
+    }
     let n = 0; M.S.forEach((q, i) => {      // 抜けた人。線が一瞬切れただけなら、少し待つ
       if (q[0] === D.id || !ownerOf(q[0])) return; const p = D.list.find(p => p.id === q[0]); if (p) delete T.lostAt[i]; else T.lostAt[i] = T.lostAt[i] || t;
       if (p ? p.p.x !== M.i && D.quiet(q[0]) < 45000 : t - T.lostAt[i] < (D.bye(q[0]) ? 0 : 4000)) n++; else if (T.w && DUO.gone(T.w, i) && !T.w.net.lone) hooks.parted?.(T.w, i); }); if (!n) part(M);
@@ -217,8 +224,8 @@ function sit(D, who, hooks) {
     if (T.w && T.launched === `${M.i}/${M.n}`) M.S.forEach((q, i) => { if (q[0][0] === '~') for (const v of [T.w, ...T.crew.map(B => B.w)]) DUEL.drop(v, i); });      // 判の途中で抜けた人の機体
     if (M.st === 'over' && T.doneFor !== M.i) { T.doneFor = M.i; T.crew = []; put({ F: null }); hooks.over?.(named(M)); }
   }
-  const valid = M => (M.m ? !!ERAS[+M.e] : !!DUEL.MODES[M.mode | 0]) && Array.isArray(M.S) && M.S.length > 1 && M.S.length <= (M.m ? CREW : 2 * SIDE) && M.S.every((q, i) => Array.isArray(q) && known(q[2]) && !!q[3] === (!M.m && i >= M.S.length / 2)) && [M.n, M.r0, M.seed, M.z].every(isFinite) && HALLS[+M.e] && MAPS[+M.p] && Array.isArray(M.w) && M.w.length === 2 && Array.isArray(M.c) && M.c.every(isFinite);
-  const tidy_ = M => ({ ...M, i: clean(M.i, 12), p: M.p | 0, mode: M.mode | 0, j: M.j | 0, t: +M.t || 0, S: M.S.map(q => [clean(q[0], 24), SIGN.show(q[1], $t('table_1')), q[2], q[3] ? 1 : 0, clean(q[4], 12)]), K: M.S.map((q, i) => M.K?.[i] | 0), J: Array.isArray(M.J) ? M.J.slice(0, CREW).map(id => clean(id, 24)) : null, w: M.w.map(v => +v || 0), L: Array.isArray(M.L) ? [+M.L[0], +M.L[1], clean(M.L[2], 8)] : null, E: M.E && Array.isArray(M.E.e) && M.E.e.length < 12 && M.E.e.every(Array.isArray) ? { e: M.E.e, u: Array.isArray(M.E.u) && M.E.u.length <= CREW ? M.E.u.map(q => Array.isArray(q) ? q : null) : null } : null });      // ほかの人から来た物は、形をそろえてから使う
+  const valid = M => (M.m ? !!ERAS[+M.e] && M.g >= 0 : !!DUEL.MODES[M.mode | 0]) && Array.isArray(M.S) && M.S.length > 1 && M.S.length <= (M.m ? CREW : 2 * SIDE) && M.S.every((q, i) => Array.isArray(q) && known(q[2]) && !!q[3] === (!M.m && i >= M.S.length / 2)) && [M.n, M.r0, M.seed, M.z].every(isFinite) && HALLS[+M.e] && MAPS[+M.p] && Array.isArray(M.w) && M.w.length === 2 && Array.isArray(M.c) && M.c.every(isFinite);
+  const tidy_ = M => ({ ...M, i: clean(M.i, 12), p: M.p | 0, mode: M.mode | 0, j: M.j | 0, g: M.g | 0, h: clamp(M.h | 0, 0, CREW - 1), t: +M.t || 0, S: M.S.map(q => [clean(q[0], 24), SIGN.show(q[1], $t('table_1')), q[2], q[3] ? 1 : 0, clean(q[4], 12)]), K: M.S.map((q, i) => M.K?.[i] | 0), J: Array.isArray(M.J) ? M.J.slice(0, CREW).map(id => clean(id, 24)) : null, w: M.w.map(v => +v || 0), L: Array.isArray(M.L) ? [+M.L[0], +M.L[1], clean(M.L[2], 8)] : null, E: M.E && Array.isArray(M.E.e) && M.E.e.length < 12 && M.E.e.every(Array.isArray) ? { e: M.E.e, u: Array.isArray(M.E.u) && M.E.u.length <= CREW ? M.E.u.map(q => Array.isArray(q) ? q : null) : null, l: Array.isArray(M.E.l) && M.E.l.length < 12 ? M.E.l.map(v => clamp(+v || 0, 0, 100)) : null } : null });      // ほかの人から来た物は、形をそろえてから使う
   /* 飛んでいる人の姿を受け取る */
   function fly(t) {
     const w = T.w; if (!w) return; if (w.net.duo) { for (const m of w.net.mates) { const q = D.list.find(q => q.id === m.net), f = q?.p.f; if (f && typeof f === 'object' && DUO.read(w, m.seat, f, (t - q.p.q[0] + D.off(q.id)) / 1000)) m.at = t; m.still = (t - (m.at = m.at || t)) / 1000; } return; }
@@ -251,7 +258,7 @@ function spar(D, who, q) {
 function pal(D, who, q) {
   let last = 0, lag = 0, m = {}, wait = 0; const rnd = seeded(q.seed || 3), T = sit(D, who, { spot: q.spot, wave(w) { JUKE.on(w, { toll: 1.8, pace: .75 }); ambush(w); lag = 0; m = {}; wait = 0; }, extra: w => w.run ? { v: [Math.round(w.run.score), w.run.kills] } : null }); return { T, frame() {
     T.frame(); const t = WIRE.now(), dt = Math.min(.1, (t - (last || t)) / 1000), w = T.w; last = t; nod(T); if (!w || !T.R) return;
-    if (w.cleared && !w.over && T.R.no === T.M.n && (wait += dt) > 3.2) { const L = deal(T.R, w.me); T.turn = choose_(T.R, L[Math.floor(rnd() * L.length)], w); DUO.seedFor(T.R, T.M); T.next(eraOf(T.R).me); }
+    if ((w.cleared || w.back) && !w.over && T.launched === `${T.M.i}/${T.R.leg}` && (wait += dt) > 3.2) { if (w.cleared) { const L = deal(T.R, w.me); T.turn = choose_(T.R, L[Math.floor(rnd() * L.length)], w); } else relaunch(T.R, w); DUO.seedFor(T.R, T.M); T.next(eraOf(T.R).me); }
     lag += dt; let n = 0; while (lag >= STEP && n++ < 40) { stepFight(w, pilot(w.me, w.foe, w.over ? { x: 0, y: 0 } : DUEL.brain(w, m, q, STEP), 'auto', STEP, w), STEP); lag -= STEP; } w.fx.length = 0;
   } };
 }

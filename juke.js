@@ -38,7 +38,7 @@ function strayed(me) {
 /* その機体が1秒で出せる一番大きなずれを 1 とする。続けて同じ向きに回っているだけなら 0.1〜0.2、切り返すと 1 を超える */
 const sway = me => strayed(me) / nimble(me);
 function settle(w, A) {
-  const X = w.rush, me = w.me; if (!X.firm || !(A.own || A.hunt) || !me.alive || w.over || w.cleared || A.jink > 1) return; const d = toll(w) * (A.soft || 1) * (A.jink ? .5 : 1) * .75 ** card(w, 'armor') - Math.max(0, A.hp - me.hp); if (d < 1) return; const h = me.p.hull.body, r = cross(me.nose, me.u);
+  const X = w.rush, me = w.me; if (!X.firm || !(A.own || A.hunt) || !me.alive || w.over || quiet(w) || A.jink > 1) return; const d = toll(w) * (A.soft || 1) * (A.jink ? .5 : 1) * .75 ** card(w, 'armor') - Math.max(0, A.hp - me.hp); if (d < 1) return; const h = me.p.hull.body, r = cross(me.nose, me.u);
   me.hp -= d; me.hitBy = { by: A.o, how: 'gun', t: w.t }; if (me.hp <= 0) { me.hp = 0; me.why = 'blast'; } for (let i = 0; i < 3; i++) { const at = [lerp(h[0], h[1], .3 + .2 * i), h[2] + (w.rnd() - .5) * h[3], (w.rnd() - .5) * 2 * h[4]]; w.fx.push({ k: 'hit', pos: add(me.pos, add(mul(me.nose, at[0]), add(mul(me.u, at[1]), mul(r, at[2])))), on: me, by: A.o, he: 1.2, zone: 'body', at }); }
 }
 /* 戦いの始めに、画面が呼ぶ。firm 避け損ねた1回の重さ  grow 続けて見逃した時の増え方  base 自分の弾の効き目  pace 狙われる間隔 */
@@ -52,10 +52,10 @@ function unseen(w, p, pad = .10) { const E = w.rush.eye, me = w.me, d = sub(p, E
 function step(w, dt) {
   const X = w.rush, me = w.me; if (X.me !== me) { X.me = me; drop(w); }      // 落とされて僚機を引き継いだ
   mood(w, dt); for (const o of w.all) if (o.team && !o.net) o.tk = 0;
-  if (w.over || w.cleared || !me.alive) { X.pair = null; if (X.atk) drop(w); X.pass = null; if (w.over || !me.alive) return; }
+  if (w.over || quiet(w) || !me.alive) { X.pair = null; if (X.atk) drop(w); X.pass = null; if (w.over || !me.alive) return; }
   if (!me.fire) X.burn = 0; else if ((X.burn += dt) > 2.8) douse(w);      // 自分の火は、ほうっておいても3秒ほどで消える
   if (X.was && w.t > X.was.t) { const d = Math.max(0, X.was.hp - me.hp); X.n.hurt += d; if (!X.was.own) X.n.hurtN += d; X.was = null; }
-  HUNT.step(w, dt); if (faceoff(w)) DUEL.guard(w); else if (X.atk) press(w, dt); else if (X.dir && !w.cleared) { X.pair = null; if (!bait(w, dt)) direct(w, dt); }
+  HUNT.step(w, dt); if (faceoff(w)) DUEL.guard(w); else if (X.atk) press(w, dt); else if (X.dir && !quiet(w)) { X.pair = null; if (!bait(w, dt)) direct(w, dt); }
 }
 function douse(w) { if (!w.me.fire) return; w.me.fire = 0; w.rush.burn = 0; w.me.lit_ = 0; tell(w, 'out'); }
 /* 攻撃を1段ずつ進める。come 見えない所を回ってくる → call 「여섯시!」 → wind 構え → fire 撃つ */
@@ -80,7 +80,7 @@ const every = w => { const X = w.rush, L = w.them.filter(o => o.alive && !o.net)
 /* 自分を撃とうとしている相手を、撃つ前に構えさせる(ai.js の foePilot から)。返り値が true の間だけ撃つ */
 function wind(w, o, t, s, aim, dt) {
   const X = w.rush, me = w.me; if (t !== me || !o.team) return aim; let A = X.atk; if (A && (A.o !== o || A.own)) return false;
-  if (!A) { if (!aim || !w.hot || w.t < X.free || me.safe > w.t || w.cleared) return false; X.n.atk++; const T = windOf(w, o); A = X.atk = { id: ++X.id, o, own: false, hunt: X.hunter?.o === o, st: 'wind', t: 0, T, left: T, slip: 0, seen: w.t, burst: .62 + .06 * X.era }; tell(w, 'wind', { o }); }
+  if (!A) { if (!aim || !w.hot || w.t < X.free || me.safe > w.t || quiet(w)) return false; X.n.atk++; const T = windOf(w, o); A = X.atk = { id: ++X.id, o, own: false, hunt: X.hunter?.o === o, st: 'wind', t: 0, T, left: T, slip: 0, seen: w.t, burst: .62 + .06 * X.era }; tell(w, 'wind', { o }); }
   A.seen = w.t; if (A.st === 'wind') { A.slip = s.off > .60 || s.r > 1200 ? A.slip + dt : Math.max(0, A.slip - dt); if (A.slip > .30) drop(w, 1); return false; }      // 構えている間は、少しくらいずれても狙い続ける
   return aim || A.left > -.40;
 }
