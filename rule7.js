@@ -11,7 +11,7 @@
 const RULE7 = ((hint, ask) => {
 const { wait, till, put, from, far, dirOf, form } = WAR, { hush, film, show, ease, SAFE, TOUGH } = TOUR2, D2 = PI / 180, ss = (a, b, x) => smooth(clamp((x - a) / (b - a), 0, 1));
 const ID = 'aug76', AZ = 2, F0 = dirOf(AZ), R0 = cross(F0, UP), ALT = 5200, VB = 211, TOP = 47000, DRY = 6500;      // TOP 싸움이 시작하는 자리  DRY 여기서부터 줄이 안 생긴다(선 끝까지 남은 m)
-REALM.WHERE[ID] = { land: 'bng', sea: 'bng_apr', lit: 'spr75', sun: [204, 58], snow: 0, exp: .92, veil: .6, wx: 'clear', cloud: { base: 1500, amp: 760, deep: -400, thick: .045, gap: [14000, -30000, 14000, 30000, 9000] }, unit: .05 };
+REALM.WHERE[ID] = { land: 'bng', sea: 'bng_apr', lit: 'morn75', sun: [94, 13], snow: 0, exp: .96, veil: .6, wx: 'clear', cloud: { base: 1500, amp: 760, deep: -400, thick: .045, gap: [14000, -30000, 14000, 30000, 9000] }, unit: .05 };
 /* 조종하지 않는 기체라서、값의 표에 없는 추력과 양력을 더한다(siren.js 와 같다) */
 Object.assign(AIRCRAFT.b52, { T: 220, lapse: .8, fM: [[0, 1], [.6, .9], [.9, .95]], CL: [[0, 1.3], [.8, .8]], CD0: .018, K: .05, wave: [.84, .95, .05], buf: [.8, .6], nMax: 2.5 });
 
@@ -127,8 +127,8 @@ const post_ = (w, me) => { const L = w.b.find(up_) || w.b[0]; return sub(rope(L,
 /* 쫓을 놈。앞에 있고 가까운 줄의 것부터 */
 function prey(w) { const me = w.me, L = ghosts(w).filter(o => o.q.leg !== 'out' || o.q.r < 1500); let b = null, top = 1e9; for (const o of L) { const a = o.q.a ?? 0, k = Math.abs(a) * (a < 0 ? .8 : 1) + 1.6 * Math.abs(sideOf(o.pos) - sideOf(me.pos)) - (o === w.foe ? 500 : 0) + (o.q.leg === 'flee' ? 900 : 0) - (o.q.leg === 'aim' ? 700 : 0); if (k < top) { top = k; b = o; } } return b; }
 function drive(w, P, dt) {
-  const me = w.me, h = w.h.find(o => o.q && up_(o) && (o.q.leg === 'pass' || o.q.leg === 'hunt' && !o.hide && o === w.foe)), t = h && (h.q.leg === 'pass' || !X.cur) ? h : X.cur, free = LOOKOUT.busy; P.loaf = free ? 0 : 1; P.slam = 16; P.floor = 176;
-  const sMe = behind(w.b[0], me.pos); let V = VB + clamp((sMe - 1300) * .07, -28, 130); if (t && t.q) { const a = dot(sub(t.pos, me.pos), F0), side = Math.abs(sideOf(t.pos) - sideOf(me.pos)); if (t.q.leg === 'pass') V = t.q.up ? t.V + clamp((t.q.r - 620) * .2, -12, 80) : VB - 4; else if (a > 0) V = t.V + clamp((a - 190) * .22, -34, 85); else if (a > -2400) V = VB - 8; } V = clamp(V, 178, 345); P.cruise = free || V - me.V > 12 ? 0 : V;      // 많이 뒤처졌으면 애프터버너까지 쓴다
+  const me = w.me, h = w.h.find(o => o.q && up_(o) && (o.q.leg === 'pass' || o.q.leg === 'hunt' && !o.hide && o === w.foe)), t = h && (h.q.leg === 'pass' || !X.cur) ? h : X.cur, free = LOOKOUT.busy; P.loaf = free ? 0 : 1; P.floor = 166;
+  const sMe = behind(w.b[0], me.pos); let V = VB + clamp((sMe - 1300) * .07, -28, 130); if (t && t.q) { const a = dot(sub(t.pos, me.pos), F0), side = Math.abs(sideOf(t.pos) - sideOf(me.pos)); if (t.q.leg === 'pass') V = t.q.up ? t.V + clamp((t.q.r - 620) * .2, -12, 80) : VB - 4; else if (a > 0) V = t.V + clamp((a - 190) * .24, -40, 85); else if (a > -2400) V = VB + clamp((sMe - 1350) * .08, -40, 40); } /* 아직 뒤에 있는 놈이 앞으로 지나가게、폭격기에서 물러나 있는다 */ V = clamp(V, 168, 345); P.slam = V < VB ? 5 : 16; P.cruise = free || V - me.V > 12 ? 0 : V;      // 많이 뒤처졌으면 애프터버너까지 쓴다
   /* 손을 떼고 있으면 줄 위의 제자리로 */
   X.idle = Math.hypot(...JETS.S.stick) < .06 && X.t - (X.trk ?? -9) > .2 && !me.move ? (X.idle || 0) + dt : 0; if (X.idle > .5 && !LOOKOUT.busy && !(X.hug && X.hug.e < 30)) { const d = post_(w, me), h_ = horiz(d); ease(w, h_, clamp(d[1] / 1100, -.16, .16), 2.6, dt); }
 }

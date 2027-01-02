@@ -38,10 +38,10 @@ const FS = `precision highp float; precision highp sampler3D; uniform highp samp
     /* 나타나고 옅어지는 정도는、눈길이 지나는 동안을 셋으로 나누어 고른다(속에서 앞을 보면 길게 지나므로) */
     float wa=max(t0,tm-1.5*r/sa),wb=max(wa+.01,min(t1,tm+1.5*r/sa)); vec3 wt=vec3(.12,.5,.88)*(wb-wa)+wa,ws=mix(vec3(fA.w),vec3(fB.w),clamp((oT+dT*wt)/L,0.,1.)),wv=smoothstep(vec3(fK.w),vec3(fQ.y),ws)*(1.-smoothstep(vec3(fQ.z),vec3(fQ.w),ws)); float win=dot(wv,vec3(.3333));
     if(win<.002) discard; float nl=1./(fK.y*3.3),lod=clamp(log2(ts*.0016*nl*64.),0.,5.); vec3 q=ro+rd*ts;
-    float n1=textureLod(uDet,q*nl*.9+fN.w*.37,lod).r,n2=textureLod(uDet,q*nl*2.7+.31,lod+.6).g,n3=textureLod(uDet,(q+uL*fK.y*.30)*nl*.9+fN.w*.37,lod).r,bump=((n1-.5)*1.9+(n2-.5)*.95)*mix(1.,.45,in_);
+    float n1=textureLod(uDet,q*nl*.9+fN.w*.37,lod).r,n2=textureLod(uDet,q*nl*2.7+.31,lod+.6).g,n3=textureLod(uDet,(q+uL*fK.y*.30)*nl*.9+fN.w*.37,lod).r,ax=mix(.15,1.,smoothstep(.012,.15,a)),bump=((n1-.5)*1.9+(n2-.5)*.95)*mix(1.,.45,in_)*ax;      // ax 기둥을 세로로 들여다볼 때는 무늬가 동그라미로 겹쳐 보이므로 죽인다
     float m=(c-b*b/a)/(r*r)+bump,tau=sig*win*r*.8862/sa*(E(sa*(t1-tm)/r)-E(sa*(t0-tm)/r))*exp(-max(m,-.6)); float al=1.-exp(-tau); if(al<.003) discard;
-    vec3 n=op+dp*ts; n/=max(length(n),1e-3); float l=dot(n,uL)*mix(1.,.25,in_)+(n1-n3)*1.7,lit=smoothstep(-1.05,.95,l),g=max(dot(rd,uL),0.); vec3 C=uSunC*(mix(.055,.235,lit)+.12*pow(g,6.)*mix(1.,.5,in_))+uSkyE*vec3(.94,.99,1.07)*(.20+.10*n.y+.05*lit);
-    if(in_>.01){ /* 줄 속。눈앞과 저만치에서 덩이가 뒤로 흘러간다 */ float m1=textureLod(uDet,(ro+rd*16.)*nl*2.1+.13,0.).g,m2=textureLod(uDet,(ro+rd*78.)*nl*.8+.57,0.).r,m3=textureLod(uDet,(ro+rd*150.)*nl*.5+.21,0.).r; C*=mix(1.,.80+.95*((m1-.5)*.30+(m2-.5)*.62+(m3-.5)*.50)+.20*g,in_); } else C*=1.+(n2-.5)*.30; float V=ts*vZ/far; vec4 k=texture2D(uCloud,u); float cv=mix(1.,k.z,smoothstep(.72,1.35,V/max(k.w,1.)))*exp(-ts/60000.); al*=cv; gl_FragColor=vec4(C*al,al); }`;
+    vec3 n=op+dp*ts; n/=max(length(n),1e-3); float l=dot(n,uL)*mix(1.,.25,in_)+(n1-n3)*1.7*ax,lit=smoothstep(-1.05,.95,l),g=max(dot(rd,uL),0.); vec3 sc=mix(uSunC,vec3(dot(uSunC,vec3(.30,.55,.15))),.14+.62*in_),C=sc*(mix(.030,.235,lit)+.12*pow(g,6.)*mix(1.,.5,in_))+uSkyE*vec3(.88,.98,1.13)*(.27+.10*n.y-.02*lit);
+    if(in_>.01){ /* 줄 속。눈앞과 저만치에서 덩이가 뒤로 흘러간다 */ float m1=textureLod(uDet,(ro+rd*16.)*nl*2.1+.13,0.).g,m2=textureLod(uDet,(ro+rd*78.)*nl*.8+.57,0.).r,m3=textureLod(uDet,(ro+rd*150.)*nl*.5+.21,0.).r; C*=mix(1.,.80+.95*((m1-.5)*.30+(m2-.5)*.62+(m3-.5)*.50)+.20*g,in_); } else C*=1.+(n2-.5)*.30*ax; float V=ts*vZ/far; vec4 k=texture2D(uCloud,u); float cv=mix(1.,k.z,smoothstep(.72,1.35,V/max(k.w,1.)))*exp(-ts/60000.); al*=cv; gl_FragColor=vec4(C*al,al); }`;
 function make() {
   geo = new THREE.InstancedBufferGeometry(); const b = new THREE.BoxGeometry(1, 1, 1); geo.setAttribute('position', b.attributes.position); geo.setIndex(b.index); B = {}; for (const k of ['iA', 'iB', 'iM', 'iN']) { const a = B[k] = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(k, a); }
   const P = []; for (const q of PIPE) P.push(new THREE.Vector4(q.r[0], q.r[1], 1 / q.r[2], q.in[0]), new THREE.Vector4(q.k, q.in[1], q.out[0], q.out[1]));
@@ -55,10 +55,10 @@ function make() {
 const turnOf = o => o.ward ? .012 : .045, stepOf = o => o.ward ? 1400 : 150;      // 이만큼 꺾이거나 이만큼 나아가면 한 점을 적는다
 function on(o, kind) { off_(o); const own = kind === 'b52' ? S.L.filter(T => T.kind === 'b52').length : 3; S.L.push({ o, kind, own, P: [], s: 0, live: 1 }); if (!mesh) make(); }
 const off_ = o => { S.L = S.L.filter(T => T.o !== o); };
-const mark = (o, s) => ({ p: [...o.pos], f: [...o.f], r: cross(o.f, o.cu || o.u), u: [...(o.cu || o.u)], s });
+const mark = (o, s, w = 0) => ({ p: [...o.pos], f: [...o.f], r: cross(o.f, o.cu || o.u), u: [...(o.cu || o.u)], s, w });      // w 폭격기의 줄 속. 전투기가 거기서 끄는 줄은 안 그린다
 /* 벌써 오래 날아온 것처럼、곧은 길을 뒤로 깔아 둔다 */
 function lay(o, far) { const T = S.L.find(T => T.o === o); if (!T) return; const m = mark(o, 0); T.s = 0; T.P = [{ ...m, p: mad(o.pos, o.f, -far), s: -far }, m]; }
-function step() { for (const T of S.L) { const o = T.o, a = T.P.at(-1); if (!T.live) continue; if (!o.alive && !o.ward || o.sunk || o.hide_) { T.live = 0; continue; } if (!a) { T.P.push(mark(o, 0)); T.s = 0; continue; } const d = len(sub(o.pos, a.p)); if (d > 900 + stepOf(o)) { T.P = [mark(o, 0)]; T.s = 0; continue; } T.s = a.s + d; if (d > stepOf(o) || d > 14 && between(o.f, a.f) > turnOf(o)) T.P.push(mark(o, T.s)); const far = PIPE[KIND[T.kind].at(-1)[0]].out[1]; while (T.P.length > 2 && T.s - T.P[1].s > far) T.P.shift(); } }
+function step() { for (const T of S.L) { const o = T.o, a = T.P.at(-1); if (!T.live) continue; if (!o.alive && !o.ward || o.sunk || o.hide_) { T.live = 0; continue; } if (!a) { T.P.push(mark(o, 0)); T.s = 0; continue; } const d = len(sub(o.pos, a.p)); if (d > 900 + stepOf(o)) { T.P = [mark(o, 0)]; T.s = 0; continue; } T.s = a.s + d; const w = T.kind !== 'b52' && at(o.pos) > .35 ? 1 : 0; if (d > stepOf(o) || d > 14 && between(o.f, a.f) > turnOf(o) || w !== a.w) T.P.push(mark(o, T.s, w)); const far = PIPE[KIND[T.kind].at(-1)[0]].out[1]; while (T.P.length > 2 && T.s - T.P[1].s > far) T.P.shift(); } }
 function cut(o) { const T = S.L.find(T => T.o === o); if (T) T.live = 0; }
 /* ---------- 늘어놓기 ---------- */
 function draw() {
@@ -66,8 +66,8 @@ function draw() {
   for (const T of S.L) {
     const L = T.P.slice(); if (T.live) { const v = vis(T.o), m = mark(T.o, T.s); if (v.pos) { m.p = [...v.pos]; if (v.r) { m.r = v.r; m.u = v.u; } } L.push(m); } if (L.length < 2) continue;
     for (const [k, z, y] of KIND[T.kind]) {
-      const Q = PIPE[k], W = []; for (const a of L) { const age = T.s - a.s; W.push([add(a.p, add(mul(a.r, z), mul(a.u, y))), age]); } const d = []; for (let i = 0; i + 1 < W.length; i++) d.push(norm(sub(W[i + 1][0], W[i][0])));
-      for (let i = W.length - 2; i >= 0 && n < MAX; i--) { const a = W[i], b = W[i + 1]; if (b[1] > Q.out[1] || a[1] < Q.in[0] || len(sub(a[0], b[0])) < .5) continue; const m0 = i ? norm(add(d[i - 1], d[i])) : d[i], m1 = i + 1 < d.length ? norm(add(d[i], d[i + 1])) : d[i]; A.set([...a[0], a[1]], n * 4); D.set([...b[0], b[1]], n * 4); M.set([...m0, k], n * 4); N.set([...m1, T.own], n * 4); n++; }
+      const Q = PIPE[k], W = []; for (const a of L) { const age = T.s - a.s; W.push([add(a.p, add(mul(a.r, z), mul(a.u, y))), age, a.w]); } const d = []; for (let i = 0; i + 1 < W.length; i++) d.push(norm(sub(W[i + 1][0], W[i][0])));
+      for (let i = W.length - 2; i >= 0 && n < MAX; i--) { const a = W[i], b = W[i + 1]; if (a[2] || b[1] > Q.out[1] || a[1] < Q.in[0] || len(sub(a[0], b[0])) < .5) continue; const m0 = i ? norm(add(d[i - 1], d[i])) : d[i], m1 = i + 1 < d.length ? norm(add(d[i], d[i + 1])) : d[i]; A.set([...a[0], a[1]], n * 4); D.set([...b[0], b[1]], n * 4); M.set([...m0, k], n * 4); N.set([...m1, T.own], n * 4); n++; }
     }
   }
   geo.instanceCount = S.n = n; mesh.visible = n > 0; for (const k in B) B[k].needsUpdate = true; if (!n) return; U.uL.value.set(SUN.x, SUN.y, SUN.z).normalize();
