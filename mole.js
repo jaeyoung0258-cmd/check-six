@@ -15,7 +15,7 @@
    ================================================================== */
 const MOLE = ((hint, ask) => {
 const { wait, till, put, from, far, dirOf, form } = WAR, { hush, film, show, ease, SAFE } = TOUR2, { brain, begin, drill, pressed } = BANDIT, D2 = PI / 180, ss = (a, b, x) => smooth(clamp((x - a) / (b - a), 0, 1)), KV = SKILL.vet;
-const ID = 'dusk76', AZ = 182, F0 = dirOf(AZ), R0 = cross(F0, UP), ALT = 430, VB = 180, BEGIN = [-7600, 0, -7200], EDGE = 160, WEST = dirOf(284), HOLD = 4;      // EDGE 이보다 낮게 날면 밑에서 못 온다
+const ID = 'dusk76', AZ = 182, F0 = dirOf(AZ), R0 = cross(F0, UP), ALT = 520, VB = 200, BEGIN = [-7600, 0, -7200], EDGE = 160, WEST = dirOf(284), HOLD = 4;      // EDGE 이보다 낮게 날면 밑에서 못 온다
 REALM.WHERE[ID] = { land: 'bng', sea: 'bng_apr', lit: 'dusk76', sun: [284, 6.5], snow: 0, exp: 1.0, wx: 'clear', cloud: { base: 3400, amp: 760, deep: -480, thick: .040, gap: [0, -60000, 0, -60000, 100] }, unit: .05 };
 
 /* ---------- 말 ---------- */
@@ -27,7 +27,7 @@ const SAY = {
   b1: ['V', '라일락 넷, 맞았다! 밑에서 쏜다!'], b2: ['V', '또 맞았다. 불이 안 꺼진다.'], b3: ['V', '한 발만 더 맞으면 못 뜬다.'], bx: ['V', '라일락 넷, 떨어진다!'],
   l1: ['L', '없어졌어요.'], l2: ['G', '물에 붙는다.'], r1: ['L', '밑이요! 밑에서 쏴요!'], r2: ['L', '또 밑이요!'], z1: ['L', '위로 솟았어요! 미사일이요!'], z2: ['L', '또 위예요!'],
   c1: ['L', '밑에 있어요! 따라와요!'], d1: ['L', '밑으로는 못 오네요.'], d2: ['G', '밑이 없으니까.'],
-  k1: ['L', '도로 폭격기 밑으로 가요!'], m1: ['L', '연기 나요! 이제 못 숨어요!'], u1: ['L', '해 쪽으로 가요!'], u2: ['L', '소리는 좋은데 저거 해예요.'], u3: ['G', '기관포로 한다.'],
+  k1: ['L', '도로 폭격기 밑으로 가요!'], m1: ['L', '연기 나요! 이제 못 숨어요!'], u1: ['L', '해 쪽으로 가요!'], u2: ['L', '소리는 좋은데 저거 해예요.'], u3: ['G', '기관포로 한다.'], g1: ['L', '바다가 번쩍여서 안 잡혀요!'],
   h1: ['L', '돌아가요. 집에 가나 봐요.'], h2: ['P', '북쪽으로 넘어갔다.'], x1: ['L', '잡았어요!'],
   e1: ['L', '낙하산이요. 바다로 내려가요.'], e2: ['G', '헤엄은 잘 치겠지.'], f1: ['L', '쟤 또 오겠죠?'], f2: ['G', '기름 넣고 온다.'],
   t1: ['L', '수첩에 찢어진 줄, 이건가 봐요.'], t2: ['G', '뭐라고 적혔는데?'], t3: ['L', '다친 놈은 놔둬라. 지키러 온다.'],
@@ -62,18 +62,24 @@ function gun(w, o, q, dt, V, miss = 0) {
   const me = w.me, s = aimAt(o, me, KV.lag), b = brain(o); b.aim = s.off < .3 ? (b.aim || 0) + dt : 0; const sway = KV.wob * (1.1 + s.r / 800) * (1 + 1.5 * Math.exp(-b.aim / .9)), R = cross(s.a, UP), D0 = miss ? norm(add(s.a, mul(norm(add(mul(R, q.side), [0, .5, 0])), miss / s.r))) : s.a, D = wobble(o, D0, sway, dt, w.rnd), fire = s.r < 960 && between(o.nose, D0) < .035 + sway;
   return { L: toward(o, D, 99, s.r < 900 ? losRate(o, me, s) : null), ...thr_(o, V), fine: between(D, o.nose) < .16 ? trim(o, D, 2.4, KV.trim) : null, fire };
 }
+/* 막대를 홱 돌렸나 */
+const SWERVE = { break: 1, barrel: 1, scissors: 1, spiral: 1, splits: 1, immel: 1 };
+function flip(me, q, dt) { const [x, y] = JETS.S.stick, n = Math.hypot(x, y), n0 = Math.hypot(...q.s0), on = n > .72 && (n0 < .38 || (x * q.s0[0] + y * q.s0[1]) / (n * n0) < .64); if (!on && !q.told) q.s0 = q.s0.map((v, i) => lerp(v, JETS.S.stick[i], Math.min(1, dt * 1.5))); return on ? (q.held || 0) + dt : 0; }
+/* 받는 상처。멀리서는 스치기만 하고、바짝 붙어야 제대로 맞는다 */
+const hide_ = (by, msl) => { const o = fight.foe, r = o?.pos ? far(o, fight.me) : 500; return msl ? 1 : lerp(.24, .02, ss(280, 640, r)) * (o?.b_?.rest > 0 || /zoom|slip/.test(o?.q?.leg) ? 1.3 : 1); };
 const LEG = {
-  split(w, o, q) {
-    const h = o.pos[1]; if (q.t > 2.4 && h < 105 || q.t > 7) go(o, 'run', { T: 30 + 8 * w.rnd(), calm: .3 }); return h > 185 ? steer(o, add(add(mul(F0, .35), mul(R0, q.side * 1.1)), [0, -.80, 0]), 8, 330) : along_(o, add(mul(F0, .3), mul(R0, q.side)), 60, 7, 330);
-  },
+  /* 물로 내리꽂는다。세게 꺾으면 느려져서 그대로 맞으니、비스듬히 벌어지며 속도부터 번다 */
+  split(w, o, q) { const h = o.pos[1]; if (q.t > 3.5 && h < 120 || q.t > 8) go(o, 'run', { T: 24 + 8 * w.rnd(), calm: .5 }); const D = add(mul(F0, .9), mul(R0, q.side * .5)); return h > 200 ? steer(o, add(D, [0, -.62, 0]), 5, 340) : along_(o, D, 60, 6, 340); },
   run(w, o, q, b, dt) {
-    const me = w.me, A = held(o, me), was = b.m; if (b.m || b.deck > 0) { const c = drill(w, o, b, dt); if (was && !b.m) return ended(w, o, q, b); if (c) return c; }
+    const me = w.me, A = held(o, me), was = b.m; if (b.m || b.deck > 0) { const c = drill(w, o, b, dt); if (was && !b.m) return ended(w, o, q, b, was); if (c) return c; }
+    if (q.hp === undefined) q.hp = o.hp; if (q.hp - o.hp > 6) { q.hp = o.hp; q.hurt = 3.5; b.rest = Math.min(b.rest, .2); q.jt = 0; } q.hurt = (q.hurt || 0) - dt;
     if (b.rest > 0) { b.rest -= dt; return sag(o); } const lost = A.tail > 1.35 || A.r > 2500; q.loose = lost ? q.loose + dt : Math.max(0, q.loose - dt * 2); q.calm -= dt;
     if (X.sun) { if (q.loose > 6 || X.t - X.sun > 75 && A.r > 700) { go(o, 'home'); return LEG.home(w, o, q); } } else if (q.loose > 2 || q.t > q.T && A.r > 750) { go(o, 'lurk'); return LEG.lurk(w, o, q, b, dt); }
-    if (q.calm <= 0 && pressed(w, o, b, dt)) { q.calm = 5; X.tricks++; o.habit = X.tricks % 3 ? 'stop' : 'turn'; begin(w, o, b); return LEG.run(w, o, q, b, 0); }
-    /* 좌우로 흔들며 달아난다。멀리 떨어지면 따라올 만큼 늦춘다。끌어들이는 것이다 */
-    q.jt = (q.jt || 0) - dt; if (q.jt <= 0) { q.jt = 1.1 + 1.3 * w.rnd(); q.js = -(q.js || q.side); q.jk = .25 + .75 * w.rnd(); } const d = horiz(sub(o.pos, me.pos)), F = X.sun ? horiz(add(mul(WEST, 1.3), mul(horiz(o.f), .7))) : horiz(add(mul(horiz(o.f), 1.3), mul(d, .8))), R = cross(F, UP);
-    return along_(o, add(F, mul(R, q.js * q.jk * (A.r < 1300 ? .62 : .25))), X.sun ? 54 : 60, A.r < 1300 ? o.nSus + 1.8 : 3, clamp(me.V + (A.r < 700 ? 8 : A.r < 1200 ? -8 : -26), 205, 292));
+    /* 코앞까지 붙으면 갑자기 늦춘다。멀리서 늦추면 쏘기 좋은 표적이 될 뿐이다 */
+    const aimed = A.r < 950 && A.tail < 1.1 && A.nose < .30; q.nip = aimed && A.r < 430 + clamp(A.vc * 1.6, 0, 160) ? (q.nip || 0) + dt : 0; if (q.calm <= 0 && q.nip > .3) { q.calm = 5; q.nip = 0; X.tricks++; o.habit = X.tricks % 2 || o.V < 235 ? 'stop' : 'up'; begin(w, o, b); return LEG.run(w, o, q, b, 0); }
+    /* 겨눠지면 쉬지 않고 좌우로 세게 뒤집는다。탄이 가는 동안 비켜나므로 멀리서는 잘 안 맞는다。멀리 떨어지면 따라올 만큼 늦춘다 */
+    q.jt = (q.jt || 0) - dt; if (q.jt <= 0) { q.jt = aimed ? (q.hurt > 0 ? .5 : .75) + .5 * w.rnd() : 1.3 + 1.2 * w.rnd(); q.js = -(q.js || q.side); q.jy = aimed ? 50 + 130 * w.rnd() * w.rnd() : 60; } const d = horiz(sub(o.pos, me.pos)), F = X.sun ? horiz(add(mul(WEST, 1.3), mul(horiz(o.f), .7))) : horiz(add(mul(horiz(o.f), 1.3), mul(d, .8))), R = cross(F, UP);
+    return along_(o, add(F, mul(R, q.js * (aimed ? 1.15 : .25))), aimed ? q.jy : X.sun ? 54 : 60, aimed ? q.hurt > 0 ? 7.6 : 6.4 : 3, A.r < 1300 ? 284 : A.r < 2000 ? 258 : 232);
   },
   lurk(w, o, q, b, dt) {
     const me = w.me, F = horiz(me.f), R = cross(F, UP), d = sub(o.pos, me.pos), a = dot(d, F), c = dot(d, R), A = held(o, me), S_ = onMe(me, o); q.loose = !o.hide && A.tail < 1.1 && A.nose < .5 && A.r < 2100 ? q.loose + dt : 0;
@@ -90,7 +96,8 @@ const LEG = {
       const D = horiz(sub(add(me.pos, mul(F, me.V * h / 420)), o.pos)); if (h < clamp(d[1] * 1.1 + 700, 800, 1500) && between(horiz(o.f), D) < .25) Object.assign(q, { step: 2, t: 0, s0: JETS.S.stick.slice(), held: 0, f0: [...me.f] }); return along_(o, D, 55, 6.5, me.V + 95);
     }
     if (q.shots > 2.1 || S_.r < 230 || q.t > 7 || q.shots > .2 && S_.nose > .9) { go(o, 'zoom', { top: me.pos[1] + 620 }); return LEG.zoom(w, o, q); }
-    const c = gun(w, o, q, dt, me.V + 75, q.shots < .8 ? 15 : 0); if (c.fire) q.shots += dt; if (q.shots > .12 && !q.told) { q.told = 1; X.under++; X.alarm = X.t; LOOKOUT.show(o, 9); say(X.under === 1 ? 'r1' : 'r2', { cut: 1, keep: 1 }); } return c;
+    q.held = flip(me, q, dt); if (!q.dodge && q.told && (me.move && SWERVE[me.move.id] && me.move.t > .05 || q.held > .15)) { q.dodge = 1; X.dodged++; TOUR2.T.early++; SCENE.S.pop = { t: 0, ok: 1, r: 0 }; view.shake = Math.max(view.shake, .35); try { navigator.vibrate?.([14, 40, 14]); } catch {} }
+    if (q.dodge && (q.after = (q.after || 0) + dt) > .5) { go(o, 'zoom', { top: me.pos[1] + 620 }); return LEG.zoom(w, o, q); } const c = gun(w, o, q, dt, me.V + 75, q.shots < .8 ? 15 : 0); if (c.fire) q.shots += dt; if (q.shots > .12 && !q.told) { q.told = 1; X.under++; X.alarm = X.t; LOOKOUT.show(o, 9); say(X.under === 1 ? 'r1' : 'r2', { cut: 1, keep: 1 }); } return c;
   },
   /* 위로 솟구쳐 느려진다。하늘이 뒤에 있고 꼬리가 보인다。미사일을 쓸 때다 */
   zoom(w, o, q) { const V = o.V; if (q.t > 11 || q.t > 5 && far(o, w.me) > 3400) go(o, 'run', { T: 22 + 8 * w.rnd() }); if (q.t < 4.2 && V > 165 && o.pos[1] < q.top) return steer(o, add(horiz(o.f), [0, .72, 0]), 5, 330); if (!q.hang) q.hang = q.t; return q.t - q.hang < 5.5 ? steer(o, add(horiz(o.f), [0, clamp((V - 150) / 90, -.10, .22), 0]), 1.7, 168) : steer(o, add(horiz(o.f), [0, -.55, 0]), 4, 300); },
@@ -107,7 +114,7 @@ const LEG = {
   home(w, o, q) { if (far(o, w.me) > 5200 || q.t > 45 && !WAR.VIEW.sees(o) || q.t > 80) X.gone = 1; const A = held(o, w.me); return along_(o, norm([-.25, 0, -1]), 58, q.t < 8 ? 6 : 3, A.r < 1500 && q.t < 25 ? 300 : 335); }
 };
 /* 갑자기 늦춘 다음。내가 앞으로 나가 버렸으면 바로 뒤를 문다。아니면 느려진 채로 곧장 간다 */
-function ended(w, o, q, b) { const S_ = onMe(w.me, o), A = held(o, w.me); if (S_.tail < 1.4 && S_.r < 1500 && S_.nose < 1.3) { go(o, 'bite'); X.turned++; return sag(o); } b.rest = A.tail < 1.5 && A.r < 2000 ? 4.2 + 1.6 * w.rnd() : 1; q.calm = 4; X.open = X.t; return sag(o); }
+function ended(w, o, q, b, was) { if (was.id === 'immel' || was.id === 'hiyo') { b.rest = 0; go(o, 'lurk'); return LEG.lurk(w, o, q, b, 0); } const S_ = onMe(w.me, o), A = held(o, w.me); if (S_.tail < 1.4 && S_.r < 1500 && S_.nose < 1.3) { go(o, 'bite'); X.turned++; return sag(o); } b.rest = A.tail < 1.5 && A.r < 2000 ? 4.2 + 1.6 * w.rnd() : 1; q.calm = 4; X.open = X.t; return sag(o); }
 /* 미사일을 알아채면 꺾는다。솟구친 다음이나 느려진 동안에는 거의 모른다 */
 function think(w, o, dt) {
   const q = o.q, b = brain(o); q.t += dt; const m = inbound(w, o); if (m) { if (q.saw !== m.m.id) { q.saw = m.m.id; q.sees = w.rnd() < (q.leg === 'zoom' || b.rest > 0 ? .10 : .85); } const d = q.sees ? dodge(o, w, dt, true, {}) : null; if (d) { b.m = null; b.rest = 0; return { L: d.L, thr: 1, fire: false }; } } return LEG[q.leg](w, o, q, b, dt);
@@ -144,8 +151,8 @@ function course(w, P, dt, once) {
 const B_low = w => w.foe.pos[1] - 95;
 /* 미사일。폭격기 밑에 있으면 폭격기 엔진을、해가 뒤에 있으면 해를 잡는다 */
 function seeker(w, once) {
-  const me = w.me, t = w.foe, A = me.msl; if (!A || !t || !up_(t)) return; const u = norm(sub(t.pos, me.pos)), B = w.b; X.hot = up_(B) && between(u, norm(sub(B.pos, me.pos))) < .20 && far(B, me) < 6000 ? 1 : between(u, airU.uSun.value.toArray()) < .25 ? 2 : 0; if (!X.hot) return; A.lock = 0; A.on = false;
-  if (ask.msl > 0 && A.n) { ask.msl = ask.keep = 0; hint(X.hot === 1 ? '폭격기 엔진이 더 뜨거워 잡히지 않습니다' : '해가 뒤에 있어 잡히지 않습니다'); if (X.hot === 2 && once('u2')) { say('u2', { cut: 1, keep: 2 }); say('u3', { keep: 3 }); } else if (X.hot === 1 && once('hot')) say('hot', { cut: 1, keep: 2 }); }
+  const me = w.me, t = w.foe, A = me.msl; if (!A || !t || !up_(t)) return; const u = norm(sub(t.pos, me.pos)), B = w.b; X.hot = up_(B) && between(u, norm(sub(B.pos, me.pos))) < .20 && far(B, me) < 6000 ? 1 : between(u, airU.uSun.value.toArray()) < .25 ? 2 : t.pos[1] - t.ground < 230 ? 3 : 0; if (!X.hot) return; A.lock = 0; A.on = false;
+  if (ask.msl > 0 && A.n) { ask.msl = ask.keep = 0; hint(['', '폭격기 엔진이 더 뜨거워 잡히지 않습니다', '해가 뒤에 있어 잡히지 않습니다', '바다가 번쩍여 잡히지 않습니다'][X.hot]); if (X.hot > 1 && once('u' + X.hot)) { say(X.hot === 2 ? 'u2' : 'g1', { cut: 1, keep: 2 }); if (once('gun')) say('u3', { keep: 3 }); } else if (X.hot === 1 && once('hot')) say('hot', { cut: 1, keep: 2 }); }
 }
 /* 폭격기 밑에 있는 동안은 기관포도 안 쏜다 */
 { const K0 = WAR.keys; WAR.keys = () => { const k = K0(); if (X.on && X.block && k.fire && !fight.play.hold && !WAR.S.shot) { k.fire = false; if (X.t - (X.hintT ?? -9) > 2.5) { X.hintT = X.t; hint('폭격기가 맞습니다'); if (X.once('hot')) say('hot', { cut: 1, keep: 2 }); } } return k; }; }
@@ -161,7 +168,7 @@ function trail(w, P, me, t, s, base) {
 }
 function drive(w, P, dt) {
   const me = w.me, o = w.foe, q = o.q, nested = q.leg === 'hide' || q.leg === 'gnaw', blind = P.off(o); X.block = nested && X.found && far(o, me) < 2600 ? 1 : 0; P.near = 250; P.floor = 172; P.slam = nested ? 8 : 0; P.loaf = nested || blind ? 1 : 0;
-  P.cruise = nested ? clamp(VB + 14 + (under_(w, me)[1] - 260) * .075, 178, 310) : blind ? 208 : 0; X.idle = Math.hypot(...JETS.S.stick) < .06 && X.t - (X.trk ?? -9) > .2 && !me.move ? (X.idle || 0) + dt : 0; if (X.idle > .5 && !LOOKOUT.busy && (nested || blind)) { const B = w.b, d = sub(add(B.pos, mul(F0, nested ? -700 : 900)), me.pos); ease(w, horiz(d), 0, 2.8, dt); }
+  P.cruise = nested ? clamp(VB + 16 + (under_(w, me)[1] - 260) * .08, 196, 320) : blind ? 208 : 0; X.idle = Math.hypot(...JETS.S.stick) < .06 && X.t - (X.trk ?? -9) > .2 && !me.move ? (X.idle || 0) + dt : 0; if (X.idle > .5 && !LOOKOUT.busy && (nested || blind)) { const B = w.b, d = sub(add(B.pos, mul(F0, nested ? -700 : 900)), me.pos); ease(w, horiz(d), 0, 2.8, dt); }
 }
 
 /* ---------- 눈금 ---------- */
@@ -180,8 +187,8 @@ const N9 = {
   me: 'f4d', foe: 'mig21', types: [], realm: ID, vox: INTERCOM.packs, reins: 7, free: false, nodive: true,
   cast(w) { kitNow.b52 ||= heavyKit('b52'); kits.b52 = Promise.resolve(kitNow.b52); w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.b = WAR.join(w, 'b52', 0, { guard: SAFE }); w.mole = w.foe; },
   parts: [function* (w, P) {
-    const me = w.me, o = w.foe, again = P.same, got = {}, once = k => got[k] ? 0 : got[k] = 1; Object.assign(X, { on: 1, once, t: 0, hits: 0, out: 0, under: 0, zooms: 0, slips: 0, turned: 0, tricks: again ? 1 : 0, checks: 0, found: 0, nest: 0, sun: 0, smoky: 0, gone: 0, talk: 0, low: 0, lostT: 0, upT: 0, hot: 0, block: 0, hintT: undefined, trk: undefined, idle: 0, g_: undefined, alarm: -99, open: -99, log: [] }); w.free_ = tidy; window.ENDED = '';
-    const load = () => { station(w); const B = w.b; put(me, add(B.pos, add(mul(F0, -2500), add(mul(R0, -260), [0, 360, 0]))), F0, 262); WAR.park(w.lead); w.lead.unseen = 1; put(o, add(B.pos, add(mul(F0, -SEAT.z), [0, SEAT.y, 0])), F0, VB, { guard: (by, msl) => msl ? 1 : .2 }); o.q = { n: 0, leg: '', t: 0, side: 1 }; o.b_ = null; o.fire = 0; nest(w, o); show(w); moveCamera(0, true); post.cut(); };
+    const me = w.me, o = w.foe, again = P.same, got = {}, once = k => got[k] ? 0 : got[k] = 1; Object.assign(X, { on: 1, once, t: 0, hits: 0, out: 0, under: 0, zooms: 0, slips: 0, turned: 0, tricks: again ? 1 : 0, checks: 0, dodged: 0, found: 0, nest: 0, sun: 0, smoky: 0, gone: 0, talk: 0, low: 0, lostT: 0, upT: 0, hot: 0, block: 0, hintT: undefined, trk: undefined, idle: 0, g_: undefined, alarm: -99, open: -99, log: [] }); w.free_ = tidy; window.ENDED = '';
+    const load = () => { station(w); const B = w.b; put(me, add(B.pos, add(mul(F0, -2500), add(mul(R0, -260), [0, 330, 0]))), F0, 285); WAR.park(w.lead); w.lead.unseen = 1; put(o, add(B.pos, add(mul(F0, -SEAT.z), [0, SEAT.y, 0])), F0, VB, { guard: hide_ }); o.q = { n: 0, leg: '', t: 0, side: 1 }; o.b_ = null; o.fire = 0; nest(w, o); show(w); moveCamera(0, true); post.cut(); };
     P.mute = 1; P.sing = 0; P.quiet = 1; V3.tags = []; WX.set({ haze: 30000 });
     load(); if (again) Object.assign(V3, { black: 0, lift: 1 }); me.rail = null; me.air = null;
     TOUR2.sortie(w, P, on => { BANDIT.take(w, { on, line: -1e9, home: dirOf(0), gap: [1e9, 1e9], calm: 1e9 }); P.think = think; P.shaken = shaken; return dt => {}; }, { kg: 3100, msl: 2, use: { ab: 8.3, mil: 2.4, idle: .5, full: 4400, home: 1200 } }, { smoke() {}, lost() {}, relief() {}, call() {} }, (p, how) => { X.n = 1; });
