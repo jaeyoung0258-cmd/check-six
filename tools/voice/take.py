@@ -24,6 +24,8 @@ def blocks(x, a, b, gap=.14):      # 소리가 난 덩어리들
 def cut(folder, name):
     J = json.load(open(os.path.join(folder, name + '.json'), encoding='utf8')); x = load(os.path.join(folder, name + '.mp3'), R).astype('f8'); S = {}
     for (i, _, _), (a, b) in zip(J['seg'], seams(x, J['seg'])): S[J['lines'][i][0]] = {'from': os.path.abspath(os.path.join(folder, name + '.mp3')), 'parts': blocks(x, a, b), 'raw': 1, **SET.get(J['lines'][i][0], {})}
+    L = list(S.values())      # 앞뒤 줄과 얼마나 떨어져 있는지. 바짝 붙은 줄에서 옆 사람의 첫소리가 딸려 오지 않게 dress.py 가 그만큼만 남긴다
+    for k, q in enumerate(L): q['room'] = [round(float(q['parts'][0][0] - (L[k - 1]['parts'][-1][1] if k else 0)), 3), round(float((L[k + 1]['parts'][0][0] if k + 1 < len(L) else len(x) / R) - q['parts'][-1][1]), 3)]
     return S
 def main():
     d, out, A = sys.argv[1], sys.argv[2], sys.argv[3:]; P, C = {}, {}
