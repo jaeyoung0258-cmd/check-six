@@ -1,0 +1,35 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "el_s_W_marcus"
+  },
+  "B": {
+   "src": "el_s_W_kang"
+  },
+  "C": {
+   "src": "el_d_W_2"
+  },
+  "D": {
+   "src": "el_s_W_kyle"
+  },
+  "E": {
+   "src": "el_d_W_1"
+  },
+  "F": {
+   "src": "el_d_W_0"
+  },
+  "G": {
+   "src": "el_s_W_jang"
+  },
+  "H": {
+   "src": "el_s_W_leesin"
+  }
+ },
+ "said": "{\"rank\":[\"C\",\"A\",\"E\",\"B\",\"D\",\"F\",\"G\",\"H\"],\"notes\":{\"A\":\"30대 초반의 아주 낮고 걸걸한 저음으로 고함을 칠 때도 가슴 소리가 흔들리지 않으며, 나지막한 대사에서 숨소리와 질감이 매우 자연스럽게 느껴집니다.\",\"B\":\"30대 중반의 묵직한 톤이나 외치는 대목에서 목에 다소 힘이 들어가 전투 상황의 긴박함보다는 정돈된 대사처럼 들립니다.\",\"C\":\"20대 후반의 강렬하고 거친 저음으로 고함을 질러도 음높이가 높아지지 않고 단단하게 유지되며 한국인 조종사의 실제 무전 억양이 생생하게 살아있습니다.\",\"D\":\"30대 중후반의 성우 내레이션처럼 울림이 강한 저음이나 외침의 억양이 다소 연극적이고 경직되어 들립니다.\",\"E\":\"20대 후반의 묵직하고 걸걸한 음색으로 고음 외침 시 가슴 통울림이 잘 살아있으나 끝음 처리가 약간 뭉개집니다.\",\"F\":\"20대 후반의 거친 톤이나 고함 시 음높이가 다소 높아지며 미쳤냐와 비켜 대목에서 소리가 얇아지는 어색함이 있습니다.\",\"G\":\"30대 저음이나 긴장감이 부족하고 대사를 평조로 읽는 듯한 느낌이 강해 군인의 생생한 억양이 부족합니다.\",\"H\":\"20대 음색으로 시작하나 미쳤냐 대목에서 목소리가 순간적으로 얇게 솟구치며 비명처럼 뒤집히는 어색함이 있습니다.\"}}",
+ "why": [
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.8-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 5 requests per minute on Free Tier). Please retry in 51s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.8-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 7h7m50s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "model": "gemini-4-helium",
+ "clips": {
+  "A": {
+   "src": "el_s_W_jang"
+  },
+  "B": {
+   "src": "el_d_W_2"
+  },
+  "C": {
+   "src": "el_s_W_marcus"
+  },
+  "D": {
+   "src": "el_d_W_1"
+  },
+  "E": {
+   "src": "el_s_W_leesin"
+  },
+  "F": {
+   "src": "el_d_W_0"
+  },
+  "G": {
+   "src": "el_s_W_kang"
+  },
+  "H": {
+   "src": "el_s_W_kyle"
+  }
+ },
+ "said": "{\n  \"rank\": [\"B\", \"C\", \"G\", \"F\", \"D\", \"A\", \"E\", \"H\"],\n  \"notes\": {\n    \"A\": \"20대 후반 정도로 들리는 중저음이고 한국어 억양은 자연스럽다. 다만 소리가 덜 걸걸하고 '미쳤냐', '죽어'에서 목이 조이며 얇아지고, '전원, 남쪽으로'는 숨은 있으나 살짝 책 읽듯 매끈하다.\",\n    \"B\": \"30대 초중반으로 들리는 아주 낮고 걸걸한 목소리에 한국어 억양이 거칠고 진짜 군인 같다. '덕수야, 대답해, 전원, 남쪽으로'에 숨과 무게가 살아 있고 '야, 너 어디로 들어와, 비켜'에서 목에 힘이 과하게 들어가지만 비명처럼 뒤집히지는 않는다.\",\n    \"C\": \"30대 중반 가까이 들리는 매우 낮고 두꺼운 저음이며 거친 질감이 강하고 억양이 자연스럽다. 소리칠 때도 가슴에서 흔들림 없이 나오지만 '덕수, 내 뒤로 붙어'의 발음이 다소 뭉개지며 무겁고 답답하게 들린다.\",\n    \"D\": \"20대 후반에서 30대 초반 느낌의 중음으로 한국어 발음이 정확하지만 낮고 걸걸한 맛은 부족하다. '쏜다', '미쳤냐', '비켜'가 밝고 날카롭게 튀며 더빙처럼 들리고, 조용한 대사도 숨보다 정리된 발성 느낌이 강하다.\",\n    \"E\": \"20대 중반으로 들리는 높고 맑은 음역이며 억양은 자연스럽다. 그러나 '미쳤냐, 쭉 가면 죽어'에서 소리가 높게 뒤집히며 만화 더빙처럼 얇아지고, '전원, 남쪽으로'는 거친 맛 없이 내레이션처럼 부드럽다.\",\n    \"F\": \"20대 후반으로 들리는 중저음이고 거칠기와 숨결이 살아 있어 억양이 꽤 사실적이다. 다만 '이 새끼 진짜 쏴', '미쳤냐', '비켜'에서 목이 조이고 다급하게 들뜨며 흔들리는 느낌이 있어 편대장보다 흥분한 부하 같다.\",\n    \"G\": \"20대 후반에서 30대 초반으로 들리는 낮고 단단한 가슴 울림이 있고 한국어 억양도 흔들림이 없다. 고함에서 목이 뒤집히지 않지만 전체적으로 걸걸함이 덜하고 '전원, 남쪽으로'가 약간 매끈하게 다듬어진 배우 발성처럼 들린다.\",\n    \"H\": \"20대 초중반으로 들리는 가볍고 높은 목소리라 배역 나이에 비해 어리게 들리고 억양은 무난하다. 거칠기와 저음이 거의 없어 '미쳤냐, 쭉 가면 죽어'가 얇고 짜증 섞인 더빙처럼 들리며 '덕수야, 대답해'도 밋밋하다.\"\n  }\n}",
+ "why": [
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.8-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 5 requests per minute on Free Tier). Please retry in 25s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.8-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 5 requests per minute on Free Tier). Please retry in 24s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 7h7m24s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 7h7m23s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 7h7m23s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 7h7m22s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

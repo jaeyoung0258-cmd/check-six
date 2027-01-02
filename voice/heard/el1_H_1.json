@@ -1,0 +1,29 @@
+{
+ "model": "gemini-3.5-flash",
+ "clips": {
+  "A": {
+   "src": "el_d_H_1"
+  },
+  "B": {
+   "src": "el_s_H_kang"
+  },
+  "C": {
+   "src": "el_s_H_mjs"
+  },
+  "D": {
+   "src": "el_s_H_marcus"
+  },
+  "E": {
+   "src": "el_d_H_0"
+  },
+  "F": {
+   "src": "el_d_H_2"
+  }
+ },
+ "said": "{\"rank\":[\"B\",\"D\",\"C\",\"A\",\"F\",\"E\"],\"notes\":{\"A\":\"30대 중반으로 들리나 톤이 정돈되어 내레이션조가 묻어납니다. 옳지 하고 소리칠 때 음선이 높게 떠서 무게감이 떨어집니다.\",\"B\":\"30대 초반의 낮고 거친 묵직한 톤으로 군인의 억양이 들립니다. 소리칠 때도 음높이가 위로 뜨지 않고 단단하게 유지됩니다.\",\"C\":\"30대 중반의 저음이나 억양이 인위적인 연극 톤에 가깝습니다. 속도 버리지 마라 대목에서 발음이 과하게 정갈해 어색합니다.\",\"D\":\"30대 후반처럼 매우 낮고 거칠며 호흡 소리가 잘 들립니다. 둘 다 외워 부분에서 억양이 연기조로 들리는 경향이 있습니다.\",\"E\":\"20대 후반처럼 목소리가 얇고 높으며 책을 읽는 듯한 억양이 강합니다. 소리칠 때 음선이 얇아져 교관의 엄함이 부족합니다.\",\"F\":\"30대 초반으로 들리나 억양이 만화 더빙처럼 가볍게 정돈되어 있습니다. 소리치는 대목에서 음높이가 솟구칩니다.\"}}",
+ "why": [
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 7h7m5s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 7h7m4s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 7h7m4s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

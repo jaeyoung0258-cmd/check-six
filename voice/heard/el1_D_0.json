@@ -1,0 +1,33 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "el_s_D_deokpal"
+  },
+  "B": {
+   "src": "el_s_D_jang"
+  },
+  "C": {
+   "src": "el_d_D_2"
+  },
+  "D": {
+   "src": "el_d_D_1"
+  },
+  "E": {
+   "src": "el_s_D_junho"
+  },
+  "F": {
+   "src": "el_s_D_harry"
+  },
+  "G": {
+   "src": "el_d_D_0"
+  }
+ },
+ "said": "{\n  \"rank\": [\n    \"C\",\n    \"A\",\n    \"D\",\n    \"B\",\n    \"E\",\n    \"F\",\n    \"G\"\n  ],\n  \"notes\": {\n    \"A\": \"30대 중반의 낮은 음높이와 적절한 거칠기가 들리며 소리칠 때 고음으로 솟구치지 않아 자연스럽다. '뒤 조심해' 부분에서 숨소리가 잘 살아있으나 외침의 긴박함이 살짝 얌전하게 들린다.\",\n    \"B\": \"30대 음색이나 소리칠 때 톤이 다소 높아지고 애니메이션 더빙 느낌의 연극적인 억양이 섞여 들린다. '안 되겠다' 부분의 발성이 다소 가식적이다.\",\n    \"C\": \"낮고 거친 30대 군인의 음색을 가장 잘 구현했으며, 소리칠 때도 묵직함을 유지하고 숨소리 처리가 매우 자연스럽다. 긴 대사 전반의 한국어 억양과 현장감이 뛰어나다.\",\n    \"D\": \"C와 동일한 구성이나 외침에서 성우 연기 특유의 과장된 억양이 들린다. '못 피켜 이놈아' 대목에서 목소리가 다소 인위적으로 거칠어진다.\",\n    \"E\": \"음높이가 다소 높고 거친 질감이 부족하여 서른 살 베테랑 조종사의 중후함이 약하다. 소리치는 대목에서 성량이 얇아져 교전 상황의 느낌이 적다.\",\n    \"F\": \"거칠기와 성량이 전반적으로 부족하며 내레이션이나 책을 읽는 듯한 밋밋한 억양으로 들린다. '원호야' 부분에서 긴장감이 떨어지고 평이하다.\",\n    \"G\": \"지나치게 과장된 만화 더빙 톤으로 소리칠 때 목소리가 비명처럼 높아진다. '못 피켜 이놈아'와 '그놈 아직 있다'에서 억양이 매우 어색하고 인위적이다.\"\n  }\n}",
+ "why": [
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.8-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 5 requests per minute on Free Tier). Please retry in 27s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 7h7m26s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}
