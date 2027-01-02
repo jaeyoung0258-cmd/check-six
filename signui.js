@@ -4,6 +4,7 @@
    決まりは sign.js、覚えておく所は meet.js の own、置き方は index.html の #mtCall と #sgType
    SIGNUI.open({ then, fly, skip })  then(): 名前が決まった時。fly がある時は、初めて来た人の形(.first)になり、釦が「飛ぶ」と「飛ばさない」の2つになる
    SIGNUI.close()                    決めずに閉じる。打ちかけの名前は捨てる
+   SIGNUI.once, mark({ … })          この端末で1度だけ見せる物の印。name 名前の板を見せた  fly 初めての飛行(school.js)
    名前の札は、押しても上の欄に入るだけ。決めるのは下の釦
    触る画面では、字を打つ間だけ画面のいちばん上に細い板(#sgType)を出す。横に持った電話では文字盤が下の6割を隠すので、下の欄では打った字が見えない
    縦に持った電話では、頁を倒して描いている(index.html の PAGE)。この板だけは body の外に置くので、文字盤と同じ向きに立つ
@@ -11,6 +12,8 @@
 const SIGNUI = (() => {
 const box = $('mtCall'), field = $('mtName'), list = $('mtCalls'), say = $('sgSay'), fix = $('sgGo'), bar = $('sgType'), form = bar.firstElementChild, typed = $('sgIn'), why = $('sgWhy'), eyes = window.visualViewport;
 const WHY = { empty: 'sign_7', rude: 'sign_8', staff: 'sign_9', taken: 'sign_9', digits: 'sign_10' }, S = { n: '', at: 0, order: [], then: null, fly: null, skip: null, from: null, cut: false, t: 0 };
+const KEY = 'dogfight-first', once = {}; try { Object.assign(once, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
+const mark = q => { Object.assign(once, q); try { localStorage.setItem(KEY, JSON.stringify(once)); } catch {} };
 /* 幅を超えた分は、その場で切る。文字盤が字を組み立てている途中で書き換えると、組み立てが壊れるので、終わるのを待つ */
 const trim = e => { S.cut = SIGN.size(e.value) > SIGN.ROOM; if (S.cut) e.value = SIGN.cut(e.value); };
 
@@ -27,7 +30,7 @@ function fill() {
 more.onclick = () => { S.at += list.children.length - 1; fill(); };
 function open({ then = null, fly = null, skip = null } = {}) {
   const now = MEET.own.name; Object.assign(S, { then, fly, skip, at: 0, from: document.activeElement }); S.order = SIGN.names.filter(n => n !== now).map(n => [Math.random(), n]).sort((a, b) => a[0] - b[0]).map(q => q[1]); if (SIGN.names.includes(now)) S.order.unshift(now);
-  box.classList.toggle('first', !!fly); $('mtCallX').hidden = !!fly; $('sgSkip').hidden = !fly; fix.textContent = $t(fly ? 'sign_5' : 'sign_4'); put(now); fill(); box.hidden = false; PICKUI.on.asked(); if (touch) return; if (fly) fix.focus({ preventScroll: true }); else { field.focus({ preventScroll: true }); field.select(); }
+  box.classList.toggle('first', !!fly); $('mtCallX').hidden = !!fly; $('sgSkip').hidden = !fly; fix.textContent = $t(fly ? 'sign_5' : 'sign_4'); put(now); fill(); box.hidden = false; if (!once.name) mark({ name: 1 }); if (touch) return; if (fly) fix.focus({ preventScroll: true }); else { field.focus({ preventScroll: true }); field.select(); }
 }
 function shut() { if (box.hidden) return; hush(); box.hidden = true; if (!touch) S.from?.focus?.({ preventScroll: true }); }
 const close = () => { const f = S.skip; shut(); S.skip = null; f?.(); };
@@ -54,5 +57,5 @@ form.onsubmit = e => { e.preventDefault(); const n = SIGN.tidy(typed.value), bad
 typed.onblur = () => setTimeout(() => { if (bar.hidden || document.activeElement === typed || document.hidden) return; const n = SIGN.tidy(typed.value); bar.hidden = true; if (n) put(n); }, 180); bar.onclick = e => { if (e.target === bar) typed.blur(); };
 $('sgOk').onpointerdown = e => e.preventDefault();
 
-return { S, open, close };
+return { S, once, mark, open, close };
 })();
