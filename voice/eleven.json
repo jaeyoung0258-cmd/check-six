@@ -1,32 +1,186 @@
 {
- "n": "d1",
- "cap": 1200,
+ "n": "s1",
+ "cap": 1700,
  "tasks": [
   {
-   "do": "voices",
-   "tag": "ko_male",
-   "q": {
-    "language": "ko",
-    "gender": "male"
-   }
+   "do": "talk",
+   "id": "s_W_jang",
+   "lines": [
+    [
+     "x",
+     "W",
+     "[hard shouted order] 덕수! 내 뒤로 붙어! [angry, cutting in] 미쳤냐! 쭉 가면 죽어! [low, flat] 덕수야. 대답해. [low, holding it in] 전원, 남쪽으로."
+    ]
+   ],
+   "cast": {
+    "W": "UmYoqGlufKxhJ6NCx5Mv"
+   },
+   "model": "eleven_v4_turbo"
   },
   {
-   "do": "design",
-   "id": "W1",
-   "text": "[shouting over a roaring engine] 봤어! 떼고 있어! [furious] 쏜다! 이 새끼 진짜 쏴! [hard shouted order] 덕수! 내 뒤로 붙어! [angry] 미쳤냐! 쭉 가면 죽어! [roaring] 야! 너 어디로 들어와! 비켜! [low, flat] 덕수야. 대답해. [low, holding it in] 전원, 남쪽으로. 돌아간다.",
-   "desc": "Native Korean male, late twenties but sounds older. A fighter squadron captain in the 1950s. Extremely low, gravelly bass with heavy grit in the throat, like a smoker. Curt, steady, unshaken. His shouts come from the chest and are never shrill. Seoul accent. Raw war film acting, not an announcer, not a dubbing voice. Perfect audio quality."
+   "do": "talk",
+   "id": "s_W_leesin",
+   "lines": [
+    [
+     "x",
+     "W",
+     "[hard shouted order] 덕수! 내 뒤로 붙어! [angry, cutting in] 미쳤냐! 쭉 가면 죽어! [low, flat] 덕수야. 대답해. [low, holding it in] 전원, 남쪽으로."
+    ]
+   ],
+   "cast": {
+    "W": "3W5c5BG9zeaCYO9gC4v0"
+   },
+   "model": "eleven_v4_turbo"
   },
   {
-   "do": "design",
-   "id": "D1",
-   "text": "[shouting over a roaring engine, very fast] 원호! 뒤에 빨간 코! 더 꺾어! 안 떨어져! [confident shout] 간다! 그대로 쭉 가! 나 믿고 밟아! 속도 줄이지 마! [through gritted teeth] 못 비켜, 인마! [out of breath, suddenly quiet] 안 되겠다. 원호야. 뒤 조심해. 그놈 아직 있다.",
-   "desc": "Native Korean male, around thirty. A big, rough fighter pilot in the 1950s. Loud, hoarse, raspy chest voice that cracks slightly when he shouts. Cheeky and warm-hearted, talks fast and loose like a close friend. Seoul accent. Raw, realistic war film acting, not an announcer, not an anime or dubbing voice. Perfect audio quality."
+   "do": "talk",
+   "id": "s_W_marcus",
+   "lines": [
+    [
+     "x",
+     "W",
+     "[hard shouted order] 덕수! 내 뒤로 붙어! [angry, cutting in] 미쳤냐! 쭉 가면 죽어! [low, flat] 덕수야. 대답해. [low, holding it in] 전원, 남쪽으로."
+    ]
+   ],
+   "cast": {
+    "W": "ibCGc01503OQd2R6i1n1"
+   },
+   "model": "eleven_v4_turbo"
   },
   {
-   "do": "design",
-   "id": "H1",
-   "text": "[low, relaxed, teasing] 첫 판이다. 내 꼬리 잡아 봐. 서두르지 마. 뒤로 먼저 와야지, 뒤로. [loud, pleased] 옳지! 그거야! [loud, impatient] 빨라! 다 따라가잖아! [low, warm but short] 두 판 땄네. 합격이다. [low, hard] 속도 버리지 마라. 둘 다 외워.",
-   "desc": "Native Korean male, early thirties. A flight instructor and an elder brother in the 1950s. Low, dry, lean voice with a rough edge. Strict and quiet, hides a smile behind short sentences, unhurried. Seoul accent. Realistic film acting, not an announcer, not a dubbing voice. Perfect audio quality."
+   "do": "talk",
+   "id": "s_W_kyle",
+   "lines": [
+    [
+     "x",
+     "W",
+     "[hard shouted order] 덕수! 내 뒤로 붙어! [angry, cutting in] 미쳤냐! 쭉 가면 죽어! [low, flat] 덕수야. 대답해. [low, holding it in] 전원, 남쪽으로."
+    ]
+   ],
+   "cast": {
+    "W": "RU7aSi6lT4uQBXMLgDxK"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "s_W_kang",
+   "lines": [
+    [
+     "x",
+     "W",
+     "[hard shouted order] 덕수! 내 뒤로 붙어! [angry, cutting in] 미쳤냐! 쭉 가면 죽어! [low, flat] 덕수야. 대답해. [low, holding it in] 전원, 남쪽으로."
+    ]
+   ],
+   "cast": {
+    "W": "8G6jifm9f1BhHXadvwOt"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "s_D_deokpal",
+   "lines": [
+    [
+     "x",
+     "D",
+     "[shouting, rough, very fast] 원호! 뒤에 빨간 코! 더 꺾어! [confident shout] 간다! 그대로 쭉 가! [out of breath, suddenly quiet] 안 되겠다. 원호야. 뒤 조심해."
+    ]
+   ],
+   "cast": {
+    "D": "wzMVIc8FAFmgMxFpN0uM"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "s_D_junho",
+   "lines": [
+    [
+     "x",
+     "D",
+     "[shouting, rough, very fast] 원호! 뒤에 빨간 코! 더 꺾어! [confident shout] 간다! 그대로 쭉 가! [out of breath, suddenly quiet] 안 되겠다. 원호야. 뒤 조심해."
+    ]
+   ],
+   "cast": {
+    "D": "HrAPO433QYkPmU4F4CHw"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "s_D_jang",
+   "lines": [
+    [
+     "x",
+     "D",
+     "[shouting, rough, very fast] 원호! 뒤에 빨간 코! 더 꺾어! [confident shout] 간다! 그대로 쭉 가! [out of breath, suddenly quiet] 안 되겠다. 원호야. 뒤 조심해."
+    ]
+   ],
+   "cast": {
+    "D": "UmYoqGlufKxhJ6NCx5Mv"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "s_D_harry",
+   "lines": [
+    [
+     "x",
+     "D",
+     "[shouting, rough, very fast] 원호! 뒤에 빨간 코! 더 꺾어! [confident shout] 간다! 그대로 쭉 가! [out of breath, suddenly quiet] 안 되겠다. 원호야. 뒤 조심해."
+    ]
+   ],
+   "cast": {
+    "D": "wMrz30qBeYiSkAtnZGtn"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "s_H_kang",
+   "lines": [
+    [
+     "x",
+     "H",
+     "[low, relaxed, teasing] 첫 판이다. 내 꼬리 잡아 봐. [loud, pleased bark] 옳지! 그거야! [low, hard, final] 속도 버리지 마라. 둘 다 외워."
+    ]
+   ],
+   "cast": {
+    "H": "8G6jifm9f1BhHXadvwOt"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "s_H_mjs",
+   "lines": [
+    [
+     "x",
+     "H",
+     "[low, relaxed, teasing] 첫 판이다. 내 꼬리 잡아 봐. [loud, pleased bark] 옳지! 그거야! [low, hard, final] 속도 버리지 마라. 둘 다 외워."
+    ]
+   ],
+   "cast": {
+    "H": "9AF5ESbG4ckj76tceOv8"
+   },
+   "model": "eleven_v4_turbo"
+  },
+  {
+   "do": "talk",
+   "id": "s_H_marcus",
+   "lines": [
+    [
+     "x",
+     "H",
+     "[low, relaxed, teasing] 첫 판이다. 내 꼬리 잡아 봐. [loud, pleased bark] 옳지! 그거야! [low, hard, final] 속도 버리지 마라. 둘 다 외워."
+    ]
+   ],
+   "cast": {
+    "H": "ibCGc01503OQd2R6i1n1"
+   },
+   "model": "eleven_v4_turbo"
   }
  ]
 }
