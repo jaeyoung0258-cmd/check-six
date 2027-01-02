@@ -8,7 +8,7 @@
      done(s)  決めた時と、板の外を触った時   own(s)  端末の文字盤に替わる時。漢字や、ほかの国の字のため。한국어 では出さない
    close()    決めずに閉じる
    hangul     한글 の組み立て(두벌식)。put(q, 字母) と cut(q) が、新しい q を返す。q = { done 決まった字, c 初声, v 中声, t 終声 }   画面には依存しない(tools/test/typer.js)
-   釦は、触れた時に打つ。両方の親指で続けて打っても落ちない。画面が替わる釦(LATE)だけは、離した時。触れた時に消すと、離した指が下の釦を押してしまう
+   釦は、触れた時に打つ。両方の親指で続けて打っても落ちない。釦の間の隙間も、近い方の釦になる(index.html の #tyKeys button::after)。画面が替わる釦(LATE)だけは、離した時。触れた時に消すと、離した指が下の釦を押してしまう
    ================================================================== */
 const TYPER = (() => {
 /* ---------- 한글 の組み立て ---------- */
@@ -45,7 +45,7 @@ const kana = () => S.mode === 'hira' || S.mode === 'kata', face = k => S.mode ==
 function lay() {
   const B = (k, w, c = '', at = '') => { const fn = k.length > 1, n = NAME[k] || (k === 'space' ? $t('type_4') : k === 'ok' ? $t('sign_11') : k === 'own' && LANG === 'ja' ? '漢字' : DRAW[k] ? art(k) : face(k)), l = k === 'up' ? 'type_2' : k === 'del' ? 'type_3' : k === 'own' ? 'type_6' : ''; return `<button type="button" data-k="${k}" class="${fn ? 'fn ' : ''}${k === S.mode ? 'on ' : ''}${c}" style="grid-column:${at}span ${w}"${l ? ` aria-label="${$t(l)}"` : ''}>${n}</button>`; };
   const R = ROWS[kana() ? 'hira' : S.mode], D = { '^': ['up', 3], '<': ['del', 3] };
-  keys.innerHTML = R.map(r => [...r].map((c, i) => c === ' ' ? '<i style="grid-column:span 2"></i>' : B(...(D[c] || [c, 2]), R[0] === NUM && r === NUM ? 'num' : '', r.length === 9 && !i && !D[c] ? '2/' : '')).join('')).join('') + BASE[kana() ? 'kana' : LANG].map(q => B(...q)).join(''); box.style.setProperty('--kn', R.length + 1); caps();
+  keys.innerHTML = R.map(r => [...r].map((c, i) => c === ' ' ? '<i style="grid-column:span 2"></i>' : B(...(D[c] || [c, 2]), r === NUM ? 'num' : r.length > 9 || D[r[0]] ? '' : !i ? 'tyA' : i === 8 ? 'tyZ' : '', r.length > 9 || D[r[0]] || i ? '' : '2/')).join('')).join('') + BASE[kana() ? 'kana' : LANG].map(q => B(...q)).join(''); box.style.setProperty('--kn', R.length + 1); caps();
 }
 /* 윗글자 と大文字。字の所だけを替える */
 function caps() { for (const b of keys.children) if (b.dataset.k?.length === 1) b.textContent = face(b.dataset.k); const u = keys.querySelector('[data-k=up]'); if (u) { u.classList.toggle('on', S.up > 0); u.classList.toggle('held', S.up > 1); u.setAttribute('aria-pressed', S.up > 0); } }
