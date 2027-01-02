@@ -20,6 +20,14 @@ if (window.PORTAL) for (const k in W) if (k.endsWith('_p')) W[k.slice(0, -2)] = 
 for (const k in W) if (typeof W[k] === 'string') W[k] = named(W[k]);
 return (k, ...a) => { const w = W[k]; return w === undefined ? k : typeof w === 'function' ? named(w(...a)) : a.length ? fill(w, a) : w; };
 })();
+/* 1950年代の編の文は、韓国語のままコードに書いてある。画面に出す所で $k を通すと、英語と日本語で開いた時だけ訳(fifty_en.js と fifty_ja.js の text)になる。訳の表が無い時と、表に無い文は、そのまま返す
+   数は # に置きかえて引く(#1 #2 は何番めの数か)。c は出す所の名で、'c:文' の鍵があればそちらが先 */
+const $k = (() => {
+  const NUM = /\d+/g, M = new Map(); let T = null;
+  const table = () => { T = new Map(); for (const [k, v] of Object.entries(window.FIFTY_WORDS.text)) { T.set(k, v); if (k.includes('#')) T.set(k.replace(NUM, '#'), v); } };
+  const look = s => { const v = T.get(s); if (v !== undefined) return v; const n = s.match(NUM), w = n && T.get(s.replace(NUM, '#')); if (!w) return; if (typeof w === 'function') return w(...n); let i = 0; return w.replace(/#(\d?)/g, (m, d) => n[d ? d - 1 : i++] ?? ''); };
+  return (s, c = '') => { if (!window.FIFTY_WORDS || typeof s !== 'string') return s; const key = c + ':' + s; let v = M.get(key); if (v === undefined) { if (!T) table(); v = (c ? look(key) : undefined) ?? look(s) ?? s; if (M.size > 800) M.clear(); M.set(key, v); } return v; };
+})();
 /* 日本語だけの後始末。文や名前をつなぐ所は、どの言語でも '. ' や ', ' や半角の空きを使うので、日本語の字に接する分だけを、日本語の印に直す。名前の中の空き(F-51D マスタング)はそのまま。わざと空ける所には、全角の空きを使う */
 const tidy = LANG !== 'ja' || TALE ? s => s : (() => {
   const J = '\\u3005-\\u3007\\u3041-\\u30ff\\u3400-\\u9fff', M = new Map(), R = (s, f, to) => [new RegExp(s, f || 'g'), to], RULES = [R(`([${J}])\\(([^()]*)\\)`, 'g', '$1（$2）'), R(`([\\w${J}）」)%])\\.(?=\\s*$|\\s*[${J}「（])`, 'g', '$1。'), R(`([${J}）」]) *, *`, 'g', '$1、'), R(`, +(?=[${J}「（])`, 'g', '、'), R(`([${J}）」]): +`, 'g', '$1：'), R('([。、：]) +', 'g', '$1'), R('分 +(?=\\d)', 'g', '分'), R('(\\S) +(?=[（、。])', 'g', '$1'), R(`([${J}）」]) +(?=[${J}「])`, 'g', '$1')], has = new RegExp(`[${J}]`);
