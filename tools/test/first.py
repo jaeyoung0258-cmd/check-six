@@ -19,7 +19,7 @@ with sync_playwright() as p:
     if A.js("$('mtCall').hidden"): bad.append('콜사인 창이 안 뜸')
     if FROM: A.js(f"SIGNUI.close(); SCHOOL.start({FROM}); 0")
     else: A.js("$('sgGo').click(); 0") if KEY else A.tap('#sgGo')
-    A.until("mode === 'fight' && !!fight?.school", 90); A.wait(300); A.js(CLOCK); note('출발', A.js("[craft.me.id, craft.foe.id, document.body.className, document.body.dataset.school, prefs.hour]"))
+    A.until("mode === 'fight' && !!fight?.school", 90); A.wait(300); A.js(CLOCK); note('출발', A.js("[wanted.me, craft.me.id, craft.foe.id, document.body.className, document.body.dataset.school, prefs.hour]"))
     if not KEY: cd = g.context.new_cdp_session(g)
     F = {}      # 대고 있는 손가락
     def touch(kind): cd.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, (x, y) in F.items()]})
@@ -33,7 +33,7 @@ with sync_playwright() as p:
         elif not on and k in held: held.discard(k); g.keyboard.up(k)
     def shot(n): A.js('window.__see = 1; __one(1/60); 0'); g.screenshot(path=f'{OUT}{TAG}_{n}.jpg', type='jpeg', quality=86); A.js('window.__see = 0; 0'); files.append(f'{OUT}{TAG}_{n}.jpg')
     T = 0; was = (-1, -1); t_in = 0; took = {}; wait_ = 0; flick = 0; shots = set(); X0, Y0 = (w_ * .16, h_ * .72); DT = 1 / 30; q = None
-    while T < 420:
+    while T < (60 if IDLE else 420):
         q = A.js(SEE)
         if q['mode'] != 'fight': break
         now = (q['n'], q['st'])
@@ -69,5 +69,5 @@ with sync_playwright() as p:
         A.js(f'__one({DT}); __one({DT}); 0' if not SHOT else f'__one({DT}); 0'); T += DT * (1 if SHOT else 2)
     took[was[0]] = round(T - t_in, 1); note('걸린 초', {k: v for k, v in took.items() if k >= 0}, '모두', round(T, 1), '다시', q.get('fell')); A.js("for (let i = 0; i < 40; i++) __one(1/30); 0"); note('끝', A.js("[mode, $('end').hidden, $('verdict').textContent, $('why').textContent, $('next').textContent, $('again').textContent, $('back').textContent, localStorage.getItem('dogfight-first'), document.body.dataset.school || '']"))
     if A.js("mode") != 'end' and not IDLE: bad.append('끝까지 못 감')
-    if SHOT: shot('end'); note(sheet(files, f'{OUT}{TAG}_sheet.jpg', cols=3, width=640, names=[os.path.basename(f) for f in files]))
+    if SHOT: [(A.js("for (let i = 0; i < 24; i++) __one(1/30); 0"), g.wait_for_timeout(260)) for _ in range(6)]; shot('end'); note(sheet(files, f'{OUT}{TAG}_sheet.jpg', cols=3, width=640, names=[os.path.basename(f) for f in files]))
     E = [e for e in A.errs if 'ERR_' not in e and 'WebSocket' not in e]; note('오류', E[:6], A.bad); b.close(); done(bad + E + A.bad)
