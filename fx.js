@@ -54,7 +54,7 @@ function makeFx(tex, uni, boomA, boomB, noise, fine) {      // fine: 爆発と�
     streaks, puffs, px, deep,
     eye: [0, 0, 0], fwd: [0, 0, -1],
     begin() { sn = 0; list.length = 0; },
-    /* kind 0:曳光弾(bが先端) 1:噴射炎(aが根元) 2:白い筋 2.3:両端がぼけた筋(すぐ横を流れる霧。plunge.js) 3:図の線 */
+    /* kind 0:曳光弾(bが先端) 1:噴射炎(aが根元) 2:白い筋 2.3:両端がぼけた筋(すぐ横を流れる霧は plunge.js、水と土の筋は jet) 3:図の線 */
     streak(a, b, w, kind, col, alpha) { if (sn >= SN || alpha < .01) return; const i = sn++ * 4; sA.array[i] = a[0]; sA.array[i + 1] = a[1]; sA.array[i + 2] = a[2]; sA.array[i + 3] = w; sB.array[i] = b[0]; sB.array[i + 1] = b[1]; sB.array[i + 2] = b[2]; sB.array[i + 3] = kind; sC.array[i] = col[0]; sC.array[i + 1] = col[1]; sC.array[i + 2] = col[2]; sC.array[i + 3] = alpha; },
     /* glow 1:光の玉。hot 1:自ら光る火、0:日が当たる煙 */
     puff(p, r, k, rot, col, alpha, glow, hot) { if (alpha < .01) return; const e = this.eye, f = this.fwd; list.push({ z: (p[0] - e[0]) * f[0] + (p[1] - e[1]) * f[1] + (p[2] - e[2]) * f[2], p, r, k, rot, col, alpha, glow, hot }); },
@@ -112,7 +112,7 @@ function moveBits(dt, fx) {
     b.t += dt; if (b.t >= b.life) { bits.splice(i, 1); continue; }
     const u = b.t / b.life, q = Math.exp(-b.drag * dt); b.v = [b.v[0] * q, b.v[1] * q - b.fall * dt, b.v[2] * q]; b.p = mad(b.p, b.v, dt); b.rot += b.spin * dt;
     if (b.line) { fx.streak(mad(b.p, b.v, -.03), b.p, b.r, 0, b.col, b.a * (1 - u)); if (b.trail && Math.random() < .6) bit({ p: b.p, v: [0, 1, 0], r: .35, grow: 1.8, life: .9, col: [.17, .16, .15], a: .42 * (1 - u) }); continue; }
-    if (b.jet) { fx.streak(mad(b.p, b.v, -b.jet), b.p, b.r + b.grow * u, 2, b.col, b.a * (1 - u) ** 1.3 * Math.min(1, b.t * 14) * (b.jet > .06 ? smooth(Math.hypot(...b.v) / 24) : 1)); continue; }      // 水の筋。飛ぶ向きに長い
+    if (b.jet) { fx.streak(mad(b.p, b.v, -b.jet), b.p, b.r + b.grow * u, 2.3, b.col, b.a * (1 - u) ** 1.3 * Math.min(1, b.t * 14) * (b.jet > .06 ? smooth(Math.hypot(...b.v) / 24) : 1)); continue; }      // 水と土の筋。飛ぶ向きに長く、両端が細って消える
     if (b.ring) { burn.ring(b.p, b.r + b.grow * u, b.a * (1 - u) ** 1.5); continue; }
     if (b.boom) { const f = b.f0 + (b.f1 - b.f0) * Math.pow(u, .645); fx.puff(b.p, b.r + b.grow * (b.fire ? 1 - Math.exp(-u * 3.2) : Math.sqrt(u)), f, b.rot, b.col, b.a * (1 - smooth((u - .55) / .45)) * Math.min(1, u * 40), b.fire, 2); if (b.trail && b.t > (b.tt || 0)) { b.tt = b.t + .035; bit({ boom: 1, p: b.p, v: mul(b.v, .08), r: b.r * .7, grow: b.r * 1.3, life: rand(1.1, 1.9), f0: rand(22, 28), f1: 35, fire: 0, rot: rand(0, 6.28), spin: 0, col: b.col, a: .55 * (1 - u), drag: 1.2 }); } continue; }
     const r = b.r + b.grow * (1 - Math.exp(-u * 2.6)) * 1.08, a = b.a * (b.glow ? (1 - u) ** 1.5 : Math.min(1, u * 14) * (1 - u) ** (b.hot ? .8 : 1.3));
