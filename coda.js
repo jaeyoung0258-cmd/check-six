@@ -55,13 +55,13 @@ const SHOTS = {
   andong: { T: 5.2, cap: '1951년 12월, 안둥', in() { FOLEY.hush(false); FOLEY.jet({ p: 0, v: .0, cut: 300 }); }, step() { FOLEY.jet({ p: .04, v: .30 * soft(0, 1.4, S.t), cut: 460, soft: .2 }); }, draw() { const t = S.t; PLATE.board({ a: 'an', lit: 1, z: 1.03 + .02 * t / 5.2, x: -.006 * t / 5.2, y: .006 }); } },
   strip: { sky: 1, in() { quiet(0); STRIP.enter(); }, step: dt => STRIP.step(dt), cam: dt => STRIP.cam(dt), done: () => STRIP.over(), out() { STRIP.leave(); } }
 };
-/* 動かない絵。a はじめ  b 書いた後(消した後)  tm その時刻の絵  ink その音  at 書き始めるまでの秒  tail 書き終えてから  sub [[出る, 消える, 字] …] 外国の字の読み */
+/* 動かない絵。a はじめ  b 書いた後(消した後)  tm その時刻の絵  ink その音  at 書き始めるまでの秒  tail 書き終えてから  sub [[出る, 消える, 字, 横, 縦, 濃い字か] …] 外国の字の読み */
 const still = o => ({ need: [o.a, o.b, o.tm].filter(Boolean), inks: o.ink ? [o.ink] : [], cap: o.cap, sub: o.sub, T: () => (o.at || 0) + (o.ink ? FOLEY.lengthOf(o.ink) : 0) + o.tail, in() { FOLEY.hush(!o.quiet); if (o.lamp) FOLEY.lamp(.115); if (o.ink) FOLEY.ink(o.ink, o.at, o.v ?? 1); }, draw() { const t = S.t, T = SHOTS_T(), k = clamp(t / T, 0, 1), lit = (o.lamp ? t < .14 ? 0 : t < .19 ? .75 : t < .27 ? .10 : lerp(1.18, 1, soft(.27, .9, t)) : soft(0, .7, t)) * (1 - soft(T - .45, T - .03, t)); PLATE.board({ a: o.a, b: o.b, tm: o.tm, k: o.ink ? (t - o.at) / FOLEY.lengthOf(o.ink) : -1, lit, z: lerp(o.z?.[0] ?? 1.02, o.z?.[1] ?? 1.05, k), x: lerp(o.x?.[0] ?? 0, o.x?.[1] ?? 0, o.pan ? ease(k) : k), y: lerp(o.y?.[0] ?? 0, o.y?.[1] ?? 0, o.pan ? ease(k) : k) }); }, mark: o.mark, talk: o.talk });
 /* 画の長さ。話が画より長ければ、話し終わって一息つくまで延ばす */
 const lasts = q => { const T = typeof q.T === 'function' ? q.T() : q.T; if (T === undefined || q.brief || !q.talk?.length) return T; let t = 0; for (const [a, id] of q.talk) t = Math.max(a, t) + COMM.lenOf(id) + .6; return Math.max(T, t + .5); };
 const SHOTS_T = () => lasts(now());
 /* 絵の上の小さな札。飛んでいる時の札と同じ形 */
-const tag_ = (s, u, v, a) => { if (a <= 0) return; const [x, y] = PLATE.at(u, v); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `600 15px ${KR}`; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 6; g.fillStyle = '#fff'; g.fillText(s, x, y - 25); g.fillRect(x - .5, y - 18, 1, 14); g.shadowBlur = 0; g.globalAlpha = 1; };
+const tag_ = (s, u, v, a) => { if (a <= 0) return; s = $k(s); const [x, y] = PLATE.at(u, v); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = `600 15px ${KR}`; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 6; g.fillStyle = '#fff'; g.fillText(s, x, y - 25); g.fillRect(x - .5, y - 18, 1, 14); g.shadowBlur = 0; g.globalAlpha = 1; };
 /* 焼いておいた短いフィルム。1秒に16コマ */
 const reel_ = o => ({ talk: o.talk, need: [o.film, o.card], T: () => .75 + o.n / 16 + .95, in() { quiet(0); FOLEY.reel(.75 + o.n / 16); }, draw() { const t = S.t - .75, T = o.n / 16, n = Math.floor(S.t * 16), i = clamp(Math.floor(t * 16), 0, o.n - 1); PLATE.film(PLATE.T[o.film], { n, cell: (o.from || 0) + i, on: t > T + .85 ? 0 : 1, white: t < 0 ? 0 : t < .07 ? 1 : t > T ? soft(0, .16, t - T) : 0, slip: t > T ? .06 * Math.sin(n * 2.1) * soft(0, .3, t - T) : 0, lead: t < 0 ? PLATE.T[o.card] : null }); } });
 /* 영사실 で回す3回。from から n コマ */
@@ -74,7 +74,7 @@ Object.assign(SHOTS, {
   /* 1번 の前。1944年の칠판 の上の方だけ。名前が3つ */
   n1: { ...still({ a: 'd1a', tail: 10.8, cap: '1944년, 대구', z: [1.42, 1.34], x: [.16, .12], y: [-.10, -.075] }), talk: [[.9, 'n11'], [5.6, 'n12']] },
   /* 1번 の後。대구 の 칠판、翌年の春、워싱턴 の地図 */
-  d44: still({ y: [.046, .046], a: 'd1a', tail: 6.6, talk: [[1.2, 'n13']], z: [1.03, 1.06], sub: [[1.0, 5.6, '속도를 버리지 마라', .705, .772]] }),
+  d44: still({ y: [.046, .046], a: 'd1a', tail: 6.6, talk: [[1.2, 'n13']], z: [1.03, 1.06], sub: [[1.0, 5.6, '속도를 버리지 마라', .705, .715]] }),
   d45: still({ y: [.046, .046], a: 'd1b', b: 'd1c', tm: 'd1_t', ink: 'd1', at: 1.7, tail: 2.6, talk: [[3.6, 'n14']], cap: '1945년 3월', z: [1.03, 1.06], sub: [[7.4, 10.8, '만주', .925, .305]] }),
   map: still({ a: 'mapa', b: 'mapb', tm: 'map_t', ink: 'map', at: 5.2, tail: 8.4, talk: [[.9, 'n15'], [6.4, 'n16']], cap: '1945년 8월, 워싱턴', z: [1.02, 1.05], mark() { const t = S.t - 5.2 - FOLEY.lengthOf('map'); tag_('집', .5495, .5035, soft(.5, 1.0, t) * (1 - soft(7.6, 8.1, t))); } }),
   /* 2번 の前。원호 の 이력서、어머니 の手紙 */
@@ -108,6 +108,8 @@ Object.assign(SHOTS, {
   g27: still({ a: 'g27a', b: 'g27b', tm: 'g27_t', ink: 'g27', at: 1.8, tail: 2.2, cap: '1953년 7월 27일, 강릉', z: [1.02, 1.045] }),
   g27b: still({ talk: [[2.6, 'n78']], a: 'g27c', b: 'g27d', tm: 'g27b_t', ink: 'g27b', at: 1.8, tail: 3.4, z: [1.02, 1.045] })
 });
+/* 英語と日本語では、絵に書いてある韓国語の読みを足す(fifty_en.js の gloss)。読みが画より長ければ、画も延ばす */
+for (const [k, L] of Object.entries(window.FIFTY_WORDS?.gloss || {})) { const q = SHOTS[k], T = q.T, end = Math.max(0, ...L.map(w => w[1] < 99 ? w[1] : 0)); q.sub = [...(q.sub || []), ...L]; q.T = () => Math.max(typeof T === 'function' ? T() : T, end); }
 /* 動き出しと止まりだけをなめらかに。間は同じ速さ */
 const ease = x => { const a = .16; if (x < a) return x * x / (2 * a * (1 - a)); if (x > 1 - a) return 1 - (1 - x) * (1 - x) / (2 * a * (1 - a)); return (x - a / 2) / (1 - a); };
 let ORDER = ['home', 'film', 'board', 'form', 'andong', 'strip'];
@@ -152,6 +154,6 @@ function probe(G) { if (S.on) return; const [a, b] = post.full, T = new THREE.We
 function hud() { if (S.on) { now()?.mark?.(); if (now()?.talk) {
     /* 말이 나오는 동안, 화면 아래를 어둡게 해서 칠판이나 종이의 글씨와 겹쳐도 읽히게 한다 */
     const low = H < 480, c = COMM.S.cur; S.band = (S.band || 0) + ((c && c.t < c.T + .1 ? 1 : 0) - (S.band || 0)) * .12; if (S.band > .01) { const h = low ? 92 : 128, q = g.createLinearGradient(0, H - h, 0, H); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(.52, `rgba(0,0,0,${.58 * S.band})`); q.addColorStop(1, `rgba(0,0,0,${.78 * S.band})`); g.fillStyle = q; g.fillRect(0, H - h, W, h); }
-    COMM.subtitle(H - (low ? 25 : 44), { z: low ? 18 : 23, wide: .72, bare: 1 }); } for (const [a, b, s, u, v] of now()?.sub || []) { const [x_, y_] = u ? PLATE.at(u, v) : [W / 2, H - 26], k = soft(a, a + .5, S.t) * (1 - soft(b - .5, b, S.t)); if (k > 0) { g.globalAlpha = k; g.font = `500 17px ${KR}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 8; g.fillStyle = 'rgba(255,255,255,.96)'; g.fillText(s, x_, y_); g.shadowBlur = 0; g.globalAlpha = 1; } } } const c = S.cap; if (!c || !S.on) return; const T = 4.2, a = clamp((c.t - .55) / .5, 0, 1) * clamp((T - c.t) / .6, 0, 1); if (a <= 0) return; g.globalAlpha = a; g.font = `500 15px ${KR}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const x = Math.max(26, SL + 18) + (now()?.capX || 0) * W, y = H - Math.max(24, 20); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 8; g.fillStyle = 'rgba(255,255,255,.94)'; g.fillText(c.s, x, y); g.shadowBlur = 0; g.globalAlpha = 1; }
+    COMM.subtitle(H - (low ? 25 : 44), { z: low ? 18 : 23, wide: .72, bare: 1 }); } for (const [a, b, s, u, v, ink] of now()?.sub || []) { const [x_, y_] = u ? PLATE.at(u, v) : [W / 2, H - 26], k = soft(a, a + .5, S.t) * (1 - soft(b - .5, b, S.t)); if (k > 0) { g.globalAlpha = k; g.font = `500 17px ${KR}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.shadowColor = ink ? 'transparent' : 'rgba(0,0,0,.9)'; g.shadowBlur = ink ? 0 : 8; g.fillStyle = ink ? 'rgba(44,26,16,.92)' : 'rgba(255,255,255,.96)'; g.fillText($k(s), x_, y_); g.shadowBlur = 0; g.globalAlpha = 1; } } } const c = S.cap; if (!c || !S.on) return; const T = 4.2, a = clamp((c.t - .55) / .5, 0, 1) * clamp((T - c.t) / .6, 0, 1); if (a <= 0) return; g.globalAlpha = a; g.font = `500 15px ${KR}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const x = Math.max(26, SL + 18) + (now()?.capX || 0) * W, y = H - Math.max(24, 20); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 8; g.fillStyle = 'rgba(255,255,255,.94)'; g.fillText($k(c.s), x, y); g.shadowBlur = 0; g.globalAlpha = 1; }
 return { S, SHOTS, begin, step, plate, hud, tape, stop, next, now, quiet, ready, get id() { return S.on ? ORDER[S.i] : ''; }, skip() { const q = now(); if (!q || q.hidden) return false; FOLEY.stop(); next(); return true; }, cam: dt => { const q = now(); return !!q?.cam && q.cam(dt) !== false; }, firing: () => !!now()?.fire && now().fire(), prep };
 })();
