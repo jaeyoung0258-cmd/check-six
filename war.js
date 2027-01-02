@@ -185,7 +185,7 @@ function sweep_(p, at) {
   const d = sub(at, p), D = len(d), f = mul(d, 1 / D), in_ = q => { const v = sub(q, p), z = dot(v, f); return z > -60 && z < D * .9 && len(sub(v, mul(f, z))) < 45 + Math.max(0, z) * .6; };
   for (let i = bits.length - 1; i >= 0; i--) if (bits[i].p && in_(bits[i].p)) bits.splice(i, 1); for (const H of PLUME) for (const q of H.T) if (in_(q.p)) q.off = 1;
 }
-function shot_(f, T, { hold = true, back, open = 0 } = {}) { const P = fight.play, K = { t: 0, cam(dt, t) { if (t > T) { S.shot = null; if (hold) P.hold = null; back?.(); post.cut(); moveCamera(0, true); return null; } const q = f(t, dt); if (open) sweep_(q.p, q.at); return { p: q.p, f: q.at ? norm(sub(q.at, q.p)) : q.f, u: q.u || UP, fov: q.fov || wideFov(40), lo: q.lo }; } }; S.shot = K; FLAIR.cut(); if (hold) P.hold = { thr: .8 }; post.cut(); return K; }
+function shot_(f, T, { hold = true, back, open = 0, even = 0 } = {}) { const P = fight.play, K = { t: 0, even, cam(dt, t) { if (t > T) { S.shot = null; if (hold) P.hold = null; back?.(); post.cut(); moveCamera(0, true); return null; } const q = f(t, dt); if (open) sweep_(q.p, q.at); return { p: q.p, f: q.at ? norm(sub(q.at, q.p)) : q.f, u: q.u || UP, fov: q.fov || wideFov(40), lo: q.lo }; } }; S.shot = K; FLAIR.cut(); if (hold) P.hold = { thr: .8 }; post.cut(); return K; }
 
 /* ---------- 出来事 ---------- */
 const SAY = { dodge: '고리가 닫힐 때 꺾기', get move() { return touch ? '기동 버튼을 튕겨서 피하기' : '숫자 키로 기동해서 피하기'; }, read: '다른 기동으로 피하기' };
