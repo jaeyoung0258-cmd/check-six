@@ -153,11 +153,20 @@ function drawRun() {
   const w = fight, R = w.run, E = eraOf(R), slim = slimW(), low = H < 480, x = SL + (slim ? 14 : 26), past = R.era >= ERAS.length, z = slim || low ? 21 : 28, y = slim || low ? 27 : 36; text(num(RU.shown), x, y, z, { a: 'left', b: 1, c: R.score > bestOf(R) && bestOf(R) ? GOLD : INK });
   const y2 = y + z * .5 + (slim || low ? 11 : 15), s2 = slim || low ? 14.5 : 18, yr = past ? $t('runui_129') : String(E.year); text(yr, x, y2, past ? 13 : s2, { a: 'left', f: past ? KR : NUM }); let px = x + g.measureText(yr).width + 10;
   for (let i = 0; i < 4; i++) { const on = i < R.wave || i === R.wave && w.cleared, now = i === R.wave && !w.cleared, bw = i === 3 ? 20 : 13, bh = 3; board_(px - 1, px + bw + 1, y2, bh + 2, DIM); board_(px, px + bw, y2, bh, i === 3 ? on || now ? RED : 'rgba(255,90,105,.5)' : on ? INK : now ? GOLD : 'rgba(242,255,244,.34)'); px += bw + 4; }
-  const A = w.them.filter(o => o.ace); if (A.length && !w.cleared && !(RU.big && RU.big.t > 1.2) && !RU.pops.some(p => p.big && p.t >= 0)) { const bw = slim || low ? A.length > 1 ? low ? 120 : 150 : 240 : A.length > 1 ? 200 : 340, gap = 22, n = A.length, by = slim ? 112 : 46; A.forEach((o, i) => { const bx = W / 2 + (i - (n - 1) / 2) * (bw + gap), v = o.alive ? clamp(o.hp / 100, 0, 1) : 0; text(ACE[o.ace].name, bx, by - 11, slim ? 13.5 : 16, { f: KR, w: 700, c: o.alive ? '#ff9aa2' : '#aebbe0' }); board_(bx - bw / 2 - 1, bx + bw / 2 + 1, by + 3, 5, DIM); if (v > 0) board_(bx - bw / 2, bx - bw / 2 + bw * v, by + 3, 3, RED); }); }
+  const A = w.them.filter(o => o.ace); if (A.length && !w.cleared && !(RU.big && RU.big.t > 1.2) && !RU.pops.some(p => p.big && p.t >= 0)) aceBars(w, A, slim, low);
   drawPops(); if (RU.big && !RU.pops.some(p => p.big && p.t > 0)) {
     const B = RU.big, T = B.T || (B.T = B.t), u = T - B.t, a = clamp(B.t / .3, 0, 1), q = calm.matches ? 1 : smooth(u / .16), by = bigY(), z = slim || low ? 36 : 52, dx = 0; g.globalAlpha = Math.min(q, a); big(B.a, W / 2 + dx, by, z, { c: B.c === INK || B.ace ? '#fff' : B.c, d: B.ace ? REDD : BLU, w: W - 34 });
     if (u > .12 && B.t > .25) { let y3 = by + (slim ? 31 : low ? 30 : 42); if (B.b) y3 += lines2(B.b, W / 2, y3, slim ? 15 : low ? 14.5 : 17, { c: '#fff' }) || (slim ? 52 : 60); if (B.d) text(B.d, W / 2, y3 + 2, slim ? 13.5 : 15.5, { f: KR, c: PALE }); } g.globalAlpha = 1;
   }
+}
+/* エースの名前と体力。いつもは真ん中の上。동반 출격 では、そこに仲間の名前と体力が並ぶので、その下へ。横にした電話では高さが無いので、名前と体力を1行に */
+function aceBars(w, A, slim, low) {
+  const duo = !!w.net?.duo, n = A.length, tone = o => o.alive ? '#ff9aa2' : '#aebbe0', life = (o, x, y, bw) => { const v = o.alive ? clamp(o.hp / 100, 0, 1) : 0; board_(x - 1, x + bw + 1, y, 5, DIM); if (v > 0) board_(x, x + bw * v, y, 3, RED); };
+  if (duo && flat_()) {
+    const z = 13.5, y = 63, gap = 20, L = SL + 194, R = W - SR - 74; g.font = `700 ${z}px ${KR}`; const N = A.map(o => g.measureText(ACE[o.ace].name).width + 9), rest = N.reduce((s, v) => s + v, 0) + gap * (n - 1), bw = clamp((Math.min(R - L, 330) - rest) / n, 40, 190), all = rest + bw * n; let x = clamp(W / 2 - all / 2, L, Math.max(L, R - all));
+    A.forEach((o, i) => { text(ACE[o.ace].name, x, y, z, { a: 'left', f: KR, w: 700, c: tone(o) }); life(o, x + N[i], y + 1, bw); x += N[i] + bw + gap; }); return;
+  }
+  const bw = slim || low ? n > 1 ? low ? 120 : 150 : 240 : n > 1 ? 200 : 340, by = slim ? 112 + (duo ? 22 + MEET.rowsH() : 0) : 46; A.forEach((o, i) => { const bx = W / 2 + (i - (n - 1) / 2) * (bw + 22); text(ACE[o.ace].name, bx, by - 11, slim ? 13.5 : 16, { f: KR, w: 700, c: tone(o) }); life(o, bx - bw / 2, by + 3, bw); });
 }
 const bigY = () => slimW() ? clamp(thumbY() - 116, 104, 164) : H < 480 ? 84 : Math.max(H * .21, 150);
 /* 大きな見出しが出ている間、相手の札を重ねない場所 [中心x, 中心y, 半幅, 高さ] */
