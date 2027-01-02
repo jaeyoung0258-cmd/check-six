@@ -1,0 +1,27 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "el_t_P_jaewon2"
+  },
+  "B": {
+   "src": "el_t_M_saja"
+  },
+  "C": {
+   "src": "el_t_M_bbong"
+  },
+  "D": {
+   "src": "el_t_R_chulsu"
+  },
+  "E": {
+   "src": "el_t_P_hojin"
+  },
+  "F": {
+   "src": "el_t_R_minsoo"
+  }
+ },
+ "said": "{\n  \"rank\": [\n    \"A\",\n    \"E\",\n    \"B\",\n    \"C\",\n    \"D\",\n    \"F\"\n  ],\n  \"notes\": {\n    \"A\": \"20대 초반의 높은 음높이와 거친 호흡이 긴박한 전투 상황을 잘 표현하지만, 마지막 '고맙습니다' 대사의 억양이 다소 정돈되어 들립니다.\",\n    \"B\": \"중저음의 음색으로 나이가 다소 있게 느껴지며, 호흡과 발성이 애니메이션 더빙처럼 다소 극화되어 들립니다.\",\n    \"C\": \"B와 유사한 저음역대의 목소리로 긴박함이 부족하며, '죽는 줄 알았네' 부분의 연조가 만화 더빙 같아 어색합니다.\",\n    \"D\": \"음높이가 낮고 차분하여 몹시 놀란 20세 신참의 상태로 보기 어렵고, 대사 전달이 책을 읽거나 내레이션을 하는 듯합니다.\",\n    \"E\": \"A와 대사가 같으나 발성과 억양에 작위적인 힘이 들어가 있어 긴박한 실제 교신보다는 연극적 연기로 들립니다.\",\n    \"F\": \"D와 동일한 음성으로 전반적으로 긴장감이 전혀 없는 평조이며, 교신 음성이라기보다 아나운서나 더빙 성우의 발성에 가깝습니다.\"\n  }\n}",
+ "why": [
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 6h50m29s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

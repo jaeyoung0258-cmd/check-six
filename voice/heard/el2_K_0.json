@@ -1,0 +1,23 @@
+{
+ "model": "gemini-4-helium",
+ "clips": {
+  "A": {
+   "src": "el_t_K_jeongwook"
+  },
+  "B": {
+   "src": "el_t_K_dennis"
+  },
+  "C": {
+   "src": "el_t_K_labs"
+  },
+  "D": {
+   "src": "el_t_K_minjoon"
+  }
+ },
+ "said": "{\"rank\":[\"D\",\"A\",\"B\",\"C\"],\"notes\":{\"A\":\"20대 초중반의 중간 음높이로 체격감은 크지 않고 보통 수준이다. 한국어 억양은 무난하지만 숨소리와 '대위님, 여기도 붙었습니다'의 정돈된 발성이 다소 인위적이고 드라마 연기처럼 들린다.\",\"B\":\"20대 중반 정도로 들리며 목을 조여 내지르는 높은 음높이라 단단함과 덩치감이 떨어진다. '야크 넷'과 '쫓아갈까요'에서 소리가 찢어지듯 과장되어 실제 무전보다 과한 액션 더빙처럼 들린다.\",\"C\":\"10대 후반~20대 초반의 높고 가벼운 목소리로 덩치 있는 신참의 소리가 아니다. '야크 넷', '대위님', '강문식' 전반의 억양이 지나치게 튀고 정형화되어 전형적인 만화 더빙으로 들린다.\",\"D\":\"20대 초중반의 낮고 두꺼운 음높이로 네 개 중 체격감이 가장 크고 호흡도 빠르다. 한국어 억양은 어색하지 않으나 '대위님, 여기도 붙었습니다'의 끊어 읽기와 숨소리는 연출된 연기 톤이 남아 날것의 무전 느낌은 부족하다.\"}}",
+ "why": [
+  "gemini-3.8-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 6h51m35s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.8-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 6h51m34s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.8-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 6h51m34s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

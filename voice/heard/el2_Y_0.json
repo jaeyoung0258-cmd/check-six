@@ -1,0 +1,26 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "el_t_Y_krys"
+  },
+  "B": {
+   "src": "el_t_Y_ryu"
+  },
+  "C": {
+   "src": "el_t_Y_jinho"
+  },
+  "D": {
+   "src": "el_t_Y_myungin"
+  }
+ },
+ "said": "{\n  \"rank\": [\n    \"B\",\n    \"A\",\n    \"C\",\n    \"D\"\n  ],\n  \"notes\": {\n    \"A\": \"20대 초반의 중고음 목소리로 호흡과 긴박감 연기는 양호하나 '고맙습니다' 부분에서 약간의 라디오 드라마 및 더빙 톤이 묻어납니다. 전체적인 억양은 무난하지만 후반부 어미 처리가 다소 연출된 느낌을 줍니다.\",\n    \"B\": \"20대 초반의 높이와 또렷한 음성으로, 교신 상황에 맞는 자연스러운 호흡과 억양을 보여주어 연기조가 가장 적게 들립니다. '대위님 댁입니까' 부분의 어조와 발음이 정형화되지 않고 실제 현장 음성에 가깝습니다.\",\n    \"C\": \"20대 초반의 높은 음높이로 들리나, 중간의 호흡 소리와 '떨어졌다' 부분의 발성이 만화 더빙처럼 다소 과장되어 들립니다. '북쪽의 비행운'을 외칠 때의 억양이 약간 인위적입니다.\",\n    \"D\": \"20대 중반으로 느껴지는 중간 음높이의 목소리나, 숨소리와 대사의 어조가 과도하게 연극적이어서 긴박함이 연출된 듯 들립니다. '고맙습니다'와 '대위님 댁입니까' 부분의 발성과 억양이 전형적인 극 연기조라 어색합니다.\"\n  }\n}",
+ "why": [
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 6h51m14s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 6h51m14s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 6h51m13s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

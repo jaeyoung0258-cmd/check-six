@@ -1,0 +1,27 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "el_t_C_jang"
+  },
+  "B": {
+   "src": "el_t_C_mjs"
+  },
+  "C": {
+   "src": "el_t_C_rei"
+  },
+  "D": {
+   "src": "el_t_C_yubi"
+  }
+ },
+ "said": "{\n  \"rank\": [\n    \"D\",\n    \"A\",\n    \"B\",\n    \"C\"\n  ],\n  \"notes\": {\n    \"A\": \"40대 중반의 낮은 음높이 지나치게 정돈된 성우 연기 톤과 극적인 억양이 들어가 실제 군인보다는 더빙 느낌이 강합니다. '전부 이 다리로 건너가' 대사에서 연극적인 느낌이 두드러집니다.\",\n    \"B\": \"30대 후반에서 40대 초반의 음높이로 목을 긁으며 과도하게 소리를 지르는 억양이 무뚝뚝한 지휘관 설정과 맞지 않습니다. '미군이 500번을 넘게 쳤는데' 부분의 발음과 호흡이 어색하게 들립니다.\",\n    \"C\": \"30대 중반으로 들리는 얇고 높은 음높이에 만화 더빙이나 연극처럼 억지로 톤을 높여 지르는 연기입니다. '오늘 바로 뜬다'와 '우리가 간다'에서 책을 읽는 듯한 과장된 발성이 들립니다.\",\n    \"D\": \"40대 중후반의 가장 낮고 묵직한 음높이로 화가 나도 소리를 높이지 않고 억누르는 지휘관 특성이 잘 살아있습니다. '아직도 멀쩡해' 부분의 발음이 살짝 조급하게 들리지만 전체적인 억양이 가장 자연스럽습니다.\"\n  }\n}",
+ "why": [
+  "gemini-3.8-flash 503 {\"error\":{\"message\":\"gemini-3.8-flash is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.\",\"code\":\"service_unavailable\"}}",
+  "gemini-3.8-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 6h51m44s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.8-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 6h51m44s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 6h51m43s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 6h51m43s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 6h51m43s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-3.6-flash 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-3.6-flash (limit: 20 requests per day on Free Tier). Please retry in 6h51m42s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}

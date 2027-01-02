@@ -1,0 +1,23 @@
+{
+ "model": "gemini-3.6-flash",
+ "clips": {
+  "A": {
+   "src": "el_t_C_mjs"
+  },
+  "B": {
+   "src": "el_t_C_jang"
+  },
+  "C": {
+   "src": "el_t_C_rei"
+  },
+  "D": {
+   "src": "el_t_C_yubi"
+  }
+ },
+ "said": "{\"rank\":[\"B\",\"D\",\"C\",\"A\"],\"notes\":{\"A\":\"지나치게 과장된 발성과 만화 더빙 같은 연조로 소리를 질러 소령의 캐릭터 설정과 전혀 맞지 않습니다. 피러먹을 게 등 문장 전반에서 인위적으로 음성을 긁는 억양이 튀어 매우 어색합니다.\",\"B\":\"40대 중반에 어울리는 낮고 묵직한 음높이와 억누른 톤으로 무뚝뚝한 지휘관의 진정성을 잘 살렸습니다. 억양에 과장이 없고 실제 군인의 브리핑처럼 어색한 대목 없이 자연스럽습니다.\",\"C\":\"30대 정도로 음높이가 다소 높고 가벼우며 아나운서나 리포터 같은 정돈된 리듬감이 묻어납니다. 연습할 시간 없어 부분의 어미 처리가 군인보다는 내레이션에 가깝게 들립니다.\",\"D\":\"40대 음색을 흉내 내나 목소리를 인위적으로 짓눌러 내는 연기 톤이 남아있습니다. 이 다리로 건너가 부분에서 끊어 읽는 억양이 다소 어색하게 들립니다.\"}}",
+ "why": [
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 6h51m58s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 6h51m57s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}",
+  "gemini-4-helium 429 {\"error\":{\"message\":\"Rate limit exceeded for model gemini-helium (limit: 20 requests per day on Free Tier). Please retry in 6h51m57s or upgrade your tier at https://aistudio.google.com/rate-limit.\",\"code\":\"too_many_requests\"}}"
+ ]
+}
