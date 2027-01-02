@@ -234,6 +234,7 @@ function drawHud() {
   if (KC.on && KC.K.full) return KC.hud();
   if (ACEIN.on) return ACEIN.hud();
   if (RUSH.cut) return RUSH.hud();
+  if (!SLIM && fight.school && SCHOOL.bare()) return SCHOOL.hud();      // 첫 비행 の、実戦より前
   if (prefs.hud && fight.me.alive && !fight.over && !(faceoff(fight) && fight.now < DUEL.READY)) STANCE.frame(fight.me, fight.foe);      // 遠い相手の輪郭と進む向き(stance.js)
   HITFX.draw();
   const { me, foe } = fight;
@@ -241,7 +242,7 @@ function drawHud() {
   if (view.open > .5) { if (prefs.hud) drawTeam(me, foe); if (fight.run) runOpening(); else if (fight.duty) drawOpening(); else if (!SLIM && !fight.net && !fight.drill) freeOpening(); return; }                // 隊形を見せている間は計器を出さない
   if (me.alive && !fight.over) { if (glass) drawGlass(me); if (prefs.hud && fight.team && !(faceoff(fight) && fight.now < DUEL.READY)) { drawTeam(me, foe); if (fight.wards?.length) drawWards(me); if (fight.hot && tight()) drawHunters(me, foe); drawCry(me, foe); drawMate(me, foe); } if (prefs.hud && !(faceoff(fight) && fight.now < DUEL.READY)) drawFoeTag(me, foe); if (shadowOn()) drawSlot(me); else if (!GROUND.hud(me, foe) && !FLAIR.aside) drawSight(me, foe); if (prefs.hud || glass) drawSeeker(me, foe); if (prefs.hud) { drawThreat(me, foe); if (!glass && !(shadowOn() && BESIDE.k > .5)) { g.globalAlpha = 1 - .72 * smooth(FLAIR.S.w); drawGauges(me, foe); g.globalAlpha = 1; } drawBody(me); drawInbound(me); if (!SLIM) SCOPE.draw(me); } }
   if (prefs.hud || fight.rush) RUSH.draw();
-  const D = fight.drill, left = Math.max(0, Math.ceil(D ? D.D.T - fight.now : fight.limit - fight.t)); if (fight.run) drawRun(); else if (!fight.net) text(D ? $t('hud_2', left) : `${left / 60 | 0}:${String(left % 60).padStart(2, '0')}`, slimW() ? D ? W / 2 - 26 : 14 : W / 2, slimW() ? 27 : 30, D ? 20 : slimW() ? 21 : 26, { a: slimW() && !D ? 'left' : 'center', b: 1, c: left <= (D ? 3 : 15) ? GOLD : INK, f: D ? KR : HUD_ });
+  const D = fight.drill, left = Math.max(0, Math.ceil(D ? D.D.T - fight.now : fight.limit - fight.t)); if (fight.run) drawRun(); else if (!fight.net && !fight.school) text(D ? $t('hud_2', left) : `${left / 60 | 0}:${String(left % 60).padStart(2, '0')}`, slimW() ? D ? W / 2 - 26 : 14 : W / 2, slimW() ? 27 : 30, D ? 20 : slimW() ? 21 : 26, { a: slimW() && !D ? 'left' : 'center', b: 1, c: left <= (D ? 3 : 15) ? GOLD : INK, f: D ? KR : HUD_ });
   const task = fight.duty && !fight.run && !fight.over ? drawDuty() : null, top_y = (W < 520 ? 90 : H < 480 ? 60 : 80) + (task ? H < 480 ? 36 : 26 : 0) + (fight.run ? W < 520 ? (fight.net?.duo ? 30 + MEET.rowsH() : 8) + runTop() : runTop() : 0); if (task && !(H < 480 && RU.pops.some(p => p.big && p.t >= 0))) text(task[0], task[2], task[3] + (W < 520 ? 30 : 38), W < 520 ? 15 : 17, { f: KR, c: task[1] });
   if (!fight.run) drawPops(); if (fight.team) { drawRoster(); drawFeed(); if (!fight.over && !me.alive) { const n = fight.us.find(o => o.alive), y = top_y; if (fight.net) MEET.watching(y); else if (n) lines2($t('hud_4', n.no), W / 2, y, W < 520 ? 16 : 19, { c: PINK }); } }
   if (fight.over || !me.alive) return;

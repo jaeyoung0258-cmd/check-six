@@ -363,7 +363,7 @@ function stepFight(w, c, dt) {
   const gap = w.team ? gapOf(w) : len(sub(me.pos, foe.pos));
   if (!w.hot && w.duty?.kind !== 'shadow') { if (faceoff(w) ? DUEL.met(w) : gap > w.gap + .5 && (gap < 1500 || !(w.meet > 7)) || w.t > (w.meet || 6.8) + 5.2) {      // 遠くから始めた時は、向きを変えて間が開いただけでは、すれ違いと見なさない
       w.hot = true; w.pass = w.t; } w.gap = gap; }
-  if (!w.over && !w.play && (!w.net || w.net.duo)) for (const a of w.us) for (const b of w.them) if (a.alive && b.alive && !b.pup && !a.net && !b.net && len(sub(a.pos, b.pos)) < (a.p.b + b.p.b) * .30) { if (w.run && ram(w, a, b)) continue; a.hp = b.hp = 0; a.why = b.why = 'crash'; a.hitBy = { by: b, how: 'crash', t: w.t }; b.hitBy = { by: a, how: 'crash', t: w.t }; w.fx.push({ k: 'boom', pos: b.pos }); }
+  if (!w.over && !w.play && !w.school && (!w.net || w.net.duo)) for (const a of w.us) for (const b of w.them) if (a.alive && b.alive && !b.pup && !a.net && !b.net && len(sub(a.pos, b.pos)) < (a.p.b + b.p.b) * .30) { if (w.run && ram(w, a, b)) continue; a.hp = b.hp = 0; a.why = b.why = 'crash'; a.hitBy = { by: b, how: 'crash', t: w.t }; b.hitBy = { by: a, how: 'crash', t: w.t }; w.fx.push({ k: 'boom', pos: b.pos }); }
   if (w.wards.length && !w.over && !w.wards[0].p.surf) bump(w);
   for (const o of all) shoot(w, o, o.cmd.fire, dt); for (const o of w.wards) if (o.aa) flak(w, o, dt); if (w.puffs.length) puffUp(w); for (const o of w.us) if (o.ord) { if (o !== me && !o.net) wingLoose(w, o, o.cmd); loose(w, o, dt); } moveShots(w, dt); rocketry(w, dt); if (w.ords.length) plunge(w, dt); record(w, dt);
   for (const o of all) if (o.fire && o.alive && !o.net) { if (o.ward) { if (!o.p.surf) smolder(w, o, dt); else if ((o.hp -= 1.1 * dt) <= 0) { o.hp = 0; o.why = 'fire'; } continue; } o.burned += dt; o.hp -= 4.2 * dt; if (o.V * 3.6 > 620 && w.rnd() < .05 * dt) o.fire = 0; if (o.hp <= 0) { o.hp = 0; o.why = o.why || 'fire'; } }
@@ -374,7 +374,7 @@ function stepFight(w, c, dt) {
     w.log.push({ t: w.t, d: s.r, off: s.off, tail: s.tail, er: s.err, vc: s.vc, fire: me.firing, mvs: me.best.vs, evs2: foe.best.vs, V: me.V, h: me.pos[1], n: me.n, st: me.stall, vs: me.Vs, eV: foe.V, eh: foe.pos[1], en: foe.n, est: foe.stall, evs: foe.Vs, who: w.team ? me.slot : '', tgt: w.team ? foe.slot : '', dg: me.chaser ? 1 : 0, p: [me.pos[0], me.pos[1], me.pos[2]], e: [foe.pos[0], foe.pos[1], foe.pos[2]] });
   }
   for (const o of all) if (gone(o)) { o.alive = false; if (o.p.surf) o.crashed = true; }
-  if (w.play) return w.play.count(w); if (w.team) return countUp(w);
+  if (w.play) return w.play.count(w); if (w.endless) return w.endless(w); if (w.team) return countUp(w);      // endless: 終わりを、場面の側で決める戦い(school.js)
   if (!me.alive || !foe.alive || w.t >= (w.net ? w.limit : LIMIT)) w.over = { win: me.alive && !foe.alive, lose: !me.alive && foe.alive, both: !me.alive && !foe.alive, t: w.t, pts: (me.hp - foe.hp) * .3 + w.edge.me - w.edge.foe };   // pts: 時間切れの判定点
 }
 
