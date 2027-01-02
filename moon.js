@@ -92,7 +92,7 @@ function blind(w, o, dt) { const b = BANDIT.brain(o); if (!(w.me.firing && far(o
 /* ---------- 임무 4 ---------- */
 const N4 = {
   me: 'f4d', foe: 'mig19s', types: ['mig21'], realm: LUMEN.ID, vox: INTERCOM.packs, reins: 6.5, free: false, nodive: true,
-  cast(w) { kitNow.c54 ||= TOUR2.paint54(heavyKit('c54')); w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.ward = WAR.join(w, 'c54', 0, { pin: 1 }); w.a = [w.foe, ...Array.from({ length: 2 }, () => WAR.join(w, 'mig19s', 1))]; w.a.forEach((o, i) => { o.habit = ['turn', 'up', 'down'][i]; o.guard = TOUGH; }); },
+  cast(w) { kitNow.c54 ||= TOUR2.paint54(heavyKit('c54')); kits.c54 = Promise.resolve(kitNow.c54); w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.ward = WAR.join(w, 'c54', 0, { pin: 1 }); w.a = [w.foe, ...Array.from({ length: 2 }, () => WAR.join(w, 'mig19s', 1))]; w.a.forEach((o, i) => { o.habit = ['turn', 'up', 'down'][i]; o.guard = TOUGH; }); },
   parts: [function* (w, P) {
     const me = w.me, W = w.ward, again = P.same, got = {}, once = k => got[k] ? 0 : got[k] = 1; Object.assign(X, { lit: false, dark: 0, bright: 0, left: LOT, used: 0, due: [], k: 0, free: 0, btn: 0, t: 0, lamp: 0 }); LUMEN.clear(); raise(); pose(0, 0, 0); w.free_ = tidy;
     /* 미그가 셋이면 쉴 틈 없이 차례로 내려오고、줄어들수록 뜸해진다。쫓아내기만 해서는 수송기가 못 버틴다 */
