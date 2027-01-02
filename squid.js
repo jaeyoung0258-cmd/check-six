@@ -149,7 +149,7 @@ const X = {}, V3 = WAR.S;      // X: この回の数。vol 撃った 통  one �
 const say = (id, o) => TOUR2.say(SAY[id] || id, o), { hush, film, show, ease, T: T_ } = TOUR2;
 const AA = () => .30 * (1 - .15 * Math.min(3, fight?.play?.same || 0));
 const N3 = {
-  me: 'f4d', foe: 'mig21', types: [], realm: LUMEN.ID, reins: 6.5, free: false, nodive: true,
+  me: 'f4d', foe: 'mig21', types: [], realm: LUMEN.ID, vox: INTERCOM.packs, reins: 6.5, free: false, nodive: true,
   cast(w) {
     w.lead = WAR.join(w, 'f4d', 0, { guard: TOUR2.SAFE }); w.boats = FLEET.map((q, i) => { const p = at_(...q.off), o = plant(w, { type: q.type, at: [p[0], p[2]], head: AZ, V: q.V * .8, tough: q.tough }); Object.assign(o, { pin: 1, rail: sail(i), V0: q.V, off: q.off, vols: new Set(), gun_: 0 }); return o; });
     w.prey = [[...w.them, ...w.wards], w.us]; convoy(w.wards); rig(w.me, [['ffar19', 76, [-.5, 2.55], [-.5, 3.55]]]); w.wake = w.boats.map(o => LUMEN.wake(o.p.len));
@@ -210,9 +210,9 @@ function ahead(w, was) {
   const me = w.me, P = w.play; if (w.foe !== was || P.T - (X.pick ?? -9) < 8) return; let b = null, top = 9; for (const o of lives(w)) { if (o === was) continue; const d = sub(o.pos, me.pos), r = len(d), a = between(me.nose, mul(d, 1 / r)); if (r < 560 || r > 2200 || a > .55) continue; const q = a + r / 6000 + (o.fire ? .3 : 0); if (q < top) { top = q; b = o; } }
   if (b) { setFoe(w, b, 1); shot(1600, .05, .35); if (!COMM.busy()) say(b === w.boats[0] ? 'next0' : 'next', { keep: .6 }); }
 }
-/* 火と航跡。火の付いた배는、まわりを照らす */
+/* 火と航跡。火の付いた배는、まわりを照らす。멈춤 창에서 다시 하기나 표지로를 누르면, 치운 뒤에도 한 번 더 그려진다 */
 function glow(w, dt) {
-  const F = LUMEN.S.fires; F.length = 0; w.boats.forEach((o, i) => { const v = vis(o); if (!v.pos) return; const e = o.fallT || 0; if (o.alive) { w.wake[i].step(o.pos, o.f, o.V, dt); if (o.fire) F.push({ p: add(v.pos, [0, 4, 0]), k: .55 }); } else { w.wake[i].step(o.pos, o.f, 0, dt); if (e < 24) F.push({ p: [v.pos[0], Math.max(2, v.pos[1]) + 3, v.pos[2]], k: 1.15 * (1 - smooth((e - 15) / 9)) }); } });
+  if (!w.wake.length) return; const F = LUMEN.S.fires; F.length = 0; w.boats.forEach((o, i) => { const v = vis(o); if (!v.pos) return; const e = o.fallT || 0; if (o.alive) { w.wake[i].step(o.pos, o.f, o.V, dt); if (o.fire) F.push({ p: add(v.pos, [0, 4, 0]), k: .55 }); } else { w.wake[i].step(o.pos, o.f, 0, dt); if (e < 24) F.push({ p: [v.pos[0], Math.max(2, v.pos[1]) + 3, v.pos[2]], k: 1.15 * (1 - smooth((e - 15) / 9)) }); } });
   LUMEN.paint(dt);
 }
 /* 말。싸우는 동안 벌어지는 일에 따라 */

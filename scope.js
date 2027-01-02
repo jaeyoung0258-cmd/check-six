@@ -12,7 +12,7 @@ Object.assign(SHAPE, {
 for (const K of Object.values(MISSILES)) if (K.form) SHAPE[K.id] = SHAPE[K.form];      // 1970년대 の物(halls.js の OLD)は、形は元の物のまま
 
 /* ==================================================================
-   遠い戦いの画面。2010~20년대 の맞대결で、まだ離れている間だけ出る(近付いたら消えて、いつもの画面に戻る)
+   遠い戦いの画面。レーダーミサイルを積んだ機体に乗っていれば、どのモードでも、まだ離れている間だけ出る(近付いたら消えて、いつもの画面に戻る)
      左の扇  自機が下の真ん中、扇の幅がレーダーの首振り(±RADAR.GIM)。破線の弧までなら届く、黄色い弧の中なら、背を向けて逃げても届く
              赤い三角は相手。塗ってあればこちらのレーダーが捉えている。相手から赤い線が来ていれば、向こうにも捉えられている
              自分のミサイルは白、自分で探し始めたら黄色。相手のミサイルは、探し始めて警報が鳴ってから赤で出る
@@ -28,7 +28,7 @@ const until = m => { const I = m.idea || { p: m.prey.pos, v: mul(m.prey.f, m.pre
 
 function tick(dt) {
   const w = fight, me = w.me, A = RADAR.of(me); if (S.w !== w) Object.assign(S, { w, on: false, k: 0, R: 44000, zone: 0, lock: false, told: {} });
-  const E = w.them.filter(e => e.alive), near = E.reduce((r, e) => Math.min(r, len(sub(e.pos, me.pos))), 1e9), was = S.on; S.on = !!(w.net?.rule?.gap && A && me.alive && !w.over && E.length && (near > (S.on ? OUT : IN) || flying(w, me).length || chased(w, me)));
+  const E = w.them.filter(e => e.alive), near = E.reduce((r, e) => Math.min(r, len(sub(e.pos, me.pos))), 1e9), was = S.on; S.on = !!(A && me.alive && !w.over && E.length && (near > (S.on ? OUT : IN) || flying(w, me).length || chased(w, me)));
   S.k += ((S.on ? 1 : 0) - S.k) * (1 - Math.exp(-dt * 6)); if (S.on !== was || S.pad !== S.on) { S.pad = S.on; $('pad').classList.toggle('afar', S.on); } if (!S.on) return;
   const far = Math.max(len(sub(w.foe.pos, me.pos)), 6000), R = STEPS.find(r => r > far * 1.12) || STEPS[2]; S.R += (R - S.R) * (1 - Math.exp(-dt * 2.2));
   const lock = me.msl === A && A.on, zone = lock ? A.zone : 0; if (lock && !S.lock) ping(1500, 1500); else if (zone > S.zone) ping(...(zone > 1 ? [1900, 2300, 1900, 2300] : [1700, 2000])); S.lock = lock; S.zone = zone;      // 捉えた、届く、逃げても届く、の変わり目だけを音で知らせる
@@ -57,7 +57,7 @@ function draw(me) {
   if (S.w !== fight || S.k < .03) return; const B = box(); if (!B) return; const [x, y, w, h] = B, W_ = fight, A = RADAR.of(me), cx = x + w / 2, cy = y + h * .84, L = Math.min(h * .80, w / 2 / Math.sin(RADAR.GIM * DEG)), k = L / S.R, f = horiz(me.f), r = cross(f, UP), a0 = -PI / 2 - RADAR.GIM * DEG, a1 = -PI / 2 + RADAR.GIM * DEG, big_ = h > 120;
   const at = p => { const d = sub(p, me.pos); return [cx + dot(d, r) * k, cy - dot(d, f) * k]; }, turn = v => Math.atan2(dot(v, r), dot(v, f)), pie = (q, R, c, n, dash) => { if (R * k > L * 1.02 || R * k < 5) return; g.setLineDash(dash || []); arcAt(cx, cy, R * k, a0, a1, n, c); g.setLineDash([]); };
   g.save(); g.globalAlpha = S.k; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, L, a0, a1); g.closePath(); g.fillStyle = 'rgba(6,16,34,.46)'; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(242,255,244,.34)'; g.stroke(); for (let q = 10000; q < S.R; q += 10000) pie(0, q, 'rgba(242,255,244,.14)', 1);
-  if (A.n && A.max) { pie(0, A.max, 'rgba(242,255,244,.80)', 1.3, [4, 3]); g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, Math.min(L, A.sure * k), a0, a1); g.closePath(); g.fillStyle = 'rgba(255,200,58,.13)'; g.fill(); pie(0, A.sure, GOLD, 1.8); const z = big_ ? 13 : 11.5; for (const [v, c] of [[A.max, INK], [A.sure, GOLD]]) { const R = v * k; if (R > 12 && R < L * 1.02 && (c === GOLD || (v - A.sure) * k > 20)) text(U.dist(v).replace(/\.\d+/, '').replace(/[a-z]+$/, ''), cx + Math.sin(RADAR.GIM * DEG) * R + 4, cy - Math.cos(RADAR.GIM * DEG) * R + 3, z, { a: 'left', c }); } }
+  if (A.n && A.max) { pie(0, A.max, 'rgba(242,255,244,.80)', 1.3, [4, 3]); g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, Math.min(L, A.sure * k), a0, a1); g.closePath(); g.fillStyle = 'rgba(255,200,58,.13)'; g.fill(); pie(0, A.sure, GOLD, 1.8); const z = big_ ? 13 : 11.5; for (const [v, c, s] of [[A.max, INK, 1], [A.sure, GOLD, -1]]) { const R = v * k; if (R > 12 && R < L * 1.02) text(U.dist(v).replace(/\.\d+/, '').replace(/[a-z]+$/, ''), cx + s * (Math.sin(RADAR.GIM * DEG) * R + 4), cy - Math.cos(RADAR.GIM * DEG) * R + 3, z, { a: s > 0 ? 'left' : 'right', c }); } }      // 黄色い弧の数は左へ。右下には 표적 の釦が来る
   const spin_ = calm.matches ? 1 : .55 + .45 * Math.sin(clock * 7);
   for (const e of W_.them) { if (!e.alive) continue; const [u, v] = at(e.pos), px = clamp(u, x + 6, x + w - 6), py = clamp(v, y + 5, y + h - 5), seen = RADAR.tracks(me, e), on = RADAR.tracks(e, me); if (on) { g.globalAlpha = S.k * spin_; line(px, py, cx, cy, 1.4, RED); g.globalAlpha = S.k; } if (e === W_.foe && W_.them.length > 1) arcAt(px, py, 9, 0, 7, 1.2, INK); mark(px, py, turn(e.f), big_ ? 7.5 : 6, RED, seen); }
   for (const o of W_.us) if (o !== me && o.alive) { const [u, v] = at(o.pos); if (u > x && u < x + w && v > y && v < y + h) mark(u, v, turn(o.f), big_ ? 6 : 5, '#8fd0ff', true); }

@@ -91,14 +91,14 @@ function blind(w, o, dt) { const b = BANDIT.brain(o); if (!(w.me.firing && far(o
 
 /* ---------- 임무 4 ---------- */
 const N4 = {
-  me: 'f4d', foe: 'mig19s', types: ['mig21'], realm: LUMEN.ID, reins: 6.5, free: false, nodive: true,
-  cast(w) { kitNow.c54 ||= TOUR2.paint54(heavyKit('c54')); w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.ward = WAR.join(w, 'c54', 0, { pin: 1 }); w.a = [w.foe, ...Array.from({ length: 2 }, () => WAR.join(w, 'mig19s', 1))]; w.a.forEach((o, i) => { o.habit = ['turn', 'up', 'down'][i]; o.guard = TOUGH; }); },
+  me: 'f4d', foe: 'mig19s', types: ['mig21'], realm: LUMEN.ID, vox: INTERCOM.packs, reins: 6.5, free: false, nodive: true,
+  cast(w) { kitNow.c54 ||= TOUR2.paint54(heavyKit('c54')); kits.c54 = Promise.resolve(kitNow.c54); w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.ward = WAR.join(w, 'c54', 0, { pin: 1 }); w.a = [w.foe, ...Array.from({ length: 2 }, () => WAR.join(w, 'mig19s', 1))]; w.a.forEach((o, i) => { o.habit = ['turn', 'up', 'down'][i]; o.guard = TOUGH; }); },
   parts: [function* (w, P) {
     const me = w.me, W = w.ward, again = P.same, got = {}, once = k => got[k] ? 0 : got[k] = 1; Object.assign(X, { lit: false, dark: 0, bright: 0, left: LOT, used: 0, due: [], k: 0, free: 0, btn: 0, t: 0, lamp: 0 }); LUMEN.clear(); raise(); pose(0, 0, 0); w.free_ = tidy;
     /* 미그가 셋이면 쉴 틈 없이 차례로 내려오고、줄어들수록 뜸해진다。쫓아내기만 해서는 수송기가 못 버틴다 */
-    const ease_ = 1 - .14 * Math.min(3, again || 0), rush = () => Math.min(3, live(w, w.a).length), bite = by => (by.b_?.dose || 0) < (13 + 4 * Math.min(2, by.b_?.easy || 0)) * ease_ * [.6, .6, .85, 1.02][rush()] ? .5 : 0, circle = az => { const q = ring(az); put(W, q.p, q.f, PV, { guard: bite, pin: 1, tough: 3 }); W.rail = pylon(); };
+    const ease_ = 1 - .14 * Math.min(3, again || 0), rush = () => Math.min(3, live(w, w.a).length), bite = by => { const q = X.idle || 0; return (by.b_?.dose || 0) < (4 + .22 * Math.min(140, q)) * (q < 60 ? ease_ : 1) * [.4, .4, .7, 1][rush()] ? q < 60 ? .5 : 1 : 0; }, circle = az => { const q = ring(az); put(W, q.p, q.f, PV, { guard: bite, pin: 1, tough: 3 }); W.rail = pylon(); };
     const call = o => { const h = LOOKOUT.hourOf(me, o), n = got.calls = (got.calls || 0) + 1; say(['L', TOUR2.STOOP[n === 1 ? 0 : n % 4](h)], { cut: 1, keep: 1.6 }); };
-    TOUR2.sortie(w, P, on => { STOOP.take(w, { ward: W, on, home: dirOf(352), high: 1950, far: 2500, gap: [1, 2], prey: [11, 17], hunt: 17 }); P.think = (w_, o, dt) => X.lit ? STOOP.fly(w_, o, dt) : blind(w_, o, dt); P.shaken = STOOP.shaken; return dt => STOOP.step(w, P, dt); }, {}, {
+    TOUR2.sortie(w, P, on => { STOOP.take(w, { ward: W, on, home: dirOf(352), high: 1950, far: 2500, gap: [1, 2], prey: [11, 17], hunt: 17 }); P.think = (w_, o, dt) => X.lit ? STOOP.fly(w_, o, dt) : blind(w_, o, dt); P.shaken = STOOP.shaken; X.idle = 0; let mine = 0; return dt => { STOOP.step(w, P, dt); const n = TOUR2.sumOf(); if (n > mine) { mine = n; STOOP.S.easy = 0; } X.idle = STOOP.S.easy ? X.idle + dt : 0; }; }, {}, {
       call: x => say(['L', x.s], { keep: 2 }), stoop: ({ o, t }) => { if (t !== me && !P.hushed) { LOOKOUT.show(o, 6); call(o); } },
       strafe: () => { TOUR2.T.ward++; const h = W.hp; say(h > 75 ? 's1' : h > 58 ? 's2' : h > 40 ? 's3' : 's4', { cut: 1, keep: 2.5 }); }, foiled: () => { const n = got.foil = (got.foil || 0) + 1; if (n < 4 && !COMM.busy()) say('k' + n, { keep: 1 }); }, empty: () => say('emp', { keep: 4 }), lost: () => {}
     });
@@ -167,7 +167,7 @@ function glow(w, dt) {
 }
 /* 위 가운데의 눈금。물속(왼쪽)에서 갑판(오른쪽)까지、미그가 어디까지 올라왔는지。불이 꺼져 있으면 흐려진다。수송기의 남은 체력은 수송기 위에 */
 function gauge(T) {
-  const G = COMM.S.goal; if (!G) return; const low = H < 480, a = clamp((G.t - 3.4) / .4, 0, 1), y = low ? 39 : 47, n = low ? 176 : 216, x = W / 2 - n / 2, x1 = x + n * X.k, c = X.lit ? '#ffe2a0' : 'rgba(255,255,255,.55)'; if (a <= 0) return; g.save(); g.globalAlpha *= a; g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = 'rgba(3,9,20,.85)'; g.shadowBlur = 4;
+  const G = COMM.S.goal; if (!G) return; const low = H < 480, a = clamp((G.t - 3.4) / .4, 0, 1), y = low ? 39 : 47, n = low ? 176 : 216, x = W / 2 - n / 2, x1 = x + n * X.k, c = X.lit ? '#ffe2a0' : 'rgba(255,255,255,.55)'; if (a <= 0) return; g.save(); g.globalAlpha *= a * TOUR2.room(); g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = 'rgba(3,9,20,.85)'; g.shadowBlur = 4;
   g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.34)'; g.beginPath(); g.moveTo(x1, y); g.lineTo(x + n, y); g.stroke(); g.lineWidth = 3; g.strokeStyle = c; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y); g.stroke();
   g.lineWidth = 1.8; g.strokeStyle = 'rgba(255,255,255,.85)'; g.beginPath(); for (let i = 0; i <= 12; i++) g[i ? 'lineTo' : 'moveTo'](x - 20 + i * 1.25, y + 2.2 * Math.sin(i * 1.05)); g.stroke(); g.beginPath(); g.moveTo(x + n + 9, y + 7); g.lineTo(x + n + 9, y - 7); g.lineTo(x + n + 3, y - 7); g.moveTo(x + n + 3, y - 7); g.lineTo(x + n + 3, y - 3); g.stroke();
   g.fillStyle = X.lit ? '#ffd34d' : '#d5dbe4'; g.beginPath(); g.moveTo(x1 + 10, y); g.lineTo(x1 + 3, y - 1.9); g.lineTo(x1 - 4, y - 7.5); g.lineTo(x1 - 5.5, y - 7.5); g.lineTo(x1 - 4.4, y - 1.9); g.lineTo(x1 - 7, y - 4.2); g.lineTo(x1 - 8.4, y - 4.2); g.lineTo(x1 - 7.4, y); g.lineTo(x1 - 8.4, y + 4.2); g.lineTo(x1 - 7, y + 4.2); g.lineTo(x1 - 4.4, y + 1.9); g.lineTo(x1 - 5.5, y + 7.5); g.lineTo(x1 - 4, y + 7.5); g.lineTo(x1 + 3, y + 1.9); g.closePath(); g.fill();

@@ -8,10 +8,21 @@
       if (!S.chase) GRIP.follow(2); k.help = GRIP.following() ? 1 : 0; const s = bearOn(w, me, e), n = ordLeft(me); B.rk = (B.rk || 0) - dt; B.sw = (B.sw || 0) - dt; if (e.fire && e.hp < 40 && B.sw <= 0 && P.swap?.()) { B.sw = 3; swapFoe(); return k; }
       if (n && s.K && B.rk <= 0 && s.r < (B.far ?? 1250) && s.r > 430 && s.fit < B.err * .9) { B.rk = B.lag + 1.4; B.foxes++; k.msl = true; } const g_ = aimAt(me, e, 0); k.fire = g_.r < 1050 && g_.err < (e.p.len * .3 / g_.r + .004) * B.err; return k;
     }
+    if (w.b && off) {      // 구름 속(임무 5). 보이지 않는 동안은 허락의 말과 콧노래만 듣고 돈다
+      if (S.chase) GRIP.follow(0); k.help = 0; const X = SIREN.X; if (!HUMMER.on && X.last) { B.hear = (B.hear || 0) + dt; if (B.hear > B.lag) { k.x = X.last === 'L' ? -.75 : X.last === 'R' ? .75 : 0; k.y = X.last === 'U' ? .5 : X.last === 'D' ? -.5 : 0; } } else B.hear = 0; return k;
+    }
     const T = w.ward, back = T && !B.flick && !me.move && (off || e.b_?.leg === 'home' || WAR.far(e, T) > 7000);
     if (back) { if (S.chase) GRIP.follow(0); k.help = 0; const low = w.mole?.b_?.runs > 0, d = sub([T.pos[0] + T.f[0] * 500, low ? 260 : T.pos[1] + 450, T.pos[2] + T.f[2] * 500], me.pos), h = Math.hypot(d[0], d[2]), f = horiz(me.f), a = Math.atan2(f[0] * d[2] - f[2] * d[0], f[0] * d[0] + f[2] * d[2]), y = clamp(d[1] / Math.max(700, h * .6), -.45, .3); k.x = clamp(a * 1.5, -1, 1); k.y = clamp((y - me.f[1]) * 3, -1, 1); return k; }
     if (!S.chase) GRIP.follow(2); k.help = GRIP.following() ? 1 : 0;
     const act = lag => { B.plan = Math.random() < B.pd ? { at: B.t + lag, how: Math.random() < B.pm ? 'move' : 'flick' } : null; };
+    if (B.rope && typeof RULE7 !== 'undefined' && w.b?.[0]?.type === 'b52') {      // 임무 8. 소리치면 가까운 줄 속으로 들어가 숨는다
+      if (R.st === 'shout' && !B.dive && B.t - (B.dived || -9) > 4) B.dive = { at: B.t + B.lag, t: 0 };
+      if (B.dive && B.t >= B.dive.at) { const q = B.dive, L = w.b.filter(b => b.alive).sort((a, b) => Math.abs(RULE7.sideOf(a.pos) - RULE7.sideOf(me.pos)) - Math.abs(RULE7.sideOf(b.pos) - RULE7.sideOf(me.pos))); q.t += dt; if (!L.length || q.t > 7 || RULE7.X.white > 1.4) { B.dive = null; B.dived = B.t; } else { const d = sub(RULE7.rope(L[0], RULE7.behind(L[0], me.pos) - 380), me.pos), h = Math.hypot(d[0], d[2]), f = horiz(me.f), a = Math.atan2(f[0] * d[2] - f[2] * d[0], f[0] * d[0] + f[2] * d[2]); if (S.chase) GRIP.follow(0); k.help = 0; k.x = clamp(a * 2, -1, 1); k.y = clamp((d[1] / h - me.f[1]) * 3.4, -1, 1); return k; } }
+      if (off && !B.dive && !B.flick && !B.plan && !me.move) { const d = sub(RULE7.rope(w.b[0], Math.max(700, RULE7.behind(w.b[0], me.pos) - 900), 0, 0, 150), me.pos), h = Math.hypot(d[0], d[2]), f = horiz(me.f), a = Math.atan2(f[0] * d[2] - f[2] * d[0], f[0] * d[0] + f[2] * d[2]); if (S.chase) GRIP.follow(0); k.help = 0; k.x = clamp(a * 1.5, -1, 1); k.y = clamp((d[1] / h - me.f[1]) * 3, -1, 1); if (R.st !== 'shout') return k; k.x = k.y = 0; }
+      if (B.rope > 1) { B.st = R.st; B.cuts = R.cuts; } if (B.dive) return k;
+    }
+    if (typeof MOLE !== 'undefined' && MOLE.X.on && off && !B.flick && !me.move) { B.gone9 ??= { t: 0, low: Math.random() < (B.low9 ?? .5) && MOLE.X.under > 0 }; B.gone9.t += dt; if (B.gone9.low && B.gone9.t > B.lag + 1 && me.pos[1] > 110) { k.y = -clamp((me.pos[1] - 90) / 160 + me.f[1] * 2, .3, 1); return k; } } else B.gone9 = null;
+    if (typeof MOLE !== 'undefined' && MOLE.X.on && MOLE.X.alarm !== B.al) { B.al = MOLE.X.alarm; if (B.al > 0) act(B.lag * (.8 + .6 * Math.random())); }      // 임무 9. 밑에서 쏠 때는 노래가 안 그치고 소리만 친다
     if (B.soon && R.cuts !== B.cuts) act(.35 + .25 * Math.random()); B.cuts = R.cuts; if (R.st !== B.st) { if (R.st === 'shout') act(B.lag * (.8 + .6 * Math.random())); B.st = R.st; B.again = B.t; } if (R.st === 'shout' && B.t - B.again > 2.6) { B.again = B.t; act(B.lag); }
     if (B.plan && B.t >= B.plan.at) { const q = B.plan, side = R.th ? Math.sign(WAR.rel(me, R.th)[2]) || 1 : 1; B.plan = null; if (q.how === 'move' && !me.move) { const L = ['break', 'barrel', 'scissors', 'spiral', 'splits'], id = Math.random() < B.pr ? 'break' : L[Math.random() * L.length | 0]; B.moves++; doMove(id); } else { B.flicks++; B.flick = { t: 0, s: side, T: 1.4 + .8 * Math.random() }; } }
     if (B.flick) { const q = B.flick; q.t += dt; if (q.t > q.T) B.flick = null; else { k.x = q.s; k.y = .6; k.help = 0; } }

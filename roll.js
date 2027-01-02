@@ -47,7 +47,7 @@ function shut() {
   const keep = async b => { if (!b) return; S.got[card] = { b, n }; DB.put(card, { n, type: b.type, data: await b.arrayBuffer() }); }; c.toBlob(b => { if (b && b.type === 'image/webp') return keep(b); c.toBlob(keep, 'image/jpeg', .74); }, 'image/webp', .70);
 }
 /* 暗い画面のうちに撮る。1つの画で1コマずつ進める。待たせないよう、任務の最後の画の後に置き、その間は '있었던 일' の字を出しておく */
-const G = SHOTS.gun; SHOTS.snap = { sky: 1, hidden: 1, lead: G.lead, tail: 0, in() { G.set(WAR.reel); WAR.reel = null; Q.t = G.lead; open(Q.film); TOUR.factNow?.(); }, pose: G.pose, step(dt) { Q.t += 1 / 16 - dt; G.step(); }, rate: dt => 1 / 16 / Math.max(dt, .001), fire: () => G.fire(), cam: dt => SHOTS.film.lens(Q.film.fov, G.lean(dt)), T: () => G.lead + Math.min(Q.film.T, MAX / 16), look: () => ({ film: 1 }), out: () => G.out() };
+const G = SHOTS.gun; SHOTS.snap = { sky: 1, hidden: 1, lead: G.lead, tail: 0, in() { G.set(WAR.reel); WAR.reel = null; Q.t = G.lead; open(Q.film); FOLEY.wind(.14, .6); TOUR.factNow?.(); }, pose: G.pose, step(dt) { if (Q.t >= SHOTS.snap.T()) return; Q.t += 1 / 16 - dt; G.step(); }, /* 마지막 임무는 뒤에 이름이 이어지니, '있었던 일'을 다 읽을 때까지 기다린다 */ done: () => Q.t >= SHOTS.snap.T() && ($('ffFact').hidden || TOUR.M[TOUR.S.id]?.line[TOUR.S.i]?.shots?.at(-1) === 'snap'), rate: dt => 1 / 16 / Math.max(dt, .001), fire: () => G.fire(), cam: dt => SHOTS.film.lens(Q.film.fov, G.lean(dt)), T: () => G.lead + Math.min(Q.film.T, MAX / 16), look: () => ({ film: 1 }), out() { G.out(); FOLEY.wind(0); } };
 
 /* ---------- 名前 ---------- */
 const NAMES = [['만든 사람', 'JAEYOUNG', 'CLAUDE'], ['나온 사람', '함원호', '함원섭', '심덕수', '양양의 어머니'], ['땅과 하늘', 'Copernicus DEM', 'Copernicus Sentinel-2', 'Natural Earth'], ['악기', 'Sonatina Symphonic Orchestra', 'Mattias Westlund', 'Peter Eastman'], ['엔진과 기총 소리', 'Fight2FlyPhoto', 'Craig Smith, USC', 'qubodup', 'ajhartman42295'], ['글씨', 'Nanum Pen Script', 'Nanum Brush Script', 'Nanum Myeongjo', 'Yomogi', 'Yuji Boku', 'Wanted Sans']], END_ = 'CHECK SIX';
@@ -59,7 +59,7 @@ const drop = k => { S.tex[k]?.t?.dispose(); delete S.tex[k]; };
 let total = 0;
 function names(t) {
   const x = W * .735, s = clamp(H / 390, .8, 1.5), gap = 46 * s, L0 = 25 * s, y0 = H + 30 * s; if (!total) total = NAMES.reduce((a, q) => a + q.length * L0 + gap, 0) + H * .5; const t0 = 1.2 * BAR(), t1 = 20.6 * BAR(), go = total + y0 - H * .5 + 12 * s, u = clamp((t - t0) / (t1 - t0), 0, 1); let y = y0 - go * u; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  const end = 1 - smooth((t - 24.0 * BAR()) / 2.4), put_ = (txt, yy, f, c) => { const a = end * smooth((yy - 26 * s) / (46 * s)) * smooth((H - 14 * s - yy) / (46 * s)); if (a <= 0) return; g.globalAlpha = a; g.font = f; g.fillStyle = c; g.fillText(txt, x, yy); }; for (const q of NAMES) { q.forEach((n, i) => { put_(n, y, i ? `500 ${17 * s}px ${KR}` : `500 ${12.5 * s}px ${KR}`, i ? '#f3efe6' : 'rgba(243,239,230,.56)'); y += i ? L0 : L0 * 1.06; }); y += gap; }
+  const end = 1 - smooth((t - 24.0 * BAR()) / 2.4), put_ = (txt, yy, f, c) => { const a = end * smooth((yy - 26 * s) / (46 * s)) * smooth((H - 14 * s - yy) / (46 * s)); if (a <= 0) return; g.globalAlpha = a; g.font = f; g.fillStyle = c; g.fillText(txt, x, yy); }; for (const q of NAMES) { q.forEach((n, i) => { put_($k(n), y, i ? `500 ${17 * s}px ${KR}` : `500 ${12.5 * s}px ${KR}`, i ? '#f3efe6' : 'rgba(243,239,230,.56)'); y += i ? L0 : L0 * 1.06; }); y += gap; }
   y += H * .5; g.globalAlpha = end * smooth((H - 14 * s - y) / (46 * s)); g.font = `700 ${19 * s}px ${KR}`; g.fillStyle = '#f3efe6'; g.fillText(END_, x, Math.max(y, H * .5 + 6 * s)); g.globalAlpha = 1;
 }
 SHOTS.roll = { need: FILMS.map(q => q[0]), load: async () => { S.off = 0; await Promise.all([SCORE.loadRoll(), fetch_(0), fetch_(1)]); }, in() { Object.assign(S, { k: -1, off: 0, sang: 0 }); total = 0; FOLEY.hush(false); }, T: () => STOP(),
@@ -69,5 +69,7 @@ SHOTS.roll = { need: FILMS.map(q => q[0]), load: async () => { S.off = 0; await 
     const on = !q?.t ? 0 : last ? t > OUT() ? 0 : 1 : u > T + .42 ? 0 : 1, white = u < 0 ? 0 : u < .07 ? 1 : u > T ? soft_(0, .14, u - T) : 0, K = .78; PLATE.film(any, { n, cell: (q?.from || 0) + clamp(Math.floor(u * 16), 0, (q?.n || 1) - 1), on: on * smooth((u + LEAD_) / .10), white, slip: u > T ? .06 * Math.sin(n * 2.1) * soft_(0, .3, u - T) * (1 - soft_(.4, 1.2, u - T)) : 0, lead: u < 0 && k >= 0 ? PLATE.T[FILMS[k][0]] : null, k: K, x: .185 * W / H * 1.10 / K });
   }, mark() { names(Q.t - IN); }, out() { S.off = 1; for (const k in S.tex) drop(k); S.k = -1; } };
 const soft_ = (a, b, x) => smooth((x - a) / (b - a));
-return { S, FILMS, BASE_N, DB, open, grab, print, shut, fetch: fetch_ };
+/* 縮める手順を、暗いうちに1度動かしておく。初めの1枚を撮った時に止まらないように */
+function ready() { if (rt) return; kit(); const t = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.render(box, cam_); renderer.setRenderTarget(t); }
+return { S, FILMS, BASE_N, DB, open, grab, print, shut, ready, fetch: fetch_ };
 })();

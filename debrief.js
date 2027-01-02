@@ -31,10 +31,10 @@ function explain(w, U) {
   // 미사일이 결정타였는지: 미사일로 떨어졌거나, 미사일에 크게 다친 뒤 떨어졌을 때
   const rocket = o => o.blown && (o.why === 'msl' || o.blown.m.dmg > 45 || !hitLog.some(h => h.by === o.blown.by)), after = { fire: $t('debrief_23'), engine: $t('debrief_24') };
   if (w.over.win && rocket(foe)) {
-    const m = foe.blown.m, d = dodged(w, m); return [$t('debrief_25'), $t('debrief_31', U.dist(m.r0), fromWhere(m.tail0), m.K.name, after[foe.why] || $t('debrief_28'), d.flares ? $t('debrief_29', B, d.flares) : foe.p && LOADOUT[foe.type] ? $t('debrief_30', B) : '').trim()];
+    const m = foe.blown.m, d = dodged(w, m); return [$t('debrief_25'), $t('debrief_31', U.dist(m.r0), fromWhere(m.tail0), m.K.name, after[foe.why] || $t('debrief_28'), d.flares ? $t(m.K.radar ? 'debrief_71' : 'debrief_29', B, d.flares) : foe.p && sows(foe.type) && !m.K.radar ? $t('debrief_30', B) : '').trim()];
   }
   if (w.over.lose && rocket(me)) {
-    const m = me.blown.m, d = dodged(w, m), n = me.flares > 0 || d.flares; return [$t('debrief_32'), $t('debrief_38', B, U.dist(m.r0), fromWhere(m.tail0), m.K.name, d.early ? $t('debrief_70') : d.flares ? d.g > me.p.tol * .8 ? $t('debrief_33') : $t('debrief_34') : d.g > me.p.tol * .8 ? n ? $t('debrief_35') : $t('debrief_36') : $t('debrief_37'))];
+    const m = me.blown.m, d = dodged(w, m), n = me.flares > 0 || d.flares; return [$t('debrief_32'), $t('debrief_38', B, U.dist(m.r0), fromWhere(m.tail0), m.K.name, m.K.radar ? $t(d.flares ? 'debrief_73' : 'debrief_72') : m.K.balk ? $t('debrief_74') : d.early ? $t('debrief_70') : d.flares ? d.g > me.p.tol * .8 ? $t('debrief_33') : $t('debrief_34') : d.g > me.p.tol * .8 ? n ? $t('debrief_35') : $t('debrief_36') : $t('debrief_37'))];
   }
   if (w.over.win) {
     if (foe.crashed && !foe.why) return [$t('debrief_25'), foe.stalls ? $t('debrief_39', B) : $t('debrief_40', B)];
@@ -83,7 +83,7 @@ function explain(w, U) {
   }
 
   // 時間切れ:与えた損傷と、相手の後ろを取っていた時間で判定
-  const p = w.over.pts, mm = $t('debrief_63'), em = Math.round(w.edge.me), ee = Math.round(w.edge.foe), dm = Math.round(100 - foe.hp), de = Math.round(100 - me.hp);
+  const p = w.over.pts, mm = $t(w.quit === 1 ? 'debrief_75' : 'debrief_63', spanOf(w.limit)), em = Math.round(w.edge.me), ee = Math.round(w.edge.foe), dm = Math.round(100 - foe.hp), de = Math.round(100 - me.hp);
   const why = Math.abs(dm - de) * .3 >= Math.abs(em - ee) ? $t('debrief_64', dm, de) : $t('debrief_65', em, ee);
-  return [p > 4 ? $t('debrief_66') : p < -4 ? $t('debrief_67') : $t('debrief_68'), `${mm} ${me.ammo <= 0 ? $t('debrief_69') : ''}${why}`];
+  return [p > 4 ? $t('debrief_66') : p < -4 ? $t('debrief_67') : $t('debrief_68'), `${mm} ${me.ammo <= 0 && w.quit !== 1 ? $t('debrief_69') : ''}${why}`];
 }

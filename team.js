@@ -19,7 +19,7 @@ const call = (w, k, who, more) => w.fx.push({ k: 'call', what: k, who, t: w.t, .
 
 /* 2機目からを隊形の位置に置く */
 function muster(w, q) {
-  const n = [q.us || 1, q.them || 1]; Object.assign(w, { team: true, order: 'free', turns: [{ now: 0, t: 0, slot: 'me' }], limit: LIMIT + 50 * (Math.max(...n) - 1), pin: 0, orders: [] });
+  const n = [q.us || 1, q.them || 1]; Object.assign(w, { team: true, order: 'free', turns: [{ now: 0, t: 0, slot: 'me' }], limit: w.limit + 50 * (Math.max(...n) - 1), pin: 0, orders: [] });
   [w.me, w.foe].forEach((L, side) => {
     const f = horiz(L.f), r = cross(f, UP), k = L.p.engine === 'prop' ? .7 : 1, list = side ? w.them : w.us;
     for (let i = 2; i <= n[side]; i++) { const [x, y, z] = (w.start === 'front' ? CLOSE : SPOT)[i], kind = side && q.duty?.foes?.[i]?.type || L.type, o = makePlane(kind, add(L.pos, add(mul(r, x * k), add([0, y, 0], mul(f, -z * k)))), L.f, L.V); if (kind !== L.type) { o.know = perfAt(o.p, L.pos[1], 4, o.p.tol); w.mixed = w.know.foe; } o.u = L.u; o.n = L.n; o.ai.mode = L.ai.mode; list.push(enlist(o, side, i, q.skill)); w.all.push(o); }
@@ -36,8 +36,8 @@ function leadOf(w, o) { const L = o.team ? null : w.me.alive ? w.me : null, l = 
 function command_(w, dt) { if (w.tick === undefined) ease(w); w.tick = (w.tick || 0) - dt; if (w.tick > 0) return; w.tick += .1; for (const m of w.missiles) if (m.prey && !m.noted) { m.noted = 1; m.prey.foxAt = w.t; } watchSix(w); if (w.duty) runDuty(w); aimNext(w);
   w.foeT = w.foe === w.foe0 ? (w.foeT || 0) + .1 : 0; w.foe0 = w.foe; if (!w.mark || !w.mark.alive || w.foeT > 4) w.mark = w.foe;      // 攻撃を命じた相手。自分の表的が少し揺れただけでは替えない
 }
-/* 数で劣る側は丈夫に、多い側はもろくし、ミサイルの総数は味方を超えないようにする。odds = 相手の数 ÷ 味方の数 */
-function ease(w) { const k = w.odds = w.them.length / w.us.length; if (k > 1 && !w.run) { const vet = w.skill === 'vet'; for (const o of w.us) o.soft *= vet ? .45 : .85; for (const o of w.them) { o.soft *= vet ? 2.2 : 1.5; if (o.msl) o.msl.n = Math.max(1, Math.round(o.msl.n / k)); } } }
+/* 数で劣る側は丈夫に、多い側はもろくし、撃ってくるミサイルの総数は味方を超えないようにする(積む数は変えない。share は ai.js の spentShare が見る)。odds = 相手の数 ÷ 味方の数 */
+function ease(w) { const k = w.odds = w.them.length / w.us.length; if (k > 1 && !w.run) { const vet = w.skill === 'vet'; for (const o of w.us) o.soft *= vet ? .45 : .85; for (const o of w.them) { o.soft *= vet ? 2.2 : 1.5; ration(o, 1 / k); } } }
 function watchSix(w) {
   for (const p of w.all) {
     let best = null, top = 0; if (p.alive) for (const e of foesOf(w, p)) {
@@ -79,8 +79,8 @@ function stepBack(w, o, e) {
 }
 /* 相手のまわりを少し高く大きく回る */
 function hover(w, o, t, dt) {
-  const R = (o.p.engine === 'prop' ? 900 : 1500) * (.85 + .14 * o.no), P = sub(o.pos, t.pos), r = Math.hypot(P[0], P[2]) || 1, out = [P[0] / r, 0, P[2] / r], side = o.no % 2 ? 1 : -1, K = SKILL[o.skill], s = aimAt(o, t, 0), arms = {}, away = o.msl || w.missiles.length ? dodge(o, w, dt, o.skill === 'vet', arms) : null;
-  if (away) return Object.assign(command(o, away, false, s, K, t), arms); const miss = missAny(w, o); if (miss) return command(o, { D: norm(add(o.nose, mul(miss, .7))), top: 99 }, false, s, K, t);
+  const R = (o.p.engine === 'prop' ? 900 : 1500) * (.85 + .14 * o.no), P = sub(o.pos, t.pos), r = Math.hypot(P[0], P[2]) || 1, out = [P[0] / r, 0, P[2] / r], side = o.no % 2 ? 1 : -1, K = SKILL[o.skill], s = aimAt(o, t, 0), arms = {}, wide = aloof(o, t, w, dt, false), away = o.msl || w.missiles.length ? dodge(o, w, dt, o.skill === 'vet', arms) : null;
+  if (wide) return wide; if (away) return Object.assign(command(o, away, false, s, K, t), arms); const miss = missAny(w, o); if (miss) return command(o, { D: norm(add(o.nose, mul(miss, .7))), top: 99 }, false, s, K, t);
   const D = norm(add(mul(cross(UP, out), side), add(mul(out, clamp((R - r) / R * 1.8, -1.2, 1)), [0, clamp((t.pos[1] + 120 + 150 * o.no - o.pos[1]) / 900, -.35, .35), 0]))); return command(o, { D, top: Math.max(2, o.nSus), thr: 1 }, false, s, K, t);
 }
 
@@ -103,14 +103,14 @@ function wingPilot(o, w, dt) {
 /* 隊形の位置へ寄せて飛ぶ。ミサイルが来れば避ける */
 function keep(w, o, L, dt, at) {
   const [x, y, z] = at || (w.start === 'front' && w.now < FAN ? CLOSE : SPOT)[o.no] || [120, 10, 80], k = (o.p.engine === 'prop' ? .7 : 1) * (w.hot ? 1.6 : 1), f = L.f, r = cross(horiz(f), UP), P = add(L.pos, add(mul(r, x * k), add([0, y, 0], mul(f, -z * k)))), d = sub(P, o.pos), s = aimAt(o, L, 0), K = SKILL[o.skill], arms = {}, away = o.msl || w.missiles.length ? dodge(o, w, dt, o.skill === 'vet', arms) : null;
-  if (away) return Object.assign(command(o, away, false, s, K, L), arms);
+  if (away) return Object.assign(command(o, away, false, s, K, L), arms); if (w.missiles.some(m => m.tgt === o && m.awake)) { const q = aloof(o, o.tgt || w.foe, w, dt); if (q) return q; }
   const miss = missAny(w, o); if (miss) return command(o, { D: norm(add(o.nose, mul(miss, .5))), top: 5 }, false, s, K, L);
   const dv = L.V + clamp(dot(d, f) / 4, -45, 70) - o.V, D = norm(sub(add(P, mul(f, L.V * 3)), o.pos)); return command(o, { D, top: Math.max(3, Math.abs(L.n) + 1.5), thr: clamp(L.thr * .8 + dv / 22, .05, 1), brake: dv < -16 ? 1 : 0 }, false, s, K, L);
 }
 /* 撃つ先に味方がいる */
 function inTheWay(w, o) { const far = o.tgt ? len(sub(o.tgt.pos, o.pos)) + 120 : 1500; return matesOf(w, o).some(m => { if (m === o || !m.alive) return false; const P = sub(m.pos, o.pos), r = len(P); return r < far && between(o.nose, mul(P, 1 / (r || 1))) < .02 + 9 / Math.max(30, r); }); }
-/* ミサイルは、同じ相手へ隊から1発ずつ。続けざまには撃たない。数で勝る側は、始まってすぐには撃たない */
-function clearToFire(w, o, t) { if (t.lull) return false; if (t.ward && (w.t < (w.pass || 0) + w.duty.quiet || w.t - (t.foxAt ?? -99) < 11)) return false; const many = o.team && w.odds > 1; if (many && w.t < (w.pass || 0) + 12) return false; return !w.missiles.some(m => m.tgt === t && m.by.team === o.team) && w.t - (t.foxAt ?? -99) > (o.skill === 'vet' ? 3.5 : 5) * (many ? 3 : 1) && !inTheWay(w, o); }
+/* ミサイルは、同じ相手へ隊から1発ずつ。続けざまには撃たない。数で勝る側は、始まってすぐには撃たない。遠くから始めた時は、熱を追う方だけ、初めてすれ違うまでと、その後しばらくは撃たない */
+function clearToFire(w, o, t) { if (t.lull) return false; if (t.ward && (w.t < (w.pass || 0) + w.duty.quiet || w.t - (t.foxAt ?? -99) < 11)) return false; const many = o.team && w.odds > 1; if (many && (w.bvr && !o.msl?.K.radar ? !w.met || w.t < w.met + 12 : w.t < (w.pass || 0) + 12)) return false; return !w.missiles.some(m => m.tgt === t && m.by.team === o.team) && w.t - (t.foxAt ?? -99) > (o.skill === 'vet' ? 3.5 : 5) * (many ? 3 : 1) && !inTheWay(w, o); }
 /* 2秒以内にぶつかりそうな機体があれば、離れる向き */
 function missAny(w, o) { let best = null, top = 1700; for (const t of w.all) if (t !== o && t.alive) { const r = len(sub(t.pos, o.pos)); if (r < top && (t.team !== o.team || r < 500)) { const m = missOf(o, t); if (m) { best = m; top = r; } } } return best; }
 /* どの組も離れ始めるまでが、初めのすれ違い */

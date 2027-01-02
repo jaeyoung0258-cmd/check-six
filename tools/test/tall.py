@@ -3,6 +3,7 @@
 窓の大きさ、安全な余白、navigator.standalone をまねて、ゲームが使う大きさと、触った所が合っているかを見る"""
 import glob, os, sys
 from playwright.sync_api import sync_playwright
+import seen      # 처음 온 사람에게 뜨는 창을 막는다
 URL = f'http://127.0.0.1:{sys.argv[1] if len(sys.argv) > 1 else 8130}/index.html'; CHROME = os.environ.get('CS_CHROME') or next(iter(glob.glob('/usr/bin/google-chrome') + glob.glob('/opt/pw-browsers/chromium-*/chrome-linux/chrome')), None); BAD = []
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio']
 HOME = "Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true, configurable: true });"

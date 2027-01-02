@@ -1,6 +1,7 @@
 """2편을 처음 하는 사람처럼 이어서 해 본다. 표지에서 임무를 누르고, 이야기, 싸움, 보고서, 별, 다음 임무의 첫 장면까지 그대로 지나가면서 무엇이 언제 나왔는지 적고 찍는다
   python3 tools/test/part2_walk.py 시작임무 끝임무 이름 [솜씨] [찍는 간격]      끝임무에 들어가 이야기가 끝나면 멈춘다. 0 이면 표지로 돌아올 때까지
  환경 변수 FLY=1 이면 시작임무의 나는 부분부터, WIN=초 이면 싸움이 시작되고 그 초에 적을 모두 떨어뜨림(장면만 볼 때), GFX, W, H, CELL(한 칸 너비), SAY=1 이면 모든 말을 적음
+ MASH=씨앗 이면 자동 조종 위에 아무렇게나 누르는 손을 얹음(기동을 쉬지 않고 튕기고, 스틱을 휘젓고, 나온 단추를 아무 때나 누름). GOD=1 이면 죽지 않음. 장면으로 넘어가는 순간에 기동 중이어도 튕기지 않는지 볼 때
  CS_OUT 아래에 <이름>.log 와 <이름>_1.jpg … (한 장에 스무 칸)를 남긴다. 끝에 아무 일도 없이 지나간 틈을 적는다"""
 import json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -12,10 +13,14 @@ HOOK = """() => { window.LOG = []; window.CK = 0; window.CUT = 0; const put = (k
  window.look_ = () => { const a = [TOUR.S.id, TOUR.S.i, SCENE.S.state, SCENE.S.dark ? '암전' : '', CODA.S.on ? CODA.id || '' : '', RISE.S.on ? '여는 장면' : '', document.getElementById('rp75') ? '보고서' : '', ffFact.hidden ? '' : '있었던 일'].join(' '); if (a !== key) { put('자리', a); key = a; } }; }"""
 STATE = "() => { const w = fight, P = w?.play; return { id: TOUR.S.id, i: TOUR.S.i, st: SCENE.S.state, dark: !!SCENE.S.dark, coda: CODA.S.on ? CODA.id || '' : '', rise: !!RISE.S.on, card: !!document.getElementById('rp75'), fact: !ffFact.hidden, war: WAR.S.on && !CODA.S.on && !!P?.run && !RISE.S.on && !WAR.S.shot && !P.mute && !P.peace && !document.getElementById('rp75'), T: +(P?.T || 0).toFixed(0), hp: w?.me?.hp | 0, n: LOG.length, ck: CK, cut: CUT }; }"
 KILL = "() => { for (const o of fight.them) if (o.alive && !o.sunk) { o.hp = 0; o.why = 'msl'; o.hitBy = { by: fight.me, how: 'msl', t: fight.t }; } }"
+MASH = """([seed, god]) => { let r = seed * 7919 + 13; const R = () => (r = (r * 16807) % 2147483647) / 2147483647, real = SCENE.keys, IDS = ['break', 'scissors', 'immel', 'splits', 'hiyo', 'loyo', 'barrel', 'spiral', 'break']; window.MASHED = { moves: 0, btn: 0, on: 0 }; let nx = 0, tk = 0, kx = 0, ky = 0, f = false, wild = 0;
+ SCENE.keys = () => { const k = real(), dt = WAR.S.dt || 1 / 60; if (!WAR.S.on || CODA.S.on || !fight?.play) return k; nx -= dt; tk -= dt; if (tk < 0) { tk = .2 + R() * 1.6; wild = R() < .45; kx = R() * 2 - 1; ky = R() * 2 - 1; f = R() < .6; }
+  if (nx < 0) { nx = .2 + R() * 2.2; if (!$('moves')?.hidden || R() < .5) { doMove(IDS[R() * IDS.length | 0]); MASHED.moves++; } for (const id in WAR.S.btn) if (!WAR.S.btn[id].hidden && R() < .3) { WAR.press(id); MASHED.btn++; } } if (wild && !fight.play.hold && !WAR.S.shot) { k.x = kx; k.y = ky; k.fire = f; } return k; };
+ const st = COMM.step; COMM.step = dt => { st(dt); if (god && WAR.S.on && fight?.me && fight.me.hp < 30) fight.me.hp = 60; if (fight?.me?.move) MASHED.on += dt; }; }"""
 def main():
     a = sys.argv; first, last, name = int(a[1]), int(a[2]), a[3]; kind = a[4] if len(a) > 4 else 'mid'; every = float(a[5]) if len(a) > 5 else 3; cell = int(os.environ.get('CELL', 480)); win = float(os.environ['WIN']) if os.environ.get('WIN') else None
-    L = Lab(8130, '?1975', w=int(os.environ.get('W', 844)), h=int(os.environ.get('H', 390)), dpr=1, ios=True, ls={'check-six-1975': {'gfx': os.environ.get('GFX', '1')}}); L.g.set_default_timeout(400000); L.ready(t=300000); t0 = time.time()
-    L.ev("() => new Promise(r => { const t = setInterval(() => { if (SCENE.S.state === 'cover' && WAR.S.on && !SCENE.S.dark) { clearInterval(t); r(); } }, 200); })"); L.hold(); L.ev(BOT, KIND[kind]); L.ev('() => { window.sees_ = WAR.VIEW.sees; }'); L.ev(FAST); L.ev(HOOK); L.ev("() => { window.note_ ||= () => {}; window.R0 = post.draw.bind(post); window.draw_ = on => { post.draw = on ? R0 : () => {}; }; draw_(false); }")
+    L = Lab(8130, os.environ.get('Q', '?1975'), w=int(os.environ.get('W', 844)), h=int(os.environ.get('H', 390)), dpr=1, ios=True, ls={'check-six-1975': {'gfx': os.environ.get('GFX', '1')}}); L.g.set_default_timeout(400000); L.ready(t=300000); t0 = time.time()
+    L.ev("() => new Promise(r => { const t = setInterval(() => { if (SCENE.S.state === 'cover' && WAR.S.on && !SCENE.S.dark) { clearInterval(t); r(); } }, 200); })"); L.hold(); L.ev(BOT, KIND[kind]); L.ev('() => { window.sees_ = WAR.VIEW.sees; }'); L.ev(FAST); L.ev(HOOK); os.environ.get('MASH') and L.ev(MASH, [int(os.environ['MASH']), int(os.environ.get('GOD', 0))]); L.ev("() => { window.note_ ||= () => {}; { const d = post.draw; window.DRAW = true; post.draw = (...a) => DRAW ? d.apply(post, a) : undefined; window.draw_ = on => { window.DRAW = on; }; } draw_(false); }")
     if os.environ.get('FLY'): L.ev('m => { TOUR.start(m, TOUR2.flyAt(m), 0); }', first)
     else: L.step(2, 30); L.ev("n => { document.querySelectorAll('#ffList button')[n].click(); }", first - 101)
     P, nxt, shown, idle, card, mic, done, seen, fact, war0, end = [], .5, 0, 0, 0, 0, 0, 0, 0, None, ''
@@ -56,5 +61,6 @@ def main():
     for k in range(0, len(P), 20): sheet(P[k:k + 20], f'{out}{name}_{k // 20 + 1}.jpg', cols=4, w=cell)
     for f in P: os.remove(f)
     R = [l.split(' ', 2) for l in open(f'{out}{name}.log', encoding='utf8') if l[0].isdigit()]; G = [(round(float(b[0]) - float(a[0]), 1), a[0], ' '.join(a[1:]).strip()[:40]) for a, b in zip(R, R[1:]) if float(b[0]) - float(a[0]) > 5]
+    os.environ.get('MASH') and print('누른 것', L.ev('() => MASHED'))
     print(name, end or '시간', len(P), '장', round(time.time() - t0), '초', '| 조용한 틈:', [g for g in G][:14], flush=True); L.close()
 if __name__ == '__main__': main()

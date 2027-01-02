@@ -45,7 +45,7 @@ const REAL = {
   aim120c: 'AIM-120C', meteor: { ko: '미티어', en: 'Meteor', ja: 'ミーティア' }, nkmrm: { ko: '신형 중거리 미사일', en: 'New MRAAM', ja: '新型中距離ミサイル' }, nkmrm_: { ko: '신형 중거리', en: 'New MRAAM', ja: '新型中距離' },
   hvar: 'HVAR', s5: 'S-5', s8: 'S-8', rs132: 'RS-132', fab250: 'FAB-250', fab100: 'FAB-100',
   /* 機関銃と機関砲(g_ 機体) */
-  g_p51: 'AN/M2 ×6', g_ki9: '사진총', g_t6: '', g_yak9p: 'B-20 ×3', g_f86: 'AN/M3 ×6', g_mig15: 'NR-23 N-37', g_mig17: 'NR-23 N-37', g_mig19s: 'NR-30 ×3', g_f4e: 'M61A1', g_f5e: 'M39A2 ×2', g_mig21: 'GSh-23', g_mig23: 'GSh-23L', g_f16c: 'M61A1', g_f15k: 'M61A1', g_fa50: 'M197', g_kf21: 'M61A2', g_mig29: 'GSh-30-1', g_su25: 'GSh-30-2', g_il10: 'NS-23 ×2', g_f5a: 'M39A2 ×2', g_f4d: 'SUU-23/A', g_a37: 'GAU-2B/A', g_su7: 'NR-30 ×2', g_a5: '23-2 ×2', g_f35a: 'GAU-22/A',
+  g_p51: 'AN/M2 ×6', g_ki9: { ko: '사진총', en: 'Gun camera', ja: '写真銃' }, g_t6: '', g_yak9p: 'B-20 ×3', g_f86: 'AN/M3 ×6', g_mig15: 'NR-23 N-37', g_mig17: 'NR-23 N-37', g_mig19s: 'NR-30 ×3', g_f4e: 'M61A1', g_f5e: 'M39A2 ×2', g_mig21: 'GSh-23', g_mig23: 'GSh-23L', g_f16c: 'M61A1', g_f15k: 'M61A1', g_fa50: 'M197', g_kf21: 'M61A2', g_mig29: 'GSh-30-1', g_su25: 'GSh-30-2', g_il10: 'NS-23 ×2', g_f5a: 'M39A2 ×2', g_f4d: 'SUU-23/A', g_a37: 'GAU-2B/A', g_su7: 'NR-30 ×2', g_a5: '23-2 ×2', g_f35a: 'GAU-22/A',
   /* 地上と海の物 */
   t34: 'T-34', t34_full: 'T-34-85', gaz51: 'GAZ-51', zpu4: 'ZPU-4', chaho: { ko: '차호급', en: 'Chaho-class', ja: 'チャホ級' }, kongbang: { ko: '공방급', en: 'Kongbang-class', ja: 'コンバン級' }, sungho: { ko: '승호리', en: 'Sungho-ri', ja: '勝湖里' },
   /* 軍と国、作った所 */

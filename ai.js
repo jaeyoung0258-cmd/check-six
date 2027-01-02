@@ -31,17 +31,28 @@ function stung(o, dt) {
 /* ミサイルとフレア。撃つ・まく・避けるの判断は、どの戦術でも共通
    新米   : 捉えたらすぐ撃つ。遠すぎても横切る相手でも撃つ。撃たれたことに気付くのが遅い
    ベテラン: 当たる見込みを確かめてから撃つ。撃たれたらすぐフレアをまいて切り返す */
+const spentShare = A => (A?.sent || 0) >= (A?.share ?? 99);      // 種類ごとに、この戦いで撃ってよい数(share)を撃ち切ったか。積む数は変えずに、撃つ数だけを抑える(team.js の ease, run.js)
 function trigger(o, t, w, dt, vet) {
-  const a = o.ai, A = o.msl; if (!A || !A.on || !w.hot || A.rest > 0 || w.missiles.some(m => m.by === o && m.tgt === t) || (w.team && !clearToFire(w, o, t))) { a.aimed = 0; return 0; }
+  const a = o.ai, A = o.msl; if (!A || !A.on || !w.hot || A.rest > 0 || spentShare(A) || w.missiles.some(m => m.by === o && m.tgt === t) || (w.team && !clearToFire(w, o, t))) { a.aimed = 0; return 0; }
   if (!a.aimed) a.patience = vet ? .25 : .5 + w.rnd() * 1.6; a.aimed = (a.aimed || 0) + dt; if (a.aimed < a.patience || A.r < 330) return 0;
   if (!vet) return A.r < 3600 ? 1 : 0;
   a.look = (a.look || 0) - dt; if (a.look > 0) return 0; a.look = .25; const sure = flyout(o, t, A.K, 1), easy = sure.hit ? sure : flyout(o, t, A.K, 0); return sure.hit || (easy.hit && a.aimed > 1.6 && A.r < 2200) ? 1 : 0;
 }
-/* 向かってくるミサイルを避ける操縦。まだ気付いていなければ null */
+/* レーダーミサイルを積んでいるか、それに追われている時の飛ばし方(radar.js の plan)。近い戦いに任せる時は null。新米は、届くようになるとすぐ撃ってしまい、撃った後もほとんどまっすぐ近付き、警報が鳴っても気付くのが遅い */
+const FARSIGHT = { rookie: { wit: .3, dare: .97, pause: 13, turn: 14 }, vet: { wit: .8, dare: .8 } };
+function aloof(o, t, w, dt, free = true) {      // free: いま撃ってよいか。機会を待っている機体は、避けるだけ
+  if (!beams(o) && !w.missiles.some(m => m.tgt === o && m.awake)) return null; const P = RADAR.plan(w, o, t, o.ai, FARSIGHT[o.skill] || FARSIGHT.vet, w.rnd, dt, free && !spentShare(RADAR.of(o)) && (!w.team || clearToFire(w, o, t)));
+  return P && Object.assign(command(o, { D: P.d, top: P.flare !== undefined || between(P.d, o.f) > .35 ? 99 : 4, thr: 1 }, false, aimAt(o, t, 0), SKILL[o.skill], t), { flare: P.flare, msl: P.msl });
+}
+/* 向かってくる熱追尾ミサイルを避ける操縦。まだ気付いていなければ null */
 function dodge(o, w, dt, vet, c) {
-  const a = o.ai, m = inbound(w, o); if (!m) { a.saw = 0; return null; }
+  const a = o.ai, m = inbound(w, o); if (!m || m.m.K.radar) { a.saw = 0; return null; }
   if (a.saw !== m.m.id) { a.saw = m.m.id; a.react = vet ? .55 + w.rnd() * .5 : 1.1 + w.rnd() * 1.5 + (m.m.off0 > 0 && between(o.nose, m.dir) > 2.2 && w.rnd() < .35 ? 1.6 : 0); a.pop = 0; }
   a.react -= dt; if (a.react > 0) return null; a.pop -= dt;
+  if (m.m.K.balk) {                           // フレアの無い頃。着く間際に、今の傾きと逆へ切り返して振り切る(missile.js の shrug)。いつもうまくいくとは限らない
+    if (a.veer?.id !== m.m.id) a.veer = { id: m.m.id, at: w.rnd() < (vet ? .65 : .35) ? 1.35 + .5 * w.rnd() : 0, side: 0 };
+    if (m.eta < a.veer.at) { const r = cross(horiz(o.f), UP); a.veer.side ||= -Math.sign(dot(o.u, r)) || 1; return { L: mul(norm(add(mul(r, a.veer.side), mul(UP, .3))), o.nAv), thr: 1 }; }
+  }
   if (o.flares > 0 && a.pop <= 0 && m.eta > .35) { c.flare = 1; a.pop = vet ? .42 : 1.0; }
   const side = flat(m.dir, o.f), low = o.pos[1] - o.ground < 900; return { L: mul(norm(add(side, [0, low ? .7 : .1, 0])), o.nAv), thr: vet && m.r > 450 && o.V > o.best.vs * .7 ? .2 : 1 };
 }
@@ -49,7 +60,7 @@ const settle = o => 1 + 2.5 * Math.exp(-(o.ai.lock || 0) / 1.1);
 const tilt = (D, up) => norm([D[0], D[1] + up, D[2]]);
 
 function foePilot(o, t, w, dt) {
-  const k = SKILL[o.skill], s = aimAt(o, t, k.lag), a = o.ai; a.t += dt; a.hit = stung(o, dt); a.lock = s.off < .35 && s.r < 1100 ? (a.lock || 0) + dt : Math.max(0, (a.lock || 0) - dt * 2);
+  const k = SKILL[o.skill], s = aimAt(o, t, k.lag), a = o.ai; a.t += dt; a.hit = stung(o, dt); a.lock = s.off < .35 && s.r < 1100 ? (a.lock || 0) + dt : Math.max(0, (a.lock || 0) - dt * 2); const far = aloof(o, t, w, dt); if (far) return far;
   if (a.mode === 'merge' && o.skill !== 'vet') { if (w.hot) a.mode = 'fight'; else { a.pass = a.pass || (w.rnd() < .5 ? -1 : 1); return command(o, { D: norm(add(s.dir, mul(cross(s.dir, UP), a.pass * 150 / Math.max(500, s.r)))), top: 4 }, false, s, k, t); } }
   const vet = o.skill === 'vet', arms = { msl: trigger(o, t, w, dt, vet) }, away = o.msl || w.missiles.length ? dodge(o, w, dt, vet, arms) : null;
   if (vet && !away && o.flares > 8 && t.msl && t.msl.n > 0 && s.tail < .40 && s.r < 2300) { a.sow = (a.sow ?? 1) - dt; if (a.sow <= 0) { arms.flare = 1; a.sow = 1.7 + w.rnd() * 1.3; } }        // 後ろに付かれたら撃たれる前からまいておく
@@ -164,10 +175,12 @@ function think(o, t, w, dt, W, k) {
 }
 const RATE = { nose: 1.05, safe: 1.0, energy: .22, near: .22 }, SLASH = { nose: 1.1, safe: 1.0, energy: .45, near: .16 }, SAVE = { nose: .35, safe: 1.6, energy: .35, near: -.12 };
 
+/* 初めのすれ違いが済んだか。遠くから始まる時(w.bvr)は始めから撃てるので、間合いで見る */
+const crossed = (w, s) => w.bvr ? s.r < 1600 || s.tail > 2 && s.r < 3000 : w.hot;
 /* ------------------------------------------------------------------ ベテラン:旋回戦 */
 function turner(o, t, w, dt, s, k) {
   const a = o.ai;
-  if (a.mode === 'merge') { a.pass = a.pass || (w.rnd() < .5 ? -1 : 1); if (w.hot || (s.r < 700 && s.vc > 200)) a.mode = 'fight'; else return { D: tilt(norm(add(s.dir, mul(cross(s.dir, UP), a.pass * 170 / Math.max(500, s.r)))), .02), top: 4 }; }
+  if (a.mode === 'merge') { a.pass = a.pass || (w.rnd() < .5 ? -1 : 1); if (crossed(w, s) || (s.r < 700 && s.vc > 200)) a.mode = 'fight'; else return { D: tilt(norm(add(s.dir, mul(cross(s.dir, UP), a.pass * 170 / Math.max(500, s.r)))), .02), top: s.off > .35 ? 99 : 4 }; }
   if (s.off < .55 && s.r < 1050 && (s.tail > .35 || s.r > 500)) return shootAt(o, t, w, dt, s, k);
   if (s.tail < .30 && s.off > 1.5 && s.r < 650) return evade(o, t, w, dt, s);
   return think(o, t, w, dt, RATE, k);
@@ -182,7 +195,7 @@ function striker(o, t, w, dt, s, k) {
   const go = m => { a.mode = m; a.t = 0; a.shot = 0; a.over = 0; a.plan = null; a.hunt = 0; a.side = w.rnd() < .5 ? -1 : 1; };
   const lead = gap + (o.V * o.V - t.V * t.V) / (2 * G0), chased = s.tail < .45 && s.off > 1.3 && s.r < 1400;      // lead: エネルギー高度の差(m)
   a.side = a.side || 1;
-  if (a.mode === 'merge') { if (w.hot) go('run'); else return { D: tilt(norm(add(s.dir, mul(cross(s.dir, UP), a.side * 170 / Math.max(500, s.r)))), .03), top: 4 }; }
+  if (a.mode === 'merge') { if (crossed(w, s)) go('run'); else return { D: tilt(norm(add(s.dir, mul(cross(s.dir, UP), a.side * 170 / Math.max(500, s.r)))), .03), top: s.off > .35 ? 99 : 4 }; }
   if (a.mode === 'fight') go(w.start === (o.team ? 'ahead' : 'behind') ? 'dive' : 'run');       // 相手の後ろから始まる時は、まず一撃をかける
   if (chased && s.r < 750 && (s.vc > 20 || o.V < t.V + 15)) return evade(o, t, w, dt, s);
   if (a.mode === 'turn') { if (a.t > 7 || s.tail > 2.2) go(s.off < .8 ? 'dive' : 'run'); else return s.off < .5 && s.r < 1000 ? shootAt(o, t, w, dt, s, k) : think(o, t, w, dt, RATE, k); }
@@ -204,7 +217,7 @@ function striker(o, t, w, dt, s, k) {
   }
   if (s.off < .5 && s.r < 1000) a.shot += dt;
   const stay = s.tail > 1.9 && s.off < .8 && o.V > t.V * .92;
-  if ((a.hit && !stay) || (s.r < 1300 && s.off > .95 && !stay) || a.shot > (stay ? 6 : 3) || a.t > 26 || (s.r < 240 && s.vc > 60)) { go('run'); return striker(o, t, w, dt, s, k); }
+  if ((a.hit && !stay) || (s.r < 1300 && s.off > .95 && !stay) || a.shot > (stay ? 6 : 3) || a.t > 26 || (s.r < 240 && s.vc > 60)) { if (o.msl?.K.balk && (a.miss = (a.miss || 0) + 1) > 0) o.tactic = 'rate'; go('run'); return striker(o, t, w, dt, s, k); }
   if (s.r < 1500 && s.off < .8) return shootAt(o, t, w, dt, s, k);
   if (s.tail < .5) { const back = add(mad(t.pos, horiz(t.f), -Math.min(700, s.r * .3)), add([0, 140, 0], mul(cross(horiz(s.dir), UP), a.side * 160))); return { D: norm(sub(back, o.pos)), top: Math.min(o.nAv, o.nSus + 1.5) }; }
   return think(o, t, w, dt, SLASH, k);

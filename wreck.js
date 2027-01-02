@@ -234,7 +234,7 @@ let shards = null; const chips = [];
 function shardMesh() {
   if (shards) return shards; const g = new THREE.BufferGeometry(), O = FIFTY ? [[-.55, -.10], [-.36, -.34], [-.20, -.20], [.04, -.42], [.22, -.24], [.50, -.30], [.40, -.04], [.58, .16], [.22, .20], [.10, .44], [-.10, .22], [-.40, .36], [-.34, .10]] : [[-.5, -.22], [-.28, -.5], [.18, -.40], [.52, -.16], [.36, .30], [.02, .50], [-.44, .26]], n = O.length, P = [], N = [], I = [], y = (x, z) => .20 * x * x - .10 * z * z + .06 * x; P.push(0, y(0, 0), 0); N.push(0, 1, 0); for (const [x, z] of O) { P.push(x, y(x, z), z); N.push(...norm([-.4 * x - .06, 1, .2 * z])); } for (let i = 0; i < n; i++) I.push(0, 1 + (i + 1) % n, 1 + i);
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I);
-  const m = airy(new THREE.MeshStandardMaterial({ roughness: .42, metalness: .45, side: THREE.DoubleSide }), { key: 'shard', edit: s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif(!gl_FrontFacing) diffuseColor.rgb=vec3(.10,.105,.075);'); } });
+  const m = airy(new THREE.MeshStandardMaterial({ roughness: .42, metalness: .45, side: THREE.DoubleSide }), { key: 'shard', edit: s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif(!gl_FrontFacing && vColor.b<1.2) diffuseColor.rgb=vec3(.10,.105,.075);'); } });      // 裏は下地の色。明るい氷のかけらだけは裏も白い
   shards = new THREE.InstancedMesh(g, m, NSHARD); shards.instanceMatrix.setUsage(THREE.DynamicDrawUsage); shards.setColorAt(0, new THREE.Color(1, 1, 1)); shards.instanceColor.setUsage(THREE.DynamicDrawUsage); shards.frustumCulled = false; shards.castShadow = shards.receiveShadow = false; shards.count = 0; scene.add(shards); return shards;
 }
 /* 板を1枚。size は長い辺の m、col は塗装の色 */
@@ -272,8 +272,12 @@ function work(j, ms) { const t = performance.now(); due = t + ms; do { const r =
 /* 出撃の最中に初めて要る材質(年の字、撃墜の星、落下傘、傷、破片)。表紙のうちに、見えない大きさの三角で1度描いてシェーダーを作っておく。1回に1つ */
 let early = null;
 function first() {
-  if (!early) early = [() => wordMat(.95)[0], starSkin, BAIL.stuff, () => SNAP[craft.me.kit.id] && model(craft.me.kit), seeShards]; if (!early.length || !craft.me) return false; const m = early.shift()(); if (!m) return true; const g = new THREE.BufferGeometry(); for (const [n, k, L] of [['position', 3, [0, 0, 0, 1, 0, 0, 0, 1, 0]], ['normal', 3, [0, 0, 1, 0, 0, 1, 0, 0, 1]], ['uv', 2, [0, 0, 1, 0, 0, 1]], ['color', 3, [1, 1, 1, 1, 1, 1, 1, 1, 1]]]) g.setAttribute(n, new THREE.Float32BufferAttribute(L, k)); show(g, m); return true;
+  if (!early) early = [...FIRST]; if (!early.length || !craft.me) return false; const m = early.shift()(); if (!m) return true; show(tri_(), m); return true;
 }
+const FIRST = [() => wordMat(.95)[0], () => starSkin(), () => BAIL.stuff(), () => SNAP[craft.me.kit.id] && model(craft.me.kit), () => seeShards()];
+const tri_ = () => { const g = new THREE.BufferGeometry(); for (const [n, k, L] of [['position', 3, [0, 0, 0, 1, 0, 0, 0, 1, 0]], ['normal', 3, [0, 0, 1, 0, 0, 1, 0, 0, 1]], ['uv', 2, [0, 0, 1, 0, 0, 1]], ['color', 3, [1, 1, 1, 1, 1, 1, 1, 1, 1]]]) g.setAttribute(n, new THREE.Float32BufferAttribute(L, k)); return g; };
+/* 上の材質と、人や傘の見本を、まとめて渡す。土地が替わると光の数え方が変わって作り直しになるので、war.js が出撃のたびに暗いうちに描く */
+const samples = () => { seeShards(); return [...FIRST.map(f => f()).filter(Boolean).map(m => [tri_(), m]), ...BAIL.all()]; };
 /* 次に出そうな型の絵。強化の札を選んでいて時間がほとんど止まっている間に、1回に1枚ずつ GPU へ送る。現れた瞬間にまとめて送ると、そこで画面が引っ掛かる */
 const sendQ = [], send = k => { for (const t of [k.skin.map, k.skin.roughnessMap, k.skin.bumpMap]) if (t) sendQ.push(t); };
 function seeShards() { if (warmed) return; warmed = true; shardMesh(); shards.count = 1; shards.visible = true; shards.setMatrixAt(0, new THREE.Matrix4().makeScale(0, 0, 0)); }
@@ -335,12 +339,14 @@ const flameAt = (p, v, r, a = .95) => boom(p, v, r, { grow: r * 1.25, life: rand
 const sootAt = (p, v, r, a = .85, g = rand(.03, .055)) => boom(p, v, r, { grow: r * rand(4.5, 7), life: rand(2.2, 3.3), f0: rand(20, 27), fire: 0, col: [g, g, g * 1.04], a, drag: 1.5 });
 const hazeAt = (p, v, r, a = .6, g = rand(.05, .075)) => bit({ p, v, r, grow: r * 2.7, life: rand(1.3, 1.9), col: [g, g, g * 1.03], a, drag: 1.5, spin: rand(-.3, .3) });      // 粒の間を埋めて、煙をひとつながりに見せる柔らかい煙
 const mistAt = (p, v, r, a = .30) => bit({ p, v, r, grow: r * 6, life: rand(.5, 1.1), col: [.86, .88, .90], a, drag: 2.6 });
+/* 1950年代編の煙。粒の大きさと置き場所と流れ方をばらす。同じ大きさで並べると、後ろから見た時に節のある虫のように見える */
+const ragged = (p, v, r, k, gap) => { const z = rand(.55, 1.45), side = mul(anyDir(), r * rand(.1, .9)); sootAt(add(p, side), add(mul(v, rand(.03, .19)), add(mul(anyDir(), rand(1.5, 5)), mul(side, 1.2))), 1.4 * r * z, k * rand(.62, .9)); hazeAt(add(mad(p, v, -gap * Math.random()), mul(anyDir(), r * rand(.2, 1.1))), add(mul(v, rand(.04, .16)), mul(anyDir(), rand(1, 4))), r * rand(1.4, 3), .6 * k); };
 const world_ = (g, q) => g.localToWorld(QV.set(q[0], q[1], q[2])).toArray();
 /* 火元。g の中の点 at から出る。c: 持ち主の機体。kind: fire 炎と黒煙 / smoke 煙だけ / fuel 燃料の霧 */
 function burnAt(g, F, v, dt, c) {
   F.t = (F.t || 0) + dt; if (hush || F.life && F.t > F.life) return; F.e = (F.e || 0) - dt; if (F.e > 0 || !dt) return; const gap = F.gap || (few ? .034 : .026), n = Math.min(4, 1 + Math.floor(-F.e / gap)), r = F.r * big(c), p = grown(c, world_(g, F.at)), k = F.life ? clamp((F.life - F.t) / .8, 0, 1) : 1, late = -F.e; F.e = Math.max(0, F.e + n * gap);
   for (let i = 0; i < n; i++) {               // 1コマが長い時は、通ってきた間に数を分けて置く。コマの速さで煙が途切れないように。炎は、描く前に1コマぶん前へ動くので、その分を引いておく
-    const back = mad(p, v, -Math.min(dt, Math.max(0, late - i * gap)) - gap * .2 * Math.random()); if (F.kind === 'fuel') { for (let q = 0; q < 2; q++) mistAt(mad(back, v, -gap * q * .5), mul(v, .55), rand(.28, .50) * r, .26 * k); continue; } sootAt(back, add(mul(v, .10), mul(anyDir(), 2.2)), 1.5 * r, .85 * k); hazeAt(mad(back, v, -.5 * gap), mul(v, .10), 2.2 * r, .7 * k); if (F.kind !== 'fire') continue;
+    const back = mad(p, v, -Math.min(dt, Math.max(0, late - i * gap)) - gap * .2 * Math.random()); if (F.kind === 'fuel') { for (let q = 0; q < 2; q++) mistAt(mad(back, v, -gap * q * .5), mul(v, .55), rand(.28, .50) * r, .26 * k); continue; } if (FIFTY) ragged(back, v, r, k, gap); else { sootAt(back, add(mul(v, .10), mul(anyDir(), 2.2)), 1.5 * r, .85 * k); hazeAt(mad(back, v, -.5 * gap), mul(v, .10), 2.2 * r, .7 * k); } if (F.kind !== 'fire') continue;
     if (!i) boom(mad(p, v, -dt - .001), v.slice(), rand(.5, .85) * r, { grow: .5 * r, life: .075, f0: rand(5, 9), f1: 19, fire: 1.6, a: .95 * k, drag: 0 });      // 火元に張り付いている炎
     flameAt(mad(i ? back : p, v, -rand(.002, .016) - .80 * dt), add(mul(v, .80), mul(anyDir(), 3)), rand(.7, 1.25) * r); if (F.long) flameAt(mad(i ? back : p, v, -rand(.018, .045) - .72 * dt), add(mul(v, .72), mul(anyDir(), 4)), rand(1.3, 2.3) * r);
   }
@@ -358,18 +364,18 @@ function kill(o, F) {
 const swollen = c => big(c) ** .8, bang = (c, p, v, k) => { if (!hush) blast(grown(c, p), v, k * swollen(c)); }, pop = (c, p, v, k) => { if (!hush) burstAt(grown(c, p), v, k * swollen(c)); };
 /* どう壊れるかの筋書き。[秒, すること] の並びで、秒は撃墜からの時間 */
 function script(W) {
-  const { o, c, B, why, side, s, V, at, tank, root } = W, S = B.K.S, E = o.p.hull.eng, ey = tank[1], v = vis(o), off = s > 0 ? 'wingL' : 'wingR', fire = (p, r, kind, life, long) => W.fires.push({ at: p, r, kind, life, long }), J = o.p.engine !== 'prop' ? LOOK[o.type].jets : [], j = J[J.length > 1 && s < 0 ? 1 : 0], hot = x => j ? [x, j[1], j[2]] : [x, ey, 0],      // hot: 発動機の通っている所。双発は折れる翼の側
+  const { o, c, B, why, side, s, V, at, tank, root } = W, S = B.K.S, E = o.p.hull.eng, ey = tank[1], v = vis(o), off = s > 0 ? 'wingL' : 'wingR', fire = (p, r, kind, life, long) => W.fires.push({ at: p, r: mine ? r * .5 : r, kind, life, long, gap: mine ? clamp(1.3 * r / Math.max(60, o.V), .0045, .026) : 0 }), J = o.p.engine !== 'prop' ? LOOK[o.type].jets : [], j = J[J.length > 1 && s < 0 ? 1 : 0], hot = x => j ? [x, j[1], j[2]] : [x, ey, 0], mine = FIFTY && o === fight.me,      // mine: 1950年代の編で自分が落ちる時は横から近くで見るので、初めの玉を小さくして機体を見せる。hot: 発動機の通っている所。双発は折れる翼の側
     rootAt = () => local(vis(o), root);
   if (why === 'wing') {                       // 翼が付け根から跳ね上がって折れ、切り口から燃料が燃える
-    fold(W, side, .22); pop(c, rootAt(), V, .5); panels(c, o, side, few ? 4 : 9, V); fire(root, 1, 'fire', 0, 1); if (dice() < .4) at.push([roll(1.5, 2.3), () => { snap(W, off); pop(c, local(vis(o), B.K.hinge[off]), mul(o.f, o.V), .7); }]); B.w = [s * roll(5.5, 7.5) - (s < 0 ? 2.4 : 0), roll(-.4, .4), roll(-.5, .5)];
+    fold(W, side, .22); pop(c, rootAt(), V, mine ? .26 : .5); panels(c, o, side, few ? 4 : 9, V); fire(root, 1, 'fire', 0, 1); if (dice() < .4) at.push([roll(1.5, 2.3), () => { snap(W, off); pop(c, local(vis(o), B.K.hinge[off]), mul(o.f, o.V), .7); }]); B.w = [s * roll(5.5, 7.5) - (s < 0 ? 2.4 : 0), roll(-.4, .4), roll(-.5, .5)];
   } else if (why === 'tail') {                // 尾部が曲がって離れ、残りは前へつんのめる
-    fold(W, 'tail', .16); pop(c, local(v, B.K.hinge.tail), V, .5); panels(c, o, 'tail', few ? 4 : 8, V); fire(S.eng ? hot(S.t + .3) : [S.t + .3, ey, 0], 1, S.eng ? 'fire' : 'smoke', 0); at.push([roll(1.3, 2.1), () => { snap(W, side); pop(c, rootAt(), mul(o.f, o.V), .6); }]); B.w = [roll(-1.5, .5), roll(-.7, .7), -roll(2.6, 3.6)];
+    fold(W, 'tail', .16); pop(c, local(v, B.K.hinge.tail), V, mine ? .26 : .5); panels(c, o, 'tail', few ? 4 : 8, V); fire(S.eng ? hot(S.t + .3) : [S.t + .3, ey, 0], 1, S.eng ? 'fire' : 'smoke', 0); at.push([roll(1.3, 2.1), () => { snap(W, side); pop(c, rootAt(), mul(o.f, o.V), .6); }]); B.w = [roll(-1.5, .5), roll(-.7, .7), -roll(2.6, 3.6)];
   } else if (why === 'crash' || why === 'blast') {      // 胴がいくつにも割れる
     bang(c, local(v, tank), V, why === 'crash' ? 1.15 : .95); snap(W, 'nose'); snap(W, side); if (why === 'crash' || dice() < .75) snap(W, 'tail'); if (why === 'crash') snap(W, off); panels(c, o, 'body', few ? 12 : 30, V, 1.5); fire(tank, 1.05, 'fire', 0, 1); B.w = [roll(-4, 4), roll(-1.6, 1.6), roll(-3.4, 3.4)];
   } else if (why === 'pilot') {               // 機体は無傷に近いまま、ゆっくり裏返って落ちる
     if (!hush) glassBurst(c, o, V); fire(hot(E[0]), .5, 'smoke', 0); B.w = [roll(-.3, .3), 0, 0];
   } else {                                    // 長い炎を引いて落ち、後で折れる
-    pop(c, local(v, tank), V, .75); panels(c, o, 'body', few ? 3 : 7, V); fire(hot(lerp(E[0], E[1], .3)), 1.25, 'fire', 0, 1); fire(root.map((k, i) => i === 2 ? k * .55 : k), .7, 'fire', 0); const T = roll(2.3, 3.2); at.push([T, () => { const p = local(vis(o), tank), U = mul(o.f, o.V); bang(c, p, U, .8); snap(W, dice() < .5 ? 'tail' : side); if (dice() < .6) snap(W, side); panels(c, o, 'body', few ? 6 : 14, U, 1.2); B.w = [roll(-3, 3), roll(-1, 1), roll(-2.6, 2.6)]; view.shake = Math.max(view.shake, .3 * loud(o.pos)); boomSnd(p, .9); }]); W.late = T; W.level = 1; W.roll = 0; B.w = [0, 0, 0];
+    pop(c, local(v, tank), V, mine ? .3 : .75); panels(c, o, 'body', few ? 3 : 7, V); fire(hot(lerp(E[0], E[1], .3)), 1.25, 'fire', 0, 1); fire(root.map((k, i) => i === 2 ? k * .55 : k), .7, 'fire', 0); const T = roll(2.3, 3.2); at.push([T, () => { const p = local(vis(o), tank), U = mul(o.f, o.V); bang(c, p, U, .8); snap(W, dice() < .5 ? 'tail' : side); if (dice() < .6) snap(W, side); panels(c, o, 'body', few ? 6 : 14, U, 1.2); B.w = [roll(-3, 3), roll(-1, 1), roll(-2.6, 2.6)]; view.shake = Math.max(view.shake, .3 * loud(o.pos)); boomSnd(p, .9); }]); W.late = T; W.level = 1; W.roll = 0; B.w = [0, 0, 0];
   }
   if (BAIL.seated(o)) BAIL.plan(o); else if (why !== 'blast' || dice() < .6) BAIL.crew(o, 2); const at_ = W.level ? hot(tank[0]) : tank; spots(c, [...at_, 1.5]); if (why !== 'pilot') spots(c, [at_[0] - 1, at_[1] + .3, at_[2] + .3, 1.2]); c.scar.userData.scar.uHot.value = why === 'pilot' ? 0 : 1;
   if (!heard()) return; const q = loud(o.pos), k = why === 'pilot' ? .3 : why === 'blast' || why === 'crash' ? 1 : .75; view.shake = o === fight.me ? 1 : Math.max(view.shake, .4 * q); shot(420, 1.2, 2.2 * q * k, 'lowpass'); shot(120, 1.9, 3.6 * q * k, 'lowpass'); if ((why === 'wing' || why === 'tail') && !sndHas('fx2', 'rip')) shot(900, .28, 1.6 * q);
@@ -491,5 +497,5 @@ window.__wreck = (slot = 'foe', why = 'wing', part) => {
   o.hp = 0; o.why = why; o.hitBy = { by: o.team ? w.me : w.foe, how: why === 'msl' ? 'msl' : why === 'crash' ? 'crash' : 'gun', t: w.t }; return true;
 };
 
-return { outward, carve, panels, prep, send, forget, rest, idle, rush, plan, kill, step, stepOne, swell, leap, drawChips, quiet, heard, big, grown, reset, mend, unbreak, sever, shed, spots, scar, lose, burnAt, toss, lidOff, vacate, impact, trailOf, carry, veil, shard, skinAt, bodyOf, pieces, chips, hurt, SNAP, flameAt, sootAt, mistAt, burstAt, busy: () => jobs.length + warmQ.length, PART: { CORE, NOSE, TAIL, WL, WR, CREW, BACK, LID } };
+return { samples, outward, carve, panels, prep, send, forget, rest, idle, rush, plan, kill, step, stepOne, swell, leap, drawChips, quiet, heard, big, grown, reset, mend, unbreak, sever, shed, spots, scar, lose, burnAt, toss, lidOff, vacate, impact, trailOf, carry, veil, shard, skinAt, bodyOf, pieces, chips, hurt, SNAP, flameAt, sootAt, mistAt, burstAt, busy: () => jobs.length + warmQ.length, PART: { CORE, NOSE, TAIL, WL, WR, CREW, BACK, LID } };
 })();

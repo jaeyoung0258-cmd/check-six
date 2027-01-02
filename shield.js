@@ -20,7 +20,7 @@ function curve(K, t) {
   const m = j => { const A = K[Math.max(0, j - 1)], B = K[Math.min(K.length - 1, j + 1)], k = h / (B[0] - A[0]); return N ? (B[1] - A[1]) * k : mul(sub(B[1], A[1]), k); }, w = [2 * z - 3 * y + 1, z - 2 * y + x, 3 * y - 2 * z, z - y];
   return N ? p * w[0] + m(i) * w[1] + q * w[2] + m(i + 1) * w[3] : add(add(mul(p, w[0]), mul(m(i), w[1])), add(mul(q, w[2]), mul(m(i + 1), w[3])));
 }
-/* 落ちていく道。h 横の速さ、y 下への速さ、a 向きの変わり方(度/秒。左へ)、roll 傾き(度)。撃たれてからの秒で */
+/* 落ちていく道。時刻は、最後の言葉が長ければ引き伸ばす(go の slow_)。通る所は変わらない。h 横の速さ、y 下への速さ、a 向きの変わり方(度/秒。左へ)、roll 傾き(度)。撃たれてからの秒で */
 const FALL = { h: [[0, 132], [.7, 118], [3, 92], [8, 92], [16, 98]], y: [[0, 0], [.4, -8], [1.1, -25], [3, -50], [6, -74], [10, -84], [16, -88]], a: [[0, 0], [1.5, 10], [4, 15], [8, 11], [16, 8]], roll: [[0, 0], [.2, -14], [.9, -92], [1.7, -142], [3, -196], [4.2, -308], [5.2, -342], [7, -384], [10.2, -402], [13, -500], [16, -640]] };
 const Q = []; { const h = 1 / 60; let p = AIR.hit.slice(), a = AIR.az; for (let i = 0; i < 60 * 24; i++) { const t = i * h, v = add(mul(dirOf(a), curve(FALL.h, t)), [0, curve(FALL.y, t), 0]); Q.push({ p, v }); p = mad(p, v, h); a -= curve(FALL.a, t) * h; } }
 const DOWN = 15.2, PIT = (() => { const q = Q[Math.round(DOWN * 60)].p; return [q[0], 0, q[2]]; })();      // 落ちた時と所
@@ -119,41 +119,42 @@ const sway = (t, k) => [k * (Math.sin(t * 1.9) + .6 * Math.sin(t * 3.7 + 1)), k 
 const at_ = o => vis(o).pos || o.pos;
 
 function* go(w, P, TALK) {
-  const me = w.me, R = w.red, D = w.ds, T = Object.fromEntries(TALK.c.map(([t, id]) => [id, t])), H = TALK.hit, Td = Object.fromEntries(TALK.d.map(([t, id]) => [id, H + .5 + t])); let s = TALK.cut, cut = null, dt = 0, fires = null, hitT = 0, pl = null, told = 0, prop = 0, down = null, thud = 0;
+  const me = w.me, R = w.red, D = w.ds, T = Object.fromEntries(TALK.c.map(([t, id]) => [id, t])), H = TALK.hit, Td = Object.fromEntries(TALK.d.map(([t, id]) => [id, H + .5 + t])); const LAST = COMM.endOf(TALK.d) + .5, late = Math.max(1, (LAST + .48 - 2) / (DOWN - 2)), slow_ = q => q < 2 ? q : 2 + (q - 2) / late, GONE = 2 + (DOWN - 2) * late;      // GONE 撃たれてから地面に着くまで
+  let s = TALK.cut, cut = null, rate = 1, dt = 0, fires = null, hitT = 0, pl = null, told = 0, prop = 0, down = null, thud = 0;
   const LEAD = .07;      // 画は、言葉のほんの少し前に替わる
 
   /* 三機の、その時の居場所。どれも 원호 から見た [前, 上, 右] */
-  const abs = (q, t, K, o, bank, opt) => { const h = 1 / 120, p0 = curve(K, t), p1 = curve(K, t + h), L = lead_(s - H); return pose(o, set3(L, F0, R0, p0), add(LV, set3([0, 0, 0], F0, R0, mul(sub(p1, p0), 1 / h))), bank, opt); };
+  const abs = (q, t, K, o, bank, opt) => { const h = 1 / 120, p0 = curve(K, t), p1 = curve(K, t + h * rate), L = lead_(s - H); return pose(o, set3(L, F0, R0, p0), add(LV, set3([0, 0, 0], F0, R0, mul(sub(p1, p0), 1 / h))), bank, opt); };
   const level_ = (t, k = 1) => pose(me, set3(lead_(s - H), F0, R0, [0, .5 * Math.sin(s * 1.7) * k, .7 * Math.sin(s * 1.3) * k]), LV, 4 * Math.sin(s * 1.3 + 1) * k);
   const behind_ = (t, gap = -70, aim) => abs(0, t, [[0, [gap, 3.2, .6]], [9, [gap + 3, 3.2, .6]]], R, 5 * Math.sin(s * 2.1), { aim, thr: 1 });
   const nose_ = (o, k = 1) => add(o.pos, mul(anyDir(), .25 * k));
   /* 撃たれてからの 덕수。by_ その時の場所と、進む向きの水平の [前, 右] */
-  const down_ = () => { const q = s - H, e = fell(q); pose(D, e.p, e.v, curve(FALL.roll, q), { thr: 0, up: 0 }); }, gone_ = () => { pose(me, lead_(s - H), LV); me.unseen = 1; }, by_ = q => { const e = fell(q), f = horiz(e.v); return [e, f, cross(f, UP)]; };
+  const down_ = () => { const q = slow_(s - H), e = fell(q); pose(D, e.p, e.v, curve(FALL.roll, q), { thr: 0, up: 0 }); }, gone_ = () => { pose(me, lead_(s - H), LV); me.unseen = 1; }, by_ = q => { const e = fell(slow_(q)), f = horiz(e.v); return [e, f, cross(f, UP)]; };
   /* o を、点の関数 P(t) に沿って飛ばす */
   const ride = (o, P, t, bank, opt) => { const h = 1 / 120, a = P(t); return pose(o, a, mul(sub(P(t + h), a), 1 / h), bank, opt); };
   const chase_ = x => { const [e, f, r] = by_(Td.r445 - H + x); return set3(e.p, f, r, curve([[0, [-196, 66, -34]], [2, [-150, 54, -14]]], x)); };
 
   const CUTS = [
     /* 간다! 그대로 쭉 가!  덕수 が上から身を翻して突っ込む */
-    { t: TALK.cut, fov: 33, go(t) { level_(t); behind_(t, -72, nose_(me)); abs(0, t, [[0, [-262, 96, -104]], [.8, [-206, 70, -72]], [1.7, [-146, 42, -38]]], D, curve([[0, -24], [.45, 26], [1.0, 46], [1.7, 30]], t), { up: 2 }); },
+    { t: TALK.cut, T: 1.61, fov: 33, go(t) { level_(t); behind_(t, -72, nose_(me)); abs(0, t, [[0, [-262, 96, -104]], [.8, [-206, 70, -72]], [1.7, [-146, 42, -38]]], D, curve([[0, -24], [.45, 26], [1.0, 46], [1.7, 30]], t), { up: 2 }); },
       cam(t) { const d = D.f, r = norm(cross(d, UP)); return { p: add(set3(at_(D), horiz(d), r, [12.5 - t * 1.9, 3.1 - t * .6, -14.2 - t * .8]), sway(s, .05)), at: add(at_(D), mul(d, .6)), u: norm(add(UP, mul(r, -.12))) }; } },
     /* 미쳤냐! 쭉 가면 죽어!  빨간 코 の肩越し */
-    { t: T.r437 - LEAD, fov: 30, go(t) { level_(t, 1.6); behind_(t, -74, nose_(me, 2)); D.unseen = 1; abs(0, t, [[0, [-210, 70, -60]], [2, [-180, 50, -40]]], D, 20); R.trigger = t > .12 && t < .75 || t > .95; },
+    { t: T.r437 - LEAD, T: 1.3, fov: 30, go(t) { level_(t, 1.6); behind_(t, -74, nose_(me, 2)); D.unseen = 1; abs(0, t, [[0, [-210, 70, -60]], [2, [-180, 50, -40]]], D, 20); R.trigger = t > .12 && t < .75 || t > .95; },
       cam(t) { return { p: add(set3(at_(R), F0, R0, [-17.5 + t, 4.4, -3.6]), sway(s * 1.7, .09)), at: set3(at_(me), F0, R0, [-20, .4, -.4]), u: norm(add(UP, mul(R0, .06))) }; } },
     /* 나 믿고 밟아! 속도 줄이지 마!  撃ちながら降りてきて、미그 をかすめ、間へ滑り込む */
-    { t: T.r438 - LEAD, fov: 34, go(t) { level_(t); behind_(t, -74 + 1.5 * Math.sin(t * 7) * smooth(t - .2), nose_(me, 2)); R.trigger = t > .25 && t < .7 || t > 1.15 && t < 1.7; abs(0, t, [[0, [-172, 42, -30]], [.9, [-104, 17, -12]], [1.9, [-40, 4, -2]]], D, curve([[0, 20], [.8, 30], [1.3, 6], [1.9, -18]], t), { aim: t < .85 ? add(R.pos, [0, .6, 0]) : null, up: 2 }); D.trigger = t < .8; if (t > .12 && t < .9 && (hitT -= dt) < 0) { hitT = .075; const q = [rand(-3.5, 3), rand(0, .6), rand(-2.6, 2.6)], r = cross(R.nose, R.u); w.fx.push({ k: 'hit', pos: add(R.pos, add(mul(R.nose, q[0]), add(mul(R.u, q[1]), mul(r, q[2])))), on: R, by: D, he: 0, zone: 'body', at: q }); } },
+    { t: T.r438 - LEAD, T: 1.82, fov: 34, go(t) { level_(t); behind_(t, -74 + 1.5 * Math.sin(t * 7) * smooth(t - .2), nose_(me, 2)); R.trigger = t > .25 && t < .7 || t > 1.15 && t < 1.7; abs(0, t, [[0, [-172, 42, -30]], [.9, [-104, 17, -12]], [1.9, [-40, 4, -2]]], D, curve([[0, 20], [.8, 30], [1.3, 6], [1.9, -18]], t), { aim: t < .85 ? add(R.pos, [0, .6, 0]) : null, up: 2 }); D.trigger = t < .8; if (t > .12 && t < .9 && (hitT -= dt) < 0) { hitT = .075; const q = [rand(-3.5, 3), rand(0, .6), rand(-2.6, 2.6)], r = cross(R.nose, R.u); w.fx.push({ k: 'hit', pos: add(R.pos, add(mul(R.nose, q[0]), add(mul(R.u, q[1]), mul(r, q[2])))), on: R, by: D, he: 0, zone: 'body', at: q }); } },
       cam(t) { const k = smooth(t / 1.7); return { p: add(set3(lead_(s + lag - H), F0, R0, [-50, 7, -80]), sway(s, .2)), at: set3(lead_(s + lag - H), F0, R0, [lerp(-104, -40, k), lerp(15, 4.5, k), lerp(-6, 0, k)]) }; } },
     /* 야! 너 어디로 들어와! 비켜!  원호 の肩越しに、後ろを塞ぐ 덕수 */
-    { t: T.r439 - LEAD, fov: 25, go(t) { level_(t); abs(0, t, [[0, [-47, 11, -8]], [.75, [-33, 2.6, .8]], [1.5, [GAP, .9, 0]], [3, [GAP, .8, 0]]], D, curve([[0, 24], [.4, 30], [.85, -20], [1.4, 2], [3, 0]], t)); behind_(t, -70, nose_(D)); R.trigger = t > .55 && t < 1.05 || t > 1.25; },
+    { t: T.r439 - LEAD, T: 1.58, fov: 25, go(t) { level_(t); abs(0, t, [[0, [-47, 11, -8]], [.75, [-33, 2.6, .8]], [1.5, [GAP, .9, 0]], [3, [GAP, .8, 0]]], D, curve([[0, 24], [.4, 30], [.85, -20], [1.4, 2], [3, 0]], t)); behind_(t, -70, nose_(D)); R.trigger = t > .55 && t < 1.05 || t > 1.25; },
       cam(t) { return { p: add(set3(at_(me), F0, R0, [3.4, 2.5, -4.4]), sway(s * 1.4, .03)), at: set3(at_(me), F0, R0, [-30, 2.6, .2]) }; } },
     /* 못 비켜, 인마!  덕수 のすぐ前から。弾が当たり始める */
-    { t: T.r440 - LEAD, fov: 34, go(t) { level_(t); abs(0, t, [[0, [GAP, .8, 0]], [3, [GAP, .8, 0]]], D, 3 * Math.sin(s * 9) * smooth(t * 2)); behind_(t, -68, nose_(D)); R.trigger = true; if ((hitT -= dt) < 0) { hitT = rand(.07, .17); bite(w, D, R); } D.smoke_ = .5 * smooth(t); },
+    { t: T.r440 - LEAD, T: 1.05, fov: 34, go(t) { level_(t); abs(0, t, [[0, [GAP, .8, 0]], [3, [GAP, .8, 0]]], D, 3 * Math.sin(s * 9) * smooth(t * 2)); behind_(t, -68, nose_(D)); R.trigger = true; if ((hitT -= dt) < 0) { hitT = rand(.07, .17); bite(w, D, R); } D.smoke_ = .5 * smooth(t); },
       cam(t) { return { p: add(set3(at_(D), F0, R0, [9.6, -1.1, -7.2 - t * .5]), sway(s * 2.3, .05)), at: set3(at_(D), F0, R0, [-2.5, .7, 0]) }; } },
     /* 심덕수!  大きな弾。덕수 は翼から落ちて画面の下へ消え、미그 は頭の上を抜ける */
     { t: T.r441 - LEAD, fov: 26, go(t) { level_(t); const q = s - H; if (q < 0) { abs(0, t, [[0, [GAP, .8, 0]], [3, [GAP, .8, 0]]], D, 4 * Math.sin(s * 11)); behind_(t, -66, nose_(D)); R.trigger = true; if ((hitT -= dt) < 0) { hitT = rand(.05, .12); bite(w, D, R, 1.3); } } else { const e = fell(q); pose(D, e.p, e.v, curve(FALL.roll, q)); R.trigger = false; abs(0, q, [[0, [-66, 3.2, .6]], [.35, [-48, 6, 1]], [.8, [2, 12, 2.4]], [1.5, [130, 44, 12]], [2.4, [320, 130, 40]]], R, curve([[0, 0], [.5, 10], [1.2, 46], [2.4, 60]], q), { thr: 1 }); } },
       cam(t) { return { p: add(set3(at_(me), F0, R0, [3.4, 2.5, -4.4]), sway(s * 1.4, .03)), at: set3(at_(me), F0, R0, [-30, 1.9 - 1.6 * smooth((s - H) / .9), .2]) }; } },
     /* 엔진 나갔다! 조종간도 안 먹어!  横に並んで、ひっくり返りながら落ちる 덕수 */
-    { t: H + 1.1, fov: 36, go() { down_(); gone_(); },
+    { t: H + 1.1, T: 2.33, fov: 36, go() { down_(); gone_(); },
       cam(t) { const [e, f, r] = by_(s + lag - H); return { p: add(set3(e.p, f, r, [4.6 - t * 1.0, 1.0 + t * 1.3, -17.5 + t * .9]), sway(s * 1.9, .12)), at: set3(e.p, f, r, [-2.2, -1.5, 0]), u: norm(add(UP, mul(f, .10))) }; } },
     /* 뛰어내려! 당장!  원호 が翼を立てて、後ろの下へ向き直る */
     { t: Td.r443 - LEAD, fov: 40, go(t) { down_(); const q0 = Td.r443 - H, B = lead_(q0); ride(me, x => set3(add(B, mul(F0, AIR.V * x * .97)), F0, R0, [0, curve([[0, 0], [.5, -3], [1.3, -22]], x), curve([[0, 0], [.5, -2], [1.3, -16]], x)]), t, curve([[0, -14], [.5, -74], [1.2, -128]], t)); },
@@ -165,29 +166,30 @@ function* go(w, P, TALK) {
     { t: Td.r445 + .06, fov: 30, go(t) { down_(); ride(me, chase_, t, curve([[0, -34], [.8, -6], [1.9, 12]], t), { aim: D.pos }); },
       cam(t) { const m = at_(me), d = norm(sub(at_(D), m)), r = norm(cross(d, UP)), u = cross(r, d); return { p: add(add(m, add(mul(d, -21), add(mul(u, 4.6), mul(r, -5.4 + t * .6)))), sway(s * 1.8, .1)), at: add(at_(D), [0, 3, 0]) }; } },
     /* 안 되겠다. 원호야.  すぐ後ろから並んで、そのうちカメラだけが残る */
-    { t: H + 7.35, fov: 36, go() { down_(); gone_(); },
-      cam(t) { const q = s + lag - H, G = 9.9, T = 1.9, x = Math.max(0, q - G), e = x < T ? x - x * x / (2 * T) : T / 2, [a, f, r] = by_(Math.min(q, G) + e), [d] = by_(q), k = smooth(t / 3); return { p: add(set3(a.p, f, r, [-10.5 + 2.6 * k, 3.6 - 1.2 * k, 9.2 - 1.4 * k]), sway(s, .05)), at: add(d.p, mul(f, 1.5 * (1 - smooth(x / 1.2)))), u: UP }; } },
+    { t: Td.r446 - .15, fov: 36, go() { down_(); gone_(); },
+      cam(t) { const q = s + lag - H, G = Td.r447 - H - .73, T = 1.9, x = Math.max(0, q - G), e = x < T ? x - x * x / (2 * T) : T / 2, [a, f, r] = by_(Math.min(q, G) + e), [d] = by_(q), k = smooth(t / 3); return { p: add(set3(a.p, f, r, [-10.5 + 2.6 * k, 3.6 - 1.2 * k, 9.2 - 1.4 * k]), sway(s, .05)), at: add(d.p, mul(f, 1.5 * (1 - smooth(x / 1.2)))), u: UP }; } },
     /* 뒤 조심해. 그놈 아직 있다.  遠くから。山の間へ入って、見えなくなる */
-    { t: H + 11.6, fov: AIR.fov, go() { down_(); gone_(); if (s - H > 15.2) D.unseen = 1; },
+    { t: Td.r447 + .97, fov: AIR.fov, go() { down_(); gone_(); if (s - H > GONE) D.unseen = 1; },
       cam() { const [a, e] = AIR.look; return { p: add(AIR.eye, sway(s * .5, .25)), f: dirOf(a, e) }; } }
   ];
-  const END = H + 18.4;
+  CUTS.forEach((c, i) => { c.k = c.T ? Math.min(1, c.T / (CUTS[i + 1].t - c.t)) : 1; });      // T その画を作った時の長さ。言葉が延びたら、動きもそれだけゆっくりにする
+  const END = H + GONE + 3.2;
 
   /* ---------- 進める ---------- */
   const pin = o => { o.rail = { k: 'sink', fly() {} }; }, fresh = () => { for (const o of [me, D, R]) SCENE.fresh(o); };
-  mend(); ready(w); w.free_ = mend; P.hold = { thr: .9 }; P.h = P.ring = P.sting = null; P.mode = ''; me.chaser = null; WAR.S.calm = 1; for (const o of [w.a, w.b]) WAR.park(o); for (const o of [D, R]) { put(o, set3(lead_(s - H), F0, R0, [-300, 40, 0]), F0, AIR.V, { guard: 0 }); o.safe = 1e9; o.sure = 1; } for (const o of [me, D, R]) pin(o); if (me.move) endMove(w, me, null, 'done');
+  mend(); ready(w); w.free_ = mend; P.hold = { thr: .9 }; P.h = P.ring = P.sting = null; P.mode = ''; me.chaser = null; WAR.S.calm = 1; for (const o of [w.a, w.b]) WAR.park(o); for (const o of [D, R]) { put(o, set3(lead_(s - H), F0, R0, [-300, 40, 0]), F0, AIR.V, { guard: 0 }); o.safe = 1e9; o.sure = 1; } for (const o of [me, D, R]) pin(o); if (me.move) endMove(w, me, R, 'done');
   P.paint = (w_, d) => { if (fires && D.alive && !D.sunk && !D.unseen && d > 0) burn_(fires, D, d); else if (FL) FL.visible = false; motes(d); if (down) pillar(down.t += d); };
-  WAR.shot((t, d) => { const q = cut.cam(s - cut.t, d); return { fov: wideFov(cut.fov), u: UP, ...q }; }, 1e9, { hold: false });
-  const enter = c => { cut = c; for (const o of [me, D, R]) { o.unseen = 0; o.trigger = false; } if (s > H + 1.05) R.unseen = 1; hitT = 0; c.go(Math.max(0, s - c.t)); fresh(); post.cut(); };
+  WAR.shot((t, d) => { const q = cut.cam((s - cut.t) * rate, d); return { fov: wideFov(cut.fov), u: UP, ...q }; }, 1e9, { hold: false });
+  const enter = c => { cut = c; rate = c.k; for (const o of [me, D, R]) { o.unseen = 0; o.trigger = false; } if (s > H + 1.05) R.unseen = 1; hitT = 0; c.go(Math.max(0, s - c.t) * rate); fresh(); post.cut(); };
   enter(CUTS[0]);
   while (s < END) {
-    dt = yield; s += dt; const c = CUTS.findLast(q => q.t <= s) || CUTS[0]; if (c !== cut) enter(c); else cut.go(s - cut.t);
+    dt = yield; s += dt; const c = CUTS.findLast(q => q.t <= s) || CUTS[0]; if (c !== cut) enter(c); else cut.go((s - cut.t) * rate);
     if (s > H && !fires) { fires = FIRES(); blow(D); pl = WAR.plume(D, { r: 1.05, life: 60, a: .95, col: [.052, .049, .047] }); D.smoke_ = 0; SCORE.cut(); WAR.stun(20); view.shake = Math.max(view.shake, 1); }
     if (fires && !told && s > H + .5) { told = 1; COMM.play(TALK.d); }
-    if (fires) roar_(D, s > H + DOWN - .4 ? 0 : 1.1);
+    if (fires) roar_(D, s > H + GONE - .4 ? 0 : 1.1);
     /* 羽根は、撃たれて止まりかける */
     if (s > H + 1 && !D.unseen) { const c_ = craft[D.slot], b = c_ && blades(c_), d = c_ && discOf(c_); if (b) { b.scale.setScalar(1); if (d) d.visible = false; prop += dt * lerp(13, 2.2, smooth((s - H - 1) / 5)); b.rotation.x = prop; } }
-    if (pl && !pl.end && s > H + DOWN - .05) { pl.end = 1; down = { t: 0 }; } if (down && !thud && s > H + DOWN + .9) { thud = 1; snd('far1', { v: .42, rate: .8, cut: 620 }); }
+    if (pl && !pl.end && s > H + GONE - .05) { pl.end = 1; down = { t: 0 }; } if (down && !thud && s > H + GONE + .9) { thud = 1; snd('far1', { v: .42, rate: .8, cut: 620 }); }
     { const c_ = craft[D.slot]; if (c_) c_.leaks = []; }
     /* 덕수 が間にいる時は、弾は 덕수 で止まる */
     if (s > T.r439 - LEAD) { const x = dot(D.pos, F0) - 7; for (let i = w.shots.length - 1; i >= 0; i--) if (w.shots[i].by === R && dot(w.shots[i].pos, F0) > x) w.shots.splice(i, 1); }

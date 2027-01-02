@@ -9,13 +9,13 @@
    따라가기: 舵だけを機体に任せて、表的を追う(sim.js の guide)。推力、引き金、機動は自分で扱う。押している間だけ追い、短く押せば、その1機を落とすまで追い続ける
               スティックを倒している間は、いつでも自分の操縦になる。離せばどうなるかを、釦の下の小さな字で示す
               弾が切れている間は 이탈 に変わり、相手から離れて弾を受け取りに行く(ammo.js)
-   급강하: 一度押せば、上がって突っ込み、抜けるまで機体が飛ぶ(moves.js の boom)。押し時には金色に光る(arms.js の cueDive)。もう一度押せば止まる
-              途中でスティックを倒せば自分で避けられ、すぐ離せば続きを飛ぶ。引き金は自分で引く
+   급강하: 相手より十分に高ければ、押すとすぐに突っ込み、すれ違って機首を起こすまで機体が飛ぶ(moves.js の boom)。高さは自分の手で取る。足りない間は、あとどれだけ上がればよいかを字と輪で示し、押し時には金色に光る(arms.js の cueDive)
+              途中でスティックを倒せば自分で避けられ、すぐ離せば続きを飛ぶ。もう一度押せば止まる。引き金は自分で引く
    ================================================================== */
 const GRIP = (() => {
 const S = { p: 1, id: null, zone: '', dir: 0, show: 0, latch: false, lookAt: 0, on: {}, dressed: '', chase: 0, of: null, at: 0 };      // chase: 0 追わない 1 押している間 2 落とすまで
 const MIL = .66, Z = { brk: .12, m0: .70, ab: .84 };      // レバーの位置の区切り。m0〜ab は MIL の溝
-const flame = () => !!(fight && LOOK[fight.me.type].flame), hand = () => prefs.thr ? prefs.thr === 'hand' : touch;
+const flame = () => !!(fight && LOOK[fight.me.type].flame), hand = () => fight?.school ? false : prefs.thr ? prefs.thr === 'hand' : touch;
 const toThr = p => p < Z.brk ? .06 : !flame() ? lerp(.06, 1, (p - Z.brk) / (1 - Z.brk)) : p < Z.m0 ? lerp(.06, MIL, (p - Z.brk) / (Z.m0 - Z.brk)) : p < Z.ab ? MIL : lerp(.92, 1, (p - Z.ab) / (1 - Z.ab));
 const toPos = (t, brk) => brk > .3 ? Z.brk * .4 : !flame() ? Z.brk + (1 - Z.brk) * clamp((t - .06) / .94, 0, 1) : t > .90 ? lerp(Z.ab, 1, clamp((t - .92) / .08, 0, 1)) : t > MIL ? (Z.m0 + Z.ab) / 2 : Z.brk + (Z.m0 - Z.brk) * clamp((t - .06) / (MIL - .06), 0, 1);
 const zoneOf = p => p < Z.brk ? 'brk' : flame() && p >= Z.ab ? 'ab' : flame() && p >= Z.m0 ? 'mil' : 'dry';
@@ -27,7 +27,7 @@ const when = e => e.timeStamp || performance.now();      // 押した時刻。�
 const buzz = q => { try { navigator.vibrate?.(q); } catch {} };
 function move(p) { const was = zoneOf(S.p); S.p = clamp(p, 0, 1); if (flame() && S.p > Z.m0 - .04 && S.p < Z.ab) S.p = (Z.m0 + Z.ab) / 2; const z = zoneOf(S.p); if (z !== was) { buzz(z === 'ab' ? 22 : 10); shot(z === 'ab' ? 900 : 1700, .03, .22); } S.show = 2.6; }
 /* 手動にする。今の推力の位置から始めるので、触れた瞬間に力が跳ねない */
-function take() { if (hand()) return; S.p = toPos(fight.me.thr, fight.me.brk); setPref('thr', 'hand'); say(touch ? $t('grip_7') : $t('grip_8'), INK, 2.4); }
+function take() { if (hand() || fight?.school) return; S.p = toPos(fight.me.thr, fight.me.brk); setPref('thr', 'hand'); say(touch ? $t('grip_7') : $t('grip_8'), INK, 2.4); }
 /* 操縦に渡す値。自動の時は null(sim.js の holdSpeed に任せる) */
 const read = () => !hand() || !fight || fight.over || shadowOn() ? null : { thr: toThr(S.p), brake: S.p < Z.brk };
 
@@ -51,12 +51,14 @@ let cutSaid = 0; const outWay = () => touch ? $t('grip_13') : 'Shift';
 function ammo(e) {
   const me = fight.me, L = RUNLOG.learn;
   if (e.what === 'cut') { shot(520, .05, .3); if (!touch && cutSaid < 3 && !prefs.auto) { cutSaid++; say($t('grip_14'), INK, 1.4); } return; }
-  if (e.what === 'dry') { STAT('dry'); buzz([14, 40, 14]); shot(380, .10, .5); showOrder(); if (faceoff(fight) && !e.left && me.msl?.n) say($t('grip_42', me.msl.n), GOLD, 2.8); return; }
+  if (e.what === 'dry') { STAT('dry'); buzz([14, 40, 14]); shot(380, .10, .5); showOrder(); if (!fight.run && !e.left && me.msl?.n) say($t('grip_42', me.msl.n), GOLD, 2.8); return; }
+  if (e.what === 'bare') return say($t('meet_137'), GOLD, 3);      // ふたりとも撃つ物がなくなった
+  if (e.what === 'out') return fight.quit === 1 && say($t('grip_46'), INK, 2.6);
   if (e.what === 'load') { buzz(18); shot(900, .08, .5); shot(620, .10, .6); showOrder(); L.dry = 1; saveRun(); return say(e.left ? $t('grip_15', e.left) : $t('grip_16'), INK, 2.6); }
-  if (e.what === 'hand') { if (e.o) { fleet([fight.us.length, fight.them.length]); trails[e.o.slot] = []; soot[e.o.slot] = []; stores(e.o.slot, e.o.msl ? e.o.msl.n : -1); showPlane(e.o.slot, e.o, 0, true); dressAll(); } voiceOrder('mine'); shot(1800, .05, .4); showOrder(); return tellFeed($t('grip_19', mates()[0]?.no || 2, e.o ? $t('grip_17') : $t('grip_18')), SKY, 4); }
+  if (e.what === 'hand') { if (e.o) { fleet([fight.us.length, fight.them.length]); trails[e.o.slot] = []; soot[e.o.slot] = []; shelve(e.o); showPlane(e.o.slot, e.o, 0, true); dressAll(); } voiceOrder('mine'); shot(1800, .05, .4); showOrder(); return tellFeed($t('grip_19', mates()[0]?.no || 2, e.o ? $t('grip_17') : $t('grip_18')), SKY, 4); }
 }
 /* 弾切れの間、上の知らせに出す文 */
-const dryLine = () => { const D = fight.dry; if (!D) return null; const duel = faceoff(fight); if (duel && !D.left && fight.me.msl?.n) return null; const h = $('order').hidden ? '' : touch ? $t('grip_20') : $t('grip_21'); return [!D.left ? duel ? $t('grip_38') : $t('grip_22') : duel && D.back ? D.bent > .35 ? $t('grip_40') : $t('grip_39', D.more) : D.on ? $t('grip_23') : following() ? $t('grip_24', touch || !h ? '' : `   ${h}`) : $t('grip_27', touch ? $t('grip_25') : $t('grip_26'), touch || !h ? '' : `   ${h}`), GOLD]; };
+const dryLine = () => { const D = fight.dry; if (!D) return null; const duel = faceoff(fight); if (duel && !D.left && fight.me.msl?.n) return null; const h = $('order').hidden ? '' : touch ? $t('grip_20') : $t('grip_21'); if (D.out) return [D.on ? $t('grip_43') : following() ? $t('grip_44') : $t('grip_45', touch ? $t('grip_25') : $t('grip_26')), GOLD]; return [!D.left ? duel ? $t('grip_38') : $t('grip_22') : duel && D.back ? D.bent > .35 ? $t('grip_40') : $t('grip_39', D.more) : D.on ? $t('grip_23') : following() ? $t('grip_24', touch || !h ? '' : `   ${h}`) : $t('grip_27', touch ? $t('grip_25') : $t('grip_26'), touch || !h ? '' : `   ${h}`), GOLD]; };
 const deny = s => { say(s, INK, 1.8); shot(420, .06, .4); };
 function follow(v) { S.chase = v; S.of = v ? fight.foe : null; $('chase').classList.toggle('on', !!v); $('chase').setAttribute('aria-pressed', !!v); }
 const following = () => !!S.chase && mayChase();
@@ -96,8 +98,8 @@ function frame(dt) {
   put('body', key, () => { const c = $('thr').classList; c.toggle('noab', !flame()); c.toggle('nobrk', !me.p.brake); $('gunName').textContent = gunOf(me.type); });
   put('p', Math.round(p * 200), v => $('thr').style.setProperty('--p', v / 200)); put('w', auto ? 'AUTO' : word(p), v => { $('thr').lastChild.textContent = v; $('thr').setAttribute('aria-valuetext', v); $('thr').lastChild.previousSibling.textContent = mean(auto, p); }); if ((S.heedT = (S.heedT || 0) - dt) <= 0) { S.heedT = .3; const c = heed(me, fight.foe); S.cue = c && c === S.cue0 ? c : ''; S.cue0 = c; } put('z', `${auto ? 'auto ' : ''}${S.cue ? S.cue + ' ' : ''}${zoneOf(p)}`, v => { const e = $('thr'), h = e.classList.contains('hit'); e.className = `${v}${flame() ? '' : ' noab'}${me.p.brake ? '' : ' nobrk'}${h ? ' hit' : ''}`; });
   const cam = fight.play?.cam || fight.play && me.type === 'ki9' && { t: 0, need: 1 }; put('kin', fight.play?.kin ? 1 : 0, () => see(!!thumb.look)); put('n', cam ? 'cam' : me.ammo, v => { $('left').textContent = v === 'cam' ? '' : v || $t('grip_32'); $('fire').classList.toggle('out', !v); }); const fill = ALERT.st === 'come' && ALERT.flare && !ALERT.done; put('fill', fill ? 1 : 0, v => $('flare').classList.toggle('fill', !!v)); ring('flare', fill ? ALERT.k : 0);      // 撃たれたら、まき時までの進みを太い弧で
-   ring('fire', cam ? cam.t / cam.need : fight.dry ? fight.dry.k : me.ammo / me.p.ammo); put('cut', cam ? 2 : me.tug?.rest > 0 ? 1 : 0, v => { $('fire').classList.toggle('cut', v === 1); label($('fire'), v === 2 ? '촬영' : v ? $t('grip_33') : $t('grip_34')); }); put('dry', fight.dry?.left ? 1 : 0, v => { const c = $('chase'); c.classList.toggle('now', !!v); label(c, v ? $t('grip_13') : $t('grip_10')); }); put('dry2', fight.dry ? 1 : 0, v => { $('order').classList.toggle('now', !!v); showOrder(); }); put('f', me.firing ? 1 : 0, v => $('fire').classList.toggle('live', !!v)); put('s', S.shoot && S.shoot > clock - .12 ? 1 : 0, v => $('fire').classList.toggle('shoot', !!v));
-  put('boom', !mayDive() ? 'none' : me.move?.id === 'boom' ? 'run' : !me.ammo ? 'out' : dive.on ? 'go' : '', v => { const b = $('boom'); b.hidden = v === 'none'; for (const c of ['run', 'go', 'out']) b.classList.toggle(c, c === v); b.setAttribute('aria-pressed', v === 'run'); label(b, v === 'run' ? $t('grip_41') : MOVE.boom.short); });      // 급강하。押し時は金色、飛んでいる間は白く灯り、押せば止まる
+   ring('fire', cam ? cam.t / cam.need : fight.dry ? fight.dry.k : me.ammo / me.p.ammo); put('cut', cam ? 2 : me.tug?.rest > 0 ? 1 : 0, v => { $('fire').classList.toggle('cut', v === 1); label($('fire'), v === 2 ? $k('촬영') : v ? $t('grip_33') : $t('grip_34')); }); put('dry', fight.dry?.left || fight.dry?.out ? 1 : 0, v => { const c = $('chase'); c.classList.toggle('now', !!v); label(c, v ? $t('grip_13') : $t('grip_10')); }); put('dry2', fight.dry ? 1 : 0, v => { $('order').classList.toggle('now', !!v); showOrder(); }); put('f', me.firing ? 1 : 0, v => $('fire').classList.toggle('live', !!v)); put('s', S.shoot && S.shoot > clock - .12 ? 1 : 0, v => $('fire').classList.toggle('shoot', !!v));
+  { const st = !mayDive() ? 'none' : me.move?.id === 'boom' ? 'run' : !me.ammo ? 'out' : dive.on ? 'go' : dive.ready || !fight.foe.alive ? '' : 'low'; put('boom', st, v => { const b = $('boom'); b.hidden = v === 'none'; for (const c of ['run', 'go', 'out', 'low']) b.classList.toggle(c, c === v); b.setAttribute('aria-pressed', v === 'run'); label(b, v === 'run' ? $t('grip_41') : MOVE.boom.short); }); put('boomN', st === 'low' ? `↑${U.more(dive.lack)}` : '', v => { $('boomN').textContent = v; }); ring('boom', st === 'low' ? dive.k : 0); }      // 급강하。高さが足りない間は、あと何 m か。押し時は金色、飛んでいる間は白く灯り、押せば止まる
   put('move', me.alive && me.move && (me.move.id !== 'boom' || !mayDive()) ? me.move.id : '', v => { const b = $('move'); b.classList.toggle('run', !!v); label(b, v ? $t('grip_41') : $t('grip_35')); });      // 機動の間は白く灯り、押せば止まる(급강하 と同じ)。名前は上に出る(flair.js)
   put('mv', (fight.rush?.hunter || fight.play?.ring) && !me.move && !RUSH.cut ? 1 : 0, v => $('move').classList.toggle('go', !!v));      // 後ろに付かれている間は、기동 が使い時
   put('cs', S.chase === 2 ? 2 : S.chase === 1 && S.at && performance.now() - S.at > 280 ? 1 : 0, v => { $('chase').lastChild.textContent = ['', $t('grip_36'), $t('grip_37')][v]; });

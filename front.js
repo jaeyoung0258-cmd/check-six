@@ -7,7 +7,7 @@
    S.t: 場面の時計(秒)。0 に飛び始め、END で止まる。よその画面から戻った時と、動きを減らす設定の時は、止まった姿から見せる
    ================================================================== */
 const FRONT = (() => {
-const STAR = 'kf21', EXP = 1.45, G0 = 9.81, END = 9.9, LEAD = .45, S = { t: -9, n: 0, slow: 0, asked: 0, sun: 1, haze: [0, 0, 1, 1], hold: null, fix: null };      // EXP: この場面だけの明るさ。日を画面に入れるので、ふだんの夕方より絞る  LEAD: 飛び始めるまでの間  sun: 日の眩しさ  haze: 機体にかぶる眩しさ [横, 縦, 半径, 強さ](どちらも game.js の paint)  hold, fix: 決めた時刻と割りで止める(tools/pics.py)
+const STAR = 'kf21', EXP = 1.45, G0 = 9.81, END = 9.9, LEAD = .45, S = { t: -9, n: 0, slow: 0, asked: 0, sun: 1, haze: [0, 0, 1, 1], move: 0, hold: null, fix: null };      // EXP: この場面だけの明るさ。日を画面に入れるので、ふだんの夕方より絞る  LEAD: 飛び始めるまでの間  sun: 日の眩しさ  haze: 機体にかぶる眩しさ [横, 縦, 半径, 強さ](どちらも game.js の paint)  move: 1 の間は、題の置き場を毎コマ読み直す(school.js が横へ寄せる間)。-1 なら、あと1回だけ  hold, fix: 決めた時刻と割りで止める(tools/pics.py)
 const EYE = { at: [-9603, 2900, 7257], az: 228, el: -17, roll: -.12 }, LENS = .86603, rad = PI / 180, bump = (t, a, b, c, d) => smooth((t - a) / (b - a)) * (1 - smooth((t - c) / (d - c)));      // LENS: 場面の高さを1とした焦点距離(縦の画角60度)
 
 /* ---------- 画面の割り ---------- */
@@ -15,7 +15,7 @@ const EYE = { at: [-9603, 2900, 7257], az: 228, el: -17, roll: -.12 }, LENS = .8
    数は index.html の --hi --cx --cy だけが決める。#cvSky は、その3つを箱の幅と左上の角にした目印。読み込み中の絵も同じ数で置いてある */
 const look = { cx: null }; let sized = '';
 function frame() {
-  if (S.fix) return Object.assign(look, S.fix); const key = [W, H, SL, SR].join(); if (key === sized) return look; sized = key; const q = PAGE.box($('cvSky')); return Object.assign(look, { hi: q.width, cx: q.left, cy: q.top });
+  if (S.fix) return Object.assign(look, S.fix); const key = [W, H, SL, SR].join(); if (key === sized && !S.move) return look; if (S.move < 0) S.move = 0; sized = key; const q = PAGE.box($('cvSky')); return Object.assign(look, { hi: q.width, cx: q.left, cy: q.top });
 }
 
 /* ---------- 題 ---------- */

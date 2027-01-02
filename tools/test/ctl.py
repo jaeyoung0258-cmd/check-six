@@ -38,14 +38,18 @@ def phone():
 def msl():
     with Pad() as p:
         ev, N = p.ev, 'fight.me.msl.n'
-        def fresh(off, r, quiet=0, chase=2): p.start('mig23:f5e', start='behind', alt=3500); ev(f'GRIP.S.chase = {chase}; GRIP.S.of = fight.foe; 0'); p.ahead(off, r); quiet and ev(f'fight.quiet = fight.t + {quiet}; 0'); return p.at('msl')[:2]      # 1発で落ちて戦いが終わるので、毎回やり直す
+        def fresh(off, r, quiet=0, chase=2, pair='mig23:f5e'): p.start(pair, start='behind', alt=3500); ev(f'GRIP.S.chase = {chase}; GRIP.S.of = fight.foe; 0'); p.ahead(off, r); quiet and ev(f'fight.quiet = fight.t + {quiet}; 0'); return p.at('msl')[:2]      # 1発で落ちて戦いが終わるので、毎回やり直す
         x, y = fresh(12, 620); p.tap(x, y, ms=80); n = ev(N); p.wait(1900); ok(n == 2 and ev(N) == 1, '락온 전에 톡 누르면, 잡히는 순간 나감'); fresh(3, 2400); p.down(3, x, y); p.wait(3500); ok(ev(N) == 1, '3.5초를 누르고 있어도 한 발만'); p.up(3)
         fresh(3, 2400); p.down(3, x, y); p.wait(1800); p.up(3); p.wait(120); p.down(3, x, y); p.wait(1500); ok(ev(N) == 0, '두 번 누르면 두 발'); p.up(3)
         fresh(3, 900, 2.5); p.tap(x, y, ms=80); p.wait(200); a = ev('note && note.s'); p.wait(3500); ok(ev(N) == 2 and a, '아직 못 쏠 때 톡 누르면 나가지 않고 남은 초가 뜸', a)
         fresh(3, 900, 2); p.down(3, x, y); p.wait(700); n = ev(N); p.wait(3000); ok(n == 2 and ev(N) == 1, '그때 누르고 있으면 풀리는 순간 나감'); p.up(3)
-        fresh(100, 1500, chase=0); p.tap(x, y, ms=80); p.wait(2200); ok(ev(N) == 2 and ev('once.msl') <= 0, '옆 100도에서는 나가지 않고 그만둠', ev('note && note.s')); fresh(60, 1500); p.down(3, x, y); t = time.time()
+        fresh(100, 1500, chase=0); p.tap(x, y, ms=80); p.wait(2200); ok(ev(N) == 2 and ev('once.msl') <= 0, '옆 100도에서는 나가지 않고 그만둠', ev('note && note.s'))
+        fresh(60, 1500); p.down(3, x, y); t = time.time(); why = "(armState(fight.me) || [])[0]"
+        while time.time() - t < 8 and ev(f"{why} !== $t('arms_19')"): p.wait(60)
+        a = ev(why); ok(ev(N) == 2 and a == ev("$t('arms_19')"), '뒤에서만 잡는 미사일은, 옆에서 누르고 있으면 까닭을 알려 줌', a); p.up(3)
+        fresh(60, 1500, pair='f16c:mig29'); p.down(3, x, y); t = time.time()
         while time.time() - t < 12 and ev(N) == 2: p.wait(30)
-        ok(ev(N) == 1, '옆 60도에서도 누르고 있으면 돌아가서 나감', f'{time.time() - t:.1f}초'); p.up(3); BAD.extend(p.errs)
+        ok(ev(N) == 1, '정면에서도 잡는 미사일은, 옆 60도에서도 누르고 있으면 돌아가서 나감', f'{time.time() - t:.1f}초'); p.up(3); BAD.extend(p.errs)
 def sizes(names):
     for name in names:
         w, h, inset = SIZES[name]

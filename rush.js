@@ -71,7 +71,7 @@ const spotY = () => H > W ? H * .628 : H < 480 ? H * .885 : H * .80;
 /* 初めての案内で時を止めている間は、輪と案内のほかは何も出さない */
 function hud() { teach(); ring(fight, fight.rush); }
 function draw() {
-  const w = fight, X = w.rush; if (!X || !w.me.alive || w.over) return; ring(w, X); if (prefs.hud) { if (!faceoff(w)) moodBoard(w, X); else if (S.why) praise(W - SR - (H < 480 ? 118 : 20), H < 480 ? 30 : 76); } drawWord();
+  const w = fight, X = w.rush; if (!X || !w.me.alive || w.over) return; ring(w, X); if (prefs.hud) { if (!faceoff(w) && !w.school) moodBoard(w, X); else if (S.why) praise(W - SR - (H < 480 ? 118 : 20), H < 480 ? 30 : 76); } drawWord();
 }
 function ring(w, X) {
   S.box = null;   const A = X.atk, T_ = X.hunter, live = A && (A.st === 'wind' || A.st === 'fire'), q = live ? null : inbound(w, w.me), burnt = q && !w.play && ALERT.flare, turn_ = q && ALERT.turn, msl = q && (turn_ ? ALERT.left < 3.2 : q.eta < (burnt ? 3.4 : 2.6)); S.ring = null; if (!live && !msl && !S.gone && !T_) return; const pit = inside(), p = pit ? { x: CX, y: CY, z: 12, on: true } : spot(vis(w.me).pos); if (!p.on) return;
