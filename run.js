@@ -138,9 +138,11 @@ function sneak(w, S, far, side0, n) {
   const { P, h } = best, c = cross(h, UP); w.wards.forEach((o, i) => { const [x, , z] = ROW[i], p = add([P[0], 0, P[2]], add(mul(c, x * b * 1.6), mul(h, -z * b * 2))); o.pos = [p[0], Math.max(0, groundAt(p[0], p[2])) + q.hug + i * 6, p[2]]; o.f = o.nose = h; o.u = o.cu = UP; Object.assign(o.route, { head: Math.atan2(h[0], -h[2]), h: q.hug + i * 6, hug: q.hug, climb: .26, wv: .34, amp: .28, ph: i * 5 }); o.trace = []; });
   w.them.forEach((o, i) => { const y = Math.max(me.pos[1] - 300, Math.max(0, groundAt(P[0], P[2])) + 1100); o.pos = add([P[0], y, P[2]], add(mul(c, (i % 2 ? -1 : 1) * 220), mul(h, -300))); o.f = o.nose = h; o.u = o.cu = UP; o.V *= .85; o.trace = []; Object.assign(o.ai, { mode: 'fight', t: 0, pickT: .5, pass: 1, side: 1 }); o.tgt = w.us[0]; }); w.come = { how: 'sneak', side: side0, n };
 }
+/* この出撃が始まってからの秒。途中から入った人(duo.js の dropIn)の w.t は 0 から数えるので、入る前に過ぎた分(since)を足す。w.t の方をずらすと、録画(tape)の時刻と合わなくなる */
+const flown = w => w.t + (w.since || 0);
 /* 相手が離れすぎないようにする。追われている間は、追う側が少しずつ詰められる速さまで絞る。実機の速さのままだと、2km 後ろを延々と付いて回るだけになる */
 function leash(w, o, q) {
-  const me = w.me; if (!me.alive || q.thr === undefined && !q.L) return q; const P = sub(o.pos, me.pos), r = len(P) || 1; if (w.bvr && r > 5000) return q; const d = mul(P, 1 / r), rest = o.ai.rest_ && !o.chaser, hunted = between(me.nose, d) < 1.1 && between(o.nose, mul(d, -1)) > 1.25, low = Math.max(o.Vs * 1.35, o.best.vs * .62), S = w.spec, k = (o.ace ? .10 : o.skill === 'vet' ? .17 : .26) + .18 * clamp((w.t - 30) / 50, 0, 1);
+  const me = w.me; if (!me.alive || q.thr === undefined && !q.L) return q; const P = sub(o.pos, me.pos), r = len(P) || 1; if (w.bvr && r > 5000) return q; const d = mul(P, 1 / r), rest = o.ai.rest_ && !o.chaser, hunted = between(me.nose, d) < 1.1 && between(o.nose, mul(d, -1)) > 1.25, low = Math.max(o.Vs * 1.35, o.best.vs * .62), S = w.spec, k = (o.ace ? .10 : o.skill === 'vet' ? .17 : .26) + .18 * clamp((flown(w) - 30) / 50, 0, 1);
   let V = 0; if (hunted && r > 260) V = Math.max(low, me.V * (1.02 - k * clamp((r - 300) / 900, 0, 1)) - 4); else if (rest) V = o.best.vs * 1.12; if (!V || o.V < V) return q;
   q.thr = Math.min(q.thr ?? 1, clamp(.55 - (o.V - V) / 30, .05, .55)); if (o.V > V + 22) q.brake = 1; return q;
 }
@@ -165,15 +167,17 @@ function allOut(w) {
 
 /* ---------- 戦闘中(毎秒10回) ---------- */
 const runFx = (w, what, more) => w.fx.push({ k: 'run', what, ...more });
+/* 長引いた時は、少しずつ動きを鈍く、もろくして決着を付ける。0.1秒ごと。t: 出撃の始まりからの秒 */
+function tire(w, t) { const R = w.run, calm_ = R.era ? 45 : 32; if (t > calm_) for (const o of w.them) if (!o.ace || t > calm_ + 28) { if (!plain(R)) o.soft *= 1.0014; o.p.green = Math.max(.40, (o.p.green || .88) * .9965); if (o.grit) o.grit = Math.max(.40, o.grit * .9965); } }
 function runTick(w) {
   const R = w.run, X = w.rt, me = w.me; if (X.hush) rouse(w); X.say -= .1; X.sense -= .1; me.push = has(R, 'low') && me.alive && me.pos[1] - me.ground < 500 ? 1.22 : 1; if (me.guard === undefined) { outfit(me, R); me.punch = sting(R, me); me.guard = shield(R, me); }      // 僚機を引き継いだ時も札は効く
   if (me.chaser) X.six[me.chaser.slot] = w.t; while (X.k < w.kills.length) tally(w, w.kills[X.k++]);
-  const calm_ = R.era ? 45 : 32; if (w.t > calm_) for (const o of w.them) if (!o.ace || w.t > calm_ + 28) { if (!plain(R)) o.soft *= 1.0014; o.p.green = Math.max(.40, (o.p.green || .88) * .9965); if (o.grit) o.grit = Math.max(.40, o.grit * .9965); }      // 長引いた時は、少しずつ動きを鈍く、もろくして決着を付ける
+  tire(w, flown(w));
   if (has(R, 'sense') && X.sense <= 0 && me.alive && me.chaser) { const s = aimAt(me.chaser, me, 0); if (s.r < 900 && s.err < .06) { X.sense = 16; runFx(w, 'sense'); } }
   if (X.hp - me.hp > .5) { R.clean = 0; X.hurt = 1; } X.hp = me.hp; chatter(w);
   // 片づいた後は、残り火や流れ弾で落ちないようにする
-  const left = w.wards.filter(o => o.alive).length, gone_ = left && w.t > (w.spec.raid?.T || 75) && !w.them.some(o => o.alive) && (w.t > (w.spec.raid?.end || 150) || w.wards.every(o => !o.alive || len(sub(o.pos, me.pos)) > 4200));
-  if (!w.cleared && !w.back && !w.them.some(o => o.alive) && (!left || gone_ || w.net?.passed)) { const L = gone_ ? [[$t('run_12'), 40 + 10 * R.no]] : [[$t('run_13'), 60 + 20 * R.no]]; if (!X.hurt) L.push([$t('run_14'), 120]); if (w.t < 28 + 8 * (w.them.length + w.wards.length)) L.push([$t('run_15'), 80]); wrapUp(w, L, left); } allOut(w);
+  const left = w.wards.filter(o => o.alive).length, gone_ = left && flown(w) > (w.spec.raid?.T || 75) && !w.them.some(o => o.alive) && (flown(w) > (w.spec.raid?.end || 150) || w.wards.every(o => !o.alive || len(sub(o.pos, me.pos)) > 4200));
+  if (!w.cleared && !w.back && !w.them.some(o => o.alive) && (!left || gone_ || w.net?.passed)) { const L = gone_ ? [[$t('run_12'), 40 + 10 * R.no]] : [[$t('run_13'), 60 + 20 * R.no]]; if (!X.hurt) L.push([$t('run_14'), 120]); if (flown(w) < 28 + 8 * (w.them.length + w.wards.length)) L.push([$t('run_15'), 80]); wrapUp(w, L, left); } allOut(w);
 }
 /* 組の終わり。n 逃した爆撃機の数 */
 function wrapUp(w, L, n) { w.cleared = w.t; for (const o of w.us) { o.fire = 0; o.guard = () => 0; } gainAll(w.run, L); runFx(w, 'clear', { L, n }); }

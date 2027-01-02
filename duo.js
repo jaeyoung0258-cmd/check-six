@@ -8,7 +8,9 @@
    ほかの人に掛かった敵を撃てば、その攻撃は途切れる(foil)。いっしょに飛ぶ意味はここにある
    時計は合わせない。届いた物が何ミリ秒前の姿かだけを使う
    組の顔ぶれは、どの端末でも同じ種から作る。始めの置き場所だけは、進みを書く人(table.js の host)が作って送る(E)
+   出撃の途中から来た人は、戦っている所へそのまま入る。その人の画面では、みんなの今の便りから世界をそろえ(dropIn)、ほかの人の画面では機体が1つ増える(come)。敵は増えず、手の空いた人として1機譲り受ける
    w.net = N { duo, mine 自分の席, by 席ごとの機体(抜けた席は null), mates ほかの人の機体, mate そのうち見守る1機, bots 敵と爆撃機の並び(番号で呼ぶ。o.net が空なら自分の預かり。o.own は持ち主の席), lone ほかの人がみな抜けた, last いちばん後に抜けた人の機体, host 置き場所を自分が決める }
+     late 途中から入った, had この出撃で1度でも席に着いた人の番号
      人の機体には seat 席, net その人の番号, still この組の便りが最後に届いてからの秒(table.js の fly が書く), gone 抜けた, home 先に戻った時刻, newly この組から加わった, got その人から届いた傷の合計 が付く
    ================================================================== */
 const DUO = (() => {
@@ -23,7 +25,7 @@ function swap(w, R, m, type) {
 /* 次の出撃の世界。mine: 自分の席  prev: 前の出撃の世界(時代の始まりには無し)  at: 始める場所  left: 残した敵の体力  置き場所は、host なら layout で決めて書き出し、ほかの人は届いた物を settle で当てはめる */
 function build(R, M, prev, at, mine, left) {
   const old = prev?.net?.by || []; seedFor(R, M); const w = nextWave(R, prev && { me: prev.me }, at, left), me = w.me, P = here(M); R.rnd = seeded((M.seed | 0) + R.no * 131 + mine * 977 + 5);      // 配る札は、それぞれ別に引く
-  const N = w.net = { duo: true, on: DUO, M, key: `${M.i}/${M.n}`, mine, by: M.S.map(() => null), mates: [], bots: [...w.them, ...w.wards], give: {}, out: { m: [], x: [], l: 0, lT: 0 }, sent: 0, seen: {}, gifts: [], thanks: [], passed: false, lone: false, cry: 0, rate: 1, tick: 0, host: false, get mate() { return this.mates.find(m => m.alive) || this.mates[0]; } }; N.by[mine] = me;
+  const N = w.net = { duo: true, on: DUO, M, key: `${M.i}/${M.n}`, mine, by: M.S.map(() => null), mates: [], bots: [...w.them, ...w.wards], give: {}, out: { m: [], x: [], l: 0, lT: 0 }, had: new Set(M.S.map(q => q[0])), sent: 0, seen: {}, gifts: [], thanks: [], passed: false, lone: false, cry: 0, rate: 1, tick: 0, host: false, get mate() { return this.mates.find(m => m.alive) || this.mates[0]; } }; N.by[mine] = me;
   for (const i of P) {
     if (i === mine) continue; const q = M.S[i], same = prev?.net.M.S[i]?.[0] === q[0]; let m = w.us[N.mates.length + 1]; if (m.type !== q[2]) m = swap(w, R, m, q[2]); if (same && old[i]) m.kills = old[i].kills; puppet(m, q[0]);
     Object.assign(m, { seat: i, nick: q[1], paint: q[4], still: 0, heard: 0, got: {}, gone: false, newly: !!prev && !same }); N.by[i] = m; N.mates.push(m);
@@ -39,10 +41,39 @@ function layout(w, left) {
   for (const o of N.bots) if (o.net) { o.ref = DUEL.snap(o); o.off = [0, 0, 0]; o.woke = !o.lull; }      // 奇襲などで動かした後の所から始める
   return { e: N.bots.map(o => [...at_(o), o.lull ? 1 : 0]), u: U, l: left || null };
 }
+/* m の横。始まりの並び(LINE)の外側 */
+function beside(o, m) { const f = horiz(m.f), p = add(m.pos, add(mul(cross(f, UP), 90), add(mul(f, -40), [0, 6, 0]))); p[1] = Math.max(p[1], groundAt(p[0], p[2]) + 120); o.pos = p; o.f = o.nose = m.f; o.u = o.cu = flat(UP, m.f); o.V = m.V; }
 function settle_(w, E) {
   const N = w.net, fine = q => Array.isArray(q) && q.length > 6 && q.slice(0, 7).every(isFinite), put = (o, q) => { o.pos = q.slice(0, 3); o.f = o.nose = norm(q.slice(3, 6)); o.u = o.cu = flat(UP, o.f); o.V = q[6]; o.trace = []; o.n = 1; o.ground = groundAt(o.pos[0], o.pos[2]); if (o.net) { o.ref = DUEL.snap(o); o.off = [0, 0, 0]; } if (o.route) { o.route.head = Math.atan2(o.f[0], -o.f[2]); o.route.h = Math.min(o.route.h, o.route.hug ? o.route.h : o.pos[1]); } };
-  E.e.forEach((q, i) => { const o = N.bots[i]; if (!o || !fine(q)) return; put(o, q); o.lull = q[7] ? o.V : 0; o.woke = !q[7]; }); E.u?.forEach((q, i) => { const o = N.by[i]; if (o && fine(q)) put(o, q); });
+  E.e.forEach((q, i) => { const o = N.bots[i]; if (!o || !fine(q)) return; put(o, q); o.lull = q[7] ? o.V : 0; o.woke = !q[7]; }); E.u?.forEach((q, i) => { const o = N.by[i]; if (o && fine(q)) put(o, q); }); { const q = !fine(E.u?.[N.mine]) && E.u?.find(fine); if (q) { put(w.me, q); beside(w.me, w.me); } }
   if (w.rush) w.rush.fan = null; if (!N.bots.some(o => o.lull) && w.rt.hush) w.rt.hush = null; if (N.bots.some(o => o.lull) && !w.rt.hush) { w.rt.hush = { end: 13 }; if (w.rush) w.rush.next = 99; }
+}
+
+/* ---------- 途中から入る ---------- */
+/* 戦いの途中で入った人の世界を、今の姿にそろえる。始まりの置き場所(E)を当てはめた後に呼ぶ。P: 飛んでいる人たちの便り [[席, F, 送られてからの秒]]
+   落ちた敵は音もなく消し、受け持ちは無しから始める。初めから席があって遅れて出た人だけは、まだだれも引き取っていない自分の敵を、そのまま持つ */
+function dropIn(w, P, E) {
+  const N = w.net, me = w.me, was = w.them.filter(o => o.lull), had = !!E.u?.[N.mine], told = new Set(P.flatMap(q => (q[1].b || []).map(b => b[0]))); w.since = Math.max(...P.map(q => q[1].s[0])) / 1000; N.late = w.since > 3; w.limit -= w.since; for (let t = 0; t < w.since; t += .1) tire(w, t);
+  for (const o of N.bots) if (!had || told.has(o.bot) || o.own !== N.mine) { puppet(o, '-'); o.own = 9; }      // 9: まだ分からない。同じ番号なら席の小さい人の分になるので、だれの便りでも通るように
+  for (const [s, F] of P) {
+    const m = N.by[s]; m.popN = F.l; if (F.o) { m.home = .01; vanish(m); } else if (F.k || !(F.s[17] & 16)) vanish(m);
+    for (const q of F.kb || []) { const o = N.bots[q[0]]; if (o?.alive) { vanish(o); o.fell = q.slice(0, 5); } } for (const g of F.g || []) N.seen[`g${s} ${g[0]}`] = true; for (const g of F.h || []) N.seen[`h${s} ${g[1]}`] = true;      // 前にこの席にいた人への贈り物は、もう済んだ物
+  }
+  for (const [s, F, age] of P) { read(w, s, F, age); for (const q of F.b || []) { const o = N.bots[q[0]]; let v = q[22] | 0; if (o) for (const A of slung(o).slice().reverse()) { A.n = v % 10; v = v / 10 | 0; } } }
+  for (const o of N.bots) if (o.own === 9) o.own = P[0][0];      // 譲られている途中の敵は、受け取った人の便りですぐに分かる
+  for (const o of [...N.mates, ...N.bots]) if (o.net && o.alive) { const R = o.ref; Object.assign(o, { pos: R.pos, f: R.f, nose: R.f, u: R.u, cu: flat(UP, R.f), V: R.V, off: [0, 0, 0], trace: [] }); }
+  if (was.some(o => o.alive && o.woke)) { for (const o of was) o.lull = 0; w.rt.hush = null; if (w.rush) w.rush.next = w.t + 3; }
+  const foes = N.bots.filter(o => o.alive), many = m => foes.filter(o => N.by[o.own] === m).length, m = N.mates.filter(m => m.alive).sort((a, b) => many(b) - many(a))[0]; if (m && !N.late) beside(me, m); else if (m) {      // 敵をいちばん多く抱えた人の近くで、敵からいちばん遠い所から、その人へ向かって飛ぶ。始まってすぐなら、並びの横に付く
+    const d = 1500 * HUNT.wide(me), gap = p => Math.min(...foes.map(o => len(sub(o.pos, p)))), L = Array.from({ length: 12 }, (_, k) => { const p = add(m.pos, mul(spin([0, 0, -1], UP, k * PI / 6), d)); p[1] = Math.max(p[1] + 200, Math.max(0, groundAt(p[0], p[2])) + 350); return p; }), p = L.sort((a, b) => gap(b) - gap(a))[0];
+    me.pos = p; me.f = me.nose = horiz(sub(m.pos, p)); me.u = me.cu = UP; me.trace = []; me.n = 1; me.ground = groundAt(p[0], p[2]); me.safe = w.t + 3;
+  }
+  const o = (w.them.some(o => o.alive) ? w.them : w.wards).filter(o => o.alive).sort((a, b) => len(sub(a.pos, me.pos)) - len(sub(b.pos, me.pos)))[0]; if (o) { w.foe = me.tgt = o; if (w.mixed) w.know.foe = o.know || w.mixed; }
+}
+/* 席 i に、途中から人が入ってきた。初めの姿 R の所に、機体を1つ増やす。抜けた人の席なら、その機体と入れ替える */
+function come(w, M, i, R) {
+  const N = w.net, q = M.S[i], was = N.by[i], m = enlist(makePlane(q[2], R.pos, R.f, R.V), 0, was ? was.no : w.us.length + 1, 'vet'), put = L => { if (was) L[L.indexOf(was)] = m; else L.push(m); }; arm(m, eraOf(w.run).arms); m.soft = 1; puppet(m, q[0]);
+  Object.assign(m, { seat: i, nick: q[1], paint: q[4], still: 0, heard: 0, got: {}, gone: false, newly: true }); put(w.us); put(w.all); put(N.mates); N.by[i] = m; N.M = M; N.lone = false; N.had.add(q[0]); for (const k in N.seen) if (k.slice(1).startsWith(i + ' ')) delete N.seen[k];      // 番号は人ごとに 1 から数えるので、前の人の分は忘れる
+  if (!w.tape[m.slot]) w.tape[m.slot] = w.tape.me.map(() => [m.pos[0], -9000, m.pos[2], ...m.nose, ...m.u, m.V, 1, 0, 100, 0, 0, ...m.f]); return m;      // 録画は、どの機体も同じ長さでないと時刻が合わない。来る前の分は、見えない所に置く
 }
 
 /* ---------- 毎ステップ ---------- */
@@ -52,8 +83,8 @@ function step(w, dt) {
   if (!me.alive && !me.home && !N.dead) { const h = me.hitBy && w.t - me.hitBy.t < 12 ? me.hitBy : null; N.dead = [me.crashed && !h ? 'crash' : me.why || 'blast', h ? h.how : 'ground', h && h.by && h.by.bot !== undefined ? h.by.bot : -1, me.crashed ? 1 : 0]; if (N.mates.some(m => m.alive)) for (const o of N.bots) if (!o.net) puppet(o, '-'); }
   if (w.over) return; const able = N.by.filter(o => o && o.alive && !o.home && (o === me || o.still < 5)), up = me.alive && !me.home;      // 敵を預かれる人。席の順
   if (up) for (const o of N.bots) if (o.net && o.alive && (!able.includes(N.by[o.own]) || o.mute > 5) && able[o.bot % able.length] === me) adopt(w, o);      // 持ち主のいなくなった敵と、便りの途絶えた敵(mute)を、残った人で分ける。だれの画面でも同じ答えになる
-  if (up && !w.cleared && (N.tick -= dt) <= 0) {           // 手の空いた人へ1機譲る。攻撃の途中の敵は動かさない
-    N.tick = .5; const A = w.rush?.atk?.o, L = w.them.filter(o => o.alive && !o.net), idle = able.filter(m => m !== me && !w.them.some(o => o.alive && N.by[o.own] === m)); if (L.length > 1 && idle.length && !w.rt.hush && w.t > 3) { const [o, m] = L.filter(o => o !== A && !o.pup && !o.ace && !(o.daze > 0) && w.rush?.turn?.o !== o && w.rush?.hunter?.o !== o).flatMap(o => idle.map(m => [o, m, len(sub(o.pos, m.pos))])).sort((a, b) => a[2] - b[2])[0] || []; if (o) { N.gifts.push([o.bot, ++N.sent, m.seat]); if (N.gifts.length > 4) N.gifts.shift(); o.own = m.seat; puppet(o, m.net); } }
+  if (up && !w.cleared && (N.tick -= dt) <= 0) {           // 手の空いた人へ1機譲る。攻撃の途中の敵と、撃ったミサイルがまだ飛んでいる敵は動かさない
+    N.tick = .5; const A = w.rush?.atk?.o, L = w.them.filter(o => o.alive && !o.net), idle = able.filter(m => m !== me && !w.them.some(o => o.alive && N.by[o.own] === m)); if (L.length > 1 && idle.length && !w.rt.hush && w.t > 3) { const [o, m] = L.filter(o => o !== A && !o.pup && !o.ace && !(o.daze > 0) && w.rush?.turn?.o !== o && w.rush?.hunter?.o !== o && !w.missiles.some(q => q.by === o)).flatMap(o => idle.map(m => [o, m, len(sub(o.pos, m.pos))])).sort((a, b) => a[2] - b[2])[0] || []; if (o) { N.gifts.push([o.bot, ++N.sent, m.seat]); if (N.gifts.length > 4) N.gifts.shift(); o.own = m.seat; puppet(o, m.net); } }
   }
   for (const m of N.mates) if (m.alive && m.hunted?.alive) { if (!m.huntT && w.t > N.cry) { N.cry = w.t + 9; call_(w, 'help', m, { on: m.hunted }); } m.huntT = .5; } else if (m.huntT) m.huntT = Math.max(0, m.huntT - dt);
 }
@@ -79,8 +110,8 @@ function suffer(w, m, i, D) {
 
 /* ---------- 送る・受ける ---------- */
 const bitsOf = o => (o.firing ? 1 : 0) | (o.stall ? 2 : 0) | (o.fire ? 4 : 0) | (o.pup ? 8 : 0) | (o.alive ? 16 : 0) | (o.lull ? 32 : 0) | (RADAR.tracks(o) ? 64 : 0) | (o.flareT > 0 ? 128 : 0);
-/* 敵1機分。[番号, 位置3, 向き3, 上3, 速さ, G, ロール, 推力, 印, 体力, 部位4, 時間の速さ, 持ち主の番号] */
-const botState = o => [o.bot, ...vec(o.pos, r1), ...vec(o.f, r3), ...vec(o.u, r2), r1(o.V), r1(o.n), r2(o.w), r1(o.thr), bitsOf(o), r1(Math.max(0, o.hp)), ...['engine', 'wingL', 'wingR', 'tail'].map(k => Math.round(o.fit[k] * 100)), r2(o.tk || 1), o.ep || 0];
+/* 敵1機分。[番号, 位置3, 向き3, 上3, 速さ, G, ロール, 推力, 印, 体力, 部位4, 時間の速さ, 持ち主の番号, ミサイルの残り(種類ごとに1桁。途中から来た人だけが読む)] */
+const botState = o => [o.bot, ...vec(o.pos, r1), ...vec(o.f, r3), ...vec(o.u, r2), r1(o.V), r1(o.n), r2(o.w), r1(o.thr), bitsOf(o), r1(Math.max(0, o.hp)), ...['engine', 'wingL', 'wingR', 'tail'].map(k => Math.round(o.fit[k] * 100)), r2(o.tk || 1), o.ep || 0, slung(o).reduce((s, A) => s * 10 + Math.min(9, A.n), 0)];
 function botPose(q) { return q.length > 21 && q.every(isFinite) ? { pos: q.slice(1, 4), f: norm(q.slice(4, 7)), u: flat(q.slice(7, 10), norm(q.slice(4, 7))), V: clamp(q[10], 10, 900), n: clamp(q[11], -5, 12), w: clamp(q[12], -20, 20), acc: 0, aoa: .03, thr: q[13], brk: 0, bits: q[14], hp: q[15], tk: clamp(q[20], .02, 2) } : null; }
 function pack(w, more) {
   const N = w.net, o = w.me, O = N.out, F = { r: N.key, q: ++N.sent, s: DUEL.state(o, w.now), p: r2(N.rate), b: N.bots.filter(o => !o.net && o.alive).map(botState), ...more }, dead = N.bots.filter(o => !o.alive && o.fell).map(o => o.fell); if (dead.length) F.kb = dead;
@@ -116,5 +147,5 @@ function hurry(w) { for (const o of w.net.bots) if (o.alive) { if (!o.net) puppe
 function gone(w, s) { const N = w.net, m = N.by[s]; if (!m || m === w.me || m.gone) return false; m.gone = true; N.last = m; if (m.alive) vanish(m); N.lone = N.mates.every(m => m.gone); return true; }
 /* ほかの人がみな抜けた。残りの敵は、すぐに引き取る */
 function alone(w) { const N = w.net; for (const m of N.mates) gone(w, m.seat); if (w.me.alive && !w.me.home) for (const o of N.bots) if (o.net && o.alive) adopt(w, o); }
-return { build, seedFor, layout, settle: settle_, step, hit, blast, ended, popped, pack, read, gone, alone, adopt, hurry };
+return { build, seedFor, layout, settle: settle_, dropIn, come, step, hit, blast, ended, popped, pack, read, gone, alone, adopt, hurry };
 })();

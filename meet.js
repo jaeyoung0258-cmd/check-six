@@ -13,7 +13,7 @@ const keep = () => { try { localStorage.setItem('dogfight-meet', JSON.stringify(
 const sizeNow = () => own.duo ? 1 : own.size[S.open], planeOf = (e, duo = own.duo) => duo ? own.wing[e] || TABLE.rides(e)[0] : own.ride[e] || TABLE.HALLS[e].L[0], who = () => ({ name: own.name, plane: planeOf(own.era), paint: prefs.paint || '', era: own.era, map: own.map, size: sizeNow(), duo: own.duo, mode: own.mode, guest: P2P.on && P2P.invited ? 1 : 0 }), optsOf = T => { const o = T.options(); o[0] = T.eraNow(o); return o; }, isDuo = () => S.T ? !!S.T.options()[3] : !!own.duo, wide = id => wa(AIRCRAFT[id].name);
 
 /* ---------- 部屋に入る、出る ---------- */
-const hooks = { load, place, last: (e, duo) => own[duo ? 'wing' : 'ride'][e], busy: () => mode === 'menu' ? 0 : mode === 'end' && !S.bot ? 2 : 1, begin: launch, pave, spot: R => PLACES[eraOf(R).at], wave, placed, extra: w => w.run ? { v: [Math.round(w.run.score), w.run.kills] } : null, alone, parted, missed, lost, out, over(M) { if (M.m) return overDuo(M); if (mode === 'menu' || mode === 'end') { curtain(false); calmDown(); } S.end = M; if (fight?.net && !fight.over) fight.over = { win: M.L[1] === M.S[S.T.seat()][3], lose: M.L[1] >= 0 && M.L[1] !== M.S[S.T.seat()][3], both: M.L[1] < 0, t: fight.t, pts: 0, left: 1 }; show(); }, change: show };
+const hooks = { load, place, last: (e, duo) => own[duo ? 'wing' : 'ride'][e], busy: () => mode === 'menu' ? 0 : mode === 'end' && !S.bot ? 2 : 1, begin: launch, pave, spot: R => PLACES[eraOf(R).at], wave, placed, joined, extra: w => w.run ? { v: [Math.round(w.run.score), w.run.kills] } : null, alone, parted, missed, lost, out, over(M) { if (M.m) return overDuo(M); if (mode === 'menu' || mode === 'end') { curtain(false); calmDown(); } S.end = M; if (fight?.net && !fight.over) fight.over = { win: M.L[1] === M.S[S.T.seat()][3], lose: M.L[1] >= 0 && M.L[1] !== M.S[S.T.seat()][3], both: M.L[1] < 0, t: fight.t, pts: 0, left: 1 }; show(); }, change: show };
 async function open_() {
   if (S.net) leaveAll(); goPage('meet'); S.state = 'wait'; S.step = S.touched = S.lone = 0; S.with = null; PICKUI.reset(); show(); const ok = await WIRE.open(); if (page !== 'meet') return; if (!ok) { S.state = 'off'; return show(); }
   await sitDown(0);
@@ -199,8 +199,16 @@ async function pave(M, R) {
 /* 次の出撃の世界を舞台に出す。幕は下りている。置き場所はこの後で決まるので、知らせは placed で出す */
 function wave(w, M, fresh) { KC.stop(); S.picked = null; S.spec = 0; RU.pick = RU.ride = null; RU.busy = false; RU.wait = 0; $('cards').hidden = true; document.body.classList.remove('picking', 'riding'); begin(w, !fresh); $('meet').hidden = true; if (touch) $('pad').hidden = false; fetchAhead(w.run); }
 function placed(w) {
-  for (const o of w.all) { o.trace = []; trails[o.slot] = []; soot[o.slot] = []; showPlane(o.slot, o, 0, true); } moveCamera(0, true); post.cut(); hail(w); if (!w.run.era && w.run.wave === 0 && w.run.no && RU.big) RU.big.d = '';
+  for (const o of w.all) { o.trace = []; trails[o.slot] = []; soot[o.slot] = []; showPlane(o.slot, o, 0, true); } if (w.net.late) view.open = 0; moveCamera(0, true); post.cut(); w.net.late ? brief(w) : hail(w); if (!w.run.era && w.run.wave === 0 && w.run.no && RU.big) RU.big.d = '';
   for (const m of w.net.mates) if (m.newly) tellFeed($t('lobby_25', m.nick), SKY, 5); for (const id of new Set(w.net.mates.map(m => m.type))) if (!kitNow[id]) needKit(id).then(() => { if (fight === w) fleet([w.us.length, w.them.length]); }).catch(() => {}); setTimeout(() => curtain(false), 60);
+}
+/* 戦いの途中から入った時の知らせ。hail の代わりに、残っている敵と、どこで仲間が戦っているかだけを言う。隊形を見せる始まりの場面も、エースの名乗りも無し */
+function brief(w) {
+  const L = [...w.them, ...w.wards].filter(o => o.alive), m = alive_(w).sort((a, b) => len(sub(a.pos, w.me.pos)) - len(sub(b.pos, w.me.pos)))[0]; w.rt.hello = w.rt.hello2 = 1; feed = []; shot(1300, .10, .5); if (L.length) RU.big = { a: wa(rollOf(L)), b: m ? $t('lobby_29', m.nick) : '', t: 3.4, c: INK };
+}
+/* ほかの人が、戦いの途中で加わった。その席(slot)の機体だけを出す。並べ直す(fleet)と、落ちていく途中の残骸まで消える。形がまだ読めていなければ、自分と同じ形で出しておき、読めた時に fitModels が差し替える */
+function joined(w, m) {
+  const s = m.slot, id = kitNow[m.type] ? m.type : craft.me.id; if (craft[s]?.id !== id) { scrap(s); craft[s] = build(kitNow[id], id); seen[s] = {}; } setSeat(craft[s], false); craft[s].root.scale.setScalar(1); trails[s] = []; soot[s] = []; paths[s] = []; m.p.sight.gate = 1.3; shelve(m); showPlane(s, m, 0, true); dressAll(); tellFeed($t('lobby_25', m.nick), SKY, 5); shot(1300, .08, .4);
 }
 /* 札を選び終えたか、敵を残してみなが戻った(runui.js の takeCard と goAgain から)。幕を下ろして、次の相手の形を読む。時代が替わるなら機体も選ぶ。済んだら、用意が出来たと知らせる */
 async function picked(R, change) {
@@ -213,8 +221,8 @@ async function picked(R, change) {
 }
 /* ひとりが抜けた。まだほかの人が残っている */
 function parted(w, i) { tellFeed($t('pick_31', w.net.by[i].nick), INK, 5); }
-/* 途中から加わる支度(pave)が、次の組に間に合わなかったか、その前に出撃が終わった。待合室へ戻る */
-function missed(M) { curtain(false); RU.busy = false; RU.R = null; calmDown(); S.note = M.st === 'over' ? '' : $t('lobby_27'); show(); }
+/* 途中から加わる支度(pave)の間に、出撃が終わったか、席が埋まった。待合室へ戻る。準備は押したままなので、席が空けばまた呼ばれる */
+function missed() { curtain(false); RU.busy = false; RU.R = null; calmDown(); S.note = ''; show(); }
 /* ほかの人がみな抜けた。戦いの途中なら、残りの敵を引き取って、ひとりの連続出撃として続ける */
 function alone() {
   const w = fight, R = RU.R, P = S.picked; S.picked = null; if (!(mode === 'fight' && w?.net?.duo) || !R) { if (mode !== 'menu' && mode !== 'end') return; curtain(false); RU.busy = false; if (mode === 'end') { RU.R = fight?.run || null; S.end = S.T?.M || S.end; } else RU.R = null; calmDown(); S.note = $t('meet_57'); return show(); }      // 結果の画面から出直す支度の間に抜けた時も、幕を上げて戻す
@@ -224,7 +232,8 @@ function alone() {
 const CHOOSE = 20;
 function tend() {
   const N = fight?.net; if (!N?.duo) return; const t = WIRE.now(); if (RU.pick && !N.lone) { if (!S.askAt) { S.askAt = t; S.askN = 99; S.head = $('cdHead').textContent; } const n = Math.ceil(CHOOSE - (t - S.askAt) / 1000); if (n <= 0) { S.askAt = 0; RU.sure ? RU.sure() : takeCard(RU.pick[0]); } else if (n !== S.askN) { S.askN = n; if (RU.ride) SOLO.count(n); else if (n <= 10) $('cdHead').textContent = `${S.head} ${n}`; } } else S.askAt = 0;
-  if (S.picked) { for (const q of S.T?.roster() || []) { const id = q.me ? '' : /:(\w{2,8})$/.exec(q.l || '')?.[1]; if (id && Object.hasOwn(AIRCRAFT, id) && !kitNow[id] && !S.pre.has(id)) { S.pre.add(id); needKit(id).then(() => readyPaints([[id, q.a[3]]])).catch(() => S.pre.delete(id)); } } const n = S.picked.sent && t - S.picked.sent > 900 && slow(); if (n) $('ctWhat').textContent = $t('meet_63', n); }
+  for (const q of S.T?.roster() || []) { const id = q.me ? '' : /:(\w{2,8})$/.exec(q.l || '')?.[1]; if (id && Object.hasOwn(AIRCRAFT, id) && !kitNow[id] && !S.pre.has(id)) { S.pre.add(id); needKit(id).then(() => readyPaints([[id, q.a[3]]])).catch(() => S.pre.delete(id)); } }      // 次の機体を選んだ人と、途中から来る人(table.js の enter)の型
+  if (S.picked) { const n = S.picked.sent && t - S.picked.sent > 900 && slow(); if (n) $('ctWhat').textContent = $t('meet_63', n); }
 }
 /* 落とされた後は、いっしょに戦っている機体のすぐ後ろから見守る(moveCamera から)。何機か残っていれば、画面に触るか、表的を替えるキーで、次の機体へ移る */
 const alive_ = w => w.us.filter(o => o !== w.me && o.alive), mate = () => { const w = fight; if (!w?.net) return null; const L = alive_(w); return L.find(o => o.slot === S.spy) || L[0] || null; };
