@@ -1,1 +1,1 @@
-{"n": "r2", "cap": 120, "tasks": [{"do": "talk", "id": "t_R_hojin", "lines": [["r603", "R", "[panicked shout] 뒤에 붙었습니다! 중대장 동지!"], ["r614", "R", "[puzzled] 중대장 동지는 안 가십니까?"]], "cast": {"R": "fHzGR8qcnsDR2uaj9r16"}, "takes": 1}, {"do": "usage"}]}
+{"n": "r3", "cap": 200, "tasks": [{"do": "talk", "id": "m4_r456", "lines": [["r456", "O", "[quiet, careful] 대위님."]], "cast": {"O": "mgugV8tLa3KQE4mfYTw5"}, "takes": 3}, {"do": "usage"}]}
