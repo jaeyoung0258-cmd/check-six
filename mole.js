@@ -21,6 +21,7 @@ REALM.WHERE[ID] = { land: 'bng', sea: 'bng_apr', lit: 'dusk76', sun: [284, 6.5],
 /* ---------- 말 ---------- */
 const SAY = {
   o1: ['P', '산꼭대기다. 아직 떠 있나?'], o2: ['G', '기름 반 남았다.'], o3: ['P', '폭격기 하나가 처졌다. 엔진 둘이 꺼져서 낮게 온다.'], o4: ['P', '그런데 점이 두껍다. 둘이 겹친 것 같다.'], o5: ['G', '가 본다.'],
+  v1: ['V', '라일락 넷, 선을 넘었다. 덕분에 간다.'],
   v0: ['V', '라일락 넷. 밑에 뭐가 있나? 여기서는 안 보인다.'],
   a1: ['L', '두더지요! 폭격기 밑에!'], a2: ['G', '왜 안 쏘지?'], a3: ['L', '우리 기다리나 봐요.'], a4: ['G', '바다에 붙는다. 우리가 더 밑으로 간다.'],
   hot: ['L', '쏘면 폭격기도 맞아요!'], up: ['L', '위에서는 폭격기에 가려요! 더 밑으로요!'], s1: ['L', '떨어져 나왔어요!'], s2: ['L', '또 나왔어요!'],
@@ -47,13 +48,15 @@ function burning(w, dt) {
 function strike(w) { const B = w.b, q = B.q, v = vis(B), z = [-10.4, -18.3, 4, -4][q.hits] ?? 0; q.hits++; X.hits++; q.sore = X.t; if (v.pos) blast(local(v, [-1, -1.6, z]), mul(F0, VB * .96), 1.1); q.burn.push(z); if (q.hits < HOLD) say('b' + q.hits, { cut: 1, keep: 3 }); }
 
 /* ---------- 두더지의 조종 ---------- */
-const go = (o, leg, more) => { Object.assign(o.q, { leg, t: 0, n: o.q.n + 1, loose: 0, calm: 1.2, step: 1, shots: 0, rest: 0 }, more); o.trigger = false; o.deep = leg === 'lurk' || leg === 'rise' ? 1 : 0; o.sly = /hide|gnaw|lurk|rise|zoom|back|home/.test(leg) ? 1 : 0; const b = brain(o); b.press = 0; b.m = null; b.deck = 0; if (leg !== 'run') b.rest = 0; b.burst = b.aim = b.cool = 0; o.ai.plan = null; setMark(o, leg === 'bite' ? fight.me : fight.b); (X.log ||= []).push([+X.t.toFixed(1), leg, Math.round(far(o, fight.me)), Math.round(fight.me.pos[1])]); };
+const go = (o, leg, more) => { Object.assign(o.q, { leg, t: 0, n: o.q.n + 1, loose: 0, calm: 1.2, step: 1, shots: 0, rest: 0 }, more); o.trigger = false; o.sly = /hide|gnaw|cling|zoom|back|home/.test(leg) ? 1 : 0; const b = brain(o); b.press = 0; b.m = null; b.deck = 0; if (leg !== 'run') b.rest = 0; b.burst = b.aim = b.cool = 0; o.ai.plan = null; setMark(o, leg === 'bite' ? fight.me : fight.b); (X.log ||= []).push([+X.t.toFixed(1), leg, Math.round(far(o, fight.me)), Math.round(fight.me.pos[1])]); };
 const thr_ = (o, V) => ({ thr: clamp(.62 + (V - o.V) / 30, .05, 1), brake: o.V > V + 26 ? 1 : 0 });
 /* 물에 부딪치지 않게 하면서 D 로 */
 function steer(o, D, top, V, more) { const up = saveFrom(o, .9, -34, 1.6); return up && !o.stall ? { L: up, ...thr_(o, V), fire: false } : { L: toward(o, norm(D), top), ...thr_(o, V), fire: false, ...more }; }
 /* 물 위 y m 를 따라 d 쪽으로 */
 const along_ = (o, d, y, top, V, more) => steer(o, add(d, [0, clamp((y - (o.pos[1] - o.ground)) / 420 - o.f[1] * .9, -.34, .24), 0]), top, V, more);
 /* 힘이 빠져 곧장 간다。노려 쏘기 가장 좋은 때 */
+/* 뒤로 도는 길。곧장 뒤를 가리키면 뒤집어 물속으로 당기려 들므로、옆으로 눕혀 수평으로 돈다 */
+const round = (o, d, side) => { const f = horiz(o.f); if (between(f, d) < 1.35) return d; const c = Math.cos(1.3), k = Math.sin(1.3) * side; return [f[0] * c - f[2] * k, 0, f[0] * k + f[2] * c]; };
 const sag = (o, y = 78) => along_(o, horiz(o.f), y, 1.8, 205);
 /* 뒤에서 겨눈 사람에게 얼마나 잡혀 있나 */
 const held = (o, me) => LOOKOUT.aimOn(o, me), onMe = (me, o) => LOOKOUT.aimOn(me, o);
@@ -65,59 +68,79 @@ function gun(w, o, q, dt, V, miss = 0) {
 /* 막대를 홱 돌렸나 */
 const SWERVE = { break: 1, barrel: 1, scissors: 1, spiral: 1, splits: 1, immel: 1 };
 function flip(me, q, dt) { const [x, y] = JETS.S.stick, n = Math.hypot(x, y), n0 = Math.hypot(...q.s0), on = n > .72 && (n0 < .38 || (x * q.s0[0] + y * q.s0[1]) / (n * n0) < .64); if (!on && !q.told) q.s0 = q.s0.map((v, i) => lerp(v, JETS.S.stick[i], Math.min(1, dt * 1.5))); return on ? (q.held || 0) + dt : 0; }
-/* 받는 상처。멀리서는 스치기만 하고、바짝 붙어야 제대로 맞는다 */
-const hide_ = (by, msl) => { const o = fight.foe, r = o?.pos ? far(o, fight.me) : 500; return msl ? 1 : lerp(.24, .02, ss(280, 640, r)) * (o?.b_?.rest > 0 || /zoom|slip/.test(o?.q?.leg) ? 1.3 : 1); };
+/* 받는 상처。멀리서는 스치기만 한다。한 번 제대로 물리면(BITE) 홱 꺾어 빠져나가므로、다시 쫓아가 또 물어야 한다 */
+const BITE = 24, hide_ = (by, msl) => { const o = fight.foe, q = o?.q; if (msl || !q) return 1; const r = far(o, fight.me); return q.hurt > 0 ? .012 : o.b_?.rest > 0 || /zoom|slip/.test(q.leg) ? lerp(.20, .05, ss(420, 900, r)) : lerp(.16, .008, ss(300, 560, r)) * (o.b_?.m ? .4 : 1); };
+/* 물렸나 */
+function bitten(o, q, dt) { if (X.hp === undefined || o.hp > X.hp) X.hp = o.hp; if (q.hurt > 0) { q.hurt -= dt; X.hp = o.hp; } else if (X.hp - o.hp > BITE) { X.hp = o.hp; q.hurt = 3.2; X.bites++; q.jt = 0; const b = brain(o); b.rest = 0; return true; } return false; }
 const LEG = {
   /* 물로 내리꽂는다。세게 꺾으면 느려져서 그대로 맞으니、비스듬히 벌어지며 속도부터 번다 */
-  split(w, o, q) { const h = o.pos[1]; if (q.t > 3.5 && h < 120 || q.t > 8) go(o, 'run', { T: 24 + 8 * w.rnd(), calm: .5 }); const D = add(mul(F0, .9), mul(R0, q.side * .5)); return h > 200 ? steer(o, add(D, [0, -.62, 0]), 5, 340) : along_(o, D, 60, 6, 340); },
+  split(w, o, q) { const h = o.pos[1], f = horiz(o.f); if (q.t > 3.5 && h < 120 || q.t > 8) go(o, 'run', { calm: .8 }); const D = add(mul(F0, .9), mul(R0, q.side * .6)); return h > 210 ? steer(o, add(q.t < 1.2 ? add(mul(f, .6), mul(cross(f, UP), q.side * .9)) : D, [0, -.66, 0]), 5.5, 340) : along_(o, D, 60, 6, 340); },
+  /* 물에 붙어 달아난다。따라오지 않으면 늦춰서 꾀고、코앞까지 붙으면 수를 쓴다 */
   run(w, o, q, b, dt) {
-    const me = w.me, A = held(o, me), was = b.m; if (b.m || b.deck > 0) { const c = drill(w, o, b, dt); if (was && !b.m) return ended(w, o, q, b, was); if (c) return c; }
-    if (q.hp === undefined) q.hp = o.hp; if (q.hp - o.hp > 6) { q.hp = o.hp; q.hurt = 3.5; b.rest = Math.min(b.rest, .2); q.jt = 0; } q.hurt = (q.hurt || 0) - dt;
-    if (b.rest > 0) { b.rest -= dt; return sag(o); } const lost = A.tail > 1.35 || A.r > 2500; q.loose = lost ? q.loose + dt : Math.max(0, q.loose - dt * 2); q.calm -= dt;
-    if (X.sun) { if (q.loose > 6 || X.t - X.sun > 75 && A.r > 700) { go(o, 'home'); return LEG.home(w, o, q); } } else if (q.loose > 2 || q.t > q.T && A.r > 750) { go(o, 'lurk'); return LEG.lurk(w, o, q, b, dt); }
-    /* 코앞까지 붙으면 갑자기 늦춘다。멀리서 늦추면 쏘기 좋은 표적이 될 뿐이다 */
-    const aimed = A.r < 950 && A.tail < 1.1 && A.nose < .30; q.nip = aimed && A.r < 430 + clamp(A.vc * 1.6, 0, 160) ? (q.nip || 0) + dt : 0; if (q.calm <= 0 && q.nip > .3) { q.calm = 5; q.nip = 0; X.tricks++; o.habit = X.tricks % 2 || o.V < 235 ? 'stop' : 'up'; begin(w, o, b); return LEG.run(w, o, q, b, 0); }
-    /* 겨눠지면 쉬지 않고 좌우로 세게 뒤집는다。탄이 가는 동안 비켜나므로 멀리서는 잘 안 맞는다。멀리 떨어지면 따라올 만큼 늦춘다 */
-    q.jt = (q.jt || 0) - dt; if (q.jt <= 0) { q.jt = aimed ? (q.hurt > 0 ? .5 : .75) + .5 * w.rnd() : 1.3 + 1.2 * w.rnd(); q.js = -(q.js || q.side); q.jy = aimed ? 50 + 130 * w.rnd() * w.rnd() : 60; } const d = horiz(sub(o.pos, me.pos)), F = X.sun ? horiz(add(mul(WEST, 1.3), mul(horiz(o.f), .7))) : horiz(add(mul(horiz(o.f), 1.3), mul(d, .8))), R = cross(F, UP);
-    return along_(o, add(F, mul(R, q.js * (aimed ? 1.15 : .25))), aimed ? q.jy : X.sun ? 54 : 60, aimed ? q.hurt > 0 ? 7.6 : 6.4 : 3, A.r < 1300 ? 284 : A.r < 2000 ? 258 : 232);
-  },
-  lurk(w, o, q, b, dt) {
-    const me = w.me, F = horiz(me.f), R = cross(F, UP), d = sub(o.pos, me.pos), a = dot(d, F), c = dot(d, R), A = held(o, me), S_ = onMe(me, o); q.loose = !o.hide && A.tail < 1.1 && A.nose < .5 && A.r < 2100 ? q.loose + dt : 0;
-    if (q.loose > 1) { go(o, 'run', { T: 24 + 8 * w.rnd() }); return LEG.run(w, o, q, b, dt); }
-    if (q.t > 4 && a < -420 && S_.tail < .95 && S_.nose < .8 && S_.r < 2500) { go(o, me.pos[1] > EDGE ? 'rise' : 'bite'); return LEG[q.leg](w, o, q, b, dt); }
-    if (q.t > 30 && !X.sun && up_(w.b)) { go(o, 'back'); return LEG.back(w, o, q); }
-    const s = c < 0 ? -1 : 1, P = a > -600 ? add(me.pos, add(mul(F, -900), mul(R, s * 1500))) : add(me.pos, mul(F, -200)), D = sub(add(P, mul(F, me.V * clamp(A.r / 420, 0, 5))), o.pos); return along_(o, horiz(D), 54, 6.5, a > -600 ? 285 : me.V + 110);
-  },
-  /* 1 밑으로 파고든다  2 솟구치며 쏜다。처음 몇 발은 앞을 스치고、그다음부터 맞힌다 */
-  rise(w, o, q, b, dt) {
-    const me = w.me, F = horiz(me.f), d = sub(me.pos, o.pos), h = Math.hypot(d[0], d[2]), S_ = onMe(me, o); if (q.step === 1) {
-      if (me.pos[1] < EDGE - 25) { go(o, 'bite'); return LEG.bite(w, o, q, b, dt); } if (S_.tail > 1.5 || q.t > 16) { go(o, 'lurk'); return LEG.lurk(w, o, q, b, dt); }
-      /* 눕혀서 아래를 보면 먼저 찾는다 */ if (me.u[1] < .45 && h < 1900 && !q.seen) { q.look = (q.look || 0) + dt; if (q.look > .3) { q.seen = 1; X.checks++; LOOKOUT.show(o, 7); say('c1', { cut: 1, keep: 2 }); } }
-      const D = horiz(sub(add(me.pos, mul(F, me.V * h / 420)), o.pos)); if (h < clamp(d[1] * 1.1 + 700, 800, 1500) && between(horiz(o.f), D) < .25) Object.assign(q, { step: 2, t: 0, s0: JETS.S.stick.slice(), held: 0, f0: [...me.f] }); return along_(o, D, 55, 6.5, me.V + 95);
+    const me = w.me, A = held(o, me), was = b.m; if (b.m) { const c = drill(w, o, b, dt); if (was && !b.m) return ended(w, o, q, b); if (c) return c; }
+    if (b.rest > 0) { b.rest -= dt; return sag(o); } q.calm -= dt; q.loose = A.tail > 1.1 || A.nose > 1.1 || A.r > 2600 ? q.loose + dt : Math.max(0, q.loose - dt * 2); if (q.loose > 1.2) return next(w, o, q, b, dt);
+    /* 늦추기와 솟구치기를 번갈아。멀리서 늦추면 쏘기 좋은 표적이 될 뿐이라、다가오는 속도가 클수록 일찍 시작한다 */
+    const aimed = A.r < 950 && A.tail < 1.1 && A.nose < .30; q.nip = aimed && A.r < 430 + clamp(A.vc * 4.5, 0, 200) ? (q.nip || 0) + dt : 0; if (q.calm <= 0 && q.nip > .3) {
+      q.calm = 5; q.nip = 0; X.tricks++; if (X.tricks % 3 === 0 && o.V > 225) { go(o, 'zoom', { top: 560 }); return LEG.zoom(w, o, q, b, dt); } o.habit = 'stop'; begin(w, o, b); return LEG.run(w, o, q, b, 0);
     }
-    if (q.shots > 2.1 || S_.r < 230 || q.t > 7 || q.shots > .2 && S_.nose > .9) { go(o, 'zoom', { top: me.pos[1] + 620 }); return LEG.zoom(w, o, q); }
-    q.held = flip(me, q, dt); if (!q.dodge && q.told && (me.move && SWERVE[me.move.id] && me.move.t > .05 || q.held > .15)) { q.dodge = 1; X.dodged++; TOUR2.T.early++; SCENE.S.pop = { t: 0, ok: 1, r: 0 }; view.shake = Math.max(view.shake, .35); try { navigator.vibrate?.([14, 40, 14]); } catch {} }
-    if (q.dodge && (q.after = (q.after || 0) + dt) > .5) { go(o, 'zoom', { top: me.pos[1] + 620 }); return LEG.zoom(w, o, q); } const c = gun(w, o, q, dt, me.V + 75, q.shots < .8 ? 15 : 0); if (c.fire) q.shots += dt; if (q.shots > .12 && !q.told) { q.told = 1; X.under++; X.alarm = X.t; LOOKOUT.show(o, 9); say(X.under === 1 ? 'r1' : 'r2', { cut: 1, keep: 1 }); } return c;
+    /* 겨눠지면 쉬지 않고 좌우로 세게 뒤집는다。탄이 가는 동안 비켜나므로 멀리서는 잘 안 맞는다 */
+    q.jt = (q.jt || 0) - dt; if (q.jt <= 0) { q.jt = aimed ? (q.hurt > 0 ? .5 : .75) + .5 * w.rnd() : 1.3 + 1.2 * w.rnd(); q.js = -(q.js || q.side); q.jy = aimed ? 50 + 130 * w.rnd() * w.rnd() : 60; } const d = horiz(sub(o.pos, me.pos)), F = horiz(add(add(mul(horiz(o.f), 1.3), mul(d, A.tail > .5 ? .5 : .15)), mul(WEST, X.smoky ? .6 : .22))), R = cross(F, UP);
+    return along_(o, add(F, mul(R, q.js * (aimed ? 1.15 : .3))), aimed ? q.jy : 58, aimed ? q.hurt > 0 ? 7.6 : 6.4 : 3.4, A.r < 560 ? 284 : A.r < 820 ? 246 : 204);
   },
+  /* 내 뒤로 돌아 들어올 틈을 준다。느슨하게 돌며 속도를 되찾는다 */
+  circle(w, o, q, b, dt) {
+    const me = w.me, A = held(o, me), Z = onMe(me, o), f = horiz(o.f), u = horiz(sub(me.pos, o.pos)), R = cross(f, UP), side = Math.sign(dot(u, R)) || q.side; if (A.tail < .95 && A.nose < .6 && A.r < 1250 || q.t > 26) { go(o, 'run'); return LEG.run(w, o, q, b, dt); }
+    q.warm = Z.tail < .7 && Z.nose < .7 && Z.r < 1500 && q.t > 2 ? (q.warm || 0) + dt : 0; if (q.warm > .8) { go(o, me.pos[1] > EDGE - 20 ? 'cling' : 'bite'); return sag(o); } if (q.t > 7 && up_(w.b) && !X.free && far(o, w.b) < 6500 && (A.nose > 1 || A.r > 2400)) { go(o, 'back'); return LEG.back(w, o, q); }
+    const rate = A.r > 2200 ? .13 : A.tail < 1.3 ? .07 : .10; return along_(o, add(f, mul(R, side)), 150, Math.sqrt(1 + (o.V * rate / G0) ** 2), 222);
+  },
+  /* 내 배 밑에 붙어 있다가 쏜다。레일이라 여기로 오지 않는다(CLING) */
+  cling(w, o) { return sag(o); },
   /* 위로 솟구쳐 느려진다。하늘이 뒤에 있고 꼬리가 보인다。미사일을 쓸 때다 */
-  zoom(w, o, q) { const V = o.V; if (q.t > 11 || q.t > 5 && far(o, w.me) > 3400) go(o, 'run', { T: 22 + 8 * w.rnd() }); if (q.t < 4.2 && V > 165 && o.pos[1] < q.top) return steer(o, add(horiz(o.f), [0, .72, 0]), 5, 330); if (!q.hang) q.hang = q.t; return q.t - q.hang < 5.5 ? steer(o, add(horiz(o.f), [0, clamp((V - 150) / 90, -.10, .22), 0]), 1.7, 168) : steer(o, add(horiz(o.f), [0, -.55, 0]), 4, 300); },
+  zoom(w, o, q, b, dt) { const V = o.V; if (!q.hang && q.t < 4.4 && V > 165 && o.pos[1] < q.top) return steer(o, add(horiz(o.f), [0, .80, 0]), 5.5, q.t < .8 ? 300 : 150); if (!q.hang) q.hang = q.t; const t = q.t - q.hang; if (t > 4 && o.pos[1] < 170 || t > 9) return next(w, o, q, b, dt); return t < 3.6 ? steer(o, add(horiz(o.f), [0, clamp((V - 158) / 90, -.12, .16), 0]), 1.7, 165) : steer(o, add(horiz(o.f), [0, -.66, 0]), 4.5, 300); },
+  /* 뒤에서 문다。노래가 그치고、소리칠 때까지는 안 쏜다(lookout.js) */
   bite(w, o, q, b, dt) {
-    const me = w.me, S_ = onMe(me, o), on = LOOKOUT.S.th === o; if (S_.tail > 1.7 && S_.r < 1600 || q.t > 17 || S_.r < 190 || q.shots > 3) { go(o, 'slip'); return LEG.slip(w, o, q); } if (on) q.met = 1;
-    if (S_.r > 900 || S_.nose > .5) { const D = sub(add(me.pos, mul(me.f, me.V * clamp((S_.r - 500) / 420, 0, 2) - 200)), o.pos); return along_(o, horiz(D), clamp(me.pos[1], 52, 400), 7, me.V + clamp((S_.r - 380) / 7, 4, 100)); }
-    q.cool = (q.cool || 0) - dt; const c = gun(w, o, q, dt, me.V + clamp((S_.r - 420) / 8, 3, 60)); if (q.cool > 0) c.fire = false; if (c.fire) { q.run = (q.run || 0) + dt; if (on && LOOKOUT.S.t > 1.6) q.shots += dt; if (q.run > .8) { q.run = 0; q.cool = .7; } } const up = saveFrom(o, .9, -38, 1.2); if (up && o.pos[1] < 48 && !o.stall) c.L = up; return c;
+    const me = w.me, Z = onMe(me, o), on = LOOKOUT.S.th === o; if (on) q.met = 1; if (Z.tail > 1.7 && Z.r < 1600 && q.t > 1 || o.V < 172 && q.t > 4.5 || q.t > 14 || Z.r < 170 && Z.vc > 25 || q.shots > 3 || q.t > 4 && Z.r > 1250 && Z.vc < 0) { go(o, 'slip'); return LEG.slip(w, o, q, b, dt); }
+    if (Z.r > 900 || Z.nose > .5) { const D = sub(add(me.pos, mul(me.f, me.V * clamp((Z.r - 500) / 420, 0, 2) - 200)), o.pos); return along_(o, horiz(D), clamp(me.pos[1], 52, 400), 7, me.V + clamp((Z.r - 380) / 7, 4, 100)); }
+    q.cool = (q.cool || 0) - dt; const c = gun(w, o, q, dt, me.V + clamp((Z.r - 420) / 8, 3, 60)); if (q.cool > 0) c.fire = false; if (c.fire) { q.run = (q.run || 0) + dt; if (on && LOOKOUT.S.t > 1.6) q.shots += dt; if (q.run > .8) { q.run = 0; q.cool = .7; } } const up = saveFrom(o, .9, -38, 1.2); if (up && o.pos[1] < 48 && !o.stall) c.L = up; return c;
   },
-  slip(w, o, q, b) { const me = w.me, A = held(o, me); if (q.t > 6.5 || q.t > 2 && A.tail < 1 && A.r < 1100) { go(o, A.tail > 1.6 && A.r > 900 ? 'lurk' : 'run', { T: 26 + 8 * w.rnd() }); return along_(o, horiz(o.f), 66, 3, 250); } return along_(o, horiz(o.f), 90, 2.2, q.t < 2.5 ? me.V + 30 : clamp(me.V - 18, 200, 260)); },
+  /* 꺾어서 피하면 붙잡지 못하고 지나간다。느려진 채로 내 앞이나 옆에 남는다 */
+  slip(w, o, q, b, dt) { if (q.t > 2.4) return next(w, o, q, b, dt); return along_(o, horiz(o.f), 85, 2.4, clamp(w.me.V - 10, 190, 260)); },
+  /* 혼자 두면 도로 폭격기 밑으로 간다 */
   back(w, o, q) {
-    const B = w.b, d = sub(B.pos, o.pos), h = Math.hypot(d[0], d[2]), A = held(o, w.me); if (!o.hide && A.tail < 1 && A.nose < .4 && A.r < 1500) { go(o, 'run', { T: 24 }); return along_(o, horiz(o.f), 60, 4, 280); } if (h < 520 && o.V < VB + 75) { nest(w, o); return sag(o); }
-    const D = horiz(add(sub(B.pos, o.pos), mul(F0, VB * clamp(h / 260, 0, 24) - 60))); return h > 1500 ? along_(o, D, 70, 6, 320) : steer(o, add(D, [0, clamp((B.pos[1] - 60 - o.pos[1]) / 900 - o.f[1] * .5, -.2, .35), 0]), 4.5, VB + clamp((h - 300) * .09, 20, 170));
+    const B = w.b, d = sub(B.pos, o.pos), h = Math.hypot(d[0], d[2]), A = held(o, w.me); if (A.tail < 1 && A.nose < .4 && A.r < 1500) { go(o, 'run'); return along_(o, horiz(o.f), 60, 4, 280); } if (h < 520 && o.V < VB + 75) { nest(w, o); return sag(o); }
+    const D = horiz(add(sub(B.pos, o.pos), mul(F0, VB * clamp(h / 260, 0, 24) - 60))); return h > 1500 ? along_(o, round(o, D, q.side), 70, 6, 320) : steer(o, add(D, [0, clamp((B.pos[1] - 60 - o.pos[1]) / 900 - o.f[1] * .5, -.2, .35), 0]), 4.5, VB + clamp((h - 300) * .09, 20, 170));
   },
-  home(w, o, q) { if (far(o, w.me) > 5200 || q.t > 45 && !WAR.VIEW.sees(o) || q.t > 80) X.gone = 1; const A = held(o, w.me); return along_(o, norm([-.25, 0, -1]), 58, q.t < 8 ? 6 : 3, A.r < 1500 && q.t < 25 ? 300 : 335); }
+  home(w, o, q) { const A = held(o, w.me); if (A.r > 4200 || q.t > 22 && !WAR.VIEW.sees(o) || q.t > 45) X.gone = 1; return along_(o, round(o, norm([-.25, 0, -1]), q.side), 58, q.t < 8 ? 6 : 3, 335); }
 };
-/* 갑자기 늦춘 다음。내가 앞으로 나가 버렸으면 바로 뒤를 문다。아니면 느려진 채로 곧장 간다 */
-function ended(w, o, q, b, was) { if (was.id === 'immel' || was.id === 'hiyo') { b.rest = 0; go(o, 'lurk'); return LEG.lurk(w, o, q, b, 0); } const S_ = onMe(w.me, o), A = held(o, w.me); if (S_.tail < 1.4 && S_.r < 1500 && S_.nose < 1.3) { go(o, 'bite'); X.turned++; return sag(o); } b.rest = A.tail < 1.5 && A.r < 2000 ? 4.2 + 1.6 * w.rnd() : 1; q.calm = 4; X.open = X.t; return sag(o); }
+/* 다음에 할 일。바로 뒤에 있으면 내 배 밑으로、내가 뒤에 있으면 달아나기、아니면 느슨하게 돈다 */
+function next(w, o, q, b, dt) {
+  const me = w.me, Z = onMe(me, o), A = held(o, me), leg = Z.tail < 1.3 && Z.r < 1500 && me.pos[1] > EDGE - 30 ? 'cling' : A.tail < .95 && A.nose < .8 && A.r < 1500 ? 'run' : 'circle', side = dot(cross(horiz(o.f), UP), sub(me.pos, o.pos)) > 0 ? 1 : -1; X.rounds++; if (leg === 'cling') return under(w, o); go(o, leg, { side, show: 1 }); return LEG[leg](w, o, q, b, dt);
+}
+/* 갑자기 늦춘 다음。내가 앞으로 나가 버렸으면 한 번은 뒤를 물고、한 번은 내 배 밑으로 들어간다。아니면 느려진 채로 곧장 간다 */
+function ended(w, o, q, b) { const Z = onMe(w.me, o), A = held(o, w.me); if (Z.tail < 1.4 && Z.r < 1500 && Z.nose < 1.3) { if (X.turned++ % 2) return under(w, o); go(o, 'bite'); return sag(o); } b.rest = A.tail < 1.5 && A.r < 2000 ? 4.2 + 1.6 * w.rnd() : .5; q.calm = b.rest + 1.5; X.open = X.t; return sag(o); }
+/* 내 배 밑。폭격기 밑에 숨던 그대로 */
+function under(w, o) { const c = sag(o); go(o, 'cling', { side: o.q.side || 1, T: .8 + 1.2 * w.rnd(), seen: X.smoky ? 1 : 0 }); o.rail = CLING; o.air = null; return c; }
+const CLING = { k: 'cling', fly(o, w, dt) {
+  const q = o.q, me = w.me; if (!o.air) FLYER.take(o); const F = horiz(me.f), R = cross(F, UP), d = sub(me.pos, o.pos), h = Math.hypot(d[0], d[2]), Z = onMe(me, o), Y = Math.max(me.pos[1] - 105, me.ground + 46), leave = leg => { o.rail = null; o.air = null; o.trigger = false; Object.assign(o.ai, { mode: 'fight', t: 0, pickT: 0, plan: null }); go(o, leg, { side: q.side, show: 1, top: me.pos[1] + 380 }); };
+  /* 눕혀서 아래를 보면 먼저 찾는다 */ if (q.step < 3 && me.u[1] < .45 && h < 560 && q.t > 1.5 && !q.seen) { q.look = (q.look || 0) + dt; if (q.look > .3) { q.seen = 1; X.checks++; say('c1', { cut: 1, keep: 2 }); } } if (q.seen) LOOKOUT.show(o, 2);
+  if (q.step === 1) {      /* 밑에 자리 잡기。물에 붙어 날면 들어갈 밑이 없다 */
+    const gap = 310, P = add(me.pos, add(mul(F, -gap), mul(R, q.side * 20))), D = sub(add(P, mul(F, me.V * 2.2)), o.pos), a = dot(sub(P, o.pos), F); D[1] = Y - o.pos[1]; q.low = me.pos[1] < EDGE - 10 ? (q.low || 0) + dt : 0; const at = len(sub([P[0], Y, P[2]], o.pos)) < 150; q.at = at ? (q.at || 0) + dt : Math.max(0, (q.at || 0) - dt);
+    if (q.low > 5 || q.low > 1.5 && q.at > .5) return leave('bite'); if (q.t > 20 || Z.r > 2600 || onMe(o, me).tail < 1 && held(o, me).nose < .6 && Z.r < 1500 && q.t > 1) return leave('circle');
+    if (me.pos[1] > EDGE && q.at > q.T || q.seen && Z.r < 800) { q.step = 2; q.t = 0; } return FLYER.pilot(o, norm(D), me.V + clamp(a * .30, -42, 66), dt, { g: 6, p: 3, k: 1.7, up: 10, down: -15, floor: 44 });
+  }
+  if (q.step === 2) {      /* 속도를 모아 파고든다 */
+    const D = sub(add(me.pos, mul(F, me.V * 1.4 - 60)), o.pos); D[1] = (Y - o.pos[1]) * .9; if (h < 265 || q.t > 9) Object.assign(q, { step: 3, t: 0, s0: JETS.S.stick.slice(), held: 0 }); if (Z.tail > 1.5) return leave('circle'); return FLYER.pilot(o, norm(D), me.V + 62, dt, { g: 6, p: 3, k: 1.7, up: 10, floor: 44 });
+  }
+  /* 기수를 들고 쏜다。처음 몇 발은 앞을 스치고、그다음부터 맞힌다 */
+  const s = aimAt(o, me, .12), miss = q.shots < .7 ? 13 : 0, A = miss ? norm(add(s.a, mul(norm(add(mul(cross(s.a, UP), q.side), [0, .5, 0])), miss / s.r))) : wobble(o, s.a, KV.wob * .9, dt, w.rnd), on = between(o.nose, A) < .07; o.trigger = on && s.r > 90 && !q.dodge; if (o.trigger) q.shots += dt;
+  if (q.shots > .10 && !q.told) { q.told = 1; X.under++; X.alarm = X.t; LOOKOUT.show(o, 9); say(X.under === 1 ? 'r1' : 'r2', { cut: 1, keep: 1 }); }
+  q.held = flip(me, q, dt); if (!q.dodge && (q.told || q.seen) && (me.move && SWERVE[me.move.id] && me.move.t > .05 || q.held > .15)) { q.dodge = 1; X.dodged++; TOUR2.T.early++; SCENE.S.pop = { t: 0, ok: 1, r: 0 }; view.shake = Math.max(view.shake, .35); try { navigator.vibrate?.([14, 40, 14]); } catch {} }
+  if (q.dodge) q.after = (q.after || 0) + dt; if (q.shots > 1.9 || q.after > .35 || s.r < 110 || Z.tail > 1.45 || q.t > 5.5) return leave('zoom');
+  FLYER.pilot(o, A, me.V + 62, dt, { g: 7, p: 3.4, k: 2.6, up: 9, floor: 44 });
+} };
 /* 미사일을 알아채면 꺾는다。솟구친 다음이나 느려진 동안에는 거의 모른다 */
 function think(w, o, dt) {
-  const q = o.q, b = brain(o); q.t += dt; const m = inbound(w, o); if (m) { if (q.saw !== m.m.id) { q.saw = m.m.id; q.sees = w.rnd() < (q.leg === 'zoom' || b.rest > 0 ? .10 : .85); } const d = q.sees ? dodge(o, w, dt, true, {}) : null; if (d) { b.m = null; b.rest = 0; return { L: d.L, thr: 1, fire: false }; } } return LEG[q.leg](w, o, q, b, dt);
+  const q = o.q, b = brain(o); q.t += dt; bitten(o, q, dt); const m = inbound(w, o); if (m) { if (q.saw !== m.m.id) { q.saw = m.m.id; q.sees = w.rnd() < (q.leg === 'zoom' || b.rest > 0 ? .10 : .85); } const d = q.sees ? dodge(o, w, dt, true, {}) : null; if (d) { b.m = null; b.rest = 0; return { L: d.L, thr: 1, fire: false }; } } return LEG[q.leg](w, o, q, b, dt);
 }
 /* 따돌렸을 때(lookout.js 에서) */
 function shaken(o) { const q = o.q; if (!q || q.leg !== 'bite') return; X.slips++; if (fight.me.pos[1] < EDGE + 60 && X.slips === 1) X.talk = 1; go(o, 'slip'); }
@@ -142,11 +165,13 @@ function course(w, P, dt, once) {
   const o = w.foe, q = o.q, me = w.me; if (!q || !up_(o)) return; const r = far(o, me), nested = q.leg === 'hide' || q.leg === 'gnaw';
   if (!X.found) { const e = o.eye ||= { k: 0, hold: 0, told: -99 }; e.k = e.hold = 0; o.hide = true; if (r < 1750 && X.t > 3.5) { X.found = X.t; for (const id of ['a1', 'a2', 'a3', 'a4']) say(id, { cut: id === 'a1', keep: 9 }); } } else if (nested) LOOKOUT.show(o, 2);
   if (nested) { burrow(w, o, dt); if (X.found && X.t - X.found > 13 && !X.low && me.pos[1] > B_low(w) && !COMM.busy() && (X.upT = (X.upT || 0) - dt) <= 0) { X.upT = 15; say('up', { keep: 2 }); } }
-  else if (/lurk|rise|back/.test(q.leg) && o.hide) { if (q.leg === 'lurk' && q.t > 1.6 && !X.lostT) { X.lostT = X.t; if (!COMM.busy()) { say('l1', { keep: 2 }); if (me.pos[1] > EDGE) say('l2', { keep: 3 }); } } } if (!/lurk|rise/.test(q.leg)) X.lostT = 0;
+  else if (q.leg === 'cling' && !q.seen && !q.told) { const e = o.eye ||= { k: 0, hold: 0, told: -99 }; e.k = e.hold = 0; o.hide = true; if (q.t > 1.2 && !X.lostT) { X.lostT = X.t; if (!COMM.busy()) { say('l1', { keep: 2 }); if (me.pos[1] > EDGE) say('l2', { keep: 3 }); } } } if (q.leg !== 'cling') X.lostT = 0;
   if (q.leg === 'back' && !q.told) { q.told = 1; say('k1', { keep: 3 }); } if (q.leg === 'home' && !q.told) { q.told = 1; say('h1', { keep: 4 }); }
-  if (q.leg === 'zoom' && q.hang && !q.told) { q.told = 1; X.zooms++; LOOKOUT.show(o, 6); say(X.zooms === 1 && me.msl?.n ? 'z1' : 'z2', { cut: 1, keep: 1.5 }); } if (X.talk === 1 && !COMM.busy() && !LOOKOUT.busy) { X.talk = 2; say('d1', { keep: 3 }); say('d2', { keep: 4 }); }
-  /* 많이 맞거나 오래 끌면 해 쪽으로 달아난다 */
-  if (!X.sun && !nested && (o.hp < 52 || X.t > 230)) { if (o.hp < 52) { o.fire = 1; X.smoky = 1; if (once('m1')) say('m1', { cut: 1, keep: 2 }); } X.sun = X.t; if (q.leg !== 'run') go(o, 'run', { T: 1e9 }); say('u1', { keep: 4 }); } if (X.smoky) LOOKOUT.show(o, 3);
+  if (q.leg === 'zoom' && q.hang && !q.told) { q.told = 1; X.zooms++; LOOKOUT.show(o, 6); say(X.zooms === 1 || me.msl?.n ? 'z1' : 'z2', { cut: 1, keep: 1.5 }); } if (X.talk === 1 && !COMM.busy() && !LOOKOUT.busy) { X.talk = 2; say('d1', { keep: 3 }); say('d2', { keep: 4 }); }
+  if (!X.free && X.out && !nested && up_(w.b) && far(w.b, me) > 7500) { X.free = X.t; say('v1', { keep: 8 }); } if (q.show && !nested && /run|back|slip|zoom|circle/.test(q.leg)) LOOKOUT.show(o, 2);
+  const dry = !(me.ammo > 0) && !(me.msl?.n > 0) && !w.missiles.some(m => m.by === me); X.dry = dry ? (X.dry || 0) + dt : 0; if (!nested && q.leg !== 'home' && (X.dry > 7 || X.t > 285) && (X.bites || X.free)) go(o, 'home');
+  /* 많이 맞으면 연기가 나서 더 못 숨는다。해를 등지고 버티다가 집으로 간다 */
+  o.fire = o.hp > 29 ? 0 : 1; if (!X.smoky && !nested && o.hp < 54) { X.smoky = X.t; if (once('m1')) say('m1', { cut: 1, keep: 2 }); } if (X.smoky) { LOOKOUT.show(o, 3); if (q.leg === 'run' && once('u1')) say('u1', { keep: 4 }); if (X.t - X.smoky > 95 && /run|circle/.test(q.leg)) go(o, 'home'); }
 }
 const B_low = w => w.foe.pos[1] - 95;
 /* 미사일。폭격기 밑에 있으면 폭격기 엔진을、해가 뒤에 있으면 해를 잡는다 */
@@ -163,12 +188,15 @@ function low_(me) { if (X.g_ === undefined) { X.g_ = me.ground; me.ground -= 900
 const under_ = (w, me) => { const B = w.b, A = add(B.pos, mul(F0, -430)); A[1] = 92; const h = Math.hypot(A[0] - me.pos[0], A[2] - me.pos[2]), T = clamp(h / Math.max(80, me.V - VB * .4), 0, 14), d = sub(add(A, mul(F0, VB * T + 120)), me.pos); return [d, h]; };
 function trail(w, P, me, t, s, base) {
   X.trk = X.t; const q = t.q; if (!q) return base(me, t, s); if (q.leg === 'hide' || q.leg === 'gnaw') { const [d, h] = under_(w, me); low_(me); const e = horiz(d); return norm([e[0], clamp(d[1] / Math.max(520, Math.min(h, 1500)), -.34, .12), e[2]]); }
+  if (q.leg === 'cling' && !(P.off(t))) { const f = horiz(me.f); if (me.pos[1] < 260 || X.alt < 300) low_(me); return norm([f[0], clamp((X.alt - me.pos[1]) / 700 - me.f[1] * .5, -.16, .17), f[2]]); }
   if (q.leg === 'zoom' || t.pos[1] > 330) return s.r > 640 ? s.dir : s.a; if (s.r < 780) { low_(me); return s.a; }
-  low_(me); const e = horiz(s.dir), f = horiz(me.f); let D = [e[0], 0, e[2]]; if (between(f, e) > 1.5) { const k = Math.sign(f[0] * e[2] - f[2] * e[0]) || 1, c = Math.cos(1.3), z = Math.sin(1.3) * k; D = [f[0] * c - f[2] * z, 0, f[0] * z + f[2] * c]; } return norm([D[0], clamp((t.pos[1] + 16 + clamp((s.r - 700) * .02, 0, 36) - me.pos[1]) / (me.V * 3), -.30, .24), D[2]]);
+  low_(me); const e = horiz(s.dir), f = horiz(me.f); let D = [e[0], 0, e[2]]; if (between(f, e) > 1.5) { const k = Math.sign(f[0] * e[2] - f[2] * e[0]) || 1, c = Math.cos(1.3), z = Math.sin(1.3) * k; D = [f[0] * c - f[2] * z, 0, f[0] * z + f[2] * c]; } const y = X.alt < EDGE ? clamp(t.pos[1] + 16, 60, 120) : t.pos[1] + 16 + clamp((s.r - 700) * .2, 0, 260); return norm([D[0], clamp((y - me.pos[1]) / (me.V * 3), -.30, .24), D[2]]);
 }
+/* 안 보이는 동안의 높이。손으로 내려가면 그 높이를 그대로 지킨다。처음에는 올라가서 찾는다 */
 function drive(w, P, dt) {
-  const me = w.me, o = w.foe, q = o.q, nested = q.leg === 'hide' || q.leg === 'gnaw', blind = P.off(o); X.block = nested && X.found && far(o, me) < 2600 ? 1 : 0; P.near = 250; P.floor = 172; P.slam = nested ? 8 : 0; P.loaf = nested || blind ? 1 : 0;
-  P.cruise = nested ? clamp(VB + 16 + (under_(w, me)[1] - 260) * .08, 196, 320) : blind ? 208 : 0; X.idle = Math.hypot(...JETS.S.stick) < .06 && X.t - (X.trk ?? -9) > .2 && !me.move ? (X.idle || 0) + dt : 0; if (X.idle > .5 && !LOOKOUT.busy && (nested || blind)) { const B = w.b, d = sub(add(B.pos, mul(F0, nested ? -700 : 900)), me.pos); ease(w, horiz(d), 0, 2.8, dt); }
+  const me = w.me, o = w.foe, q = o.q, nested = q.leg === 'hide' || q.leg === 'gnaw', blind = P.off(o), k = JETS.S.stick, hand = Math.hypot(...k) > .06; X.block = nested && X.found && far(o, me) < 2600 ? 1 : 0; P.near = 220; P.floor = brain(o).m?.id === 'scissors' ? 252 : 176; P.slam = nested ? 8 : 0; P.loaf = nested || blind ? 1 : 0;
+  P.cruise = nested ? clamp(VB + 16 + (under_(w, me)[1] - 260) * .08, 196, 320) : blind ? 198 : 0; X.idle = !hand && X.t - (X.trk ?? -9) > .2 && !me.move ? (X.idle || 0) + dt : 0; if (blind && hand && Math.abs(k[1]) > .25) X.alt = clamp(me.pos[1] + me.f[1] * me.V * 1.2, 62, 1500);
+  if (X.idle > .4 && !LOOKOUT.busy && (nested || blind)) { const B = w.b, f = horiz(me.f), d = nested ? horiz(sub(add(B.pos, mul(F0, -700)), me.pos)) : f; if (me.pos[1] < 260 || X.alt < 300) low_(me); ease(w, d, nested ? 0 : clamp((X.alt - me.pos[1]) / 700 - me.f[1] * .5, -.16, .17), 2.8, dt); }
 }
 
 /* ---------- 눈금 ---------- */
@@ -187,13 +215,13 @@ const N9 = {
   me: 'f4d', foe: 'mig21', types: [], realm: ID, vox: INTERCOM.packs, reins: 7, free: false, nodive: true,
   cast(w) { kitNow.b52 ||= heavyKit('b52'); kits.b52 = Promise.resolve(kitNow.b52); w.lead = WAR.join(w, 'f4d', 0, { guard: SAFE }); w.b = WAR.join(w, 'b52', 0, { guard: SAFE }); w.mole = w.foe; },
   parts: [function* (w, P) {
-    const me = w.me, o = w.foe, again = P.same, got = {}, once = k => got[k] ? 0 : got[k] = 1; Object.assign(X, { on: 1, once, t: 0, hits: 0, out: 0, under: 0, zooms: 0, slips: 0, turned: 0, tricks: again ? 1 : 0, checks: 0, dodged: 0, found: 0, nest: 0, sun: 0, smoky: 0, gone: 0, talk: 0, low: 0, lostT: 0, upT: 0, hot: 0, block: 0, hintT: undefined, trk: undefined, idle: 0, g_: undefined, alarm: -99, open: -99, log: [] }); w.free_ = tidy; window.ENDED = '';
+    const me = w.me, o = w.foe, again = P.same, got = {}, once = k => got[k] ? 0 : got[k] = 1; Object.assign(X, { on: 1, once, t: 0, hits: 0, out: 0, under: 0, zooms: 0, slips: 0, turned: 0, rounds: 0, free: 0, alt: 340, tricks: again ? 1 : 0, checks: 0, dodged: 0, bites: 0, hp: undefined, found: 0, nest: 0, smoky: 0, gone: 0, talk: 0, low: 0, lostT: 0, upT: 0, hot: 0, block: 0, hintT: undefined, trk: undefined, idle: 0, g_: undefined, alarm: -99, open: -99, log: [] }); w.free_ = tidy; window.ENDED = '';
     const load = () => { station(w); const B = w.b; put(me, add(B.pos, add(mul(F0, -2500), add(mul(R0, -260), [0, 330, 0]))), F0, 285); WAR.park(w.lead); w.lead.unseen = 1; put(o, add(B.pos, add(mul(F0, -SEAT.z), [0, SEAT.y, 0])), F0, VB, { guard: hide_ }); o.q = { n: 0, leg: '', t: 0, side: 1 }; o.b_ = null; o.fire = 0; nest(w, o); show(w); moveCamera(0, true); post.cut(); };
     P.mute = 1; P.sing = 0; P.quiet = 1; V3.tags = []; WX.set({ haze: 30000 });
     load(); if (again) Object.assign(V3, { black: 0, lift: 1 }); me.rail = null; me.air = null;
     TOUR2.sortie(w, P, on => { BANDIT.take(w, { on, line: -1e9, home: dirOf(0), gap: [1e9, 1e9], calm: 1e9 }); P.think = think; P.shaken = shaken; return dt => {}; }, { kg: 3100, msl: 2, use: { ab: 8.3, mil: 2.4, idle: .5, full: 4400, home: 1200 } }, { smoke() {}, lost() {}, relief() {}, call() {} }, (p, how) => { X.n = 1; });
     P.mute = 0; P.sing = 1; P.quiet = 0; P.hushed = 1; P.hold = null; V3.tags = []; const base = P.track; P.track = (m, t, s) => trail(w, P, m, t, s, base); const S0 = me.skim; me.skim = p => { if (X.g_ !== undefined) { p.ground = X.g_; X.g_ = undefined; } return S0(p); };
-    const step = P.each; P.each = dt => { X.t += dt; step(dt); if (up_(w.b) && w.b.q.hits < HOLD) w.b.hp = 100; if (P.peace) return burning(w, dt); course(w, P, dt, once); drive(w, P, dt); seeker(w, once); burning(w, dt); }; P.over = () => { gauge(w); if (X.t - X.alarm < 5 && up_(o) && o.q.leg === 'rise') LOOKOUT.edge(o, '#ff5a48', w.t % .3 < .18 ? 1 : .4); };
+    const step = P.each; P.each = dt => { X.t += dt; step(dt); if (up_(w.b) && w.b.q.hits < HOLD) w.b.hp = 100; if (P.peace) return burning(w, dt); course(w, P, dt, once); drive(w, P, dt); seeker(w, once); burning(w, dt); }; P.over = () => { gauge(w); if (X.t - X.alarm < 4 && up_(o) && o.q.leg === 'cling') LOOKOUT.edge(o, '#ff5a48', w.t % .3 < .18 ? 1 : .4); };
     setFoe(w, o, 1);
     while (true) {
       yield; if (!COMM.S.goal && X.t > .8) COMM.goal('두더지를 잡는다'); const B = w.b; if (B.q.hits >= HOLD) { say('bx', { cut: 1, keep: 3 }); B.tough = 0; B.ward = 1; B.hp = 0; B.why = 'fire'; window.ENDED = 'ward'; WAR.fail('폭격기가 떨어졌다', null, { tip: '두더지보다 더 밑으로 들어간다', cam: TOUR2.fallCam(B, 420, 130) }); while (true) yield; }
