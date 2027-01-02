@@ -34,5 +34,173 @@
 "what": "talk/aud_gyu_yy8h_0",
 "chars": 236,
 "cost": 94
+},
+{
+"t": 1798867922,
+"what": "talk/m1_call_0",
+"chars": 139,
+"cost": 56
+},
+{
+"t": 1798867926,
+"what": "talk/m1_call_1",
+"chars": 139,
+"cost": 56
+},
+{
+"t": 1798867931,
+"what": "talk/m1_in_0",
+"chars": 142,
+"cost": 57
+},
+{
+"t": 1798867935,
+"what": "talk/m1_in_1",
+"chars": 142,
+"cost": 57
+},
+{
+"t": 1798867939,
+"what": "talk/cut_0",
+"chars": 121,
+"cost": 48
+},
+{
+"t": 1798867942,
+"what": "talk/cut_1",
+"chars": 121,
+"cost": 48
+},
+{
+"t": 1798867947,
+"what": "talk/m1_end_0",
+"chars": 151,
+"cost": 60
+},
+{
+"t": 1798867953,
+"what": "talk/m1_end_1",
+"chars": 151,
+"cost": 60
+},
+{
+"t": 1798867959,
+"what": "talk/sent_0",
+"chars": 170,
+"cost": 68
+},
+{
+"t": 1798867967,
+"what": "talk/sent_1",
+"chars": 170,
+"cost": 68
+},
+{
+"t": 1798867975,
+"what": "talk/msl_0",
+"chars": 221,
+"cost": 88
+},
+{
+"t": 1798867982,
+"what": "talk/msl_1",
+"chars": 221,
+"cost": 88
+},
+{
+"t": 1798867989,
+"what": "talk/tail_0",
+"chars": 221,
+"cost": 88
+},
+{
+"t": 1798867996,
+"what": "talk/tail_1",
+"chars": 221,
+"cost": 88
+},
+{
+"t": 1798868001,
+"what": "talk/hurt_0",
+"chars": 152,
+"cost": 61
+},
+{
+"t": 1798868005,
+"what": "talk/hurt_1",
+"chars": 152,
+"cost": 61
+},
+{
+"t": 1798868016,
+"what": "talk/mig_0",
+"chars": 336,
+"cost": 134
+},
+{
+"t": 1798868028,
+"what": "talk/mig_1",
+"chars": 336,
+"cost": 134
+},
+{
+"t": 1798868036,
+"what": "talk/door_0",
+"chars": 216,
+"cost": 86
+},
+{
+"t": 1798868042,
+"what": "talk/door_1",
+"chars": 216,
+"cost": 86
+},
+{
+"t": 1798868072,
+"what": "talk/news_0",
+"chars": 687,
+"cost": 275
+},
+{
+"t": 1798868095,
+"what": "talk/news_1",
+"chars": 687,
+"cost": 275
+},
+{
+"t": 1798868116,
+"what": "talk/clock_say_0",
+"chars": 533,
+"cost": 213
+},
+{
+"t": 1798868138,
+"what": "talk/clock_say_1",
+"chars": 533,
+"cost": 213
+},
+{
+"t": 1798868155,
+"what": "talk/clock_end_0",
+"chars": 455,
+"cost": 182
+},
+{
+"t": 1798868174,
+"what": "talk/clock_end_1",
+"chars": 455,
+"cost": 182
+},
+{
+"t": 1798868194,
+"what": "talk/clock_cry_0",
+"chars": 494,
+"cost": 198
+},
+{
+"t": 1798868215,
+"what": "talk/clock_cry_1",
+"chars": 494,
+"cost": 198
 }
 ]
