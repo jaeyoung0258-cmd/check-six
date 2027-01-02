@@ -1,352 +1,389 @@
 {
- "n": 8,
- "cap": 3400,
+ "n": 9,
+ "cap": 4200,
  "tasks": [
   {
    "do": "talk",
-   "id": "m9_top",
+   "id": "m10_dark",
    "lines": [
     [
-     "x00c778b",
-     "hil",
-     "[radar operator on the radio, low, night-shift voice] 산꼭대기다. 아직 떠 있나?"
+     "x928e26e",
+     "ann",
+     "[calm official radio announcement, 1970s] 지금부터 등화관제입니다. 집집마다 불을 꺼 주십시오."
     ],
     [
-     "x98012ae",
-     "gyu",
-     "[flat] 기름 반 남았다."
+     "xa5ccb7d",
+     "spk",
+     "[shouting through a handheld loudspeaker in a dark alley] 끝집! 불 꺼요!"
     ],
     [
-     "x948fb9d",
-     "hil",
-     "[matter-of-fact] 폭격기 하나가 처졌다. 엔진 둘이 꺼져서 낮게 온다."
-    ],
-    [
-     "x5c31a35",
-     "hil",
-     "[slower, suspicious] 그런데 점이 두껍다. 둘이 겹친 것 같다."
-    ],
-    [
-     "x173b730",
-     "gyu",
-     "[curt] 가 본다."
-    ],
-    [
-     "xa16be9d",
-     "hil",
-     "[matter-of-fact] 북쪽으로 넘어갔다."
+     "x1e61f7a",
+     "rak",
+     "[innocent, curious] 저 집은요?"
     ]
    ],
    "takes": 2
   },
   {
    "do": "talk",
-   "id": "m9_lil",
+   "id": "m10_join",
    "lines": [
     [
-     "xf277940",
-     "lil",
-     "[bomber captain on the radio, tired, uneasy] 라일락 넷. 밑에 뭐가 있나? 여기서는 안 보인다."
+     "xc603f23",
+     "gyu",
+     "[flat, explaining] 정유공장이다. 남는 가스를 태우는 불이라 못 끈다."
     ],
     [
-     "xe9d28a8",
-     "lil",
-     "[tired, relieved] 라일락 넷, 이제 혼자 간다. 덕분에 살았다."
+     "x8f3958a",
+     "rak",
+     "[curious] 끄면요?"
     ],
     [
-     "x7466f3a",
-     "lil",
-     "[alarmed shout] 라일락 넷, 맞았다! 밑에서 쏜다!"
+     "xba025e3",
+     "gyu",
+     "[flat] 터진다."
     ],
     [
-     "xb922498",
-     "lil",
-     "[tense] 또 맞았다. 불이 안 꺼진다."
+     "x2b8a7ff",
+     "rak",
+     "[realizing, low] 그럼 쟤들도 저것만 보고 오겠네요."
     ],
     [
-     "x0fa4ca8",
-     "lil",
-     "[strained] 한 발만 더 맞으면 못 뜬다."
+     "x5cb1b41",
+     "ctl",
+     "[controller on the radio, low, quick] 셋 내려온다. 불은 안 켰다."
     ],
     [
-     "x1a9c800",
-     "lil",
-     "[shouting over alarms] 라일락 넷, 떨어진다!"
+     "x0d4259c",
+     "rak",
+     "[urgent, pointing it out] 저기요! 불 앞에 까만 거!"
+    ],
+    [
+     "x9a61360",
+     "gyu",
+     "[curt] 봤다."
+    ],
+    [
+     "x197cacf",
+     "gyu",
+     "[low, decided] 애프터버너는 안 켠다. 켜면 우리도 보인다."
+    ],
+    [
+     "xbfcb0b7",
+     "rak",
+     "[whispering] 노래는요?"
+    ],
+    [
+     "x6ef6622",
+     "gyu",
+     "[low, dry] 작게."
     ]
    ],
    "takes": 2
   },
   {
    "do": "talk",
-   "id": "m9_find",
+   "id": "m10_fight",
    "lines": [
     [
-     "x1bd5f50",
+     "x5d604d4",
      "rak",
-     "[conversational, impressed] 엔진 둘이 꺼져도 여섯 개가 남는대요."
+     "[frustrated] 미사일이 굴뚝만 봐요!"
     ],
     [
-     "xddc4459",
+     "xd40c4dd",
      "gyu",
-     "[dry] 우리는 처음부터 두 개다."
+     "[flat, decided] 그럼 기관포다."
     ],
     [
-     "x8e181ff",
+     "x30bce50",
      "rak",
-     "[urgent shout] 두더지요! 폭격기 밑에!"
+     "[small, guilty] 굴뚝을 맞혔어요."
     ],
     [
-     "x4afd37b",
+     "x9c5fe4c",
      "gyu",
-     "[low, puzzled] 왜 안 쏘지?"
+     "[deadpan] 안 본 걸로 한다."
     ],
     [
-     "xfbde60b",
+     "xae9638f",
      "rak",
-     "[quiet, uneasy] 우리 기다리나 봐요."
+     "[urgent] 꺾었어요! 안 보여요!"
     ],
     [
-     "x61a99d0",
+     "xbbe59c1",
+     "rak",
+     "[breathing out, annoyed] 또 놓쳤어요."
+    ],
+    [
+     "xc8dd54f",
+     "rak",
+     "[low, uneasy] 남은 둘이 안 보여요."
+    ],
+    [
+     "x6b62366",
      "gyu",
-     "[decided] 바다에 붙는다. 우리가 더 밑으로 간다."
+     "[low, sure] 우리가 먼저 켜기를 기다린다."
     ],
     [
-     "x4b2bec3",
+     "x8620a8b",
      "rak",
-     "[urgent] 쏘면 폭격기도 맞아요!"
+     "[low, uneasy] 물에 붙었나 봐요. 레이더에 물만 나와요."
     ],
     [
-     "xf749874",
-     "rak",
-     "위에서는 폭격기에 가려요! 더 밑으로요!"
+     "x55631b0",
+     "ctl",
+     "[controller on the radio, low, quick] 공장 지붕에 사람들을 올렸다. 소리가 나면 부른다."
     ],
     [
-     "x78f8e92",
-     "rak",
-     "[excited shout] 떨어져 나왔어요!"
+     "x601343b",
+     "gyu",
+     "[calm, sure] 저 불만 보고 있으면 된다. 저놈들도 저리로 간다."
     ],
     [
-     "x8c7fe49",
+     "x281f688",
      "rak",
-     "또 나왔어요!"
+     "[urgent shout] 솟았어요! 탱크로 가요!"
+    ],
+    [
+     "xb6258df",
+     "rak",
+     "탱크요! 또 가요!"
+    ],
+    [
+     "x061aaf2",
+     "gyu",
+     "[flat, decided] 우리가 켠다. 우리부터 보라고."
+    ],
+    [
+     "xc9a506c",
+     "rak",
+     "[excited shout] 쟤도 켰어요! 이리 와요!"
+    ],
+    [
+     "xfecdd8e",
+     "rak",
+     "또 물었어요! 이리 와요!"
+    ],
+    [
+     "xda80435",
+     "rak",
+     "[relieved, quick] 우리를 놓쳤어요. 도로 껐어요."
     ]
    ],
    "takes": 2
   },
   {
    "do": "talk",
-   "id": "m9_hunt",
+   "id": "m10_tank",
    "lines": [
     [
-     "xc31f294",
+     "x20a64e9",
      "rak",
-     "[uneasy] 없어졌어요."
+     "[alarmed] 탱크 하나 붙었어요!"
     ],
     [
-     "x1bb11f3",
+     "x739e5bf",
      "gyu",
-     "[flat, decided] 물에 붙는다."
+     "[dry, bitter] 덕분에 잘 보이는군."
     ],
     [
-     "x593ccbf",
+     "x09669ff",
      "rak",
-     "[panicked shout] 밑이요! 밑에서 쏴요!"
+     "[alarmed] 두 개째요!"
     ],
     [
-     "xe2087da",
+     "x3294859",
      "rak",
-     "또 밑이요!"
+     "[alarmed, strained] 세 개째요!"
     ],
     [
-     "xa191060",
+     "x0e43933",
      "rak",
-     "[excited, quick] 위로 솟았어요! 미사일이요!"
+     "[strained] 두 개밖에 안 남았어요!"
     ],
     [
-     "xace5c68",
+     "xfe6ab93",
      "rak",
-     "[excited shout] 또 위예요!"
+     "[strained shout] 탱크 하나 남았어요!"
     ],
     [
-     "xe78f1bb",
+     "xb92d1cb",
      "rak",
-     "[alarmed] 밑에 있어요! 따라와요!"
+     "[low, uneasy] 하나 남았는데 어디 있는지 모르겠어요."
     ],
     [
-     "x4e0dbf5",
-     "rak",
-     "[relieved] 밑으로는 못 오네요."
-    ],
-    [
-     "xfff52fa",
+     "x00bada2",
      "gyu",
-     "[dry] 밑이 없으니까."
+     "[dry] 노래나 해라. 뒤는 그걸로 본다."
     ],
     [
-     "x4457b08",
+     "x251b801",
      "rak",
-     "[urgent] 도로 폭격기 밑으로 가요!"
+     "[hushed, spotting something] 빨간 점 둘이요. 배기구예요."
     ],
     [
-     "x45e50ba",
+     "x055f98c",
      "rak",
-     "[disbelieving] 꼬리에 맞았어요! 그래도 날아요!"
+     "[excited] 몸에 불 붙었어요! 이제 못 숨어요!"
     ],
     [
-     "xf2ab8fd",
+     "xed68073",
      "rak",
-     "[excited] 연기 나요! 이제 못 숨어요!"
-    ],
-    [
-     "x7e04ae9",
-     "rak",
-     "[quick] 해 쪽으로 가요!"
-    ],
-    [
-     "xa2e3861",
-     "rak",
-     "[apologetic] 소리는 좋은데 저거 해예요."
-    ],
-    [
-     "x9e85ec2",
-     "gyu",
-     "[flat, decided] 기관포로 한다."
-    ],
-    [
-     "x7238081",
-     "rak",
-     "[frustrated] 바다가 번쩍여서 안 잡혀요!"
-    ],
-    [
-     "x7790c9e",
-     "rak",
-     "[admiring, half to himself] 저 사람, 잘하네요."
-    ],
-    [
-     "xbf47d35",
-     "gyu",
-     "[dry] 칭찬은 잡고 해라."
-    ],
-    [
-     "xaa67dec",
-     "rak",
-     "[curious] 수첩 쓴 사람이죠?"
-    ],
-    [
-     "x347c3db",
-     "gyu",
-     "[dry, busy] 물어볼 새가 없다."
-    ],
-    [
-     "x4a54d8c",
-     "rak",
-     "[breathing out] 돌아가요. 집에 가나 봐요."
-    ],
-    [
-     "xe910701",
-     "rak",
-     "[thrilled shout] 잡았어요!"
+     "[breathing out] 북쪽으로 달아나요."
     ]
    ],
    "takes": 2
   },
   {
    "do": "talk",
-   "id": "m9_end",
+   "id": "m10_roof",
    "lines": [
     [
-     "xeaa841f",
-     "rak",
-     "[watching, quiet] 낙하산이요. 바다로 내려가요."
+     "x66feb0f",
+     "fac",
+     "[shouting into a radio handset from a windy rooftop] 북쪽에서 소리 난다!"
     ],
     [
-     "xc1b7d01",
-     "gyu",
-     "[dry] 헤엄은 잘 치겠지."
+     "x7932e8c",
+     "fac",
+     "북동쪽에서 소리 난다!"
     ],
     [
-     "x033dbee",
-     "rak",
-     "[quiet] 쟤 또 오겠죠?"
+     "x53af328",
+     "fac",
+     "동쪽에서 소리 난다!"
     ],
     [
-     "xf92cad0",
-     "gyu",
-     "[dry] 기름 넣고 온다."
+     "xef8c176",
+     "fac",
+     "남동쪽에서 소리 난다!"
     ],
     [
-     "x165a895",
-     "rak",
-     "[thoughtful] 수첩에 찢어진 줄, 이건가 봐요."
+     "x4f19521",
+     "fac",
+     "남쪽에서 소리 난다!"
     ],
     [
-     "x76ba17c",
-     "gyu",
-     "[low] 뭐라고 적혔는데?"
+     "xf5d1e52",
+     "fac",
+     "남서쪽에서 소리 난다!"
     ],
     [
-     "xb92a02c",
-     "rak",
-     "[reading it out slowly] 다친 놈은 놔둬라. 지키러 온다."
+     "xafd45a2",
+     "fac",
+     "서쪽에서 소리 난다!"
+    ],
+    [
+     "x587a521",
+     "fac",
+     "북서쪽에서 소리 난다!"
     ]
    ],
    "takes": 2
   },
   {
    "do": "talk",
-   "id": "m9_door",
+   "id": "m10_end",
    "lines": [
     [
-     "x2f95a8a",
+     "x8ff4b00",
+     "rak",
+     "[pleased, looking down] 밑에서 모자 흔들어요."
+    ],
+    [
+     "xafbdd96",
+     "gyu",
+     "[deadpan] 안전모다."
+    ],
+    [
+     "x2c4fcb0",
+     "ctl",
+     "[relieved, cut off in the middle of the sentence] 잘했다. 다들 돌아와서"
+    ],
+    [
+     "x7f1c73d",
+     "rak",
+     "[puzzled] 지직거려요. 아무것도 안 들려요."
+    ],
+    [
+     "x34e3a20",
+     "gyu",
+     "[low] 저쪽에서 막는 거다."
+    ],
+    [
+     "x4f46279",
+     "rak",
+     "[quiet, puzzled] 다 끝났는데 왜 막아요?"
+    ],
+    [
+     "xb375de9",
+     "gyu",
+     "[low, flat] 안 끝난 거다."
+    ]
+   ],
+   "takes": 2
+  },
+  {
+   "do": "talk",
+   "id": "m10_door",
+   "lines": [
+    [
+     "xfd8c6e2",
      "mec",
-     "[deadpan, still painting] 두더지가 이렇게 생겼습니까?"
+     "[deadpan, painting] 손전등 켜고 그리니까 삐뚤어집니다."
     ],
     [
-     "x22a1cb0",
-     "rak",
-     "[serious] 수염이 없어요."
-    ],
-    [
-     "x2afed2e",
-     "mec",
-     "[deadpan] 됐습니까?"
-    ],
-    [
-     "xbb5fade",
+     "x6f53d40",
      "gyu",
-     "[dry] 수영은 못 하게 생겼군."
+     "[dry] 낮에 그린 것도 삐뚤다."
     ]
    ],
    "takes": 2
   },
   {
    "do": "talk",
-   "id": "m9_news",
+   "id": "m10_news",
    "lines": [
     [
-     "xd794b92",
+     "x4c0f360",
      "ann",
-     "[formal newsreader] 오늘 저녁 서해에 떠 있던 낙하산은 해파리로 밝혀졌습니다."
+     "[formal newsreader] 조금 전 동해안에서 들린 소리는 정유공장 굴뚝을 턴 소리로 밝혀졌습니다."
     ],
     [
-     "x1bd312e",
+     "x1f90ce8",
      "ann",
-     "모두 한 마리입니다."
+     "모두 한 번 털었습니다."
     ],
     [
-     "x2b7f67f",
+     "xda64c32",
+     "ann",
+     "모두 두 번 털었습니다."
+    ],
+    [
+     "xb3766b6",
+     "ann",
+     "모두 세 번 털었습니다."
+    ],
+    [
+     "xde1bf97",
      "rak",
-     "[innocent] 헤엄은 잘 치던데요."
+     "[innocent] 먼지에 날개가 있던데요."
     ],
     [
-     "x1623fc0",
-     "ann",
-     "[formal newsreader] 오늘 저녁 서해에서 보인 불빛은 저녁놀로 밝혀졌습니다."
-    ],
-    [
-     "x99e9c0a",
+     "xd52458d",
      "rak",
-     "[innocent] 노을이 총을 쏘던데요."
+     "[small, guilty] 한 번은 진짜 굴뚝이었어요."
+    ],
+    [
+     "x76ecef5",
+     "ann",
+     "[formal newsreader] 조금 전 동해안에서 보인 불빛은 오징어잡이 배로 밝혀졌습니다."
+    ],
+    [
+     "x8b85797",
+     "rak",
+     "[innocent] 배가 아주 빠르던데요."
     ]
    ],
    "takes": 2

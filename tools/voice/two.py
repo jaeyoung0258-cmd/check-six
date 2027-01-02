@@ -8,8 +8,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); GAME = os.path.dirname(os.pat
 # 목소리. 게임의 말하는 이(글자)와 목소리는 거의 하나씩이지만, 단역 몇은 한 사람이 둘을 맡는다
 CAST = {
   'rak': '허락', 'gyu': '서규정', 'yun': '윤재근', 'mec': '정비사', 'tra': '수송기 기장', 'bos': '갑판장', 'ctl': '대구 관제', 'ann': '라디오 뉴스', 'dj': '음악 방송', 'cap': '북쪽 선장, 구조함 함장', 'sea': '북쪽 선원, 구조함 수병', 'spk': '기지 스피커', 'hil': '산꼭대기 레이더',
-  'mol': '두더지(1973년)', 'jun': '두더지의 후배', 'fld': '사막 비행장', 'lil': '폭격기 라일락' }
-OF = dict(L='rak', G='gyu', Y='yun', M='mec', T='tra', N='bos', C='ctl', R='ann', K='cap', Q='cap', J='sea', S='sea', B='spk', P='hil', D='mol', H='jun', Z='fld', V='lil')
+  'mol': '두더지(1973년)', 'jun': '두더지의 후배', 'fld': '사막 비행장', 'lil': '폭격기 라일락', 'fac': '정유공장 지붕' }
+OF = dict(L='rak', G='gyu', Y='yun', M='mec', T='tra', N='bos', C='ctl', R='ann', K='cap', Q='cap', J='sea', S='sea', B='spk', P='hil', D='mol', H='jun', Z='fld', V='lil', W='fac')
 S = {}
 def scene(name, text):
     L = []
@@ -618,7 +618,7 @@ L / 규정집 7조예요. / proud
 M / 7조에 노래가 있습니까? / deadpan
 L / 하지 말라는 말은 없어요. / light
 ''')
-scene('m8_news', '\n'.join(['R / 오늘 아침 서해 하늘에 생긴 하얀 줄은 새털구름으로 밝혀졌습니다. / formal newsreader'] + [f'R / 모두 {n} 줄입니다. / formal newsreader' for n in '한 두 세 네 다섯 여섯 일곱 여덟 아홉 열 열한 열두 열세 열네 열다섯'.split()] + ['L / 새가 컸나 보네요. / innocent']))
+scene('m8_news', '\n'.join(['R / 오늘 아침 서해 하늘에 생긴 하얀 줄은 새털구름으로 밝혀졌습니다. / formal newsreader'] + [f'R / 모두 {n} 줄입니다. / formal newsreader' for n in '한 두 세 네 다섯 여섯 일곱 여덟 아홉 열'.split()] + ['L / 새가 컸나 보네요. / innocent']))
 # ---------- 임무 9 ----------
 scene('m9_top', '''
 P / 산꼭대기다. 아직 떠 있나? / radar operator on the radio, low, night-shift voice
@@ -694,6 +694,89 @@ L / 헤엄은 잘 치던데요. / innocent
 R / 오늘 저녁 서해에서 보인 불빛은 저녁놀로 밝혀졌습니다. / formal newsreader
 L / 노을이 총을 쏘던데요. / innocent
 ''')
+# ---------- 임무 10 ----------
+scene('m10_dark', '''
+R / 지금부터 등화관제입니다. 집집마다 불을 꺼 주십시오. / calm official radio announcement, 1970s
+B / 끝집! 불 꺼요! / shouting through a handheld loudspeaker in a dark alley
+L / 저 집은요? / innocent, curious
+''')
+scene('m10_join', '''
+G / 정유공장이다. 남는 가스를 태우는 불이라 못 끈다. / flat, explaining
+L / 끄면요? / curious
+G / 터진다. / flat
+L / 그럼 쟤들도 저것만 보고 오겠네요. / realizing, low
+C / 셋 내려온다. 불은 안 켰다. / controller on the radio, low, quick
+L / 저기요! 불 앞에 까만 거! / urgent, pointing it out
+G / 봤다. / curt
+G / 애프터버너는 안 켠다. 켜면 우리도 보인다. / low, decided
+L / 노래는요? / whispering
+G / 작게. / low, dry
+''')
+scene('m10_fight', '''
+L / 미사일이 굴뚝만 봐요! / frustrated
+G / 그럼 기관포다. / flat, decided
+L / 굴뚝을 맞혔어요. / small, guilty
+G / 안 본 걸로 한다. / deadpan
+L / 꺾었어요! 안 보여요! / urgent
+L / 또 놓쳤어요. / breathing out, annoyed
+L / 남은 둘이 안 보여요. / low, uneasy
+G / 우리가 먼저 켜기를 기다린다. / low, sure
+L / 물에 붙었나 봐요. 레이더에 물만 나와요. / low, uneasy
+C / 공장 지붕에 사람들을 올렸다. 소리가 나면 부른다. / controller on the radio, low, quick
+G / 저 불만 보고 있으면 된다. 저놈들도 저리로 간다. / calm, sure
+L / 솟았어요! 탱크로 가요! / urgent shout
+L / 탱크요! 또 가요! / urgent shout
+G / 우리가 켠다. 우리부터 보라고. / flat, decided
+L / 쟤도 켰어요! 이리 와요! / excited shout
+L / 또 물었어요! 이리 와요! / excited shout
+L / 우리를 놓쳤어요. 도로 껐어요. / relieved, quick
+''')
+scene('m10_tank', '''
+L / 탱크 하나 붙었어요! / alarmed
+G / 덕분에 잘 보이는군. / dry, bitter
+L / 두 개째요! / alarmed
+L / 세 개째요! / alarmed, strained
+L / 두 개밖에 안 남았어요! / strained
+L / 탱크 하나 남았어요! / strained shout
+L / 하나 남았는데 어디 있는지 모르겠어요. / low, uneasy
+G / 노래나 해라. 뒤는 그걸로 본다. / dry
+L / 빨간 점 둘이요. 배기구예요. / hushed, spotting something
+L / 몸에 불 붙었어요! 이제 못 숨어요! / excited
+L / 북쪽으로 달아나요. / breathing out
+''')
+scene('m10_roof', '''
+W / 북쪽에서 소리 난다! / shouting into a radio handset from a windy rooftop
+W / 북동쪽에서 소리 난다! / shouting into a radio handset from a windy rooftop
+W / 동쪽에서 소리 난다! / shouting into a radio handset from a windy rooftop
+W / 남동쪽에서 소리 난다! / shouting into a radio handset from a windy rooftop
+W / 남쪽에서 소리 난다! / shouting into a radio handset from a windy rooftop
+W / 남서쪽에서 소리 난다! / shouting into a radio handset from a windy rooftop
+W / 서쪽에서 소리 난다! / shouting into a radio handset from a windy rooftop
+W / 북서쪽에서 소리 난다! / shouting into a radio handset from a windy rooftop
+''')
+scene('m10_end', '''
+L / 밑에서 모자 흔들어요. / pleased, looking down
+G / 안전모다. / deadpan
+C / 잘했다. 다들 돌아와서 / relieved, cut off in the middle of the sentence
+L / 지직거려요. 아무것도 안 들려요. / puzzled
+G / 저쪽에서 막는 거다. / low
+L / 다 끝났는데 왜 막아요? / quiet, puzzled
+G / 안 끝난 거다. / low, flat
+''')
+scene('m10_door', '''
+M / 손전등 켜고 그리니까 삐뚤어집니다. / deadpan, painting
+G / 낮에 그린 것도 삐뚤다. / dry
+''')
+scene('m10_news', '''
+R / 조금 전 동해안에서 들린 소리는 정유공장 굴뚝을 턴 소리로 밝혀졌습니다. / formal newsreader
+R / 모두 한 번 털었습니다. / formal newsreader
+R / 모두 두 번 털었습니다. / formal newsreader
+R / 모두 세 번 털었습니다. / formal newsreader
+L / 먼지에 날개가 있던데요. / innocent
+L / 한 번은 진짜 굴뚝이었어요. / small, guilty
+R / 조금 전 동해안에서 보인 불빛은 오징어잡이 배로 밝혀졌습니다. / formal newsreader
+L / 배가 아주 빠르던데요. / innocent
+''')
 # ---------- 바퀴 덮개의 별 ----------
 scene('door', '''
 G / 이 별은 뭔가? / flat
@@ -750,7 +833,8 @@ DYN = {
   'L|${TEXT.b5[1]} ${x.s}': [f'저기요! 물 위에! {a}, 물에 붙어서 가요.' for a in AT], 'L|STOOP': spread(r'STOOP_ = \[.*?\]', 'tour2.js'),
   "L|지나왔어요. 배는": [f'지나왔어요. 배는 {h} 시요.' for h in HOUR], "L|'미그 실은 배' : '배'": [f'{b}, {h} 시요.' for h in HOUR for b in ['배', '미그 실은 배']],
   'C|그쪽 송신': [f'그쪽 송신 단추가 눌려 있었습니다. {half(q)}이요.' for q in range(3, 21)], 'C|1절만': [f'1절만 {x} 번이요.' for x in n_[2:13]], 'B|CALL': ['비상! 미그 네 대, 백령도로 온다!'], 'G|COUNT': [f'{x} 번이나?' for x in n_[2:5]], 'L|forEach': ['하나!', '둘!', '셋!', '넷!'],
-  'H|`${h}!': [f'{a}!' for a in AT], 'R|F.num(mine)': [f'모두 {x} 번 쳤습니다.' for x in n_[1:5]] + [f'모두 {x} 개입니다.' for x in n_[1:5]] + [f'모두 {x} 척입니다.' for x in n_[1:4]] + [f'모두 {x} 번 떴습니다.' for x in n_[1:4]] + [f'모두 {x} 번 울렸습니다.' for x in n_[1:4]] + [f'모두 {x} 군데입니다.' for x in n_[1:5]] + [f'모두 {x} 줄입니다.' for x in n_[1:11]] }
+  'W|에서 소리 난다': [f'{d}쪽에서 소리 난다!' for d in ['북', '북동', '동', '남동', '남', '남서', '서', '북서']],
+  'H|`${h}!': [f'{a}!' for a in AT], 'R|F.num(mine)': [f'모두 {x} 번 쳤습니다.' for x in n_[1:5]] + [f'모두 {x} 개입니다.' for x in n_[1:5]] + [f'모두 {x} 척입니다.' for x in n_[1:4]] + [f'모두 {x} 번 떴습니다.' for x in n_[1:4]] + [f'모두 {x} 번 울렸습니다.' for x in n_[1:4]] + [f'모두 {x} 군데입니다.' for x in n_[1:5]] + [f'모두 {x} 줄입니다.' for x in n_[1:11]] + ['모두 한 마리입니다.'] + [f'모두 {x} 번 털었습니다.' for x in n_[1:4]] }
 def check():
     L = json.loads(subprocess.run(['node', os.path.join(HERE, 'two_lines.js'), GAME], capture_output=True, text=True, check=True).stdout); bad = []; used = set(); dyn = set()
     def put(w, s, at):
