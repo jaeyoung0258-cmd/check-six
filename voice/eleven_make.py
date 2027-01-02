@@ -5,6 +5,10 @@ import importlib.util, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); GAME = sys.argv[1] if len(sys.argv) > 1 else '../game'
 T = {i: s.split('|', 1) for i, s in re.findall(r"(\w+): '((?:[^'\\]|\\.)*\|(?:[^'\\]|\\.)*)'", open(os.path.join(GAME, 'lines.js'), encoding='utf8').read())}
 sp = importlib.util.spec_from_file_location('scenes_', os.path.join(GAME, 'tools', 'voice', 'scenes.py')); sc = importlib.util.module_from_spec(sp); sys.dont_write_bytecode = True; sp.loader.exec_module(sc)
+REPLY = {a: b for a, b in re.findall(r"(r\d+): '(r\d+)'", re.search(r'const REPLY = \{[^}]*\}', open(os.path.join(GAME, 'lines.js'), encoding='utf8').read()).group(0))}
+# 구글 음성에 맞추어 자막을 줄여 둔 줄은, 대본의 본디 말로 녹음한다. KEEP 은 줄인 쪽이 나은 것
+KEEP = ['r124', 'r457']; FULL = {i: sc.Q[i][2] for i in T if i in sc.Q and sc.Q[i][2] != T[i][1] and i not in KEEP}
+for i, x in FULL.items(): T[i] = [T[i][0], x]
 WHOM = ['young soldier', 'very young soldier', 'older soldier', 'ground controller', 'older commander', 'low gravelly voice', 'old pilot telling one friend across the table', 'older man talking to his brother']      # 목소리 자체가 맡는 것은 말투에서 뺀다
 # 승호리 마지막. 엔진 소리 위로 지르는 무전, 짧게 받아치기, 그리고 갑자기 낮아지는 덕수
 HOW = {
@@ -29,7 +33,11 @@ done = set(sum(G.values(), [])); run = []; last = None; no = {}
 def flush():
     global run
     if run: k = run[0]; m = re.match(r'([a-z]+)(\d)?', k); n = f"{'m' + m[2] if m[2] and m[1] != 'g' else 'm0' if m[1] == 'p' else 'all'}_{m[1]}"; no[n] = no.get(n, 0) + 1; group(f'{n}{no[n]}', run); run = []
+late = set(REPLY.values()); order = []      # 받아치는 말은 앞말 바로 뒤에서 읽힌다
 for i in T:
+    if i in late: continue
+    while i: order.append(i); i = REPLY.get(i)
+for i in order:
     if i in done: continue
     m = re.match(r'([a-z]+)(\d)?', i); who = T[i][0] if m[1] == 'g' else ''; key = (m[1], m[2] if m[1] != 'g' else '', who)
     if key != last or len(run) >= (14 if m[1] != 'n' else 20): flush()
