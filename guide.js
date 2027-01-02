@@ -13,6 +13,7 @@ const STEP = {
   burst: { el: 'fire', max: 9, say: [$t('guide_5'), $t('guide_6')], ready: w => !prefs.auto && w.me.tug?.n > 1 && w.me.tug.rest > 0, done: w => S.t > .3 && !w.me.tug.t && !w.me.tug.rest },
   chase: { el: 'chase', max: 14, say: [$t('guide_7'), $t('guide_8')], ready: w => { const s = err(); return !w.rt?.hush && w.t > 2 && s.off > .25 && s.r < 2600; }, done: () => GRIP.following() },
   thr: { el: 'thr', max: 11, say: [$t('guide_9'), $t('guide_10')], ready: w => { const s = err(); return (GRIP.hand() || !touch) && GRIP.following() && s.off < .6 && s.r < 700 * HUNT.wide(w.me) && s.vc > 12; }, done: () => Math.abs(GRIP.p - S.thr) > .10 || !!GRIP.S.dir },
+  climb: { el: 'boom', max: 13, say: [$t('guide_26'), $t('guide_27')], ready: w => L().chase && !L().boom && w.t > 10 && !w.rt?.hush && dive.lack > 0 && dive.k > .25 && w.me.V > w.me.best.vs * .9 && !w.me.move, done: () => dive.ready },
   boom: { el: 'boom', max: 14, say: [$t('guide_11'), $t('guide_12')], ready: w => L().chase && w.t > 1 && !w.rt?.hush && dive.on, done: w => w.me.move?.id === 'boom' },
   look: { el: 'look', max: 9, say: [$t('guide_13'), $t('guide_14')], ready: w => (!w.run || w.run.wave > 0) && w.t > 5 && S.away > 2.5, done: () => view.look > .5 },
   shake: { el: 'move', max: 8, chased: 1, say: [$t('guide_15'), $t('guide_16')], ready: w => !!w.rush?.hunter && w.rush.n?.atk > 1, done: w => !!w.me.move },

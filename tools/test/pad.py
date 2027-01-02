@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '../..')); SITE = os.path.abspath(os.environ.get('SITE') or ROOT); URL = os.environ.get('URL', '')
 OUT = os.path.join(os.path.abspath(os.environ.get('CS_OUT') or os.path.join(ROOT, 'work/out')), ''); LIB = os.environ.get('CS_LIB', '/home/claude/type/node_modules'); CHROME = '/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-touch-adjustment']
-LEARNT = dict.fromkeys(['aim', 'fire', 'burst', 'chase', 'thr', 'boom', 'look', 'shake', 'swap', 'order', 'msl', 'flare', 'flick'], 1)      # もう覚えたことにして、案内を出さない
+LEARNT = dict.fromkeys(['aim', 'fire', 'burst', 'chase', 'thr', 'climb', 'boom', 'look', 'shake', 'swap', 'order', 'msl', 'flare', 'flick'], 1)      # もう覚えたことにして、案内を出さない
 START = """async o => { await crew(); await Promise.all([needKit(o.me), needKit(o.foe)]); prefs.me = o.me; prefs.foe = o.foe; RUNLOG.learn = o.learn;
   const w = newFight({ ...o, assist: true }); w.alt = o.alt; w.map = 0; begin(w); view.open = 0; }"""
 ALIVE = "window.__alive ||= setInterval(() => { if (fight && mode === 'fight') for (const q of fight.all) { q.hp = 100; q.fire = 0; for (const k in q.fit) q.fit[k] = 1; } }, 90); 0"
