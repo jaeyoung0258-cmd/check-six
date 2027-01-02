@@ -10,7 +10,7 @@
    ================================================================== */
 const AMMO = (() => {
 const CAP = 2, BACK = 2.4, DUEL_ = { back: 5, off: PI / 2, n: 2 };                    // BACK: 背を向けてから、受け取り終わるまでの秒  DUEL_: 맞대결 の決まり。off は背を向けたと見なす角度、n はまっすぐと見なす G の上限
-const bout = w => !w.net && !w.run && !w.play && !w.duty && !w.drill, capOf = w => faceoff(w) ? w.net.rule.refit : bout(w) ? 0 : CAP;      // bout: 모의전の空戦
+const bout = w => !w.net && !w.run && !w.play && !w.duty && !w.drill && !w.school, capOf = w => faceoff(w) ? w.net.rule.refit : bout(w) ? 0 : CAP;      // bout: 모의전の空戦。첫 비행(school.js)は、弾の事まで覚えなくてよいので、いままでどおり受け取れる
 /* まっすぐ飛んでいるか。輪をかわせるほど進路を変えている間(juke.js の DUCK)は、まっすぐとは見なさない */
 const level = o => Math.abs(o.n) < DUEL_.n && !o.move && !o.flung && !o.stall && JUKE.sway(o) < JUKE.DUCK[0];
 const tell = (w, what, more) => w.fx.push({ k: 'ammo', what, ...more });

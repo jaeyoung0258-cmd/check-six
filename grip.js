@@ -15,7 +15,7 @@
 const GRIP = (() => {
 const S = { p: 1, id: null, zone: '', dir: 0, show: 0, latch: false, lookAt: 0, on: {}, dressed: '', chase: 0, of: null, at: 0 };      // chase: 0 追わない 1 押している間 2 落とすまで
 const MIL = .66, Z = { brk: .12, m0: .70, ab: .84 };      // レバーの位置の区切り。m0〜ab は MIL の溝
-const flame = () => !!(fight && LOOK[fight.me.type].flame), hand = () => prefs.thr ? prefs.thr === 'hand' : touch;
+const flame = () => !!(fight && LOOK[fight.me.type].flame), hand = () => fight?.school ? false : prefs.thr ? prefs.thr === 'hand' : touch;
 const toThr = p => p < Z.brk ? .06 : !flame() ? lerp(.06, 1, (p - Z.brk) / (1 - Z.brk)) : p < Z.m0 ? lerp(.06, MIL, (p - Z.brk) / (Z.m0 - Z.brk)) : p < Z.ab ? MIL : lerp(.92, 1, (p - Z.ab) / (1 - Z.ab));
 const toPos = (t, brk) => brk > .3 ? Z.brk * .4 : !flame() ? Z.brk + (1 - Z.brk) * clamp((t - .06) / .94, 0, 1) : t > .90 ? lerp(Z.ab, 1, clamp((t - .92) / .08, 0, 1)) : t > MIL ? (Z.m0 + Z.ab) / 2 : Z.brk + (Z.m0 - Z.brk) * clamp((t - .06) / (MIL - .06), 0, 1);
 const zoneOf = p => p < Z.brk ? 'brk' : flame() && p >= Z.ab ? 'ab' : flame() && p >= Z.m0 ? 'mil' : 'dry';
@@ -27,7 +27,7 @@ const when = e => e.timeStamp || performance.now();      // 押した時刻。�
 const buzz = q => { try { navigator.vibrate?.(q); } catch {} };
 function move(p) { const was = zoneOf(S.p); S.p = clamp(p, 0, 1); if (flame() && S.p > Z.m0 - .04 && S.p < Z.ab) S.p = (Z.m0 + Z.ab) / 2; const z = zoneOf(S.p); if (z !== was) { buzz(z === 'ab' ? 22 : 10); shot(z === 'ab' ? 900 : 1700, .03, .22); } S.show = 2.6; }
 /* 手動にする。今の推力の位置から始めるので、触れた瞬間に力が跳ねない */
-function take() { if (hand()) return; S.p = toPos(fight.me.thr, fight.me.brk); setPref('thr', 'hand'); say(touch ? $t('grip_7') : $t('grip_8'), INK, 2.4); }
+function take() { if (hand() || fight?.school) return; S.p = toPos(fight.me.thr, fight.me.brk); setPref('thr', 'hand'); say(touch ? $t('grip_7') : $t('grip_8'), INK, 2.4); }
 /* 操縦に渡す値。自動の時は null(sim.js の holdSpeed に任せる) */
 const read = () => !hand() || !fight || fight.over || shadowOn() ? null : { thr: toThr(S.p), brake: S.p < Z.brk };
 

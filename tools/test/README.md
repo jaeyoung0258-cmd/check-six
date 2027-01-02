@@ -29,6 +29,8 @@ npm i three@0.159.0 peer ws aedes acorn eslint-scope wanted-sans @fontsource/b61
 | 기체 등장 장면(`arrive.js`) | `arrive.js`, `entrance.py` |
 | 맵과 날씨 | `maps.py`, `skies.py` |
 | 맞대결 | `pair.py`, `rooms.py`, `lobby.py`, `teamroom.py`, `spar.py`, `votes.js`, `teams.js`, 컴퓨터 여러 대(맨 아래). 동반 출격은 `wing.js`, `wing.py`도 |
+| 콜사인(`sign.js`, `signui.js`) | `sign.js`, `lobby.py look join`, `firstways.py` |
+| 첫 비행(`school.js`) | `first.py`, `first.py key`, `firstways.py`, 글이나 버튼 자리가 바뀌면 `firstlook.py` |
 | 조이스틱과 버튼 | `stick.py`, `halt.py` |
 | 2편(`?1975`)의 임무 | `part2_hands.py`(war.js 가 바뀐 뒤에도), `part2_ticks.py`, `part2_halt.py`, `part2_walk.py`, `part2_stat.py`, `part2_scene.py`, `part2_sea.py`, 목소리는 `part2_voice.py` |
 | 공개한 뒤 | `live_files.py pub`, `live_play.py` |
@@ -118,6 +120,12 @@ done(A.errs + A.bad)
 ```
 
 ## 그 밖의 도구
+
+- `node tools/test/sign.js`: 콜사인의 길이, 욕설, 사칭, 숫자 규칙.
+- `first.py`: 처음 온 사람으로 열어 콜사인 창부터 첫 비행의 결과까지 손가락으로 납니다. 단계마다 걸린 초를 적습니다. `key`는 키보드, `from=3`은 그 단계부터, `idle`은 아무것도 안 만질 때, `shot`은 단계마다 그림. `late=.6`은 늦게 보고 흔들리는 서툰 사람, `mash=3`은 아무거나 누르는 사람입니다.
+- `firstlook.py 844x390,568x320n ko,en,ja`: 첫 비행의 화면을 크기와 언어마다 찍고, 겹치거나 잘린 글을 찾습니다.
+- `firstways.py`: 첫 비행으로 들어가고 나오는 길(건너뛰기, 설정, 조작법, 다시 하기, 나가기, 떨어졌을 때, 결과의 버튼, 초대 링크)과, 맞히지 못하고 계속 쏴도 탄이 떨어져 막히지 않는지.
+- `seen.py`: 시험이 여는 페이지를 전에도 왔던 사람으로 만듭니다. 시험을 새로 쓸 때 `hands.py`를 안 쓰면 이것을 `import` 합니다. 안 그러면 콜사인 창이 다른 시험을 가립니다.
 
 `node`로 돌리는 것과 `portal_run.py`, `fifty/`를 뺀 나머지는 서버를 먼저 켜고(`python3 tools/test/serve.py 8130 .`), `CS_LIB`와 `CS_OUT`을 정한 뒤 `tools/test` 안에서 돌립니다.
 

@@ -114,11 +114,11 @@ async function boot() {
   world = FIFTY ? PEAKS.world(few, clouds) : makeWorld({ far, near, relief }, few, clouds); scene.add(world.group); puff.flipY = false; puff.colorSpace = THREE.NoColorSpace;
   fx = makeFx(puff, { uSun: airU.uSun }, boomA, boomB, world.noise, LEVEL0 > 0); fxScene.add(fx.puffs, fx.streaks); burn = makeBurn(world.noise); { const a = fx.begin, b = fx.end; fx.begin = () => { a(); GLIM.frame(); burn.begin(); for (const k in heatU) heatU[k].uHeat.value = 0; }; fx.end = () => { b(); burn.end(); }; } post = makePost(renderer); post.bind(clouds); setGfx(); loading(.97); await new Promise(r => setTimeout(r, 30));
   mode = 'menu'; clock = COVER_T; fleet([1, 1]); if (!SLIM) FRONT.warm(); stageScene(0); post.warm(scene, fxScene, burn.warp, camera); await POWER.tryOut(); stageScene(0); paint();
-  loading(1); if (TALE) { document.body.classList.add('ready'); PORT.loaded(); return LOGBOOK.ready(); } document.body.classList.add('ready'); if (FIFTY) { PORT.loaded(); FLAME.load().catch(() => {}); return SCENE.open(); } ready(); STAT('ready'); PORT.loaded(); if (solo) for (const id of new Set([prefs.me, prefs.foe])) for (const k of ['.' + KIT_AS, '.webp', '_m.webp', '_h.webp']) pull(`planes/${id}${k}`).then(r => r.blob()).catch(() => {}); else if (!SLIM) FRONT.S.asked = 0;      // 届けておくだけ。組み立てるのは crew
+  loading(1); if (TALE) { document.body.classList.add('ready'); PORT.loaded(); return LOGBOOK.ready(); } document.body.classList.add('ready'); if (FIFTY) { PORT.loaded(); FLAME.load().catch(() => {}); return SCENE.open(); } ready(); STAT('ready'); if (!SLIM) SCHOOL.greet(); PORT.loaded(); if (solo) for (const id of new Set([prefs.me, prefs.foe])) for (const k of ['.' + KIT_AS, '.webp', '_m.webp', '_h.webp']) pull(`planes/${id}${k}`).then(r => r.blob()).catch(() => {}); else if (!SLIM) FRONT.S.asked = 0;      // 届けておくだけ。組み立てるのは crew
 }
 /* 選んである2機。表紙には出ないので、KF-21 が飛び終わるころに裏で組み立てる(front.js)。飛んでいる間にすると、その重さで引っ掛かって見える。先に何か押された時はすぐ始め、そろうまで待つ(cover.js の swipe) */
 let crewOn = null, crewAt = 0; const crew = () => crewOn ||= Promise.all([board('me', prefs.me), board('foe', prefs.foe)]).then(ready).finally(() => { crewOn = null; });
-const crewSoon = () => { if (crewOn || craft.me && craft.foe || performance.now() < crewAt) return; crewAt = performance.now() + 8000; crew().catch(e => console.warn(e)); };
+const crewSoon = () => { if (crewOn || craft.me && craft.foe || performance.now() < crewAt) return; crewAt = performance.now() + 8000; (!SLIM && SCHOOL.S.fresh ? SCHOOL.crew() : crew()).catch(e => console.warn(e)); };
 
 /* 時刻に合わせて空・日差し・映り込みを作り直す */
 const airs = new Map();      // 作った空は5つまで取っておく。맵を行き来するたびに作り直すと、そのたびに止まって見える
@@ -339,7 +339,7 @@ const PLACES = [[0, 1500], [-5200, 5200], [6800, 6400], [-2600, -9000], [8600, -
 /* 開始画面に出す組の数 */
 const crewNow = () => page === 'free' && prefs.goal !== 'air' ? [prefs.pack, 1] : [1, 1];
 function start() {
-  if (fight?.net) return MEET.again();
+  if (fight?.net) return MEET.again(); if (!SLIM && fight?.school) return mode === 'fight' ? SCHOOL.start() : SCHOOL.duel();
   if (fight?.run) return fight.run.daily ? DAILY.start() : startRun(fight.run.from);
   if (page === 'duty') return launchDuty(); if (prefs.goal !== 'air') return FREE.launch();
   if (!world || !craft.me || !craft.foe || craft.me.id !== prefs.me || craft.foe.id !== prefs.foe) return;
@@ -367,7 +367,7 @@ function pause(on) {
 const resultOf = w => w.over.win ? 1 : w.over.lose ? -1 : w.over.both || Math.abs(w.over.pts) <= 4 ? 0 : Math.sign(w.over.pts);
 function finish() {
   if (fight.drill) return endCase();
-  if (fight.net) return MEET.finish();
+  if (fight.net) return MEET.finish(); if (!SLIM && fight.school) return SCHOOL.end();
   if (fight.run) return runEnd();
   mode = 'end'; if (!fight.run) { const n = fight.team ? fight.kills.filter(k => k.of.team && !k.ward && k.tag === 'me' && k.how !== 'crash').length : fight.over.win ? 1 : 0; RUNLOG.kills += n; BOOK.add(fight.me.type, { k: n, n: 1 }); saveRun(); medalEnd(fight, !!fight.over.win); } document.body.classList.remove('cine'); openMoves(false); hint.id = ''; showHint(); const shots = by => { const L = fight.events.filter(e => e.k === 'fox' && e.by === by); return L.length ? $t('game_6', L.filter(e => e.m.dmg >= 3).length, L.length) : $t('game_7'); };
   const [head, why] = explain(fight, U), m = fight.me, sum = o => Object.entries(o.took).reduce((a, [k, n]) => { const z = k[0] === 'w' ? $t('game_8') : { engine: $t('game_9'), pilot: $t('game_10'), tail: $t('game_11'), body: $t('game_12') }[k]; a[z] = (a[z] || 0) + n; return a; }, {}), list = o => Object.entries(sum(o)).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ');
@@ -382,20 +382,20 @@ function drawTrack() {                        // 上から見た飛行の跡。�
   for (const [key, col] of [['e', RED], ['p', '#fff']]) { x.strokeStyle = col; x.lineWidth = 1.8; x.beginPath(); L.forEach((l, i) => i ? x.lineTo(X(l[key]), Z(l[key])) : x.moveTo(X(l[key]), Z(l[key]))); x.stroke(); x.lineWidth = 1.3; x.beginPath(); L.forEach((l, i) => i ? x.lineTo(...Y(l[key], i)) : x.moveTo(...Y(l[key], i))); x.stroke(); const a = L[0][key], b = L[L.length - 1][key]; x.fillStyle = col; x.beginPath(); x.arc(X(a), Z(a), 3, 0, 7); x.fill(); if (key === 'e' ? !fight.foe.alive : !fight.me.alive) { x.lineWidth = 2.4; x.beginPath(); for (const q of [-1, 1]) { x.moveTo(X(b) - 6, Z(b) - 6 * q); x.lineTo(X(b) + 6, Z(b) + 6 * q); } x.stroke(); } }
   x.fillStyle = 'rgba(201,214,248,.9)'; x.font = `600 11px ${KR}`; x.textAlign = 'right'; x.fillText($t('game_22'), w - 6, 12); const km = s * 1000; x.textAlign = 'left'; x.strokeStyle = 'rgba(201,214,248,.9)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(8, h - 8); x.lineTo(8 + km, h - 8); x.stroke(); x.fillText('1km', 10, h - 13);
 }
-function toMenu() { if (!SLIM) FINALE.off(); POWER.home(); GUIDE.hide(); FRESH.look(); GROUND.clear(); for (const s of WARDS) if (craft[s]?.surf) scrap(s); if (fight?.net) MEET.quit(); leaveRun(); leaveReview(); shrink(); leaveBoard(); sweepBirds(); sweepBirds(); mode = 'menu'; document.body.classList.remove('cine'); document.body.classList.add('menu'); fight = null; feed = []; bits = []; $('end').hidden = $('pad').hidden = true; $('hold').hidden = $('eye').hidden = $('quit').hidden = true; mixSound(); giveBack(); ready(); page === 'duty' ? openOps() : goPage(page); }
+function toMenu() { if (!SLIM) { FINALE.off(); SCHOOL.off(); } POWER.home(); GUIDE.hide(); FRESH.look(); GROUND.clear(); for (const s of WARDS) if (craft[s]?.surf) scrap(s); if (fight?.net) MEET.quit(); leaveRun(); leaveReview(); shrink(); leaveBoard(); sweepBirds(); sweepBirds(); mode = 'menu'; document.body.classList.remove('cine'); document.body.classList.add('menu'); fight = null; feed = []; bits = []; $('end').hidden = $('pad').hidden = true; $('hold').hidden = $('eye').hidden = $('quit').hidden = true; mixSound(); giveBack(); ready(); page === 'duty' ? openOps() : goPage(page); }
 
 const PART = { engine: $t('game_23'), wingL: $t('game_24'), wingR: $t('game_25'), tail: $t('game_26') };
 function advance(dt) {
   if (fight.team && !fight.over) { if (!fight.me.alive && (downT += dt) > 2.8 && !fight.net && !fight.play) changeSeat(); newT = Math.max(0, newT - dt); }
-  HANDS.dress(); GRIP.frame(dt); if (!fight.play || fight.play.flair) soften(dt); shrink(); const { me, foe, all: planes } = fight, was = fight.over, k = fight.play ? SCENE.keys() : fight.net ? MEET.keys() : view.open > .25 && fight.rt?.hush ? { x: 0, y: 0 } : keys(), D = fight.drill; if (D) drillWait(k); const slow = fight.play ? SCENE.pace(dt) : faceoff(fight) && !was ? MEET.pace(dt) : (RUSH.pace(dt) ?? (fight.run ? runPace(dt) : 1)) * FLAIR.pace(dt) * (KC.rate() ?? (D?.wait ? 0 : D?.res ? .12 : was ? (overT < 1.1 ? .35 : overT < 1.3 ? .8 : 1) : downT > 0 && downT < .8 ? .45 : newT > 0 ? .5 : $('moves').hidden && $('orders').hidden ? 1 : .3)), hands = prefs.ctl === 'direct' ? 'direct' : cam.pit ? 'seat' : 'auto'; lag += dt * slow; if (fight.net) fight.net.rate = slow;
+  HANDS.dress(); GRIP.frame(dt); if (!fight.play || fight.play.flair) soften(dt); shrink(); const { me, foe, all: planes } = fight, was = fight.over, k = fight.play ? SCENE.keys() : fight.net ? MEET.keys() : view.open > .25 && fight.rt?.hush ? { x: 0, y: 0 } : keys(), D = fight.drill; if (D) drillWait(k); const slow = fight.play ? SCENE.pace(dt) : faceoff(fight) && !was ? MEET.pace(dt) : (RUSH.pace(dt) ?? (fight.run ? runPace(dt) : !SLIM && fight.school ? SCHOOL.pace(dt) : 1)) * FLAIR.pace(dt) * (KC.rate() ?? (D?.wait ? 0 : D?.res ? .12 : was ? (overT < 1.1 ? .35 : overT < 1.3 ? .8 : 1) : downT > 0 && downT < .8 ? .45 : newT > 0 ? .5 : $('moves').hidden && $('orders').hidden ? 1 : .3)), hands = prefs.ctl === 'direct' ? 'direct' : cam.pit ? 'seat' : 'auto'; lag += dt * slow; if (fight.net) fight.net.rate = slow;
   let ran = 0; while (lag >= STEP) { const c = pilot(me, foe, fight.over ? { x: 0, y: 0 } : k, hands, STEP, fight); stepFight(fight, c, STEP); lag -= STEP; ran = 1; if (D && !D.res) watchDrill(fight, STEP); } if (D && drillEnd(dt)) return;
-  if (!was && fight.over) { if (!fight.net) medalSolo(fight); if (!fight.team && !fight.drill && fight.over.win) pop([$t('game_27'), 0, 'kill'], 1); }
+  if (!was && fight.over) { if (!fight.net && !fight.school) medalSolo(fight); if (!fight.team && !fight.drill && fight.over.win) pop([$t('game_27'), 0, 'kill'], 1); }
   if ((fitT -= dt) < 0) { fitT = 1; if (!RU.busy) fitModels(); }
   if (ran) once.flare = 0; if ((down('g') || thumb.flare) && (once.wait -= dt) <= 0) askFlare();              // 押し続ければ少しずつまく
   bus.pace = slow; hear();
   for (const o of planes) if (o.crashed && !o.sunk && !o.p.surf) { WRECK.impact(o); o.sunk = true; }
   agePops(dt); if (fight.run) runFrame(dt);
-  if (!fight.play) { RUSH.frame(dt); GUIDE.frame(dt); }
+  if (!fight.play) { RUSH.frame(dt); GUIDE.frame(dt); } if (!SLIM && fight.school && SCHOOL.frame(dt)) return;      // 課が変わって、場面を替えた(school.js)
   for (const e of fight.fx.splice(0)) {
     if (fight.play && SCENE.event(e)) continue;
     if (e.k === 'run') { runEvent(e); continue; }
@@ -421,7 +421,7 @@ function advance(dt) {
   for (const o of planes) if (!o.alive && !o.popped && o.p.surf) GROUND.fell(o); for (const o of planes) if (!o.alive && !o.popped) { HITFX.kill(o); WRECK.kill(o); KC.fell(o); }      // 壊れ方の用意がある機体は、ここで popped になる
   for (const o of planes) if (!o.alive && !o.popped) { o.popped = 1; if (o.sunk) continue; const q = loud(o.pos); blast(vis(o).pos || o.pos, mul(o.f, o.V), o.why === 'pilot' ? .35 : .9); view.shake = o === me ? 1 : Math.max(view.shake, .4 * q); shot(420, 1.2, 2.2 * q, 'lowpass'); shot(120, 1.9, 3.6 * q, 'lowpass'); }
   if (shadowOn() && (k.fire || once.msl > 0)) { once.msl = 0; if (!note) say($t('game_33'), GOLD, 2); }
-  askArms(dt); if (!fight.play) tellMiss(); cueAlert(dt); if (!SLIM) SCOPE.tick(dt); if (!fight.over && !fight.play) { aimCue(dt); if (!D && !shadowOn() && !onSurf(foe)) { coach(dt); if (fight.team) coachPair(dt); } } cueDive(dt); if (touch) showArms(me);
+  askArms(dt); if (!fight.play) tellMiss(); cueAlert(dt); if (!SLIM) SCOPE.tick(dt); if (!fight.over && !fight.play) { aimCue(dt); if (!D && !fight.school && !shadowOn() && !onSurf(foe)) { coach(dt); if (fight.team) coachPair(dt); } } cueDive(dt); if (touch) showArms(me);
   flash = Math.max(0, flash - dt * 2.6); hitMark = Math.max(0, hitMark - dt); markT = Math.max(0, markT - dt); feed = feed.filter(f => (f.t -= dt) > 0); if (note && (note.t -= dt) < 0) note = null;
   const t = dt * slow; if (world.coast) world.coast.guests.length = 0; for (const o of planes) showPlane(o.slot, o, t); if (GROUND.on()) GROUND.step(t); if (fight.over) overT += dt; PLUNGE.step(dt, t); FLAIR.step(dt, t);
   KC.ghost(t); HITFX.step(t, dt); WRECK.step(t); BAIL.step(t); WRECK.idle();

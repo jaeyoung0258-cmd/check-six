@@ -28,7 +28,7 @@ function pace(w, P) { const me = w.me, o = w.foe; if (P.off(o) || onSurf(o) || m
 /* 当たれば必ず落ちる。1970年代の薄い機体に、弾頭 11kg */
 function birds_(w, dt) {
   const me = w.me; for (const m of w.missiles) { if (m.by !== me || m.seen_) continue; const t = m.tgt; if (!t?.p) continue; if (!S.slow && m.t > .8 && len(sub(t.pos, m.pos)) < 150 && dot(sub(m.v, mul(t.f, t.V)), sub(t.pos, m.pos)) > 0) { m.seen_ = 1; S.slow = 1; WAR.slowTo(.34, .62, .6); } }
-  const L = w.events; for (let i = S.ev; i < L.length; i++) { const e = L[i]; if (e.by !== 'me') continue; if (e.k === 'fox') { S.foxes++; S.on?.('fox', e.m); } else if (e.k === 'burst') { S.hits++; const o = e.m.prey; if (o?.alive && e.d < 8) { o.hp = 0; o.why = 'msl'; o.fire = 1; o.hitBy = { by: me, how: 'msl', t: w.t, m: e.m }; } S.on?.('hit', o); } else if (e.k === 'miss') S.on?.('miss', e.m); } S.ev = L.length;
+  const L = w.events; for (let i = S.ev; i < L.length; i++) { const e = L[i]; if (e.by !== 'me') continue; if (e.k === 'fox') { S.foxes++; S.on?.('fox', e.m); } else if (e.k === 'burst') { S.hits++; const o = e.m.prey; if (o?.alive && e.d < 8 && !w.play.spare?.(o, e)) { o.hp = 0; o.why = 'msl'; o.fire = 1; o.hitBy = { by: me, how: 'msl', t: w.t, m: e.m }; } S.on?.('hit', o); } else if (e.k === 'miss') S.on?.('miss', e.m); } S.ev = L.length;
   const A = me.msl, on = !!A?.on; if (on && !S.lock) S.on?.('lock', A); S.lock = on ? 1 : 0;
 }
 

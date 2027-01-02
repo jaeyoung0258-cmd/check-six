@@ -1,6 +1,7 @@
 """맞대결(연습 상대)에서의 균형. 따라가기 + 조준이 맞을 때 사격  python3 duel.py <경기 수> <port> <out>"""
 import time, json, sys, os
 from playwright.sync_api import sync_playwright
+import seen      # 처음 온 사람에게 뜨는 창을 막는다
 N, PORT, OUT = int(sys.argv[1]), int(sys.argv[2]), open(sys.argv[3], 'a')
 THREE = open(os.path.join(os.environ.get('CS_LIB', '/home/claude/type/node_modules'), 'three/build/three.min.js'), 'rb').read()
 JS = r'''async ([era,plane,fps,map])=>{

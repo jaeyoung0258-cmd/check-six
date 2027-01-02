@@ -234,7 +234,7 @@ function trace(o, back = 0) { const q = X.pl = { o, T: [] }; for (let t = back; 
 const still_ = { k: 'still', fly() {} };
 function fit(w) { const me = w.me; X.was ||= LOADOUT.mig21; LOADOUT.mig21 = JETS.R3S; for (const o of [me, w.lead]) { JETS.pods(o, LOAD.msl); stores(o.slot, LOAD.msl, JETS.R3S); } }
 function* launch(w, P) {
-  const me = w.me, [a, b, c] = w.a, got = {}, once = k => got[k] ? 0 : got[k] = 1, line = (t, at, id, keep = 9) => t > at && once(id) && say(id, { keep }); w.free_ = tidy; WX.set({ haze: 30000 }); fit(w); X.t = 0; X.pad = ''; PYRE.length = 0; TUBE.L = []; TUBE.shots = []; tubes(ID, TUBE.ours); for (const G of TUBE.L) G.on = 1; for (const o of [b, c]) { put(o, [0, 3000, 0], F0, 200); o.rail = still_; } put(a, [0, 3000, 0], F0, 200); a.rail = still_; a.q = b.q = c.q = null; X.limp = b;
+  const me = w.me, [a, b, c] = w.a, got = {}, once = k => got[k] ? 0 : got[k] = 1, line = (t, at, id, keep = 9) => t > at && once(id) && say(id, { keep }); w.free_ = tidy; WX.set({ haze: 0 }); fit(w); X.t = 0; X.pad = ''; PYRE.length = 0; TUBE.L = []; TUBE.shots = []; tubes(ID, TUBE.ours); for (const G of TUBE.L) G.on = 1; for (const o of [b, c]) { put(o, [0, 3000, 0], F0, 200); o.rail = still_; } put(a, [0, 3000, 0], F0, 200); a.rail = still_; a.q = b.q = c.q = null; X.limp = b;
   X.jt = undefined; P.paint = () => { const dt = V3.dt || 0; pyres(dt); fume(dt); glow(); if (X.jt >= 0) { X.jt += dt; line(X.jt, .7, 'r4'); line(X.jt, 2.5, 'r5'); line(X.jt, 5.0, 'a1', 3); } }; const each = P.each; P.each = null;
   yield* SCRAMBLE.go(w, P, {
     L: [w.lead, me], lightT: PASS.T, title: { no: '임무 7', name: '사막', when: '1973년 10월, 두더지의 미그' },
@@ -303,7 +303,7 @@ const hide_ = o => { const q = o.q; return Object.assign(o, { guard: (by, msl) =
 function enter(o, i, leg, p, f, V, more = {}) { put(o, p, f, V, {}); hide_(o); o.q = { i: 0, i_: i, leg, t: 0, ph: i * 2.2, see: 0, hp: 100, ...more }; o.rail = rail_(o); o.habit = ['turn', 'up', 'down'][i]; return o; }
 /* 두 토막이 같이 쓰는 차림 */
 function rig(w, P, load) {
-  const me = w.me, got = {}, once = k => got[k] ? 0 : got[k] = 1; X.once = once; w.free_ = tidy; fit(w); JETS.pods(me, load.msl); if (me.msl) me.msl.K = MISSILES.r3s_73; window.ENDED = ''; WX.set({ haze: 30000 }); tubes(ID, TUBE.ours); tubes(FAR, TUBE.theirs);
+  const me = w.me, got = {}, once = k => got[k] ? 0 : got[k] = 1; X.once = once; w.free_ = tidy; fit(w); JETS.pods(me, load.msl); if (me.msl) me.msl.K = MISSILES.r3s_73; window.ENDED = ''; WX.set({ haze: 0 }); tubes(ID, TUBE.ours); tubes(FAR, TUBE.theirs);
   TOUR2.sortie(w, P, on => { P.arena = [-2200, 900, -2900, 4600]; BANDIT.take(w, { on, line: -1e9, home: dirOf(60), gap: [8, 14], calm: 3 }); return dt => BANDIT.step(w, P, dt); }, load, cues(w, P, once), (o, how) => tally(w, o, how));
   stores(me.slot, load.msl, JETS.R3S); for (const G of me.guns) G.g = { ...G.g, rps: 28 }; P.sing = 0; P.quiet = 1; P.hushed = 0; P.near = 260; P.floor = 128; V3.tags = [{ o: w.lead, s: '후배', a: .8 }]; w.lead.tough = 1; const base = P.track; P.track = (o, t, s) => trail(w, P, o, t, s, base); const S0 = me.skim; X.g_ = undefined; me.skim = o => { if (X.g_ !== undefined) { o.ground = X.g_; X.g_ = undefined; } return S0(o); };
   const step = P.each; P.each = dt => { X.t += dt; step(dt); run(w, P, dt, once); }; P.paint = () => { const dt = V3.dt || 0; dress(w, dt); pyres(dt); fume(dt); glow(); horn(V3.real || 0); runway(view.pos[0] > 400 ? FAR : ID); }; P.over = () => over(w);
